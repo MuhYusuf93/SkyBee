@@ -14,7 +14,9 @@ final class ProductSearchProvider extends ChangeNotifier {
     final paged = service;
     if (paged is PagedProductSearch) {
       _invalidations = paged.invalidations.listen((_) {
-        if (!_disposed && query.trim().isNotEmpty) change(query);
+        if (!_disposed && (query.trim().isNotEmpty || filter.active)) {
+          change(query);
+        }
       });
     }
   }
@@ -23,6 +25,13 @@ final class ProductSearchProvider extends ChangeNotifier {
   StreamSubscription<void>? _invalidations;
   ProductSearchCursor? _cursor;
   ProductSearchOrder order = ProductSearchOrder.frequent;
+  ProductSelectionFilter filter = ProductSelectionFilter.none;
+  void setFilter(ProductSelectionFilter value) {
+    if (filter == value) return;
+    filter = value;
+    change(query);
+  }
+
   bool loadingMore = false;
   int? windowThrough;
   bool get supportsPages => service is PagedProductSearch;
@@ -34,7 +43,7 @@ final class ProductSearchProvider extends ChangeNotifier {
   }
 
   void refresh() {
-    if (query.trim().isNotEmpty) change(query);
+    if (query.trim().isNotEmpty || filter.active) change(query);
   }
 
   List<CashierProduct> results = const [];
@@ -62,14 +71,14 @@ final class ProductSearchProvider extends ChangeNotifier {
     loadingMore = false;
     windowThrough = null;
     error = null;
-    loading = text.trim().isNotEmpty;
+    loading = text.trim().isNotEmpty || filter.active;
     notifyListeners();
     if (!loading) return;
     _timer = Timer(delay, () async {
       try {
         final paged = service;
         final page = paged is PagedProductSearch
-            ? await paged.page(text, order: order)
+            ? await paged.page(text, order: order, filter: filter)
             : null;
         final next = page?.items ?? await service.suggest(text);
         if (_disposed || generation != _generation) return;
@@ -107,7 +116,12 @@ final class ProductSearchProvider extends ChangeNotifier {
     loadingMore = true;
     notifyListeners();
     try {
-      final page = await paged.page(query, order: order, after: cursor);
+      final page = await paged.page(
+        query,
+        order: order,
+        after: cursor,
+        filter: filter,
+      );
       if (_disposed || generation != _generation) return;
       final combined = [...results, ...page.items];
       results = List.unmodifiable(
@@ -156,7 +170,9 @@ final class ProductSearchProvider extends ChangeNotifier {
       return product;
     } on AppError catch (e) {
       if (!_disposed && generation == _generation) {
-        if (suggestIfNotFound && e.message == 'productNotFound') {
+        if (suggestIfNotFound &&
+            (e.message == 'productNotFound' ||
+                e.message == 'm3AmbiguousCode')) {
           // Keyboard Search can be a name token. Only an exact code adds.
           change(code);
           return null;

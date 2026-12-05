@@ -398,7 +398,7 @@ class _PromotionFormState extends State<_PromotionForm> {
               ),
               if (selected != null)
                 Text(
-                  '${tr(context, 'sellingPrice')}: ${moneyLabel(context, selected!.priceMinor)}',
+                  '${tr(context, 'sellingPrice')}: ${operationalMoneyLabel(context, selected!.priceMinor)}',
                 ),
               if (selected != null && loss(selected!))
                 Text(

@@ -70,80 +70,119 @@ class _PinBoxesState extends State<PinBoxes> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 112,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: TextField(
-            key: const ValueKey('management-pin-editor'),
-            controller: widget.controller,
-            focusNode: widget.focusNode,
-            enabled: widget.enabled,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            enableSuggestions: false,
-            autocorrect: false,
-            maxLength: 4,
-            maxLengthEnforcement: MaxLengthEnforcement.none,
-            style: const TextStyle(color: Colors.transparent),
-            cursorColor: Colors.transparent,
-            decoration: InputDecoration(
-              labelText: widget.label,
-              counterText: '',
-              errorText:
-                  widget.controller.text.isNotEmpty &&
-                      !_validPin.hasMatch(widget.controller.text) &&
-                      (widget.controller.text.length > 4 ||
-                          RegExp(r'\D').hasMatch(widget.controller.text))
-                  ? tr(context, 'pinMustContainFourDigits')
-                  : null,
-              border: InputBorder.none,
-            ),
-            onTapOutside: (_) => widget.focusNode.unfocus(),
-            onChanged: _changed,
-            onSubmitted: _submit,
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 27,
-          bottom: 28,
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: widget.controller,
-                builder: (context, value, _) => Row(
-                  children: [
-                    for (var i = 0; i < 4; i++)
-                      Expanded(
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.controller, widget.focusNode]),
+    builder: (context, _) {
+      final colors = Theme.of(context).colorScheme;
+      final editor = widget.controller.value;
+      final invalid =
+          editor.text.isNotEmpty &&
+          (editor.text.length > 4 || RegExp(r'\D').hasMatch(editor.text));
+      final active =
+          (editor.selection.extentOffset < 0
+                  ? editor.text.length
+                  : editor.selection.extentOffset)
+              .clamp(0, 3);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: Text(widget.label)),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 54,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Semantics(
+                    label: widget.label,
+                    child: TextField(
+                      key: const ValueKey('management-pin-editor'),
+                      controller: widget.controller,
+                      focusNode: widget.focusNode,
+                      enabled: widget.enabled,
+                      obscureText: true,
+                      keyboardType: TextInputType.number,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      maxLength: 4,
+                      maxLengthEnforcement: MaxLengthEnforcement.none,
+                      style: const TextStyle(color: Colors.transparent),
+                      cursorColor: Colors.transparent,
+                      decoration:
+                          const InputDecoration.collapsed(
+                            hintText: '',
+                            filled: false,
+                          ).copyWith(
+                            counterText: '',
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                           ),
-                          child: Text(
-                            i < value.text.length
-                                ? widget.visible
-                                      ? value.text[i]
-                                      : '●'
-                                : '',
-                            style: const TextStyle(fontSize: 24),
-                          ),
-                        ),
-                      ),
-                  ],
+                      onTapOutside: (_) => widget.focusNode.unfocus(),
+                      onChanged: _changed,
+                      onSubmitted: _submit,
+                    ),
+                  ),
                 ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < 4; i++)
+                            Expanded(
+                              child: Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color:
+                                      widget.focusNode.hasFocus && active == i
+                                      ? Color.alphaBlend(
+                                          colors.primary.withValues(alpha: .09),
+                                          colors.surface,
+                                        )
+                                      : colors.surface,
+                                  border: Border.all(
+                                    color:
+                                        widget.focusNode.hasFocus && active == i
+                                        ? colors.primary
+                                        : colors.outline,
+                                    width:
+                                        widget.focusNode.hasFocus && active == i
+                                        ? 2
+                                        : 1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  i >= editor.text.length
+                                      ? ''
+                                      : widget.visible
+                                      ? editor.text[i]
+                                      : '●',
+                                  style: const TextStyle(fontSize: 24),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (invalid)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                tr(context, 'pinMustContainFourDigits'),
+                style: TextStyle(color: colors.error),
               ),
             ),
-          ),
-        ),
-      ],
-    ),
+        ],
+      );
+    },
   );
 }

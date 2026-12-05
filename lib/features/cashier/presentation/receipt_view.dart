@@ -18,35 +18,53 @@ class ReceiptView extends StatelessWidget {
     this.onNext,
     this.recovered = false,
     this.embedded = false,
+    this.operationalCurrency = false,
     this.nextError,
   });
   final SaleReceipt receipt;
   final String time;
   final VoidCallback? onNext;
   final bool recovered;
-  final bool embedded;
+  final bool embedded, operationalCurrency;
   final String? nextError;
   @override
   Widget build(BuildContext context) {
     final currency = CurrencyPolicy.forCode(receipt.total.currencyCode);
-    String amount(int value) => moneyLabel(context, value, currency: currency);
+    String amount(int value) => operationalCurrency
+        ? operationalMoneyLabel(context, value, currency: currency)
+        : moneyLabel(context, value, currency: currency);
     return ListView(
       shrinkWrap: embedded,
       physics: embedded ? const NeverScrollableScrollPhysics() : null,
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          tr(
-            context,
-            receipt.reversed
-                ? 'm4Cancelled'
-                : recovered
-                ? 'm3RecoveredSale'
-                : 'm3SaleSaved',
+        Card(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(
+                    context,
+                    receipt.reversed
+                        ? 'm4Cancelled'
+                        : recovered
+                        ? 'm3RecoveredSale'
+                        : 'm3SaleSaved',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  '${tr(context, 'total')}: ${amount(receipt.total.amountMinor)}',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                Text('${tr(context, 'm3ReceiptNumber')}: ${receipt.number}'),
+              ],
+            ),
           ),
-          style: Theme.of(context).textTheme.headlineSmall,
         ),
-        Text('${tr(context, 'm3ReceiptNumber')}: ${receipt.number}'),
         Text(time),
         if (receipt.customerName != null)
           Text('${tr(context, 'm3Customer')}: ${receipt.customerName}'),
@@ -97,7 +115,6 @@ class ReceiptView extends StatelessWidget {
             '${tr(context, 'm54CashRounding')} ${amount(receipt.roundingMinor)}',
           ),
         ],
-        Text('${tr(context, 'total')}: ${amount(receipt.total.amountMinor)}'),
         if (receipt.nonCash case final external?) ...[
           Text(
             '${tr(context, 'm54NetCash')} ${amount(receipt.cashTender?.applied.amountMinor ?? 0)}',
@@ -105,7 +122,10 @@ class ReceiptView extends StatelessWidget {
           Text(
             '${tr(context, external.method.name == 'qris' ? 'm54PayQris' : 'm54PayTransfer')} ${amount(external.amount.amountMinor)}',
           ),
-          Text(tr(context, 'm54ManualPaymentRecorded')),
+          Text(
+            tr(context, 'm54ManualPaymentRecorded'),
+            style: embedded ? Theme.of(context).textTheme.titleLarge : null,
+          ),
         ],
         if (receipt.cashTender != null) ...[
           Text(
@@ -113,7 +133,7 @@ class ReceiptView extends StatelessWidget {
           ),
           Text(
             '${tr(context, 'm51Change')}: ${amount(receipt.cashTender!.change.amountMinor)}',
-            style: Theme.of(context).textTheme.headlineMedium,
+            style: embedded ? null : Theme.of(context).textTheme.headlineMedium,
           ),
         ],
         Text('${tr(context, 'm3Paid')}: ${amount(receipt.paid.amountMinor)}'),

@@ -1,3 +1,5 @@
+import '../domain/stock_rules.dart' show averageCost;
+import '../../../core/presentation/bottom_action_bar.dart';
 import '../../management/domain/management_role.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
@@ -20,10 +22,13 @@ import 'confirm_free_cost.dart';
 import 'relation_field.dart';
 import 'size_input_formatter.dart';
 import 'expiry_date_field.dart';
+import '../../settings/domain/store_ui_preferences.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../core/money/money_field.dart';
 import '../../settings/presentation/language_button.dart';
 import '../../settings/domain/store_feature_policy.dart';
+
+enum ProductFormAction { receive }
 
 /// Form expanded only as needed. Stock/value cannot be edited in master fields.
 class ProductForm extends StatefulWidget {
@@ -32,10 +37,11 @@ class ProductForm extends StatefulWidget {
     this.product,
     this.initialBarcode,
     this.forReceiptDraft = false,
+    this.canOpenReceiving = false,
   });
   final InventoryProduct? product;
   final String? initialBarcode;
-  final bool forReceiptDraft;
+  final bool forReceiptDraft, canOpenReceiving;
   @override
   State<ProductForm> createState() => _ProductFormState();
 }
@@ -76,12 +82,12 @@ class _ProductFormState extends State<ProductForm> {
   final _focusNodes = <TextEditingController, FocusNode>{};
   final _attributesTile = ExpansibleController(),
       _wholesaleTile = ExpansibleController(),
-      _packTile = ExpansibleController(),
-      _initialTile = ExpansibleController(),
+      _placementTile = ExpansibleController(),
+      _notesTile = ExpansibleController(),
       _warningsTile = ExpansibleController();
   bool _attributesExpanded = false,
-      _packExpanded = false,
-      _initialExpanded = false,
+      _placementExpanded = false,
+      _notesExpanded = false,
       _warningsExpanded = false;
   GlobalKey _anchor(TextEditingController controller) =>
       _anchors.putIfAbsent(controller, GlobalKey.new);
@@ -165,7 +171,9 @@ class _ProductFormState extends State<ProductForm> {
         return fail(packSize, 'm31PackRequired');
       }
     }
-    if (widget.product == null && !untracked) {
+    if (widget.product == null &&
+        !untracked &&
+        (_form.requireInitialStock || stockInput.quantity.text.isNotEmpty)) {
       if (stockInput.quantity.text.isEmpty) {
         return fail(stockInput.quantity, 'm53InitialQuantityRequired');
       }
@@ -178,7 +186,9 @@ class _ProductFormState extends State<ProductForm> {
     }
     if (_policy.cost && (widget.product == null || untracked)) {
       final required =
-          untracked || (int.tryParse(stockInput.quantity.text) ?? 0) > 0;
+          untracked ||
+          (widget.product == null && _form.requirePurchaseCost) ||
+          (int.tryParse(stockInput.quantity.text) ?? 0) > 0;
       if (required &&
           cost.text.isEmpty &&
           widget.product?.referenceCostMicros == null) {
@@ -231,21 +241,23 @@ class _ProductFormState extends State<ProductForm> {
       busy = false;
       error = key;
       _invalidField = controller;
-      if ([size, shelf, note].contains(controller)) _attributesExpanded = true;
-      if ([packLabel, packSize].contains(controller)) _packExpanded = true;
-      if ([stockInput.quantity, cost, expiry].contains(controller)) {
-        _initialExpanded = true;
+      if ([size, packLabel, packSize].contains(controller)) {
+        _attributesExpanded = true;
       }
+      if (controller == shelf) _placementExpanded = true;
+      if (controller == note) _notesExpanded = true;
       if (controller == wholesale) _wholesaleExpanded = true;
-      if (controller == minimum) _warningsExpanded = true;
+      if (controller == minimum || controller == expiry) {
+        _warningsExpanded = true;
+      }
     });
-    if ([size, shelf, note].contains(controller)) _attributesTile.expand();
-    if ([packLabel, packSize].contains(controller)) _packTile.expand();
-    if ([stockInput.quantity, cost, expiry].contains(controller)) {
-      _initialTile.expand();
+    if ([size, packLabel, packSize].contains(controller)) {
+      _attributesTile.expand();
     }
+    if (controller == shelf) _placementTile.expand();
+    if (controller == note) _notesTile.expand();
     if (controller == wholesale) _wholesaleTile.expand();
-    if (controller == minimum) _warningsTile.expand();
+    if (controller == minimum || controller == expiry) _warningsTile.expand();
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     // Lazy children may not exist until their panel enters the viewport. Reveal
@@ -277,18 +289,44 @@ class _ProductFormState extends State<ProductForm> {
     }
   }
 
+  StoreUiPreferences _form = const StoreUiPreferences();
   StoreFeaturePolicy _policy = const StoreFeaturePolicy();
   bool _policyRequested = false, _policyLoading = true, _trackStock = true;
   Future<void> _loadPolicy() async {
     try {
-      final policy = await context.read<AppServices>().settings.featurePolicy();
+      final settings = context.read<AppServices>().settings;
+      final policy = await settings.featurePolicy();
+      var preferences = const StoreUiPreferences();
+      try {
+        preferences = await settings.storeUiPreferences();
+      } on Object {
+        // A missing display preference does not prevent adding stock.
+      }
       if (!mounted) return;
       final unchanged = _baseline == snapshot();
+      final detailed = preferences.detailedProductForm;
       setState(() {
         _policy = policy;
+        _form = preferences;
+        if (detailed) {
+          _attributesExpanded = true;
+          _placementExpanded = true;
+          _notesExpanded = true;
+          _warningsExpanded = true;
+          _wholesaleExpanded = true;
+        }
         _policyLoading = false;
         if (unchanged) _baseline = snapshot();
       });
+      if (detailed) {
+        // The lazy form may have built a collapsed panel while policy loaded.
+        // Keep the same controllers and open panels that are already mounted.
+        _attributesTile.expand();
+        _placementTile.expand();
+        _notesTile.expand();
+        _warningsTile.expand();
+        _wholesaleTile.expand();
+      }
     } catch (e) {
       if (mounted) setState(() => error = safeError(e));
     }
@@ -420,7 +458,7 @@ class _ProductFormState extends State<ProductForm> {
 
   bool get untracked {
     if (widget.product != null) return !widget.product!.stockTracked;
-    if (!_policy.enforced) return stockInput.quantity.text.isEmpty;
+    if (!_policy.enforced) return !_trackStock;
     return switch (_policy.stockMode) {
       StockMode.off => true,
       StockMode.all => false,
@@ -461,16 +499,20 @@ class _ProductFormState extends State<ProductForm> {
       warranty.text,
       money(cost),
       expiry.text,
-      stockInput.quantity.text,
-      stockInput.size.text,
-      stockInput.unit.name,
-      stockInput.packLabel,
+      if (widget.product == null && !untracked) ...[
+        stockInput.quantity.text,
+        if (stockInput.unit == StockInputUnit.pack) ...[
+          stockInput.size.text,
+          stockInput.packLabel,
+        ],
+        stockInput.unit.name,
+      ],
       category?.id.value,
       masterSupplier?.id.value,
       supplierLinks.map((supplier) => supplier.id.value).toList(),
       tracking,
       low,
-      _trackStock,
+      untracked,
     ]);
   }
 
@@ -518,8 +560,8 @@ class _ProductFormState extends State<ProductForm> {
     for (final tile in [
       _attributesTile,
       _wholesaleTile,
-      _packTile,
-      _initialTile,
+      _placementTile,
+      _notesTile,
       _warningsTile,
     ]) {
       tile.dispose();
@@ -554,58 +596,67 @@ class _ProductFormState extends State<ProductForm> {
     super.dispose();
   }
 
-  Widget field(TextEditingController c, String label, {bool number = false}) =>
-      Padding(
-        key: _anchor(c),
-        padding: const EdgeInsets.only(bottom: 16),
-        child: ManagedTextField(
-          key: identical(c, barcode)
-              ? const ValueKey('product-barcode-input')
-              : null,
-          controller: c,
-          focusNode: _focus(c),
-          enabled: !busy,
-          keyboardType: number ? TextInputType.number : TextInputType.text,
-          inputFormatters: number ? const [WholeQuantityFormatter()] : null,
-          decoration: InputDecoration(
-            labelText: label,
-            errorText: _fieldError(c),
-            border: const OutlineInputBorder(),
-            suffixIcon: identical(c, barcode)
-                ? IconButton(
-                    key: const ValueKey('product-barcode-camera'),
-                    tooltip: tr(context, 'm53CameraScan'),
-                    onPressed: busy
-                        ? null
-                        : () async {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            await Navigator.of(context).push<void>(
-                              MaterialPageRoute(
-                                builder: (_) => BarcodeScannerScreen(
-                                  inventory: true,
-                                  lookup: (code, requireIntent) async {
-                                    if (!mounted) {
-                                      return const BarcodeFeedback(
-                                        'm3OperationFailed',
-                                      );
-                                    }
-                                    requireIntent();
-                                    setState(() => barcode.text = code);
-                                    return const BarcodeFeedback(
-                                      'm53CameraCodeCopied',
-                                      success: true,
-                                    );
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                    icon: const Icon(Icons.qr_code_scanner),
-                  )
-                : null,
-          ),
-        ),
-      );
+  Widget field(
+    TextEditingController c,
+    String label, {
+    bool number = false,
+  }) => Padding(
+    key: _anchor(c),
+    padding: const EdgeInsets.only(bottom: 16),
+    child: ManagedTextField(
+      key: identical(c, barcode)
+          ? const ValueKey('product-barcode-input')
+          : null,
+      controller: c,
+      focusNode: _focus(c),
+      enabled: !busy,
+      keyboardType: number ? TextInputType.number : TextInputType.text,
+      inputFormatters: number ? const [WholeQuantityFormatter()] : null,
+      decoration: InputDecoration(
+        labelText:
+            identical(c, sku) || identical(c, note) || identical(c, minimum)
+            ? null
+            : label,
+        label: identical(c, sku) || identical(c, note) || identical(c, minimum)
+            ? Text(label, maxLines: 2)
+            : null,
+        errorText: _fieldError(c),
+        helperText: identical(c, name) ? tr(context, 'm56RequiredField') : null,
+        suffixIcon: identical(c, barcode)
+            ? IconButton(
+                key: const ValueKey('product-barcode-camera'),
+                tooltip: tr(context, 'm53CameraScan'),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        await Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => BarcodeScannerScreen(
+                              inventory: true,
+                              lookup: (code, requireIntent) async {
+                                if (!mounted) {
+                                  return const BarcodeFeedback(
+                                    'm3OperationFailed',
+                                  );
+                                }
+                                requireIntent();
+                                setState(() => barcode.text = code);
+                                return const BarcodeFeedback(
+                                  'm53CameraCodeCopied',
+                                  success: true,
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.qr_code_scanner),
+              )
+            : null,
+      ),
+    ),
+  );
   Future<void> save() async {
     if (busy) return;
     if (_policyLoading) return;
@@ -695,13 +746,11 @@ class _ProductFormState extends State<ProductForm> {
       );
       final product = widget.product;
       if (_policyLoading) return;
-      if (product == null &&
-          !untracked &&
-          _policy.enforced &&
-          stockInput.quantity.text.isEmpty) {
-        throw const AppError('m53InitialQuantityRequired');
-      }
-      final entered = product == null && !untracked ? stockInput.parse() : null;
+      final entered = product == null && !untracked
+          ? (stockInput.quantity.text.isEmpty
+                ? StockInput(0)
+                : stockInput.parse())
+          : null;
       if (widget.forReceiptDraft && (entered?.quantityBase ?? 0) != 0) {
         throw const AppError('m53ReceiptNewProductZero');
       }
@@ -776,12 +825,12 @@ class _ProductFormState extends State<ProductForm> {
                   Text(tr(context, 'm52LowPriceBody')),
                   if (input.sellingPrice.amountMinor < preference.threshold)
                     Text(
-                      '${tr(context, 'sellingPrice')}: ${moneyLabel(context, input.sellingPrice.amountMinor)}',
+                      '${tr(context, 'sellingPrice')}: ${operationalMoneyLabel(context, input.sellingPrice.amountMinor)}',
                     ),
                   if (input.wholesalePrice != null &&
                       input.wholesalePrice!.amountMinor < preference.threshold)
                     Text(
-                      '${tr(context, 'm31WholesalePrice')}: ${moneyLabel(context, input.wholesalePrice!.amountMinor)}',
+                      '${tr(context, 'm31WholesalePrice')}: ${operationalMoneyLabel(context, input.wholesalePrice!.amountMinor)}',
                     ),
                   CheckboxListTile(
                     value: suppress,
@@ -885,16 +934,30 @@ class _ProductFormState extends State<ProductForm> {
         child: Scaffold(
           appBar: AppBar(
             actions: const [LanguageButton()],
-            title: Text(
-              widget.product == null
-                  ? tr(context, 'addProduct')
-                  : tr(context, 'editProduct'),
+            toolbarHeight: MediaQuery.textScalerOf(context).scale(34) + 32,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  tr(context, 'm56LocalWarehouse'),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                Text(
+                  tr(
+                    context,
+                    widget.product == null ? 'addProduct' : 'editProduct',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
           body: SafeArea(
             child: ListView(
               controller: _scroll,
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(16),
               children: [
                 if (_policyLoading)
                   Text(
@@ -902,78 +965,219 @@ class _ProductFormState extends State<ProductForm> {
                     key: const ValueKey('product-policy-loading'),
                   ),
                 field(name, tr(context, 'productName')),
-                if (widget.product == null &&
-                    _policy.enforced &&
-                    _policy.stockMode == StockMode.partial)
-                  SwitchListTile(
-                    title: Text(tr(context, 'm53TrackThisProduct')),
-                    subtitle: Text(tr(context, 'm53StockHelp')),
-                    value: _trackStock,
-                    onChanged: busy || _policyLoading
-                        ? null
-                        : (value) => setState(() => _trackStock = value),
+                Padding(
+                  key: _anchor(price),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: MoneyField(
+                    controller: price,
+                    focusNode: retailFocus,
+                    label: tr(context, 'sellingPrice'),
+                    helperText: tr(context, 'm56RequiredField'),
+                    enabled: !busy,
+                    errorText:
+                        _fieldError(price) ??
+                        (priceErrors.contains('m52PurchaseAboveRetail') &&
+                                widget.product?.stockTracked == true
+                            ? tr(context, 'm52PurchaseAboveRetail')
+                            : null),
                   ),
-                if (widget.product == null && untracked)
-                  Text(tr(context, 'm52UntrackedNote')),
-                ExpansionTile(
-                  key: const ValueKey('product-attributes'),
-                  controller: _attributesTile,
-                  initiallyExpanded: _attributesExpanded,
-                  onExpansionChanged: (v) => _attributesExpanded = v,
-                  title: Text(tr(context, 'm51Attributes')),
-                  children: [
-                    _tracked(
-                      size,
-                      ManagedTextField(
-                        controller: size,
-                        key: const ValueKey('product-size-input'),
-                        inputFormatters: [SizeInputFormatter(_sizeLanguage!)],
-                        enabled: !busy,
-                        focusNode: _focus(size),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'm51Size'),
-                          helperText: tr(context, 'm51SizeHelp'),
-                          errorText: _fieldError(size),
-                        ),
-                      ),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: sizeUnit,
-                      isExpanded: true,
-                      itemHeight: null,
-                      key: const ValueKey('product-size-unit'),
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm51Unit'),
-                      ),
-                      items: [
-                        DropdownMenuItem<String>(
-                          value: null,
+                ),
+                Material(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  borderRadius: const BorderRadius.all(Radius.circular(15)),
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      key: const ValueKey('product-initial-stock'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
                           child: Text(
-                            tr(context, 'm51NoUnit'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            tr(context, 'm56StockAndCost'),
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
-                        for (final unit in ProductAttributes.units)
-                          DropdownMenuItem(
-                            value: unit,
-                            child: Text(
-                              unit == 'l'
-                                  ? tr(context, 'm51Liter')
-                                  : unit == 'ons'
-                                  ? tr(context, 'm53Ons')
-                                  : unit,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                        if (_policy.cost &&
+                            (widget.product == null || untracked))
+                          Padding(
+                            key: _anchor(cost),
+                            padding: const EdgeInsets.only(top: 10, bottom: 6),
+                            child: MoneyField(
+                              controller: cost,
+                              label: tr(
+                                context,
+                                untracked
+                                    ? 'm52ReferenceCost'
+                                    : stockInput.unit == StockInputUnit.pack
+                                    ? 'm31PurchasePerPack'
+                                    : 'purchasePricePerUnit',
+                              ),
+                              enabled: !busy,
+                              focusNode: costFocus,
+                              helperText: tr(
+                                context,
+                                untracked ||
+                                        _form.requirePurchaseCost ||
+                                        (int.tryParse(
+                                                  stockInput.quantity.text,
+                                                ) ??
+                                                0) >
+                                            0
+                                    ? 'm56RequiredField'
+                                    : 'm56Optional',
+                              ),
+                              errorText:
+                                  _fieldError(cost) ??
+                                  (priceErrors.contains(
+                                        'm52PurchaseAboveRetail',
+                                      )
+                                      ? tr(context, 'm52PurchaseAboveRetail')
+                                      : null),
                             ),
                           ),
+                        if (widget.product == null)
+                          CheckboxListTile(
+                            title: Text(tr(context, 'm53TrackThisProduct')),
+                            contentPadding: EdgeInsets.zero,
+                            subtitle: Text(tr(context, 'm53StockHelp')),
+                            value: !untracked,
+                            onChanged:
+                                busy ||
+                                    _policyLoading ||
+                                    (_policy.enforced &&
+                                        _policy.stockMode != StockMode.partial)
+                                ? null
+                                : (value) => setState(
+                                    () => _trackStock = value ?? !untracked,
+                                  ),
+                          ),
+                        if (widget.product == null && untracked)
+                          Text(tr(context, 'm52UntrackedNote')),
+                        if (widget.product case final current?) ...[
+                          if (current.stockTracked) ...[
+                            ListTile(
+                              title: Text(tr(context, 'm56Physical')),
+                              subtitle: Text(
+                                '${current.quantity} ${current.baseUnit}',
+                              ),
+                            ),
+                            ListTile(
+                              title: Text(
+                                AppLocalizations.of(context)!.averageCostAmount(
+                                  operationalMoneyCostLabel(
+                                    context,
+                                    current.quantity == 0 ||
+                                            current.valueMicros == null
+                                        ? null
+                                        : averageCost(
+                                            current.quantity,
+                                            current.valueMicros!,
+                                          ),
+                                    currency: CurrencyPolicy.forCode(
+                                      current.row['currency_code'] as String,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (widget.canOpenReceiving && !current.isDeleted)
+                              OutlinedButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => Navigator.maybePop(
+                                        context,
+                                        ProductFormAction.receive,
+                                      ),
+                                child: Text(tr(context, 'receiveStock')),
+                              ),
+                          ] else
+                            ListTile(title: Text(tr(context, 'm52Untracked'))),
+                        ],
+                        if (widget.product == null && !untracked)
+                          StockInputFields(
+                            key: _anchor(stockInput.quantity),
+                            quantityFocus: _focus(stockInput.quantity),
+                            quantityFirst: true,
+                            showQuantityHelp: false,
+                            quantityHelper: tr(
+                              context,
+                              _form.requireInitialStock
+                                  ? 'm56RequiredField'
+                                  : 'm56Optional',
+                            ),
+                            controller: stockInput,
+                            enabled: !busy && !widget.forReceiptDraft,
+                            quantityLabel: tr(context, 'initialQuantity'),
+                            errorText:
+                                _fieldError(stockInput.quantity) ??
+                                (initialError == null
+                                    ? null
+                                    : message(context, initialError!)),
+                            onUnitChanged: () => setState(() {
+                              if (stockInput.unit == StockInputUnit.pack) {
+                                if (stockInput.size.text.isEmpty) {
+                                  stockInput.size.text = packSize.text;
+                                }
+                                stockInput.packLabel =
+                                    packLabel.text.trim().isEmpty
+                                    ? 'box'
+                                    : packLabel.text.trim();
+                              }
+                            }),
+                          ),
+                        if (widget.forReceiptDraft)
+                          Text(tr(context, 'm53ReceiptNewProductZero')),
+                        if (widget.product == null && untracked)
+                          InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: tr(context, 'initialQuantity'),
+                              enabled: false,
+                            ),
+                            child: const Text('—'),
+                          ),
                       ],
-                      onChanged: busy
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    tr(context, 'm56AdditionalDetails'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                ExpansionTile(
+                  key: const ValueKey('product-placement'),
+                  controller: _placementTile,
+                  initiallyExpanded: _placementExpanded,
+                  onExpansionChanged: (value) => _placementExpanded = value,
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm56Placement')),
+                  children: [
+                    field(sku, tr(context, 'storeCodeAutomaticIfEmpty')),
+                    if (_policy.barcode)
+                      field(barcode, tr(context, 'barcodeOptional')),
+                    OutlinedButton(
+                      onPressed: busy
                           ? null
-                          : (value) => setState(() => sizeUnit = value),
+                          : () => setState(
+                              () => sku.text =
+                                  'BRG-${const IdGenerator().next().value.toUpperCase()}',
+                            ),
+                      child: Text(tr(context, 'generateCode')),
+                    ),
+                    RelationField(
+                      kind: MasterKind.category,
+                      value: category,
+                      enabled: !busy,
+                      onChanged: (value) => setState(() => category = value),
+                    ),
+                    field(
+                      aliases,
+                      tr(context, 'searchAliasesSeparatedByCommas'),
                     ),
                     _tracked(
                       shelf,
@@ -1056,6 +1260,89 @@ class _ProductFormState extends State<ProductForm> {
                       ),
                       Text(tr(context, 'm53MasterSupplierHelp')),
                     ],
+                  ],
+                ),
+                ExpansionTile(
+                  key: const ValueKey('product-attributes'),
+                  controller: _attributesTile,
+                  initiallyExpanded: _attributesExpanded,
+                  onExpansionChanged: (v) => _attributesExpanded = v,
+                  title: Text(tr(context, 'm56SizePackaging')),
+                  tilePadding: EdgeInsets.zero,
+                  children: [
+                    _tracked(
+                      size,
+                      ManagedTextField(
+                        controller: size,
+                        key: const ValueKey('product-size-input'),
+                        inputFormatters: [SizeInputFormatter(_sizeLanguage!)],
+                        enabled: !busy,
+                        focusNode: _focus(size),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          label: Text(tr(context, 'm51Size'), maxLines: 2),
+                          helperText: tr(context, 'm51SizeHelp'),
+                          errorText: _fieldError(size),
+                        ),
+                      ),
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: sizeUnit,
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: const ValueKey('product-size-unit'),
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm51Unit'),
+                      ),
+                      items: [
+                        DropdownMenuItem<String>(
+                          value: null,
+                          child: Text(
+                            tr(context, 'm51NoUnit'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        for (final unit in ProductAttributes.units)
+                          DropdownMenuItem(
+                            value: unit,
+                            child: Text(
+                              unit == 'l'
+                                  ? tr(context, 'm51Liter')
+                                  : unit == 'ons'
+                                  ? tr(context, 'm53Ons')
+                                  : unit,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) => setState(() => sizeUnit = value),
+                    ),
+                    if (_policy.packaging) ...[
+                      const SizedBox(height: 16),
+                      field(packLabel, tr(context, 'm31PackLabel')),
+                      field(packSize, tr(context, 'm31PackSize'), number: true),
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(tr(context, 'm31PackConfigHelp')),
+                      ),
+                    ],
+                    Text(tr(context, 'm51AttributesHelp')),
+                  ],
+                ),
+                ExpansionTile(
+                  key: const ValueKey('product-notes'),
+                  controller: _notesTile,
+                  initiallyExpanded: _notesExpanded,
+                  onExpansionChanged: (value) => _notesExpanded = value,
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm51Note')),
+                  children: [
                     _tracked(
                       note,
                       ManagedTextField(
@@ -1070,7 +1357,6 @@ class _ProductFormState extends State<ProductForm> {
                         ),
                       ),
                     ),
-                    Text(tr(context, 'm51AttributesHelp')),
                   ],
                 ),
                 if (_policy.warranty)
@@ -1079,25 +1365,10 @@ class _ProductFormState extends State<ProductForm> {
                     tr(context, 'm54WarrantyMonths'),
                     number: true,
                   ),
-                Padding(
-                  key: _anchor(price),
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: MoneyField(
-                    controller: price,
-                    focusNode: retailFocus,
-                    label: tr(context, 'sellingPrice'),
-                    enabled: !busy,
-                    errorText:
-                        _fieldError(price) ??
-                        (priceErrors.contains('m52PurchaseAboveRetail') &&
-                                widget.product?.stockTracked == true
-                            ? tr(context, 'm52PurchaseAboveRetail')
-                            : null),
-                  ),
-                ),
                 if (_policy.wholesale || wholesale.text.isNotEmpty)
                   ExpansionTile(
                     controller: _wholesaleTile,
+                    tilePadding: EdgeInsets.zero,
                     key: ValueKey(
                       'wholesale-${error == 'm52WholesaleAboveRetail'}',
                     ),
@@ -1113,6 +1384,7 @@ class _ProductFormState extends State<ProductForm> {
                         wholesale,
                         MoneyField(
                           controller: wholesale,
+                          wrapLabel: true,
                           label: tr(context, 'm31WholesalePrice'),
                           enabled: !busy,
                           focusNode: wholesaleFocus,
@@ -1129,139 +1401,26 @@ class _ProductFormState extends State<ProductForm> {
                       ),
                     ],
                   ),
-                if (_policy.packaging)
-                  ExpansionTile(
-                    controller: _packTile,
-                    key: const ValueKey('product-pack'),
-                    initiallyExpanded: _packExpanded,
-                    onExpansionChanged: (v) => _packExpanded = v,
-                    title: Text(tr(context, 'm31PackOptional')),
-                    children: [
-                      field(packLabel, tr(context, 'm31PackLabel')),
-                      field(packSize, tr(context, 'm31PackSize'), number: true),
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(tr(context, 'm31PackConfigHelp')),
-                      ),
-                    ],
-                  ),
-                if (widget.product == null || untracked)
-                  ExpansionTile(
-                    controller: _initialTile,
-                    key: const ValueKey('product-initial-stock'),
-                    initiallyExpanded:
-                        _initialExpanded ||
-                        untracked ||
-                        error == 'm52PurchaseAboveRetail',
-                    onExpansionChanged: (v) => _initialExpanded = v,
-                    title: Text(
-                      tr(
-                        context,
-                        _policy.cost
-                            ? 'initialStockAndPurchasePrice'
-                            : 'initialStock',
-                      ),
-                    ),
-                    children: [
-                      if (widget.product == null &&
-                          (!untracked || !_policy.enforced))
-                        StockInputFields(
-                          key: _anchor(stockInput.quantity),
-                          quantityFocus: _focus(stockInput.quantity),
-                          controller: stockInput,
-                          enabled: !busy && !widget.forReceiptDraft,
-                          quantityLabel: tr(context, 'initialQuantity'),
-                          errorText:
-                              _fieldError(stockInput.quantity) ??
-                              (initialError == null
-                                  ? null
-                                  : message(context, initialError!)),
-                          onUnitChanged: () => setState(() {
-                            if (stockInput.unit == StockInputUnit.pack) {
-                              if (stockInput.size.text.isEmpty) {
-                                stockInput.size.text = packSize.text;
-                              }
-                              stockInput.packLabel =
-                                  packLabel.text.trim().isEmpty
-                                  ? 'box'
-                                  : packLabel.text.trim();
-                            }
-                          }),
-                        ),
-                      if (widget.forReceiptDraft)
-                        Text(tr(context, 'm53ReceiptNewProductZero')),
-                      if (_policy.cost)
-                        Padding(
-                          key: _anchor(cost),
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: MoneyField(
-                            controller: cost,
-                            label: tr(
-                              context,
-                              untracked
-                                  ? 'm52ReferenceCost'
-                                  : stockInput.unit == StockInputUnit.pack
-                                  ? 'm31PurchasePerPack'
-                                  : 'purchasePricePerUnit',
-                            ),
-                            enabled: !busy,
-                            focusNode: costFocus,
-                            errorText:
-                                _fieldError(cost) ??
-                                (priceErrors.contains('m52PurchaseAboveRetail')
-                                    ? tr(context, 'm52PurchaseAboveRetail')
-                                    : null),
-                          ),
-                        ),
-                      if (_policy.expiry &&
-                          (widget.product == null || untracked))
-                        _tracked(
-                          expiry,
-                          Focus(
-                            focusNode: _focus(expiry),
-                            child: ExpiryDateField(
-                              controller: expiry,
-                              enabled: !busy,
-                              errorText: _fieldError(expiry),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ExpansionTile(
-                  title: Text(tr(context, 'codeBarcodeAndCategory')),
-                  children: [
-                    field(sku, tr(context, 'storeCodeAutomaticIfEmpty')),
-                    if (_policy.barcode)
-                      field(barcode, tr(context, 'barcodeOptional')),
-                    OutlinedButton(
-                      onPressed: busy
-                          ? null
-                          : () => setState(
-                              () => sku.text =
-                                  'BRG-${const IdGenerator().next().value.toUpperCase()}',
-                            ),
-                      child: Text(tr(context, 'generateCode')),
-                    ),
-                    RelationField(
-                      kind: MasterKind.category,
-                      value: category,
-                      enabled: !busy,
-                      onChanged: (value) => setState(() => category = value),
-                    ),
-                    field(
-                      aliases,
-                      tr(context, 'searchAliasesSeparatedByCommas'),
-                    ),
-                  ],
-                ),
                 ExpansionTile(
                   controller: _warningsTile,
+                  tilePadding: EdgeInsets.zero,
                   key: const ValueKey('product-warnings'),
                   initiallyExpanded: _warningsExpanded,
                   onExpansionChanged: (v) => _warningsExpanded = v,
                   title: Text(tr(context, 'stockAndExpiryWarnings')),
                   children: [
+                    if (_policy.expiry && (widget.product == null || untracked))
+                      _tracked(
+                        expiry,
+                        Focus(
+                          focusNode: _focus(expiry),
+                          child: ExpiryDateField(
+                            controller: expiry,
+                            enabled: !busy,
+                            errorText: _fieldError(expiry),
+                          ),
+                        ),
+                      ),
                     field(minimum, tr(context, 'minimumStock'), number: true),
                     SwitchListTile(
                       title: Text(tr(context, 'lowStockWarning')),
@@ -1284,13 +1443,19 @@ class _ProductFormState extends State<ProductForm> {
                     ),
                   ],
                 ),
-                if (error != null) Text(message(context, error!)),
-                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+          bottomNavigationBar: BottomActionBar(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (error != null)
+                  BottomActionMessage(message(context, error!)),
                 FilledButton(
                   onPressed: busy || _policyLoading ? null : save,
-                  child: Text(
-                    busy ? tr(context, 'saving') : tr(context, 'saveProduct'),
-                  ),
+                  child: Text(tr(context, busy ? 'saving' : 'saveProduct')),
                 ),
               ],
             ),

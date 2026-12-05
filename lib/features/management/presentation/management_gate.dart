@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
@@ -5,6 +6,7 @@ import 'dart:async';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:provider/provider.dart';
 import 'management_session_provider.dart';
+import '../../../core/presentation/screen_privacy.dart';
 import 'pin_screen.dart';
 import '../../settings/presentation/language_button.dart';
 import '../domain/management_role.dart';
@@ -46,11 +48,12 @@ class _ManagementGateState extends State<ManagementGate> {
 
   late final String _privacyId = identityHashCode(this).toString();
   Future<void> _privacy(bool active) async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       await const KasirPlatform().channelCall('protectedScreen', {
         'id': _privacyId,
         'active': active,
+        'scope': 'browsing',
       });
     } catch (_) {
       /* Lifecycle redaction remains enforced if no native window exists. */
@@ -74,78 +77,88 @@ class _ManagementGateState extends State<ManagementGate> {
 
   @override
   Widget build(BuildContext context) =>
-      Selector<ManagementSessionProvider, bool>(
-        selector: (_, state) =>
-            state.unlocked &&
-            (widget.capability.permitsWarehouse ||
-                state.service.role == ManagementRole.owner),
-        builder: (context, unlocked, _) {
+      Selector<ManagementSessionProvider, (bool, bool)>(
+        selector: (_, state) => (
+          state.unlocked &&
+              (widget.capability.permitsWarehouse ||
+                  state.service.role == ManagementRole.owner),
+          state.obscured,
+        ),
+        builder: (context, status, _) {
+          final (unlocked, obscured) = status;
           if (unlocked) _opened = true;
-          return PopScope(
-            canPop: unlocked,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && !unlocked) requestManagementExit(context);
-            },
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (_opened)
-                  Offstage(
-                    offstage: !unlocked,
-                    child: TickerMode(
-                      enabled: unlocked,
-                      child: ExcludeSemantics(
-                        excluding: !unlocked,
-                        child: ExcludeFocus(
+          return ScreenPrivacy(
+            sensitive: !unlocked,
+            child: PopScope(
+              canPop: unlocked,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop && !unlocked && !obscured) {
+                  requestManagementExit(context);
+                }
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (_opened)
+                    Offstage(
+                      offstage: !unlocked,
+                      child: TickerMode(
+                        enabled: unlocked,
+                        child: ExcludeSemantics(
                           excluding: !unlocked,
-                          child: AbsorbPointer(
-                            absorbing: !unlocked,
-                            child: Listener(
-                              onPointerDown: (_) => context
-                                  .read<ManagementSessionProvider>()
-                                  .activity(),
-                              child: Focus(
-                                onKeyEvent: (_, _) {
-                                  context
-                                      .read<ManagementSessionProvider>()
-                                      .activity();
-                                  return KeyEventResult.ignored;
-                                },
-                                child: widget.child,
+                          child: ExcludeFocus(
+                            excluding: !unlocked,
+                            child: AbsorbPointer(
+                              absorbing: !unlocked,
+                              child: Listener(
+                                onPointerDown: (_) => context
+                                    .read<ManagementSessionProvider>()
+                                    .activity(),
+                                child: Focus(
+                                  onKeyEvent: (_, _) {
+                                    context
+                                        .read<ManagementSessionProvider>()
+                                        .activity();
+                                    return KeyEventResult.ignored;
+                                  },
+                                  child: widget.child,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                if (!unlocked)
-                  Scaffold(
-                    key: const ValueKey('management-locked'),
-                    appBar: AppBar(
-                      actions: const [LanguageButton()],
-                      title: Text(tr(context, 'managementLocked')),
-                    ),
-                    body: Center(
-                      child: FilledButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<bool>(
-                            builder: (_) => PinScreen(
-                              role: widget.capability.permitsWarehouse
-                                  ? context
-                                        .read<ManagementSessionProvider>()
-                                        .service
-                                        .lastRole
-                                  : ManagementRole.owner,
+                  if (obscured)
+                    ColoredBox(color: Theme.of(context).colorScheme.surface)
+                  else if (!unlocked)
+                    Scaffold(
+                      key: const ValueKey('management-locked'),
+                      appBar: AppBar(
+                        actions: const [LanguageButton()],
+                        title: Text(tr(context, 'managementLocked')),
+                      ),
+                      body: Center(
+                        child: FilledButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute<bool>(
+                              builder: (_) => PinScreen(
+                                role: widget.capability.permitsWarehouse
+                                    ? context
+                                          .read<ManagementSessionProvider>()
+                                          .service
+                                          .lastRole
+                                    : ManagementRole.owner,
+                              ),
                             ),
                           ),
+                          child: Text(tr(context, 'enterPinAgain')),
                         ),
-                        child: Text(tr(context, 'enterPinAgain')),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           );
         },

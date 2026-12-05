@@ -4,6 +4,7 @@ import '../../features/catalog/domain/product.dart';
 import '../../features/catalog/domain/product_repository.dart';
 import '../database/database_coordinator.dart';
 import 'keyset_queries.dart';
+import 'product_selection_queries.dart';
 
 /// SQL persistence is outside UI/state. No writes/CRUD are exposed in M1.
 final class SqliteProductRepository implements ProductRepository {
@@ -16,9 +17,10 @@ final class SqliteProductRepository implements ProductRepository {
     int pageSize = 50,
   }) async {
     final query = catalogQuery(filter, after, pageSize);
-    final rows = await _database.read(
-      (db) => db.rawQuery(query.sql, query.arguments),
-    );
+    final rows = await _database.read((db) async {
+      await validateSelectionOn(db, filter.selection, _database.schemaVersion);
+      return db.rawQuery(query.sql, query.arguments);
+    });
     final products = rows
         .take(pageSize)
         .map(

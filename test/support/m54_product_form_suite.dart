@@ -162,7 +162,7 @@ void m54ProductFormSuite(DatabaseFactory factory) {
           await tester.enterText(price, '10000');
           FocusManager.instance.primaryFocus?.unfocus();
           await tester.pump();
-          final attributes = find.text(tr(context, 'm51Attributes'));
+          final attributes = find.text(tr(context, 'm56Placement'));
           await reveal(attributes);
           final tile = find.ancestor(
             of: attributes,

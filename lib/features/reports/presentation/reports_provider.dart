@@ -18,12 +18,19 @@ final class ReportsProvider extends ChangeNotifier {
       if (filter != null &&
           service.access.isUnlocked &&
           service.access.role == ManagementRole.owner) {
-        unawaited(refresh());
+        _commitRefresh?.cancel();
+        _commitRefresh = Timer(const Duration(milliseconds: 180), () {
+          if (service.access.isUnlocked &&
+              service.access.role == ManagementRole.owner) {
+            unawaited(refresh());
+          }
+        });
       }
     });
   }
   final ReportsService service;
   late final StreamSubscription<int> _commits;
+  Timer? _commitRefresh;
   PagedController<ReportEntry, ReportCursor, ReportFilter>? pager;
   ReportFilter? filter;
   ReportSummary? summary;
@@ -168,8 +175,15 @@ final class ReportsProvider extends ChangeNotifier {
       section: filter!.section,
     ),
   );
-  Future<void> section(ReportSection value) =>
-      change(filter!.withSection(value));
+  Future<void> section(ReportSection value) async {
+    final current = filter;
+    if (_disposed || current == null || current.section == value) return;
+    final next = current.withSection(value);
+    filter = next;
+    // Sales and payment ledgers share the same period summary and profit trend.
+    await pager?.reset(next);
+  }
+
   Future<void> check() async {
     if (checking || _disposed) return;
     checking = true;
@@ -190,6 +204,7 @@ final class ReportsProvider extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _generation++;
+    _commitRefresh?.cancel();
     unawaited(_commits.cancel());
     pager?.dispose();
     super.dispose();

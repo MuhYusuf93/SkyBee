@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
-import 'app/kasir_app.dart';
+import 'app/start_android.dart'
+    if (dart.library.js_interop) 'web/start_web.dart'
+    as app;
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const KasirApp());
-}
+void main() => app.start();

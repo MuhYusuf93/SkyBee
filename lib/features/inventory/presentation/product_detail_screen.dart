@@ -267,24 +267,30 @@ class _DetailBody extends StatelessWidget {
                   child: Text(tr(context, 'tryAgain')),
                 ),
               if (product != null) ...[
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.qr_code),
-                  label: Text(tr(context, 'm53Labels')),
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => ProductLabelScreen(product: product.id),
+                if (product.stockTracked)
+                  Card(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    child: ListTile(
+                      title: Text(tr(context, 'm56Saleable')),
+                      subtitle: Text(
+                        '${product.saleable} ${product.baseUnit}',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
                     ),
                   ),
-                ),
                 ProductAttributesView(
                   attributes: product.attributes,
                   currency: CurrencyPolicy.forCode(
                     product.row['currency_code'] as String,
                   ),
                 ),
+                if (product.packLabel != null && product.packSize != null)
+                  Text(
+                    '${tr(context, 'm31PackLabel')}: ${product.packLabel} · ${product.packSize} ${product.baseUnit}',
+                  ),
                 Text(
                   AppLocalizations.of(context)!.sellingPriceAmount(
-                    moneyLabel(
+                    operationalMoneyLabel(
                       context,
                       product.priceMinor,
                       currency: CurrencyPolicy.forCode(
@@ -300,7 +306,7 @@ class _DetailBody extends StatelessWidget {
                 ),
                 if (product.wholesaleMinor != null)
                   Text(
-                    '${tr(context, 'm31WholesalePrice')}: ${moneyLabel(context, product.wholesaleMinor!)}',
+                    '${tr(context, 'm31WholesalePrice')}: ${operationalMoneyLabel(context, product.wholesaleMinor!)}',
                   ),
                 for (final warning in wholesaleWarnings(
                   Money.fromStoredMinor(
@@ -327,12 +333,16 @@ class _DetailBody extends StatelessWidget {
                       product.expired,
                     ),
                   ),
+                if (product.held > 0)
+                  Text(
+                    '${tr(context, 'm56Held')}: ${product.held} ${product.baseUnit}',
+                  ),
                 if (product.undated > 0)
                   Text(tr(context, 'someStockHasNoRecordedExpiryDate')),
                 if (product.stockTracked)
                   Text(
                     AppLocalizations.of(context)!.averageCostAmount(
-                      moneyCostLabel(
+                      operationalMoneyCostLabel(
                         context,
                         product.valueMicros == null
                             ? null
@@ -349,7 +359,7 @@ class _DetailBody extends StatelessWidget {
                 if (!product.stockTracked) ...[
                   Text('${tr(context, 'm4InventoryValue')}: —'),
                   Text(
-                    '${tr(context, 'm52ReferenceCost')}: ${moneyCostLabel(context, product.referenceCostMicros, currency: CurrencyPolicy.forCode(product.row['currency_code'] as String))}',
+                    '${tr(context, 'm52ReferenceCost')}: ${operationalMoneyCostLabel(context, product.referenceCostMicros, currency: CurrencyPolicy.forCode(product.row['currency_code'] as String))}',
                   ),
                   if (product.row['reference_expiry_date'] != null)
                     Text(
@@ -369,44 +379,11 @@ class _DetailBody extends StatelessWidget {
                   runSpacing: 12,
                   children: [
                     if (!product.isDeleted) ...[
-                      OutlinedButton(
-                        onPressed: state.busy
-                            ? null
-                            : () => _tracking(context, state),
-                        child: Text(tr(context, 'm52TrackingChange')),
-                      ),
-                      if (product.stockTracked && product.quantity > 0)
-                        OutlinedButton(
-                          onPressed: state.busy
-                              ? null
-                              : () async {
-                                  await Navigator.push<bool>(
-                                    context,
-                                    MaterialPageRoute<bool>(
-                                      builder: (_) =>
-                                          ValuationReconciliationScreen(
-                                            product: product,
-                                          ),
-                                    ),
-                                  );
-                                  await state.load();
-                                },
-                          child: Text(tr(context, 'm53ReconcileValuation')),
-                        ),
                       FilledButton(
                         onPressed: state.busy || !product.stockTracked
                             ? null
                             : () => _operation(context, state, 'receive'),
                         child: Text(tr(context, 'receiveStock')),
-                      ),
-                      OutlinedButton(
-                        onPressed: state.busy || !product.stockTracked
-                            ? null
-                            : () async {
-                                await openProductStocktake(context, product.id);
-                                await state.load();
-                              },
-                        child: Text(tr(context, 'stockCount')),
                       ),
                       OutlinedButton(
                         onPressed: state.busy
@@ -415,10 +392,16 @@ class _DetailBody extends StatelessWidget {
                                 final result = await Navigator.push<Object>(
                                   context,
                                   MaterialPageRoute<Object>(
-                                    builder: (_) =>
-                                        ProductForm(product: product),
+                                    builder: (_) => ProductForm(
+                                      product: product,
+                                      canOpenReceiving: true,
+                                    ),
                                   ),
                                 );
+                                if (result == ProductFormAction.receive &&
+                                    context.mounted) {
+                                  await _operation(context, state, 'receive');
+                                }
                                 await state.load();
                                 if (result is UndoToken && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -451,6 +434,48 @@ class _DetailBody extends StatelessWidget {
                                 }
                               },
                         child: Text(tr(context, 'editProduct')),
+                      ),
+                    ],
+                  ],
+                ),
+                if (!product.stockTracked && !product.isDeleted)
+                  Text(tr(context, 'm52UntrackedNote')),
+                ExpansionTile(
+                  title: Text(tr(context, 'm56StockActions')),
+                  children: [
+                    if (!product.isDeleted) ...[
+                      OutlinedButton(
+                        onPressed: state.busy
+                            ? null
+                            : () => _tracking(context, state),
+                        child: Text(tr(context, 'm52TrackingChange')),
+                      ),
+                      if (product.stockTracked && product.quantity > 0)
+                        OutlinedButton(
+                          onPressed: state.busy
+                              ? null
+                              : () async {
+                                  await Navigator.push<bool>(
+                                    context,
+                                    MaterialPageRoute<bool>(
+                                      builder: (_) =>
+                                          ValuationReconciliationScreen(
+                                            product: product,
+                                          ),
+                                    ),
+                                  );
+                                  await state.load();
+                                },
+                          child: Text(tr(context, 'm53ReconcileValuation')),
+                        ),
+                      OutlinedButton(
+                        onPressed: state.busy || !product.stockTracked
+                            ? null
+                            : () async {
+                                await openProductStocktake(context, product.id);
+                                await state.load();
+                              },
+                        child: Text(tr(context, 'stockCount')),
                       ),
                       if (state.receipt != null)
                         OutlinedButton(
@@ -555,27 +580,42 @@ class _DetailBody extends StatelessWidget {
                 if (hasStockToArchive)
                   Text(tr(context, 'stockRemainsHandleBeforeArchive')),
                 const SizedBox(height: 24),
+                ExpansionTile(
+                  title: Text(tr(context, 'm56HistoryActions')),
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.qr_code),
+                      label: Text(tr(context, 'm53Labels')),
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProductLabelScreen(product: product.id),
+                        ),
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              PurchaseHistoryScreen(productId: state.id),
+                        ),
+                      ),
+                      child: Text(tr(context, 'm54PurchaseHistory')),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              InventoryHistoryScreen(productId: state.id),
+                        ),
+                      ),
+                      child: Text(tr(context, 'stockAndPriceHistory')),
+                    ),
+                  ],
+                ),
                 Text(tr(context, 'stockByReceipt')),
-                OutlinedButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          PurchaseHistoryScreen(productId: state.id),
-                    ),
-                  ),
-                  child: Text(tr(context, 'm54PurchaseHistory')),
-                ),
-                OutlinedButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          InventoryHistoryScreen(productId: state.id),
-                    ),
-                  ),
-                  child: Text(tr(context, 'stockAndPriceHistory')),
-                ),
                 for (final batch in state.batchPage?.items ?? <StockBatch>[])
                   ListTile(
                     contentPadding: EdgeInsets.zero,

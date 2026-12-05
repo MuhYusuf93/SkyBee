@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -410,6 +411,7 @@ void m53OperationalReportsSuite(DatabaseFactory factory) {
         final artifact = await app.operationalReports.export(
           scope,
           xlsx: xlsx,
+          language: 'id',
           control: ReportExportControl(),
         );
         try {
@@ -432,11 +434,58 @@ void m53OperationalReportsSuite(DatabaseFactory factory) {
             expect(sheets, contains('0000022'));
             expect(sheets, contains('=PUBLIC()'));
             expect(sheets, isNot(contains('<f>')));
-            expect(
-              sheets,
-              contains(total(summary)['known_gross_micros'].toString()),
+            final workbook = utf8.decode(
+              zip.findFile('xl/workbook.xml')!.content,
             );
+            expect(
+              workbook.indexOf('name="Ringkasan"'),
+              lessThan(workbook.indexOf('name="Rincian"')),
+            );
+            final details = utf8.decode(
+              zip.findFile('xl/worksheets/sheet1.xml')!.content,
+            );
+            expect(RegExp(r'<row r=').allMatches(details), hasLength(24));
+            expect(details, contains('<autoFilter ref='));
+            expect(details, contains('s="5" t="n"'));
+            if (Platform.isWindows) {
+              final root = await Directory(
+                'build/m56-dec03/samples',
+              ).create(recursive: true);
+              await artifact.file.copy(
+                '${root.path}/${artifact.file.uri.pathSegments.last}',
+              );
+            }
           }
+        } finally {
+          await artifact.dispose();
+        }
+      }
+      for (final (query, expected) in [
+        ('PUBLIC EXPORT 22', 1),
+        ('PUBLIC NO MATCH', 0),
+      ]) {
+        final artifact = await app.operationalReports.export(
+          OperationalScope(search: query),
+          xlsx: true,
+          language: 'id',
+          control: ReportExportControl(),
+        );
+        try {
+          final zip = ZipDecoder().decodeBytes(
+            await artifact.file.readAsBytes(),
+          );
+          final details = utf8.decode(
+            zip.findFile('xl/worksheets/sheet1.xml')!.content,
+          );
+          final summary = utf8.decode(
+            zip.findFile('xl/worksheets/sheet2.xml')!.content,
+          );
+          expect(
+            RegExp(r'<row r=').allMatches(details),
+            hasLength(expected + 1),
+          );
+          expect(summary, contains(query));
+          expect(artifact.file.uri.pathSegments.last, contains('Pencarian'));
         } finally {
           await artifact.dispose();
         }

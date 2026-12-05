@@ -693,3 +693,36 @@ readback awake dan 1.264 hash dibandingkan terhadap snapshot awal run yang
 sama. Run kedua menutup 21 kasus dan audit. Runner kini menulis status
 terminal dalam `finally` terdalam serta tetap mempropagasikan kegagalan
 restore. Simpan log awal dan bukti susulan secara terpisah.
+
+
+### Pengujian LAN M5.5
+
+Tes kontrak TLS loopback perlu menonaktifkan stub HTTP yang dipasang binding
+widget hanya pada entrypoint uji. Putus sebelum commit dan hilangnya respons
+sesudah commit memiliki hasil yang berbeda. Pisahkan keduanya dan baca ulang
+jurnal setelah restart. Audit hash sebelum/sesudah diambil tanpa menghentikan
+paket biasa maupun eksplorasi.
+
+Uji migrasi penuh harus membedakan fakta bisnis dari counter invalidasi.
+Skema 51 menaikkan revisi katalog dan penjualan tepat satu kali. Kegagalan
+asersi lama terbukti juga pada baseline `e57aa7b`. Pembanding sekarang
+mengharapkan perubahan terarah tersebut dan memeriksa ulang kolom lama lain.
+
+Host LAN yang hanya hidup pada Activity dapat berhenti melayani saat layar
+terkunci walaupun proses masih ada. Pengujian dengan USB dapat menyembunyikan
+masalah tersebut. Catat Home/foreground, status pengisian, kabel USB dan WAN
+secara terpisah. Tes ulang satu menit tanpa USB membuktikan interval itu saja,
+bukan deep doze atau satu sif. Foreground service dan CPU lease harus dilepas
+saat stop dan tidak boleh menghidupkan kembali otoritas setelah proses mati.
+
+Tes native aktivasi foreground service perlu merender Activity yang terlihat
+serta memeriksa focus sebelum memanggil jalur produksi. Jangan melemahkan guard
+foreground untuk meluluskan harness headless. Pisahkan tes lifetime asli dari
+kontrak TLS loopback yang menggunakan dependency lifetime fixture.
+
+Pada Gudang LAN, dialog konfirmasi posting berbeda dari tinjau revisi baris.
+Pesan `Barang berubah. Muat ulang terlebih dahulu.` merupakan penolakan final
+untuk operasi lama; draft tetap disimpan. Tinjau data terkini melalui baris
+draft, simpan ulang, lalu konfirmasikan. Audit harus menghitung penolakan dan
+receipt berhasil secara terpisah serta memeriksa snapshot penjualan yang
+terjadi di antaranya.

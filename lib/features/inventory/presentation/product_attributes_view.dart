@@ -9,9 +9,11 @@ class ProductAttributesView extends StatelessWidget {
     super.key,
     required this.attributes,
     this.currency,
+    this.showShelf = true,
   });
   final ProductAttributes attributes;
   final CurrencyPolicy? currency;
+  final bool showShelf;
   @override
   Widget build(BuildContext context) {
     final a = attributes;
@@ -27,7 +29,7 @@ class ProductAttributesView extends StatelessWidget {
       children: [
         if (a.sizeMilli != null)
           Text('${tr(context, 'm51Size')}: ${a.sizeText(language)} $unit'),
-        if (a.shelf != null) Text('${tr(context, 'm51Shelf')}: ${a.shelf}'),
+        if (showShelf && a.shelf != null) Text('${tr(context, 'm51Shelf')}: ${a.shelf}'),
         if (a.note != null)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,

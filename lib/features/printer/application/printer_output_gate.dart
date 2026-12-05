@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:kasir_platform/kasir_platform.dart';
@@ -13,7 +14,7 @@ abstract interface class PrinterOutputLease {
   Future<void> release();
 }
 
-PrinterOutputGate defaultPrinterOutputGate() => Platform.isAndroid
+PrinterOutputGate defaultPrinterOutputGate() => !kIsWeb && Platform.isAndroid
     ? const AndroidPrinterOutputGate()
     : const ProcessPrinterOutputGate();
 

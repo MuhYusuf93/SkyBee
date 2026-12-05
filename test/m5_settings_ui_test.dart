@@ -20,6 +20,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/features/backup/application/drive_authorization.dart';
 import 'package:kasir_app/features/backup/application/drive_rest.dart';
+import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/backup/presentation/backup_settings_screen.dart';
 import 'package:kasir_app/features/backup/presentation/backup_settings_provider.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
@@ -243,6 +244,10 @@ void m5SettingsUiSuite(
               policy = call.arguments['secret'] as String;
               return true;
             }
+            if (call.method == 'key' &&
+                call.arguments['name'] == 'backup-mode-v1') {
+              throw PlatformException(code: 'key_missing');
+            }
             throw PlatformException(code: 'unexpected_schedule_fixture_call');
           });
       try {
@@ -282,21 +287,12 @@ void m5SettingsUiSuite(
           scheduled!,
           state.overview['time_zone'] as String,
         );
-        // The target row is lazy below recovery/local-backup controls. Reveal
-        // it by scrolling, without invoking the page's manual refresh action.
-        await tester.scrollUntilVisible(
-          find.textContaining(time),
-          300,
-          scrollable: find
-              .descendant(
-                of: find.byKey(const PageStorageKey('backup-settings-form')),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-          maxScrolls: 20,
+        final drive = find.byKey(const ValueKey('backup-drive-panel'));
+        final target = find.descendant(
+          of: drive,
+          matching: find.textContaining(time),
         );
-        await tester.pump();
-        expect(find.textContaining(time), findsOneWidget);
+        expect(target, findsOneWidget);
         await tester.runAsync(() => state.automatic(false));
         await tester.pump();
         expect(state.policy!.enabled, false);
@@ -306,7 +302,7 @@ void m5SettingsUiSuite(
           isNull,
           reason: 'Disabling must clear visible target without manual refresh',
         );
-        expect(find.textContaining(time), findsNothing);
+        expect(target, findsNothing);
         final after = await tester.runAsync(
           () => db.read(DatabaseValidation.fingerprint),
         );
@@ -487,6 +483,10 @@ void m5SettingsUiSuite(
                 if (call.method == 'key' &&
                     call.arguments['name'] == 'backup-master-v1') {
                   return 'ab' * 32;
+                }
+                if (call.method == 'key' &&
+                    call.arguments['name'] == 'backup-mode-v1') {
+                  throw PlatformException(code: 'key_missing');
                 }
                 throw PlatformException(
                   code: 'unexpected_history_fixture_call',
@@ -693,6 +693,10 @@ void m5SettingsUiSuite(
                   policy = call.arguments['secret'] as String;
                   return true;
                 }
+                if (call.method == 'key' &&
+                    call.arguments['name'] == 'backup-mode-v1') {
+                  throw PlatformException(code: 'key_missing');
+                }
                 throw PlatformException(
                   code: 'unexpected_account_fixture_call',
                 );
@@ -833,6 +837,10 @@ void m5SettingsUiSuite(
                     if (call.method == 'key' &&
                         call.arguments['name'] == 'backup-master-v1') {
                       return 'ab' * 32;
+                    }
+                    if (call.method == 'key' &&
+                        call.arguments['name'] == 'backup-mode-v1') {
+                      throw PlatformException(code: 'key_missing');
                     }
                     throw PlatformException(
                       code: 'unexpected_fixture_platform_call',
@@ -1044,6 +1052,11 @@ void m5SettingsUiSuite(
             .element(find.byType(Consumer<BackupSettingsProvider>))
             .read<BackupSettingsProvider>();
         await drain(tester, () => state.loaded);
+        final archives = find.text('Encrypted local backups');
+        await tester.ensureVisible(archives);
+        await tester.pump();
+        await tester.tap(archives.hitTestable());
+        await tester.pumpAndSettle();
         final export = find.text('Export file');
         await tester.scrollUntilVisible(
           export,
@@ -1226,6 +1239,7 @@ void m5SettingsUiSuite(
         calls.clear();
         final print = find.byKey(const ValueKey('print-backup-recovery'));
         await tester.ensureVisible(print);
+        await tester.pump();
         await tester.tap(print);
         await tester.pump(const Duration(milliseconds: 350));
         await tester.runAsync(
@@ -1234,16 +1248,10 @@ void m5SettingsUiSuite(
         await tester.pump();
         expect(find.byType(PinScreen), findsOneWidget);
         expect(calls, isEmpty, reason: 'No secret read before fresh PIN');
-        final pin = find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.labelText == 'PIN',
-        );
+        final pin = find.byKey(const ValueKey('management-pin-editor'));
         await tester.enterText(pin, '0001');
-        await tester.ensureVisible(
-          find.widgetWithText(FilledButton, 'Open management'),
-        );
         await tester.runAsync(
-          () =>
-              tester.tap(find.widgetWithText(FilledButton, 'Open management')),
+          () => tester.testTextInput.receiveAction(TextInputAction.done),
         );
         await drain(tester, () => app.management.hasFresh('recoveryPrint'));
         await tester.pump();
@@ -1451,18 +1459,11 @@ void m5SettingsUiSuite(
         await tester.pump();
         debugPrint('M51_RECOVERY_UI phase=pin-route');
         expect(find.byType(PinScreen), findsOneWidget);
-        final input = find.byWidgetPredicate(
-          (widget) =>
-              widget is TextField && widget.decoration?.labelText == 'PIN',
-        );
+        final input = find.byKey(const ValueKey('management-pin-editor'));
         await tester.enterText(input, '0001');
-        await tester.ensureVisible(
-          find.widgetWithText(FilledButton, 'Open management'),
-        );
         debugPrint('M51_RECOVERY_UI phase=submit-pin');
         await tester.runAsync(
-          () =>
-              tester.tap(find.widgetWithText(FilledButton, 'Open management')),
+          () => tester.testTextInput.receiveAction(TextInputAction.done),
         );
         await drain(tester, () => app.management.hasFresh('recovery'));
         debugPrint('M51_RECOVERY_UI phase=fresh-granted');
@@ -2002,7 +2003,9 @@ void m5SettingsUiSuite(
         await drain(tester, () => state.loaded);
         // Presentation-only fixture: never open this file or save the generated
         // code; the human campaign's recovery key is not involved.
-        state.selected = File('${root.path}/not-opened.kasirbackup');
+        state
+          ..selected = File('${root.path}/not-opened.kasirbackup')
+          ..selectedEnvelope = BackupEnvelope.safe;
         await tester.runAsync(
           () => app.management.reauthenticate('0001', 'recovery'),
         );
@@ -2052,7 +2055,7 @@ void m5SettingsUiSuite(
             // Transport failure fixture, not a successfully encrypted archive.
             final file = await File(
               '${root.path}/rejected.kasirbackup',
-            ).writeAsBytes([23]);
+            ).writeAsString('SKYBEE-KASIR/1/A\n');
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
                 .setMockMethodCallHandler(
                   const MethodChannel('kasir_app/platform'),
@@ -2062,12 +2065,18 @@ void m5SettingsUiSuite(
                     if (call.method == 'freeBytes') return 268435456;
                     if (call.method == 'unpackArchive') {
                       expect(call.arguments['key'], 'a' * 64);
+                      expect(
+                        call.arguments['codeB'],
+                        BackupEnvelope.safe.marker,
+                      );
                       throw PlatformException(code: failure);
                     }
                     throw PlatformException(code: 'unexpected_fixture_call');
                   },
                 );
-            state = BackupSettingsProvider(app)..selected = file;
+            state = BackupSettingsProvider(app)
+              ..selected = file
+              ..selectedEnvelope = BackupEnvelope.safe;
             await state!.inspect('SALAH');
             expect(state!.message, 'm54RecoveryWordCount');
             expect(

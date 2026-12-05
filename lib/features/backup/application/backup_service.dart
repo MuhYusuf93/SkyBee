@@ -1,3 +1,4 @@
+import '../domain/backup_mode.dart';
 import '../../../app/app_version.dart';
 import '../../../core/security/recovery_mnemonic.dart';
 import '../../../core/domain/app_error.dart';
@@ -90,6 +91,23 @@ final class BackupService {
     32,
     (_) => Random.secure().nextInt(256),
   ).map((e) => e.toRadixString(16).padLeft(2, '0')).join();
+
+  /// Future snapshots use the installation preference. A missing preference
+  /// preserves the portable default of all previous installations.
+  Future<BackupMode> selectedMode() async {
+    try {
+      final marker = await platform.key('backup-mode-v1', allowCreate: false);
+      return BackupMode.values.singleWhere((mode) => mode.marker == marker);
+    } on PlatformException catch (error) {
+      if (error.code != 'key_missing') rethrow;
+      return BackupMode.safe;
+    }
+  }
+
+  Future<void> selectMode(BackupMode mode) => workGate.run(() async {
+    await access.authorizeCurrent();
+    await platform.saveSecret('backup-mode-v1', mode.marker);
+  });
 
   /// Generated at the backup screen, saved only after the user confirms an exact
   /// saved copy. The backup code is independent of both PIN and PIN recovery.
@@ -225,6 +243,7 @@ final class BackupService {
   Future<PortableBackup> create({
     bool headless = false,
     String? code,
+    BackupMode? mode,
     Database? frozen,
     Future<void> Function()? checkAuthorization,
     bool workLeaseHeld = false,
@@ -237,6 +256,7 @@ final class BackupService {
     Future<PortableBackup> action() => _create(
       headless: headless,
       code: code,
+      mode: mode,
       frozen: frozen,
       checkAuthorization: checkAuthorization,
     );
@@ -246,14 +266,17 @@ final class BackupService {
   Future<PortableBackup> _create({
     bool headless = false,
     String? code,
+    BackupMode? mode,
     Database? frozen,
     Future<void> Function()? checkAuthorization,
   }) async {
     Future<void> authorizeSource() =>
         frozen == null ? access.authorizeCurrent() : access.authorize(frozen);
     if (!headless) await authorizeSource();
+    final archiveMode =
+        mode ?? (code == null ? await selectedMode() : BackupMode.safe);
     final recovery = normalizeCode(
-      code ?? await platform.key('backup-master-v1', allowCreate: false),
+      code ?? await archiveMode.key(platform, create: true),
     );
     final id = ids.v4(), originId = await origin();
     final directory = await Directory(
@@ -343,6 +366,7 @@ final class BackupService {
       await platform.call<bool>('packArchive', {
         'output': partial,
         'key': recovery,
+        'codeB': archiveMode.marker,
         'manifest': jsonEncode(manifest.values),
         'files': files,
       });
@@ -352,6 +376,7 @@ final class BackupService {
         'input': partial,
         'output': check,
         'key': recovery,
+        'codeB': archiveMode.marker,
         'budget': entries.values.fold<int>(
           65536,
           (n, e) => n + (e as Map)['bytes'] as int,
@@ -635,11 +660,15 @@ final class BackupService {
     int generation,
   ) async {
     await access.authorizeCurrent();
+    final envelope = await BackupEnvelope.peek(archive);
     final input = enteredCode.trim();
-    final qr = RecoveryMnemonic.isRecoveryQr(input)
+    final qr =
+        envelope.mode == BackupMode.safe && RecoveryMnemonic.isRecoveryQr(input)
         ? RecoveryMnemonic.parseRecoveryQr(input)
         : null;
-    final code = qr?.entropy ?? normalizeCode(input);
+    final code = envelope.mode == BackupMode.simple
+        ? await envelope.mode.key(platform)
+        : qr?.entropy ?? normalizeCode(input);
     if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) {
       throw const FormatException('backupCodeInvalid');
     }
@@ -657,6 +686,7 @@ final class BackupService {
         'input': archive.path,
         'output': directory.path,
         'key': code,
+        'codeB': envelope.marker,
         'budget': free - 33554432,
       });
       final manifest = BackupManifest(
@@ -724,6 +754,7 @@ final class BackupService {
           File(p.join(directory.path, 'database.db')),
         ),
         summary,
+        mode: envelope.mode,
         candidate: candidate,
         disposeResources: () => workGate.run(() async {
           if (await directory.exists()) await directory.delete(recursive: true);
@@ -764,11 +795,13 @@ final class BackupService {
       // Use the explicitly supplied portable code for this safety copy only; never
       // silently persist it as an automatic-backup credential or reuse the PIN.
       String safetyCode;
+      var safetyMode = BackupMode.safe;
       try {
         safetyCode = await platform.key('backup-master-v1', allowCreate: false);
       } on PlatformException catch (error) {
         if (error.code != 'key_missing') rethrow;
         safetyCode = incoming.code;
+        safetyMode = incoming.mode;
       }
       late PortableBackup safety;
       await database.maintenance((path) async {
@@ -817,6 +850,7 @@ final class BackupService {
           await testStage?.call('beforeSafetySnapshot');
           safety = await create(
             code: safetyCode,
+            mode: safetyMode,
             frozen: frozen,
             workLeaseHeld: true,
           );
@@ -977,6 +1011,7 @@ final class BackupInspection {
     this.code,
     this.databaseSha256,
     this.summary, {
+    this.mode = BackupMode.safe,
     this.candidate,
     this.disposeResources,
   });
@@ -986,6 +1021,7 @@ final class BackupInspection {
   final String databaseSha256;
   final Map<String, Object?> summary;
   final RetentionCandidate? candidate;
+  final BackupMode mode;
   final Future<void> Function()? disposeResources;
   Future<void> verify() async {
     if (await DurablePromotion.digest(

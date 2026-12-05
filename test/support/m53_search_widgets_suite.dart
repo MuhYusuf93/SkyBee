@@ -36,7 +36,11 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
           ...productRow(
             i,
             'B ${i.toString().padLeft(3, '0')}',
-            barcode: i == 40 ? '000040' : null,
+            barcode: switch (i) {
+              1 => '000001',
+              40 => '000040',
+              _ => null,
+            },
           ),
           'stock_quantity': i == 40 ? 0 : 10,
         });
@@ -133,6 +137,52 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
     await tester.tap(target.hitTestable());
     await tester.pump();
   }
+
+  testWidgets(
+    'Cashier consumes one barcode per text entry despite two suffixes',
+    (tester) async {
+      try {
+        tester.testTextInput.register();
+        await tester.pumpWidget(KasirApp(services: app));
+        await drain(tester, () => input.evaluate().isNotEmpty);
+        final cart = tester.element(input).read<CartProvider>();
+        final search = tester.element(input).read<ProductSearchProvider>();
+        await drain(tester, () => cart.snapshot != null && !cart.busy);
+        await revealInput(tester);
+        final field = tester.widget<TextField>(input);
+
+        Future<void> scanWithTwoSuffixes() async {
+          await tester.enterText(input, '000001');
+          await tester.testTextInput.receiveAction(TextInputAction.search);
+          await tester.testTextInput.receiveAction(TextInputAction.search);
+          expectSync(field.controller!.text, isEmpty);
+        }
+
+        await scanWithTwoSuffixes();
+        await drain(tester, () => !search.loading && !cart.busy);
+        expectSync(cart.snapshot!.lines.single.quantity, 1);
+
+        await scanWithTwoSuffixes();
+        await scanWithTwoSuffixes();
+        await drain(tester, () => !search.loading && !cart.busy);
+        expectSync(cart.snapshot!.lines.single.quantity, 3);
+
+        await tester.enterText(input, 'B 001');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await drain(tester, () => !search.loading);
+        expectSync(field.controller!.text, 'B 001');
+        expectSync(search.results.single.id.value, fixtureId(1));
+        expectSync(cart.snapshot!.lines.single.quantity, 3);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        await io(tester, () async {
+          await db.close();
+          await factory.deleteDatabase(db.databasePath);
+          await directory.delete();
+        });
+      }
+    },
+  );
 
   for (final language in ['id', 'en']) {
     testWidgets(
@@ -255,22 +305,53 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
           await tester.testTextInput.receiveAction(TextInputAction.search);
           await drain(tester, () => !provider.loading && !cart.busy);
           expectSync(cart.snapshot!.lines, isEmpty);
-          final favorites = find.byKey(const ValueKey('cashier-favorites'));
+          final favorites = find.byKey(
+            const ValueKey('cashier-favorites-size'),
+          );
           final favorite = find.byKey(
             ValueKey('cashier-favorite-${fixtureId(2)}'),
           );
           final draftId = cart.snapshot!.id;
           tester.view.viewInsets = const FakeViewPadding();
           await tester.pump();
+          expectSync(
+            find.byKey(const ValueKey('cashier-favorites')),
+            findsNothing,
+          );
+          await drain(tester, () => favorites.evaluate().isNotEmpty);
+          expectSync(
+            tester.widget<TextButton>(favorites).child,
+            isA<Text>().having(
+              (text) => text.data,
+              'label',
+              tr(context, 'm56Expanded'),
+            ),
+          );
           for (final quantity in [1, 2]) {
-            await tap(tester, favorites);
+            final outer = find
+                .descendant(
+                  of: find.byKey(const ValueKey('cashier-products-viewport')),
+                  matching: find.byType(Scrollable),
+                )
+                .first;
+            final position = tester.state<ScrollableState>(outer).position;
+            // A cart mutation can resize the footer and recycle the product pane.
+            for (
+              var step = 0;
+              favorite.evaluate().isEmpty && step < 16;
+              step++
+            ) {
+              position.jumpTo((step * 95.0).clamp(0, position.maxScrollExtent));
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 20)),
+              );
+              await tester.pump(const Duration(milliseconds: 100));
+            }
             await drain(tester, () => favorite.evaluate().isNotEmpty);
             await tap(tester, favorite);
             await drain(
               tester,
-              () =>
-                  favorite.evaluate().isEmpty &&
-                  cart.snapshot!.lines.singleOrNull?.quantity == quantity,
+              () => cart.snapshot!.lines.singleOrNull?.quantity == quantity,
             );
             expectSync(cart.snapshot!.id, draftId);
             expectSync(
@@ -278,10 +359,6 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
               fixtureId(2),
             );
             expectSync(tester.testTextInput.isVisible, isFalse);
-            expectSync(
-              tester.widget<OutlinedButton>(favorites).focusNode!.hasFocus,
-              isTrue,
-            );
             expectSync(provider.query, '000040');
           }
           expectSync(tester.takeException(), isNull);

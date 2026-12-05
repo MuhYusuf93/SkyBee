@@ -15,6 +15,7 @@ import '../../../data/database/key_rotation_journal.dart';
 import '../../../data/database/platform_rotation_secrets.dart';
 import '../../../data/database/schema.dart';
 import '../../backup/application/backup_service.dart';
+import '../../backup/domain/backup_mode.dart';
 import '../../management/application/management_service.dart';
 import '../../onboarding/data/onboarding_store.dart';
 import 'store_reset_recovery.dart';
@@ -176,7 +177,10 @@ final class StoreResetService {
                       if (backupFingerprint == null) {
                         throw const AppError('m53ResetRecoveryRequired');
                       }
+                      // The reset confirmation explicitly verifies a saved
+                      // portable recovery code before making this safety copy.
                       safety = await backups.create(
+                        mode: BackupMode.safe,
                         frozen: frozen,
                         workLeaseHeld: true,
                         checkAuthorization: () async =>

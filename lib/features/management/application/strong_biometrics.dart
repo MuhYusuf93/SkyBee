@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:kasir_platform/kasir_platform.dart';
@@ -44,7 +45,7 @@ final class AndroidStrongBiometrics implements StrongBiometrics {
   final KasirPlatform platform;
   @override
   Future<BiometricState> status(String scope, String epoch) async {
-    if (!Platform.isAndroid) {
+    if (kIsWeb || !Platform.isAndroid) {
       return const BiometricState(available: false, enabled: false);
     }
     final value = await platform.call<Map<Object?, Object?>>(
@@ -66,7 +67,9 @@ final class AndroidStrongBiometrics implements StrongBiometrics {
     required String title,
     required String pinAlternative,
   }) async {
-    if (!Platform.isAndroid) throw const AppError('m51BiometricUnavailable');
+    if (kIsWeb || !Platform.isAndroid) {
+      throw const AppError('m51BiometricUnavailable');
+    }
     try {
       final ok = await platform.callNullable<bool>(
         enroll ? 'biometricEnroll' : 'biometricAuthenticate',
@@ -90,14 +93,16 @@ final class AndroidStrongBiometrics implements StrongBiometrics {
 
   @override
   Future<void> clear(String scope) async {
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       await platform.channelCall('biometricClear', {'scope': scope});
     }
   }
 
   @override
   Future<ScreenSecurityState> screenState() async {
-    if (!Platform.isAndroid) return const ScreenSecurityState(false, 0);
+    if (kIsWeb || !Platform.isAndroid) {
+      return const ScreenSecurityState(false, 0);
+    }
     final state = await platform.call<Map<Object?, Object?>>(
       'screenSecurityState',
     );

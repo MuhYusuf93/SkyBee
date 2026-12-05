@@ -40,6 +40,16 @@ final class BackupValidation {
   static Future<Map<String, Object?>> validate(
     DatabaseExecutor db,
     BackupManifest manifest,
+  ) => _validate(db, manifest);
+
+  /// Browser snapshots use their own authenticated container.
+  static Future<void> validateWeb(DatabaseExecutor db) async {
+    await _validate(db, null);
+  }
+
+  static Future<Map<String, Object?>> _validate(
+    DatabaseExecutor db,
+    BackupManifest? manifest,
   ) async {
     final schema =
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
@@ -113,9 +123,10 @@ final class BackupValidation {
     if (schema >= 21) await _tenderComposition(db, currency);
     StoreClock().validateZone(settings['time_zone'] as String);
     if (settings['currency_scale'] != currency.scale ||
-        manifest.values['currency'] != currency.code ||
-        manifest.values['currencyScale'] != currency.scale ||
-        manifest.values['timeZone'] != settings['time_zone']) {
+        (manifest != null &&
+            (manifest.values['currency'] != currency.code ||
+                manifest.values['currencyScale'] != currency.scale ||
+                manifest.values['timeZone'] != settings['time_zone']))) {
       throw const FormatException('backupMetadataMismatch');
     }
     for (final table in [
@@ -328,11 +339,13 @@ final class BackupValidation {
         cursor = rows.last['id'] as String;
       }
     }
-    if (shop.isNotEmpty && shop.single['store_id'] != manifest.storeId) {
+    if (manifest != null &&
+        shop.isNotEmpty &&
+        shop.single['store_id'] != manifest.storeId) {
       throw const FormatException('backupStoreMismatch');
     }
     final result = <String, Object?>{
-      'storeId': manifest.storeId,
+      'storeId': manifest?.storeId ?? shop.single['store_id'],
       'name': settings['name'],
       'currency': currency.code,
       'timeZone': settings['time_zone'],

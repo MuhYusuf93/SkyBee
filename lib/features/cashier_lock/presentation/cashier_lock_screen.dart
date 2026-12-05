@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:kasir_platform/kasir_platform.dart';
 import '../domain/cashier_lock_policy.dart';
@@ -38,7 +39,7 @@ class _CashierLockScreenState extends State<CashierLockScreen>
   int _edit = 0, _submitted = -1;
   late final String _privacyId = identityHashCode(this).toString();
   Future<void> _privacy(bool active) async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     try {
       await const KasirPlatform().channelCall('protectedScreen', {
         'id': _privacyId,

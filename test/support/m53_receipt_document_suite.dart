@@ -398,6 +398,15 @@ void m53ReceiptDocumentSuite(DatabaseFactory factory) {
           );
         }
       });
+      // V51 invalidates pre-return ranking caches during migration. Verify the
+      // exact increment while preserving the comparison for every other fact.
+      final versions =
+          (jsonDecode(values['cashier_search_versions']!) as List).single
+              as Map<String, dynamic>;
+      for (final column in ['catalogue_epoch', 'sale_epoch']) {
+        versions[column] = (versions[column] as int) + 1;
+      }
+      values['cashier_search_versions'] = jsonEncode([versions]);
       await legacy.close();
       legacy = DatabaseCoordinator(factory: factory, databasePath: legacyPath);
       try {
@@ -636,6 +645,52 @@ void m53ReceiptDocumentSuite(DatabaseFactory factory) {
         )).single['supplier_id'],
         supplier.value,
       );
+    },
+  );
+
+  test(
+    'Supplier shortcut draft rejects changes and removal at write time',
+    () async {
+      final supplier = await app.inventory.saveMaster(
+        MasterKind.supplier,
+        'Supplier A',
+      );
+      final other = await app.inventory.saveMaster(
+        MasterKind.supplier,
+        'Supplier B',
+      );
+      final draft = await app.inventory.createSupplierReceiptDraft(supplier);
+      for (final replacement in [other, null]) {
+        await expectLater(
+          app.inventory.setReceiptDraftSupplier(
+            draft.id,
+            draft.revision,
+            replacement,
+          ),
+          throwsA(
+            isA<AppError>().having(
+              (e) => e.message,
+              'message',
+              'm56ReceiptSupplierLocked',
+            ),
+          ),
+        );
+      }
+      await expectLater(
+        db.transaction(
+          (sql) => sql.update(
+            'receipt_drafts',
+            {'supplier_locked': 0},
+            where: 'id=?',
+            whereArgs: [draft.id.value],
+          ),
+        ),
+        throwsA(isA<DatabaseException>()),
+      );
+      final retained = await app.inventory.receiptDraft(draft.id);
+      expect(retained.supplierId, supplier);
+      expect(retained.supplierLocked, isTrue);
+      expect(retained.revision, draft.revision);
     },
   );
 }

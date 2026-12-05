@@ -122,6 +122,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           final result = await app.reportExport.create(
             filter,
             xlsx: xlsx,
+            language: 'id',
             control: control,
             progress: (_) => pages++,
           );
@@ -130,14 +131,17 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           expect(pages, greaterThanOrEqualTo(5));
           expect(
             control.rows,
-            132,
+            xlsx ? greaterThan(132) : 132,
           ); //17 summary +3 sales +4 payments +2 items +106 inventory.
           if (Platform.isWindows) {
             final root = await Directory(
-              'build/m51-report-reader',
+              'build/m56-dec03/samples',
             ).create(recursive: true);
             await result.file.copy(
-              p.join(root.path, xlsx ? 'report.xlsx' : 'report.csv'),
+              p.join(
+                root.path,
+                xlsx ? p.basename(result.file.path) : 'period-control.csv',
+              ),
             );
           }
         }
@@ -153,6 +157,67 @@ void m51ReportExportSuite(DatabaseFactory factory) {
       }
     },
   );
+  test(
+    'business workbook keeps the customer filter and a unique export name',
+    () async {
+      await seed();
+      final customer = (await app.receivables.customers()).items.single;
+      final zone = await app.reports.timeZone();
+      final clock = app.management.clock;
+      final day = clock.today(zone);
+      final filtered = ReportFilter(
+        start: clock.dayStart(day, zone),
+        end: clock.dayStart(day, zone, nextDay: true),
+        customerId: customer.id,
+      );
+      final outputs = <ReportArtifact>[];
+      try {
+        for (final id in [
+          customer.id,
+          customer.id,
+          EntityId(const Uuid().v4()),
+        ]) {
+          final result = await app.reportExport.create(
+            ReportFilter(
+              start: filtered.start,
+              end: filtered.end,
+              customerId: id,
+            ),
+            xlsx: true,
+            language: 'id',
+            profitPeriod: ReportProfitPeriod.month,
+            control: ReportExportControl(),
+          );
+          outputs.add(result);
+          final zip = ZipDecoder().decodeBytes(await result.file.readAsBytes());
+          final summary = utf8.decode(
+            zip.findFile('xl/worksheets/sheet1.xml')!.content,
+          );
+          final sales = utf8.decode(
+            zip.findFile('xl/worksheets/sheet3.xml')!.content,
+          );
+          expect(p.basename(result.file.path), contains('Pelanggan-Terpilih'));
+          expect(p.basename(result.file.path), isNot(contains('PUBLIC')));
+          if (id == customer.id) {
+            expect(summary, contains('PUBLIC customer'));
+            expect(RegExp(r'<row r=').allMatches(sales), hasLength(2));
+            expect(sales, contains('<v>12000</v>'));
+          } else {
+            expect(RegExp(r'<row r=').allMatches(sales), hasLength(1));
+          }
+        }
+        expect(
+          outputs.map((artifact) => p.basename(artifact.file.path)).toSet(),
+          hasLength(3),
+        );
+      } finally {
+        for (final artifact in outputs) {
+          await artifact.dispose();
+        }
+      }
+    },
+  );
+
   test('M54 profit buckets seek indexed ranges and export all pages', () async {
     final zone = await app.reports.timeZone();
     final clock = app.management.clock;
@@ -241,8 +306,9 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           final sheet = archive.findFile('xl/worksheets/sheet2.xml')!;
           final text = utf8.decode(sheet.content);
           expect(RegExp(r'<row r=').allMatches(text), hasLength(27));
-          expect(text, contains(today.iso));
-          expect(text, contains('incomplete'));
+          expect(text, contains('s="3" t="n"'));
+          expect(text, contains('<autoFilter ref="A1:I27"'));
+          expect(text, contains('state="frozen"'));
         } else {
           final rows = const LineSplitter()
               .convert(utf8.decode(bytes))

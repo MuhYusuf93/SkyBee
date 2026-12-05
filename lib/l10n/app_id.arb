@@ -3759,7 +3759,7 @@
   "@m53CashPendingDays": {
     "description": "M5.3 physical cash declarations and session accounting: m53CashPendingDays"
   },
-  "m53CashPendingHelp": "Tanggal berganti tidak menutup atau menghapus sesi lama. Saldo awal sesi baru harus ditinjau sendiri; saldo sesi lama tidak disalin otomatis.",
+  "m53CashPendingHelp": "Kamu bisa membuka sesi hari ini tanpa menunggu sesi lama ditutup. Tinjau saldo awal sendiri karena saldo lama tidak disalin otomatis.",
   "@m53CashPendingHelp": {
     "description": "M5.3 physical cash declarations and session accounting: m53CashPendingHelp"
   },
@@ -3980,6 +3980,7 @@
     "description": "M5.3 durable bounded receiving draft: m53ReceiptDraftPosted"
   },
   "m53ReceiptDraftChanged": "Draft berubah atau sudah ditutup. Muat ulang dan periksa sebelum melanjutkan.",
+  "m56ReceiptSupplierLocked": "Supplier untuk draft ini tidak dapat diganti.",
   "@m53ReceiptDraftChanged": {
     "description": "M5.3 durable bounded receiving draft: m53ReceiptDraftChanged"
   },
@@ -6281,29 +6282,53 @@
     "description": "Invalid optional warranty term"
   },
   "m54ReceiptCodeFormat": "Format kode struk",
-  "@m54ReceiptCodeFormat": { "description": "Printer setting for the sale lookup code format" },
+  "@m54ReceiptCodeFormat": {
+    "description": "Printer setting for the sale lookup code format"
+  },
   "m54ReceiptBarcode": "Barcode 1D (Code 128)",
-  "@m54ReceiptBarcode": { "description": "Code 128 format option" },
+  "@m54ReceiptBarcode": {
+    "description": "Code 128 format option"
+  },
   "m54ReceiptQr": "Kode QR 2D",
-  "@m54ReceiptQr": { "description": "QR format option" },
+  "@m54ReceiptQr": {
+    "description": "QR format option"
+  },
   "m54ReceiptCodeHelp": "Code 128 perlu minimal 352 dot cetak. Profil yang lebih sempit mencetak kode QR. Referensi struk selalu bisa diketik manual.",
-  "@m54ReceiptCodeHelp": { "description": "Receipt format fallback help" },
+  "@m54ReceiptCodeHelp": {
+    "description": "Receipt format fallback help"
+  },
   "m54ReturnQuantity": "Pilih jumlah dalam batas unit yang masih dapat diretur.",
-  "@m54ReturnQuantity": { "description": "Return quantity is missing or exceeds the remaining sale quantity" },
+  "@m54ReturnQuantity": {
+    "description": "Return quantity is missing or exceeds the remaining sale quantity"
+  },
   "m54ReturnReason": "Masukkan alasan retur (1–500 karakter).",
-  "@m54ReturnReason": { "description": "Sales return reason validation" },
+  "@m54ReturnReason": {
+    "description": "Sales return reason validation"
+  },
   "m54ReturnChanged": "Saldo penjualan atau sisa unit berubah. Tinjau ulang retur.",
-  "@m54ReturnChanged": { "description": "A return preview became stale" },
+  "@m54ReturnChanged": {
+    "description": "A return preview became stale"
+  },
   "m54ReturnQuarantineRequired": "Barang ini tidak dapat kembali ke stok layak jual. Pilih karantina.",
-  "@m54ReturnQuarantineRequired": { "description": "A return cannot restore saleable stock" },
+  "@m54ReturnQuarantineRequired": {
+    "description": "A return cannot restore saleable stock"
+  },
   "m54ReturnDependent": "Retur sudah tercatat. Penjualan asal dan pembayarannya tidak dapat dibatalkan di sini.",
-  "@m54ReturnDependent": { "description": "Legacy reversal prevented by a dependent sales return" },
+  "@m54ReturnDependent": {
+    "description": "Legacy reversal prevented by a dependent sales return"
+  },
   "m54SaleReturnStock": "Retur penjualan",
-  "@m54SaleReturnStock": { "description": "Sales return event label" },
+  "@m54SaleReturnStock": {
+    "description": "Sales return event label"
+  },
   "m54RefundUnavailable": "Retur ini tidak memiliki pengembalian dana tertunda.",
-  "@m54RefundUnavailable": { "description": "Missing, settled or zero sale refund" },
+  "@m54RefundUnavailable": {
+    "description": "Missing, settled or zero sale refund"
+  },
   "m54RefundSettled": "Refund dibayarkan",
-  "@m54RefundSettled": { "description": "An actual sale refund outflow" },
+  "@m54RefundSettled": {
+    "description": "An actual sale refund outflow"
+  },
   "m54ReturnConditionRequired": "Pilih kondisi barang yang diretur.",
   "@m54ReturnConditionRequired": {
     "description": "M5.4 sales return UI: Choose the condition of each item being returned."
@@ -6413,19 +6438,33 @@
     "description": "M5.4 sales return UI: I have given this refund to the customer."
   },
   "m54QrisImageTitle": "Gambar QRIS toko",
-  "@m54QrisImageTitle": { "description": "Local static merchant QR image settings" },
+  "@m54QrisImageTitle": {
+    "description": "Local static merchant QR image settings"
+  },
   "m54QrisImageHelp": "Pilih gambar QRIS toko yang sudah Anda miliki. Seluruh gambar disimpan secara privat di database toko. Kasir tetap memeriksa pembayaran secara manual.",
-  "@m54QrisImageHelp": { "description": "Owner QR image settings help" },
+  "@m54QrisImageHelp": {
+    "description": "Owner QR image settings help"
+  },
   "m54QrisImageMissing": "Gambar QRIS belum diatur.",
-  "@m54QrisImageMissing": { "description": "No QRIS image has been configured" },
+  "@m54QrisImageMissing": {
+    "description": "No QRIS image has been configured"
+  },
   "m54QrisImageChoose": "Pilih gambar QRIS",
-  "@m54QrisImageChoose": { "description": "Choose a static QR image" },
+  "@m54QrisImageChoose": {
+    "description": "Choose a static QR image"
+  },
   "m54QrisImageRemove": "Hapus gambar QRIS",
-  "@m54QrisImageRemove": { "description": "Stage removal of the static QR image" },
+  "@m54QrisImageRemove": {
+    "description": "Stage removal of the static QR image"
+  },
   "m54QrisImageChanged": "Gambar aktif sudah berubah. Muat ulang pengaturan sebelum menyimpan.",
-  "@m54QrisImageChanged": { "description": "The QR image settings changed while an edit was open" },
+  "@m54QrisImageChanged": {
+    "description": "The QR image settings changed while an edit was open"
+  },
   "m54QrisImageInvalid": "Pilih gambar statis yang dapat dibuka, minimal 64 piksel per sisi dan maksimum 4 MiB.",
-  "@m54QrisImageInvalid": { "description": "Static QR image validation error" },
+  "@m54QrisImageInvalid": {
+    "description": "Static QR image validation error"
+  },
   "m54RoundingChanged": "Aturan atau potongan pembulatan berubah. Tinjau kembali total dan kembalian.",
   "@m54RoundingChanged": {
     "description": "M5.4 checkout: The rounding rule or discount changed. Review the total and change."
@@ -6495,15 +6534,21 @@
     "description": "M5.4 checkout: Off"
   },
   "m54UndoPieces": "Urungkan perubahan pecahan",
-  "@m54UndoPieces": { "description": "Undo the last cash piece button action" },
+  "@m54UndoPieces": {
+    "description": "Undo the last cash piece button action"
+  },
   "m54ManualPieces": "Ketik jumlah per pecahan",
-  "@m54ManualPieces": { "description": "Show manual denomination count inputs" },
+  "@m54ManualPieces": {
+    "description": "Show manual denomination count inputs"
+  },
   "m54NetCash": "Tunai bersih",
   "@m54NetCash": {
     "description": "M5.4 checkout: Net cash"
   },
   "m54ReturnByDate": "Cari menurut tanggal penjualan",
-  "@m54ReturnByDate": { "description": "Browse committed sales for a shop calendar date" },
+  "@m54ReturnByDate": {
+    "description": "Browse committed sales for a shop calendar date"
+  },
   "m54SaleReceiptOnly": "Gunakan kode struk ini di Retur penjualan.",
   "@m54SaleReceiptOnly": {
     "description": "A receipt QR was scanned in a product field"
@@ -7151,5 +7196,911 @@
   "m54DrivePlayServicesMissing": "Google Play Services tidak terpasang atau dinonaktifkan. Cadangan lokal tetap tersedia.",
   "@m54DrivePlayServicesMissing": {
     "description": "M54: Google Play services is missing or disabled. Local backups remain available."
-  }
+  },
+  "m55Host": "Host LAN",
+  "@m55Host": {
+    "description": "M5.5 LAN Host"
+  },
+  "m55HostHelp": "Pilih alamat Wi-Fi lokal. Kasir tetap di perangkat ini. Setelah aplikasi ditutup atau perangkat dimulai ulang, aktifkan kembali host di sini.",
+  "@m55HostHelp": {
+    "description": "M5.5 LAN HostHelp"
+  },
+  "m55Warehouse": "Gudang LAN",
+  "@m55Warehouse": {
+    "description": "M5.5 LAN Warehouse"
+  },
+  "m55WarehouseHelp": "Draft disimpan di perangkat ini. Host mencatat penerimaan tanpa pemasok dan pembayaran. Kerjakan checkout, retur, karantina, koreksi, pemasok dan pembayaran di host.",
+  "@m55WarehouseHelp": {
+    "description": "M5.5 LAN WarehouseHelp"
+  },
+  "m55Address": "Alamat IPv4 lokal",
+  "@m55Address": {
+    "description": "M5.5 LAN Address"
+  },
+  "m55PrivateAddress": "Gunakan alamat IPv4 privat pada jaringan toko.",
+  "@m55PrivateAddress": {
+    "description": "M5.5 LAN PrivateAddress"
+  },
+  "m55Enable": "Aktifkan host",
+  "@m55Enable": {
+    "description": "M5.5 LAN Enable"
+  },
+  "m55Stop": "Hentikan host",
+  "@m55Stop": {
+    "description": "M5.5 LAN Stop"
+  },
+  "m55Refresh": "Muat ulang",
+  "@m55Refresh": {
+    "description": "M5.5 LAN Refresh"
+  },
+  "m55Invite": "Undangan Gudang",
+  "@m55Invite": {
+    "description": "M5.5 LAN Invite"
+  },
+  "m55InviteHelp": "Pindai dengan perangkat Gudang di jaringan yang sama. Undangan berlaku dua menit untuk satu perangkat.",
+  "@m55InviteHelp": {
+    "description": "M5.5 LAN InviteHelp"
+  },
+  "m55Scan": "Pindai undangan host",
+  "@m55Scan": {
+    "description": "M5.5 LAN Scan"
+  },
+  "m55Pair": "Pasangkan perangkat",
+  "@m55Pair": {
+    "description": "M5.5 LAN Pair"
+  },
+  "m55Revoke": "Cabut perangkat Gudang",
+  "@m55Revoke": {
+    "description": "M5.5 LAN Revoke"
+  },
+  "m55SlotOccupied": "Satu perangkat Gudang sudah dipasangkan. Periksa operasi tertunda sebelum mencabutnya.",
+  "@m55SlotOccupied": {
+    "description": "M5.5 LAN SlotOccupied"
+  },
+  "m55Access": "Akses Gudang tidak tersedia. Periksa pairing, PIN Gudang dan pola tugas pada host.",
+  "@m55Access": {
+    "description": "M5.5 LAN Access"
+  },
+  "m55GenerationChanged": "Otoritas host berubah. Minta Pemilik memeriksa operasi sebelum memasangkan kembali.",
+  "@m55GenerationChanged": {
+    "description": "M5.5 LAN GenerationChanged"
+  },
+  "m55Unavailable": "Host tidak dapat dijangkau atau operasi belum dapat dipastikan.",
+  "@m55Unavailable": {
+    "description": "M5.5 LAN Unavailable"
+  },
+  "m55Online": "Tersambung",
+  "@m55Online": {
+    "description": "M5.5 LAN Online"
+  },
+  "m55Offline": "Terputus · data dapat usang",
+  "@m55Offline": {
+    "description": "M5.5 LAN Offline"
+  },
+  "m55Updated": "Terakhir dimuat",
+  "@m55Updated": {
+    "description": "M5.5 LAN Updated"
+  },
+  "m55FreeStock": "Stok bebas",
+  "@m55FreeStock": {
+    "description": "M5.5 LAN FreeStock"
+  },
+  "m55Next": "Halaman berikutnya",
+  "@m55Next": {
+    "description": "M5.5 LAN Next"
+  },
+  "m55Quantity": "Jumlah penerimaan",
+  "@m55Quantity": {
+    "description": "M5.5 LAN Quantity"
+  },
+  "m55Cost": "Biaya per unit masukan (boleh kosong jika diizinkan host)",
+  "@m55Cost": {
+    "description": "M5.5 LAN Cost"
+  },
+  "m55ConfirmFree": "Konfirmasi barang gratis",
+  "@m55ConfirmFree": {
+    "description": "M5.5 LAN ConfirmFree"
+  },
+  "m55SaveDraft": "Simpan draft",
+  "@m55SaveDraft": {
+    "description": "M5.5 LAN SaveDraft"
+  },
+  "m55RemoveLine": "Hapus baris draft",
+  "@m55RemoveLine": {
+    "description": "M5.5 LAN RemoveLine"
+  },
+  "m55Checking": "Memeriksa status transaksi. Gunakan operasi yang sama.",
+  "@m55Checking": {
+    "description": "M5.5 LAN Checking"
+  },
+  "m55Retry": "Periksa status atau kirim ulang",
+  "@m55Retry": {
+    "description": "M5.5 LAN Retry"
+  },
+  "m55PayloadChanged": "Isi operasi berbeda. Hubungi Pemilik untuk memeriksa status.",
+  "@m55PayloadChanged": {
+    "description": "M5.5 LAN PayloadChanged"
+  },
+  "m55Forget": "Lepas pairing dan draft",
+  "@m55Forget": {
+    "description": "M5.5 LAN Forget"
+  },
+  "m55ForgetHelp": "Pairing dan draft pada perangkat ini akan dihapus. Pemilik dapat mencabut akses dari host.",
+  "@m55ForgetHelp": {
+    "description": "M5.5 LAN ForgetHelp"
+  },
+  "m55ReconcileHelp": "Lanjutkan hanya setelah Pemilik memeriksa ID operasi dan menetapkan hasilnya. Draft dan ID tertunda pada perangkat ini akan dihapus.",
+  "@m55ReconcileHelp": {
+    "description": "M5.5 LAN ReconcileHelp"
+  },
+  "m55OperationId": "ID operasi penerimaan LAN",
+  "@m55OperationId": {
+    "description": "M5.5 LAN OperationId"
+  },
+  "m55Lookup": "Periksa jurnal penerimaan",
+  "@m55Lookup": {
+    "description": "M5.5 LAN Lookup"
+  },
+  "m55Unknown": "Hasil belum diketahui pada arsip host ini. Cocokkan nota dan stok sebelum mencatat penerimaan.",
+  "@m55Unknown": {
+    "description": "M5.5 LAN Unknown"
+  },
+  "m55ReviewHelp": "Stok atau data produk berubah. Periksa data terkini dan simpan ulang baris untuk memakai revisi baru.",
+  "@m55ReviewHelp": {
+    "description": "M5.5 LAN stock snapshot review"
+  },
+  "m55HostActive": "Hentikan host LAN sebelum membuka mode Gudang LAN pada perangkat ini.",
+  "@m55HostActive": {
+    "description": "M5.5 active host mode guard"
+  },
+  "m55DeviceRevoked": "Perangkat Gudang dicabut. Buat undangan baru untuk memasangkan lagi.",
+  "@m55DeviceRevoked": {
+    "description": "M5.5 confirmation after the Owner revokes the Warehouse device"
+  },
+  "m55HostNotificationTitle": "Host LAN SkyBee",
+  "@m55HostNotificationTitle": {
+    "description": "M5.5 generic foreground host notification"
+  },
+  "m55HostNotificationText": "Host LAN aktif. Buka SkyBee untuk mengelola host.",
+  "@m55HostNotificationText": {
+    "description": "M5.5 generic foreground host notification"
+  },
+  "selectionTitle": "Filter",
+  "@selectionTitle": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionHelp": "Gabungkan pilihan dengan AND dan teks pencarian aktif.",
+  "@selectionHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionSupplier": "Pemasok",
+  "@selectionSupplier": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionCategory": "Kategori",
+  "@selectionCategory": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionAll": "Semua",
+  "@selectionAll": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionChosen": "Pilihan tersimpan",
+  "@selectionChosen": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMeasure": "Berat / volume",
+  "@selectionMeasure": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionWeight": "Berat",
+  "@selectionWeight": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionVolume": "Volume",
+  "@selectionVolume": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionUnit": "Satuan atribut",
+  "@selectionUnit": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMinimum": "Minimum",
+  "@selectionMinimum": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMaximum": "Maksimum",
+  "@selectionMaximum": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMinimumPrice": "Harga minimum",
+  "@selectionMinimumPrice": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMaximumPrice": "Harga maksimum",
+  "@selectionMaximumPrice": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionPriceHelp": "Rentang memakai harga jual eceran per pcs pada katalog. Harga grosir/promo akhir tetap dihitung saat transaksi.",
+  "@selectionPriceHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionApply": "Terapkan",
+  "@selectionApply": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionReset": "Reset draft filter",
+  "@selectionReset": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionClear": "Hapus semua filter",
+  "@selectionClear": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionActive": "Filter aktif",
+  "@selectionActive": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionScanHelp": "Filter hanya membatasi hasil katalog. Scan kode persis dan Favorit tetap dapat memilih barang di luar filter.",
+  "@selectionScanHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionNoResults": "Tidak ada barang yang cocok. Ubah atau hapus filter, atau periksa teks pencarian.",
+  "@selectionNoResults": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionInvalid": "Masukkan angka nonnegatif yang valid dengan presisi satuan/mata uang yang sesuai.",
+  "@selectionInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionRangeInvalid": "Minimum tidak boleh melebihi maksimum.",
+  "@selectionRangeInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMasterUnavailable": "Pemasok atau kategori terpilih sudah tidak tersedia. Pilih ulang atau hapus filter tersebut.",
+  "@selectionMasterUnavailable": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionCurrencyChanged": "Mata uang toko berubah. Buka dan simpan ulang rentang harga.",
+  "@selectionCurrencyChanged": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionOptionsChanged": "Daftar master berubah. Muat ulang pilihan.",
+  "@selectionOptionsChanged": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionUnavailable": "Filter membutuhkan pembaruan aplikasi dan host.",
+  "@selectionUnavailable": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTitle": "Tampilan",
+  "@appearanceTitle": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTheme": "Tema",
+  "@appearanceTheme": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLight": "Terang",
+  "@appearanceLight": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceDark": "Gelap",
+  "@appearanceDark": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSystem": "Ikuti sistem",
+  "@appearanceSystem": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceScheduled": "Otomatis berdasarkan waktu",
+  "@appearanceScheduled": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLightStart": "Mulai terang",
+  "@appearanceLightStart": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceDarkStart": "Mulai gelap",
+  "@appearanceDarkStart": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceZone": "Zona waktu toko",
+  "@appearanceZone": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTimeInvalid": "Jam mulai terang dan gelap harus berbeda.",
+  "@appearanceTimeInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceFont": "Ukuran font",
+  "@appearanceFont": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSmall": "Kecil",
+  "@appearanceSmall": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceMedium": "Sedang",
+  "@appearanceMedium": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLarge": "Besar",
+  "@appearanceLarge": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearancePreview": "Contoh teks: Beras 1 kg - IDR 20.000",
+  "@appearancePreview": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLocalHelp": "Tampilan disimpan hanya pada perangkat ini. Backup/restore toko tidak mengganti pilihan ini. Pembesaran aksesibilitas sistem tetap dihormati. Struk, label, PDF dan ekspor memakai pengaturan output masing-masing.",
+  "@appearanceLocalHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSaveFailed": "Pilihan tampilan tidak dapat disimpan. Coba lagi.",
+  "@appearanceSaveFailed": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationScreenshots": "Izinkan screenshot untuk dokumentasi",
+  "@documentationScreenshots": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationHelp": "Khusus paket eksplorasi .skybee debug. Halaman biasa dapat ditangkap; layar rahasia tetap dilindungi.",
+  "@documentationHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationSamples": "Contoh layar rahasia sintetis",
+  "@documentationSamples": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationDemoOnly": "DEMO SINTETIS - bukan PIN, recovery atau undangan yang aktif.",
+  "@documentationDemoOnly": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationDisabled": "Opsi dokumentasi hanya tersedia pada paket eksplorasi debug.",
+  "@documentationDisabled": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "m56More": "Lainnya",
+  "m56Lan": "Koneksi LAN dengan Gudang",
+  "m56RackInfo": "Info rak",
+  "m56RackUnavailable": "Rak belum tercatat",
+  "m56Expanded": "Perluas",
+  "m56Compact": "Ringkas",
+  "m56ScrollMore": "Geser untuk melihat lainnya",
+  "m56CashShortfall": "Kekurangan pembayaran",
+  "m56AllowDebt": "Catat sisa sebagai piutang",
+  "m56ChooseDebtMember": "Pilih Member yang aktif untuk mencatat sisa piutang.",
+  "m56Split": "Campuran",
+  "m56ExternalMethod": "Metode nontunai",
+  "m56CashTarget": "Target numpad: Tunai",
+  "m56ExternalTarget": "Target numpad: Nontunai",
+  "m56ChooseTarget": "Ketuk nominal untuk memilih target numpad.",
+  "m56CashOnly": "Tunai",
+  "m56SaveSale": "Simpan penjualan",
+  "m56SaveNeedsAmount": "Isi nominal pembayaran untuk melanjutkan.",
+  "m56SaveShortfall": "Lengkapi pembayaran atau pilih untuk mencatat sisa sebagai piutang.",
+  "m56Saleable": "Layak jual",
+  "m56Physical": "Stok fisik",
+  "m56Held": "Tertahan / reservasi",
+  "m56StockAndCost": "Biaya & stok",
+  "m56StockActions": "Stok & tindakan lainnya",
+  "m56HistoryActions": "Riwayat & label",
+  "m56SizePackaging": "Ukuran & kemasan",
+  "m56FormPreference": "Tampilan form barang",
+  "m56Detailed": "Lengkap",
+  "m56Identity": "Toko & Identitas",
+  "m56CheckoutSettings": "Kasir & Pembayaran",
+  "m56CatalogSettings": "Katalog, Stok & Fitur",
+  "m56DeviceSettings": "Perangkat, Data & Keamanan",
+  "m56Danger": "Zona bahaya",
+  "m56Shortcuts": "Pintasan kasir",
+  "m56PeriodTotals": "Ringkasan periode",
+  "m56CurrentBalances": "Posisi saat ini",
+  "m56ProfitCapital": "Laba & modal",
+  "m56OpeningCapital": "Modal awal",
+  "m56OpeningCapitalUnavailable": "Belum tersedia. Definisi modal awal per kelompok dan sumber historis perlu ditetapkan.",
+  "m56CurrentCategory": "Kategori katalog saat ini",
+  "m56ReceiptSupplier": "Supplier dari batch penjualan",
+  "m56UnattributedSupplier": "Supplier tidak tercatat",
+  "m56NoCategory": "Tanpa kategori",
+  "m56StockLow": "Stok rendah",
+  "m56ExpiryNearOrExpired": "Mendekati / sudah kedaluwarsa",
+  "@m56More": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Lan": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56RackInfo": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56RackUnavailable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Expanded": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Compact": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ScrollMore": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashShortfall": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56AllowDebt": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ChooseDebtMember": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Split": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExternalMethod": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExternalTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ChooseTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashOnly": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveSale": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveNeedsAmount": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveShortfall": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Saleable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Physical": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Held": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockAndCost": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockActions": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56HistoryActions": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SizePackaging": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56FormPreference": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Detailed": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Identity": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CheckoutSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CatalogSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56DeviceSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Danger": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Shortcuts": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56PeriodTotals": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CurrentBalances": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ProfitCapital": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56OpeningCapital": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56OpeningCapitalUnavailable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CurrentCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56UnattributedSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56NoCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockLow": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExpiryNearOrExpired": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56ReportProducts": "Produk",
+  "m56SearchCategory": "Cari kategori",
+  "m56SearchSupplier": "Cari supplier",
+  "m56Operations": "Operasional",
+  "m56Owner": "Pemilik",
+  "@m56ReportProducts": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SearchCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SearchSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Operations": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Owner": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56Optional": "Opsional",
+  "m56ReceiptRequired": "Struk wajib",
+  "m56ReceiptOptional": "Struk opsional",
+  "m56PrinterDisconnected": "Printer belum terhubung",
+  "@m56Optional": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptRequired": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptOptional": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56PrinterDisconnected": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56CashierHeading": "Kasir",
+  "m56EmptyBasket": "Keranjang kosong. Cari barang atau pilih favorit.",
+  "m56BrowseFavorites": "Buka daftar favorit",
+  "m56CatalogHeading": "Katalog barang",
+  "m56Placement": "Identitas & penempatan",
+  "m56AdditionalDetails": "Rincian tambahan",
+  "m56RequiredField": "Wajib",
+  "m56LocalWarehouse": "Gudang lokal",
+  "@m56CashierHeading": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56EmptyBasket": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56BrowseFavorites": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56CatalogHeading": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56Placement": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56AdditionalDetails": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56RequiredField": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56LocalWarehouse": {
+    "description": "M5.6 prototype layout label."
+  },
+  "m56ShelfTab": "Rak",
+  "@m56ShelfTab": {
+    "description": "Shelves"
+  },
+  "m56PromoTab": "Promo",
+  "@m56PromoTab": {
+    "description": "Promotions"
+  },
+  "m56RequireStock": "Wajibkan jumlah awal",
+  "@m56RequireStock": {
+    "description": "Require opening quantity"
+  },
+  "m56RequireCost": "Wajibkan harga beli",
+  "@m56RequireCost": {
+    "description": "Require purchase cost"
+  },
+  "m56ManageWarehouseHelp": "Kelola barang, stok, rak, supplier, dan promo.",
+  "@m56ManageWarehouseHelp": {
+    "description": "Manage products, stock, shelves, suppliers, and promotions."
+  },
+  "m56ManageMembersHelp": "Buka profil pelanggan, kunjungan, dan riwayat.",
+  "@m56ManageMembersHelp": {
+    "description": "View customers, visits, and history."
+  },
+  "m56ManageReportsHelp": "Pantau penjualan, laba, piutang, dan persediaan.",
+  "@m56ManageReportsHelp": {
+    "description": "Review sales, profit, receivables, and inventory."
+  },
+  "m56ManageSalesHelp": "Temukan penjualan, struk, dan tindakan koreksi.",
+  "@m56ManageSalesHelp": {
+    "description": "Find sales, receipts, and correction options."
+  },
+  "m56ManageSessionsHelp": "Tinjau sesi laci kas dan perubahan uang tunai.",
+  "@m56ManageSessionsHelp": {
+    "description": "Review cash drawer sessions and cash movements."
+  },
+  "m56ManageSettingsHelp": "Atur kasir, katalog, dan kebijakan toko.",
+  "@m56ManageSettingsHelp": {
+    "description": "Configure the cashier, catalog, and store policies."
+  },
+  "m56ReportMethod": "Aturan perhitungan & catatan",
+  "@m56ReportMethod": {
+    "description": "Calculation rules & notes"
+  },
+  "m56ReportRecovery": "Alat pemulihan & audit data",
+  "@m56ReportRecovery": {
+    "description": "Recovery & data audit tools"
+  },
+  "m56ReportFilters": "Filter & tampilan laporan",
+  "@m56ReportFilters": {
+    "description": "Report filters & view"
+  },
+  "m56MemberCatalog": "Katalog member",
+  "@m56MemberCatalog": {
+    "description": "Member catalog"
+  },
+  "m56SearchDebt": "Cari nama atau no. HP",
+  "@m56SearchDebt": {
+    "description": "Search name or phone number"
+  },
+  "m56ActiveDebt": "Total Piutang Aktif",
+  "@m56ActiveDebt": {
+    "description": "Total active receivables"
+  },
+  "m56CashDenomination": "Pecahan",
+  "@m56CashDenomination": {
+    "description": "Denomination"
+  },
+  "m56CashCount": "Jumlah",
+  "@m56CashCount": {
+    "description": "Number of visits or pieces"
+  },
+  "m56CashNonSaleIn": "Kas masuk non-penjualan",
+  "@m56CashNonSaleIn": {
+    "description": "Non-sales cash in"
+  },
+  "m56CustomerCount": "{count} pelanggan",
+  "@m56CustomerCount": {
+    "description": "Count of customers shown",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "m56VisitCount": "{count} kunjungan",
+  "@m56VisitCount": {
+    "description": "Number of visits or pieces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "m55Direct": "Wi-Fi Direct",
+  "@m55Direct": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHost": "Aktifkan host Wi-Fi Direct",
+  "@m55DirectHost": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHostReady": "Host Wi-Fi Direct siap. Hubungkan Gudang untuk akses toko.",
+  "@m55DirectHostReady": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHelp": "Hubungkan perangkat lewat Android, lalu gunakan undangan SkyBee atau pairing toko yang tersimpan.",
+  "@m55DirectHelp": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPreparing": "Menyiapkan Wi-Fi Direct…",
+  "@m55DirectPreparing": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectDiscovering": "Mencari perangkat. Pilih perangkat host Kasir.",
+  "@m55DirectDiscovering": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectApproval": "Menunggu persetujuan koneksi Android…",
+  "@m55DirectApproval": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectUnsupported": "Wi-Fi Direct tidak tersedia pada perangkat ini.",
+  "@m55DirectUnsupported": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectWifiOff": "Aktifkan Wi-Fi di pengaturan Android, lalu coba lagi.",
+  "@m55DirectWifiOff": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPermission": "Izinkan Perangkat sekitar atau Lokasi sesuai versi Android. Periksa izin aplikasi bila dialog tidak muncul.",
+  "@m55DirectPermission": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectLocation": "Aktifkan layanan Lokasi Android untuk penemuan Wi-Fi Direct.",
+  "@m55DirectLocation": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectBusy": "Koneksi Wi-Fi Direct lain sedang aktif atau sedang ditutup. Putuskan koneksi lama, lalu coba lagi.",
+  "@m55DirectBusy": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectFailed": "Koneksi Wi-Fi Direct gagal. Coba lagi.",
+  "@m55DirectFailed": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectTimeout": "Waktu koneksi habis. Periksa Wi-Fi dan persetujuan di kedua perangkat.",
+  "@m55DirectTimeout": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectWrongOwner": "Perangkat yang tersambung bukan host Wi-Fi Direct yang dipilih.",
+  "@m55DirectWrongOwner": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectDisconnected": "Wi-Fi Direct terputus. Sambungkan kembali untuk melanjutkan.",
+  "@m55DirectDisconnected": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectReconnect": "Sambungkan ulang Wi-Fi Direct",
+  "@m55DirectReconnect": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectReturnLan": "Kembali ke LAN router",
+  "@m55DirectReturnLan": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectBack": "Kembali ke pilihan koneksi",
+  "@m55DirectBack": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPeerName": "Nama perangkat di daftar Wi-Fi Direct",
+  "@m55DirectPeerName": {
+    "description": "Android Wi-Fi Direct connection label"
+  },
+  "m55DirectNeedsInvitation": "Grup Wi-Fi Direct dipilih. Gunakan undangan SkyBee untuk membuka akses toko.",
+  "@m55DirectNeedsInvitation": {
+    "description": "Android Wi-Fi Direct connection label"
+  },
+  "m56GithubDemoLoad": "Unduh data demo dari GitHub",
+  "@m56GithubDemoLoad": {
+    "description": "Download the GitHub demo fixture"
+  },
+  "m56GithubDemoHelp": "Muat 12 barang dan 6 penjualan dummy ke ruang uji terpisah. PIN Pengelolaan demo adalah 1111.",
+  "@m56GithubDemoHelp": {
+    "description": "Explain the separate GitHub demo"
+  },
+  "m56GithubDemoFailed": "Unduhan demo gagal atau tidak cocok. Periksa koneksi dan coba lagi.",
+  "@m56GithubDemoFailed": {
+    "description": "Describe a GitHub demo download failure"
+  },
+  "m56BundledTransfer": "Gunakan backup dari APK ini",
+  "@m56BundledTransfer": {
+    "description": "Select the encrypted transfer archive bundled in the standalone SkyBee APK"
+  },
+  "m56WebWorkspace": "SkyBee Kasir Web · Ruang uji mandiri",
+  "@m56WebWorkspace": {
+    "description": "SkyBee Kasir Web · Isolated test workspace"
+  },
+  "m56WebPinHelp": "PIN membatasi akses Pengelolaan dari aplikasi. Kasir tetap terbuka kecuali kunci kasir opsional diaktifkan. Simpan kode pemulihan di tempat terpisah.",
+  "@m56WebPinHelp": {
+    "description": "PIN help for the web workspace"
+  },
+  "m56WebBusy": "Ruang uji sudah terbuka di tab lain. Tutup tab itu, lalu coba lagi.",
+  "@m56WebBusy": {
+    "description": "The workspace is open in another tab. Close that tab and retry."
+  },
+  "m56WebUnsupported": "Buka melalui HTTPS atau localhost di browser yang mendukung kunci penyimpanan antartab.",
+  "@m56WebUnsupported": {
+    "description": "Open over HTTPS or localhost in a browser that supports cross-tab storage locks."
+  },
+  "m56WebStorageFailure": "Penyimpanan browser tidak dapat dibuka. Periksa izin dan ruang penyimpanan situs, lalu coba lagi.",
+  "@m56WebStorageFailure": {
+    "description": "Browser storage could not be opened. Check site permissions and free space, then retry."
+  },
+  "m56WebNativeOnly": "Fitur ini tersedia di edisi Android.",
+  "@m56WebNativeOnly": {
+    "description": "This feature is available in the Android edition."
+  },
+  "m56WebPaper": "Struk transaksi tetap tersedia di layar. Printer toko tersedia di Android.",
+  "@m56WebPaper": {
+    "description": "The receipt is available on screen. Store printers are available in the Android edition."
+  },
+  "m56WebDownloadStarted": "Unduhan dimulai. Periksa daftar unduhan browser.",
+  "@m56WebDownloadStarted": {
+    "description": "Download started. Check the browser’s downloads."
+  },
+  "m56WebCsv": "Unduh laporan CSV",
+  "@m56WebCsv": {
+    "description": "Download CSV report"
+  },
+  "m56WebBackupTitle": "Cadangan ruang uji web",
+  "@m56WebBackupTitle": {
+    "description": "Web workspace backup"
+  },
+  "m56WebBackupHelp": "Cadangan ini hanya untuk ruang uji web di browser. Gunakan frasa sandi terpisah.",
+  "@m56WebBackupHelp": {
+    "description": "This backup is for the browser test workspace. Use a separate passphrase."
+  },
+  "m56WebPassphrase": "Frasa sandi cadangan (minimal 12 karakter)",
+  "@m56WebPassphrase": {
+    "description": "Backup passphrase (at least 12 characters)"
+  },
+  "m56WebBackupFailed": "Cadangan tidak dapat diproses. Periksa frasa sandi atau berkas.",
+  "@m56WebBackupFailed": {
+    "description": "The backup could not be processed. Check the passphrase or file."
+  },
+  "m56WebBackupRestore": "Pulihkan cadangan web",
+  "@m56WebBackupRestore": {
+    "description": "Restore web backup"
+  },
+  "m56WebBackupReplace": "Pulihkan dan ganti data ruang uji ini? PIN pada cadangan akan berlaku setelah pemulihan.",
+  "@m56WebBackupReplace": {
+    "description": "Replace this test workspace with the backup? The backup PIN will apply after restore."
+  },
+  "m57BackupLocalSummary": "Cadangan lokal",
+  "m57BackupDriveSummary": "Google Drive",
+  "m57BackupLocalEmpty": "Belum ada backup lokal",
+  "m57BackupSchema": "Skema",
+  "m57DriveConnected": "Terhubung",
+  "m57DriveNotConnected": "Belum terhubung",
+  "m57BackupLastSuccessful": "Terakhir berhasil",
+  "m57BackupScheduledFor": "Terjadwal",
+  "m57BackupLocalRestore": "Cadangan Lokal & Pemulihan",
+  "m57BackupCreateNow": "Buat backup lokal sekarang",
+  "m57BackupRestoreFile": "Pulihkan dari berkas",
+  "m57BackupBattery": "Pengaturan baterai",
+  "m57BackupRecoveryTitle": "Kode Pemulihan Backup",
+  "m57BackupRecoveryReady": "Sudah disiapkan",
+  "m57BackupRecoveryPending": "Belum disiapkan",
+  "m57BackupMode": "Mode backup",
+  "m57BackupSafe": "Backup Aman",
+  "m57BackupSimple": "Backup Sederhana",
+  "m57BackupModesHelp": "Backup Aman memakai kode pemulihan yang bisa digunakan di perangkat lain. Simpan kode sekali untuk membuat backup berikutnya. Backup Sederhana memakai kunci yang dilindungi di perangkat ini. Pilihan berlaku untuk backup baru, termasuk file ekspor dan salinan Google Drive.",
+  "m57SimpleConfirmTitle": "Beralih ke Backup Sederhana?",
+  "m57SimpleConfirmBody": "Kamu tidak perlu menyimpan kode pemulihan. Cadangan tetap terkunci dengan kunci yang tersimpan di HP ini. Jika HP hilang, direset, atau aplikasi dihapus, cadangan bisa tidak dapat dipulihkan meski filenya masih ada di Google Drive. Pilih Backup Aman jika kamu ingin bisa memulihkan data di HP lain dengan kode pemulihan.",
+  "m57KeepSafe": "Tetap gunakan Backup Aman",
+  "m57ChooseSimple": "Beralih ke Backup Sederhana",
+  "m57SimpleKeyUnavailable": "Kunci dari pemasangan asal tidak tersedia. Backup Sederhana ini tidak dapat dipulihkan.",
+  "m57SimpleRestoreHint": "Backup ini memakai kunci yang tersimpan pada pemasangan asal. Pilih Validasi arsip untuk memeriksa apakah backup dapat dipulihkan.",
+  "m57ScanQr": "Pindai QR dengan kamera",
+  "m57CurrencyInfo": "Informasi mata uang",
+  "m57ApplyDateRange": "Terapkan",
+  "m57TourManagement": "Pembagian akses toko bisa diatur dari Pengaturan toko.",
+  "m57TourSettings": "Di bagian Perangkat, Data & Keamanan, buka pilihan yang disorot untuk melihat cara membagi tugas.",
+  "m57TourRoles": "Baca pilihan di bawah. Kamu bisa kembali ke pengaturan ini kapan saja.",
+  "m57TourNext": "Lanjutkan tur",
+  "m57TourDismiss": "Lewati tur",
+  "m57TourDone": "Selesai",
+  "m57RoleOne": "Satu orang — Pemilik memakai Kasir dan membuka seluruh Pengelolaan dengan PIN Pemilik.",
+  "m57RoleTwo": "Dua orang — Kasir memakai layar penjualan. Pemilik membuka Pengelolaan dengan PIN Pemilik untuk stok, laporan dan pengaturan.",
+  "m57RoleThree": "Tiga orang — Kasir tetap berjualan. Petugas Gudang memakai PIN Gudang untuk pekerjaan stok. Pemilik tetap mengelola laporan, pengaturan dan hak akses dengan PIN Pemilik.",
+  "m57RoleChoice": "Gudang dan Pemilik muncul sebagai pilihan terpisah pada model tiga orang karena PIN dan hak aksesnya berbeda. PIN Gudang tidak membuka laporan atau pengaturan Pemilik.",
+  "m57SimpleArchiveRejected": "Backup Sederhana ini tidak dapat dibuka dengan kunci pemasangan ini atau berkasnya rusak.",
+  "m57CashSessionOpen": "Sesi terbuka"
 }

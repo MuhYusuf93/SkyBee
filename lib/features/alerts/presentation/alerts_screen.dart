@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -87,13 +88,15 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   labelText: tr(context, 'm5ExpiryDays'),
                 ),
               ),
-              SwitchListTile(
-                title: Text(tr(context, 'm5Notifications')),
-                value: enabled,
-                onChanged: busy
-                    ? null
-                    : (value) => setState(() => enabled = value),
-              ),
+              if (kIsWeb) Text(tr(context, 'm56WebNativeOnly')),
+              if (!kIsWeb)
+                SwitchListTile(
+                  title: Text(tr(context, 'm5Notifications')),
+                  value: enabled,
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() => enabled = value),
+                ),
               FilledButton(
                 onPressed: busy
                     ? null
@@ -101,10 +104,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
                         // Save the user's preference before Android's permission UI locks the
                         // route. Denial leaves derived warnings available, without auto-unlock.
                         await app!.alerts.configure(
-                          enabled: enabled,
+                          enabled: !kIsWeb && enabled,
                           days: int.parse(days.text),
                         );
                         final granted =
+                            kIsWeb ||
                             !enabled ||
                             await app!.management.systemInteraction(
                               app!.notifications.requestPermission,

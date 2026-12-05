@@ -38,6 +38,9 @@ class StockInputFields extends StatelessWidget {
     required this.onUnitChanged,
     required this.quantityLabel,
     this.enabled = true,
+    this.quantityFirst = false,
+    this.showQuantityHelp = true,
+    this.quantityHelper,
     this.errorText,
     this.packErrorText,
     this.quantityFocus,
@@ -47,89 +50,99 @@ class StockInputFields extends StatelessWidget {
   final StockInputController controller;
   final VoidCallback onUnitChanged;
   final String quantityLabel;
-  final bool enabled;
+  final bool enabled, quantityFirst, showQuantityHelp;
+  final String? quantityHelper;
   final String? errorText;
   final String? packErrorText;
   final FocusNode? quantityFocus, packFocus;
   final Key? packFieldKey;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      DropdownButtonFormField<StockInputUnit>(
-        initialValue: controller.unit,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
-        items: [
-          for (final unit in StockInputUnit.values)
-            DropdownMenuItem(
-              value: unit,
-              child: Text(
-                tr(
-                  context,
-                  unit == StockInputUnit.base ? 'm31BaseUnit' : 'm31PackUnit',
+  Widget build(BuildContext context) {
+    final quantity = ManagedTextField(
+      controller: controller.quantity,
+      focusNode: quantityFocus,
+      enabled: enabled,
+      keyboardType: TextInputType.number,
+      inputFormatters: const [WholeQuantityFormatter()],
+      decoration: InputDecoration(
+        labelText: controller.unit == StockInputUnit.base
+            ? quantityLabel
+            : tr(context, 'm31PackCount'),
+        helperText:
+            quantityHelper ??
+            (showQuantityHelp ? tr(context, 'm31DigitsHelp') : null),
+        errorText: errorText,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (quantityFirst) ...[quantity, const SizedBox(height: 8)],
+        DropdownButtonFormField<StockInputUnit>(
+          initialValue: controller.unit,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
+          items: [
+            for (final unit in StockInputUnit.values)
+              DropdownMenuItem(
+                value: unit,
+                child: Text(
+                  tr(
+                    context,
+                    unit == StockInputUnit.base ? 'm31BaseUnit' : 'm31PackUnit',
+                  ),
                 ),
               ),
+          ],
+          onChanged: !enabled
+              ? null
+              : (value) {
+                  if (value != null) {
+                    controller.unit = value;
+                    onUnitChanged();
+                  }
+                },
+        ),
+        if (!quantityFirst) quantity,
+        if (controller.unit == StockInputUnit.pack) ...[
+          ManagedTextField(
+            controller: controller.size,
+            key: packFieldKey,
+            focusNode: packFocus,
+            enabled: enabled,
+            keyboardType: TextInputType.number,
+            inputFormatters: const [WholeQuantityFormatter()],
+            decoration: InputDecoration(
+              labelText: tr(context, 'm31PackSize'),
+              helperText: tr(context, 'm31ReceiptOverride'),
+              errorText: packErrorText,
             ),
-        ],
-        onChanged: !enabled
-            ? null
-            : (value) {
-                if (value != null) {
-                  controller.unit = value;
-                  onUnitChanged();
-                }
-              },
-      ),
-      ManagedTextField(
-        controller: controller.quantity,
-        focusNode: quantityFocus,
-        enabled: enabled,
-        keyboardType: TextInputType.number,
-        inputFormatters: const [WholeQuantityFormatter()],
-        decoration: InputDecoration(
-          labelText: controller.unit == StockInputUnit.base
-              ? quantityLabel
-              : tr(context, 'm31PackCount'),
-          helperText: tr(context, 'm31DigitsHelp'),
-          errorText: errorText,
-        ),
-      ),
-      if (controller.unit == StockInputUnit.pack) ...[
-        ManagedTextField(
-          controller: controller.size,
-          key: packFieldKey,
-          focusNode: packFocus,
-          enabled: enabled,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [WholeQuantityFormatter()],
-          decoration: InputDecoration(
-            labelText: tr(context, 'm31PackSize'),
-            helperText: tr(context, 'm31ReceiptOverride'),
-            errorText: packErrorText,
           ),
-        ),
-        ListenableBuilder(
-          listenable: Listenable.merge([controller.quantity, controller.size]),
-          builder: (context, _) {
-            String preview;
-            try {
-              final input = controller.parse();
-              preview = AppLocalizations.of(context)!.m31ConversionPreview(
-                input.count.toString(),
-                input.packSize.toString(),
-                input.quantityBase.toString(),
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              controller.quantity,
+              controller.size,
+            ]),
+            builder: (context, _) {
+              String preview;
+              try {
+                final input = controller.parse();
+                preview = AppLocalizations.of(context)!.m31ConversionPreview(
+                  input.count.toString(),
+                  input.packSize.toString(),
+                  input.quantityBase.toString(),
+                );
+              } on Object {
+                preview = tr(context, 'm31PreviewInvalid');
+              }
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(preview),
               );
-            } on Object {
-              preview = tr(context, 'm31PreviewInvalid');
-            }
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(preview),
-            );
-          },
-        ),
+            },
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }

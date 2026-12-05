@@ -5597,7 +5597,7 @@ abstract class AppLocalizations {
   /// M5.3 physical cash declarations and session accounting: m53CashPendingHelp
   ///
   /// In en, this message translates to:
-  /// **'A new date does not close or delete an older session. Review the new opening balance independently; an older balance is not copied automatically.'**
+  /// **'You can open today’s session while an earlier session is still open. Review the opening balance because the previous balance is not copied.'**
   String get m53CashPendingHelp;
 
   /// M5.3 physical cash declarations and session accounting: m53CashAcceptPending
@@ -5929,6 +5929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The draft changed or is closed. Reload and review before continuing.'**
   String get m53ReceiptDraftChanged;
+
+  /// No description provided for @m56ReceiptSupplierLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier for this draft cannot be changed.'**
+  String get m56ReceiptSupplierLocked;
 
   /// M5.3 durable bounded receiving draft: m53ReceiptDraftLimit
   ///
@@ -10699,6 +10705,1530 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google Play services is missing or disabled. Local backups remain available.'**
   String get m54DrivePlayServicesMissing;
+
+  /// M5.5 LAN Host
+  ///
+  /// In en, this message translates to:
+  /// **'LAN host'**
+  String get m55Host;
+
+  /// M5.5 LAN HostHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the local Wi-Fi address. Checkout stays on this device. After the app exits or the phone restarts, enable the host here again.'**
+  String get m55HostHelp;
+
+  /// M5.5 LAN Warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Warehouse'**
+  String get m55Warehouse;
+
+  /// M5.5 LAN WarehouseHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are saved on this device. The host posts receipts without supplier or payment. Use the host for checkout, returns, quarantine, adjustments, suppliers and payments.'**
+  String get m55WarehouseHelp;
+
+  /// M5.5 LAN Address
+  ///
+  /// In en, this message translates to:
+  /// **'Local IPv4 address'**
+  String get m55Address;
+
+  /// M5.5 LAN PrivateAddress
+  ///
+  /// In en, this message translates to:
+  /// **'Use a private IPv4 address on the store network.'**
+  String get m55PrivateAddress;
+
+  /// M5.5 LAN Enable
+  ///
+  /// In en, this message translates to:
+  /// **'Enable host'**
+  String get m55Enable;
+
+  /// M5.5 LAN Stop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop host'**
+  String get m55Stop;
+
+  /// M5.5 LAN Refresh
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get m55Refresh;
+
+  /// M5.5 LAN Invite
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse invitation'**
+  String get m55Invite;
+
+  /// M5.5 LAN InviteHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the Warehouse device on the same network. The invitation lasts two minutes and admits one device.'**
+  String get m55InviteHelp;
+
+  /// M5.5 LAN Scan
+  ///
+  /// In en, this message translates to:
+  /// **'Scan host invitation'**
+  String get m55Scan;
+
+  /// M5.5 LAN Pair
+  ///
+  /// In en, this message translates to:
+  /// **'Pair device'**
+  String get m55Pair;
+
+  /// M5.5 LAN Revoke
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Warehouse device'**
+  String get m55Revoke;
+
+  /// M5.5 LAN SlotOccupied
+  ///
+  /// In en, this message translates to:
+  /// **'A Warehouse device is already paired. Check its pending operations before revoking it.'**
+  String get m55SlotOccupied;
+
+  /// M5.5 LAN Access
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse access is unavailable. Check pairing, Warehouse PIN and task policy on the host.'**
+  String get m55Access;
+
+  /// M5.5 LAN GenerationChanged
+  ///
+  /// In en, this message translates to:
+  /// **'The host authority changed. Ask the Owner to check operations before pairing again.'**
+  String get m55GenerationChanged;
+
+  /// M5.5 LAN Unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The host is unavailable or the operation outcome is uncertain.'**
+  String get m55Unavailable;
+
+  /// M5.5 LAN Online
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get m55Online;
+
+  /// M5.5 LAN Offline
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected · data may be stale'**
+  String get m55Offline;
+
+  /// M5.5 LAN Updated
+  ///
+  /// In en, this message translates to:
+  /// **'Last refreshed'**
+  String get m55Updated;
+
+  /// M5.5 LAN FreeStock
+  ///
+  /// In en, this message translates to:
+  /// **'Free stock'**
+  String get m55FreeStock;
+
+  /// M5.5 LAN Next
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get m55Next;
+
+  /// M5.5 LAN Quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving quantity'**
+  String get m55Quantity;
+
+  /// M5.5 LAN Cost
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per input unit (leave blank if the host allows it)'**
+  String get m55Cost;
+
+  /// M5.5 LAN ConfirmFree
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm free goods'**
+  String get m55ConfirmFree;
+
+  /// M5.5 LAN SaveDraft
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get m55SaveDraft;
+
+  /// M5.5 LAN RemoveLine
+  ///
+  /// In en, this message translates to:
+  /// **'Remove draft line'**
+  String get m55RemoveLine;
+
+  /// M5.5 LAN Checking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking transaction status. Retry the same operation.'**
+  String get m55Checking;
+
+  /// M5.5 LAN Retry
+  ///
+  /// In en, this message translates to:
+  /// **'Check status or retry'**
+  String get m55Retry;
+
+  /// M5.5 LAN PayloadChanged
+  ///
+  /// In en, this message translates to:
+  /// **'The operation payload changed. Ask the Owner to check its status.'**
+  String get m55PayloadChanged;
+
+  /// M5.5 LAN Forget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pairing and draft'**
+  String get m55Forget;
+
+  /// M5.5 LAN ForgetHelp
+  ///
+  /// In en, this message translates to:
+  /// **'This device’s pairing and draft will be removed. The Owner can revoke access on the host.'**
+  String get m55ForgetHelp;
+
+  /// M5.5 LAN ReconcileHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Continue after the Owner has checked the operation ID and resolved its outcome. The local draft and pending ID will be removed.'**
+  String get m55ReconcileHelp;
+
+  /// M5.5 LAN OperationId
+  ///
+  /// In en, this message translates to:
+  /// **'LAN receiving operation ID'**
+  String get m55OperationId;
+
+  /// M5.5 LAN Lookup
+  ///
+  /// In en, this message translates to:
+  /// **'Check receiving journal'**
+  String get m55Lookup;
+
+  /// M5.5 LAN Unknown
+  ///
+  /// In en, this message translates to:
+  /// **'This host archive cannot establish the outcome. Reconcile the receipt and stock before posting.'**
+  String get m55Unknown;
+
+  /// M5.5 LAN stock snapshot review
+  ///
+  /// In en, this message translates to:
+  /// **'Stock or product data changed. Review the current data and save the line again to use the new revision.'**
+  String get m55ReviewHelp;
+
+  /// M5.5 active host mode guard
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the LAN host before opening LAN Warehouse on this device.'**
+  String get m55HostActive;
+
+  /// M5.5 confirmation after the Owner revokes the Warehouse device
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse device revoked. Create a new invitation to pair again.'**
+  String get m55DeviceRevoked;
+
+  /// M5.5 generic foreground host notification
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBee LAN host'**
+  String get m55HostNotificationTitle;
+
+  /// M5.5 generic foreground host notification
+  ///
+  /// In en, this message translates to:
+  /// **'LAN hosting is active. Open SkyBee to manage the host.'**
+  String get m55HostNotificationText;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get selectionTitle;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine these choices with AND and the current search text.'**
+  String get selectionHelp;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get selectionSupplier;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get selectionCategory;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get selectionAll;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved selection'**
+  String get selectionChosen;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight / volume'**
+  String get selectionMeasure;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get selectionWeight;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get selectionVolume;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute unit'**
+  String get selectionUnit;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get selectionMinimum;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get selectionMaximum;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum price'**
+  String get selectionMinimumPrice;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum price'**
+  String get selectionMaximumPrice;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'The range uses the catalog retail selling price per piece. Final wholesale/promotional prices are calculated during checkout.'**
+  String get selectionPriceHelp;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get selectionApply;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filter draft'**
+  String get selectionReset;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all filters'**
+  String get selectionClear;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters active'**
+  String get selectionActive;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters apply to catalog results. Exact scans and Favorites can still select products outside the filter.'**
+  String get selectionScanHelp;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products. Change or clear the filters, or check the search text.'**
+  String get selectionNoResults;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid nonnegative number with the supported unit/currency precision.'**
+  String get selectionInvalid;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'The minimum must not exceed the maximum.'**
+  String get selectionRangeInvalid;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected supplier or category is no longer available. Choose again or clear that filter.'**
+  String get selectionMasterUnavailable;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'The store currency changed. Reopen and save the price range.'**
+  String get selectionCurrencyChanged;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'The master list changed. Reload the choices.'**
+  String get selectionOptionsChanged;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtering requires an application and host update.'**
+  String get selectionUnavailable;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get appearanceTheme;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get appearanceSystem;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'By time schedule'**
+  String get appearanceScheduled;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Light starts'**
+  String get appearanceLightStart;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark starts'**
+  String get appearanceDarkStart;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Store time zone'**
+  String get appearanceZone;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Light and dark start times must differ.'**
+  String get appearanceTimeInvalid;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get appearanceFont;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get appearanceSmall;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get appearanceMedium;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get appearanceLarge;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Text preview: Rice 1 kg - IDR 20,000'**
+  String get appearancePreview;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.'**
+  String get appearanceLocalHelp;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance could not be saved. Try again.'**
+  String get appearanceSaveFailed;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow screenshots for documentation'**
+  String get documentationScreenshots;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for the debug .skybee exploration package. Ordinary pages can be captured; secret screens remain protected.'**
+  String get documentationHelp;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic secret-screen samples'**
+  String get documentationSamples;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'SYNTHETIC DEMO - no active PIN, recovery code or invitation.'**
+  String get documentationDemoOnly;
+
+  /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation options are available only in the debug exploration package.'**
+  String get documentationDisabled;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get m56More;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse LAN connection'**
+  String get m56Lan;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf information'**
+  String get m56RackInfo;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'No shelf recorded'**
+  String get m56RackUnavailable;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get m56Expanded;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get m56Compact;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to see more'**
+  String get m56ScrollMore;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment shortfall'**
+  String get m56CashShortfall;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Record balance as debt'**
+  String get m56AllowDebt;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an eligible member to record the balance as debt.'**
+  String get m56ChooseDebtMember;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Split payment'**
+  String get m56Split;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'External payment method'**
+  String get m56ExternalMethod;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Numpad target: Cash'**
+  String get m56CashTarget;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Numpad target: External payment'**
+  String get m56ExternalTarget;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an amount to choose the numpad target.'**
+  String get m56ChooseTarget;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get m56CashOnly;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Save sale'**
+  String get m56SaveSale;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the payment amount to continue.'**
+  String get m56SaveNeedsAmount;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment or choose to record the balance as debt.'**
+  String get m56SaveShortfall;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellable stock'**
+  String get m56Saleable;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical stock'**
+  String get m56Physical;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Held / reserved'**
+  String get m56Held;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost & stock'**
+  String get m56StockAndCost;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock & other actions'**
+  String get m56StockActions;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'History & labels'**
+  String get m56HistoryActions;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Size & packaging'**
+  String get m56SizePackaging;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Product form layout'**
+  String get m56FormPreference;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get m56Detailed;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Store & identity'**
+  String get m56Identity;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier & payments'**
+  String get m56CheckoutSettings;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog, stock & features'**
+  String get m56CatalogSettings;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices, data & security'**
+  String get m56DeviceSettings;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get m56Danger;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier shortcuts'**
+  String get m56Shortcuts;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Period totals'**
+  String get m56PeriodTotals;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Current balances'**
+  String get m56CurrentBalances;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit & capital'**
+  String get m56ProfitCapital;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening capital'**
+  String get m56OpeningCapital;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable. Opening capital by group needs a definition and a historical source.'**
+  String get m56OpeningCapitalUnavailable;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Current catalog category'**
+  String get m56CurrentCategory;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier from sold batches'**
+  String get m56ReceiptSupplier;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier unrecorded'**
+  String get m56UnattributedSupplier;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get m56NoCategory;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get m56StockLow;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Near expiry / expired'**
+  String get m56ExpiryNearOrExpired;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get m56ReportProducts;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get m56SearchCategory;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suppliers'**
+  String get m56SearchSupplier;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get m56Operations;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get m56Owner;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get m56Optional;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt required'**
+  String get m56ReceiptRequired;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt optional'**
+  String get m56ReceiptOptional;
+
+  /// Milestone 5.6 interface label.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer not connected'**
+  String get m56PrinterDisconnected;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get m56CashierHeading;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'The cart is empty. Search for a product or choose a favorite.'**
+  String get m56EmptyBasket;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Open favorites list'**
+  String get m56BrowseFavorites;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Product catalog'**
+  String get m56CatalogHeading;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity & placement'**
+  String get m56Placement;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details'**
+  String get m56AdditionalDetails;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get m56RequiredField;
+
+  /// M5.6 prototype layout label.
+  ///
+  /// In en, this message translates to:
+  /// **'Local warehouse'**
+  String get m56LocalWarehouse;
+
+  /// Shelves
+  ///
+  /// In en, this message translates to:
+  /// **'Shelves'**
+  String get m56ShelfTab;
+
+  /// Promotions
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions'**
+  String get m56PromoTab;
+
+  /// Require opening quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Require opening quantity'**
+  String get m56RequireStock;
+
+  /// Require purchase cost
+  ///
+  /// In en, this message translates to:
+  /// **'Require purchase cost'**
+  String get m56RequireCost;
+
+  /// Manage products, stock, shelves, suppliers, and promotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage products, stock, shelves, suppliers, and promotions.'**
+  String get m56ManageWarehouseHelp;
+
+  /// View customers, visits, and history.
+  ///
+  /// In en, this message translates to:
+  /// **'View customers, visits, and history.'**
+  String get m56ManageMembersHelp;
+
+  /// Review sales, profit, receivables, and inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sales, profit, receivables, and inventory.'**
+  String get m56ManageReportsHelp;
+
+  /// Find sales, receipts, and correction options.
+  ///
+  /// In en, this message translates to:
+  /// **'Find sales, receipts, and correction options.'**
+  String get m56ManageSalesHelp;
+
+  /// Review cash drawer sessions and cash movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Review cash drawer sessions and cash movements.'**
+  String get m56ManageSessionsHelp;
+
+  /// Configure the cashier, catalog, and store policies.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure the cashier, catalog, and store policies.'**
+  String get m56ManageSettingsHelp;
+
+  /// Calculation rules & notes
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation rules & notes'**
+  String get m56ReportMethod;
+
+  /// Recovery & data audit tools
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery & data audit tools'**
+  String get m56ReportRecovery;
+
+  /// Report filters & view
+  ///
+  /// In en, this message translates to:
+  /// **'Report filters & view'**
+  String get m56ReportFilters;
+
+  /// Member catalog
+  ///
+  /// In en, this message translates to:
+  /// **'Member catalog'**
+  String get m56MemberCatalog;
+
+  /// Search name or phone number
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or phone number'**
+  String get m56SearchDebt;
+
+  /// Total active receivables
+  ///
+  /// In en, this message translates to:
+  /// **'Total active receivables'**
+  String get m56ActiveDebt;
+
+  /// Denomination
+  ///
+  /// In en, this message translates to:
+  /// **'Denomination'**
+  String get m56CashDenomination;
+
+  /// Number of visits or pieces
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get m56CashCount;
+
+  /// Non-sales cash in
+  ///
+  /// In en, this message translates to:
+  /// **'Non-sales cash in'**
+  String get m56CashNonSaleIn;
+
+  /// Count of customers shown
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 customer} other {{count} customers}}'**
+  String m56CustomerCount(int count);
+
+  /// Number of visits or pieces
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 visit} other {{count} visits}}'**
+  String m56VisitCount(int count);
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct'**
+  String get m55Direct;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Start Wi-Fi Direct host'**
+  String get m55DirectHost;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct host ready. Connect Warehouse to access the shop.'**
+  String get m55DirectHostReady;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the devices in Android, then use the SkyBee invitation or your saved shop pairing.'**
+  String get m55DirectHelp;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing Wi-Fi Direct…'**
+  String get m55DirectPreparing;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for devices. Select the Cashier host.'**
+  String get m55DirectDiscovering;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Android connection approval…'**
+  String get m55DirectApproval;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct is unavailable on this device.'**
+  String get m55DirectUnsupported;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Wi-Fi in Android settings, then try again.'**
+  String get m55DirectWifiOff;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Nearby devices or Location for your Android version. Check app permissions if the prompt does not appear.'**
+  String get m55DirectPermission;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Android Location services for Wi-Fi Direct discovery.'**
+  String get m55DirectLocation;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Another Wi-Fi Direct connection is active or closing. Disconnect it and try again.'**
+  String get m55DirectBusy;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct connection failed. Try again.'**
+  String get m55DirectFailed;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out. Check Wi-Fi and approval on both devices.'**
+  String get m55DirectTimeout;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'The connected device is not the selected Wi-Fi Direct host.'**
+  String get m55DirectWrongOwner;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct disconnected. Reconnect to continue.'**
+  String get m55DirectDisconnected;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect Wi-Fi Direct'**
+  String get m55DirectReconnect;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Return to router LAN'**
+  String get m55DirectReturnLan;
+
+  /// Android Wi-Fi Direct connection control or status
+  ///
+  /// In en, this message translates to:
+  /// **'Back to connection options'**
+  String get m55DirectBack;
+
+  /// Android Wi-Fi Direct connection label
+  ///
+  /// In en, this message translates to:
+  /// **'Device name in Wi-Fi Direct discovery'**
+  String get m55DirectPeerName;
+
+  /// Android Wi-Fi Direct connection label
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Direct group selected. Use the SkyBee invitation to access the shop.'**
+  String get m55DirectNeedsInvitation;
+
+  /// Download the GitHub demo fixture
+  ///
+  /// In en, this message translates to:
+  /// **'Download demo data from GitHub'**
+  String get m56GithubDemoLoad;
+
+  /// Explain the separate GitHub demo
+  ///
+  /// In en, this message translates to:
+  /// **'Load 12 sample products and 6 sample sales into a separate test workspace. The demo Management PIN is 1111.'**
+  String get m56GithubDemoHelp;
+
+  /// Describe a GitHub demo download failure
+  ///
+  /// In en, this message translates to:
+  /// **'The demo download failed or did not match. Check your connection and try again.'**
+  String get m56GithubDemoFailed;
+
+  /// Select the encrypted transfer archive bundled in the standalone SkyBee APK
+  ///
+  /// In en, this message translates to:
+  /// **'Use the backup included with this APK'**
+  String get m56BundledTransfer;
+
+  /// SkyBee Kasir Web · Isolated test workspace
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBee Kasir Web · Isolated test workspace'**
+  String get m56WebWorkspace;
+
+  /// PIN help for the web workspace
+  ///
+  /// In en, this message translates to:
+  /// **'A PIN restricts Management within the app. Cashier remains open unless you enable the optional cashier lock. Keep the recovery code separately.'**
+  String get m56WebPinHelp;
+
+  /// The workspace is open in another tab. Close that tab and retry.
+  ///
+  /// In en, this message translates to:
+  /// **'The workspace is open in another tab. Close that tab and retry.'**
+  String get m56WebBusy;
+
+  /// Open over HTTPS or localhost in a browser that supports cross-tab storage locks.
+  ///
+  /// In en, this message translates to:
+  /// **'Open over HTTPS or localhost in a browser that supports cross-tab storage locks.'**
+  String get m56WebUnsupported;
+
+  /// Browser storage could not be opened. Check site permissions and free space, then retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser storage could not be opened. Check site permissions and free space, then retry.'**
+  String get m56WebStorageFailure;
+
+  /// This feature is available in the Android edition.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is available in the Android edition.'**
+  String get m56WebNativeOnly;
+
+  /// The receipt is available on screen. Store printers are available in the Android edition.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt is available on screen. Store printers are available in the Android edition.'**
+  String get m56WebPaper;
+
+  /// Download started. Check the browser’s downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started. Check the browser’s downloads.'**
+  String get m56WebDownloadStarted;
+
+  /// Download CSV report
+  ///
+  /// In en, this message translates to:
+  /// **'Download CSV report'**
+  String get m56WebCsv;
+
+  /// Web workspace backup
+  ///
+  /// In en, this message translates to:
+  /// **'Web workspace backup'**
+  String get m56WebBackupTitle;
+
+  /// This backup is for the browser test workspace. Use a separate passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is for the browser test workspace. Use a separate passphrase.'**
+  String get m56WebBackupHelp;
+
+  /// Backup passphrase (at least 12 characters)
+  ///
+  /// In en, this message translates to:
+  /// **'Backup passphrase (at least 12 characters)'**
+  String get m56WebPassphrase;
+
+  /// The backup could not be processed. Check the passphrase or file.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be processed. Check the passphrase or file.'**
+  String get m56WebBackupFailed;
+
+  /// Restore web backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restore web backup'**
+  String get m56WebBackupRestore;
+
+  /// Replace this test workspace with the backup? The backup PIN will apply after restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace this test workspace with the backup? The backup PIN will apply after restore.'**
+  String get m56WebBackupReplace;
+
+  /// No description provided for @m57BackupLocalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Local backup'**
+  String get m57BackupLocalSummary;
+
+  /// No description provided for @m57BackupDriveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get m57BackupDriveSummary;
+
+  /// No description provided for @m57BackupLocalEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No local backup yet'**
+  String get m57BackupLocalEmpty;
+
+  /// No description provided for @m57BackupSchema.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema'**
+  String get m57BackupSchema;
+
+  /// No description provided for @m57DriveConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get m57DriveConnected;
+
+  /// No description provided for @m57DriveNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get m57DriveNotConnected;
+
+  /// No description provided for @m57BackupLastSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful backup'**
+  String get m57BackupLastSuccessful;
+
+  /// No description provided for @m57BackupScheduledFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for'**
+  String get m57BackupScheduledFor;
+
+  /// No description provided for @m57BackupLocalRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Backup & Restore'**
+  String get m57BackupLocalRestore;
+
+  /// No description provided for @m57BackupCreateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up locally now'**
+  String get m57BackupCreateNow;
+
+  /// No description provided for @m57BackupRestoreFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from file'**
+  String get m57BackupRestoreFile;
+
+  /// No description provided for @m57BackupBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery settings'**
+  String get m57BackupBattery;
+
+  /// No description provided for @m57BackupRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Recovery Code'**
+  String get m57BackupRecoveryTitle;
+
+  /// No description provided for @m57BackupRecoveryReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get m57BackupRecoveryReady;
+
+  /// No description provided for @m57BackupRecoveryPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup needed'**
+  String get m57BackupRecoveryPending;
+
+  /// No description provided for @m57BackupMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup mode'**
+  String get m57BackupMode;
+
+  /// No description provided for @m57BackupSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Backup'**
+  String get m57BackupSafe;
+
+  /// No description provided for @m57BackupSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple Backup'**
+  String get m57BackupSimple;
+
+  /// No description provided for @m57BackupModesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Backup uses a recovery code that works on another device. Save it once to create future backups. Simple Backup uses a protected key on this device. Your choice applies to new backups, including exported files and Google Drive copies.'**
+  String get m57BackupModesHelp;
+
+  /// No description provided for @m57SimpleConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Simple Backup?'**
+  String get m57SimpleConfirmTitle;
+
+  /// No description provided for @m57SimpleConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not need to save a recovery code. Your backup stays encrypted with a key stored on this phone. If the phone is lost or reset, or the app is removed, the backup may be impossible to restore even if the file is still in Google Drive. Choose Safe Backup if you want to restore on another phone using a recovery code.'**
+  String get m57SimpleConfirmBody;
+
+  /// No description provided for @m57KeepSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Safe Backup'**
+  String get m57KeepSafe;
+
+  /// No description provided for @m57ChooseSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Simple Backup'**
+  String get m57ChooseSimple;
+
+  /// No description provided for @m57SimpleKeyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The original installation key is unavailable. This Simple Backup cannot be restored.'**
+  String get m57SimpleKeyUnavailable;
+
+  /// No description provided for @m57SimpleRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup uses the key from the original installation. Select Validate archive to check whether it can be restored.'**
+  String get m57SimpleRestoreHint;
+
+  /// No description provided for @m57ScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR with camera'**
+  String get m57ScanQr;
+
+  /// No description provided for @m57CurrencyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency information'**
+  String get m57CurrencyInfo;
+
+  /// No description provided for @m57ApplyDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get m57ApplyDateRange;
+
+  /// No description provided for @m57TourManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'You can manage store access from Store Settings.'**
+  String get m57TourManagement;
+
+  /// No description provided for @m57TourSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Devices, Data & Security, open the highlighted setting to see how to divide duties.'**
+  String get m57TourSettings;
+
+  /// No description provided for @m57TourRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the options below. You can return to this setting at any time.'**
+  String get m57TourRoles;
+
+  /// No description provided for @m57TourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue tour'**
+  String get m57TourNext;
+
+  /// No description provided for @m57TourDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tour'**
+  String get m57TourDismiss;
+
+  /// No description provided for @m57TourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get m57TourDone;
+
+  /// No description provided for @m57RoleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One person — the Owner uses Cashier and opens all of Management with the Owner PIN.'**
+  String get m57RoleOne;
+
+  /// No description provided for @m57RoleTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Two people — the Cashier uses the sales screen. The Owner uses the Owner PIN to open Management for stock, reports, and settings.'**
+  String get m57RoleTwo;
+
+  /// No description provided for @m57RoleThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Three people — the Cashier handles sales. The Warehouse worker uses the Warehouse PIN for stock work. The Owner still manages reports, settings, and access with the Owner PIN.'**
+  String get m57RoleThree;
+
+  /// No description provided for @m57RoleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse and Owner are separate choices in the three-person model because their PINs and permissions differ. The Warehouse PIN cannot open Owner reports or settings.'**
+  String get m57RoleChoice;
+
+  /// No description provided for @m57SimpleArchiveRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This Simple Backup cannot be opened with this installation’s key, or the file is damaged.'**
+  String get m57SimpleArchiveRejected;
+
+  /// No description provided for @m57CashSessionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Session open'**
+  String get m57CashSessionOpen;
 }
 
 class _AppLocalizationsDelegate

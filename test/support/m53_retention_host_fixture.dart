@@ -18,6 +18,8 @@ import 'package:kasir_app/features/backup/domain/backup_manifest.dart';
 /// Opaque synthetic archive bytes test filesystem/provenance rules only. Native
 /// archive authentication and wrapped-secret crypto have separate device tests.
 final class RetentionHostFixture {
+  static const _storeId = 'd1a73380-b2f8-48fa-9ffa-5b65b5f83329';
+
   late Directory directory;
   late DatabaseCoordinator database;
   late AppServices app;
@@ -53,7 +55,7 @@ final class RetentionHostFixture {
     await app.management.configure('PUBLIC RETENTION', '0001', '0001');
     await app.management.unlock('0001');
     await database.exclusive(
-      (db) => db.insert('m5_store', {'id': 1, 'store_id': 'public-store'}),
+      (db) => db.insert('m5_store', {'id': 1, 'store_id': _storeId}),
     );
     retention = BackupRetentionService(
       database,
@@ -80,7 +82,7 @@ final class RetentionHostFixture {
       'schema': Schema.version,
       'appVersion': appVersion,
       'id': id,
-      'storeId': 'public-store',
+      'storeId': _storeId,
       'originId': 'b' * 64,
       'createdAt': now - age * 86400000,
       'currency': 'IDR',

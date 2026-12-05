@@ -121,7 +121,11 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                moneyLabel(context, amount.amountMinor, currency: currency),
+                operationalMoneyLabel(
+                  context,
+                  amount.amountMinor,
+                  currency: currency,
+                ),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               Text(tr(context, 'm54RefundHelp')),

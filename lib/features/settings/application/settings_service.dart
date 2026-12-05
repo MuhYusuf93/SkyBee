@@ -5,12 +5,66 @@ import '../../../data/database/database_coordinator.dart';
 import '../../management/application/management_service.dart';
 import '../domain/store_feature_policy.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/services.dart';
+import 'package:kasir_platform/kasir_platform.dart';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import '../domain/store_ui_preferences.dart';
+import 'package:flutter/foundation.dart';
+import '../../../core/platform/browser_tools.dart';
 
 /// Basic store forms only. Printer/logo/Drive/consent remain their milestones.
 final class SettingsService {
   const SettingsService(this.database, this.access);
   final DatabaseCoordinator database;
   final ManagementService access;
+
+  // The private preference is keyed by installation so a different store or
+  // a reset starts with compatible defaults. It is outside the business schema.
+  Future<String> _storeUiScope(DatabaseExecutor db) async {
+    final rows = await db.query(
+      'installation_metadata',
+      columns: ['id'],
+      limit: 1,
+    );
+    final id = rows.singleOrNull?['id'] as String? ?? '';
+    if (id.isEmpty) throw const AppError('m3OperationFailed');
+    return sha256.convert(utf8.encode(id)).toString();
+  }
+
+  Future<StoreUiPreferences> storeUiPreferences() async {
+    try {
+      final scope = await database.read(_storeUiScope);
+      final flags = kIsWeb
+          ? int.tryParse(readBrowserPreference('store-ui:$scope') ?? '')
+          : await const KasirPlatform().callNullable<int>('storeUiRead', {
+              'scope': scope,
+            });
+      return flags == null
+          ? const StoreUiPreferences()
+          : StoreUiPreferences.fromFlags(flags);
+    } on MissingPluginException {
+      return const StoreUiPreferences();
+    }
+  }
+
+  Future<void> saveStoreUiPreferences(StoreUiPreferences value) =>
+      database.read((db) async {
+        await access.authorize(db);
+        final scope = await _storeUiScope(db);
+        await access.authorize(db);
+        if (kIsWeb) {
+          writeBrowserPreference('store-ui:$scope', value.flags.toString());
+          access.touch();
+          return;
+        }
+        final saved = await const KasirPlatform().call<bool>('storeUiWrite', {
+          'scope': scope,
+          'flags': value.flags,
+        });
+        if (!saved) throw const AppError('m3OperationFailed');
+        access.touch();
+      });
 
   /// Only presentation switches are public. Protected configuration edits and
   /// previews still authorize before and after the serialized database read.
@@ -136,11 +190,19 @@ final class SettingsService {
       )).single,
     ),
   );
+
+  /// Public presentation context, including the authoritative store calendar.
+  /// This projection never grants permission to edit protected store settings.
   Future<Map<String, Object?>> preferences() => database.read(
     (db) async => Map.unmodifiable(
       (await db.query(
         'store_settings',
-        columns: ['ui_language', 'currency_code', 'currency_scale'],
+        columns: [
+          'ui_language',
+          'currency_code',
+          'currency_scale',
+          'time_zone',
+        ],
       )).single,
     ),
   );
@@ -161,13 +223,7 @@ final class SettingsService {
     final policy = CurrencyPolicy.forCode(code);
     final settings = (await dbTxn.query('store_settings')).single;
     if (settings['currency_code'] == code) return;
-    final financial = await dbTxn.rawQuery('''SELECT
-      EXISTS(SELECT 1 FROM products) OR
-      EXISTS(SELECT 1 FROM stock_receipts) OR EXISTS(SELECT 1 FROM sale_transactions) OR
-      EXISTS(SELECT 1 FROM payments) OR EXISTS(SELECT 1 FROM cart_draft_items) OR
-      EXISTS(SELECT 1 FROM stock_history) OR EXISTS(SELECT 1 FROM price_history) OR
-      EXISTS(SELECT 1 FROM inventory_operations) AS present''');
-    if (financial.single['present'] == 1) {
+    if (await _currencyLocked(dbTxn)) {
       throw const AppError('currencyConversionRequired');
     }
     await dbTxn.update('store_settings', {
@@ -184,14 +240,51 @@ final class SettingsService {
     await access.authorize(dbTxn);
     access.touch();
   });
+  Future<bool> _currencyLocked(DatabaseExecutor db) async {
+    final financial = await db.rawQuery('''SELECT
+      EXISTS(SELECT 1 FROM products) OR
+      EXISTS(SELECT 1 FROM stock_receipts) OR EXISTS(SELECT 1 FROM sale_transactions) OR
+      EXISTS(SELECT 1 FROM payments) OR EXISTS(SELECT 1 FROM cart_draft_items) OR
+      EXISTS(SELECT 1 FROM stock_history) OR EXISTS(SELECT 1 FROM price_history) OR
+      EXISTS(SELECT 1 FROM inventory_operations) AS present''');
+    return financial.single['present'] == 1;
+  }
+
+  /// Tour progress belongs to this installation and is never restored with a
+  /// business database. Both read and write require the owner capability.
+  Future<bool> operatingModelTourSeen({
+    bool complete = false,
+  }) => database.read((db) async {
+    final grant = access.generation;
+    await access.authorize(db);
+    final scope = sha256
+        .convert(utf8.encode('operating-model-tour:${await _storeUiScope(db)}'))
+        .toString();
+    await access.authorize(db);
+    if (grant != access.generation) {
+      throw const AppError('sessionLockedEnterPinAgain');
+    }
+    if (kIsWeb) {
+      if (complete) writeBrowserPreference('store-ui:$scope', '1');
+      return readBrowserPreference('store-ui:$scope') == '1';
+    }
+    const platform = KasirPlatform();
+    if (complete) {
+      return platform.call<bool>('storeUiWrite', {'scope': scope, 'flags': 1});
+    }
+    return await platform.callNullable<int>('storeUiRead', {'scope': scope}) ==
+        1;
+  });
+
   Future<Map<String, Object?>> load() async {
     access.requireAccess();
     return database.read((db) async {
       // The session may have been revoked while this read waited in queue.
       await access.authorize(db);
-      final value = Map<String, Object?>.unmodifiable(
-        (await db.query('store_settings')).single,
-      );
+      final value = Map<String, Object?>.unmodifiable({
+        ...(await db.query('store_settings')).single,
+        'currency_locked': await _currencyLocked(db),
+      });
       await access.authorize(db);
       return value;
     });

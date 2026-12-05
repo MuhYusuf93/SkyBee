@@ -7,6 +7,7 @@ import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
 import '../domain/report_models.dart';
 import '../domain/report_profit.dart';
+import '../domain/grouped_profit.dart';
 
 final class ReportsService {
   ReportsService(this.database, this.access)
@@ -100,6 +101,31 @@ final class ReportsService {
       await access.authorize(db);
       return result;
     }),
+  );
+
+  Future<GroupProfitPage> groupedProfit(
+    GroupProfitScope scope, {
+    GroupProfitCursor? after,
+  }) => _protected(
+    () => database.read(
+      (db) => db.transaction((dbTxn) async {
+        await access.authorize(dbTxn);
+        final settings = (await dbTxn.query(
+          'store_settings',
+          where: 'id=1',
+        )).single;
+        final result = await SqliteReportsRepository.groupedProfitDatabase(
+          dbTxn,
+          scope,
+          CurrencyPolicy.forCode(settings['currency_code'] as String),
+          schema: database.schemaVersion,
+          revision: database.revision,
+          after: after,
+        );
+        await access.authorize(dbTxn);
+        return result;
+      }),
+    ),
   );
   Future<Page<ReportEntry, ReportCursor>> events(
     ReportFilter filter, {

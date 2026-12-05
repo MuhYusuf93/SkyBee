@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
+import '../../../core/platform/browser_tools.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -30,7 +33,7 @@ class _ReportExportState extends State<ReportExportScreen> {
   ReportArtifact? artifact;
   ReportDestinationService? destination;
   String? token, message;
-  bool busy = false, xlsx = true;
+  bool busy = false, xlsx = !kIsWeb;
   int rows = 0;
   void cancel() {
     control.cancel();
@@ -45,7 +48,8 @@ class _ReportExportState extends State<ReportExportScreen> {
       message = null;
     });
     final app = context.read<AppServices>();
-    destination = ReportDestinationService(app.management);
+    final language = Localizations.localeOf(context).languageCode;
+    if (!kIsWeb) destination = ReportDestinationService(app.management);
     try {
       void progress(int n) {
         if (mounted) setState(() => rows = n);
@@ -55,12 +59,14 @@ class _ReportExportState extends State<ReportExportScreen> {
           ? await app.operationalReports.export(
               widget.operational!,
               xlsx: xlsx,
+              language: language,
               control: control,
               progress: progress,
             )
           : await app.reportExport.create(
               widget.filter!,
               xlsx: xlsx,
+              language: language,
               profitPeriod: widget.profitPeriod,
               control: control,
               progress: progress,
@@ -69,8 +75,21 @@ class _ReportExportState extends State<ReportExportScreen> {
         await result.dispose();
         return;
       }
+      if (result.browserCsv case final bytes?) {
+        result.requireCurrent(app.management);
+        downloadBrowserFile(
+          'skybee-kasir-report-${DateTime.now().millisecondsSinceEpoch}.csv',
+          'text/csv;charset=utf-8',
+          bytes,
+        );
+        message = 'm56WebDownloadStarted';
+        return;
+      }
       artifact = result;
-      token = await destination!.choose(xlsx: xlsx);
+      token = await destination!.choose(
+        xlsx: xlsx,
+        filename: xlsx ? p.basename(result.file.path) : null,
+      );
       if (!mounted) {
         if (token != null) await destination!.cancel(token!);
         await result.dispose();
@@ -117,18 +136,19 @@ class _ReportExportState extends State<ReportExportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(tr(context, 'm51ExportPolicy')),
+          if (!kIsWeb) Text(tr(context, 'm51ExportPolicy')),
           const SizedBox(height: 12),
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('CSV')),
-              ButtonSegment(value: true, label: Text('XLSX')),
-            ],
-            selected: {xlsx},
-            onSelectionChanged: busy || artifact != null
-                ? null
-                : (v) => setState(() => xlsx = v.single),
-          ),
+          if (!kIsWeb)
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('CSV')),
+                ButtonSegment(value: true, label: Text('XLSX')),
+              ],
+              selected: {xlsx},
+              onSelectionChanged: busy || artifact != null
+                  ? null
+                  : (v) => setState(() => xlsx = v.single),
+            ),
           if (busy) ...[
             const LinearProgressIndicator(),
             Text('${tr(context, 'm51ExportRows')}: $rows'),
@@ -143,7 +163,7 @@ class _ReportExportState extends State<ReportExportScreen> {
             onPressed: busy || artifact != null || control.cancelled
                 ? null
                 : generate,
-            child: Text(tr(context, 'm51ExportCreate')),
+            child: Text(tr(context, kIsWeb ? 'm56WebCsv' : 'm51ExportCreate')),
           ),
           if (token != null)
             FilledButton(

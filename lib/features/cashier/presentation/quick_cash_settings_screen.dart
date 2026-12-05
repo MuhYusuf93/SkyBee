@@ -132,7 +132,7 @@ class _QuickCashSettingsState extends State<QuickCashSettingsScreen> {
             for (final minor in amounts)
               ListTile(
                 title: Text(
-                  moneyLabel(
+                  operationalMoneyLabel(
                     context,
                     minor,
                     currency: CurrencyPolicy.forCode(code),

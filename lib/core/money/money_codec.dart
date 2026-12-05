@@ -83,9 +83,13 @@ final class MoneyCodec {
   }
 
   /// Half-up at display only. Keep the signed, exact millionths in the DTO.
-  String formatSignedCost(BigInt micros) {
+  String formatSignedCost(BigInt micros, {bool operational = false}) {
     final rounded =
         (micros.abs() + BigInt.from(500000)) ~/ BigInt.from(1000000);
+    if (operational && policy.code == 'IDR') {
+      return '${micros.isNegative && rounded != BigInt.zero ? '-' : ''}Rp. '
+          '${MoneyCodec(policy, 'id_ID').groupDigits(rounded.toString())}';
+    }
     return formatSignedMinor(micros.isNegative ? -rounded : rounded);
   }
 }

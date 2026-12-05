@@ -16,6 +16,7 @@ final class PagedFixture implements PagedProductSearch {
           String query,
           ProductSearchOrder order,
           ProductSearchCursor? after,
+          ProductSelectionFilter filter,
           Completer<ProductSearchPage> result,
         })
       >[];
@@ -34,9 +35,16 @@ final class PagedFixture implements PagedProductSearch {
     ProductSearchOrder order = ProductSearchOrder.frequent,
     ProductSearchCursor? after,
     int pageSize = 16,
+    ProductSelectionFilter filter = ProductSelectionFilter.none,
   }) {
     final result = Completer<ProductSearchPage>();
-    requests.add((query: text, order: order, after: after, result: result));
+    requests.add((
+      query: text,
+      order: order,
+      after: after,
+      filter: filter,
+      result: result,
+    ));
     return result.future;
   }
 }
@@ -152,6 +160,45 @@ void main() {
       expect(await scan, isNotNull);
       expect(provider.loading, isFalse);
       expect(provider.loadingMore, isFalse);
+    },
+  );
+  test(
+    'filter changes reject late pages and refresh retains filter with blank query',
+    () async {
+      await initial();
+      final pending = provider.more();
+      final old = service.requests.last;
+      final filter = ProductSelectionFilter(
+        minimumPriceMinor: 100,
+        currencyCode: 'IDR',
+      );
+      provider.setFilter(filter);
+      await tick();
+      final filtered = service.requests.last;
+      expect(filtered.filter, filter);
+      expect(filtered.after, isNull);
+      old.result.complete(page(17));
+      await pending;
+      expect(provider.results, isEmpty);
+      filtered.result.complete(page(33));
+      await tick();
+      expect(provider.results.first.id.value, fixtureId(33));
+      provider.change('');
+      await tick();
+      expect(service.requests.last.query, '');
+      expect(service.requests.last.filter, filter);
+      service.requests.last.result.complete(page(49));
+      await tick();
+      provider.refresh();
+      await tick();
+      expect(service.requests.last.filter, filter);
+      service.requests.last.result.complete(page(65));
+      await tick();
+      expect(provider.results.first.id.value, fixtureId(65));
+      provider.setFilter(ProductSelectionFilter.none);
+      await tick();
+      expect(provider.results, isEmpty);
+      expect(provider.hasMore, isFalse);
     },
   );
   test(

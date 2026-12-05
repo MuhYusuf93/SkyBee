@@ -166,7 +166,8 @@ final class TenderDraft {
   Map<int, int> get counts => _snapshot.counts;
   int get unclassifiedMinor => _snapshot.unclassifiedMinor;
   bool get completeComposition => _snapshot.completeComposition;
-  String display(String locale) => TenderDigits(currency, raw).display(locale);
+  String display(String locale, {bool operational = false}) =>
+      TenderDigits(currency, raw).display(locale, operational: operational);
   void _match(Money value) {
     if (value.currencyCode != currency.code || value.scale != currency.scale) {
       throw const FormatException('currencyMismatch');
@@ -194,6 +195,7 @@ final class TenderDraft {
 
   void amount(Money value) =>
       _amount(value, TenderOrigin.preset, replace: true);
+  void manualAmount(Money value) => _amount(value, TenderOrigin.manual);
   void exact(Money value) => _amount(value, TenderOrigin.exact, replace: true);
 
   /// Replaces a manually reviewed count vector in one operation. It does not

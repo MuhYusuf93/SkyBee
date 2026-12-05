@@ -5,8 +5,8 @@ part of 'supplier_service.dart';
 abstract final class SupplierFinanceValidation {
   static Never _bad() =>
       throw const FormatException('backupSupplierFinanceInvalid');
-  static void _int(Object? v, {int min = 0, int max = 9223372036854775807}) {
-    if (v is! int || v < min || v > max) _bad();
+  static void _int(Object? v, {int min = 0, int? max}) {
+    if (v is! int || v < min || (max != null && v > max)) _bad();
   }
 
   static void _text(Object? v, int max, {bool nullable = false}) {

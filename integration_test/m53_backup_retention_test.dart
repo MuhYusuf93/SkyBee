@@ -24,6 +24,9 @@ void main() {
   transport.main();
   portable.main();
   m53BackupRetentionWidgetsSuite(
+    // Real SQLCipher snapshots and recovery-key derivation can take over a
+    // minute during fixture setup on ARM32. Keep the UI wait limits separate.
+    fixtureSetupTimeout: const Duration(minutes: 3),
     create: (language) async {
       final nonce = DateTime.now().microsecondsSinceEpoch;
       final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');

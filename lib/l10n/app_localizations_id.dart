@@ -3111,7 +3111,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53CashPendingHelp =>
-      'Tanggal berganti tidak menutup atau menghapus sesi lama. Saldo awal sesi baru harus ditinjau sendiri; saldo sesi lama tidak disalin otomatis.';
+      'Kamu bisa membuka sesi hari ini tanpa menunggu sesi lama ditutup. Tinjau saldo awal sendiri karena saldo lama tidak disalin otomatis.';
 
   @override
   String get m53CashAcceptPending =>
@@ -3298,6 +3298,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m53ReceiptDraftChanged =>
       'Draft berubah atau sudah ditutup. Muat ulang dan periksa sebelum melanjutkan.';
+
+  @override
+  String get m56ReceiptSupplierLocked =>
+      'Supplier untuk draft ini tidak dapat diganti.';
 
   @override
   String get m53ReceiptDraftLimit =>
@@ -5992,4 +5996,848 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m54DrivePlayServicesMissing =>
       'Google Play Services tidak terpasang atau dinonaktifkan. Cadangan lokal tetap tersedia.';
+
+  @override
+  String get m55Host => 'Host LAN';
+
+  @override
+  String get m55HostHelp =>
+      'Pilih alamat Wi-Fi lokal. Kasir tetap di perangkat ini. Setelah aplikasi ditutup atau perangkat dimulai ulang, aktifkan kembali host di sini.';
+
+  @override
+  String get m55Warehouse => 'Gudang LAN';
+
+  @override
+  String get m55WarehouseHelp =>
+      'Draft disimpan di perangkat ini. Host mencatat penerimaan tanpa pemasok dan pembayaran. Kerjakan checkout, retur, karantina, koreksi, pemasok dan pembayaran di host.';
+
+  @override
+  String get m55Address => 'Alamat IPv4 lokal';
+
+  @override
+  String get m55PrivateAddress =>
+      'Gunakan alamat IPv4 privat pada jaringan toko.';
+
+  @override
+  String get m55Enable => 'Aktifkan host';
+
+  @override
+  String get m55Stop => 'Hentikan host';
+
+  @override
+  String get m55Refresh => 'Muat ulang';
+
+  @override
+  String get m55Invite => 'Undangan Gudang';
+
+  @override
+  String get m55InviteHelp =>
+      'Pindai dengan perangkat Gudang di jaringan yang sama. Undangan berlaku dua menit untuk satu perangkat.';
+
+  @override
+  String get m55Scan => 'Pindai undangan host';
+
+  @override
+  String get m55Pair => 'Pasangkan perangkat';
+
+  @override
+  String get m55Revoke => 'Cabut perangkat Gudang';
+
+  @override
+  String get m55SlotOccupied =>
+      'Satu perangkat Gudang sudah dipasangkan. Periksa operasi tertunda sebelum mencabutnya.';
+
+  @override
+  String get m55Access =>
+      'Akses Gudang tidak tersedia. Periksa pairing, PIN Gudang dan pola tugas pada host.';
+
+  @override
+  String get m55GenerationChanged =>
+      'Otoritas host berubah. Minta Pemilik memeriksa operasi sebelum memasangkan kembali.';
+
+  @override
+  String get m55Unavailable =>
+      'Host tidak dapat dijangkau atau operasi belum dapat dipastikan.';
+
+  @override
+  String get m55Online => 'Tersambung';
+
+  @override
+  String get m55Offline => 'Terputus · data dapat usang';
+
+  @override
+  String get m55Updated => 'Terakhir dimuat';
+
+  @override
+  String get m55FreeStock => 'Stok bebas';
+
+  @override
+  String get m55Next => 'Halaman berikutnya';
+
+  @override
+  String get m55Quantity => 'Jumlah penerimaan';
+
+  @override
+  String get m55Cost =>
+      'Biaya per unit masukan (boleh kosong jika diizinkan host)';
+
+  @override
+  String get m55ConfirmFree => 'Konfirmasi barang gratis';
+
+  @override
+  String get m55SaveDraft => 'Simpan draft';
+
+  @override
+  String get m55RemoveLine => 'Hapus baris draft';
+
+  @override
+  String get m55Checking =>
+      'Memeriksa status transaksi. Gunakan operasi yang sama.';
+
+  @override
+  String get m55Retry => 'Periksa status atau kirim ulang';
+
+  @override
+  String get m55PayloadChanged =>
+      'Isi operasi berbeda. Hubungi Pemilik untuk memeriksa status.';
+
+  @override
+  String get m55Forget => 'Lepas pairing dan draft';
+
+  @override
+  String get m55ForgetHelp =>
+      'Pairing dan draft pada perangkat ini akan dihapus. Pemilik dapat mencabut akses dari host.';
+
+  @override
+  String get m55ReconcileHelp =>
+      'Lanjutkan hanya setelah Pemilik memeriksa ID operasi dan menetapkan hasilnya. Draft dan ID tertunda pada perangkat ini akan dihapus.';
+
+  @override
+  String get m55OperationId => 'ID operasi penerimaan LAN';
+
+  @override
+  String get m55Lookup => 'Periksa jurnal penerimaan';
+
+  @override
+  String get m55Unknown =>
+      'Hasil belum diketahui pada arsip host ini. Cocokkan nota dan stok sebelum mencatat penerimaan.';
+
+  @override
+  String get m55ReviewHelp =>
+      'Stok atau data produk berubah. Periksa data terkini dan simpan ulang baris untuk memakai revisi baru.';
+
+  @override
+  String get m55HostActive =>
+      'Hentikan host LAN sebelum membuka mode Gudang LAN pada perangkat ini.';
+
+  @override
+  String get m55DeviceRevoked =>
+      'Perangkat Gudang dicabut. Buat undangan baru untuk memasangkan lagi.';
+
+  @override
+  String get m55HostNotificationTitle => 'Host LAN SkyBee';
+
+  @override
+  String get m55HostNotificationText =>
+      'Host LAN aktif. Buka SkyBee untuk mengelola host.';
+
+  @override
+  String get selectionTitle => 'Filter';
+
+  @override
+  String get selectionHelp =>
+      'Gabungkan pilihan dengan AND dan teks pencarian aktif.';
+
+  @override
+  String get selectionSupplier => 'Pemasok';
+
+  @override
+  String get selectionCategory => 'Kategori';
+
+  @override
+  String get selectionAll => 'Semua';
+
+  @override
+  String get selectionChosen => 'Pilihan tersimpan';
+
+  @override
+  String get selectionMeasure => 'Berat / volume';
+
+  @override
+  String get selectionWeight => 'Berat';
+
+  @override
+  String get selectionVolume => 'Volume';
+
+  @override
+  String get selectionUnit => 'Satuan atribut';
+
+  @override
+  String get selectionMinimum => 'Minimum';
+
+  @override
+  String get selectionMaximum => 'Maksimum';
+
+  @override
+  String get selectionMinimumPrice => 'Harga minimum';
+
+  @override
+  String get selectionMaximumPrice => 'Harga maksimum';
+
+  @override
+  String get selectionPriceHelp =>
+      'Rentang memakai harga jual eceran per pcs pada katalog. Harga grosir/promo akhir tetap dihitung saat transaksi.';
+
+  @override
+  String get selectionApply => 'Terapkan';
+
+  @override
+  String get selectionReset => 'Reset draft filter';
+
+  @override
+  String get selectionClear => 'Hapus semua filter';
+
+  @override
+  String get selectionActive => 'Filter aktif';
+
+  @override
+  String get selectionScanHelp =>
+      'Filter hanya membatasi hasil katalog. Scan kode persis dan Favorit tetap dapat memilih barang di luar filter.';
+
+  @override
+  String get selectionNoResults =>
+      'Tidak ada barang yang cocok. Ubah atau hapus filter, atau periksa teks pencarian.';
+
+  @override
+  String get selectionInvalid =>
+      'Masukkan angka nonnegatif yang valid dengan presisi satuan/mata uang yang sesuai.';
+
+  @override
+  String get selectionRangeInvalid => 'Minimum tidak boleh melebihi maksimum.';
+
+  @override
+  String get selectionMasterUnavailable =>
+      'Pemasok atau kategori terpilih sudah tidak tersedia. Pilih ulang atau hapus filter tersebut.';
+
+  @override
+  String get selectionCurrencyChanged =>
+      'Mata uang toko berubah. Buka dan simpan ulang rentang harga.';
+
+  @override
+  String get selectionOptionsChanged =>
+      'Daftar master berubah. Muat ulang pilihan.';
+
+  @override
+  String get selectionUnavailable =>
+      'Filter membutuhkan pembaruan aplikasi dan host.';
+
+  @override
+  String get appearanceTitle => 'Tampilan';
+
+  @override
+  String get appearanceTheme => 'Tema';
+
+  @override
+  String get appearanceLight => 'Terang';
+
+  @override
+  String get appearanceDark => 'Gelap';
+
+  @override
+  String get appearanceSystem => 'Ikuti sistem';
+
+  @override
+  String get appearanceScheduled => 'Otomatis berdasarkan waktu';
+
+  @override
+  String get appearanceLightStart => 'Mulai terang';
+
+  @override
+  String get appearanceDarkStart => 'Mulai gelap';
+
+  @override
+  String get appearanceZone => 'Zona waktu toko';
+
+  @override
+  String get appearanceTimeInvalid =>
+      'Jam mulai terang dan gelap harus berbeda.';
+
+  @override
+  String get appearanceFont => 'Ukuran font';
+
+  @override
+  String get appearanceSmall => 'Kecil';
+
+  @override
+  String get appearanceMedium => 'Sedang';
+
+  @override
+  String get appearanceLarge => 'Besar';
+
+  @override
+  String get appearancePreview => 'Contoh teks: Beras 1 kg - IDR 20.000';
+
+  @override
+  String get appearanceLocalHelp =>
+      'Tampilan disimpan hanya pada perangkat ini. Backup/restore toko tidak mengganti pilihan ini. Pembesaran aksesibilitas sistem tetap dihormati. Struk, label, PDF dan ekspor memakai pengaturan output masing-masing.';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Pilihan tampilan tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get documentationScreenshots => 'Izinkan screenshot untuk dokumentasi';
+
+  @override
+  String get documentationHelp =>
+      'Khusus paket eksplorasi .skybee debug. Halaman biasa dapat ditangkap; layar rahasia tetap dilindungi.';
+
+  @override
+  String get documentationSamples => 'Contoh layar rahasia sintetis';
+
+  @override
+  String get documentationDemoOnly =>
+      'DEMO SINTETIS - bukan PIN, recovery atau undangan yang aktif.';
+
+  @override
+  String get documentationDisabled =>
+      'Opsi dokumentasi hanya tersedia pada paket eksplorasi debug.';
+
+  @override
+  String get m56More => 'Lainnya';
+
+  @override
+  String get m56Lan => 'Koneksi LAN dengan Gudang';
+
+  @override
+  String get m56RackInfo => 'Info rak';
+
+  @override
+  String get m56RackUnavailable => 'Rak belum tercatat';
+
+  @override
+  String get m56Expanded => 'Perluas';
+
+  @override
+  String get m56Compact => 'Ringkas';
+
+  @override
+  String get m56ScrollMore => 'Geser untuk melihat lainnya';
+
+  @override
+  String get m56CashShortfall => 'Kekurangan pembayaran';
+
+  @override
+  String get m56AllowDebt => 'Catat sisa sebagai piutang';
+
+  @override
+  String get m56ChooseDebtMember =>
+      'Pilih Member yang aktif untuk mencatat sisa piutang.';
+
+  @override
+  String get m56Split => 'Campuran';
+
+  @override
+  String get m56ExternalMethod => 'Metode nontunai';
+
+  @override
+  String get m56CashTarget => 'Target numpad: Tunai';
+
+  @override
+  String get m56ExternalTarget => 'Target numpad: Nontunai';
+
+  @override
+  String get m56ChooseTarget => 'Ketuk nominal untuk memilih target numpad.';
+
+  @override
+  String get m56CashOnly => 'Tunai';
+
+  @override
+  String get m56SaveSale => 'Simpan penjualan';
+
+  @override
+  String get m56SaveNeedsAmount => 'Isi nominal pembayaran untuk melanjutkan.';
+
+  @override
+  String get m56SaveShortfall =>
+      'Lengkapi pembayaran atau pilih untuk mencatat sisa sebagai piutang.';
+
+  @override
+  String get m56Saleable => 'Layak jual';
+
+  @override
+  String get m56Physical => 'Stok fisik';
+
+  @override
+  String get m56Held => 'Tertahan / reservasi';
+
+  @override
+  String get m56StockAndCost => 'Biaya & stok';
+
+  @override
+  String get m56StockActions => 'Stok & tindakan lainnya';
+
+  @override
+  String get m56HistoryActions => 'Riwayat & label';
+
+  @override
+  String get m56SizePackaging => 'Ukuran & kemasan';
+
+  @override
+  String get m56FormPreference => 'Tampilan form barang';
+
+  @override
+  String get m56Detailed => 'Lengkap';
+
+  @override
+  String get m56Identity => 'Toko & Identitas';
+
+  @override
+  String get m56CheckoutSettings => 'Kasir & Pembayaran';
+
+  @override
+  String get m56CatalogSettings => 'Katalog, Stok & Fitur';
+
+  @override
+  String get m56DeviceSettings => 'Perangkat, Data & Keamanan';
+
+  @override
+  String get m56Danger => 'Zona bahaya';
+
+  @override
+  String get m56Shortcuts => 'Pintasan kasir';
+
+  @override
+  String get m56PeriodTotals => 'Ringkasan periode';
+
+  @override
+  String get m56CurrentBalances => 'Posisi saat ini';
+
+  @override
+  String get m56ProfitCapital => 'Laba & modal';
+
+  @override
+  String get m56OpeningCapital => 'Modal awal';
+
+  @override
+  String get m56OpeningCapitalUnavailable =>
+      'Belum tersedia. Definisi modal awal per kelompok dan sumber historis perlu ditetapkan.';
+
+  @override
+  String get m56CurrentCategory => 'Kategori katalog saat ini';
+
+  @override
+  String get m56ReceiptSupplier => 'Supplier dari batch penjualan';
+
+  @override
+  String get m56UnattributedSupplier => 'Supplier tidak tercatat';
+
+  @override
+  String get m56NoCategory => 'Tanpa kategori';
+
+  @override
+  String get m56StockLow => 'Stok rendah';
+
+  @override
+  String get m56ExpiryNearOrExpired => 'Mendekati / sudah kedaluwarsa';
+
+  @override
+  String get m56ReportProducts => 'Produk';
+
+  @override
+  String get m56SearchCategory => 'Cari kategori';
+
+  @override
+  String get m56SearchSupplier => 'Cari supplier';
+
+  @override
+  String get m56Operations => 'Operasional';
+
+  @override
+  String get m56Owner => 'Pemilik';
+
+  @override
+  String get m56Optional => 'Opsional';
+
+  @override
+  String get m56ReceiptRequired => 'Struk wajib';
+
+  @override
+  String get m56ReceiptOptional => 'Struk opsional';
+
+  @override
+  String get m56PrinterDisconnected => 'Printer belum terhubung';
+
+  @override
+  String get m56CashierHeading => 'Kasir';
+
+  @override
+  String get m56EmptyBasket =>
+      'Keranjang kosong. Cari barang atau pilih favorit.';
+
+  @override
+  String get m56BrowseFavorites => 'Buka daftar favorit';
+
+  @override
+  String get m56CatalogHeading => 'Katalog barang';
+
+  @override
+  String get m56Placement => 'Identitas & penempatan';
+
+  @override
+  String get m56AdditionalDetails => 'Rincian tambahan';
+
+  @override
+  String get m56RequiredField => 'Wajib';
+
+  @override
+  String get m56LocalWarehouse => 'Gudang lokal';
+
+  @override
+  String get m56ShelfTab => 'Rak';
+
+  @override
+  String get m56PromoTab => 'Promo';
+
+  @override
+  String get m56RequireStock => 'Wajibkan jumlah awal';
+
+  @override
+  String get m56RequireCost => 'Wajibkan harga beli';
+
+  @override
+  String get m56ManageWarehouseHelp =>
+      'Kelola barang, stok, rak, supplier, dan promo.';
+
+  @override
+  String get m56ManageMembersHelp =>
+      'Buka profil pelanggan, kunjungan, dan riwayat.';
+
+  @override
+  String get m56ManageReportsHelp =>
+      'Pantau penjualan, laba, piutang, dan persediaan.';
+
+  @override
+  String get m56ManageSalesHelp =>
+      'Temukan penjualan, struk, dan tindakan koreksi.';
+
+  @override
+  String get m56ManageSessionsHelp =>
+      'Tinjau sesi laci kas dan perubahan uang tunai.';
+
+  @override
+  String get m56ManageSettingsHelp =>
+      'Atur kasir, katalog, dan kebijakan toko.';
+
+  @override
+  String get m56ReportMethod => 'Aturan perhitungan & catatan';
+
+  @override
+  String get m56ReportRecovery => 'Alat pemulihan & audit data';
+
+  @override
+  String get m56ReportFilters => 'Filter & tampilan laporan';
+
+  @override
+  String get m56MemberCatalog => 'Katalog member';
+
+  @override
+  String get m56SearchDebt => 'Cari nama atau no. HP';
+
+  @override
+  String get m56ActiveDebt => 'Total Piutang Aktif';
+
+  @override
+  String get m56CashDenomination => 'Pecahan';
+
+  @override
+  String get m56CashCount => 'Jumlah';
+
+  @override
+  String get m56CashNonSaleIn => 'Kas masuk non-penjualan';
+
+  @override
+  String m56CustomerCount(int count) {
+    return '$count pelanggan';
+  }
+
+  @override
+  String m56VisitCount(int count) {
+    return '$count kunjungan';
+  }
+
+  @override
+  String get m55Direct => 'Wi-Fi Direct';
+
+  @override
+  String get m55DirectHost => 'Aktifkan host Wi-Fi Direct';
+
+  @override
+  String get m55DirectHostReady =>
+      'Host Wi-Fi Direct siap. Hubungkan Gudang untuk akses toko.';
+
+  @override
+  String get m55DirectHelp =>
+      'Hubungkan perangkat lewat Android, lalu gunakan undangan SkyBee atau pairing toko yang tersimpan.';
+
+  @override
+  String get m55DirectPreparing => 'Menyiapkan Wi-Fi Direct…';
+
+  @override
+  String get m55DirectDiscovering =>
+      'Mencari perangkat. Pilih perangkat host Kasir.';
+
+  @override
+  String get m55DirectApproval => 'Menunggu persetujuan koneksi Android…';
+
+  @override
+  String get m55DirectUnsupported =>
+      'Wi-Fi Direct tidak tersedia pada perangkat ini.';
+
+  @override
+  String get m55DirectWifiOff =>
+      'Aktifkan Wi-Fi di pengaturan Android, lalu coba lagi.';
+
+  @override
+  String get m55DirectPermission =>
+      'Izinkan Perangkat sekitar atau Lokasi sesuai versi Android. Periksa izin aplikasi bila dialog tidak muncul.';
+
+  @override
+  String get m55DirectLocation =>
+      'Aktifkan layanan Lokasi Android untuk penemuan Wi-Fi Direct.';
+
+  @override
+  String get m55DirectBusy =>
+      'Koneksi Wi-Fi Direct lain sedang aktif atau sedang ditutup. Putuskan koneksi lama, lalu coba lagi.';
+
+  @override
+  String get m55DirectFailed => 'Koneksi Wi-Fi Direct gagal. Coba lagi.';
+
+  @override
+  String get m55DirectTimeout =>
+      'Waktu koneksi habis. Periksa Wi-Fi dan persetujuan di kedua perangkat.';
+
+  @override
+  String get m55DirectWrongOwner =>
+      'Perangkat yang tersambung bukan host Wi-Fi Direct yang dipilih.';
+
+  @override
+  String get m55DirectDisconnected =>
+      'Wi-Fi Direct terputus. Sambungkan kembali untuk melanjutkan.';
+
+  @override
+  String get m55DirectReconnect => 'Sambungkan ulang Wi-Fi Direct';
+
+  @override
+  String get m55DirectReturnLan => 'Kembali ke LAN router';
+
+  @override
+  String get m55DirectBack => 'Kembali ke pilihan koneksi';
+
+  @override
+  String get m55DirectPeerName => 'Nama perangkat di daftar Wi-Fi Direct';
+
+  @override
+  String get m55DirectNeedsInvitation =>
+      'Grup Wi-Fi Direct dipilih. Gunakan undangan SkyBee untuk membuka akses toko.';
+
+  @override
+  String get m56GithubDemoLoad => 'Unduh data demo dari GitHub';
+
+  @override
+  String get m56GithubDemoHelp =>
+      'Muat 12 barang dan 6 penjualan dummy ke ruang uji terpisah. PIN Pengelolaan demo adalah 1111.';
+
+  @override
+  String get m56GithubDemoFailed =>
+      'Unduhan demo gagal atau tidak cocok. Periksa koneksi dan coba lagi.';
+
+  @override
+  String get m56BundledTransfer => 'Gunakan backup dari APK ini';
+
+  @override
+  String get m56WebWorkspace => 'SkyBee Kasir Web · Ruang uji mandiri';
+
+  @override
+  String get m56WebPinHelp =>
+      'PIN membatasi akses Pengelolaan dari aplikasi. Kasir tetap terbuka kecuali kunci kasir opsional diaktifkan. Simpan kode pemulihan di tempat terpisah.';
+
+  @override
+  String get m56WebBusy =>
+      'Ruang uji sudah terbuka di tab lain. Tutup tab itu, lalu coba lagi.';
+
+  @override
+  String get m56WebUnsupported =>
+      'Buka melalui HTTPS atau localhost di browser yang mendukung kunci penyimpanan antartab.';
+
+  @override
+  String get m56WebStorageFailure =>
+      'Penyimpanan browser tidak dapat dibuka. Periksa izin dan ruang penyimpanan situs, lalu coba lagi.';
+
+  @override
+  String get m56WebNativeOnly => 'Fitur ini tersedia di edisi Android.';
+
+  @override
+  String get m56WebPaper =>
+      'Struk transaksi tetap tersedia di layar. Printer toko tersedia di Android.';
+
+  @override
+  String get m56WebDownloadStarted =>
+      'Unduhan dimulai. Periksa daftar unduhan browser.';
+
+  @override
+  String get m56WebCsv => 'Unduh laporan CSV';
+
+  @override
+  String get m56WebBackupTitle => 'Cadangan ruang uji web';
+
+  @override
+  String get m56WebBackupHelp =>
+      'Cadangan ini hanya untuk ruang uji web di browser. Gunakan frasa sandi terpisah.';
+
+  @override
+  String get m56WebPassphrase => 'Frasa sandi cadangan (minimal 12 karakter)';
+
+  @override
+  String get m56WebBackupFailed =>
+      'Cadangan tidak dapat diproses. Periksa frasa sandi atau berkas.';
+
+  @override
+  String get m56WebBackupRestore => 'Pulihkan cadangan web';
+
+  @override
+  String get m56WebBackupReplace =>
+      'Pulihkan dan ganti data ruang uji ini? PIN pada cadangan akan berlaku setelah pemulihan.';
+
+  @override
+  String get m57BackupLocalSummary => 'Cadangan lokal';
+
+  @override
+  String get m57BackupDriveSummary => 'Google Drive';
+
+  @override
+  String get m57BackupLocalEmpty => 'Belum ada backup lokal';
+
+  @override
+  String get m57BackupSchema => 'Skema';
+
+  @override
+  String get m57DriveConnected => 'Terhubung';
+
+  @override
+  String get m57DriveNotConnected => 'Belum terhubung';
+
+  @override
+  String get m57BackupLastSuccessful => 'Terakhir berhasil';
+
+  @override
+  String get m57BackupScheduledFor => 'Terjadwal';
+
+  @override
+  String get m57BackupLocalRestore => 'Cadangan Lokal & Pemulihan';
+
+  @override
+  String get m57BackupCreateNow => 'Buat backup lokal sekarang';
+
+  @override
+  String get m57BackupRestoreFile => 'Pulihkan dari berkas';
+
+  @override
+  String get m57BackupBattery => 'Pengaturan baterai';
+
+  @override
+  String get m57BackupRecoveryTitle => 'Kode Pemulihan Backup';
+
+  @override
+  String get m57BackupRecoveryReady => 'Sudah disiapkan';
+
+  @override
+  String get m57BackupRecoveryPending => 'Belum disiapkan';
+
+  @override
+  String get m57BackupMode => 'Mode backup';
+
+  @override
+  String get m57BackupSafe => 'Backup Aman';
+
+  @override
+  String get m57BackupSimple => 'Backup Sederhana';
+
+  @override
+  String get m57BackupModesHelp =>
+      'Backup Aman memakai kode pemulihan yang bisa digunakan di perangkat lain. Simpan kode sekali untuk membuat backup berikutnya. Backup Sederhana memakai kunci yang dilindungi di perangkat ini. Pilihan berlaku untuk backup baru, termasuk file ekspor dan salinan Google Drive.';
+
+  @override
+  String get m57SimpleConfirmTitle => 'Beralih ke Backup Sederhana?';
+
+  @override
+  String get m57SimpleConfirmBody =>
+      'Kamu tidak perlu menyimpan kode pemulihan. Cadangan tetap terkunci dengan kunci yang tersimpan di HP ini. Jika HP hilang, direset, atau aplikasi dihapus, cadangan bisa tidak dapat dipulihkan meski filenya masih ada di Google Drive. Pilih Backup Aman jika kamu ingin bisa memulihkan data di HP lain dengan kode pemulihan.';
+
+  @override
+  String get m57KeepSafe => 'Tetap gunakan Backup Aman';
+
+  @override
+  String get m57ChooseSimple => 'Beralih ke Backup Sederhana';
+
+  @override
+  String get m57SimpleKeyUnavailable =>
+      'Kunci dari pemasangan asal tidak tersedia. Backup Sederhana ini tidak dapat dipulihkan.';
+
+  @override
+  String get m57SimpleRestoreHint =>
+      'Backup ini memakai kunci yang tersimpan pada pemasangan asal. Pilih Validasi arsip untuk memeriksa apakah backup dapat dipulihkan.';
+
+  @override
+  String get m57ScanQr => 'Pindai QR dengan kamera';
+
+  @override
+  String get m57CurrencyInfo => 'Informasi mata uang';
+
+  @override
+  String get m57ApplyDateRange => 'Terapkan';
+
+  @override
+  String get m57TourManagement =>
+      'Pembagian akses toko bisa diatur dari Pengaturan toko.';
+
+  @override
+  String get m57TourSettings =>
+      'Di bagian Perangkat, Data & Keamanan, buka pilihan yang disorot untuk melihat cara membagi tugas.';
+
+  @override
+  String get m57TourRoles =>
+      'Baca pilihan di bawah. Kamu bisa kembali ke pengaturan ini kapan saja.';
+
+  @override
+  String get m57TourNext => 'Lanjutkan tur';
+
+  @override
+  String get m57TourDismiss => 'Lewati tur';
+
+  @override
+  String get m57TourDone => 'Selesai';
+
+  @override
+  String get m57RoleOne =>
+      'Satu orang — Pemilik memakai Kasir dan membuka seluruh Pengelolaan dengan PIN Pemilik.';
+
+  @override
+  String get m57RoleTwo =>
+      'Dua orang — Kasir memakai layar penjualan. Pemilik membuka Pengelolaan dengan PIN Pemilik untuk stok, laporan dan pengaturan.';
+
+  @override
+  String get m57RoleThree =>
+      'Tiga orang — Kasir tetap berjualan. Petugas Gudang memakai PIN Gudang untuk pekerjaan stok. Pemilik tetap mengelola laporan, pengaturan dan hak akses dengan PIN Pemilik.';
+
+  @override
+  String get m57RoleChoice =>
+      'Gudang dan Pemilik muncul sebagai pilihan terpisah pada model tiga orang karena PIN dan hak aksesnya berbeda. PIN Gudang tidak membuka laporan atau pengaturan Pemilik.';
+
+  @override
+  String get m57SimpleArchiveRejected =>
+      'Backup Sederhana ini tidak dapat dibuka dengan kunci pemasangan ini atau berkasnya rusak.';
+
+  @override
+  String get m57CashSessionOpen => 'Sesi terbuka';
 }

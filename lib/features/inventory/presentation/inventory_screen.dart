@@ -22,6 +22,7 @@ import 'receipt_drafts_screen.dart';
 import 'stocktake_screen.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
+import '../../../core/presentation/bottom_action_bar.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -74,55 +75,92 @@ class _InventoryScreenState extends State<InventoryScreen> {
       appBar: AppBar(
         actions: [
           IconButton(
-            key: const ValueKey('inventory-stocktakes'),
-            tooltip: tr(context, 'm53Stocktakes'),
-            icon: const Icon(Icons.fact_check_outlined),
-            onPressed: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(builder: (_) => const StocktakesScreen()),
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('inventory-receipt-drafts'),
-            tooltip: tr(context, 'm53ReceiptDrafts'),
-            icon: const Icon(Icons.playlist_add),
-            onPressed: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(builder: (_) => const ReceiptDraftsScreen()),
-            ),
-          ),
-          IconButton(
             key: const ValueKey('inventory-camera'),
             tooltip: tr(context, 'm53CameraScan'),
             onPressed: camera,
             icon: const Icon(Icons.qr_code_scanner),
           ),
+          PopupMenuButton<String>(
+            tooltip: tr(context, 'm56More'),
+            onSelected: (value) => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => value == 'stocktakes'
+                    ? const StocktakesScreen()
+                    : const ReceiptDraftsScreen(),
+              ),
+            ),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                key: const ValueKey('inventory-stocktakes'),
+                value: 'stocktakes',
+                child: Text(tr(context, 'm53Stocktakes')),
+              ),
+              PopupMenuItem(
+                key: const ValueKey('inventory-receipt-drafts'),
+                value: 'receipts',
+                child: Text(tr(context, 'm53ReceiptDrafts')),
+              ),
+            ],
+          ),
           const LanguageButton(),
         ],
-        title: Text(tr(context, 'inventory')),
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(34) + 32,
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${tr(context, 'management')} · ${tr(context, 'm56LocalWarehouse')}',
+              style: Theme.of(context).textTheme.labelMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(tr(context, 'inventory'), overflow: TextOverflow.ellipsis),
+          ],
+        ),
       ),
       body: SafeArea(
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final entry in [
-                      (0, tr(context, 'products')),
-                      (1, tr(context, 'categories')),
-                      (2, tr(context, 'suppliers')),
-                      (3, tr(context, 'm52Shelves')),
-                      (4, tr(context, 'm52Promo')),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: ChoiceChip(
-                          label: Text(entry.$2),
-                          selected: tab == entry.$1,
-                          onSelected: (_) => setState(() => tab = entry.$1),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final entry in [
+                        (0, tr(context, 'products')),
+                        (1, tr(context, 'categories')),
+                        (2, tr(context, 'suppliers')),
+                        (3, tr(context, 'm56ShelfTab')),
+                        (4, tr(context, 'm56PromoTab')),
+                      ])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: tab == entry.$1
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.secondaryContainer
+                                  : null,
+                              side: tab == entry.$1
+                                  ? BorderSide(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    )
+                                  : null,
+                            ),
+                            onPressed: () => setState(() => tab = entry.$1),
+                            child: Semantics(
+                              selected: tab == entry.$1,
+                              child: Text(entry.$2),
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -218,215 +256,305 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
         if (scope.isDeleted)
           for (final item in paging.items) (id: item.id, name: item.name),
       ];
-      // The search/actions and empty state share the row viewport. A fixed
-      // header plus Expanded would overflow when the keyboard reduces height.
-      return CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  ManagedTextField(
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'searchProductNamePrefix'),
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                    onChanged: state.search,
-                  ),
-                  SwitchListTile(
-                    title: Text(tr(context, 'showArchived')),
-                    value: paging.filter.isDeleted,
-                    onChanged: (value) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      state.filter(paging.filter.namePrefix, value);
-                    },
-                  ),
-                  if (scope.isDeleted && !paging.isLoading)
-                    ArchiveSelectionButton(
-                      service: context.read<AppServices>().archivePurge,
-                      kind: ArchivePurgeKind.product,
-                      rows: visibleArchive,
-                      scopeIsCurrent: () =>
-                          mounted &&
-                          paging.filter == scope &&
-                          archiveIdsMatch(
-                            visibleArchive,
-                            paging.items.map((item) => item.id),
-                          ),
-                      reload: state.refresh,
-                    ),
-                  Wrap(
-                    spacing: 12,
-                    // Every filter remains part of the same SQL query.
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute<bool>(
-                              builder: (_) => const ProductForm(),
-                            ),
-                          );
-                          await state.refresh();
-                        },
-                        icon: const Icon(Icons.add),
-                        label: Text(tr(context, 'addProduct')),
-                      ),
-                      OutlinedButton(
-                        onPressed: state.refresh,
-                        child: Text(tr(context, 'reload')),
-                      ),
-                    ],
-                  ),
-                  DropdownButtonFormField<WarehouseStockFilter>(
-                    key: ValueKey(paging.filter.stock),
-                    initialValue: paging.filter.stock,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53WarehouseStockFilter'),
-                    ),
-                    items: [
-                      for (final value in WarehouseStockFilter.values)
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(
-                            tr(context, switch (value) {
-                              WarehouseStockFilter.all => 'm53WarehouseAll',
-                              WarehouseStockFilter.expired =>
-                                'm53WarehouseExpired',
-                              WarehouseStockFilter.empty => 'm53WarehouseEmpty',
-                            }),
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) state.stock(v);
-                    },
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<WarehouseSort>(
-                          key: ValueKey(paging.filter.sort),
-                          initialValue: paging.filter.sort,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: tr(context, 'm54WarehouseSort'),
-                          ),
-                          items: [
-                            for (final sort in WarehouseSort.values)
-                              DropdownMenuItem(
-                                value: sort,
-                                child: Text(
-                                  tr(context, switch (sort) {
-                                    WarehouseSort.stockPriority =>
-                                      'm54WarehouseStockPriority',
-                                    WarehouseSort.name => 'name',
-                                    WarehouseSort.modified =>
-                                      'm54WarehouseModified',
-                                    WarehouseSort.popularity =>
-                                      'm54WarehousePopularity',
-                                  }),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (sort) {
-                            if (sort != null) state.sort(sort);
-                          },
-                        ),
-                      ),
-                      if (paging.filter.sort != WarehouseSort.stockPriority)
-                        IconButton(
-                          key: const ValueKey('warehouse-sort-direction'),
-                          tooltip: tr(
-                            context,
-                            paging.filter.descending
-                                ? 'm54SortDescending'
-                                : 'm54SortAscending',
-                          ),
-                          onPressed: state.reverseSort,
-                          icon: Icon(
-                            paging.filter.descending
-                                ? Icons.arrow_downward
-                                : Icons.arrow_upward,
-                          ),
-                        ),
-                    ],
-                  ),
-                  ExpansionTile(
-                    title: Text(tr(context, 'm53WarehouseRelations')),
-                    children: [
-                      for (final entry in [
-                        (MasterKind.category, state.selectedCategory),
-                        (MasterKind.shelf, state.selectedShelf),
-                        (MasterKind.supplier, state.selectedSupplier),
-                      ])
-                        RelationField(
-                          kind: entry.$1,
-                          value: entry.$2,
-                          onChanged: (v) => state.relation(entry.$1, v),
-                        ),
-                      Text(tr(context, 'm53MasterSupplierHelp')),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (paging.isLoading)
-            SliverToBoxAdapter(
-              child: LinearProgressIndicator(
-                semanticsLabel: tr(context, 'loading'),
-              ),
-            ),
-          if (paging.error != null)
-            SliverToBoxAdapter(child: Text(message(context, paging.error!))),
-          SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              if (index == paging.items.length) {
-                return TextButton(
-                  onPressed: paging.isLoading ? null : paging.loadMore,
-                  child: Text(tr(context, 'loadMore')),
-                );
-              }
-              final InventoryProduct product = paging.items[index];
-              final warnings = [
-                if (product.referenceExpired)
-                  tr(context, 'm53WarehouseReferenceExpired'),
-                if (product.lowStock) tr(context, 'lowStock'),
-                if (product.expired > 0)
-                  AppLocalizations.of(context)!.expiredUnits(product.expired),
-                if (product.undated > 0) tr(context, 'dateNotRecorded'),
-                if (product.nearExpiry > 0) tr(context, 'expiringSoon'),
-              ];
-              return ListTile(
-                title: Text(product.name),
-                subtitle: Text(
-                  '${product.stockTracked ? AppLocalizations.of(context)!.productSummary(moneyLabel(context, product.priceMinor), product.quantity, product.saleable) : '${moneyLabel(context, product.priceMinor)}\n${tr(context, 'm52Untracked')}'}${warnings.isEmpty ? '' : '\n${warnings.join(' • ')}'}',
-                ),
-                isThreeLine: warnings.isNotEmpty,
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => ProductDetailScreen(id: product.id),
-                    ),
-                  );
-                  await state.refresh();
-                },
-              );
-            }, childCount: paging.items.length + (paging.hasMore ? 1 : 0)),
-          ),
-          if (paging.items.isEmpty && !paging.isLoading && paging.error == null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(tr(context, 'noProductsYet')),
+      final theme = Theme.of(context);
+      final stockFilter = DropdownButtonFormField<WarehouseStockFilter>(
+        key: ValueKey(paging.filter.stock),
+        initialValue: paging.filter.stock,
+        isExpanded: true,
+        itemHeight: null,
+        decoration: InputDecoration(
+          labelText: tr(context, 'm53WarehouseStockFilter'),
+        ),
+        items: [
+          for (final value in WarehouseStockFilter.values)
+            DropdownMenuItem(
+              value: value,
+              child: Text(
+                tr(context, switch (value) {
+                  WarehouseStockFilter.all => 'm53WarehouseAll',
+                  WarehouseStockFilter.expired => 'm53WarehouseExpired',
+                  WarehouseStockFilter.empty => 'm53WarehouseEmpty',
+                  WarehouseStockFilter.low => 'm56StockLow',
+                  WarehouseStockFilter.approachingExpiry =>
+                    'm56ExpiryNearOrExpired',
+                  WarehouseStockFilter.untracked => 'm52Untracked',
+                }),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
         ],
+        onChanged: (v) {
+          if (v != null) state.stock(v);
+        },
+      );
+      final sortFilter = Row(
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<WarehouseSort>(
+              key: ValueKey(paging.filter.sort),
+              initialValue: paging.filter.sort,
+              isExpanded: true,
+              itemHeight: null,
+              decoration: InputDecoration(
+                labelText: tr(context, 'm54WarehouseSort'),
+              ),
+              items: [
+                for (final sort in WarehouseSort.values)
+                  DropdownMenuItem(
+                    value: sort,
+                    child: Text(
+                      tr(context, switch (sort) {
+                        WarehouseSort.stockPriority =>
+                          'm54WarehouseStockPriority',
+                        WarehouseSort.name => 'name',
+                        WarehouseSort.modified => 'm54WarehouseModified',
+                        WarehouseSort.popularity => 'm54WarehousePopularity',
+                      }),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (sort) {
+                if (sort != null) state.sort(sort);
+              },
+            ),
+          ),
+          if (paging.filter.sort != WarehouseSort.stockPriority)
+            IconButton(
+              key: const ValueKey('warehouse-sort-direction'),
+              tooltip: tr(
+                context,
+                paging.filter.descending
+                    ? 'm54SortDescending'
+                    : 'm54SortAscending',
+              ),
+              onPressed: state.reverseSort,
+              icon: Icon(
+                paging.filter.descending
+                    ? Icons.arrow_downward
+                    : Icons.arrow_upward,
+              ),
+            ),
+        ],
+      );
+      // The controls share the scroll viewport with the catalog and keep
+      // the bottom action reachable when the keyboard or large text is active.
+      return Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ManagedTextField(
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'searchProductNamePrefix'),
+                        prefixIcon: const Icon(Icons.search),
+                      ),
+                      onChanged: state.search,
+                    ),
+                    const SizedBox(height: 10),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth < 308 ||
+                            MediaQuery.textScalerOf(context).scale(16) > 22) {
+                          return Column(
+                            children: [
+                              stockFilter,
+                              const SizedBox(height: 10),
+                              sortFilter,
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: stockFilter),
+                            const SizedBox(width: 10),
+                            Expanded(child: sortFilter),
+                          ],
+                        );
+                      },
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(tr(context, 'showArchived')),
+                      value: paging.filter.isDeleted,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        state.filter(paging.filter.namePrefix, value);
+                      },
+                    ),
+                    if (scope.isDeleted && !paging.isLoading)
+                      ArchiveSelectionButton(
+                        service: context.read<AppServices>().archivePurge,
+                        kind: ArchivePurgeKind.product,
+                        rows: visibleArchive,
+                        scopeIsCurrent: () =>
+                            mounted &&
+                            paging.filter == scope &&
+                            archiveIdsMatch(
+                              visibleArchive,
+                              paging.items.map((item) => item.id),
+                            ),
+                        reload: state.refresh,
+                      ),
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(tr(context, 'm53WarehouseRelations')),
+                      subtitle:
+                          (state.selectedCategory != null ||
+                              state.selectedShelf != null ||
+                              state.selectedSupplier != null)
+                          ? Text(
+                              [
+                                state.selectedCategory?.name,
+                                state.selectedShelf?.name,
+                                state.selectedSupplier?.name,
+                              ].nonNulls.join(' · '),
+                            )
+                          : null,
+                      children: [
+                        for (final entry in [
+                          (MasterKind.category, state.selectedCategory),
+                          (MasterKind.shelf, state.selectedShelf),
+                          (MasterKind.supplier, state.selectedSupplier),
+                        ])
+                          RelationField(
+                            kind: entry.$1,
+                            value: entry.$2,
+                            onChanged: (v) => state.relation(entry.$1, v),
+                          ),
+                        Text(tr(context, 'm53MasterSupplierHelp')),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          tr(context, 'm56CatalogHeading'),
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: tr(context, 'reload'),
+                      onPressed: state.refresh,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (paging.isLoading)
+              SliverToBoxAdapter(
+                child: LinearProgressIndicator(
+                  semanticsLabel: tr(context, 'loading'),
+                ),
+              ),
+            if (paging.error != null)
+              SliverToBoxAdapter(child: Text(message(context, paging.error!))),
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                if (index == paging.items.length) {
+                  return TextButton(
+                    onPressed: paging.isLoading ? null : paging.loadMore,
+                    child: Text(tr(context, 'loadMore')),
+                  );
+                }
+                final InventoryProduct product = paging.items[index];
+                final warnings = [
+                  if (product.referenceExpired)
+                    tr(context, 'm53WarehouseReferenceExpired'),
+                  if (product.lowStock) tr(context, 'lowStock'),
+                  if (product.expired > 0)
+                    AppLocalizations.of(context)!.expiredUnits(product.expired),
+                  if (product.undated > 0) tr(context, 'dateNotRecorded'),
+                  if (product.nearExpiry > 0) tr(context, 'expiringSoon'),
+                ];
+                final attrs = product.attributes;
+                final size = attrs.sizeMilli == null
+                    ? null
+                    : '${attrs.sizeText(Localizations.localeOf(context).languageCode)} ${attrs.unit}';
+                final stock = product.stockTracked
+                    ? '${tr(context, 'm56Saleable')} ${product.saleable} ${product.baseUnit}'
+                    : tr(context, 'm52Untracked');
+                return Card(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
+                    title: Text(
+                      product.name,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    subtitle: Text(
+                      [
+                            ?size,
+                            operationalMoneyLabel(context, product.priceMinor),
+                            stock,
+                            if (product.isDeleted) tr(context, 'archive'),
+                          ].join(' · ') +
+                          (warnings.isEmpty ? '' : '\n${warnings.join(' · ')}'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => ProductDetailScreen(id: product.id),
+                        ),
+                      );
+                      await state.refresh();
+                    },
+                  ),
+                );
+              }, childCount: paging.items.length + (paging.hasMore ? 1 : 0)),
+            ),
+            if (paging.items.isEmpty &&
+                !paging.isLoading &&
+                paging.error == null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(tr(context, 'noProductsYet')),
+                ),
+              ),
+          ],
+        ),
+        bottomNavigationBar: BottomActionBar(
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute<bool>(builder: (_) => const ProductForm()),
+                );
+                await state.refresh();
+              },
+              icon: const Icon(Icons.add),
+              label: Text(tr(context, 'addProduct')),
+            ),
+          ),
+        ),
       );
     },
   );

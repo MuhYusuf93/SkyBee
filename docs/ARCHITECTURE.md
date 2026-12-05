@@ -1,5 +1,44 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## Filter dan tampilan perangkat · kandidat +18
+
+`ProductSelectionFilter` immutable dipakai CatalogFilter dan cursor search.
+Repository/host membangun predicate SQL bound sebelum LIMIT/ranking; EXISTS
+supplier M2M dan index expression ukuran sama persis dengan query. Skema56
+aditif mengikat cursor ke epoch master/relasi. Lookup master25+1 hanya ID/nama,
+dengan gate lokal atau otorisasi Warehouse TLS. Capability version1 mencegah
+host lama menerima filter aktif secara diam-diam. Provider search/route Gudang
+memiliki state filter terbatas dan menolak completion usang.
+
+`AppearanceScope` memiliki controller preferensi perangkat saja; services,
+navigator dan cart tetap pemilik lama. Store native SharedPreferences di luar
+SQL/backup/LAN, namespace fixture terpisah. Penulisan serial; metadata zona
+toko authoritative; satu timer20detik selama scheduled+foreground, dispose/
+suspend bersih. ThemeMode MaterialApp dan builder TextScaler menerapkan pilihan
+tanpa menukar key services. Formatter struk/PDF/ekspor tetap mandiri.
+
+Privasi memakai lease perroute/overlay browsing atau sensitive. Native debug
+package.skybee opt-in hanya membebaskan window bila semua lease aktif browsing;
+PIN/recovery/pairing dan editor PIN tetap sensitive. Bukan flag global yang
+menonaktifkan keamanan seluruh varian. [Keputusan/bukti](FILTER_DISPLAY_REPORT.md).
+
+## M5.5 · Jalur produksi LAN
+
+Host Android juga memiliki foreground service `connectedDevice` dan CPU
+lease selama host aktif. Native service menjaga lifecycle proses dan
+notifikasi generik. Penulis tunggal, TLS dan otorisasi tetap pada `LanHost`.
+Penghentian/replacement melepas lease, tanpa autostart sesudah proses mati.
+
+
+`AppServices` menyusun `LanHost` untuk Pengaturan Pemilik. Pembaca stok
+memakai proyeksi Gudang dan cursor katalog BINARY. Penulis LAN menyusun
+dokumen serta memakai validasi dan commit yang sama dengan penerimaan
+lokal di bawah `DatabaseCoordinator`. Kasir host tetap memakai
+`CheckoutService` dan invalidasi persediaan yang ada. SQLCipher tetap
+backend Android. Mode klien dibuka dari onboarding/Kasir dan langsung
+memuat workspace privat saat peluncuran berikutnya. State UI terbatas
+pada route dan satu halaman katalog. Lihat [kontrak LAN](M55_LAN.md).
+
 ## Evolusi M5.1 dan M5.2
 
 D/E/G,20 Oktober2026: CheckoutProvider hanya memiliki digit/mode/form/progress,

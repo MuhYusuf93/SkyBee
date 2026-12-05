@@ -26,6 +26,7 @@ final class ManagementSessionProvider extends ChangeNotifier
   bool _unlocked = false, _busy = false, _disposed = false;
   String? _error;
   bool get unlocked => _visible && _unlocked && service.isUnlocked;
+  bool get obscured => !_visible;
   bool get busy => _busy;
   String? get error => _error;
   void activity() {
@@ -107,11 +108,9 @@ final class ManagementSessionProvider extends ChangeNotifier
     }
     _resumeGeneration++;
     _visible = false;
-    if (state == AppLifecycleState.inactive) {
-      service.inactive();
-    } else if (state == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.detached) {
       service.lock();
-    } else {
+    } else if (state == AppLifecycleState.paused) {
       service.backgrounded();
     }
     if (!_disposed) notifyListeners();

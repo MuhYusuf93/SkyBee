@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../domain/tender_draft.dart';
 import '../../cash_drawer/application/cash_drawer_service.dart';
 import '../../cash_drawer/domain/cash_drawer_models.dart';
@@ -28,7 +29,8 @@ final class CheckoutProvider extends ChangeNotifier {
     this.drawer,
     this.roundingService,
   }) {
-    final input = cart.snapshot!.input;
+    _basket = cart.snapshot!;
+    final input = _basket.input;
     digits = input.tenderDetails == null
         ? TenderDraft(
             cart.snapshot!.currency,
@@ -53,7 +55,27 @@ final class CheckoutProvider extends ChangeNotifier {
     name.addListener(_customerEdited);
     phone.addListener(_customerEdited);
     address.addListener(_customerEdited);
+    cart.addListener(_basketChanged);
   }
+  late CartSnapshot _basket;
+  int cashEditGeneration = 0;
+
+  void _basketChanged() {
+    final next = cart.snapshot!;
+    final changed = !_basket.hasSameBasket(next);
+    _basket = next;
+    if (!changed || next.completedId != null) return;
+    digits.clear();
+    changePieces = null;
+    allowExternalDebt = false;
+    cashEditGeneration++;
+    _updateMode();
+    // Carry the current member and payment context forward if an older
+    // autosave was queued against the previous basket revision.
+    error = null;
+    unawaited(persist());
+  }
+
   final CartProvider cart;
   final CartService drafts;
   final CheckoutService service;
@@ -66,6 +88,42 @@ final class CheckoutProvider extends ChangeNotifier {
   NonCashMethod? nonCashMethod;
   bool get roundingReady => roundingService == null || rounding != null;
   bool get externalOnly => nonCash != null && tender?.amountMinor == 0;
+  bool allowExternalDebt = false;
+  bool get externalShortfall =>
+      nonCash != null && (calculation?.debt.amountMinor ?? 0) > 0;
+  bool get canRecordExternalDebt => service.database.schemaVersion >= 22;
+
+  // This is an explicit review of the displayed shortfall, never inferred from
+  // the presence of a member or from a draft reopened after leaving checkout.
+  void setAllowExternalDebt(bool value) {
+    if (submitting || !canRecordExternalDebt || !externalShortfall) return;
+    allowExternalDebt = value;
+    notifyListeners();
+  }
+
+  String? get paymentBlocker {
+    if (!drawerReady) return 'm3OperationFailed';
+    if (!roundingReady) return 'm54RoundingChanged';
+    if (tender == null) return 'm56SaveNeedsAmount';
+    if (nonCash != null && calculation == null) return 'm54NonCashTooLarge';
+    if (!nonCashReady) return 'm54NonCashUnconfirmed';
+    if (externalShortfall) {
+      if (!allowExternalDebt) return 'm56SaveShortfall';
+      if (selected == null || selectedNeedsReview) return 'm56ChooseDebtMember';
+    }
+    final cashReceived = (tender?.amountMinor ?? 0) > 0;
+    if (cashReceived && needsSessionReview) return 'm53CashSessionRequired';
+    if (cashRecordingActive && cashReceived && !completeReceivedPieces) {
+      return 'm53CashCompositionRequired';
+    }
+    if (cashRecordingActive &&
+        (settlement?.change.amountMinor ?? 0) > 0 &&
+        changePieces?.total.amountMinor != settlement?.change.amountMinor) {
+      return 'm53CashChangeCounts';
+    }
+    return phoneError ?? nameError;
+  }
+
   bool get nonCashReady =>
       nonCashMethod == null ||
       (nonCash?.matches(
@@ -232,7 +290,9 @@ final class CheckoutProvider extends ChangeNotifier {
       if (_disposed) return;
       rounding = next;
       if (error == 'm54RoundingChanged') error = null;
+      final previousChange = changePieces;
       _updateMode();
+      if (previousChange != changePieces) await persist();
     } catch (e) {
       if (_disposed) return;
       rounding = null;
@@ -254,6 +314,19 @@ final class CheckoutProvider extends ChangeNotifier {
     _updateMode();
     error = null;
     persist();
+  }
+
+  /// Direct entry shares the same editor and review invalidation as the keypad.
+  Future<void> editCash(Money? value) async {
+    if (submitting || cashRecordingActive) return;
+    if (value == null) {
+      await key('clear');
+      return;
+    }
+    digits.manualAmount(value);
+    _updateMode();
+    error = null;
+    await persist();
   }
 
   void confirmNonCash(bool confirmed) {
@@ -286,7 +359,17 @@ final class CheckoutProvider extends ChangeNotifier {
       if (_disposed || generation != _drawerGeneration) return;
       drawerContext = value;
       drawerReady = true;
-      if (drawerSessionId == null &&
+      if (error == 'm53CashSessionChanged' ||
+          error == 'm53CashSessionRequired') {
+        error = null;
+      }
+      // Voluntary recording ends at the day boundary or explicit closure.
+      // A resumed draft can retain that old target. Unbind it while retaining
+      // the tender and any explicit pieces as optional payment details.
+      if (!value.policy.active && drawerSessionId != null) {
+        drawerSessionId = null;
+        await persist();
+      } else if (drawerSessionId == null &&
           value.policy.active &&
           value.session != null &&
           !value.session!.closed &&
@@ -306,6 +389,7 @@ final class CheckoutProvider extends ChangeNotifier {
     final value = drawerContext;
     if (!drawerReady ||
         value == null ||
+        !value.policy.active ||
         value.session == null ||
         value.session!.closed ||
         value.session!.timeZone != value.timeZone) {
@@ -352,10 +436,12 @@ final class CheckoutProvider extends ChangeNotifier {
     final snapshot = cart.snapshot!;
     final saved = input;
     final generation = service.database.generation;
+    final edit = cashEditGeneration;
     final key = _inputKey(saved);
     if (!_disposed) notifyListeners();
     return _saveTail = _saveTail
         .then((_) async {
+          if (edit != cashEditGeneration) return;
           if (generation != service.database.generation) {
             throw const AppError('m3OperationFailed');
           }
@@ -364,6 +450,7 @@ final class CheckoutProvider extends ChangeNotifier {
           if (!_disposed) notifyListeners();
         })
         .catchError((Object e) {
+          if (edit != cashEditGeneration) return;
           error = e is AppError ? e.message : 'm3OperationFailed';
           if (!_disposed) notifyListeners();
         });
@@ -392,7 +479,27 @@ final class CheckoutProvider extends ChangeNotifier {
   }
 
   void _updateMode() {
+    // Counted change belongs to the amount shown when it was declared. A
+    // different settlement needs a fresh count only when it owes change.
+    if (roundingReady &&
+        changePieces != null &&
+        changePieces!.total.amountMinor != settlement?.change.amountMinor) {
+      changePieces = null;
+    }
     final external = nonCash;
+    final review = (
+      tender?.amountMinor,
+      external?.amount.amountMinor,
+      calculation?.debt.amountMinor,
+      external?.method,
+    );
+    if (review != _debtReview) {
+      allowExternalDebt = false;
+      if (external?.reviewed != null && _debtReview?.$1 != review.$1) {
+        nonCash = NonCashTender(external!.method, external.amount);
+      }
+    }
+    _debtReview = review;
     if (roundingReady && external?.reviewed != null && !nonCashReady) {
       nonCash = NonCashTender(external!.method, external.amount);
     }
@@ -402,6 +509,8 @@ final class CheckoutProvider extends ChangeNotifier {
         ? PaymentMode.debt
         : PaymentMode.partial;
   }
+
+  (int?, int?, int?, NonCashMethod?)? _debtReview;
 
   Future<void> receive(Money amount) async {
     if (submitting) return;
@@ -548,6 +657,12 @@ final class CheckoutProvider extends ChangeNotifier {
       if (!drawerReady) throw const AppError('m3OperationFailed');
       if (!roundingReady) throw const AppError('m54RoundingChanged');
       if (!nonCashReady) throw const AppError('m54NonCashUnconfirmed');
+      if (externalShortfall &&
+          (!allowExternalDebt || selected == null || selectedNeedsReview)) {
+        throw AppError(
+          allowExternalDebt ? 'm56ChooseDebtMember' : 'm56SaveShortfall',
+        );
+      }
       await cart.beginCheckout();
       if (generation != service.database.generation) {
         throw const AppError('m3OperationFailed');
@@ -591,6 +706,7 @@ final class CheckoutProvider extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _drawerGeneration++;
+    cart.removeListener(_basketChanged);
     name.removeListener(_customerEdited);
     phone.removeListener(_customerEdited);
     address.removeListener(_customerEdited);

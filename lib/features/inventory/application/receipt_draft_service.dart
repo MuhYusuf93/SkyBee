@@ -12,7 +12,7 @@ extension ReceiptDocuments on InventoryService {
   Future<ReceiptDraft> _receiptDraftOn(DatabaseExecutor db, EntityId id) async {
     final headers = await db.rawQuery(
       '''SELECT d.*,EXISTS(SELECT 1 FROM inventory_operations v WHERE v.stock_receipt_id=d.receipt_id AND v.kind='reversal') AS is_reversed,
-      CASE WHEN typeof(s.name)='text' AND length(s.name)<=200 THEN s.name END AS supplier_name
+      CASE WHEN typeof(s.name)='text' THEN s.name END AS supplier_name
       FROM receipt_drafts d LEFT JOIN suppliers s ON s.id=d.supplier_id WHERE d.id=?''',
       [id.value],
     );
@@ -75,9 +75,18 @@ extension ReceiptDocuments on InventoryService {
     );
   });
 
-  Future<ReceiptDraft> createReceiptDraft({EntityId? supplierId}) => _write((
-    db,
-  ) async {
+  Future<ReceiptDraft> createReceiptDraft({EntityId? supplierId}) =>
+      _write((db) => _createReceiptDraftOn(db, supplierId));
+
+  /// The shortcut binds the active supplier during the same write as creation.
+  Future<ReceiptDraft> createSupplierReceiptDraft(EntityId supplierId) =>
+      _write((db) => _createReceiptDraftOn(db, supplierId, lockSupplier: true));
+
+  Future<ReceiptDraft> _createReceiptDraftOn(
+    Transaction db,
+    EntityId? supplierId, {
+    bool lockSupplier = false,
+  }) async {
     await _relation(db, 'suppliers', supplierId);
     final id = InventoryService._ids.next(), now = access.clock.milliseconds;
     final settings = (await db.query(
@@ -87,13 +96,14 @@ extension ReceiptDocuments on InventoryService {
     await db.insert('receipt_drafts', {
       'id': id.value,
       'supplier_id': supplierId?.value,
+      if (lockSupplier) 'supplier_locked': 1,
       ...await _currency(db),
       'time_zone': settings['time_zone'],
       'created_at': now,
       'updated_at': now,
     });
     return _receiptDraftOn(db, id);
-  });
+  }
 
   Future<ReceiptDraft> _editableReceiptOn(
     DatabaseExecutor db,
@@ -138,6 +148,9 @@ extension ReceiptDocuments on InventoryService {
     EntityId? supplier,
   ) => _write((db) async {
     final doc = await _editableReceiptOn(db, id, revision);
+    if (doc.supplierLocked) {
+      throw const AppError('m56ReceiptSupplierLocked');
+    }
     await _relation(db, 'suppliers', supplier);
     await _bumpReceiptOn(db, doc, {'supplier_id': supplier?.value});
     return _receiptDraftOn(db, id);
@@ -261,20 +274,14 @@ extension ReceiptDocuments on InventoryService {
     if (!doc.lines.any((l) => l.id == lineId)) {
       throw const AppError('m53ReceiptDraftChanged');
     }
-    Quantity.positive(input.quantityBase);
-    if (input.packLabel != null && input.packLabel!.length > 80) {
-      throw const AppError('m31PackRequired');
-    }
-    if (cost != null) {
-      if (cost.micros % CostAmount.scale != 0) {
-        throw const AppError('m53ReceiptCostInvalid');
-      }
-      cost.roundToMoney(doc.currency);
-      await _costCurrency(db, cost);
-      StockPurchase(input, cost).totalMicros;
-      PurchaseCostInput.known(cost, confirmedFree: confirmedFree);
-    }
-    if (expiry != null) validateNewExpiry(expiry, access.clock.now);
+    await _validateReceiptLineOn(
+      db,
+      doc.currency,
+      input,
+      cost,
+      confirmedFree,
+      expiry,
+    );
     await db.update(
       'receipt_draft_lines',
       {
@@ -292,6 +299,30 @@ extension ReceiptDocuments on InventoryService {
     await _bumpReceiptOn(db, doc);
     return _receiptDraftOn(db, id);
   });
+
+  Future<void> _validateReceiptLineOn(
+    Transaction db,
+    CurrencyPolicy currency,
+    StockInput input,
+    CostAmount? cost,
+    bool confirmedFree,
+    CalendarDate? expiry,
+  ) async {
+    Quantity.positive(input.quantityBase);
+    if (input.packLabel != null && input.packLabel!.length > 80) {
+      throw const AppError('m31PackRequired');
+    }
+    if (cost != null) {
+      if (cost.micros % CostAmount.scale != 0) {
+        throw const AppError('m53ReceiptCostInvalid');
+      }
+      cost.roundToMoney(currency);
+      await _costCurrency(db, cost);
+      StockPurchase(input, cost).totalMicros;
+      PurchaseCostInput.known(cost, confirmedFree: confirmedFree);
+    }
+    if (expiry != null) validateNewExpiry(expiry, access.clock.now);
+  }
 
   /// A one-step correction keeps the saved unit, purchase basis and expiry.
   /// Undo uses the same revision check and cannot overwrite another edit.
@@ -399,148 +430,253 @@ extension ReceiptDocuments on InventoryService {
     SupplierInvoiceInput? billing,
     SupplierPaymentInput? initialPayment,
   }) => _write(
-    (db) async {
-      final current = await _receiptDraftOn(db, id);
-      if (current.status == 'posted') {
-        if (current.row['confirmed_revision'] != revision) {
-          throw const AppError('m53ReceiptDraftChanged');
-        }
-        if (database.schemaVersion >= 31) {
-          final links = await db.query(
-            'receipt_invoice_confirmations',
-            where: 'draft_id=?',
-            whereArgs: [id.value],
-          );
-          if (links.isEmpty) {
-            if (billing != null || initialPayment != null) {
-              throw const AppError('m53ReceiptDraftChanged');
-            }
-          } else if (billing == null ||
-              links.single['request_hash'] !=
-                  SupplierService.fingerprint([
-                    billing.fingerprint,
-                    initialPayment?.fingerprint,
-                  ])) {
-            throw const AppError('m53ReceiptDraftChanged');
-          }
-        } else if (billing != null || initialPayment != null) {
-          throw const AppError('m53SupplierInputInvalid');
-        }
-        return current.receiptId!;
-      }
-      if (initialPayment != null && billing == null) {
-        throw const AppError('m53SupplierInputInvalid');
-      }
-      if (billing != null &&
-          (database.schemaVersion < 31 || billing.historicalTotal != null)) {
-        throw const AppError('m53SupplierInputInvalid');
-      }
-      final doc = await _editableReceiptOn(db, id, revision);
-      if (doc.lines.isEmpty) throw const AppError('m53ReceiptDraftEmpty');
-      final settings = (await db.query(
-        'store_settings',
-        columns: ['time_zone'],
-      )).single;
-      if (settings['time_zone'] != doc.row['time_zone']) {
-        throw const AppError('m53ReceiptDraftChanged');
-      }
-      await _relation(db, 'suppliers', doc.supplierId);
-      for (final line in doc.lines) {
-        final master = await _product(db, line.productId);
-        if (master['revision'] != line.productRevision ||
-            (database.schemaVersion >= 28 &&
-                (line.stockRevision == null ||
-                    master['stock_revision'] != line.stockRevision))) {
-          throw const AppError('productChangedReloadFirst');
-        }
-      }
-      final receipt = InventoryService._ids.next();
-      await db.insert('stock_receipts', {
-        'id': receipt.value,
-        ...await _currency(db),
-        'supplier_id': doc.supplierId?.value,
-        'operation_key': 'receipt-draft/${id.value}',
-        'created_at': access.clock.milliseconds,
-      });
-      for (final line in doc.lines) {
-        final purchase = line.cost == null
-            ? null
-            : StockPurchase(line.input, line.cost!);
-        await _receive(
-          db,
-          line.productId,
-          line.input.quantityBase,
-          purchase?.unitCost,
-          purchase: purchase,
-          unknownInput: purchase == null ? line.input : null,
-          confirmedFree: line.confirmedFree,
-          supplierId: doc.supplierId,
-          expiry: line.expiry,
-          operationKey: 'receipt-draft-line/${line.id.value}',
-          document: _ReceiptDocumentContext(receipt, line.id),
-        );
-      }
-      if (billing != null) {
-        final finance = SupplierService(database, access);
-        final invoice = await finance.createInvoiceOn(
-          db,
-          receipt,
-          billing,
-          operationKey: 'receipt-invoice/${id.value}',
-        );
-        EntityId? payment;
-        if (initialPayment != null) {
-          SupplierService.optional(initialPayment.reference, 80);
-          SupplierService.optional(initialPayment.note, 300);
-          if (initialPayment.amount.currencyCode != invoice.currency.code ||
-              initialPayment.amount.scale != invoice.currency.scale) {
-            throw const AppError('currencyMismatch');
-          }
-          if (initialPayment.amount.amountMinor > 0) {
-            payment = await finance.postPaymentOn(
-              db,
-              invoice.id,
-              invoice.revision,
-              initialPayment,
-              operationKey: 'receipt-invoice-payment/${id.value}',
-              confirmingReceiptDraft: id,
-            );
-          }
-        }
-        await db.insert('receipt_invoice_confirmations', {
-          'draft_id': id.value,
-          'receipt_id': receipt.value,
-          'invoice_id': invoice.id.value,
-          'payment_id': payment?.value,
-          'billing_json': jsonEncode(billing.fingerprint),
-          'payment_json': initialPayment == null
-              ? null
-              : jsonEncode(initialPayment.fingerprint),
-          'request_hash': SupplierService.fingerprint([
-            billing.fingerprint,
-            initialPayment?.fingerprint,
-          ]),
-        });
-      }
-      await _bumpReceiptOn(db, doc, {
-        'status': 'posted',
-        'receipt_id': receipt.value,
-        'confirmed_revision': revision,
-        'posted_at': access.clock.milliseconds,
-      });
-      await access.audit(
-        db,
-        'receipt_document_posted',
-        entityId: receipt.value,
-      );
-      return receipt;
-    },
+    (db) => _confirmReceiptDraftOn(
+      db,
+      id,
+      revision,
+      billing: billing,
+      initialPayment: initialPayment,
+    ),
     capability: initialPayment == null
         ? ManagementCapability.inventory
         : database.schemaVersion >= 45
         ? ManagementCapability.receiptSupplierPayment
         : ManagementCapability.owner,
   );
+
+  Future<EntityId> _confirmReceiptDraftOn(
+    Transaction db,
+    EntityId id,
+    int revision, {
+    SupplierInvoiceInput? billing,
+    SupplierPaymentInput? initialPayment,
+    ManagementRole? auditRole,
+  }) async {
+    final current = await _receiptDraftOn(db, id);
+    if (current.status == 'posted') {
+      if (current.row['confirmed_revision'] != revision) {
+        throw const AppError('m53ReceiptDraftChanged');
+      }
+      if (database.schemaVersion >= 31) {
+        final links = await db.query(
+          'receipt_invoice_confirmations',
+          where: 'draft_id=?',
+          whereArgs: [id.value],
+        );
+        if (links.isEmpty) {
+          if (billing != null || initialPayment != null) {
+            throw const AppError('m53ReceiptDraftChanged');
+          }
+        } else if (billing == null ||
+            links.single['request_hash'] !=
+                SupplierService.fingerprint([
+                  billing.fingerprint,
+                  initialPayment?.fingerprint,
+                ])) {
+          throw const AppError('m53ReceiptDraftChanged');
+        }
+      } else if (billing != null || initialPayment != null) {
+        throw const AppError('m53SupplierInputInvalid');
+      }
+      return current.receiptId!;
+    }
+    if (initialPayment != null && billing == null) {
+      throw const AppError('m53SupplierInputInvalid');
+    }
+    if (billing != null &&
+        (database.schemaVersion < 31 || billing.historicalTotal != null)) {
+      throw const AppError('m53SupplierInputInvalid');
+    }
+    final doc = await _editableReceiptOn(db, id, revision);
+    if (doc.lines.isEmpty) throw const AppError('m53ReceiptDraftEmpty');
+    final settings = (await db.query(
+      'store_settings',
+      columns: ['time_zone'],
+    )).single;
+    if (settings['time_zone'] != doc.row['time_zone']) {
+      throw const AppError('m53ReceiptDraftChanged');
+    }
+    await _relation(db, 'suppliers', doc.supplierId);
+    for (final line in doc.lines) {
+      final master = await _product(db, line.productId);
+      if (master['revision'] != line.productRevision ||
+          (database.schemaVersion >= 28 &&
+              (line.stockRevision == null ||
+                  master['stock_revision'] != line.stockRevision))) {
+        throw const AppError('productChangedReloadFirst');
+      }
+    }
+    final receipt = InventoryService._ids.next();
+    await db.insert('stock_receipts', {
+      'id': receipt.value,
+      ...await _currency(db),
+      'supplier_id': doc.supplierId?.value,
+      'operation_key': 'receipt-draft/${id.value}',
+      'created_at': access.clock.milliseconds,
+    });
+    for (final line in doc.lines) {
+      final purchase = line.cost == null
+          ? null
+          : StockPurchase(line.input, line.cost!);
+      await _receive(
+        db,
+        line.productId,
+        line.input.quantityBase,
+        purchase?.unitCost,
+        purchase: purchase,
+        unknownInput: purchase == null ? line.input : null,
+        confirmedFree: line.confirmedFree,
+        supplierId: doc.supplierId,
+        expiry: line.expiry,
+        operationKey: 'receipt-draft-line/${line.id.value}',
+        document: _ReceiptDocumentContext(receipt, line.id),
+        auditRole: auditRole,
+      );
+    }
+    if (billing != null) {
+      final finance = SupplierService(database, access);
+      final invoice = await finance.createInvoiceOn(
+        db,
+        receipt,
+        billing,
+        operationKey: 'receipt-invoice/${id.value}',
+      );
+      EntityId? payment;
+      if (initialPayment != null) {
+        SupplierService.optional(initialPayment.reference, 80);
+        SupplierService.optional(initialPayment.note, 300);
+        if (initialPayment.amount.currencyCode != invoice.currency.code ||
+            initialPayment.amount.scale != invoice.currency.scale) {
+          throw const AppError('currencyMismatch');
+        }
+        if (initialPayment.amount.amountMinor > 0) {
+          payment = await finance.postPaymentOn(
+            db,
+            invoice.id,
+            invoice.revision,
+            initialPayment,
+            operationKey: 'receipt-invoice-payment/${id.value}',
+            confirmingReceiptDraft: id,
+          );
+        }
+      }
+      await db.insert('receipt_invoice_confirmations', {
+        'draft_id': id.value,
+        'receipt_id': receipt.value,
+        'invoice_id': invoice.id.value,
+        'payment_id': payment?.value,
+        'billing_json': jsonEncode(billing.fingerprint),
+        'payment_json': initialPayment == null
+            ? null
+            : jsonEncode(initialPayment.fingerprint),
+        'request_hash': SupplierService.fingerprint([
+          billing.fingerprint,
+          initialPayment?.fingerprint,
+        ]),
+      });
+    }
+    await _bumpReceiptOn(db, doc, {
+      'status': 'posted',
+      'receipt_id': receipt.value,
+      'confirmed_revision': revision,
+      'posted_at': access.clock.milliseconds,
+    });
+    await access.audit(
+      db,
+      'receipt_document_posted',
+      entityId: receipt.value,
+      asRole: auditRole,
+    );
+    return receipt;
+  }
+
+  /// Imports the reviewed device draft under the host's existing SQL lease.
+  /// Client revisions are preserved so the normal confirmation detects drift.
+  Future<EntityId> postLanReceiptOn(
+    Transaction db,
+    List<ReceiptLineInput> lines,
+    CurrencyPolicy currency,
+    String timeZone,
+  ) async {
+    if (lines.isEmpty || lines.length > 100) {
+      throw const AppError('m53ReceiptDraftLimit');
+    }
+    final doc = await _createReceiptDraftOn(db, null);
+    if (doc.currency.code != currency.code ||
+        doc.currency.scale != currency.scale ||
+        doc.row['time_zone'] != timeZone) {
+      throw const AppError('m53ReceiptDraftChanged');
+    }
+    for (final (position, line) in lines.indexed) {
+      final product = await _product(db, line.productId);
+      await _validateReceiptLineOn(
+        db,
+        doc.currency,
+        line.stock,
+        line.cost,
+        line.confirmedFree,
+        line.expiry,
+      );
+      await db.insert('receipt_draft_lines', {
+        'id': InventoryService._ids.next().value,
+        'draft_id': doc.id.value,
+        'product_id': line.productId.value,
+        'product_revision': line.expectedRevision,
+        'stock_revision': line.expectedStockRevision,
+        'product_name': product['name'],
+        'position': position,
+        'input_unit': line.stock.unit.name,
+        'input_count': line.stock.count,
+        'pack_size': line.stock.packSize,
+        'pack_label': line.stock.packLabel,
+        'cost_micros': line.cost?.micros,
+        'confirmed_free': line.confirmedFree ? 1 : 0,
+        'expiry_date': line.expiry?.iso,
+      });
+    }
+    return _confirmReceiptDraftOn(
+      db,
+      doc.id,
+      doc.revision,
+      auditRole: ManagementRole.warehouse,
+    );
+  }
+
+  /// Uses the warehouse snapshot and its reservation-aware saleable balance.
+  Future<Page<InventoryProduct, CatalogCursor>> lanCatalogOn(
+    DatabaseExecutor db,
+    CatalogFilter filter,
+    CatalogCursor? after,
+    String day,
+  ) async {
+    await validateSelectionOn(db, filter.selection, database.schemaVersion);
+    final query = catalogQuery(filter, after, 25);
+    final rows = await db.rawQuery(query.sql, query.arguments);
+    final selected = rows.take(25).toList();
+    if (selected.isEmpty) return Page(items: [], nextCursor: null);
+    final ids = selected.map((row) => row['id']).toList();
+    final full = await db.rawQuery(
+      'SELECT * FROM products WHERE id IN(${List.filled(ids.length, '?').join(',')})',
+      ids,
+    );
+    final byId = {for (final row in full) row['id']: row};
+    final items = await warehouseProductsOn(
+      db,
+      [for (final id in ids) byId[id]!],
+      day,
+      reserveStock: true,
+    );
+    return Page(
+      items: items,
+      nextCursor: rows.length <= 25
+          ? null
+          : CatalogCursor(
+              normalizedName: selected.last['normalized_name'] as String,
+              id: EntityId(selected.last['id'] as String),
+              filter: filter,
+            ),
+    );
+  }
 
   Future<void> _receiptReferenceOn(
     DatabaseExecutor db,

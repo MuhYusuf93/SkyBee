@@ -37,6 +37,7 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
   late Directory directory;
   late DatabaseCoordinator db;
   late AppServices app;
+  late DateTime now;
   late Map<String, Object?> credential;
   var serial = 0;
   setUpAll(() async {
@@ -66,9 +67,10 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
       databasePath:
           '${directory.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_${serial++}.db',
     );
+    now = DateTime.utc(2026, 10, 28, 10);
     app = AppServices(
       db,
-      clock: StoreClock(now: () => DateTime.utc(2026, 10, 28, 10)),
+      clock: StoreClock(now: () => now),
       biometrics: CashierSyntheticScreens(),
     );
     await db.transaction((sql) async {
@@ -253,6 +255,61 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.resetViewInsets);
   }
+
+  scenario('M57 exact cash hides the change editor when no change is due', (
+    tester,
+  ) async {
+    final form = await checkout(tester);
+    await io(tester, () async {
+      await form.editCash(Money(95000, 'IDR', 0));
+      await form.setChangePieces(
+        CashPieces(CurrencyPolicy.forCode('IDR'), {2000: 1}),
+      );
+    });
+    final change = find.byKey(const ValueKey('cash-change-false-2000'));
+    await reveal(tester, change);
+    expectSync(change, findsOneWidget);
+    await io(tester, form.exact);
+    expectSync(form.settlement?.change.amountMinor, 0);
+    expectSync(form.changePieces, isNull);
+    expectSync(change, findsNothing);
+    expectSync(find.byKey(const ValueKey('cash-change-false-0')), findsNothing);
+    expectSync(
+      tester
+          .widget<FilledButton>(find.byKey(const ValueKey('checkout-confirm')))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  scenario(
+    'M57 cash rollover offers the current drawer directly from checkout',
+    (tester) async {
+      await io(tester, activate);
+      now = now.add(const Duration(days: 1));
+      final form = await checkout(tester);
+      expectSync(form.needsSessionReview, isTrue);
+      await tap(
+        tester,
+        find.byKey(const ValueKey('checkout-open-cash-session')),
+      );
+      await drain(
+        tester,
+        () => find.byKey(const ValueKey('drawer-open')).evaluate().isNotEmpty,
+      );
+      await tap(tester, find.byKey(const ValueKey('drawer-open')));
+      final target = find.byType(CashDrawerFormScreen);
+      await drain(tester, () => target.evaluate().isNotEmpty);
+      final route = tester.element(target);
+      final acknowledgement = find.widgetWithText(
+        CheckboxListTile,
+        tr(route, 'm53CashAcceptPending'),
+      );
+      await reveal(tester, acknowledgement);
+      expectSync(acknowledgement, findsOneWidget);
+      expectSync(app.management.isUnlocked, isFalse);
+    },
+  );
 
   for (final language in ['id', 'en']) {
     scenario(
@@ -976,6 +1033,7 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
     'M54 drawer voluntary opening and closing zero require observed count, preserve Off and keep history',
     (tester) async {
       await mount(tester);
+      await tap(tester, find.byKey(const ValueKey('cashier-more')));
       await tap(tester, find.byKey(const ValueKey('cashier-drawer')));
       await drain(
         tester,

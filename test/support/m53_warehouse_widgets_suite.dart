@@ -317,7 +317,7 @@ void m53WarehouseWidgetsSuite(DatabaseFactory factory) {
           );
           expectSync(ProtectedFormExits.hasDirty(nav), isFalse);
           final optional = find.text(
-            tr(tester.element(find.byType(ProductForm)), 'm51Attributes'),
+            tr(tester.element(find.byType(ProductForm)), 'm56Placement'),
           );
           await reveal(tester, optional);
           await tester.tap(optional.hitTestable());
@@ -330,6 +330,12 @@ void m53WarehouseWidgetsSuite(DatabaseFactory factory) {
             ValueKey('product-supplier-${fixtureId(201)}'),
           );
           expectSync(tester.widget<InputChip>(primary).selected, isTrue);
+          final sizing = find.text(
+            tr(tester.element(find.byType(ProductForm)), 'm56SizePackaging'),
+          );
+          await reveal(tester, sizing);
+          await tester.tap(sizing.hitTestable());
+          await tester.pumpAndSettle();
           final size = find.descendant(
             of: find.byKey(const ValueKey('product-size-input')),
             matching: find.byType(TextField),
@@ -380,9 +386,13 @@ void m53WarehouseWidgetsSuite(DatabaseFactory factory) {
           await tester.pumpAndSettle();
           final wholesaleLabel =
               '${tr(tester.element(find.byType(ProductForm)), 'm31WholesalePrice')} (IDR)';
-          final wholesale = find.byWidgetPredicate(
-            (w) => w is TextField && w.decoration?.labelText == wholesaleLabel,
-          );
+          final wholesale = find.byWidgetPredicate((widget) {
+            if (widget is! TextField) return false;
+            final decoration = widget.decoration;
+            return decoration?.labelText == wholesaleLabel ||
+                (decoration?.label is Text &&
+                    (decoration!.label as Text).data == wholesaleLabel);
+          });
           await reveal(tester, wholesale);
           await tester.enterText(wholesale, '99');
           await tester.pump();

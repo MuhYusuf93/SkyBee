@@ -1,3 +1,4 @@
+import '../../../core/domain/value_types.dart' show Money;
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../members/domain/member_models.dart';
 import '../../../core/presentation/form_exit_guard.dart';
@@ -15,6 +16,9 @@ import '../../settings/presentation/language_button.dart';
 import 'cart_provider.dart';
 import 'checkout_provider.dart';
 import '../domain/checkout_settlement.dart';
+import '../domain/cashier_models.dart';
+import '../domain/tender_draft.dart';
+import '../../../core/presentation/bottom_action_bar.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key, required this.cart});
@@ -51,12 +55,24 @@ class _CheckoutFormState extends State<_CheckoutForm>
   int generation = 0;
   List<MemberProfile> suggestions = const [];
   final externalAmount = MoneyEditingController();
+  final cashAmount = MoneyEditingController();
+  int _cashEditGeneration = 0;
+  final cashEditorFocus = FocusNode();
+  late final TenderDraft _externalDigits;
+  bool _split = false, _externalTarget = false, _allDebt = false;
+  ({int? minor, String locale})? _cashDisplay;
+  bool _initialized = false;
   Future<Uint8List?>? qrImage;
   bool amountLoaded = false;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    cashEditorFocus.addListener(() {
+      if (mounted && !cashEditorFocus.hasFocus) {
+        setState(() => _cashDisplay = null);
+      }
+    });
   }
 
   @override
@@ -104,7 +120,110 @@ class _CheckoutFormState extends State<_CheckoutForm>
     timer?.cancel();
     generation++;
     externalAmount.dispose();
+    cashAmount.dispose();
+    cashEditorFocus.dispose();
     super.dispose();
+  }
+
+  void _initialize(CheckoutProvider form) {
+    if (_initialized) return;
+    _initialized = true;
+    final currency = form.cart.snapshot!.currency;
+    _externalDigits = TenderDraft(currency);
+    final existing = form.nonCash?.amount;
+    if (existing != null) {
+      _externalDigits.manualAmount(existing);
+      _split = (form.tender?.amountMinor ?? 0) > 0 || form.externalShortfall;
+    }
+    _allDebt = form.mode == PaymentMode.debt;
+  }
+
+  void _externalKey(CheckoutProvider form, String key) {
+    final method = form.nonCashMethod;
+    if (method == null) return;
+    try {
+      _externalDigits.key(key);
+      final amount = _externalDigits.money;
+      final codec = moneyCodec(context, currency: form.cart.snapshot!.currency);
+      externalAmount.codec = codec;
+      externalAmount.text = amount == null
+          ? ''
+          : codec.format(amount, label: false);
+      form.editNonCash(method, amount);
+    } on Object {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr(context, 'm3InvalidPayment'))));
+    }
+  }
+
+  Widget _target({
+    required Key key,
+    required String label,
+    required String amount,
+    required bool selected,
+    required VoidCallback? onPressed,
+  }) => Semantics(
+    selected: selected,
+    child: OutlinedButton(
+      key: key,
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        side: selected
+            ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)
+            : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label),
+            Text(amount, style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _cashField(CheckoutProvider form) {
+    final currency = form.cart.snapshot!.currency;
+    final codec = moneyCodec(context, currency: currency);
+    final display = form.digits.display(codec.locale, operational: true);
+    if (!form.quickMode) {
+      return _target(
+        key: const ValueKey('cash-tender'),
+        label: tr(context, 'm51Tender'),
+        amount: display,
+        selected: !_externalTarget,
+        onPressed: form.submitting
+            ? null
+            : () => setState(() => _externalTarget = false),
+      );
+    }
+    final reset = _cashEditGeneration != form.cashEditGeneration;
+    _cashEditGeneration = form.cashEditGeneration;
+    final proof = (minor: form.tender?.amountMinor, locale: codec.locale);
+    if (reset || proof != _cashDisplay) {
+      _cashDisplay = proof;
+      if (reset || !cashEditorFocus.hasFocus) {
+        cashAmount.codec = codec;
+        cashAmount.text = form.tender == null
+            ? ''
+            : codec.format(form.tender!, label: false);
+      }
+    }
+    return MoneyField(
+      key: const ValueKey('cash-tender'),
+      controller: cashAmount,
+      focusNode: cashEditorFocus,
+      label: tr(context, 'm51Tender'),
+      currency: currency,
+      enabled: !form.submitting,
+      onChanged: (_) => form.editCash(cashAmount.canonicalMoney),
+    );
   }
 
   Widget externalPayment(CheckoutProvider form) {
@@ -124,8 +243,18 @@ class _CheckoutFormState extends State<_CheckoutForm>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DropdownButtonFormField<String>(
-          key: ValueKey('checkout-method-${method?.name}'),
-          initialValue: method?.name ?? 'cash',
+          key: ValueKey(
+            _split
+                ? 'checkout-method-split'
+                : _allDebt
+                ? 'checkout-method-debt'
+                : 'checkout-method-${method?.name}',
+          ),
+          initialValue: _allDebt
+              ? 'debt'
+              : _split
+              ? 'split'
+              : method?.name ?? 'cash',
           isExpanded: true,
           itemHeight: null,
           decoration: InputDecoration(
@@ -134,7 +263,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
           items: [
             DropdownMenuItem(
               value: 'cash',
-              child: Text(tr(context, 'm54RefundCash')),
+              child: Text(tr(context, 'm56CashOnly')),
             ),
             DropdownMenuItem(
               value: 'qris',
@@ -144,32 +273,111 @@ class _CheckoutFormState extends State<_CheckoutForm>
               value: 'transfer',
               child: Text(tr(context, 'm54PayTransfer')),
             ),
+            DropdownMenuItem(
+              value: 'split',
+              child: Text(tr(context, 'm56Split')),
+            ),
+            DropdownMenuItem(
+              value: 'debt',
+              child: Text(tr(context, 'm3AllDebt')),
+            ),
           ],
           onChanged: form.submitting
               ? null
               : (value) {
-                  if (value == 'cash') externalAmount.clear();
-                  qrImage = null;
+                  setState(() {
+                    _split = value == 'split';
+                    _allDebt = value == 'debt';
+                    _externalTarget = false;
+                    qrImage = null;
+                  });
+                  if (_allDebt) {
+                    form.selectMode(PaymentMode.debt);
+                    return;
+                  }
+                  if (value == 'cash') {
+                    externalAmount.clear();
+                    _externalDigits.clear();
+                    form.editNonCash(null, null);
+                    return;
+                  }
+                  final externalMethod = _split
+                      ? method ?? NonCashMethod.transfer
+                      : NonCashMethod.values.byName(value!);
+                  if (!_split) {
+                    final currency = cart.currency;
+                    form.receive(Money(0, currency.code, currency.scale));
+                  }
                   form.editNonCash(
-                    value == null || value == 'cash'
-                        ? null
-                        : NonCashMethod.values.byName(value),
+                    externalMethod,
                     externalAmount.canonicalMoney,
                   );
                 },
         ),
         if (method != null) ...[
+          if (_split)
+            DropdownButtonFormField<NonCashMethod>(
+              key: ValueKey('checkout-split-${method.name}'),
+              initialValue: method,
+              decoration: InputDecoration(
+                labelText: tr(context, 'm56ExternalMethod'),
+              ),
+              isExpanded: true,
+              items: [
+                for (final choice in NonCashMethod.values)
+                  DropdownMenuItem(
+                    value: choice,
+                    child: Text(
+                      tr(
+                        context,
+                        choice == NonCashMethod.qris
+                            ? 'm54PayQris'
+                            : 'm54PayTransfer',
+                      ),
+                    ),
+                  ),
+              ],
+              onChanged: form.submitting
+                  ? null
+                  : (choice) {
+                      qrImage = null;
+                      form.editNonCash(choice, externalAmount.canonicalMoney);
+                    },
+            ),
           Text(tr(context, 'm54ManualPaymentNotice')),
-          MoneyField(
-            key: const ValueKey('checkout-manual-amount'),
-            controller: externalAmount,
-            label: tr(context, 'm54NonCashAmount'),
-            currency: cart.currency,
-            enabled: !form.submitting,
-            errorText: over ? tr(context, 'm54NonCashTooLarge') : null,
-            onChanged: (_) =>
-                form.editNonCash(method, externalAmount.canonicalMoney),
-          ),
+          if (!form.quickMode && !form.cashRecordingActive)
+            _target(
+              key: const ValueKey('checkout-external-target'),
+              label: tr(context, 'm54NonCashAmount'),
+              amount: _externalDigits.display(
+                moneyCodec(context).locale,
+                operational: true,
+              ),
+              selected: !_split || _externalTarget,
+              onPressed: form.submitting
+                  ? null
+                  : () => setState(() => _externalTarget = true),
+            )
+          else
+            MoneyField(
+              key: const ValueKey('checkout-manual-amount'),
+              controller: externalAmount,
+              label: tr(context, 'm54NonCashAmount'),
+              currency: cart.currency,
+              enabled: !form.submitting,
+              errorText: over ? tr(context, 'm54NonCashTooLarge') : null,
+              onChanged: (_) {
+                final amount = externalAmount.canonicalMoney;
+                if (amount == null) {
+                  _externalDigits.clear();
+                } else {
+                  _externalDigits.manualAmount(amount);
+                }
+                form.editNonCash(method, amount);
+              },
+            ),
+          if (over && !form.quickMode && !form.cashRecordingActive)
+            Text(tr(context, 'm54NonCashTooLarge')),
           if (method == NonCashMethod.qris)
             FutureBuilder<Uint8List?>(
               future: qrImage ??= context
@@ -212,6 +420,16 @@ class _CheckoutFormState extends State<_CheckoutForm>
     final form = context.watch<CheckoutProvider>();
     final cart = context.watch<CartProvider>().snapshot!;
     final total = cart.total;
+    _initialize(form);
+    final showCashEntry = !_allDebt && (_split || form.nonCashMethod == null);
+    final blocker = form.paymentBlocker;
+    final saleError = cart.hasArchivedProducts
+        ? 'productIsArchivedRestoreItFirst'
+        : cart.unavailable
+        ? 'insufficientSaleableStock'
+        : cart.priceChanged
+        ? 'm3PricesChanged'
+        : form.error ?? blocker;
     return FormExitGuard(
       managementProtected: false,
       busy: form.submitting,
@@ -223,146 +441,195 @@ class _CheckoutFormState extends State<_CheckoutForm>
           actions: const [CashierLockButton(), LanguageButton()],
         ),
         body: SafeArea(
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              if (form.calculation case final calculation?
-                  when calculation.rounding.amountMinor > 0) ...[
-                Text(
-                  '${tr(context, 'm54BeforeRounding')} ${moneyLabel(context, total.amountMinor)}',
-                ),
-                Text(
-                  '${tr(context, 'm54CashRounding')} ${moneyLabel(context, calculation.rounding.amountMinor)}',
-                ),
-              ],
-              Text(
-                '${tr(context, 'total')}: ${moneyLabel(context, form.calculation?.total.amountMinor ?? total.amountMinor)}',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              if (context.read<AppServices>().database.schemaVersion >= 44)
-                externalPayment(form),
-              if (!form.roundingReady || form.error == 'm54RoundingChanged')
-                TextButton(
-                  onPressed: form.loadRounding,
-                  child: Text(tr(context, 'tryAgain')),
-                ),
-              CashPad(form: form),
-              CheckboxListTile(
-                key: const ValueKey('checkout-use-member'),
-                value: form.needsMember,
-                onChanged: form.submitting || form.needsCustomer
-                    ? null
-                    : (value) {
-                        clearMemberSuggestions();
-                        form.setUseMember(value!);
-                      },
-                title: Text(tr(context, 'm53UseMember')),
-                subtitle: Text(tr(context, 'm53GuestHelp')),
-              ),
-              if (form.needsMember) ...[
-                if (form.selected == null) ...[
-                  ManagedTextField(
-                    key: const ValueKey('checkout-member-name'),
-                    controller: form.name,
-                    enabled: !form.submitting,
-                    onChanged: search,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53MemberName'),
-                      helper: Text(tr(context, 'm54MemberNameHelp')),
-                      errorText: form.nameError == null
-                          ? null
-                          : tr(context, form.nameError!),
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (form.calculation case final calculation?
+                    when calculation.rounding.amountMinor > 0) ...[
+                  Text(
+                    '${tr(context, 'm54BeforeRounding')} ${operationalMoneyLabel(context, total.amountMinor)}',
                   ),
-                  ManagedTextField(
-                    key: const ValueKey('checkout-member-phone'),
-                    controller: form.phone,
-                    enabled: !form.submitting,
-                    onChanged: search,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53MemberPhone'),
-                      helperText: tr(context, 'm53MemberPhoneHelp'),
-                      errorText: form.phoneError == null
-                          ? null
-                          : tr(context, form.phoneError!),
-                    ),
+                  Text(
+                    '${tr(context, 'm54CashRounding')} ${operationalMoneyLabel(context, calculation.rounding.amountMinor)}',
                   ),
-                  ManagedTextField(
-                    key: const ValueKey('checkout-member-address'),
-                    controller: form.address,
-                    enabled: !form.submitting,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53MemberAddress'),
-                    ),
-                  ),
-                ] else ...[
-                  Text(tr(context, 'm53MemberSelected')),
-                  ListTile(
-                    title: Text(form.name.text),
-                    subtitle: Text(form.phone.text),
-                  ),
-                  if (form.phoneError != null)
-                    Text(tr(context, form.phoneError!)),
                 ],
-                if (suggestions.isNotEmpty && form.selected == null) ...[
-                  Text(tr(context, 'm3ChooseCustomer')),
-                  for (final person in suggestions)
-                    ListTile(
-                      title: Text(person.name),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (person.phone == null)
-                            Text(tr(context, 'm3NoPhone'))
-                          else
-                            ContactOutputLink.phone(person.phone!),
-                          Text(
-                            '${tr(context, 'm53MemberVisits')}: ${person.visits}',
+                Card(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      '${tr(context, 'total')}: ${operationalMoneyLabel(context, form.calculation?.total.amountMinor ?? total.amountMinor)}',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onPrimaryContainer,
                           ),
-                          if (person.needsReview)
-                            Text(tr(context, 'm53MemberRepairRequired')),
-                        ],
-                      ),
-                      onTap: form.submitting
-                          ? null
-                          : () {
-                              form.customer(person);
-                              clearMemberSuggestions();
-                            },
                     ),
-                ],
-                TextButton(
-                  onPressed: form.submitting
+                  ),
+                ),
+                if (context.read<AppServices>().database.schemaVersion >= 44)
+                  externalPayment(form),
+                if (!form.roundingReady || form.error == 'm54RoundingChanged')
+                  TextButton(
+                    onPressed: form.loadRounding,
+                    child: Text(tr(context, 'tryAgain')),
+                  ),
+                if (_split && !form.quickMode && !form.cashRecordingActive)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      tr(
+                        context,
+                        _externalTarget ? 'm56ExternalTarget' : 'm56CashTarget',
+                      ),
+                    ),
+                  ),
+                CashPad(
+                  form: form,
+                  showCashEntry: showCashEntry,
+                  amountField: showCashEntry && !form.cashRecordingActive
+                      ? _cashField(form)
+                      : null,
+                  externalTarget:
+                      form.nonCashMethod != null &&
+                      (!_split || _externalTarget),
+                  showExternalKeys:
+                      form.nonCashMethod != null &&
+                      !_split &&
+                      !form.cashRecordingActive,
+                  onExternalKey: (key) => _externalKey(form, key),
+                ),
+                if (form.externalShortfall && form.canRecordExternalDebt)
+                  CheckboxListTile(
+                    key: const ValueKey('checkout-record-shortfall'),
+                    value: form.allowExternalDebt,
+                    onChanged: form.submitting
+                        ? null
+                        : (value) => form.setAllowExternalDebt(value!),
+                    title: Text(tr(context, 'm56AllowDebt')),
+                    subtitle: Text(
+                      operationalMoneyLabel(
+                        context,
+                        form.calculation!.debt.amountMinor,
+                      ),
+                    ),
+                  ),
+                CheckboxListTile(
+                  key: const ValueKey('checkout-use-member'),
+                  value: form.needsMember,
+                  onChanged: form.submitting || form.needsCustomer
                       ? null
-                      : () {
+                      : (value) {
                           clearMemberSuggestions();
-                          form.newCustomer(clearFields: true);
+                          form.setUseMember(value!);
                         },
-                  child: Text(tr(context, 'm53ChangeMember')),
+                  title: Text(tr(context, 'm53UseMember')),
+                  subtitle: Text(tr(context, 'm53GuestHelp')),
                 ),
+                if (form.needsMember) ...[
+                  if (form.selected == null) ...[
+                    ManagedTextField(
+                      key: const ValueKey('checkout-member-name'),
+                      controller: form.name,
+                      enabled: !form.submitting,
+                      onChanged: search,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm53MemberName'),
+                        helper: Text(tr(context, 'm54MemberNameHelp')),
+                        errorText: form.nameError == null
+                            ? null
+                            : tr(context, form.nameError!),
+                      ),
+                    ),
+                    ManagedTextField(
+                      key: const ValueKey('checkout-member-phone'),
+                      controller: form.phone,
+                      enabled: !form.submitting,
+                      onChanged: search,
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm53MemberPhone'),
+                        helperText: tr(context, 'm53MemberPhoneHelp'),
+                        errorText: form.phoneError == null
+                            ? null
+                            : tr(context, form.phoneError!),
+                      ),
+                    ),
+                    ManagedTextField(
+                      key: const ValueKey('checkout-member-address'),
+                      controller: form.address,
+                      enabled: !form.submitting,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm53MemberAddress'),
+                      ),
+                    ),
+                  ] else ...[
+                    Text(tr(context, 'm53MemberSelected')),
+                    ListTile(
+                      title: Text(form.name.text),
+                      subtitle: Text(form.phone.text),
+                    ),
+                    if (form.phoneError != null)
+                      Text(tr(context, form.phoneError!)),
+                  ],
+                  if (suggestions.isNotEmpty && form.selected == null) ...[
+                    Text(tr(context, 'm3ChooseCustomer')),
+                    for (final person in suggestions)
+                      ListTile(
+                        title: Text(person.name),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (person.phone == null)
+                              Text(tr(context, 'm3NoPhone'))
+                            else
+                              ContactOutputLink.phone(person.phone!),
+                            Text(
+                              '${tr(context, 'm53MemberVisits')}: ${person.visits}',
+                            ),
+                            if (person.needsReview)
+                              Text(tr(context, 'm53MemberRepairRequired')),
+                          ],
+                        ),
+                        onTap: form.submitting
+                            ? null
+                            : () {
+                                form.customer(person);
+                                clearMemberSuggestions();
+                              },
+                      ),
+                  ],
+                  TextButton(
+                    onPressed: form.submitting
+                        ? null
+                        : () {
+                            clearMemberSuggestions();
+                            form.newCustomer(clearFields: true);
+                          },
+                    child: Text(tr(context, 'm53ChangeMember')),
+                  ),
+                ],
               ],
-              if (cart.priceChanged) Text(tr(context, 'm3PricesChanged')),
-              if (cart.hasArchivedProducts)
-                Text(tr(context, 'productIsArchivedRestoreItFirst'))
-              else if (cart.unavailable)
-                Text(tr(context, 'insufficientSaleableStock')),
-              if (form.error != null)
-                Text(
-                  tr(context, form.error!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              const SizedBox(height: 16),
+            ),
+          ),
+        ),
+        bottomNavigationBar: BottomActionBar(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (saleError != null && !form.submitting)
+                BottomActionMessage(tr(context, saleError)),
               FilledButton(
                 key: const ValueKey('checkout-confirm'),
                 onPressed:
                     form.submitting ||
                         cart.priceChanged ||
                         cart.unavailable ||
-                        !form.roundingReady ||
-                        !form.nonCashReady ||
-                        form.phoneError != null ||
-                        form.nameError != null
+                        blocker != null
                     ? null
                     : () async {
                         FocusScope.of(context).unfocus();

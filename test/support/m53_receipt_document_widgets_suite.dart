@@ -15,7 +15,9 @@ import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/receipt_draft.dart';
 import 'package:kasir_app/features/inventory/presentation/receipt_drafts_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/receipt_line_editor.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
+import 'package:kasir_app/features/inventory/presentation/relation_field.dart';
 import 'package:kasir_app/features/inventory/presentation/stock_input_fields.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'package:kasir_app/l10n/localization.dart';
@@ -100,6 +102,130 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
   Finder field(String label) => find.byWidgetPredicate(
     (w) => w is TextField && w.decoration?.labelText == label,
   );
+
+  testWidgets('Supplier shortcut binds the selected supplier across reopening', (
+    t,
+  ) async {
+    late Directory root;
+    late DatabaseCoordinator db;
+    late AppServices app;
+    late EntityId supplier, other;
+    await io(t, () async {
+      root = await Directory.systemTemp.createTemp('kasir_supplier_receipt_');
+      db = DatabaseCoordinator(
+        factory: factory,
+        databasePath:
+            '${root.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_0.db',
+      );
+      app = AppServices(db);
+      await app.management.configure('PUBLIC DOC UI', '0001', '0001');
+      await app.management.unlock('0001');
+      await app.settings.setLanguage('id');
+      await db.transaction(
+        (sql) => sql.update('store_feature_policy', {
+          'onboarding_completed': 1,
+        }, where: 'id=1'),
+      );
+      supplier = await app.inventory.saveMaster(
+        MasterKind.supplier,
+        'Supplier A',
+      );
+      other = await app.inventory.saveMaster(MasterKind.supplier, 'Supplier B');
+    });
+
+    final locked = find.byKey(const ValueKey('receipt-draft-locked-supplier'));
+    void expectLocked(String name) {
+      expectSync(
+        find.descendant(of: locked, matching: find.text(name)),
+        findsOneWidget,
+      );
+      expectSync(find.byType(RelationField), findsNothing);
+    }
+
+    try {
+      t.view.physicalSize = const Size(320, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      await t.pumpWidget(KasirApp(services: app));
+      await wait(t, () => find.byType(CashierScreen).evaluate().isNotEmpty);
+      final nav = Navigator.of(t.element(find.byType(CashierScreen)));
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute(builder: (_) => const InventoryScreen()),
+        ),
+      );
+      await wait(t, () => find.byType(InventoryScreen).evaluate().isNotEmpty);
+      await tap(t, find.widgetWithText(OutlinedButton, 'Supplier'));
+      final shortcut = find.byKey(
+        ValueKey('supplier-receipt-draft-${supplier.value}'),
+      );
+      await wait(t, () => shortcut.evaluate().isNotEmpty);
+      expectSync(
+        find.byKey(ValueKey('supplier-receipt-draft-${other.value}')),
+        findsOneWidget,
+      );
+      expectSync(t.widget<IconButton>(shortcut).icon, isA<Icon>());
+      await tap(t, shortcut);
+      await wait(t, () => locked.evaluate().isNotEmpty);
+      expectLocked('Supplier A');
+      final screen = t.widget<ReceiptDraftScreen>(
+        find.byType(ReceiptDraftScreen),
+      );
+      final renamed = List.filled(30, 'Supplier A').join(' ');
+      await io(t, () async {
+        final draft = await app.inventory.receiptDraft(screen.id);
+        expectSync(draft.supplierId, supplier);
+        expectSync(draft.supplierLocked, isTrue);
+        expectSync((await app.inventory.receiptDrafts()).items.length, 1);
+        await app.inventory.saveMaster(
+          MasterKind.supplier,
+          renamed,
+          id: supplier,
+        );
+      });
+      await t.binding.handlePopRoute();
+      await wait(t, () => find.byType(ReceiptDraftScreen).evaluate().isEmpty);
+      await t.tap(find.byTooltip('Lainnya'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('inventory-receipt-drafts')));
+      await wait(
+        t,
+        () => find.byType(ReceiptDraftsScreen).evaluate().isNotEmpty,
+      );
+      await wait(t, () => find.byType(ListTile).evaluate().isNotEmpty);
+      await t.tap(find.byType(ListTile).first);
+      await wait(t, () => locked.evaluate().isNotEmpty);
+      expectLocked(renamed);
+
+      await t.binding.handlePopRoute();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      final create = find.byKey(const ValueKey('receipt-draft-create'));
+      await wait(
+        t,
+        () =>
+            create.hitTestable().evaluate().isNotEmpty &&
+            t.widget<FilledButton>(create).onPressed != null,
+      );
+      await t.tap(create);
+      await wait(t, () => find.byType(RelationField).evaluate().isNotEmpty);
+      expectSync(locked, findsNothing);
+      expectSync(
+        t.widget<RelationField>(find.byType(RelationField)).enabled,
+        isTrue,
+      );
+      expectSync(t.takeException(), isNull);
+    } finally {
+      await t.pumpWidget(const SizedBox());
+      await io(t, () async {
+        await db.close();
+        await factory.deleteDatabase(db.databasePath);
+        await root.delete();
+      });
+    }
+  });
+
   for (final config in [('id', true), ('en', false)]) {
     testWidgets(
       'M53 receipt document ${config.$1}/cost${config.$2} persists scans, protects dirty locked input and posts once',
@@ -249,11 +375,11 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
               find.byKey(const ValueKey('product-policy-loading')),
               findsNothing,
             );
-            final opening = tr(
+            final panel = tr(
               t.element(find.byType(ProductForm)),
-              'initialStock',
+              'm56StockAndCost',
             );
-            await tap(t, find.text(opening));
+            await reveal(t, find.text(panel));
             await wait(
               t,
               () => find.byType(StockInputFields).evaluate().isNotEmpty,
@@ -278,13 +404,29 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
             await t.enterText(code, '000010');
             await t.pump();
             expectSync(t.widget<TextField>(code).controller!.text, '000010');
-            await tap(t, find.text(addLabel));
+            if (i == 0) {
+              final field = t.widget<TextField>(code);
+              await t.testTextInput.receiveAction(TextInputAction.done);
+              await t.testTextInput.receiveAction(TextInputAction.done);
+              field.onSubmitted!('000010');
+              expectSync(field.controller!.text, isEmpty);
+            } else {
+              await tap(t, find.text(addLabel));
+            }
+            await t.pump();
             await wait(
               t,
               () =>
                   addButton.evaluate().isNotEmpty &&
                   t.widget<FilledButton>(addButton).onPressed != null,
             );
+            await io(t, () async {
+              final page = await app.inventory.receiptDrafts();
+              final saved = await app.inventory.receiptDraft(
+                EntityId(page.items.single['id'] as String),
+              );
+              expectSync(saved.lines.single.input.count, i + 1);
+            });
           }
           late ReceiptDraft draft;
           await io(t, () async {

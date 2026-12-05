@@ -290,11 +290,35 @@ class _MembersListState extends State<_MembersList> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(tr(context, 'm53MemberVisitHelp')),
+                  child: Text(
+                    tr(context, 'm53MemberVisitHelp'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
                 if (busy) const LinearProgressIndicator(),
                 if (error != null) Text(tr(context, error!)),
               ],
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 6,
+                    child: Text(
+                      tr(context, 'm56MemberCatalog'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(child: Divider()),
+                ],
+              ),
             ),
           ),
           SliverList.builder(
@@ -307,46 +331,51 @@ class _MembersListState extends State<_MembersList> {
                 );
               }
               final member = rows[index];
-              return ListTile(
-                title: Text(member.name),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(member.phone ?? tr(context, 'm3NoPhone')),
-                    Text('${tr(context, 'm53MemberVisits')}: ${member.visits}'),
-                    if (member.outstandingMinor case final amount?)
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: ListTile(
+                  title: Text(member.name),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(member.phone ?? tr(context, 'm3NoPhone')),
                       Text(
-                        '${tr(context, 'm54MemberCurrentDebt')} ${moneyLabel(context, amount)}',
+                        '${tr(context, 'm53MemberVisits')}: ${member.visits}',
                       ),
-                    if (member.needsReview)
-                      Text(tr(context, 'm53MemberRepairRequired')),
-                  ],
-                ),
-                onTap: busy ? null : () => openHistory(member),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      key: ValueKey('member-edit-${member.id.value}'),
-                      tooltip: tr(context, 'editRecord'),
-                      onPressed: busy ? null : () => edit(member),
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
-                    IconButton(
-                      tooltip: tr(
-                        context,
-                        member.archived
-                            ? 'm53RestoreMember'
-                            : 'm53ArchiveMember',
+                      if (member.outstandingMinor case final amount?)
+                        Text(
+                          '${tr(context, 'm54MemberCurrentDebt')} ${moneyLabel(context, amount)}',
+                        ),
+                      if (member.needsReview)
+                        Text(tr(context, 'm53MemberRepairRequired')),
+                    ],
+                  ),
+                  onTap: busy ? null : () => openHistory(member),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: ValueKey('member-edit-${member.id.value}'),
+                        tooltip: tr(context, 'editRecord'),
+                        onPressed: busy ? null : () => edit(member),
+                        icon: const Icon(Icons.edit_outlined),
                       ),
-                      onPressed: busy ? null : () => archive(member),
-                      icon: Icon(
-                        member.archived
-                            ? Icons.unarchive
-                            : Icons.archive_outlined,
+                      IconButton(
+                        tooltip: tr(
+                          context,
+                          member.archived
+                              ? 'm53RestoreMember'
+                              : 'm53ArchiveMember',
+                        ),
+                        onPressed: busy ? null : () => archive(member),
+                        icon: Icon(
+                          member.archived
+                              ? Icons.unarchive
+                              : Icons.archive_outlined,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

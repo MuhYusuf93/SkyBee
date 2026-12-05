@@ -26,6 +26,7 @@ import 'purchase_history_schema.dart';
 import 'warehouse_sort_schema.dart';
 import 'member_history_schema.dart';
 import 'supplier_dispatch_credit_schema.dart';
+import 'product_selection_schema.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/contact_validation.dart';
@@ -33,7 +34,28 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 54;
+  static const version = 57;
+
+  // Scoped to the current installation. Restored rows remain historical and
+  // cannot authenticate or answer retries for the restored host generation.
+  static const _lan = [
+    """CREATE TABLE lan_warehouse_devices(
+      authority TEXT PRIMARY KEY REFERENCES installation_metadata(id),
+      device_id TEXT NOT NULL,
+      token_hash TEXT NOT NULL,
+      access_epoch TEXT NOT NULL)""",
+    """CREATE TABLE lan_receipt_operations(
+      authority TEXT NOT NULL REFERENCES installation_metadata(id),
+      device_id TEXT NOT NULL,
+      id TEXT NOT NULL CHECK(length(id)=36),
+      request_hash TEXT NOT NULL CHECK(length(request_hash)=64),
+      receipt_id TEXT REFERENCES stock_receipts(id),
+      rejection TEXT,
+      CHECK(receipt_id IS NULL OR rejection IS NULL),
+      PRIMARY KEY(authority,device_id,id)) WITHOUT ROWID""",
+    'CREATE INDEX lan_operation_id ON lan_receipt_operations(id)',
+    'CREATE INDEX lan_operation_receipt ON lan_receipt_operations(receipt_id)',
+  ];
 
   // A receipt's supplier is a transaction fact, not the master relationship.
   // Legacy products deliberately keep NULL rather than inferring a supplier.
@@ -127,6 +149,16 @@ final class Schema {
           'CREATE INDEX audit_log_entity ON audit_log(entity_id,action)',
         ],
         54 => supplierDispatchCreditSchema,
+        55 => _lan,
+        56 => productSelectionSchema,
+        57 => const [
+          '''ALTER TABLE receipt_drafts ADD COLUMN supplier_locked INTEGER NOT NULL DEFAULT 0
+            CHECK(supplier_locked IN (0,1) AND (supplier_locked=0 OR supplier_id IS NOT NULL))''',
+          '''CREATE TRIGGER receipt_draft_keep_supplier BEFORE UPDATE OF supplier_id,supplier_locked ON receipt_drafts
+            WHEN NEW.supplier_locked IS NOT OLD.supplier_locked
+              OR (OLD.supplier_locked=1 AND NEW.supplier_id IS NOT OLD.supplier_id)
+            BEGIN SELECT RAISE(ABORT,'immutable_receipt_supplier'); END''',
+        ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

@@ -1,5 +1,157 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.7 · Tata letak Backup & Google Drive
+
+Pemilih mode dan dua ringkasan menampilkan status backup lokal dan Drive di
+bagian atas. Aksi dikelompokkan ke dalam Cadangan Lokal & Pemulihan, Google
+Drive opsional, dan Kode Pemulihan Backup. Arsip lokal dan Pemeliharaan ruang
+berawal terlipat. Dialog info tetap tersedia di sisi kanan judul terkait.
+Aksi berpasangan menggunakan kolom simetris dan menumpuk jika ruang atau skala
+teks memerlukannya. Target sentuh minimal 48 dp. Kontrak backup dan pemulihan
+tetap mengikuti ketentuan M5 dan M5.7.
+
+## M5.7 · Pecahan kembalian pada pembayaran uang pas
+
+Perubahan nominal tunai, pembayaran campuran atau pembulatan memeriksa ulang
+pecahan kembalian setelah total akhir diketahui. Draft mempertahankan hitungan
+yang masih cocok dan menghapus hitungan lama yang tidak cocok, termasuk saat
+draft dibuka kembali. Kembalian Rp. 0 tidak memerlukan editor pecahan.
+Pecahan diterima tetap wajib untuk pencatatan laci yang aktif. Validasi
+pembayaran dan aturan pembulatan tetap berlaku.
+
+
+## M5.7 · Checkout saat pergantian hari
+
+- Ketika konteks terbaru menunjukkan pencatatan kas nonaktif, draft pembayaran melepaskan referensi sesi kas lama. Nominal dan rincian pecahan draft tetap tersedia. Validasi akhir layanan tetap menolak referensi sesi usang.
+- Bila audit aktif dan belum ada sesi hari ini, tampilkan akses langsung ke pembukaan sesi dari checkout. Kasir dapat membuka sesi hari ini dengan pernyataan saldo awal dan pengakuan sesi lama yang belum ditutup. Penutupan pengecualian dan integritas riwayat mengikuti kontrak jurnal yang berlaku.
+- Riwayat membedakan status sesi terbuka/tertutup dari apakah saldo merupakan nilai yang diharapkan atau batas bawah pecahan tercatat.
+
+
+## M5.7 · Putaran pertama pengujian mandiri
+
+- Penyiapan awal memiliki enam langkah dan membuat toko dengan model satu orang. Draft lama dikonversi; PIN dan peran toko yang sudah berjalan dipertahankan. Tur pertama hanya tersedia untuk Pemilik dan mengikuti Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Bagaimana toko Anda dikelola?. Tur dapat dilewati dan statusnya tersimpan per pemasangan.
+- Perubahan aktual item, kuantitas, mode atau harga efektif mereset input tunai yang belum dikomit, termasuk hitungan pecahan diterima dan kembalian. Tampilan ulang, pembacaan tanpa perubahan dan pembatalan mempertahankan input. Bukti pembayaran yang sudah dicatat mengikuti rekonsiliasi yang berlaku.
+- Backup Aman menjadi default dengan kode A yang disimpan sekali. Backup Sederhana memakai kunci Android Keystore dari pemasangan yang membentuk arsip. Kode B dibaca untuk memilih tampilan dan diautentikasi oleh AEAD sebelum data dapat diganti. Pilihan mode berlaku untuk backup baru melalui lokal, ekspor dan Drive; arsip lama mengikuti formatnya.
+- Pulihkan backup menerima input manual atau QR lembar pemulihan yang sudah ada. Validasi menghasilkan ringkasan; persetujuan eksplisit dan otorisasi akhir tetap diperlukan.
+- Pemilih periode Laporan mengarsir seluruh rentang dan mendukung dua ketukan atau tahan-seret. Navigasi bulan, input tanggal dengan keyboard, Terapkan/Batal dan batas periode toko tetap tersedia.
+- Pengelolaan menutupi layar saat status sesi masih diperiksa. Kehilangan fokus karena panel notifikasi tidak mencabut sesi. Latar belakang aktual, kedaluwarsa, kunci layar dan autentikasi sensitif mengikuti kebijakan yang berlaku.
+- Toko & Identitas menampilkan mata uang hanya-baca jika data keuangan mengunci perubahan. Kasir dan Gudang memakai awalan Rp. untuk IDR. Zona bahaya membuka layar konfirmasi yang sudah ada. Hierarki teks Pengelolaan, Member dan Pengaturan toko mengikuti hasil uji mandiri.
+
+
+## M5.6 · APK transfer .skybee
+
+Atas instruksi pengguna, sediakan APK ARM64 privat yang memuat satu arsip
+backup Android terenkripsi. Penyiapan perangkat tujuan mengikuti alur
+biasa. Konfirmasi pemulihan, kode pemulihan arsip, PIN Pemilik, serta
+validasi standar tetap berlaku. Arsip berasal dari ekspor aplikasi di
+Poco. Pemasangan pada HP penerima dilakukan oleh pengguna.
+
+## M5.6 · Flutter Web untuk ruang uji mandiri
+
+Edisi browser menggunakan Flutter dan layanan bisnis bersama. Penyimpanan
+lokal harus mengisolasi data uji dari Android, menjaga transaksi penjualan
+dan stok, serta menolak penulis paralel antartab. Akses Pemilik/Gudang
+mengikuti PIN dan kebijakan sesi aplikasi. Cadangan browser harus
+diautentikasi dan diperiksa sebelum pemulihan. Layar harus menyatakan
+kemampuan perangkat yang tersedia. QRIS tetap manual/statis. LAN/Wi-Fi
+Direct, penerapan publik, sinkronisasi, dan uji satu sif di luar tahap ini.
+Demo publik yang diminta pengguna hanya menyediakan fixture sintetis.
+Saat pengguna memilih untuk memuatnya, browser mengunduh snapshot SQLite
+versi tetap, memeriksa SHA-256, lalu menyimpan salinan kerja di ruang demo
+yang terpisah dari ruang web biasa. Data toko dan kredensial perangkat
+tidak disertakan. Batas dan penerimaan aktual terdapat di [panduan web](M56_WEB.md).
+
+## M5.6 · Draft barang masuk dari Supplier
+
+Pada Pengelolaan → Gudang → Supplier, tiap supplier aktif memiliki ikon
+untuk membuat draft barang masuk. Draft dibuka dengan supplier yang dipilih
+berdasarkan ID. Pilihan hanya-baca dan tetap terkunci saat draft dibuka ulang.
+Draft dari menu umum mempertahankan pilihan supplier opsional. Pembuatan
+draft memuat alur penerimaan biasa, termasuk pemindaian barcode, dan stok
+baru bertambah setelah konfirmasi barang masuk.
+
+## M5.5 · Transport lokal Android Wi-Fi Direct
+
+Satu perangkat tetap default. Pemilik dapat memilih LAN router atau Wi-Fi
+Direct. Kasir tetap memegang transaksi dan inventori. Android menegosiasikan
+grup Direct dengan Kasir sebagai pemilik grup, lalu aplikasi memverifikasi
+alamat serta antarmuka sebelum menerima atau mengirim trafik toko. Koneksi
+Android memberi jalur jaringan. Pairing SkyBee tetap memerlukan undangan
+atau kredensial sah, fingerprint sertifikat dan otoritas toko. Draft dan
+operasi ambigu bertahan ketika link atau pilihan transport berubah. Retry
+Direct membaca jurnal sebelum mengirim kembali UUID dan payload yang sama.
+[Kontrak dan bukti](M55_WIFI_DIRECT.md).
+
+## M5.6 — Desain ulang UI/UX SkyBee Kasir
+
+Tindak lanjut 3 Desember menonaktifkan sematan Piutang dan Retur pada
+preferensi baru, mempertahankan pilihan yang sudah disimpan, serta membuka
+Favorit dalam mode Ringkas. Tampilan form menyediakan pilihan wajib untuk
+harga beli dan jumlah awal. Jumlah awal opsional yang kosong berarti nol
+untuk barang yang dilacak. Ketentuan pencatatan biaya, pelacakan dari
+kebijakan toko, dan otoritas perubahan tetap berlaku.
+
+Laporan memakai kartu metrik dan rincian yang dimuat saat diperlukan. XLSX
+menampilkan tab Ringkasan berisi filter efektif, mata uang, zona waktu dan
+waktu ekspor, beserta tabel sesuai cakupan laporan. Angka yang dapat
+direpresentasikan dengan presisi Excel disimpan sebagai angka, sedangkan
+identifier tetap teks. CSV mempertahankan kontrak lama. Snapshot saat ini
+dicatat terpisah dari periode penjualan dan angka tidak lengkap dibedakan
+dari nol.
+
+Revisi 3 PDF menjadi acuan visual dan prototipe HTML menjelaskan interaksi.
+Alur produksi, pengujian, dan aturan layanan tetap menjadi acuan perilaku.
+Cakupan meliputi Kasir, pembayaran dan hasil transaksi, Gudang dan form barang,
+Pengelolaan, pengaturan, Laporan serta penyiapan pertama. Identitas Android,
+skema 56, SQLCipher, PIN, kebijakan kas dan cetak, serta otoritas LAN tetap sama.
+
+Header dan kartu dibedakan dari latar dengan warna permukaan yang berdekatan
+dan garis tepi halus. Mode gelap memakai latar netral gelap dengan permukaan
+konten yang sedikit lebih terang. Di Kasir, Pindai dan Filter memakai persegi
+panjang bersudut bulat, judul Barang Favorit berupa teks dengan aksi terpisah,
+dan kartu daftar belanja mempertahankan tombol info rak. Katalog Gudang dan
+Tambah Barang mengikuti susunan prototipe HTML. Form menempatkan Nama dan
+Harga Jual di atas, lalu Biaya & Stok dan kelompok rincian yang dapat dibuka.
+
+Pintasan kasir dan bentuk form disimpan per instalasi toko melalui preferensi
+privat Android. Pemilik mengubahnya dari Pengaturan toko. Piutang dan Retur
+tetap dapat dibuka dari Lainnya. Mode dan skala tampilan tetap preferensi
+perangkat tersendiri. Campuran memerlukan persetujuan eksplisit untuk
+mencatat kekurangan, Member yang layak, dan konfirmasi dana nontunai sebelum
+posting. Keputusan kekurangan ditinjau ulang setelah nominal berubah.
+
+Laba kotor kelompok memakai peristiwa penjualan, pembatalan dan retur sesuai
+batas periode toko. Kategori mengikuti katalog saat laporan dibuka. Supplier
+mengikuti supplier penerimaan dari alokasi batch bila satu supplier dapat
+dibuktikan untuk seluruh baris. Modal awal ditampilkan sebagai belum tersedia.
+Definisi tanggal awal, dasar biaya, cakupan stok dan atribusi perlu keputusan
+sebelum angka historis dapat ditampilkan.
+
+Wi-Fi Direct, uji M5.5 satu sif, dan M6 berada di luar cakupan ini.
+
+## Lanjutan filter dan tampilan · implementasi diverifikasi 30 November 2026
+
+Pengguna meminta [kontrak filter/tampilan/alur](decisions/FILTER_DISPLAY_REQUEST.md)
+dikerjakan paralel sementara uji sif M5.5 terus berjalan. Implementasi berada
+mula-mula di worktree terpisah. Sesudah interval sif ditutup dan full-shift
+berikut ditunda pengguna, native/build/update diverifikasi dan delta
+diintegrasikan selektif. Full-shift tidak dimulai lagi tanpa instruksi pengguna.
+Nomor milestone baru belum ditetapkan. Kandidat0.5.6+18/skema56 menambah filter
+supplier tunggal M2M, kategori tunggal, berat/volume eksak dan rentang harga
+eceran per pcs; seluruh batas inklusif dan AND sebelum pagination/ranking.
+Filter state perflow, scan persis/Favorit terpisah, master stale ditolak,
+cursor terikat query/filter/order/epoch/generasi. Lokal dan LAN Gudang berbagi
+kontrak; host lama tanpa capability filter tidak boleh mengabaikan filter aktif.
+
+Tampilan publik perperangkat: Terang/Gelap/Sistem/Jadwal06–18 dapat diubah,
+zona toko dan midnight/resume/clock, font .90/1/1.15 dikomposisi dengan
+TextScaler sistem tanpa clamp. SharedPreferences lokal di luar DB/backup/LAN,
+tanpa reset cart/sesi/pairing. Pengecualian screenshot hanya debug.skybee
+dengan opt-in eksplisit; rahasia tetap dilindungi dan galeri DEMO tersedia.
+Dokumen alur final kandidat adalah
+[ALUR_LENGKAP_APLIKASI_SKYBEE](ALUR_LENGKAP_APLIKASI_SKYBEE.md).
+Hasil/batas aktual: [laporan](FILTER_DISPLAY_REPORT.md).
+
 <!-- M54_FOUNDATION_START -->
 7 November 2026 WIB — M5.4 masih aktif, source0.5.4+14/schema38.
 Fondasi lockout/gate/PIN, recovery24kata kompatibel, form/rak/harga dan
@@ -713,8 +865,8 @@ Kerjakan implementasi nyata dalam file workspace. Jangan berhenti pada rencana k
 
 - Gunakan Flutter dan Dart dengan versi stabil yang kompatibel, Provider untuk state management, dan SQLite terenkripsi SQLCipher melalui adapter kompatibel `sqflite` untuk Android (keputusan M5, 16 Oktober 2026). Cantumkan versi SDK dan dependency yang dipilih beserta alasan pentingnya.
 - Target implementasi dan pengujian pertama adalah Android. Struktur UI dan aturan bisnis disiapkan agar dapat digunakan kembali untuk iOS/web, tetapi kemampuan plugin pada platform lain harus dinyatakan sesuai hasil pemeriksaan. Jangan menjanjikan semua fitur lintas platform sudah bekerja.
-- Satu toko menggunakan satu perangkat aktif untuk transaksi dan pengelolaan. Beberapa orang boleh bergantian menggunakan perangkat yang sama. Tidak ada sinkronisasi stok antardevice pada versi ini.
-- Aplikasi tetap dapat menjalankan fitur kasir dan gudang tanpa internet, akun aplikasi, server, atau akun Google.
+- Satu perangkat aktif per toko adalah mode default. M5.5 menambah LAN opsional dengan satu host Android berwenang, Kasir lokal pada host, dan satu klien Gudang. Klien menyimpan draft penerimaan dan mengirim konfirmasi ke writer SQLCipher host. Selama host Android aktif, foreground service dan CPU lease mendukung operasi latar belakang dengan notifikasi generik. Pemilik menghentikan host untuk melepas lease, dan proses baru memerlukan aktivasi ulang. Lihat [kontrak LAN](M55_LAN.md) untuk matriks aksi, TLS, revisi, retry, dan pemulihan.
+- Aplikasi tetap dapat menjalankan fitur kasir dan gudang dalam mode satu perangkat tanpa internet, akun aplikasi, server eksternal, atau akun Google. Mode LAN memakai host lokal tanpa kebutuhan internet.
 - Google Drive adalah backup/restore opsional, bukan database pusat atau sarana sinkronisasi. Tidak menghubungkan Google tidak boleh menghalangi penggunaan aplikasi.
 - Bahasa UI Indonesia/Inggris melalui localization resmi Flutter, dengan pilihan tanpa PIN dan persistensi; ikuti perangkat id/en pada awal, fallback Inggris. Mata uang default IDR scale 0 (kebijakan rupiah bulat), pilihan USD/MYR/EUR scale 2 melalui Pengaturan terproteksi hanya sebelum ada data keuangan. Number locale mengikuti bahasa secara eksplisit id_ID/en_US, terpisah dari currency dan zona waktu. Jumlah barang tetap unit bulat tanpa konversi dus/kilogram/pecahan. Rincian kontrak ada pada bagian 18.
 - Zona waktu toko dapat dikonfigurasi, default Asia/Jakarta. Simpan waktu transaksi secara konsisten dan gunakan zona waktu toko untuk laporan, batas hari, kedaluwarsa, dan jadwal backup. Tanggal kedaluwarsa adalah tanggal kalender, bukan timestamp yang bergeser karena konversi UTC.
@@ -1025,7 +1177,7 @@ Restore:
 
 Implementasikan `Persetujuan Pengguna` dan `Kebijakan Privasi` berbahasa Indonesia/Inggris mengikuti pilihan UI, dapat dibaca offline. Pisahkan isi dokumen dari widget, beri versi/tanggal efektif, dan sediakan identitas aplikasi/pengembang/kontak/URL sebagai konfigurasi yang harus saya lengkapi. Jangan mengarang identitas atau kontak.
 
-Persetujuan pengguna menjelaskan penggunaan yang sah, keterbatasan satu perangkat aktif, tidak adanya sinkronisasi/cloud database, kebutuhan backup, kemungkinan ketidakcocokan printer, backup otomatis yang waktunya dapat tertunda, dan laporan laba kotor yang belum mencakup biaya operasional. Ukuran toko tidak dibatasi; pengguna menilai kesesuaian kemampuan aplikasi. Klausa tanggung jawab harus wajar dan tidak mengklaim dapat menghapus seluruh hak pengguna atau menjamin bebas kesalahan.
+Persetujuan pengguna menjelaskan penggunaan yang sah, batas mode satu perangkat dan satu host LAN berwenang dengan satu Gudang, ketiadaan database cloud, kebutuhan backup, kemungkinan ketidakcocokan printer, backup otomatis yang waktunya dapat tertunda, dan laporan laba kotor yang belum mencakup biaya operasional. Ukuran toko tidak dibatasi; pengguna menilai kesesuaian kemampuan aplikasi. Klausa tanggung jawab harus wajar dan tidak mengklaim dapat menghapus seluruh hak pengguna atau menjamin bebas kesalahan.
 
 Kebijakan privasi mengikuti implementasi aktual: data toko, produk, supplier, pelanggan/HP, transaksi, piutang, pengaturan, data autentikasi Google yang benar-benar digunakan, tujuan pemrosesan, penyimpanan lokal, backup opsional ke akun Google pengguna, pencetakan, retensi, dan penghapusan. Nyatakan data apa yang dapat diakses pengembang dan layanan pihak ketiga secara tepat. Versi awal tidak menambahkan iklan, analytics, tracking, crash-upload otomatis, atau server pengembang yang mengirim data tanpa kebutuhan dan persetujuan.
 

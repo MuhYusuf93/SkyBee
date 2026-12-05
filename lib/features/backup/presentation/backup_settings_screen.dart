@@ -1,8 +1,10 @@
+import '../domain/backup_mode.dart';
 import 'dart:convert';
 import '../../../core/security/recovery_mnemonic.dart';
 import '../../../core/domain/app_error.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:flutter/material.dart';
+import '../../../core/presentation/screen_privacy.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../l10n/localization.dart';
@@ -18,6 +20,8 @@ import 'backup_settings_provider.dart';
 import 'backup_export_name_dialog.dart';
 import 'backup_retention_screen.dart';
 import '../domain/backup_retention.dart';
+
+part 'backup_settings_layout.dart';
 
 class BackupSettingsScreen extends StatefulWidget {
   const BackupSettingsScreen({super.key});
@@ -46,7 +50,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         (drive ? s.remoteProtection : s.localProtection)[id] ??
         const RetentionProtection();
     return CheckboxListTile(
-      dense: true,
+      visualDensity: VisualDensity.standard,
       contentPadding: EdgeInsets.zero,
       value: value.pinned || !value.canChange,
       title: Text(tr(context, 'm53RetentionPin')),
@@ -70,16 +74,61 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
   final confirmation = TextEditingController(), code = TextEditingController();
   bool codeSaved = false, replaceConfirmed = false, printedCopyStored = false;
   bool _paperFlow = false;
+  Object? _selectedArchive;
+  final _formScroll = ScrollController();
+  final _restoreFields = GlobalKey();
+  List<Map<String, Object?>>? _localRows;
+  Map<String, Object?>? _latestLocal;
+  bool _readingOlderLocalPage = false;
+
+  Future<void> _localPage(BackupSettingsProvider s, {bool next = false}) async {
+    _readingOlderLocalPage = next;
+    try {
+      await s.localPage(next: next);
+    } finally {
+      _readingOlderLocalPage = false;
+    }
+  }
+
+  void _selectionChanged() {
+    // The list is paged in the provider. Keep the first-page summary visible
+    // while browsing older pages, updating it on reload or successful creation.
+    final rows = state!.local;
+    if (!identical(_localRows, rows)) {
+      _localRows = rows;
+      if (!_readingOlderLocalPage) _latestLocal = rows.firstOrNull;
+    }
+    if (identical(_selectedArchive, state!.selected)) return;
+    _selectedArchive = state!.selected;
+    code.clear();
+    replaceConfirmed = false;
+    if (_selectedArchive != null && _formScroll.hasClients) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fields = _restoreFields.currentContext;
+        if (fields != null) {
+          Scrollable.ensureVisible(
+            fields,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    }
+  }
+
   String? _sheetMessage;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    state ??= BackupSettingsProvider(context.read<AppServices>());
+    state ??= BackupSettingsProvider(context.read<AppServices>())
+      ..addListener(_selectionChanged);
   }
 
   @override
   void dispose() {
+    state?.removeListener(_selectionChanged);
     state?.dispose();
+    _formScroll.dispose();
     confirmation.dispose();
     code.dispose();
     super.dispose();
@@ -103,6 +152,69 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         ),
       ) ??
       false;
+  Widget _info(String title, List<String> paragraphs) => IconButton(
+    icon: const Icon(Icons.info_outline),
+    style: IconButton.styleFrom(
+      minimumSize: const Size.square(48),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+    ),
+    tooltip: tr(context, title),
+    onPressed: () => showManagedDialog<void>(
+      context: context,
+      builder: (context) => ProtectedDialog(
+        child: AlertDialog(
+          title: Text(tr(context, title)),
+          content: SingleChildScrollView(
+            child: Text(paragraphs.map((key) => tr(context, key)).join('\n\n')),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(tr(context, 'close')),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _setMode(BackupMode value) async {
+    if (value == state!.mode) return;
+    if (value == BackupMode.simple) {
+      final accepted = await showManagedDialog<bool>(
+        context: context,
+        builder: (context) => ProtectedDialog(
+          child: AlertDialog(
+            title: Text(tr(context, 'm57SimpleConfirmTitle')),
+            content: SingleChildScrollView(
+              child: Text(tr(context, 'm57SimpleConfirmBody')),
+            ),
+            actions: [
+              FilledButton(
+                autofocus: true,
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(tr(context, 'm57KeepSafe')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(tr(context, 'm57ChooseSimple')),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || accepted != true) return;
+    }
+    await state!.selectMode(value);
+  }
+
+  Future<void> _inspect(BackupSettingsProvider s, String value) async {
+    setState(() => replaceConfirmed = false);
+    await s.inspect(value);
+    if (mounted && s.inspection != null) code.clear();
+  }
+
   Future<void> exportBackup(String id) async {
     final name = await showDialog<String>(
       context: context,
@@ -288,7 +400,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         !app.management.isUnlocked) {
       return;
     }
-    code.text = result;
+    await _inspect(state!, result);
   }
 
   String shopTime(BackupSettingsProvider s, int? value) => value == null
@@ -318,698 +430,93 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       value: state!,
       child: ManagementGate(
         child: Consumer<BackupSettingsProvider>(
-          builder: (context, s, _) => PopScope(
-            canPop: !s.restoring,
-            child: Scaffold(
-              appBar: AppBar(title: Text(tr(context, 'm5Backup'))),
-              body: SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, bounds) => Column(
-                    children: [
-                      if (s.busy)
-                        LinearProgressIndicator(
-                          semanticsLabel: tr(context, 'loading'),
-                        ),
-                      // Outcomes stay visible while the long form scrolls. Keep
-                      // this inside ManagementGate, including after SAF returns.
-                      // Bound large-text notices so the form remains reachable.
-                      if (s.message != null)
-                        Semantics(
-                          liveRegion: true,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: bounds.maxHeight * .35,
-                            ),
-                            child: SingleChildScrollView(
-                              primary: false,
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                              child: Text(
-                                tr(context, s.message!),
-                                key: const ValueKey('backup-operation-status'),
+          builder: (context, s, _) => SensitiveInputPrivacy(
+            controllers: [code, confirmation],
+            sensitive: s.generatedCode != null,
+            child: PopScope(
+              canPop: !s.restoring,
+              child: Scaffold(
+                appBar: AppBar(title: Text(tr(context, 'm5Backup'))),
+                body: SafeArea(
+                  child: LayoutBuilder(
+                    builder: (context, bounds) => Column(
+                      children: [
+                        if (s.busy)
+                          LinearProgressIndicator(
+                            semanticsLabel: tr(context, 'loading'),
+                          ),
+                        // Outcomes stay visible while the long form scrolls. Keep
+                        // this inside ManagementGate, including after SAF returns.
+                        // Bound large-text notices so the form remains reachable.
+                        if (s.message != null)
+                          Semantics(
+                            liveRegion: true,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: bounds.maxHeight * .35,
+                              ),
+                              child: SingleChildScrollView(
+                                primary: false,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  8,
+                                ),
+                                child: Text(
+                                  tr(context, s.message!),
+                                  key: const ValueKey(
+                                    'backup-operation-status',
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      Expanded(
-                        key: const ValueKey('backup-form-area'),
-                        child: ListView(
-                          key: const PageStorageKey('backup-settings-form'),
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            Text(tr(context, 'm5BackupHelp')),
-                            OutlinedButton.icon(
-                              key: const ValueKey('backup-retention-open'),
-                              onPressed: s.busy
-                                  ? null
-                                  : () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            const BackupRetentionScreen(),
-                                      ),
-                                    ),
-                              icon: const Icon(Icons.inventory_2_outlined),
-                              label: Text(tr(context, 'm53RetentionTitle')),
-                            ),
-                            Text(tr(context, 'm52BatteryHelp')),
-                            OutlinedButton.icon(
-                              onPressed: s.busy
-                                  ? null
-                                  : () async {
-                                      try {
-                                        s.app.management.requireAccess();
-                                        await const KasirPlatform().channelCall(
-                                          'openAppSettings',
-                                        );
-                                      } catch (_) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                tr(
-                                                  context,
-                                                  'm3OperationFailed',
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    },
-                              icon: const Icon(Icons.settings),
-                              label: Text(tr(context, 'm52AppSettings')),
-                            ),
-                            Text(tr(context, 'm51MaintenancePolicy')),
-                            if (s.overview['maintenance']
-                                case final Map maintenance) ...[
-                              Text(
-                                '${tr(context, 'm51MaintenanceStatus')}: ${tr(context, 'm51Space_${maintenance['status']}')}',
-                              ),
-                              if (maintenance['reason'] != null)
-                                Text(
-                                  tr(
-                                    context,
-                                    'm51Space_${maintenance['reason']}',
-                                  ),
-                                ),
-                              if (maintenance['last_attempt'] case final int at)
-                                Text(
-                                  '${tr(context, 'm51MaintenanceAttempt')}: ${s.app.management.clock.displayTime(at, s.overview['time_zone'] as String)}',
-                                ),
-                              if (maintenance['last_success'] case final int at)
-                                Text(
-                                  '${tr(context, 'm51MaintenanceSuccess')}: ${s.app.management.clock.displayTime(at, s.overview['time_zone'] as String)}',
-                                ),
-                            ],
-                            Text(
-                              s.recoveryConfigured
-                                  ? tr(context, 'm5RecoveryConfigured')
-                                  : tr(context, 'm5RecoveryRequired'),
-                            ),
-                            Wrap(
-                              spacing: 8,
+                        Expanded(
+                          key: const ValueKey('backup-form-area'),
+                          child: _backupButtonTheme(
+                            context,
+                            ListView(
+                              key: const PageStorageKey('backup-settings-form'),
+                              controller: _formScroll,
+                              padding: const EdgeInsets.all(16),
                               children: [
-                                OutlinedButton(
-                                  onPressed: s.busy
-                                      ? null
-                                      : () async {
-                                          if (!s.recoveryConfigured ||
-                                              await confirm(
-                                                'm5CodeRotationWarning',
-                                              )) {
-                                            if (context.mounted &&
-                                                await freshAuthentication(
-                                                  context,
-                                                  'recovery',
-                                                )) {
-                                              await s.generate();
-                                            }
-                                          }
-                                        },
-                                  child: Text(tr(context, 'm5GenerateCode')),
-                                ),
-                                if (s.recoveryConfigured)
-                                  TextButton(
-                                    onPressed: s.busy
-                                        ? null
-                                        : () async {
-                                            if (await freshAuthentication(
-                                              context,
-                                              'recovery',
-                                            )) {
-                                              await s.reveal();
-                                            }
-                                          },
-                                    child: Text(tr(context, 'm5ShowCode')),
-                                  ),
-                              ],
-                            ),
-                            OutlinedButton.icon(
-                              key: const ValueKey('print-backup-recovery'),
-                              onPressed:
-                                  s.busy ||
-                                      _paperFlow ||
-                                      !s.recoveryConfigured ||
-                                      s.generatedUnsaved
-                                  ? null
-                                  : printRecovery,
-                              icon: const Icon(Icons.print),
-                              label: Text(tr(context, 'm51PrintRecovery')),
-                            ),
-                            Text(tr(context, 'm51RecoveryPrintStoredOnly')),
-                            Wrap(
-                              spacing: 8,
-                              children: [
-                                OutlinedButton.icon(
-                                  key: const ValueKey('save-recovery-sheet'),
-                                  onPressed:
-                                      s.busy ||
-                                          _paperFlow ||
-                                          !s.recoveryConfigured
-                                      ? null
-                                      : () => _recoverySheet(share: false),
-                                  icon: const Icon(
-                                    Icons.picture_as_pdf_outlined,
-                                  ),
-                                  label: Text(
-                                    tr(context, 'm54RecoverySheetSave'),
-                                  ),
-                                ),
-                                OutlinedButton.icon(
-                                  key: const ValueKey('share-recovery-sheet'),
-                                  onPressed:
-                                      s.busy ||
-                                          _paperFlow ||
-                                          !s.recoveryConfigured
-                                      ? null
-                                      : () => _recoverySheet(share: true),
-                                  icon: const Icon(Icons.share_outlined),
-                                  label: Text(
-                                    tr(context, 'm54RecoverySheetShare'),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_sheetMessage case final notice?)
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(tr(context, notice)),
-                              ),
-                            if (s.recoveryPrinted) ...[
-                              CheckboxListTile(
-                                value: printedCopyStored,
-                                title: Text(
-                                  tr(context, 'm51RecoveryPaperStored'),
-                                ),
-                                onChanged: s.busy
-                                    ? null
-                                    : (v) => setState(
-                                        () => printedCopyStored = v ?? false,
-                                      ),
-                              ),
-                              OutlinedButton(
-                                onPressed: s.busy || !printedCopyStored
-                                    ? null
-                                    : s.confirmPrintedCopy,
-                                child: Text(
-                                  tr(context, 'm51ConfirmPaperStored'),
-                                ),
-                              ),
-                            ],
-                            if (s.generatedCode != null) ...[
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  OutlinedButton.icon(
-                                    key: const ValueKey(
-                                      'copy-backup-recovery-code',
+                                Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 760,
                                     ),
-                                    onPressed: s.busy
-                                        ? null
-                                        : () async {
-                                            // A queued tap from the now-hidden
-                                            // protected page must not start a
-                                            // new auth route after it locks.
-                                            if (!s.app.management.isUnlocked ||
-                                                !(ModalRoute.of(
-                                                      context,
-                                                    )?.isCurrent ??
-                                                    false)) {
-                                              return;
-                                            }
-                                            if (!s.app.management.hasFresh(
-                                                  'recovery',
-                                                ) &&
-                                                !await freshAuthentication(
-                                                  context,
-                                                  'recovery',
-                                                )) {
-                                              return;
-                                            }
-                                            await s.copyCode();
-                                          },
-                                    icon: const Icon(Icons.copy),
-                                    label: Text(tr(context, 'm5CopyCode')),
-                                  ),
-                                  TextButton(
-                                    onPressed: s.busy
-                                        ? null
-                                        : () {
-                                            s.hideCode();
-                                            confirmation.clear();
-                                            setState(() => codeSaved = false);
-                                          },
-                                    child: Text(tr(context, 'm5HideCode')),
-                                  ),
-                                ],
-                              ),
-                              SelectableText(
-                                _numberedRecovery(s.generatedCode!),
-                                key: const ValueKey('backup-recovery-code'),
-                              ),
-                              Text(tr(context, 'm5RecoveryCodeHelp')),
-                              ManagedTextField(
-                                key: const ValueKey(
-                                  'backup-recovery-confirmation',
-                                ),
-                                controller: confirmation,
-                                enabled: !s.busy,
-                                obscureText: !showFixtureRecovery,
-                                decoration: InputDecoration(
-                                  labelText: tr(
-                                    context,
-                                    'm5ConfirmRecoveryCode',
-                                  ),
-                                ),
-                              ),
-                              CheckboxListTile(
-                                value: codeSaved,
-                                onChanged: s.busy
-                                    ? null
-                                    : (value) => setState(
-                                        () => codeSaved = value ?? false,
-                                      ),
-                                title: Text(tr(context, 'm5CodeStored')),
-                              ),
-                              FilledButton(
-                                onPressed: s.busy || !codeSaved
-                                    ? null
-                                    : () async {
-                                        if (!s.app.management.hasFresh(
-                                              'recovery',
-                                            ) &&
-                                            !await freshAuthentication(
-                                              context,
-                                              'recovery',
-                                            )) {
-                                          return;
-                                        }
-                                        await s.confirm(confirmation.text);
-                                        if (mounted &&
-                                            s.generatedCode == null) {
-                                          confirmation.clear();
-                                          setState(() => codeSaved = false);
-                                        }
-                                      },
-                                child: Text(tr(context, 'm5SaveRecoveryCode')),
-                              ),
-                            ],
-                            const Divider(),
-                            Text(
-                              tr(context, 'm5LocalBackups'),
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            FilledButton(
-                              onPressed: s.busy || !s.recoveryConfigured
-                                  ? null
-                                  : s.createLocal,
-                              child: Text(tr(context, 'm5CreateBackup')),
-                            ),
-                            for (final row in s.local)
-                              Builder(
-                                builder: (context) {
-                                  final manifest =
-                                      jsonDecode(row['manifest_json'] as String)
-                                          as Map<String, dynamic>;
-                                  return Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8),
+                                    child: FocusTraversalGroup(
+                                      policy: WidgetOrderTraversalPolicy(),
                                       child: Column(
                                         crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                            CrossAxisAlignment.stretch,
                                         children: [
-                                          Text('${manifest['id']}'),
-                                          Text(
-                                            '${shopTime(s, row['created_at'] as int)} · schema ${manifest['schema']} · ${manifest['currency']}',
-                                          ),
-                                          protection(s, row['id'] as String),
-                                          Wrap(
-                                            spacing: 8,
-                                            children: [
-                                              TextButton(
-                                                onPressed: s.busy
-                                                    ? null
-                                                    : () => exportBackup(
-                                                        row['id'] as String,
-                                                      ),
-                                                child: Text(
-                                                  tr(context, 'm5Export'),
-                                                ),
-                                              ),
-                                              TextButton(
-                                                onPressed: s.busy
-                                                    ? null
-                                                    : () => s.selectLocal(
-                                                        row['id'] as String,
-                                                      ),
-                                                child: Text(
-                                                  tr(
-                                                    context,
-                                                    'm5SelectRestore',
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          _modeSelector(context, s),
+                                          const SizedBox(height: 16),
+                                          _statusSummary(context, s),
+                                          const SizedBox(height: 16),
+                                          _localPanel(context, s),
+                                          const SizedBox(height: 16),
+                                          _drivePanel(context, s),
+                                          if (s.mode == BackupMode.safe ||
+                                              s.recoveryConfigured) ...[
+                                            const SizedBox(height: 16),
+                                            _recoveryPanel(context, s),
+                                          ],
+                                          const SizedBox(height: 16),
+                                          _maintenancePanel(context, s),
                                         ],
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
-                            Wrap(
-                              children: [
-                                TextButton(
-                                  onPressed: s.busy
-                                      ? null
-                                      : () => s.localPage(),
-                                  child: Text(tr(context, 'm5FirstPage')),
-                                ),
-                                if (s.local.length == 30)
-                                  TextButton(
-                                    onPressed: s.busy
-                                        ? null
-                                        : () => s.localPage(next: true),
-                                    child: Text(tr(context, 'm5NextPage')),
                                   ),
+                                ),
                               ],
                             ),
-                            const Divider(),
-                            Text(
-                              tr(context, 'm5Restore'),
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            OutlinedButton(
-                              onPressed: s.busy ? null : s.chooseFile,
-                              child: Text(tr(context, 'm5ChooseArchive')),
-                            ),
-                            if (s.selected != null) ...[
-                              Text(tr(context, 'm5ArchiveSelected')),
-                              OutlinedButton.icon(
-                                key: const ValueKey('scan-recovery-sheet'),
-                                onPressed: s.busy ? null : _scanRecovery,
-                                icon: const Icon(Icons.qr_code_scanner),
-                                label: Text(tr(context, 'm54ScanRecoveryQr')),
-                              ),
-                              ManagedTextField(
-                                key: const ValueKey('backup-recovery-entry'),
-                                controller: code,
-                                enabled: !s.busy,
-                                obscureText: !showFixtureRecovery,
-                                decoration: InputDecoration(
-                                  labelText: tr(context, 'm5RecoveryCode'),
-                                ),
-                              ),
-                              OutlinedButton(
-                                onPressed: s.busy
-                                    ? null
-                                    : () => s.inspect(code.text),
-                                child: Text(tr(context, 'm5ValidateArchive')),
-                              ),
-                            ],
-                            if (s.inspection != null) ...[
-                              Text(tr(context, 'm5RestoreContents')),
-                              Text(
-                                '${tr(context, 'storeName')}: ${s.inspection!.summary['name']}',
-                              ),
-                              Text(
-                                '${tr(context, 'products')}: ${s.inspection!.summary['products']} · ${tr(context, 'm3SaleHistory')}: ${s.inspection!.summary['sale_transactions']}',
-                              ),
-                              Text(
-                                '${tr(context, 'm5RestoreCurrent')}: ${s.overview['name']} · ${s.overview['storeId']}',
-                              ),
-                              Text(
-                                '${s.inspection!.manifest.id}\nschema ${s.inspection!.manifest.schema} · ${s.inspection!.manifest.values['currency']} · ${s.inspection!.manifest.values['timeZone']}',
-                              ),
-                              Text(tr(context, 'm5RestoreWarning')),
-                              CheckboxListTile(
-                                value: replaceConfirmed,
-                                onChanged: s.busy
-                                    ? null
-                                    : (value) => setState(
-                                        () => replaceConfirmed = value ?? false,
-                                      ),
-                                title: Text(tr(context, 'm5ReplaceAndDrafts')),
-                              ),
-                              FilledButton(
-                                onPressed: s.busy || !replaceConfirmed
-                                    ? null
-                                    : () async {
-                                        if (!await freshAuthentication(
-                                              context,
-                                              'restore',
-                                            ) ||
-                                            !mounted) {
-                                          return;
-                                        }
-                                        if (await confirm(
-                                          'm5RestoreFinalConfirmation',
-                                        )) {
-                                          await s.restore();
-                                        } else {
-                                          s.app.management.clearFresh(
-                                            'restore',
-                                          );
-                                        }
-                                      },
-                                child: Text(tr(context, 'm5Restore')),
-                              ),
-                            ],
-                            const Divider(),
-                            Text(
-                              tr(context, 'm5GoogleDrive'),
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            Text(tr(context, 'm5DriveHelp')),
-                            for (final pair in [
-                              ('m5LastAttempt', 'last_attempt'),
-                              ('m5LastSuccess', 'last_success'),
-                              ('m5NextTarget', 'next_target'),
-                            ])
-                              Text(
-                                '${tr(context, pair.$1)}: ${shopTime(s, s.overview[pair.$2] as int?)}',
-                              ),
-                            if (s.automaticFailureMessage
-                                case final String message)
-                              Padding(
-                                key: const ValueKey('drive-automatic-failure'),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      tr(context, 'm5LastAutomaticFailure'),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleSmall,
-                                    ),
-                                    Text(tr(context, message)),
-                                    Text(
-                                      tr(
-                                        context,
-                                        'm5AutomaticFailureHistoryHelp',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            if (s.policy?.email != null)
-                              Text(
-                                '${tr(context, 'm5TargetAccount')}: ${s.policy!.email}',
-                              ),
-                            OutlinedButton(
-                              onPressed: s.busy ? null : s.chooseAccount,
-                              child: Text(tr(context, 'm5ChooseAccount')),
-                            ),
-                            if (s.pendingAccount != null) ...[
-                              Text(
-                                '${tr(context, 'm5PendingAccount')}: ${s.pendingAccount!.email}',
-                              ),
-                              FilledButton(
-                                onPressed: s.busy ? null : s.acceptAccount,
-                                child: Text(tr(context, 'm5UseAccount')),
-                              ),
-                              TextButton(
-                                onPressed: s.busy ? null : s.discardAccount,
-                                child: Text(tr(context, 'cancel')),
-                              ),
-                            ],
-                            if (s.policy?.connected == true) ...[
-                              SwitchListTile(
-                                title: Text(tr(context, 'm5AutomaticBackup')),
-                                subtitle: Text(
-                                  tr(context, 'm5AutomaticBackupHelp'),
-                                ),
-                                value: s.policy!.enabled,
-                                onChanged: s.busy
-                                    ? null
-                                    : (value) async {
-                                        if (!value ||
-                                            await confirm(
-                                              'm5AutomaticConsent',
-                                            )) {
-                                          await s.automatic(value);
-                                        }
-                                      },
-                              ),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  FilledButton(
-                                    onPressed: s.busy || !s.recoveryConfigured
-                                        ? null
-                                        : () => s.upload(),
-                                    child: Text(tr(context, 'm5UploadNow')),
-                                  ),
-                                  OutlinedButton(
-                                    onPressed: s.busy
-                                        ? null
-                                        : () => s.versions(),
-                                    child: Text(tr(context, 'm5DriveVersions')),
-                                  ),
-                                  TextButton(
-                                    onPressed: s.busy ? null : s.disconnect,
-                                    child: Text(tr(context, 'm5Disconnect')),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                tr(context, 'm5DriveArchiveList'),
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              if (s.remoteLoaded && s.remote.isEmpty)
-                                Text(
-                                  tr(context, 'm5DriveArchiveEmpty'),
-                                  key: const ValueKey('drive-archive-empty'),
-                                ),
-                              for (final row in s.remote)
-                                Column(
-                                  children: [
-                                    ListTile(
-                                      title: Text(row['name'] as String? ?? ''),
-                                      subtitle: Text(
-                                        '${row['createdTime']} · ${row['size']} bytes',
-                                      ),
-                                      trailing: TextButton(
-                                        onPressed: s.busy
-                                            ? null
-                                            : () => s.download(
-                                                row['id'] as String,
-                                              ),
-                                        child: Text(
-                                          tr(context, 'm5SelectRestore'),
-                                        ),
-                                      ),
-                                    ),
-                                    protection(
-                                      s,
-                                      row['id'] as String,
-                                      drive: true,
-                                    ),
-                                  ],
-                                ),
-                              if (s.nextRemote != null)
-                                TextButton(
-                                  onPressed: s.busy
-                                      ? null
-                                      : () => s.versions(next: true),
-                                  child: Text(tr(context, 'm5NextPage')),
-                                ),
-                            ],
-                            const Divider(),
-                            Text(
-                              tr(context, 'm5RunHistoryTitle'),
-                              key: const ValueKey('backup-run-history-heading'),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            Text(tr(context, 'm5RunHistoryHelp')),
-                            for (final row in s.runs)
-                              ListTile(
-                                key: ValueKey('backup-run-${row['id']}'),
-                                title: Text(
-                                  '${tr(context, switch (row['status']) {
-                                    'running' => 'm5RunRunning',
-                                    'success' => 'm5RunCompleted',
-                                    'failed' => 'm5RunFailed',
-                                    _ => 'm5RunUnknown',
-                                  })} · ${shopTime(s, row['started_at'] as int)}',
-                                ),
-                                // Job records are local and outlive account
-                                // changes/remote retention. Attribute without
-                                // exposing stored account IDs or email values.
-                                subtitle: Text(
-                                  [
-                                    tr(context, switch (row['account_id']) {
-                                      null || '' => 'm5RunUnknownAccount',
-                                      final id
-                                          when s.policy?.connected == true &&
-                                              id == s.policy?.permissionId =>
-                                        'm5RunCurrentAccount',
-                                      _ => 'm5RunOtherAccount',
-                                    }),
-                                    if (row['error_code'] != null)
-                                      tr(context, 'm5DriveFailed'),
-                                  ].join('\n'),
-                                ),
-                                trailing:
-                                    row['status'] == 'failed' &&
-                                        row['error_code'] !=
-                                            'driveSnapshotInvalid'
-                                    ? TextButton(
-                                        onPressed: s.busy
-                                            ? null
-                                            : () => s.upload(
-                                                retryKey:
-                                                    row['operation_key']
-                                                        as String,
-                                              ),
-                                        child: Text(tr(context, 'tryAgain')),
-                                      )
-                                    : null,
-                              ),
-                            TextButton(
-                              onPressed: s.busy ? null : () => s.runPage(),
-                              child: Text(tr(context, 'm5FirstPage')),
-                            ),
-                            if (s.runs.length == 30)
-                              TextButton(
-                                onPressed: s.busy
-                                    ? null
-                                    : () => s.runPage(next: true),
-                                child: Text(tr(context, 'm5NextPage')),
-                              ),
-                            TextButton(
-                              onPressed: s.busy ? null : s.load,
-                              child: Text(tr(context, 'm5Refresh')),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1018,5 +525,644 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         ),
       ),
     );
+  }
+
+  Widget _modeSelector(BuildContext context, BackupSettingsProvider s) =>
+      _backupPanel(context, [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final mode in BackupMode.values)
+                    ChoiceChip(
+                      label: Text(
+                        tr(
+                          context,
+                          mode == BackupMode.safe
+                              ? 'm57BackupSafe'
+                              : 'm57BackupSimple',
+                        ),
+                      ),
+                      visualDensity: VisualDensity.standard,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      selected: s.mode == mode,
+                      onSelected: s.busy || !s.loaded
+                          ? null
+                          : (selected) {
+                              if (selected) _setMode(mode);
+                            },
+                    ),
+                ],
+              ),
+            ),
+            _info('m57BackupMode', ['m57BackupModesHelp', 'm5BackupHelp']),
+          ],
+        ),
+      ]);
+
+  Widget _statusSummary(BuildContext context, BackupSettingsProvider s) {
+    final local = _latestLocal;
+    final manifest = local == null
+        ? null
+        : jsonDecode(local['manifest_json'] as String) as Map<String, dynamic>;
+    final connected = s.policy?.connected == true;
+    final lastSuccess = s.overview['last_success'] as int?;
+    final nextTarget = s.overview['next_target'] as int?;
+    final schedule = nextTarget != null && s.policy?.enabled == true;
+    return _BackupActionPair(
+      children: [
+        _backupPanel(context, [
+          _sectionHeading(context, tr(context, 'm57BackupLocalSummary')),
+          if (!s.loaded)
+            Text(tr(context, 'loading'))
+          else if (local == null)
+            Text(tr(context, 'm57BackupLocalEmpty'))
+          else ...[
+            _numericText(shopTime(s, local['created_at'] as int)),
+            _numericText(
+              '${tr(context, 'm57BackupSchema')} ${manifest!['schema']}',
+            ),
+          ],
+        ], key: const ValueKey('backup-local-summary')),
+        _backupPanel(context, [
+          _sectionHeading(context, tr(context, 'm57BackupDriveSummary')),
+          Text(
+            tr(
+              context,
+              !s.loaded
+                  ? 'loading'
+                  : connected
+                  ? 'm57DriveConnected'
+                  : 'm57DriveNotConnected',
+            ),
+          ),
+          if (s.loaded)
+            if (lastSuccess != null)
+              _numericText(
+                '${tr(context, 'm57BackupLastSuccessful')}: ${shopTime(s, lastSuccess)}',
+              )
+            else if (schedule)
+              _numericText(
+                '${tr(context, 'm57BackupScheduledFor')}: ${shopTime(s, nextTarget)}',
+              )
+            else
+              Text(tr(context, 'm5NotScheduled')),
+        ], key: const ValueKey('backup-drive-summary')),
+      ],
+    );
+  }
+
+  Widget _localPanel(
+    BuildContext context,
+    BackupSettingsProvider s,
+  ) => _backupPanel(context, [
+    _sectionHeading(context, tr(context, 'm57BackupLocalRestore')),
+    FilledButton(
+      onPressed: s.busy || !s.canCreate ? null : s.createLocal,
+      child: Text(tr(context, 'm57BackupCreateNow')),
+    ),
+    _BackupActionPair(
+      children: [
+        OutlinedButton(
+          onPressed: s.busy ? null : s.chooseFile,
+          child: Text(tr(context, 'm57BackupRestoreFile')),
+        ),
+        OutlinedButton(
+          key: const ValueKey('backup-retention-open'),
+          onPressed: s.busy
+              ? null
+              : () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BackupRetentionScreen(),
+                  ),
+                ),
+          child: Text(tr(context, 'm53RetentionTitle')),
+        ),
+      ],
+    ),
+    if (BackupSettingsProvider.bundledTransferAvailable)
+      OutlinedButton(
+        onPressed: s.busy ? null : s.selectBundledTransfer,
+        child: Text(tr(context, 'm56BundledTransfer')),
+      ),
+    if (s.selectedEnvelope != null) ...[
+      Text(tr(context, 'm5ArchiveSelected'), key: _restoreFields),
+      if (s.selectedEnvelope!.mode == BackupMode.safe) ...[
+        OutlinedButton.icon(
+          key: const ValueKey('scan-recovery-sheet'),
+          onPressed: s.busy ? null : _scanRecovery,
+          icon: const Icon(Icons.qr_code_scanner),
+          label: Text(tr(context, 'm57ScanQr')),
+        ),
+        ManagedTextField(
+          key: const ValueKey('backup-recovery-entry'),
+          controller: code,
+          enabled: !s.busy,
+          obscureText: !showFixtureRecovery,
+          decoration: InputDecoration(labelText: tr(context, 'm5RecoveryCode')),
+        ),
+      ] else
+        Text(tr(context, 'm57SimpleRestoreHint')),
+      OutlinedButton(
+        onPressed: s.busy ? null : () => _inspect(s, code.text),
+        child: Text(tr(context, 'm5ValidateArchive')),
+      ),
+    ],
+    if (s.inspection != null) ...[
+      _sectionHeading(context, tr(context, 'm5RestoreContents')),
+      Text('${tr(context, 'storeName')}: ${s.inspection!.summary['name']}'),
+      _numericText(
+        '${tr(context, 'products')}: ${s.inspection!.summary['products']} · ${tr(context, 'm3SaleHistory')}: ${s.inspection!.summary['sale_transactions']}',
+      ),
+      Text(
+        '${tr(context, 'm5RestoreCurrent')}: ${s.overview['name']} · ${s.overview['storeId']}',
+      ),
+      _numericText(
+        '${s.inspection!.manifest.id}\n${tr(context, 'm57BackupSchema')} ${s.inspection!.manifest.schema} · ${s.inspection!.manifest.values['currency']} · ${s.inspection!.manifest.values['timeZone']}',
+      ),
+      Text(tr(context, 'm5RestoreWarning')),
+      CheckboxListTile(
+        value: replaceConfirmed,
+        onChanged: s.busy
+            ? null
+            : (value) => setState(() => replaceConfirmed = value ?? false),
+        title: Text(tr(context, 'm5ReplaceAndDrafts')),
+      ),
+      FilledButton(
+        onPressed: s.busy || !replaceConfirmed
+            ? null
+            : () async {
+                if (!await freshAuthentication(context, 'restore') ||
+                    !mounted) {
+                  return;
+                }
+                if (await confirm('m5RestoreFinalConfirmation')) {
+                  await s.restore();
+                } else {
+                  s.app.management.clearFresh('restore');
+                }
+              },
+        child: Text(tr(context, 'm5Restore')),
+      ),
+    ],
+    const Divider(),
+    ExpansionTile(
+      key: const PageStorageKey('m57-local-archives'),
+      title: Text(tr(context, 'm5LocalBackups')),
+      tilePadding: EdgeInsets.zero,
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final row in s.local) _localArchive(context, s, row),
+        _BackupActionPair(
+          children: [
+            TextButton(
+              onPressed: s.busy ? null : () => _localPage(s),
+              child: Text(tr(context, 'm5FirstPage')),
+            ),
+            if (s.local.length == 30)
+              TextButton(
+                onPressed: s.busy ? null : () => _localPage(s, next: true),
+                child: Text(tr(context, 'm5NextPage')),
+              ),
+          ],
+        ),
+      ],
+    ),
+  ], key: const ValueKey('backup-local-panel'));
+
+  Widget _drivePanel(
+    BuildContext context,
+    BackupSettingsProvider s,
+  ) => _backupPanel(context, [
+    _sectionHeading(
+      context,
+      tr(context, 'm5GoogleDrive'),
+      info: _info('m5GoogleDrive', ['m5DriveHelp', 'm5AutomaticBackupHelp']),
+    ),
+    if (s.policy?.email != null)
+      Text('${tr(context, 'm5TargetAccount')}: ${s.policy!.email}'),
+    _BackupActionPair(
+      children: [
+        OutlinedButton(
+          onPressed: s.busy ? null : s.chooseAccount,
+          child: Text(tr(context, 'm5ChooseAccount')),
+        ),
+        if (s.policy?.connected == true)
+          TextButton(
+            onPressed: s.busy ? null : s.disconnect,
+            child: Text(tr(context, 'm5Disconnect')),
+          ),
+      ],
+    ),
+    if (s.pendingAccount != null) ...[
+      Text('${tr(context, 'm5PendingAccount')}: ${s.pendingAccount!.email}'),
+      FilledButton(
+        onPressed: s.busy ? null : s.acceptAccount,
+        child: Text(tr(context, 'm5UseAccount')),
+      ),
+      TextButton(
+        onPressed: s.busy ? null : s.discardAccount,
+        child: Text(tr(context, 'cancel')),
+      ),
+    ],
+    if (s.policy?.connected == true)
+      SwitchListTile(
+        title: Text(tr(context, 'm5AutomaticBackup')),
+        contentPadding: EdgeInsets.zero,
+        visualDensity: VisualDensity.standard,
+        value: s.policy!.enabled,
+        onChanged: s.busy
+            ? null
+            : (value) async {
+                if (!value || await confirm('m5AutomaticConsent')) {
+                  await s.automatic(value);
+                }
+              },
+      ),
+    _sectionHeading(
+      context,
+      tr(context, 'm57BackupBattery'),
+      subheading: true,
+      info: _info('m52AppSettings', ['m52BatteryHelp', 'm51MaintenancePolicy']),
+    ),
+    OutlinedButton.icon(
+      onPressed: s.busy
+          ? null
+          : () async {
+              try {
+                s.app.management.requireAccess();
+                await const KasirPlatform().channelCall('openAppSettings');
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(tr(context, 'm3OperationFailed'))),
+                  );
+                }
+              }
+            },
+      icon: const Icon(Icons.settings),
+      label: Text(tr(context, 'm52AppSettings')),
+    ),
+    for (final pair in [
+      ('m5LastAttempt', 'last_attempt'),
+      ('m5LastSuccess', 'last_success'),
+      ('m5NextTarget', 'next_target'),
+    ])
+      _numericText(
+        '${tr(context, pair.$1)}: ${shopTime(s, s.overview[pair.$2] as int?)}',
+      ),
+    if (s.automaticFailureMessage case final String message)
+      Padding(
+        key: const ValueKey('drive-automatic-failure'),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(context, 'm5LastAutomaticFailure'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(tr(context, message)),
+            Text(tr(context, 'm5AutomaticFailureHistoryHelp')),
+          ],
+        ),
+      ),
+    if (s.policy?.connected == true) ...[
+      _BackupActionPair(
+        children: [
+          FilledButton(
+            onPressed: s.busy || !s.canCreate ? null : () => s.upload(),
+            child: Text(tr(context, 'm5UploadNow')),
+          ),
+          OutlinedButton(
+            onPressed: s.busy ? null : () => s.versions(),
+            child: Text(tr(context, 'm5DriveVersions')),
+          ),
+        ],
+      ),
+      _sectionHeading(context, tr(context, 'm5DriveArchiveList')),
+      if (s.remoteLoaded && s.remote.isEmpty)
+        Text(
+          tr(context, 'm5DriveArchiveEmpty'),
+          key: const ValueKey('drive-archive-empty'),
+        ),
+      for (final row in s.remote)
+        _backupItem(context, [
+          Text(row['name'] as String? ?? ''),
+          _numericText('${row['createdTime']} · ${row['size']} bytes'),
+          protection(s, row['id'] as String, drive: true),
+          OutlinedButton(
+            onPressed: s.busy ? null : () => s.download(row['id'] as String),
+            child: Text(tr(context, 'm5SelectRestore')),
+          ),
+        ]),
+      if (s.nextRemote != null)
+        TextButton(
+          onPressed: s.busy ? null : () => s.versions(next: true),
+          child: Text(tr(context, 'm5NextPage')),
+        ),
+    ],
+    const Divider(),
+    _sectionHeading(
+      context,
+      tr(context, 'm5RunHistoryTitle'),
+      key: const ValueKey('backup-run-history-heading'),
+    ),
+    Text(tr(context, 'm5RunHistoryHelp')),
+    for (final row in s.runs)
+      _backupItem(context, [
+        _numericText(
+          '${tr(context, switch (row['status']) {
+            'running' => 'm5RunRunning',
+            'success' => 'm5RunCompleted',
+            'failed' => 'm5RunFailed',
+            _ => 'm5RunUnknown',
+          })} · ${shopTime(s, row['started_at'] as int)}',
+        ),
+        // History survives account changes and exposes no stored account identifiers.
+        Text(
+          [
+            tr(context, switch (row['account_id']) {
+              null || '' => 'm5RunUnknownAccount',
+              final id
+                  when s.policy?.connected == true &&
+                      id == s.policy?.permissionId =>
+                'm5RunCurrentAccount',
+              _ => 'm5RunOtherAccount',
+            }),
+            if (row['error_code'] != null) tr(context, 'm5DriveFailed'),
+          ].join('\n'),
+        ),
+        if (row['status'] == 'failed' &&
+            row['error_code'] != 'driveSnapshotInvalid')
+          TextButton(
+            onPressed: s.busy
+                ? null
+                : () => s.upload(retryKey: row['operation_key'] as String),
+            child: Text(tr(context, 'tryAgain')),
+          ),
+      ], key: ValueKey('backup-run-${row['id']}')),
+    _BackupActionPair(
+      children: [
+        TextButton(
+          onPressed: s.busy ? null : () => s.runPage(),
+          child: Text(tr(context, 'm5FirstPage')),
+        ),
+        TextButton(
+          onPressed: s.busy ? null : s.load,
+          child: Text(tr(context, 'm5Refresh')),
+        ),
+      ],
+    ),
+    if (s.runs.length == 30)
+      TextButton(
+        onPressed: s.busy ? null : () => s.runPage(next: true),
+        child: Text(tr(context, 'm5NextPage')),
+      ),
+  ], key: const ValueKey('backup-drive-panel'));
+
+  Widget _recoveryPanel(
+    BuildContext context,
+    BackupSettingsProvider s,
+  ) => _backupPanel(context, [
+    _sectionHeading(
+      context,
+      tr(context, 'm57BackupRecoveryTitle'),
+      info: _info('m51PrintRecovery', ['m51RecoveryPrintStoredOnly']),
+    ),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: _statusBadge(
+        context,
+        tr(
+          context,
+          s.recoveryConfigured
+              ? 'm57BackupRecoveryReady'
+              : 'm57BackupRecoveryPending',
+        ),
+      ),
+    ),
+    if (!s.recoveryConfigured) Text(tr(context, 'm5RecoveryRequired')),
+    _BackupActionPair(
+      children: [
+        if (s.recoveryConfigured)
+          TextButton(
+            onPressed: s.busy
+                ? null
+                : () async {
+                    if (await freshAuthentication(context, 'recovery')) {
+                      await s.reveal();
+                    }
+                  },
+            child: Text(tr(context, 'm5ShowCode')),
+          ),
+        OutlinedButton(
+          onPressed: s.busy
+              ? null
+              : () async {
+                  if (!s.recoveryConfigured ||
+                      await confirm('m5CodeRotationWarning')) {
+                    if (context.mounted &&
+                        await freshAuthentication(context, 'recovery')) {
+                      await s.generate();
+                    }
+                  }
+                },
+          child: Text(tr(context, 'm5GenerateCode')),
+        ),
+      ],
+    ),
+    _BackupActionPair(
+      children: [
+        OutlinedButton(
+          key: const ValueKey('print-backup-recovery'),
+          onPressed:
+              s.busy ||
+                  _paperFlow ||
+                  !s.recoveryConfigured ||
+                  s.generatedUnsaved
+              ? null
+              : printRecovery,
+          child: Text(tr(context, 'm51PrintRecovery')),
+        ),
+        Column(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OutlinedButton(
+              key: const ValueKey('save-recovery-sheet'),
+              onPressed: s.busy || _paperFlow || !s.recoveryConfigured
+                  ? null
+                  : () => _recoverySheet(share: false),
+              child: Text(tr(context, 'm54RecoverySheetSave')),
+            ),
+            OutlinedButton(
+              key: const ValueKey('share-recovery-sheet'),
+              onPressed: s.busy || _paperFlow || !s.recoveryConfigured
+                  ? null
+                  : () => _recoverySheet(share: true),
+              child: Text(tr(context, 'm54RecoverySheetShare')),
+            ),
+          ],
+        ),
+      ],
+    ),
+    if (_sheetMessage case final notice?)
+      Semantics(liveRegion: true, child: Text(tr(context, notice))),
+    if (s.recoveryPrinted) ...[
+      CheckboxListTile(
+        value: printedCopyStored,
+        title: Text(tr(context, 'm51RecoveryPaperStored')),
+        onChanged: s.busy
+            ? null
+            : (v) => setState(() => printedCopyStored = v ?? false),
+      ),
+      OutlinedButton(
+        onPressed: s.busy || !printedCopyStored ? null : s.confirmPrintedCopy,
+        child: Text(tr(context, 'm51ConfirmPaperStored')),
+      ),
+    ],
+    if (s.generatedCode != null) ...[
+      _BackupActionPair(
+        children: [
+          OutlinedButton.icon(
+            key: const ValueKey('copy-backup-recovery-code'),
+            onPressed: s.busy
+                ? null
+                : () async {
+                    // A queued tap from the now-hidden
+                    // protected page must not start a
+                    // new auth route after it locks.
+                    if (!s.app.management.isUnlocked ||
+                        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+                      return;
+                    }
+                    if (!s.app.management.hasFresh('recovery') &&
+                        !await freshAuthentication(context, 'recovery')) {
+                      return;
+                    }
+                    await s.copyCode();
+                  },
+            icon: const Icon(Icons.copy),
+            label: Text(tr(context, 'm5CopyCode')),
+          ),
+          TextButton(
+            onPressed: s.busy
+                ? null
+                : () {
+                    s.hideCode();
+                    confirmation.clear();
+                    setState(() => codeSaved = false);
+                  },
+            child: Text(tr(context, 'm5HideCode')),
+          ),
+        ],
+      ),
+      SelectableText(
+        _numberedRecovery(s.generatedCode!),
+        key: const ValueKey('backup-recovery-code'),
+        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+      ),
+      Text(tr(context, 'm5RecoveryCodeHelp')),
+      ManagedTextField(
+        key: const ValueKey('backup-recovery-confirmation'),
+        controller: confirmation,
+        enabled: !s.busy,
+        obscureText: !showFixtureRecovery,
+        decoration: InputDecoration(
+          labelText: tr(context, 'm5ConfirmRecoveryCode'),
+        ),
+      ),
+      CheckboxListTile(
+        value: codeSaved,
+        onChanged: s.busy
+            ? null
+            : (value) => setState(() => codeSaved = value ?? false),
+        title: Text(tr(context, 'm5CodeStored')),
+      ),
+      FilledButton(
+        onPressed: s.busy || !codeSaved
+            ? null
+            : () async {
+                if (!s.app.management.hasFresh('recovery') &&
+                    !await freshAuthentication(context, 'recovery')) {
+                  return;
+                }
+                await s.confirm(confirmation.text);
+                if (mounted && s.generatedCode == null) {
+                  confirmation.clear();
+                  setState(() => codeSaved = false);
+                }
+              },
+        child: Text(tr(context, 'm5SaveRecoveryCode')),
+      ),
+    ],
+  ], key: const ValueKey('backup-recovery-panel'));
+
+  Widget _maintenancePanel(BuildContext context, BackupSettingsProvider s) {
+    final maintenance = s.overview['maintenance'] as Map?;
+    final status = maintenance?['status'];
+    return _backupPanel(context, [
+      ExpansionTile(
+        key: const PageStorageKey('backup-maintenance'),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        title: _sectionHeading(
+          context,
+          tr(context, 'm51MaintenanceStatus'),
+          info: _info('m51MaintenanceStatus', ['m51MaintenancePolicy']),
+        ),
+        subtitle: Text(
+          tr(context, status == null ? 'm5NotScheduled' : 'm51Space_$status'),
+        ),
+        children: [
+          if (maintenance?['reason'] case final String reason)
+            Text(tr(context, 'm51Space_$reason')),
+          if (maintenance?['last_attempt'] case final int at)
+            _numericText(
+              '${tr(context, 'm51MaintenanceAttempt')}: ${shopTime(s, at)}',
+            ),
+          if (maintenance?['last_success'] case final int at)
+            _numericText(
+              '${tr(context, 'm51MaintenanceSuccess')}: ${shopTime(s, at)}',
+            ),
+        ],
+      ),
+    ]);
+  }
+
+  Widget _localArchive(
+    BuildContext context,
+    BackupSettingsProvider s,
+    Map<String, Object?> row,
+  ) {
+    final manifest =
+        jsonDecode(row['manifest_json'] as String) as Map<String, dynamic>;
+    final id = row['id'] as String;
+    return _backupItem(context, [
+      _numericText('${manifest['id']}'),
+      _numericText(
+        '${shopTime(s, row['created_at'] as int)} · ${tr(context, 'm57BackupSchema')} ${manifest['schema']} · ${manifest['currency']}',
+      ),
+      protection(s, id),
+      _BackupActionPair(
+        children: [
+          OutlinedButton(
+            onPressed: s.busy ? null : () => exportBackup(id),
+            child: Text(tr(context, 'm5Export')),
+          ),
+          OutlinedButton(
+            onPressed: s.busy ? null : () => s.selectLocal(id),
+            child: Text(tr(context, 'm5SelectRestore')),
+          ),
+        ],
+      ),
+    ]);
   }
 }

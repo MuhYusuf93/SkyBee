@@ -1,3 +1,4 @@
+import '../domain/backup_mode.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:kasir_platform/kasir_platform.dart';
@@ -42,9 +43,10 @@ final class CompletedSnapshotAuthenticator {
     }
     try {
       await authorize();
-      final code =
-          await (recoveryCode?.call() ??
-              platform.key('backup-master-v1', allowCreate: false));
+      final envelope = await BackupEnvelope.peek(source);
+      final code = envelope.mode == BackupMode.simple
+          ? await envelope.mode.key(platform)
+          : await (recoveryCode?.call() ?? envelope.mode.key(platform));
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) {
         throw const CompletedSnapshotInvalid();
       }
@@ -57,6 +59,7 @@ final class CompletedSnapshotAuthenticator {
         'input': source.path,
         'output': dir.path,
         'key': code,
+        'codeB': envelope.marker,
         'budget': budget,
       });
       final manifestFile = File(p.join(dir.path, 'manifest.json'));

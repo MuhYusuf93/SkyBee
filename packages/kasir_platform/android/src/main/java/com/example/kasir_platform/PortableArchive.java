@@ -21,11 +21,43 @@ final class PortableArchive {
         try { return new AesGcmHkdfStreaming(key,"HmacSha256",32,65536,0); }
         finally { Arrays.fill(key,(byte)0); }
     }
+    private static byte[] header(String marker) throws IOException {
+        if (!"A".equals(marker) && !"B".equals(marker)) throw new IOException("Unknown archive mode");
+        return ("SKYBEE-KASIR/1/" + marker + "\n").getBytes(StandardCharsets.US_ASCII);
+    }
+
+    private static byte[] readHeader(BufferedInputStream file, String expected) throws IOException {
+        file.mark(17);
+        byte[] bytes = new byte[17];
+        new DataInputStream(file).readFully(bytes);
+        if ((bytes[0] & 255) == 40 && (expected == null || "legacy".equals(expected))) {
+            file.reset();
+            return AAD;
+        }
+        for (String marker : new String[]{"A", "B"}) {
+            if (Arrays.equals(bytes, header(marker)) && (expected == null || marker.equals(expected))) {
+                return bytes;
+            }
+        }
+        throw new IOException("Unknown or changed archive mode");
+    }
+
     static void pack(File output, String key, String manifest, Map<String,File> files) throws Exception {
+        pack(output, key, manifest, files, null);
+    }
+    static void pack(File output, String key, String manifest, Map<String,File> files, String marker) throws Exception {
         if (output.exists() || manifest.getBytes(StandardCharsets.UTF_8).length>65536 ||
             !files.containsKey("database.db") || files.containsKey("manifest.json") || !NAMES.containsAll(files.keySet())) throw new IOException("Invalid archive members");
-        try (FileOutputStream file=new FileOutputStream(output);
-             OutputStream encrypted=primitive(key).newEncryptingStream(file,AAD);
+        byte[] header = marker == null ? AAD : header(marker);
+        try (FileOutputStream file=new FileOutputStream(output)) {
+            if (marker != null) file.write(header);
+            packPayload(file, key, manifest, files, header);
+        } catch(Exception error) { output.delete();throw error; }
+        try(RandomAccessFile file=new RandomAccessFile(output,"rw")){file.getFD().sync();}
+    }
+
+    private static void packPayload(OutputStream file, String key, String manifest, Map<String,File> files, byte[] aad) throws Exception {
+        try (OutputStream encrypted=primitive(key).newEncryptingStream(file,aad);
              ZipOutputStream zip=new ZipOutputStream(encrypted)) {
             zip.putNextEntry(new ZipEntry("manifest.json"));
             zip.write(manifest.getBytes(StandardCharsets.UTF_8)); zip.closeEntry();
@@ -38,14 +70,16 @@ final class PortableArchive {
                 zip.closeEntry();
             }
             Arrays.fill(buffer,(byte)0);
-        } catch(Exception error) { output.delete();throw error; }
-        try(RandomAccessFile file=new RandomAccessFile(output,"rw")){file.getFD().sync();}
+        }
     }
     static void unpack(File input, File output, String key, long budget) throws Exception {
+        unpack(input, output, key, budget, null);
+    }
+    static void unpack(File input, File output, String key, long budget, String marker) throws Exception {
         if (output.exists() || budget<1 || !output.mkdirs()) throw new IOException("Extraction staging unavailable");
         Set<String> found=new HashSet<>();long total=0;
-        try (InputStream file=new FileInputStream(input);
-             InputStream decrypted=primitive(key).newDecryptingStream(file,AAD);
+        try (BufferedInputStream file=new BufferedInputStream(new FileInputStream(input));
+             InputStream decrypted=primitive(key).newDecryptingStream(file,readHeader(file,marker));
              ZipInputStream zip=new ZipInputStream(decrypted)) {
             byte[] buffer=new byte[65536];ZipEntry entry;
             while((entry=zip.getNextEntry())!=null) {

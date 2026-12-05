@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import '../../../core/presentation/bottom_action_bar.dart';
+import '../../lan/presentation/lan_warehouse_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +13,7 @@ import '../../printer/presentation/printer_settings_screen.dart';
 import '../../settings/domain/store_feature_policy.dart';
 import '../../settings/presentation/locale_provider.dart';
 import 'onboarding_controller.dart';
+import '../../../core/presentation/screen_privacy.dart';
 
 /// A route-local wizard. Only text controllers retain raw PINs, and recovery
 /// plaintext exists solely until acknowledgement; neither enters draft state.
@@ -93,7 +97,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Future<void> _back() async {
     if (state.busy || _proof != null) return;
     if (state.step > 1) {
-      await state.move(state.step - 1);
+      await state.move(state.step == 3 ? 1 : state.step - 1);
     } else {
       await state.run(() async {
         await state.flush();
@@ -151,7 +155,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     } else if (state.step == 3 && !(state.progress?.pinsReady ?? false)) {
       await _prepare();
     } else {
-      await state.move(state.step + 1);
+      await state.move(state.step == 1 ? 3 : state.step + 1);
     }
   }
 
@@ -291,7 +295,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       'm53SetupWarehouseConfirm',
     ];
     return [
-      Text(tr(context, 'm53SetupPinHelp')),
+      Text(tr(context, kIsWeb ? 'm56WebPinHelp' : 'm53SetupPinHelp')),
       for (var i = 0; i < (state.draft.taskPattern == 3 ? 4 : 2); i++)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -343,42 +347,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         maxLength: 64,
       ),
     ],
-    2 => [
-      CheckboxListTile(
-        title: Text(tr(context, 'm53SetupSelfManaged')),
-        value: state.draft.selfManaged,
-        onChanged: state.busy
-            ? null
-            : (v) => state.update(
-                state.draft.copyWith(
-                  selfManaged: v,
-                  taskPattern: v == true ? 1 : null,
-                ),
-              ),
-      ),
-      DropdownButtonFormField<int>(
-        key: ValueKey('setup-task-${state.draft.selfManaged}'),
-        initialValue: state.draft.taskPattern,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: tr(context, 'm53TaskPattern')),
-        items: [
-          for (final pattern in [1, 2, 3])
-            DropdownMenuItem(
-              value: pattern,
-              child: Text(
-                tr(context, 'm53Pattern$pattern'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-        onChanged: state.busy || state.draft.selfManaged
-            ? null
-            : (v) => state.update(state.draft.copyWith(taskPattern: v)),
-      ),
-      const SizedBox(height: 16),
-      Text(tr(context, 'm53SetupTaskHelp')),
-    ],
     3 => _security(),
     4 => [
       if (state.draft.taskPattern == 3)
@@ -406,17 +374,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     ],
     5 => [Text(tr(context, 'm53SetupOptionalFeatures')), ..._features()],
     6 => [
-      Text(tr(context, 'm53SetupPrinterHelp')),
-      FilledButton.tonal(
-        key: const ValueKey('setup-open-printer'),
-        onPressed: state.busy
-            ? null
-            : () {
-                state.update(state.draft.copyWith(wantsPrinter: true));
-                unawaited(_printer());
-              },
-        child: Text(tr(context, 'm53SetupOpenPrinter')),
-      ),
+      Text(tr(context, kIsWeb ? 'm56WebNativeOnly' : 'm53SetupPrinterHelp')),
+      if (!kIsWeb)
+        FilledButton.tonal(
+          key: const ValueKey('setup-open-printer'),
+          onPressed: state.busy
+              ? null
+              : () {
+                  state.update(state.draft.copyWith(wantsPrinter: true));
+                  unawaited(_printer());
+                },
+          child: Text(tr(context, 'm53SetupOpenPrinter')),
+        ),
     ],
     _ => [
       ListTile(
@@ -448,7 +417,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   };
   String get _title => switch (state.step) {
     1 => 'm53SetupIdentity',
-    2 => 'm53TaskPattern',
     3 => 'm53SetupSecurity',
     4 => 'm53StockMode',
     5 => 'm53SetupFeatures',
@@ -458,106 +426,106 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: state,
-    builder: (context, _) => PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) unawaited(_back());
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(tr(context, 'm53SetupTitle')),
-          actions: [_languages()],
-        ),
-        body: !_active
-            ? Center(child: Text(tr(context, 'm53SetupSecurityHidden')))
-            : state.progress == null
-            ? Center(
-                child: state.error == null
-                    ? const CircularProgressIndicator()
-                    : Text(tr(context, state.error!)),
-              )
-            : Column(
-                children: [
-                  if (state.busy) const LinearProgressIndicator(),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      key: ValueKey('setup-step-${state.step}'),
-                      padding: const EdgeInsets.all(16),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 640),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                '${tr(context, 'm53SetupStep')} ${state.step}/7',
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                tr(context, _title),
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 16),
-                              ..._body(),
-                              if (state.error != null)
-                                Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Text(
-                                    tr(context, state.error!),
-                                    style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
+    builder: (context, _) => ScreenPrivacy(
+      sensitive: state.step == 3 || _proof != null,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) unawaited(_back());
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(tr(context, 'm53SetupTitle')),
+            actions: [if (!kIsWeb) const LanWarehouseButton(), _languages()],
+          ),
+          body: !_active
+              ? Center(child: Text(tr(context, 'm53SetupSecurityHidden')))
+              : state.progress == null
+              ? Center(
+                  child: state.error == null
+                      ? const CircularProgressIndicator()
+                      : Text(tr(context, state.error!)),
+                )
+              : Column(
+                  children: [
+                    if (state.busy) const LinearProgressIndicator(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        key: ValueKey('setup-step-${state.step}'),
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 640),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  '${tr(context, 'm53SetupStep')} ${state.step == 1 ? 1 : state.step - 1}/6',
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  tr(context, _title),
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                const SizedBox(height: 16),
+                                ..._body(),
+                                if (state.error != null)
+                                  Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Text(
+                                      tr(context, state.error!),
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              const SizedBox(height: 16),
-                              if (state.saved)
-                                Text(tr(context, 'm53SetupSaved')),
-                            ],
+                                const SizedBox(height: 16),
+                                if (state.saved)
+                                  Text(tr(context, 'm53SetupSaved')),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (_proof == null)
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            if (state.step > 1)
-                              TextButton(
-                                key: const ValueKey('setup-back'),
-                                onPressed: state.busy ? null : _back,
-                                child: Text(tr(context, 'm53SetupBack')),
-                              ),
-                            const Spacer(),
-                            FilledButton(
-                              key: const ValueKey('setup-next'),
-                              onPressed:
-                                  state.busy || (state.step == 3 && _redo)
-                                  ? null
-                                  : _next,
-                              child: Text(
-                                tr(
-                                  context,
-                                  state.step == 7
-                                      ? 'm53SetupFinish'
-                                      : state.step == 6 &&
-                                            !state.draft.wantsPrinter
-                                      ? 'm53SetupSkipPrinter'
-                                      : 'm53SetupNext',
-                                ),
-                              ),
-                            ),
-                          ],
+                  ],
+                ),
+          bottomNavigationBar:
+              !_active || state.progress == null || _proof != null
+              ? null
+              : BottomActionBar(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (state.step > 1)
+                        TextButton(
+                          key: const ValueKey('setup-back'),
+                          onPressed: state.busy ? null : _back,
+                          child: Text(tr(context, 'm53SetupBack')),
+                        ),
+                      FilledButton(
+                        key: const ValueKey('setup-next'),
+                        onPressed: state.busy || (state.step == 3 && _redo)
+                            ? null
+                            : _next,
+                        child: Text(
+                          tr(
+                            context,
+                            state.step == 7
+                                ? 'm53SetupFinish'
+                                : state.step == 6 && !state.draft.wantsPrinter
+                                ? 'm53SetupSkipPrinter'
+                                : 'm53SetupNext',
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                    ],
+                  ),
+                ),
+        ),
       ),
     ),
   );

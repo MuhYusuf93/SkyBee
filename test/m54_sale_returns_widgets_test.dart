@@ -136,7 +136,13 @@ void main() {
 
           try {
             await t.pumpWidget(KasirApp(services: app));
-            final entry = find.byKey(const ValueKey('cashier-sale-returns'));
+            final more = find.byKey(const ValueKey('cashier-more'));
+            await waitFor(more);
+            await t.tap(more);
+            await frames();
+            final entry = find.byKey(
+              const ValueKey('cashier-menu-sale-returns'),
+            );
             await waitFor(entry);
             await reveal(entry);
             await t.tap(entry);

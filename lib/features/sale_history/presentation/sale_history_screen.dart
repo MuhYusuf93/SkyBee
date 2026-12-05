@@ -106,21 +106,26 @@ class _HistoryBodyState extends State<_HistoryBody> {
               if (!state.busy && state.items.isEmpty)
                 Text(tr(context, 'noHistoryYet')),
               for (final sale in state.items)
-                ListTile(
-                  title: Text(
-                    moneyLabel(
-                      context,
-                      sale.total.amountMinor,
-                      currency: CurrencyPolicy.forCode(sale.total.currencyCode),
+                Card(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  child: ListTile(
+                    title: Text(
+                      moneyLabel(
+                        context,
+                        sale.total.amountMinor,
+                        currency: CurrencyPolicy.forCode(
+                          sale.total.currencyCode,
+                        ),
+                      ),
                     ),
-                  ),
-                  subtitle: Text(
-                    '${clock.displayTime(sale.createdAt.milliseconds, state.zone)} - ${sale.id.value.substring(0, 8)}\n${sale.customerName ?? tr(context, 'm4NoCustomer')}${sale.reversed ? '\n${tr(context, 'm4Cancelled')}' : ''}',
-                  ),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => SaleDetailScreen(id: sale.id),
+                    subtitle: Text(
+                      '${clock.displayTime(sale.createdAt.milliseconds, state.zone)} - ${sale.id.value.substring(0, 8)}\n${sale.customerName ?? tr(context, 'm4NoCustomer')}${sale.reversed ? '\n${tr(context, 'm4Cancelled')}' : ''}',
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => SaleDetailScreen(id: sale.id),
+                      ),
                     ),
                   ),
                 ),

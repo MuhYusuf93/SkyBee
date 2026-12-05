@@ -1,4 +1,6 @@
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import '../../../data/database/database_gate.dart';
 import 'report_work_gate.dart';
 import 'package:path/path.dart' as p;
@@ -10,6 +12,7 @@ import '../../management/application/management_service.dart';
 import '../domain/report_models.dart';
 import '../domain/report_profit.dart';
 import 'report_file_writer.dart';
+import 'report_workbook.dart';
 
 final class ReportExportCancelled implements Exception {
   const ReportExportCancelled();
@@ -26,13 +29,26 @@ final class ReportExportControl {
 
 final class ReportArtifact {
   const ReportArtifact(
-    this.directory,
-    this.file, {
+    Directory directory,
+    File file, {
     this.accessGeneration,
     this.databaseGeneration,
-  });
-  final Directory directory;
-  final File file;
+  }) : _directory = directory,
+       _file = file,
+       browserCsv = null;
+
+  const ReportArtifact.browser(
+    this.browserCsv, {
+    required this.accessGeneration,
+    required this.databaseGeneration,
+  }) : _directory = null,
+       _file = null;
+
+  final Directory? _directory;
+  final File? _file;
+  final Uint8List? browserCsv;
+  Directory get directory => _directory!;
+  File get file => _file!;
   final int? accessGeneration, databaseGeneration;
 
   /// A new unlock or replaced store cannot release an older protected export.
@@ -45,7 +61,10 @@ final class ReportArtifact {
   }
 
   Future<void> dispose() async {
-    if (await directory.exists()) await directory.delete(recursive: true);
+    final directory = _directory;
+    if (directory != null && await directory.exists()) {
+      await directory.delete(recursive: true);
+    }
   }
 }
 
@@ -65,6 +84,7 @@ final class ReportExportService {
     ReportFilter filter, {
     required bool xlsx,
     ReportProfitPeriod? profitPeriod,
+    String language = 'en',
     required ReportExportControl control,
     void Function(int rows)? progress,
     Future<void> Function()? testPage,
@@ -79,6 +99,7 @@ final class ReportExportService {
         filter,
         xlsx: xlsx,
         profitPeriod: profitPeriod,
+        language: language,
         control: control,
         progress: progress,
         testPage: testPage,
@@ -90,19 +111,24 @@ final class ReportExportService {
     ReportFilter filter, {
     required bool xlsx,
     required ReportProfitPeriod? profitPeriod,
+    required String language,
     required ReportExportControl control,
     void Function(int rows)? progress,
     Future<void> Function()? testPage,
   }) async {
     await access.authorizeCurrent();
     final grant = access.generation, generation = database.generation;
-    final directory = await Directory(
-      p.join(
-        p.dirname(database.databasePath),
-        'm51_report_${const Uuid().v4()}',
-      ),
-    ).create();
-    final writer = ReportFileWriter(directory, xlsx);
+    if (kIsWeb && xlsx) throw UnsupportedError('browserCsvOnly');
+    final exportId = const Uuid().v4();
+    final directory = kIsWeb
+        ? null
+        : await Directory(
+            p.join(p.dirname(database.databasePath), 'm51_report_$exportId'),
+          ).create();
+    final writer = directory == null
+        ? ReportFileWriter.browserCsv()
+        : ReportFileWriter(directory, xlsx);
+    final book = xlsx ? ReportWorkbook(writer, language) : null;
     var succeeded = false;
     try {
       await database.read(
@@ -116,7 +142,8 @@ final class ReportExportService {
             settings['currency_code'] as String,
           );
           final zone = settings['time_zone'] as String;
-          final captured = access.clock.now.toUtc().toIso8601String();
+          final now = access.clock.now.toUtc();
+          final captured = now.toIso8601String();
           final common = <String, Object?>{
             'currency': currency.code,
             'scale': currency.scale,
@@ -133,12 +160,28 @@ final class ReportExportService {
           };
           void add(String section, Map<String, Object?> row) {
             control.check();
-            writer.add({...common, 'section': section, ...row});
+            writer.add(
+              book == null
+                  ? {...common, 'section': section, ...row}
+                  : book.periodRow(
+                      {'currency': currency.code, ...row},
+                      zone,
+                      currency.scale,
+                    ),
+            );
             control.rows++;
           }
 
+          Future<void> start(String name) => book == null
+              ? writer.start(name)
+              : writer.start(
+                  book.periodSheet(name),
+                  table: book.periodColumns(name),
+                );
+
           Future<void> page() async {
             await writer.flush();
+            await Future<void>.delayed(Duration.zero);
             control.check();
             await access.authorize(sql);
             progress?.call(control.rows);
@@ -148,9 +191,70 @@ final class ReportExportService {
           final summary = await SqliteReportsRepository.summaryDatabase(
             sql,
             filter,
-            access.clock.today(zone).iso,
+            access.clock.dateAt(now.millisecondsSinceEpoch, zone).iso,
           );
-          await writer.start('Summary');
+          if (book == null) {
+            await writer.start('Summary');
+          } else {
+            final first = access.clock
+                .dateAt(filter.start.milliseconds, zone)
+                .iso;
+            final last = access.clock
+                .dateAt(filter.end.milliseconds - 1, zone)
+                .iso;
+            final person = filter.customerId;
+            final customers = person == null
+                ? const <Map<String, Object?>>[]
+                : await sql.query(
+                    'customers',
+                    columns: ['name'],
+                    where: 'id=?',
+                    whereArgs: [person.value],
+                    limit: 1,
+                  );
+            final customerLabel = person == null
+                ? book.t('m4AllCustomers')
+                : customers.singleOrNull?['name'] ?? person.value;
+            final title = book.label('Laporan Penjualan', 'Sales Report');
+            final range = book.label('sampai', 'through');
+            final filterToken = person == null
+                ? book.label('Semua-Pelanggan', 'All-Customers')
+                : book.label('Pelanggan-Terpilih', 'Selected-Customer');
+            writer.filename =
+                '${title.replaceAll(' ', '-')}_$first-$range-${last}_${filterToken}_${ReportWorkbook.stamp(now, zone)}-${exportId.substring(0, 6)}.xlsx';
+            await book.startSummary();
+            book.fact(title, currency.code);
+            book.fact(book.t('m4SelectPeriod'), '$first – $last');
+            book.fact(
+              book.label('Mulai periode', 'Period start'),
+              ReportWorkbook.date(first, zone),
+            );
+            book.fact(
+              book.label('Akhir periode (inklusif)', 'Period end (inclusive)'),
+              ReportWorkbook.date(last, zone),
+            );
+            book.fact(
+              book.label('Waktu ekspor lokal', 'Local export time'),
+              ReportWorkbook.date(captured, zone),
+            );
+            book.fact(book.label('Zona waktu toko', 'Store time zone'), zone);
+            book.fact(book.label('Pelanggan', 'Customer'), customerLabel);
+            book.fact(
+              book.label('Stok saat ekspor', 'Stock at export'),
+              ReportWorkbook.date(captured, zone),
+            );
+            book.fact(
+              book.label('Cakupan saldo', 'Balance scope'),
+              book.t('m4CurrentSnapshot'),
+            );
+            book.fact(
+              book.label('Presisi Excel', 'Excel precision'),
+              book.label(
+                'Nominal di atas 15 digit signifikan disimpan sebagai teks.',
+                'Amounts above 15 significant digits are kept as text.',
+              ),
+            );
+          }
           final metrics = <String, (Object, String)>{
             'net_sales': (summary.salesMinor.toString(), 'minor'),
             'cost': (summary.costMicros?.toString() ?? '', 'millionth_minor'),
@@ -193,22 +297,61 @@ final class ReportExportService {
             'current_expired': (summary.expiredQuantity, 'pcs'),
             'customer_filter': (filter.customerId?.value ?? 'ALL', 'id'),
           };
+          const labels = {
+            'net_sales': 'm4NetSales',
+            'cost': 'm3CostSnapshot',
+            'gross_profit': 'm4GrossProfit',
+            'quarantine_write_down': 'm54ProfitWriteDown',
+            'net_payments': 'm4NetPayments',
+            'checkout_payments': 'm4CheckoutPayments',
+            'repayments': 'm4Repayments',
+            'sale_refunds': 'm54RefundSettled',
+            'unknown_payments': 'm4UnknownPayments',
+            'current_receivables': 'm4CurrentReceivables',
+            'incomplete_cost_events': 'm53IncompleteSaleEvents',
+            'incomplete_inventory_products': 'm53IncompleteInventoryProducts',
+            'sale_count': 'm4SalesCount',
+            'reversal_count': 'm4ReturnsCount',
+            'current_inventory_value': 'm4InventoryValue',
+            'current_stock': 'm4PhysicalStock',
+            'current_expired': 'm4ExpiredStock',
+          };
           for (final e in metrics.entries) {
-            add('summary', {
-              'metric': e.key,
-              'value': e.value.$1,
-              'unit': e.value.$2,
-            });
+            if (book == null) {
+              add('summary', {
+                'metric': e.key,
+                'value': e.value.$1,
+                'unit': e.value.$2,
+              });
+            } else if (labels[e.key] case final key?) {
+              final fraction = switch (e.value.$2) {
+                'minor' => currency.scale,
+                'millionth_minor' => currency.scale + 6,
+                _ => 0,
+              };
+              book.fact(
+                book.t(key),
+                ReportWorkbook.number(
+                  e.value.$1,
+                  decimals: fraction,
+                  currency: e.value.$2.endsWith('minor') ? currency.code : null,
+                ),
+                currency: e.value.$2.endsWith('minor') ? currency.code : null,
+              );
+              control.rows++;
+            }
           }
           await page();
-          if (profitPeriod != null) {
+          final interval =
+              profitPeriod ?? (book == null ? null : ReportProfitPeriod.month);
+          if (interval != null) {
             final calendar = ReportProfitCalendar(
               filter,
-              profitPeriod,
+              interval,
               access.clock,
               zone,
             );
-            await writer.start('Gross profit');
+            await start('Gross profit');
             for (var index = 0; index < calendar.pages; index++) {
               control.check();
               final buckets = await SqliteReportsRepository.profitPageDatabase(
@@ -221,7 +364,7 @@ final class ReportExportService {
               for (final bucket in buckets.buckets) {
                 final range = bucket.range;
                 add('gross_profit', {
-                  'kind': profitPeriod.name,
+                  'kind': interval.name,
                   'bucket_first_local': range.first.iso,
                   'bucket_last_local': range.last.iso,
                   'period_start_utc': range.start.dateTime.toIso8601String(),
@@ -241,9 +384,7 @@ final class ReportExportService {
             }
           }
           for (final section in ReportSection.values) {
-            await writer.start(
-              section == ReportSection.sales ? 'Sales' : 'Payments',
-            );
+            await start(section == ReportSection.sales ? 'Sales' : 'Payments');
             final selection = filter.withSection(section);
             ReportCursor? cursor;
             while (true) {
@@ -297,7 +438,7 @@ final class ReportExportService {
               await page();
             }
           }
-          await writer.start('Items');
+          await start('Items');
           List<Object?>? cursor;
           while (true) {
             final rows = await sql.rawQuery(
@@ -364,7 +505,7 @@ final class ReportExportService {
             ];
             await page();
           }
-          await writer.start('Current inventory');
+          await start('Current inventory');
           String? productCursor;
           while (true) {
             final rows = await sql.rawQuery(
@@ -417,14 +558,20 @@ final class ReportExportService {
         }, exclusive: false),
       );
       control.check();
-      final file = await writer.finish();
+      final file = directory == null ? null : await writer.finish();
       await access.authorizeCurrent();
-      final artifact = ReportArtifact(
-        directory,
-        file,
-        accessGeneration: grant,
-        databaseGeneration: generation,
-      );
+      final artifact = file == null
+          ? ReportArtifact.browser(
+              writer.browserBytes(),
+              accessGeneration: grant,
+              databaseGeneration: generation,
+            )
+          : ReportArtifact(
+              directory!,
+              file,
+              accessGeneration: grant,
+              databaseGeneration: generation,
+            );
       artifact.requireCurrent(access);
       control.check();
       succeeded = true;
@@ -432,7 +579,9 @@ final class ReportExportService {
     } finally {
       if (!succeeded) {
         await writer.endSheet();
-        if (await directory.exists()) await directory.delete(recursive: true);
+        if (directory != null && await directory.exists()) {
+          await directory.delete(recursive: true);
+        }
       }
     }
   }

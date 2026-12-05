@@ -184,7 +184,7 @@ void m53OnsWidgetsSuite(DatabaseFactory factory) {
         final ctx = tester.element(find.byType(ProductForm));
         final locale = ctx.read<LocaleProvider>();
         expectSync(ProtectedFormExits.hasDirty(nav), isFalse);
-        final optional = find.text(tr(ctx, 'm51Attributes'));
+        final optional = find.text(tr(ctx, 'm56SizePackaging'));
         await reveal(tester, optional);
         await tester.tap(optional.hitTestable());
         await tester.pumpAndSettle();

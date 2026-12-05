@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/kasir_app.dart';
+import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/backup/presentation/backup_settings_screen.dart';
 import 'package:kasir_app/features/backup/presentation/backup_retention_screen.dart';
@@ -23,19 +24,30 @@ final class RetentionUiFixture {
 
 void m53BackupRetentionWidgetsSuite({
   required Future<RetentionUiFixture> Function(String language) create,
+  Duration fixtureSetupTimeout = const Duration(minutes: 1),
 }) {
-  Future<void> wait(WidgetTester t, bool Function() ready) async {
-    final end = DateTime.now().add(const Duration(seconds: 60));
+  Future<void> wait(
+    WidgetTester t,
+    bool Function() ready, {
+    Duration timeout = const Duration(minutes: 1),
+    String? reason,
+  }) async {
+    final end = DateTime.now().add(timeout);
     while (!ready() && DateTime.now().isBefore(end)) {
       await t.pump(const Duration(milliseconds: 80));
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
     }
-    expect(ready(), true);
+    expect(ready(), true, reason: reason);
   }
 
-  Future<void> io(WidgetTester t, Future<void> Function() action) async {
+  Future<void> io(
+    WidgetTester t,
+    Future<void> Function() action, {
+    Duration timeout = const Duration(minutes: 1),
+    String? reason,
+  }) async {
     var done = false;
     Object? failure;
     action().then<void>(
@@ -45,7 +57,7 @@ void m53BackupRetentionWidgetsSuite({
         done = true;
       },
     );
-    await wait(t, () => done);
+    await wait(t, () => done, timeout: timeout, reason: reason);
     if (failure != null) throw failure!;
   }
 
@@ -111,13 +123,18 @@ void m53BackupRetentionWidgetsSuite({
       'retention actual backup menu $language 320px text2 preview activation and locked dirty Back',
       (t) async {
         late RetentionUiFixture f;
-        await io(t, () async {
-          f = await create(language);
-          final probe = await f.app.backups.retention.previewLocal(
-            RetentionMode.age90,
-          );
-          expectSync(probe.plan.eligible, f.expectedEligible);
-        });
+        await io(
+          t,
+          () async {
+            f = await create(language);
+            final probe = await f.app.backups.retention.previewLocal(
+              RetentionMode.age90,
+            );
+            expectSync(probe.plan.eligible, f.expectedEligible);
+          },
+          timeout: fixtureSetupTimeout,
+          reason: 'Encrypted backup fixture setup did not finish',
+        );
         final labels = lookupAppLocalizations(Locale(language));
         t.view.physicalSize = const Size(320, 700);
         t.view.devicePixelRatio = 1;
@@ -132,11 +149,100 @@ void m53BackupRetentionWidgetsSuite({
           final navigator = Navigator.of(t.element(cashier.first));
           unawaited(
             navigator.push<void>(
-              MaterialPageRoute(builder: (_) => const BackupSettingsScreen()),
+              MaterialPageRoute(
+                builder: (_) => Theme(
+                  data: kasirTheme(
+                    brightness: language == 'id'
+                        ? Brightness.dark
+                        : Brightness.light,
+                  ),
+                  child: const BackupSettingsScreen(),
+                ),
+              ),
             ),
           );
           await t.pump();
-          await tap(t, find.byKey(const ValueKey('backup-retention-open')));
+          final localSummary = find.byKey(
+            const ValueKey('backup-local-summary'),
+          );
+          final driveSummary = find.byKey(
+            const ValueKey('backup-drive-summary'),
+          );
+          final schema = find.descendant(
+            of: localSummary,
+            matching: find.textContaining(labels.m57BackupSchema),
+          );
+          await wait(t, () => schema.evaluate().isNotEmpty);
+          expect(t.widget<Text>(schema).style?.fontFeatures, [
+            const FontFeature.tabularFigures(),
+          ]);
+          final restoreFile = find.widgetWithText(
+            OutlinedButton,
+            labels.m57BackupRestoreFile,
+          );
+          final cleanup = find.byKey(const ValueKey('backup-retention-open'));
+          expect(
+            t.getTopLeft(driveSummary).dy,
+            greaterThan(t.getTopLeft(localSummary).dy),
+          );
+          expect(
+            t.getTopLeft(cleanup).dy,
+            greaterThan(t.getTopLeft(restoreFile).dy),
+          );
+          expect(t.getSize(restoreFile).height, greaterThanOrEqualTo(48));
+
+          // Compare the wide layout and check the same protected help content
+          // in both languages. Exercise the 320dp large-type layout again below.
+          t.view.physicalSize = const Size(480, 700);
+          t.platformDispatcher.textScaleFactorTestValue = 1;
+          await t.pump();
+          expect(t.getTopLeft(driveSummary).dy, t.getTopLeft(localSummary).dy);
+          expect(t.getSize(driveSummary), t.getSize(localSummary));
+          expect(t.getTopLeft(cleanup).dy, t.getTopLeft(restoreFile).dy);
+          expect(t.getSize(cleanup), t.getSize(restoreFile));
+          for (final info in [
+            (
+              labels.m57BackupMode,
+              '${labels.m57BackupModesHelp}\n\n${labels.m5BackupHelp}',
+            ),
+            (
+              labels.m5GoogleDrive,
+              '${labels.m5DriveHelp}\n\n${labels.m5AutomaticBackupHelp}',
+            ),
+            (
+              labels.m52AppSettings,
+              '${labels.m52BatteryHelp}\n\n${labels.m51MaintenancePolicy}',
+            ),
+            (labels.m51PrintRecovery, labels.m51RecoveryPrintStoredOnly),
+            (labels.m51MaintenanceStatus, labels.m51MaintenancePolicy),
+          ]) {
+            final button = find.byTooltip(info.$1);
+            await tap(t, button, activate: false);
+            expect(t.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+            await tap(t, button);
+            await t.pump(const Duration(milliseconds: 350));
+            expect(find.text(info.$2), findsOneWidget);
+            await tap(t, find.widgetWithText(TextButton, labels.close));
+            await t.pump(const Duration(milliseconds: 350));
+          }
+          final archives = find.widgetWithText(ListTile, labels.m5LocalBackups);
+          final exports = find.widgetWithText(OutlinedButton, labels.m5Export);
+          expect(exports, findsNothing);
+          await t.ensureVisible(archives);
+          await t.pumpAndSettle();
+          await t.tap(archives);
+          await t.pumpAndSettle();
+          expect(exports, findsWidgets);
+          await t.ensureVisible(archives);
+          await t.pumpAndSettle();
+          await t.tap(archives);
+          await t.pumpAndSettle();
+          expect(exports, findsNothing);
+
+          t.view.physicalSize = const Size(320, 700);
+          t.platformDispatcher.textScaleFactorTestValue = 2;
+          await t.pump();
+          await tap(t, cleanup);
           await wait(
             t,
             () => find.byType(BackupRetentionScreen).evaluate().isNotEmpty,

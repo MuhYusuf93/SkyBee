@@ -3759,7 +3759,7 @@
   "@m53CashPendingDays": {
     "description": "M5.3 physical cash declarations and session accounting: m53CashPendingDays"
   },
-  "m53CashPendingHelp": "A new date does not close or delete an older session. Review the new opening balance independently; an older balance is not copied automatically.",
+  "m53CashPendingHelp": "You can open today’s session while an earlier session is still open. Review the opening balance because the previous balance is not copied.",
   "@m53CashPendingHelp": {
     "description": "M5.3 physical cash declarations and session accounting: m53CashPendingHelp"
   },
@@ -3980,6 +3980,7 @@
     "description": "M5.3 durable bounded receiving draft: m53ReceiptDraftPosted"
   },
   "m53ReceiptDraftChanged": "The draft changed or is closed. Reload and review before continuing.",
+  "m56ReceiptSupplierLocked": "The supplier for this draft cannot be changed.",
   "@m53ReceiptDraftChanged": {
     "description": "M5.3 durable bounded receiving draft: m53ReceiptDraftChanged"
   },
@@ -6281,29 +6282,53 @@
     "description": "Invalid optional warranty term"
   },
   "m54ReceiptCodeFormat": "Receipt code format",
-  "@m54ReceiptCodeFormat": { "description": "Printer setting for the sale lookup code format" },
+  "@m54ReceiptCodeFormat": {
+    "description": "Printer setting for the sale lookup code format"
+  },
   "m54ReceiptBarcode": "1D barcode (Code 128)",
-  "@m54ReceiptBarcode": { "description": "Code 128 format option" },
+  "@m54ReceiptBarcode": {
+    "description": "Code 128 format option"
+  },
   "m54ReceiptQr": "2D QR code",
-  "@m54ReceiptQr": { "description": "QR format option" },
+  "@m54ReceiptQr": {
+    "description": "QR format option"
+  },
   "m54ReceiptCodeHelp": "Code 128 uses at least 352 printable dots. Narrower profiles print a QR code instead. You can always enter the receipt reference manually.",
-  "@m54ReceiptCodeHelp": { "description": "Receipt format fallback help" },
+  "@m54ReceiptCodeHelp": {
+    "description": "Receipt format fallback help"
+  },
   "m54ReturnQuantity": "Select a quantity within the remaining returnable units.",
-  "@m54ReturnQuantity": { "description": "Return quantity is missing or exceeds the remaining sale quantity" },
+  "@m54ReturnQuantity": {
+    "description": "Return quantity is missing or exceeds the remaining sale quantity"
+  },
   "m54ReturnReason": "Enter a reason for the return (1–500 characters).",
-  "@m54ReturnReason": { "description": "Sales return reason validation" },
+  "@m54ReturnReason": {
+    "description": "Sales return reason validation"
+  },
   "m54ReturnChanged": "The sale balance or remaining units have changed. Review the return again.",
-  "@m54ReturnChanged": { "description": "A return preview became stale" },
+  "@m54ReturnChanged": {
+    "description": "A return preview became stale"
+  },
   "m54ReturnQuarantineRequired": "This item cannot go back into saleable stock. Choose quarantine.",
-  "@m54ReturnQuarantineRequired": { "description": "A return cannot restore saleable stock" },
+  "@m54ReturnQuarantineRequired": {
+    "description": "A return cannot restore saleable stock"
+  },
   "m54ReturnDependent": "This sale has a recorded return. Its original sale and payments cannot be reversed here.",
-  "@m54ReturnDependent": { "description": "Legacy reversal prevented by a dependent sales return" },
+  "@m54ReturnDependent": {
+    "description": "Legacy reversal prevented by a dependent sales return"
+  },
   "m54SaleReturnStock": "Sales return",
-  "@m54SaleReturnStock": { "description": "Sales return event label" },
+  "@m54SaleReturnStock": {
+    "description": "Sales return event label"
+  },
   "m54RefundUnavailable": "This return has no pending refund.",
-  "@m54RefundUnavailable": { "description": "Missing, settled or zero sale refund" },
+  "@m54RefundUnavailable": {
+    "description": "Missing, settled or zero sale refund"
+  },
   "m54RefundSettled": "Refund paid",
-  "@m54RefundSettled": { "description": "An actual sale refund outflow" },
+  "@m54RefundSettled": {
+    "description": "An actual sale refund outflow"
+  },
   "m54ReturnConditionRequired": "Choose the condition of each item being returned.",
   "@m54ReturnConditionRequired": {
     "description": "M5.4 sales return UI: Choose the condition of each item being returned."
@@ -6413,19 +6438,33 @@
     "description": "M5.4 sales return UI: I have given this refund to the customer."
   },
   "m54QrisImageTitle": "Store QRIS image",
-  "@m54QrisImageTitle": { "description": "Local static merchant QR image settings" },
+  "@m54QrisImageTitle": {
+    "description": "Local static merchant QR image settings"
+  },
   "m54QrisImageHelp": "Choose your existing store QRIS image. The full image is stored privately in the store database. The cashier still checks payment manually.",
-  "@m54QrisImageHelp": { "description": "Owner QR image settings help" },
+  "@m54QrisImageHelp": {
+    "description": "Owner QR image settings help"
+  },
   "m54QrisImageMissing": "No QRIS image has been configured.",
-  "@m54QrisImageMissing": { "description": "No QRIS image has been configured" },
+  "@m54QrisImageMissing": {
+    "description": "No QRIS image has been configured"
+  },
   "m54QrisImageChoose": "Choose QRIS image",
-  "@m54QrisImageChoose": { "description": "Choose a static QR image" },
+  "@m54QrisImageChoose": {
+    "description": "Choose a static QR image"
+  },
   "m54QrisImageRemove": "Remove QRIS image",
-  "@m54QrisImageRemove": { "description": "Stage removal of the static QR image" },
+  "@m54QrisImageRemove": {
+    "description": "Stage removal of the static QR image"
+  },
   "m54QrisImageChanged": "The active image changed. Reload the settings before saving.",
-  "@m54QrisImageChanged": { "description": "The QR image settings changed while an edit was open" },
+  "@m54QrisImageChanged": {
+    "description": "The QR image settings changed while an edit was open"
+  },
   "m54QrisImageInvalid": "Choose a readable static image, at least 64 pixels per side and no larger than 4 MiB.",
-  "@m54QrisImageInvalid": { "description": "Static QR image validation error" },
+  "@m54QrisImageInvalid": {
+    "description": "Static QR image validation error"
+  },
   "m54RoundingChanged": "The rounding rule or discount changed. Review the total and change.",
   "@m54RoundingChanged": {
     "description": "M5.4 checkout: The rounding rule or discount changed. Review the total and change."
@@ -6495,15 +6534,21 @@
     "description": "M5.4 checkout: Off"
   },
   "m54UndoPieces": "Undo piece change",
-  "@m54UndoPieces": { "description": "Undo the last cash piece button action" },
+  "@m54UndoPieces": {
+    "description": "Undo the last cash piece button action"
+  },
   "m54ManualPieces": "Enter counts manually",
-  "@m54ManualPieces": { "description": "Show manual denomination count inputs" },
+  "@m54ManualPieces": {
+    "description": "Show manual denomination count inputs"
+  },
   "m54NetCash": "Net cash",
   "@m54NetCash": {
     "description": "M5.4 checkout: Net cash"
   },
   "m54ReturnByDate": "Find by sale date",
-  "@m54ReturnByDate": { "description": "Browse committed sales for a shop calendar date" },
+  "@m54ReturnByDate": {
+    "description": "Browse committed sales for a shop calendar date"
+  },
   "m54SaleReceiptOnly": "Use this receipt code in Sales returns.",
   "@m54SaleReceiptOnly": {
     "description": "A receipt QR was scanned in a product field"
@@ -7151,5 +7196,911 @@
   "m54DrivePlayServicesMissing": "Google Play services is missing or disabled. Local backups remain available.",
   "@m54DrivePlayServicesMissing": {
     "description": "M54: Google Play services is missing or disabled. Local backups remain available."
-  }
+  },
+  "m55Host": "LAN host",
+  "@m55Host": {
+    "description": "M5.5 LAN Host"
+  },
+  "m55HostHelp": "Choose the local Wi-Fi address. Checkout stays on this device. After the app exits or the phone restarts, enable the host here again.",
+  "@m55HostHelp": {
+    "description": "M5.5 LAN HostHelp"
+  },
+  "m55Warehouse": "LAN Warehouse",
+  "@m55Warehouse": {
+    "description": "M5.5 LAN Warehouse"
+  },
+  "m55WarehouseHelp": "Drafts are saved on this device. The host posts receipts without supplier or payment. Use the host for checkout, returns, quarantine, adjustments, suppliers and payments.",
+  "@m55WarehouseHelp": {
+    "description": "M5.5 LAN WarehouseHelp"
+  },
+  "m55Address": "Local IPv4 address",
+  "@m55Address": {
+    "description": "M5.5 LAN Address"
+  },
+  "m55PrivateAddress": "Use a private IPv4 address on the store network.",
+  "@m55PrivateAddress": {
+    "description": "M5.5 LAN PrivateAddress"
+  },
+  "m55Enable": "Enable host",
+  "@m55Enable": {
+    "description": "M5.5 LAN Enable"
+  },
+  "m55Stop": "Stop host",
+  "@m55Stop": {
+    "description": "M5.5 LAN Stop"
+  },
+  "m55Refresh": "Refresh",
+  "@m55Refresh": {
+    "description": "M5.5 LAN Refresh"
+  },
+  "m55Invite": "Warehouse invitation",
+  "@m55Invite": {
+    "description": "M5.5 LAN Invite"
+  },
+  "m55InviteHelp": "Scan with the Warehouse device on the same network. The invitation lasts two minutes and admits one device.",
+  "@m55InviteHelp": {
+    "description": "M5.5 LAN InviteHelp"
+  },
+  "m55Scan": "Scan host invitation",
+  "@m55Scan": {
+    "description": "M5.5 LAN Scan"
+  },
+  "m55Pair": "Pair device",
+  "@m55Pair": {
+    "description": "M5.5 LAN Pair"
+  },
+  "m55Revoke": "Revoke Warehouse device",
+  "@m55Revoke": {
+    "description": "M5.5 LAN Revoke"
+  },
+  "m55SlotOccupied": "A Warehouse device is already paired. Check its pending operations before revoking it.",
+  "@m55SlotOccupied": {
+    "description": "M5.5 LAN SlotOccupied"
+  },
+  "m55Access": "Warehouse access is unavailable. Check pairing, Warehouse PIN and task policy on the host.",
+  "@m55Access": {
+    "description": "M5.5 LAN Access"
+  },
+  "m55GenerationChanged": "The host authority changed. Ask the Owner to check operations before pairing again.",
+  "@m55GenerationChanged": {
+    "description": "M5.5 LAN GenerationChanged"
+  },
+  "m55Unavailable": "The host is unavailable or the operation outcome is uncertain.",
+  "@m55Unavailable": {
+    "description": "M5.5 LAN Unavailable"
+  },
+  "m55Online": "Connected",
+  "@m55Online": {
+    "description": "M5.5 LAN Online"
+  },
+  "m55Offline": "Disconnected · data may be stale",
+  "@m55Offline": {
+    "description": "M5.5 LAN Offline"
+  },
+  "m55Updated": "Last refreshed",
+  "@m55Updated": {
+    "description": "M5.5 LAN Updated"
+  },
+  "m55FreeStock": "Free stock",
+  "@m55FreeStock": {
+    "description": "M5.5 LAN FreeStock"
+  },
+  "m55Next": "Next page",
+  "@m55Next": {
+    "description": "M5.5 LAN Next"
+  },
+  "m55Quantity": "Receiving quantity",
+  "@m55Quantity": {
+    "description": "M5.5 LAN Quantity"
+  },
+  "m55Cost": "Cost per input unit (leave blank if the host allows it)",
+  "@m55Cost": {
+    "description": "M5.5 LAN Cost"
+  },
+  "m55ConfirmFree": "Confirm free goods",
+  "@m55ConfirmFree": {
+    "description": "M5.5 LAN ConfirmFree"
+  },
+  "m55SaveDraft": "Save draft",
+  "@m55SaveDraft": {
+    "description": "M5.5 LAN SaveDraft"
+  },
+  "m55RemoveLine": "Remove draft line",
+  "@m55RemoveLine": {
+    "description": "M5.5 LAN RemoveLine"
+  },
+  "m55Checking": "Checking transaction status. Retry the same operation.",
+  "@m55Checking": {
+    "description": "M5.5 LAN Checking"
+  },
+  "m55Retry": "Check status or retry",
+  "@m55Retry": {
+    "description": "M5.5 LAN Retry"
+  },
+  "m55PayloadChanged": "The operation payload changed. Ask the Owner to check its status.",
+  "@m55PayloadChanged": {
+    "description": "M5.5 LAN PayloadChanged"
+  },
+  "m55Forget": "Remove pairing and draft",
+  "@m55Forget": {
+    "description": "M5.5 LAN Forget"
+  },
+  "m55ForgetHelp": "This device’s pairing and draft will be removed. The Owner can revoke access on the host.",
+  "@m55ForgetHelp": {
+    "description": "M5.5 LAN ForgetHelp"
+  },
+  "m55ReconcileHelp": "Continue after the Owner has checked the operation ID and resolved its outcome. The local draft and pending ID will be removed.",
+  "@m55ReconcileHelp": {
+    "description": "M5.5 LAN ReconcileHelp"
+  },
+  "m55OperationId": "LAN receiving operation ID",
+  "@m55OperationId": {
+    "description": "M5.5 LAN OperationId"
+  },
+  "m55Lookup": "Check receiving journal",
+  "@m55Lookup": {
+    "description": "M5.5 LAN Lookup"
+  },
+  "m55Unknown": "This host archive cannot establish the outcome. Reconcile the receipt and stock before posting.",
+  "@m55Unknown": {
+    "description": "M5.5 LAN Unknown"
+  },
+  "m55ReviewHelp": "Stock or product data changed. Review the current data and save the line again to use the new revision.",
+  "@m55ReviewHelp": {
+    "description": "M5.5 LAN stock snapshot review"
+  },
+  "m55HostActive": "Stop the LAN host before opening LAN Warehouse on this device.",
+  "@m55HostActive": {
+    "description": "M5.5 active host mode guard"
+  },
+  "m55DeviceRevoked": "Warehouse device revoked. Create a new invitation to pair again.",
+  "@m55DeviceRevoked": {
+    "description": "M5.5 confirmation after the Owner revokes the Warehouse device"
+  },
+  "m55HostNotificationTitle": "SkyBee LAN host",
+  "@m55HostNotificationTitle": {
+    "description": "M5.5 generic foreground host notification"
+  },
+  "m55HostNotificationText": "LAN hosting is active. Open SkyBee to manage the host.",
+  "@m55HostNotificationText": {
+    "description": "M5.5 generic foreground host notification"
+  },
+  "selectionTitle": "Filter",
+  "@selectionTitle": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionHelp": "Combine these choices with AND and the current search text.",
+  "@selectionHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionSupplier": "Supplier",
+  "@selectionSupplier": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionCategory": "Category",
+  "@selectionCategory": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionAll": "All",
+  "@selectionAll": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionChosen": "Saved selection",
+  "@selectionChosen": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMeasure": "Weight / volume",
+  "@selectionMeasure": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionWeight": "Weight",
+  "@selectionWeight": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionVolume": "Volume",
+  "@selectionVolume": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionUnit": "Attribute unit",
+  "@selectionUnit": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMinimum": "Minimum",
+  "@selectionMinimum": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMaximum": "Maximum",
+  "@selectionMaximum": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMinimumPrice": "Minimum price",
+  "@selectionMinimumPrice": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMaximumPrice": "Maximum price",
+  "@selectionMaximumPrice": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionPriceHelp": "The range uses the catalog retail selling price per piece. Final wholesale/promotional prices are calculated during checkout.",
+  "@selectionPriceHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionApply": "Apply",
+  "@selectionApply": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionReset": "Reset filter draft",
+  "@selectionReset": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionClear": "Clear all filters",
+  "@selectionClear": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionActive": "Filters active",
+  "@selectionActive": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionScanHelp": "Filters apply to catalog results. Exact scans and Favorites can still select products outside the filter.",
+  "@selectionScanHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionNoResults": "No matching products. Change or clear the filters, or check the search text.",
+  "@selectionNoResults": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionInvalid": "Enter a valid nonnegative number with the supported unit/currency precision.",
+  "@selectionInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionRangeInvalid": "The minimum must not exceed the maximum.",
+  "@selectionRangeInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionMasterUnavailable": "The selected supplier or category is no longer available. Choose again or clear that filter.",
+  "@selectionMasterUnavailable": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionCurrencyChanged": "The store currency changed. Reopen and save the price range.",
+  "@selectionCurrencyChanged": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionOptionsChanged": "The master list changed. Reload the choices.",
+  "@selectionOptionsChanged": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "selectionUnavailable": "Filtering requires an application and host update.",
+  "@selectionUnavailable": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTitle": "Appearance",
+  "@appearanceTitle": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTheme": "Theme",
+  "@appearanceTheme": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSystem": "Follow system",
+  "@appearanceSystem": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceScheduled": "By time schedule",
+  "@appearanceScheduled": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLightStart": "Light starts",
+  "@appearanceLightStart": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceDarkStart": "Dark starts",
+  "@appearanceDarkStart": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceZone": "Store time zone",
+  "@appearanceZone": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceTimeInvalid": "Light and dark start times must differ.",
+  "@appearanceTimeInvalid": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceFont": "Font size",
+  "@appearanceFont": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSmall": "Small",
+  "@appearanceSmall": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceMedium": "Medium",
+  "@appearanceMedium": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLarge": "Large",
+  "@appearanceLarge": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearancePreview": "Text preview: Rice 1 kg - IDR 20,000",
+  "@appearancePreview": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceLocalHelp": "Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.",
+  "@appearanceLocalHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "appearanceSaveFailed": "Appearance could not be saved. Try again.",
+  "@appearanceSaveFailed": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationScreenshots": "Allow screenshots for documentation",
+  "@documentationScreenshots": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationHelp": "Only for the debug .skybee exploration package. Ordinary pages can be captured; secret screens remain protected.",
+  "@documentationHelp": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationSamples": "Synthetic secret-screen samples",
+  "@documentationSamples": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationDemoOnly": "SYNTHETIC DEMO - no active PIN, recovery code or invitation.",
+  "@documentationDemoOnly": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "documentationDisabled": "Documentation options are available only in the debug exploration package.",
+  "@documentationDisabled": {
+    "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
+  },
+  "m56More": "More",
+  "m56Lan": "Warehouse LAN connection",
+  "m56RackInfo": "Shelf information",
+  "m56RackUnavailable": "No shelf recorded",
+  "m56Expanded": "Expand",
+  "m56Compact": "Compact",
+  "m56ScrollMore": "Scroll to see more",
+  "m56CashShortfall": "Payment shortfall",
+  "m56AllowDebt": "Record balance as debt",
+  "m56ChooseDebtMember": "Select an eligible member to record the balance as debt.",
+  "m56Split": "Split payment",
+  "m56ExternalMethod": "External payment method",
+  "m56CashTarget": "Numpad target: Cash",
+  "m56ExternalTarget": "Numpad target: External payment",
+  "m56ChooseTarget": "Select an amount to choose the numpad target.",
+  "m56CashOnly": "Cash",
+  "m56SaveSale": "Save sale",
+  "m56SaveNeedsAmount": "Enter the payment amount to continue.",
+  "m56SaveShortfall": "Complete the payment or choose to record the balance as debt.",
+  "m56Saleable": "Sellable stock",
+  "m56Physical": "Physical stock",
+  "m56Held": "Held / reserved",
+  "m56StockAndCost": "Cost & stock",
+  "m56StockActions": "Stock & other actions",
+  "m56HistoryActions": "History & labels",
+  "m56SizePackaging": "Size & packaging",
+  "m56FormPreference": "Product form layout",
+  "m56Detailed": "Detailed",
+  "m56Identity": "Store & identity",
+  "m56CheckoutSettings": "Cashier & payments",
+  "m56CatalogSettings": "Catalog, stock & features",
+  "m56DeviceSettings": "Devices, data & security",
+  "m56Danger": "Danger zone",
+  "m56Shortcuts": "Cashier shortcuts",
+  "m56PeriodTotals": "Period totals",
+  "m56CurrentBalances": "Current balances",
+  "m56ProfitCapital": "Profit & capital",
+  "m56OpeningCapital": "Opening capital",
+  "m56OpeningCapitalUnavailable": "Unavailable. Opening capital by group needs a definition and a historical source.",
+  "m56CurrentCategory": "Current catalog category",
+  "m56ReceiptSupplier": "Supplier from sold batches",
+  "m56UnattributedSupplier": "Supplier unrecorded",
+  "m56NoCategory": "No category",
+  "m56StockLow": "Low stock",
+  "m56ExpiryNearOrExpired": "Near expiry / expired",
+  "@m56More": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Lan": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56RackInfo": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56RackUnavailable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Expanded": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Compact": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ScrollMore": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashShortfall": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56AllowDebt": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ChooseDebtMember": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Split": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExternalMethod": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExternalTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ChooseTarget": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CashOnly": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveSale": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveNeedsAmount": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SaveShortfall": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Saleable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Physical": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Held": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockAndCost": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockActions": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56HistoryActions": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SizePackaging": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56FormPreference": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Detailed": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Identity": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CheckoutSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CatalogSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56DeviceSettings": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Danger": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Shortcuts": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56PeriodTotals": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CurrentBalances": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ProfitCapital": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56OpeningCapital": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56OpeningCapitalUnavailable": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56CurrentCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56UnattributedSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56NoCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56StockLow": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ExpiryNearOrExpired": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56ReportProducts": "Products",
+  "m56SearchCategory": "Search categories",
+  "m56SearchSupplier": "Search suppliers",
+  "m56Operations": "Operations",
+  "m56Owner": "Owner",
+  "@m56ReportProducts": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SearchCategory": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56SearchSupplier": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Operations": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56Owner": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56Optional": "Optional",
+  "m56ReceiptRequired": "Receipt required",
+  "m56ReceiptOptional": "Receipt optional",
+  "m56PrinterDisconnected": "Printer not connected",
+  "@m56Optional": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptRequired": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56ReceiptOptional": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "@m56PrinterDisconnected": {
+    "description": "Milestone 5.6 interface label."
+  },
+  "m56CashierHeading": "Cashier",
+  "m56EmptyBasket": "The cart is empty. Search for a product or choose a favorite.",
+  "m56BrowseFavorites": "Open favorites list",
+  "m56CatalogHeading": "Product catalog",
+  "m56Placement": "Identity & placement",
+  "m56AdditionalDetails": "Additional details",
+  "m56RequiredField": "Required",
+  "m56LocalWarehouse": "Local warehouse",
+  "@m56CashierHeading": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56EmptyBasket": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56BrowseFavorites": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56CatalogHeading": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56Placement": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56AdditionalDetails": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56RequiredField": {
+    "description": "M5.6 prototype layout label."
+  },
+  "@m56LocalWarehouse": {
+    "description": "M5.6 prototype layout label."
+  },
+  "m56ShelfTab": "Shelves",
+  "@m56ShelfTab": {
+    "description": "Shelves"
+  },
+  "m56PromoTab": "Promotions",
+  "@m56PromoTab": {
+    "description": "Promotions"
+  },
+  "m56RequireStock": "Require opening quantity",
+  "@m56RequireStock": {
+    "description": "Require opening quantity"
+  },
+  "m56RequireCost": "Require purchase cost",
+  "@m56RequireCost": {
+    "description": "Require purchase cost"
+  },
+  "m56ManageWarehouseHelp": "Manage products, stock, shelves, suppliers, and promotions.",
+  "@m56ManageWarehouseHelp": {
+    "description": "Manage products, stock, shelves, suppliers, and promotions."
+  },
+  "m56ManageMembersHelp": "View customers, visits, and history.",
+  "@m56ManageMembersHelp": {
+    "description": "View customers, visits, and history."
+  },
+  "m56ManageReportsHelp": "Review sales, profit, receivables, and inventory.",
+  "@m56ManageReportsHelp": {
+    "description": "Review sales, profit, receivables, and inventory."
+  },
+  "m56ManageSalesHelp": "Find sales, receipts, and correction options.",
+  "@m56ManageSalesHelp": {
+    "description": "Find sales, receipts, and correction options."
+  },
+  "m56ManageSessionsHelp": "Review cash drawer sessions and cash movements.",
+  "@m56ManageSessionsHelp": {
+    "description": "Review cash drawer sessions and cash movements."
+  },
+  "m56ManageSettingsHelp": "Configure the cashier, catalog, and store policies.",
+  "@m56ManageSettingsHelp": {
+    "description": "Configure the cashier, catalog, and store policies."
+  },
+  "m56ReportMethod": "Calculation rules & notes",
+  "@m56ReportMethod": {
+    "description": "Calculation rules & notes"
+  },
+  "m56ReportRecovery": "Recovery & data audit tools",
+  "@m56ReportRecovery": {
+    "description": "Recovery & data audit tools"
+  },
+  "m56ReportFilters": "Report filters & view",
+  "@m56ReportFilters": {
+    "description": "Report filters & view"
+  },
+  "m56MemberCatalog": "Member catalog",
+  "@m56MemberCatalog": {
+    "description": "Member catalog"
+  },
+  "m56SearchDebt": "Search name or phone number",
+  "@m56SearchDebt": {
+    "description": "Search name or phone number"
+  },
+  "m56ActiveDebt": "Total active receivables",
+  "@m56ActiveDebt": {
+    "description": "Total active receivables"
+  },
+  "m56CashDenomination": "Denomination",
+  "@m56CashDenomination": {
+    "description": "Denomination"
+  },
+  "m56CashCount": "Count",
+  "@m56CashCount": {
+    "description": "Number of visits or pieces"
+  },
+  "m56CashNonSaleIn": "Non-sales cash in",
+  "@m56CashNonSaleIn": {
+    "description": "Non-sales cash in"
+  },
+  "m56CustomerCount": "{count, plural, one {1 customer} other {{count} customers}}",
+  "@m56CustomerCount": {
+    "description": "Count of customers shown",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "m56VisitCount": "{count, plural, one {1 visit} other {{count} visits}}",
+  "@m56VisitCount": {
+    "description": "Number of visits or pieces",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "m55Direct": "Wi-Fi Direct",
+  "@m55Direct": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHost": "Start Wi-Fi Direct host",
+  "@m55DirectHost": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHostReady": "Wi-Fi Direct host ready. Connect Warehouse to access the shop.",
+  "@m55DirectHostReady": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectHelp": "Connect the devices in Android, then use the SkyBee invitation or your saved shop pairing.",
+  "@m55DirectHelp": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPreparing": "Preparing Wi-Fi Direct…",
+  "@m55DirectPreparing": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectDiscovering": "Searching for devices. Select the Cashier host.",
+  "@m55DirectDiscovering": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectApproval": "Waiting for Android connection approval…",
+  "@m55DirectApproval": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectUnsupported": "Wi-Fi Direct is unavailable on this device.",
+  "@m55DirectUnsupported": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectWifiOff": "Enable Wi-Fi in Android settings, then try again.",
+  "@m55DirectWifiOff": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPermission": "Allow Nearby devices or Location for your Android version. Check app permissions if the prompt does not appear.",
+  "@m55DirectPermission": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectLocation": "Enable Android Location services for Wi-Fi Direct discovery.",
+  "@m55DirectLocation": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectBusy": "Another Wi-Fi Direct connection is active or closing. Disconnect it and try again.",
+  "@m55DirectBusy": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectFailed": "Wi-Fi Direct connection failed. Try again.",
+  "@m55DirectFailed": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectTimeout": "Connection timed out. Check Wi-Fi and approval on both devices.",
+  "@m55DirectTimeout": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectWrongOwner": "The connected device is not the selected Wi-Fi Direct host.",
+  "@m55DirectWrongOwner": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectDisconnected": "Wi-Fi Direct disconnected. Reconnect to continue.",
+  "@m55DirectDisconnected": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectReconnect": "Reconnect Wi-Fi Direct",
+  "@m55DirectReconnect": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectReturnLan": "Return to router LAN",
+  "@m55DirectReturnLan": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectBack": "Back to connection options",
+  "@m55DirectBack": {
+    "description": "Android Wi-Fi Direct connection control or status"
+  },
+  "m55DirectPeerName": "Device name in Wi-Fi Direct discovery",
+  "@m55DirectPeerName": {
+    "description": "Android Wi-Fi Direct connection label"
+  },
+  "m55DirectNeedsInvitation": "Wi-Fi Direct group selected. Use the SkyBee invitation to access the shop.",
+  "@m55DirectNeedsInvitation": {
+    "description": "Android Wi-Fi Direct connection label"
+  },
+  "m56GithubDemoLoad": "Download demo data from GitHub",
+  "@m56GithubDemoLoad": {
+    "description": "Download the GitHub demo fixture"
+  },
+  "m56GithubDemoHelp": "Load 12 sample products and 6 sample sales into a separate test workspace. The demo Management PIN is 1111.",
+  "@m56GithubDemoHelp": {
+    "description": "Explain the separate GitHub demo"
+  },
+  "m56GithubDemoFailed": "The demo download failed or did not match. Check your connection and try again.",
+  "@m56GithubDemoFailed": {
+    "description": "Describe a GitHub demo download failure"
+  },
+  "m56BundledTransfer": "Use the backup included with this APK",
+  "@m56BundledTransfer": {
+    "description": "Select the encrypted transfer archive bundled in the standalone SkyBee APK"
+  },
+  "m56WebWorkspace": "SkyBee Kasir Web · Isolated test workspace",
+  "@m56WebWorkspace": {
+    "description": "SkyBee Kasir Web · Isolated test workspace"
+  },
+  "m56WebPinHelp": "A PIN restricts Management within the app. Cashier remains open unless you enable the optional cashier lock. Keep the recovery code separately.",
+  "@m56WebPinHelp": {
+    "description": "PIN help for the web workspace"
+  },
+  "m56WebBusy": "The workspace is open in another tab. Close that tab and retry.",
+  "@m56WebBusy": {
+    "description": "The workspace is open in another tab. Close that tab and retry."
+  },
+  "m56WebUnsupported": "Open over HTTPS or localhost in a browser that supports cross-tab storage locks.",
+  "@m56WebUnsupported": {
+    "description": "Open over HTTPS or localhost in a browser that supports cross-tab storage locks."
+  },
+  "m56WebStorageFailure": "Browser storage could not be opened. Check site permissions and free space, then retry.",
+  "@m56WebStorageFailure": {
+    "description": "Browser storage could not be opened. Check site permissions and free space, then retry."
+  },
+  "m56WebNativeOnly": "This feature is available in the Android edition.",
+  "@m56WebNativeOnly": {
+    "description": "This feature is available in the Android edition."
+  },
+  "m56WebPaper": "The receipt is available on screen. Store printers are available in the Android edition.",
+  "@m56WebPaper": {
+    "description": "The receipt is available on screen. Store printers are available in the Android edition."
+  },
+  "m56WebDownloadStarted": "Download started. Check the browser’s downloads.",
+  "@m56WebDownloadStarted": {
+    "description": "Download started. Check the browser’s downloads."
+  },
+  "m56WebCsv": "Download CSV report",
+  "@m56WebCsv": {
+    "description": "Download CSV report"
+  },
+  "m56WebBackupTitle": "Web workspace backup",
+  "@m56WebBackupTitle": {
+    "description": "Web workspace backup"
+  },
+  "m56WebBackupHelp": "This backup is for the browser test workspace. Use a separate passphrase.",
+  "@m56WebBackupHelp": {
+    "description": "This backup is for the browser test workspace. Use a separate passphrase."
+  },
+  "m56WebPassphrase": "Backup passphrase (at least 12 characters)",
+  "@m56WebPassphrase": {
+    "description": "Backup passphrase (at least 12 characters)"
+  },
+  "m56WebBackupFailed": "The backup could not be processed. Check the passphrase or file.",
+  "@m56WebBackupFailed": {
+    "description": "The backup could not be processed. Check the passphrase or file."
+  },
+  "m56WebBackupRestore": "Restore web backup",
+  "@m56WebBackupRestore": {
+    "description": "Restore web backup"
+  },
+  "m56WebBackupReplace": "Replace this test workspace with the backup? The backup PIN will apply after restore.",
+  "@m56WebBackupReplace": {
+    "description": "Replace this test workspace with the backup? The backup PIN will apply after restore."
+  },
+  "m57BackupLocalSummary": "Local backup",
+  "m57BackupDriveSummary": "Google Drive",
+  "m57BackupLocalEmpty": "No local backup yet",
+  "m57BackupSchema": "Schema",
+  "m57DriveConnected": "Connected",
+  "m57DriveNotConnected": "Not connected",
+  "m57BackupLastSuccessful": "Last successful backup",
+  "m57BackupScheduledFor": "Scheduled for",
+  "m57BackupLocalRestore": "Local Backup & Restore",
+  "m57BackupCreateNow": "Back up locally now",
+  "m57BackupRestoreFile": "Restore from file",
+  "m57BackupBattery": "Battery settings",
+  "m57BackupRecoveryTitle": "Backup Recovery Code",
+  "m57BackupRecoveryReady": "Set up",
+  "m57BackupRecoveryPending": "Setup needed",
+  "m57BackupMode": "Backup mode",
+  "m57BackupSafe": "Safe Backup",
+  "m57BackupSimple": "Simple Backup",
+  "m57BackupModesHelp": "Safe Backup uses a recovery code that works on another device. Save it once to create future backups. Simple Backup uses a protected key on this device. Your choice applies to new backups, including exported files and Google Drive copies.",
+  "m57SimpleConfirmTitle": "Switch to Simple Backup?",
+  "m57SimpleConfirmBody": "You do not need to save a recovery code. Your backup stays encrypted with a key stored on this phone. If the phone is lost or reset, or the app is removed, the backup may be impossible to restore even if the file is still in Google Drive. Choose Safe Backup if you want to restore on another phone using a recovery code.",
+  "m57KeepSafe": "Keep Safe Backup",
+  "m57ChooseSimple": "Switch to Simple Backup",
+  "m57SimpleKeyUnavailable": "The original installation key is unavailable. This Simple Backup cannot be restored.",
+  "m57SimpleRestoreHint": "This backup uses the key from the original installation. Select Validate archive to check whether it can be restored.",
+  "m57ScanQr": "Scan QR with camera",
+  "m57CurrencyInfo": "Currency information",
+  "m57ApplyDateRange": "Apply",
+  "m57TourManagement": "You can manage store access from Store Settings.",
+  "m57TourSettings": "Under Devices, Data & Security, open the highlighted setting to see how to divide duties.",
+  "m57TourRoles": "Read the options below. You can return to this setting at any time.",
+  "m57TourNext": "Continue tour",
+  "m57TourDismiss": "Skip tour",
+  "m57TourDone": "Done",
+  "m57RoleOne": "One person — the Owner uses Cashier and opens all of Management with the Owner PIN.",
+  "m57RoleTwo": "Two people — the Cashier uses the sales screen. The Owner uses the Owner PIN to open Management for stock, reports, and settings.",
+  "m57RoleThree": "Three people — the Cashier handles sales. The Warehouse worker uses the Warehouse PIN for stock work. The Owner still manages reports, settings, and access with the Owner PIN.",
+  "m57RoleChoice": "Warehouse and Owner are separate choices in the three-person model because their PINs and permissions differ. The Warehouse PIN cannot open Owner reports or settings.",
+  "m57SimpleArchiveRejected": "This Simple Backup cannot be opened with this installation’s key, or the file is damaged.",
+  "m57CashSessionOpen": "Session open"
 }

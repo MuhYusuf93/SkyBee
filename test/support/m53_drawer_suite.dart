@@ -1,3 +1,5 @@
+import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
@@ -95,6 +97,216 @@ void m53DrawerSuite(DatabaseFactory factory) {
     app.management.lock();
     return id;
   }
+
+  test(
+    'M57 exact cash replaces a previously valid change declaration',
+    () async {
+      final product = await stock();
+      final cart = CartProvider(app.cart);
+      await cart.open();
+      await cart.add(product);
+      final form = CheckoutProvider(
+        cart,
+        app.cart,
+        app.checkout,
+        drawer: service,
+      );
+      addTearDown(() {
+        form.dispose();
+        cart.dispose();
+      });
+      await form.loadDrawerContext();
+      await form.editCash(Money(95000, 'IDR', 0));
+      await form.setChangePieces(pieces({2000: 1}));
+      expect(form.changePieces?.total.amountMinor, 2000);
+      await form.editCash(Money(95000, 'IDR', 0));
+      expect(form.changePieces?.total.amountMinor, 2000);
+      await form.exact();
+      expect(form.tender?.amountMinor, 93000);
+      expect(form.changePieces, isNull);
+      expect(
+        (await app.cart.read(cart.snapshot!.id)).input.changePieces,
+        isNull,
+      );
+      final receipt = await form.submit();
+      expect(receipt?.cashTender?.change.amountMinor, 0);
+      expect(
+        await db.read((sql) => sql.query('sale_transactions')),
+        hasLength(1),
+      );
+      expect(await db.read((sql) => sql.query('cash_drawer_events')), isEmpty);
+      await db.read(CashDrawerValidation.validate);
+    },
+  );
+
+  test(
+    'M57 exact cash repairs reopened stale change and records received audit pieces',
+    () async {
+      final product = await stock();
+      await app.management.unlock('0001');
+      await app.management.reauthenticate('0001', 'security');
+      await service.configure(
+        CashDrawerMode.audit,
+        (await service.context()).policy.revision,
+      );
+      app.management.lock();
+      final session = await open(pieces({2000: 5}));
+      final cart = CartProvider(app.cart);
+      await cart.open();
+      await cart.add(product);
+      final snapshot = cart.snapshot!;
+      final tender = TenderDraft(currency)
+        ..replaceCounts({50000: 1, 20000: 2, 2000: 1, 1000: 1});
+      await app.cart.saveInput(
+        snapshot.id,
+        snapshot.revision,
+        CheckoutInput(
+          cash: true,
+          tender: tender.money,
+          tenderRaw: tender.raw,
+          tenderDetails: tender.snapshot,
+          drawerSessionId: session,
+          changePieces: pieces({2000: 1}),
+        ),
+      );
+      await cart.refresh();
+      final form = CheckoutProvider(
+        cart,
+        app.cart,
+        app.checkout,
+        drawer: service,
+        roundingService: app.cashRounding,
+      );
+      addTearDown(() {
+        form.dispose();
+        cart.dispose();
+      });
+      await form.loadAmounts();
+      expect(form.changePieces, isNull);
+      expect((await app.cart.read(snapshot.id)).input.changePieces, isNull);
+
+      // A new overpayment with the drawer active still requires real change.
+      await form.addDenomination(Money(2000, 'IDR', 0));
+      expect(form.paymentBlocker, 'm53CashChangeCounts');
+      expect(await form.submit(), isNull);
+      expect(form.error, 'm53CashCompositionMismatch');
+      expect(await db.read((sql) => sql.query('sale_transactions')), isEmpty);
+      await form.removeDenomination(2000);
+      expect(form.paymentBlocker, isNull);
+      expect((await form.submit())?.cashTender?.change.amountMinor, 0);
+      final event = (await db.read(
+        (sql) => sql.query('cash_drawer_events'),
+      )).single;
+      expect(event['cash_in_minor'], 93000);
+      expect(event['cash_out_minor'], 0);
+      await db.read(CashDrawerValidation.validate);
+    },
+  );
+
+  test(
+    'M57 cash rollover detaches a stale voluntary session and keeps exact tender',
+    () async {
+      final product = await stock();
+      final yesterday = await open(null);
+      final cart = CartProvider(app.cart);
+      await cart.open();
+      await cart.add(product);
+      final draftId = cart.snapshot!.id;
+      final form = CheckoutProvider(
+        cart,
+        app.cart,
+        app.checkout,
+        drawer: service,
+      );
+      addTearDown(() {
+        form.dispose();
+        cart.dispose();
+      });
+      await form.loadDrawerContext();
+      expect(form.drawerSessionId, yesterday);
+      await form.setReceivedPieces(
+        pieces({50000: 1, 20000: 2, 2000: 1, 1000: 1}),
+      );
+      await form.setChangePieces(pieces({}));
+      now = now.add(const Duration(days: 1));
+
+      // A checkout already open at midnight hits the commit-time safety check.
+      expect(await form.submit(), isNull);
+      expect(form.error, 'm53CashSessionChanged');
+      expect(await db.read((sql) => sql.query('sale_transactions')), isEmpty);
+
+      await form.loadDrawerContext();
+      expect(form.error, isNull);
+      expect(form.cashRecordingActive, isFalse);
+      expect(form.drawerSessionId, isNull);
+      expect(form.tender?.amountMinor, 93000);
+      expect(form.changePieces?.counts, isEmpty);
+      expect((await app.cart.read(draftId)).input.drawerSessionId, isNull);
+      expect((await service.context()).unclosedOlder, 1);
+      expect(app.management.isUnlocked, isFalse);
+      await form.exact();
+      expect((await form.submit())?.total.amountMinor, 93000);
+      expect(await db.read((sql) => sql.query('cash_drawer_events')), isEmpty);
+      expect(
+        await db.read((sql) => sql.query('cash_drawer_closures')),
+        isEmpty,
+      );
+      await db.read(CashDrawerValidation.validate);
+    },
+  );
+
+  test(
+    'M57 cash rollover opens a new audit session without the owner',
+    () async {
+      final product = await stock();
+      await app.management.unlock('0001');
+      await app.management.reauthenticate('0001', 'security');
+      await service.configure(
+        CashDrawerMode.audit,
+        (await service.context()).policy.revision,
+      );
+      app.management.lock();
+
+      final yesterday = await open(null);
+      final cart = CartProvider(app.cart);
+      await cart.open();
+      await cart.add(product);
+      final form = CheckoutProvider(
+        cart,
+        app.cart,
+        app.checkout,
+        drawer: service,
+      );
+      addTearDown(() {
+        form.dispose();
+        cart.dispose();
+      });
+      await form.loadDrawerContext();
+      final received = pieces({50000: 1, 20000: 2, 2000: 1, 1000: 1});
+      await form.setReceivedPieces(received);
+      now = now.add(const Duration(days: 1));
+      await form.loadDrawerContext();
+      expect(form.cashRecordingActive, isTrue);
+      expect(form.needsSessionReview, isTrue);
+      expect(form.paymentBlocker, 'm53CashSessionRequired');
+
+      final today = await open(pieces({}), pending: true);
+      expect(app.management.isUnlocked, isFalse);
+      await form.reviewSession();
+      expect(form.drawerSessionId, today);
+      expect(form.paymentBlocker, isNull);
+      expect((await form.submit())?.total.amountMinor, 93000);
+      final events = await db.read((sql) => sql.query('cash_drawer_events'));
+      expect(events.single['session_id'], today.value);
+      expect(today, isNot(yesterday));
+      expect((await service.context()).unclosedOlder, 1);
+      expect(
+        await db.read((sql) => sql.query('cash_drawer_closures')),
+        isEmpty,
+      );
+      await db.read(CashDrawerValidation.validate);
+    },
+  );
 
   test(
     'M54 voluntary session records physical cash without changing Off; retries do not advance lifecycle twice',

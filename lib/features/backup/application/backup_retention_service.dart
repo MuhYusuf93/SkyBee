@@ -1,3 +1,4 @@
+import '../domain/backup_mode.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -155,7 +156,9 @@ final class BackupRetentionService {
         created.millisecondsSinceEpoch == proof.createdAt;
     return proof.describe(
       contentMatches: matches,
-      accessibleKeyFingerprint: await keyFingerprint(),
+      accessibleKeyFingerprint: await _availableFingerprint(
+        proof.keyFingerprint,
+      ),
     );
   }
 
@@ -181,15 +184,24 @@ final class BackupRetentionService {
     );
   }
 
-  Future<String?> keyFingerprint() async {
+  Future<String?> keyFingerprint() => _fingerprint(BackupMode.safe);
+
+  Future<String?> _fingerprint(BackupMode mode) async {
     try {
-      final code = await platform.key('backup-master-v1', allowCreate: false);
+      final code = await platform.key(mode.keyName, allowCreate: false);
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) return null;
       return RetentionMetadataStore.fingerprint(code);
     } on PlatformException catch (e) {
       if (e.code != 'key_missing') rethrow;
       return null;
     }
+  }
+
+  Future<String?> _availableFingerprint(String expected) async {
+    for (final mode in BackupMode.values) {
+      if (await _fingerprint(mode) == expected) return expected;
+    }
+    return null;
   }
 
   Future<RetentionScope> localScope() async {
@@ -251,12 +263,14 @@ final class BackupRetentionService {
     RetentionScope scope,
     Iterable<String> ids,
   ) async {
-    final key = await keyFingerprint(),
-        result = <String, RetentionProtection>{};
+    final keys = {
+      for (final mode in BackupMode.values) await _fingerprint(mode),
+    };
+    final result = <String, RetentionProtection>{};
     for (final id in ids) {
       final proof = await metadata.proof(scope, id);
       result[id] = RetentionProtection(
-        known: proof != null && proof.keyFingerprint == key,
+        known: proof != null && keys.contains(proof.keyFingerprint),
         pinned: proof?.pinned ?? false,
         safety: proof?.safety ?? false,
         candidate: proof?.candidates.isNotEmpty ?? false,
@@ -390,7 +404,9 @@ final class BackupRetentionService {
         await DurablePromotion.digest(archive) == proof.sha256;
     return proof.describe(
       contentMatches: matches,
-      accessibleKeyFingerprint: await keyFingerprint(),
+      accessibleKeyFingerprint: await _availableFingerprint(
+        proof.keyFingerprint,
+      ),
       activeSource: activeSource,
     );
   }

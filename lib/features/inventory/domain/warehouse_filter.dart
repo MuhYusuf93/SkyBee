@@ -1,6 +1,13 @@
 import '../../../core/domain/value_types.dart';
 
-enum WarehouseStockFilter { all, expired, empty }
+enum WarehouseStockFilter {
+  all,
+  expired,
+  empty,
+  low,
+  approachingExpiry,
+  untracked,
+}
 
 enum WarehouseSort { stockPriority, name, modified, popularity }
 

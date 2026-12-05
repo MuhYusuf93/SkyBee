@@ -165,7 +165,7 @@ class _TrackingState extends State<StockTrackingScreen> {
                   '${tr(context, 'currentPhysicalQuantity')}: ${widget.product.quantity}',
                 ),
                 Text(
-                  '${tr(context, 'm4InventoryValue')}: ${moneyCostLabel(context, widget.product.valueMicros, currency: CurrencyPolicy.forCode(widget.product.row['currency_code'] as String))}',
+                  '${tr(context, 'm4InventoryValue')}: ${operationalMoneyCostLabel(context, widget.product.valueMicros, currency: CurrencyPolicy.forCode(widget.product.row['currency_code'] as String))}',
                 ),
                 Text(tr(context, 'm53TrackingExpiryPreserved')),
               ],

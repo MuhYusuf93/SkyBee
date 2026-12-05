@@ -343,6 +343,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
   /// uses the updated draft revision only after the previous write completes.
   void queueScan(String text) {
     if (text.trim().isEmpty ||
+        text != code.text ||
         doc?.status != 'draft' ||
         !inputScope.canReceive ||
         (busy && pendingScans == 0)) {
@@ -353,7 +354,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
       return;
     }
     final guard = inputScope.capture();
-    if (code.text == text) code.clear();
+    code.clear();
     setState(() => pendingScans++);
     _scanTail = _scanTail.then((_) async {
       if (!mounted) return;
@@ -703,22 +704,36 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                 if (doc?.status == 'draft') ...[
                   if (billingCosts)
                     Text(tr(context, 'm53SupplierBillingCostsHelp')),
-                  RelationField(
-                    key: ValueKey(doc!.supplierId),
-                    kind: MasterKind.supplier,
-                    value: supplier,
-                    enabled: !working,
-                    onChanged: (s) => run(
-                      () => context
-                          .read<AppServices>()
-                          .inventory
-                          .setReceiptDraftSupplier(
-                            widget.id,
-                            doc!.revision,
-                            s?.id,
-                          ),
+                  if (doc!.supplierLocked)
+                    InputDecorator(
+                      key: const ValueKey('receipt-draft-locked-supplier'),
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'suppliers'),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: Tooltip(
+                          message: tr(context, 'm56ReceiptSupplierLocked'),
+                          child: const Icon(Icons.lock_outline),
+                        ),
+                      ),
+                      child: Text(supplier!.name),
+                    )
+                  else
+                    RelationField(
+                      key: ValueKey(doc!.supplierId),
+                      kind: MasterKind.supplier,
+                      value: supplier,
+                      enabled: !working,
+                      onChanged: (s) => run(
+                        () => context
+                            .read<AppServices>()
+                            .inventory
+                            .setReceiptDraftSupplier(
+                              widget.id,
+                              doc!.revision,
+                              s?.id,
+                            ),
+                      ),
                     ),
-                  ),
                   ManagedTextField(
                     key: const ValueKey('receipt-draft-code'),
                     controller: code,
@@ -784,7 +799,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                       title: Text(line.name),
                       subtitle: Text(
                         '${line.input.count} ${line.input.unit.name == "base" ? tr(context, "m31BaseUnit") : tr(context, "m31PackUnit")} → ${line.input.quantityBase}\n'
-                        '${line.totalMicros == null ? tr(context, "m53CostIncomplete") : moneyCostLabel(context, line.totalMicros, currency: doc!.currency)}${line.expiry == null ? '' : ' · ${line.expiry!.iso}'}',
+                        '${line.totalMicros == null ? tr(context, "m53CostIncomplete") : operationalMoneyCostLabel(context, line.totalMicros, currency: doc!.currency)}${line.expiry == null ? '' : ' · ${line.expiry!.iso}'}',
                       ),
                       onTap: working || doc?.status != 'draft'
                           ? null
@@ -811,7 +826,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                   ),
                 if (doc != null)
                   Text(
-                    '${tr(context, "total")}: ${doc!.totalMicros == null ? tr(context, "m53CostIncomplete") : moneyCodec(context, currency: doc!.currency).formatSignedCost(doc!.totalMicros!)}',
+                    '${tr(context, "total")}: ${doc!.totalMicros == null ? tr(context, "m53CostIncomplete") : moneyCodec(context, currency: doc!.currency).formatSignedCost(doc!.totalMicros!, operational: true)}',
                   ),
                 if (doc?.status == 'draft') ...[
                   OutlinedButton(

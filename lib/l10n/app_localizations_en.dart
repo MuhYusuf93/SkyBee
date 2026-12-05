@@ -3104,7 +3104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53CashPendingHelp =>
-      'A new date does not close or delete an older session. Review the new opening balance independently; an older balance is not copied automatically.';
+      'You can open today’s session while an earlier session is still open. Review the opening balance because the previous balance is not copied.';
 
   @override
   String get m53CashAcceptPending =>
@@ -3291,6 +3291,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m53ReceiptDraftChanged =>
       'The draft changed or is closed. Reload and review before continuing.';
+
+  @override
+  String get m56ReceiptSupplierLocked =>
+      'The supplier for this draft cannot be changed.';
 
   @override
   String get m53ReceiptDraftLimit =>
@@ -5967,4 +5971,860 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m54DrivePlayServicesMissing =>
       'Google Play services is missing or disabled. Local backups remain available.';
+
+  @override
+  String get m55Host => 'LAN host';
+
+  @override
+  String get m55HostHelp =>
+      'Choose the local Wi-Fi address. Checkout stays on this device. After the app exits or the phone restarts, enable the host here again.';
+
+  @override
+  String get m55Warehouse => 'LAN Warehouse';
+
+  @override
+  String get m55WarehouseHelp =>
+      'Drafts are saved on this device. The host posts receipts without supplier or payment. Use the host for checkout, returns, quarantine, adjustments, suppliers and payments.';
+
+  @override
+  String get m55Address => 'Local IPv4 address';
+
+  @override
+  String get m55PrivateAddress =>
+      'Use a private IPv4 address on the store network.';
+
+  @override
+  String get m55Enable => 'Enable host';
+
+  @override
+  String get m55Stop => 'Stop host';
+
+  @override
+  String get m55Refresh => 'Refresh';
+
+  @override
+  String get m55Invite => 'Warehouse invitation';
+
+  @override
+  String get m55InviteHelp =>
+      'Scan with the Warehouse device on the same network. The invitation lasts two minutes and admits one device.';
+
+  @override
+  String get m55Scan => 'Scan host invitation';
+
+  @override
+  String get m55Pair => 'Pair device';
+
+  @override
+  String get m55Revoke => 'Revoke Warehouse device';
+
+  @override
+  String get m55SlotOccupied =>
+      'A Warehouse device is already paired. Check its pending operations before revoking it.';
+
+  @override
+  String get m55Access =>
+      'Warehouse access is unavailable. Check pairing, Warehouse PIN and task policy on the host.';
+
+  @override
+  String get m55GenerationChanged =>
+      'The host authority changed. Ask the Owner to check operations before pairing again.';
+
+  @override
+  String get m55Unavailable =>
+      'The host is unavailable or the operation outcome is uncertain.';
+
+  @override
+  String get m55Online => 'Connected';
+
+  @override
+  String get m55Offline => 'Disconnected · data may be stale';
+
+  @override
+  String get m55Updated => 'Last refreshed';
+
+  @override
+  String get m55FreeStock => 'Free stock';
+
+  @override
+  String get m55Next => 'Next page';
+
+  @override
+  String get m55Quantity => 'Receiving quantity';
+
+  @override
+  String get m55Cost =>
+      'Cost per input unit (leave blank if the host allows it)';
+
+  @override
+  String get m55ConfirmFree => 'Confirm free goods';
+
+  @override
+  String get m55SaveDraft => 'Save draft';
+
+  @override
+  String get m55RemoveLine => 'Remove draft line';
+
+  @override
+  String get m55Checking =>
+      'Checking transaction status. Retry the same operation.';
+
+  @override
+  String get m55Retry => 'Check status or retry';
+
+  @override
+  String get m55PayloadChanged =>
+      'The operation payload changed. Ask the Owner to check its status.';
+
+  @override
+  String get m55Forget => 'Remove pairing and draft';
+
+  @override
+  String get m55ForgetHelp =>
+      'This device’s pairing and draft will be removed. The Owner can revoke access on the host.';
+
+  @override
+  String get m55ReconcileHelp =>
+      'Continue after the Owner has checked the operation ID and resolved its outcome. The local draft and pending ID will be removed.';
+
+  @override
+  String get m55OperationId => 'LAN receiving operation ID';
+
+  @override
+  String get m55Lookup => 'Check receiving journal';
+
+  @override
+  String get m55Unknown =>
+      'This host archive cannot establish the outcome. Reconcile the receipt and stock before posting.';
+
+  @override
+  String get m55ReviewHelp =>
+      'Stock or product data changed. Review the current data and save the line again to use the new revision.';
+
+  @override
+  String get m55HostActive =>
+      'Stop the LAN host before opening LAN Warehouse on this device.';
+
+  @override
+  String get m55DeviceRevoked =>
+      'Warehouse device revoked. Create a new invitation to pair again.';
+
+  @override
+  String get m55HostNotificationTitle => 'SkyBee LAN host';
+
+  @override
+  String get m55HostNotificationText =>
+      'LAN hosting is active. Open SkyBee to manage the host.';
+
+  @override
+  String get selectionTitle => 'Filter';
+
+  @override
+  String get selectionHelp =>
+      'Combine these choices with AND and the current search text.';
+
+  @override
+  String get selectionSupplier => 'Supplier';
+
+  @override
+  String get selectionCategory => 'Category';
+
+  @override
+  String get selectionAll => 'All';
+
+  @override
+  String get selectionChosen => 'Saved selection';
+
+  @override
+  String get selectionMeasure => 'Weight / volume';
+
+  @override
+  String get selectionWeight => 'Weight';
+
+  @override
+  String get selectionVolume => 'Volume';
+
+  @override
+  String get selectionUnit => 'Attribute unit';
+
+  @override
+  String get selectionMinimum => 'Minimum';
+
+  @override
+  String get selectionMaximum => 'Maximum';
+
+  @override
+  String get selectionMinimumPrice => 'Minimum price';
+
+  @override
+  String get selectionMaximumPrice => 'Maximum price';
+
+  @override
+  String get selectionPriceHelp =>
+      'The range uses the catalog retail selling price per piece. Final wholesale/promotional prices are calculated during checkout.';
+
+  @override
+  String get selectionApply => 'Apply';
+
+  @override
+  String get selectionReset => 'Reset filter draft';
+
+  @override
+  String get selectionClear => 'Clear all filters';
+
+  @override
+  String get selectionActive => 'Filters active';
+
+  @override
+  String get selectionScanHelp =>
+      'Filters apply to catalog results. Exact scans and Favorites can still select products outside the filter.';
+
+  @override
+  String get selectionNoResults =>
+      'No matching products. Change or clear the filters, or check the search text.';
+
+  @override
+  String get selectionInvalid =>
+      'Enter a valid nonnegative number with the supported unit/currency precision.';
+
+  @override
+  String get selectionRangeInvalid =>
+      'The minimum must not exceed the maximum.';
+
+  @override
+  String get selectionMasterUnavailable =>
+      'The selected supplier or category is no longer available. Choose again or clear that filter.';
+
+  @override
+  String get selectionCurrencyChanged =>
+      'The store currency changed. Reopen and save the price range.';
+
+  @override
+  String get selectionOptionsChanged =>
+      'The master list changed. Reload the choices.';
+
+  @override
+  String get selectionUnavailable =>
+      'Filtering requires an application and host update.';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceTheme => 'Theme';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get appearanceSystem => 'Follow system';
+
+  @override
+  String get appearanceScheduled => 'By time schedule';
+
+  @override
+  String get appearanceLightStart => 'Light starts';
+
+  @override
+  String get appearanceDarkStart => 'Dark starts';
+
+  @override
+  String get appearanceZone => 'Store time zone';
+
+  @override
+  String get appearanceTimeInvalid => 'Light and dark start times must differ.';
+
+  @override
+  String get appearanceFont => 'Font size';
+
+  @override
+  String get appearanceSmall => 'Small';
+
+  @override
+  String get appearanceMedium => 'Medium';
+
+  @override
+  String get appearanceLarge => 'Large';
+
+  @override
+  String get appearancePreview => 'Text preview: Rice 1 kg - IDR 20,000';
+
+  @override
+  String get appearanceLocalHelp =>
+      'Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Appearance could not be saved. Try again.';
+
+  @override
+  String get documentationScreenshots => 'Allow screenshots for documentation';
+
+  @override
+  String get documentationHelp =>
+      'Only for the debug .skybee exploration package. Ordinary pages can be captured; secret screens remain protected.';
+
+  @override
+  String get documentationSamples => 'Synthetic secret-screen samples';
+
+  @override
+  String get documentationDemoOnly =>
+      'SYNTHETIC DEMO - no active PIN, recovery code or invitation.';
+
+  @override
+  String get documentationDisabled =>
+      'Documentation options are available only in the debug exploration package.';
+
+  @override
+  String get m56More => 'More';
+
+  @override
+  String get m56Lan => 'Warehouse LAN connection';
+
+  @override
+  String get m56RackInfo => 'Shelf information';
+
+  @override
+  String get m56RackUnavailable => 'No shelf recorded';
+
+  @override
+  String get m56Expanded => 'Expand';
+
+  @override
+  String get m56Compact => 'Compact';
+
+  @override
+  String get m56ScrollMore => 'Scroll to see more';
+
+  @override
+  String get m56CashShortfall => 'Payment shortfall';
+
+  @override
+  String get m56AllowDebt => 'Record balance as debt';
+
+  @override
+  String get m56ChooseDebtMember =>
+      'Select an eligible member to record the balance as debt.';
+
+  @override
+  String get m56Split => 'Split payment';
+
+  @override
+  String get m56ExternalMethod => 'External payment method';
+
+  @override
+  String get m56CashTarget => 'Numpad target: Cash';
+
+  @override
+  String get m56ExternalTarget => 'Numpad target: External payment';
+
+  @override
+  String get m56ChooseTarget => 'Select an amount to choose the numpad target.';
+
+  @override
+  String get m56CashOnly => 'Cash';
+
+  @override
+  String get m56SaveSale => 'Save sale';
+
+  @override
+  String get m56SaveNeedsAmount => 'Enter the payment amount to continue.';
+
+  @override
+  String get m56SaveShortfall =>
+      'Complete the payment or choose to record the balance as debt.';
+
+  @override
+  String get m56Saleable => 'Sellable stock';
+
+  @override
+  String get m56Physical => 'Physical stock';
+
+  @override
+  String get m56Held => 'Held / reserved';
+
+  @override
+  String get m56StockAndCost => 'Cost & stock';
+
+  @override
+  String get m56StockActions => 'Stock & other actions';
+
+  @override
+  String get m56HistoryActions => 'History & labels';
+
+  @override
+  String get m56SizePackaging => 'Size & packaging';
+
+  @override
+  String get m56FormPreference => 'Product form layout';
+
+  @override
+  String get m56Detailed => 'Detailed';
+
+  @override
+  String get m56Identity => 'Store & identity';
+
+  @override
+  String get m56CheckoutSettings => 'Cashier & payments';
+
+  @override
+  String get m56CatalogSettings => 'Catalog, stock & features';
+
+  @override
+  String get m56DeviceSettings => 'Devices, data & security';
+
+  @override
+  String get m56Danger => 'Danger zone';
+
+  @override
+  String get m56Shortcuts => 'Cashier shortcuts';
+
+  @override
+  String get m56PeriodTotals => 'Period totals';
+
+  @override
+  String get m56CurrentBalances => 'Current balances';
+
+  @override
+  String get m56ProfitCapital => 'Profit & capital';
+
+  @override
+  String get m56OpeningCapital => 'Opening capital';
+
+  @override
+  String get m56OpeningCapitalUnavailable =>
+      'Unavailable. Opening capital by group needs a definition and a historical source.';
+
+  @override
+  String get m56CurrentCategory => 'Current catalog category';
+
+  @override
+  String get m56ReceiptSupplier => 'Supplier from sold batches';
+
+  @override
+  String get m56UnattributedSupplier => 'Supplier unrecorded';
+
+  @override
+  String get m56NoCategory => 'No category';
+
+  @override
+  String get m56StockLow => 'Low stock';
+
+  @override
+  String get m56ExpiryNearOrExpired => 'Near expiry / expired';
+
+  @override
+  String get m56ReportProducts => 'Products';
+
+  @override
+  String get m56SearchCategory => 'Search categories';
+
+  @override
+  String get m56SearchSupplier => 'Search suppliers';
+
+  @override
+  String get m56Operations => 'Operations';
+
+  @override
+  String get m56Owner => 'Owner';
+
+  @override
+  String get m56Optional => 'Optional';
+
+  @override
+  String get m56ReceiptRequired => 'Receipt required';
+
+  @override
+  String get m56ReceiptOptional => 'Receipt optional';
+
+  @override
+  String get m56PrinterDisconnected => 'Printer not connected';
+
+  @override
+  String get m56CashierHeading => 'Cashier';
+
+  @override
+  String get m56EmptyBasket =>
+      'The cart is empty. Search for a product or choose a favorite.';
+
+  @override
+  String get m56BrowseFavorites => 'Open favorites list';
+
+  @override
+  String get m56CatalogHeading => 'Product catalog';
+
+  @override
+  String get m56Placement => 'Identity & placement';
+
+  @override
+  String get m56AdditionalDetails => 'Additional details';
+
+  @override
+  String get m56RequiredField => 'Required';
+
+  @override
+  String get m56LocalWarehouse => 'Local warehouse';
+
+  @override
+  String get m56ShelfTab => 'Shelves';
+
+  @override
+  String get m56PromoTab => 'Promotions';
+
+  @override
+  String get m56RequireStock => 'Require opening quantity';
+
+  @override
+  String get m56RequireCost => 'Require purchase cost';
+
+  @override
+  String get m56ManageWarehouseHelp =>
+      'Manage products, stock, shelves, suppliers, and promotions.';
+
+  @override
+  String get m56ManageMembersHelp => 'View customers, visits, and history.';
+
+  @override
+  String get m56ManageReportsHelp =>
+      'Review sales, profit, receivables, and inventory.';
+
+  @override
+  String get m56ManageSalesHelp =>
+      'Find sales, receipts, and correction options.';
+
+  @override
+  String get m56ManageSessionsHelp =>
+      'Review cash drawer sessions and cash movements.';
+
+  @override
+  String get m56ManageSettingsHelp =>
+      'Configure the cashier, catalog, and store policies.';
+
+  @override
+  String get m56ReportMethod => 'Calculation rules & notes';
+
+  @override
+  String get m56ReportRecovery => 'Recovery & data audit tools';
+
+  @override
+  String get m56ReportFilters => 'Report filters & view';
+
+  @override
+  String get m56MemberCatalog => 'Member catalog';
+
+  @override
+  String get m56SearchDebt => 'Search name or phone number';
+
+  @override
+  String get m56ActiveDebt => 'Total active receivables';
+
+  @override
+  String get m56CashDenomination => 'Denomination';
+
+  @override
+  String get m56CashCount => 'Count';
+
+  @override
+  String get m56CashNonSaleIn => 'Non-sales cash in';
+
+  @override
+  String m56CustomerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String m56VisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get m55Direct => 'Wi-Fi Direct';
+
+  @override
+  String get m55DirectHost => 'Start Wi-Fi Direct host';
+
+  @override
+  String get m55DirectHostReady =>
+      'Wi-Fi Direct host ready. Connect Warehouse to access the shop.';
+
+  @override
+  String get m55DirectHelp =>
+      'Connect the devices in Android, then use the SkyBee invitation or your saved shop pairing.';
+
+  @override
+  String get m55DirectPreparing => 'Preparing Wi-Fi Direct…';
+
+  @override
+  String get m55DirectDiscovering =>
+      'Searching for devices. Select the Cashier host.';
+
+  @override
+  String get m55DirectApproval => 'Waiting for Android connection approval…';
+
+  @override
+  String get m55DirectUnsupported =>
+      'Wi-Fi Direct is unavailable on this device.';
+
+  @override
+  String get m55DirectWifiOff =>
+      'Enable Wi-Fi in Android settings, then try again.';
+
+  @override
+  String get m55DirectPermission =>
+      'Allow Nearby devices or Location for your Android version. Check app permissions if the prompt does not appear.';
+
+  @override
+  String get m55DirectLocation =>
+      'Enable Android Location services for Wi-Fi Direct discovery.';
+
+  @override
+  String get m55DirectBusy =>
+      'Another Wi-Fi Direct connection is active or closing. Disconnect it and try again.';
+
+  @override
+  String get m55DirectFailed => 'Wi-Fi Direct connection failed. Try again.';
+
+  @override
+  String get m55DirectTimeout =>
+      'Connection timed out. Check Wi-Fi and approval on both devices.';
+
+  @override
+  String get m55DirectWrongOwner =>
+      'The connected device is not the selected Wi-Fi Direct host.';
+
+  @override
+  String get m55DirectDisconnected =>
+      'Wi-Fi Direct disconnected. Reconnect to continue.';
+
+  @override
+  String get m55DirectReconnect => 'Reconnect Wi-Fi Direct';
+
+  @override
+  String get m55DirectReturnLan => 'Return to router LAN';
+
+  @override
+  String get m55DirectBack => 'Back to connection options';
+
+  @override
+  String get m55DirectPeerName => 'Device name in Wi-Fi Direct discovery';
+
+  @override
+  String get m55DirectNeedsInvitation =>
+      'Wi-Fi Direct group selected. Use the SkyBee invitation to access the shop.';
+
+  @override
+  String get m56GithubDemoLoad => 'Download demo data from GitHub';
+
+  @override
+  String get m56GithubDemoHelp =>
+      'Load 12 sample products and 6 sample sales into a separate test workspace. The demo Management PIN is 1111.';
+
+  @override
+  String get m56GithubDemoFailed =>
+      'The demo download failed or did not match. Check your connection and try again.';
+
+  @override
+  String get m56BundledTransfer => 'Use the backup included with this APK';
+
+  @override
+  String get m56WebWorkspace => 'SkyBee Kasir Web · Isolated test workspace';
+
+  @override
+  String get m56WebPinHelp =>
+      'A PIN restricts Management within the app. Cashier remains open unless you enable the optional cashier lock. Keep the recovery code separately.';
+
+  @override
+  String get m56WebBusy =>
+      'The workspace is open in another tab. Close that tab and retry.';
+
+  @override
+  String get m56WebUnsupported =>
+      'Open over HTTPS or localhost in a browser that supports cross-tab storage locks.';
+
+  @override
+  String get m56WebStorageFailure =>
+      'Browser storage could not be opened. Check site permissions and free space, then retry.';
+
+  @override
+  String get m56WebNativeOnly =>
+      'This feature is available in the Android edition.';
+
+  @override
+  String get m56WebPaper =>
+      'The receipt is available on screen. Store printers are available in the Android edition.';
+
+  @override
+  String get m56WebDownloadStarted =>
+      'Download started. Check the browser’s downloads.';
+
+  @override
+  String get m56WebCsv => 'Download CSV report';
+
+  @override
+  String get m56WebBackupTitle => 'Web workspace backup';
+
+  @override
+  String get m56WebBackupHelp =>
+      'This backup is for the browser test workspace. Use a separate passphrase.';
+
+  @override
+  String get m56WebPassphrase => 'Backup passphrase (at least 12 characters)';
+
+  @override
+  String get m56WebBackupFailed =>
+      'The backup could not be processed. Check the passphrase or file.';
+
+  @override
+  String get m56WebBackupRestore => 'Restore web backup';
+
+  @override
+  String get m56WebBackupReplace =>
+      'Replace this test workspace with the backup? The backup PIN will apply after restore.';
+
+  @override
+  String get m57BackupLocalSummary => 'Local backup';
+
+  @override
+  String get m57BackupDriveSummary => 'Google Drive';
+
+  @override
+  String get m57BackupLocalEmpty => 'No local backup yet';
+
+  @override
+  String get m57BackupSchema => 'Schema';
+
+  @override
+  String get m57DriveConnected => 'Connected';
+
+  @override
+  String get m57DriveNotConnected => 'Not connected';
+
+  @override
+  String get m57BackupLastSuccessful => 'Last successful backup';
+
+  @override
+  String get m57BackupScheduledFor => 'Scheduled for';
+
+  @override
+  String get m57BackupLocalRestore => 'Local Backup & Restore';
+
+  @override
+  String get m57BackupCreateNow => 'Back up locally now';
+
+  @override
+  String get m57BackupRestoreFile => 'Restore from file';
+
+  @override
+  String get m57BackupBattery => 'Battery settings';
+
+  @override
+  String get m57BackupRecoveryTitle => 'Backup Recovery Code';
+
+  @override
+  String get m57BackupRecoveryReady => 'Set up';
+
+  @override
+  String get m57BackupRecoveryPending => 'Setup needed';
+
+  @override
+  String get m57BackupMode => 'Backup mode';
+
+  @override
+  String get m57BackupSafe => 'Safe Backup';
+
+  @override
+  String get m57BackupSimple => 'Simple Backup';
+
+  @override
+  String get m57BackupModesHelp =>
+      'Safe Backup uses a recovery code that works on another device. Save it once to create future backups. Simple Backup uses a protected key on this device. Your choice applies to new backups, including exported files and Google Drive copies.';
+
+  @override
+  String get m57SimpleConfirmTitle => 'Switch to Simple Backup?';
+
+  @override
+  String get m57SimpleConfirmBody =>
+      'You do not need to save a recovery code. Your backup stays encrypted with a key stored on this phone. If the phone is lost or reset, or the app is removed, the backup may be impossible to restore even if the file is still in Google Drive. Choose Safe Backup if you want to restore on another phone using a recovery code.';
+
+  @override
+  String get m57KeepSafe => 'Keep Safe Backup';
+
+  @override
+  String get m57ChooseSimple => 'Switch to Simple Backup';
+
+  @override
+  String get m57SimpleKeyUnavailable =>
+      'The original installation key is unavailable. This Simple Backup cannot be restored.';
+
+  @override
+  String get m57SimpleRestoreHint =>
+      'This backup uses the key from the original installation. Select Validate archive to check whether it can be restored.';
+
+  @override
+  String get m57ScanQr => 'Scan QR with camera';
+
+  @override
+  String get m57CurrencyInfo => 'Currency information';
+
+  @override
+  String get m57ApplyDateRange => 'Apply';
+
+  @override
+  String get m57TourManagement =>
+      'You can manage store access from Store Settings.';
+
+  @override
+  String get m57TourSettings =>
+      'Under Devices, Data & Security, open the highlighted setting to see how to divide duties.';
+
+  @override
+  String get m57TourRoles =>
+      'Read the options below. You can return to this setting at any time.';
+
+  @override
+  String get m57TourNext => 'Continue tour';
+
+  @override
+  String get m57TourDismiss => 'Skip tour';
+
+  @override
+  String get m57TourDone => 'Done';
+
+  @override
+  String get m57RoleOne =>
+      'One person — the Owner uses Cashier and opens all of Management with the Owner PIN.';
+
+  @override
+  String get m57RoleTwo =>
+      'Two people — the Cashier uses the sales screen. The Owner uses the Owner PIN to open Management for stock, reports, and settings.';
+
+  @override
+  String get m57RoleThree =>
+      'Three people — the Cashier handles sales. The Warehouse worker uses the Warehouse PIN for stock work. The Owner still manages reports, settings, and access with the Owner PIN.';
+
+  @override
+  String get m57RoleChoice =>
+      'Warehouse and Owner are separate choices in the three-person model because their PINs and permissions differ. The Warehouse PIN cannot open Owner reports or settings.';
+
+  @override
+  String get m57SimpleArchiveRejected =>
+      'This Simple Backup cannot be opened with this installation’s key, or the file is damaged.';
+
+  @override
+  String get m57CashSessionOpen => 'Session open';
 }

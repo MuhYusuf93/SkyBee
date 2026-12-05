@@ -33,13 +33,17 @@ class ProtectedDialog extends StatelessWidget {
   final ManagementCapability capability;
   @override
   Widget build(BuildContext context) =>
-      Selector<ManagementSessionProvider, bool>(
-        selector: (_, state) =>
-            state.unlocked &&
-            (capability.permitsWarehouse ||
-                state.service.role == ManagementRole.owner),
-        builder: (context, unlocked, _) => unlocked
+      Selector<ManagementSessionProvider, (bool, bool)>(
+        selector: (_, state) => (
+          state.unlocked &&
+              (capability.permitsWarehouse ||
+                  state.service.role == ManagementRole.owner),
+          state.obscured,
+        ),
+        builder: (context, status, _) => status.$1
             ? child
+            : status.$2
+            ? const SizedBox.shrink()
             : PopScope(
                 canPop: false,
                 onPopInvokedWithResult: (didPop, _) {

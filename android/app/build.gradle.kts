@@ -19,6 +19,31 @@ val isSkybeeDemo = project.findProperty("dart-defines")?.toString()
     ?.split(',')?.any {
         String(Base64.getDecoder().decode(it)) == "KASIR_SKYBEE_DEMO=true"
     } == true
+val isSkybeeTransfer = project.findProperty("dart-defines")?.toString()
+    ?.split(',')?.any {
+        String(Base64.getDecoder().decode(it)) == "KASIR_SKYBEE_TRANSFER=true"
+    } == true
+if (isSkybeeTransfer && !isSkybeeDemo) {
+    throw GradleException("Bundling a transfer archive requires the standalone SkyBee package.")
+}
+val bundledArchive = if (isSkybeeTransfer) {
+    val path = providers.environmentVariable("SKYBEE_TRANSFER_ARCHIVE").orNull
+        ?: throw GradleException("SKYBEE_TRANSFER_ARCHIVE must point to an exported backup.")
+    val file = File(path)
+    if (!file.isAbsolute || !file.isFile || file.extension != "kasirbackup" || file.length() == 0L) {
+        throw GradleException("An absolute path to an exported .kasirbackup file is required.")
+    }
+    file
+} else null
+val bundledAssets = layout.buildDirectory.dir("generated/skybeeTransfer/assets").get().asFile
+if (bundledArchive != null) {
+    val prepareAssets = tasks.register<Sync>("prepareSkybeeTransferArchive") {
+        from(bundledArchive) { rename { "snapshot.kasirbackup" } }
+        into(bundledAssets.resolve("skybee-transfer"))
+    }
+    tasks.matching { it.name == "mergeDebugAssets" }.configureEach { dependsOn(prepareAssets) }
+}
+
 if (isIntegrationFixture && isSkybeeDemo) {
     throw GradleException("Skybee demo and integration fixture are separate sandboxes.")
 }
@@ -78,6 +103,9 @@ android {
     }
     if (isSkybeeDemo) {
         sourceSets.getByName("main").java.srcDir("src/skybeeDemo/kotlin")
+    }
+    if (isSkybeeTransfer) {
+        sourceSets.getByName("main").assets.srcDir(bundledAssets)
     }
     namespace = "com.example.kasir_app"
     compileSdk = flutter.compileSdkVersion

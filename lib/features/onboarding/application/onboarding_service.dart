@@ -15,19 +15,39 @@ final class OnboardingService {
   /// genuine setup in an encrypted shadow. False uses the ordinary finish.
   final Future<bool> Function(int revision)? completion;
   Future<bool> get needed => database.read(OnboardingStore.needsSetup);
-  Future<OnboardingProgress> load() => database.transaction((dbTxn) async {
-    await OnboardingStore.requireFresh(dbTxn);
-    if ((await dbTxn.query('onboarding_progress')).isEmpty) {
-      await dbTxn.insert('onboarding_progress', {
-        'id': 1,
-        'draft_json': const OnboardingDraft().encode(),
-        'step': 1,
-        'revision': 1,
-        'pins_ready': 0,
+  Future<OnboardingProgress> load({bool forWizard = false}) =>
+      database.transaction((dbTxn) async {
+        await OnboardingStore.requireFresh(dbTxn);
+        if ((await dbTxn.query('onboarding_progress')).isEmpty) {
+          await dbTxn.insert('onboarding_progress', {
+            'id': 1,
+            'draft_json': const OnboardingDraft().encode(),
+            'step': 1,
+            'revision': 1,
+            'pins_ready': 0,
+          });
+        }
+        final progress = await OnboardingStore.progress(dbTxn);
+        if (!forWizard) return progress;
+        final draft = progress.draft;
+        final changedModel = draft.taskPattern != 1;
+        if (!changedModel && draft.selfManaged && progress.step != 2) {
+          return progress;
+        }
+        // Keep the persisted step IDs used by PIN preparation and the Windows/
+        // Android setup fixtures. An obsolete model step resumes on Security.
+        // Prepared multi-role credentials must be recreated for the new draft.
+        if (changedModel) await dbTxn.delete('onboarding_credentials');
+        await dbTxn.update('onboarding_progress', {
+          'draft_json': draft
+              .copyWith(taskPattern: 1, selfManaged: true)
+              .encode(),
+          'step': changedModel || progress.step == 2 ? 3 : progress.step,
+          'revision': progress.revision + 1,
+          if (changedModel) ...{'pins_ready': 0, 'preparation_id': null},
+        }, where: 'id=1');
+        return OnboardingStore.progress(dbTxn);
       });
-    }
-    return OnboardingStore.progress(dbTxn);
-  });
   Future<OnboardingProgress> save(
     OnboardingDraft value, {
     required int step,

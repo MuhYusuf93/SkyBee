@@ -1,4 +1,369 @@
-# Handoff aktif — M5.4
+# Handoff aktif — M5.7 SkyBee Kasir
+
+## M5.7 · Handoff aktif putaran pertama
+
+Gunakan [handoff M5.7](M57_HANDOFF.md) untuk cakupan, bukti perangkat, APK
+pengujian mandiri dan titik lanjut. Bagian M5.6 di bawah menjadi histori.
+
+
+Setelah perubahan Android selesai dan terverifikasi, pasang pembaruan `.skybee`
+pada Poco F6 secara in-place sesuai arahan tetap pengguna. Lihat
+`AGENTS.md` untuk batas cakupan dan pemeriksaan pemasangan.
+
+## Perbaikan dropdown Toko & Identitas · 5 Desember 2026
+
+APK aktif pada Poco F6 berasal dari
+`build/m56-settings-dec05/skybee-store-identity-fix-arm64.apk`.
+Aplikasi membuka Kasir pada skema 57. Regresi host dan fixture native
+memeriksa tiga siklus tutup/buka bagian, menu mata uang, serta draft form
+yang tidak tersimpan otomatis. Bukti ada di `build/m56-settings-dec05/`.
+
+## Flutter Web · 4 Desember 2026
+
+Gunakan [panduan Flutter Web](M56_WEB.md) untuk build lokal, inventaris
+fungsi, batas PIN, backup/restore, dan bukti desktop serta HP fisik.
+Workspace web memakai data uji terpisah. Status lanjut adalah uji alur
+transaksi penuh di HP. DV8910 menunggu instruksi pengguna untuk dilanjutkan.
+
+## Draft barang masuk dari Supplier · 4 Desember 2026
+
+APK `.skybee` aktif pada Poco F6 berasal dari `build/supplier-receipt-dec04/`.
+Ikon di kiri pensil membuka draft baru dengan supplier terkunci. Ikon pindai
+dan menu Lainnya tetap ada di header Gudang. Pemasangan in-place lulus dan
+layar Kasir terbuka. Migrasi 56 → 57 mempertahankan data lama di 128 tabel.
+Audit dan bukti startup tersedia di `build/supplier-receipt-dec04/poco-rollout/`.
+Uji native fixture di Realme C11 lulus dan 49 sidik jari basis data serta
+checkpoint cocok setelah APK fixture sebelumnya dipulihkan. Uji satu sif
+tetap dijeda.
+
+## Input scanner barcode fisik · 4 Desember 2026
+
+APK sebelum pembaruan draft supplier pada Poco berasal dari `build/barcode-suffix-dec04/`.
+Build memuat perbaikan dua Enter untuk satu kode pada Kasir dan draft barang
+masuk, beserta UI/UX M5.6 dan Wi-Fi Direct. Regresi terarah lulus 14 kasus.
+Pengguna memverifikasi Cashcow 4208B di Poco F6. Kasir menambah satu unit per
+scan dan draft barang masuk mencatat 1 pcs dari satu scan. Uji satu sif
+tetap dijeda.
+
+## M5.5 · Wi-Fi Direct Android · 3 Desember 2026
+
+Pilihan Wi-Fi Direct ditambahkan pada layar host dan Gudang M5.5. Android
+membuat grup dan memverifikasi jalur lokal sebelum layanan pairing SkyBee
+mengotorisasi akses toko. LAN router tetap merupakan pilihan tersendiri.
+Listener dan koneksi TLS memakai alamat antarmuka grup. Draft, UUID/payload
+penerimaan, identitas host, hak Gudang dan pencabutan tetap dipertahankan.
+
+Analyzer, format, 17 pengujian host dan build verified lulus. Poco F6 API 36
+menjadi pemilik grup dan Realme C11 API 30 menjadi klien. Setelah restart Poco,
+transaksi Direct, putus respons sesudah commit, checkout lokal saat link putus,
+reconnect dan rekonsiliasi lulus. Stok 4+2−1=5. Retry menemukan satu penerimaan
+melalui pembacaan status dan tidak mengirim posting ulang. Dengan N301 mati,
+Realme terautentikasi membaca stok 5 via P2P tanpa jaringan default pada kedua
+HP. Semua 1.556 entri hash Poco dan 525 entri Realme cocok, termasuk checkpoint
+sif. Grup/listener/proses fixture ditutup dan data seluler dipulihkan.
+
+[Handoff Wi-Fi Direct](M55_WIFI_DIRECT.md) mencatat APK, audit, bukti Android
+serta titik lanjut persis. Uji satu sif M5.5 tetap dijeda. Pekerjaan UI/UX
+M5.6 dicatat pada bagian tersendiri di bawah.
+
+APK pemasangan awal Wi-Fi Direct pada Poco F6 beserta audit tersimpan di
+`build/m55-direct/skybee-rollout-20261203/`. Pemilik dapat membuka
+**Pengaturan toko → Host LAN → Aktifkan host
+Wi-Fi Direct**. Bukti transaksi fisik berasal dari fixture terisolasi.
+
+
+## Tindak lanjut 3 Desember 2026
+
+APK `.skybee` M5.6 sebelum pemasangan Wi-Fi Direct tersimpan di
+`build/m56-dec03/delivery/`.
+Revisi mengurangi beban UI dan JIT Laporan, memperbarui Kasir/Pengelolaan,
+dan memperbaiki XLSX tanpa mengubah kontrak CSV. Contoh hasil dari kedua
+rute menu berasal dari fixture `PUBLIC` dan berada di
+`build/m56-dec03/menu-samples/`. Jejak ANR mengonfirmasi timeout input,
+sementara penyebab persis tetap terbuka. Lihat [laporan M5.6](M56_REDESIGN.md).
+
+## M5.6 — Desain ulang UI/UX SkyBee Kasir · 1 Desember 2026
+
+Desain ulang tersedia di source Flutter. Bukti utama berupa 25 regresi host
+terarah dan 7/7 kasus native pada masing-masing Poco F6 dan DV8910.
+Gunakan [laporan M5.6](M56_REDESIGN.md) dan `build/m56-verification/` untuk
+APK biasa yang belum dipasang, hasil pengujian, audit data dan gap Modal awal.
+Uji susulan Realme 4 Desember lulus 14 skenario unik dalam dua run fixture.
+Tangkapan tema Kasir, temuan label pencarian, dan audit pemulihan APK ada
+di `build/m56-realme-dec04/`. Pemeriksaan periferal serta TalkBack dan
+D-pad manual masih dicatat terpisah.
+Riwayat serta checkpoint jeda M5.5 di bawah ini tetap berlaku.
+
+### Pengujian mandiri .skybee pada Poco F6
+
+APK terbaru `com.example.kasir_app.skybee` 0.5.6+18 memuat revisi palet, kartu
+belanja dan Favorit di Kasir, serta katalog dan Tambah Barang di Gudang. APK
+dipasang in-place pada Poco F6 dan aplikasi dibuka sampai Kasir dalam tema
+terang. Bukti pemasangan, regresi widget dan cakupan pemeriksaan berikutnya
+tersedia di [laporan M5.6](M56_REDESIGN.md).
+
+## Dijeda atas instruksi pengguna · 1 Desember 2026 sekitar01:35 WIB
+
+**Tidak ada pengujian aktif. Pengguna memilih jeda sekarang dan menentukan
+metode pengujian nanti.** Jangan mulai ulang otomatis dan jangan menganggap
+usulan delapan jam tersegmentasi sudah disetujui. Kriteria lama belum diubah;
+keputusan kontinu atau tersegmentasi menunggu instruksi pengguna berikutnya.
+Target09:31WIB pada histori di bawah sudah tidak berlaku.
+
+Run20261201013000 berakhir paused: client3menit55,538detik,
+host3menit56,266detik;15pembacaan,1receipt,1sale,0transporterror. Audit host
+stock12/nilaiIDR12000,57receipt total,1reject historis,51sale/51payment;
+12+1−1=12 cocok. Integrity/FK/ledger, HPP dan alokasi pembayaran lulus.
+Clientlokal stock5, tanpa receipt/sale/payment host. Pending/draft0 pada kedua
+role; listener/CPUlease host released, proses kedua fixture stopped/pid absent.
+Collect mencocokkan1537entriPoco dan518entriRealme. Monitor42044 exit0;
+pause/collect10840 exit0. USB aman dicabut setelah pemeriksaan akhir ini.
+
+Checkpoint/data/pairing/event dipertahankan pada
+build/m55-soak-20261129/20261201013000, termasuk terminal-summary.json,
+user-pause.log dan user-pause-collect.log. Tidak ada reset/uninstall/downgrade.
+Interval ini maupun sesi lama tetap bukti terpisah. Tidak ada klaim delapan
+jam kontinu atau penjumlahan host+client. Bila metode tersegmentasi dipilih
+nanti, audit durasi aktif yang didukung bukti dan pisahkan versi build.
+
+## Histori sebelum jeda1Desember
+
+## Run aktif · 20261201013000 · 1 Desember 2026
+
+Kedua role sudah running: host mulai01:31:07.233WIB, client01:31:06.640WIB.
+Target8jam kontinu sekitar09:31:08WIB hariini, kemudian audit. Tidak ada rebuild,
+install atau reset; SHA APK terpasang dan source1014file tetap cocok. Pairing
+lama tersambung. Host background/CPUwake aktif, clientforeground, keduaHP dan
+laptoppowered. Monitor terminal **42044**, tools/m55_soak_watch.ps1 tiap15detik.
+Artefak build/m55-soak-20261129/20261201013000 (nama folderinduk historis).
+
+Baseline hoststock12/nilai12000,56receipt,reject1,sale/payment50; clientlokal5,
+noltransaksihost; integrity/ledger/FK cocok. Jika96receipt/48sale tuntas, harapan
+stock60/nilai60000,receipt152,sale/payment98,reject1. Verifikasi hasilaktual,
+bukan jadwal. Interval sebelumnya tetap terpisah, bukan bagian8jam ini.
+
+Jika pengguna meminta perangkat, jalankan tools/m55_soak.ps1 -Action Pause
+-RunId 20261201013000, tunggu kedua roleterminal/pending0/draft0/lease released,
+Collect/hash lalu stopfixture dan konfirmasi USBaman. Jangan menjalankan native
+lain/install selama ready/running. Belumkelulusan8jam; terusmonitor hingga
+terminal atau userpause. Baselinebaru diambil setelah pemakaian pribadi.
+Source SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+## Histori sebelum run1Desember
+
+## Pengaktifan kembali · 1 Desember 2026
+
+Pengguna menginstruksikan melanjutkan full-shift. Persiapan memakai runId baru
+20261201013000, dengan data dan pairing lama dipertahankan. Driver+18 terpasang
+pada Poco/Realme telah diperiksa SHA-nya sama dengan APK terverifikasi; source
+1014file masih cocok manifest a8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+Tidak ada rebuild/install/reset. Checkpoint sebelumnya paused/pending0/draft0,
+hoststock12,receipt56,reject1,sale/payment50; clientlokal5/noltransaksi.
+
+KeduaHP dan laptoppowered; LAN.105/.103 tetap. Baseline baru sedangdiambil,
+clock8jam belumdimulai sampai kedua role running. Profilpowered/backgroundhost
+sama, interval lama1:26:47 dan1:47:19 tetap bukti terpisah, tidak dijumlahkan.
+Jika pengguna meminta perangkat, pause kedua role, audit pending/lease/hash,
+stopfixture, baru konfirmasi USB aman. Statusmulai/target/monitor ditulis saat
+bukti aktual tersedia. Histori penundaan di bawah bukan keputusan terbaru.
+
+## Histori sebelum pengaktifan1Desember
+
+## Dijeda pengguna · 30 November 2026 sekitar21:43 WIB
+
+**Full-shift DIJEDA atas permintaan pengguna untuk pemakaian pribadi. Tidak ada
+runner aktif; jangan mulai kembali sebelum instruksi pengguna.** Run20261130201500
+berakhir paused pada kedua role. Klien1:26:47.527, host1:26:50.066; bukan8jam.
+332pembacaan,18receipt,9sale,0transporterror, maxReadGap17190ms. Medianbaca
+693440mikrodetik/p95888699/max2132633; checkout9sampel median224019/max353372.
+
+Audit akhir hoststock12/nilaiIDR12000,56receipt total,1reject historis,
+50sale/50payment. Persamaan3+18−9=12 cocok; integrity/FK/ledger/snapshotHPP dan
+alokasipembayaran lulus. Clientlokalstock5 tanpa receipt/sale/paymenthost.
+Kedua role pending/draft0; listener danCPUlease host released. Collect/hash
+cocok1537Poco/518Realme; prosesfixture keduaHP force-stop danpid absent.
+Monitor58123exit0; userpause87456exit0. USB aman dicabut sesudah pemeriksaanini.
+
+Data, pairing, checkpoint dan semuaevent dipertahankan pada
+build/m55-soak-20261129/20261130201500, termasukterminal-summary.json,
+user-pause.log danuser-pause-collect.log. Tidak ada reset/uninstall/downgrade.
+Migrasi55→56 pada kedua campaign sebelumnya membuktikan seluruh fakta127tabel
+lama cocok. Rehearsal45detik dan intervallama1:47:19 tetap bukti terpisah,
+tidak dijumlahkan menjadi8jam kontinu. Jika nanti dilanjutkan, gunakanbaseline
+baru/runId baru sesuai data aktual; jangan memulai ulang otomatis.
+
+Target04:16WIB dan statusrunning pada histori di bawah sudah tidak aktif.
+M5.5 full-shift tetap terbuka; partialrun ini bukan kelulusan sif. Source driver
+beku1014file SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+## Histori sebelum jeda terbaru
+
+## Run aktif · 20261130201500 · 30 November 2026
+
+Instruksi mulai kembali telah dilaksanakan. Rehearsal20261130201000 lulus:
+stock2+2receipt−1sale=3, ledger/FK/integrity cocok, pending/draft0, pause pada
+klien saja membuat watcher menghentikan kedua role dan melepas leasehost.
+Collect cocok1537hashPoco/518Realme.127tabel pada setiapcampaign bermigrasi55→56
+dengan seluruhfakta lama cocok. Driver+18 hanya testharness; tidak ada perubahan
+kode produksi/instalasi ordinary/skybee. Analyzer197,5detik bersih, APK3ABI/16KiB
+terverifikasi. Source1014file SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+Run penuh baru20261130201500 running: startaktual host20:16:21.657 dan
+klien20:16:21.613WIB, target8jam kontinu sekitar04:16:22WIB1Desember, lalu audit.
+Hostbackground, CPUlease aktif (dumpOS tidakDISABLED saatmulai), clientforeground,
+keduaHPpowered, LAN.105/.103. Baselinehoststock3/value3000,receipt38,reject1,
+sale/payment41; clientlocal5/noltransaksi. Jika96receipt/48sale tuntas:
+stock51/value51000,receipt134,sale/payment89,reject1. Faktaakhir wajibdiaudit,
+jangan menyatakanPASS dari jadwal. Interval lama1:47:19 tidakdijumlahkan.
+
+Monitor **terminal58123** menjalankan tools/m55_soak_watch.ps1 tiap15detik.
+Artefak build/m55-soak-20261129/20261130201500. Saat usermeminta perangkat,
+jalankan tools/m55_soak.ps1 -Action Pause -RunId 20261130201500, pastikanstatus
+kedua paused/terminal, pending/draft0, lease released, Collect/hash cocok,
+baru konfirmasi aman. Jangan uninstall/reset/instalAPK lain selama ready/running.
+Watcher20957rehearsal sudahexit0. Fullrun belumlulus; tetapmonitorhinggaterminal.
+
+## Histori sebelum run aktif
+
+## Pengaktifan kembali · 30 November 2026
+
+Pengguna menginstruksikan memulai full-shift kembali dan dapat meminta jeda
+untuk pemakaian pribadi. Penundaan sebelumnya dicabut untuk persiapan/run ini.
+Interval1:47:19 lama tetap bukti terpisah, tidak dijumlahkan menjadi8jam kontinu.
+Data/pairing dilanjutkan dari checkpoint bersih: host stok2, receipt36,
+sale/payment40, reject1; clientlokal5, pending/draft0.
+
+Driver hanya `.integration` diperbarui in-place ke+18, tanpa downgrade/reset;
+preflight seluruh fakta55→56 sebelum transaksi, audit/baseline baru, rehearsal
+pause dan runId baru wajib. Persiapan belum berarti clock8jam sudahdimulai.
+Poco/Realme powered padaLAN192.168.0.105/.103. Pemantau15detik mengoordinasi
+pause kedua role bila satu paused/stale/gagal; fallbackforeground Activityyang
+sama setelah8detik bila pausefile belumdiakui. Tidak ada wakelock produksi baru.
+Status mulai aktual/target/checkpoint dan audit final dicatat setelah bukti ada.
+
+## Histori sebelum pengaktifan kembali
+
+<!-- FILTER_DISPLAY_ACTIVE_START -->
+## Handoff aktif · kandidat0.5.6+18/skema56
+
+Arahan pengguna terbaru: **pemeriksaan perangkat lain dahulu, full-shift nanti**.
+Tidak ada runner soak aktif. Arahan30 November: jangan mulai full-shift sebelum
+instruksi eksplisit pengguna. Pause sore dan audit terminal sudah selesai;
+riwayat running/target23:00 di bagian bawah adalah histori. Jangan memakai
+APK driver17 untuk downgrade fixture18 atau menganggap listener suite sebagai
+UI manual. [Runbook sif](M55_SOAK.md) mencatat pekerjaan sebelum run8 jam baru.
+
+Filter, tampilan dan dokumentasi alur berada di branch
+`codex/filters-display-flows`/worktree `codex-kasir-filter-display`, diintegrasikan
+selektif ke checkout asli; proof pada build/filter-display-parallel/integration-result.json. Manifest awal2284file dan sourceZIP
+M55 sebelum integrasi disimpan di build/filter-display-parallel checkout asli.
+Poco/Realme/DV12 kasus native per device PASS, seluruh oldhash sama/controloff,
+TVawake restored. SourceR4 1013 file dipertahankan dalam archive dan manifest;
+formatter tujuh file sesudah native tidak mengubah perilaku.
+
+Backup dan recovery eksternal .skybee lama16/schema54 sudah diverifikasi native
+melalui Owner verification yang dilakukan pengguna, tanpa reset/restore langsung.
+Jangan meminta PIN melalui chat. Build final/analyzer/regresi/native/update dan
+pixel telah lulus; source final1013 file diperiksa identik setelah integrasi.
+Poco memakai skybee0.5.6+18, skema56; ordinary tidak dipasang ulang. Preferensi
+akhir Sistem/Sedang, screenshot dokumentasi ON. Kasir dan cart lama tetap ada.
+Gunakan APK `build/filter-display/skybee-kasir-0.5.6-18-debug-final.apk` dan
+[alur lengkap](ALUR_LENGKAP_APLIKASI_SKYBEE.md). [Laporan](FILTER_DISPLAY_REPORT.md)
+memuat59 hash/125 tabel/45 file key-prefs-arsip serta batas perangkat.
+Build awal18 stale; hanya artefak bertanda final sesudah pemeriksaan lengkap
+boleh dipakai. Data toko, transaksi, PIN/key/config/pairing serta gemini2 lama
+harus tetap dipertahankan. Tidak ada izin uninstall/reset atau push/publikasi.
+
+Panduan desain tunggal: [ALUR_LENGKAP_APLIKASI_SKYBEE](ALUR_LENGKAP_APLIKASI_SKYBEE.md).
+Daftar screenshot desain ber-ID tetap akan diambil pengguna; bukti teknis
+beberapa route tidak menggantikan seluruh checklist.
+<!-- FILTER_DISPLAY_ACTIVE_END -->
+
+## Histori sebelum handoff filter/tampilan
+
+Keadaan aktif ditentukan blok di atas. Catatan lama dipertahankan untuk audit;
+runner, target waktu dan instruksi pemasangan historis bukan status sekarang.
+
+**Keputusan terbaru29November20:20WIB: full-shift NANTI; kerjakan device checks
+lain dahulu.** Run `20261129150000` terminal paused, bukan running lagi.
+Realme pause manual1:47:19/22receipt; host dihentikan5:17:33/32sale. Stok2,
+receipt36,sale/payment40,reject1; integrity/ledger cocok, pending/draft0,
+lease released.1513hashPoco/498Realme cocok; kedua proses fixture stopped.
+Monitor75148 sudah tidak tersedia. Jangan memakai target23:00 atau running
+historis di bawah sebagai kondisi aktual. Baca [runbook](M55_SOAK.md).
+Lanjut worktree `codex-kasir-filter-display`, branch
+`codex/filters-display-flows`, checkpoint/laporan filter-tampilan +18 di sana.
+Native kini boleh sesudah audit terminal ini; tidak ada izin reset .skybee.
+
+**Instruksi terbaru: LANJUT, 29 November sekitar 14:57 WIB.** Run baru
+`20261129150000` diaktifkan sesudah pemeriksaan device, APK/sumber serta
+baseline berkas baru. Baca checkpoint aktual kedua HP dan M55_SOAK sebelum
+bertindak. Jangan mengganti APK atau menjalankan native suite selama
+driver ready/running. Bagian jeda pukul 07:56 di bawah adalah histori;
+run pagi tidak digabung ke delapan jam kontinu yang baru.
+Mulai aktual sekitar 15:00:42 WIB, target selesai 23:00:42 WIB lalu audit.
+Kedua driver running; monitor terminal 75148 aktif pada sesi ini.
+Harapan jika jadwal lengkap: stok 60, receipt total 110, penjualan/pembayaran
+56 dan penolakan tetap 1. Verifikasi terhadap fakta akhir, bukan jadwal saja.
+
+**Histori: DIJEDA oleh pengguna sekitar 07:56 WIB, 29 November.**
+Run `20261129073100` dihentikan aman sesudah sekitar 25 menit untuk
+pemakaian perangkat pribadi. Host lease dilepas, kedua role paused,
+tanpa draft/operasi pending. Stok host akhir 12; total receipt 14,
+penjualan/pembayaran 8, audit ledger/integritas cocok. Monitor berhenti.
+Driver soak masih merupakan APK fixture yang terpasang; jangan menganggap
+APK UI manual sudah dipulihkan setelah interval ini. Tidak ada kelulusan
+sif delapan jam. Ambil baseline baru dan tunggu instruksi pengguna sebelum
+menjalankan interval berikutnya. Histori persiapan di bawah dipertahankan.
+
+**Uji satu sif diaktifkan kembali pengguna pada 29 November.** Baca
+[runbook](M55_SOAK.md), STATUS dan checkpoint `files/m55_soak/status.json`
+pada kedua fixture sebelum menyentuh APK/data. Persiapan/rehearsal bukan
+sif delapan jam. Jika driver ready/running, jangan memasang APK manual
+atau menjalankan suite lain. Jeda melalui `tools/m55_soak.ps1 -Action Pause`
+sesuai runId aktif; simpan hasil serta operasi ambigu sebelum melanjutkan.
+Run `20261129073100` sempat aktif mulai sekitar 07:31:33 WIB, target semula
+15:31:33 WIB; dijeda sebelum target. Monitor terminal 1651 telah berhenti. Jadwal/lokasi
+bukti dan harapan audit akhir ada di M55_SOAK; verifikasi checkpoint
+aktual sebelum bertindak. Jangan menghitung rehearsal sebagai sif.
+Bagian di bawah mencatat checkpoint acceptance sebelum aktivasi sif.
+
+29 November 2026 WIB. Kandidat `0.5.5+17`, skema 55, pada worktree
+`main` dengan baseline `e57aa7b`. Mode lokal tetap default. M5.5
+menambah host Android dan satu klien Gudang. Kasir dan pembayaran tetap
+di host. Periksa [status dan bukti](STATUS.md) sebelum melanjutkan.
+
+- [Kontrak, matriks peran dan panduan Poco–Realme](M55_LAN.md).
+- [Acceptance fisik dan perbaikan foreground host 29 November](M55_ACCEPTANCE.md).
+- [Acceptance dan batas M5.4](M54_ACCEPTANCE.md).
+- Pairing, draft, penerimaan tanpa WAN dan checkout berselang penerimaan
+  lulus pada dua UI. Kegagalan host terkunci direproduksi dan diperbaiki
+  dengan foreground service connectedDevice serta CPU lease. Tes ulang
+  satu menit tanpa WAN/USB/pengisian lulus. Stok kampanye akhir 10;
+  audit Poco memastikan lima receipt, satu penolakan revisi dan satu
+  penjualan/pembayaran dengan ledger serta snapshot biaya cocok.
+- Pengguna menunda satu sif ke waktu lain. Jangan menganggap interval
+  satu menit sebagai bukti durasi panjang/deep doze. Reboot host fisik
+  dan pengukuran latensi fisik berulang juga belum dibuktikan.
+- Untuk melanjutkan kampanye ini, gunakan `build/m55-20261129/` dan
+  `manual-ui-foreground.apk` (hash pada acceptance), bukan APK manual
+  November 10. DB `m5_acceptance_202611290155.db` dan pairing sintetis
+  dipertahankan. Sesudah audit, APK UI sudah dipulihkan in-place pada
+  kedua ponsel dan proses dihentikan, tanpa uninstall/reset/seed baru.
+  Aktifkan host secara eksplisit dari Pemilik pada IP Wi-Fi aktual,
+  lalu buka Gudang LAN pada Realme. Jangan memutar ulang receipt selesai.
+- Audit akhir Realme memastikan DB lokal tetap stok 5 tanpa receipt atau
+  penjualan, workspace paired dan kosong dari draft/operasi pending.
+  Audit interval Poco/Realme cocok untuk 1.514/500 entri; audit kampanye
+  cocok untuk 1.509/496 entri lama. Lihat log dan snapshot di direktori
+  bukti sebelum menjalankan kampanye baru.
+- Semua pengujian memakai fixture; paket biasa dan `.skybee` dilindungi.
+  Native berikutnya wajib lewat `tools/test_android.ps1`, serial/SDK
+  terverifikasi, flag isolasi/jeda worker dan `--no-uninstall`.
+- APK biasa untuk pemeriksaan identitas/build. Perangkat operasional dan
+  paket eksplorasi tetap mengikuti izin instalasi terpisah.
+
+# Handoff historis — M5.4
 
 9 November 2026 WIB. Versi kerja 0.5.4+16, skema 54. Tahap 5
 mengintegrasikan lembar pemulihan PDF, tren laba kotor dan ekspor, label

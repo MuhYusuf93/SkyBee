@@ -663,7 +663,7 @@ String stocktakeLineLabel(
     '${tr(context, 'm53StocktakeSystem')}: ${line.baselineQuantity} ${line.baseUnit}\n'
     '${tr(context, 'm53StocktakePhysical')}: ${line.counted?.toString() ?? '${tr(context, 'm53StocktakeUncounted')} (${line.partialCount}; ${line.pendingBatches})'}\n'
     '${tr(context, 'm53StocktakeDifference')}: ${line.delta?.toString() ?? '—'}'
-    '${currency == null ? '' : '\n${tr(context, 'm53StocktakeValueDifference')}: ${line.estimatedValueDelta == null ? tr(context, 'm53CostIncomplete') : '${line.estimatedValueDelta! < 0 ? '−' : '+'}${moneyCostLabel(context, line.estimatedValueDelta!.abs(), currency: currency)}'}'}';
+    '${currency == null ? '' : '\n${tr(context, 'm53StocktakeValueDifference')}: ${line.estimatedValueDelta == null ? tr(context, 'm53CostIncomplete') : '${line.estimatedValueDelta! < 0 ? '−' : '+'}${operationalMoneyCostLabel(context, line.estimatedValueDelta!.abs(), currency: currency)}'}'}';
 
 class StocktakeLineScreen extends StatefulWidget {
   const StocktakeLineScreen({
@@ -987,7 +987,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                   line!.counted != null &&
                   line!.counted! > 0) ...[
                 Text(
-                  '${tr(context, 'm53StocktakeValue')}: ${moneyCostLabel(context, line!.row['empty_pool_total_micros'] as int?, currency: doc!.currency)}',
+                  '${tr(context, 'm53StocktakeValue')}: ${operationalMoneyCostLabel(context, line!.row['empty_pool_total_micros'] as int?, currency: doc!.currency)}',
                 ),
                 TextButton(
                   onPressed: busy ? null : value,
@@ -1025,7 +1025,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
             ],
             if (doc?.status == 'posted' && line != null)
               Text(
-                '${tr(context, 'm53StocktakeValueDifference')}: ${line!.valueDelta == null ? tr(context, 'm53CostIncomplete') : moneyCostLabel(context, line!.valueDelta!.abs(), currency: doc!.currency)} ${line!.valueDelta == null
+                '${tr(context, 'm53StocktakeValueDifference')}: ${line!.valueDelta == null ? tr(context, 'm53CostIncomplete') : operationalMoneyCostLabel(context, line!.valueDelta!.abs(), currency: doc!.currency)} ${line!.valueDelta == null
                     ? ''
                     : line!.valueDelta! < 0
                     ? '(−)'

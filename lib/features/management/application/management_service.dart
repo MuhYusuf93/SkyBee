@@ -252,9 +252,9 @@ final class ManagementService {
     }
   }
 
-  void inactive() {
-    if (_policy.lockOnBackground && !hasSystemInteraction) lock();
-  }
+  /// Focus loss can mean the Android notification shade. The real background
+  /// transition and the OS screen security check own revocation.
+  void inactive() {}
 
   void backgrounded() {
     if (!_policy.lockOnBackground) return;
@@ -276,6 +276,7 @@ final class ManagementService {
       final screen = await biometrics.screenState();
       if (expected != _generation) return;
       if (screen.locked ||
+          !screen.interactive ||
           ((_expiresAt != null || _externalSuspended) &&
               screen.generation != _screenGeneration) ||
           (!_externalSuspended && _expiresAt != null && !isUnlocked)) {
@@ -392,6 +393,18 @@ final class ManagementService {
       'management_access_epoch',
     )).single['revision'];
     return '$credential:${role.name}:$epoch';
+  }
+
+  /// Device grants use the same Warehouse credential epoch and lockout as
+  /// local access, without creating a shared UI session or accepting a LAN PIN.
+  Future<String> warehouseDeviceEpochOn(DatabaseExecutor db) async {
+    final error = await employeeAttempts.before(
+      db,
+      EmployeeAccessTarget.warehouse,
+      clearExpired: false,
+    );
+    if (error != null) throw error;
+    return _authorizationEpochOn(db, ManagementRole.warehouse);
   }
 
   Future<BiometricState> biometricState() async {

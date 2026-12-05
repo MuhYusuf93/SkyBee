@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:kasir_platform/kasir_platform.dart';
 import '../../../data/database/database_gate.dart';
@@ -7,6 +8,6 @@ import '../../../data/database/database_gate.dart';
 /// Do not retain it while waiting for a user or a report destination picker.
 DatabaseGate defaultReportWorkGate([
   KasirPlatform platform = const KasirPlatform(),
-]) => Platform.isAndroid
+]) => !kIsWeb && Platform.isAndroid
     ? AndroidDatabaseGate(platform, 'report-work')
     : const DirectDatabaseGate();

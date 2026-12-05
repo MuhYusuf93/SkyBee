@@ -1,3 +1,4 @@
+import '../domain/backup_mode.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -22,6 +23,9 @@ final class BackupSettingsProvider extends ChangeNotifier {
     : scheduler = BackupScheduler(app.database, app.drive);
   final AppServices app;
   final BackupScheduler scheduler;
+  static const bundledTransferAvailable = bool.fromEnvironment(
+    'KASIR_SKYBEE_TRANSFER',
+  );
   bool busy = false,
       restoring = false,
       loaded = false,
@@ -32,6 +36,9 @@ final class BackupSettingsProvider extends ChangeNotifier {
   bool generatedUnsaved = false, recoveryPrinted = false;
   DrivePolicy? policy, pendingAccount;
   int? _pendingAccountDatabase;
+  BackupMode mode = BackupMode.safe;
+  BackupEnvelope? selectedEnvelope;
+  bool get canCreate => mode == BackupMode.simple || recoveryConfigured;
   File? selected;
   bool selectedTemporary = false;
   BackupInspection? inspection;
@@ -83,6 +90,8 @@ final class BackupSettingsProvider extends ChangeNotifier {
               'm54RecoveryWordInvalid' => 'm54RecoveryWordInvalid',
               'm54RecoveryChecksumInvalid' => 'm54RecoveryChecksumInvalid',
               'm54RecoveryQrInvalid' => 'm54RecoveryQrInvalid',
+              'm57SimpleKeyUnavailable' => 'm57SimpleKeyUnavailable',
+              'm57SimpleArchiveRejected' => 'm57SimpleArchiveRejected',
               'm54RecoveryQrStoreMismatch' => 'm54RecoveryQrStoreMismatch',
               _ => 'm5ArchiveRejected',
             }
@@ -95,6 +104,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
 
   Future<void> load() => task(() async {
     policy = await app.drive.settings();
+    mode = await app.backups.selectedMode();
     recoveryConfigured = await app.backups.hasRecoveryCode();
     await app.backups.recoverLocalCatalog();
     local = await app.backups.localHistory();
@@ -102,6 +112,12 @@ final class BackupSettingsProvider extends ChangeNotifier {
     runs = await app.drive.history();
     overview = await app.backups.overview();
     loaded = true;
+  });
+  Future<void> selectMode(BackupMode value) => task(() async {
+    await app.backups.selectMode(value);
+    hideCode(notify: false);
+    mode = value;
+    message = 'm5SettingsSaved';
   });
   Future<void> generate() => task(() async {
     app.management.requireFresh('recovery');
@@ -225,8 +241,33 @@ final class BackupSettingsProvider extends ChangeNotifier {
     await _clearSelection();
     selected = File(result);
     selectedTemporary = true;
+    selectedEnvelope = await BackupEnvelope.peek(selected!);
     message = 'm5ArchiveSelected';
   });
+  Future<void> selectBundledTransfer() => task(() async {
+    if (!bundledTransferAvailable) throw StateError('skybeeTransferDisabled');
+    await app.management.authorizeCurrent();
+    final path = await const MethodChannel(
+      'kasir_app/skybee_demo',
+    ).invokeMethod<String>('stageBundledTransfer');
+    if (path == null) throw StateError('skybeeTransferArchiveUnavailable');
+    final archive = File(path);
+    var retained = false;
+    try {
+      await app.management.authorizeCurrent();
+      if (_disposed) return;
+      await _clearSelection();
+      if (_disposed) return;
+      selected = archive;
+      selectedTemporary = true;
+      retained = true;
+      selectedEnvelope = await BackupEnvelope.peek(selected!);
+      message = 'm5ArchiveSelected';
+    } finally {
+      if (!retained && await archive.exists()) await archive.delete();
+    }
+  });
+
   Future<void> selectLocal(String id) => task(() async {
     final selection = await app.backups.selectLocal(id);
     if (_disposed) {
@@ -237,6 +278,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
     selected = selection.file;
     selectedCandidate = selection.candidate;
     selectedTemporary = false;
+    selectedEnvelope = await BackupEnvelope.peek(selected!);
     message = 'm5ArchiveSelected';
   });
   Future<void> inspect(String code) => task(() async {
@@ -256,7 +298,11 @@ final class BackupSettingsProvider extends ChangeNotifier {
           error.code != 'platform_io_failed') {
         rethrow;
       }
-      throw const FormatException('archiveCannotBeValidated');
+      throw FormatException(
+        selectedEnvelope?.mode == BackupMode.simple
+            ? 'm57SimpleArchiveRejected'
+            : 'archiveCannotBeValidated',
+      );
     }
     if (_disposed) {
       await inspected.dispose();
@@ -369,6 +415,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
     selected = file;
     selectedCandidate = selection.candidate;
     selectedTemporary = true;
+    selectedEnvelope = await BackupEnvelope.peek(selected!);
     message = 'm5ArchiveSelected';
   });
   Future<void> localPage({bool next = false}) => task(() async {
@@ -413,6 +460,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
       await selected!.delete();
     }
     selected = null;
+    selectedEnvelope = null;
     selectedTemporary = false;
   }
 

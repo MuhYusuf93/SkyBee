@@ -32,6 +32,7 @@ final class DatabaseCoordinator {
     this.gate,
     this.encryption,
     this.closeAfterOperation = false,
+    this.singleInstance = false,
     // ignore: prefer_initializing_formals
   }) : _factory = factory,
        _path = databasePath;
@@ -41,6 +42,7 @@ final class DatabaseCoordinator {
   final DatabaseGate? gate;
   final EncryptedDatabase? encryption;
   final bool closeAfterOperation;
+  final bool singleInstance;
   bool _bootstrapped = false;
   String get databasePath => _path;
   Database? _database;
@@ -152,7 +154,7 @@ final class DatabaseCoordinator {
     if (_database != null) return _database!;
     final options = OpenDatabaseOptions(
       version: schemaVersion,
-      singleInstance: false,
+      singleInstance: singleInstance,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
         // Android SQLiteDatabase rejects result-producing PRAGMAs via
@@ -193,12 +195,15 @@ final class DatabaseCoordinator {
   Future<T> transaction<T>(
     Future<T> Function(Transaction dbTxn) operation, {
     bool inventoryChanged = false,
+    bool Function(T result)? inventoryChangedWhen,
     bool supplierChanged = false,
     int? expectedGeneration,
   }) => _serialize(() async {
     final result = await (await _open()).transaction(operation);
     _commits.add(++_revision);
-    if (inventoryChanged) _inventoryChanges.add(_revision);
+    if (inventoryChanged || (inventoryChangedWhen?.call(result) ?? false)) {
+      _inventoryChanges.add(_revision);
+    }
     if (supplierChanged) _supplierChanges.add(_revision);
     return result;
   }, generation: expectedGeneration);

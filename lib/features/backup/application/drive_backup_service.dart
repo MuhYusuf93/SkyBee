@@ -1,3 +1,4 @@
+import '../domain/backup_mode.dart';
 import 'dart:convert';
 import '../../../core/domain/app_error.dart';
 import 'dart:io';
@@ -285,7 +286,8 @@ final class DriveBackupService implements ScheduledDriveBackup {
     final old = await policies.read();
     if (value) {
       if (!old.connected) throw const DriveFailure('driveNotConnected');
-      if (!await backups.hasRecoveryCode()) {
+      if (await backups.selectedMode() == BackupMode.safe &&
+          !await backups.hasRecoveryCode()) {
         throw const DriveFailure('backupRecoveryRequired');
       }
     }

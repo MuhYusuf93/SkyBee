@@ -141,7 +141,7 @@ final class StocktakeValidation {
     void finish() {
       if (line == null) return;
       if (baseline != BigInt.from(line['baseline_quantity'] as int) ||
-          counted > BigInt.from(9223372036854775807)) {
+          counted > maxDatabaseInteger) {
         _invalid();
       }
       if (line['status'] == 'posted' &&

@@ -1,3 +1,5 @@
+import '../features/lan/application/lan_host.dart';
+import '../features/lan/application/lan_transport.dart';
 import '../features/cashier_lock/application/cashier_lock_service.dart';
 import '../features/barcode/application/native_barcode_camera.dart';
 import '../features/barcode/domain/barcode_camera.dart';
@@ -131,6 +133,11 @@ final class AppServices {
   );
   late final cashierLock = CashierLockService(database, management);
   late final InventoryService inventory;
+  late final lanHost = LanHost(
+    inventory,
+    management,
+    lanStorage(backupPlatform),
+  );
   late final SettingsService settings;
   late final CartService cart;
   late final CashDrawerService cashDrawer;

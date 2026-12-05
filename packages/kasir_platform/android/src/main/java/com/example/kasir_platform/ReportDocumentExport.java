@@ -76,7 +76,7 @@ final class ReportDocumentExport {
         if(paused()||activity==null||pending!=null||!targets.isEmpty()||!activity.hasWindowFocus()){
             result.error("report_unavailable","Report picker unavailable.",null);return;
         }
-        if(name==null||name.length()>100||!name.matches("[A-Za-z0-9_-]+\\.(csv|xlsx|pdf)")||
+        if(name==null||name.length()>(xlsx?160:100)||!name.matches("[A-Za-z0-9_-]+\\.(csv|xlsx|pdf)")||
                 (!csv&&!xlsx&&!recovery)||!name.endsWith(csv?".csv":xlsx?".xlsx":".pdf")){
             result.error("report_name_invalid","Report name invalid.",null);return;
         }

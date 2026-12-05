@@ -1,5 +1,31 @@
 # Backup portable dan restore M5
 
+## Dua mode backup · M5.7
+
+Backup Aman menjadi pilihan awal. Simpan kode A sekali melalui pengelolaan
+kunci pemulihan. Arsip lokal, ekspor, dan salinan Drive tetap meminta kode A
+ketika dipulihkan, termasuk saat pengaturan sedang memakai Backup Sederhana.
+Kode A juga bisa dipindai memakai QR lembar pemulihan. Pemindaian memvalidasi
+arsip dan menampilkan ringkasan. Penggantian data tetap menunggu persetujuan
+dan autentikasi Pemilik.
+
+Backup Sederhana membuat kunci acak 256 bit yang dibungkus Android Keystore
+dan disimpan di penyimpanan privat pemasangan asal. Cadangan tetap terenkripsi
+di penyimpanan lokal, ekspor maupun Drive. Kehilangan kunci pemasangan bisa
+membuat salinan tidak dapat dipulihkan. Saat pemulihan aplikasi hanya membaca
+kunci yang sudah ada dan tidak membuat pengganti.
+
+Arsip baru memakai header ASCII `SKYBEE-KASIR/1/A` atau
+`SKYBEE-KASIR/1/B` dengan newline. Header adalah kode B dan menjadi AAD
+Tink AES-GCM-HKDF streaming. Mode dibaca untuk menampilkan alur yang sesuai,
+kemudian diverifikasi melalui autentikasi arsip. Format legacy Tink yang tidak
+memiliki header SkyBee memakai AAD legacy dan aturan kode A. Arsip dengan
+header baru perlu SkyBee M5.7 atau lebih baru. Mode baru tidak
+diterapkan ulang pada salinan arsip lama. Bukti retensi mengenali kunci yang
+masih dapat diakses dari kedua mode. Jadwal serta consent Drive tetap terpisah
+dari preferensi mode.
+
+
 Addendum M5.1 schema13: tender/applied/change/debt immutable dan konfigurasi uang
 cepat dipulihkan sebagai data, tanpa merekayasa tender pada sale lama. Draft raw
 currency divalidasi setelah migration staging. space_maintenance dan kandidat
@@ -36,6 +62,30 @@ Backup privat di dalam app belum merupakan salinan di luar perangkat. Pilih Eksp
 6. Scope/session/navigator direset. PIN setelah restore berasal dari backup; recovery archive tidak otomatis membuka Kelola. Audit lama/relasinya dipertahankan, identitas instalasi aktif baru ditunjuk eksplisit.
 
 Tidak mengimpor consent/token Google atau penerimaan dokumen legal sebagai izin instalasi sekarang. Backup otomatis/notifikasi/pilihan printer dan antrean cetak direset; tidak auto-print/auto-upload. Sambungkan dan setujui kembali integrasi yang dibutuhkan. Riwayat finansial penuh, harga/HPP snapshot, batch, supplier, pembayaran/alokasi/reversal, pengaturan dan logo harus diverifikasi sesuai matriks.
+
+## APK transfer .skybee
+
+Build khusus ARM64 dapat menyertakan arsip Android `.kasirbackup` terenkripsi
+yang diekspor dari perangkat asal. Aktifkan definisi
+`KASIR_SKYBEE_DEMO=true` dan `KASIR_SKYBEE_TRANSFER=true`, serta berikan
+path absolut arsip melalui `SKYBEE_TRANSFER_ARCHIVE`. Arsip berasal dari
+backup SkyBee yang telah selesai. APK memuat arsip tersebut tanpa kode
+pemulihan atau kunci Android Keystore.
+
+Pada perangkat tujuan, selesaikan penyiapan lokal bila diminta. Buka
+**Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Backup &
+Google Drive → Pulihkan backup**, lalu pilih **Gunakan backup dari APK
+ini**. Masukkan kode pemulihan backup asal dan pilih **Validasi arsip**.
+Periksa pratinjau, setujui penggantian data, lalu konfirmasi **Pulihkan
+backup** dengan PIN Pemilik tujuan. Setelah pemulihan, masuk dengan PIN
+Pemilik dari data asal. Biometrik dapat diaktifkan ulang di perangkat
+tujuan.
+
+Pemulihan mengikuti jalur standar untuk integritas arsip, kode skema,
+cadangan keselamatan dan penggantian database. Hubungan perangkat,
+biometrik dan otorisasi Google disiapkan ulang. APK transfer ditujukan
+untuk penerima yang diberi izin atas isinya. Bagikan kode pemulihan
+melalui saluran terpisah.
 
 ## Batas dan recovery gagal
 

@@ -74,7 +74,7 @@ class InventoryHistoryScreen extends StatelessWidget {
                       final wholesale = row['price_kind'] == 'wholesale';
                       String priceValue(Object? value) => value == null
                           ? tr(context, 'm31Unavailable')
-                          : moneyLabel(
+                          : operationalMoneyLabel(
                               context,
                               value as int,
                               currency: CurrencyPolicy.forCode(
@@ -84,14 +84,14 @@ class InventoryHistoryScreen extends StatelessWidget {
                       final detail = state.filter == ChangeKind.tracking
                           ? '${tr(context, row['after_tracked'] == 1 ? 'm52Tracked' : 'm52Untracked')}\n${tr(context, 'currentPhysicalQuantity')}: ${row['before_tracked'] == 0 ? tr(context, 'm52Untracked') : row['before_quantity']} → ${row['after_tracked'] == 0 ? tr(context, 'm52Untracked') : row['reconciled_quantity']}'
                           : state.filter == ChangeKind.valuation
-                          ? '${tr(context, 'm53PoolTotalCost')}: ${moneyCostLabel(context, row['total_micros'] as int, currency: CurrencyPolicy.forCode(row['currency_code'] as String))}\n${tr(context, 'currentPhysicalQuantity')}: ${row['confirmed_quantity']}'
+                          ? '${tr(context, 'm53PoolTotalCost')}: ${operationalMoneyCostLabel(context, row['total_micros'] as int, currency: CurrencyPolicy.forCode(row['currency_code'] as String))}\n${tr(context, 'currentPhysicalQuantity')}: ${row['confirmed_quantity']}'
                           : state.filter == ChangeKind.price
                           ? '${tr(context, wholesale ? 'm31Wholesale' : 'm31Retail')}: ${priceValue(wholesale ? row['before_price_minor'] : row['before_rupiah'])} \u2192 ${priceValue(wholesale ? row['after_price_minor'] : row['after_rupiah'])}'
                           : AppLocalizations.of(context)!.stockChange(
                               row['quantity_delta'] as int,
                               row['cost_complete'] == 0
                                   ? tr(context, 'm53CostIncomplete')
-                                  : '${(row['value_delta_micros'] as int) < 0 ? '-' : ''}${moneyCostLabel(context, (row['value_delta_micros'] as int).abs(), currency: CurrencyPolicy.forCode(row['currency_code'] as String))}',
+                                  : '${(row['value_delta_micros'] as int) < 0 ? '-' : ''}${operationalMoneyCostLabel(context, (row['value_delta_micros'] as int).abs(), currency: CurrencyPolicy.forCode(row['currency_code'] as String))}',
                             );
                       final receipt =
                           row['receipt_input'] as Map<String, Object?>?;
@@ -109,8 +109,8 @@ class InventoryHistoryScreen extends StatelessWidget {
                           receiptInfo =
                               '\n${tr(context, 'm31ReceiptInput')}: ${receipt['input_quantity']} $unit'
                               '${receipt['input_unit'] == 'pack' ? ' \u00d7 ${receipt['pack_size_snapshot']} ${receipt['base_unit_snapshot']} = ${receipt['quantity']} ${receipt['base_unit_snapshot']}' : ''}'
-                              '\n${tr(context, 'm31InputPrice')}: ${moneyCostLabel(context, receipt['cost_complete'] == 0 ? null : receipt['input_unit_cost_micros'] as int, currency: currency)} / $unit'
-                              '\n${tr(context, 'm31ReceiptValue')}: ${moneyCostLabel(context, receipt['cost_complete'] == 0 ? null : receipt['total_cost_micros'] as int, currency: currency)}';
+                              '\n${tr(context, 'm31InputPrice')}: ${operationalMoneyCostLabel(context, receipt['cost_complete'] == 0 ? null : receipt['input_unit_cost_micros'] as int, currency: currency)} / $unit'
+                              '\n${tr(context, 'm31ReceiptValue')}: ${operationalMoneyCostLabel(context, receipt['cost_complete'] == 0 ? null : receipt['total_cost_micros'] as int, currency: currency)}';
                         }
                       }
                       return ListTile(

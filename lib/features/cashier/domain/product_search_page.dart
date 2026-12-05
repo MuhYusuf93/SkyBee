@@ -1,5 +1,6 @@
 import '../../../core/domain/value_types.dart';
 import 'cashier_models.dart';
+import '../../catalog/domain/product_selection_filter.dart';
 
 enum ProductSearchOrder { frequent, relevance }
 
@@ -21,6 +22,8 @@ final class ProductSearchCursor {
     required this.relevance,
     required this.name,
     required this.id,
+    this.filter = ProductSelectionFilter.none,
+    this.filterEpoch = 0,
   });
   final String query, storeDay, timeZone, name;
   final ProductSearchOrder order;
@@ -33,6 +36,8 @@ final class ProductSearchCursor {
       quantity,
       relevance;
   final EntityId id;
+  final ProductSelectionFilter filter;
+  final int filterEpoch;
 }
 
 final class ProductSearchPage {

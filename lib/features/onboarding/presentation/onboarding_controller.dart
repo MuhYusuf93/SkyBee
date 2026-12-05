@@ -32,7 +32,7 @@ final class OnboardingController extends ChangeNotifier {
   }
 
   Future<void> load() => run(() async {
-    progress = await service.load();
+    progress = await service.load(forWizard: true);
     draft = progress!.draft;
     step = progress!.step;
   });
@@ -107,13 +107,13 @@ final class OnboardingController extends ChangeNotifier {
       warehousePin: warehousePin,
       warehouseConfirmation: warehouseConfirmation,
     );
-    progress = await service.load();
+    progress = await service.load(forWizard: true);
     return result;
   }
 
   Future<void> acknowledge(OnboardingPinProof proof) async {
     await service.access.acknowledgeOnboardingRecovery(proof);
-    progress = await service.load();
+    progress = await service.load(forWizard: true);
     step = progress!.step;
   }
 

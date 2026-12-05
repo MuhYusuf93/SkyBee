@@ -69,7 +69,12 @@ class ReportProfitSection extends StatelessWidget {
                         ),
                   icon: const Icon(Icons.chevron_left),
                 ),
-                Text('${page.index + 1} / ${page.pages}'),
+                Text(
+                  '${page.index + 1} / ${page.pages}',
+                  style: const TextStyle(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
                 IconButton(
                   tooltip: t('m54ProfitNext'),
                   onPressed: page.index == page.pages - 1
@@ -101,6 +106,9 @@ class _ProfitTable extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
+        dataTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
         columns: [
           for (final key in [
             'm4SelectPeriod',

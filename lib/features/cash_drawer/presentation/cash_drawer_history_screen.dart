@@ -22,13 +22,28 @@ class CashPiecesSummary extends StatelessWidget {
     super.key,
     required this.json,
     required this.currency,
+    this.table = false,
   });
   final String? json;
   final CurrencyPolicy currency;
+  final bool table;
   @override
   Widget build(BuildContext context) {
     if (json == null) return Text(tr(context, 'm53CashDetailsUnknown'));
     final pieces = CashPieces.decode(currency, json!);
+    if (table) {
+      return _SessionTable(
+        rows: [
+          (tr(context, 'm56CashDenomination'), tr(context, 'm56CashCount')),
+          for (final e in pieces.counts.entries)
+            (moneyLabel(context, e.key, currency: currency), '${e.value}'),
+          (
+            tr(context, 'total'),
+            moneyLabel(context, pieces.total.amountMinor, currency: currency),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -38,6 +53,33 @@ class CashPiecesSummary extends StatelessWidget {
       ],
     );
   }
+}
+
+class _SessionTable extends StatelessWidget {
+  const _SessionTable({required this.rows});
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) => Table(
+    border: TableBorder(
+      horizontalInside: BorderSide(
+        color: Theme.of(context).colorScheme.outlineVariant,
+      ),
+    ),
+    columnWidths: const {0: FlexColumnWidth(3), 1: FlexColumnWidth(4)},
+    children: [
+      for (final (name, value) in rows)
+        TableRow(
+          children: [
+            Padding(padding: const EdgeInsets.all(8), child: Text(name)),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: SelectableText(value),
+            ),
+          ],
+        ),
+    ],
+  );
 }
 
 class CashDrawerHistoryScreen extends StatefulWidget {
@@ -100,14 +142,9 @@ class _CashDrawerHistoryScreenState extends State<CashDrawerHistoryScreen> {
                 '${item.day} · #${item.row['session_number']} · ${item.currency.code}',
               ),
               subtitle: Text(
-                tr(
-                  context,
-                  item.closed
-                      ? 'm53CashSessionClosed'
-                      : item.balance.known
-                      ? 'm53CashExpected'
-                      : 'm53CashLowerBound',
-                ),
+                item.closed
+                    ? tr(context, 'm53CashSessionClosed')
+                    : '${tr(context, 'm57CashSessionOpen')} · ${tr(context, item.balance.known ? 'm53CashExpected' : 'm53CashLowerBound')}',
               ),
               onTap: () async {
                 await Navigator.of(context).push<void>(
@@ -191,7 +228,7 @@ class _CashDrawerDetailScreenState extends State<CashDrawerDetailScreen> {
   Widget build(BuildContext context) {
     final value = detail, currency = value?.session.currency;
     Widget pieces(String? json) =>
-        CashPiecesSummary(json: json, currency: currency!);
+        CashPiecesSummary(json: json, currency: currency!, table: true);
     return _scope(
       widget.owner,
       Scaffold(
@@ -270,8 +307,38 @@ class _CashDrawerDetailScreenState extends State<CashDrawerDetailScreen> {
                   childrenPadding: const EdgeInsets.all(12),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${tr(context, 'm53CashReference')}: ${event['source_id']}',
+                    _SessionTable(
+                      rows: [
+                        (
+                          tr(
+                            context,
+                            event['source_kind'] == 'checkout'
+                                ? 'm3ReceiptNumber'
+                                : 'm53CashReference',
+                          ),
+                          '${event['source_id']}',
+                        ),
+                        if (event['source_kind'] == 'journal_in')
+                          (
+                            tr(context, 'm56CashNonSaleIn'),
+                            moneyLabel(
+                              context,
+                              event['cash_in_minor'] as int,
+                              currency: currency,
+                            ),
+                          ),
+                        if (event['source_kind'] == 'receivable')
+                          (
+                            tr(context, 'm3RepaymentAmount'),
+                            moneyCodec(
+                              context,
+                              currency: currency,
+                            ).formatSignedMinor(
+                              BigInt.from(event['cash_in_minor'] as int) -
+                                  BigInt.from(event['cash_out_minor'] as int),
+                            ),
+                          ),
+                      ],
                     ),
                     Text(tr(context, 'm53CashCashIn')),
                     pieces(event['in_counts_json'] as String),

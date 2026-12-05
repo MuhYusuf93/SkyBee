@@ -89,7 +89,7 @@ class _CashRoundingScreenState extends State<CashRoundingScreen> {
                           child: Text(
                             value == 0
                                 ? tr(context, 'm54RoundingOff')
-                                : moneyLabel(
+                                : operationalMoneyLabel(
                                     context,
                                     value,
                                     currency: current.currency,

@@ -22,8 +22,9 @@ final class EmployeeAccessAttempts {
 
   Future<AppError?> before(
     DatabaseExecutor db,
-    EmployeeAccessTarget target,
-  ) async {
+    EmployeeAccessTarget target, {
+    bool clearExpired = true,
+  }) async {
     final row = (await db.query(
       'employee_access_attempts',
       where: 'target=?',
@@ -57,6 +58,7 @@ final class EmployeeAccessAttempts {
         arguments: {'count': (remaining + 999) ~/ 1000},
       );
     }
+    if (!clearExpired) return null;
     await db.update(
       'employee_access_attempts',
       {

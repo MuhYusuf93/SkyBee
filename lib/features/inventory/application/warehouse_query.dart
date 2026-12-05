@@ -20,6 +20,7 @@ SqlQuery warehouseQuery(
   String day,
   int pageSize, {
   bool useSupplierLinks = false,
+  bool reserveStock = false,
 }) {
   validatePageSize(pageSize);
   final priority = filter.sort == WarehouseSort.stockPriority;
@@ -70,6 +71,34 @@ SqlQuery warehouseQuery(
   if (filter.stock == WarehouseStockFilter.empty) {
     outer.add('stock_tracking_enabled=1 AND stock_quantity=0');
   }
+  if (filter.stock == WarehouseStockFilter.untracked) {
+    conditions.add('p.stock_tracking_enabled=0');
+  }
+  if (filter.stock == WarehouseStockFilter.approachingExpiry) {
+    conditions.add('''p.expiry_enabled=1 AND (
+      (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
+        WHERE b.product_id=p.id AND b.remaining_quantity>0 AND b.expiry_date<=?)) OR
+      (p.stock_tracking_enabled=0 AND p.reference_expiry_date<=?))''');
+    final cutoff = _expiryCutoff(day);
+    values.addAll([cutoff, cutoff]);
+  }
+  if (filter.stock == WarehouseStockFilter.low) {
+    final held = reserveStock
+        ? '''COALESCE((SELECT SUM(r.quantity) FROM stock_batches b
+          JOIN supplier_stock_reserved_batches r ON r.batch_id=b.id
+          WHERE b.product_id=p.id),0)'''
+        : '0';
+    final join = reserveStock
+        ? 'LEFT JOIN supplier_stock_reserved_batches r ON r.batch_id=b.id'
+        : '';
+    final piece = reserveStock ? 'COALESCE(r.quantity,0)' : '0';
+    conditions.add('''p.stock_tracking_enabled=1 AND p.low_stock_enabled=1 AND
+      MAX(0,MIN(p.stock_quantity-$held,CASE WHEN p.expiry_enabled=1 THEN
+        COALESCE((SELECT SUM(b.remaining_quantity-$piece) FROM stock_batches b $join
+          WHERE b.product_id=p.id AND (b.expiry_date IS NULL OR b.expiry_date>?)),0)
+        ELSE p.stock_quantity END))<p.min_stock''');
+    values.add(day);
+  }
   if (after != null) {
     if (priority) {
       outer.add(
@@ -103,6 +132,10 @@ SqlQuery warehouseQuery(
   );
 }
 
+String _expiryCutoff(String day) => DateTime.parse(
+  '${day}T00:00:00Z',
+).add(const Duration(days: 5)).toIso8601String().substring(0, 10);
+
 /// One aggregate platform call enriches up to200 authorized rows. Both detail
 /// and browsing use MIN(physical, eligible batches), never qty-minus-expired
 /// which would sell an unallocated legacy balance as if its expiry were known.
@@ -116,9 +149,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   if (rows.length > 200) throw RangeError.range(rows.length, 1, 200);
   final ids = rows.map((r) => r['id']).toList(),
       marks = List.filled(rows.length, '?').join(',');
-  final upcoming = DateTime.parse(
-    today,
-  ).add(const Duration(days: 5)).toIso8601String().substring(0, 10);
+  final upcoming = _expiryCutoff(today);
   final reserved = reserveStock ? 'COALESCE(r.quantity,0)' : '0';
   final batches = await db.rawQuery(
     '''SELECT b.product_id,
@@ -159,6 +190,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
         expired: tracked && expiry ? ((b?['expired'] as int?) ?? 0) : 0,
         undated: tracked && expiry ? ((b?['undated'] as int?) ?? 0) : 0,
         nearExpiry: tracked && expiry ? ((b?['upcoming'] as int?) ?? 0) : 0,
+        held: held,
       );
     }),
   );

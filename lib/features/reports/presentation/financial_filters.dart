@@ -1,3 +1,4 @@
+import 'report_date_range_picker.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -119,11 +120,16 @@ Future<(CalendarDate, CalendarDate)?> chooseFinancialDates(
   final clock = context.read<AppServices>().management.clock;
   final from = DateTime.parse(clock.dateAt(start.milliseconds, zone).iso);
   final through = DateTime.parse(clock.dateAt(end.milliseconds - 1, zone).iso);
-  final result = await showDateRangePicker(
-    context: context,
-    firstDate: DateTime(1900),
-    lastDate: DateTime(clock.now.year + 20, 12, 31),
-    initialDateRange: DateTimeRange(start: from, end: through),
+  if (!context.mounted) return null;
+  final result = await Navigator.of(context).push<DateTimeRange>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => ReportDateRangePicker(
+        first: DateTime(1900),
+        last: DateTime(clock.now.year + 20, 12, 31),
+        initial: DateTimeRange(start: from, end: through),
+      ),
+    ),
   );
   if (result == null) return null;
   return (

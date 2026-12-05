@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../money/money.dart';
 export '../money/money.dart';
 
-final _maxSqlInteger = BigInt.parse('9223372036854775807');
+/// Integer limit for lossless round trips through the platform's SQL adapter.
+final maxDatabaseInteger = kIsWeb
+    ? BigInt.from(9007199254740991)
+    : BigInt.parse('9223372036854775807');
 
 /// BigInt intermediates detect overflow before SQLite INTEGER (signed 64-bit).
 int checkedNonNegative(BigInt value) {
-  if (value < BigInt.zero || value > _maxSqlInteger) {
+  if (value < BigInt.zero || value > maxDatabaseInteger) {
     throw RangeError('Nilai di luar rentang integer SQLite.');
   }
   return value.toInt();

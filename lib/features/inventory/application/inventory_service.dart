@@ -13,6 +13,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/repositories/keyset_queries.dart';
+import '../../../data/repositories/product_selection_queries.dart';
 import '../../catalog/domain/product_repository.dart';
 import '../../cashier/application/product_popularity_store.dart';
 import '../../management/application/management_service.dart';
@@ -32,6 +33,7 @@ import '../domain/purchase_history.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_feature_policy.dart';
 import '../domain/receipt_draft.dart';
+import '../domain/receipt_line_input.dart';
 import '../domain/receipt_photo.dart';
 import '../domain/stocktake_draft.dart';
 import '../../suppliers/domain/supplier_return.dart';
@@ -1090,6 +1092,7 @@ final class InventoryService {
     int? expectedRevision,
     int? expectedStockRevision,
     _ReceiptDocumentContext? document,
+    ManagementRole? auditRole,
   }) async {
     Quantity.positive(quantity);
     final hash = await _hash([
@@ -1269,6 +1272,7 @@ final class InventoryService {
       dbTxn,
       initial ? 'stock_initial' : 'stock_received',
       entityId: receipt.value,
+      asRole: auditRole,
     );
     return receipt;
   }
@@ -1815,6 +1819,11 @@ final class InventoryService {
     CatalogCursor? after,
   ) => _read(
     (db) => db.transaction((dbTxn) async {
+      await validateSelectionOn(
+        dbTxn,
+        filter.selection,
+        database.schemaVersion,
+      );
       final query = catalogQuery(filter, after, 50);
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final selected = rows.take(50).toList();
@@ -1901,6 +1910,7 @@ final class InventoryService {
         day,
         pageSize,
         useSupplierLinks: database.schemaVersion >= 46,
+        reserveStock: database.schemaVersion >= 47,
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final selected = rows.take(pageSize).toList();

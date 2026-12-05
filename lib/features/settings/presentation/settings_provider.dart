@@ -20,7 +20,11 @@ final class SettingsProvider extends ChangeNotifier {
       values = Map.unmodifiable({...?values, ...await service.preferences()});
       return true;
     } catch (e) {
-      error = safeError(e);
+      if (e is AppError && e.message == 'currencyConversionRequired') {
+        values = Map.unmodifiable({...?values, 'currency_locked': true});
+      } else {
+        error = safeError(e);
+      }
       return false;
     } finally {
       busy = false;

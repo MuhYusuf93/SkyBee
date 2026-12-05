@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -149,7 +150,8 @@ class _ReceiptPhotoScreenState extends State<ReceiptPhotoScreen> {
             children: [
               if (_busy) const LinearProgressIndicator(),
               if (_error case final error?) Text(tr(context, error)),
-              if (editable)
+              if (kIsWeb && editable) Text(tr(context, 'm56WebNativeOnly')),
+              if (editable && !kIsWeb)
                 FilledButton(
                   key: const ValueKey('receipt-photo-capture'),
                   onPressed: _busy || pages.length >= ReceiptPhotoAsset.maxPages
@@ -195,12 +197,13 @@ class _ReceiptPhotoScreenState extends State<ReceiptPhotoScreen> {
                               }
                             },
                             itemBuilder: (context) => [
-                              PopupMenuItem(
-                                value: 'retake',
-                                child: Text(
-                                  tr(context, 'm54ReceiptPhotoRetake'),
+                              if (!kIsWeb)
+                                PopupMenuItem(
+                                  value: 'retake',
+                                  child: Text(
+                                    tr(context, 'm54ReceiptPhotoRetake'),
+                                  ),
                                 ),
-                              ),
                               PopupMenuItem(
                                 value: 'rotate',
                                 child: Text(

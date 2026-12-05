@@ -66,7 +66,9 @@ final class BarcodeFeedback {
     this.message, {
     this.success = false,
     this.unknown = false,
+    this.detail,
   });
   final String message;
+  final String? detail;
   final bool success, unknown;
 }

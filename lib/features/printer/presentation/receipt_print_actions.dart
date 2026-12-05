@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'printer_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +45,7 @@ class _ReceiptPrintActionsState extends State<ReceiptPrintActions> {
   }
 
   Future<void> refreshPaper() async {
+    if (kIsWeb) return;
     final app = context.read<AppServices>(), sale = widget.saleId;
     final generation = app.database.generation;
     try {
@@ -222,6 +224,7 @@ class _ReceiptPrintActionsState extends State<ReceiptPrintActions> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (kIsWeb) Text(tr(context, 'm56WebPaper')),
       if (busy) LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
       if (status != null) Text(tr(context, status!)),
       if (status == null && paper?.latestStatus != null)
@@ -264,35 +267,37 @@ class _ReceiptPrintActionsState extends State<ReceiptPrintActions> {
       Wrap(
         spacing: 8,
         children: [
-          OutlinedButton.icon(
-            onPressed: busy
-                ? null
-                : () async {
-                    await Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            const PrinterSettingsScreen(publicAccess: true),
-                      ),
-                    );
-                    if (mounted) await refreshPaper();
-                  },
-            icon: const Icon(Icons.settings_outlined),
-            label: Text(tr(context, 'm51PrinterTitle')),
-          ),
+          if (!kIsWeb)
+            OutlinedButton.icon(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      await Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const PrinterSettingsScreen(publicAccess: true),
+                        ),
+                      );
+                      if (mounted) await refreshPaper();
+                    },
+              icon: const Icon(Icons.settings_outlined),
+              label: Text(tr(context, 'm51PrinterTitle')),
+            ),
           OutlinedButton(
             onPressed: busy ? null : preview,
             child: Text(tr(context, 'm5ReceiptPreview')),
           ),
-          if (!widget.history)
+          if (!kIsWeb && !widget.history)
             OutlinedButton(
               onPressed: busy ? null : () => printReceipt(false),
               child: Text(tr(context, 'm5PrintReceipt')),
             ),
-          OutlinedButton(
-            onPressed: busy ? null : () => printReceipt(true),
-            child: Text(tr(context, 'm5PrintCopy')),
-          ),
+          if (!kIsWeb)
+            OutlinedButton(
+              onPressed: busy ? null : () => printReceipt(true),
+              child: Text(tr(context, 'm5PrintCopy')),
+            ),
         ],
       ),
     ],

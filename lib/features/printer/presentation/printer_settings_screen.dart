@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import '../../../core/presentation/native_feature_notice.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -122,6 +124,7 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (kIsWeb) return;
     _state ??= PrinterSettingsProvider(
       widget.publicAccess
           ? context.read<AppServices>().cashierPrinters
@@ -188,584 +191,635 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
     ),
   );
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider.value(
-    value: _state!,
-    child: _gate(
-      Consumer<PrinterSettingsProvider>(
-        builder: (context, state, _) => ListenableBuilder(
-          listenable: Listenable.merge([
-            dots,
-            left,
-            right,
-            shift,
-            feed,
-            topFeed,
-            pageRows,
-          ]),
-          builder: (context, _) => FormExitGuard(
-            managementProtected: !widget.publicAccess,
-            dirty: baseline != snapshot(),
-            child: Scaffold(
-              appBar: AppBar(title: Text(tr(context, 'm51PrinterTitle'))),
-              body: SafeArea(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(
-                          value: 'bluetooth',
-                          label: Text('Bluetooth'),
-                        ),
-                        ButtonSegment(value: 'usb', label: Text('USB')),
-                      ],
-                      selected: {state.transport},
-                      onSelectionChanged: state.busy
-                          ? null
-                          : (value) async {
-                              setState(() {
-                                device = null;
-                                name = '';
-                                outcome = null;
-                              });
-                              await state.selectTransport(value.single);
-                              if (mounted) {
-                                setState(() => baseline = snapshot());
-                              }
-                            },
-                    ),
-                    Text(
-                      tr(context, state.usb ? 'm51UsbHelp' : 'm5PrinterHelp'),
-                    ),
-                    if (state.busy)
-                      LinearProgressIndicator(
-                        semanticsLabel: tr(context, 'loading'),
-                      ),
-                    if (device == null) ...[
-                      if (state.message != null && !state.permissionDenied)
-                        Text(tr(context, state.message!)),
-                      if (outcome != null) Text(tr(context, outcome!)),
-                      if (!state.permissionDenied)
-                        Text(tr(context, state.connectionStatus)),
-                      if (state.connectedDevice != null)
-                        Text(state.connectedDevice!),
-                    ],
-                    if (!state.usb)
-                      Text(tr(context, 'm5BluetoothPermissionHelp')),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        if (state.usb)
-                          OutlinedButton(
-                            onPressed: state.busy ? null : state.loadUsb,
-                            child: Text(tr(context, 'm51UsbLoad')),
-                          ),
-                        if (!widget.publicAccess)
-                          OutlinedButton(
-                            onPressed: state.busy ? null : state.chooseLogo,
-                            child: Text(tr(context, 'm5ChooseLogo')),
-                          ),
-                        if (!widget.publicAccess && state.pendingLogo != null)
-                          FilledButton(
-                            onPressed: state.busy ? null : state.applyLogo,
-                            child: Text(tr(context, 'm5ApplyLogo')),
-                          ),
-                        TextButton(
-                          onPressed: state.busy || widget.publicAccess
-                              ? null
-                              : state.removeLogo,
-                          child: Text(tr(context, 'm5RemoveLogo')),
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        if (!state.usb)
-                          OutlinedButton(
-                            onPressed: state.busy ? null : state.paired,
-                            child: Text(tr(context, 'm5Paired')),
-                          ),
-                        if (!state.usb)
-                          OutlinedButton(
-                            onPressed: state.busy ? null : state.discover,
-                            child: Text(tr(context, 'm5Discover')),
-                          ),
-                        if (state.scanning)
-                          OutlinedButton(
-                            onPressed: state.service.cancel,
-                            child: Text(tr(context, 'cancel')),
-                          ),
-                      ],
-                    ),
-                    if (state.permissionDenied)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          tr(context, 'm5PrinterPermissionDenied'),
-                          key: const ValueKey('printer-permission-notice'),
-                        ),
-                      ),
-                    for (final row in state.devices)
-                      ListTile(
-                        title: Text(row['name'] as String? ?? ''),
-                        subtitle: Text('${row['id']}'),
-                        selected: device == row['id'],
-                        onTap: state.busy ? null : () => choose(row),
-                        trailing: state.usb
-                            ? const Icon(Icons.usb)
-                            : row['paired'] == true
-                            ? Tooltip(
-                                message: tr(context, 'm5Paired'),
-                                child: const Icon(Icons.link),
-                              )
-                            : TextButton(
-                                onPressed: state.busy
-                                    ? null
-                                    : () => task(() async {
-                                        await state.service.pair(
-                                          row['id'] as String,
-                                        );
-                                        outcome = 'm5PairRequested';
-                                      }),
-                                child: Text(tr(context, 'm5Pair')),
-                              ),
-                      ),
-                    if (state.usb &&
-                        state.devices.any((row) => row['sessionOnly'] == true))
-                      Text(tr(context, 'm51UsbTemporary')),
-                    const Divider(),
-                    Text(tr(context, 'm5SavedPrinters')),
-                    for (final row in state.saved)
-                      ListTile(
-                        title: Text(row['name'] as String),
-                        subtitle: Text(row['device_id'] as String),
-                        selected: device == null
-                            ? row['selected'] == 1
-                            : device == row['device_id'],
-                        onTap: state.busy ? null : () => choose(row),
-                      ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        TextButton(
-                          onPressed: state.busy ? null : () => state.load(),
-                          child: Text(tr(context, 'm5FirstPage')),
-                        ),
-                        if (state.saved.length == 50)
-                          TextButton(
-                            onPressed: state.busy
-                                ? null
-                                : () => state.load(
-                                    after:
-                                        state.saved.last['device_id'] as String,
-                                  ),
-                            child: Text(tr(context, 'm5NextPage')),
-                          ),
-                      ],
-                    ),
-                    if (device != null) ...[
-                      Text('$name · $device'),
-                      DropdownButtonFormField<PrinterProtocol>(
-                        key: ValueKey('printer-protocol-${protocol.name}'),
-                        initialValue: protocol,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'm5Protocol'),
-                        ),
-                        items: [
-                          for (final value in PrinterProtocol.values)
-                            DropdownMenuItem(
-                              value: value,
-                              child: Text(
-                                tr(context, switch (value) {
-                                  PrinterProtocol.escPosRaster =>
-                                    'm5ProtocolRaster',
-                                  PrinterProtocol.escPosColumn =>
-                                    'm5ProtocolColumn',
-                                  PrinterProtocol.tspl => 'm5ProtocolTspl',
-                                  PrinterProtocol.cpcl => 'm5ProtocolCpcl',
-                                }),
-                              ),
-                            ),
-                        ],
-                        onChanged: state.busy
-                            ? null
-                            : (value) => setState(() => protocol = value!),
-                      ),
-                      Text(tr(context, 'm5ProtocolHelp')),
-                      DropdownButtonFormField<ReceiptCodeFormat>(
-                        key: ValueKey('receipt-code-${receiptCode.name}'),
-                        initialValue: receiptCode,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'm54ReceiptCodeFormat'),
-                        ),
-                        items: [
-                          for (final value in ReceiptCodeFormat.values)
-                            DropdownMenuItem(
-                              value: value,
-                              child: Text(
-                                tr(
-                                  context,
-                                  value == ReceiptCodeFormat.code128
-                                      ? 'm54ReceiptBarcode'
-                                      : 'm54ReceiptQr',
-                                ),
-                              ),
-                            ),
-                        ],
-                        onChanged: state.busy
-                            ? null
-                            : (value) => setState(() => receiptCode = value!),
-                      ),
-                      Text(tr(context, 'm54ReceiptCodeHelp')),
-                      if (protocol.paged)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: ManagedTextField(
-                            key: const ValueKey('printer-page-rows'),
-                            controller: pageRows,
-                            enabled: !state.busy,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: tr(context, 'm5PageRows'),
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                      Text(tr(context, 'm52PaperWidth')),
-                      SegmentedButton<int>(
-                        segments: const [
-                          ButtonSegment(value: 58, label: Text('58 mm')),
-                          ButtonSegment(value: 80, label: Text('80 mm')),
-                        ],
-                        selected: {paper},
-                        onSelectionChanged: state.busy
-                            ? null
-                            : (value) => setState(() {
-                                final savedProtocol = protocol,
-                                    savedReceiptCode = receiptCode,
-                                    savedPageRows = pageRows.text;
-                                apply(
-                                  value.single == 80
-                                      ? PrinterProfile.generic80
-                                      : const PrinterProfile(),
-                                );
-                                protocol = savedProtocol;
-                                receiptCode = savedReceiptCode;
-                                pageRows.text = savedPageRows;
-                              }),
-                      ),
-                      feedInput(
-                        topFeed,
-                        'm5TopFeed',
-                        'receipt-top-feed-lines',
-                        state.busy,
-                      ),
-                      feedInput(
-                        feed,
-                        'm5Feed',
-                        'receipt-feed-lines',
-                        state.busy,
-                      ),
-                      Text(tr(context, 'm52FeedHelp')),
-                      if (paper == 58)
-                        OutlinedButton(
-                          onPressed: state.busy
-                              ? null
-                              : () => setState(() => feed.text = '3'),
-                          child: Text(tr(context, 'm52IwareFeed')),
-                        ),
-                      for (final field in [
-                        (dots, 'm5PrintableDots'),
-                        (left, 'm5LeftDots'),
-                        (right, 'm5RightDots'),
-                        (shift, 'm5ShiftDots'),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: ManagedTextField(
-                            controller: field.$1,
-                            enabled: !state.busy,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              signed: true,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: tr(context, field.$2),
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                      Text(tr(context, 'm5GeometryHelp')),
-                      SegmentedButton<int>(
-                        segments: [
-                          for (final size in [18, 24, 32])
-                            ButtonSegment(
-                              value: size,
-                              label: Text('$size dots'),
-                            ),
-                        ],
-                        selected: {font},
-                        onSelectionChanged: state.busy
-                            ? null
-                            : (value) => setState(() => font = value.single),
-                      ),
-                      SwitchListTile(
-                        title: Text(tr(context, 'm5Bold')),
-                        value: bold,
-                        onChanged: state.busy
-                            ? null
-                            : (value) => setState(() => bold = value),
-                      ),
-                      SwitchListTile(
-                        title: Text(tr(context, 'm5Logo')),
-                        value: logo,
-                        onChanged: state.busy
-                            ? null
-                            : (value) => setState(() => logo = value),
-                      ),
-                      for (final option in [
-                        ('m5LogoSize', logoPercent, [50, 75, 100]),
-                        ('m5LineGap', lineGap, [0, 3, 6, 9]),
-                      ])
-                        DropdownButtonFormField<int>(
-                          key: ValueKey('${option.$1}-${option.$2}'),
-                          initialValue: option.$2,
-                          decoration: InputDecoration(
-                            labelText: tr(context, option.$1),
-                          ),
-                          items: [
-                            for (final value in option.$3)
-                              DropdownMenuItem(
-                                value: value,
-                                child: Text(
-                                  option.$1 == 'm5LogoSize'
-                                      ? '$value%'
-                                      : '$value dots',
-                                ),
-                              ),
-                          ],
-                          onChanged: state.busy
-                              ? null
-                              : (value) => setState(() {
-                                  if (option.$1 == 'm5LogoSize') {
-                                    logoPercent = value!;
-                                  } else {
-                                    lineGap = value!;
-                                  }
-                                }),
-                        ),
-                      for (final section in ['header', 'footer'])
-                        DropdownButtonFormField<String>(
-                          key: ValueKey(
-                            '$section-${section == 'header' ? header : footer}',
-                          ),
-                          initialValue: section == 'header' ? header : footer,
-                          decoration: InputDecoration(
-                            labelText: tr(
-                              context,
-                              section == 'header'
-                                  ? 'm5HeaderAlign'
-                                  : 'm5FooterAlign',
-                            ),
-                          ),
-                          items: [
-                            for (final value in ['left', 'center', 'right'])
-                              DropdownMenuItem(
-                                value: value,
-                                child: Text(
-                                  tr(context, switch (value) {
-                                    'center' => 'm5AlignCenter',
-                                    'right' => 'm5AlignRight',
-                                    _ => 'm5AlignLeft',
-                                  }),
-                                ),
-                              ),
-                          ],
-                          onChanged: state.busy
-                              ? null
-                              : (value) => setState(() {
-                                  if (section == 'header') {
-                                    header = value!;
-                                  } else {
-                                    footer = value!;
-                                  }
-                                }),
-                        ),
-                      Wrap(
-                        spacing: 8,
+  Widget build(BuildContext context) => kIsWeb
+      ? const NativeFeatureNotice('m51PrinterTitle')
+      : ChangeNotifierProvider.value(
+          value: _state!,
+          child: _gate(
+            Consumer<PrinterSettingsProvider>(
+              builder: (context, state, _) => ListenableBuilder(
+                listenable: Listenable.merge([
+                  dots,
+                  left,
+                  right,
+                  shift,
+                  feed,
+                  topFeed,
+                  pageRows,
+                ]),
+                builder: (context, _) => FormExitGuard(
+                  managementProtected: !widget.publicAccess,
+                  dirty: baseline != snapshot(),
+                  child: Scaffold(
+                    appBar: AppBar(title: Text(tr(context, 'm51PrinterTitle'))),
+                    body: SafeArea(
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
                         children: [
-                          // Keep feedback with the action at the end of this long
-                          // form. Updating an offscreen header looks like no-op.
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FilledButton(
-                                onPressed: state.busy
-                                    ? null
-                                    : () async {
-                                        await state.connect(device!);
-                                        if (mounted &&
-                                            state.connectedDevice != null &&
-                                            state.usb) {
-                                          setState(
-                                            () =>
-                                                device = state.connectedDevice,
-                                          );
-                                        }
-                                      },
-                                child: Text(tr(context, 'm5Connect')),
+                          SegmentedButton<String>(
+                            segments: const [
+                              ButtonSegment(
+                                value: 'bluetooth',
+                                label: Text('Bluetooth'),
                               ),
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  tr(context, state.connectionStatus),
-                                ),
-                              ),
-                              if (state.message != null &&
-                                  !state.permissionDenied)
-                                Text(tr(context, state.message!)),
-                              if (outcome != null) Text(tr(context, outcome!)),
+                              ButtonSegment(value: 'usb', label: Text('USB')),
                             ],
-                          ),
-                          if (state.usb &&
-                              state.message == 'm51UsbPermissionDenied')
-                            TextButton(
-                              onPressed: state.busy
-                                  ? null
-                                  : () async {
-                                      await state.connect(
-                                        device!,
-                                        retryUsbPermission: true,
-                                      );
-                                      if (mounted &&
-                                          state.connectedDevice != null) {
-                                        setState(
-                                          () => device = state.connectedDevice,
-                                        );
-                                      }
-                                    },
-                              child: Text(tr(context, 'm51UsbRetryPermission')),
-                            ),
-                          TextButton(
-                            onPressed: state.busy
+                            selected: {state.transport},
+                            onSelectionChanged: state.busy
                                 ? null
-                                : state.checkConnection,
-                            child: Text(tr(context, 'm5CheckConnection')),
-                          ),
-                          FilledButton(
-                            onPressed: state.busy
-                                ? null
-                                : () => task(() async {
-                                    device = await state.service.save(
-                                      device!,
-                                      name,
-                                      profile(),
-                                    );
-                                    outcome = 'm5PrinterSaved';
-                                    baseline = snapshot();
-                                  }),
-                            child: Text(tr(context, 'save')),
-                          ),
-                          OutlinedButton(
-                            onPressed: state.busy
-                                ? null
-                                : () => setState(
-                                    () => apply(
-                                      paper == 80
-                                          ? PrinterProfile.generic80
-                                          : const PrinterProfile(),
-                                    ),
-                                  ),
-                            child: Text(tr(context, 'm5ResetTemplate')),
-                          ),
-                          OutlinedButton(
-                            onPressed: state.busy
-                                ? null
-                                : () {
-                                    try {
-                                      final layout = ReceiptLayout.calibration(
-                                        profile(),
-                                      );
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (context) => _gate(
-                                            Scaffold(
-                                              appBar: AppBar(
-                                                title: Text(
-                                                  tr(context, 'm5Preview'),
-                                                ),
-                                              ),
-                                              body: ReceiptPreview(
-                                                layout: layout,
-                                                logo: state.currentLogo,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    } catch (_) {
-                                      setState(
-                                        () => outcome = 'm5ProfileInvalid',
-                                      );
+                                : (value) async {
+                                    setState(() {
+                                      device = null;
+                                      name = '';
+                                      outcome = null;
+                                    });
+                                    await state.selectTransport(value.single);
+                                    if (mounted) {
+                                      setState(() => baseline = snapshot());
                                     }
                                   },
-                            child: Text(tr(context, 'm5Preview')),
                           ),
-                          OutlinedButton(
-                            onPressed: state.busy
-                                ? null
-                                : () => task(() async {
-                                    final printing = context
-                                        .read<AppServices>()
-                                        .printing;
-                                    device = await state.service.save(
-                                      device!,
-                                      name,
-                                      profile(),
-                                    );
-                                    baseline = snapshot();
-                                    final id = await printing
-                                        .prepareCalibration(
-                                          publicPrinter: widget.publicAccess,
-                                        );
-                                    final status = await printing.send(id);
-                                    outcome = status == 'submitted'
-                                        ? 'm5DataSent'
-                                        : status == 'unknown'
-                                        ? 'm5DeliveryUnknown'
-                                        : 'm5NotSent';
-                                  }),
-                            child: Text(tr(context, 'm5TestPrint')),
+                          Text(
+                            tr(
+                              context,
+                              state.usb ? 'm51UsbHelp' : 'm5PrinterHelp',
+                            ),
                           ),
-                          TextButton(
-                            onPressed: state.busy
-                                ? null
-                                : () => task(() async {
-                                    await state.service.forget(device!);
-                                    device = null;
-                                    baseline = snapshot();
-                                    outcome = 'm5PrinterForgotten';
-                                  }),
-                            child: Text(tr(context, 'm5ForgetPrinter')),
+                          if (state.busy)
+                            LinearProgressIndicator(
+                              semanticsLabel: tr(context, 'loading'),
+                            ),
+                          if (device == null) ...[
+                            if (state.message != null &&
+                                !state.permissionDenied)
+                              Text(tr(context, state.message!)),
+                            if (outcome != null) Text(tr(context, outcome!)),
+                            if (!state.permissionDenied)
+                              Text(tr(context, state.connectionStatus)),
+                            if (state.connectedDevice != null)
+                              Text(state.connectedDevice!),
+                          ],
+                          if (!state.usb)
+                            Text(tr(context, 'm5BluetoothPermissionHelp')),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              if (state.usb)
+                                OutlinedButton(
+                                  onPressed: state.busy ? null : state.loadUsb,
+                                  child: Text(tr(context, 'm51UsbLoad')),
+                                ),
+                              if (!widget.publicAccess)
+                                OutlinedButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : state.chooseLogo,
+                                  child: Text(tr(context, 'm5ChooseLogo')),
+                                ),
+                              if (!widget.publicAccess &&
+                                  state.pendingLogo != null)
+                                FilledButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : state.applyLogo,
+                                  child: Text(tr(context, 'm5ApplyLogo')),
+                                ),
+                              TextButton(
+                                onPressed: state.busy || widget.publicAccess
+                                    ? null
+                                    : state.removeLogo,
+                                child: Text(tr(context, 'm5RemoveLogo')),
+                              ),
+                            ],
                           ),
-                          TextButton(
-                            onPressed: state.busy ? null : state.disconnect,
-                            child: Text(tr(context, 'm5Disconnect')),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              if (!state.usb)
+                                OutlinedButton(
+                                  onPressed: state.busy ? null : state.paired,
+                                  child: Text(tr(context, 'm5Paired')),
+                                ),
+                              if (!state.usb)
+                                OutlinedButton(
+                                  onPressed: state.busy ? null : state.discover,
+                                  child: Text(tr(context, 'm5Discover')),
+                                ),
+                              if (state.scanning)
+                                OutlinedButton(
+                                  onPressed: state.service.cancel,
+                                  child: Text(tr(context, 'cancel')),
+                                ),
+                            ],
                           ),
+                          if (state.permissionDenied)
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                tr(context, 'm5PrinterPermissionDenied'),
+                                key: const ValueKey(
+                                  'printer-permission-notice',
+                                ),
+                              ),
+                            ),
+                          for (final row in state.devices)
+                            ListTile(
+                              title: Text(row['name'] as String? ?? ''),
+                              subtitle: Text('${row['id']}'),
+                              selected: device == row['id'],
+                              onTap: state.busy ? null : () => choose(row),
+                              trailing: state.usb
+                                  ? const Icon(Icons.usb)
+                                  : row['paired'] == true
+                                  ? Tooltip(
+                                      message: tr(context, 'm5Paired'),
+                                      child: const Icon(Icons.link),
+                                    )
+                                  : TextButton(
+                                      onPressed: state.busy
+                                          ? null
+                                          : () => task(() async {
+                                              await state.service.pair(
+                                                row['id'] as String,
+                                              );
+                                              outcome = 'm5PairRequested';
+                                            }),
+                                      child: Text(tr(context, 'm5Pair')),
+                                    ),
+                            ),
+                          if (state.usb &&
+                              state.devices.any(
+                                (row) => row['sessionOnly'] == true,
+                              ))
+                            Text(tr(context, 'm51UsbTemporary')),
+                          const Divider(),
+                          Text(tr(context, 'm5SavedPrinters')),
+                          for (final row in state.saved)
+                            ListTile(
+                              title: Text(row['name'] as String),
+                              subtitle: Text(row['device_id'] as String),
+                              selected: device == null
+                                  ? row['selected'] == 1
+                                  : device == row['device_id'],
+                              onTap: state.busy ? null : () => choose(row),
+                            ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton(
+                                onPressed: state.busy
+                                    ? null
+                                    : () => state.load(),
+                                child: Text(tr(context, 'm5FirstPage')),
+                              ),
+                              if (state.saved.length == 50)
+                                TextButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () => state.load(
+                                          after:
+                                              state.saved.last['device_id']
+                                                  as String,
+                                        ),
+                                  child: Text(tr(context, 'm5NextPage')),
+                                ),
+                            ],
+                          ),
+                          if (device != null) ...[
+                            Text('$name · $device'),
+                            DropdownButtonFormField<PrinterProtocol>(
+                              key: ValueKey(
+                                'printer-protocol-${protocol.name}',
+                              ),
+                              initialValue: protocol,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'm5Protocol'),
+                              ),
+                              items: [
+                                for (final value in PrinterProtocol.values)
+                                  DropdownMenuItem(
+                                    value: value,
+                                    child: Text(
+                                      tr(context, switch (value) {
+                                        PrinterProtocol.escPosRaster =>
+                                          'm5ProtocolRaster',
+                                        PrinterProtocol.escPosColumn =>
+                                          'm5ProtocolColumn',
+                                        PrinterProtocol.tspl =>
+                                          'm5ProtocolTspl',
+                                        PrinterProtocol.cpcl =>
+                                          'm5ProtocolCpcl',
+                                      }),
+                                    ),
+                                  ),
+                              ],
+                              onChanged: state.busy
+                                  ? null
+                                  : (value) =>
+                                        setState(() => protocol = value!),
+                            ),
+                            Text(tr(context, 'm5ProtocolHelp')),
+                            DropdownButtonFormField<ReceiptCodeFormat>(
+                              key: ValueKey('receipt-code-${receiptCode.name}'),
+                              initialValue: receiptCode,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'm54ReceiptCodeFormat'),
+                              ),
+                              items: [
+                                for (final value in ReceiptCodeFormat.values)
+                                  DropdownMenuItem(
+                                    value: value,
+                                    child: Text(
+                                      tr(
+                                        context,
+                                        value == ReceiptCodeFormat.code128
+                                            ? 'm54ReceiptBarcode'
+                                            : 'm54ReceiptQr',
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                              onChanged: state.busy
+                                  ? null
+                                  : (value) =>
+                                        setState(() => receiptCode = value!),
+                            ),
+                            Text(tr(context, 'm54ReceiptCodeHelp')),
+                            if (protocol.paged)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: ManagedTextField(
+                                  key: const ValueKey('printer-page-rows'),
+                                  controller: pageRows,
+                                  enabled: !state.busy,
+                                  keyboardType: TextInputType.number,
+                                  decoration: InputDecoration(
+                                    labelText: tr(context, 'm5PageRows'),
+                                    border: const OutlineInputBorder(),
+                                  ),
+                                ),
+                              ),
+                            Text(tr(context, 'm52PaperWidth')),
+                            SegmentedButton<int>(
+                              segments: const [
+                                ButtonSegment(value: 58, label: Text('58 mm')),
+                                ButtonSegment(value: 80, label: Text('80 mm')),
+                              ],
+                              selected: {paper},
+                              onSelectionChanged: state.busy
+                                  ? null
+                                  : (value) => setState(() {
+                                      final savedProtocol = protocol,
+                                          savedReceiptCode = receiptCode,
+                                          savedPageRows = pageRows.text;
+                                      apply(
+                                        value.single == 80
+                                            ? PrinterProfile.generic80
+                                            : const PrinterProfile(),
+                                      );
+                                      protocol = savedProtocol;
+                                      receiptCode = savedReceiptCode;
+                                      pageRows.text = savedPageRows;
+                                    }),
+                            ),
+                            feedInput(
+                              topFeed,
+                              'm5TopFeed',
+                              'receipt-top-feed-lines',
+                              state.busy,
+                            ),
+                            feedInput(
+                              feed,
+                              'm5Feed',
+                              'receipt-feed-lines',
+                              state.busy,
+                            ),
+                            Text(tr(context, 'm52FeedHelp')),
+                            if (paper == 58)
+                              OutlinedButton(
+                                onPressed: state.busy
+                                    ? null
+                                    : () => setState(() => feed.text = '3'),
+                                child: Text(tr(context, 'm52IwareFeed')),
+                              ),
+                            for (final field in [
+                              (dots, 'm5PrintableDots'),
+                              (left, 'm5LeftDots'),
+                              (right, 'm5RightDots'),
+                              (shift, 'm5ShiftDots'),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: ManagedTextField(
+                                  controller: field.$1,
+                                  enabled: !state.busy,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        signed: true,
+                                      ),
+                                  decoration: InputDecoration(
+                                    labelText: tr(context, field.$2),
+                                    border: const OutlineInputBorder(),
+                                  ),
+                                ),
+                              ),
+                            Text(tr(context, 'm5GeometryHelp')),
+                            SegmentedButton<int>(
+                              segments: [
+                                for (final size in [18, 24, 32])
+                                  ButtonSegment(
+                                    value: size,
+                                    label: Text('$size dots'),
+                                  ),
+                              ],
+                              selected: {font},
+                              onSelectionChanged: state.busy
+                                  ? null
+                                  : (value) =>
+                                        setState(() => font = value.single),
+                            ),
+                            SwitchListTile(
+                              title: Text(tr(context, 'm5Bold')),
+                              value: bold,
+                              onChanged: state.busy
+                                  ? null
+                                  : (value) => setState(() => bold = value),
+                            ),
+                            SwitchListTile(
+                              title: Text(tr(context, 'm5Logo')),
+                              value: logo,
+                              onChanged: state.busy
+                                  ? null
+                                  : (value) => setState(() => logo = value),
+                            ),
+                            for (final option in [
+                              ('m5LogoSize', logoPercent, [50, 75, 100]),
+                              ('m5LineGap', lineGap, [0, 3, 6, 9]),
+                            ])
+                              DropdownButtonFormField<int>(
+                                key: ValueKey('${option.$1}-${option.$2}'),
+                                initialValue: option.$2,
+                                decoration: InputDecoration(
+                                  labelText: tr(context, option.$1),
+                                ),
+                                items: [
+                                  for (final value in option.$3)
+                                    DropdownMenuItem(
+                                      value: value,
+                                      child: Text(
+                                        option.$1 == 'm5LogoSize'
+                                            ? '$value%'
+                                            : '$value dots',
+                                      ),
+                                    ),
+                                ],
+                                onChanged: state.busy
+                                    ? null
+                                    : (value) => setState(() {
+                                        if (option.$1 == 'm5LogoSize') {
+                                          logoPercent = value!;
+                                        } else {
+                                          lineGap = value!;
+                                        }
+                                      }),
+                              ),
+                            for (final section in ['header', 'footer'])
+                              DropdownButtonFormField<String>(
+                                key: ValueKey(
+                                  '$section-${section == 'header' ? header : footer}',
+                                ),
+                                initialValue: section == 'header'
+                                    ? header
+                                    : footer,
+                                decoration: InputDecoration(
+                                  labelText: tr(
+                                    context,
+                                    section == 'header'
+                                        ? 'm5HeaderAlign'
+                                        : 'm5FooterAlign',
+                                  ),
+                                ),
+                                items: [
+                                  for (final value in [
+                                    'left',
+                                    'center',
+                                    'right',
+                                  ])
+                                    DropdownMenuItem(
+                                      value: value,
+                                      child: Text(
+                                        tr(context, switch (value) {
+                                          'center' => 'm5AlignCenter',
+                                          'right' => 'm5AlignRight',
+                                          _ => 'm5AlignLeft',
+                                        }),
+                                      ),
+                                    ),
+                                ],
+                                onChanged: state.busy
+                                    ? null
+                                    : (value) => setState(() {
+                                        if (section == 'header') {
+                                          header = value!;
+                                        } else {
+                                          footer = value!;
+                                        }
+                                      }),
+                              ),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                // Keep feedback with the action at the end of this long
+                                // form. Updating an offscreen header looks like no-op.
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    FilledButton(
+                                      onPressed: state.busy
+                                          ? null
+                                          : () async {
+                                              await state.connect(device!);
+                                              if (mounted &&
+                                                  state.connectedDevice !=
+                                                      null &&
+                                                  state.usb) {
+                                                setState(
+                                                  () => device =
+                                                      state.connectedDevice,
+                                                );
+                                              }
+                                            },
+                                      child: Text(tr(context, 'm5Connect')),
+                                    ),
+                                    Semantics(
+                                      liveRegion: true,
+                                      child: Text(
+                                        tr(context, state.connectionStatus),
+                                      ),
+                                    ),
+                                    if (state.message != null &&
+                                        !state.permissionDenied)
+                                      Text(tr(context, state.message!)),
+                                    if (outcome != null)
+                                      Text(tr(context, outcome!)),
+                                  ],
+                                ),
+                                if (state.usb &&
+                                    state.message == 'm51UsbPermissionDenied')
+                                  TextButton(
+                                    onPressed: state.busy
+                                        ? null
+                                        : () async {
+                                            await state.connect(
+                                              device!,
+                                              retryUsbPermission: true,
+                                            );
+                                            if (mounted &&
+                                                state.connectedDevice != null) {
+                                              setState(
+                                                () => device =
+                                                    state.connectedDevice,
+                                              );
+                                            }
+                                          },
+                                    child: Text(
+                                      tr(context, 'm51UsbRetryPermission'),
+                                    ),
+                                  ),
+                                TextButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : state.checkConnection,
+                                  child: Text(tr(context, 'm5CheckConnection')),
+                                ),
+                                FilledButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () => task(() async {
+                                          device = await state.service.save(
+                                            device!,
+                                            name,
+                                            profile(),
+                                          );
+                                          outcome = 'm5PrinterSaved';
+                                          baseline = snapshot();
+                                        }),
+                                  child: Text(tr(context, 'save')),
+                                ),
+                                OutlinedButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () => setState(
+                                          () => apply(
+                                            paper == 80
+                                                ? PrinterProfile.generic80
+                                                : const PrinterProfile(),
+                                          ),
+                                        ),
+                                  child: Text(tr(context, 'm5ResetTemplate')),
+                                ),
+                                OutlinedButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () {
+                                          try {
+                                            final layout =
+                                                ReceiptLayout.calibration(
+                                                  profile(),
+                                                );
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute<void>(
+                                                builder: (context) => _gate(
+                                                  Scaffold(
+                                                    appBar: AppBar(
+                                                      title: Text(
+                                                        tr(
+                                                          context,
+                                                          'm5Preview',
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    body: ReceiptPreview(
+                                                      layout: layout,
+                                                      logo: state.currentLogo,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          } catch (_) {
+                                            setState(
+                                              () =>
+                                                  outcome = 'm5ProfileInvalid',
+                                            );
+                                          }
+                                        },
+                                  child: Text(tr(context, 'm5Preview')),
+                                ),
+                                OutlinedButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () => task(() async {
+                                          final printing = context
+                                              .read<AppServices>()
+                                              .printing;
+                                          device = await state.service.save(
+                                            device!,
+                                            name,
+                                            profile(),
+                                          );
+                                          baseline = snapshot();
+                                          final id = await printing
+                                              .prepareCalibration(
+                                                publicPrinter:
+                                                    widget.publicAccess,
+                                              );
+                                          final status = await printing.send(
+                                            id,
+                                          );
+                                          outcome = status == 'submitted'
+                                              ? 'm5DataSent'
+                                              : status == 'unknown'
+                                              ? 'm5DeliveryUnknown'
+                                              : 'm5NotSent';
+                                        }),
+                                  child: Text(tr(context, 'm5TestPrint')),
+                                ),
+                                TextButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : () => task(() async {
+                                          await state.service.forget(device!);
+                                          device = null;
+                                          baseline = snapshot();
+                                          outcome = 'm5PrinterForgotten';
+                                        }),
+                                  child: Text(tr(context, 'm5ForgetPrinter')),
+                                ),
+                                TextButton(
+                                  onPressed: state.busy
+                                      ? null
+                                      : state.disconnect,
+                                  child: Text(tr(context, 'm5Disconnect')),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    ),
-  );
+        );
 }

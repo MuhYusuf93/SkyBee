@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+import '../core/presentation/content_scroll_behavior.dart';
+import '../features/lan/presentation/lan_warehouse_screen.dart';
+import '../features/lan/application/lan_warehouse.dart';
+import '../features/lan/application/lan_transport.dart';
 import '../features/cashier_lock/presentation/cashier_lock_navigator.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
@@ -18,6 +23,8 @@ import '../data/database/database_security_error.dart';
 import '../features/alerts/presentation/alerts_screen.dart';
 import 'm5_runtime.dart';
 import 'native_licenses.dart';
+import 'appearance_scope.dart';
+import '../features/settings/presentation/appearance_controller.dart';
 import '../features/suppliers/presentation/supplier_schedules_screen.dart';
 
 /// Composition root: shared services are dependencies, never shared feature
@@ -34,23 +41,51 @@ class KasirApp extends StatelessWidget {
   final AppServices? services;
   final AppServices Function(DatabaseCoordinator database)? servicesFactory;
   @override
+  Widget build(BuildContext context) => AppearanceScope(
+    child: _KasirAppContent(
+      foundationService: foundationService,
+      services: services,
+      servicesFactory: servicesFactory,
+    ),
+  );
+}
+
+class _KasirAppContent extends StatelessWidget {
+  const _KasirAppContent({
+    this.foundationService,
+    this.services,
+    this.servicesFactory,
+  });
+  final FoundationReadiness? foundationService;
+  final AppServices? services;
+  final AppServices Function(DatabaseCoordinator database)? servicesFactory;
+  @override
   Widget build(BuildContext context) {
     registerNativeLicenses();
     return foundationService == null
-        ? _ManagementApp(services: services, servicesFactory: servicesFactory)
+        ? services == null && servicesFactory == null
+              ? const _InstallationMode()
+              : _ManagementApp(
+                  services: services,
+                  servicesFactory: servicesFactory,
+                )
         : Provider<FoundationReadiness>(
             create: (_) =>
                 foundationService ??
                 FoundationService(openDatabase: DatabaseCoordinator.android),
             dispose: (_, service) => unawaited(service.dispose()),
             child: MaterialApp(
+              scrollBehavior: const ContentScrollBehavior(),
               supportedLocales: AppLocalizations.supportedLocales,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               localeResolutionCallback: (device, _) =>
                   LocaleProvider.resolve(device ?? const Locale('en'), null),
               onGenerateTitle: (context) => tr(context, 'cashier'),
               debugShowCheckedModeBanner: false,
-              theme: kasirTheme(),
+              theme: kasirTheme(brightness: Brightness.light),
+              darkTheme: kasirTheme(),
+              themeMode: appearanceMode(context),
+              builder: appearanceBuilder,
               home: Builder(
                 builder: (context) => ChangeNotifierProvider(
                   create: (_) =>
@@ -62,6 +97,59 @@ class KasirApp extends StatelessWidget {
             ),
           );
   }
+}
+
+/// A paired Warehouse opens its private workspace before the store database.
+class _InstallationMode extends StatefulWidget {
+  const _InstallationMode();
+
+  @override
+  State<_InstallationMode> createState() => _InstallationModeState();
+}
+
+class _InstallationModeState extends State<_InstallationMode> {
+  Future<bool> _mode = LanWarehouse.hasConfiguration(lanStorage());
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _mode,
+    builder: (context, snapshot) {
+      if (snapshot.data == false) return const _ManagementApp();
+      return MaterialApp(
+        scrollBehavior: const ContentScrollBehavior(),
+        theme: kasirTheme(brightness: Brightness.light),
+        darkTheme: kasirTheme(),
+        themeMode: appearanceMode(context),
+        builder: appearanceBuilder,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localeResolutionCallback: (device, _) =>
+            LocaleProvider.resolve(device ?? const Locale('en'), null),
+        home: snapshot.data == true
+            ? LanWarehouseScreen(
+                onDisconnected: () => setState(() {
+                  _mode = LanWarehouse.hasConfiguration(lanStorage());
+                }),
+              )
+            : Builder(
+                builder: (context) => Scaffold(
+                  body: Center(
+                    child: snapshot.hasError
+                        ? FilledButton(
+                            onPressed: () => setState(() {
+                              _mode = LanWarehouse.hasConfiguration(
+                                lanStorage(),
+                              );
+                            }),
+                            child: Text(tr(context, 'tryAgain')),
+                          )
+                        : const CircularProgressIndicator(),
+                  ),
+                ),
+              ),
+      );
+    },
+  );
 }
 
 /// Startup resolves one database dependency; feature state remains lazy/scoped.
@@ -129,6 +217,7 @@ class _ManagementAppState extends State<_ManagementApp> {
     required bool native,
   }) async {
     final previous = _activeServices;
+    await previous?.lanHost.close();
     await _runtime?.dispose();
     _runtime = null;
     final services =
@@ -145,6 +234,11 @@ class _ManagementAppState extends State<_ManagementApp> {
           onboardingCompletion: previous?.onboardingCompletion,
         );
     _preferences = await services.settings.preferences();
+    if (mounted) {
+      context.read<AppearanceController?>()?.setStoreZone(
+        _preferences['time_zone'] as String,
+      );
+    }
     await services.cashierLock.load();
     _activeServices = services;
     _onboardingNeeded = await services.onboarding.needed;
@@ -174,6 +268,11 @@ class _ManagementAppState extends State<_ManagementApp> {
   Future<AppServices> _open() async {
     if (widget.services != null) {
       _preferences = await widget.services!.settings.preferences();
+      if (mounted) {
+        context.read<AppearanceController?>()?.setStoreZone(
+          _preferences['time_zone'] as String,
+        );
+      }
       await widget.services!.cashierLock.load();
       _onboardingNeeded = await widget.services!.onboarding.needed;
       _bind(widget.services!, native: false);
@@ -190,6 +289,11 @@ class _ManagementAppState extends State<_ManagementApp> {
       final services =
           widget.servicesFactory?.call(database) ?? AppServices(database);
       _preferences = await services.settings.preferences();
+      if (mounted) {
+        context.read<AppearanceController?>()?.setStoreZone(
+          _preferences['time_zone'] as String,
+        );
+      }
       await services.cashierLock.load();
       _onboardingNeeded = await services.onboarding.needed;
       _bind(services, native: true);
@@ -205,6 +309,7 @@ class _ManagementAppState extends State<_ManagementApp> {
     _disposed = true;
     unawaited(_replacements?.cancel() ?? Future.value());
     unawaited(_runtime?.dispose() ?? Future.value());
+    unawaited(_activeServices?.lanHost.close() ?? Future.value());
     unawaited(_owned?.close() ?? Future.value());
     super.dispose();
   }
@@ -217,11 +322,15 @@ class _ManagementAppState extends State<_ManagementApp> {
       if (services == null ||
           snapshot.connectionState != ConnectionState.done) {
         return MaterialApp(
+          scrollBehavior: const ContentScrollBehavior(),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           localeResolutionCallback: (device, _) =>
               LocaleProvider.resolve(device ?? const Locale('en'), null),
-          theme: kasirTheme(),
+          theme: kasirTheme(brightness: Brightness.light),
+          darkTheme: kasirTheme(),
+          themeMode: appearanceMode(context),
+          builder: appearanceBuilder,
           home: Builder(
             builder: (context) => Scaffold(
               body: SafeArea(
@@ -310,6 +419,7 @@ class _ManagementAppState extends State<_ManagementApp> {
         ],
         child: Consumer<LocaleProvider>(
           builder: (context, preferences, _) => MaterialApp(
+            scrollBehavior: const ContentScrollBehavior(),
             navigatorKey: _navigator,
             navigatorObservers: [
               context.read<CashierLockNavigator>(),
@@ -326,7 +436,38 @@ class _ManagementAppState extends State<_ManagementApp> {
             ),
             onGenerateTitle: (context) => tr(context, 'cashier'),
             debugShowCheckedModeBanner: false,
-            theme: kasirTheme(),
+            theme: kasirTheme(brightness: Brightness.light),
+            darkTheme: kasirTheme(),
+            themeMode: appearanceMode(context),
+            builder: (context, child) {
+              final content = appearanceBuilder(context, child);
+              if (!kIsWeb) return content;
+              return Column(
+                children: [
+                  Material(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: SafeArea(
+                      bottom: false,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          child: Text(
+                            tr(context, 'm56WebWorkspace'),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: content),
+                ],
+              );
+            },
             home: _onboardingNeeded
                 ? OnboardingScreen(
                     onCompleted: () {

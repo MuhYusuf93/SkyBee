@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -6,6 +8,7 @@ import '../../../core/presentation/contact_output_link.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../../core/money/money_field.dart';
+import '../../../core/money/money.dart';
 import '../../../l10n/localization.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../cashier/presentation/receipt_view.dart';
@@ -24,78 +27,236 @@ class ReceivablesScreen extends StatelessWidget {
   );
 }
 
-class _DebtList extends StatelessWidget {
+class _DebtList extends StatefulWidget {
   const _DebtList();
+
+  @override
+  State<_DebtList> createState() => _DebtListState();
+}
+
+class _DebtListState extends State<_DebtList> {
+  final search = TextEditingController();
+  Timer? debounce;
+
+  void submit(String query) {
+    debounce?.cancel();
+    context.read<ReceivablesProvider>().load(search: query);
+  }
+
+  @override
+  void dispose() {
+    debounce?.cancel();
+    search.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceivablesProvider>();
+    final theme = Theme.of(context);
+    String amount(BigInt minor, [CurrencyPolicy? currency]) {
+      final codec = moneyCodec(context, currency: currency);
+      final text = codec.formatSignedMinor(minor);
+      return codec.policy.code == 'IDR'
+          ? 'Rp${text.replaceFirst(RegExp(r'^IDR[\s ]*'), '')}'
+          : text;
+    }
+
+    final customers = state.customers;
+    final balance = customers.fold(
+      BigInt.zero,
+      (sum, customer) => sum + BigInt.from(customer.balance.amountMinor),
+    );
+    final currency = customers.isEmpty
+        ? null
+        : CurrencyPolicy.forCode(customers.first.balance.currencyCode);
+    final messages = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(tr(context, 'debts')),
         actions: const [LanguageButton()],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            ManagedTextField(
-              onSubmitted: (query) => state.load(search: query),
-              decoration: InputDecoration(
-                labelText: tr(context, 'm3SearchCustomers'),
-                suffixIcon: const Icon(Icons.search),
-              ),
-            ),
-            if (state.busy) const LinearProgressIndicator(),
-            if (state.error != null) Text(tr(context, state.error!)),
-            if (!state.busy && state.customers.isEmpty)
-              Text(tr(context, 'm3NoDebt')),
-            for (final customer in state.customers)
-              ListTile(
-                title: Text(customer.name),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (customer.phone != null)
-                      ContactOutputLink.phone(customer.phone!)
-                    else
-                      Text(tr(context, 'm3NoPhone')),
-                    Text(moneyLabel(context, customer.balance.amountMinor)),
-                    Text(
-                      '${tr(context, 'm53MemberVisits')}: ${customer.visits}',
-                    ),
-                    if (customer.needsReview)
-                      Text(tr(context, 'm53MemberRepairRequired')),
-                    if (customer.archived)
-                      Text(tr(context, 'm53ArchivedMembers')),
-                  ],
-                ),
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => ChangeNotifierProvider.value(
-                        value: state,
-                        child: _DebtDetail(customer),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverList.list(
+                    children: [
+                      ListenableBuilder(
+                        listenable: search,
+                        builder: (context, _) => ManagedTextField(
+                          controller: search,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (query) {
+                            debounce?.cancel();
+                            debounce = Timer(
+                              const Duration(milliseconds: 260),
+                              () => submit(query),
+                            );
+                          },
+                          onSubmitted: submit,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'm56SearchDebt'),
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: search.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: tr(context, 'selectionClear'),
+                                    onPressed: () {
+                                      search.clear();
+                                      submit('');
+                                    },
+                                    icon: const Icon(Icons.close),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Card(
+                        color: theme.colorScheme.secondaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr(context, 'm56ActiveDebt'),
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              Text(
+                                amount(balance, currency),
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              Text(messages.m56CustomerCount(customers.length)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (state.busy) const LinearProgressIndicator(),
+                      if (state.error case final error?) ...[
+                        Text(tr(context, error)),
+                        OutlinedButton(
+                          onPressed: state.busy ? null : () => state.load(),
+                          child: Text(tr(context, 'tryAgain')),
+                        ),
+                      ] else if (!state.busy && customers.isEmpty)
+                        Text(tr(context, 'm3NoDebt')),
+                    ],
+                  ),
+                  SliverList.builder(
+                    itemCount: customers.length,
+                    itemBuilder: (context, index) {
+                      final customer = customers[index];
+                      final text = amount(
+                        BigInt.from(customer.balance.amountMinor),
+                        CurrencyPolicy.forCode(customer.balance.currencyCode),
+                      );
+                      final words = customer.name
+                          .trim()
+                          .split(RegExp(r'\s+'))
+                          .where((word) => word.isNotEmpty);
+                      final initials = words
+                          .take(2)
+                          .map((word) => word.characters.first)
+                          .join()
+                          .toUpperCase();
+                      return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          leading: Container(
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(initials),
+                          ),
+                          title: Text(
+                            customer.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(customer.phone ?? tr(context, 'm3NoPhone')),
+                              Text(messages.m56VisitCount(customer.visits)),
+                              if (customer.needsReview)
+                                Text(tr(context, 'm53MemberRepairRequired')),
+                              if (customer.archived)
+                                Text(tr(context, 'm53ArchivedMembers')),
+                              if (MediaQuery.sizeOf(context).width < 345 ||
+                                  MediaQuery.textScalerOf(context).scale(16) >
+                                      24)
+                                _DebtAmount(text),
+                            ],
+                          ),
+                          trailing:
+                              MediaQuery.sizeOf(context).width >= 345 &&
+                                  MediaQuery.textScalerOf(context).scale(16) <=
+                                      24
+                              ? _DebtAmount(text)
+                              : null,
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => ChangeNotifierProvider.value(
+                                  value: state,
+                                  child: _DebtDetail(customer),
+                                ),
+                              ),
+                            );
+                            if (context.mounted) await state.load();
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  if (state.cursor != null)
+                    SliverToBoxAdapter(
+                      child: OutlinedButton(
+                        onPressed: state.busy
+                            ? null
+                            : () => state.load(more: true),
+                        child: Text(tr(context, 'm3LoadMore')),
                       ),
                     ),
-                  );
-                  if (context.mounted) await state.load();
-                },
+                ],
               ),
-            if (state.cursor != null)
-              OutlinedButton(
-                onPressed: state.busy ? null : () => state.load(more: true),
-                child: Text(tr(context, 'm3LoadMore')),
-              ),
-            OutlinedButton(
-              onPressed: state.busy ? null : () => state.load(),
-              child: Text(tr(context, 'tryAgain')),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _DebtAmount extends StatelessWidget {
+  const _DebtAmount(this.amount);
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    amount,
+    style: const TextStyle(
+      fontWeight: FontWeight.bold,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
+  );
 }
 
 class _DebtDetail extends StatefulWidget {

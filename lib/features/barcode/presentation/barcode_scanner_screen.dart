@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/presentation/screen_privacy.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -133,138 +134,147 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final body = ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            tr(
-              context,
-              widget.recoveryOnly ? 'm54ScanRecoveryQr' : 'm53CameraScan',
+    final body = ScreenPrivacy(
+      sensitive: widget.recoveryOnly,
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(
+            title: Text(
+              tr(
+                context,
+                widget.recoveryOnly ? 'm54ScanRecoveryQr' : 'm53CameraScan',
+              ),
             ),
           ),
-        ),
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      tr(
-                        context,
-                        widget.recoveryOnly
-                            ? 'm54RecoverySheetQrHelp'
-                            : 'm53CameraHelp',
-                      ),
-                    ),
-                    if (controller.busy) const LinearProgressIndicator(),
-                    if (controller.error != null)
-                      Text(tr(context, controller.error!)),
-                    FilledButton(
-                      key: const ValueKey('barcode-camera-arm'),
-                      onPressed: controller.busy ? null : controller.prepare,
-                      child: Text(
+          body: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
                         tr(
                           context,
-                          controller.previewReady
-                              ? 'm53CameraScanAgain'
-                              : 'm53CameraStart',
+                          widget.recoveryOnly
+                              ? 'm54RecoverySheetQrHelp'
+                              : 'm53CameraHelp',
                         ),
                       ),
-                    ),
-                    Text(
-                      tr(
-                        context,
-                        controller.armed ? 'm53CameraAim' : 'm53CameraPaused',
-                      ),
-                    ),
-                    if (controller.value case final value?) ...[
-                      if (widget.recoveryOnly)
-                        Text(tr(context, 'm54RecoveryQrReady'))
-                      else ...[
-                        Text(tr(context, 'm53CameraSelectedCode')),
-                        SelectableText(value.text),
-                      ],
-                      if (!widget.recoveryOnly &&
-                          controller.choices.length > 1) ...[
-                        Text(tr(context, 'm53CameraEquivalentCodes')),
-                        RadioGroup<String>(
-                          groupValue: value.format,
-                          onChanged: (format) {
-                            if (format != null) {
-                              controller.selectCode(
-                                controller.choices.singleWhere(
-                                  (c) => c.format == format,
-                                ),
-                              );
-                            }
-                          },
-                          child: Column(
-                            children: [
-                              for (final option in controller.choices)
-                                RadioListTile<String>(
-                                  key: ValueKey('camera-code-${option.format}'),
-                                  value: option.format,
-                                  enabled:
-                                      !controller.busy && !controller.consumed,
-                                  title: Text(
-                                    '${option.format.replaceAll('_', '-')}: ${option.text}',
-                                  ),
-                                ),
-                            ],
+                      if (controller.busy) const LinearProgressIndicator(),
+                      if (controller.error != null)
+                        Text(tr(context, controller.error!)),
+                      FilledButton(
+                        key: const ValueKey('barcode-camera-arm'),
+                        onPressed: controller.busy ? null : controller.prepare,
+                        child: Text(
+                          tr(
+                            context,
+                            controller.previewReady
+                                ? 'm53CameraScanAgain'
+                                : 'm53CameraStart',
                           ),
                         ),
+                      ),
+                      Text(
+                        tr(
+                          context,
+                          controller.armed ? 'm53CameraAim' : 'm53CameraPaused',
+                        ),
+                      ),
+                      if (controller.value case final value?) ...[
+                        if (widget.recoveryOnly)
+                          Text(tr(context, 'm54RecoveryQrReady'))
+                        else ...[
+                          Text(tr(context, 'm53CameraSelectedCode')),
+                          SelectableText(value.text),
+                        ],
+                        if (!widget.recoveryOnly &&
+                            controller.choices.length > 1) ...[
+                          Text(tr(context, 'm53CameraEquivalentCodes')),
+                          RadioGroup<String>(
+                            groupValue: value.format,
+                            onChanged: (format) {
+                              if (format != null) {
+                                controller.selectCode(
+                                  controller.choices.singleWhere(
+                                    (c) => c.format == format,
+                                  ),
+                                );
+                              }
+                            },
+                            child: Column(
+                              children: [
+                                for (final option in controller.choices)
+                                  RadioListTile<String>(
+                                    key: ValueKey(
+                                      'camera-code-${option.format}',
+                                    ),
+                                    value: option.format,
+                                    enabled:
+                                        !controller.busy &&
+                                        !controller.consumed,
+                                    title: Text(
+                                      '${option.format.replaceAll('_', '-')}: ${option.text}',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        FilledButton(
+                          key: const ValueKey('barcode-camera-accept'),
+                          onPressed: controller.busy || controller.consumed
+                              ? null
+                              : accept,
+                          child: Text(tr(context, 'm53CameraUseCode')),
+                        ),
                       ],
-                      FilledButton(
-                        key: const ValueKey('barcode-camera-accept'),
-                        onPressed: controller.busy || controller.consumed
-                            ? null
-                            : accept,
-                        child: Text(tr(context, 'm53CameraUseCode')),
+                      if (controller.feedback case final outcome?) ...[
+                        Text(tr(context, outcome.message)),
+                        if (outcome.detail case final detail?) Text(detail),
+                        if (outcome.unknown &&
+                            widget.inventory &&
+                            widget.registerUnknown != null)
+                          OutlinedButton(
+                            onPressed: controller.busy
+                                ? null
+                                : () async {
+                                    controller.suspend();
+                                    await widget.registerUnknown!(
+                                      controller.value!.text,
+                                    );
+                                  },
+                            child: Text(
+                              tr(context, 'm53CameraRegisterProduct'),
+                            ),
+                          ),
+                      ],
+                      TextButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Text(tr(context, 'm53CameraManualFallback')),
                       ),
                     ],
-                    if (controller.feedback case final outcome?) ...[
-                      Text(tr(context, outcome.message)),
-                      if (outcome.unknown &&
-                          widget.inventory &&
-                          widget.registerUnknown != null)
-                        OutlinedButton(
-                          onPressed: controller.busy
-                              ? null
-                              : () async {
-                                  controller.suspend();
-                                  await widget.registerUnknown!(
-                                    controller.value!.text,
-                                  );
-                                },
-                          child: Text(tr(context, 'm53CameraRegisterProduct')),
-                        ),
-                    ],
-                    TextButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(tr(context, 'm53CameraManualFallback')),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-            if (controller.previewReady)
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 280,
-                  child: controller.camera.needsPlatformView
-                      ? AndroidView(
-                          viewType: 'kasir_app/barcode_camera',
-                          onPlatformViewCreated: controller.attach,
-                          creationParamsCodec: const StandardMessageCodec(),
-                        )
-                      : const ColoredBox(color: Colors.black),
+              if (controller.previewReady)
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 280,
+                    child: controller.camera.needsPlatformView
+                        ? AndroidView(
+                            viewType: 'kasir_app/barcode_camera',
+                            onPlatformViewCreated: controller.attach,
+                            creationParamsCodec: const StandardMessageCodec(),
+                          )
+                        : const ColoredBox(color: Colors.black),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

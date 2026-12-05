@@ -1,27 +1,9 @@
 import '../../core/pagination/page.dart';
 import '../../features/catalog/domain/product_repository.dart';
 import '../../features/sale_history/domain/sale_transaction_repository.dart';
-
-/// The same statements are executed by repositories and EXPLAIN tests.
-final class SqlQuery {
-  const SqlQuery(this.sql, this.arguments);
-  final String sql;
-  final List<Object?> arguments;
-}
-
-/// Prefix bounds use Unicode scalar successor, matching UTF-8 BINARY order.
-/// Percent/underscore stay literal; no LIKE or user SQL syntax is involved.
-String? prefixEnd(String prefix) {
-  final scalars = prefix.runes.toList();
-  for (var index = scalars.length - 1; index >= 0; index--) {
-    if (scalars[index] < 0x10ffff) {
-      var next = scalars[index] + 1;
-      if (next == 0xd800) next = 0xe000;
-      return String.fromCharCodes([...scalars.take(index), next]);
-    }
-  }
-  return null;
-}
+import 'product_selection_queries.dart';
+import 'query_support.dart';
+export 'query_support.dart';
 
 SqlQuery catalogQuery(
   CatalogFilter filter,
@@ -34,6 +16,9 @@ SqlQuery catalogQuery(
   }
   final conditions = <String>['is_deleted = ?'];
   final arguments = <Object?>[filter.isDeleted ? 1 : 0];
+  final selection = selectionWhere(filter.selection, alias: '');
+  conditions.add(selection.sql);
+  arguments.addAll(selection.arguments);
   if (filter.namePrefix.isNotEmpty) {
     conditions.add('normalized_name COLLATE BINARY >= ?');
     arguments.add(filter.namePrefix);

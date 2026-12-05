@@ -13,6 +13,9 @@ import 'product_popularity_store.dart';
 import 'product_search_queries.dart';
 import '../../../data/repositories/product_code_resolver.dart';
 import '../../../core/domain/product_label_code.dart';
+import '../../catalog/domain/product_selection_filter.dart';
+import '../../../data/repositories/product_selection_queries.dart';
+export '../../catalog/domain/product_selection_filter.dart';
 
 /// Actual ranked search query; token filtering is indexed, while GROUP BY/
 /// ranking still has work proportional to its candidates. No O(1) promise.
@@ -52,6 +55,7 @@ abstract interface class PagedProductSearch implements ProductSearch {
     ProductSearchOrder order = ProductSearchOrder.frequent,
     ProductSearchCursor? after,
     int pageSize = 16,
+    ProductSelectionFilter filter = ProductSelectionFilter.none,
   });
 }
 
@@ -274,13 +278,15 @@ final class ProductSearchService implements PagedProductSearch {
     ProductSearchOrder order = ProductSearchOrder.frequent,
     ProductSearchCursor? after,
     int pageSize = 16,
+    ProductSelectionFilter filter = ProductSelectionFilter.none,
   }) async {
     validatePageSize(pageSize);
     final raw = text.trim();
-    if (raw.isEmpty) {
+    if (raw.isEmpty && !filter.active) {
       return ProductSearchPage(items: [], windowFrom: 0, windowThrough: 0);
     }
     if (database.schemaVersion < 23) {
+      if (filter.active) throw const AppError('selectionUnavailable');
       if (after != null) throw const AppError('m3DraftChanged');
       return ProductSearchPage(
         items: await _legacySuggest(text),
@@ -294,6 +300,8 @@ final class ProductSearchService implements PagedProductSearch {
         dbTxn,
         store.cashierAccess,
       );
+      await validateSelectionOn(dbTxn, filter, database.schemaVersion);
+      final filterEpoch = await selectionEpochOn(dbTxn, database.schemaVersion);
       await _refresh(dbTxn);
       final settings = await store.settings(dbTxn),
           versions = await ProductPopularityStore.versions(dbTxn);
@@ -304,6 +312,8 @@ final class ProductSearchService implements PagedProductSearch {
       final frequent = order == ProductSearchOrder.frequent;
       if (after != null &&
           (after.query != raw ||
+              after.filter != filter ||
+              after.filterEpoch != filterEpoch ||
               after.order != order ||
               after.generation != database.generation ||
               after.catalogueEpoch != versions['catalogue_epoch'] ||
@@ -339,6 +349,7 @@ final class ProductSearchService implements PagedProductSearch {
         after,
         pageSize,
         reserveStock: database.schemaVersion >= 47,
+        filter: filter,
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final results = await store.publicProductPage(
@@ -362,6 +373,8 @@ final class ProductSearchService implements PagedProductSearch {
         nextCursor: rows.length > pageSize && last != null
             ? ProductSearchCursor(
                 query: raw,
+                filter: filter,
+                filterEpoch: filterEpoch,
                 order: order,
                 generation: database.generation,
                 catalogueEpoch: versions['catalogue_epoch'] as int,
@@ -380,4 +393,26 @@ final class ProductSearchService implements PagedProductSearch {
       );
     });
   }
+
+  /// Public names/IDs are read under the cashier gate, independently of the
+  /// protected master editor. Pagination never loads the full master list.
+  Future<Map<String, dynamic>> filterMasters(
+    String kind,
+    String query,
+    Map<String, dynamic>? after, {
+    String? selectedId,
+  }) => database.transaction((db) async {
+    final proof = await CashierLockService.beginOn(db, store.cashierAccess);
+    final result = await selectionMastersOn(
+      db,
+      kind: kind,
+      query: query,
+      after: after,
+      schema: database.schemaVersion,
+      generation: database.generation,
+      selectedId: selectedId,
+    );
+    await CashierLockService.endOn(db, proof);
+    return result;
+  });
 }

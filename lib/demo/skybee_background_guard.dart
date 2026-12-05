@@ -14,6 +14,28 @@ final class SkybeeBackgroundGuard {
 
   static Future<bool> ready(String folder, int targetVersion) async {
     try {
+      Object? additiveProof;
+      if (targetVersion >= 56) {
+        // Package-replaced may start a retained worker before the launcher.
+        // The old M53 activation marker alone does not authorize migration.
+        final file = File(
+          '$folder/skybee-filter-display-upgrade-v$targetVersion.json',
+        );
+        if (!await File('$folder/kasir_app.db').exists() ||
+            await FileSystemEntity.type(file.path, followLinks: false) !=
+                FileSystemEntityType.file ||
+            await file.length() > 262144) {
+          return false;
+        }
+        final value = jsonDecode(await file.readAsString());
+        if (value is! Map ||
+            !SkybeeUpgradeProof.isComplete(value, targetVersion) ||
+            value['foreignKeysValid'] != true ||
+            value['quickCheck'] != 'ok') {
+          return false;
+        }
+        additiveProof = value;
+      }
       final handoff = File('$folder/skybee-m53-handoff.json');
       if (await handoff.exists()) {
         if (!await File('$folder/kasir_app.db').exists()) {
@@ -35,9 +57,9 @@ final class SkybeeBackgroundGuard {
         await File('$folder/skybee-demo-seed-v1.json').readAsString(),
       );
       final file = File('$folder/skybee-m52-upgrade-audit.json');
-      final proof = await file.exists()
-          ? jsonDecode(await file.readAsString())
-          : null;
+      final proof =
+          additiveProof ??
+          (await file.exists() ? jsonDecode(await file.readAsString()) : null);
       return canRun(seed, proof, targetVersion);
     } catch (_) {
       return false;

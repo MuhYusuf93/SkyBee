@@ -1,3 +1,4 @@
+import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -301,6 +302,67 @@ void m51CashSuite(DatabaseFactory factory) {
       cart.dispose();
     },
   );
+  test('M57 cash draft resets on committed basket changes only', () async {
+    final initial = await basket(12500);
+    final product = initial.lines.single.product.id;
+    final cart = CartProvider(app.cart);
+    await cart.open();
+    final form = CheckoutProvider(
+      cart,
+      app.cart,
+      app.checkout,
+      quickCash: app.quickCash,
+    );
+    try {
+      await form.loadAmounts();
+      final denominations = List<int>.of(form.amounts);
+      await form.useQuick(true);
+      await form.key('5');
+      await form.key('0');
+      final revision = cart.snapshot!.revision;
+      await cart.refresh();
+      await cart.quantity(product, 1);
+      await cart.pricing(product, PricingMode.retail);
+      expect(cart.snapshot!.revision, revision);
+      expect(form.digits.raw, '50');
+      form.digits.clear();
+      form.digits.receive(Money(20000, 'IDR', 0));
+      await form.setChangePieces(
+        CashPieces(initial.currency, {500: 1, 2000: 1, 5000: 1}),
+      );
+      expect(form.digits.counts, {20000: 1});
+      expect(form.changePieces?.counts, {500: 1, 2000: 1, 5000: 1});
+      await cart.refresh();
+      expect(cart.snapshot!.input.tenderDetails!.counts, {20000: 1});
+      expect(cart.snapshot!.input.changePieces?.total.amountMinor, 7500);
+      await cart.quantity(product, 2);
+      expect(cart.snapshot!.total.amountMinor, 25000);
+      expect(form.tender, isNull);
+      expect(form.digits.counts, isEmpty);
+      expect(form.changePieces, isNull);
+      expect(form.amounts, denominations);
+      expect(form.quickMode, isTrue);
+      expect((await app.cart.read(initial.id)).input.tenderRaw, isEmpty);
+
+      await form.useQuick(false);
+      await form.key('3');
+      await cart.add(product);
+      expect(form.tender, isNull);
+      await form.key('4');
+      await cart.remove(productId: product);
+      expect(form.tender, isNull);
+      await cart.undo();
+      expect(cart.snapshot!.total.amountMinor, 37500);
+      await form.key('6');
+      await cart.remove();
+      expect(form.tender, isNull);
+      expect(cart.snapshot!.total.amountMinor, 0);
+    } finally {
+      form.dispose();
+      cart.dispose();
+    }
+  });
+
   test(
     'quick configuration is per currency, deduplicated, bounded and protected',
     () async {

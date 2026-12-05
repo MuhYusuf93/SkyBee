@@ -2,7 +2,7 @@
 
 ## Bahasa dan efisiensi
 
-- Gunakan bahasa Inggris untuk seluruh komunikasi chat, pembaruan progres, penjelasan, ringkasan terminal, dan jawaban akhir.
+- Gunakan bahasa Inggris untuk seluruh komunikasi chat, pembaruan progres, penjelasan, ringkasan terminal, dan jawaban akhir, kecuali pengguna secara eksplisit meminta jawaban dalam bahasa lain.
 - Tulis dokumentasi dan laporan proyek Markdown dalam Bahasa Indonesia. Pertahankan bahasa UI dan lokalisasi yang sudah ada, kecuali pengguna meminta terjemahan.
 - Gunakan token seperlunya tanpa mengurangi ketepatan teknis, cakupan pengujian, atau mutu dokumentasi.
 
@@ -15,7 +15,7 @@
 
 ## Batas arsitektur
 
-- Flutter + Provider + sqflite, Android dahulu, satu perangkat aktif per toko. Google Drive opsional sebagai backup, bukan sinkronisasi.
+- Flutter + Provider + SQLCipher melalui adapter kompatibel sqflite, Android dahulu. Satu perangkat per toko adalah default. M5.5 menambah LAN opsional dengan satu host berwenang dan satu klien Gudang. Google Drive opsional sebagai backup, bukan sinkronisasi.
 - Tidak ada Provider global yang mengurus seluruh aplikasi. Ikuti kepemilikan state pada SPEC bagian 2; scope sesuai lifecycle layar/alur.
 - Widget dan Provider tidak membuka transaksi SQL atau memuat semua data. Aturan bisnis dan persistensi berada di service/repository.
 - Domain penjualan memakai `SaleTransaction`/`sale_transactions` dan `SaleTransactionItem`/`sale_transaction_items`; foreign key `sale_transaction_id`. Bedakan dengan objek transaksi sqflite, misalnya `dbTxn`.
@@ -34,6 +34,8 @@
 - Tambahkan Dartdoc/catatan alasan pada operasi dan modul penting. Hindari komentar yang hanya mengulang sintaks.
 - Tulis kode langsung dalam file; chat berisi ringkasan dan hasil pemeriksaan.
 - Jalankan formatter, `flutter analyze`, dan test relevan setelah milestone. Jalankan build bila toolchain mendukung. Perbaiki kegagalan sebelum meneruskan pekerjaan yang bergantung padanya.
+- Setelah menyelesaikan dan memverifikasi perubahan yang berdampak pada aplikasi Android, langsung build dan pasang pembaruan aplikasi pengujian mandiri `com.example.kasir_app.skybee` secara in-place pada Poco F6, atau perangkat lain yang ditunjuk pengguna. Instruksi ini berlaku untuk setiap pembaruan pengujian mandiri berikutnya tanpa konfirmasi ulang, termasuk setelah pengguna mulai menyimpan data toko asli. Ikuti arahan terbaru jika pengguna meminta penundaan.
+- Sebelum memasang `.skybee`, cocokkan identitas paket dan sertifikat, lalu pertahankan data aplikasi. Verifikasi APK terpasang dan startup, termasuk hasil migrasi bila ada. Laporkan secara eksplisit apakah pemasangan selesai atau terhambat. Otorisasi ini terbatas pada pembaruan `.skybee` dan tidak mencakup penghapusan aplikasi, penurunan versi, reset data, pengisian ulang data awal, atau pemasangan paket operasional. Jalankan pengujian destruktif dengan fixture terisolasi meskipun data pengujian mandiri masih dummy.
 - Jangan mengarang hasil test, benchmark, printer, Drive, atau build. Catat blocked/unverified jika tool, akun, atau hardware belum tersedia.
 - Perbarui `docs/STATUS.md` dan `docs/REQUIREMENTS.md` berdasarkan bukti, termasuk pekerjaan tersisa dan langkah berikutnya.
 - Jangan mengklaim seluruh aplikasi selesai ketika baru satu tahap selesai. Jangan memublikasikan aplikasi/halaman atau menambahkan pengiriman data di luar spesifikasi tanpa instruksi pengguna.

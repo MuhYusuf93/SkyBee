@@ -1,151 +1,146 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../../core/domain/app_error.dart';
-import '../../../core/presentation/route_input_scope.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../domain/cashier_models.dart';
-import 'cart_provider.dart';
 
-/// Owns only the visible shortcut grid. The basket and its writes stay with
-/// the cashier route's cart provider, and checkout still validates inventory.
-class CashierFavoritesSheet extends StatefulWidget {
-  const CashierFavoritesSheet({
+class CashierFavoritesBar extends StatefulWidget {
+  const CashierFavoritesBar({
     super.key,
+    required this.draft,
+    required this.expanded,
+    required this.onToggle,
     required this.load,
-    required this.cart,
+    required this.onAdd,
   });
 
-  final Future<List<CashierProduct>> Function() load;
-  final CartProvider cart;
+  final CartSnapshot draft;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final Future<List<CashierProduct>> Function(EntityId) load;
+  final ValueChanged<CashierProduct>? onAdd;
 
   @override
-  State<CashierFavoritesSheet> createState() => _CashierFavoritesSheetState();
+  State<CashierFavoritesBar> createState() => _CashierFavoritesBarState();
 }
 
-class _CashierFavoritesSheetState extends State<CashierFavoritesSheet> {
-  final _scope = RouteInputScope();
-  late Future<List<CashierProduct>> _products = widget.load();
-  bool _busy = false;
-  String? _error;
+class _CashierFavoritesBarState extends State<CashierFavoritesBar> {
+  late Future<List<CashierProduct>> _items = widget.load(widget.draft.id);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _scope.attach(
-      context.read<RouteObserver<ModalRoute<dynamic>>?>(),
-      ModalRoute.of(context),
-    );
-  }
-
-  Future<void> _add(CashierProduct product) async {
-    if (_busy || !_scope.canReceive) return;
-    final requireIntent = _scope.capture();
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final added = await widget.cart.add(
-      product.id,
-      requireIntent: requireIntent,
-    );
-    if (!mounted) return;
-    if (added && _scope.canReceive) {
-      Navigator.of(context).pop();
-      return;
+  void didUpdateWidget(CashierFavoritesBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.draft.id != widget.draft.id) {
+      _items = widget.load(widget.draft.id);
     }
-    setState(() {
-      _busy = false;
-      _error = added ? null : widget.cart.error ?? 'm3OperationFailed';
-      _products = widget.load();
-    });
   }
 
   @override
-  void dispose() {
-    _scope.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .7,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tr(context, 'm54CashierFavorites'),
-              style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _items,
+    builder: (context, state) {
+      final products = state.data ?? const <CashierProduct>[];
+      final theme = Theme.of(context);
+      Widget tile(CashierProduct product, double width) {
+        final attributes = product.attributes;
+        final language = Localizations.localeOf(context).languageCode;
+        final price = operationalMoneyLabel(
+          context,
+          product.price.amountMinor,
+          currency: widget.draft.currency,
+        );
+        final caption = attributes.sizeMilli == null
+            ? price
+            : '${attributes.sizeText(language)} ${attributes.unit} · $price';
+        return SizedBox(
+          width: width,
+          child: OutlinedButton(
+            key: ValueKey('cashier-favorite-${product.id.value}'),
+            style: OutlinedButton.styleFrom(
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             ),
-            const SizedBox(height: 12),
-            if (_error != null) Text(tr(context, _error!)),
-            FutureBuilder<List<CashierProduct>>(
-              future: _products,
-              builder: (context, state) {
-                if (state.connectionState != ConnectionState.done) {
-                  return LinearProgressIndicator(
-                    semanticsLabel: tr(context, 'loading'),
-                  );
-                }
-                if (state.hasError) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            onPressed: widget.onAdd == null
+                ? null
+                : () => widget.onAdd!(product),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(product.name, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(caption, style: theme.textTheme.labelMedium),
+              ],
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  tr(context, 'm54CashierFavorites'),
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              if (products.isNotEmpty)
+                TextButton(
+                  key: const ValueKey('cashier-favorites-size'),
+                  onPressed: widget.onToggle,
+                  child: Text(
+                    tr(context, widget.expanded ? 'm56Compact' : 'm56Expanded'),
+                  ),
+                ),
+            ],
+          ),
+          if (state.hasError)
+            TextButton(
+              onPressed: () =>
+                  setState(() => _items = widget.load(widget.draft.id)),
+              child: Text(tr(context, 'tryAgain')),
+            )
+          else if (products.isNotEmpty)
+            if (widget.expanded)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 8.0;
+                  final large = MediaQuery.textScalerOf(context).scale(16) > 24;
+                  final width = constraints.maxWidth;
+                  final tileWidth = large || width < 285
+                      ? width
+                      : (width - gap) / 2;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
                     children: [
-                      Text(tr(context, safeError(state.error!))),
-                      TextButton(
-                        onPressed: () =>
-                            setState(() => _products = widget.load()),
-                        child: Text(tr(context, 'tryAgain')),
-                      ),
+                      for (final product in products) tile(product, tileWidth),
                     ],
                   );
-                }
-                final products = state.requireData;
-                if (products.isEmpty) {
-                  return Text(tr(context, 'm54CashierFavoritesEmpty'));
-                }
-                return LayoutBuilder(
-                  builder: (context, layout) {
-                    const gap = 8.0;
-                    final width = layout.maxWidth;
-                    final cellWidth = width < 220 ? width : (width - gap) / 2;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (final product in products)
-                          SizedBox(
-                            width: cellWidth,
-                            child: OutlinedButton(
-                              key: ValueKey(
-                                'cashier-favorite-${product.id.value}',
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 56),
-                              ),
-                              onPressed: _busy ? null : () => _add(product),
-                              child: Text(
-                                product.name,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    ),
+                },
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final product in products)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: tile(product, 168),
+                      ),
+                  ],
+                ),
+              ),
+        ],
+      );
+    },
   );
 }

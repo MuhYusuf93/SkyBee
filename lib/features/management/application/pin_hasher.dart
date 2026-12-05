@@ -58,7 +58,7 @@ final class PinHasher {
         if (error.code != 'KDF_UNAVAILABLE') rethrow;
       }
     }
-    return Isolate.run(() async {
+    Future<Uint8List> deriveWithCryptography() async {
       final algorithm = Pbkdf2(
         macAlgorithm: Hmac.sha256(),
         iterations: rounds,
@@ -69,7 +69,12 @@ final class PinHasher {
         nonce: salt,
       );
       return Uint8List.fromList(await key.extractBytes());
-    });
+    }
+
+    // The browser backend derives through asynchronous SubtleCrypto.
+    return kIsWeb
+        ? deriveWithCryptography()
+        : Isolate.run(deriveWithCryptography);
   }
 
   /// Fixed-length compare without content-dependent early exit.

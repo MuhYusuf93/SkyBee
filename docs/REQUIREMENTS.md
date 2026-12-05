@@ -1,5 +1,289 @@
 # Matriks persyaratan
 
+## M5.7 · Tata letak Backup & Google Drive
+
+| ID | Kriteria penerimaan | Status bukti |
+| --- | --- | --- |
+| M57-BK-UI-01 | Ringkasan lokal dan Drive, kartu tindakan, dan lipatan terpisah. Aksi simetris dengan target sentuh minimal 48 dp, format angka tabular, serta dukungan tema terang, gelap, dan teks besar ID/EN. | Lulus pada host dan fixture Poco F6, DV8910, serta Realme C11. DV8910 dan Realme C11 masing-masing lulus dua kasus ID/EN. |
+| M57-BK-UI-02 | Dialog info, mode backup, retensi, pemulihan, penjadwalan Drive, dan proteksi data tetap memakai alur yang berlaku. | Dialog dan alur UI retensi lulus dalam ID/EN pada ketiga perangkat. Penjadwalan Drive fixture, PIN, dan penolakan arsip lulus pada host. Pembersihan arsip terautentikasi dan pemulihan portabel lulus pada Poco F6. APK `.skybee` 0.5.7+22 terpasang in-place di Poco F6 dan membuka Kasir pada skema 57. |
+
+## M5.7 · Pecahan kembalian pada pembayaran uang pas
+
+| ID | Kriteria penerimaan | Status bukti |
+| --- | --- | --- |
+| M57-KAS-03 | Perubahan nominal dan pembukaan kembali draft dengan rincian lama menerima uang pas tanpa hitungan kembalian. Audit masih mewajibkan pecahan diterima dan menolak kembalian positif tanpa rincian yang tepat. | Lulus pada fixture host dan SQLCipher Poco F6. Perubahan nominal, draft lama, kembalian audit nol dan penolakan kembalian positif tanpa rincian diverifikasi. |
+
+
+## M5.7 · Checkout saat pergantian hari
+
+| ID | Kriteria penerimaan | Status bukti |
+| --- | --- | --- |
+| M57-KAS-01 | Draft tunai yang masih menunjuk sesi lama pulih setelah konteks dimuat ulang, tanpa posting ke jurnal lama. | Lulus di host dan fixture Poco F6. Nominal dan kembalian nol dipertahankan, dan jurnal lama tetap utuh. |
+| M57-KAS-02 | Kasir dapat membuka sesi audit hari ini dengan pengakuan sesi lama yang tertunda. Aksi pembukaan tersedia dari checkout. | Lulus di host dan fixture Poco F6. Penjualan tercatat pada sesi baru tanpa otorisasi Pemilik. |
+
+
+## M5.7 · Matriks putaran pertama
+
+| ID | Kriteria penerimaan | Status bukti |
+| --- | --- | --- |
+| M57-01 | Toko baru satu orang, migrasi draft, toko lama utuh, tur khusus Pemilik dan sekali per pemasangan | Penyiapan, draft dan tur lulus di Poco F6. Toko lama lulus di Poco F6 dan DV8910. |
+| M57-02 | Keranjang berubah membersihkan input dan pecahan; refresh identik dan konfigurasi tetap | Nominal, pecahan dan refresh teruji di host dengan fixture Kasir. |
+| M57-03 | Aman/Sederhana terenkripsi, penanda mode terautentikasi, kompatibilitas arsip lama, pemulihan lokal/Drive | Kedua mode, legacy, AAD yang diubah dan restore lulus di Poco F6/DV8910. Drive menggunakan HTTP fixture. |
+| M57-04 | QR dan input manual menuju validasi yang sama sebelum konfirmasi pemulihan | QR sintetis, input manual dan penolakan kode salah lulus pada fixture arsip native. Optik kamera terbuka. |
+| M57-05 | Rentang penuh, dua ketukan, tahan-seret, perpindahan bulan dan Batal/Terapkan | Arsiran lintas minggu/bulan, tahan-seret, swipe dan Batal/Terapkan lulus di host. |
+| M57-06 | Penutup sementara saat resume, panel notifikasi tidak mengunci, latar belakang dan kedaluwarsa sesuai kebijakan | Poco F6 menunjukkan beda siklus panel notifikasi dan Home. Kedaluwarsa dan kunci perangkat teruji dengan simulasi. |
+| M57-07 | Mata uang hanya-baca bila terkunci, Rp. di area operasional, Zona bahaya langsung menuju layar konfirmasi | Mata uang dan Zona bahaya lulus di Poco F6/DV8910. Prefiks Rp. diterapkan pada tampilan operasional. |
+
+
+## M5.6 · APK transfer .skybee
+
+| ID | Persyaratan | Bukti/status |
+| --- | --- | --- |
+| M56-TR01 | APK lokal memuat arsip terenkripsi Poco, dengan pemulihan eksplisit | SHA-256 arsip sumber dan entri APK cocok. APK ARM64, identitas, sertifikat dan alignment terverifikasi. Jalur kode pemulihan, validasi dan konfirmasi memakai layanan backup yang sama. Analyzer dan 13 tes host lulus. Startup dan restore pada HP penerima belum diverifikasi. |
+
+## M5.6 · Matriks Flutter Web
+
+| ID | Persyaratan | Bukti/status |
+| --- | --- | --- |
+| M56-W01 | Build terpisah, tema dan UI/UX bersama | Build Flutter Web lokal dan layar nyata pada desktop/Poco/Realme. |
+| M56-W02 | Penyiapan, PIN, peran, penerimaan, checkout, histori, laporan | Desktop membuktikan transaksi tunai, dua peran, dan stok 10 → 8. Alur transaksi penuh di HP belum diverifikasi. |
+| M56-W03 | Persistensi, satu tab penulis, kegagalan yang terlihat | Reopen desktop dan konflik dua tab terverifikasi. Pengujian kuota/eviksi belum dilakukan. |
+| M56-W04 | Unduhan CSV, cadangan dan pemulihan browser | CSV diunduh dan isinya cocok. Cadangan terenkripsi, penolakan frasa salah dan pemulihan slot terverifikasi. |
+| M56-W05 | Offline dan dukungan fitur native | Penulisan offline saat halaman aktif terverifikasi. Pembukaan ulang offline tidak didukung. Inventaris mencatat kemampuan dan batas setiap jalur. |
+| M56-W06 | Perlindungan Android dan serah terima | Build biasa tetap paket operasional. DV8910 dan uji satu sif dijeda. |
+| M56-W07 | Snapshot demo terpisah yang dimuat atas tindakan pengguna | GitHub Raw terverifikasi dengan SHA-256. Chrome desktop membuka 12 barang dan 6 penjualan sintetis, menolak berkas yang berubah, dan membuka ulang salinan lokal tanpa unduhan ulang. Ruang biasa tetap terpisah. |
+
+[Inventaris, perangkat, perintah, dan bukti pengujian](M56_WEB.md).
+
+## M5.6 · Draft barang masuk dari Supplier
+
+| ID | Kebutuhan | Bukti/status |
+| --- | --- | --- |
+| M56-INV-RECEIPT | Ikon tanpa label teks pada supplier aktif membuka draft baru dengan supplier yang dipilih. Supplier hanya-baca saat draft dibuka ulang. | ID dan penanda kunci ditulis dalam transaksi pembuatan. Layanan dan constraint basis data menolak perubahan. Draft umum dan draft lama tetap memakai pilihan supplier biasa. Uji widget, data dan alur native Realme C11 lulus. |
+
+APK `.skybee` sudah dipasang pada Poco F6. Pemeriksaan migrasi 56 → 57 dan
+startup Kasir lulus. Hasil pemasangan dicatat di [status proyek](STATUS.md#draft-barang-masuk-dari-supplier--4-desember-2026).
+
+## Input scanner barcode fisik · 4 Desember 2026
+
+| ID | Kebutuhan | Bukti/status |
+| --- | --- | --- |
+| R06-004 | Satu kiriman barcode untuk menambah satu unit, termasuk jika akhiran Enter terkirim dua kali. Pengiriman ulang kode yang sama menambah satu unit lagi. | Regresi widget Kasir dan Draft barang masuk lulus. Kasir mempertahankan pencarian nama. Draft memverifikasi jumlah tanpa mengubah stok sebelum konfirmasi. Uji pengguna dengan Cashcow 4208B pada Poco F6 lulus di Kasir dan draft barang masuk. |
+
+## Tambahan M5.5 · Wi-Fi Direct Android
+
+| ID | Kebutuhan | Bukti/status |
+| --- | --- | --- |
+| LAN-DIRECT-01 | Transport Android opsional. LAN router tetap tersedia. | Manifest optional dan izin sesuai API. Poco API 36 dan Realme API 30 mendeteksi fitur serta membentuk grup awal. |
+| LAN-DIRECT-02 | Kasir pemilik grup, jalur terverifikasi, listener dan socket terbatas. | Grup Poco dan alamat Realme terverifikasi. Katalog terautentikasi lulus saat N301 mati dan kedua HP tanpa jaringan default. Transaksi fisik menggunakan rute P2P dengan N301 menyala. |
+| LAN-DIRECT-03 | TLS/identitas, izin Gudang, reconnect dan idempotensi penerimaan. | Uji host source-bound TLS, pin salah, retry/hasil setelah commit dan pengalihan transport lulus. Penerimaan fisik sesudah response loss ditemukan lewat satu pembacaan status setelah reconnect, tanpa posting ulang. |
+| LAN-DIRECT-04 | Batal/lepas, status lokal, checkout saat link putus. | Uji lifecycle/izin ditolak, pembatalan callback terlambat dan checkout native Poco lulus. Kegagalan pembuatan ulang antarmuka pada Poco pulih setelah restart. Sesi Direct dilepas dan hash perlindungan cocok. |
+
+Rincian dan pemeriksaan tersisa ada di [laporan Wi-Fi Direct](M55_WIFI_DIRECT.md).
+APK pengujian mandiri `.skybee` dengan UI/UX M5.6 dan Wi-Fi Direct terpasang
+in-place pada Poco F6. Identitas APK, sidik jari data sebelum startup dan
+tampilan Kasir terverifikasi.
+Kriteria full-shift yang dijeda tetap berlaku sesuai keputusan pengguna.
+
+## M5.6 — Matriks desain ulang SkyBee Kasir
+
+| ID | Persyaratan | Implementasi dan bukti |
+| --- | --- | --- |
+| M56-KAS | Cari/pindai/filter, Info rak, Favorit, harga/kuantitas/promo, total dan tindakan | Kontrol Pindai dan Filter radius 12 dp, judul Favorit berupa teks, dan daftar belanja berkartu dengan tombol info rak. Regresi Kasir lulus. |
+| M56-PAY | Tunai, QRIS, transfer, Campuran, Piutang, pecahan, Member, struk | Footer Simpan, tinjau dana nontunai, piutang eksplisit dan posting lama. |
+| M56-INV | Gudang, kondisi stok, daftar dan detail, tambah/ubah barang | Katalog memakai tab dan filter adaptif, kartu barang, dan footer Tambah. Form menampilkan Nama dan Harga Jual, Biaya & Stok, dan kelompok rincian. Regresi form dan Gudang lulus. |
+| M56-CFG | Kelola, pengaturan grup, tampilan perangkat, pintasan dan form | Akses Pemilik untuk preferensi toko, tampilan perangkat milik perangkat. Tiga siklus Toko & Identitas, menu mata uang, dan edit form yang belum disimpan lulus pada host dan fixture Poco F6. APK .skybee diperbarui in-place dan membuka Kasir pada skema 57. |
+| M56-REP | Ringkasan periode, saldo berjalan, laba per kelompok | Laba tersedia. Modal awal menunggu definisi dan data. |
+| M56-SETUP | Penyiapan awal dan pemulihan, footer dengan ruang keyboard | Alur 7 langkah tetap memakai controller dan layanan produksi. |
+| M56-A11Y | Layar pendek/sempit, skala Android, kontras dan fokus | Realme memverifikasi kedua tema Kasir serta kontrol Pindai, Filter, dan Lainnya minimal 48 × 48 dp pada 320 dp dan teks 2×. Petunjuk pencarian terpotong saat tidak aktif pada 360 dp. Cakupan TalkBack dan periferal fisik dicatat terpisah. |
+| M56-ISO | Identitas, data, dan checkpoint perangkat | Suite awal Poco F6 dan DV8910 masing-masing 7/7. APK biasa lulus pemeriksaan identitas dan alignment. Revisi .skybee diperbarui in-place pada Poco dan membuka Kasir. Realme menyelesaikan 14 skenario unik dalam dua run fixture. APK fixture awal dan baseline yang dilindungi cocok setelah uji. Uji pemasangan Redmi Note 9 Pro terhambat ruang penyimpanan Android; APK ARM64 dan sertifikat cocok, startup menunggu pemasangan. [Bukti M5.6](M56_REDESIGN.md). |
+| M56-REP-ANR | Responsivitas saat membuka, berpindah bagian, dan memindai hasil laporan | Pecah dispatch terjemahan, batasi pembangunan UI pada baris yang terlihat, dan hindari pemuatan ulang ringkasan saat berganti jenis riwayat. Diagnosis dan verifikasi dicatat di laporan M5.6. |
+| M56-XLSX | XLSX penjualan dan stok/supplier terbaca dan dapat difilter | Ringkasan scope, tab dengan kolom sesuai data, tanggal lokal, angka dan format mata uang, teks literal, kolom filter, serta nama berkas deskriptif. CSV tetap mempertahankan format lama. |
+| M56-UI-DEC | Akses Kasir, form, PIN, Piutang, Member, dan riwayat | Favorit Ringkas, kontrol gulir di luar konten, preferensi form dan checkbox pelacakan, empat kotak PIN dengan satu editor aman, serta kartu dan tabel yang relevan. |
+
+Uji manual TalkBack dan D-pad tercatat terpisah. Uji satu sif M5.5 tetap dijeda.
+
+## Dijeda atas instruksi pengguna · 1 Desember 2026 sekitar01:35 WIB
+
+**Tidak ada pengujian aktif. Pengguna memilih jeda sekarang dan menentukan
+metode pengujian nanti.** Jangan mulai ulang otomatis dan jangan menganggap
+usulan delapan jam tersegmentasi sudah disetujui. Kriteria lama belum diubah;
+keputusan kontinu atau tersegmentasi menunggu instruksi pengguna berikutnya.
+Target09:31WIB pada histori di bawah sudah tidak berlaku.
+
+Run20261201013000 berakhir paused: client3menit55,538detik,
+host3menit56,266detik;15pembacaan,1receipt,1sale,0transporterror. Audit host
+stock12/nilaiIDR12000,57receipt total,1reject historis,51sale/51payment;
+12+1−1=12 cocok. Integrity/FK/ledger, HPP dan alokasi pembayaran lulus.
+Clientlokal stock5, tanpa receipt/sale/payment host. Pending/draft0 pada kedua
+role; listener/CPUlease host released, proses kedua fixture stopped/pid absent.
+Collect mencocokkan1537entriPoco dan518entriRealme. Monitor42044 exit0;
+pause/collect10840 exit0. USB aman dicabut setelah pemeriksaan akhir ini.
+
+Checkpoint/data/pairing/event dipertahankan pada
+build/m55-soak-20261129/20261201013000, termasuk terminal-summary.json,
+user-pause.log dan user-pause-collect.log. Tidak ada reset/uninstall/downgrade.
+Interval ini maupun sesi lama tetap bukti terpisah. Tidak ada klaim delapan
+jam kontinu atau penjumlahan host+client. Bila metode tersegmentasi dipilih
+nanti, audit durasi aktif yang didukung bukti dan pisahkan versi build.
+
+## Histori sebelum jeda1Desember
+
+## Run aktif · 20261201013000 · 1 Desember 2026
+
+Kedua role sudah running: host mulai01:31:07.233WIB, client01:31:06.640WIB.
+Target8jam kontinu sekitar09:31:08WIB hariini, kemudian audit. Tidak ada rebuild,
+install atau reset; SHA APK terpasang dan source1014file tetap cocok. Pairing
+lama tersambung. Host background/CPUwake aktif, clientforeground, keduaHP dan
+laptoppowered. Monitor terminal **42044**, tools/m55_soak_watch.ps1 tiap15detik.
+Artefak build/m55-soak-20261129/20261201013000 (nama folderinduk historis).
+
+Baseline hoststock12/nilai12000,56receipt,reject1,sale/payment50; clientlokal5,
+noltransaksihost; integrity/ledger/FK cocok. Jika96receipt/48sale tuntas, harapan
+stock60/nilai60000,receipt152,sale/payment98,reject1. Verifikasi hasilaktual,
+bukan jadwal. Interval sebelumnya tetap terpisah, bukan bagian8jam ini.
+
+Jika pengguna meminta perangkat, jalankan tools/m55_soak.ps1 -Action Pause
+-RunId 20261201013000, tunggu kedua roleterminal/pending0/draft0/lease released,
+Collect/hash lalu stopfixture dan konfirmasi USBaman. Jangan menjalankan native
+lain/install selama ready/running. Belumkelulusan8jam; terusmonitor hingga
+terminal atau userpause. Baselinebaru diambil setelah pemakaian pribadi.
+Source SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+## Histori sebelum run1Desember
+
+## Pengaktifan kembali · 1 Desember 2026
+
+Pengguna menginstruksikan melanjutkan full-shift. Persiapan memakai runId baru
+20261201013000, dengan data dan pairing lama dipertahankan. Driver+18 terpasang
+pada Poco/Realme telah diperiksa SHA-nya sama dengan APK terverifikasi; source
+1014file masih cocok manifest a8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+Tidak ada rebuild/install/reset. Checkpoint sebelumnya paused/pending0/draft0,
+hoststock12,receipt56,reject1,sale/payment50; clientlokal5/noltransaksi.
+
+KeduaHP dan laptoppowered; LAN.105/.103 tetap. Baseline baru sedangdiambil,
+clock8jam belumdimulai sampai kedua role running. Profilpowered/backgroundhost
+sama, interval lama1:26:47 dan1:47:19 tetap bukti terpisah, tidak dijumlahkan.
+Jika pengguna meminta perangkat, pause kedua role, audit pending/lease/hash,
+stopfixture, baru konfirmasi USB aman. Statusmulai/target/monitor ditulis saat
+bukti aktual tersedia. Histori penundaan di bawah bukan keputusan terbaru.
+
+## Histori sebelum pengaktifan1Desember
+
+## Dijeda pengguna · 30 November 2026 sekitar21:43 WIB
+
+**Full-shift DIJEDA atas permintaan pengguna untuk pemakaian pribadi. Tidak ada
+runner aktif; jangan mulai kembali sebelum instruksi pengguna.** Run20261130201500
+berakhir paused pada kedua role. Klien1:26:47.527, host1:26:50.066; bukan8jam.
+332pembacaan,18receipt,9sale,0transporterror, maxReadGap17190ms. Medianbaca
+693440mikrodetik/p95888699/max2132633; checkout9sampel median224019/max353372.
+
+Audit akhir hoststock12/nilaiIDR12000,56receipt total,1reject historis,
+50sale/50payment. Persamaan3+18−9=12 cocok; integrity/FK/ledger/snapshotHPP dan
+alokasipembayaran lulus. Clientlokalstock5 tanpa receipt/sale/paymenthost.
+Kedua role pending/draft0; listener danCPUlease host released. Collect/hash
+cocok1537Poco/518Realme; prosesfixture keduaHP force-stop danpid absent.
+Monitor58123exit0; userpause87456exit0. USB aman dicabut sesudah pemeriksaanini.
+
+Data, pairing, checkpoint dan semuaevent dipertahankan pada
+build/m55-soak-20261129/20261130201500, termasukterminal-summary.json,
+user-pause.log danuser-pause-collect.log. Tidak ada reset/uninstall/downgrade.
+Migrasi55→56 pada kedua campaign sebelumnya membuktikan seluruh fakta127tabel
+lama cocok. Rehearsal45detik dan intervallama1:47:19 tetap bukti terpisah,
+tidak dijumlahkan menjadi8jam kontinu. Jika nanti dilanjutkan, gunakanbaseline
+baru/runId baru sesuai data aktual; jangan memulai ulang otomatis.
+
+Target04:16WIB dan statusrunning pada histori di bawah sudah tidak aktif.
+M5.5 full-shift tetap terbuka; partialrun ini bukan kelulusan sif. Source driver
+beku1014file SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+## Histori sebelum jeda terbaru
+
+## Run aktif · 20261130201500 · 30 November 2026
+
+Instruksi mulai kembali telah dilaksanakan. Rehearsal20261130201000 lulus:
+stock2+2receipt−1sale=3, ledger/FK/integrity cocok, pending/draft0, pause pada
+klien saja membuat watcher menghentikan kedua role dan melepas leasehost.
+Collect cocok1537hashPoco/518Realme.127tabel pada setiapcampaign bermigrasi55→56
+dengan seluruhfakta lama cocok. Driver+18 hanya testharness; tidak ada perubahan
+kode produksi/instalasi ordinary/skybee. Analyzer197,5detik bersih, APK3ABI/16KiB
+terverifikasi. Source1014file SHAa8c43c8ba8bf06f001f935b8d749782a152648bcc42a85f341a065e7e5be3cf4.
+
+Run penuh baru20261130201500 running: startaktual host20:16:21.657 dan
+klien20:16:21.613WIB, target8jam kontinu sekitar04:16:22WIB1Desember, lalu audit.
+Hostbackground, CPUlease aktif (dumpOS tidakDISABLED saatmulai), clientforeground,
+keduaHPpowered, LAN.105/.103. Baselinehoststock3/value3000,receipt38,reject1,
+sale/payment41; clientlocal5/noltransaksi. Jika96receipt/48sale tuntas:
+stock51/value51000,receipt134,sale/payment89,reject1. Faktaakhir wajibdiaudit,
+jangan menyatakanPASS dari jadwal. Interval lama1:47:19 tidakdijumlahkan.
+
+Monitor **terminal58123** menjalankan tools/m55_soak_watch.ps1 tiap15detik.
+Artefak build/m55-soak-20261129/20261130201500. Saat usermeminta perangkat,
+jalankan tools/m55_soak.ps1 -Action Pause -RunId 20261130201500, pastikanstatus
+kedua paused/terminal, pending/draft0, lease released, Collect/hash cocok,
+baru konfirmasi aman. Jangan uninstall/reset/instalAPK lain selama ready/running.
+Watcher20957rehearsal sudahexit0. Fullrun belumlulus; tetapmonitorhinggaterminal.
+
+## Histori sebelum run aktif
+
+## Pengaktifan kembali · 30 November 2026
+
+Pengguna menginstruksikan memulai full-shift kembali dan dapat meminta jeda
+untuk pemakaian pribadi. Penundaan sebelumnya dicabut untuk persiapan/run ini.
+Interval1:47:19 lama tetap bukti terpisah, tidak dijumlahkan menjadi8jam kontinu.
+Data/pairing dilanjutkan dari checkpoint bersih: host stok2, receipt36,
+sale/payment40, reject1; clientlokal5, pending/draft0.
+
+Driver hanya `.integration` diperbarui in-place ke+18, tanpa downgrade/reset;
+preflight seluruh fakta55→56 sebelum transaksi, audit/baseline baru, rehearsal
+pause dan runId baru wajib. Persiapan belum berarti clock8jam sudahdimulai.
+Poco/Realme powered padaLAN192.168.0.105/.103. Pemantau15detik mengoordinasi
+pause kedua role bila satu paused/stale/gagal; fallbackforeground Activityyang
+sama setelah8detik bila pausefile belumdiakui. Tidak ada wakelock produksi baru.
+Status mulai aktual/target/checkpoint dan audit final dicatat setelah bukti ada.
+
+## Histori sebelum pengaktifan kembali
+
+<!-- FILTER_DISPLAY_ACTIVE_START -->
+## Filter, tampilan dan alur · +18/skema56, tahap belum bernomor
+
+| ID | Persyaratan | Implementasi/bukti/batas |
+| --- | --- | --- |
+| FILTER-01 | Supplier M2M, kategori, ukuran eksak, harga eceran AND teks | Predicate SQL sebelum ranking/pagination; batas/konversi/metadata kosong/dedupe dan expression index diuji. |
+| FILTER-02 | Draft Apply/Reset/Cancel, perflow, async/cursor/master stale, scan terpisah | Dialog/provider dan root Kasir ID/EN lulus; scan luar filter sah, cart/filter bertahan saat tampilan/Kelola. |
+| FILTER-03 | Kontrak LAN sama dan scope terotorisasi | Parity61hasil melewati50baris host, endpoint master/revocation dan LAN7kasus native per device Poco/Realme/DV lulus. Bukan klaim dua UI filter18 pada dua HP. |
+| DISPLAY-01 | Empat tema, zona/jadwal/midnight/resume, font+aksesibilitas | Controller waktu/DST/race/timer lulus; root320px/Besar+sistem2 IDterang/ENgelap dan native persistensi terpisah lulus. |
+| DISPLAY-02 | Lokal perangkat; cart/sesi/pairing tidak direset | SharedPreferences di luar DB/backup/LAN; pairing/draft LAN bertahan saat tampilan berubah; namespace native/security diuji. |
+| DOCSHOT-01 | Screenshot debug.skybee opt-in, rahasia/ordinary/release dilindungi | Lease browsing/sensitif dan galeriDEMO tersedia, native negative guard lulus tiga device; pixel .skybee public/DEMO/Pengelolaan sesudah auth, returnPIN/resume/cold start terverifikasi. |
+| FLOWS-01 | Satu dokumen lengkap, inventaris source dan checklist | [Alur](ALUR_LENGKAP_APLIKASI_SKYBEE.md),111file/510 surface/0 missing; bukti sumber dan runtime/hardware dibedakan. Screenshot desain lengkap milik pengguna. |
+| UPGRADE-18 | .skybee in-place tanpa kehilangan data/reset | Backup/recovery eksternal dan cert lama cocok; native54/55→56 semua oldrow lulus tiga device, preflight/worker guard tersedia; Poco update-r16→18/skema54→56 lulus, seluruh fakta125 tabel lama dan59 hash pra-first launch/45key-prefs-arsip sesudahlaunch cocok. |
+
+Bukti dan batas aktual: [FILTER_DISPLAY_REPORT](FILTER_DISPLAY_REPORT.md).
+**LAN-06/full-shift tetap terbuka, ditunda sampai pengguna menginstruksikan mulai.** Interval sore tidak8 jam,
+audit terminal lulus; tidak ada soak aktif. M6 belum diaktifkan.
+<!-- FILTER_DISPLAY_ACTIVE_END -->
+
+## Histori sebelum handoff filter/tampilan
+
+Keadaan aktif ditentukan blok di atas. Catatan lama dipertahankan untuk audit;
+runner, target waktu dan instruksi pemasangan historis bukan status sekarang.
+
+29November20:20WIB: LAN-06/full-shift tetap **terbuka**. Pengguna menunda
+run berikut dan meminta checks perangkat lain didahulukan. Run sore dijeda
+manual, terminal audit/hash sudah ditutup; tidak ada run aktif. Detail dan
+batas: [M55_SOAK](M55_SOAK.md).
+
+## Matriks M5.5 · kandidat 0.5.5+17
+
+| ID | Persyaratan | Implementasi dan batas bukti |
+| --- | --- | --- |
+| LAN-01 | Satu host, satu Gudang, mode lokal default | Pengaturan Pemilik, workspace Gudang dan Kasir lokal. Pairing QR serta alur Poco host/Kasir–Realme Gudang lulus fisik 29 November; [bukti dan batas](M55_ACCEPTANCE.md). |
+| LAN-02 | Draft offline, satu commit dan stok bebas terkini | `LanWarehouse`, `LanHost`, `InventoryService`, invalidasi inventori serta cursor berbasis revisi. Draft fisik tidak menambah stok; checkout menurunkan stok, draft usang ditolak dan hasil tinjau ulang dikonfirmasi sekali menjadi stok 10. |
+| LAN-03 | TLS, pairing singkat, role/epoch dan pencabutan | Sertifikat lokal, fingerprint QR dan token perangkat. Cakupan otomatis serta batas perangkat pada [status](STATUS.md). |
+| LAN-04 | Retry tahan putus dan restart | Payload/UUID disimpan sebelum kirim, hasil berhasil satu commit dengan penerimaan, retry identik. Penerimaan WAN terputus dan recovery draft fisik lulus. Host terkunci gagal pada APK awal; foreground service lulus tes native dua HP serta tes fisik satu menit tanpa WAN/USB/pengisian. Pengamatan satu sif belum diuji. |
+| LAN-05 | Restore, histori dan batas generasi | Skema 55 aditif, `active_installation` berubah saat restore, jurnal Pemilik untuk rekonsiliasi. |
+| LAN-06 | Penggunaan satu sif serta ukuran latensi | Sampel sintetis/hasil fisik singkat pada [acceptance](M55_ACCEPTANCE.md). Run pagi dijeda pengguna sesudah sekitar 25 menit dengan audit/pause aman. Run baru `20261129150000` mulai sekitar 15:00:42 WIB dengan baseline baru, target delapan jam hingga 23:00:42 WIB. [Bukti](M55_SOAK.md). Satu sif/deep doze belum dinyatakan lulus. |
+
 <!-- M54_FOUNDATION_START -->
 7 November 2026 WIB — M5.4 masih aktif, source0.5.4+14/schema38.
 Fondasi lockout/gate/PIN, recovery24kata kompatibel, form/rak/harga dan
@@ -1232,7 +1516,7 @@ Status: pending = belum dikerjakan; partial = sebagian fondasi tersedia tetapi k
 | R00-004 | [§0 L9](SPEC.md) | Dokumen ini adalah spesifikasi lengkap hasil akhir, untuk disimpan sebagai `docs/SPEC.md` di proyek. Instruksi eksekusi singkat menentukan tahap yang sedang diminta; spesifikasi keseluruhan tetap menjadi acuan untuk menghindari keputusan yang menyulitkan tahap berikutnya. Jika diminta satu tahap, selesaikan implementasi dan pemeriksaan tahap tersebut lalu laporkan hasilnya, tanpa otomatis mengerjakan tahap lain. Jika diminta seluruh proyek, gunakan milestone dan checkpoint, bukan satu keluaran kode panjang di chat. | M1–M6 | Rencana: README.md; seluruh modul per PLAN | Rencana: Audit acceptance seluruh SPEC saat M6 | pending |
 | R00-005 | [§0 L11](SPEC.md) | Kerjakan implementasi nyata dalam file workspace. Jangan berhenti pada rencana ketika tugasnya meminta implementasi, contoh satu file, pseudocode, atau daftar saran. Pertahankan pekerjaan dan data yang sudah ada. Untuk informasi yang belum tersedia, pilih default yang aman dan dokumentasikan; lanjutkan bagian yang tidak bergantung pada informasi tersebut. Minta informasi hanya jika benar-benar menghalangi keputusan penting. Jangan menganggap integrasi atau pengujian berhasil jika belum dapat dijalankan. | M1–M6 | Rencana: README.md; seluruh modul per PLAN | Rencana: Audit acceptance seluruh SPEC saat M6 | pending |
 | R01-001 | [§1 L15](SPEC.md) | Gunakan Flutter dan Dart stabil yang kompatibel, Provider scoped, dan SQLCipher melalui API kompatibel sqflite untuk Android sesuai keputusan M5. Cantumkan versi SDK/dependency dan alasan pentingnya. | M1/M5/M6 | Flutter3.44.7/Dart3.12.2; Provider6.1.5+1; sqflite_sqlcipher3.4.1/AAR4.19.1/core4.19.0; DATABASE_ENCRYPTION_AND_MIGRATION | Doctor No issues; Windows226PASS/2SKIP; Realme88/Poco88 unik lintas run native SQLCipher; latest release di M5_TEST_REPORT | Implemented; native ARM32+ARM64 pada cakupan teruji; final release/manual terpisah |
-| R01-002 | [§1 L16](SPEC.md) | Target implementasi dan pengujian pertama adalah Android. Struktur UI dan aturan bisnis disiapkan agar dapat digunakan kembali untuk iOS/web, tetapi kemampuan plugin pada platform lain harus dinyatakan sesuai hasil pemeriksaan. Jangan menjanjikan semua fitur lintas platform sudah bekerja. | M1/M6 | Rencana: app/core/data; konfigurasi platform | Rencana: Offline Android, konfigurasi/permission/platform target | pending |
+| R01-002 | [§1 L16](SPEC.md) | Target implementasi dan pengujian pertama adalah Android. Struktur UI dan aturan bisnis disiapkan agar dapat digunakan kembali untuk iOS/web, tetapi kemampuan plugin pada platform lain harus dinyatakan sesuai hasil pemeriksaan. Jangan menjanjikan semua fitur lintas platform sudah bekerja. | M1/M5.5/M6 | Mode satu perangkat default; ekstensi LAN opsional dirinci pada LAN-01–LAN-06 | Bukti perangkat dan batas acceptance pada STATUS | kandidat M5.5 |
 | R01-003 | [§1 L17](SPEC.md) | Satu toko menggunakan satu perangkat aktif untuk transaksi dan pengelolaan. Beberapa orang boleh bergantian menggunakan perangkat yang sama. Tidak ada sinkronisasi stok antardevice pada versi ini. | M1/M6 | Rencana: app/core/data; konfigurasi platform | Rencana: Offline Android, konfigurasi/permission/platform target | pending |
 | R01-004 | [§1 L18](SPEC.md) | Aplikasi tetap dapat menjalankan fitur kasir dan gudang tanpa internet, akun aplikasi, server, atau akun Google. | M1/M6 | Rencana: app/core/data; konfigurasi platform | Rencana: Offline Android, konfigurasi/permission/platform target | pending |
 | R01-005 | [§1 L19](SPEC.md) | Google Drive adalah backup/restore opsional, bukan database pusat atau sarana sinkronisasi. Tidak menghubungkan Google tidak boleh menghalangi penggunaan aplikasi. | M1/M5 | DriveBackupService/DrivePolicy/BackupSettings; optional consent/default-off; startup lokal M5Runtime | Drive mock11/settings6 native dan Windows PASS; kasir offline tanpa Google; GOOGLE_DRIVE_SETUP ; C32 host58/native2per device/13archive3-role audit; [final report](M5_FINAL_REPORT_20261019.md) | Implemented; optional disconnected local operation, real OAuth/manual Drive restore and controlled headless8/retention7 verified on documented scopes. No sync. Natural21/revoke/other-origin/cross-device Google remain unverified. |
@@ -1425,7 +1709,7 @@ Status: pending = belum dikerjakan; partial = sebagian fondasi tersedia tetapi k
 | R14-023 | [§14 L297](SPEC.md) | Gunakan `EXPLAIN QUERY PLAN` untuk query penting dan dokumentasikan penggunaan index/sort yang benar. Jangan menganggap setiap tulisan SCAN selalu salah; perhatikan virtual table FTS, covering index, selektivitas, dan biaya nyata. | M1/M3/M4 | M1–M4 services/repositories/scoped Providers; reports/corrections/history; SchemaV7; M4-NOTES | M4-01–12;165Windows+1benchmark/120functionalHP+1benchmark, migration populated fixtures +ordinary empty-baselineV6→V7/reopen/hash/quick_check/FK; actual scope VALIDATION-M4 | verified (M1–M4 software/fixtures/debug scope; physical goods/OEM/full release not claimed) |
 | R14-024 | [§14 L298](SPEC.md) | Benchmark fixture di database pengujian terpisah, misalnya 10.000 produk dan 100.000 transaksi beserta detailnya. Ukur halaman awal/lanjutan/jauh, pencarian umum, dan ringkasan bulanan. Laporkan ukuran fixture, platform, mode build, query plan, serta latency aktual; jangan mengarang angka atau mengklaim O(1) untuk semua operasi. Jika lingkungan tidak memungkinkan pengukuran perangkat nyata, tandai batas hasilnya. | M4 | M1–M4 services/repositories/scoped Providers; reports/corrections/history; SchemaV7; M4-NOTES | M4-01–12;165Windows+1benchmark/120functionalHP+1benchmark, migration populated fixtures +ordinary empty-baselineV6→V7/reopen/hash/quick_check/FK; actual scope VALIDATION-M4 | verified (M1–M4 software/fixtures/debug scope; physical goods/OEM/full release not claimed) |
 | R15-001 | [§15 L302](SPEC.md) | Implementasikan `Persetujuan Pengguna` dan `Kebijakan Privasi` berbahasa Indonesia/Inggris mengikuti pilihan UI, dapat dibaca offline. Pisahkan isi dokumen dari widget, beri versi/tanggal efektif, dan sediakan identitas aplikasi/pengembang/kontak/URL sebagai konfigurasi yang harus saya lengkapi. Jangan mengarang identitas atau kontak. | M6 | Rencana: legal assets/onboarding/settings + docs/release | LC-10 future obligation; actual offline legal/consent pending M6 | pending |
-| R15-002 | [§15 L304](SPEC.md) | Persetujuan pengguna menjelaskan penggunaan yang sah, keterbatasan satu perangkat aktif, tidak adanya sinkronisasi/cloud database, kebutuhan backup, kemungkinan ketidakcocokan printer, backup otomatis yang waktunya dapat tertunda, dan laporan laba kotor yang belum mencakup biaya operasional. Ukuran toko tidak dibatasi; pengguna menilai kesesuaian kemampuan aplikasi. Klausa tanggung jawab harus wajar dan tidak mengklaim dapat menghapus seluruh hak pengguna atau menjamin bebas kesalahan. | M6 | Rencana: legal assets/onboarding/settings + docs/release | Rencana: Offline legal/version/consent/backup OS/data controls; panduan resmi saat M6 | pending |
+| R15-002 | [§15 L304](SPEC.md) | Persetujuan pengguna menjelaskan penggunaan yang sah, batas mode satu perangkat dan satu host LAN berwenang dengan satu Gudang, ketiadaan database cloud, kebutuhan backup, kemungkinan ketidakcocokan printer, backup otomatis yang waktunya dapat tertunda, dan laporan laba kotor yang belum mencakup biaya operasional. Ukuran toko tidak dibatasi; pengguna menilai kesesuaian kemampuan aplikasi. Klausa tanggung jawab harus wajar dan tidak mengklaim dapat menghapus seluruh hak pengguna atau menjamin bebas kesalahan. | M6 | Rencana: legal assets/onboarding/settings + docs/release | Rencana: Offline legal/version/consent/backup OS/data controls; panduan resmi saat M6 | pending |
 | R15-003 | [§15 L306](SPEC.md) | Kebijakan privasi mengikuti implementasi aktual: data toko, produk, supplier, pelanggan/HP, transaksi, piutang, pengaturan, data autentikasi Google yang benar-benar digunakan, tujuan pemrosesan, penyimpanan lokal, backup opsional ke akun Google pengguna, pencetakan, retensi, dan penghapusan. Nyatakan data apa yang dapat diakses pengembang dan layanan pihak ketiga secara tepat. Versi awal tidak menambahkan iklan, analytics, tracking, crash-upload otomatis, atau server pengembang yang mengirim data tanpa kebutuhan dan persetujuan. | M6 | Rencana: legal assets/onboarding/settings + docs/release | Rencana: Offline legal/version/consent/backup OS/data controls; panduan resmi saat M6 | pending |
 | R15-004 | [§15 L308](SPEC.md) | Penyiapan pertama menampilkan ringkasan dan tautan dokumen. Checkbox persetujuan syarat tidak dicentang otomatis; membaca kebijakan privasi bukan persetujuan umum untuk semua transfer data di masa depan. Simpan versi syarat yang diterima dan waktu secara lokal. | M6 | Rencana: legal assets/onboarding/settings + docs/release | Rencana: Offline legal/version/consent/backup OS/data controls; panduan resmi saat M6 | pending |
 | R15-005 | [§15 L309](SPEC.md) | Persetujuan Google Drive/backup otomatis terpisah dari persetujuan awal. Izin Android diminta sesuai fitur, bukan semuanya saat startup. | M6 | Rencana: legal assets/onboarding/settings + docs/release | Rencana: Offline legal/version/consent/backup OS/data controls; panduan resmi saat M6 | pending |

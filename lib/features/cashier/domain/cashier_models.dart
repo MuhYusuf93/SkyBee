@@ -144,6 +144,24 @@ final class CartSnapshot {
   final CurrencyPolicy currency;
   final CheckoutInput input;
   final EntityId? completedId;
+
+  /// Compare accepted commercial facts, excluding background product refreshes.
+  bool hasSameBasket(CartSnapshot other) {
+    if (id != other.id || lines.length != other.lines.length) return false;
+    final previous = {for (final line in lines) line.product.id: line};
+    for (final line in other.lines) {
+      final old = previous[line.product.id];
+      if (old == null ||
+          old.quantity != line.quantity ||
+          old.pricingMode != line.pricingMode ||
+          old.acceptedPrice.amountMinor != line.acceptedPrice.amountMinor ||
+          old.acceptedPromoJson != line.acceptedPromoJson) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   Money get total => lines.fold(
     Money(0, currency.code, currency.scale),
     (value, line) => value + line.total,

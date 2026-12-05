@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -308,7 +309,9 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                       : 'm54LabelCode128Help',
                 ),
               ),
-              if (printers.isEmpty) Text(tr(context, 'm53LabelPrinterMissing')),
+              if (kIsWeb) Text(tr(context, 'm56WebNativeOnly')),
+              if (!kIsWeb && printers.isEmpty)
+                Text(tr(context, 'm53LabelPrinterMissing')),
               OutlinedButton(
                 key: const ValueKey('label-printer-settings'),
                 onPressed: busy || job != null

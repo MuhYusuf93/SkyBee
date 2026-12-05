@@ -5,6 +5,7 @@ import '../../core/pagination/page.dart';
 import '../../features/cashier/application/cashier_store.dart';
 import '../../features/reports/domain/report_models.dart';
 import '../../features/reports/domain/report_profit.dart';
+import '../../features/reports/domain/grouped_profit.dart';
 import '../database/database_coordinator.dart';
 import 'keyset_queries.dart';
 
@@ -183,6 +184,125 @@ SqlQuery reportEventsQuery(
 
 final class SqliteReportsRepository {
   const SqliteReportsRepository(this.database, {this.authorize});
+
+  /// Each posted line contributes to exactly one group. A line sourced from
+  /// multiple suppliers has no stored per-supplier revenue or COGS, so it stays
+  /// unassigned along with its reversals and returns.
+  static Future<GroupProfitPage> groupedProfitDatabase(
+    DatabaseExecutor db,
+    GroupProfitScope scope,
+    CurrencyPolicy currency, {
+    required int schema,
+    required int revision,
+    GroupProfitCursor? after,
+  }) async {
+    if (after != null && (after.scope != scope || after.revision != revision)) {
+      throw const AppError('m4DatasetChanged');
+    }
+    final filter = scope.filter;
+    if (filter.start.milliseconds >= filter.end.milliseconds) {
+      throw const AppError('m4InvalidPeriod');
+    }
+    final (id, name, normalized, join) = switch (scope.grouping) {
+      ProfitGrouping.product => ('p.id', 'p.name', 'p.normalized_name', ''),
+      ProfitGrouping.category => (
+        'c.id',
+        'c.name',
+        'c.normalized_name',
+        'LEFT JOIN categories c ON c.id=p.category_id',
+      ),
+      ProfitGrouping.supplier => (
+        'sup.id',
+        'sup.name',
+        'sup.normalized_name',
+        '''LEFT JOIN suppliers sup ON sup.id=(
+          SELECT CASE WHEN COUNT(DISTINCT sr.supplier_id)=1
+            AND COUNT(*)=COUNT(sr.supplier_id) AND SUM(a.quantity)=i.quantity
+            THEN MIN(sr.supplier_id) END
+          FROM sale_batch_allocations a
+          JOIN stock_batches b ON b.id=a.stock_batch_id
+          LEFT JOIN stock_receipt_items ri ON ri.id=b.stock_receipt_item_id
+          LEFT JOIN stock_receipts sr ON sr.id=ri.stock_receipt_id
+          WHERE a.sale_transaction_item_id=i.id
+        )''',
+      ),
+    };
+    final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
+    String within(String date) => '$date>=? AND $date<? $customer';
+    final dates = [
+      filter.start.milliseconds,
+      filter.end.milliseconds,
+      if (filter.customerId case final customer?) customer.value,
+    ];
+    final complete = schema >= 17 ? 'i.cost_complete' : '1';
+    const pageSize = 24;
+    final rows = await db.rawQuery(
+      '''WITH line_events AS (
+        SELECT i.id,i.total_rupiah AS revenue,i.cost_micros AS cost,
+          $complete AS complete,s.currency_code,s.currency_scale
+        FROM sale_transactions s JOIN sale_transaction_items i ON i.sale_transaction_id=s.id
+        WHERE ${within('s.created_at')}
+        UNION ALL
+        SELECT i.id,-i.total_rupiah,-i.cost_micros,$complete,s.currency_code,s.currency_scale
+        FROM sale_transaction_reversals r JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        JOIN sale_transaction_items i ON i.sale_transaction_id=s.id
+        WHERE ${within('r.created_at')}
+        ${schema >= 41 ? '''UNION ALL
+        SELECT ri.sale_transaction_item_id,-ri.net_minor,-ri.cost_micros,
+          ri.cost_complete,s.currency_code,s.currency_scale
+        FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        JOIN sale_return_items ri ON ri.sale_return_id=r.id WHERE ${within('r.created_at')}''' : ''}
+      ), grouped AS (
+        SELECT COALESCE($id,'') AS group_id,$name AS name,
+          COALESCE($normalized,'') AS sort_name,SUM(e.revenue) AS revenue,
+          CASE WHEN MIN(e.complete)=1 THEN SUM(e.cost) END AS cost,
+          MAX(e.currency_code<>? OR e.currency_scale<>?) AS mismatch
+        FROM line_events e JOIN sale_transaction_items i ON i.id=e.id
+        JOIN products p ON p.id=i.product_id $join
+        GROUP BY $id,$name,$normalized
+      )
+      SELECT * FROM grouped WHERE (?='' OR instr(sort_name,?)>0)
+      ${after == null ? '' : 'AND (sort_name COLLATE BINARY,group_id COLLATE BINARY)>(?,?)'}
+      ORDER BY sort_name COLLATE BINARY,group_id COLLATE BINARY LIMIT ?''',
+      [
+        ...dates,
+        ...dates,
+        if (schema >= 41) ...dates,
+        currency.code,
+        currency.scale,
+        scope.search,
+        scope.search,
+        if (after != null) ...[after.sortName, after.id],
+        pageSize + 1,
+      ],
+    );
+    if (rows.any((row) => row['mismatch'] != 0)) {
+      throw const AppError('m4InconsistentData');
+    }
+    final page = rows.take(pageSize);
+    return GroupProfitPage(
+      currency,
+      List.unmodifiable(
+        page.map(
+          (row) => GroupProfitRow(
+            row['group_id'] as String,
+            row['name'] as String?,
+            row['revenue'] as int,
+            row['cost'] as int?,
+          ),
+        ),
+      ),
+      rows.length > pageSize
+          ? (
+              scope: scope,
+              revision: revision,
+              sortName: page.last['sort_name'] as String,
+              id: page.last['group_id'] as String,
+            )
+          : null,
+    );
+  }
+
   final DatabaseCoordinator database;
   final Future<void> Function(DatabaseExecutor db)? authorize;
 

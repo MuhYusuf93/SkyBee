@@ -1,0 +1,324 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_validation.dart';
+import 'package:kasir_app/data/repositories/sqlite_reports_repository.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/lan/application/lan_host.dart';
+import 'package:kasir_app/features/lan/application/lan_transport.dart';
+import 'package:kasir_app/features/lan/application/lan_warehouse.dart';
+import 'package:kasir_app/features/lan/application/wifi_direct.dart';
+import 'package:path/path.dart' as path;
+import 'package:sqflite/sqflite.dart';
+
+/// Interactive USB-controlled acceptance fixture. Only the named test DB and
+/// its wrapped workspace are used. The test controller exchanges an invitation
+/// privately over USB and never reads credentials from an operational app.
+Future<void> main() async {
+  if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
+      !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
+      DatabaseCoordinator.androidDatabaseName !=
+          'm5_acceptance_202612030001.db') {
+    throw StateError('Isolated Wi-Fi Direct fixture required');
+  }
+  WidgetsFlutterBinding.ensureInitialized();
+  final fixture = _Fixture();
+  runApp(
+    MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: ListenableBuilder(
+            listenable: fixture,
+            builder: (_, _) =>
+                Text('SkyBee Wi-Fi Direct fixture\n${fixture.status}'),
+          ),
+        ),
+      ),
+    ),
+  );
+  WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(fixture.run()));
+}
+
+final class _Fixture extends ChangeNotifier {
+  final storage = lanStorage();
+  late final DatabaseCoordinator database;
+  late final AppServices app;
+  late final LanWarehouse warehouse;
+  late final LanHost host;
+  late final Directory directory;
+  WifiDirectSession? session;
+  String status = 'waiting';
+  bool dropResponse = false;
+  int receiptRequests = 0, statusRequests = 0;
+  String? lastPeer, lastLocal;
+
+  File file(String name) => File(path.join(directory.path, name));
+
+  Future<void> report(int command, LanJson body) async {
+    status = '${body['ok'] == false ? 'error' : 'ready'} · $command';
+    final pending = file('result.tmp');
+    await pending.writeAsString(
+      jsonEncode({'sequence': command, ...body}),
+      flush: true,
+    );
+    await pending.rename(file('result.json').path);
+    notifyListeners();
+  }
+
+  Future<void> run() async {
+    final databases = await getDatabasesPath();
+    directory = Directory(
+      path.join(path.dirname(databases), 'files', 'm55_direct_fixture'),
+    );
+    await directory.create(recursive: true);
+    database = await DatabaseCoordinator.android();
+    app = AppServices(database);
+    warehouse = LanWarehouse(storage);
+    await warehouse.load();
+    host = LanHost(
+      app.inventory,
+      app.management,
+      storage,
+      testStage: (stage, request) async {
+        if (stage != 'beforeResponse') return;
+        lastPeer = request.connectionInfo?.remoteAddress.address;
+        lastLocal = request.requestedUri.host;
+        if (request.uri.path == '/v1/receipt-status') statusRequests++;
+        if (request.uri.path != '/v1/receipt') return;
+        receiptRequests++;
+        if (!dropResponse) return;
+        dropResponse = false;
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.destroy();
+        throw const SocketException(
+          'fixture response interrupted after commit',
+        );
+      },
+    );
+    // Never replay an ADB command left by a previous process.
+    var sequence = await file('command.json').exists()
+        ? (jsonDecode(await file('command.json').readAsString())
+                  as LanJson)['sequence']
+              as int
+        : 0;
+    await report(0, {'ok': true});
+    while (true) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!await file('command.json').exists()) continue;
+      final input =
+          jsonDecode(await file('command.json').readAsString()) as LanJson;
+      final next = input['sequence'] as int;
+      if (next <= sequence) continue;
+      sequence = next;
+      try {
+        final result = await execute(input);
+        await report(sequence, {'ok': true, ...result});
+        if (input['action'] == 'finish') return;
+      } catch (error) {
+        if (const ['host', 'discover', 'connect'].contains(input['action'])) {
+          await session?.close();
+          session = null;
+        }
+        await report(sequence, {
+          'ok': false,
+          'error': error is AppError
+              ? error.message
+              : error.runtimeType.toString(),
+          'pending': warehouse.operation != null,
+          'draftLines': warehouse.lines.length,
+        });
+      }
+    }
+  }
+
+  Future<LanJson> execute(LanJson command) async {
+    switch (command['action']) {
+      case 'seed':
+        if (!await app.management.isConfigured) {
+          await app.management.configure(
+            'Synthetic Direct Shop',
+            '8041',
+            '8041',
+          );
+          await app.management.unlock('8041');
+          await app.management.reauthenticate('8041', 'security');
+          await app.management.setTaskPattern(
+            3,
+            warehousePin: '3790',
+            confirmation: '3790',
+          );
+          await app.management.unlock('8041');
+          await app.inventory.create(
+            ProductInput(
+              name: 'Direct Fixture Rice',
+              sellingPrice: Money(20000, 'IDR', 0),
+            ),
+            initialQuantity: 5,
+            unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
+          );
+        }
+        return audit();
+      case 'host':
+        await app.management.unlock('8041');
+        session = WifiDirectSession(storage, host: true);
+        await session!.begin();
+        final link = await waitPath();
+        await host.start(link.owner.address, direct: session);
+        return describe(link);
+      case 'discover':
+        await session?.close();
+        session = WifiDirectSession(storage, host: false);
+        await session!.begin();
+        return {};
+      case 'peers':
+        return {
+          'peers': [
+            for (final peer in await session!.peers())
+              {'name': peer.name, 'id': peer.id},
+          ],
+        };
+      case 'connect':
+        await session!.connect(command['peer'] as String);
+        final link = await waitPath();
+        await warehouse.selectTransport(session);
+        return describe(link);
+      case 'invite':
+        await app.management.unlock('8041');
+        await file(
+          'invitation.txt',
+        ).writeAsString(await host.invite(), flush: true);
+        return {};
+      case 'pair':
+        final invite = file('invitation.txt');
+        try {
+          await warehouse.pair(await invite.readAsString());
+        } finally {
+          await invite.delete();
+        }
+        return catalog();
+      case 'catalog':
+        return catalog();
+      case 'loseResponse':
+        dropResponse = true;
+        return {};
+      case 'receive':
+        final page = await warehouse.catalog('Direct Fixture');
+        final row = (page['products'] as List).single as LanJson;
+        await warehouse.saveLines(
+          [
+            {
+              'id': row['id'],
+              'name': row['name'],
+              'revision': row['revision'],
+              'stockRevision': row['stockRevision'],
+              'count': 2,
+              'costMicros': 1000 * CostAmount.scale,
+              'confirmedFree': false,
+            },
+          ],
+          currency: page['currency'] as String,
+          zone: page['zone'] as String,
+        );
+        await warehouse.submit();
+        return catalog();
+      case 'retry':
+        if (warehouse.operation == null) {
+          throw StateError('No unresolved operation');
+        }
+        await warehouse.submit();
+        return catalog();
+      case 'disconnect':
+        await warehouse.releaseDirect();
+        await host.close();
+        await session?.close();
+        session = null;
+        return {
+          'pending': warehouse.operation != null,
+          'draftLines': warehouse.lines.length,
+        };
+      case 'sell':
+        final id = await database.read(
+          (sql) async => EntityId(
+            (await sql.query('products', columns: ['id'])).single['id']
+                as String,
+          ),
+        );
+        var cart = await app.cart.open();
+        if (cart.completedId != null) cart = await app.cart.next(cart.id);
+        cart = await app.cart.add(cart.id, id);
+        await app.checkout.submit(
+          cart.id,
+          cart.revision,
+          const CheckoutInput(),
+        );
+        return audit();
+      case 'audit':
+        return audit();
+      case 'finish':
+        await warehouse.releaseDirect();
+        await host.close();
+        await session?.close();
+        await database.close();
+        return {};
+      default:
+        throw StateError('Invalid test command');
+    }
+  }
+
+  Future<WifiDirectPath> waitPath() async {
+    final watch = Stopwatch()..start();
+    while (watch.elapsed < const Duration(seconds: 165)) {
+      final result = await session!.path();
+      if (result != null) return result;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    throw const AppError('m55DirectTimeout');
+  }
+
+  LanJson describe(WifiDirectPath link) => {
+    'local': link.local.address,
+    'owner': link.owner.address,
+    'interface': link.interface,
+    'prefix': link.prefix,
+  };
+
+  Future<LanJson> catalog() async {
+    final page = await warehouse.catalog('Direct Fixture');
+    return {
+      'stock': ((page['products'] as List).single as LanJson)['quantity'],
+      'paired': warehouse.paired,
+      'pending': warehouse.operation != null,
+      'draftLines': warehouse.lines.length,
+    };
+  }
+
+  Future<LanJson> audit() => database.read((sql) async {
+    await DatabaseValidation.integrity(sql);
+    final product = (await sql.query('products')).single;
+    final operations = await sql.query('lan_receipt_operations');
+    return {
+      'stock': product['stock_quantity'],
+      'valueMicros': product['inventory_value_micros'],
+      'receipts': operations.where((row) => row['receipt_id'] != null).length,
+      'incomplete': operations
+          .where((row) => row['receipt_id'] == null && row['rejection'] == null)
+          .length,
+      'sales': (await sql.query('sale_transactions')).length,
+      'payments': (await sql.query('payments')).length,
+      'ledgerBalanced': (await SqliteReportsRepository.reconcileDatabase(
+        sql,
+      )).consistent,
+      'receiptRequests': receiptRequests,
+      'statusRequests': statusRequests,
+      'observedPeer': lastPeer,
+      'observedLocal': lastLocal,
+    };
+  });
+}

@@ -44,7 +44,7 @@ final class StocktakeLine {
     final addition =
         BigInt.from(averageCost(baselineQuantity, before)) *
         BigInt.from(delta!);
-    return addition + BigInt.from(before) > BigInt.from(9223372036854775807)
+    return addition + BigInt.from(before) > maxDatabaseInteger
         ? null
         : addition.toInt();
   }

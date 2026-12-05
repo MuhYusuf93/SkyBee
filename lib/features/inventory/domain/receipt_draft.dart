@@ -42,6 +42,7 @@ final class ReceiptDraft {
   int get revision => row['revision'] as int;
   String get status => row['status'] as String;
   bool get reversed => row['is_reversed'] == 1;
+  bool get supplierLocked => row['supplier_locked'] == 1;
   EntityId? get supplierId => row['supplier_id'] == null
       ? null
       : EntityId(row['supplier_id'] as String);

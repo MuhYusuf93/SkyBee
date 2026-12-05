@@ -275,7 +275,7 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
     await _run(() => _loadPending(app, sale));
   }
 
-  String money(Money value) => moneyLabel(
+  String money(Money value) => operationalMoneyLabel(
     context,
     value.amountMinor,
     currency: CurrencyPolicy.forCode(value.currencyCode),
@@ -383,15 +383,23 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
                   ),
                   onSubmitted: (_) => lookup(),
                 ),
-                FilledButton(
-                  onPressed: busy ? null : lookup,
-                  child: Text(tr(context, 'm54ReturnFind')),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton(
+                      onPressed: busy ? null : lookup,
+                      child: Text(tr(context, 'm54ReturnFind')),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: busy ? null : scan,
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: Text(tr(context, 'm53CameraScan')),
+                    ),
+                  ],
                 ),
-                OutlinedButton.icon(
-                  onPressed: busy ? null : scan,
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(tr(context, 'm53CameraScan')),
-                ),
+                const SizedBox(height: 8),
                 TextButton(
                   onPressed: busy ? null : findDay,
                   child: Text(tr(context, 'm54ReturnByDate')),

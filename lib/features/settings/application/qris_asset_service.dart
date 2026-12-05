@@ -2,11 +2,14 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image/image.dart' as raster;
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/domain/app_error.dart';
+import '../../../core/platform/browser_tools.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../cashier/application/cashier_store.dart';
 import '../../management/application/management_service.dart';
@@ -32,6 +35,22 @@ final class QrisAssetService {
   static const _invalid = AppError('m54QrisImageInvalid');
 
   Future<QrisImageAsset?> choose() async {
+    if (kIsWeb) {
+      // Invoke the chooser before awaiting the database so the browser keeps
+      // the activation from the owner's click. No bytes are published until
+      // both the current grant and the decoded image have been validated.
+      access.requireAccess();
+      try {
+        final bytes = await pickBrowserFile(
+          'image/png,image/jpeg,image/webp',
+          _maxBytes,
+        );
+        await access.authorizeCurrent();
+        return bytes == null ? null : await normalize(bytes);
+      } on FormatException {
+        throw _invalid;
+      }
+    }
     await access.authorizeCurrent();
     final selected = File(
       path.join(
@@ -63,29 +82,41 @@ final class QrisAssetService {
 
   static Future<QrisImageAsset> normalize(Uint8List input) async {
     if (input.isEmpty || input.length > _maxBytes) throw _invalid;
-    final buffer = await ui.ImmutableBuffer.fromUint8List(input);
+    ui.ImmutableBuffer? buffer;
     ui.ImageDescriptor? descriptor;
     ui.Codec? codec;
     ui.Image? image;
     try {
-      descriptor = await ui.ImageDescriptor.encoded(buffer);
-      final width = descriptor.width, height = descriptor.height;
-      if (width < 64 ||
-          height < 64 ||
-          width > 4096 ||
-          height > 4096 ||
-          width * height > _maxBytes) {
-        throw _invalid;
+      if (kIsWeb) {
+        // CanvasKit's encoded descriptor exposes no dimensions on web.
+        // Bound all supported formats before asking it to allocate pixels.
+        final decoders = [
+          raster.PngDecoder(),
+          raster.JpegDecoder(),
+          raster.WebPDecoder(),
+        ];
+        final header = decoders
+            .where((decoder) => decoder.isValidFile(input))
+            .firstOrNull
+            ?.startDecode(input);
+        if (header == null) throw _invalid;
+        _validateDimensions(header.width, header.height);
+        codec = await ui.instantiateImageCodec(input);
+      } else {
+        buffer = await ui.ImmutableBuffer.fromUint8List(input);
+        descriptor = await ui.ImageDescriptor.encoded(buffer);
+        _validateDimensions(descriptor.width, descriptor.height);
+        codec = await descriptor.instantiateCodec();
       }
-      codec = await descriptor.instantiateCodec();
       if (codec.frameCount != 1) throw _invalid;
       image = (await codec.getNextFrame()).image;
+      _validateDimensions(image.width, image.height);
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       if (png == null || png.lengthInBytes > _maxBytes) throw _invalid;
       return QrisImageAsset._(
         png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
-        width,
-        height,
+        image.width,
+        image.height,
       );
     } catch (_) {
       throw _invalid;
@@ -93,7 +124,17 @@ final class QrisAssetService {
       image?.dispose();
       codec?.dispose();
       descriptor?.dispose();
-      buffer.dispose();
+      buffer?.dispose();
+    }
+  }
+
+  static void _validateDimensions(int width, int height) {
+    if (width < 64 ||
+        height < 64 ||
+        width > 4096 ||
+        height > 4096 ||
+        width * height > _maxBytes) {
+      throw _invalid;
     }
   }
 

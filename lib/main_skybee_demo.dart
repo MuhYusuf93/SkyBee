@@ -6,12 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'app/kasir_app.dart';
 import 'data/database/database_coordinator.dart';
+import 'data/database/schema.dart';
 import 'demo/skybee_demo_seed.dart';
 import 'demo/skybee_upgrade_audit.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'app/app_services.dart';
 import 'demo/skybee_handoff_admin.dart';
 import 'demo/skybee_exploration_activation.dart';
+import 'demo/skybee_additive_upgrade.dart';
 
 /// Dedicated opt-in debug launcher; ordinary main.dart cannot seed a store.
 Future<void> main() async {
@@ -28,18 +30,50 @@ Future<void> main() async {
       identity?['debuggable'] != true) {
     throw StateError('skybeeDemoWrongPackage');
   }
+  if (const bool.fromEnvironment('KASIR_SKYBEE_TRANSFER')) {
+    // Start through normal onboarding. Only the owner can use the packaged
+    // archive, and only after entering its recovery code and confirming restore.
+    runApp(const KasirApp());
+    return;
+  }
   runApp(
     const MaterialApp(
       home: Scaffold(body: Center(child: Text('Menyiapkan skybee kasir…'))),
     ),
   );
-  final database = await DatabaseCoordinator.android();
+  var database = await DatabaseCoordinator.android();
   final marker = File(
     p.join(p.dirname(database.databasePath), 'skybee-demo-seed-v1.json'),
+  );
+  final upgradeReport = File(
+    p.join(
+      marker.parent.path,
+      'skybee-filter-display-upgrade-v${Schema.version}.json',
+    ),
   );
   try {
     await marker.parent.create(recursive: true);
     final fresh = File(p.join(marker.parent.path, 'skybee-m53-handoff.json'));
+    final existing = await File(database.databasePath).exists();
+    if (!existing && (await marker.exists() || await fresh.exists())) {
+      throw StateError('skybeeExistingDatabaseMissing');
+    }
+    var additiveVerified = false;
+    if (existing) {
+      await SkybeeAdditiveUpgrade.run(
+        database,
+        upgradeReport,
+        previousReport: File(
+          p.join(
+            marker.parent.path,
+            'skybee-filter-display-upgrade-v${Schema.version - 1}.json',
+          ),
+        ),
+      );
+      await database.close();
+      database = await DatabaseCoordinator.android();
+      additiveVerified = true;
+    }
     if (await fresh.exists()) {
       final admin = SkybeeHandoffAdmin(
         database,
@@ -95,17 +129,19 @@ Future<void> main() async {
       if (saved['status'] != 'complete') {
         throw StateError('skybeeDemoSeedInterrupted');
       }
-      await SkybeeUpgradeAudit.upgradeExisting(
-        database,
-        File(p.join(marker.parent.path, 'skybee-m52-upgrade-audit.json')),
-        originalSnapshot: File(
-          p.join(
-            marker.parent.parent.path,
-            'cache',
-            'skybee-m52-original-v13.db',
+      if (!additiveVerified) {
+        await SkybeeUpgradeAudit.upgradeExisting(
+          database,
+          File(p.join(marker.parent.path, 'skybee-m52-upgrade-audit.json')),
+          originalSnapshot: File(
+            p.join(
+              marker.parent.parent.path,
+              'cache',
+              'skybee-m52-original-v13.db',
+            ),
           ),
-        ),
-      );
+        );
+      }
     } else {
       // A started marker prevents a crash or partial setup from being silently
       // retried over existing data. Never reseed after the user starts testing.
@@ -117,6 +153,13 @@ Future<void> main() async {
       await marker.writeAsString(jsonEncode(summary), flush: true);
     }
     await database.close();
+    if (!additiveVerified) {
+      // A genuinely fresh seed also publishes its foreground proof before
+      // background scheduling is allowed. Existing shops are never reseeded.
+      database = await DatabaseCoordinator.android();
+      await SkybeeAdditiveUpgrade.run(database, upgradeReport);
+      await database.close();
+    }
     runApp(const KasirApp());
   } catch (_) {
     await database.close();

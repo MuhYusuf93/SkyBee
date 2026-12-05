@@ -113,9 +113,14 @@ void main() {
           MasterKind.supplier,
           'Synthetic supplier',
         );
+        final portableShelf = await app.inventory.saveMaster(
+          MasterKind.shelf,
+          'A-1',
+        );
         final product = await app.inventory.create(
           ProductInput(
             name: 'Synthetic portable goods',
+            shelfId: portableShelf,
             attributes: ProductAttributes(
               sizeMilli: 750,
               unit: 'kg',

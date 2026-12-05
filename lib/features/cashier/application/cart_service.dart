@@ -80,18 +80,40 @@ final class CartService {
     }
     return store.cart(dbTxn, await _create(dbTxn));
   });
-  Future<void> _changed(DatabaseExecutor db, EntityId id, int revision) async {
+  Future<void> _changed(
+    DatabaseExecutor db,
+    EntityId id,
+    int revision, {
+    required bool resetCash,
+  }) async {
     await db.update(
       'cart_drafts',
       {
         'revision': revision + 1,
         'updated_at': store.clock.milliseconds,
-        // Keep persisted payment intent during corrections. A changed total
-        // is revalidated; never silently turn a debt basket into paid in full.
+        // Cash entries describe the previous basket. Keep member intent and
+        // revision-bound external payments available for reconciliation.
+        if (resetCash) ...{
+          'paid_minor': null,
+          if (database.schemaVersion >= 12) ...{
+            'cash_input': 1,
+            'tender_minor': null,
+            'tender_raw': '',
+          },
+          if (database.schemaVersion >= 21) 'tender_details_json': null,
+          if (database.schemaVersion >= 24) 'change_counts_json': null,
+        },
       },
       where: 'id=?',
       whereArgs: [id.value],
     );
+  }
+
+  Future<void> _afterEdit(DatabaseExecutor db, CartSnapshot before) async {
+    final after = await store.cart(db, before.id);
+    if (!before.hasSameBasket(after)) {
+      await _changed(db, before.id, before.revision, resetCash: true);
+    }
   }
 
   Future<CartSnapshot> add(
@@ -131,7 +153,7 @@ final class CartService {
       );
     }
     await store.acceptLinePromo(dbTxn, draftId, productId);
-    await _changed(dbTxn, draftId, draft['revision'] as int);
+    await _changed(dbTxn, draftId, draft['revision'] as int, resetCash: true);
     final result = await store.cart(dbTxn, draftId);
     result.total; // Validate cap/metadata before committing the mutation.
     return result;
@@ -142,7 +164,8 @@ final class CartService {
     int quantity,
   ) => store.write(database, (dbTxn) async {
     Quantity.positive(quantity);
-    final draft = await store.draft(dbTxn, draftId);
+    await store.draft(dbTxn, draftId);
+    final before = await store.cart(dbTxn, draftId);
     final product = await store.product(dbTxn, productId);
     if (product.archived ||
         product.referenceExpired ||
@@ -157,7 +180,7 @@ final class CartService {
     );
     if (changed != 1) throw const AppError('m3DraftChanged');
     await store.acceptLinePromo(dbTxn, draftId, productId);
-    await _changed(dbTxn, draftId, draft['revision'] as int);
+    await _afterEdit(dbTxn, before);
     final result = await store.cart(dbTxn, draftId);
     result.total;
     return result;
@@ -170,7 +193,8 @@ final class CartService {
     EntityId productId,
     PricingMode mode,
   ) => store.write(database, (dbTxn) async {
-    final draft = await store.draft(dbTxn, draftId);
+    await store.draft(dbTxn, draftId);
+    final before = await store.cart(dbTxn, draftId);
     final product = await store.product(dbTxn, productId);
     final price = mode == PricingMode.wholesale
         ? product.wholesalePrice
@@ -188,7 +212,7 @@ final class CartService {
     );
     if (changed != 1) throw const AppError('m3DraftChanged');
     await store.acceptLinePromo(dbTxn, draftId, productId);
-    await _changed(dbTxn, draftId, draft['revision'] as int);
+    await _afterEdit(dbTxn, before);
     final result = await store.cart(dbTxn, draftId);
     result.total;
     return result;
@@ -204,18 +228,20 @@ final class CartService {
       where: 'draft_id=?',
       whereArgs: [draftId.value],
     );
-    await dbTxn.delete(
+    final removed = await dbTxn.delete(
       'cart_draft_items',
       where: productId == null ? 'draft_id=?' : 'draft_id=? AND product_id=?',
       whereArgs: [draftId.value, if (productId != null) productId.value],
     );
     final revision = draft['revision'] as int;
-    await _changed(dbTxn, draftId, revision);
+    if (removed > 0) {
+      await _changed(dbTxn, draftId, revision, resetCash: true);
+    }
     return (
       await store.cart(dbTxn, draftId),
       CartUndo(
         draftId,
-        revision + 1,
+        removed > 0 ? revision + 1 : -1,
         store.clock.elapsedMilliseconds + 5000,
         List.unmodifiable(rows.map(Map<String, Object?>.unmodifiable)),
       ),
@@ -236,7 +262,12 @@ final class CartService {
         for (final row in token.lines) {
           await dbTxn.insert('cart_draft_items', row);
         }
-        await _changed(dbTxn, token.draftId, token.expectedRevision);
+        await _changed(
+          dbTxn,
+          token.draftId,
+          token.expectedRevision,
+          resetCash: true,
+        );
         // Restored accepted prices stay unchanged; current stock/price warnings
         // accompany the draft, and checkout always revalidates independently.
         return store.cart(dbTxn, token.draftId);
@@ -266,7 +297,7 @@ final class CartService {
           );
           await store.acceptLinePromo(dbTxn, id, line.product.id);
         }
-        await _changed(dbTxn, id, expectedRevision);
+        await _afterEdit(dbTxn, current);
         final result = await store.cart(dbTxn, id);
         result.total;
         return result;

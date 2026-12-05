@@ -116,27 +116,35 @@ class _DetailBody extends StatelessWidget {
                           state.zone,
                         ),
                       ),
-                      OutlinedButton(
-                        onPressed: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => CashSaleAuditScreen(id: receipt.id),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    CashSaleAuditScreen(id: receipt.id),
+                              ),
+                            ),
+                            child: Text(tr(context, 'm53CashSaleAudit')),
                           ),
-                        ),
-                        child: Text(tr(context, 'm53CashSaleAudit')),
+                          if (!receipt.reversed && receipt.nonCash == null)
+                            FilledButton(
+                              onPressed: state.loading
+                                  ? null
+                                  : () => showCorrection(
+                                      context,
+                                      receipt.id,
+                                      sale: true,
+                                    ),
+                              child: Text(tr(context, 'm4CancelSale')),
+                            ),
+                        ],
                       ),
                       if (!receipt.reversed && receipt.nonCash != null)
-                        Text(tr(context, 'm54UseSaleReturn'))
-                      else if (!receipt.reversed)
-                        FilledButton(
-                          onPressed: state.loading
-                              ? null
-                              : () => showCorrection(
-                                  context,
-                                  receipt.id,
-                                  sale: true,
-                                ),
-                          child: Text(tr(context, 'm4CancelSale')),
-                        ),
+                        Text(tr(context, 'm54UseSaleReturn')),
                     ],
                   ),
                 ),

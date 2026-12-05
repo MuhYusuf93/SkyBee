@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import '../../../data/database/database_gate.dart';
 import 'report_work_gate.dart';
 import 'package:path/path.dart' as p;
@@ -18,6 +20,8 @@ import '../../suppliers/domain/supplier_credit.dart';
 import '../domain/operational_report.dart';
 import 'report_export_service.dart';
 import 'report_file_writer.dart';
+import 'report_workbook.dart';
+import '../presentation/operational_report_labels.dart';
 part 'operational_report_queries.dart';
 part 'operational_report_values.dart';
 
@@ -102,16 +106,19 @@ final class OperationalReportsService {
         throw const AppError('m53OperationalReportChanged');
       }
       final totals = <String, Map<String, BigInt>>{};
+      final rows = <OperationalRow>[];
       await for (final row in _rows(sql, scope, c, check)) {
         _accumulate(
           totals.putIfAbsent('${row.currency}:${row.scale}', () => {}),
           row.amounts,
         );
+        if (after == null && rows.length < 21) rows.add(row);
       }
-      final rows = <OperationalRow>[];
-      await for (final row in _rows(sql, scope, c, check, after: after)) {
-        rows.add(row);
-        if (rows.length == 21) break;
+      if (after != null) {
+        await for (final row in _rows(sql, scope, c, check, after: after)) {
+          rows.add(row);
+          if (rows.length == 21) break;
+        }
       }
       final hasMore = rows.length > 20;
       if (hasMore) rows.removeLast();
@@ -276,6 +283,8 @@ final class OperationalReportsService {
       group = sources.last['report_group'] as String;
       id = sources.last['id'] as String;
       if (sources.length < 100) break;
+      // Yield to input and paint while scanning a large report scope.
+      await Future<void>.delayed(Duration.zero);
     }
     if (pending != null) yield pending;
   }
@@ -286,6 +295,7 @@ final class OperationalReportsService {
   Future<ReportArtifact> export(
     OperationalScope scope, {
     required bool xlsx,
+    String language = 'en',
     required ReportExportControl control,
     void Function(int)? progress,
     Future<void> Function()? testPage,
@@ -299,6 +309,7 @@ final class OperationalReportsService {
       return _export(
         scope,
         xlsx: xlsx,
+        language: language,
         control: control,
         progress: progress,
         testPage: testPage,
@@ -309,6 +320,7 @@ final class OperationalReportsService {
   Future<ReportArtifact> _export(
     OperationalScope scope, {
     required bool xlsx,
+    String language = 'en',
     required ReportExportControl control,
     void Function(int)? progress,
     Future<void> Function()? testPage,
@@ -317,12 +329,13 @@ final class OperationalReportsService {
     await access.authorizeCurrent();
     final exportGrant = access.generation,
         exportGeneration = database.generation;
-    final directory = await Directory(
-      p.join(
-        p.dirname(database.databasePath),
-        'm51_report_${const Uuid().v4()}',
-      ),
-    ).create();
+    if (kIsWeb && xlsx) throw UnsupportedError('browserCsvOnly');
+    final exportId = const Uuid().v4();
+    final directory = kIsWeb
+        ? null
+        : await Directory(
+            p.join(p.dirname(database.databasePath), 'm51_report_$exportId'),
+          ).create();
     const keys = [
       'section',
       'row_id',
@@ -337,7 +350,10 @@ final class OperationalReportsService {
       'captured_utc',
       'scope',
     ];
-    final writer = ReportFileWriter(directory, xlsx, fieldKeys: keys);
+    final writer = directory == null
+        ? ReportFileWriter.browserCsv(fieldKeys: keys)
+        : ReportFileWriter(directory, xlsx, fieldKeys: keys);
+    final book = xlsx ? ReportWorkbook(writer, language) : null;
     var success = false;
     try {
       await _read((sql, c, authorize) async {
@@ -361,7 +377,14 @@ final class OperationalReportsService {
           control.rows++;
         }
 
-        await writer.start('Details');
+        if (book == null) {
+          await writer.start('Details');
+        } else {
+          await writer.start(
+            book.label('Rincian', 'Details'),
+            table: book.operationalColumns(scope),
+          );
+        }
         final totals = <String, Map<String, BigInt>>{};
         var count = 0;
         await for (final row in _rows(sql, scope, c, check)) {
@@ -376,40 +399,180 @@ final class OperationalReportsService {
             totals.putIfAbsent('${row.currency}:${row.scale}', () => {}),
             row.amounts,
           );
-          for (final field in row.details.entries) {
-            add({
-              ...base,
-              'field': field.key,
-              'value': field.value?.toString(),
-              'unit': 'text',
-            });
-          }
-          for (final field in row.amounts.entries) {
-            add({
-              ...base,
-              'field': field.key,
-              'value': field.value.toString(),
-              'unit': unit(field.key),
-            });
+          if (book == null) {
+            for (final field in row.details.entries) {
+              add({
+                ...base,
+                'field': field.key,
+                'value': field.value?.toString(),
+                'unit': 'text',
+              });
+            }
+            for (final field in row.amounts.entries) {
+              add({
+                ...base,
+                'field': field.key,
+                'value': field.value.toString(),
+                'unit': unit(field.key),
+              });
+            }
+          } else {
+            writer.add(book.operationalRow(row, c.zone));
+            control.rows++;
           }
           if (++count % 100 == 0) {
             await writer.flush();
+            await Future<void>.delayed(Duration.zero);
             progress?.call(control.rows);
             await testPage?.call();
             await check();
           }
         }
-        await writer.start('Summary');
-        for (final currency in totals.entries) {
-          for (final field in currency.value.entries) {
-            add({
-              'section': 'summary',
-              'currency': currency.key.split(':').first,
-              'scale': int.parse(currency.key.split(':').last),
-              'field': field.key,
-              'value': field.value.toString(),
-              'unit': unit(field.key),
-            });
+        if (book == null) {
+          await writer.start('Summary');
+          for (final currency in totals.entries) {
+            for (final field in currency.value.entries) {
+              add({
+                'section': 'summary',
+                'currency': currency.key.split(':').first,
+                'scale': int.parse(currency.key.split(':').last),
+                'field': field.key,
+                'value': field.value.toString(),
+                'unit': unit(field.key),
+              });
+            }
+          }
+        } else {
+          Future<String?> masterName(String table, EntityId? id) async {
+            if (id == null) return null;
+            final matches = await sql.query(
+              table,
+              columns: ['name'],
+              where: 'id=?',
+              whereArgs: [id.value],
+              limit: 1,
+            );
+            return matches.singleOrNull?['name'] as String? ?? id.value;
+          }
+
+          final supplier = await masterName('suppliers', scope.supplierId);
+          final category = await masterName('categories', scope.categoryId);
+          final store = (await sql.query(
+            'store_settings',
+            columns: ['currency_code'],
+            where: 'id=1',
+          )).single;
+          final title = book.label(
+            'Laporan Stok dan Supplier',
+            'Stock and Supplier Report',
+          );
+          final groupingApplies =
+              scope.section == OperationalSection.potential ||
+              scope.section == OperationalSection.supplierInvoices;
+          final groupToken = groupingApplies
+              ? ReportWorkbook.token(book.groupingLabel(scope))
+              : '';
+          final instant = DateTime.fromMillisecondsSinceEpoch(
+            c.captured,
+            isUtc: true,
+          );
+          final filenameParts = [
+            title.replaceAll(' ', '-'),
+            c.day,
+            if (scope.from != null) '${scope.from!.iso}-${scope.through!.iso}',
+            scope.section == OperationalSection.potential
+                ? book.label('Potensi', 'Potential')
+                : ReportWorkbook.token(book.sectionLabel(scope)),
+            if (groupToken.isNotEmpty) groupToken,
+            if (supplier != null)
+              book.label('Supplier-Terpilih', 'Selected-Supplier'),
+            if (category != null)
+              '${book.label('Kategori', 'Category')}-${ReportWorkbook.token(category)}',
+            if (scope.search.trim().isNotEmpty)
+              book.label('Pencarian', 'Search'),
+            if (scope.section == OperationalSection.supplierInvoices &&
+                scope.balance != InvoiceBalanceFilter.all)
+              scope.balance.name,
+            '${ReportWorkbook.stamp(instant, c.zone)}-${exportId.substring(0, 6)}',
+          ];
+          writer.filename = '${filenameParts.join('_')}.xlsx';
+          await book.startSummary();
+          book.fact(title, book.sectionLabel(scope));
+          book.fact(
+            book.label('Mata uang', 'Currency'),
+            totals.isEmpty
+                ? store['currency_code']
+                : totals.keys
+                      .map((value) => value.split(':').first)
+                      .toSet()
+                      .join(', '),
+          );
+          book.fact(
+            book.t('m53OpCaptured'),
+            ReportWorkbook.date(common['captured_utc'] as String, c.zone),
+          );
+          book.fact(book.label('Zona waktu toko', 'Store time zone'), c.zone);
+          if (groupingApplies) {
+            book.fact(
+              book.label('Tampilan', 'View'),
+              book.groupingLabel(scope),
+            );
+          }
+          if (scope.section != OperationalSection.variance) {
+            book.fact(
+              book.t('suppliers'),
+              supplier ?? book.t('m53OpAllSuppliers'),
+            );
+          }
+          if (scope.section == OperationalSection.potential) {
+            book.fact(
+              book.t('categories'),
+              category ?? book.t('m53OpAllCategories'),
+            );
+          }
+          book.fact(
+            book.t('m53OpSearch'),
+            scope.search.trim().isEmpty
+                ? book.label('Semua kata kunci', 'No search filter')
+                : scope.search.trim(),
+          );
+          if (scope.usesPeriod) {
+            book.fact(
+              book.t('m4SelectPeriod'),
+              scope.from == null
+                  ? book.t('m53OpAllDates')
+                  : '${scope.from!.iso} – ${scope.through!.iso}',
+            );
+          }
+          if (scope.section == OperationalSection.supplierInvoices) {
+            book.fact(
+              book.label('Status tagihan', 'Invoice status'),
+              book.t(operationalReportKey('m53OpBalance', scope.balance.name)),
+            );
+          }
+          book.fact(book.label('Jumlah baris', 'Row count'), count);
+          book.fact(
+            book.t('m53OpAssumptions'),
+            book.t(operationalReportKey('m53OpHelp', scope.section.name)),
+          );
+          for (final currency in totals.entries) {
+            final parts = currency.key.split(':');
+            for (final field in currency.value.entries) {
+              book.fact(
+                book.t(operationalReportKey('m53OpField', field.key)),
+                ReportWorkbook.operationalNumber(
+                  field.key,
+                  field.value,
+                  int.parse(parts.last),
+                  currency: parts.first,
+                ),
+                currency:
+                    field.key.endsWith('_micros') ||
+                        field.key.endsWith('_minor')
+                    ? parts.first
+                    : null,
+              );
+            }
           }
         }
         await writer.flush();
@@ -417,7 +580,7 @@ final class OperationalReportsService {
         await check();
       });
       control.check();
-      final result = await writer.finish();
+      final result = directory == null ? null : await writer.finish();
       await access.authorizeCurrent();
       if (exportGrant != access.generation ||
           exportGeneration != database.generation) {
@@ -425,16 +588,24 @@ final class OperationalReportsService {
       }
       control.check();
       success = true;
-      return ReportArtifact(
-        directory,
-        result,
-        accessGeneration: exportGrant,
-        databaseGeneration: exportGeneration,
-      );
+      return result == null
+          ? ReportArtifact.browser(
+              writer.browserBytes(),
+              accessGeneration: exportGrant,
+              databaseGeneration: exportGeneration,
+            )
+          : ReportArtifact(
+              directory!,
+              result,
+              accessGeneration: exportGrant,
+              databaseGeneration: exportGeneration,
+            );
     } finally {
       if (!success) {
         await writer.endSheet();
-        if (await directory.exists()) await directory.delete(recursive: true);
+        if (directory != null && await directory.exists()) {
+          await directory.delete(recursive: true);
+        }
       }
     }
   }

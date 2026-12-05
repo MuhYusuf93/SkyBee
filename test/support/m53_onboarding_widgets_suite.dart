@@ -101,7 +101,7 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
   }
 
   testWidgets(
-    'M53 wizard seven steps persist language and complete without printer or management grant',
+    'M53 wizard six steps persist language and complete without printer or management grant',
     (tester) async {
       tester.testTextInput.register();
       await tester.pumpWidget(KasirApp(services: app));
@@ -116,7 +116,9 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await tap(tester, 'setup-language-id');
       await drain(tester, () => !controller(tester).busy);
       expectSync(find.text('PUBLIC WIZARD'), findsOneWidget);
-      await next(tester, 2);
+      await next(tester, 3);
+      await tap(tester, 'setup-back');
+      await ready(tester, 1);
       await next(tester, 3);
       await pin(tester, 0, '0001');
       await pin(tester, 1, '0001');
@@ -189,58 +191,43 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
     },
   );
   testWidgets(
-    'M53 wizard resumes after disposal without raw PIN and enforces separate warehouse security',
+    'M57 wizard resumes an older operating-model draft with the one-person default',
     (tester) async {
       tester.testTextInput.register();
-      await tester.pumpWidget(KasirApp(services: app));
-      await ready(tester, 1);
-      await tester.enterText(find.byType(TextField).first, 'PUBLIC SEPARATE');
-      await next(tester, 2);
-      await tester.tap(find.byType(CheckboxListTile).first);
-      await tester.pump();
-      await tester.tap(find.byType(DropdownButtonFormField<int>));
-      await tester.pump(const Duration(milliseconds: 400));
-      final context = tester.element(find.byType(OnboardingScreen));
-      await tester.tap(find.text(tr(context, 'm53Pattern3')).last);
-      await tester.pump(const Duration(milliseconds: 400));
-      await next(tester, 3);
-      await pin(tester, 0, '00');
-      await tester.pumpWidget(const SizedBox());
       await io(tester, () async {
-        final progress = await app.onboarding.load();
-        expectSync(progress.step, 3);
-        expectSync(progress.draft.taskPattern, 3);
-        expectSync(progress.draft.encode(), isNot(contains('ownerPin')));
-        expectSync(progress.pinsReady, isFalse);
+        var progress = await app.onboarding.load();
+        progress = await app.onboarding.save(
+          progress.draft.copyWith(
+            name: 'PUBLIC SEPARATE',
+            taskPattern: 3,
+            selfManaged: false,
+          ),
+          step: 3,
+          revision: progress.revision,
+        );
+        final pins = await app.management.prepareOnboardingPins(
+          revision: progress.revision,
+          ownerPin: '0001',
+          confirmation: '0001',
+          warehousePin: '0002',
+          warehouseConfirmation: '0002',
+        );
+        await app.management.acknowledgeOnboardingRecovery(pins.proof);
+      });
+      await tester.pumpWidget(KasirApp(services: AppServices(db)));
+      await ready(tester, 3);
+      expectSync(controller(tester).draft.name, 'PUBLIC SEPARATE');
+      expectSync(controller(tester).draft.taskPattern, 1);
+      expectSync(controller(tester).progress!.pinsReady, isFalse);
+      expectSync(find.byKey(const ValueKey('setup-pin-2')), findsNothing);
+      await io(tester, () async {
         expectSync(
           await db.read((sql) => sql.query('onboarding_credentials')),
           isEmpty,
         );
       });
-      await tester.pumpWidget(KasirApp(services: AppServices(db)));
-      await ready(tester, 3);
-      expectSync(
-        (tester.widget<TextField>(
-          find.descendant(
-            of: find.byKey(const ValueKey('setup-pin-0')),
-            matching: find.byType(TextField),
-          ),
-        )).controller!.text,
-        isEmpty,
-      );
       await pin(tester, 0, '0001');
       await pin(tester, 1, '0001');
-      await pin(tester, 2, '0001');
-      await pin(tester, 3, '0001');
-      await drain(
-        tester,
-        () =>
-            controller(tester).error == 'm53PinsMustDiffer' &&
-            !controller(tester).busy,
-      );
-      await pin(tester, 2, '0002');
-      await drain(tester, () => !controller(tester).busy);
-      await pin(tester, 3, '0002');
       await drain(
         tester,
         () =>
@@ -252,7 +239,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       );
       await tap(tester, 'setup-recovery-ack');
       await ready(tester, 4);
-      expectSync(find.byKey(const ValueKey('setup-stock-mode')), findsNothing);
+      expectSync(
+        find.byKey(const ValueKey('setup-stock-mode')),
+        findsOneWidget,
+      );
       expectSync(controller(tester).draft.stockMode.name, 'all');
       await next(tester, 5);
       await next(tester, 6);
@@ -265,10 +255,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
             find.byType(OnboardingScreen).evaluate().isEmpty,
       );
       await io(tester, () async {
-        expectSync((await app.settings.featurePolicy()).taskPattern, 3);
+        expectSync((await app.settings.featurePolicy()).taskPattern, 1);
         expectSync(
-          (await db.read((sql) => sql.query('warehouse_credentials'))).length,
-          1,
+          await db.read((sql) => sql.query('warehouse_credentials')),
+          isEmpty,
         );
         expectSync(await app.onboarding.needed, isFalse);
       });

@@ -10,12 +10,14 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/contact_validation.dart';
 import '../../../core/presentation/contact_output_link.dart';
 import '../../../core/pagination/paged_controller.dart';
+import '../application/inventory_service.dart';
 import '../domain/inventory_models.dart';
 import '../../archive/application/archive_purge_service.dart';
 import '../../archive/presentation/archive_selection_screen.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/protected_dialog.dart';
 import 'inventory_screen.dart';
+import 'receipt_drafts_screen.dart';
 import '../../suppliers/presentation/supplier_terms_screen.dart';
 import '../../suppliers/presentation/supplier_invoices_screen.dart';
 
@@ -45,10 +47,43 @@ class MasterList extends StatelessWidget {
   );
 }
 
-class _MasterBody extends StatelessWidget {
+class _MasterBody extends StatefulWidget {
   const _MasterBody({required this.kind, required this.picker});
   final MasterKind kind;
   final bool picker;
+
+  @override
+  State<_MasterBody> createState() => _MasterBodyState();
+}
+
+class _MasterBodyState extends State<_MasterBody> {
+  MasterKind get kind => widget.kind;
+  bool get picker => widget.picker;
+  bool _openingReceipt = false;
+
+  Future<void> _openReceipt(MasterRecord supplier) async {
+    if (_openingReceipt) return;
+    setState(() => _openingReceipt = true);
+    try {
+      final doc = await context
+          .read<AppServices>()
+          .inventory
+          .createSupplierReceiptDraft(supplier.id);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => ReceiptDraftScreen(id: doc.id)),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: LocalizedNotice(messageKey: safeError(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _openingReceipt = false);
+    }
+  }
+
   Future<void> _edit(BuildContext context, {MasterRecord? record}) async {
     final name = TextEditingController(text: record?.name),
         contact = TextEditingController(text: record?.contact),
@@ -369,6 +404,17 @@ class _MasterBody extends StatelessWidget {
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (kind == MasterKind.supplier && !record.isDeleted)
+                          IconButton(
+                            key: ValueKey(
+                              'supplier-receipt-draft-${record.id.value}',
+                            ),
+                            tooltip: tr(context, 'm53ReceiptDraftNew'),
+                            onPressed: _openingReceipt
+                                ? null
+                                : () => _openReceipt(record),
+                            icon: const Icon(Icons.playlist_add_outlined),
+                          ),
                         if (!record.isDeleted)
                           IconButton(
                             tooltip: tr(context, 'editRecord'),

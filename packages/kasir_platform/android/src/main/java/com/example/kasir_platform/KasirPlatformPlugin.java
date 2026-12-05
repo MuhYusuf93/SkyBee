@@ -10,6 +10,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
+import android.os.ResultReceiver;
+import android.os.Bundle;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyInfo;
 import android.security.keystore.KeyProperties;
@@ -45,7 +47,9 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
     private PrinterUsb usb;
     private volatile String activePrinter;
     private StrongBiometricsBridge biometrics;
+    private WifiDirectBridge wifiDirect;
     private final Set<String> protectedScreens = new HashSet<>();
+    private final Set<String> browsingScreens = new HashSet<>();
     private final DocumentPicker picker=new DocumentPicker(IO);
     private final ReportDocumentExport reportPicker=new ReportDocumentExport(IO);
     private final RecoverySheetShare recoveryShare=new RecoverySheetShare(IO);
@@ -57,18 +61,26 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
     private static final Object SECRETS = new Object();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<String> owned = ConcurrentHashMap.newKeySet();
+    private final Set<String> lanOwners = new HashSet<>();
+    private boolean detached;
     private record Lease(RandomAccessFile file, FileLock lock, Semaphore gate) {}
 
     @Override public void onAttachedToEngine(@NonNull FlutterPluginBinding binding) {
+        detached = false;
         context = binding.getApplicationContext();
         recoveryShare.prune(context);
         bluetooth=new PrinterBluetooth(context);
         usb=new PrinterUsb(context,IO);
         biometrics=new StrongBiometricsBridge(context);
+        wifiDirect = new WifiDirectBridge(context);
         channel = new MethodChannel(binding.getBinaryMessenger(), "kasir_app/platform");
         channel.setMethodCallHandler(this);
     }
     @Override public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
+        detached = true;
+        wifiDirect.close();
+        for (String owner : lanOwners) LanHostService.stop(owner);
+        lanOwners.clear();
         channel.setMethodCallHandler(null);
         bluetooth.dispose();picker.detach();reportPicker.dispose();
         usb.dispose();
@@ -78,6 +90,45 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         for (String token : owned) { try { release(token); } catch (Exception ignored) {} }
     }
     @Override public void onMethodCall(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
+        if (call.method.startsWith("wifiDirect")) {
+            wifiDirect.call(call, activity == null ? null : activity.getActivity(), result);
+            return;
+        }
+        if (call.method.equals("lanHostStart")) {
+            String owner = call.argument("owner");
+            if (activity == null || !activity.getActivity().hasWindowFocus()) {
+                result.error("lan_host_foreground_required", "Open the host app before activation.", null);
+                return;
+            }
+            try {
+                lanOwners.add(owner);
+                LanHostService.start(context, owner, call.argument("title"), call.argument("text"),
+                        new ResultReceiver(main) {
+                            @Override protected void onReceiveResult(int code, Bundle data) {
+                                if (detached) {
+                                    LanHostService.stop(owner);
+                                    return;
+                                }
+                                if (code != 1) lanOwners.remove(owner);
+                                result.success(code == 1);
+                            }
+                        });
+            } catch (RuntimeException error) {
+                lanOwners.remove(owner);
+                result.error("lan_host_unavailable", "LAN host service unavailable.", null);
+            }
+            return;
+        }
+        if (call.method.equals("lanHostStop")) {
+            String owner = call.argument("owner");
+            if (lanOwners.remove(owner)) LanHostService.stop(owner);
+            result.success(true);
+            return;
+        }
+        if (call.method.equals("lanHostStatus")) {
+            result.success(LanHostService.status());
+            return;
+        }
         if(call.method.equals("openContactUrl")) {
             try {
                 String url=call.argument("url");
@@ -113,10 +164,78 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             } catch(Exception error) { result.error("app_settings_unavailable","App settings unavailable.",null); }
             return;
         }
+        if (call.method.equals("storeUiRead") || call.method.equals("storeUiWrite")) {
+            final String scope = call.argument("scope");
+            final Integer flags = call.argument("flags");
+            final boolean read = call.method.equals("storeUiRead");
+            if (scope == null || !scope.matches("[a-f0-9]{64}") ||
+                (!read && (flags == null || flags < 0 || flags > 63))) {
+                result.error("invalid_scope", "Invalid store display preference.", null);
+                return;
+            }
+            IO.execute(() -> {
+                try {
+                    android.content.SharedPreferences preferences = context.getSharedPreferences(
+                        "kasir-store-ui", Context.MODE_PRIVATE);
+                    Object value = read
+                        ? preferences.contains(scope) ? preferences.getInt(scope, 7) : null
+                        : preferences.edit().putInt(scope, flags).commit();
+                    main.post(() -> result.success(value));
+                } catch (Exception error) {
+                    main.post(() -> result.error("store_ui_unavailable", "Store preferences unavailable.", null));
+                }
+            });
+            return;
+        }
+        if(call.method.equals("appearanceRead") || call.method.equals("appearanceWrite") || call.method.equals("appearanceClearFixture")) {
+            final String namespace=call.argument("namespace");
+            if(namespace!=null && !namespace.isEmpty() &&
+                (!context.getPackageName().equals("com.example.kasir_app.integration") || !namespace.matches("test-m51-[0-9]{10,20}"))) {
+                result.error("invalid_scope","Isolated appearance namespace required.",null);return;
+            }
+            if(call.method.equals("appearanceClearFixture") && (namespace==null || namespace.isEmpty())) {
+                result.error("invalid_scope","Only a named fixture can be cleared.",null);return;
+            }
+            IO.execute(() -> {
+                try {
+                    android.content.SharedPreferences preferences=context.getSharedPreferences("kasir-local-appearance"+
+                        (namespace==null || namespace.isEmpty()?"":"-"+namespace),Context.MODE_PRIVATE);
+                    if(call.method.equals("appearanceClearFixture")) {
+                        boolean cleared=preferences.edit().clear().commit();main.post(() -> result.success(cleared));return;
+                    }
+                    if(call.method.equals("appearanceRead")) {
+                        String value=preferences.getString("v1",null);
+                        main.post(() -> result.success(value));
+                    } else {
+                        String value=call.argument("value");
+                        if(value==null || value.length()>2048)throw new IllegalArgumentException();
+                        org.json.JSONObject parsed=new org.json.JSONObject(value);
+                        if(!(parsed.get("lightStart") instanceof Integer || parsed.get("lightStart") instanceof Long) ||
+                            !(parsed.get("darkStart") instanceof Integer || parsed.get("darkStart") instanceof Long))throw new IllegalArgumentException();
+                        long light=parsed.getLong("lightStart"),dark=parsed.getLong("darkStart");
+                        if(parsed.getInt("version")!=1 || light<0 || light>=1440 || dark<0 || dark>=1440 || light==dark
+                            || !Set.of("light","dark","system","scheduled").contains(parsed.getString("theme"))
+                            || !Set.of("small","medium","large").contains(parsed.getString("font"))
+                            || !parsed.getString("zone").matches("[A-Za-z0-9_+./-]{1,80}"))throw new IllegalArgumentException();
+                        boolean previousDocumentation=false;
+                        try {previousDocumentation=new org.json.JSONObject(preferences.getString("v1","{}")).optBoolean("documentationScreenshots",false);}
+                        catch(org.json.JSONException ignored) { /* Explicit Save may repair malformed local preferences. */ }
+                        boolean enabling=parsed.optBoolean("documentationScreenshots",false) && !previousDocumentation;
+                        if(enabling && (!debugExplorationBuild() || activity==null || !activity.getActivity().hasWindowFocus()))throw new IllegalStateException();
+                        boolean saved=preferences.edit().putString("v1",value).commit();
+                        main.post(() -> {applyScreenPrivacy();result.success(saved);});
+                    }
+                } catch(Exception error) {main.post(() -> result.error("appearance_unavailable","Device preferences unavailable.",null));}
+            });
+            return;
+        }
         if(call.method.equals("protectedScreen")) {
             String id=call.argument("id");
             if(id==null||!id.matches("[0-9]{1,20}")){result.error("invalid_scope","Invalid screen scope.",null);return;}
-            if(Boolean.TRUE.equals(call.argument("active")))protectedScreens.add(id);else protectedScreens.remove(id);
+            if(Boolean.TRUE.equals(call.argument("active"))) {
+                protectedScreens.add(id);
+                if("browsing".equals(call.argument("scope")))browsingScreens.add(id);else browsingScreens.remove(id);
+            } else {protectedScreens.remove(id);browsingScreens.remove(id);}
             applyScreenPrivacy();result.success(null);return;
         }
         if(biometrics.handle(call,result))return;
@@ -205,14 +324,14 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                     case "packArchive" -> {
                         Map<String,String> entries=call.argument("files"); Map<String,File> files=new LinkedHashMap<>();
                         for(Map.Entry<String,String> entry:entries.entrySet()) files.put(entry.getKey(),privateFile(entry.getValue()));
-                        PortableArchive.pack(privateFile(call.argument("output")),call.argument("key"),call.argument("manifest"),files);
+                        PortableArchive.pack(privateFile(call.argument("output")),call.argument("key"),call.argument("manifest"),files,call.argument("codeB"));
                         yield true;
                     }
                     case "unpackArchive" -> {
                         Number budget=call.argument("budget");
                         File dir=privateFile(call.argument("output"));
                         if(budget.longValue()>dir.getParentFile().getUsableSpace()-16777216) throw new IOException("Insufficient extraction space");
-                        PortableArchive.unpack(privateFile(call.argument("input")),dir,call.argument("key"),budget.longValue());
+                        PortableArchive.unpack(privateFile(call.argument("input")),dir,call.argument("key"),budget.longValue(),call.argument("codeB"));
                         yield true;
                     }
                     case "freeBytes" -> privateFile(call.argument("path")).getUsableSpace();
@@ -312,17 +431,36 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         }
     }
     @Override public boolean onRequestPermissionsResult(int request,String[] permissions,int[] results){
+        if (wifiDirect.onPermissionResult(request)) return true;
         if(request!=59306||permissionResult==null)return false;
         boolean granted=results.length>0;for(int r:results)granted&=r==PackageManager.PERMISSION_GRANTED;
         permissionResult.success(granted);permissionResult=null;return true;
     }
     @Override public boolean onActivityResult(int request,int code,Intent data){return reportPicker.result(request,code,data)||picker.result(request,code,data);}
-    private void applyScreenPrivacy(){if(activity!=null){if(protectedScreens.isEmpty())activity.getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);else activity.getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);}}
+    /** Only an explicitly enabled debug exploration package may exempt ordinary
+     * management browsing. Sensitive scopes and all operational/release builds
+     * retain FLAG_SECURE, including after resume/Activity reattachment. */
+    private boolean documentationScreenshots() {
+        if(!debugExplorationBuild())return false;
+        try {return new org.json.JSONObject(context.getSharedPreferences("kasir-local-appearance",Context.MODE_PRIVATE)
+            .getString("v1","{}")).optBoolean("documentationScreenshots",false);}
+        catch(Exception ignored){return false;}
+    }
+    private boolean debugExplorationBuild() {
+        return context.getPackageName().equals("com.example.kasir_app.skybee") &&
+            (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
+    }
+    private void applyScreenPrivacy(){if(activity!=null){
+        boolean secure=!protectedScreens.isEmpty() &&
+            !(documentationScreenshots() && browsingScreens.containsAll(protectedScreens));
+        if(secure)activity.getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        else activity.getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+    }}
     @Override public void onAttachedToActivity(ActivityPluginBinding binding){activity=binding;picker.attach(binding.getActivity());reportPicker.attach(binding.getActivity());biometrics.attach(binding.getActivity());usb.attach(binding.getActivity());applyScreenPrivacy();binding.addActivityResultListener(this);binding.addRequestPermissionsResultListener(this);}
     @Override public void onDetachedFromActivityForConfigChanges(){detachActivity();}
     @Override public void onReattachedToActivityForConfigChanges(ActivityPluginBinding binding){onAttachedToActivity(binding);}
     @Override public void onDetachedFromActivity(){detachActivity();}
-    private void detachActivity(){biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);}activity=null;picker.detach();reportPicker.detach();if(permissionResult!=null){permissionResult.error("permission_interrupted","Permission request interrupted.",null);permissionResult=null;}}
+    private void detachActivity(){wifiDirect.detachActivity();biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);}activity=null;picker.detach();reportPicker.detach();if(permissionResult!=null){permissionResult.error("permission_interrupted","Permission request interrupted.",null);permissionResult=null;}}
     private File privateFile(String path) throws IOException {
         File file = new File(path).getCanonicalFile();
         String root = context.getDataDir().getCanonicalPath() + File.separator;

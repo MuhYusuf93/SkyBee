@@ -71,19 +71,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Penyimpanan lokal siap.'), findsOneWidget);
   });
-  test('theme primary and body contrast exceeds 4.5:1', () {
-    final scheme = kasirTheme().colorScheme;
+  test('theme keeps strong text contrast with subtle surface separation', () {
     double ratio(Color a, Color b) {
       final x = a.computeLuminance();
       final y = b.computeLuminance();
       return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);
     }
 
-    expect(ratio(scheme.primary, scheme.onPrimary), greaterThan(4.5));
-    expect(ratio(scheme.surface, scheme.onSurface), greaterThan(4.5));
-    expect(
-      ratio(kasirTheme().scaffoldBackgroundColor, scheme.onSurface),
-      greaterThan(4.5),
-    );
+    for (final brightness in Brightness.values) {
+      final theme = kasirTheme(brightness: brightness);
+      final colors = theme.colorScheme;
+      expect(ratio(colors.primary, colors.onPrimary), greaterThan(4.5));
+      expect(ratio(colors.surface, colors.onSurface), greaterThan(4.5));
+      expect(
+        ratio(theme.scaffoldBackgroundColor, colors.onSurface),
+        greaterThan(4.5),
+      );
+      expect(theme.appBarTheme.backgroundColor, colors.surface);
+      expect(theme.cardTheme.color, colors.surface);
+      expect(
+        colors.surface.computeLuminance(),
+        greaterThan(theme.scaffoldBackgroundColor.computeLuminance()),
+      );
+      expect(
+        ratio(colors.surface, theme.scaffoldBackgroundColor),
+        inExclusiveRange(1.03, 1.3),
+      );
+    }
   });
 }

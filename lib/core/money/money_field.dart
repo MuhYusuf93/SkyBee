@@ -49,6 +49,42 @@ String moneyLabel(BuildContext context, int minor, {CurrencyPolicy? currency}) {
   );
 }
 
+/// Operational screens use the familiar Rupiah notation. Parsing, reports,
+/// and exported values continue to use their own currency/locale contracts.
+String operationalMoneyLabel(
+  BuildContext context,
+  int minor, {
+  CurrencyPolicy? currency,
+}) {
+  final policy =
+      currency ??
+      context.watch<LocaleProvider?>()?.currency ??
+      CurrencyPolicy.forCode('IDR');
+  if (policy.code != 'IDR') return moneyLabel(context, minor, currency: policy);
+  return 'Rp. ${MoneyCodec(policy, 'id_ID').groupDigits(minor.toString())}';
+}
+
+String operationalMoneyCostLabel(
+  BuildContext context,
+  int? micros, {
+  required CurrencyPolicy currency,
+}) {
+  if (currency.code != 'IDR') {
+    return moneyCostLabel(context, micros, currency: currency);
+  }
+  if (micros == null) return tr(context, 'm53CostIncomplete');
+  final cost = CostAmount(
+    micros,
+    currencyCode: currency.code,
+    currencyScale: currency.scale,
+  );
+  return operationalMoneyLabel(
+    context,
+    cost.roundToMoney(currency).amountMinor,
+    currency: currency,
+  );
+}
+
 /// Stored fixed-point cost is bound to its header currency before rounding.
 String moneyCostLabel(
   BuildContext context,
@@ -79,6 +115,8 @@ class MoneyField extends StatefulWidget {
     this.enabled = true,
     this.currency,
     this.errorText,
+    this.helperText,
+    this.wrapLabel = false,
     this.focusNode,
     this.onChanged,
   });
@@ -87,6 +125,8 @@ class MoneyField extends StatefulWidget {
   final bool enabled;
   final CurrencyPolicy? currency;
   final String? errorText;
+  final String? helperText;
+  final bool wrapLabel;
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   @override
@@ -230,8 +270,14 @@ class _MoneyFieldState extends State<MoneyField> {
     },
     onSubmitted: (_) => normalize(),
     decoration: InputDecoration(
-      labelText: '${widget.label} (${previous!.policy.code})',
+      labelText: widget.wrapLabel
+          ? null
+          : '${widget.label} (${previous!.policy.code})',
+      label: widget.wrapLabel
+          ? Text('${widget.label} (${previous!.policy.code})', maxLines: 2)
+          : null,
       errorText: widget.errorText,
+      helperText: widget.helperText,
       border: const OutlineInputBorder(),
     ),
   );

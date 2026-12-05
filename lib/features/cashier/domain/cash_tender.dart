@@ -30,12 +30,13 @@ final class TenderDigits {
   String raw = '';
 
   /// Preserve unfinished decimals and entered zeros while localizing grouping.
-  String display(String locale) {
+  String display(String locale, {bool operational = false}) {
     if (raw.isEmpty) return '—';
-    final codec = MoneyCodec(currency, locale);
+    final rupiah = operational && currency.code == 'IDR';
+    final codec = MoneyCodec(currency, rupiah ? 'id_ID' : locale);
     final parts = raw.split('.');
     final whole = parts.first.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    return '${currency.code} ${codec.groupDigits(whole.isEmpty ? '0' : whole)}'
+    return '${rupiah ? 'Rp.' : currency.code} ${codec.groupDigits(whole.isEmpty ? '0' : whole)}'
         '${parts.length == 2 ? '${codec.decimal}${parts.last}' : ''}';
   }
 

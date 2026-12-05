@@ -10,12 +10,14 @@ final class InventoryProduct {
     required this.expired,
     required this.undated,
     this.nearExpiry = 0,
+    this.held = 0,
   }) : row = Map.unmodifiable(row);
   final Map<String, Object?> row;
   final int saleable;
   final int expired;
   final int undated;
   final int nearExpiry;
+  final int held;
   EntityId get id => EntityId(row['id'] as String);
   String get name => row['name'] as String;
   String get sku => row['sku'] as String;

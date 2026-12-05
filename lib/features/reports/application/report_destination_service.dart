@@ -11,9 +11,13 @@ final class ReportDestinationService {
   });
   final ManagementService access;
   final KasirPlatform platform;
-  Future<String?> choose({required bool xlsx}) => access.systemInteraction(
+  Future<String?> choose({
+    required bool xlsx,
+    String? filename,
+  }) => access.systemInteraction(
     () => platform.callNullable<String>('chooseReportExport', {
       'displayName':
+          filename ??
           'kasir_report_${DateTime.now().millisecondsSinceEpoch}.${xlsx ? 'xlsx' : 'csv'}',
       'mime': xlsx
           ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
