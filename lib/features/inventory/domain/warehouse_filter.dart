@@ -1,4 +1,5 @@
 import '../../../core/domain/value_types.dart';
+import '../../catalog/domain/product_selection_filter.dart';
 
 enum WarehouseStockFilter {
   all,
@@ -22,21 +23,25 @@ final class WarehouseFilter {
     this.stock = WarehouseStockFilter.all,
     this.sort = WarehouseSort.stockPriority,
     this.descending = true,
-  }) : namePrefix = normalizeName(namePrefix);
-  final String namePrefix;
+    this.selection = ProductSelectionFilter.none,
+  }) : rawQuery = namePrefix.trim(),
+       namePrefix = normalizeName(namePrefix);
+  final String namePrefix, rawQuery;
   final bool isDeleted;
   final EntityId? categoryId, shelfId, supplierId;
   final WarehouseStockFilter stock;
   final WarehouseSort sort;
   final bool descending;
+  final ProductSelectionFilter selection;
   WarehouseFilter copyWith({
     String? namePrefix,
     bool? isDeleted,
     WarehouseStockFilter? stock,
     WarehouseSort? sort,
     bool? descending,
+    ProductSelectionFilter? selection,
   }) => WarehouseFilter(
-    namePrefix: namePrefix ?? this.namePrefix,
+    namePrefix: namePrefix ?? rawQuery,
     isDeleted: isDeleted ?? this.isDeleted,
     categoryId: categoryId,
     shelfId: shelfId,
@@ -44,21 +49,23 @@ final class WarehouseFilter {
     stock: stock ?? this.stock,
     sort: sort ?? this.sort,
     descending: descending ?? this.descending,
+    selection: selection ?? this.selection,
   );
   @override
   bool operator ==(Object other) =>
       other is WarehouseFilter &&
-      namePrefix == other.namePrefix &&
+      rawQuery == other.rawQuery &&
       isDeleted == other.isDeleted &&
       categoryId == other.categoryId &&
       shelfId == other.shelfId &&
       supplierId == other.supplierId &&
       stock == other.stock &&
       sort == other.sort &&
+      selection == other.selection &&
       descending == other.descending;
   @override
   int get hashCode => Object.hash(
-    namePrefix,
+    rawQuery,
     isDeleted,
     categoryId,
     shelfId,
@@ -66,6 +73,7 @@ final class WarehouseFilter {
     stock,
     sort,
     descending,
+    selection,
   );
 }
 
@@ -78,12 +86,14 @@ final class WarehouseCursor {
     required this.generation,
     required this.catalogueEpoch,
     required this.cacheRevision,
+    this.filterEpoch = 0,
     required List<Object> sortValues,
     required this.id,
   }) : sortValues = List.unmodifiable(sortValues);
   final WarehouseFilter filter;
   final String day, zone;
   final int generation, catalogueEpoch, cacheRevision;
+  final int filterEpoch;
   final List<Object> sortValues;
   final EntityId id;
 }

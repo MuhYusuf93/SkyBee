@@ -18,6 +18,7 @@ import 'lan_transport.dart';
 import 'wifi_direct.dart';
 import 'lan_host_lifetime.dart';
 import '../../catalog/domain/product_selection_filter.dart';
+import '../../catalog/application/live_search_schedule.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 
 /// One optional listener on the owner's chosen interface. Its only business
@@ -446,12 +447,50 @@ final class LanHost {
     return {'paired': true};
   }, expectedGeneration: generation);
 
+  bool _suggestionActive = false;
+  final _searchPerformance = SearchPerformance();
+
   Future<LanJson> _catalog(
     LanJson body,
     String tokenHash,
     LanEndpoint binding,
     int generation,
-  ) => inventory.database.read((db) async {
+  ) async {
+    final mode = body['search'];
+    if (mode != null && mode != 'catalogue1' && mode != 'suggestion1') {
+      throw const AppError('m58SearchVersion');
+    }
+    final suggestions = mode == 'suggestion1';
+    if (suggestions && (_suggestionActive || _requests > 2)) {
+      throw const AppError('m58SearchLater');
+    }
+    if (suggestions) _suggestionActive = true;
+    final watch = Stopwatch()..start();
+    try {
+      return await _catalogOn(
+        body,
+        tokenHash,
+        binding,
+        generation,
+        adaptive: mode != null,
+        suggestions: suggestions,
+      );
+    } finally {
+      if (suggestions) {
+        _suggestionActive = false;
+        _searchPerformance.observe(watch.elapsed);
+      }
+    }
+  }
+
+  Future<LanJson> _catalogOn(
+    LanJson body,
+    String tokenHash,
+    LanEndpoint binding,
+    int generation, {
+    required bool adaptive,
+    required bool suggestions,
+  }) => inventory.database.read((db) async {
     await _authorize(db, tokenHash, binding, generation);
     final query = body['query'] as String;
     if (query.length > 200) throw const FormatException();
@@ -469,17 +508,12 @@ final class LanHost {
       db,
       inventory.database.schemaVersion,
     );
-    final revision = jsonEncode([
-      catalogue,
-      day,
-      filterEpoch,
-      normalizeName(query),
-      selection.toJson(),
-    ]);
+    final revision =
+        '${adaptive ? 'm58:' : ''}${jsonEncode([catalogue, day, filterEpoch, normalizeName(query), selection.toJson(), if (adaptive) query])}';
     final filter = CatalogFilter(namePrefix: query, selection: selection);
     final cursor = body['after'] as List<dynamic>?;
     if (cursor != null &&
-        (cursor.length != 2 || body['revision'] != revision)) {
+        (suggestions || cursor.length != 2 || body['revision'] != revision)) {
       throw const AppError('m53WarehouseChanged');
     }
     final page = await inventory.lanCatalogOn(
@@ -493,6 +527,9 @@ final class LanHost {
               id: EntityId(cursor[1] as String),
             ),
       day,
+      adaptiveQuery: adaptive ? query : null,
+      suggestions: suggestions,
+      typoLimit: suggestions ? _searchPerformance.typoLimit : null,
     );
     await _authorize(db, tokenHash, binding, generation);
     return {
@@ -500,6 +537,7 @@ final class LanHost {
       'zone': zone,
       'revision': revision,
       'selectionVersion': inventory.database.schemaVersion >= 56 ? 1 : 0,
+      'searchVersion': 1,
       'after': page.nextCursor == null
           ? null
           : [page.nextCursor!.normalizedName, page.nextCursor!.id.value],

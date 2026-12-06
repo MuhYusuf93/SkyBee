@@ -1,0 +1,367 @@
+import '../../core/domain/product_label_code.dart';
+import '../../core/domain/value_types.dart';
+import '../database/product_selection_schema.dart';
+import 'query_support.dart';
+
+final _words = RegExp(r'[\p{L}\p{N}]+', unicode: true);
+final _digits = RegExp(r'\d');
+final _onlyDigits = RegExp(r'^\d+$');
+final _numberUnit = RegExp(
+  r'(^|[^\p{L}\p{N}])(\d{1,8}(?:[.,]\d{1,3})?)\s*(ons|kg|mg|ml|g|l)(?=$|[^\p{L}\p{N}])',
+  unicode: true,
+);
+const _unitScale = {
+  'mg': 1000,
+  'g': 1000000,
+  'kg': 1000000000,
+  'ons': 100000000,
+  'ml': 1000000,
+  'l': 1000000000,
+};
+
+/// Manual search. Scanner input never enters this matcher. Expressions operate
+/// on authoritative rows, so renamed, archived and not-yet-indexed items have
+/// the same search visibility as the rest of the catalogue.
+final class AdaptiveProductQuery {
+  AdaptiveProductQuery(String text)
+    : raw = text.trim(),
+      phrase = normalizeName(text);
+
+  final String raw, phrase;
+
+  RegExpMatch? get _measure => _numberUnit.firstMatch(phrase);
+
+  List<String> get _tokens {
+    final measure = _measure;
+    final words = measure == null
+        ? phrase
+        : phrase.replaceRange(measure.start, measure.end, ' ');
+    return _words.allMatches(words).map((match) => match[0]!).toSet().toList();
+  }
+
+  /// Pick a bounded set within the caller's hard-filtered scope before edit
+  /// verification. Exact, prefix and other strong tiers remain complete.
+  SqlQuery? typoCandidates(String scope, int limit) {
+    if (limit <= 0 ||
+        raw.length > 200 ||
+        ProductLabelCode.productId(raw) != null) {
+      return null;
+    }
+    final tokens = _tokens;
+    final expandable = tokens.where(_mayCorrect).toList();
+    if (tokens.length > 3 || expandable.isEmpty) return null;
+    SqlQuery anchors(String field) => _combine('AND', [
+      for (final token in expandable) _anchorMatch(field, token),
+    ]);
+    final names = anchors('p.compact_name');
+    final aliases = anchors("replace(a.normalized_alias,' ','')");
+    return SqlQuery(
+      '''SELECT p.id FROM $scope p WHERE ${names.sql}
+       OR EXISTS(SELECT 1 FROM product_aliases a
+          WHERE a.product_id=p.id AND ${aliases.sql})
+       ORDER BY p.normalized_name COLLATE BINARY,p.id COLLATE BINARY LIMIT ?''',
+      [...names.arguments, ...aliases.arguments, limit],
+    );
+  }
+
+  /// Fast first paint from existing identifier, name and alias indexes.
+  /// Broader matching still verifies authoritative rows in a later read.
+  SqlQuery indexedActiveCandidates() {
+    final label = ProductLabelCode.productId(raw);
+    final end = prefixEnd(phrase);
+    final includeNames =
+        label == null && _numberUnit.firstMatch(phrase) == null;
+    final prefix =
+        includeNames &&
+        end != null &&
+        _words.firstMatch(phrase)?.group(0) == phrase &&
+        !_digits.hasMatch(phrase);
+    return SqlQuery(
+      '''SELECT product_id,MIN(relevance) AS relevance FROM (
+        SELECT id AS product_id,0 AS relevance FROM products WHERE barcode=?
+        UNION ALL SELECT id,0 FROM products WHERE sku=?
+        ${label == null ? '' : 'UNION ALL SELECT id,0 FROM products WHERE id=?'}
+        ${includeNames ? '''UNION ALL SELECT id,1 FROM products WHERE is_deleted=0 AND normalized_name=?
+        UNION ALL SELECT product_id,2 FROM product_aliases WHERE normalized_alias=?''' : ''}
+        ${prefix ? '''UNION ALL SELECT id,3 FROM products WHERE is_deleted=0
+          AND normalized_name COLLATE BINARY>=? AND normalized_name COLLATE BINARY<?''' : ''}
+      ) GROUP BY product_id''',
+      [
+        raw,
+        raw,
+        if (label != null) label.value,
+        if (includeNames) ...[phrase, phrase],
+        if (prefix) ...[phrase, end],
+      ],
+    );
+  }
+
+  /// Lower tiers win. A single predicate is shared by all catalogue adapters;
+  /// a caller supplies its own access check, product scope and final ordering.
+  SqlQuery score({
+    bool typo = true,
+    bool structuredSize = true,
+    SqlQuery? typoScope,
+  }) {
+    if (raw.isEmpty) return const SqlQuery('0', []);
+    if (raw.length > 200) return const SqlQuery('NULL', []);
+    final label = ProductLabelCode.productId(raw);
+    final code = SqlQuery(
+      '(p.barcode=? OR p.sku=?${label == null ? '' : ' OR p.id=?'})',
+      [raw, raw, if (label != null) label.value],
+    );
+    final measure = _measure;
+    final terms = _tokens;
+    if (label != null ||
+        terms.length > 8 ||
+        (terms.isEmpty && measure == null)) {
+      return SqlQuery('CASE WHEN ${code.sql} THEN 0 END', code.arguments);
+    }
+    final name = _field('p.normalized_name');
+    SqlQuery alias(SqlQuery match) => SqlQuery(
+      'EXISTS(SELECT 1 FROM product_aliases a WHERE a.product_id=p.id AND ${match.sql})',
+      match.arguments,
+    );
+    final tiers = <(SqlQuery, int)>[
+      (code, 0),
+      if (measure == null) ...[
+        (SqlQuery('p.normalized_name=?', [phrase]), 1),
+        (alias(SqlQuery('a.normalized_alias=?', [phrase])), 2),
+      ],
+    ];
+    if (measure == null &&
+        terms.length == 1 &&
+        !_digits.hasMatch(terms.single)) {
+      final end = prefixEnd(phrase);
+      if (end != null) {
+        tiers.add((
+          SqlQuery(
+            'p.normalized_name COLLATE BINARY>=? AND p.normalized_name COLLATE BINARY<?',
+            [phrase, end],
+          ),
+          3,
+        ));
+      }
+    }
+    tiers.add((
+      _matching(terms, measure, name, alias, structuredSize: structuredSize),
+      4,
+    ));
+    if (typo && terms.length <= 3 && terms.any(_mayCorrect)) {
+      tiers.add((
+        _combine('AND', [
+          ?typoScope,
+          _matching(
+            terms,
+            measure,
+            name,
+            alias,
+            structuredSize: structuredSize,
+            typo: true,
+          ),
+        ]),
+        8,
+      ));
+    }
+    return SqlQuery(
+      'CASE ${tiers.map((tier) => 'WHEN ${tier.$1.sql} THEN ${tier.$2}').join(' ')} END',
+      [for (final tier in tiers) ...tier.$1.arguments],
+    );
+  }
+
+  SqlQuery _matching(
+    List<String> terms,
+    RegExpMatch? measure,
+    String name,
+    SqlQuery Function(SqlQuery) alias, {
+    required bool structuredSize,
+    bool typo = false,
+  }) {
+    SqlQuery inField(String field) {
+      if (terms.isEmpty) return const SqlQuery('1', []);
+      final tokens = _combine('AND', [
+        for (final token in terms) _token(field, token, typo: typo),
+      ]);
+      if (terms.length != 1 || _digits.hasMatch(terms.single)) return tokens;
+      final token = terms.single;
+      final compact = "replace($field,' ','')";
+      return _combine('OR', [
+        tokens,
+        if (token.length >= 3) SqlQuery('$compact GLOB ?', ['$token*']),
+        if (token.length >= 2 && token.length <= 4)
+          SqlQuery("' '||$field||' ' GLOB ?", [
+            "${token.split('').map((letter) => ' $letter*').join()}*",
+          ]),
+        if (token.length >= 5 && token.length <= 8)
+          _abbreviation(field, token.substring(0, 2), token.substring(2)),
+        if (typo && _mayCorrect(token))
+          _fuzzy(compact, token, _edits(token).map((pattern) => '$pattern*')),
+      ]);
+    }
+
+    final match = _combine('OR', [
+      inField(name),
+      if (terms.isNotEmpty) alias(inField(_field('a.normalized_alias'))),
+      if (terms.isNotEmpty && !typo && measure == null)
+        SqlQuery(
+          'EXISTS(SELECT 1 FROM categories c WHERE c.id=p.category_id AND c.is_deleted=0 AND ${inField(_field('c.normalized_name')).sql})',
+          inField(_field('c.normalized_name')).arguments,
+        ),
+    ]);
+    if (measure == null) return match;
+    final unit = measure[3]!;
+    final magnitude = _magnitude(measure[2]!, _unitScale[unit]!);
+    if (magnitude == null) return const SqlQuery('0', []);
+    final volume = unit == 'ml' || unit == 'l';
+    final dimension = volume ? 'volume' : 'weight';
+    final patterns = <String>[];
+    for (final entry in _unitScale.entries) {
+      if ((entry.key == 'ml' || entry.key == 'l') != volume) continue;
+      final amount = _formatAmount(magnitude, entry.value);
+      if (amount == null) continue;
+      for (final decimal in {amount, amount.replaceAll('.', ',')}) {
+        for (final gap in ['', ' ']) {
+          patterns.add('* $decimal$gap${entry.key} *');
+        }
+      }
+    }
+    final sizeName = _field('p.normalized_name', keepDecimals: true);
+    final literalSize = _glob("' '||$sizeName||' '", patterns);
+    // Structured size is authoritative if a value is present; a conflicting
+    // number printed in an older product name cannot override that value.
+    final constrained = structuredSize
+        ? _combine('OR', [
+            if (magnitude % 1000 == 0)
+              SqlQuery(
+                "${selectionDimensionSql('p.')}=? AND ${selectionSizeSql('p.')}=?",
+                [dimension, magnitude ~/ 1000],
+              ),
+            SqlQuery(
+              "${selectionDimensionSql('p.')} IS NULL AND ${literalSize.sql}",
+              literalSize.arguments,
+            ),
+          ])
+        : literalSize;
+    return _combine('AND', [match, constrained]);
+  }
+}
+
+int? _magnitude(String input, int scale) {
+  final parts = input.replaceAll(',', '.').split('.');
+  final milli =
+      int.parse(parts.first) * 1000 +
+      (parts.length == 1 ? 0 : int.parse(parts.last.padRight(3, '0')));
+  final multiplier = scale ~/ 1000;
+  // The indexed size and browser SQLite must agree on an exact integer.
+  const maxExactInteger = 9007199254740991;
+  if (milli > maxExactInteger ~/ multiplier) return null;
+  return milli * multiplier;
+}
+
+String? _formatAmount(int magnitude, int scale) {
+  final divisor = scale ~/ 1000;
+  if (magnitude % divisor != 0) return null;
+  final milli = magnitude ~/ divisor;
+  if (milli % 1000 == 0) return '${milli ~/ 1000}';
+  final fractional = (milli % 1000)
+      .toString()
+      .padLeft(3, '0')
+      .replaceFirst(RegExp(r'0+$'), '');
+  return '${milli ~/ 1000}.$fractional';
+}
+
+String _field(String column, {bool keepDecimals = false}) {
+  for (final separator in [
+    '-',
+    '/',
+    '(',
+    ')',
+    '_',
+    '+',
+    if (!keepDecimals) ...['.', ','],
+  ]) {
+    column = "replace($column,'$separator',' ')";
+  }
+  return column;
+}
+
+bool _mayCorrect(String token) =>
+    token.length >= 4 &&
+    token.length <= 18 &&
+    RegExp(r'^[a-z]+$').hasMatch(token);
+
+SqlQuery _token(String field, String token, {required bool typo}) {
+  final padded = "' '||$field||' '";
+  if (_digits.hasMatch(token)) {
+    return _glob(padded, [
+      '* $token *',
+      if (_onlyDigits.hasMatch(token))
+        for (final unit in _unitScale.keys) '* $token$unit *',
+    ]);
+  }
+  return _combine('OR', [
+    _glob(padded, ['* $token*', if (token.length >= 3) '*$token*']),
+    if (typo && _mayCorrect(token))
+      _fuzzy(padded, token, _edits(token).map((edit) => '* $edit *')),
+  ]);
+}
+
+/// Three disjoint anchors give one surviving pair after a one-edit change.
+/// For short terms include the reversed pair for the transposition case.
+/// CASE avoids wildcard verification on unrelated names.
+SqlQuery _fuzzy(String field, String token, Iterable<String> patterns) {
+  final verify = _glob(field, patterns.toSet());
+  final gate = _anchorMatch(field, token);
+  return SqlQuery("CASE WHEN ${gate.sql} THEN ${verify.sql} ELSE 0 END", [
+    ...gate.arguments,
+    ...verify.arguments,
+  ]);
+}
+
+SqlQuery _anchorMatch(String field, String token) {
+  final anchors = {
+    if (token.length >= 6)
+      for (final start in [0, 2, 4]) token.substring(start, start + 2)
+    else
+      for (var index = 0; index < token.length - 1; index++) ...[
+        token.substring(index, index + 2),
+        token[index + 1] + token[index],
+      ],
+  };
+  return SqlQuery(
+    "(${anchors.map((_) => 'instr($field,?)>0').join(' OR ')})",
+    anchors.toList(),
+  );
+}
+
+/// One bounded edit or adjacent transposition. Inputs here contain ASCII
+/// letters only; no user-supplied wildcard reaches an identifier comparison.
+Iterable<String> _edits(String token) sync* {
+  for (var i = 0; i < token.length; i++) {
+    final before = token.substring(0, i), after = token.substring(i + 1);
+    yield '$before[a-z]$after';
+    yield '$before$after';
+    yield '$before[a-z]${token.substring(i)}';
+    if (i + 1 < token.length && token[i] != token[i + 1]) {
+      yield '$before${token[i + 1]}${token[i]}${token.substring(i + 2)}';
+    }
+  }
+  yield '$token[a-z]';
+}
+
+SqlQuery _abbreviation(String field, String first, String second) {
+  final tail = "ltrim(substr($field,instr($field,' ')+1))";
+  return SqlQuery("instr($field,' ')>0 AND $field GLOB ? AND $tail GLOB ?", [
+    '$first*',
+    '$second*',
+  ]);
+}
+
+SqlQuery _glob(String field, Iterable<String> patterns) => _combine('OR', [
+  for (final pattern in patterns) SqlQuery('$field GLOB ?', [pattern]),
+]);
+
+SqlQuery _combine(String operator, List<SqlQuery> parts) => SqlQuery(
+  "(${parts.map((part) => part.sql).join(' $operator ')})",
+  [for (final part in parts) ...part.arguments],
+);

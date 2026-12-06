@@ -6840,4 +6840,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m57CashSessionOpen => 'Sesi terbuka';
+
+  @override
+  String get m58SearchProducts => 'Cari barang';
+
+  @override
+  String get m58DidYouMean => 'Apakah maksud Anda';
+
+  @override
+  String get m58SimilarWords => 'Kata yang mirip';
+
+  @override
+  String get m58SearchLater => 'Tekan Cari untuk melihat hasil.';
+
+  @override
+  String get m58SearchVersion =>
+      'Host perlu diperbarui untuk mendukung saran pencarian.';
 }

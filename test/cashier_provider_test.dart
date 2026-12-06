@@ -62,17 +62,22 @@ void main() {
     provider.dispose();
   });
   test(
-    'out-of-order suggestions cannot replace newest query; clear invalidates pending work',
+    'M58 coalesces queued suggestions and discards results for superseded input',
     () async {
       final service = DeferredSearch();
       final provider = ProductSearchProvider(service, delay: Duration.zero);
       provider.change('old');
       await Future<void>.delayed(Duration.zero);
+      provider.change('intermediate');
+      await Future<void>.delayed(Duration.zero);
       provider.change('new');
       await Future<void>.delayed(Duration.zero);
-      service.suggestions['new']!.complete([sample(2)]);
-      await Future<void>.delayed(Duration.zero);
+      expect(service.suggestions.keys, ['old']);
       service.suggestions['old']!.complete([sample(1)]);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.results, isEmpty);
+      expect(service.suggestions.keys, ['old', 'new']);
+      service.suggestions['new']!.complete([sample(2)]);
       await Future<void>.delayed(Duration.zero);
       expect(provider.results.single.id, sample(2).id);
       provider.change('pending');

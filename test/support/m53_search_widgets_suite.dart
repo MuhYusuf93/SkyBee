@@ -91,6 +91,7 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
     of: find.byKey(const ValueKey('cashier-product-search')),
     matching: find.byType(TextField),
   );
+
   Future<void> revealInput(WidgetTester tester) async {
     // A focused input can remain alive after its sliver stops painting.
     bool painted() =>
@@ -186,7 +187,7 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
 
   for (final language in ['id', 'en']) {
     testWidgets(
-      'M53 search $language frequent/relevance/help/paging/exact code fit 320px text2x keyboard',
+      'M58 $language overlay keeps relevance, paging and exact code at 320px text2x',
       (tester) async {
         try {
           await io(tester, () => app.settings.setLanguage(language));
@@ -228,7 +229,7 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
             reason:
                 'Public synthetic query=${provider.query}; version=${provider.inputVersion}',
           );
-          expectSync(provider.results.first.id.value, fixtureId(2));
+          expectSync(provider.results.first.id.value, fixtureId(1));
           expectSync(provider.results.length, 16);
           for (final width in [1000.0, 320.0]) {
             tester.view.physicalSize = Size(width, 700);
@@ -238,23 +239,15 @@ void m53SearchWidgetsSuite(DatabaseFactory factory) {
             expectSync(provider.query, 'b');
           }
           final context = tester.element(input);
-          final help = tr(context, 'm53SearchHelpTitle');
-          final relevance = tr(context, 'm53SearchRelevance');
-          final close = tr(context, 'close');
-          await tap(tester, find.byTooltip(help));
-          expectSync(find.text(tr(context, 'm53SearchHelp')), findsOneWidget);
-          expectSync(tester.takeException(), isNull);
-          await tap(tester, find.widgetWithText(TextButton, close));
-          await tap(tester, find.byKey(const ValueKey('product-search-order')));
-          await tap(tester, find.text(relevance).last);
-          await drain(
-            tester,
-            () =>
-                !provider.loading &&
-                provider.order == ProductSearchOrder.relevance &&
-                provider.results.isNotEmpty,
+          expectSync(provider.order, ProductSearchOrder.adaptive);
+          expectSync(
+            find.byKey(const ValueKey('product-search-order')),
+            findsNothing,
           );
-          expectSync(provider.results.first.id.value, fixtureId(1));
+          expectSync(tester.takeException(), isNull);
+          await tester.enterText(input, 'b ');
+          await tester.pump(const Duration(milliseconds: 380));
+          await drain(tester, () => !provider.loading && provider.hasMore);
           // Reveal the nested suggestion list's final row without assuming a
           // physical gesture or disabling accessibility scale.
           final nested = find

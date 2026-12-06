@@ -1,5 +1,27 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.8 · Pencarian barang adaptif
+
+Kasir, Gudang lokal, dan Gudang LAN menggunakan aturan pencocokan yang sama
+untuk nama, alias, singkatan, potongan kata, token lintas urutan, dan toleransi
+typo. Kode barang memakai lookup persis. Angka varian tetap tepat, termasuk
+nol awal pada kode. Satuan berat dan volume dinormalisasi secara terpisah
+dengan aritmetika integer. Filter aktif wajib dipenuhi sebelum hasil dipilih.
+
+Saran muncul saat mengetik sebagai lapisan yang mengikuti kolom pencarian
+tanpa menggeser layar. Saran Kasir diurutkan berdasarkan kode persis,
+kelayakan jual, dan relevansi. Favorit tetap memakai data penjualan. Saran
+Gudang diurutkan menurut relevansi. Setelah Enter atau Cari, hasil Gudang
+lokal mengikuti pengurutan katalog pengguna dan hasil Gudang LAN mengikuti
+urutan katalog host. Gudang lokal dapat mencakup barang arsip bila dipilih.
+
+Pemilihan saran Kasir memakai layanan keranjang. Penyimpanan alias hasil
+pembelajaran mensyaratkan pola yang berulang dan dua pemilihan berhasil atas
+saran khusus dalam interaksi yang berbeda. Operasi hanya menambahkan alias.
+Izin, riwayat penjualan, stok, data biaya, dan jalur scanner tetap mengikuti
+kontrak yang berlaku. Profil performa otomatis dan bukti pola sementara
+bersifat lokal. Host membatasi kerja saran di LAN router dan Wi-Fi Direct.
+
 ## M5.7 · Tata letak Backup & Google Drive
 
 Pemilih mode dan dua ringkasan menampilkan status backup lokal dan Drive di

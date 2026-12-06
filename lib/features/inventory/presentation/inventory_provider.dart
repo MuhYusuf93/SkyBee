@@ -4,6 +4,8 @@ import '../../../core/pagination/paged_controller.dart';
 import '../domain/warehouse_filter.dart';
 import '../application/inventory_service.dart';
 import '../domain/inventory_models.dart';
+import '../../catalog/application/live_search_schedule.dart';
+import '../../catalog/domain/product_selection_filter.dart';
 import 'package:flutter/foundation.dart';
 
 /// Screen filter/page owner. Mutations live in InventoryService; refresh is
@@ -25,7 +27,11 @@ final class InventoryProvider extends ChangeNotifier {
       ),
       load: (filter, after) async {
         try {
-          return await service.warehousePage(filter, after);
+          return await service.warehousePage(
+            filter,
+            after,
+            adaptiveSearch: true,
+          );
         } on AppError catch (e) {
           if (e.message == 'm53WarehouseChanged') {
             scheduleMicrotask(() {
@@ -36,12 +42,18 @@ final class InventoryProvider extends ChangeNotifier {
         }
       },
     );
-    paging.addListener(notifyListeners);
+    paging.addListener(_pagingChanged);
     _changes = service.database.inventoryChanges.listen((_) {
       _refreshTimer?.cancel();
       _refreshTimer = Timer(const Duration(milliseconds: 75), () {
-        if (!_disposed) refresh();
+        if (_disposed) return;
+        if (liveQuery.isNotEmpty) search(liveQuery);
+        refresh();
       });
+    });
+    _replacements = service.database.replacements.listen((_) {
+      dismissSearch();
+      refresh();
     });
   }
   final InventoryService service;
@@ -49,21 +61,84 @@ final class InventoryProvider extends ChangeNotifier {
   late final PagedController<InventoryProduct, WarehouseCursor, WarehouseFilter>
   paging;
   late final StreamSubscription<int> _changes;
-  Timer? _queryTimer, _refreshTimer;
+  late final StreamSubscription<Object?> _replacements;
+  Timer? _refreshTimer;
   bool _disposed = false;
+  final suggestionSchedule = LiveSearchSchedule();
+  List<InventoryProduct> suggestions = const [];
+  String? suggestionError;
+  String liveQuery = '';
+  bool suggestionsLoading = false;
+  WarehouseFilter? _suggestionScope;
   Future<void> refresh() => paging.reset(paging.filter);
   Future<void> filter(String prefix, bool archived) => paging.reset(
     paging.filter.copyWith(namePrefix: prefix, isDeleted: archived),
   );
   void search(String prefix) {
-    _queryTimer?.cancel();
-    _queryTimer = Timer(const Duration(milliseconds: 275), () {
-      if (!_disposed) filter(prefix, paging.filter.isDeleted);
+    liveQuery = prefix;
+    suggestions = const [];
+    suggestionError = null;
+    suggestionsLoading = prefix.trim().isNotEmpty;
+    suggestionSchedule.cancel();
+    notifyListeners();
+    if (!suggestionsLoading) return;
+    final scope = paging.filter.copyWith(
+      namePrefix: prefix,
+      sort: WarehouseSort.name,
+      descending: false,
+    );
+    _suggestionScope = scope;
+    final typoLimit = suggestionSchedule.performance.typoLimit;
+    suggestionSchedule.request((isCurrent) async {
+      try {
+        final results = await service.warehousePage(
+          scope,
+          null,
+          pageSize: 12,
+          adaptiveSearch: true,
+          suggestions: true,
+          typoLimit: typoLimit,
+        );
+        if (!isCurrent()) return;
+        suggestions = results.items;
+      } catch (err) {
+        if (!isCurrent()) return;
+        suggestionError = err is AppError ? err.message : 'm3SearchFailed';
+      } finally {
+        if (isCurrent()) {
+          suggestionsLoading = false;
+          notifyListeners();
+        }
+      }
     });
+  }
+
+  void dismissSearch() {
+    if (liveQuery.isNotEmpty) search('');
+  }
+
+  Future<void> submitSearch(String text) {
+    dismissSearch();
+    return filter(text, paging.filter.isDeleted);
+  }
+
+  void _pagingChanged() {
+    final scope = paging.filter.copyWith(
+      namePrefix: liveQuery,
+      sort: WarehouseSort.name,
+      descending: false,
+    );
+    if (liveQuery.trim().isNotEmpty && scope != _suggestionScope) {
+      search(liveQuery);
+    } else {
+      notifyListeners();
+    }
   }
 
   Future<void> stock(WarehouseStockFilter value) =>
       paging.reset(paging.filter.copyWith(stock: value));
+  Future<void> select(ProductSelectionFilter value) =>
+      paging.reset(paging.filter.copyWith(selection: value));
   Future<void> sort(WarehouseSort value) => paging.reset(
     paging.filter.copyWith(
       sort: value,
@@ -84,11 +159,12 @@ final class InventoryProvider extends ChangeNotifier {
     }
     return paging.reset(
       WarehouseFilter(
-        namePrefix: paging.filter.namePrefix,
+        namePrefix: paging.filter.rawQuery,
         isDeleted: paging.filter.isDeleted,
         stock: paging.filter.stock,
         sort: paging.filter.sort,
         descending: paging.filter.descending,
+        selection: paging.filter.selection,
         categoryId: selectedCategory?.id,
         shelfId: selectedShelf?.id,
         supplierId: selectedSupplier?.id,
@@ -99,10 +175,11 @@ final class InventoryProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _queryTimer?.cancel();
+    suggestionSchedule.cancel();
     _refreshTimer?.cancel();
     _changes.cancel();
-    paging.removeListener(notifyListeners);
+    _replacements.cancel();
+    paging.removeListener(_pagingChanged);
     paging.dispose();
     super.dispose();
   }

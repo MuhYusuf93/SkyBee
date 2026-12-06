@@ -1,5 +1,66 @@
 # Status proyek
 
+## M5.8 · Pencarian barang adaptif · 6 Desember 2026
+
+Pencarian adaptif terhubung ke Kasir, Gudang lokal, dan Gudang LAN. Skema
+tetap 57. Fixture Windows memeriksa aturan angka dan satuan, pencocokan
+lintas token, filter, alias, cursor, penjadwalan terbaru, overlay, serta
+jalur scanner dan Favorit. Benchmark sintetis mencakup 100 hingga 50.000
+produk. Pengukuran menunjukkan biaya yang masih meningkat pada hasil
+lanjutan katalog besar.
+
+Putaran fixture pertama pada DV8910 dan Poco F6 masing-masing lulus enam
+kasus SQLCipher, tampilan ID/EN, pembelajaran alias, dan TLS loopback. DV8910
+sempat masuk screensaver saat uji widget dan melanjutkan setelah layar
+dibangunkan. Empat pemeriksaan terarah final lulus pada masing-masing
+perangkat. APK fixture sebelumnya dan sidik jari berkas yang dilindungi
+cocok. Pengaturan layar DV8910 dikembalikan dan dibaca ulang. Poco F6
+sebagai host dan DV8910 sebagai klien lulus uji pencarian melalui router.
+Realme C11 dipakai untuk keperluan pribadi pada putaran awal.
+
+Setelah tersedia kembali, Realme C11 lulus sembilan kasus fixture Android
+11 ARM32. Cakupan meliputi pencocokan dan kode, Gudang, pembelajaran alias,
+panel saran ID/EN, penurunan profil saat tekanan disimulasikan, TLS loopback,
+dan benchmark sintetis sampai 10.000 produk. Pada ukuran tersebut, p95 tahap
+awal berindeks 250 ms dan p95 typo 2,11 detik pada runner debug. Pengukuran
+rilis dan pencarian Wi-Fi Direct fisik M5.8 masih terbuka.
+APK fixture semula 0.5.6+18 dipulihkan dan 612 sidik jari berkas cocok.
+Pengaturan layar dibaca ulang dan cocok dengan nilai awal. Paket biasa
+dan `.skybee` tercatat absen pada Realme sebelum dan sesudah uji.
+
+APK `.skybee` 0.5.8+23 terpasang in-place pada Poco F6. Paket, sertifikat,
+APK terpasang, UID, dan 77 sidik jari berkas privat cocok sebelum startup.
+Kasir terbuka pada skema 57 dan tujuh sidik jari berkas paket operasional
+tetap cocok. Startup memperbarui basis data, catatan kesiapan, dan penanda
+profil sebagaimana dicatat pada audit rollout.
+
+Analyzer bersih. Regresi fungsi terarah di Windows mencatat 49 lulus dan
+satu benchmark yang dijalankan terpisah. Enam kasus terarah final juga lulus,
+termasuk pengujian ulang TLS yang sempat melewati batas runner ketika build
+rilis berjalan. Regresi seluruh repo dihentikan setelah macet pada teardown.
+Runner melaporkan 75 lulus, satu dilewati dan delapan gagal sebelum dihentikan.
+Delapan kegagalan yang sama direproduksi pada checkout `7f1b0e3`.
+
+Kandidat APK operasional 0.5.8+23 untuk ARM32 dan ARM64 lulus pemeriksaan
+identitas paket, tanda tangan dan alignment. Flutter Web berhasil dibangun
+dan membuka tampilan Flutter pada Chrome melalui server loopback.
+
+Rancangan, benchmark, batas pengujian, dan panduan manual tersedia di
+[laporan M5.8](M58_SEARCH.md).
+
+## Ketersediaan perangkat uji · 6 Desember 2026
+
+Pengguna menyediakan DV8910 dan Poco F6 untuk pengujian. Keduanya
+terdeteksi dan terotorisasi melalui ADB. DV8910 (`AX810`) memakai Android
+11 ARM32 dan Poco F6 (`24069PC21G`) memakai Android 16 ARM64. Paket
+`.integration` 0.5.6+18 terpasang pada kedua perangkat. Paket `.skybee`
+0.5.7+22 terpasang pada Poco F6. Catatan ini berasal dari putaran awal.
+Realme C11 saat itu dipakai untuk keperluan pribadi dan kemudian
+ditambahkan pada pengujian M5.8 di atas.
+
+Pemeriksaan awal ini mencatat kesiapan perangkat dan versi paket sebelum
+pengguna mengonfirmasi pelaksanaan kontrak M5.8 dari lampiran.
+
 ## M5.7 · Build ulang Android setelah pembersihan cache · 6 Desember 2026
 
 Flutter dan Gradle membangun ulang dua APK debug ARM64. Paket operasional

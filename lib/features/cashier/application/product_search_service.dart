@@ -11,6 +11,7 @@ import '../../cashier_lock/application/cashier_lock_service.dart';
 import 'cashier_store.dart';
 import 'product_popularity_store.dart';
 import 'product_search_queries.dart';
+import 'search_alias_learning.dart';
 import '../../../data/repositories/product_code_resolver.dart';
 import '../../../core/domain/product_label_code.dart';
 import '../../catalog/domain/product_selection_filter.dart';
@@ -65,6 +66,7 @@ final class ProductSearchService implements PagedProductSearch {
   ProductSearchService(this.database, this.store, {this.testStage});
   final DatabaseCoordinator database;
   final CashierStore store;
+  late final aliasLearning = SearchAliasLearning(database, store);
 
   /// Deterministic cache-fault injection for newly owned fixtures only.
   final Future<void> Function(String stage)? testStage;
@@ -279,6 +281,9 @@ final class ProductSearchService implements PagedProductSearch {
     ProductSearchCursor? after,
     int pageSize = 16,
     ProductSelectionFilter filter = ProductSelectionFilter.none,
+    bool includeTypos = true,
+    bool indexedFirst = false,
+    int typoLimit = 240,
   }) async {
     validatePageSize(pageSize);
     final raw = text.trim();
@@ -294,22 +299,30 @@ final class ProductSearchService implements PagedProductSearch {
         windowThrough: 0,
       );
     }
-    await checkFts5();
-    return database.transaction((dbTxn) async {
+    final adaptive = order == ProductSearchOrder.adaptive;
+    final typo = after?.includesTypos ?? includeTypos;
+    final expansion = after?.typoLimit ?? typoLimit;
+    if (!adaptive) await checkFts5();
+    Future<ProductSearchPage> readOn(
+      DatabaseExecutor dbTxn, {
+      Transaction? legacyTxn,
+    }) async {
       final proof = await CashierLockService.beginOn(
         dbTxn,
         store.cashierAccess,
       );
       await validateSelectionOn(dbTxn, filter, database.schemaVersion);
       final filterEpoch = await selectionEpochOn(dbTxn, database.schemaVersion);
-      await _refresh(dbTxn);
+      if (legacyTxn != null) await _refresh(legacyTxn);
       final settings = await store.settings(dbTxn),
           versions = await ProductPopularityStore.versions(dbTxn);
       final zone = settings['time_zone'] as String,
           day = store.clock.today(settings['time_zone'] as String).iso;
       final now = store.clock.milliseconds;
-      var window = await ProductPopularityStore.window(dbTxn);
       final frequent = order == ProductSearchOrder.frequent;
+      var window = adaptive
+          ? <String, Object?>{'window_from': 0, 'window_through': 0}
+          : await ProductPopularityStore.window(dbTxn);
       if (after != null &&
           (after.query != raw ||
               after.filter != filter ||
@@ -328,14 +341,15 @@ final class ProductSearchService implements PagedProductSearch {
                       ))))) {
         throw const AppError('m3DraftChanged');
       }
-      if (frequent &&
+      if (legacyTxn != null &&
+          frequent &&
           !ProductPopularityStore.fresh(
             window,
             now,
             versions['sale_epoch'] as int,
           )) {
         window = await ProductPopularityStore.rebuild(
-          dbTxn,
+          legacyTxn,
           now,
           versions['sale_epoch'] as int,
           schema: database.schemaVersion,
@@ -350,6 +364,10 @@ final class ProductSearchService implements PagedProductSearch {
         pageSize,
         reserveStock: database.schemaVersion >= 47,
         filter: filter,
+        typo: typo,
+        indexedFirst: indexedFirst,
+        typoLimit: expansion,
+        structuredSize: database.schemaVersion >= 56,
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final results = await store.publicProductPage(
@@ -368,6 +386,11 @@ final class ProductSearchService implements PagedProductSearch {
       final last = rows.take(pageSize).lastOrNull;
       return ProductSearchPage(
         items: results,
+        similarIds: {
+          if (adaptive)
+            for (final row in rows.take(pageSize))
+              if (row['relevance'] == 8) EntityId(row['id'] as String),
+        },
         windowFrom: window['window_from'] as int,
         windowThrough: window['window_through'] as int,
         nextCursor: rows.length > pageSize && last != null
@@ -375,6 +398,8 @@ final class ProductSearchService implements PagedProductSearch {
                 query: raw,
                 filter: filter,
                 filterEpoch: filterEpoch,
+                includesTypos: typo,
+                typoLimit: expansion,
                 order: order,
                 generation: database.generation,
                 catalogueEpoch: versions['catalogue_epoch'] as int,
@@ -391,7 +416,10 @@ final class ProductSearchService implements PagedProductSearch {
               )
             : null,
       );
-    });
+    }
+
+    if (adaptive) return database.read(readOn);
+    return database.transaction((dbTxn) => readOn(dbTxn, legacyTxn: dbTxn));
   }
 
   /// Public names/IDs are read under the cashier gate, independently of the

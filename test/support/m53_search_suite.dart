@@ -18,6 +18,7 @@ import 'package:kasir_app/features/cashier/application/product_search_service.da
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 import 'package:kasir_app/features/cashier/presentation/product_search_provider.dart';
+import 'package:kasir_app/features/inventory/domain/warehouse_filter.dart';
 import 'database_contract_suite.dart' show fixtureId, productRow, seedSale;
 
 /// Only newly owned, numeric-named fixtures are opened. Search aggregates are
@@ -112,6 +113,188 @@ void m53SearchSuite(DatabaseFactory factory) {
       'reason': 'PUBLIC SEARCH FIXTURE',
     }),
     inventoryChanged: true,
+  );
+
+  test(
+    'M58 adaptive search matches name variants and protects identifiers',
+    () async {
+      await product(1, 'Le Minerale 600 ml');
+      await product(2, 'Aqua (600ml)', barcode: '000260');
+      await product(3, 'Aqua 1500 ml', barcode: '000261');
+      await product(4, 'Indomie Goreng');
+      await product(5, 'Mie Sedaap Goreng');
+      await product(6, 'Minyak Goreng Bimoli');
+      await product(7, 'Gula 1 kg');
+      await product(8, 'Obat 250 mg A10');
+      await product(9, 'Obat 500 mg A100');
+      await db.transaction(
+        (sql) => sql.insert('product_aliases', {
+          'product_id': fixtureId(1),
+          'normalized_alias': 'air langganan',
+        }),
+      );
+      for (final (query, expected) in [
+        ('nerale', 1),
+        ('lemineral', 1),
+        ('minerale le', 1),
+        ('le 600', 1),
+        ('leminral', 1),
+        ('lm', 1),
+        ('air lang', 1),
+        ('aqua 0,6 l', 2),
+        ('600 aqua', 2),
+        ('aqau 600ml', 2),
+        ('ind gor', 4),
+        ('gor indomi', 4),
+        ('indome', 4),
+        ('sedaap greng', 5),
+        ('migor', 6),
+        ('mol', 6),
+        ('gula 1000g', 7),
+        ('gula 10 ons', 7),
+        ('obat 250 mg', 8),
+        ('obat a10', 8),
+        ('obat A100', 9),
+        ('000261', 3),
+      ]) {
+        final page = await search.page(
+          query,
+          order: ProductSearchOrder.adaptive,
+        );
+        expect(ids(page).firstOrNull, fixtureId(expected), reason: query);
+      }
+      final size = await search.page(
+        'aqua 0.6 l',
+        order: ProductSearchOrder.adaptive,
+      );
+      expect(ids(size), [fixtureId(2)]);
+      expect(
+        ids(await search.page('000269', order: ProductSearchOrder.adaptive)),
+        isEmpty,
+      );
+      expect(search.scan('000269'), throwsA(isA<AppError>()));
+      expect((await search.scan('000260')).id.value, fixtureId(2));
+      final filtered = await search.page(
+        'aqua',
+        order: ProductSearchOrder.adaptive,
+        filter: ProductSelectionFilter(
+          minimumPriceMinor: 13000,
+          currencyCode: 'IDR',
+        ),
+      );
+      expect(ids(filtered), isEmpty);
+      final dirty = await db.read((sql) => sql.query('cashier_search_dirty'));
+      expect(
+        dirty,
+        hasLength(9),
+        reason: 'interactive search never drains the legacy index',
+      );
+    },
+  );
+
+  test(
+    'M58 warehouse routes apply relevance or warehouse sort and scope',
+    () async {
+      final app = AppServices(db);
+      await app.management.configure('PUBLIC WAREHOUSE SEARCH', '0001', '0001');
+      await app.management.unlock('0001');
+      await product(1, 'Indomie Goreng Umum', stock: 0);
+      await product(2, 'Goreng Indomie', stock: 10);
+      await product(3, 'Indomie Goreng Arsip', stock: 0);
+      await db.transaction(
+        (sql) => sql.update(
+          'products',
+          {'is_deleted': 1},
+          where: 'id=?',
+          whereArgs: [fixtureId(3)],
+        ),
+      );
+      final scope = WarehouseFilter(namePrefix: 'goreng indomie');
+      final suggestions = await app.inventory.warehousePage(
+        scope,
+        null,
+        adaptiveSearch: true,
+        suggestions: true,
+      );
+      expect(suggestions.items.map((p) => p.id.value), [
+        fixtureId(2),
+        fixtureId(1),
+      ]);
+      final submitted = await app.inventory.warehousePage(
+        scope,
+        null,
+        adaptiveSearch: true,
+        pageSize: 1,
+      );
+      expect(submitted.items.single.id.value, fixtureId(1));
+      final next = await app.inventory.warehousePage(
+        scope,
+        submitted.nextCursor,
+        adaptiveSearch: true,
+      );
+      expect(next.items.single.id.value, fixtureId(2));
+      final archive = await app.inventory.warehousePage(
+        scope.copyWith(isDeleted: true),
+        null,
+        adaptiveSearch: true,
+      );
+      expect(archive.items.single.id.value, fixtureId(3));
+    },
+  );
+
+  test(
+    'M58 learned alias needs repeated observations and two distinct acceptances',
+    () async {
+      await product(1, 'Le Minerale 600 ml');
+      final cart = CartService(db, store);
+      final draft = await cart.open();
+      final item = (await search.page(
+        'leminral',
+        order: ProductSearchOrder.adaptive,
+      )).items.single;
+      final learner = search.aliasLearning;
+      Future<void> select(Object interaction, {required bool accepted}) async {
+        await cart.add(draft.id, item.id);
+        await learner.afterAdd(
+          'leminral',
+          item,
+          generation: db.generation,
+          interaction: interaction,
+          acceptedSuggestion: accepted,
+        );
+      }
+
+      Future<List<Map<String, Object?>>> aliases() =>
+          db.read((sql) => sql.query('product_aliases'));
+      await select(Object(), accepted: false);
+      now = now.add(const Duration(seconds: 3));
+      await select(Object(), accepted: false);
+      expect(learner.suggested('leminral', item), isTrue);
+      final first = Object();
+      now = now.add(const Duration(seconds: 3));
+      await select(first, accepted: true);
+      now = now.add(const Duration(seconds: 3));
+      await learner.afterAdd(
+        'leminral',
+        item,
+        generation: db.generation,
+        interaction: first,
+        acceptedSuggestion: true,
+      );
+      expect(await aliases(), isEmpty);
+      await select(Object(), accepted: true);
+      expect((await aliases()).single['normalized_alias'], 'leminral');
+      expect(
+        (await search.page(
+          'leminral',
+          order: ProductSearchOrder.adaptive,
+          includeTypos: false,
+        )).items.single.id,
+        item.id,
+      );
+      await db.transaction((sql) => sql.delete('product_aliases'));
+      expect(learner.suggested('leminral', item), isFalse);
+    },
   );
 
   test(
@@ -723,6 +906,116 @@ void m53SearchSuite(DatabaseFactory factory) {
       expect(ids(await service.page('b')), [fixtureId(1)]);
     },
     timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'M58 synthetic catalogue benchmark',
+    () async {
+      const limit = int.fromEnvironment(
+        'KASIR_M58_BENCH_LIMIT',
+        defaultValue: 50000,
+      );
+      final sizes = [
+        100,
+        1000,
+        5000,
+        10000,
+        25000,
+        50000,
+      ].where((count) => count <= limit);
+      expect(sizes, isNotEmpty);
+      var seeded = 0;
+      for (final count in sizes) {
+        while (seeded < count) {
+          final end = (seeded + 250).clamp(0, count);
+          await db.transaction((sql) async {
+            final batch = sql.batch();
+            for (var i = seeded + 1; i <= end; i++) {
+              final name = switch (i) {
+                1 => 'Aqua 600 ml',
+                2 => 'Aqua 1500 ml',
+                3 => 'Indomie Goreng',
+                4 => 'Le Minerale 600 ml',
+                _ =>
+                  '${['Kopi Bubuk', 'Sabun Lemon', 'Air Mineral', 'Rice Bag'][i % 4]} varian $i',
+              };
+              batch.insert('products', {
+                ...productRow(
+                  i,
+                  name,
+                  barcode: i % 5 == 1 ? i.toString().padLeft(9, '0') : null,
+                ),
+                'stock_quantity': i % 7 == 0 ? 0 : 12,
+                'is_deleted': i % 11 == 0 ? 1 : 0,
+              });
+              if (i % 9 == 0) {
+                batch.insert('product_aliases', {
+                  'product_id': fixtureId(i),
+                  'normalized_alias': 'alias demo $i',
+                });
+              }
+            }
+            await batch.commit(noResult: true);
+          });
+          seeded = end;
+        }
+        final timings = <String, Object>{};
+        for (final order in [
+          ProductSearchOrder.relevance,
+          ProductSearchOrder.adaptive,
+        ]) {
+          final cold = Stopwatch()..start();
+          await search.page('aqua', order: order, includeTypos: false);
+          timings['${order.name}_cold_us'] = cold.elapsedMicroseconds;
+          for (final query in [
+            'aqua',
+            '000000001',
+            'rice bag',
+            'aqau',
+            'aqua 600 ml',
+          ]) {
+            final samples = <int>[];
+            for (var iteration = 0; iteration < 8; iteration++) {
+              final watch = Stopwatch()..start();
+              await search.page(
+                query,
+                order: order,
+                includeTypos: query == 'aqau',
+              );
+              samples.add(watch.elapsedMicroseconds);
+            }
+            samples.sort();
+            timings['${order.name}_${query.replaceAll(' ', '_')}'] = [
+              samples[samples.length ~/ 2],
+              samples.last,
+            ];
+          }
+        }
+        for (final query in ['aqua', '000000001']) {
+          final samples = <int>[];
+          for (var iteration = 0; iteration < 8; iteration++) {
+            final watch = Stopwatch()..start();
+            await search.page(
+              query,
+              order: ProductSearchOrder.adaptive,
+              indexedFirst: true,
+            );
+            samples.add(watch.elapsedMicroseconds);
+          }
+          samples.sort();
+          timings['indexed_$query'] = [
+            samples[samples.length ~/ 2],
+            samples.last,
+          ];
+        }
+        // ignore: avoid_print
+        print(
+          'M58_BENCH $count median_upper_and_p95_us=$timings rss=${ProcessInfo.currentRss}',
+        );
+      }
+    },
+    skip: !const bool.fromEnvironment('KASIR_M58_BENCH'),
+    timeout: const Timeout(Duration(minutes: 12)),
   );
 
   test(

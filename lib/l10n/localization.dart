@@ -32,6 +32,14 @@ String localizedMessage(AppLocalizations l, String key) {
         'm55' => _lookupM55(l, key),
         'm56' => _lookupM56(l, key),
         'm57' => _lookupM57(l, key),
+        'm58' => switch (key) {
+          'm58SearchProducts' => l.m58SearchProducts,
+          'm58DidYouMean' => l.m58DidYouMean,
+          'm58SimilarWords' => l.m58SimilarWords,
+          'm58SearchLater' => l.m58SearchLater,
+          'm58SearchVersion' => l.m58SearchVersion,
+          _ => null,
+        },
         _ => null,
       }) ??
       _lookupCommon(l, key) ??

@@ -12229,6 +12229,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Session open'**
   String get m57CashSessionOpen;
+
+  /// No description provided for @m58SearchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get m58SearchProducts;
+
+  /// No description provided for @m58DidYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean'**
+  String get m58DidYouMean;
+
+  /// No description provided for @m58SimilarWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar words'**
+  String get m58SimilarWords;
+
+  /// No description provided for @m58SearchLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Search to see results.'**
+  String get m58SearchLater;
+
+  /// No description provided for @m58SearchVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the host to use live search suggestions.'**
+  String get m58SearchVersion;
 }
 
 class _AppLocalizationsDelegate

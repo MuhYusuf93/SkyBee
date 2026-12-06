@@ -1,5 +1,21 @@
 # Rencana milestone
 
+## M5.8 · Pencarian barang adaptif
+
+1. Ukur baseline dan audit indeks, cursor, DatabaseCoordinator, filter,
+   alur scanner, otorisasi Kasir/Gudang, DTO LAN, serta kontrak arsip.
+2. Gunakan fondasi pencocokan bersama dengan tahap awal berindeks, verifikasi
+   token, satuan dan angka, perluasan typo terbatas, dan urutan deterministik.
+3. Hubungkan saran mengambang pada Kasir, Gudang lokal, dan Gudang LAN.
+   Pertahankan pengurutan katalog, filter, operasi keranjang, dan penerimaan.
+4. Verifikasi profil otomatis, pembelajaran alias, aksesibilitas, dan
+   penanganan respons lama. Uji kompatibilitas paket klien/host.
+5. Ulangi benchmark dan regresi. Gunakan DV8910 serta Poco F6 untuk fixture
+   SQLCipher. Pasang pembaruan mandiri di Poco secara in-place setelah
+   verifikasi. Setelah Realme C11 tersedia kembali, periksa profil hemat
+   sumber daya dan pencarian berulang pada katalog sintetis ARM32. Cocokkan
+   APK fixture sebelumnya dan sidik jari berkas yang dilindungi.
+
 ## M5.7 · Tata letak Backup & Google Drive
 
 Susun ulang tampilan di rute pengaturan toko, periksa lipatan, ringkasan, dialog

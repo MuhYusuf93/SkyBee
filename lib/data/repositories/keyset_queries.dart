@@ -3,13 +3,18 @@ import '../../features/catalog/domain/product_repository.dart';
 import '../../features/sale_history/domain/sale_transaction_repository.dart';
 import 'product_selection_queries.dart';
 import 'query_support.dart';
+import 'adaptive_product_query.dart';
 export 'query_support.dart';
 
 SqlQuery catalogQuery(
   CatalogFilter filter,
   CatalogCursor? after,
-  int pageSize,
-) {
+  int pageSize, {
+  String? adaptiveQuery,
+  bool suggestions = false,
+  bool structuredSize = true,
+  int? typoLimit,
+}) {
   validatePageSize(pageSize);
   if (after != null && after.filter != filter) {
     throw ArgumentError('Cursor katalog berasal dari filter berbeda.');
@@ -19,6 +24,36 @@ SqlQuery catalogQuery(
   final selection = selectionWhere(filter.selection, alias: '');
   conditions.add(selection.sql);
   arguments.addAll(selection.arguments);
+  if (adaptiveQuery != null && adaptiveQuery.trim().isNotEmpty) {
+    final query = AdaptiveProductQuery(adaptiveQuery);
+    final shortlist = query.typoCandidates(
+      'eligible',
+      typoLimit ?? (suggestions ? 120 : 500),
+    );
+    final score = query.score(
+      typo: shortlist != null,
+      structuredSize: structuredSize,
+      typoScope: const SqlQuery('p.id IN (SELECT id FROM search_typos)', []),
+    );
+    return SqlQuery(
+      '''WITH eligible AS (SELECT * FROM products WHERE ${conditions.join(' AND ')})
+      ${shortlist == null ? '' : ',search_typos AS (${shortlist.sql})'},
+      matches AS (
+        SELECT id,name,normalized_name,sku,barcode,selling_price_rupiah,
+        stock_quantity,currency_code,currency_scale,${score.sql} AS relevance
+        FROM eligible p
+        ${after == null ? '' : 'WHERE (normalized_name COLLATE BINARY,id COLLATE BINARY)>(?,?)'}
+      ) SELECT * FROM matches WHERE relevance IS NOT NULL ORDER BY
+      ${suggestions ? 'relevance,' : ''} normalized_name COLLATE BINARY,id COLLATE BINARY LIMIT ?''',
+      [
+        ...arguments,
+        ...?shortlist?.arguments,
+        ...score.arguments,
+        if (after != null) ...[after.normalizedName, after.id.value],
+        pageSize + 1,
+      ],
+    );
+  }
   if (filter.namePrefix.isNotEmpty) {
     conditions.add('normalized_name COLLATE BINARY >= ?');
     arguments.add(filter.namePrefix);

@@ -27,6 +27,7 @@ import '../../settings/domain/store_ui_preferences.dart';
 import '../../settings/presentation/appearance_screen.dart';
 import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
+import '../../catalog/presentation/live_product_overlay.dart';
 import 'cart_provider.dart';
 import 'cashier_favorites_sheet.dart';
 import 'product_search_provider.dart';
@@ -47,8 +48,10 @@ class CashierScreen extends StatelessWidget {
         create: (_) => CartProvider(context.read<AppServices>().cart)..open(),
       ),
       ChangeNotifierProvider(
-        create: (_) =>
-            ProductSearchProvider(context.read<AppServices>().search),
+        create: (_) => ProductSearchProvider(
+          context.read<AppServices>().search,
+          order: ProductSearchOrder.adaptive,
+        ),
       ),
     ],
     child: const _CashierBody(),
@@ -115,6 +118,13 @@ class _CashierBodyState extends State<_CashierBody>
     if (state == AppLifecycleState.resumed) {
       context.read<ProductSearchProvider>().refresh();
       unawaited(_refreshPrinter());
+    }
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    if (mounted) {
+      context.read<ProductSearchProvider>().schedule.performance.pressure();
     }
   }
 
@@ -728,6 +738,18 @@ class _SearchPaneState extends State<_SearchPane> {
 
   FocusNode get focus => widget.focusNode;
   String? addError;
+  Object _searchInteraction = Object();
+  bool _selectingSuggestion = false;
+
+  Future<void> _chooseSuggestion(CashierProduct product) async {
+    if (_selectingSuggestion) return;
+    _selectingSuggestion = true;
+    try {
+      await add(product, suggestion: true);
+    } finally {
+      _selectingSuggestion = false;
+    }
+  }
 
   Future<void> submit(String value) async {
     if (value.trim().isEmpty || value != input.text || !inputScope.canReceive) {
@@ -806,6 +828,7 @@ class _SearchPaneState extends State<_SearchPane> {
     void Function()? requireIntent,
     bool scanned = false,
     bool keepSearch = false,
+    bool suggestion = false,
   }) async {
     if (requireIntent == null && !inputScope.canReceive) return;
     final guard = requireIntent ?? inputScope.capture();
@@ -813,7 +836,27 @@ class _SearchPaneState extends State<_SearchPane> {
     final cart = context.read<CartProvider>();
     final search = context.read<ProductSearchProvider>();
     final acceptedVersion = version ?? search.inputVersion;
+    final app = context.read<AppServices>();
+    final query = search.query;
+    final databaseGeneration = app.database.generation;
+    final interaction = _searchInteraction;
+    final learn = suggestion && search.similarIds.contains(product.id);
+    final acceptsAlias =
+        learn && app.search.aliasLearning.suggested(query, product);
     if (await cart.add(product.id, requireIntent: guard)) {
+      if (learn) {
+        unawaited(
+          app.search.aliasLearning
+              .afterAdd(
+                query,
+                product,
+                generation: databaseGeneration,
+                interaction: interaction,
+                acceptedSuggestion: acceptsAlias,
+              )
+              .catchError((Object _) {}),
+        );
+      }
       if (!mounted || !_current(guard)) return;
       if (scanned) {
         final messenger = ScaffoldMessenger.of(context);
@@ -851,6 +894,97 @@ class _SearchPaneState extends State<_SearchPane> {
     super.dispose();
   }
 
+  Widget _resultPanel(
+    BuildContext context,
+    ProductSearchProvider search,
+    CartProvider cart,
+  ) {
+    if (search.results.isEmpty || search.error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          tr(
+            context,
+            search.error ??
+                (search.filter.active
+                    ? 'selectionNoResults'
+                    : 'productNotFound'),
+          ),
+        ),
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 240),
+      child: ListView.builder(
+        primary: false,
+        shrinkWrap: true,
+        itemCount: search.results.length + (search.hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == search.results.length) {
+            return TextButton(
+              key: const ValueKey('product-search-more'),
+              onPressed: search.loadingMore ? null : search.more,
+              child: search.loadingMore
+                  ? const Center(child: CircularProgressIndicator())
+                  : Text(tr(context, 'm53SearchMore')),
+            );
+          }
+          final product = search.results[index];
+          final learned =
+              search.similarIds.contains(product.id) &&
+              context.read<AppServices>().search.aliasLearning.suggested(
+                search.query,
+                product,
+              );
+          return ListTile(
+            key: ValueKey(product.id),
+            title: learned
+                ? Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${tr(context, 'm58DidYouMean')} '),
+                        TextSpan(
+                          text: product.name,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : highlightedProductName(context, product.name, search.query),
+            subtitle: Text(
+              ''
+              '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'
+              '${operationalMoneyLabel(context, product.price.amountMinor)} · ${product.referenceExpired
+                  ? tr(context, 'm4ExpiredStock')
+                  : product.stockTracked
+                  ? '${tr(context, 'm3Available')}: ${product.saleable}'
+                  : tr(context, 'm52Untracked')}',
+            ),
+            enabled: product.saleable > 0 && !cart.busy,
+            onTap: product.saleable > 0 && !cart.busy
+                ? () => _chooseSuggestion(product)
+                : null,
+            trailing: Wrap(
+              children: [
+                _RackInfo(product),
+                IconButton(
+                  tooltip: tr(context, 'add'),
+                  onPressed: product.saleable > 0 && !cart.busy
+                      ? () => _chooseSuggestion(product)
+                      : null,
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final search = context.watch<ProductSearchProvider>();
@@ -870,39 +1004,47 @@ class _SearchPaneState extends State<_SearchPane> {
             ),
             const SizedBox(width: 4),
             Expanded(
-              child: ManagedTextField(
-                key: const ValueKey('cashier-product-search'),
-                controller: input,
-                focusNode: focus,
-                onTapOutside: (_) => focus.unfocus(),
-                autocorrect: false,
-                textInputAction: TextInputAction.search,
-                retainFocusOnSubmit: true,
-                onChanged: (value) {
-                  _inputRevision++;
-                  addError = null;
-                  search.change(value);
-                },
-                onSubmitted: submit,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'nameCodeOrBarcode'),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
+              child: LiveProductOverlay(
+                focus: focus,
+                active: !search.scanning && search.query.trim().isNotEmpty,
+                loading: search.loading,
+                session: _searchInteraction,
+                panel: _resultPanel(context, search, cart),
+                anchor: ManagedTextField(
+                  key: const ValueKey('cashier-product-search'),
+                  controller: input,
+                  focusNode: focus,
+                  onTapOutside: (_) => focus.unfocus(),
+                  autocorrect: false,
+                  textInputAction: TextInputAction.search,
+                  retainFocusOnSubmit: true,
+                  onChanged: (value) {
+                    _inputRevision++;
+                    _searchInteraction = Object();
+                    addError = null;
+                    search.change(value);
+                  },
+                  onSubmitted: submit,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'nameCodeOrBarcode'),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
+                    ),
+                    suffixIcon: search.query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: tr(context, 'm3ClearSearch'),
+                            onPressed: () {
+                              _inputRevision++;
+                              input.clear();
+                              search.change('');
+                              setState(() => addError = null);
+                              focus.requestFocus();
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
                   ),
-                  suffixIcon: search.query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: tr(context, 'm3ClearSearch'),
-                          onPressed: () {
-                            _inputRevision++;
-                            input.clear();
-                            search.change('');
-                            setState(() => addError = null);
-                            focus.requestFocus();
-                          },
-                          icon: const Icon(Icons.close),
-                        ),
                 ),
               ),
             ),
@@ -950,144 +1092,14 @@ class _SearchPaneState extends State<_SearchPane> {
           ),
           Text(tr(context, 'selectionScanHelp')),
         ],
-        if (search.supportsPages &&
-            (search.query.trim().isNotEmpty || search.filter.active))
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  key: const ValueKey('product-search-order'),
-                  icon: const Icon(Icons.sort),
-                  label: Text(
-                    tr(
-                      context,
-                      search.order == ProductSearchOrder.frequent
-                          ? 'm53SearchFrequent'
-                          : 'm53SearchRelevance',
-                    ),
-                  ),
-                  onPressed: () async {
-                    final selected = await showDialog<ProductSearchOrder>(
-                      context: context,
-                      builder: (context) => SimpleDialog(
-                        title: Text(tr(context, 'm53SearchOrder')),
-                        children: [
-                          for (final order in ProductSearchOrder.values)
-                            SimpleDialogOption(
-                              onPressed: () => Navigator.pop(context, order),
-                              child: Text(
-                                tr(
-                                  context,
-                                  order == ProductSearchOrder.frequent
-                                      ? 'm53SearchFrequent'
-                                      : 'm53SearchRelevance',
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                    if (mounted && selected != null) search.setOrder(selected);
-                  },
-                ),
-              ),
-              IconButton(
-                tooltip: tr(context, 'm53SearchHelpTitle'),
-                icon: const Icon(Icons.help_outline),
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(tr(context, 'm53SearchHelpTitle')),
-                    content: SingleChildScrollView(
-                      child: Text(tr(context, 'm53SearchHelp')),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(tr(context, 'close')),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: tr(context, 'm53SearchRefresh'),
-                onPressed: search.loading ? null : search.refresh,
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
-          ),
-        if (search.loading) const LinearProgressIndicator(),
-        if (search.error != null || addError != null)
-          Text(tr(context, addError ?? search.error!)),
-        if (!search.loading &&
-            (search.query.isNotEmpty || search.filter.active) &&
-            search.results.isEmpty &&
-            search.error == null)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr(
-                  context,
-                  search.filter.active
-                      ? 'selectionNoResults'
-                      : 'productNotFound',
-                ),
-              ),
-              if (search.filter.active)
-                TextButton(
-                  onPressed: () =>
-                      search.setFilter(ProductSelectionFilter.none),
-                  child: Text(tr(context, 'selectionClear')),
-                ),
-            ],
-          ),
-        if (search.results.isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 240),
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: search.results.length + (search.hasMore ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == search.results.length) {
-                  return TextButton(
-                    key: const ValueKey('product-search-more'),
-                    onPressed: search.loadingMore ? null : search.more,
-                    child: search.loadingMore
-                        ? const Center(child: CircularProgressIndicator())
-                        : Text(tr(context, 'm53SearchMore')),
-                  );
-                }
-                final product = search.results[index];
-                return ListTile(
-                  title: Text(product.name),
-                  subtitle: Text(
-                    '${operationalMoneyLabel(context, product.price.amountMinor)} · ${product.referenceExpired
-                        ? tr(context, 'm4ExpiredStock')
-                        : product.stockTracked
-                        ? '${tr(context, 'm3Available')}: ${product.saleable}'
-                        : tr(context, 'm52Untracked')}',
-                  ),
-                  enabled: product.saleable > 0,
-                  onTap: product.saleable > 0 ? () => add(product) : null,
-                  trailing: Wrap(
-                    children: [
-                      _RackInfo(product),
-                      IconButton(
-                        tooltip: tr(context, 'add'),
-                        onPressed: product.saleable > 0 && !cart.busy
-                            ? () => add(product)
-                            : null,
-                        icon: const Icon(Icons.add_circle_outline),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
+        if (addError != null) Text(tr(context, addError!)),
+        if (!focus.hasFocus && search.error != null)
+          Text(tr(context, search.error!)),
+        if (search.query.trim().isEmpty && search.filter.active)
+          if (search.loading)
+            const ProductSearchSkeleton()
+          else
+            _resultPanel(context, search, cart),
         if (widget.showFavorites &&
             draft != null &&
             context.read<AppServices>().database.schemaVersion >= 51)

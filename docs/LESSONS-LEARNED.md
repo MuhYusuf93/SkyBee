@@ -726,3 +726,18 @@ untuk operasi lama; draft tetap disimpan. Tinjau data terkini melalui baris
 draft, simpan ulang, lalu konfirmasikan. Audit harus menghitung penolakan dan
 receipt berhasil secara terpisah serta memeriksa snapshot penjualan yang
 terjadi di antaranya.
+
+### Pengujian pencarian M5.8
+
+Koneksi ADB dan proses Flutter yang hidup belum membuktikan bahwa jendela
+fixture menerima frame. DV8910 sempat masuk `DreamActivity` ketika kasus
+SQL sudah lulus. Uji widget berlanjut setelah helper layar aktif dijalankan.
+Cocokkan fokus sebelum menafsirkan jeda runner, simpan interval awal, dan
+pulihkan nilai layar semula. Untuk uji LAN lintas perangkat, tunggu penanda
+siap atau hasil dari fixture masing-masing. Respons `am start -W` saja tidak
+menentukan apakah aplikasi berhasil mengeksekusi fixture.
+
+Pada Windows, dua runner Flutter dapat berebut berkas native asset
+`sqlite3.dll`. Jalankan benchmark dan regresi host berurutan dalam satu
+workspace. Gunakan checkout terisolasi untuk mengonfirmasi kegagalan
+baseline tanpa mengubah source atau fixture kerja.

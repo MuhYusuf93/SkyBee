@@ -1866,8 +1866,17 @@ final class InventoryService {
     WarehouseFilter filter,
     WarehouseCursor? after, {
     int pageSize = 50,
+    bool adaptiveSearch = false,
+    bool suggestions = false,
+    int? typoLimit,
   }) => _read(
     (db) => db.transaction((dbTxn) async {
+      await validateSelectionOn(
+        dbTxn,
+        filter.selection,
+        database.schemaVersion,
+      );
+      final filterEpoch = await selectionEpochOn(dbTxn, database.schemaVersion);
       final context = (await dbTxn.rawQuery(
         '''SELECT s.time_zone,v.catalogue_epoch,v.sale_epoch
       FROM store_settings s CROSS JOIN cashier_search_versions v WHERE s.id=1 AND v.id=1''',
@@ -1878,6 +1887,7 @@ final class InventoryService {
           generation = database.generation;
       if (after != null &&
           (after.filter != filter ||
+              after.filterEpoch != filterEpoch ||
               after.day != day ||
               after.zone != zone ||
               after.catalogueEpoch != epoch ||
@@ -1885,7 +1895,7 @@ final class InventoryService {
         throw const AppError('m53WarehouseChanged');
       }
       var cacheRevision = 0;
-      if (filter.sort == WarehouseSort.popularity) {
+      if (!suggestions && filter.sort == WarehouseSort.popularity) {
         final now = access.clock.milliseconds;
         final saleEpoch = context['sale_epoch'] as int;
         var window = await ProductPopularityStore.window(dbTxn);
@@ -1911,6 +1921,10 @@ final class InventoryService {
         pageSize,
         useSupplierLinks: database.schemaVersion >= 46,
         reserveStock: database.schemaVersion >= 47,
+        adaptiveSearch: adaptiveSearch,
+        suggestions: suggestions,
+        structuredSize: database.schemaVersion >= 56,
+        typoLimit: typoLimit ?? (suggestions ? 160 : 600),
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final selected = rows.take(pageSize).toList();
@@ -1926,7 +1940,7 @@ final class InventoryService {
       }
       return Page(
         items: items,
-        nextCursor: rows.length > pageSize
+        nextCursor: !suggestions && rows.length > pageSize
             ? WarehouseCursor(
                 filter: filter,
                 day: day,
@@ -1934,6 +1948,7 @@ final class InventoryService {
                 generation: generation,
                 catalogueEpoch: epoch,
                 cacheRevision: cacheRevision,
+                filterEpoch: filterEpoch,
                 sortValues: [
                   for (final column in warehouseSortColumns(filter.sort))
                     selected.last[column]!,
@@ -1944,6 +1959,11 @@ final class InventoryService {
       );
     }, exclusive: false),
   );
+
+  Future<CurrencyPolicy> warehouseCurrency() => _read((db) async {
+    final value = await _currency(db);
+    return CurrencyPolicy.forCode(value['currency_code'] as String);
+  });
 
   Future<InventoryProduct> detail(EntityId id) async {
     access.requireAccess(capability: ManagementCapability.inventory);

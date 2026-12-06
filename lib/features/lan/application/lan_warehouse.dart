@@ -30,6 +30,8 @@ final class LanWarehouse {
   bool get directSelected => _directSelected;
   bool get directLinkSelected => _selectedPath != null;
   bool get supportsSelection => _supportsSelection;
+  bool _supportsAdaptiveSearch = false;
+  bool get supportsAdaptiveSearch => _supportsAdaptiveSearch;
   bool get configured => _state['endpoint'] != null;
   bool get paired => _state['paired'] == true;
   String? get operation => _state['operation'] as String?;
@@ -172,14 +174,27 @@ final class LanWarehouse {
     List<dynamic>? after,
     String? revision,
     ProductSelectionFilter filter = ProductSelectionFilter.none,
+    bool suggestions = false,
   }) async {
+    if (suggestions && !_supportsAdaptiveSearch) {
+      throw const AppError('m58SearchVersion');
+    }
+    final adaptive =
+        _supportsAdaptiveSearch &&
+        (after == null || (revision?.startsWith('m58:') ?? false));
     final result = await _call('catalog', {
       'query': query,
       'after': after,
       'revision': revision,
       'filter': filter.toJson(),
+      if (adaptive && query.trim().isNotEmpty)
+        'search': suggestions ? 'suggestion1' : 'catalogue1',
     });
     _supportsSelection = result['selectionVersion'] == 1;
+    _supportsAdaptiveSearch = result['searchVersion'] == 1;
+    if (adaptive && query.trim().isNotEmpty && !_supportsAdaptiveSearch) {
+      throw const AppError('m58SearchVersion');
+    }
     if (filter.active && !_supportsSelection) {
       throw const AppError('selectionUnavailable');
     }

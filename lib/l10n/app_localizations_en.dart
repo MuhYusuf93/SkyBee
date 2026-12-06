@@ -6827,4 +6827,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m57CashSessionOpen => 'Session open';
+
+  @override
+  String get m58SearchProducts => 'Search products';
+
+  @override
+  String get m58DidYouMean => 'Did you mean';
+
+  @override
+  String get m58SimilarWords => 'Similar words';
+
+  @override
+  String get m58SearchLater => 'Press Search to see results.';
+
+  @override
+  String get m58SearchVersion =>
+      'Update the host to use live search suggestions.';
 }

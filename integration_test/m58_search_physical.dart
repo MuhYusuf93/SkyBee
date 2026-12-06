@@ -1,0 +1,136 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/lan/application/lan_host.dart';
+import 'package:kasir_app/features/lan/application/lan_transport.dart';
+import 'package:kasir_app/features/lan/application/lan_warehouse.dart';
+import 'package:sqflite/sqflite.dart';
+
+/// Runs the real TLS catalogue on a local network, with a fresh SQLCipher
+/// database and wrapped workspace. ADB moves the one-time synthetic invite
+/// between the two private fixture caches without logging it.
+Future<void> main() async {
+  const name = String.fromEnvironment('KASIR_FIXTURE_DATABASE');
+  const address = String.fromEnvironment('KASIR_M58_HOST_ADDRESS');
+  final nonce = RegExp(
+    r'^m5_acceptance_([0-9]{10,20})\.db$',
+  ).firstMatch(name)?.group(1);
+  if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
+      !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
+      nonce == null ||
+      InternetAddress.tryParse(address) == null) {
+    throw StateError('Named M5.8 LAN fixture required');
+  }
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    const MaterialApp(
+      home: Scaffold(body: Center(child: Text('M5.8 LAN fixture'))),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  final root = Directory(
+    '${Directory(await getDatabasesPath()).parent.path}/cache',
+  );
+  File file(String name) => File('${root.path}/m58-$nonce-$name');
+  final result = file('result.json');
+  Future<void> record(Map<String, Object?> value) =>
+      result.writeAsString(jsonEncode(value), flush: true);
+  final db = await DatabaseCoordinator.android();
+  LanHost? host;
+  var stage = 'role';
+  try {
+    if ((await LanHost.addresses()).contains(address)) {
+      stage = 'host-setup';
+      final app = AppServices(db);
+      await app.management.configure('M58 LAN Fixture', '8041', '8041');
+      await app.management.unlock('8041');
+      await app.management.reauthenticate('8041', 'security');
+      await app.management.setTaskPattern(
+        3,
+        warehousePin: '3790',
+        confirmation: '3790',
+      );
+      await app.management.unlock('8041');
+      for (final name in ['Aqua 600 ml', 'Aqua 1500 ml', 'Air Mineral']) {
+        await app.inventory.create(
+          ProductInput(name: name, sellingPrice: Money(20000, 'IDR', 0)),
+          initialQuantity: 5,
+          unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
+        );
+      }
+      stage = 'host-start';
+      host = app.lanHost;
+      await host.start(address);
+      await file('invite').writeAsString(await host.invite(), flush: true);
+      await record({'host': 'ready'});
+      await _waitFor(file('stop'));
+      await host.close();
+      host = null;
+      await record({'host': 'closed'});
+    } else {
+      stage = 'client-pair';
+      final invitation = file('invite');
+      await _waitFor(invitation);
+      final workspace = LanWarehouse(lanStorage());
+      await workspace.pair(await invitation.readAsString());
+      await invitation.delete();
+      stage = 'client-search';
+      await workspace.catalog('');
+      if (!workspace.supportsAdaptiveSearch) {
+        throw StateError('Missing search capability');
+      }
+      final watch = Stopwatch()..start();
+      final response = await workspace.catalog('aqau 0,6 l', suggestions: true);
+      final latency = watch.elapsedMilliseconds;
+      final result = (response['products'] as List<dynamic>).single as LanJson;
+      if (result['name'] != 'Aqua 600 ml' ||
+          result['free'] != 5 ||
+          result.containsKey('reference_cost_micros')) {
+        throw StateError('Unexpected catalogue result');
+      }
+      final submitted = await workspace.catalog('600 aqua');
+      if ((submitted['products'] as List<dynamic>).single['id'] !=
+          result['id']) {
+        throw StateError('Submitted result differs');
+      }
+      final filtered = await workspace.catalog(
+        'aqua',
+        suggestions: true,
+        filter: ProductSelectionFilter(
+          minimumPriceMinor: 25000,
+          currencyCode: 'IDR',
+        ),
+      );
+      if ((filtered['products'] as List<dynamic>).isNotEmpty) {
+        throw StateError('Filter ignored');
+      }
+      await record({'client': 'passed', 'roundTripMs': latency});
+    }
+  } catch (error) {
+    await record({
+      'failed': stage,
+      'errorType': error.runtimeType.toString(),
+      if (error is SocketException) 'networkError': error.osError?.errorCode,
+    });
+  } finally {
+    await host?.close();
+    await db.close();
+  }
+}
+
+Future<void> _waitFor(File file) async {
+  final watch = Stopwatch()..start();
+  while (!await file.exists()) {
+    if (watch.elapsed > const Duration(seconds: 100)) {
+      throw StateError('Fixture control file timed out');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+}

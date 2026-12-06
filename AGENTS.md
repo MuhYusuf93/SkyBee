@@ -38,6 +38,8 @@
 - Sebelum memasang `.skybee`, cocokkan identitas paket dan sertifikat, lalu pertahankan data aplikasi. Verifikasi APK terpasang dan startup, termasuk hasil migrasi bila ada. Laporkan secara eksplisit apakah pemasangan selesai atau terhambat. Otorisasi ini terbatas pada pembaruan `.skybee` dan tidak mencakup penghapusan aplikasi, penurunan versi, reset data, pengisian ulang data awal, atau pemasangan paket operasional. Jalankan pengujian destruktif dengan fixture terisolasi meskipun data pengujian mandiri masih dummy.
 - Jangan mengarang hasil test, benchmark, printer, Drive, atau build. Catat blocked/unverified jika tool, akun, atau hardware belum tersedia.
 - Perbarui `docs/STATUS.md` dan `docs/REQUIREMENTS.md` berdasarkan bukti, termasuk pekerjaan tersisa dan langkah berikutnya.
+- Sesudah perubahan diverifikasi, tinjau `docs/ALUR_LENGKAP_APLIKASI_SKYBEE.md`. Perbarui bagian yang terdampak bila perilaku, navigasi, peran, atau alur yang terlihat oleh pengguna berubah.
+- Bila perubahan siap dibagikan, buat commit yang hanya memuat pekerjaan terkait dan push ke remote GitHub repositori ini tanpa menunggu instruksi tambahan. Verifikasi commit di remote dan laporkan hasilnya. Ikuti arahan terbaru pengguna tentang waktu, branch, atau penundaan push.
 - Jangan mengklaim seluruh aplikasi selesai ketika baru satu tahap selesai. Jangan memublikasikan aplikasi/halaman atau menambahkan pengiriman data di luar spesifikasi tanpa instruksi pengguna.
 
 ## Keamanan pengujian Android setelah insiden M3.1

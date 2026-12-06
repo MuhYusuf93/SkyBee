@@ -16,6 +16,8 @@ import '../application/lan_warehouse.dart';
 import 'wifi_direct_screen.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/domain/product_selection_filter.dart';
+import '../../catalog/application/live_search_schedule.dart';
+import '../../catalog/presentation/live_product_overlay.dart';
 import '../../settings/presentation/appearance_controller.dart';
 import '../../settings/presentation/appearance_screen.dart';
 import '../../../core/presentation/screen_privacy.dart';
@@ -55,6 +57,13 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
     with WidgetsBindingObserver {
   late final warehouse = widget.workspace ?? LanWarehouse(lanStorage());
   final query = TextEditingController(), invitation = TextEditingController();
+  final _queryFocus = FocusNode();
+  final _liveSearch = LiveSearchSchedule();
+  Object _querySession = Object();
+  DateTime? _liveRetryAfter;
+  List<LanJson> _suggestions = const [];
+  String? _suggestionError;
+  bool _suggestionsLoading = false;
   Timer? poll;
   LanJson? page;
   List<dynamic>? pageStart;
@@ -94,6 +103,7 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     foreground = state == AppLifecycleState.resumed;
     if (!foreground) {
+      _liveSearch.cancel();
       setState(() => online = false);
     } else if (!busy && warehouse.paired) {
       unawaited(_poll());
@@ -101,9 +111,14 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
   }
 
   @override
+  void didHaveMemoryPressure() => _liveSearch.performance.pressure();
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     poll?.cancel();
+    _liveSearch.cancel();
+    _queryFocus.dispose();
     unawaited(warehouse.releaseDirect().catchError((Object _) {}));
     query.dispose();
     invitation.dispose();
@@ -113,9 +128,12 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
   Future<void> _run(Future<void> Function() action) async {
     if (busy) return;
     _refreshRequest++;
+    _liveSearch.cancel();
+    _queryFocus.unfocus();
     setState(() {
       busy = true;
       error = null;
+      _suggestionsLoading = false;
     });
     try {
       await action();
@@ -129,7 +147,7 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
   }
 
   Future<void> _poll() async {
-    if (polling || busy) return;
+    if (polling || busy || _liveSearch.busy || _queryFocus.hasFocus) return;
     polling = true;
     final expected = _refreshRequest + 1;
     try {
@@ -187,6 +205,66 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
       rethrow;
     }
   }
+
+  bool get _liveAvailable =>
+      warehouse.supportsAdaptiveSearch &&
+      (_liveRetryAfter?.isBefore(DateTime.now()) ?? true);
+
+  void _searchChanged(String value) {
+    final filter = selection;
+    _liveSearch.cancel();
+    setState(() {
+      _querySession = Object();
+      _suggestions = const [];
+      _suggestionError = null;
+      _suggestionsLoading = _liveAvailable && value.trim().isNotEmpty;
+    });
+    if (!_suggestionsLoading) return;
+    _liveSearch.request(
+      (isCurrent) async {
+        if (busy || !_queryFocus.hasFocus) return;
+        final watch = Stopwatch()..start();
+        try {
+          final response = await warehouse.catalog(
+            value,
+            filter: filter,
+            suggestions: true,
+          );
+          if (!mounted || !isCurrent() || !_queryFocus.hasFocus) return;
+          setState(() {
+            _suggestions = (response['products'] as List<dynamic>)
+                .cast<LanJson>();
+            _suggestionsLoading = false;
+            if (watch.elapsed > const Duration(milliseconds: 800)) {
+              _liveRetryAfter = DateTime.now().add(const Duration(seconds: 20));
+            }
+          });
+        } catch (status) {
+          if (!mounted || !isCurrent() || !_queryFocus.hasFocus) return;
+          setState(() {
+            _suggestionsLoading = false;
+            _suggestionError = status is AppError
+                ? status.message
+                : 'm58SearchLater';
+            _liveRetryAfter = DateTime.now().add(const Duration(seconds: 20));
+          });
+        }
+      },
+      debounce:
+          _liveSearch.performance.debounce + const Duration(milliseconds: 100),
+    );
+  }
+
+  Future<void> _submitSearch() => _run(() async {
+    activeQuery = query.text.trim();
+    setState(() {
+      _suggestions = const [];
+      _suggestionsLoading = false;
+      page = null;
+      pageStart = null;
+    });
+    await _refresh();
+  });
 
   Future<void> _pair(String value) async {
     selection = ProductSelectionFilter.none;
@@ -543,26 +621,68 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
                       child: Text(tr(context, 'm53ReceiptDraftCancel')),
                     ),
                   const Divider(),
-                  TextField(
-                    controller: query,
-                    enabled: !busy,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'searchNamePrefix'),
+                  LiveProductOverlay(
+                    focus: _queryFocus,
+                    session: _querySession,
+                    active:
+                        !busy &&
+                        query.text.trim().isNotEmpty &&
+                        (_suggestionsLoading ||
+                            _suggestions.isNotEmpty ||
+                            _liveAvailable),
+                    loading: _suggestionsLoading,
+                    panel: _suggestions.isEmpty
+                        ? ListTile(
+                            title: Text(
+                              tr(
+                                context,
+                                _suggestionError ?? 'selectionNoResults',
+                              ),
+                            ),
+                          )
+                        : ListView(
+                            primary: false,
+                            shrinkWrap: true,
+                            children: [
+                              for (final product in _suggestions)
+                                ListTile(
+                                  title: highlightedProductName(
+                                    context,
+                                    product['name'] as String,
+                                    query.text,
+                                  ),
+                                  onTap: editable
+                                      ? () {
+                                          _queryFocus.unfocus();
+                                          _edit(product: product);
+                                        }
+                                      : null,
+                                ),
+                            ],
+                          ),
+                    anchor: TextField(
+                      controller: query,
+                      focusNode: _queryFocus,
+                      enabled: !busy,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.search,
+                      onTapOutside: (_) => _queryFocus.unfocus(),
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm58SearchProducts'),
+                        helperText: _liveAvailable
+                            ? null
+                            : tr(context, 'm58SearchLater'),
+                      ),
+                      onChanged: _searchChanged,
+                      onSubmitted: (_) => _submitSearch(),
                     ),
-                    onSubmitted: (_) => _run(() async {
-                      activeQuery = query.text.trim();
-                      await _refresh();
-                    }),
                   ),
                   OutlinedButton(
-                    onPressed: busy
-                        ? null
-                        : () => _run(() async {
-                            activeQuery = query.text.trim();
-                            await _refresh();
-                          }),
-                    child: Text(tr(context, 'm55Refresh')),
+                    onPressed: busy ? null : _submitSearch,
+                    child: Text(tr(context, 'm58SearchProducts')),
                   ),
+                  if (busy && page == null && activeQuery.isNotEmpty)
+                    const ProductSearchSkeleton(),
                   if (loadedCurrency != null)
                     Wrap(
                       spacing: 8,

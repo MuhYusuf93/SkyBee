@@ -4,6 +4,8 @@ import '../../../data/repositories/keyset_queries.dart'
     show SqlQuery, prefixEnd;
 import '../domain/inventory_models.dart';
 import '../domain/warehouse_filter.dart';
+import '../../../data/repositories/adaptive_product_query.dart';
+import '../../../data/repositories/product_selection_queries.dart';
 
 List<String> warehouseSortColumns(WarehouseSort sort) => switch (sort) {
   WarehouseSort.stockPriority => const ['warehouse_rank', 'created_at'],
@@ -21,10 +23,14 @@ SqlQuery warehouseQuery(
   int pageSize, {
   bool useSupplierLinks = false,
   bool reserveStock = false,
+  bool adaptiveSearch = false,
+  bool suggestions = false,
+  bool structuredSize = true,
+  int typoLimit = 600,
 }) {
   validatePageSize(pageSize);
   final priority = filter.sort == WarehouseSort.stockPriority;
-  final popular = filter.sort == WarehouseSort.popularity;
+  final popular = !suggestions && filter.sort == WarehouseSort.popularity;
   final direction = filter.descending ? 'DESC' : 'ASC';
   final columns = [
     for (final column in warehouseSortColumns(filter.sort))
@@ -32,7 +38,19 @@ SqlQuery warehouseQuery(
     'id COLLATE BINARY',
   ];
   final conditions = <String>['p.is_deleted=?'];
+  final search = adaptiveSearch && filter.namePrefix.isNotEmpty
+      ? AdaptiveProductQuery(filter.rawQuery)
+      : null;
+  final shortlist = search?.typoCandidates('eligible', typoLimit);
+  final score = search?.score(
+    typo: shortlist != null,
+    structuredSize: structuredSize,
+    typoScope: const SqlQuery('p.id IN (SELECT id FROM search_typos)', []),
+  );
   final values = <Object?>[day, day, filter.isDeleted ? 1 : 0];
+  final selection = selectionWhere(filter.selection);
+  conditions.add(selection.sql);
+  values.addAll(selection.arguments);
   for (final relation in [
     ('category_id', filter.categoryId),
     ('shelf_id', filter.shelfId),
@@ -50,7 +68,7 @@ SqlQuery warehouseQuery(
     );
     values.add(supplier.value);
   }
-  if (filter.namePrefix.isNotEmpty) {
+  if (score == null && filter.namePrefix.isNotEmpty) {
     final prefix = filter.namePrefix;
     final end = prefixEnd(prefix);
     // A typed number can start a later name token, including leading zeros.
@@ -64,12 +82,12 @@ SqlQuery warehouseQuery(
     if (end != null) values.add(end);
     if (numeric) values.add('* $prefix*');
   }
-  final outer = <String>[];
+  final stockRules = <String>[];
   if (filter.stock == WarehouseStockFilter.expired) {
-    outer.add('warehouse_rank=0');
+    stockRules.add('warehouse_rank=0');
   }
   if (filter.stock == WarehouseStockFilter.empty) {
-    outer.add('stock_tracking_enabled=1 AND stock_quantity=0');
+    stockRules.add('stock_tracking_enabled=1 AND stock_quantity=0');
   }
   if (filter.stock == WarehouseStockFilter.untracked) {
     conditions.add('p.stock_tracking_enabled=0');
@@ -99,6 +117,10 @@ SqlQuery warehouseQuery(
         ELSE p.stock_quantity END))<p.min_stock''');
     values.add(day);
   }
+  final outer = <String>[];
+  if (score != null) outer.add('search_relevance IS NOT NULL');
+  if (shortlist != null) values.addAll(shortlist.arguments);
+  if (score != null) values.addAll(score.arguments);
   if (after != null) {
     if (priority) {
       outer.add(
@@ -126,8 +148,16 @@ SqlQuery warehouseQuery(
     LEFT JOIN suppliers s ON s.id=p.master_supplier_id
     ${popular ? 'LEFT JOIN cashier_product_popularity stats ON stats.product_id=p.id' : ''}
     WHERE ${conditions.join(' AND ')}
-    ) SELECT * FROM ranked ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
-    ORDER BY ${priority ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC' : columns.map((column) => '$column $direction').join(',')} LIMIT ?''',
+    ), eligible AS (SELECT * FROM ranked
+      ${stockRules.isEmpty ? '' : 'WHERE ${stockRules.join(' AND ')}'})
+    ${shortlist == null ? '' : ', search_typos AS(${shortlist.sql})'}
+    ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
+    SELECT * FROM ${score == null ? 'eligible' : 'matches'} ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
+    ORDER BY ${suggestions
+        ? 'search_relevance,normalized_name COLLATE BINARY,id COLLATE BINARY'
+        : priority
+        ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
+        : columns.map((column) => '$column $direction').join(',')} LIMIT ?''',
     values,
   );
 }

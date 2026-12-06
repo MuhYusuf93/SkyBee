@@ -8102,5 +8102,10 @@
   "m57RoleThree": "Tiga orang — Kasir tetap berjualan. Petugas Gudang memakai PIN Gudang untuk pekerjaan stok. Pemilik tetap mengelola laporan, pengaturan dan hak akses dengan PIN Pemilik.",
   "m57RoleChoice": "Gudang dan Pemilik muncul sebagai pilihan terpisah pada model tiga orang karena PIN dan hak aksesnya berbeda. PIN Gudang tidak membuka laporan atau pengaturan Pemilik.",
   "m57SimpleArchiveRejected": "Backup Sederhana ini tidak dapat dibuka dengan kunci pemasangan ini atau berkasnya rusak.",
-  "m57CashSessionOpen": "Sesi terbuka"
+  "m57CashSessionOpen": "Sesi terbuka",
+  "m58SearchProducts": "Cari barang",
+  "m58DidYouMean": "Apakah maksud Anda",
+  "m58SimilarWords": "Kata yang mirip",
+  "m58SearchLater": "Tekan Cari untuk melihat hasil.",
+  "m58SearchVersion": "Host perlu diperbarui untuk mendukung saran pencarian."
 }

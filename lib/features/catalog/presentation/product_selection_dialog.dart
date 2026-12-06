@@ -21,7 +21,7 @@ Future<ProductSelectionFilter?> showProductSelectionDialog(
   BuildContext context, {
   required ProductSelectionFilter current,
   required CurrencyPolicy currency,
-  required SelectionMasterLoader loadMasters,
+  SelectionMasterLoader? loadMasters,
 }) => showDialog<ProductSelectionFilter>(
   context: context,
   builder: (_) => ProductSelectionDialog(
@@ -37,11 +37,11 @@ class ProductSelectionDialog extends StatefulWidget {
     super.key,
     required this.current,
     required this.currency,
-    required this.loadMasters,
+    this.loadMasters,
   });
   final ProductSelectionFilter current;
   final CurrencyPolicy currency;
-  final SelectionMasterLoader loadMasters;
+  final SelectionMasterLoader? loadMasters;
   @override
   State<ProductSelectionDialog> createState() => _ProductSelectionDialogState();
 }
@@ -70,10 +70,12 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
   }
 
   Future<void> _labels() async {
+    final load = widget.loadMasters;
+    if (load == null) return;
     for (final item in [('supplier', supplier), ('category', category)]) {
       if (item.$2 == null) continue;
       try {
-        final result = await widget.loadMasters(
+        final result = await load(
           item.$1,
           '',
           null,
@@ -156,9 +158,11 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
   }
 
   Future<void> _pick(String kind) async {
+    final load = widget.loadMasters;
+    if (load == null) return;
     final chosen = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => _MasterPicker(kind: kind, load: widget.loadMasters),
+      builder: (_) => _MasterPicker(kind: kind, load: load),
     );
     if (chosen == null || !mounted) return;
     setState(() {
@@ -264,18 +268,20 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(tr(context, 'selectionHelp')),
-            OutlinedButton(
-              onPressed: () => _pick('supplier'),
-              child: Text(
-                '${tr(context, 'selectionSupplier')}: ${supplier == null ? tr(context, 'selectionAll') : supplierName ?? tr(context, 'selectionChosen')}',
+            if (widget.loadMasters != null)
+              OutlinedButton(
+                onPressed: () => _pick('supplier'),
+                child: Text(
+                  '${tr(context, 'selectionSupplier')}: ${supplier == null ? tr(context, 'selectionAll') : supplierName ?? tr(context, 'selectionChosen')}',
+                ),
               ),
-            ),
-            OutlinedButton(
-              onPressed: () => _pick('category'),
-              child: Text(
-                '${tr(context, 'selectionCategory')}: ${category == null ? tr(context, 'selectionAll') : categoryName ?? tr(context, 'selectionChosen')}',
+            if (widget.loadMasters != null)
+              OutlinedButton(
+                onPressed: () => _pick('category'),
+                child: Text(
+                  '${tr(context, 'selectionCategory')}: ${category == null ? tr(context, 'selectionAll') : categoryName ?? tr(context, 'selectionChosen')}',
+                ),
               ),
-            ),
             DropdownButtonFormField<SelectionDimension?>(
               key: ValueKey('dimension-$dimension'),
               initialValue: dimension,

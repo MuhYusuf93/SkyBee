@@ -647,12 +647,24 @@ extension ReceiptDocuments on InventoryService {
     DatabaseExecutor db,
     CatalogFilter filter,
     CatalogCursor? after,
-    String day,
-  ) async {
+    String day, {
+    String? adaptiveQuery,
+    bool suggestions = false,
+    int? typoLimit,
+  }) async {
     await validateSelectionOn(db, filter.selection, database.schemaVersion);
-    final query = catalogQuery(filter, after, 25);
+    final limit = suggestions ? 10 : 25;
+    final query = catalogQuery(
+      filter,
+      after,
+      limit,
+      adaptiveQuery: adaptiveQuery,
+      suggestions: suggestions,
+      structuredSize: database.schemaVersion >= 56,
+      typoLimit: typoLimit,
+    );
     final rows = await db.rawQuery(query.sql, query.arguments);
-    final selected = rows.take(25).toList();
+    final selected = rows.take(limit).toList();
     if (selected.isEmpty) return Page(items: [], nextCursor: null);
     final ids = selected.map((row) => row['id']).toList();
     final full = await db.rawQuery(
@@ -668,7 +680,7 @@ extension ReceiptDocuments on InventoryService {
     );
     return Page(
       items: items,
-      nextCursor: rows.length <= 25
+      nextCursor: suggestions || rows.length <= limit
           ? null
           : CatalogCursor(
               normalizedName: selected.last['normalized_name'] as String,

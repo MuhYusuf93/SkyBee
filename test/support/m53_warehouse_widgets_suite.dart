@@ -203,13 +203,17 @@ void m53WarehouseWidgetsSuite(DatabaseFactory factory) {
           await reveal(tester, find.text('PUBLIC PRODUCT 1'));
           final label = tr(
             tester.element(find.byType(InventoryBrowseScreen)),
-            'searchProductNamePrefix',
+            'm58SearchProducts',
           );
           final search = find.byWidgetPredicate(
             (w) => w is TextField && w.decoration?.labelText == label,
           );
           await reveal(tester, search);
           await tester.enterText(search, 'PUBLIC PRODUCT');
+          await drain(tester, () => !state.suggestionsLoading);
+          expectSync(state.suggestions.single.id.value, fixtureId(1));
+          expectSync(state.paging.filter.namePrefix, isEmpty);
+          await tester.testTextInput.receiveAction(TextInputAction.search);
           await drain(
             tester,
             () =>

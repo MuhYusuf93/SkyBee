@@ -211,11 +211,13 @@ void main() {
       service.events.add(null);
       await tick();
       await tick();
-      final newest = service.requests.last;
-      expect(newest.query, 'b');
+      expect(service.requests.last, same(old));
       old.result.complete(page(17));
       await tick();
       expect(provider.results, isEmpty);
+      final newest = service.requests.last;
+      expect(newest, isNot(same(old)));
+      expect(newest.query, 'b');
       newest.result.complete(page(33));
       await tick();
       expect(provider.results.first.id.value, fixtureId(33));

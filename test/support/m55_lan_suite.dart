@@ -141,6 +141,44 @@ void m55LanSuite({
       isA<AppError>().having((e) => e.message, 'code', message);
 
   test(
+    'M58 negotiated remote search keeps hard filters and public DTOs',
+    () async {
+      await warehouse.catalog('');
+      expect(warehouse.supportsAdaptiveSearch, isTrue);
+      final suggestions = await warehouse.catalog(
+        'rice fix',
+        suggestions: true,
+      );
+      final row = (suggestions['products'] as List<dynamic>).single as LanJson;
+      expect(row['id'], product.value);
+      expect(row.keys, isNot(contains('reference_cost_micros')));
+      expect(suggestions['after'], isNull);
+      final submitted = await warehouse.catalog('fixtuer rice');
+      expect(
+        (submitted['products'] as List<dynamic>).single['id'],
+        product.value,
+      );
+      final filter = ProductSelectionFilter(
+        minimumPriceMinor: 25000,
+        currencyCode: 'IDR',
+      );
+      expect(
+        (await warehouse.catalog(
+          'rice fix',
+          filter: filter,
+          suggestions: true,
+        ))['products'],
+        isEmpty,
+      );
+      await host.revoke();
+      await expectLater(
+        warehouse.catalog('rice fix', suggestions: true),
+        throwsA(failure('m55Access')),
+      );
+    },
+  );
+
+  test(
     'offline draft, checkout snapshot, stale rejection and reviewed receipt',
     () async {
       await draft(2);

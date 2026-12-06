@@ -2,7 +2,7 @@ import '../../../core/domain/value_types.dart';
 import 'cashier_models.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 
-enum ProductSearchOrder { frequent, relevance }
+enum ProductSearchOrder { frequent, relevance, adaptive }
 
 /// A cursor binds the exact code text, rank tuple and database/cache snapshot.
 /// A later sale, catalogue mutation, date or restore must start a new page set.
@@ -24,6 +24,8 @@ final class ProductSearchCursor {
     required this.id,
     this.filter = ProductSelectionFilter.none,
     this.filterEpoch = 0,
+    this.includesTypos = true,
+    this.typoLimit = 240,
   });
   final String query, storeDay, timeZone, name;
   final ProductSearchOrder order;
@@ -38,6 +40,8 @@ final class ProductSearchCursor {
   final EntityId id;
   final ProductSelectionFilter filter;
   final int filterEpoch;
+  final bool includesTypos;
+  final int typoLimit;
 }
 
 final class ProductSearchPage {
@@ -46,8 +50,10 @@ final class ProductSearchPage {
     this.nextCursor,
     required this.windowFrom,
     required this.windowThrough,
+    this.similarIds = const {},
   }) : items = List.unmodifiable(items);
   final List<CashierProduct> items;
   final ProductSearchCursor? nextCursor;
   final int windowFrom, windowThrough;
+  final Set<EntityId> similarIds;
 }

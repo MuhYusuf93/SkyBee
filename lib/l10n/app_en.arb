@@ -8102,5 +8102,10 @@
   "m57RoleThree": "Three people — the Cashier handles sales. The Warehouse worker uses the Warehouse PIN for stock work. The Owner still manages reports, settings, and access with the Owner PIN.",
   "m57RoleChoice": "Warehouse and Owner are separate choices in the three-person model because their PINs and permissions differ. The Warehouse PIN cannot open Owner reports or settings.",
   "m57SimpleArchiveRejected": "This Simple Backup cannot be opened with this installation’s key, or the file is damaged.",
-  "m57CashSessionOpen": "Session open"
+  "m57CashSessionOpen": "Session open",
+  "m58SearchProducts": "Search products",
+  "m58DidYouMean": "Did you mean",
+  "m58SimilarWords": "Similar words",
+  "m58SearchLater": "Press Search to see results.",
+  "m58SearchVersion": "Update the host to use live search suggestions."
 }

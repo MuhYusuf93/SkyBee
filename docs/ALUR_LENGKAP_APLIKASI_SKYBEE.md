@@ -1,15 +1,10 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-Tanggal audit source29 November, verifikasi akhir30 November2026 WIB.
-Build **0.5.6+18, skema 56**,
-baseline Git `e57aa7b5f68c18c5b226e5ae5a11914d3674b842` ditambah pekerjaan
-M5.5 aktual dan perubahan filter/tampilan yang belum di-commit. Nomor milestone
-lanjutan belum ditetapkan. Paket dokumentasi yang dituju
-`com.example.kasir_app.skybee`, label **skybee kasir**, debug. Identitas APK dan
-hasil pemasangan akhir dicatat pada laporan filter/tampilan. APK final sudah
-terpasang in-place pada Poco, migrasi54→56 dan screenshot konten telah
-diverifikasi. Dokumen mengikuti implementasi build tersebut,
-bukan usulan redesign.
+Pembaruan alur 6 Desember 2026 mengikuti **M5.8, build 0.5.8+23, skema 57**.
+Paket pengujian mandiri `com.example.kasir_app.skybee` terpasang in-place
+pada Poco F6. Bukti pemasangan, pencarian dan batas verifikasi tercatat pada
+[laporan M5.8](M58_SEARCH.md). Bukti perubahan penyiapan, checkout dan backup
+tersedia pada [laporan M5.7](M57_HANDOFF.md).
 
 ## 1. Cara membaca, istilah dan batas bukti
 
@@ -35,7 +30,8 @@ Jejak bukti dibedakan:
 - **H**: kontrak/service atau widget sudah diuji pada host; ini bukan bukti
   interaksi keyboard, kamera, Bluetooth atau TalkBack Android sesungguhnya.
 - **D**: diamati pada perangkat; hasil M5.5 lama dan full-shift ada di
-  `M55_ACCEPTANCE.md` dan `M55_SOAK.md`, bukan otomatis hasil kandidat +18.
+  `M55_ACCEPTANCE.md` dan `M55_SOAK.md`. Bukti untuk build M5.8 tercatat
+  terpisah pada laporan milestone.
 - **Tangkapan pengguna**: checklist di akhir masih perlu diambil, kecuali
   laporan akhir menyebut berkas bukti tertentu. Tidak ada screenshot rahasia
   nyata yang disyaratkan.
@@ -105,20 +101,24 @@ services, cursor dan otorisasi lama tidak berlaku. Startup mengunci sesi Kelola
 lama; PIN tidak dihapus. Pilihan tampilan lokal dimuat terpisah dan zona toko
 resmi digunakan untuk jadwal tema.
 
-Wizard mempunyai tujuh halaman dengan **Kembali**, **Lanjut** dan halaman akhir
-**Selesai**. Draft nonrahasia dapat dipulihkan; PIN/recovery tidak diserialisasi
-ke draft. Back tidak dianggap menyelesaikan toko. Langkah konkret:
+Wizard mempunyai enam halaman dengan **Kembali**, **Lanjut** dan halaman akhir
+**Selesai**. Toko baru mulai dari pola dikelola sendiri. Draft nonrahasia
+dapat dipulihkan. Draft lama pada langkah pembagian tugas dilanjutkan dari
+Keamanan. PIN dan peran toko yang sudah aktif dipertahankan.
 
 | ID | Isi dan nilai awal toko baru | Validasi/aksi dan keadaan penting |
 | --- | --- | --- |
 | SETUP-01 | Nama kosong wajib; alamat/kontak opsional kosong | Nama/kontak sesuai validator; pilih bahasa; error berada di wizard |
-| SETUP-02 | Pola kerja 1, dikelola sendiri | Pilihan 1/2/3 menentukan tanggung jawab dan kebutuhan akses Gudang |
-| SETUP-03 | Keamanan; PIN dan konfirmasi tidak dipulihkan | PIN tepat empat digit mentah; konfirmasi sama; Gudang terpisah bila pola memerlukannya; biometrik bergantung hardware |
+| SETUP-03 | Keamanan dan PIN Pemilik | PIN tepat empat digit dan konfirmasi sama. Biometrik bergantung pada perangkat. |
 | SETUP-03R | Bukti pemulihan yang baru dibuat | Tinjau/simpan bukti dan akui sudah aman sebelum lanjut; jangan screenshot rahasianya; kegagalan/ulang tetap eksplisit |
 | SETUP-04 | Stok parsial | Pilih nonaktif/parsial/semua; ini kebijakan produk, bukan saldo stok |
 | SETUP-05 | Grosir, kemasan, biaya, barcode, expiry awal nonaktif pada wizard baru | Menampilkan kebutuhan yang dipilih; tidak menghapus riwayat fitur yang sudah ada |
 | SETUP-06 | Printer awal tidak dipilih | Bisa lewati printer; bila dipilih gunakan PRINT-01; izin ditolak bisa ditangani tanpa penjualan palsu |
 | SETUP-07 | Ringkasan nilai yang dipilih | Tinjau → Selesai mengaktifkan konfigurasi toko; kegagalan tetap di wizard; sukses ke Kasir |
+
+Sesudah penyiapan, Pemilik dapat mengikuti atau melewati tur menuju
+**Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Bagaimana toko
+Anda dikelola?**. Pembagian tugas diubah lewat pengaturan tersebut.
 
 Fixture/entrypoint eksplorasi historis dapat memiliki marker seed. Jangan
 menyamakan marker tersebut dengan wizard produksi atau menjalankan seed ulang
@@ -129,10 +129,17 @@ untuk mengambil screenshot. Toko eksplorasi saat ini dipertahankan.
 **KAS-01.** Kasir menampilkan nama toko, bahasa, Printer, Piutang, Retur,
 Kelola, Kas, dan pintu Gudang LAN ketika host lokal belum aktif. Pada layar
 lebar pencarian dan keranjang berdampingan; layar sempit bergulir vertikal.
-Daftar pencarian bertahap; tombol muat lagi meneruskan cursor, bukan mengambil
-seluruh katalog. Search kosong tanpa filter tidak memuat seluruh katalog.
-Hasil mempertimbangkan urutan yang dipilih dan data penjualan efektif.
-Loading, hasil kosong, error dan muat ulang tidak menghapus keranjang.
+Ketik nama, alias, potongan kata atau kode untuk membuka panel saran di dekat
+kolom pencarian. Panel dapat digulir, tidak menggeser keranjang atau tombol
+Bayar, dan tertutup saat fokus berpindah. Hasil awal dapat tampil sebelum
+hasil lanjutan. Pencarian mengenali urutan kata terbalik, beberapa bentuk
+singkatan dan typo, serta ukuran setara seperti `600 ml` dan `0,6 l`.
+Angka varian dan nol awal pada kode tetap berarti.
+
+Kode persis diprioritaskan, diikuti kelayakan jual dan relevansi. Tombol
+muat lagi meneruskan cursor hasil. Saat kolom kosong, filter aktif masih
+dapat membuka katalog terfilter. Saat kolom dan filter kosong, Kasir
+menampilkan keadaan awal. Favorit memakai data penjualan efektif.
 
 **KAS-02. Kasir → Filter → Terapkan.** Dialog dapat digulir; isian awal adalah
 salinan filter aktif, pertama kali semuanya kosong. Empat kelompok:
@@ -166,12 +173,18 @@ Favorit berada di luar daftar pencarian berfilter; petunjuk cakupan menjelaskan
 hal ini. Data favorit diturunkan dari penjualan efektif dalam jendela yang
 ditetapkan aplikasi, memperhitungkan retur. Kosong bukan katalog habis.
 
-**KAS-04–05.** Pilih hasil → tambah produk; ketuk quantity → jumlah unit dasar
-atau kemasan jika tersedia → validasi → simpan. Quantity positif dan stok bebas
+**KAS-04–05.** Ketuk saran untuk menambah satu unit produk melalui keranjang.
+Setelah pola typo berulang, aplikasi dapat menampilkan **Apakah maksud Anda**
+diikuti nama barang. Dua pemilihan berhasil atas saran khusus dalam interaksi
+terpisah dapat menambahkan satu alias. Pemilik dapat mengelola alias tersimpan
+melalui editor produk. Ketuk quantity untuk mengubah jumlah unit dasar
+atau kemasan jika tersedia. Quantity positif dan stok bebas
 berlaku pada barang dilacak. Hapus baris/mengubah quantity memperbarui draft
 keranjang, belum mengurangi stok atau menambah penjualan. Harga grosir/promo
 ditentukan service berdasarkan quantity dan konfigurasi. Draft/revisi
 yang konflik perlu muat ulang; harga transaksi lama tidak dihitung ulang.
+Perubahan aktual item, kuantitas, mode, atau harga efektif mengosongkan
+nominal dan rincian pecahan tunai yang masih menjadi draft.
 Tombol Bayar memerlukan draft yang siap, tidak sedang diproses.
 
 **KAS-06. Scan persis.** Barcode/SKU dari scanner eksternal atau kamera memakai
@@ -205,7 +218,9 @@ Nominal tidak boleh negatif, kelebihan tidak menjadi piutang negatif. Tunai
 menampilkan kembalian; pembulatan mengikuti kebijakan toko dan ditinjau di
 checkout. Tombol nominal cepat/cash pad membantu mengisi, bukan bukti uang
 sudah diterima. Jika kas aktif, buka/tinjau sesi hari ini dan pecahan diterima/
-kembalian. Back mempertahankan draft sesuai guard; belum ada penjualan.
+kembalian. Untuk uang pas, editor pecahan kembalian tidak diperlukan.
+Jika audit kas mewajibkan sesi dan sesi hari ini belum ada, gunakan akses
+pembukaan sesi dari checkout. Back mempertahankan draft sesuai guard.
 
 **PAY-02.** Split memisahkan nominal eksternal yang telah benar-benar diterima,
 tunai aktual dan sisa piutang bila diizinkan. QRIS berupa gambar statis dan
@@ -287,11 +302,13 @@ Gunakan DISP-02 untuk contoh screenshot PIN/recovery, bukan kredensial nyata.
 ## 7. Gudang dan produk: INV-01–10
 
 **INV-01.** Kelola → Gudang. Tab Produk, Kategori, Supplier, Rak, Promo;
-toolbar Draft penerimaan, Opname, Kamera dan bahasa. Daftar produk memakai
-pencarian/filter/sort Gudang yang sudah ada: kategori/supplier/rak, stok/arsip
-sesuai opsi, cursor dan muat lagi. Filter Kasir KAS-02 tidak otomatis mengubah
-filter Gudang lokal ini. Ketuk master → daftar produk dengan scope master
-sendiri. Error/muat ulang tidak memuat seluruh tabel.
+toolbar Draft penerimaan, Opname, Kamera dan bahasa. Ketik untuk membuka saran
+yang diurutkan berdasarkan relevansi. Ketuk saran untuk membuka detail produk.
+Tekan **Enter** atau **Cari barang** untuk menerapkan pencarian ke daftar
+utama dengan urutan Gudang yang dipilih. Daftar memakai cursor dan **Muat
+lagi**. Filter stok/arsip, kategori, supplier, rak, ukuran dan harga membatasi
+hasil. Filter Gudang dikelola tersendiri. Ketuk master untuk membuka daftar
+dalam cakupan master tersebut.
 
 **INV-02. Master.** Tab kategori/supplier/rak → tambah/ubah nama, field tambahan
 yang ditampilkan untuk master terkait → Simpan. Nama wajib tervalidasi;
@@ -572,6 +589,10 @@ untuk aksesibilitas. Pagination grafik berbeda dari pagination detail.
 Rekonsiliasi/koreksi memakai dialog alasan/capability, bukan mengubah harga
 produk agar laporan lama berubah.
 
+Pemilih rentang menyorot seluruh periode. Pilih tanggal awal dan akhir
+dengan dua ketukan atau tahan lalu seret. Isian keyboard serta tombol
+**Terapkan** dan **Batal** tetap tersedia.
+
 **REP-02.** Laporan → Laporan operasional: potensi, selisih, invoice supplier,
 pembayaran, kredit, refund, penerimaan belum direkonsiliasi, retur tertunda.
 Pilih bagian → grouping produk/kategori/supplier/toko bila berlaku, master,
@@ -633,8 +654,14 @@ flowchart TD
   G --> H[Kunci sesi / batalkan otoritas LAN lama / buka ulang layanan]
 ```
 
-**BACK-01.** Pemilik → Pengaturan toko → Backup & Google Drive. Buat backup
-konsisten → status/arsip → verifikasi → ekspor nama berkas (ekstensi otomatis
+**BACK-01.** Pemilik → Pengaturan toko → Backup & Google Drive. Gunakan
+pemilih mode dan ringkasan cadangan lokal serta Drive. **Backup Aman**
+memakai kode pemulihan yang dapat digunakan di perangkat lain.
+**Backup Sederhana** memakai kunci Android Keystore dari pemasangan yang
+membuat arsip. Pilihan berlaku untuk arsip baru, termasuk ekspor dan Drive.
+Aksi tersedia di **Cadangan Lokal & Pemulihan**, **Google Drive**, dan
+**Kode Pemulihan Backup**. Arsip lokal dan Pemeliharaan ruang mulai terlipat.
+Buat backup konsisten → status/arsip → verifikasi → ekspor nama berkas (ekstensi otomatis
 `.kasirbackup`) → file picker Android. Backup memuat DB/logo/lampiran yang
 didukung, terenkripsi; bukan preferensi tampilan per perangkat. Kode pemulihan
 ditinjau/konfirmasi dan disimpan terpisah. Reveal/copy/print/lembar pemulihan
@@ -649,7 +676,8 @@ kuota/token ditolak atau upload terputus mempertahankan backup lokal/status
 yang dapat ditinjau. Koneksi Drive bukan izin menggabungkan toko atau menerima
 penjualan dari perangkat lain. Tidak ada sinkronisasi database aktif.
 
-**BACK-02.** Pilih backup lokal/Drive → input atau scan recovery sah → tinjau
+**BACK-02.** Pilih backup lokal/Drive → input atau scan recovery jika format
+arsip meminta kode → tinjau
 identitas toko/arsip → autentikasi pemilik baru-baru ini → konfirmasi penggantian
 seluruh data aktif. Format pemulihan arsip menerima frasa24kata dengan checksum dan legacyHEX64;
 QR recovery memiliki namespace sendiri. Kata/format salah ditolak, bukan
@@ -764,8 +792,10 @@ flowchart TD
   J --> G
 ```
 
-**LAN-01.** Pemilik → Pengaturan toko → Host LAN → pilih IPv4 privat jaringan
-Wi-Fi/LAN aktif → Aktifkan host. Hindari loopback/public pada operasi normal.
+**LAN-01.** Pemilik → Pengaturan toko → Host LAN. Gunakan IPv4 privat untuk
+host melalui router, atau bentuk grup dengan **Aktifkan host Wi-Fi Direct**.
+Untuk Wi-Fi Direct, klien memilih host, menyelesaikan persetujuan Android,
+lalu memasangkan workspace dengan undangan SkyBee bila diperlukan.
 Kasir tetap lokal di host; host satu-satunya DB berwenang. Foreground service
 dan CPU lease mendukung host Android saat layar terkunci; notifikasi/status
 menunjukkan service. Nonaktifkan menutup listener/lease, bukan menghapus
@@ -781,9 +811,12 @@ dapat membaca/menulis lagi. Buat undangan baru untuk pairing ulang.
 
 **LAN-03.** Kasir perangkat klien → ikon jaringan → Gudang LAN → Pindai undangan
 host, atau workspace tersimpan saat startup. Pairing berhasil menampilkan
-alamat/status/katalog stok bebas/harga resmi. Filter memakai KAS-02 yang sama
-sebelum pagination di host. Endpoint master hanya ID/nama terotorisasi; tidak
-memberi kontak/keuangan supplier. Host lama yang belum mendukung filter diberi
+alamat/status/katalog stok bebas/harga resmi. Pada host yang mendukung
+pencarian M5.8, ketik untuk melihat saran relevansi. Tekan **Cari barang**
+atau **Enter** untuk memuat daftar katalog berurutan nama. Saat saran
+sementara tertunda atau host lama dipakai, gunakan aksi **Cari barang**.
+Filter memakai KAS-02 yang sama sebelum pagination di host. Endpoint master
+memberi ID dan nama yang terotorisasi. Host lama yang belum mendukung filter diberi
 petunjuk update dan tidak diam-diam mengabaikan filter aktif. Muat ulang
 mempertahankan filter pada pairing yang sama; pairing/toko baru mengosongkan
 filter lama. Klien tidak menampilkan uang/laporan/data pemilik host.
@@ -797,9 +830,9 @@ Sukses Terkonfirmasi + referensi; draft kosong, stok terbaru dibaca lagi.
 Tidak ada supplier, tagihan/pembayaran atau lampiran foto pada alur LAN versi
 ini. Kasir lokal host boleh menjual di sela penerimaan; data stale wajib review.
 
-**LAN-05.** WAN boleh terputus selama kedua HP tetap satu LAN/Wi-Fi dan host
-berjalan. Host tak terjangkau → Coba lagi/Muat ulang; jangan membuat draft
-duplikat. Jika hasil submit tidak pasti, **Periksa status atau kirim ulang**
+**LAN-05.** WAN boleh terputus selama jalur LAN router atau Wi-Fi Direct
+berfungsi dan host berjalan. Saat host tak terjangkau, gunakan **Coba lagi**
+atau **Muat ulang**. Jika hasil submit tidak pasti, **Periksa status atau kirim ulang**
 menggunakan operasi yang sama, sehingga response loss tidak menerima dua kali.
 Produk berubah → pesan muat ulang, draft dipertahankan, buka baris → review
 data terbaru → simpan → konfirmasi. Host restart tidak otomatis mencabut pairing
@@ -975,8 +1008,8 @@ Android, tetap melewati gate. Tidak ada remote Kasir pada klien Gudang.
 
 ## 19. Checklist screenshot pengguna
 
-Gunakan build `.skybee` +18 yang identitasnya telah diverifikasi di laporan
-akhir. Isi data sintetis bernama DEMO, tanpa nomor telepon pribadi/QR rekening
+Gunakan build `.skybee` 0.5.8+23 yang identitasnya telah diverifikasi pada
+laporan M5.8. Isi data sintetis bernama DEMO, tanpa nomor telepon pribadi/QR rekening
 nyata/foto nota nyata. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
 dipilih, catat referensinya dan hindari mengulang konfirmasi untuk foto.
@@ -990,8 +1023,8 @@ untuk verifikasi teknis, bila ada, bukan otomatis paket screenshot desain.
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
-| SETUP-01–07 | Wizard asli hanya di fixture/toko baru terotorisasi; tiap langkah, ringkasan, error input; security pakai DISP-02 |
-| KAS-01 | Produk DEMO stok cukup, belum cari, hasil beberapa halaman, loading/empty/error, total/keranjang terisi |
+| SETUP-01–07 | Enam halaman wizard di fixture/toko baru terotorisasi, ringkasan, error input, dan tur Pemilik. Keamanan memakai DISP-02. |
+| KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
 | PAY-01–02 | Tunai/kembalian, split+piutang, QRIS DEMO+konfirmasi manual, sesi kas belum siap, validasi nominal; atas/tengah/bawah |
@@ -999,7 +1032,7 @@ untuk verifikasi teknis, bila ada, bukan otomatis paket screenshot desain.
 | RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund nominal/sumber/pecahan, konflik/review |
 | SEC-01/04 | Pemilik vs Gudang, Kelola terkunci, kebijakan sesi/biometrik unavailable; jangan isi PIN untuk foto |
 | SEC-02/03/05 | Gunakan DISP-02 untuk PIN/recovery/QR; route nyata sensitif dideskripsikan tertulis, tidak ditangkap rahasianya |
-| INV-01–03 | Lima tab, filter/sort/arsip, master picker, form produk lengkap/error, supplier ganda, ukuran/kemasan/grosir, bagian atas/tengah/bawah |
+| INV-01–03 | Lima tab, saran relevansi, daftar setelah Enter, filter/sort/arsip, master picker, form produk dan error, supplier ganda, ukuran/kemasan/grosir |
 | INV-04–08 | Detail stok bebas/reservasi/batch tanpa expiry, tracking/nilai unknown, histori/tren, promo daftar/form, archive blocked |
 | INV-09–10 | Draft opname, belum dihitung vs nol, selisih/review/post, arsip/purge preview/dependency; batal sebelum destructive commit |
 | REC-01–05 | Draft kosong/berisi, editor biaya invalid/gratis/pcs/kemasan, data berubah/review, konfirmasi+hasil, foto DEMO+viewer, tagihan awal/pecahan |
@@ -1014,7 +1047,7 @@ untuk verifikasi teknis, bila ada, bukan otomatis paket screenshot desain.
 | BACK-01–03 | Status backup lokal/Drive offline, nama ekspor, retensi preview/keep; kode kosong saja, jangan recovery/token/akun pribadi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | DISP-01–02 | Empat tema, jadwal lintas tengah malam/error waktu sama, tiga font/preview, toggle screenshot, galeri DEMO |
-| LAN-01–05 | Host status/revoke feedback tanpa QR nyata, paired catalog/filter, draft/status pending/retry/stale/confirmed; address DEMO/lokal bukan token |
+| LAN-01–05 | Status host dan feedback cabut akses tanpa QR nyata, saran atau aksi Cari, katalog/filternya, draft, dan status pending/retry/stale/confirmed |
 
 Ambil tambahan **Kasir, checkout, filter, tabel/form Gudang, PIN DEMO, laporan,
 pengaturan** dalam Bahasa Indonesia dan Inggris pada font Besar + pembesaran

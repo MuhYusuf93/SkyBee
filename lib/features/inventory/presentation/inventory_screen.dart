@@ -23,6 +23,9 @@ import 'stocktake_screen.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
+import '../../catalog/presentation/live_product_overlay.dart';
+import '../../catalog/presentation/product_selection_dialog.dart';
+import '../../catalog/domain/product_selection_filter.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -228,6 +231,11 @@ class _Products extends StatefulWidget {
 }
 
 class _ProductsState extends State<_Products> with WidgetsBindingObserver {
+  final _searchFocus = FocusNode();
+  late final _searchInput = TextEditingController(
+    text: context.read<InventoryProvider>().paging.filter.rawQuery,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -237,6 +245,8 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _searchFocus.dispose();
+    _searchInput.dispose();
     super.dispose();
   }
 
@@ -245,6 +255,43 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && mounted) {
       context.read<InventoryProvider>().refresh();
     }
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    if (mounted) {
+      context
+          .read<InventoryProvider>()
+          .suggestionSchedule
+          .performance
+          .pressure();
+    }
+  }
+
+  Future<void> _openProduct(InventoryProduct product) async {
+    _searchFocus.unfocus();
+    final state = context.read<InventoryProvider>();
+    state.dismissSearch();
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ProductDetailScreen(id: product.id),
+      ),
+    );
+    if (mounted) await state.refresh();
+  }
+
+  Future<void> _selection(InventoryProvider state) async {
+    _searchFocus.unfocus();
+    state.dismissSearch();
+    final currency = await state.service.warehouseCurrency();
+    if (!mounted) return;
+    final chosen = await showProductSelectionDialog(
+      context,
+      current: state.paging.filter.selection,
+      currency: currency,
+    );
+    if (mounted && chosen != null) await state.select(chosen);
   }
 
   @override
@@ -349,14 +396,83 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ManagedTextField(
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'searchProductNamePrefix'),
-                        prefixIcon: const Icon(Icons.search),
+                    LiveProductOverlay(
+                      focus: _searchFocus,
+                      session: state.liveQuery,
+                      active: state.liveQuery.trim().isNotEmpty,
+                      loading: state.suggestionsLoading,
+                      panel:
+                          state.suggestions.isEmpty ||
+                              state.suggestionError != null
+                          ? ListTile(
+                              title: Text(
+                                tr(
+                                  context,
+                                  state.suggestionError ?? 'selectionNoResults',
+                                ),
+                              ),
+                            )
+                          : ListView(
+                              primary: false,
+                              shrinkWrap: true,
+                              children: [
+                                for (final product in state.suggestions)
+                                  ListTile(
+                                    title: highlightedProductName(
+                                      context,
+                                      product.name,
+                                      state.liveQuery,
+                                    ),
+                                    subtitle:
+                                        product.row['search_relevance'] == 8
+                                        ? Text(tr(context, 'm58SimilarWords'))
+                                        : null,
+                                    onTap: () => _openProduct(product),
+                                  ),
+                              ],
+                            ),
+                      anchor: ManagedTextField(
+                        controller: _searchInput,
+                        focusNode: _searchFocus,
+                        textInputAction: TextInputAction.search,
+                        retainFocusOnSubmit: true,
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'm58SearchProducts'),
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: IconButton(
+                            tooltip: tr(context, 'm58SearchProducts'),
+                            icon: const Icon(Icons.arrow_forward),
+                            onPressed: () {
+                              _searchFocus.unfocus();
+                              state.submitSearch(_searchInput.text);
+                            },
+                          ),
+                        ),
+                        onChanged: state.search,
+                        onSubmitted: (value) {
+                          _searchFocus.unfocus();
+                          state.submitSearch(value);
+                        },
                       ),
-                      onChanged: state.search,
                     ),
                     const SizedBox(height: 10),
+                    if (state.service.database.schemaVersion >= 56)
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.filter_alt_outlined),
+                            label: Text(tr(context, 'selectionTitle')),
+                            onPressed: () => _selection(state),
+                          ),
+                          if (scope.selection.active)
+                            InputChip(
+                              label: Text(tr(context, 'selectionActive')),
+                              onDeleted: () =>
+                                  state.select(ProductSelectionFilter.none),
+                            ),
+                        ],
+                      ),
                     LayoutBuilder(
                       builder: (context, constraints) {
                         if (constraints.maxWidth < 308 ||
@@ -387,7 +503,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                       onChanged: (value) {
                         if (value == null) return;
                         FocusManager.instance.primaryFocus?.unfocus();
-                        state.filter(paging.filter.namePrefix, value);
+                        state.filter(paging.filter.rawQuery, value);
                       },
                     ),
                     if (scope.isDeleted && !paging.isLoading)
@@ -462,9 +578,11 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
             ),
             if (paging.isLoading)
               SliverToBoxAdapter(
-                child: LinearProgressIndicator(
-                  semanticsLabel: tr(context, 'loading'),
-                ),
+                child: paging.items.isEmpty
+                    ? const ProductSearchSkeleton()
+                    : LinearProgressIndicator(
+                        semanticsLabel: tr(context, 'loading'),
+                      ),
               ),
             if (paging.error != null)
               SliverToBoxAdapter(child: Text(message(context, paging.error!))),
@@ -515,15 +633,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                           (warnings.isEmpty ? '' : '\n${warnings.join(' · ')}'),
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => ProductDetailScreen(id: product.id),
-                        ),
-                      );
-                      await state.refresh();
-                    },
+                    onTap: () => _openProduct(product),
                   ),
                 );
               }, childCount: paging.items.length + (paging.hasMore ? 1 : 0)),
@@ -534,7 +644,14 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.all(16),
-                  child: Text(tr(context, 'noProductsYet')),
+                  child: Text(
+                    tr(
+                      context,
+                      scope.rawQuery.isEmpty && !scope.selection.active
+                          ? 'noProductsYet'
+                          : 'selectionNoResults',
+                    ),
+                  ),
                 ),
               ),
           ],
