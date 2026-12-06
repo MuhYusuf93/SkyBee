@@ -42,8 +42,11 @@ Runner melaporkan 75 lulus, satu dilewati dan delapan gagal sebelum dihentikan.
 Delapan kegagalan yang sama direproduksi pada checkout `7f1b0e3`.
 
 Kandidat APK operasional 0.5.8+23 untuk ARM32 dan ARM64 lulus pemeriksaan
-identitas paket, tanda tangan dan alignment. Flutter Web berhasil dibangun
-dan membuka tampilan Flutter pada Chrome melalui server loopback.
+identitas paket, tanda tangan dan alignment. Flutter Web 0.5.8+23 menggantikan
+0.5.6+18 di `build/web` dan disajikan di `http://127.0.0.1:8765/`. Chrome
+membuka kembali data demo yang tersimpan setelah pembaruan dan berhasil
+menambahkan barang ke keranjang melalui saran salah ketik. Arsip dan cara
+menjalankan build tercatat pada [panduan Web](M56_WEB.md).
 
 Rancangan, benchmark, batas pengujian, dan panduan manual tersedia di
 [laporan M5.8](M58_SEARCH.md).

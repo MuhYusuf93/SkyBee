@@ -6,6 +6,11 @@ pada Poco F6. Bukti pemasangan, pencarian dan batas verifikasi tercatat pada
 [laporan M5.8](M58_SEARCH.md). Bukti perubahan penyiapan, checkout dan backup
 tersedia pada [laporan M5.7](M57_HANDOFF.md).
 
+Edisi Web lokal juga memakai **0.5.8+23**. Buka `http://127.0.0.1:8765/`
+dengan profil browser yang sama untuk melanjutkan ruang uji yang tersimpan.
+Tambahkan `?demo=github` ke alamat untuk membuka ruang demo GitHub.
+Langkah penyiapan dan pengunduhan fixture tersedia pada [panduan Web](M56_WEB.md).
+
 ## 1. Cara membaca, istilah dan batas bukti
 
 ID seperti `KAS-01` tetap dipakai walaupun desain layar berubah. Satu ID dapat

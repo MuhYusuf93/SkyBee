@@ -2,6 +2,10 @@
 
 Edisi Flutter Web menyediakan ruang uji mandiri berbahasa Indonesia dan Inggris. Tema, komponen, peran, layar Kasir, Gudang, dan Laporan menggunakan implementasi UI/UX M5.6 yang sama. Referensi visual adalah PDF revisi 3 dan prototipe HTML SkyBee. Ruang uji ditandai pada bagian atas layar dan menyimpan data dummy per asal situs dan profil browser.
 
+Build lokal diperbarui ke **M5.8 (0.5.8+23)** pada 6 Desember 2026. Build ini
+menyertakan pencarian adaptif di Kasir dan Gudang lokal. Gunakan alamat dan
+profil browser yang sama untuk membuka kembali data uji yang tersimpan.
+
 ## Jalankan secara lokal
 
 Dari akar repositori dengan Flutter 3.44.7/Dart 3.12.2:
@@ -12,7 +16,7 @@ flutter build web --no-web-resources-cdn --no-wasm-dry-run
 dart tools/serve_web.dart
 ```
 
-Buka `http://127.0.0.1:8765/` di Chrome atau Edge. Server uji mendengarkan loopback. Base path build adalah `/`. Aset SQLite WASM, worker, CanvasKit, dan font disajikan lokal. Jika versi adapter atau aset generator diubah, regenerasikan kedua aset SQLite dengan `dart run sqflite_common_ffi_web:setup --force` dan uji ulang. Hasil build ada di `build/web` dan arsip pengiriman ada di `build/m56-web/skybee-kasir-web.zip`. Ekstrak isi arsip ke `build/web` untuk menggunakan perintah server yang sama.
+Buka `http://127.0.0.1:8765/` di Chrome atau Edge. Server uji mendengarkan loopback. Base path build adalah `/`. Aset SQLite WASM, worker, CanvasKit, dan font disajikan lokal. Jika versi adapter atau aset generator diubah, regenerasikan kedua aset SQLite dengan `dart run sqflite_common_ffi_web:setup --force` dan uji ulang. Hasil build ada di `build/web` dan arsip M5.8 ada di `build/m58/skybee-kasir-web-0.5.8+23.zip`. Ekstrak isi arsip ke `build/web` untuk menggunakan perintah server yang sama.
 
 Untuk Chrome Android fisik, gunakan serial yang dikonfirmasi:
 
