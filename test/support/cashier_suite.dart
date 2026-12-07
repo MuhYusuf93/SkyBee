@@ -243,8 +243,13 @@ void cashierSuite(
       expect(reopened.input.customer.phone, '081234567890');
       final corrected = await cart.quantity(reopened.id, productId, 2);
       expect(corrected.input.mode, PaymentMode.partial);
-      expect(corrected.input.paid!.amountMinor, 10000);
+      expect(
+        corrected.input.paid,
+        isNull,
+        reason: 'A changed basket requires reviewing the amount paid again',
+      );
       expect(corrected.input.customer.name, 'Alex');
+      expect(corrected.input.customer.phone, '081234567890');
       expect(reopened.lines.single.product.saleable, 20);
       expect(await count('sale_transactions'), 0);
     },

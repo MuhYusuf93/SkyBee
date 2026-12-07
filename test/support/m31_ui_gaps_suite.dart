@@ -17,6 +17,8 @@ import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
+import 'widget_database_fixture.dart';
+
 /// Shared real UI/SQL checks for previously unverified warnings/corrections.
 /// Uses only disposable fixtures. Input events are synthetic, not OEM evidence.
 void m31UiGapsSuite(
@@ -89,20 +91,37 @@ void m31UiGapsSuite(
     });
     localeReady = true;
   });
-  tearDown(() async {
-    // Failed setUp must not dispose a provider retained from the previous test.
-    if (sessionReady) session.dispose();
-    if (localeReady) locale.dispose();
-    await db.read((database) async {
-      expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-      expect(
-        (await database.rawQuery('PRAGMA quick_check')).single.values.single,
-        'ok',
-      );
+  void fixtureWidgetTest(String description, WidgetTesterCallback body) {
+    testWidgets(description, (tester) async {
+      try {
+        await body(tester);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        if (sessionReady) session.dispose();
+        if (localeReady) locale.dispose();
+        await drainWidgetDatabase(tester, () async {
+          try {
+            await db.read((database) async {
+              expect(
+                await database.rawQuery('PRAGMA foreign_key_check'),
+                isEmpty,
+              );
+              expect(
+                (await database.rawQuery(
+                  'PRAGMA quick_check',
+                )).single.values.single,
+                'ok',
+              );
+            });
+          } finally {
+            await db.close();
+            await factory.deleteDatabase(databasePath);
+          }
+        });
+      }
     });
-    await db.close();
-    await factory.deleteDatabase(databasePath);
-  });
+  }
+
   Widget app(Widget child) => MultiProvider(
     providers: [
       Provider<AppServices>.value(value: services),
@@ -130,8 +149,21 @@ void m31UiGapsSuite(
         timeout.elapsed < const Duration(seconds: 30)) {
       await drain(tester);
     }
-    expect(target, findsWidgets);
-    await tester.pumpAndSettle();
+    expect(
+      target,
+      findsWidgets,
+      reason: find
+          .byType(Text)
+          .evaluate()
+          .map((element) {
+            final widget = element.widget as Text;
+            return widget.data ?? widget.textSpan?.toPlainText() ?? '';
+          })
+          .where((text) => text.isNotEmpty)
+          .take(22)
+          .join(' | '),
+    );
+    await drain(tester);
   }
 
   Future<void> show(WidgetTester tester, Finder target) async {
@@ -155,24 +187,27 @@ void m31UiGapsSuite(
     await drain(tester);
   }
 
-  Finder field(String label) => find.byWidgetPredicate(
-    (widget) =>
-        widget is TextField &&
-        (widget.decoration?.labelText == label ||
-            (widget.decoration?.labelText?.startsWith('$label (') ?? false)),
-  );
+  Finder field(String label) => find.byWidgetPredicate((widget) {
+    if (widget is! TextField) return false;
+    final decoration = widget.decoration;
+    final custom = decoration?.label;
+    final text = decoration?.labelText ?? (custom is Text ? custom.data : null);
+    return text == label || (text?.startsWith('$label (') ?? false);
+  });
   Future<int?> wholesale(WidgetTester tester) async => (await tester.runAsync(
     () => services.inventory.detail(productId),
   ))!.wholesaleMinor;
   for (final above in [true, false]) {
-    testWidgets(
+    fixtureWidgetTest(
       above
-          ? 'wholesale above retail warning cancel/confirm preserves chosen price'
+          ? 'wholesale above retail is rejected before an explicit corrected price is saved'
           : 'wholesale below exact inventory cost warning cancel/confirm preserves chosen price',
       (tester) async {
         final current = (await tester.runAsync(
           () => services.inventory.detail(productId),
         ))!;
+        expect(current.quantity, 10);
+        expect(current.valueMicros, 90000 * CostAmount.scale);
         await tester.pumpWidget(
           app(
             Scaffold(
@@ -199,19 +234,55 @@ void m31UiGapsSuite(
           amount.toString(),
         );
         await tester.pump();
-        await tap(tester, find.text('Save product'));
+        final save = find.widgetWithText(FilledButton, 'Save product');
+        Future<void> submit() async {
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          await show(tester, save);
+          final ready = Stopwatch()..start();
+          while (tester.widget<FilledButton>(save).onPressed == null &&
+              ready.elapsed < const Duration(seconds: 15)) {
+            await drain(tester);
+          }
+          final action = tester.widget<FilledButton>(save).onPressed;
+          expect(
+            action,
+            isNotNull,
+            reason: 'Product form finished loading policy',
+          );
+          action!();
+          await drain(tester);
+        }
+
+        await submit();
+        if (above) {
+          await waitFor(
+            tester,
+            find.text(
+              'Wholesale price must be lower than the retail selling price.',
+            ),
+          );
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(await wholesale(tester), 6500);
+          await show(tester, field('Wholesale price per pcs'));
+          await tester.enterText(field('Wholesale price per pcs'), '11000');
+          await submit();
+          await waitFor(tester, find.text('Open tested form'));
+          expect(await wholesale(tester), 11000);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          return;
+        }
         await waitFor(tester, find.text('Check wholesale price'));
         expect(
           find.text(
-            above
-                ? 'Wholesale price exceeds retail. Continue only if this is intentional.'
-                : 'Wholesale price is below average cost. A sale may make a loss.',
+            'Wholesale price is below average cost. A sale may make a loss.',
           ),
           findsOneWidget,
         );
         await tap(tester, find.text('Cancel'));
         expect(await wholesale(tester), 6500);
-        await tap(tester, find.text('Save product'));
+        await submit();
         await waitFor(tester, find.text('Check wholesale price'));
         await tap(tester, find.text('Continue'));
         await waitFor(tester, find.text('Open tested form'));
@@ -222,7 +293,7 @@ void m31UiGapsSuite(
     );
   }
   for (final removed in [true, false]) {
-    testWidgets(
+    fixtureWidgetTest(
       removed
           ? 'removed wholesale draft blocks Pay until explicit retail correction'
           : 'changed wholesale draft cancel/accept preserves mode and does not create a sale',
@@ -236,26 +307,24 @@ void m31UiGapsSuite(
             PricingMode.wholesale,
           );
         });
-        await tester.runAsync(
-          () => tester.pumpWidget(app(const CashierScreen())),
-        );
-        await waitFor(tester, find.byType(CheckboxListTile));
-        final cart = tester
-            .element(find.byType(CheckboxListTile))
-            .read<CartProvider>();
+        await tester.pumpWidget(app(const CashierScreen()));
+        final wholesaleChip = find.widgetWithText(FilterChip, 'Wholesale');
+        await waitFor(tester, wholesaleChip);
+        final cart = tester.element(wholesaleChip).read<CartProvider>();
+        expect(tester.widget<FilterChip>(wholesaleChip).selected, isTrue);
         expect(cart.snapshot!.total.amountMinor, 6500);
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           await services.inventory.edit(
             productId,
             input(removed ? null : 7000),
             (await services.inventory.detail(productId)).revision,
           );
-          await cart.refresh();
+          expect(await cart.refresh(), isTrue);
         });
         await tester.pumpAndSettle();
         expect(cart.snapshot!.total.amountMinor, 6500);
         if (removed) {
-          expect(find.byType(CheckboxListTile), findsNothing);
+          expect(wholesaleChip, findsNothing);
           expect(
             find.text(
               'Wholesale price is no longer available. Choose retail or remove this line before paying.',
@@ -270,9 +339,11 @@ void m31UiGapsSuite(
             PricingMode.wholesale,
           );
           await tap(tester, find.text('Use retail price'));
-          while (cart.busy) {
+          final retail = Stopwatch()..start();
+          while (cart.busy && retail.elapsed < const Duration(seconds: 15)) {
             await drain(tester);
           }
+          expect(cart.busy, isFalse);
           expect(cart.snapshot!.total.amountMinor, 12000);
           expect(cart.snapshot!.lines.single.pricingMode, PricingMode.retail);
         } else {

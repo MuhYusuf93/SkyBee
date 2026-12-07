@@ -76,16 +76,15 @@ void main() {
         Future<void> drive(Future<void> Function() action) async {
           var completed = false;
           Object? failure;
-          await tester.runAsync(() async {
-            action().then(
-              (_) => completed = true,
-              onError: (Object e) {
-                failure = e;
-                completed = true;
-              },
-            );
-          });
-          for (var n = 0; n < 200 && !completed; n++) {
+          action().then<void>(
+            (_) => completed = true,
+            onError: (Object e) {
+              failure = e;
+              completed = true;
+            },
+          );
+          final elapsed = Stopwatch()..start();
+          while (!completed && elapsed.elapsed < const Duration(seconds: 30)) {
             await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 20)),
             );
@@ -210,7 +209,12 @@ void main() {
           expect(find.byType(ManagementScreen), findsOneWidget);
           navigator.pop();
           await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pumpAndSettle();
+          expect(
+            find.byType(ManagementScreen, skipOffstage: false),
+            findsNothing,
+          );
+          expect(app.management.isUnlocked, false);
           expect(
             identical(
               tester.element(input).read<ProductSearchProvider>(),
@@ -223,9 +227,13 @@ void main() {
           // Returning from Kelola intentionally locks its session. Re-enter
           // through the real provider before the protected-layout checks.
           await drive(() async {
+            final session = tester
+                .element(input)
+                .read<ManagementSessionProvider>();
             expect(
-              await context.read<ManagementSessionProvider>().unlock('8041'),
+              await session.unlock('8041'),
               isTrue,
+              reason: session.error ?? 'Management session is not visible',
             );
           });
           late List<Map<String, Object?>> saleRows;

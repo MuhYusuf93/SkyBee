@@ -47,8 +47,10 @@ void main() {
   late ManagementSessionProvider session;
   var ticks = 1000;
   var ready = false;
+  var closedInWidget = false;
   setUp(() async {
     ready = false;
+    closedInWidget = false;
     ticks = 1000;
     directory = await Directory.systemTemp.createTemp('kasir_m51_security_ui_');
     db = DatabaseCoordinator(
@@ -80,7 +82,7 @@ void main() {
   });
   tearDown(() async {
     if (ready) session.dispose();
-    await db.close();
+    if (!closedInWidget) await db.close();
     if (!p.isWithin(Directory.systemTemp.path, directory.path) ||
         !p.basename(directory.path).startsWith('kasir_m51_security_ui_')) {
       throw StateError('Unsafe cleanup');
@@ -207,42 +209,80 @@ void main() {
             ),
           ),
         );
-        await tester.runAsync(() => tester.tap(find.text('OPEN')));
-        await tester.pumpAndSettle();
-        for (var i = 0; i < 100 && bio.calls == 0; i++) {
+        await tester.tap(find.text('OPEN'));
+        final pinAlternative = find.text('Use app PIN');
+        final promptDeadline = Stopwatch()..start();
+        while ((bio.calls == 0 || pinAlternative.evaluate().isEmpty) &&
+            promptDeadline.elapsed < const Duration(seconds: 20)) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
           );
-          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 16));
         }
         await tester.pumpAndSettle();
         expect(bio.calls, 1);
         expect(session.unlocked, false);
-        expect(find.text('Use app PIN'), findsOneWidget);
-        await tester.tap(find.text('Use app PIN'));
+        expect(pinAlternative, findsOneWidget);
+        await tester.tap(pinAlternative);
         await tester.pump();
-        final field = find.byWidgetPredicate(
-          (w) => w is TextField && w.decoration?.labelText == 'PIN',
+        final field = find.descendant(
+          of: find.byType(PinScreen),
+          matching: find.byType(TextField),
         );
-        // Typing now starts the real async KDF automatically. Start that IO
-        // outside FakeAsync rather than only wrapping the old manual button.
-        await tester.runAsync(() => tester.enterText(field, '0001'));
-        await tester.runAsync(
-          () =>
-              tester.tap(find.widgetWithText(FilledButton, 'Open management')),
-        );
-        for (var i = 0; i < 500 && !session.unlocked; i++) {
+        expect(field, findsOneWidget);
+        // The fourth digit starts the real KDF. Pump both IO and route frames
+        // while the actual automatic submission completes.
+        await tester.enterText(field, '0001');
+        final unlockDeadline = Stopwatch()..start();
+        while (!session.unlocked &&
+            unlockDeadline.elapsed < const Duration(seconds: 30)) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
           );
-          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 16));
         }
         expect(session.unlocked, true);
-        await tester.pumpAndSettle();
+        final exitDeadline = Stopwatch()..start();
+        while (find
+                .byType(PinScreen, skipOffstage: false)
+                .evaluate()
+                .isNotEmpty &&
+            exitDeadline.elapsed < const Duration(seconds: 10)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(find.byType(PinScreen, skipOffstage: false), findsNothing);
         expect(bio.calls, 1);
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox());
+        Object? closeError;
+        var done = false;
+        db.close().then<void>(
+          (_) {
+            closedInWidget = true;
+            done = true;
+          },
+          onError: (Object error, StackTrace _) {
+            closeError = error;
+            done = true;
+          },
+        );
+        final closeDeadline = Stopwatch()..start();
+        while (!done && closeDeadline.elapsed < const Duration(seconds: 12)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(
+          done,
+          isTrue,
+          reason: 'Close security fixture before ending widget clock',
+        );
+        if (closeError != null) throw closeError!;
       }
     },
     timeout: const Timeout(Duration(minutes: 2)),

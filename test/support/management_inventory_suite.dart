@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -11,8 +12,13 @@ import 'package:kasir_app/features/management/application/pin_hasher.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/inventory/domain/stock_rules.dart';
+import 'package:kasir_app/features/inventory/domain/stock_input.dart';
+import 'package:kasir_app/features/inventory/domain/warehouse_filter.dart';
 import 'package:kasir_app/features/inventory/domain/change_record.dart';
+import 'package:kasir_app/features/reports/domain/operational_report.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'database_contract_suite.dart';
@@ -207,6 +213,358 @@ void managementInventorySuite(
   );
 
   test(
+    'M581 generated options stay drafts and identify sizes canonically',
+    () async {
+      final options = groupCandidateMatrix(
+        defaults: GroupedProductInput(
+          ProductInput(
+            name: 'Deterjen',
+            sellingPrice: Rupiah(12000),
+            sku: 'template',
+            barcode: '000123',
+          ),
+          initialQuantity: 42,
+          unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+        ),
+        variants: [
+          ...List.generate(8, (index) => 'Varian $index'),
+          ' VARIAN 0 ',
+        ],
+        sizes: [
+          for (var size = 1; size <= 5; size++)
+            ProductAttributes(sizeMilli: size * 100000, unit: 'g'),
+          ProductAttributes(sizeMilli: 100, unit: 'kg'),
+        ],
+        capacity: 50,
+      );
+      expect(options, hasLength(40));
+      expect(
+        options.every(
+          (row) =>
+              row.product.sku == null &&
+              row.product.barcode == null &&
+              row.initialQuantity == null &&
+              row.unitCost == null,
+        ),
+        isTrue,
+      );
+      expect(await db.read((sql) => sql.query('products')), isEmpty);
+      await unlock();
+      await SettingsService(
+        db,
+        access,
+      ).saveFeaturePolicy(const StoreFeaturePolicy(productGroups: true));
+      await inventory.createProductGroup(
+        draftId: const IdGenerator().next(),
+        name: 'Deterjen',
+        products: [options[0], options[23]],
+      );
+      expect(await db.read((sql) => sql.query('products')), hasLength(2));
+    },
+  );
+
+  test(
+    'M581 bulk price approval is atomic and checkout snapshots the SKU caption',
+    () async {
+      await unlock();
+      await SettingsService(
+        db,
+        access,
+      ).saveFeaturePolicy(const StoreFeaturePolicy(productGroups: true));
+      final category = await inventory.saveMaster(
+        MasterKind.category,
+        'Fixture cleaning products',
+      );
+      final candidate = await inventory.create(
+        input(name: 'Deterjen Melati', barcode: '000444'),
+      );
+      final group = await inventory.createProductGroup(
+        draftId: const IdGenerator().next(),
+        name: 'Deterjen',
+        products: [
+          GroupedProductInput(
+            ProductInput(
+              name: 'Lavender 0.8 kg',
+              barcode: '000333',
+              sellingPrice: Rupiah(12000),
+              categoryId: category,
+              attributes: ProductAttributes(sizeMilli: 800000, unit: 'g'),
+            ),
+            choice: const ProductGroupChoice(variant: 'Lavender'),
+            initialQuantity: 2,
+            unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+          ),
+        ],
+      );
+      final suggestions = await inventory.suggestGroupMembers(group);
+      expect(suggestions.map((item) => item.id), contains(candidate));
+      expect(
+        (await inventory.detail(candidate)).row['product_group_id'],
+        isNull,
+      );
+      final warehouse = await inventory.lookupCode('000333');
+      expect(warehouse!.displayName, 'Deterjen · Lavender 0.8 kg');
+      final app = AppServices(db, clock: clock);
+      final exact = await app.search.scan('000333');
+      expect(exact.id, warehouse.id);
+      expect(exact.displayName, warehouse.displayName);
+      final draft = await app.cart.open();
+      final basket = await app.cart.add(draft.id, warehouse.id);
+      final receipt = await app.checkout.submit(
+        basket.id,
+        basket.revision,
+        const CheckoutInput(),
+      );
+      expect(
+        receipt.items.single['product_name_snapshot'],
+        warehouse.displayName,
+      );
+      await inventory.assignProductGroup(
+        candidate,
+        expectedProductRevision: (await inventory.detail(candidate)).revision,
+        expectedGroupRevision: 1,
+        groupId: group,
+        choice: const ProductGroupChoice(variant: 'Melati'),
+      );
+      final preview = await inventory.previewGroupPrices(group, {
+        warehouse.id,
+        candidate,
+      }, retail: Rupiah(15000));
+      final rejected = preview.lines.last.product;
+      await db.transaction((dbTxn) async {
+        await dbTxn.execute('''
+          CREATE TRIGGER fixture_bulk_price_failure
+          BEFORE UPDATE OF selling_price_rupiah ON products
+          WHEN NEW.id='${rejected.value}'
+          BEGIN SELECT RAISE(ABORT, 'fixture second write failure'); END
+        ''');
+      });
+      try {
+        await expectLater(
+          inventory.applyGroupPrices(preview),
+          throwsA(isA<DatabaseException>()),
+        );
+        for (final line in preview.lines) {
+          final product = await inventory.detail(line.product);
+          expect(product.priceMinor, line.oldRetail.amountMinor);
+          expect(product.revision, line.revision);
+          expect(
+            (await inventory.history(
+              line.product,
+              ChangeKind.price,
+              null,
+            )).items.where((entry) => entry.row['after_price_minor'] == 15000),
+            isEmpty,
+          );
+        }
+      } finally {
+        await db.transaction(
+          (dbTxn) => dbTxn.execute('DROP TRIGGER fixture_bulk_price_failure'),
+        );
+      }
+      await inventory.editProductGroup(
+        group,
+        expectedRevision: 1,
+        name: 'Deterjen Harian',
+        archived: false,
+      );
+      await expectLater(
+        inventory.applyGroupPrices(preview),
+        throwsA(isA<AppError>()),
+      );
+      expect((await inventory.detail(warehouse.id)).priceMinor, 12000);
+      expect((await inventory.detail(candidate)).priceMinor, 12000);
+      final fresh = await inventory.previewGroupPrices(group, {
+        warehouse.id,
+      }, retail: Rupiah(15000));
+      await inventory.applyGroupPrices(fresh);
+      final updated = await inventory.detail(warehouse.id);
+      expect(updated.priceMinor, 15000);
+      expect(updated.quantity, 1);
+      expect(updated.valueMicros, CostAmount.fromRupiah(Rupiah(5000)).micros);
+      expect((await inventory.detail(candidate)).priceMinor, 12000);
+      expect(
+        (await app.checkout.receipt(
+          receipt.id,
+        )).items.single['product_name_snapshot'],
+        'Deterjen · Lavender 0.8 kg',
+      );
+      await inventory.editProductGroup(
+        group,
+        expectedRevision: 2,
+        name: 'Deterjen Harian',
+        archived: true,
+      );
+      expect(
+        (await inventory.browseProductGroups(
+          archivedOnly: true,
+        )).items.single.id,
+        group,
+      );
+      expect(
+        (await inventory.browseProductGroups()).items.map((entry) => entry.id),
+        containsAll(<EntityId>[warehouse.id, candidate]),
+      );
+      expect((await app.search.scan('000333')).saleable, 1);
+      expect(
+        (await inventory.browseProductGroups(groupId: group)).items,
+        hasLength(2),
+      );
+      await inventory.editProductGroup(
+        group,
+        expectedRevision: 3,
+        name: 'Deterjen Harian',
+        archived: false,
+      );
+      expect(
+        (await inventory.browseProductGroups(archivedOnly: true)).items,
+        isEmpty,
+      );
+      expect((await inventory.browseProductGroups()).items.single.skuCount, 2);
+
+      const renamed = 'Deterjen Harian · Lavender 0.8 kg';
+      var incoming = await inventory.createReceiptDraft();
+      incoming = await inventory.scanReceiptDraft(
+        incoming.id,
+        incoming.revision,
+        '000333',
+      );
+      expect(incoming.lines.single.productId, warehouse.id);
+      expect(incoming.lines.single.name, renamed);
+      incoming = await inventory.updateReceiptDraftLine(
+        incoming.id,
+        incoming.revision,
+        incoming.lines.single.id,
+        input: StockInput(1),
+        cost: CostAmount.fromRupiah(Rupiah(7000)),
+      );
+      final receivingId = await inventory.confirmReceiptDraft(
+        incoming.id,
+        incoming.revision,
+      );
+      final posted = await inventory.receiptDraft(incoming.id);
+      expect(posted.receiptId, receivingId);
+      expect(posted.lines.single.name, renamed);
+
+      var stocktake = await inventory.createStocktake();
+      stocktake = await inventory.includeStocktakeProduct(
+        stocktake.id,
+        stocktake.revision,
+        warehouse.id,
+      );
+      expect(stocktake.lines.single.name, renamed);
+      expect(stocktake.lines.single.baselineQuantity, 2);
+      final observations = await inventory.stocktakeObservations(
+        stocktake.lines.single.id,
+      );
+      for (final observation in observations.items) {
+        stocktake = await inventory.setStocktakeCount(
+          stocktake.id,
+          stocktake.revision,
+          observation.id,
+          StockInput(observation.baselineQuantity),
+        );
+      }
+      final counted = await inventory.confirmStocktake(
+        stocktake.id,
+        stocktake.revision,
+        reason: 'Verify group label and independent stock',
+      );
+      expect(counted.lines.single.finalQuantity, 2);
+      expect(counted.lines.single.valueDelta, 0);
+
+      await app.management.unlock('0001');
+      await app.promotions.save(
+        product: warehouse.id,
+        name: 'Fixture grouped offer',
+        minimum: 2,
+        basisPoints: 1000,
+        active: true,
+      );
+      final promotion = (await app.promotions.page()).items.single;
+      expect(promotion['product_id'], warehouse.id.value);
+      expect(promotion['product_name'], renamed);
+      final potential = await app.operationalReports.load(
+        const OperationalScope(search: '000333'),
+      );
+      expect(potential.rows.single.details['name'], renamed);
+      final standalone = await inventory.create(input(name: 'Alat ukur'));
+      final alphabetical = WarehouseFilter(
+        sort: WarehouseSort.name,
+        descending: false,
+      );
+      final firstGroupPage = await inventory.browseProductGroups(
+        filter: alphabetical,
+        pageSize: 1,
+      );
+      expect(firstGroupPage.items.single.id, standalone);
+      final secondGroupPage = await inventory.browseProductGroups(
+        filter: alphabetical,
+        pageSize: 1,
+        after: firstGroupPage.nextCursor,
+      );
+      expect(secondGroupPage.items.single.id, group);
+      expect(secondGroupPage.items.single.skuCount, 2);
+      expect(secondGroupPage.nextCursor, isNull);
+      final filtered = WarehouseFilter(categoryId: category);
+      await expectLater(
+        inventory.browseProductGroups(
+          filter: filtered,
+          after: firstGroupPage.nextCursor,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      expect(
+        (await inventory.browseProductGroups(
+          filter: filtered,
+        )).items.single.skuCount,
+        1,
+      );
+      expect(
+        (await inventory.browseProductGroups(
+          groupId: group,
+          filter: filtered,
+        )).items.single.id,
+        warehouse.id,
+      );
+      final archivedProducts = WarehouseFilter(isDeleted: true);
+      expect(
+        (await inventory.browseProductGroups(filter: archivedProducts)).items,
+        isEmpty,
+      );
+      final returnSource = await app.saleReturns.lookup(receipt.number);
+      expect(returnSource.items.single.name, warehouse.displayName);
+      final returnQuote = await app.saleReturns.preview(receipt.id, [
+        SaleReturnSelection(
+          returnSource.items.single.id,
+          1,
+          SaleReturnCondition.good,
+        ),
+      ]);
+      await app.saleReturns.post(
+        returnQuote,
+        operationKey: 'm581-return-after-rename',
+        reason: 'Verify return keeps the original SKU and value',
+      );
+      final afterReturn = await inventory.detail(warehouse.id);
+      expect(afterReturn.quantity, 3);
+      expect(
+        afterReturn.valueMicros,
+        CostAmount.fromRupiah(Rupiah(17000)).micros,
+      );
+      final printable = await db.read((db) async {
+        final snapshots = await db.query(
+          'print_receipts',
+          where: 'sale_transaction_id=?',
+          whereArgs: [receipt.id.value],
+        );
+        return jsonDecode(snapshots.single['snapshot_json'] as String);
+      });
+      expect(printable['items'].single['name'], warehouse.displayName);
+    },
+  );
+
+  test(
     'M581 v57 upgrade preserves existing facts and supports attach/detach',
     () async {
       final legacyPath = await newPath();
@@ -303,6 +661,69 @@ void managementInventorySuite(
         ]);
         expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       });
+    },
+  );
+
+  test(
+    'M581 migration failure rolls back V58 additions and permits retry',
+    () async {
+      final path = await newPath();
+      DatabaseCoordinator open(int version) => DatabaseCoordinator(
+        factory: factory,
+        databasePath: path,
+        schemaVersion: version,
+      );
+      var database = open(57);
+      try {
+        await database.transaction((sql) async {
+          await sql.insert('products', productRow(801, 'Synthetic V57 SKU'));
+          // Fail after the policy columns have been added by the new migration.
+          await sql.execute(
+            'CREATE TABLE product_groups(fixture_conflict INTEGER)',
+          );
+        });
+        final before = await database.read((sql) => sql.query('products'));
+        await database.close();
+
+        database = open(Schema.version);
+        await expectLater(
+          database.read((sql) => sql.getVersion()),
+          throwsA(anything),
+        );
+        await database.close();
+
+        database = open(57);
+        await database.read((sql) async {
+          expect(await sql.getVersion(), 57);
+          final columns = await sql.rawQuery(
+            'PRAGMA table_info(store_feature_policy)',
+          );
+          expect(
+            columns.map((row) => row['name']),
+            isNot(contains('product_groups_enabled')),
+          );
+          expect(await sql.query('products'), before);
+          expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        });
+        await database.transaction(
+          (sql) => sql.execute('DROP TABLE product_groups'),
+        );
+        await database.close();
+
+        database = open(Schema.version);
+        await database.read((sql) async {
+          expect(await sql.getVersion(), Schema.version);
+          final row = (await sql.query('products')).single;
+          expect(row['product_group_id'], isNull);
+          expect({
+            for (final field in before.single.keys) field: row[field],
+          }, before.single);
+          expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        });
+      } finally {
+        await database.close();
+        await factory.deleteDatabase(path);
+      }
     },
   );
 

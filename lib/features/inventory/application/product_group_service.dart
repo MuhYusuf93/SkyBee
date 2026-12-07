@@ -6,39 +6,288 @@ extension ProductGroupInventory on InventoryService {
   Future<ProductGroup> productGroup(EntityId id) =>
       _read((db) => _groupOn(db, id));
 
+  /// Resolve the existing master references copied into an editable SKU draft.
+  Future<
+    ({
+      MasterRecord? category,
+      MasterRecord? shelf,
+      List<MasterRecord> suppliers,
+    })
+  >
+  groupDraftMasters(ProductInput input) => _read((db) async {
+    Future<MasterRecord?> read(MasterKind kind, EntityId? id) async {
+      if (id == null) return null;
+      final rows = await db.query(
+        kind.table,
+        columns: ['name', 'is_deleted'],
+        where: 'id=?',
+        whereArgs: [id.value],
+      );
+      final row = rows.singleOrNull;
+      return row == null
+          ? null
+          : MasterRecord(
+              id: id,
+              name: row['name'] as String,
+              isDeleted: row['is_deleted'] == 1,
+            );
+    }
+
+    final supplierIds = [
+      ?input.masterSupplierId,
+      ...?input.supplierIds?.where((id) => id != input.masterSupplierId),
+    ];
+    return (
+      category: await read(MasterKind.category, input.categoryId),
+      shelf: await read(MasterKind.shelf, input.shelfId),
+      suppliers: [
+        for (final id in supplierIds) ?await read(MasterKind.supplier, id),
+      ],
+    );
+  });
+
+  /// Reuse the bounded warehouse matcher. Selecting a recommendation still
+  /// requires explicit variant input and approval before writing metadata.
+  Future<List<InventoryProduct>> suggestGroupMembers(EntityId groupId) async {
+    final group = await productGroup(groupId);
+    if (group.archived) return const [];
+    final matches = await warehousePage(
+      WarehouseFilter(namePrefix: group.name),
+      null,
+      pageSize: 30,
+      adaptiveSearch: true,
+      suggestions: true,
+    );
+    return matches.items
+        .where((item) => item.row['product_group_id'] == null)
+        .toList(growable: false);
+  }
+
+  Future<GroupPricePreview> previewGroupPrices(
+    EntityId groupId,
+    Set<EntityId> selected, {
+    Money? retail,
+    Money? wholesale,
+  }) {
+    final ids = Set<EntityId>.of(selected);
+    if (ids.isEmpty ||
+        ids.length > 50 ||
+        (retail == null && wholesale == null)) {
+      throw const AppError('m581GroupBatchLimit');
+    }
+    return _read(
+      (db) => db.transaction(
+        (dbTxn) => _groupPricesOn(dbTxn, groupId, ids, retail, wholesale),
+        exclusive: false,
+      ),
+    );
+  }
+
+  /// Re-evaluate authorization, cost, and every chosen SKU before touching
+  /// any price. A failed recheck or history insert rolls back the whole batch.
+  Future<void> applyGroupPrices(GroupPricePreview preview) => _write((
+    dbTxn,
+  ) async {
+    final ids = preview.lines.map((line) => line.product).toSet();
+    if (ids.isEmpty ||
+        ids.length > 50 ||
+        ids.length != preview.lines.length ||
+        (preview.retail == null && preview.wholesale == null)) {
+      throw const AppError('m581GroupBatchLimit');
+    }
+    final current = await _groupPricesOn(
+      dbTxn,
+      preview.group,
+      ids,
+      preview.retail,
+      preview.wholesale,
+    );
+    if (preview.groupRevision != current.groupRevision) {
+      throw const AppError('m581GroupChanged');
+    }
+    for (var index = 0; index < current.lines.length; index++) {
+      final line = current.lines[index];
+      final approved = preview.lines[index];
+      if (line.product != approved.product ||
+          line.revision != approved.revision ||
+          line.stockRevision != approved.stockRevision ||
+          line.oldRetail.amountMinor != approved.oldRetail.amountMinor ||
+          line.oldWholesale?.amountMinor !=
+              approved.oldWholesale?.amountMinor ||
+          !listEquals(line.warnings, approved.warnings)) {
+        throw const AppError('productChangedReloadBeforeSaving');
+      }
+    }
+    for (final line in current.lines) {
+      final retailChanged =
+          line.retail.amountMinor != line.oldRetail.amountMinor;
+      final wholesaleChanged =
+          line.wholesale?.amountMinor != line.oldWholesale?.amountMinor;
+      if (!retailChanged && !wholesaleChanged) {
+        continue;
+      }
+      final next = line.revision + 1;
+      final count = await dbTxn.update(
+        'products',
+        {
+          'selling_price_rupiah': line.retail.amountMinor,
+          'wholesale_price_minor': line.wholesale?.amountMinor,
+          'revision': next,
+          'updated_at': access.clock.milliseconds,
+        },
+        where: 'id=? AND revision=? AND stock_revision=?',
+        whereArgs: [line.product.value, line.revision, line.stockRevision],
+      );
+      if (count != 1) throw const AppError('productChangedReloadBeforeSaving');
+      if (retailChanged) {
+        await _priceHistory(
+          dbTxn,
+          line.product,
+          line.oldRetail.amountMinor,
+          line.retail.amountMinor,
+          next,
+          'priceChange',
+        );
+      }
+      if (wholesaleChanged) {
+        await _priceHistory(
+          dbTxn,
+          line.product,
+          line.oldWholesale?.amountMinor,
+          line.wholesale?.amountMinor,
+          next,
+          'm31WholesaleChange',
+          kind: 'wholesale',
+        );
+      }
+      await access.audit(dbTxn, 'product_edited', entityId: line.product.value);
+    }
+  });
+
+  Future<GroupPricePreview> _groupPricesOn(
+    DatabaseExecutor db,
+    EntityId groupId,
+    Set<EntityId> ids,
+    Money? retail,
+    Money? wholesale,
+  ) async {
+    final group = await _groupOn(db, groupId);
+    if (group.archived) throw const AppError('m581GroupUnavailable');
+    if (retail != null) await _money(db, retail);
+    if (wholesale != null) {
+      await _money(db, wholesale);
+      if (wholesale.amountMinor <= 0) {
+        throw const AppError('m31WholesalePositive');
+      }
+    }
+    final currency = (await _currency(db))['currency_code'] as String;
+    final pricePreference = (await db.query(
+      'low_price_preferences',
+      where: 'currency_code=?',
+      whereArgs: [currency],
+    )).singleOrNull;
+    final threshold =
+        pricePreference?['threshold_minor'] as int? ??
+        (currency == 'IDR' ? 100 : 1);
+    final warnLow = pricePreference?['suppressed'] != 1;
+    final lines = <GroupPriceLine>[];
+    for (final id in ids) {
+      final row = await _product(db, id);
+      if (row['product_group_id'] != groupId.value) {
+        throw const AppError('m581GroupChanged');
+      }
+      Money amount(int minor) => Money.fromStoredMinor(
+        minor,
+        row['currency_code'] as String,
+        row['currency_scale'] as int,
+      );
+      final oldRetail = amount(row['selling_price_rupiah'] as int);
+      final oldWholesale = row['wholesale_price_minor'] == null
+          ? null
+          : amount(row['wholesale_price_minor'] as int);
+      final newRetail = retail ?? oldRetail;
+      final newWholesale = wholesale ?? oldWholesale;
+      final tracked = row['stock_tracking_enabled'] != 0;
+      final units = tracked ? row['stock_quantity'] as int : 1;
+      final cost = tracked
+          ? (_complete(row) ? row['inventory_value_micros'] as int : null)
+          : row['reference_cost_micros'] as int?;
+      final errors = masterPriceErrors(
+        retail: newRetail,
+        wholesale: newWholesale,
+        costMicros: cost,
+        costQuantity: units,
+      );
+      if (errors.isNotEmpty) throw AppError(errors.first);
+      lines.add((
+        product: id,
+        name: row['name'] as String,
+        revision: row['revision'] as int,
+        stockRevision: row['stock_revision'] as int,
+        oldRetail: oldRetail,
+        oldWholesale: oldWholesale,
+        retail: newRetail,
+        wholesale: newWholesale,
+        warnings: [
+          ...wholesaleWarnings(newRetail, newWholesale, units, cost),
+          if (warnLow &&
+              (newRetail.amountMinor < threshold ||
+                  (newWholesale != null &&
+                      newWholesale.amountMinor < threshold)))
+            'm52LowPriceBody',
+        ],
+      ));
+    }
+    return GroupPricePreview(
+      group: groupId,
+      groupRevision: group.revision,
+      retail: retail,
+      wholesale: wholesale,
+      lines: lines,
+    );
+  }
+
   /// Group rows expose SKU counts, never stock totals. Ungrouped SKUs and SKUs
   /// from archived groups still appear at the top level as individual products.
   Future<Page<GroupBrowseEntry, GroupBrowseCursor>> browseProductGroups({
     EntityId? groupId,
     bool groupsOnly = false,
+    bool archivedOnly = false,
+    WarehouseFilter? filter,
     GroupBrowseCursor? after,
     int pageSize = 30,
   }) => _read((db) async {
     validatePageSize(pageSize);
+    if (filter != null && !archivedOnly && !groupsOnly) {
+      return db.transaction(
+        (sql) => _filteredGroupsOn(sql, filter, groupId, after, pageSize),
+        exclusive: false,
+      );
+    }
     final generation = database.generation;
     final revision = database.revision;
     if (after != null &&
         (after.groupId != groupId ||
             after.groupsOnly != groupsOnly ||
+            after.archivedOnly != archivedOnly ||
+            after.filter != null ||
             after.generation != generation ||
             after.revision != revision)) {
       throw const AppError('m581GroupChanged');
     }
-    if (groupId != null && (await _groupOn(db, groupId)).archived) {
-      throw const AppError('m581GroupUnavailable');
-    }
+    if (groupId != null) await _groupOn(db, groupId);
     const skuColumns = '''
       p.id, p.name, NULL AS sku_count, v.label AS variant,
       p.product_group_distinction AS distinction,
       p.size_milli, p.size_unit, p.size_ons_milli''';
-    const groups = '''SELECT g.id, g.name,
+    final groups = '''SELECT g.id, g.name,
              (SELECT count(*) FROM products p
               WHERE p.product_group_id=g.id AND p.is_deleted=0) AS sku_count,
              NULL AS variant, NULL AS distinction, NULL AS size_milli,
              NULL AS size_unit, NULL AS size_ons_milli
-           FROM product_groups g WHERE g.archived=0''';
+           FROM product_groups g WHERE g.archived=${archivedOnly ? 1 : 0}''';
     final scope = groupId == null
-        ? groupsOnly
+        ? groupsOnly || archivedOnly
               ? groups
               : '''$groups UNION ALL
            SELECT $skuColumns FROM products p
@@ -78,11 +327,183 @@ extension ProductGroupInventory on InventoryService {
               id: entries.last.id,
               groupId: groupId,
               groupsOnly: groupsOnly,
+              archivedOnly: archivedOnly,
               generation: generation,
               revision: revision,
+              filter: null,
+              stockDay: null,
+              popularityRevision: null,
+              sortValues: const [],
             ),
     );
   });
+
+  /// Uses the Warehouse SKU predicates and lifts matches to group rows in SQL.
+  /// A group takes the position of its best matching SKU for non-name sorting.
+  /// The SKU count reflects the current filter independently of stock amounts.
+  Future<Page<GroupBrowseEntry, GroupBrowseCursor>> _filteredGroupsOn(
+    Transaction sql,
+    WarehouseFilter filter,
+    EntityId? groupId,
+    GroupBrowseCursor? after,
+    int pageSize,
+  ) async {
+    await validateSelectionOn(sql, filter.selection, database.schemaVersion);
+    if (groupId != null) await _groupOn(sql, groupId);
+    final context = (await sql.rawQuery('''
+      SELECT s.time_zone,v.sale_epoch
+      FROM store_settings s CROSS JOIN cashier_search_versions v
+      WHERE s.id=1 AND v.id=1
+    ''')).single;
+    final zone = context['time_zone'] as String;
+    final day = access.clock.today(zone).iso;
+    final generation = database.generation;
+    final revision = database.revision;
+    int? popularityRevision;
+    if (filter.sort == WarehouseSort.popularity) {
+      var window = await ProductPopularityStore.window(sql);
+      final now = access.clock.milliseconds;
+      final saleEpoch = context['sale_epoch'] as int;
+      if (!ProductPopularityStore.fresh(window, now, saleEpoch)) {
+        window = await ProductPopularityStore.rebuild(
+          sql,
+          now,
+          saleEpoch,
+          schema: database.schemaVersion,
+        );
+      }
+      popularityRevision = window['cache_revision'] as int;
+    }
+    if (after != null &&
+        (after.groupId != groupId ||
+            after.filter != filter ||
+            after.stockDay != day ||
+            after.generation != generation ||
+            after.revision != revision ||
+            after.popularityRevision != popularityRevision)) {
+      throw const AppError('m581GroupChanged');
+    }
+    final query = warehouseQuery(
+      filter,
+      null,
+      day,
+      pageSize,
+      useSupplierLinks: true,
+      reserveStock: true,
+      adaptiveSearch: true,
+      selectionOnly: true,
+    );
+    final projectGroups = groupId == null;
+    final priority = filter.sort == WarehouseSort.stockPriority;
+    final sortExpressions = switch (filter.sort) {
+      WarehouseSort.stockPriority => ['p.warehouse_rank', '-p.created_at'],
+      WarehouseSort.name => [
+        if (projectGroups)
+          'COALESCE(lower(g.name),p.normalized_name)'
+        else
+          'p.normalized_name',
+      ],
+      _ => warehouseSortColumns(filter.sort).map((key) => 'p.$key').toList(),
+    };
+    final includeEmpty =
+        projectGroups &&
+        !filter.isDeleted &&
+        filter.namePrefix.isEmpty &&
+        filter.categoryId == null &&
+        filter.supplierId == null &&
+        filter.shelfId == null &&
+        filter.stock == WarehouseStockFilter.all &&
+        !filter.selection.active;
+    final keys = [for (var i = 0; i < sortExpressions.length; i++) 'k$i'];
+    final tuple = '(${[...keys, 'kind', 'id'].join(',')})';
+    final direction = !priority && filter.descending ? 'DESC' : 'ASC';
+    final operator = direction == 'ASC' ? '>' : '<';
+    final order = [
+      ...keys,
+      'kind',
+      'id',
+    ].map((key) => '$key $direction').join(', ');
+    final keyProjection = List.generate(
+      keys.length,
+      (i) => '${sortExpressions[i]} AS ${keys[i]}',
+    ).join(', ');
+    final emptyGroupKeys = switch (filter.sort) {
+      WarehouseSort.stockPriority => '2, 0',
+      WarehouseSort.name => 'lower(g.name)',
+      WarehouseSort.modified => '0',
+      WarehouseSort.popularity => '0, 0',
+    };
+    final rows = await sql.rawQuery(
+      '''WITH matched AS (${query.sql}), candidates AS (
+        SELECT COALESCE(g.id,p.id) AS id,
+          CASE WHEN g.id IS NULL THEN 0 ELSE 1 END AS kind,
+          COALESCE(g.name,p.name) AS name, v.label AS variant,
+          p.product_group_distinction AS distinction,
+          p.size_milli,p.size_unit,p.size_ons_milli,$keyProjection
+        FROM matched p
+        LEFT JOIN product_groups g ON ${projectGroups ? 'p.product_group_id=g.id AND g.archived=0' : '0'}
+        LEFT JOIN product_group_variants v ON v.id=p.product_group_variant_id
+        ${projectGroups ? '' : 'WHERE p.product_group_id=?'}
+        ${includeEmpty ? '''UNION ALL SELECT g.id,2,g.name,NULL,NULL,NULL,NULL,NULL,$emptyGroupKeys
+          FROM product_groups g WHERE g.archived=0 AND NOT EXISTS(
+            SELECT 1 FROM products p WHERE p.product_group_id=g.id AND p.is_deleted=0)''' : ''}
+      ), ranked AS (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY kind,id ORDER BY $order) AS position,
+          CASE kind WHEN 0 THEN NULL WHEN 2 THEN 0 ELSE COUNT(*) OVER (PARTITION BY kind,id) END AS sku_count
+        FROM candidates
+      )
+      SELECT * FROM ranked WHERE position=1
+      ${after == null ? '' : 'AND $tuple$operator(${List.filled(keys.length + 2, '?').join(',')})'}
+      ORDER BY $order LIMIT ?''',
+      [
+        ...query.arguments,
+        ?groupId?.value,
+        if (after != null) ...[...after.sortValues, after.id.value],
+        pageSize + 1,
+      ],
+    );
+    if (access.clock.today(zone).iso != day) {
+      throw const AppError('m581GroupChanged');
+    }
+    final selected = rows.take(pageSize).toList();
+    return Page(
+      items: [
+        for (final row in selected)
+          (
+            id: EntityId(row['id'] as String),
+            name: row['name'] as String,
+            skuCount: row['sku_count'] as int?,
+            variant: row['sku_count'] == null
+                ? row['variant'] as String?
+                : null,
+            distinction: row['sku_count'] == null
+                ? row['distinction'] as String?
+                : null,
+            attributes: row['sku_count'] == null
+                ? ProductAttributes.fromRow(row)
+                : ProductAttributes(),
+          ),
+      ],
+      nextCursor: rows.length <= pageSize
+          ? null
+          : (
+              id: EntityId(selected.last['id'] as String),
+              name: selected.last['name'] as String,
+              groupId: groupId,
+              groupsOnly: false,
+              archivedOnly: false,
+              generation: generation,
+              revision: revision,
+              filter: filter,
+              stockDay: day,
+              popularityRevision: popularityRevision,
+              sortValues: [
+                for (final key in keys) selected.last[key]!,
+                selected.last['kind']!,
+              ],
+            ),
+    );
+  }
 
   Future<ProductGroup> _groupOn(DatabaseExecutor db, EntityId id) async {
     final rows = await db.query(

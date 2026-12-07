@@ -88,7 +88,7 @@ class _ReceiptProductPickerState extends State<ReceiptProductPicker> {
           onChanged: (value) => paging.reset(CatalogFilter(namePrefix: value)),
         ),
       if (selected case final product?) ...[
-        Text(product.name),
+        Text(product.displayName),
         ManagedTextField(
           key: const ValueKey('receipt-picker-quantity'),
           controller: quantity,
@@ -111,7 +111,7 @@ class _ReceiptProductPickerState extends State<ReceiptProductPicker> {
         if (paging.error != null) Text(tr(context, paging.error!)),
         for (final product in paging.items)
           ListTile(
-            title: Text(product.name),
+            title: Text(product.displayName),
             subtitle: Text(product.sku),
             selected: selected?.id == product.id,
             onTap: () => setState(() {

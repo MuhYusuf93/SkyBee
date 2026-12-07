@@ -499,7 +499,7 @@ final class CheckoutService {
             'id': itemId.value,
             'sale_transaction_id': saleId.value,
             'product_id': product['id'],
-            'product_name_snapshot': product['name'],
+            'product_name_snapshot': line.product.displayName,
             'sku_snapshot': product['sku'],
             'barcode_snapshot': product['barcode'],
             if (database.schemaVersion >= 9)

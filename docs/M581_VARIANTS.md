@@ -1,5 +1,61 @@
 # M5.8.1 · Kelompok produk — kandidat
 
+## Lanjutan dari b3afc41
+
+Editor dapat membentuk kandidat dari nilai varian dan ukuran eksplisit.
+Ukuran setara digabungkan secara canonical. Kandidat baru mulai tanpa
+pilihan, dan SKU hasil generator perlu ditinjau melalui form barang sebelum
+disimpan. Nilai awal kategori, pemasok, rak, harga, kemasan, dan garansi
+dapat diedit pada setiap SKU. SKU/barcode dan nilai stok atau biaya awal
+dimasukkan untuk tiap SKU.
+
+Daftar kelompok menawarkan saran SKU mandiri dari pencarian Gudang.
+Pemilik atau petugas dengan hak inventaris memilih saran dan mengisi
+atributnya secara eksplisit. Perubahan harga eceran/grosir massal memakai
+pilihan SKU, pratinjau, validasi biaya dan revisi, serta konfirmasi sebelum
+satu transaksi menyimpan perubahan dan riwayat.
+
+Label kelompok, varian, ukuran, dan pembeda dipakai untuk katalog aktif,
+keranjang, promo, laporan potensi per barang, snapshot penjualan dan
+penerimaan baru, serta daftar opname.
+Nama master dan snapshot transaksi sebelum perubahan dipertahankan.
+
+Per Produk dan Per Kelompok memakai filter Gudang yang sama. Jumlah SKU
+pada grup mengikuti filter. Jika pengurutan memakai stok, perubahan,
+atau popularitas, grup mengambil posisi SKU terbaik menurut urutan itu.
+Daftar barang dalam grup menerima filter dari daftar induk.
+
+- **PASS** · Windows, lima kasus M5.8.1, termasuk rollback migrasi 58 dan
+  percobaan ulang. Uji transaksi menggunakan SKU yang sama untuk checkout,
+  penerimaan dan opname, serta memeriksa HPP retur dan snapshot struk
+  setelah grup berganti nama. Android, lima kasus SQLCipher masing-masing
+  di Poco F6, Realme C11, dan DV8910, termasuk arsip dan pemulihan grup.
+  Chrome, peningkatan fixture +23, pembuatan empat kandidat dengan satu
+  SKU terpilih, pratinjau harga, serta arsip dan pemulihan grup.
+- **FAIL** · Kampanye regresi luas memiliki kasus yang belum terselesaikan.
+  Klasifikasi dan perbaikan infrastruktur ada pada
+  [laporan regresi Windows](M58_WINDOWS_REGRESSION.md).
+- **BLOCKED** · Gate lanjut dan rollout menunggu syarat penerimaan C1.
+- **NOT RUN** · C2, C3, penerimaan terintegrasi C4, dan rollout kandidat
+  ke database pengujian mandiri yang digunakan pengguna.
+
+Regresi PIN tambahan lulus di Windows dan pada fixture Poco F6. APK
+fixture sebelum pengujian dipulihkan. Pemeriksaan terakhir Poco F6
+mempertahankan hash database operasional dan mencocokkan 76 berkas SkyBee.
+Putaran lima kasus mencocokkan 1.630 sidik jari berkas fixture Poco F6,
+630 Realme C11, dan 1.489 DV8910. Paket operasional dan SkyBee absen pada
+kedua perangkat ARM32 sebelum dan sesudah putaran tersebut.
+
+Artefak lokal dari putaran pratinjau awal lanjutan C1:
+
+| Artefak | Lokasi dan SHA-256 |
+| --- | --- |
+| APK debug ARM64, kode build 26 | `build/m58-followup/skybee-c1-resumed-v58-preview.apk` · `aac5e1d08537ffdaa0095f48ae465f3aae07329f570c13efa89ef30a6c6588586` |
+| Web | `build/m58-followup/skybee-web-c1-resumed-v58-preview.zip` · `83851b1f3fe07b4c9e89aa6cf3deca3046d2b6cf9cdccf5eea183adec1e2920d` |
+
+APK pratinjau lulus verifikasi paket, tanda tangan, dan alignment 16 KiB.
+Upgrade in-place `.skybee` dan promosi Web ke origin standar belum dijalankan.
+
 Baseline `8ceee81274f5296ee3808898407959a281dde8bd`, 0.5.8+25,
 skema 57. Kandidat menaikkan skema menjadi 58. Lihat
 [kontrak dan peta keputusan](M581_582_583_DESIGN.md).
@@ -66,7 +122,6 @@ paket `com.example.kasir_app.skybee`, build 26, tanda tangan, dan alignment
 `e6dcfa1ee81fb87baa568b579e06263b3f321c5e06d11e8a32fd428eec201c8a`.
 Kandidat ini hanya dibangun lokal. Entrypoint SkyBee memang dibatasi ke debug.
 
-Yang masih membuka gate C1 mencakup saran grouping, pilihan dan perubahan
-bulk lanjutan, label kelompok pada seluruh alur SKU, dan penerimaan pada
-jalur transaksi, stok, dan cetak yang belum tercakup. C2, C3, dan
-penerimaan akhir menunggu bukti gate terkait.
+Gate C1 masih memerlukan hasil kampanye regresi penuh serta putaran
+pemulihan arsip portable mode peran terpisah. C2, C3, dan penerimaan
+akhir menunggu gate yang relevan.

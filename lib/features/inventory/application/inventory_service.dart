@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../../../data/repositories/product_code_resolver.dart';
+import '../../../data/repositories/product_group_labels.dart';
 import '../../../core/security/recovery_mnemonic.dart';
 import '../../../core/domain/sale_receipt_code.dart';
 import '../../suppliers/application/supplier_service.dart';
@@ -7,6 +8,7 @@ import '../../suppliers/domain/supplier_invoice.dart';
 import '../../../core/domain/contact_validation.dart';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -1239,7 +1241,7 @@ final class InventoryService {
       'id': item.value,
       'stock_receipt_id': receipt.value,
       'product_id': id.value,
-      'product_name_snapshot': old['name'],
+      'product_name_snapshot': await productGroupLabel(dbTxn, old),
       'quantity': quantity,
       'unit_cost_micros': unitCost?.micros ?? 0,
       if (database.schemaVersion >= 17)

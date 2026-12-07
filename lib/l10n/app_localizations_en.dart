@@ -6926,4 +6926,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m581SelectAll => 'Select all candidates';
+
+  @override
+  String get m581GroupSuggestions => 'Suggest products for this group';
+
+  @override
+  String get m581SharedDefaults => 'Set shared defaults';
+
+  @override
+  String get m581GenerateCandidates => 'Generate candidate combinations';
+
+  @override
+  String get m581VariantLines => 'Variant values, one per line';
+
+  @override
+  String get m581SizeLines => 'Sizes with units, one per line';
+
+  @override
+  String get m581ReviewGenerated =>
+      'Review each selected candidate before saving.';
+
+  @override
+  String get m581CandidateNeedsReview => 'Needs review';
+
+  @override
+  String get m581ReviewCandidate => 'Review SKU candidate';
+
+  @override
+  String get m581BulkPrice => 'Change prices for selected products';
+
+  @override
+  String get m581ArchivedGroups => 'Show archived groups';
+
+  @override
+  String get m581ArchiveGroup => 'Archive this group';
+
+  @override
+  String get m581ArchiveGroupHelp =>
+      'The products can still be sold. Archiving keeps SKU links and history.';
 }

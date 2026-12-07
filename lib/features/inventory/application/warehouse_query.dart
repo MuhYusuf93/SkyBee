@@ -6,6 +6,7 @@ import '../domain/inventory_models.dart';
 import '../domain/warehouse_filter.dart';
 import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/product_selection_queries.dart';
+import '../../../data/repositories/product_group_labels.dart';
 
 List<String> warehouseSortColumns(WarehouseSort sort) => switch (sort) {
   WarehouseSort.stockPriority => const ['warehouse_rank', 'created_at'],
@@ -27,6 +28,7 @@ SqlQuery warehouseQuery(
   bool suggestions = false,
   bool structuredSize = true,
   int typoLimit = 600,
+  bool selectionOnly = false,
 }) {
   validatePageSize(pageSize);
   final priority = filter.sort == WarehouseSort.stockPriority;
@@ -134,9 +136,13 @@ SqlQuery warehouseQuery(
     }
     values.addAll([...after.sortValues, after.id.value]);
   }
-  values.add(pageSize + 1);
-  return SqlQuery(
-    '''WITH ranked AS (
+  if (!selectionOnly) values.add(pageSize + 1);
+  final sort = suggestions
+      ? 'search_relevance,normalized_name COLLATE BINARY,id COLLATE BINARY'
+      : priority
+      ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
+      : columns.map((column) => '$column $direction').join(',');
+  return SqlQuery('''WITH ranked AS (
     SELECT p.*,c.name AS category_name,s.name AS master_supplier_name,
       CASE WHEN p.expiry_enabled=1 AND (
         (p.stock_tracking_enabled=1 AND EXISTS(SELECT 1 FROM stock_batches b
@@ -153,13 +159,7 @@ SqlQuery warehouseQuery(
     ${shortlist == null ? '' : ', search_typos AS(${shortlist.sql})'}
     ${score == null ? '' : ', matches AS (SELECT p.*,${score.sql} AS search_relevance FROM eligible p)'}
     SELECT * FROM ${score == null ? 'eligible' : 'matches'} ${outer.isEmpty ? '' : 'WHERE ${outer.join(' AND ')}'}
-    ORDER BY ${suggestions
-        ? 'search_relevance,normalized_name COLLATE BINARY,id COLLATE BINARY'
-        : priority
-        ? 'warehouse_rank ASC,created_at DESC,id COLLATE BINARY DESC'
-        : columns.map((column) => '$column $direction').join(',')} LIMIT ?''',
-    values,
-  );
+    ${selectionOnly ? '' : 'ORDER BY $sort LIMIT ?'}''', values);
 }
 
 String _expiryCutoff(String day) => DateTime.parse(
@@ -194,6 +194,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
     [today, today, today, upcoming, ...ids],
   );
   final byId = {for (final b in batches) b['product_id']: b};
+  final labels = await productGroupLabels(db, rows);
   return List.unmodifiable(
     rows.map((source) {
       final row = Map<String, Object?>.of(source),
@@ -202,6 +203,9 @@ Future<List<InventoryProduct>> warehouseProductsOn(
           expiry = row['expiry_enabled'] == 1,
           quantity = row['stock_quantity'] as int;
       final reference = row['reference_expiry_date'] as String?;
+      if (labels[row['id']] case final label?) {
+        row['group_display_name'] = label;
+      }
       final referenceExpired =
           !tracked &&
           expiry &&

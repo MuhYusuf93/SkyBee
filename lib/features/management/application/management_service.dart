@@ -116,7 +116,10 @@ final class ManagementService {
     ManagementCapability capability = ManagementCapability.owner,
   }) {
     if (!isUnlocked) {
-      lock();
+      // A stale route can attempt one last read after an explicit exit.
+      // Deny it without revoking a new PIN verification on an already locked
+      // session. Expired grants and explicit lock still invalidate attempts.
+      if (_expiresAt != null) lock();
       throw const AppError('managementSessionLockedEnterPinAgain');
     }
     if (_role == ManagementRole.warehouse && !capability.permitsWarehouse) {
@@ -139,7 +142,9 @@ final class ManagementService {
       }
       requireAccess(capability: capability);
     } catch (_) {
-      lock();
+      // An authorization check queued by a previous grant must not lock a
+      // new session that has already replaced that grant.
+      if (expected == _generation && _expiresAt != null) lock();
       rethrow;
     }
   }

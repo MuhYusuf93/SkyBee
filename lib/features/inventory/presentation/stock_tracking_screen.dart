@@ -153,7 +153,7 @@ class _TrackingState extends State<StockTrackingScreen> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(widget.product.name),
+              Text(widget.product.displayName),
               Text(
                 tr(
                   context,

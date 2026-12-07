@@ -545,7 +545,7 @@ final class LanHost {
         for (final product in page.items)
           {
             'id': product.id.value,
-            'name': product.name,
+            'name': product.displayName,
             'sku': product.sku,
             'revision': product.revision,
             'stockRevision': product.stockRevision,

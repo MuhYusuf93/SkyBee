@@ -252,7 +252,7 @@ class _DetailBody extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(
           actions: const [LanguageButton()],
-          title: Text(product?.name ?? tr(context, 'productDetails')),
+          title: Text(product?.displayName ?? tr(context, 'productDetails')),
         ),
         body: SafeArea(
           child: ListView(

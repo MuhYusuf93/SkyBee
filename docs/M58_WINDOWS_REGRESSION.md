@@ -1,0 +1,83 @@
+# Regresi Windows · Lanjutan M5.8
+
+Kampanye awal berhenti pada 235 lulus, 2 dilewati, dan 18 gagal.
+Audit lanjutan mengambil source bersih `8ceee81` dari arsip Git ke
+direktori build tersendiri dan menjalankan ulang suite bermasalah.
+`cashier_layout_test.dart` juga direproduksi sendiri dari kandidat
+`b3afc41`. Penomoran mengikuti kemunculan hasil gagal pada kampanye awal.
+
+| No. | Kasus | Reproduksi dan klasifikasi |
+| --- | --- | --- |
+| 1 | Disposal pembayaran setelah commit | Lama. Fixture membuat member kredit tanpa nomor sesuai kontrak yang lebih lama. |
+| 2 | Tiga scan berkode nol awal dan buka ulang draft | Lama. Scan dan pembukaan ulang berhasil. Ekspektasi lama mengharapkan nominal tetap ada setelah kuantitas berubah. Kasus kini memeriksa nominal semula pulih dan dihapus setelah revisi keranjang, dengan identitas member tetap. |
+| 3 | Kasir 1024×768, skala 2× | Lama. Gagal juga saat suite dijalankan sendiri. IO SQLite belum tuntas saat `pumpAndSettle` menunggu spinner. |
+| 4 | Disposal pembayaran setelah rollback | Lama. Akar fixture member sama dengan nomor 1. |
+| 5 | Kasir 568×320, skala 2× | Lama. Akar sama dengan nomor 3. |
+| 6 | Laporan sempit, pembatalan, ganti bahasa | Tambahan pada kampanye panjang. Source awal berhenti pada fixture member tanpa nomor. Asersi lanjutan tetap meliputi biaya, stok dan perubahan bahasa. |
+| 7 | Tampilan dan scan, ID | Lama. Akses terlambat dari layar yang baru ditutup dapat membatalkan autentikasi PIN yang sedang berjalan, walaupun sesi sudah terkunci. |
+| 8 | Harga grosir di atas eceran | Lama. Tes masih mencari alur konfirmasi lama. Kandidat memeriksa pesan penolakan, harga lama, dan harga valid setelah dikoreksi. |
+| 9 | Laporan lebar, skala 2×, kunci | Tambahan. Source awal berhenti pada fixture member yang sama dengan nomor 6. |
+| 10 | Metadata produk, draft, dan snapshot transaksi | Tambahan. Fixture mengisi rak dengan teks bebas pada skema yang mewajibkan relasi master. |
+| 11 | Tampilan dan scan, EN | Lama. Akar sama dengan nomor 7. |
+| 12 | Batalkan penulisan ekspor laporan | Tambahan. Cleanup bisa mengirim error ke completer yang belum dikonsumsi ketika penulisan belum dimulai. |
+| 13 | Migrasi konfigurasi printer 10→11 | Tambahan. Tes membuka skema terkini lalu membandingkan fingerprint tabel yang memang berubah setelah versi 11. Target uji sekarang tepat versi 11. |
+| 14 | Lepas fokus dan tampilkan arsip Gudang | Tambahan. Finder masih memakai label dan jenis kontrol sebelum pembaruan Gudang. |
+| 15 | Biometrik batal dan PIN fallback | Tambahan. Muncul kegagalan widget dan timeout pada kasus yang sama. Menunggu fullscreen spinner dengan clock palsu serta ketergantungan pada tombol submit lama menghambat pemeriksaan. |
+| 16 | Harga modal invalid dan peringatan harga rendah | Tambahan. Fixture membuka form tanpa memilih stok nonaktif, lalu menunggu field biaya referensi yang khusus mode nonaktif. Cleanup kegagalan juga dapat meninggalkan berkas fixture terbuka. |
+| 17 | Checkout dengan produk tracked/untracked dan utang | Tambahan. Fixture member kredit tidak memiliki nomor. |
+| 18 | Kamera barcode pada form produk | Tambahan. Locator judul panel memakai label sebelum reorganisasi form produk. |
+
+Baris 1–5, 7–8, dan 11 adalah delapan kegagalan yang sudah muncul
+pada pembanding M5.8 sebelumnya. Sepuluh kasus sisanya muncul dalam
+checkout source sebelum C1. Kemunculan pada suite awal tidak membuktikan
+regresi yang diperkenalkan oleh C1.
+
+## Skema, paralelisme, dan teardown
+
+Empat pesan duplikasi dapat ditelusuri ke injeksi yang disengaja pada uji
+rollback migrasi. Fixture masing-masing membuat indeks
+`sale_transactions_history`, tabel `cashier_state`, tabel
+`checkout_payment_links`, atau kolom `products.currency_code` sebelum
+migrasi terkait. Log menampilkan penolakan SQLite pada berkas sementara
+berbeda. Pesan tersebut bukan bukti runner mengakses satu database bersama.
+Kasus USB yang berubah fingerprint memiliki akar berbeda, yaitu target
+versi beberapa migrasi di atas kontrak uji.
+
+`cashier_layout_test.dart` tertahan saat `tearDownAll` menunggu antrean
+database setelah tes gagal dan widget clock sudah tidak bisa dipompa.
+Fixture sekarang dimiliki tiap kasus. Cleanup melepaskan widget dan
+menutup coordinator sambil memompa clock widget dan IO nyata. Asersi
+layout, ukuran viewport, skala teks, dan akses tombol Bayar dipertahankan.
+Kelima kasus suite layout lulus.
+
+Permintaan layar lama ketika sesi sudah terkunci tetap ditolak.
+Penolakan itu tidak lagi membatalkan autentikasi baru. Lock eksplisit
+tetap membatalkan percobaan PIN. Kasus domain baru dan kedua kasus
+tampilan ID/EN lulus pada rangkaian terarah Windows.
+
+## Pengujian ulang
+
+Pemilihan nama kasus menjalankan ulang seluruh 18 kegagalan awal bersama
+satu kasus ukuran layar lain dan satu kasus konfirmasi grosir di bawah HPP.
+Hasilnya **20 lulus, 0 gagal**, dan runner keluar normal. Kegagalan suite
+penuh masih dinilai pada kampanye tersendiri.
+
+Putaran suite penuh berikutnya melewati kasus pelunasan dengan keyboard.
+Sebelum dihentikan, laporan mencatat 119 lulus, 2 skip bawaan suite, dan
+satu kegagalan baru pada locator harga grosir. Dua suite juga belum
+menyelesaikan cleanup. Hal ini tidak mengubah hasil 20 kasus terarah.
+
+- Form pelunasan sekarang melewati pemilihan sumber sebelum menegaskan
+  pratinjau. Asersi penyimpanan dan ruang keyboard tetap diperiksa.
+- Fixture harga grosir membaca `FilterChip` pilihan aktif. Perubahan stok
+  dan harga dari service dipompa bersama clock widget sebelum memeriksa
+  dialog dan status checkout. Integritas SQLite tetap diperiksa, termasuk
+  bila asersi gagal.
+- Enam kasus lokalisasi lulus pada putaran terarah baru. Fixture form
+  sempit menutup SQLite di dalam siklus hidup tes. Pengujian locale,
+  parsing, dan ukuran tampilan dipertahankan.
+
+Putaran terarah pada salinan terisolasi kandidat selesai dengan 14 lulus
+dan 0 gagal. Putaran ini mencakup dua kasus harga grosir pada draft aktif
+yang sebelumnya tertahan, regresi layout lokalisasi, penerimaan C1, dan
+laporan terkait.

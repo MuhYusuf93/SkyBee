@@ -13,6 +13,29 @@ opsional, dan SKU kandidat. Centang SKU yang ingin disimpan. Gunakan menu
 baris untuk mengaitkan SKU lama, memindahkannya, atau melepas kaitannya.
 Status dan batas kandidat tercatat di [laporan C1](M581_VARIANTS.md).
 
+`INV-GRP-03` · Pada editor kelompok, pilih **Atur nilai awal bersama**
+untuk menyiapkan atribut awal. **Buat kandidat kombinasi** menerima nilai
+varian dan ukuran satu per baris. Tinjau SKU terpilih dan ubah atribut
+masing-masing di form barang sebelum menyimpan kelompok. Baris yang tidak
+dicentang tetap berupa kandidat.
+
+`INV-GRP-04` · Pada detail kelompok, **Saran barang untuk kelompok ini**
+menampilkan SKU mandiri yang namanya cocok. Pilih SKU dan konfirmasi
+atribut sebelum mengaitkannya. **Ubah harga barang terpilih** menerima
+pilihan SKU, menunjukkan harga lama dan usulan, lalu menyimpan hanya
+sesudah konfirmasi.
+
+`INV-GRP-05` · Di **Edit kelompok**, arsipkan kelompok untuk
+menyembunyikannya dari daftar aktif. SKU tetap dapat dijual. Gunakan
+**Tampilkan kelompok arsip** untuk membuka kelompok, lalu hapus centang
+arsip dan simpan untuk memulihkannya.
+
+`INV-GRP-06` · Gunakan pencarian, filter stok, relasi, arsip barang dan
+pengurutan Gudang di mode **Per Produk** atau **Per Kelompok**. Angka di baris
+kelompok menunjukkan jumlah SKU yang cocok. Buka kelompok untuk meninjau
+SKU yang memenuhi filter tersebut. Label kelompok, varian, dan ukuran
+ditampilkan pada alur pemilihan SKU dan dicatat pada transaksi baru.
+
 Pembaruan alur 6 Desember 2026 mengikuti **M5.8, build 0.5.8+23, skema 57**.
 Paket pengujian mandiri `com.example.kasir_app.skybee` terpasang in-place
 pada Poco F6. Bukti pemasangan, pencarian dan batas verifikasi tercatat pada

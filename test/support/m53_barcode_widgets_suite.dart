@@ -326,7 +326,7 @@ void m53BarcodeWidgetsSuite(DatabaseFactory factory) {
       // Barcode lives in a discoverable optional section, not in a fake product.
       final details = tr(
         tester.element(find.byType(ProductForm)),
-        'codeBarcodeAndCategory',
+        'm56Placement',
       );
       await tap(tester, find.text(details));
       await tap(tester, find.byKey(const ValueKey('product-barcode-camera')));

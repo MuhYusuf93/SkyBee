@@ -386,7 +386,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    widget.product.name,
+                    widget.product.displayName,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   if (loading || busy) const LinearProgressIndicator(),

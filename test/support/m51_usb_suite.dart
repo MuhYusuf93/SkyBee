@@ -7,7 +7,6 @@ import 'package:kasir_platform/kasir_platform.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
-import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/printer/application/printer_output_gate.dart';
 import 'package:kasir_app/features/printer/application/printer_settings_service.dart';
 import 'package:kasir_app/features/printer/application/printer_transport.dart';
@@ -316,9 +315,10 @@ void m51UsbSuite(DatabaseFactory factory) {
         final modern = DatabaseCoordinator(
           factory: factory,
           databasePath: path,
+          schemaVersion: 11,
         );
         try {
-          expect(await modern.read((db) => db.getVersion()), Schema.version);
+          expect(await modern.read((db) => db.getVersion()), 11);
           final rows = await modern.read((db) => db.query('printer_profiles'));
           expect(rows.single, {
             'device_id': bt,

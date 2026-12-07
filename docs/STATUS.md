@@ -1,5 +1,29 @@
 # Status proyek
 
+## Lanjutan M5.8 · Verifikasi ulang C1
+
+Kandidat menambah generator varian/ukuran, nilai awal bersama,
+rekomendasi pengelompokan dengan persetujuan, dan perubahan harga massal
+dengan pratinjau. Label SKU dipakai untuk katalog, keranjang, penjualan,
+penerimaan dan opname. Fakta historis tidak diperbarui oleh perubahan
+kelompok. Chrome menguji empat opsi yang menghasilkan satu SKU terpilih
+dan perubahan harga sesudah pratinjau.
+
+Kueri Gudang mempertahankan filter stok, relasi, pencarian, pengurutan
+dan arsip barang pada Per Kelompok. Baris grup memakai jumlah SKU yang
+memenuhi filter, dan membuka daftar SKU dengan konteks pembatas yang sama.
+Label SKU yang sama dipakai saat memilih promo dan membaca laporan potensi
+per barang.
+
+Delapan kegagalan Windows yang sudah diketahui dan sepuluh tambahan
+ditelusuri pada source pembanding. Teardown `cashier_layout_test.dart`
+telah diperbaiki dan kelima kasusnya lulus. Pemeriksaan ulang 18 kasus
+awal dan dua kasus terkait selesai dengan 20 lulus. C1 belum diterima
+sebagai rilis terintegrasi karena suite penuh dan gate perangkat dinilai
+terpisah. SQLCipher terisolasi menjalankan lima kasus pada Poco F6,
+Realme C11 dan DV8910. APK fixture dan berkas lama cocok setelah uji.
+[Laporan regresi](M58_WINDOWS_REGRESSION.md) · [Laporan C1](M581_VARIANTS.md).
+
 ## Lanjutan M5.8 · Kandidat C1 · 8 Desember 2026
 
 Skema kandidat 58 menambah kelompok, pilihan varian, dan kait SKU opsional.

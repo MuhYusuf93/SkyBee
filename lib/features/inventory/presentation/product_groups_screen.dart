@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../core/money/money_field.dart';
 import '../../../core/pagination/paged_controller.dart';
 import '../../../l10n/localization.dart';
 import '../../management/domain/management_role.dart';
@@ -13,15 +14,23 @@ import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/protected_dialog.dart';
 import '../application/inventory_service.dart';
+import '../domain/inventory_models.dart';
 import '../domain/product_group.dart';
+import '../domain/warehouse_filter.dart';
 import 'product_detail_screen.dart';
 import 'product_form.dart';
 
 class ProductGroupsScreen extends StatelessWidget {
-  const ProductGroupsScreen({super.key, this.group, this.selectGroup = false});
+  const ProductGroupsScreen({
+    super.key,
+    this.group,
+    this.selectGroup = false,
+    this.filter,
+  });
 
   final ProductGroup? group;
   final bool selectGroup;
+  final WarehouseFilter? filter;
 
   @override
   Widget build(BuildContext context) => ManagementGate(
@@ -29,17 +38,29 @@ class ProductGroupsScreen extends StatelessWidget {
     child: Scaffold(
       appBar: AppBar(title: Text(group?.name ?? tr(context, 'm581ByGroup'))),
       body: SafeArea(
-        child: ProductGroupList(group: group, selectGroup: selectGroup),
+        child: ProductGroupList(
+          group: group,
+          selectGroup: selectGroup,
+          filter: filter,
+        ),
       ),
     ),
   );
 }
 
 class ProductGroupList extends StatefulWidget {
-  const ProductGroupList({super.key, this.group, this.selectGroup = false});
+  const ProductGroupList({
+    super.key,
+    this.group,
+    this.selectGroup = false,
+    this.filter,
+    this.header,
+  });
 
   final ProductGroup? group;
   final bool selectGroup;
+  final WarehouseFilter? filter;
+  final Widget? header;
 
   @override
   State<ProductGroupList> createState() => _ProductGroupListState();
@@ -49,13 +70,22 @@ class _ProductGroupListState extends State<ProductGroupList> {
   late final service = context.read<AppServices>().inventory;
   late final settings = context.read<AppServices>().settings;
   late ProductGroup? group = widget.group;
+  bool archivedOnly = false;
+  (EntityId?, bool, WarehouseFilter?) get scope =>
+      (group?.id, archivedOnly, widget.filter);
   late final paging =
-      PagedController<GroupBrowseEntry, GroupBrowseCursor, EntityId?>(
-        filter: group?.id,
-        load: (id, after) => service.browseProductGroups(
-          groupId: id,
+      PagedController<
+        GroupBrowseEntry,
+        GroupBrowseCursor,
+        (EntityId?, bool, WarehouseFilter?)
+      >(
+        filter: scope,
+        load: (filter, after) => service.browseProductGroups(
+          groupId: filter.$1,
           after: after,
           groupsOnly: widget.selectGroup,
+          archivedOnly: filter.$2,
+          filter: filter.$3,
         ),
       );
   late final StreamSubscription<int> subscription;
@@ -67,12 +97,18 @@ class _ProductGroupListState extends State<ProductGroupList> {
     super.initState();
     subscription = service.database.inventoryChanges.listen((_) {
       if (mounted) {
-        unawaited(paging.reset(group?.id));
+        unawaited(paging.reset(scope));
         unawaited(loadPolicy());
       }
     });
     unawaited(paging.loadMore());
     unawaited(loadPolicy());
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductGroupList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.filter != oldWidget.filter) unawaited(paging.reset(scope));
   }
 
   Future<void> loadPolicy() async {
@@ -123,7 +159,12 @@ class _ProductGroupListState extends State<ProductGroupList> {
     }
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => ProductGroupsScreen(group: selected)),
+      MaterialPageRoute(
+        builder: (_) => ProductGroupsScreen(
+          group: selected,
+          filter: archivedOnly ? null : widget.filter,
+        ),
+      ),
     );
   });
 
@@ -151,18 +192,58 @@ class _ProductGroupListState extends State<ProductGroupList> {
       ),
     );
     if (!mounted || selected == null) return;
+    await approveAssignment(
+      product,
+      selected,
+      initial: ProductGroupChoice(
+        variant: row.variant,
+        distinction: row.distinction,
+      ),
+    );
+  });
+
+  Future<void> suggestions(ProductGroup selected) => run(() async {
+    final candidates = await service.suggestGroupMembers(selected.id);
+    if (!mounted) return;
+    final product = await showManagedDialog<InventoryProduct>(
+      context: context,
+      builder: (context) => ProtectedDialog(
+        capability: ManagementCapability.inventory,
+        child: SimpleDialog(
+          title: Text(tr(context, 'm581GroupSuggestions')),
+          children: [
+            if (candidates.isEmpty)
+              ListTile(title: Text(tr(context, 'productNotFound'))),
+            for (final candidate in candidates)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, candidate),
+                child: Text('${candidate.name} · ${candidate.sku}'),
+              ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context),
+              child: Text(tr(context, 'cancel')),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && product != null) await approveAssignment(product, selected);
+  });
+
+  Future<void> approveAssignment(
+    InventoryProduct product,
+    ProductGroup selected, {
+    ProductGroupChoice initial = const ProductGroupChoice(),
+  }) async {
     final choice = await showManagedDialog<ProductGroupChoice>(
       context: context,
       builder: (_) => ProtectedDialog(
         capability: ManagementCapability.inventory,
         child: _GroupChoiceDialog(
-          productName: row.name,
+          productName: product.name,
           groupName: selected.name,
           attributeLabel: selected.attributeLabel,
-          initial: ProductGroupChoice(
-            variant: row.variant,
-            distinction: row.distinction,
-          ),
+          initial: initial,
         ),
       ),
     );
@@ -174,7 +255,7 @@ class _ProductGroupListState extends State<ProductGroupList> {
       expectedGroupRevision: selected.revision,
       choice: choice,
     );
-  });
+  }
 
   Future<void> detach(GroupBrowseEntry row) => run(() async {
     final product = await service.detail(row.id);
@@ -206,13 +287,32 @@ class _ProductGroupListState extends State<ProductGroupList> {
     );
   });
 
+  Future<void> groupPricing(ProductGroup selected) => run(() async {
+    final entries = paging.items;
+    final preview = await showManagedDialog<GroupPricePreview>(
+      context: context,
+      builder: (_) => ProtectedDialog(
+        capability: ManagementCapability.inventory,
+        child: _GroupPriceEditor(
+          group: selected,
+          candidates: entries,
+          service: service,
+        ),
+      ),
+    );
+    if (preview != null) await service.applyGroupPrices(preview);
+  });
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: paging,
     builder: (context, _) {
       final items = paging.items;
       final rows = [
-        if (!widget.selectGroup && (canCreate || group != null))
+        ?widget.header,
+        if (!widget.selectGroup &&
+            !archivedOnly &&
+            (canCreate || group != null))
           ListTile(
             leading: Icon(group == null ? Icons.add : Icons.edit_outlined),
             title: Text(
@@ -220,7 +320,34 @@ class _ProductGroupListState extends State<ProductGroupList> {
             ),
             onTap: busy ? null : showEditor,
           ),
-        if (group case final selected?) ListTile(title: Text(selected.name)),
+        if (group case final selected?) ...[
+          ListTile(title: Text(selected.name)),
+          if (!selected.archived &&
+              widget.filter?.isDeleted != true &&
+              items.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.price_change_outlined),
+              title: Text(tr(context, 'm581BulkPrice')),
+              onTap: busy ? null : () => groupPricing(selected),
+            ),
+          if (canCreate && !selected.archived)
+            ListTile(
+              leading: const Icon(Icons.search),
+              title: Text(tr(context, 'm581GroupSuggestions')),
+              onTap: busy ? null : () => suggestions(selected),
+            ),
+        ],
+        if (group == null && !widget.selectGroup)
+          CheckboxListTile(
+            value: archivedOnly,
+            title: Text(tr(context, 'm581ArchivedGroups')),
+            onChanged: busy
+                ? null
+                : (value) {
+                    setState(() => archivedOnly = value == true);
+                    unawaited(paging.reset(scope));
+                  },
+          ),
         for (final row in items)
           ListTile(
             leading: Icon(
@@ -234,6 +361,7 @@ class _ProductGroupListState extends State<ProductGroupList> {
             trailing:
                 row.skuCount != null ||
                     widget.selectGroup ||
+                    widget.filter?.isDeleted == true ||
                     (!canCreate && group == null)
                 ? null
                 : PopupMenuButton<bool>(
@@ -263,7 +391,7 @@ class _ProductGroupListState extends State<ProductGroupList> {
           ),
         if (paging.error != null)
           TextButton(
-            onPressed: () => paging.reset(group?.id),
+            onPressed: () => paging.reset(scope),
             child: Text(tr(context, 'tryAgain')),
           ),
       ];
@@ -283,6 +411,150 @@ class _ProductGroupListState extends State<ProductGroupList> {
   }
 }
 
+class _GroupPriceEditor extends StatefulWidget {
+  const _GroupPriceEditor({
+    required this.group,
+    required this.candidates,
+    required this.service,
+  });
+
+  final ProductGroup group;
+  final List<GroupBrowseEntry> candidates;
+  final InventoryService service;
+
+  @override
+  State<_GroupPriceEditor> createState() => _GroupPriceEditorState();
+}
+
+class _GroupPriceEditorState extends State<_GroupPriceEditor> {
+  final retail = MoneyEditingController();
+  final wholesale = MoneyEditingController();
+  final selected = <EntityId>{};
+  GroupPricePreview? preview;
+  bool busy = false;
+  String? error;
+
+  @override
+  void dispose() {
+    retail.dispose();
+    wholesale.dispose();
+    super.dispose();
+  }
+
+  Future<void> prepare() async {
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final result = await widget.service.previewGroupPrices(
+        widget.group.id,
+        selected,
+        retail: retail.text.trim().isEmpty
+            ? null
+            : retail.parseMoney(finish: true),
+        wholesale: wholesale.text.trim().isEmpty
+            ? null
+            : wholesale.parseMoney(finish: true),
+      );
+      if (mounted) setState(() => preview = result);
+    } catch (exception) {
+      if (mounted) setState(() => error = safeError(exception));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = preview;
+    String amount(Money? value) =>
+        value == null ? '—' : moneyCodec(context).format(value);
+    return AlertDialog(
+      title: Text(tr(context, 'm581BulkPrice')),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (current == null) ...[
+                MoneyField(
+                  controller: retail,
+                  label: tr(context, 'sellingPrice'),
+                  enabled: !busy,
+                ),
+                MoneyField(
+                  controller: wholesale,
+                  label: tr(context, 'm31WholesalePrice'),
+                  enabled: !busy,
+                ),
+                for (final row in widget.candidates)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(row.name),
+                    subtitle: row.variant == null ? null : Text(row.variant!),
+                    value: selected.contains(row.id),
+                    onChanged:
+                        busy ||
+                            (!selected.contains(row.id) &&
+                                selected.length >= 50)
+                        ? null
+                        : (value) => setState(() {
+                            if (value == true) {
+                              selected.add(row.id);
+                            } else {
+                              selected.remove(row.id);
+                            }
+                          }),
+                  ),
+              ] else
+                for (final line in current.lines)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(line.name),
+                    subtitle: Text(
+                      [
+                        '${tr(context, 'sellingPrice')}  ${amount(line.oldRetail)} → ${amount(line.retail)}',
+                        if (line.wholesale?.amountMinor !=
+                            line.oldWholesale?.amountMinor)
+                          '${tr(context, 'm31WholesalePrice')}  ${amount(line.oldWholesale)} → ${amount(line.wholesale)}',
+                        ...line.warnings.map((key) => tr(context, key)),
+                      ].join('\n'),
+                    ),
+                  ),
+              if (error case final key?) Text(tr(context, key)),
+              if (busy) const LinearProgressIndicator(),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: busy ? null : () => Navigator.pop(context),
+          child: Text(tr(context, 'cancel')),
+        ),
+        if (current != null)
+          TextButton(
+            onPressed: () => setState(() => preview = null),
+            child: Text(tr(context, 'm52Review')),
+          ),
+        FilledButton(
+          onPressed: busy || selected.isEmpty
+              ? null
+              : current == null
+              ? prepare
+              : () => Navigator.pop(context, current),
+          child: Text(
+            tr(context, current == null ? 'm53PolicyPreview' : 'save'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _GroupEditor extends StatefulWidget {
   const _GroupEditor({required this.service, this.existing});
 
@@ -299,11 +571,14 @@ class _GroupEditorState extends State<_GroupEditor> {
     text: widget.existing?.attributeLabel,
   );
   late bool showAttribute = widget.existing?.attributeLabel != null;
+  late bool archived = widget.existing?.archived ?? false;
   final draftId = const IdGenerator().next();
   bool busy = false;
   String? error;
   final candidates = <GroupedProductInput>[];
   final selected = <GroupedProductInput>{};
+  final generated = <GroupedProductInput>{};
+  GroupedProductInput? sharedDefaults;
 
   @override
   void dispose() {
@@ -321,6 +596,9 @@ class _GroupEditorState extends State<_GroupEditor> {
     final label = showAttribute ? attribute.text : null;
     try {
       if (existing == null) {
+        if (selected.any(generated.contains)) {
+          throw const AppError('m581ReviewGenerated');
+        }
         await widget.service.createProductGroup(
           draftId: draftId,
           name: name.text,
@@ -333,7 +611,7 @@ class _GroupEditorState extends State<_GroupEditor> {
           expectedRevision: existing.revision,
           name: name.text,
           attributeLabel: label,
-          archived: existing.archived,
+          archived: archived,
         );
       }
       final result = await widget.service.productGroup(existing?.id ?? draftId);
@@ -348,11 +626,70 @@ class _GroupEditorState extends State<_GroupEditor> {
     }
   }
 
+  Future<GroupedProductInput?> editDraft([GroupedProductInput? candidate]) =>
+      Navigator.push<GroupedProductInput>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              ProductForm(stageForGroup: true, groupCandidate: candidate),
+        ),
+      );
+
+  Future<void> editDefaults() async {
+    final defaults = await editDraft(sharedDefaults);
+    if (mounted && defaults != null) setState(() => sharedDefaults = defaults);
+  }
+
+  Future<void> generate() async {
+    final policy = await context.read<AppServices>().settings.featurePolicy();
+    if (!mounted) return;
+    final axes =
+        await showManagedDialog<
+          ({List<String> variants, List<ProductAttributes> sizes})
+        >(
+          context: context,
+          builder: (_) => ProtectedDialog(
+            capability: ManagementCapability.inventory,
+            child: _CandidateAxes(
+              allowVariants: policy.productVariants,
+              allowSizes: policy.productMultiSize,
+            ),
+          ),
+        );
+    if (!mounted || axes == null) return;
+    final defaults = sharedDefaults ?? await editDraft();
+    if (!mounted || defaults == null) return;
+    try {
+      final newRows = groupCandidateMatrix(
+        defaults: defaults,
+        variants: axes.variants,
+        sizes: axes.sizes,
+        capacity: 50 - candidates.length,
+      );
+      setState(() {
+        error = null;
+        sharedDefaults = defaults;
+        candidates.addAll(newRows);
+        generated.addAll(newRows);
+      });
+    } catch (exception) {
+      setState(() => error = safeError(exception));
+    }
+  }
+
+  Future<void> review(GroupedProductInput candidate) async {
+    final draft = await editDraft(candidate);
+    if (!mounted || draft == null) return;
+    final updated = draft.withChoice(candidate.choice);
+    setState(() {
+      candidates[candidates.indexOf(candidate)] = updated;
+      generated.remove(candidate);
+      if (selected.remove(candidate)) selected.add(updated);
+    });
+  }
+
   Future<void> addCandidate() async {
-    final input = await Navigator.push<GroupedProductInput>(
-      context,
-      MaterialPageRoute(builder: (_) => const ProductForm(stageForGroup: true)),
-    );
+    final input = await editDraft();
     if (!mounted || input == null) return;
     final choice = await showManagedDialog<ProductGroupChoice>(
       context: context,
@@ -414,7 +751,25 @@ class _GroupEditorState extends State<_GroupEditor> {
                 labelText: tr(context, 'm581AttributeName'),
               ),
             ),
+          if (widget.existing != null)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: archived,
+              title: Text(tr(context, 'm581ArchiveGroup')),
+              subtitle: Text(tr(context, 'm581ArchiveGroupHelp')),
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => archived = value == true),
+            ),
           if (widget.existing == null) ...[
+            TextButton(
+              onPressed: busy ? null : editDefaults,
+              child: Text(tr(context, 'm581SharedDefaults')),
+            ),
+            TextButton(
+              onPressed: busy || candidates.length >= 50 ? null : generate,
+              child: Text(tr(context, 'm581GenerateCandidates')),
+            ),
             TextButton.icon(
               onPressed: busy || candidates.length >= 50 ? null : addCandidate,
               icon: const Icon(Icons.add),
@@ -427,24 +782,7 @@ class _GroupEditorState extends State<_GroupEditor> {
                     : () => setState(() => selected.addAll(candidates)),
                 child: Text(tr(context, 'm581SelectAll')),
               ),
-            for (final candidate in candidates)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(candidate.product.name),
-                subtitle: candidate.choice.variant == null
-                    ? null
-                    : Text(candidate.choice.variant!),
-                value: selected.contains(candidate),
-                onChanged: busy
-                    ? null
-                    : (checked) => setState(() {
-                        if (checked == true) {
-                          selected.add(candidate);
-                        } else {
-                          selected.remove(candidate);
-                        }
-                      }),
-              ),
+            for (final candidate in candidates) candidateTile(candidate),
           ],
           if (error case final key?) Text(tr(context, key)),
         ],
@@ -458,6 +796,134 @@ class _GroupEditorState extends State<_GroupEditor> {
       FilledButton(
         onPressed: busy ? null : save,
         child: Text(tr(context, 'save')),
+      ),
+    ],
+  );
+
+  Widget candidateTile(GroupedProductInput candidate) {
+    final attributes = candidate.product.attributes;
+    final description = [
+      ?candidate.choice.variant,
+      if (attributes?.unit case final unit?)
+        '${attributes!.sizeText(Localizations.localeOf(context).languageCode)} $unit',
+      if (generated.contains(candidate))
+        tr(context, 'm581CandidateNeedsReview'),
+    ].join(' · ');
+    return Row(
+      children: [
+        Expanded(
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(candidate.product.name),
+            subtitle: description.isEmpty ? null : Text(description),
+            value: selected.contains(candidate),
+            onChanged: busy
+                ? null
+                : (checked) => setState(() {
+                    if (checked == true) {
+                      selected.add(candidate);
+                    } else {
+                      selected.remove(candidate);
+                    }
+                  }),
+          ),
+        ),
+        IconButton(
+          onPressed: busy ? null : () => review(candidate),
+          tooltip: tr(context, 'm581ReviewCandidate'),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      ],
+    );
+  }
+}
+
+class _CandidateAxes extends StatefulWidget {
+  const _CandidateAxes({required this.allowVariants, required this.allowSizes});
+
+  final bool allowVariants, allowSizes;
+
+  @override
+  State<_CandidateAxes> createState() => _CandidateAxesState();
+}
+
+class _CandidateAxesState extends State<_CandidateAxes> {
+  final variants = TextEditingController();
+  final sizes = TextEditingController();
+  String? error;
+
+  @override
+  void dispose() {
+    variants.dispose();
+    sizes.dispose();
+    super.dispose();
+  }
+
+  void apply() {
+    try {
+      final language = Localizations.localeOf(context).languageCode;
+      final typedSizes = <ProductAttributes>[];
+      for (final line in sizes.text.split('\n')) {
+        final text = line.trim().toLowerCase();
+        if (text.isEmpty) continue;
+        final parts = RegExp(r'^(.+?)\s+(g|kg|ons|ml|l)$').firstMatch(text);
+        if (parts == null) throw const AppError('m51AttributesInvalid');
+        typedSizes.add(
+          ProductAttributes(
+            sizeMilli: ProductAttributes.parseSize(
+              parts[1]!,
+              language: language,
+            ),
+            unit: parts[2]!,
+          ),
+        );
+      }
+      Navigator.pop(context, (
+        variants: variants.text.split('\n'),
+        sizes: typedSizes,
+      ));
+    } catch (exception) {
+      setState(() => error = safeError(exception));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(tr(context, 'm581GenerateCandidates')),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.allowVariants)
+            ManagedTextField(
+              controller: variants,
+              maxLines: 4,
+              maxLength: 4000,
+              decoration: InputDecoration(
+                labelText: tr(context, 'm581VariantLines'),
+              ),
+            ),
+          if (widget.allowSizes)
+            ManagedTextField(
+              controller: sizes,
+              maxLines: 4,
+              maxLength: 4000,
+              decoration: InputDecoration(
+                labelText: tr(context, 'm581SizeLines'),
+              ),
+            ),
+          if (error case final key?) Text(tr(context, key)),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(tr(context, 'cancel')),
+      ),
+      FilledButton(
+        onPressed: apply,
+        child: Text(tr(context, 'm581GenerateCandidates')),
       ),
     ],
   );

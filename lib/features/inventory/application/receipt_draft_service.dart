@@ -207,7 +207,7 @@ extension ReceiptDocuments on InventoryService {
         'product_revision': master['revision'],
         if (database.schemaVersion >= 28)
           'stock_revision': master['stock_revision'],
-        'product_name': master['name'],
+        'product_name': await productGroupLabel(db, master),
         'position': position,
         'input_unit': 'base',
         'input_count': quantity,
@@ -390,7 +390,7 @@ extension ReceiptDocuments on InventoryService {
               'product_revision': master['revision'],
               if (database.schemaVersion >= 28)
                 'stock_revision': master['stock_revision'],
-              'product_name': master['name'],
+              'product_name': await productGroupLabel(db, master),
             },
             where: 'id=?',
             whereArgs: [line.id.value],
@@ -623,7 +623,7 @@ extension ReceiptDocuments on InventoryService {
         'product_id': line.productId.value,
         'product_revision': line.expectedRevision,
         'stock_revision': line.expectedStockRevision,
-        'product_name': product['name'],
+        'product_name': await productGroupLabel(db, product),
         'position': position,
         'input_unit': line.stock.unit.name,
         'input_count': line.stock.count,

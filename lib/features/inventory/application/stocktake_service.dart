@@ -260,7 +260,7 @@ extension StocktakeDraftOperations on InventoryService {
           : checkedNonNegative(
               BigInt.from(doc.lines.last.row['position'] as int) + BigInt.one,
             ),
-      'product_name': product['name'],
+      'product_name': await productGroupLabel(db, product),
       'base_unit': product['base_unit_label'],
       'product_revision': product['revision'],
       'stock_revision': product['stock_revision'],
@@ -619,7 +619,7 @@ extension StocktakeDraftOperations on InventoryService {
       {
         'product_revision': product['revision'],
         'stock_revision': product['stock_revision'],
-        'product_name': product['name'],
+        'product_name': await productGroupLabel(db, product),
         'base_unit': product['base_unit_label'],
         'baseline_quantity': product['stock_quantity'],
         'baseline_value_micros': product['inventory_value_micros'],

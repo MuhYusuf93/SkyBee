@@ -156,7 +156,7 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(widget.product.name),
+                Text(widget.product.displayName),
                 Text(
                   '${tr(context, 'm53StocktakeSystem')}: ${widget.observation.baselineQuantity} ${widget.product.baseUnit}',
                 ),

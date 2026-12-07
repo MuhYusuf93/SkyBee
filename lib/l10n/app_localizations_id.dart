@@ -6943,4 +6943,42 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m581SelectAll => 'Pilih semua kandidat';
+
+  @override
+  String get m581GroupSuggestions => 'Saran barang untuk kelompok ini';
+
+  @override
+  String get m581SharedDefaults => 'Atur nilai awal bersama';
+
+  @override
+  String get m581GenerateCandidates => 'Buat kandidat kombinasi';
+
+  @override
+  String get m581VariantLines => 'Nilai varian, satu per baris';
+
+  @override
+  String get m581SizeLines => 'Ukuran dengan satuan, satu per baris';
+
+  @override
+  String get m581ReviewGenerated =>
+      'Tinjau setiap kandidat terpilih sebelum menyimpan.';
+
+  @override
+  String get m581CandidateNeedsReview => 'Perlu ditinjau';
+
+  @override
+  String get m581ReviewCandidate => 'Tinjau SKU kandidat';
+
+  @override
+  String get m581BulkPrice => 'Ubah harga barang terpilih';
+
+  @override
+  String get m581ArchivedGroups => 'Tampilkan kelompok arsip';
+
+  @override
+  String get m581ArchiveGroup => 'Arsipkan kelompok ini';
+
+  @override
+  String get m581ArchiveGroupHelp =>
+      'Barang tetap bisa dijual. Pengarsipan mempertahankan kait SKU dan riwayat.';
 }

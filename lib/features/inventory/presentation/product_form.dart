@@ -1,4 +1,4 @@
-import '../domain/stock_rules.dart' show averageCost;
+import '../domain/stock_rules.dart' show averageCost, wholesaleWarnings;
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../management/domain/management_role.dart';
 import '../../barcode/domain/barcode_camera.dart';
@@ -13,7 +13,9 @@ import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../management/presentation/protected_dialog.dart';
 import '../domain/inventory_models.dart';
+import '../application/inventory_service.dart';
 import '../domain/product_group.dart';
 import '../domain/product_entry_rules.dart';
 import '../../../core/domain/warranty_term.dart';
@@ -40,8 +42,10 @@ class ProductForm extends StatefulWidget {
     this.forReceiptDraft = false,
     this.canOpenReceiving = false,
     this.stageForGroup = false,
+    this.groupCandidate,
   });
   final InventoryProduct? product;
+  final GroupedProductInput? groupCandidate;
   final String? initialBarcode;
   final bool forReceiptDraft, canOpenReceiving, stageForGroup;
   @override
@@ -296,8 +300,13 @@ class _ProductFormState extends State<ProductForm> {
   bool _policyRequested = false, _policyLoading = true, _trackStock = true;
   Future<void> _loadPolicy() async {
     try {
-      final settings = context.read<AppServices>().settings;
+      final services = context.read<AppServices>();
+      final settings = services.settings;
       final policy = await settings.featurePolicy();
+      final initial = widget.groupCandidate;
+      final masters = initial == null
+          ? null
+          : await services.inventory.groupDraftMasters(initial.product);
       var preferences = const StoreUiPreferences();
       try {
         preferences = await settings.storeUiPreferences();
@@ -310,6 +319,12 @@ class _ProductFormState extends State<ProductForm> {
       setState(() {
         _policy = policy;
         _form = preferences;
+        if (masters != null) {
+          category = masters.category;
+          selectedShelf = masters.shelf;
+          masterSupplier = masters.suppliers.firstOrNull;
+          supplierLinks.addAll(masters.suppliers);
+        }
         if (detailed) {
           _attributesExpanded = true;
           _placementExpanded = true;
@@ -342,6 +357,33 @@ class _ProductFormState extends State<ProductForm> {
       stockInput.quantity.text = '0';
     }
     final product = widget.product;
+    if (widget.groupCandidate case final candidate?) {
+      final defaults = candidate.product;
+      name.text = defaults.name;
+      sku.text = defaults.sku ?? '';
+      barcode.text = defaults.barcode ?? '';
+      aliases.text = defaults.aliases.join(', ');
+      packLabel.text = defaults.packLabel ?? '';
+      packSize.text = defaults.packSize?.toString() ?? '';
+      sizeUnit = defaults.attributes?.unit;
+      shelf.text = defaults.attributes?.shelf ?? '';
+      note.text = defaults.attributes?.note ?? '';
+      warranty.text = defaults.warrantyMonths?.toString() ?? '';
+      minimum.text = defaults.minStock.toString();
+      tracking = defaults.expiryEnabled;
+      low = defaults.lowStockEnabled;
+      _trackStock = candidate.stockTracking;
+      expiry.text = candidate.expiry?.iso ?? '';
+      final entered =
+          candidate.initialPurchase?.input ?? candidate.initialInput;
+      stockInput.quantity.text =
+          (entered?.count ?? candidate.initialQuantity)?.toString() ?? '';
+      if (entered != null) {
+        stockInput.unit = entered.unit;
+        stockInput.size.text = entered.packSize?.toString() ?? '';
+        if (entered.packLabel case final label?) stockInput.packLabel = label;
+      }
+    }
     if (product != null) {
       name.text = product.name;
       packLabel.text = product.packLabel ?? '';
@@ -439,6 +481,25 @@ class _ProductFormState extends State<ProductForm> {
       final codec = moneyCodec(context);
       for (final controller in [price, wholesale, cost]) {
         controller.codec = codec;
+      }
+      if (widget.groupCandidate case final candidate?) {
+        final defaults = candidate.product;
+        price.text = codec.format(defaults.sellingPrice, label: false);
+        final wholesalePrice = defaults.wholesalePrice;
+        if (wholesalePrice != null) {
+          wholesale.text = codec.format(wholesalePrice, label: false);
+        }
+        size.text = defaults.attributes?.sizeText(language) ?? '';
+        final initialCost =
+            candidate.initialPurchase?.costPerInput ??
+            candidate.unitCost ??
+            candidate.referenceCost;
+        if (initialCost != null) {
+          cost.text = codec.format(
+            initialCost.roundToMoney(codec.policy),
+            label: false,
+          );
+        }
       }
       if (widget.product?.stockTracked == false &&
           widget.product!.referenceCostMicros != null) {
@@ -792,6 +853,39 @@ class _ProductFormState extends State<ProductForm> {
             : CostAmount.fromMoney(cost.parseMoney(finish: true));
       }
       final newCost = purchase?.costPerInput ?? (untracked ? reference : null);
+      final warnings = wholesaleWarnings(
+        input.sellingPrice,
+        input.wholesalePrice,
+        product?.stockTracked == true
+            ? product!.quantity
+            : purchase?.input.quantityBase ?? 1,
+        product?.stockTracked == true
+            ? product!.valueMicros
+            : purchase?.totalMicros ?? reference?.micros,
+      );
+      if (warnings.isNotEmpty) {
+        final confirmed = await showManagedDialog<bool>(
+          context: context,
+          builder: (context) => ProtectedDialog(
+            capability: ManagementCapability.inventory,
+            child: AlertDialog(
+              title: Text(tr(context, 'm31PriceWarning')),
+              content: Text(warnings.map((key) => tr(context, key)).join('\n')),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(tr(context, 'cancel')),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(tr(context, 'continueAction')),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (!mounted || confirmed != true) return;
+      }
       var confirmedFree = false;
       if (newCost?.micros == 0 &&
           (product == null || newCost!.micros != product.referenceCostMicros)) {

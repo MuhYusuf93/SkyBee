@@ -313,7 +313,7 @@ class _PromotionFormState extends State<_PromotionForm> {
               RawAutocomplete<InventoryProduct>(
                 textEditingController: productText,
                 focusNode: productFocus,
-                displayStringForOption: (p) => p.name,
+                displayStringForOption: (p) => p.displayName,
                 optionsBuilder: (query) async {
                   if (query.text.trim().isEmpty || busy) {
                     return const <InventoryProduct>[];
@@ -338,7 +338,7 @@ class _PromotionFormState extends State<_PromotionForm> {
                         hintText: tr(context, 'typeANamePrefixThenSelect'),
                       ),
                       onChanged: (text) {
-                        if (selected != null && text != selected!.name) {
+                        if (selected != null && text != selected!.displayName) {
                           setState(() => selected = null);
                         }
                       },
@@ -354,7 +354,7 @@ class _PromotionFormState extends State<_PromotionForm> {
                         children: [
                           for (final p in options)
                             ListTile(
-                              title: Text(p.name),
+                              title: Text(p.displayName),
                               onTap: () => choose(p),
                             ),
                         ],

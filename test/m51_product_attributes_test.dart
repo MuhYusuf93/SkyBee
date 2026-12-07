@@ -120,12 +120,16 @@ void main() {
       try {
         await app.management.configure('Synthetic M51', '0001', '0001');
         await app.management.unlock('0001');
-        ProductInput input(ProductAttributes? attrs) => ProductInput(
-          name: 'Synthetic M51 goods',
-          barcode: '000123',
-          sellingPrice: Money(12000, 'IDR', 0),
-          attributes: attrs,
-        );
+        final shelfA = await app.inventory.saveMaster(MasterKind.shelf, 'A-1');
+        final shelfB = await app.inventory.saveMaster(MasterKind.shelf, 'B-2');
+        ProductInput input(ProductAttributes? attrs, {EntityId? shelfId}) =>
+            ProductInput(
+              name: 'Synthetic M51 goods',
+              barcode: '000123',
+              sellingPrice: Money(12000, 'IDR', 0),
+              attributes: attrs,
+              shelfId: shelfId,
+            );
         final attrs = ProductAttributes(
           sizeMilli: 500,
           unit: 'kg',
@@ -133,7 +137,7 @@ void main() {
           note: 'Internal\nnot for receipt',
         );
         final id = await app.inventory.create(
-          input(attrs),
+          input(attrs, shelfId: shelfA),
           initialQuantity: 3,
           unitCost: CostAmount.fromMoney(Money(9000, 'IDR', 0)),
         );
@@ -164,7 +168,10 @@ void main() {
         final old = await app.inventory.detail(id);
         await app.inventory.edit(
           id,
-          input(ProductAttributes(sizeMilli: 1500, unit: 'l', shelf: 'B-2')),
+          input(
+            ProductAttributes(sizeMilli: 1500, unit: 'l', shelf: 'B-2'),
+            shelfId: shelfB,
+          ),
           old.revision,
         );
         final edited = await app.inventory.detail(id);

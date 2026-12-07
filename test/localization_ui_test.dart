@@ -14,28 +14,11 @@ import 'package:kasir_app/features/settings/presentation/currency_selector.dart'
 import 'package:kasir_app/features/settings/presentation/settings_provider.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
 
+import 'support/widget_database_fixture.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
-  late DatabaseCoordinator layoutDb;
-  late AppServices layoutServices;
-  late ManagementSessionProvider layoutSession;
-  late Map<String, Object?> layoutSettings;
-  setUpAll(() async {
-    layoutDb = DatabaseCoordinator(
-      factory: databaseFactoryFfi,
-      databasePath: inMemoryDatabasePath,
-    );
-    layoutServices = AppServices(layoutDb);
-    layoutSession = ManagementSessionProvider(layoutServices.management);
-    await layoutServices.management.configure('Fixture', '0001', '0001');
-    await layoutSession.unlock('0001');
-    layoutSettings = await layoutServices.settings.load();
-  });
-  tearDownAll(() async {
-    layoutSession.dispose();
-    await layoutDb.close();
-  });
   test(
     'device resolver Indonesia English unsupported fallback and saved priority',
     () {
@@ -99,7 +82,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await db.close();
+      await drainWidgetDatabase(tester, db.close);
     });
   }
   testWidgets(
@@ -215,7 +198,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
       preferences.dispose();
-      await tester.runAsync(db.close);
+      await drainWidgetDatabase(tester, db.close);
     },
   );
   testWidgets(
@@ -265,7 +248,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(undos, 1);
       await tester.pumpWidget(const SizedBox());
-      await db.close();
+      await drainWidgetDatabase(tester, db.close);
     },
   );
   testWidgets(
@@ -279,56 +262,70 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetViewInsets);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final services = layoutServices, session = layoutSession;
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      final services = AppServices(db);
+      final session = ManagementSessionProvider(services.management);
       final preferences = LocaleProvider(services.settings, {
         'ui_language': 'en',
         'currency_code': 'IDR',
       });
-      final settings = SettingsProvider(services.settings)
-        ..values = layoutSettings;
-      Widget app(Widget screen) => MultiProvider(
-        providers: [
-          Provider<AppServices>.value(value: services),
-          ChangeNotifierProvider.value(value: session),
-          ChangeNotifierProvider.value(value: preferences),
-          ChangeNotifierProvider.value(value: settings),
-        ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: screen,
-        ),
-      );
-      await tester.pumpWidget(
-        app(
-          const Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(20),
-              child: CurrencySelector(),
+      final settings = SettingsProvider(services.settings);
+      try {
+        await drainWidgetDatabase(tester, () async {
+          await services.management.configure('Fixture', '0001', '0001');
+          await session.unlock('0001');
+          settings.values = await services.settings.load();
+        });
+        Widget app(Widget screen) => MultiProvider(
+          providers: [
+            Provider<AppServices>.value(value: services),
+            ChangeNotifierProvider.value(value: session),
+            ChangeNotifierProvider.value(value: preferences),
+            ChangeNotifierProvider.value(value: settings),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: screen,
+          ),
+        );
+        await tester.pumpWidget(
+          app(
+            const Scaffold(
+              body: Padding(
+                padding: EdgeInsets.all(20),
+                child: CurrencySelector(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('IDR · Indonesian rupiah'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(app(const ProductForm()));
-      await tester.pumpAndSettle();
-      final warning = find.text('Stock and expiry warnings').hitTestable();
-      await tester.scrollUntilVisible(
-        warning,
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(warning);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Track expiry'));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      preferences.dispose();
-      settings.dispose();
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('IDR · Indonesian rupiah'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(app(const ProductForm()));
+        await tester.pumpAndSettle();
+        final warning = find.text('Stock and expiry warnings').hitTestable();
+        await tester.scrollUntilVisible(
+          warning,
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(warning);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Track expiry'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        preferences.dispose();
+        settings.dispose();
+        session.dispose();
+        await drainWidgetDatabase(tester, db.close);
+      }
     },
   );
 }

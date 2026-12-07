@@ -19,7 +19,7 @@ extension _OperationalValues on OperationalReportsService {
       case OperationalSection.potential:
         final product = stock!;
         details.addAll({
-          'name': product.name,
+          'name': product.displayName,
           'group_name': r['group_name'],
           'product_id': product.id.value,
           'sku': product.sku,

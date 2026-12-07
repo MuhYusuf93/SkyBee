@@ -176,11 +176,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
           ],
           body: switch (tab) {
-            0 => ChangeNotifierProvider(
+            0 || 5 => ChangeNotifierProvider(
               create: (_) =>
                   InventoryProvider(context.read<AppServices>().inventory)
                     ..refresh(),
-              child: const _Products(),
+              child: _Products(grouped: tab == 5),
             ),
             1 => const MasterList(
               key: ValueKey('category'),
@@ -191,7 +191,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
               kind: MasterKind.supplier,
             ),
             3 => const ShelvesScreen(),
-            5 => const ProductGroupList(),
             _ => const PromotionsScreen(),
           },
         ),
@@ -233,7 +232,9 @@ class InventoryBrowseScreen extends StatelessWidget {
 }
 
 class _Products extends StatefulWidget {
-  const _Products();
+  const _Products({this.grouped = false});
+
+  final bool grouped;
   @override
   State<_Products> createState() => _ProductsState();
 }
@@ -395,172 +396,171 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
       );
       // The controls share the scroll viewport with the catalog and keep
       // the bottom action reachable when the keyboard or large text is active.
+      final controls = Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LiveProductOverlay(
+              focus: _searchFocus,
+              session: state.liveQuery,
+              active: state.liveQuery.trim().isNotEmpty,
+              loading: state.suggestionsLoading,
+              panel: state.suggestions.isEmpty || state.suggestionError != null
+                  ? ListTile(
+                      title: Text(
+                        tr(
+                          context,
+                          state.suggestionError ?? 'selectionNoResults',
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      primary: false,
+                      shrinkWrap: true,
+                      children: [
+                        for (final product in state.suggestions)
+                          ListTile(
+                            title: highlightedProductName(
+                              context,
+                              product.displayName,
+                              state.liveQuery,
+                            ),
+                            subtitle: product.row['search_relevance'] == 8
+                                ? Text(tr(context, 'm58SimilarWords'))
+                                : null,
+                            onTap: () => _openProduct(product),
+                          ),
+                      ],
+                    ),
+              anchor: ManagedTextField(
+                controller: _searchInput,
+                focusNode: _searchFocus,
+                textInputAction: TextInputAction.search,
+                retainFocusOnSubmit: true,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'm58SearchProducts'),
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    tooltip: tr(context, 'm58SearchProducts'),
+                    icon: const Icon(Icons.arrow_forward),
+                    onPressed: () {
+                      _searchFocus.unfocus();
+                      state.submitSearch(_searchInput.text);
+                    },
+                  ),
+                ),
+                onChanged: state.search,
+                onSubmitted: (value) {
+                  _searchFocus.unfocus();
+                  state.submitSearch(value);
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (state.service.database.schemaVersion >= 56)
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.filter_alt_outlined),
+                    label: Text(tr(context, 'selectionTitle')),
+                    onPressed: () => _selection(state),
+                  ),
+                  if (scope.selection.active)
+                    InputChip(
+                      label: Text(tr(context, 'selectionActive')),
+                      onDeleted: () =>
+                          state.select(ProductSelectionFilter.none),
+                    ),
+                ],
+              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 308 ||
+                    MediaQuery.textScalerOf(context).scale(16) > 22) {
+                  return Column(
+                    children: [
+                      stockFilter,
+                      const SizedBox(height: 10),
+                      sortFilter,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: stockFilter),
+                    const SizedBox(width: 10),
+                    Expanded(child: sortFilter),
+                  ],
+                );
+              },
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(tr(context, 'showArchived')),
+              value: paging.filter.isDeleted,
+              onChanged: (value) {
+                if (value == null) return;
+                FocusManager.instance.primaryFocus?.unfocus();
+                state.filter(paging.filter.rawQuery, value);
+              },
+            ),
+            if (scope.isDeleted && !paging.isLoading)
+              ArchiveSelectionButton(
+                service: context.read<AppServices>().archivePurge,
+                kind: ArchivePurgeKind.product,
+                rows: visibleArchive,
+                scopeIsCurrent: () =>
+                    mounted &&
+                    paging.filter == scope &&
+                    archiveIdsMatch(
+                      visibleArchive,
+                      paging.items.map((item) => item.id),
+                    ),
+                reload: state.refresh,
+              ),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(tr(context, 'm53WarehouseRelations')),
+              subtitle:
+                  (state.selectedCategory != null ||
+                      state.selectedShelf != null ||
+                      state.selectedSupplier != null)
+                  ? Text(
+                      [
+                        state.selectedCategory?.name,
+                        state.selectedShelf?.name,
+                        state.selectedSupplier?.name,
+                      ].nonNulls.join(' · '),
+                    )
+                  : null,
+              children: [
+                for (final entry in [
+                  (MasterKind.category, state.selectedCategory),
+                  (MasterKind.shelf, state.selectedShelf),
+                  (MasterKind.supplier, state.selectedSupplier),
+                ])
+                  RelationField(
+                    kind: entry.$1,
+                    value: entry.$2,
+                    onChanged: (v) => state.relation(entry.$1, v),
+                  ),
+                Text(tr(context, 'm53MasterSupplierHelp')),
+              ],
+            ),
+          ],
+        ),
+      );
+      if (widget.grouped) {
+        return ProductGroupList(filter: scope, header: controls);
+      }
       return Scaffold(
         body: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LiveProductOverlay(
-                      focus: _searchFocus,
-                      session: state.liveQuery,
-                      active: state.liveQuery.trim().isNotEmpty,
-                      loading: state.suggestionsLoading,
-                      panel:
-                          state.suggestions.isEmpty ||
-                              state.suggestionError != null
-                          ? ListTile(
-                              title: Text(
-                                tr(
-                                  context,
-                                  state.suggestionError ?? 'selectionNoResults',
-                                ),
-                              ),
-                            )
-                          : ListView(
-                              primary: false,
-                              shrinkWrap: true,
-                              children: [
-                                for (final product in state.suggestions)
-                                  ListTile(
-                                    title: highlightedProductName(
-                                      context,
-                                      product.name,
-                                      state.liveQuery,
-                                    ),
-                                    subtitle:
-                                        product.row['search_relevance'] == 8
-                                        ? Text(tr(context, 'm58SimilarWords'))
-                                        : null,
-                                    onTap: () => _openProduct(product),
-                                  ),
-                              ],
-                            ),
-                      anchor: ManagedTextField(
-                        controller: _searchInput,
-                        focusNode: _searchFocus,
-                        textInputAction: TextInputAction.search,
-                        retainFocusOnSubmit: true,
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'm58SearchProducts'),
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: IconButton(
-                            tooltip: tr(context, 'm58SearchProducts'),
-                            icon: const Icon(Icons.arrow_forward),
-                            onPressed: () {
-                              _searchFocus.unfocus();
-                              state.submitSearch(_searchInput.text);
-                            },
-                          ),
-                        ),
-                        onChanged: state.search,
-                        onSubmitted: (value) {
-                          _searchFocus.unfocus();
-                          state.submitSearch(value);
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    if (state.service.database.schemaVersion >= 56)
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            icon: const Icon(Icons.filter_alt_outlined),
-                            label: Text(tr(context, 'selectionTitle')),
-                            onPressed: () => _selection(state),
-                          ),
-                          if (scope.selection.active)
-                            InputChip(
-                              label: Text(tr(context, 'selectionActive')),
-                              onDeleted: () =>
-                                  state.select(ProductSelectionFilter.none),
-                            ),
-                        ],
-                      ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        if (constraints.maxWidth < 308 ||
-                            MediaQuery.textScalerOf(context).scale(16) > 22) {
-                          return Column(
-                            children: [
-                              stockFilter,
-                              const SizedBox(height: 10),
-                              sortFilter,
-                            ],
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: stockFilter),
-                            const SizedBox(width: 10),
-                            Expanded(child: sortFilter),
-                          ],
-                        );
-                      },
-                    ),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(tr(context, 'showArchived')),
-                      value: paging.filter.isDeleted,
-                      onChanged: (value) {
-                        if (value == null) return;
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        state.filter(paging.filter.rawQuery, value);
-                      },
-                    ),
-                    if (scope.isDeleted && !paging.isLoading)
-                      ArchiveSelectionButton(
-                        service: context.read<AppServices>().archivePurge,
-                        kind: ArchivePurgeKind.product,
-                        rows: visibleArchive,
-                        scopeIsCurrent: () =>
-                            mounted &&
-                            paging.filter == scope &&
-                            archiveIdsMatch(
-                              visibleArchive,
-                              paging.items.map((item) => item.id),
-                            ),
-                        reload: state.refresh,
-                      ),
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(tr(context, 'm53WarehouseRelations')),
-                      subtitle:
-                          (state.selectedCategory != null ||
-                              state.selectedShelf != null ||
-                              state.selectedSupplier != null)
-                          ? Text(
-                              [
-                                state.selectedCategory?.name,
-                                state.selectedShelf?.name,
-                                state.selectedSupplier?.name,
-                              ].nonNulls.join(' · '),
-                            )
-                          : null,
-                      children: [
-                        for (final entry in [
-                          (MasterKind.category, state.selectedCategory),
-                          (MasterKind.shelf, state.selectedShelf),
-                          (MasterKind.supplier, state.selectedSupplier),
-                        ])
-                          RelationField(
-                            kind: entry.$1,
-                            value: entry.$2,
-                            onChanged: (v) => state.relation(entry.$1, v),
-                          ),
-                        Text(tr(context, 'm53MasterSupplierHelp')),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            SliverToBoxAdapter(child: controls),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -628,7 +628,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                       vertical: 4,
                     ),
                     title: Text(
-                      product.name,
+                      product.displayName,
                       style: theme.textTheme.titleMedium,
                     ),
                     subtitle: Text(

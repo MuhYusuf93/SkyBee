@@ -6,6 +6,12 @@ pratinjau `build/m58-followup/skybee-web-c1-v58-preview.zip` memiliki
 SHA-256 `e1d64a7cd4f2ce5881c5015787da564d91499177dae90361b433e1dfeb9404e3`.
 Status promosi build tercatat pada [laporan C1](M581_VARIANTS.md).
 
+Pratinjau lanjutan tersedia di
+`build/m58-followup/skybee-web-c1-resumed-v58-preview.zip`. Chrome
+memeriksa pembukaan kembali fixture +23, SKU kandidat terpilih dan
+konfirmasi perubahan harga melalui origin uji. Rincian
+[hasil C1](M581_VARIANTS.md).
+
 Edisi Flutter Web menyediakan ruang uji mandiri berbahasa Indonesia dan Inggris. Tema, komponen, peran, layar Kasir, Gudang, dan Laporan menggunakan implementasi UI/UX M5.6 yang sama. Referensi visual adalah PDF revisi 3 dan prototipe HTML SkyBee. Ruang uji ditandai pada bagian atas layar dan menyimpan data dummy per asal situs dan profil browser.
 
 Build lokal diperbarui ke **M5.8 (0.5.8+23)** pada 6 Desember 2026. Build ini

@@ -24,7 +24,7 @@ void main() {
   late AppServices services;
   late CartSnapshot snapshot;
   late Map<String, Object?> preferences;
-  setUpAll(() async {
+  setUp(() async {
     db = DatabaseCoordinator(
       factory: databaseFactoryFfi,
       databasePath: inMemoryDatabasePath,
@@ -48,9 +48,47 @@ void main() {
     snapshot = await services.cart.add(draft.id, EntityId(fixtureId(1)));
     preferences = await services.settings.preferences();
   });
-  tearDownAll(() async {
-    await db.close();
-  });
+  // SQLite replies arrive in real time, but continuations and frames also
+  // need the widget clock. An animated loading indicator cannot be settled
+  // until that work has finished.
+  Future<void> waitFor(
+    WidgetTester tester,
+    bool Function() ready,
+    String operation,
+  ) async {
+    final elapsed = Stopwatch()..start();
+    while (!ready() && elapsed.elapsed < const Duration(seconds: 12)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(ready(), isTrue, reason: operation);
+  }
+
+  void layoutTest(String description, WidgetTesterCallback body) {
+    testWidgets(description, (tester) async {
+      try {
+        await body(tester);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        // Drain the coordinator before testWidgets destroys its FakeAsync
+        // zone, even if a layout assertion or an earlier frame failed.
+        var closed = false;
+        Object? closeError;
+        db.close().then<void>(
+          (_) => closed = true,
+          onError: (Object error, StackTrace _) {
+            closeError = error;
+            closed = true;
+          },
+        );
+        await waitFor(tester, () => closed, 'Close layout fixture database');
+        if (closeError != null) throw closeError!;
+      }
+    });
+  }
+
   Widget app(Widget child, String language) => MultiProvider(
     providers: [
       Provider<AppServices>.value(value: services),
@@ -70,7 +108,7 @@ void main() {
     ),
   );
   for (final language in ['id', 'en']) {
-    testWidgets(
+    layoutTest(
       'checkout $language 320x568 text2x keyboard conditional fields and live money',
       (tester) async {
         tester.view.physicalSize = const Size(320, 568);
@@ -82,6 +120,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(tester.view.resetViewInsets);
         final cart = CartProvider(services.cart)..snapshot = snapshot;
+        addTearDown(cart.dispose);
         await tester.runAsync(() async {
           await tester.pumpWidget(app(CheckoutScreen(cart: cart), language));
           await Future<void>.delayed(const Duration(milliseconds: 80));
@@ -119,9 +158,6 @@ void main() {
         expect(state.tender!.amountMinor, 1000);
         expect(find.byKey(const ValueKey('cash-tender')), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
-        cart.dispose();
       },
     );
   }
@@ -130,7 +166,7 @@ void main() {
     const Size(1024, 768),
     const Size(568, 320),
   ]) {
-    testWidgets(
+    layoutTest(
       'cashier adaptive $size text2x keyboard total reachable and no overflow',
       (tester) async {
         tester.view.physicalSize = size;
@@ -141,16 +177,12 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(tester.view.resetViewInsets);
-        await tester.runAsync(() async {
-          await tester.pumpWidget(app(const CashierScreen(), 'en'));
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
-        for (var n = 0; n < 40 && find.text('Pay').evaluate().isEmpty; n++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-          await tester.pump();
-        }
+        await tester.pumpWidget(app(const CashierScreen(), 'en'));
+        await waitFor(
+          tester,
+          () => find.text('Pay').evaluate().isNotEmpty,
+          'Load cashier draft and recovery before asserting layout',
+        );
         await tester.pumpAndSettle();
         expect(find.text('Pay').hitTestable(), findsOneWidget);
         final exception = tester.takeException();
@@ -161,8 +193,6 @@ void main() {
           );
         }
         expect(exception, isNull);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
       },
     );
   }

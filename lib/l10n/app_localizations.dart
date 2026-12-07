@@ -12415,6 +12415,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all candidates'**
   String get m581SelectAll;
+
+  /// No description provided for @m581GroupSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest products for this group'**
+  String get m581GroupSuggestions;
+
+  /// No description provided for @m581SharedDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Set shared defaults'**
+  String get m581SharedDefaults;
+
+  /// No description provided for @m581GenerateCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate candidate combinations'**
+  String get m581GenerateCandidates;
+
+  /// No description provided for @m581VariantLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant values, one per line'**
+  String get m581VariantLines;
+
+  /// No description provided for @m581SizeLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes with units, one per line'**
+  String get m581SizeLines;
+
+  /// No description provided for @m581ReviewGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Review each selected candidate before saving.'**
+  String get m581ReviewGenerated;
+
+  /// No description provided for @m581CandidateNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get m581CandidateNeedsReview;
+
+  /// No description provided for @m581ReviewCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Review SKU candidate'**
+  String get m581ReviewCandidate;
+
+  /// No description provided for @m581BulkPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Change prices for selected products'**
+  String get m581BulkPrice;
+
+  /// No description provided for @m581ArchivedGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived groups'**
+  String get m581ArchivedGroups;
+
+  /// No description provided for @m581ArchiveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this group'**
+  String get m581ArchiveGroup;
+
+  /// No description provided for @m581ArchiveGroupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The products can still be sold. Archiving keeps SKU links and history.'**
+  String get m581ArchiveGroupHelp;
 }
 
 class _AppLocalizationsDelegate

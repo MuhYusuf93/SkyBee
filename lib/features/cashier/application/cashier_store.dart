@@ -2,6 +2,7 @@ import '../domain/tender_draft.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/repositories/product_group_labels.dart';
 import 'dart:convert';
 import '../../../data/database/installation_identity.dart';
 import 'package:cryptography/cryptography.dart';
@@ -102,6 +103,7 @@ final class CashierStore {
     ],
     if (schema >= 14) ...['stock_tracking_enabled', 'reference_expiry_date'],
     if (schema >= 25) 'size_ons_milli',
+    if (schema >= 58) 'product_group_id',
   ];
 
   /// Ranked pages fetch at most 200 public products in a few platform calls.
@@ -123,6 +125,7 @@ final class CashierStore {
       where: 'id IN($marks)',
       whereArgs: values,
     );
+    final labels = await productGroupLabels(db, rows);
     final promotions = await db.query(
       'quantity_promotions',
       where: 'product_id IN($marks) AND active=1 AND is_deleted=0',
@@ -136,6 +139,7 @@ final class CashierStore {
     final byId = <String, CashierProduct>{};
     for (final source in rows) {
       final row = Map<String, Object?>.of(source), id = source['id'] as String;
+      if (labels[id] case final label?) row['group_display_name'] = label;
       row['promotion_json'] = promoByProduct[id];
       final tracked = row['stock_tracking_enabled'] != 0,
           expiry = row['expiry_enabled'] == 1;
@@ -213,6 +217,8 @@ final class CashierStore {
     );
     if (rows.isEmpty) throw const AppError('productNotFound');
     final row = Map<String, Object?>.from(rows.single);
+    final labels = await productGroupLabels(db, rows);
+    if (labels[id.value] case final label?) row['group_display_name'] = label;
     if (schema >= 14) {
       final promo = await db.query(
         'quantity_promotions',

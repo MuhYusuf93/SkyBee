@@ -8133,5 +8133,17 @@
   "m581Distinction": "Distinction (optional)",
   "m581CreationDisabled": "Store settings limit group creation, variants, or multiple sizes.",
   "m581AddCandidate": "Add SKU candidate",
-  "m581SelectAll": "Select all candidates"
+  "m581SelectAll": "Select all candidates",
+  "m581GroupSuggestions": "Suggest products for this group",
+  "m581SharedDefaults": "Set shared defaults",
+  "m581GenerateCandidates": "Generate candidate combinations",
+  "m581VariantLines": "Variant values, one per line",
+  "m581SizeLines": "Sizes with units, one per line",
+  "m581ReviewGenerated": "Review each selected candidate before saving.",
+  "m581CandidateNeedsReview": "Needs review",
+  "m581ReviewCandidate": "Review SKU candidate",
+  "m581BulkPrice": "Change prices for selected products",
+  "m581ArchivedGroups": "Show archived groups",
+  "m581ArchiveGroup": "Archive this group",
+  "m581ArchiveGroupHelp": "The products can still be sold. Archiving keeps SKU links and history."
 }

@@ -64,7 +64,10 @@ void m52OperationsSuite(DatabaseFactory factory) {
           cash: true,
           tender: money(tender ?? cart.total.amountMinor),
           tenderRaw: '${tender ?? cart.total.amountMinor}',
-          customer: const CustomerChoice(name: 'PUBLIC debt fixture'),
+          customer: const CustomerChoice(
+            name: 'PUBLIC debt fixture',
+            phone: '081234567803',
+          ),
         ),
       );
 

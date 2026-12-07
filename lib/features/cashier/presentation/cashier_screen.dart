@@ -814,7 +814,7 @@ class _SearchPaneState extends State<_SearchPane> {
             return BarcodeFeedback(
               changed ? 'm53CameraAdded' : cart.error ?? 'm3OperationFailed',
               success: changed,
-              detail: changed ? '${product.name} ×1' : null,
+              detail: changed ? '${product.displayName} ×1' : null,
             );
           },
         ),
@@ -866,7 +866,7 @@ class _SearchPaneState extends State<_SearchPane> {
             SnackBar(
               duration: const Duration(seconds: 2),
               content: Text(
-                '${tr(context, 'm53CameraAdded')} · ${product.name} ×1',
+                '${tr(context, 'm53CameraAdded')} · ${product.displayName} ×1',
               ),
             ),
           );
@@ -944,7 +944,7 @@ class _SearchPaneState extends State<_SearchPane> {
                       children: [
                         TextSpan(text: '${tr(context, 'm58DidYouMean')} '),
                         TextSpan(
-                          text: product.name,
+                          text: product.displayName,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.bold,
@@ -953,7 +953,11 @@ class _SearchPaneState extends State<_SearchPane> {
                       ],
                     ),
                   )
-                : highlightedProductName(context, product.name, search.query),
+                : highlightedProductName(
+                    context,
+                    product.displayName,
+                    search.query,
+                  ),
             subtitle: Text(
               ''
               '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'
@@ -1144,7 +1148,7 @@ class _RackInfo extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: Text(product.name),
+        title: Text(product.displayName),
         content: Text(
           product.attributes.shelf ?? tr(context, 'm56RackUnavailable'),
         ),
@@ -1251,7 +1255,7 @@ class _Basket extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         Text(
-                          line.product.name,
+                          line.product.displayName,
                           style: theme.textTheme.titleMedium,
                         ),
                         Text(

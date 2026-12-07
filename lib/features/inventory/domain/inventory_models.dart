@@ -20,6 +20,7 @@ final class InventoryProduct {
   final int held;
   EntityId get id => EntityId(row['id'] as String);
   String get name => row['name'] as String;
+  String get displayName => row['group_display_name'] as String? ?? name;
   String get sku => row['sku'] as String;
   String? get barcode => row['barcode'] as String?;
   List<MasterRecord> get supplierLinks =>

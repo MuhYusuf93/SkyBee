@@ -313,7 +313,7 @@ void m52FormsSuite(DatabaseFactory factory) {
       final (db, app, session) = await setup(tester);
       await tester.pumpWidget(shell(app, session, const InventoryScreen()));
       await tester.pump();
-      final search = input('Search product name prefix');
+      final search = input('Search products');
       final state = tester.element(search).read<InventoryProvider>();
       await drain(tester, () => !state.paging.isLoading);
       await tester.showKeyboard(search);
@@ -323,12 +323,12 @@ void m52FormsSuite(DatabaseFactory factory) {
       );
       final focus = tester.widget<EditableText>(editor).focusNode;
       expect(focus.hasFocus, true);
-      final toggle = find.widgetWithText(SwitchListTile, 'Show archived');
-      expect(tester.widget<SwitchListTile>(toggle).value, false);
+      final toggle = find.widgetWithText(CheckboxListTile, 'Show archived');
+      expect(tester.widget<CheckboxListTile>(toggle).value, false);
       await tester.tap(toggle);
       await tester.pump();
       expect(focus.hasFocus, false);
-      expect(tester.widget<SwitchListTile>(toggle).value, true);
+      expect(tester.widget<CheckboxListTile>(toggle).value, true);
       await drain(tester, () => !state.paging.isLoading);
       await tester.pumpWidget(const SizedBox());
       session.dispose();
@@ -377,6 +377,15 @@ void m52FormsSuite(DatabaseFactory factory) {
             matching: find.byType(Scrollable),
           )
           .first;
+      final tracking = find.widgetWithText(
+        CheckboxListTile,
+        'Track stock for this product',
+      );
+      await tester.scrollUntilVisible(tracking, 160, scrollable: scroll);
+      if (tester.widget<CheckboxListTile>(tracking).value == true) {
+        await tester.tap(tracking);
+        await tester.pumpAndSettle();
+      }
       await tester.scrollUntilVisible(purchase, 200, scrollable: scroll);
       await tester.enterText(purchase, '20');
       await tester.scrollUntilVisible(
@@ -418,7 +427,12 @@ void m52FormsSuite(DatabaseFactory factory) {
         ),
       );
       await drain(tester, () => find.text('Save anyway').evaluate().isNotEmpty);
-      await tester.tap(find.byType(CheckboxListTile));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(CheckboxListTile),
+        ),
+      );
       await tester.pump();
       await tester.tap(find.text('Save anyway'));
       await drain(tester, () => find.text('OPEN').evaluate().isNotEmpty);

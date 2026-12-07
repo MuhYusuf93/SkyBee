@@ -68,7 +68,7 @@ class _CashierFavoritesBarState extends State<CashierFavoritesBar> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(product.name, style: theme.textTheme.titleSmall),
+                Text(product.displayName, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 2),
                 Text(caption, style: theme.textTheme.labelMedium),
               ],

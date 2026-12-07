@@ -8133,5 +8133,17 @@
   "m581Distinction": "Pembeda (opsional)",
   "m581CreationDisabled": "Pengaturan toko membatasi pembuatan kelompok, varian, atau banyak ukuran.",
   "m581AddCandidate": "Tambahkan kandidat SKU",
-  "m581SelectAll": "Pilih semua kandidat"
+  "m581SelectAll": "Pilih semua kandidat",
+  "m581GroupSuggestions": "Saran barang untuk kelompok ini",
+  "m581SharedDefaults": "Atur nilai awal bersama",
+  "m581GenerateCandidates": "Buat kandidat kombinasi",
+  "m581VariantLines": "Nilai varian, satu per baris",
+  "m581SizeLines": "Ukuran dengan satuan, satu per baris",
+  "m581ReviewGenerated": "Tinjau setiap kandidat terpilih sebelum menyimpan.",
+  "m581CandidateNeedsReview": "Perlu ditinjau",
+  "m581ReviewCandidate": "Tinjau SKU kandidat",
+  "m581BulkPrice": "Ubah harga barang terpilih",
+  "m581ArchivedGroups": "Tampilkan kelompok arsip",
+  "m581ArchiveGroup": "Arsipkan kelompok ini",
+  "m581ArchiveGroupHelp": "Barang tetap bisa dijual. Pengarsipan mempertahankan kait SKU dan riwayat."
 }

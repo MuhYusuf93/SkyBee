@@ -116,6 +116,23 @@ void m51SecuritySuite(DatabaseFactory factory) {
     await app.management.saveSessionPolicy(value);
   }
 
+  test('a stale locked-route read cannot cancel a new PIN attempt', () async {
+    final management = app.management;
+    management.lock();
+    final deniedAt = management.generation;
+    final unlocking = management.unlock('0001');
+    expect(management.requireAccess, throwsA(isA<AppError>()));
+    expect(management.generation, deniedAt);
+    await unlocking;
+    await management.authorizeCurrent();
+
+    management.lock();
+    final interrupted = management.unlock('0001');
+    management.lock();
+    await expectLater(interrupted, throwsA(isA<AppError>()));
+    expect(management.isUnlocked, isFalse);
+  });
+
   Future<void> enable() async {
     await app.management.reauthenticate('0001', 'security');
     await app.management.setBiometrics(

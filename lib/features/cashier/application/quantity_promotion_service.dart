@@ -3,6 +3,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/repositories/keyset_queries.dart';
+import '../../../data/repositories/product_group_labels.dart';
 import '../../management/application/management_service.dart';
 
 typedef PromotionCursor = ({String name, String id, String prefix});
@@ -26,6 +27,7 @@ final class QuantityPromotionService {
     final rows = await db.rawQuery(
       '''SELECT q.*,p.name AS product_name,p.is_deleted AS product_archived,
       p.stock_tracking_enabled,p.reference_cost_micros,p.stock_quantity,p.inventory_value_micros,p.selling_price_rupiah
+      ${database.schemaVersion >= 58 ? ',p.product_group_id' : ''}
       FROM quantity_promotions q JOIN products p ON p.id=q.product_id WHERE q.is_deleted=0
       AND q.normalized_name>=? ${end == null ? '' : 'AND q.normalized_name<?'}
       ${after == null ? '' : 'AND (q.normalized_name,q.id)>(?,?)'}
@@ -36,10 +38,20 @@ final class QuantityPromotionService {
         if (after != null) ...[after.name, after.id],
       ],
     );
-    await access.authorize(db, capability: ManagementCapability.inventory);
     final visible = rows.take(50).toList();
+    final labels = await productGroupLabels(db, [
+      for (final row in visible)
+        {'id': row['product_id'], 'product_group_id': row['product_group_id']},
+    ]);
+    await access.authorize(db, capability: ManagementCapability.inventory);
     return Page(
-      items: visible,
+      items: [
+        for (final row in visible)
+          if (labels[row['product_id']] case final label?)
+            {...row, 'product_name': label}
+          else
+            row,
+      ],
       nextCursor: rows.length > 50
           ? (
               name: visible.last['normalized_name'] as String,

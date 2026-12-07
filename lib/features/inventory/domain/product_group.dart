@@ -2,6 +2,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import 'inventory_models.dart';
 import 'stock_input.dart';
+import 'warehouse_filter.dart';
 
 /// A group carries labels only. All saleable and financial facts belong to SKUs.
 final class ProductGroup {
@@ -40,6 +41,73 @@ final class ProductGroupChoice {
   final String? distinction;
 }
 
+/// Constructs draft options from explicit axes. Canonically equal sizes and
+/// names map to one option. No product exists until a caller selects and saves
+/// its option through InventoryService.
+List<GroupedProductInput> groupCandidateMatrix({
+  required GroupedProductInput defaults,
+  required Iterable<String> variants,
+  required Iterable<ProductAttributes> sizes,
+  required int capacity,
+}) {
+  if (capacity < 1 || capacity > 50) {
+    throw const AppError('m581GroupBatchLimit');
+  }
+  final labels = <String, String>{};
+  for (final value in variants) {
+    if (ProductGroup.label(value) case final label?) {
+      labels.putIfAbsent(normalizeName(label), () => label);
+      if (labels.length > capacity) throw const AppError('m581GroupBatchLimit');
+    }
+  }
+  final measures = <(String, int), ProductAttributes>{};
+  for (final size in sizes) {
+    if (size.canonicalSize case final canonical?) {
+      measures.putIfAbsent(canonical, () => size);
+      if (measures.length > capacity) {
+        throw const AppError('m581GroupBatchLimit');
+      }
+    }
+  }
+  final Iterable<String?> labelAxis = labels.isEmpty ? [null] : labels.values;
+  final Iterable<ProductAttributes?> sizeAxis = measures.isEmpty
+      ? <ProductAttributes?>[null]
+      : measures.values;
+  if (labelAxis.length * sizeAxis.length > capacity) {
+    throw const AppError('m581GroupBatchLimit');
+  }
+  final initial = defaults.product;
+  return [
+    for (final label in labelAxis)
+      for (final measure in sizeAxis)
+        GroupedProductInput(
+          ProductInput(
+            name: initial.name,
+            sellingPrice: initial.sellingPrice,
+            wholesalePrice: initial.wholesalePrice,
+            packLabel: initial.packLabel,
+            packSize: initial.packSize,
+            categoryId: initial.categoryId,
+            minStock: initial.minStock,
+            lowStockEnabled: initial.lowStockEnabled,
+            expiryEnabled: initial.expiryEnabled,
+            warrantyMonths: initial.warrantyMonths,
+            attributes: ProductAttributes(
+              sizeMilli: measure?.sizeMilli,
+              unit: measure?.unit,
+              shelf: initial.attributes?.shelf,
+              note: initial.attributes?.note,
+            ),
+            shelfId: initial.shelfId,
+            masterSupplierId: initial.masterSupplierId,
+            supplierIds: initial.supplierIds,
+          ),
+          choice: ProductGroupChoice(variant: label),
+          stockTracking: defaults.stockTracking,
+        ),
+  ];
+}
+
 typedef GroupBrowseEntry = ({
   EntityId id,
   String name,
@@ -54,9 +122,42 @@ typedef GroupBrowseCursor = ({
   EntityId id,
   EntityId? groupId,
   bool groupsOnly,
+  bool archivedOnly,
   int generation,
   int revision,
+  WarehouseFilter? filter,
+  String? stockDay,
+  int? popularityRevision,
+  List<Object> sortValues,
 });
+
+typedef GroupPriceLine = ({
+  EntityId product,
+  String name,
+  int revision,
+  int stockRevision,
+  Money oldRetail,
+  Money? oldWholesale,
+  Money retail,
+  Money? wholesale,
+  List<String> warnings,
+});
+
+/// Binds approval to the exact group/SKU revisions and values shown in preview.
+final class GroupPricePreview {
+  GroupPricePreview({
+    required this.group,
+    required this.groupRevision,
+    required this.retail,
+    required this.wholesale,
+    required List<GroupPriceLine> lines,
+  }) : lines = List.unmodifiable(lines);
+
+  final EntityId group;
+  final int groupRevision;
+  final Money? retail, wholesale;
+  final List<GroupPriceLine> lines;
+}
 
 /// One selected row in the group creation draft. A batch posts only these rows.
 final class GroupedProductInput {

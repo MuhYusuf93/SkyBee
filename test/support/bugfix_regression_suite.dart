@@ -33,8 +33,10 @@ void bugfixRegressionSuite(
   late ManagementSessionProvider session;
   late LocaleProvider locale;
   double keyboardInset = 0;
+  var databaseClosed = false;
   setUp(() async {
     keyboardInset = 0;
+    databaseClosed = false;
     path = await newPath();
     db = DatabaseCoordinator(factory: factory, databasePath: path);
     services = AppServices(db);
@@ -52,7 +54,7 @@ void bugfixRegressionSuite(
   tearDown(() async {
     session.dispose();
     locale.dispose();
-    await db.close();
+    if (!databaseClosed) await db.close();
     await factory.deleteDatabase(path);
   });
   Future<PaymentPlan> debt() async {
@@ -72,7 +74,10 @@ void bugfixRegressionSuite(
       CheckoutInput(
         mode: PaymentMode.debt,
         paid: Money(0, 'IDR', 0),
-        customer: const CustomerChoice(name: 'Synthetic debtor'),
+        customer: const CustomerChoice(
+          name: 'Synthetic debtor',
+          phone: '081234567801',
+        ),
       ),
     );
     final customer = (await services.receivables.customers()).items.single;
@@ -245,11 +250,33 @@ void bugfixRegressionSuite(
     LocaleProvider locale,
   ) async {
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(
-      () => db.read((sql) async {
-        expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-      }),
+    // A queued screen read can still be completing in the widget zone.
+    // Keep pumping that zone while the integrity check waits for the DB queue.
+    var done = false;
+    List<Map<String, Object?>>? violations;
+    Object? failure;
+    Future<List<Map<String, Object?>>> finish() async {
+      try {
+        return await db.read((sql) => sql.rawQuery('PRAGMA foreign_key_check'));
+      } finally {
+        await db.close();
+        databaseClosed = true;
+      }
+    }
+
+    finish().then<void>(
+      (rows) {
+        violations = rows;
+        done = true;
+      },
+      onError: (Object error, StackTrace _) {
+        failure = error;
+        done = true;
+      },
     );
+    await wait(tester, () => done);
+    if (failure != null) throw failure!;
+    expect(violations, isEmpty);
   }
 
   void phase(String value) => debugPrint(
@@ -288,20 +315,33 @@ void bugfixRegressionSuite(
               .position
               .jumpTo(0);
           await tester.pump();
-          final chip = find.widgetWithText(ChoiceChip, tab);
+          final chip = find.widgetWithText(OutlinedButton, tab);
           await tester.ensureVisible(chip);
           await tester.pump();
           await tester.tap(chip);
           await drain(tester);
           phase('inventory $tab selected');
-          expect(tester.widget<ChoiceChip>(chip).selected, true);
-          expect(tester.takeException(), isNull, reason: tab);
-          // Header/actions remain reachable by scrolling; no SQL cache expansion.
-          await tester.drag(
-            find.byType(CustomScrollView).first,
-            const Offset(0, -250),
+          expect(
+            find.descendant(
+              of: chip,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Semantics && widget.properties.selected == true,
+              ),
+            ),
+            findsOneWidget,
           );
+          expect(tester.takeException(), isNull, reason: tab);
+          // Scroll the outer sliver in the reduced keyboard viewport. The
+          // center of the inner list can be occluded by the keyboard inset.
+          final outer = tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position;
+          final offset = math.min(250.0, outer.maxScrollExtent);
+          expect(offset, greaterThan(0));
+          outer.jumpTo(offset);
           await drain(tester);
+          expect(outer.pixels, closeTo(offset, 0.1));
           expect(tester.takeException(), isNull);
         }
       } finally {
@@ -345,6 +385,16 @@ void bugfixRegressionSuite(
           final button = find.text('Record payment');
           await tester.ensureVisible(button);
           await tester.tap(button);
+          final source = find.byKey(const ValueKey('payment-source-external'));
+          await wait(tester, () => source.evaluate().isNotEmpty);
+          await tester.ensureVisible(source);
+          await tester.tap(source);
+          await tester.pump();
+          final declaration = find.byKey(
+            const ValueKey('payment-declaration-save'),
+          );
+          await tester.ensureVisible(declaration);
+          await tester.tap(declaration);
           await wait(
             tester,
             () => find.byType(AlertDialog).evaluate().isNotEmpty,
@@ -361,16 +411,22 @@ void bugfixRegressionSuite(
           expect(tester.takeException(), isNull);
           await tester.tap(find.text('Cancel').last);
           await drain(tester);
-          await tester.runAsync(
-            () async => expect(
-              (await services.receivables.customers())
-                  .items
-                  .single
-                  .balance
-                  .amountMinor,
-              1000,
-            ),
+          var balanceRead = false;
+          int? balance;
+          Object? error;
+          services.receivables.customers().then<void>(
+            (page) {
+              balance = page.items.single.balance.amountMinor;
+              balanceRead = true;
+            },
+            onError: (Object failure, StackTrace _) {
+              error = failure;
+              balanceRead = true;
+            },
           );
+          await wait(tester, () => balanceRead);
+          if (error != null) throw error!;
+          expect(balance, 1000);
         } finally {
           await cleanup(tester, session, locale);
         }

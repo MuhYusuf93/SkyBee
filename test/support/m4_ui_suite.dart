@@ -50,7 +50,10 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
       CheckoutInput(
         mode: PaymentMode.partial,
         paid: Money(10000, 'IDR', 0),
-        customer: const CustomerChoice(name: 'Synthetic Alex'),
+        customer: const CustomerChoice(
+          name: 'Synthetic Alex',
+          phone: '081234567802',
+        ),
       ),
     );
     locale = LocaleProvider(services.settings, {
@@ -164,6 +167,7 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
         await tester.pumpWidget(app());
         await wait(tester, find.text('Net sales'));
         expect(find.text('IDR 36,000'), findsWidgets);
+        await show(tester, find.text('IDR 9,000'));
         expect(find.text('IDR 9,000'), findsWidgets);
         await show(tester, find.byType(ListTile));
         await tester.tap(find.byType(ListTile).first);
@@ -186,6 +190,15 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
         }
         await tester.tap(find.text('Confirm cancellation'));
         await drain(tester);
+        final source = find.byKey(const ValueKey('payment-source-external'));
+        await wait(tester, source);
+        await tester.tap(source);
+        await tester.pump();
+        final applyRefund = find.byKey(
+          const ValueKey('payment-declaration-save'),
+        );
+        await show(tester, applyRefund);
+        await tester.tap(applyRefund);
         await wait(tester, find.text('Cancelled'));
         final product = await tester.runAsync(
           () => services.inventory.detail(productId),
@@ -196,6 +209,7 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
         await drain(tester);
         await wait(tester, find.text('Dibatalkan'));
         expect(session.unlocked, true);
+        await show(tester, find.textContaining('27.000'));
         expect(find.textContaining('27.000'), findsWidgets);
         expect(tester.takeException(), isNull);
       } finally {
@@ -212,7 +226,9 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(app(scale: 2));
-        await wait(tester, find.text('Gross profit'));
+        await wait(tester, find.text('Net sales'));
+        await show(tester, find.text('Gross profit'));
+        expect(find.text('Gross profit'), findsWidgets);
         expect(tester.takeException(), isNull);
         session.lock();
         await drain(tester);
