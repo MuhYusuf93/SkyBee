@@ -6,6 +6,8 @@ Reproduksi lewat pemilih metode checkout. Kosongkan nominal nol ketika kasir
 kembali ke Tunai. Uji draft, tombol Simpan penjualan, penjualan tunai tanpa
 member, dan pilihan member eksplisit. Verifikasi dengan fixture Android lalu
 pasang pembaruan `.skybee` secara in-place.
+Hapus tombol Hutang semua di panel kas dan verifikasi bahwa opsi pada menu
+Metode pembayaran tetap dapat dipilih.
 
 ## M5.8 · Pencarian barang adaptif
 

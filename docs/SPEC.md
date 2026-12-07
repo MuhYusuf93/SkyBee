@@ -2,6 +2,7 @@
 
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
 
+Pada layar Bayar, Hutang semua dipilih melalui menu Metode pembayaran.
 Saat kasir berpindah dari Hutang semua ke Tunai, nominal nol dari mode utang
 dikosongkan. Draft meminta nominal tunai dan membuat pengaitan member kembali
 opsional. Pilihan member yang sudah dibuat secara eksplisit tetap berlaku.

@@ -7,7 +7,6 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import 'checkout_provider.dart';
-import '../domain/cashier_models.dart';
 
 /// No EditableText/IME on the tender panel. Customer fields keep normal keyboards.
 class CashPad extends StatelessWidget {
@@ -332,13 +331,6 @@ class CashPad extends StatelessWidget {
           icon: const Icon(Icons.point_of_sale),
           label: Text(tr(context, 'm53CashDrawer')),
         ),
-        if (showCashEntry && form.nonCashMethod == null)
-          TextButton(
-            onPressed: form.submitting
-                ? null
-                : () => form.selectMode(PaymentMode.debt),
-            child: Text(tr(context, 'm3AllDebt')),
-          ),
       ],
     );
   }

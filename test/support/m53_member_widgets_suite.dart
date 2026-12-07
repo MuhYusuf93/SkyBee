@@ -306,12 +306,14 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
     ) async {
       final form = await mount(tester);
       final context = tester.element(find.byType(CashPad));
+      final allDebtLabel = tr(context, 'm3AllDebt');
       final member = find.byKey(const ValueKey('checkout-use-member'));
       final save = find.byKey(const ValueKey('checkout-confirm'));
+      expectSync(find.widgetWithText(TextButton, allDebtLabel), findsNothing);
       if (optedIn) await tap(tester, member);
 
       await tap(tester, find.byKey(const ValueKey('checkout-method-null')));
-      await tap(tester, find.text(tr(context, 'm3AllDebt')).last);
+      await tap(tester, find.text(allDebtLabel).hitTestable());
       await drain(tester, () => !form.hasUnsavedInput);
       expectSync(form.needsCustomer, isTrue);
       expectSync(form.phoneError, 'm53MemberPhoneRequired');

@@ -8,6 +8,7 @@ setelah tersedia kembali. [Catatan perangkat](STATUS.md#m58--pencarian-barang-ad
 | ID | Kriteria penerimaan | Status bukti |
 | --- | --- | --- |
 | M58-KAS-01 | Beralih ke Tunai melepaskan nominal nol dari Hutang semua. Pengaitan member kembali opsional dan penjualan tunai lunas dapat disimpan tanpa member. Pilihan eksplisit dan kewajiban member untuk piutang tetap berlaku. | Dua regresi widget lulus di host dan fixture Poco F6. Draft tersimpan serta pembayaran tunai lunas diperiksa. APK `.skybee` 0.5.8+24 terpasang in-place dan membuka Kasir pada skema 57. |
+| M58-KAS-02 | Hutang semua tersedia di menu Metode pembayaran sebagai satu pilihan. | Dua regresi lulus di host dan fixture Poco F6. Penghapusan tombol panel kas dan pemilihan Hutang semua dari menu diperiksa. |
 
 ## M5.8 · Pencarian barang adaptif
 

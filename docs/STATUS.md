@@ -1,5 +1,18 @@
 # Status proyek
 
+## M5.8 · Satu pilihan Hutang semua · 7 Desember 2026
+
+Tombol Hutang semua di bawah Kas dan Pecahan Uang dihapus. Pilihan Hutang
+semua tersedia melalui menu Metode pembayaran. Dua regresi widget lulus di
+host dan fixture SQLCipher Poco F6. Regresi memeriksa letak pilihan, alur
+utang ke tunai, dan pencatatan penjualan tunai. APK fixture semula dipulihkan
+dan sidik jari database operasional cocok. APK operasional dan `.skybee`
+ARM64 0.5.8+25 lulus pemeriksaan identitas paket.
+
+Formatter dan analyzer bersih. APK `.skybee` 0.5.8+25 dipasang in-place di
+Poco F6. Sertifikat, UID, dan 77 sidik jari berkas privat cocok sebelum
+startup. Kasir terbuka pada skema 57.
+
 ## M5.8 · Peralihan dari Hutang semua ke Tunai · 7 Desember 2026
 
 Bug direproduksi pada pemilih metode checkout. Nominal nol dari Hutang semua
