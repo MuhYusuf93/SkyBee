@@ -298,7 +298,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
                   if (value == 'cash') {
                     externalAmount.clear();
                     _externalDigits.clear();
-                    form.editNonCash(null, null);
+                    form.selectCash();
                     return;
                   }
                   final externalMethod = _split

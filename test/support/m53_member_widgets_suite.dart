@@ -300,6 +300,59 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
     },
   );
 
+  for (final optedIn in [false, true]) {
+    scenario('Credit to cash clears zero tender with member opt-in=$optedIn', (
+      tester,
+    ) async {
+      final form = await mount(tester);
+      final context = tester.element(find.byType(CashPad));
+      final member = find.byKey(const ValueKey('checkout-use-member'));
+      final save = find.byKey(const ValueKey('checkout-confirm'));
+      if (optedIn) await tap(tester, member);
+
+      await tap(tester, find.byKey(const ValueKey('checkout-method-null')));
+      await tap(tester, find.text(tr(context, 'm3AllDebt')).last);
+      await drain(tester, () => !form.hasUnsavedInput);
+      expectSync(form.needsCustomer, isTrue);
+      expectSync(form.phoneError, 'm53MemberPhoneRequired');
+      expectSync(tester.widget<CheckboxListTile>(member).onChanged, isNull);
+
+      await tap(tester, find.byKey(const ValueKey('checkout-method-debt')));
+      await tap(tester, find.text(tr(context, 'm56CashOnly')).last);
+      await drain(tester, () => !form.hasUnsavedInput);
+      expectSync(form.tender, isNull);
+      expectSync(form.needsCustomer, isFalse);
+      expectSync(tester.widget<CheckboxListTile>(member).value, optedIn);
+      expectSync(tester.widget<CheckboxListTile>(member).onChanged, isNotNull);
+      expectSync(form.phoneError, optedIn ? 'm53MemberPhoneRequired' : null);
+      expectSync(tester.widget<FilledButton>(save).onPressed, isNull);
+      await io(tester, () async {
+        final draft = await app.cart.open();
+        expectSync(draft.input.tender, isNull);
+        expectSync(draft.input.memberOptIn, optedIn);
+      });
+
+      await tap(
+        tester,
+        find.widgetWithText(FilledButton, tr(context, 'm51ExactCash')),
+      );
+      if (optedIn) {
+        expectSync(tester.widget<FilledButton>(save).onPressed, isNull);
+        await tap(tester, member);
+      }
+      expectSync(tester.widget<FilledButton>(save).onPressed, isNotNull);
+      await tap(tester, save);
+      await drain(tester, () => find.byType(CheckoutScreen).evaluate().isEmpty);
+      await io(tester, () async {
+        final sales = await db.read((sql) => sql.query('sale_transactions'));
+        expectSync(sales.single['customer_id'], isNull);
+        final payments = await db.read((sql) => sql.query('payments'));
+        expectSync(payments.single['amount_rupiah'], 93000);
+        expectSync((await db.read((sql) => sql.query('customers'))).length, 1);
+      });
+    });
+  }
+
   scenario(
     'M53 paid checkout opt-in creates member with required phone and optional address without owner access',
     (tester) async {

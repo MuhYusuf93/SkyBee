@@ -219,6 +219,10 @@ flowchart TD
 **PAY-01.** Keranjang → Bayar. Pilih pembayaran yang tersedia, tinjau total dan
 nominal aktual. Isian uang mengikuti mata uang/locale; pelanggan/member wajib
 untuk piutang dan dapat dicari terbatas atau dibuat sesuai field yang muncul.
+Saat beralih dari Hutang semua ke Tunai, isian nominal kembali kosong.
+Kasir dapat mengisi nominal atau memilih Uang pas. Hubungkan dengan member
+kembali opsional sampai nominal yang dimasukkan menyisakan piutang.
+Pilihan member yang dibuat secara eksplisit tetap dipertahankan.
 Nominal tidak boleh negatif, kelebihan tidak menjadi piutang negatif. Tunai
 menampilkan kembalian; pembulatan mengikuti kebijakan toko dan ditinjau di
 checkout. Tombol nominal cepat/cash pad membantu mengisi, bukan bukti uang

@@ -1,5 +1,26 @@
 # Status proyek
 
+## M5.8 · Peralihan dari Hutang semua ke Tunai · 7 Desember 2026
+
+Bug direproduksi pada pemilih metode checkout. Nominal nol dari Hutang semua
+masih tersimpan saat kasir memilih Tunai. Checkout membacanya sebagai piutang
+sehingga pengaitan member tetap wajib dan Simpan penjualan terblokir.
+Peralihan ke Tunai kini mengosongkan nominal nol dan membuat pengaitan kembali
+opsional. Kasir bisa mengisi nominal atau memilih Uang pas. Pilihan member
+eksplisit tetap berlaku dan member tetap wajib untuk pembayaran kurang.
+
+Regresi host memeriksa dua jalur dengan dan tanpa pilihan member, draft yang
+tersimpan, serta satu penjualan tunai yang tercatat tanpa membuat member.
+Gabungan suite dan uji ulang host mencatat 39 kasus lulus dan tiga dilewati.
+Dua kasus fixture SQLCipher lulus di Poco F6. APK fixture sebelumnya
+dipulihkan dan sidik jari database operasional cocok. Formatter dan analyzer
+bersih. Kedua APK ARM64 lulus verifikasi identitas paket.
+
+APK `.skybee` 0.5.8+24 dipasang in-place di Poco F6. Identitas, sertifikat,
+APK terpasang, UID, dan 77 sidik jari berkas privat cocok sebelum startup.
+Kasir terbuka pada skema 57. Uji checkout dengan pencatatan penjualan
+dilakukan di fixture terisolasi.
+
 ## M5.8 · Pencarian barang adaptif · 6 Desember 2026
 
 Pencarian adaptif terhubung ke Kasir, Gudang lokal, dan Gudang LAN. Skema

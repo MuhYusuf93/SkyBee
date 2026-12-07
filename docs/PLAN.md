@@ -1,5 +1,12 @@
 # Rencana milestone
 
+## M5.8 · Peralihan dari Hutang semua ke Tunai
+
+Reproduksi lewat pemilih metode checkout. Kosongkan nominal nol ketika kasir
+kembali ke Tunai. Uji draft, tombol Simpan penjualan, penjualan tunai tanpa
+member, dan pilihan member eksplisit. Verifikasi dengan fixture Android lalu
+pasang pembaruan `.skybee` secara in-place.
+
 ## M5.8 · Pencarian barang adaptif
 
 1. Ukur baseline dan audit indeks, cursor, DatabaseCoordinator, filter,

@@ -301,6 +301,14 @@ final class CheckoutProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Returning to cash clears the zero used for a no-cash payment. A positive
+  /// amount already entered for split payment stays available for review.
+  void selectCash() {
+    if (submitting) return;
+    if (tender?.amountMinor == 0) digits.clear();
+    editNonCash(null, null);
+  }
+
   void editNonCash(NonCashMethod? method, Money? amount) {
     if (submitting) return;
     nonCashMethod = method;

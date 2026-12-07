@@ -1,5 +1,12 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.8 · Peralihan dari Hutang semua ke Tunai
+
+Saat kasir berpindah dari Hutang semua ke Tunai, nominal nol dari mode utang
+dikosongkan. Draft meminta nominal tunai dan membuat pengaitan member kembali
+opsional. Pilihan member yang sudah dibuat secara eksplisit tetap berlaku.
+Jika nominal pembayaran yang dimasukkan menyisakan utang, member wajib.
+
 ## M5.8 · Pencarian barang adaptif
 
 Kasir, Gudang lokal, dan Gudang LAN menggunakan aturan pencocokan yang sama
