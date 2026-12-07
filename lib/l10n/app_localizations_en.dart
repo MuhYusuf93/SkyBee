@@ -6843,4 +6843,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m58SearchVersion =>
       'Update the host to use live search suggestions.';
+
+  @override
+  String get m581DuplicateCombination =>
+      'This group already has a product with the same variant, size, and distinction.';
+
+  @override
+  String get m581InvalidGroupLabel => 'Enter a valid group name or label.';
+
+  @override
+  String get m581GroupUnavailable => 'This product group is unavailable.';
+
+  @override
+  String get m581GroupBatchLimit => 'Select up to 50 products for one group.';
+
+  @override
+  String get m581GroupChanged => 'This group changed. Reload it before saving.';
+
+  @override
+  String get m581GroupAlreadySaved =>
+      'This draft was already saved. Reopen the group to review it.';
+
+  @override
+  String get m581ByGroup => 'By Group';
+
+  @override
+  String get m581Groups => 'Product Groups';
+
+  @override
+  String get m581GroupsHelp =>
+      'Allow new product groups. Existing groups remain accessible.';
+
+  @override
+  String get m581Variants => 'Variant Attribute';
+
+  @override
+  String get m581VariantsHelp =>
+      'Allow variant values on new grouped products.';
+
+  @override
+  String get m581MultiSize => 'Multiple Sizes';
+
+  @override
+  String get m581MultiSizeHelp => 'Allow multiple sizes in one group creation.';
+
+  @override
+  String get m581AddGroup => 'Add group';
+
+  @override
+  String get m581EditGroup => 'Edit group';
+
+  @override
+  String get m581GroupName => 'Group name';
+
+  @override
+  String get m581Variant => 'Variant';
+
+  @override
+  String get m581AddAttribute => 'Show attribute name';
+
+  @override
+  String get m581RemoveAttribute => 'Use the default Variant label';
+
+  @override
+  String get m581AttributeName => 'Attribute name';
+
+  @override
+  String get m581Assign => 'Choose group';
+
+  @override
+  String get m581Detach => 'Remove from group';
+
+  @override
+  String get m581Distinction => 'Distinction (optional)';
+
+  @override
+  String get m581CreationDisabled =>
+      'Store settings limit group creation, variants, or multiple sizes.';
+
+  @override
+  String get m581AddCandidate => 'Add SKU candidate';
+
+  @override
+  String get m581SelectAll => 'Select all candidates';
 }

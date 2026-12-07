@@ -1,5 +1,15 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## Lanjutan M5.8 · Metadata katalog
+
+`InventoryService` mengotorisasi penulisan dan pemeriksaan akhir dalam
+satu transaksi. Pembuatan kelompok memakai jalur pembuatan SKU dan
+penerimaan stok awal yang sama dengan produk mandiri. Daftar kelompok
+memakai cursor nama/ID yang terikat scope dan revisi database. Klien LAN
+tetap memakai jalur katalog resmi yang terpisah dari operasi perubahan
+master. Kontrak profil dan perluasan pencarian ada pada
+[rancangan bersama](M581_582_583_DESIGN.md).
+
 ## Filter dan tampilan perangkat · kandidat +18
 
 `ProductSelectionFilter` immutable dipakai CatalogFilter dan cursor search.

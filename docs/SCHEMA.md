@@ -1,5 +1,15 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## V58 · Kelompok produk dan pilihan varian
+
+Kandidat menambah `product_groups` dan `product_group_variants`.
+Empat kolom opsional mengaitkan produk ke kelompok, pilihan, dan pembeda.
+Semua SKU lama tetap mandiri saat migrasi. Indeks kombinasi
+membedakan dimensi massa/volume, menyamakan unit yang setara dalam dimensi
+yang sama, dan mencakup produk arsip. Trigger menolak pilihan varian lintas
+kelompok. Tiga flag pada `store_feature_policy` mengendalikan pembuatan;
+pembuatan kelompok aktif setelah Pemilik mengaktifkan pengaturannya.
+
 Versi implementasi aktif **13 (M5.1-A/B/D/F/G)**; paragraf versi7/6 di bawah adalah
 histori. V8 M5 menambah SQLCipher/bootstrap dan tabel peripheral/backup sesuai
 source schema.dart. V9 aditif, tanpa rewrite nominal/stok/HPP: products mendapat

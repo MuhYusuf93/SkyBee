@@ -26,6 +26,7 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
       barcode = true,
       expiry = true,
       warranty = false;
+  bool productGroups = false, productVariants = true, productMultiSize = true;
   bool busy = false;
   String? error;
   StoreFeaturePolicy get value => StoreFeaturePolicy(
@@ -37,6 +38,9 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
     barcode: barcode,
     expiry: expiry,
     warranty: warranty,
+    productGroups: productGroups,
+    productVariants: productVariants,
+    productMultiSize: productMultiSize,
     cost: cost,
     revision: baseline!.revision,
   );
@@ -48,6 +52,9 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
           barcode != baseline!.barcode ||
           expiry != baseline!.expiry ||
           warranty != baseline!.warranty ||
+          productGroups != baseline!.productGroups ||
+          productVariants != baseline!.productVariants ||
+          productMultiSize != baseline!.productMultiSize ||
           cost != baseline!.cost);
 
   @override
@@ -75,6 +82,9 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
         barcode = policy.barcode;
         expiry = policy.expiry;
         warranty = policy.warranty;
+        productGroups = policy.productGroups;
+        productVariants = policy.productVariants;
+        productMultiSize = policy.productMultiSize;
         cost = policy.cost;
       });
     } catch (e) {
@@ -137,6 +147,9 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
             barcode: pending.barcode,
             expiry: pending.expiry,
             warranty: pending.warranty,
+            productGroups: pending.productGroups,
+            productVariants: pending.productVariants,
+            productMultiSize: pending.productMultiSize,
             revision: pending.revision,
           ),
         );
@@ -248,6 +261,29 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
                     warranty,
                     (v) => warranty = v,
                   ),
+                if (context.read<AppServices>().database.schemaVersion >=
+                    58) ...[
+                  _feature(
+                    'm581Groups',
+                    'm581GroupsHelp',
+                    productGroups,
+                    (value) => productGroups = value,
+                  ),
+                  if (productGroups) ...[
+                    _feature(
+                      'm581Variants',
+                      'm581VariantsHelp',
+                      productVariants,
+                      (value) => productVariants = value,
+                    ),
+                    _feature(
+                      'm581MultiSize',
+                      'm581MultiSizeHelp',
+                      productMultiSize,
+                      (value) => productMultiSize = value,
+                    ),
+                  ],
+                ],
                 Text(tr(context, 'm53PreserveFeatures')),
                 const SizedBox(height: 16),
                 FilledButton(

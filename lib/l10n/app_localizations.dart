@@ -12259,6 +12259,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update the host to use live search suggestions.'**
   String get m58SearchVersion;
+
+  /// No description provided for @m581DuplicateCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'This group already has a product with the same variant, size, and distinction.'**
+  String get m581DuplicateCombination;
+
+  /// No description provided for @m581InvalidGroupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid group name or label.'**
+  String get m581InvalidGroupLabel;
+
+  /// No description provided for @m581GroupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This product group is unavailable.'**
+  String get m581GroupUnavailable;
+
+  /// No description provided for @m581GroupBatchLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 50 products for one group.'**
+  String get m581GroupBatchLimit;
+
+  /// No description provided for @m581GroupChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This group changed. Reload it before saving.'**
+  String get m581GroupChanged;
+
+  /// No description provided for @m581GroupAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft was already saved. Reopen the group to review it.'**
+  String get m581GroupAlreadySaved;
+
+  /// No description provided for @m581ByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'By Group'**
+  String get m581ByGroup;
+
+  /// No description provided for @m581Groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Groups'**
+  String get m581Groups;
+
+  /// No description provided for @m581GroupsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow new product groups. Existing groups remain accessible.'**
+  String get m581GroupsHelp;
+
+  /// No description provided for @m581Variants.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant Attribute'**
+  String get m581Variants;
+
+  /// No description provided for @m581VariantsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow variant values on new grouped products.'**
+  String get m581VariantsHelp;
+
+  /// No description provided for @m581MultiSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple Sizes'**
+  String get m581MultiSize;
+
+  /// No description provided for @m581MultiSizeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow multiple sizes in one group creation.'**
+  String get m581MultiSizeHelp;
+
+  /// No description provided for @m581AddGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add group'**
+  String get m581AddGroup;
+
+  /// No description provided for @m581EditGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get m581EditGroup;
+
+  /// No description provided for @m581GroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get m581GroupName;
+
+  /// No description provided for @m581Variant.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get m581Variant;
+
+  /// No description provided for @m581AddAttribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show attribute name'**
+  String get m581AddAttribute;
+
+  /// No description provided for @m581RemoveAttribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the default Variant label'**
+  String get m581RemoveAttribute;
+
+  /// No description provided for @m581AttributeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute name'**
+  String get m581AttributeName;
+
+  /// No description provided for @m581Assign.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose group'**
+  String get m581Assign;
+
+  /// No description provided for @m581Detach.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get m581Detach;
+
+  /// No description provided for @m581Distinction.
+  ///
+  /// In en, this message translates to:
+  /// **'Distinction (optional)'**
+  String get m581Distinction;
+
+  /// No description provided for @m581CreationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Store settings limit group creation, variants, or multiple sizes.'**
+  String get m581CreationDisabled;
+
+  /// No description provided for @m581AddCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add SKU candidate'**
+  String get m581AddCandidate;
+
+  /// No description provided for @m581SelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all candidates'**
+  String get m581SelectAll;
 }
 
 class _AppLocalizationsDelegate

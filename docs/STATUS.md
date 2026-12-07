@@ -1,5 +1,19 @@
 # Status proyek
 
+## Lanjutan M5.8 · Kandidat C1 · 8 Desember 2026
+
+Skema kandidat 58 menambah kelompok, pilihan varian, dan kait SKU opsional.
+Gudang memiliki mode Per Kelompok dan editor kandidat yang memakai jalur
+validasi inventaris. Suite terarah Windows 33 lulus. Flutter Web kandidat
+membuka kembali fixture +23 dan memulihkan cadangan Web berisi kelompok di
+origin uji terpisah. Dua kasus SQLCipher lulus pada masing-masing Poco F6,
+Realme C11, dan DV8910. Satu putar balik arsip portable Android berisi
+kelompok lulus di Poco F6. Seluruh suite host dan penerimaan lintas
+alur SKU belum menutup gate C1.
+
+Profil, onboarding, pencarian hibrida, dan rollout terintegrasi masih
+terbuka. Lihat [hasil dan batas C1](M581_VARIANTS.md).
+
 ## M5.8 · Satu pilihan Hutang semua · 7 Desember 2026
 
 Tombol Hutang semua di bawah Kas dan Pecahan Uang dihapus. Pilihan Hutang

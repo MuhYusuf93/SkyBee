@@ -6856,4 +6856,91 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m58SearchVersion =>
       'Host perlu diperbarui untuk mendukung saran pencarian.';
+
+  @override
+  String get m581DuplicateCombination =>
+      'Kelompok ini sudah memiliki barang dengan varian, ukuran, dan pembeda yang sama.';
+
+  @override
+  String get m581InvalidGroupLabel =>
+      'Masukkan nama atau label kelompok yang valid.';
+
+  @override
+  String get m581GroupUnavailable => 'Kelompok produk ini tidak tersedia.';
+
+  @override
+  String get m581GroupBatchLimit =>
+      'Pilih maksimal 50 barang dalam satu kelompok.';
+
+  @override
+  String get m581GroupChanged =>
+      'Kelompok ini telah berubah. Muat ulang sebelum menyimpan.';
+
+  @override
+  String get m581GroupAlreadySaved =>
+      'Draft ini sudah tersimpan. Buka kembali kelompok untuk meninjaunya.';
+
+  @override
+  String get m581ByGroup => 'Per Kelompok';
+
+  @override
+  String get m581Groups => 'Kelompok Produk';
+
+  @override
+  String get m581GroupsHelp =>
+      'Izinkan pembuatan kelompok baru. Kelompok yang tersimpan tetap tersedia.';
+
+  @override
+  String get m581Variants => 'Atribut Varian';
+
+  @override
+  String get m581VariantsHelp =>
+      'Izinkan nilai varian untuk barang baru dalam kelompok.';
+
+  @override
+  String get m581MultiSize => 'Pendataan Banyak Ukuran';
+
+  @override
+  String get m581MultiSizeHelp =>
+      'Izinkan beberapa ukuran dalam satu pembuatan kelompok.';
+
+  @override
+  String get m581AddGroup => 'Tambah kelompok';
+
+  @override
+  String get m581EditGroup => 'Edit kelompok';
+
+  @override
+  String get m581GroupName => 'Nama kelompok';
+
+  @override
+  String get m581Variant => 'Varian';
+
+  @override
+  String get m581AddAttribute => 'Tampilkan nama atribut';
+
+  @override
+  String get m581RemoveAttribute => 'Kembali ke label Varian';
+
+  @override
+  String get m581AttributeName => 'Nama atribut';
+
+  @override
+  String get m581Assign => 'Pilih kelompok';
+
+  @override
+  String get m581Detach => 'Lepaskan dari kelompok';
+
+  @override
+  String get m581Distinction => 'Pembeda (opsional)';
+
+  @override
+  String get m581CreationDisabled =>
+      'Pengaturan toko membatasi pembuatan kelompok, varian, atau banyak ukuran.';
+
+  @override
+  String get m581AddCandidate => 'Tambahkan kandidat SKU';
+
+  @override
+  String get m581SelectAll => 'Pilih semua kandidat';
 }

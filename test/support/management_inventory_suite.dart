@@ -10,9 +10,11 @@ import 'package:kasir_app/features/management/application/management_service.dar
 import 'package:kasir_app/features/management/application/pin_hasher.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/inventory/domain/stock_rules.dart';
 import 'package:kasir_app/features/inventory/domain/change_record.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'database_contract_suite.dart';
 
 /// Native SQLite and real 600k-round crypto. Shared synthetic verifier fixture
@@ -106,6 +108,203 @@ void managementInventorySuite(
       expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     });
   }
+
+  test(
+    'M581 selected SKU creation is atomic and compares canonical sizes',
+    () async {
+      await unlock();
+      await SettingsService(
+        db,
+        access,
+      ).saveFeaturePolicy(const StoreFeaturePolicy(productGroups: true));
+      GroupedProductInput row(
+        String name,
+        int size,
+        String unit, {
+        String? distinction,
+      }) => GroupedProductInput(
+        ProductInput(
+          name: name,
+          sellingPrice: Rupiah(12000),
+          attributes: ProductAttributes(sizeMilli: size, unit: unit),
+        ),
+        choice: ProductGroupChoice(
+          variant: 'Lavender',
+          distinction: distinction,
+        ),
+        initialQuantity: 1,
+        unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+      );
+      await expectLater(
+        inventory.createProductGroup(
+          draftId: const IdGenerator().next(),
+          name: 'Deterjen',
+          products: [row('Kecil', 800000, 'g'), row('Ganda', 800, 'kg')],
+        ),
+        throwsA(
+          isA<AppError>().having(
+            (error) => error.message,
+            'message',
+            'm581DuplicateCombination',
+          ),
+        ),
+      );
+      for (final table in [
+        'product_groups',
+        'product_group_variants',
+        'products',
+        'stock_history',
+        'stock_receipts',
+      ]) {
+        expect(await db.read((sql) => sql.query(table)), isEmpty);
+      }
+      final draftId = const IdGenerator().next();
+      final id = await inventory.createProductGroup(
+        draftId: draftId,
+        name: 'Deterjen',
+        attributeLabel: 'Aroma',
+        products: [
+          row('Bubuk', 800000, 'g'),
+          row('Cair', 800000, 'ml'),
+          row('Kemasan hemat', 800, 'kg', distinction: 'Kemasan hemat'),
+        ],
+      );
+      final rows = await db.read((sql) => sql.query('products'));
+      await expectLater(
+        inventory.createProductGroup(draftId: draftId, name: 'Deterjen'),
+        throwsA(
+          isA<AppError>().having(
+            (error) => error.message,
+            'message',
+            'm581GroupAlreadySaved',
+          ),
+        ),
+      );
+      final browser = await inventory.browseProductGroups();
+      expect(browser.items.single.skuCount, 3);
+      final first = await inventory.browseProductGroups(
+        groupId: id,
+        pageSize: 2,
+      );
+      expect(first.items.map((entry) => entry.name), ['Bubuk', 'Cair']);
+      final next = await inventory.browseProductGroups(
+        groupId: id,
+        after: first.nextCursor,
+        pageSize: 2,
+      );
+      expect(next.items.single.name, 'Kemasan hemat');
+      expect(next.items.single.variant, 'Lavender');
+      expect(rows, hasLength(3));
+      expect(rows.map((row) => row['product_group_id']).toSet(), {id.value});
+      expect(
+        rows.map((row) => row['product_group_variant_id']).toSet(),
+        hasLength(1),
+      );
+      for (final row in rows) {
+        await reconcile(EntityId(row['id'] as String));
+      }
+    },
+  );
+
+  test(
+    'M581 v57 upgrade preserves existing facts and supports attach/detach',
+    () async {
+      final legacyPath = await newPath();
+      final legacy = DatabaseCoordinator(
+        factory: factory,
+        databasePath: legacyPath,
+        schemaVersion: 57,
+      );
+      final legacyAccess = ManagementService(legacy, clock);
+      await legacy.transaction(
+        (sql) => sql.insert('management_credentials', verifier),
+      );
+      await legacyAccess.unlock('0001');
+      final id = await InventoryService(legacy, legacyAccess).create(
+        input(sku: 'LEGACY-01'),
+        initialQuantity: 3,
+        unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+      );
+      final facts = [
+        'products',
+        'stock_batches',
+        'stock_history',
+        'stock_receipts',
+        'stock_receipt_items',
+        'product_aliases',
+      ];
+      final before = await legacy.read(
+        (sql) async => {
+          for (final table in facts) table: await sql.query(table),
+        },
+      );
+      await legacy.close();
+      final migrated = DatabaseCoordinator(
+        factory: factory,
+        databasePath: legacyPath,
+      );
+      addTearDown(() async {
+        await migrated.close();
+        await factory.deleteDatabase(legacyPath);
+      });
+      final after = await migrated.read(
+        (sql) async => {
+          for (final table in facts) table: await sql.query(table),
+        },
+      );
+      final oldSku = before['products']!.single;
+      final newSku = after['products']!.single;
+      expect(newSku['product_group_id'], isNull);
+      expect({for (final field in oldSku.keys) field: newSku[field]}, oldSku);
+      for (final table in facts.skip(1)) {
+        expect(after[table], before[table]);
+      }
+      final currentAccess = ManagementService(migrated, clock);
+      final current = InventoryService(migrated, currentAccess);
+      await currentAccess.unlock('0001');
+      final settings = SettingsService(migrated, currentAccess);
+      expect((await settings.featurePolicy()).productGroups, isFalse);
+      await settings.saveFeaturePolicy(
+        const StoreFeaturePolicy(productGroups: true),
+      );
+      final group = await current.createProductGroup(
+        draftId: const IdGenerator().next(),
+        name: 'Barang lama',
+      );
+      await current.assignProductGroup(
+        id,
+        groupId: group,
+        expectedGroupRevision: 1,
+        expectedProductRevision: oldSku['revision'] as int,
+        choice: const ProductGroupChoice(variant: 'Biasa'),
+      );
+      final attached = await migrated.read(
+        (sql) async => (await sql.query('products')).single,
+      );
+      expect(attached['product_group_id'], group.value);
+      expect(attached['product_group_variant_id'], isNotNull);
+      await current.assignProductGroup(
+        id,
+        expectedProductRevision: attached['revision'] as int,
+      );
+      await migrated.read((sql) async {
+        final detached = (await sql.query('products')).single;
+        expect(detached['id'], id.value);
+        expect(detached['sku'], oldSku['sku']);
+        expect(detached['product_group_id'], isNull);
+        expect(detached['product_group_variant_id'], isNull);
+        expect(detached['stock_quantity'], oldSku['stock_quantity']);
+        expect(
+          detached['inventory_value_micros'],
+          oldSku['inventory_value_micros'],
+        );
+        expect(await sql.rawQuery('PRAGMA quick_check'), [
+          {'quick_check': 'ok'},
+        ]);
+        expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+      });
+    },
+  );
 
   test(
     'authorization is service-enforced, idle expiry and lock revoke queued writes',

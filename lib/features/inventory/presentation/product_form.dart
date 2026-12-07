@@ -14,6 +14,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/inventory_models.dart';
+import '../domain/product_group.dart';
 import '../domain/product_entry_rules.dart';
 import '../../../core/domain/warranty_term.dart';
 import '../domain/stock_input.dart';
@@ -38,10 +39,11 @@ class ProductForm extends StatefulWidget {
     this.initialBarcode,
     this.forReceiptDraft = false,
     this.canOpenReceiving = false,
+    this.stageForGroup = false,
   });
   final InventoryProduct? product;
   final String? initialBarcode;
-  final bool forReceiptDraft, canOpenReceiving;
+  final bool forReceiptDraft, canOpenReceiving, stageForGroup;
   @override
   State<ProductForm> createState() => _ProductFormState();
 }
@@ -832,17 +834,18 @@ class _ProductFormState extends State<ProductForm> {
                     Text(
                       '${tr(context, 'm31WholesalePrice')}: ${operationalMoneyLabel(context, input.wholesalePrice!.amountMinor)}',
                     ),
-                  CheckboxListTile(
-                    value: suppress,
-                    onChanged:
-                        context.read<AppServices>().management.role ==
-                            ManagementRole.owner
-                        ? (value) => update(() => suppress = value!)
-                        : null,
-                    title: Text(
-                      '${tr(context, 'm52SuppressLowPrice')} (${input.sellingPrice.currencyCode})',
+                  if (!widget.stageForGroup)
+                    CheckboxListTile(
+                      value: suppress,
+                      onChanged:
+                          context.read<AppServices>().management.role ==
+                              ManagementRole.owner
+                          ? (value) => update(() => suppress = value!)
+                          : null,
+                      title: Text(
+                        '${tr(context, 'm52SuppressLowPrice')} (${input.sellingPrice.currencyCode})',
+                      ),
                     ),
-                  ),
                 ],
               ),
               actions: [
@@ -859,6 +862,25 @@ class _ProductFormState extends State<ProductForm> {
           ),
         );
         if (confirmed != true || !mounted) return;
+      }
+      if (product == null && widget.stageForGroup) {
+        _baseline = snapshot();
+        Navigator.pop(
+          context,
+          GroupedProductInput(
+            input,
+            initialQuantity: entered?.quantityBase == 0 ? 0 : null,
+            initialPurchase: purchase,
+            initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
+                ? entered
+                : null,
+            confirmedFree: confirmedFree,
+            expiry: date,
+            stockTracking: !untracked,
+            referenceCost: reference,
+          ),
+        );
+        return;
       }
       if (product == null) {
         await service.create(

@@ -19,6 +19,15 @@ final class ProductAttributes {
   final String? shelf;
   final String? note;
   bool get isEmpty => sizeMilli == null && shelf == null && note == null;
+
+  (String, int)? get canonicalSize => switch ((unit, sizeMilli)) {
+    ('g', final int amount) => ('mass', amount),
+    ('kg', final int amount) => ('mass', amount * 1000),
+    ('ons', final int amount) => ('mass', amount * 100),
+    ('ml', final int amount) => ('volume', amount),
+    ('l', final int amount) => ('volume', amount * 1000),
+    _ => null,
+  };
   static String? _text(String? value, int max) {
     final text = value?.trim();
     if (text == null || text.isEmpty) return null;

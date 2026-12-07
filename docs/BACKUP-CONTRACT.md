@@ -1,5 +1,14 @@
 # Kontrak backup/restore untuk M5
 
+## Kandidat V58 · Metadata kelompok
+
+Arsip kandidat membawa kelompok, pilihan varian, kait SKU, dan flag
+pembuatan melalui snapshot database. Kontrak wadah native dan Web
+dipertahankan. Validasi arsip memeriksa pilihan varian terhadap kelompok
+SKU dan konsistensi pembeda. Migrasi arsip lama menambahkan metadata
+kosong pada SKU yang ada. Jejak uji tercatat pada
+[laporan M5.8.1](M581_VARIANTS.md).
+
 Addendum M5.1 schema13,20 Oktober2026: arsip mempertahankan checkout_tenders,
 raw/mode/minor draft serta cash_quick_amounts per currency, selain metadata A.
 Import staging dimigrasikan dahulu lalu divalidasi type/currency/raw/minor,

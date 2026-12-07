@@ -18,6 +18,7 @@ import '../../catalog/domain/product_repository.dart';
 import '../../cashier/application/product_popularity_store.dart';
 import '../../management/application/management_service.dart';
 import '../domain/inventory_models.dart';
+import '../domain/product_group.dart';
 import '../domain/stock_rules.dart';
 import '../domain/stock_valuation.dart';
 import 'stock_tracking_service.dart';
@@ -40,6 +41,7 @@ import '../../suppliers/domain/supplier_return.dart';
 import '../../suppliers/domain/supplier_return_preparation.dart';
 
 part 'receipt_draft_service.dart';
+part 'product_group_service.dart';
 part 'receipt_photo_service.dart';
 part 'purchase_history_service.dart';
 part 'stocktake_service.dart';
@@ -142,6 +144,9 @@ final class InventoryService {
           return result;
         }, inventoryChanged: inventoryChanged)
         .onError<DatabaseException>((error, stack) {
+          if (error.toString().contains('products_group_combination')) {
+            throw const AppError('m581DuplicateCombination');
+          }
           if (error.toString().contains('m54StockReservedForSupplier')) {
             throw const AppError('m54StockReservedForSupplier');
           }
@@ -402,7 +407,36 @@ final class InventoryService {
     bool stockTracking = true,
     CostAmount? referenceCost,
     bool suppressLowPriceWarning = false,
-  }) => _write((dbTxn) async {
+  }) => _write(
+    (dbTxn) => _createOn(
+      dbTxn,
+      input,
+      initialQuantity: initialQuantity,
+      initialPurchase: initialPurchase,
+      initialInput: initialInput,
+      confirmedFree: confirmedFree,
+      unitCost: unitCost,
+      expiry: expiry,
+      stockTracking: stockTracking,
+      referenceCost: referenceCost,
+      suppressLowPriceWarning: suppressLowPriceWarning,
+    ),
+  );
+
+  Future<EntityId> _createOn(
+    Transaction dbTxn,
+    ProductInput input, {
+    int? initialQuantity,
+    StockPurchase? initialPurchase,
+    StockInput? initialInput,
+    bool confirmedFree = false,
+    CostAmount? unitCost,
+    CalendarDate? expiry,
+    bool stockTracking = true,
+    CostAmount? referenceCost,
+    bool suppressLowPriceWarning = false,
+    Map<String, Object?> groupValues = const {},
+  }) async {
     if (initialInput != null &&
         (initialQuantity != null ||
             initialPurchase != null ||
@@ -470,6 +504,7 @@ final class InventoryService {
     await dbTxn.insert('products', {
       'id': id.value,
       ...await _input(dbTxn, input),
+      ...groupValues,
       if (input.warrantyMonths != null) 'warranty_months': input.warrantyMonths,
       if (database.schemaVersion >= 14) ...{
         'stock_tracking_enabled': stockTracking ? 1 : 0,
@@ -525,7 +560,7 @@ final class InventoryService {
       await _suppressLowPrice(dbTxn, input.sellingPrice.currencyCode);
     }
     return id;
-  });
+  }
 
   Future<UndoToken?> edit(
     EntityId id,

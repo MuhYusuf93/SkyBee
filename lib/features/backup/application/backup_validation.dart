@@ -86,6 +86,18 @@ final class BackupValidation {
     if (schema >= 44) await CheckoutSettlementValidation.validate(db);
     if (schema >= 48) await SupplierReturnPreparationValidation.validate(db);
     if (schema >= 49) await ReceiptPhotoValidation.validate(db);
+    if (schema >= 58 &&
+        (await db.rawQuery('''SELECT 1 FROM products p
+          LEFT JOIN product_group_variants v ON v.id=p.product_group_variant_id
+          WHERE (p.product_group_variant_id IS NOT NULL AND
+                (v.id IS NULL OR v.group_id IS NOT p.product_group_id))
+             OR (p.product_group_id IS NULL AND p.product_group_distinction IS NOT NULL)
+             OR ((p.product_group_distinction IS NULL) <>
+                 (p.product_group_distinction_key IS NULL))
+             OR p.product_group_distinction_key=''
+          LIMIT 1''')).isNotEmpty) {
+      throw const FormatException('backupProductMetadataInvalid');
+    }
     if (schema >= 50 &&
         (await db.rawQuery('''SELECT 1 FROM stock_receipt_items i
           JOIN stock_receipts r ON r.id=i.stock_receipt_id

@@ -27,6 +27,7 @@ import 'warehouse_sort_schema.dart';
 import 'member_history_schema.dart';
 import 'supplier_dispatch_credit_schema.dart';
 import 'product_selection_schema.dart';
+import 'product_group_schema.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/contact_validation.dart';
@@ -34,7 +35,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 57;
+  static const version = 58;
 
   // Scoped to the current installation. Restored rows remain historical and
   // cannot authenticate or answer retries for the restored host generation.
@@ -159,6 +160,7 @@ final class Schema {
               OR (OLD.supplier_locked=1 AND NEW.supplier_id IS NOT OLD.supplier_id)
             BEGIN SELECT RAISE(ABORT,'immutable_receipt_supplier'); END''',
         ],
+        58 => productGroupSchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

@@ -125,6 +125,11 @@ final class SettingsService {
           ...value.values,
           if (database.schemaVersion >= 39)
             'warranty_visible': value.warranty ? 1 : 0,
+          if (database.schemaVersion >= 58) ...{
+            'product_groups_enabled': value.productGroups ? 1 : 0,
+            'product_variants_enabled': value.productVariants ? 1 : 0,
+            'product_multi_size_enabled': value.productMultiSize ? 1 : 0,
+          },
           'revision': current.revision + 1,
         }, where: 'id=1');
         await access.audit(dbTxn, 'store_feature_policy_changed');

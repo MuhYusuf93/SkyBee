@@ -1,5 +1,13 @@
 # Matriks persyaratan
 
+## Lanjutan M5.8 · 8 Desember 2026
+
+| Checkpoint | Kriteria | Status |
+| --- | --- | --- |
+| C0 | Desain, peta 36 keputusan dan baseline aktual | Rancangan tersedia. Suite baseline mengalami kegagalan dan macet saat teardown. |
+| C1 | Metadata, revisi, operasi kelompok, migrasi dan backup | Kandidat V58 tersedia. Verifikasi perangkat dan sisa gate dirinci pada [laporan C1](M581_VARIANTS.md). |
+| C2–C4 | Profil, onboarding, member, pencarian hibrida, LAN dan rollout | Belum memenuhi gate. |
+
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan
 setelah tersedia kembali. [Catatan perangkat](STATUS.md#m58--pencarian-barang-adaptif--6-desember-2026).
 

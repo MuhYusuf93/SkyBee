@@ -1,5 +1,15 @@
 # Rencana milestone
 
+## Lanjutan M5.8 · Checkpoint
+
+1. C0 audit baseline, skema, backup, otorisasi, LAN, dan pemetaan keputusan.
+2. C1 katalog SKU/kelompok, stabilitas migrasi dan kompatibilitas backup.
+3. C2 profil, member, onboarding, dan akses setelah gate C1.
+4. C3 pencarian hibrida, facet, input scanner, dan LAN setelah gate C2.
+5. C4 verifikasi integrasi dan rollout Android/Web setelah semua gate.
+
+[Rancangan](M581_582_583_DESIGN.md) · [Catatan C1](M581_VARIANTS.md).
+
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
 
 Reproduksi lewat pemilih metode checkout. Kosongkan nominal nol ketika kasir

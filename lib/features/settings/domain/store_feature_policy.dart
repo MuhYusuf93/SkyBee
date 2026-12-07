@@ -13,6 +13,9 @@ final class StoreFeaturePolicy {
     this.barcode = true,
     this.expiry = true,
     this.warranty = false,
+    this.productGroups = false,
+    this.productVariants = true,
+    this.productMultiSize = true,
     this.onboardingCompleted = true,
     this.revision = 1,
   });
@@ -27,12 +30,16 @@ final class StoreFeaturePolicy {
         barcode: row['barcode_visible'] == 1,
         expiry: row['expiry_visible'] == 1,
         warranty: row['warranty_visible'] == 1,
+        productGroups: row['product_groups_enabled'] == 1,
+        productVariants: row['product_variants_enabled'] != 0,
+        productMultiSize: row['product_multi_size_enabled'] != 0,
         onboardingCompleted: row['onboarding_completed'] == 1,
         revision: row['revision'] as int,
       );
   final StockMode stockMode;
   final bool enforced, wholesale, packaging, cost, barcode, expiry, warranty;
   final bool onboardingCompleted;
+  final bool productGroups, productVariants, productMultiSize;
   final int taskPattern, revision;
 
   Map<String, Object?> get values => {

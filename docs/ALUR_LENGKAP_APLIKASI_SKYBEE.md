@@ -1,5 +1,18 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Pratinjau kandidat V58 · Gudang
+
+`INV-GRP-01` · Gudang lokal → **Per Kelompok** menampilkan kelompok
+dan barang mandiri. Pilih kelompok untuk melihat SKU serta varian dan
+ukuran yang tersedia.
+
+`INV-GRP-02` · Pengaturan toko → Katalog, Stok & Fitur → Fitur dan
+pelacakan stok mengaktifkan **Kelompok Produk**.
+Gudang → **Per Kelompok** → **Tambah kelompok** menerima nama, label atribut
+opsional, dan SKU kandidat. Centang SKU yang ingin disimpan. Gunakan menu
+baris untuk mengaitkan SKU lama, memindahkannya, atau melepas kaitannya.
+Status dan batas kandidat tercatat di [laporan C1](M581_VARIANTS.md).
+
 Pembaruan alur 6 Desember 2026 mengikuti **M5.8, build 0.5.8+23, skema 57**.
 Paket pengujian mandiri `com.example.kasir_app.skybee` terpasang in-place
 pada Poco F6. Bukti pemasangan, pencarian dan batas verifikasi tercatat pada

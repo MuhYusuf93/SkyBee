@@ -1,5 +1,18 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## Lanjutan M5.8 · Katalog, profil, dan pencarian
+
+Produk mandiri tetap menjadi alur awal. Kelompok hanya menyimpan metadata
+bersama. Varian, ukuran canonical, dan pembeda mengidentifikasi kombinasi;
+stok, harga, biaya, batch, dan transaksi tetap melekat pada SKU.
+Pembuatan kelompok, atribut varian, dan banyak ukuran dapat dikendalikan
+secara terpisah. Perubahan pengaturan mempertahankan data lama.
+
+Tahap lanjutan mencakup empat template dengan konfigurasi bisnis atomik,
+onboarding progresif dan keamanan sesuai pola kerja, serta Quick Search,
+Global Search, dan Scoped Search dengan facet berdasarkan hasil.
+[Rancangan dan peta keputusan](M581_582_583_DESIGN.md).
+
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
 
 Pada layar Bayar, Hutang semua dipilih melalui menu Metode pembayaran.

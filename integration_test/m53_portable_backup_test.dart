@@ -4,6 +4,8 @@ import 'package:kasir_app/app/app_version.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/security/recovery_mnemonic.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/backup/domain/backup_manifest.dart';
 import 'dart:io';
@@ -67,6 +69,26 @@ void main() {
             separated: separated,
           );
           final app = f.app;
+          // Add catalog metadata to a SKU with an existing transaction history
+          // so the portable table fingerprints cover both tables and links.
+          await source.transaction(
+            (db) => db.update('store_feature_policy', {
+              'product_groups_enabled': 1,
+            }, where: 'id=1'),
+          );
+          final group = await app.inventory.createProductGroup(
+            draftId: const IdGenerator().next(),
+            name: 'PUBLIC GROUP',
+            attributeLabel: 'PUBLIC VARIANT',
+          );
+          final sku = await app.inventory.detail(f.mainProduct);
+          await app.inventory.assignProductGroup(
+            sku.id,
+            expectedProductRevision: sku.revision,
+            groupId: group,
+            expectedGroupRevision: 1,
+            choice: const ProductGroupChoice(variant: 'PUBLIC ORIGINAL'),
+          );
           await app.management.reauthenticate('0001', 'security');
           await app.management.setBiometrics(
             true,
@@ -279,6 +301,13 @@ void main() {
             restored.management.lock();
           }
           await restored.management.unlock('0001');
+          final restoredGroup = await restored.inventory.productGroup(group);
+          expect(restoredGroup.attributeLabel, 'PUBLIC VARIANT');
+          final restoredItems = await restored.inventory.browseProductGroups(
+            groupId: group,
+          );
+          expect(restoredItems.items.single.id, f.mainProduct);
+          expect(restoredItems.items.single.variant, 'PUBLIC ORIGINAL');
           await target.read(
             (db) => BackupValidation.validate(db, archive.manifest),
           );

@@ -13,6 +13,7 @@ import 'shelves_screen.dart';
 import 'promotions_screen.dart';
 import 'product_form.dart';
 import 'product_detail_screen.dart';
+import 'product_groups_screen.dart';
 import '../domain/inventory_models.dart';
 import '../domain/warehouse_filter.dart';
 import '../../archive/application/archive_purge_service.dart';
@@ -133,6 +134,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     children: [
                       for (final entry in [
                         (0, tr(context, 'products')),
+                        if (context
+                                .read<AppServices>()
+                                .database
+                                .schemaVersion >=
+                            58)
+                          (5, tr(context, 'm581ByGroup')),
                         (1, tr(context, 'categories')),
                         (2, tr(context, 'suppliers')),
                         (3, tr(context, 'm56ShelfTab')),
@@ -184,6 +191,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               kind: MasterKind.supplier,
             ),
             3 => const ShelvesScreen(),
+            5 => const ProductGroupList(),
             _ => const PromotionsScreen(),
           },
         ),
