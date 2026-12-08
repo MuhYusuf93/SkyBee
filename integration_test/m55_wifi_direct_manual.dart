@@ -10,6 +10,9 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/repositories/sqlite_reports_repository.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/lan/application/lan_host.dart';
 import 'package:kasir_app/features/lan/application/lan_transport.dart';
@@ -22,14 +25,22 @@ import 'package:sqflite/sqflite.dart';
 /// its wrapped workspace are used. The test controller exchanges an invitation
 /// privately over USB and never reads credentials from an operational app.
 Future<void> main() async {
+  const deep = bool.fromEnvironment('KASIR_M583_DIRECT_FIXTURE');
+  const databaseName = DatabaseCoordinator.androidDatabaseName;
+  final namespace = deep
+      ? RegExp(
+          r'^m5_acceptance_([0-9]{13})\.db$',
+        ).firstMatch(databaseName)?.group(1)
+      : null;
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
-      DatabaseCoordinator.androidDatabaseName !=
-          'm5_acceptance_202612030001.db') {
+      (deep
+          ? namespace == null
+          : databaseName != 'm5_acceptance_202612030001.db')) {
     throw StateError('Isolated Wi-Fi Direct fixture required');
   }
   WidgetsFlutterBinding.ensureInitialized();
-  final fixture = _Fixture();
+  final fixture = _Fixture(namespace: namespace);
   runApp(
     MaterialApp(
       home: Scaffold(
@@ -47,6 +58,9 @@ Future<void> main() async {
 }
 
 final class _Fixture extends ChangeNotifier {
+  _Fixture({required this.namespace});
+  final String? namespace;
+  static const controlSkuName = 'Direct Fixture Rice';
   final storage = lanStorage();
   late final DatabaseCoordinator database;
   late final AppServices app;
@@ -75,7 +89,11 @@ final class _Fixture extends ChangeNotifier {
   Future<void> run() async {
     final databases = await getDatabasesPath();
     directory = Directory(
-      path.join(path.dirname(databases), 'files', 'm55_direct_fixture'),
+      path.join(
+        path.dirname(databases),
+        'files',
+        namespace == null ? 'm55_direct_fixture' : 'm583_direct_$namespace',
+      ),
     );
     await directory.create(recursive: true);
     database = await DatabaseCoordinator.android();
@@ -157,12 +175,38 @@ final class _Fixture extends ChangeNotifier {
           await app.management.unlock('8041');
           await app.inventory.create(
             ProductInput(
-              name: 'Direct Fixture Rice',
+              name: controlSkuName,
               sellingPrice: Money(20000, 'IDR', 0),
             ),
             initialQuantity: 5,
             unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
           );
+          if (namespace != null) {
+            await database.transaction(
+              (sql) => sql.update('store_feature_policy', {
+                'product_groups_enabled': 1,
+              }, where: 'id=1'),
+            );
+            await app.inventory.createProductGroup(
+              draftId: const IdGenerator().next(),
+              name: 'Direct Powder',
+              attributeLabel: 'Scent',
+              products: [
+                for (final size in [400000, 800000])
+                  GroupedProductInput(
+                    ProductInput(
+                      name: 'Lavender $size',
+                      barcode: '221$size',
+                      sellingPrice: Rupiah(20000),
+                      attributes: ProductAttributes(sizeMilli: size, unit: 'g'),
+                    ),
+                    choice: const ProductGroupChoice(variant: 'Lavender'),
+                    initialQuantity: 5,
+                    unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+                  ),
+              ],
+            );
+          }
         }
         return audit();
       case 'host':
@@ -205,6 +249,8 @@ final class _Fixture extends ChangeNotifier {
         return catalog();
       case 'catalog':
         return catalog();
+      case 'deep':
+        return deep();
       case 'loseResponse':
         dropResponse = true;
         return {};
@@ -246,7 +292,12 @@ final class _Fixture extends ChangeNotifier {
       case 'sell':
         final id = await database.read(
           (sql) async => EntityId(
-            (await sql.query('products', columns: ['id'])).single['id']
+            (await sql.query(
+                  'products',
+                  columns: ['id'],
+                  where: 'name=?',
+                  whereArgs: [controlSkuName],
+                )).single['id']
                 as String,
           ),
         );
@@ -285,6 +336,7 @@ final class _Fixture extends ChangeNotifier {
   LanJson describe(WifiDirectPath link) => {
     'local': link.local.address,
     'owner': link.owner.address,
+    if (link.ownerName != null) 'ownerName': link.ownerName,
     'interface': link.interface,
     'prefix': link.prefix,
   };
@@ -299,9 +351,52 @@ final class _Fixture extends ChangeNotifier {
     };
   }
 
+  Future<LanJson> deep() async {
+    if (namespace == null)
+      throw StateError('Deep Search fixture mode required');
+    await warehouse.catalog('');
+    final watch = Stopwatch()..start();
+    final global = await warehouse.deepCatalog(
+      DeepSearchRequest(query: 'direct powder lavender 400g'),
+    );
+    final roundTrip = watch.elapsedMilliseconds;
+    final match = (global['products'] as List).cast<LanJson>().single;
+    final request = DeepSearchRequest(
+      groupId: EntityId(match['group'] as String),
+      rankingHint: 'lavender 400g',
+    );
+    final result = await warehouse.deepCatalog(request);
+    final rows = (result['products'] as List).cast<LanJson>();
+    final sizes = await warehouse.deepCatalog(
+      request,
+      facet: CatalogFacet.size,
+    );
+    final options = (sizes['options'] as List).cast<LanJson>();
+    final exact = await warehouse.exactProduct('221800000');
+    if (rows.length != 2 ||
+        rows.first['id'] != match['id'] ||
+        options.length != 2 ||
+        options.any((option) => option['sku_count'] != 1) ||
+        exact?['id'] != rows.last['id'] ||
+        rows.any((row) => row.containsKey('reference_cost_micros'))) {
+      throw StateError('Deep Search facts differ on the Direct link');
+    }
+    return {
+      'globalRoundTripMs': roundTrip,
+      'scopedSkus': rows.length,
+      'facetOptions': options.length,
+      'exactCode': true,
+      'pending': warehouse.operation != null,
+    };
+  }
+
   Future<LanJson> audit() => database.read((sql) async {
     await DatabaseValidation.integrity(sql);
-    final product = (await sql.query('products')).single;
+    final product = (await sql.query(
+      'products',
+      where: 'name=?',
+      whereArgs: [controlSkuName],
+    )).single;
     final operations = await sql.query('lan_receipt_operations');
     return {
       'stock': product['stock_quantity'],
