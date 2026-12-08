@@ -226,7 +226,7 @@ final class LanWarehouse {
       if (facet != null) 'prefix': prefix,
       if (facetAfter != null)
         'facetAfter': catalogFacetPositionJson(facetAfter),
-      if (exactCode != null) 'exactCode': exactCode,
+      'exactCode': ?exactCode,
     });
     if (result['version'] != 1) throw const AppError('m58SearchVersion');
     return result;
