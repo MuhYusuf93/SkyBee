@@ -71,8 +71,9 @@ tekanan memori dan puncak RSS belum termasuk.
 Delapan sampel per ukuran, build debug, corpus yang sama. Angka dalam
 ms. Realme C11 menyelesaikan 100, 1.000, 5.000 dan 10.000 SKU. Poco F6
 menghasilkan sampel hingga 25.000 SKU sebelum satu kasus kumulatif
-mencapai timeout 12 menit. APK dan sidik jari fixture pulih pada kedua
-perangkat. Observasi suhu Realme merupakan konteks pengujian.
+mencapai timeout 12 menit. Putaran terpisah memuat corpus yang sama
+dari awal langsung ke ukuran 50.000. APK dan sidik jari fixture pulih
+pada kedua perangkat. Observasi suhu Realme merupakan konteks pengujian.
 
 | Perangkat dan SKU | Quick berindeks median / p95 | Global median / p95 | Scoped median / p95 | Facet ukuran median / p95 | Facet kelompok median / p95 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -85,12 +86,16 @@ perangkat. Observasi suhu Realme merupakan konteks pengujian.
 | Poco F6 · 5.000 | 233 / 252 | 764 / 867 | 267 / 281 | 166 / 183 | 416 / 482 |
 | Poco F6 · 10.000 | 249 / 282 | 850 / 1.812 | 267 / 280 | 182 / 184 | 816 / 948 |
 | Poco F6 · 25.000 | 266 / 268 | 1.732 / 2.378 | 266 / 283 | 183 / 184 | 1.797 / 2.445 |
+| Poco F6 · 50.000, putaran tersendiri | 449 / 463 | 3.641 / 5.007 | 268 / 283 | 183 / 216 | 2.845 / 3.210 |
 
 Pada 10.000 SKU, Global pada Realme melampaui sasaran awal 300–500 ms.
 Quick berindeks dan Global mengukur waktu layanan harness. Angka ini
 tidak mengukur kecepatan penambahan barcode, jank atau build rilis.
 RSS proses pada sampel 10.000 Realme sekitar 142 MiB. Sampel 25.000 Poco
-sekitar 508 MiB.
+sekitar 508 MiB dan 497 MiB pada putaran terpisah 50.000.
+Pengukuran 50.000 menyertakan pembatas ukuran selama shortlist.
+Quick berindeks memuat halaman awal. Penghitungan facet kelompok
+dan Global masih melampaui target pada katalog besar.
 
 
 ## Pemeriksaan dan sisa gate
@@ -111,6 +116,7 @@ sekitar 508 MiB.
   serta penolakan nama mirip sebagai scan persis.
 - **FAIL** · Kasus benchmark kumulatif Poco mencapai timeout 12 menit
   sebelum sampel 50.000 SKU. Sampel lengkap hingga 25.000 dicatat di atas.
+  Putaran khusus 50.000 SKU kemudian lulus dalam 8 menit 37 detik.
 - **PASS** · Poco F6 lulus satu kasus mesin C3 terisolasi. Hash database
   biasa dan 76 hash SkyBee cocok. APK fixture awal dan 1.657 hash lama
   cocok setelah pengujian. Realme C11 lulus kasus yang sama serta
@@ -128,8 +134,11 @@ sekitar 508 MiB.
 - **BLOCKED** · Transport Flutter VM DV8910 berhenti pada C2 walau ADB
   terotorisasi. Dua putaran LAN di DV8910 mencapai aplikasi fixture
   tetapi gagal saat koneksi pairing. Bukti router Poco–Realme terpisah.
-- **NOT RUN** · Wi-Fi Direct fisik C3, pengukuran akhir C4, pemasangan
-  SkyBee dan promosi Web standar.
+- **PASS** · Windows memeriksa satu checkout dan penerimaan saat dua
+  pembacaan pencarian berjalan, termasuk ID SKU, HPP, harga historis,
+  stok akhir, nilai stok dan FK.
+- **NOT RUN** · Pemasangan SkyBee dan promosi Web standar. Jalur Wi-Fi
+  Direct fisik sedang diuji terpisah dari soak satu sif.
 
 Soak penuh M5.5 tetap dijeda. Laporan ini mengikuti kandidat pengembangan
 dan publikasi akhir membutuhkan gate integrasi yang terpisah.

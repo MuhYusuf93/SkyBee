@@ -45,6 +45,14 @@ atau fixture.
   sertifikat sama dengan SkyBee +25 terpasang, dan alignment 16 KiB.
   APK ordinary release +29 memakai paket `com.example.kasir_app` dan
   ABI ARM64. Keduanya berupa artefak pratinjau.
+- Poco F6 · Benchmark isolasi satu ukuran menyelesaikan 50.000 SKU
+  dengan delapan pengukuran per operasi. P95 Quick berindeks 463 ms,
+  Global 5.007 ms, Scoped 283 ms dan facet ukuran Scoped 216 ms.
+  APK fixture, 1.675 sidik jari fixture, 76 sidik jari SkyBee dan
+  database biasa cocok setelah pengujian.
+- Windows · Satu sampel paralel dengan kueri Scoped, facet, penerimaan
+  dan checkout menjaga ID SKU, nilai stok/biaya dan integritas FK.
+  Durasi selesai dari awal sampel masing-masing 9, 16, 28 dan 60 ms.
 - Formatter dan analyzer kandidat integrasi selesai tanpa temuan
   setelah tiga peringatan lint diperbaiki.
 - Pembandingan fakta SQLite 57→60 · Uji Windows membandingkan kolom
@@ -52,7 +60,9 @@ atau fixture.
   member, penjualan kredit, pembayaran sebagian, retur, alokasi
   batch dan draf aktif. PIN lama tetap menjadi mode awal setelah
   migrasi dan FK lulus. Realme C11 lulus pengujian fakta yang sama
-  melalui SQLCipher, serta rollback dan retry pada V58. APK fixture
+  melalui SQLCipher, serta rollback dan retry pada V58. Fixture Windows
+  juga menyebabkan kegagalan setelah V59, saat DDL V60 dimulai, lalu
+  membuktikan rollback dan retry. APK fixture
   awal dan 654 hash lama cocok. Paket biasa dan SkyBee tidak dipasang
   pada Realme.
 
@@ -66,6 +76,8 @@ atau fixture.
 - Benchmark Poco F6 menyelesaikan sampel sampai 25.000 SKU, kemudian
   kasus kumulatif melewati timeout sebelum ada angka 50.000 SKU.
   APK dan 1.658 hash fixture serta 76 hash SkyBee cocok setelah uji.
+  Putaran 50.000 terpisah kemudian selesai. P95 Global pada 50.000
+  melampaui sasaran awal respons 300–500 ms.
   [Angka Windows dan Android](M583_DEEP_SEARCH.md).
 
 ## BLOCKED
@@ -81,8 +93,9 @@ atau fixture.
 
 ## NOT RUN
 
-- Wi-Fi Direct C3, Google Drive nyata, serta pengukuran peak RAM/jank
-  dan antrean checkout atau restock dalam beban bersamaan.
+- Google Drive nyata, pengukuran puncak RAM dan jank, serta
+  distribusi waktu antrean checkout atau restock di bawah beban berulang.
+  Percobaan Wi-Fi Direct C3 dilacak pada laporan pencarian.
 - Pemasangan, startup, dan migrasi pada data SkyBee yang dipakai
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.
