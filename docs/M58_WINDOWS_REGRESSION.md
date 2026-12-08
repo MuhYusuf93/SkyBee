@@ -49,6 +49,32 @@ pada pembanding M5.8 sebelumnya. Sepuluh kasus sisanya muncul dalam
 checkout source sebelum C1. Kemunculan pada suite awal tidak membuktikan
 regresi yang diperkenalkan oleh C1.
 
+Putaran lanjutan mencapai 1.042 PASS dan enam skip. Sebanyak 17 hasil
+gagal tercatat, termasuk satu timeout teardown Gudang. Bukti runner tidak
+memiliki event selesai. Tujuh kasus awal putaran ini berkaitan dengan
+batas waktu portable, locator PIN, dan dua fixture yang membuka versi
+skema di luar migrasi yang diuji. Hasil uji terarah setelah koreksi tercatat
+terpisah.
+
+Pemeriksaan berikutnya mencakup:
+
+- Fixture LAN 54/55 membandingkan setiap baris dan kolom lama dengan
+  proyeksi kolom asal. Kolom baru tetap diperiksa sebagai bagian dari
+  migrasi aditif. Fixture audit kredensial 37→38, kode struk 39→40, dan
+  toko contoh 13→14 membuka versi tujuan yang memang diuji.
+- Kasus PIN tambahan mengakses editor PinBoxes melalui label lokal.
+  Fixture Gudang memakai tombol tab saat ini serta membersihkan file
+  di akhir body test. Putaran terarah dua kasus selesai normal dan
+  mencakup pemeriksaan batas stok kemasan.
+- Skenario penjualan kredit memiliki telepon fixture yang valid. Uji
+  kemasan memeriksa bahwa edit keranjang mengosongkan pembayaran lama
+  dan mempertahankan identitas, lalu menyimpan input pembayaran baru.
+  Harga grosir dalam skenario revisi tetap di bawah harga eceran.
+- Seed toko contoh mendaftarkan rak melalui service, menyimpan telepon
+  sintetis untuk transaksi kredit, dan menampilkan produk nol harga
+  tanpa membuat pembelian stok nol biaya yang akan ditolak layanan.
+
+
 ## Skema, paralelisme, dan teardown
 
 Empat pesan duplikasi dapat ditelusuri ke injeksi yang disengaja pada uji

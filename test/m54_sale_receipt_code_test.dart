@@ -75,6 +75,7 @@ void main() {
         database = DatabaseCoordinator(
           factory: databaseFactoryFfi,
           databasePath: path,
+          schemaVersion: 40,
         );
         services = AppServices(database);
         final proof = await database.read(

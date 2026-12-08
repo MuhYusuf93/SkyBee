@@ -25,6 +25,7 @@ void main() {
       database = DatabaseCoordinator(
         factory: databaseFactoryFfi,
         databasePath: path,
+        schemaVersion: 14,
       );
       final tables = before['tables'] as Map;
       for (final table in tables.keys) {
