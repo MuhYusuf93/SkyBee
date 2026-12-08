@@ -50,6 +50,10 @@ final class DeepCatalogQuery {
       groupMetadata: true,
       groupAliases: groupAliases,
     );
+    if (engine.measurementScope case final size?) {
+      conditions.add(size.sql);
+      arguments.addAll(size.arguments);
+    }
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
         ? engine.typoCandidates('deep_eligible', request.typoBudget)
         : null;

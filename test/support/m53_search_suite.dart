@@ -917,6 +917,10 @@ void m53SearchSuite(DatabaseFactory factory) {
         'KASIR_M58_BENCH_LIMIT',
         defaultValue: 50000,
       );
+      const minimum = int.fromEnvironment(
+        'KASIR_M58_BENCH_MINIMUM',
+        defaultValue: 100,
+      );
       final sizes = [
         100,
         1000,
@@ -924,7 +928,7 @@ void m53SearchSuite(DatabaseFactory factory) {
         10000,
         25000,
         50000,
-      ].where((count) => count <= limit);
+      ].where((count) => count >= minimum && count <= limit);
       expect(sizes, isNotEmpty);
       var seeded = 0;
       const deep = bool.fromEnvironment('KASIR_M583_BENCH');
