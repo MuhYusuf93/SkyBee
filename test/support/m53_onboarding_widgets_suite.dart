@@ -1,10 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/kasir_app.dart';
 import 'package:kasir_app/core/money/money_field.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/features/cashier/presentation/deep_cashier_search_screen.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/cashier/presentation/receipt_view.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
@@ -402,6 +406,77 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
         print(
           'M582_TIMING startup_ms=$coldStartup setup_ms=$setupMs first_sale_ms=$checkoutMs',
         );
+        expectSync(tester.takeException(), isNull);
+      } finally {
+        await cleanup(tester);
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+  testWidgets(
+    'M583 Deep Search consumes HID-style suffix once and accepts a fresh scan',
+    (tester) async {
+      const barcode = '0088123456789';
+      late EntityId sku;
+      tester.testTextInput.register();
+      try {
+        await io(tester, () async {
+          await app.management.configure('PUBLIC HID', '0001', '0001');
+          await app.management.unlock('0001');
+          sku = await app.inventory.create(
+            ProductInput(
+              name: 'Kopi Uji',
+              barcode: barcode,
+              sellingPrice: Money(2500, 'IDR', 0),
+            ),
+            stockTracking: false,
+            referenceCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
+          );
+        });
+        await tester.pumpWidget(KasirApp(services: app));
+        final home = find.byType(CashierScreen);
+        await drain(tester, () => home.evaluate().isNotEmpty);
+        final quick = find.descendant(
+          of: find.byKey(const ValueKey('cashier-product-search')),
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(quick, 'Kopi');
+        await tester.pump(const Duration(milliseconds: 400));
+        final seeAll = find.text(tr(tester.element(home), 'deepSeeAll'));
+        await drain(tester, () => seeAll.hitTestable().evaluate().isNotEmpty);
+        await tester.tap(seeAll.hitTestable());
+        final deep = find.byType(DeepCashierSearchScreen);
+        await drain(tester, () => deep.evaluate().isNotEmpty);
+        final editor = find.descendant(
+          of: deep,
+          matching: find.byType(TextField),
+        );
+        final context = tester.element(deep);
+        Finder basket(int count) => find.widgetWithText(
+          TextButton,
+          '${tr(context, 'deepCart')} · $count · ${operationalMoneyLabel(context, 2500 * count)}',
+        );
+        Future<void> scan(String value) async {
+          await tester.enterText(editor, value);
+          await tester.testTextInput.receiveAction(TextInputAction.search);
+          await tester.testTextInput.receiveAction(TextInputAction.search);
+        }
+
+        await scan(barcode);
+        await drain(tester, () => basket(1).evaluate().isNotEmpty);
+        await scan('Kopi Uj');
+        await drain(
+          tester,
+          () => find.text(tr(context, 'productNotFound')).evaluate().isNotEmpty,
+        );
+        expectSync(basket(1), findsOneWidget);
+        await scan(barcode);
+        await drain(tester, () => basket(2).evaluate().isNotEmpty);
+        await io(tester, () async {
+          final cart = await app.cart.open();
+          expectSync(cart.lines.single.product.id, sku);
+          expectSync(cart.lines.single.quantity, 2);
+        });
         expectSync(tester.takeException(), isNull);
       } finally {
         await cleanup(tester);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +11,8 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/route_input_scope.dart';
 import '../../../l10n/localization.dart';
+import '../../barcode/domain/barcode_camera.dart';
+import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../../catalog/domain/deep_search.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
@@ -51,6 +54,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   StreamSubscription<void>? invalidation;
   Future<void> scanTail = Future.value();
   int intent = 0, inputRevision = 0;
+  int? consumedInput;
   bool busy = true, applying = false;
   String? failure;
 
@@ -160,10 +164,14 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     }
   }
 
-  Future<void> _select(CashierProduct item, {bool scanned = false}) async {
-    if (applying || !route.canReceive) return;
-    final guard = route.capture();
-    setState(() => applying = true);
+  Future<void> _select(
+    CashierProduct item, {
+    void Function()? requireIntent,
+  }) async {
+    final scanned = requireIntent != null;
+    if (!route.canReceive || (!scanned && applying)) return;
+    final guard = requireIntent ?? route.capture();
+    if (!scanned) setState(() => applying = true);
     try {
       final added = await widget.cart.add(item.id, requireIntent: guard);
       if (!mounted || !route.canReceive) return;
@@ -178,18 +186,57 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         );
       if (added && scanned) unawaited(SystemSound.play(SystemSoundType.click));
     } finally {
-      if (mounted) setState(() => applying = false);
+      if (mounted && !scanned) setState(() => applying = false);
     }
+  }
+
+  Future<void> _camera() async {
+    if (!route.canReceive) return;
+    focus.unfocus();
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BarcodeScannerScreen(
+          lookup: (code, requireIntent) async {
+            try {
+              final item = await app.search.scan(code);
+              requireIntent();
+              final added = await widget.cart.add(
+                item.id,
+                requireIntent: requireIntent,
+              );
+              return BarcodeFeedback(
+                added
+                    ? 'm53CameraAdded'
+                    : widget.cart.error ?? 'm3OperationFailed',
+                success: added,
+                detail: added ? item.displayName : null,
+              );
+            } on AppError catch (error) {
+              return BarcodeFeedback(
+                error.message,
+                unknown: error.message == 'productNotFound',
+              );
+            }
+          },
+        ),
+      ),
+    );
+    if (mounted && route.canReceive) _reload(immediate: true);
   }
 
   /// HID and IME may emit identical Enter events. Always resolve exactly and
   /// consume an input before awaiting lookup. Deep navigation is explicit.
   void _submit(String value) {
-    if (value.trim().isEmpty || value != input.text || !route.canReceive) {
+    if (value.trim().isEmpty ||
+        value != input.text ||
+        consumedInput == inputRevision ||
+        !route.canReceive) {
       return;
     }
     final guard = route.capture();
     final revision = ++inputRevision;
+    consumedInput = revision;
     input.clear();
     debounce?.cancel();
     scanTail = scanTail.then((_) async {
@@ -198,7 +245,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         guard();
         final item = await app.search.scan(value);
         guard();
-        await _select(item, scanned: true);
+        await _select(item, requireIntent: guard);
       } on Object catch (error) {
         if (mounted && route.canReceive && revision == inputRevision) {
           input.text = value;
@@ -266,6 +313,14 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       return Scaffold(
         appBar: AppBar(
           title: Text(tr(context, group == null ? 'deepGlobal' : 'deepScoped')),
+          actions: [
+            if (!kIsWeb)
+              IconButton(
+                tooltip: tr(context, 'm53CameraScan'),
+                onPressed: _camera,
+                icon: const Icon(Icons.qr_code_scanner),
+              ),
+          ],
         ),
         body: ListView.builder(
           padding: const EdgeInsets.all(12),
