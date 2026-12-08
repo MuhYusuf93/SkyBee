@@ -206,23 +206,31 @@ void m53TenderWidgetsSuite(DatabaseFactory factory) {
       await io(tester, () => form.addDenomination(Money(100000, 'IDR', 0)));
       await io(tester, () => form.useQuick(true));
       await tap(tester, find.byKey(const ValueKey('cash-quick-settings')));
+      final quick = find.byType(QuickCashSettingsScreen);
+      final add = find.descendant(
+        of: quick,
+        matching: find.widgetWithText(FilledButton, 'Add'),
+      );
       await drain(
         tester,
         () =>
-            find.byType(QuickCashSettingsScreen).evaluate().isNotEmpty &&
-            find.byType(TextField).evaluate().isNotEmpty &&
-            tester.widget<TextField>(find.byType(TextField).first).enabled !=
-                false,
+            add.evaluate().isNotEmpty &&
+            tester.widget<FilledButton>(add).onPressed != null,
       );
-      final context = tester.element(find.byType(QuickCashSettingsScreen));
+      final context = tester.element(quick);
       final nav = Navigator.of(context, rootNavigator: true);
       final editor = find.descendant(
-        of: find.byType(QuickCashSettingsScreen),
+        of: quick,
         matching: find.byType(TextField),
       );
       await tester.enterText(editor, '0');
-      await tap(tester, find.widgetWithText(FilledButton, tr(context, 'add')));
       await tester.pump();
+      expectSync(tester.widget<TextField>(editor).controller!.text, '0');
+      await tap(tester, add);
+      await drain(
+        tester,
+        () => tester.widget<TextField>(editor).decoration!.errorText != null,
+      );
       expectSync(
         tester.widget<TextField>(editor).decoration!.errorText,
         tr(context, 'm53QuickAmountsInvalid'),

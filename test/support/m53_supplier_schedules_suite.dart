@@ -658,7 +658,11 @@ void m53SupplierSchedulesSuite(DatabaseFactory factory) {
         }
         await old.close();
         oldClosed = true;
-        upgraded = DatabaseCoordinator(factory: factory, databasePath: oldPath);
+        upgraded = DatabaseCoordinator(
+          factory: factory,
+          databasePath: oldPath,
+          schemaVersion: 34,
+        );
         for (final table in tables) {
           expect(
             await upgraded.read((sql) => sql.query(table, orderBy: 'id')),

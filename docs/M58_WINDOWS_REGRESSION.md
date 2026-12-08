@@ -95,3 +95,13 @@ awal. Perbaikan locator Pengaturan toko dan field jumlah awal, serta
 cleanup gestur Kasir, menghasilkan 4 lulus pada uji ulang terpisah.
 Uji Back dari PIN bersarang ikut lulus setelah cleanup kasus
 sebelumnya diperbaiki.
+
+Seluruh 16 kasus gagal dari kampanye luas berikutnya lulus pada
+pengujian terarah. Empat fixture migrasi kini menguji transisi
+29→30, 30→31, 33→34, dan 45→46 sesuai kontrak aslinya. Empat
+fixture widget Kasir dan Gudang menguji tampilan dan navigasi saat ini.
+Dropdown format label diperbaiki karena overflow pada 320 px dan skala
+teks 2×. Kasus ID dan EN lulus. Uji impor menyiapkan header yang sesuai
+sebelum fault injection. Uji opname membawa kontrol hasil scroll
+kembali ke viewport. Uji nominal cepat menunggu editor aktif sebelum
+mengirim input melalui keyboard. Hasil ini terpisah dari suite penuh.

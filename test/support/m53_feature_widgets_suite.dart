@@ -24,6 +24,8 @@ import 'package:kasir_app/features/management/presentation/management_screen.dar
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 
+import 'widget_database_fixture.dart';
+
 /// Shared synthetic UI assertions on FFI and isolated native SQLCipher fixtures.
 void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
   void scenario(String name, Future<void> Function(WidgetTester) body) {
@@ -709,7 +711,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(InventoryScreen).evaluate().isNotEmpty,
         );
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect(
             (await app.settings.featurePolicy()).stockMode,
             StockMode.partial,

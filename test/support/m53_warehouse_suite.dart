@@ -308,6 +308,7 @@ void m53WarehouseSuite(DatabaseFactory factory) {
       final migrated = DatabaseCoordinator(
         factory: factory,
         databasePath: location,
+        schemaVersion: 46,
       );
       try {
         await legacy.transaction(
