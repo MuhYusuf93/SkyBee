@@ -368,13 +368,11 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
               t.widget<ProductForm>(find.byType(ProductForm)).forReceiptDraft,
               isTrue,
             );
-            await io(t, () async {
-              await app.settings.featurePolicy();
-            });
-            expectSync(
-              find.byKey(const ValueKey('product-policy-loading')),
-              findsNothing,
+            final policyLoading = find.byKey(
+              const ValueKey('product-policy-loading'),
             );
+            await wait(t, () => policyLoading.evaluate().isEmpty);
+            expectSync(policyLoading, findsNothing);
             final panel = tr(
               t.element(find.byType(ProductForm)),
               'm56StockAndCost',

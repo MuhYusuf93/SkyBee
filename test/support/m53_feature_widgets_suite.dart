@@ -155,7 +155,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       tester.testTextInput.register();
       try {
         late EntityId id;
-        await tester.runAsync(() async => id = await product());
+        await drainWidgetDatabase(tester, () async => id = await product());
         await open(tester, const FeatureSettingsScreen());
         final barcode = find.widgetWithText(
           SwitchListTile,
@@ -178,7 +178,8 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(AlertDialog).evaluate().isNotEmpty,
         );
-        await tester.runAsync(
+        await drainWidgetDatabase(
+          tester,
           () async =>
               expect((await app.settings.featurePolicy()).barcode, true),
         );
@@ -187,7 +188,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(FeatureSettingsScreen).evaluate().isEmpty,
         );
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.settings.featurePolicy()).barcode, false);
           expect((await app.inventory.detail(id)).barcode, '00012345');
         });
@@ -204,7 +205,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       tester.testTextInput.register();
       try {
         late String draftId;
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           final id = await app.inventory.create(
             ProductInput(
               name: 'PUBLIC cart retained',
@@ -256,7 +257,8 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           input('Store name'),
           'PUBLIC UNSIGNED OWNER DRAFT',
         );
-        await tester.runAsync(
+        await drainWidgetDatabase(
+          tester,
           () async => expect(
             await session.unlock('1234', role: ManagementRole.warehouse),
             true,
@@ -297,7 +299,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         );
         expect(find.text('Unsaved changes'), findsNothing);
         expect(session.unlocked, false);
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect(await app.settings.storeName(), 'PUBLIC M53 widgets');
           final cart = await app.cart.open();
           expect(cart.id.value, draftId);
@@ -320,7 +322,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       try {
         late EntityId id;
         late InventoryProduct detail;
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           id = await product();
           await app.settings.saveFeaturePolicy(
             const StoreFeaturePolicy(
@@ -343,7 +345,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         );
         await tester.tap(save);
         await drain(tester, () => find.byType(ProductForm).evaluate().isEmpty);
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           final row = await app.inventory.detail(id);
           expect(row.name, 'PUBLIC renamed');
           expect(row.wholesaleMinor, 8000);
@@ -363,7 +365,8 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
     (tester) async {
       tester.testTextInput.register();
       try {
-        await tester.runAsync(
+        await drainWidgetDatabase(
+          tester,
           () => app.settings.saveFeaturePolicy(
             const StoreFeaturePolicy(
               stockMode: StockMode.all,
@@ -402,7 +405,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         );
         await tester.tap(save);
         await drain(tester, () => find.byType(ProductForm).evaluate().isEmpty);
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           final rows = await db.read((sql) => sql.query('products'));
           expect(rows.length, 1);
           expect(rows.single['stock_quantity'], 3);
@@ -426,7 +429,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       tester.testTextInput.register();
       try {
         late InventoryProduct detail;
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           await app.settings.saveFeaturePolicy(
             const StoreFeaturePolicy(enforced: true, cost: false),
           );
@@ -475,7 +478,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         expect(find.text('Free acquisition?'), findsOneWidget);
         await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.inventory.detail(detail.id)).valueMicros, isNull);
         });
         await tester.tap(save);
@@ -490,7 +493,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(ValuationReconciliationScreen).evaluate().isEmpty,
         );
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.inventory.detail(detail.id)).valueMicros, 0);
         });
         await open(
@@ -526,7 +529,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       try {
         late InventoryProduct detail;
         late String draftId;
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           final id = await app.inventory.create(
             ProductInput(
               name: 'PUBLIC closure UI',
@@ -594,7 +597,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.inventory.detail(detail.id)).quantity, 5);
         });
         await tester.tap(review);
@@ -609,7 +612,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(StockTrackingScreen).evaluate().isEmpty,
         );
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.inventory.detail(detail.id)).stockTracked, false);
           final cart = await app.cart.open();
           expect(cart.id.value, draftId);
@@ -669,7 +672,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
     (tester) async {
       try {
         late EntityId id;
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           id = await app.inventory.create(
             ProductInput(
               name: 'PUBLIC policy closure',
@@ -764,7 +767,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           tester,
           () => find.byType(FeatureSettingsScreen).evaluate().isEmpty,
         );
-        await tester.runAsync(() async {
+        await drainWidgetDatabase(tester, () async {
           expect((await app.settings.featurePolicy()).stockMode, StockMode.off);
           expect((await app.inventory.detail(id)).quantity, 999);
           expect(
