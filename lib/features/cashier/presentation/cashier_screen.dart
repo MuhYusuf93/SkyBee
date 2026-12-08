@@ -983,7 +983,8 @@ class _SearchPaneState extends State<_SearchPane> {
       child: Text(tr(context, 'deepSeeAll')),
     );
     if (search.results.isEmpty || search.error != null) {
-      return Padding(
+      return SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,

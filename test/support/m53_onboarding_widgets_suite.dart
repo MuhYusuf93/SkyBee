@@ -440,6 +440,7 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
           of: find.byKey(const ValueKey('cashier-product-search')),
           matching: find.byType(TextField),
         );
+        await drain(tester, () => quick.evaluate().isNotEmpty);
         await tester.enterText(quick, 'Kopi');
         await tester.pump(const Duration(milliseconds: 400));
         final seeAll = find.text(tr(tester.element(home), 'deepSeeAll'));
