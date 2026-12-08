@@ -512,46 +512,53 @@ void m52FormsSuite(DatabaseFactory factory) {
     'unsaved dialog cannot postpone revocation or disclose a locked form',
     (tester) async {
       final (db, app, session) = await setup(tester);
-      await tester.pumpWidget(
-        shell(
-          app,
-          session,
-          Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => const ProductForm()),
+      try {
+        await tester.pumpWidget(
+          shell(
+            app,
+            session,
+            Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProductForm(),
+                    ),
+                  ),
+                  child: const Text('OPEN'),
                 ),
-                child: const Text('OPEN'),
               ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.text('OPEN'));
-      await tester.pumpAndSettle();
-      await drain(
-        tester,
-        () => find
-            .byKey(const ValueKey('product-policy-loading'))
-            .evaluate()
-            .isEmpty,
-      );
-      await tester.enterText(input('Product name'), 'PUBLIC unsaved');
-      await tester.pump();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Unsaved changes'), findsOneWidget);
-      session.lock();
-      await tester.pumpAndSettle();
-      expect(find.text('Unsaved changes'), findsNothing);
-      expect(find.byKey(const ValueKey('management-locked')), findsOneWidget);
-      expect(find.text('PUBLIC unsaved'), findsNothing);
-      expect(app.management.isUnlocked, false);
-      await tester.pumpWidget(const SizedBox());
-      session.dispose();
-      await tester.runAsync(db.close);
+        );
+        await tester.tap(find.text('OPEN'));
+        await tester.pump();
+        await drain(
+          tester,
+          () =>
+              input('Product name').evaluate().isNotEmpty &&
+              find
+                  .byKey(const ValueKey('product-policy-loading'))
+                  .evaluate()
+                  .isEmpty,
+        );
+        await tester.enterText(input('Product name'), 'PUBLIC unsaved');
+        await tester.pump();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Unsaved changes'), findsOneWidget);
+        session.lock();
+        await tester.pumpAndSettle();
+        expect(find.text('Unsaved changes'), findsNothing);
+        expect(find.byKey(const ValueKey('management-locked')), findsOneWidget);
+        expect(find.text('PUBLIC unsaved'), findsNothing);
+        expect(app.management.isUnlocked, false);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        session.dispose();
+        await drainWidgetDatabase(tester, db.close);
+      }
     },
   );
 
