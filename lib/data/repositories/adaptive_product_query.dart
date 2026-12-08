@@ -254,6 +254,21 @@ final class AdaptiveProductQuery {
         ),
     ]);
     if (measure == null) return match;
+    return _combine('AND', [_measureFilter(measure, structuredSize), match]);
+  }
+
+  /// Exclude incompatible sizes before ranking or building a typo shortlist.
+  /// Exact barcode/SKU input remains eligible even when it resembles a size.
+  SqlQuery? get measurementScope {
+    final measure = _measure;
+    if (measure == null || ProductLabelCode.productId(raw) != null) return null;
+    return _combine('OR', [
+      SqlQuery('(p.barcode=? OR p.sku=?)', [raw, raw]),
+      _measureFilter(measure, true),
+    ]);
+  }
+
+  SqlQuery _measureFilter(RegExpMatch measure, bool structuredSize) {
     final unit = measure[3]!;
     final magnitude = _magnitude(measure[2]!, _unitScale[unit]!);
     if (magnitude == null) return const SqlQuery('0', []);
@@ -287,7 +302,7 @@ final class AdaptiveProductQuery {
             ),
           ])
         : literalSize;
-    return _combine('AND', [match, constrained]);
+    return constrained;
   }
 }
 

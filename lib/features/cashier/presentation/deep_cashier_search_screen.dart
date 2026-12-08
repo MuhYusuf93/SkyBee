@@ -282,6 +282,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     final result = await showDialog<Set<String>>(
       context: context,
       builder: (dialog) => CatalogFacetPicker(
+        facet: facet,
         heading: _facetName(facet),
         first: options[facet]!,
         selected: chosen,

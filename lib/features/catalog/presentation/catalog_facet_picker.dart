@@ -10,12 +10,14 @@ class CatalogFacetPicker extends StatefulWidget {
   const CatalogFacetPicker({
     super.key,
     required this.heading,
+    required this.facet,
     required this.first,
     required this.selected,
     required this.label,
     required this.search,
   });
   final String heading;
+  final CatalogFacet facet;
   final CatalogFacetPage first;
   final Set<String> selected;
   final String Function(CatalogFacetOption) label;
@@ -71,6 +73,45 @@ class _CatalogFacetPickerState extends State<CatalogFacetPicker> {
     super.dispose();
   }
 
+  Iterable<Widget> choices(BuildContext context) sync* {
+    String? section;
+    for (final option in page.options) {
+      if (widget.facet == CatalogFacet.size && section != option.detail) {
+        section = option.detail;
+        final key = switch (section) {
+          'weight' => 'selectionWeight',
+          'volume' => 'selectionVolume',
+          _ => null,
+        };
+        if (key != null) {
+          yield Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                tr(context, key),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          );
+        }
+      }
+      yield CheckboxListTile(
+        value: widget.selected.contains(option.id),
+        title: Text('${widget.label(option)} (${option.skuCount})'),
+        onChanged: loading
+            ? null
+            : (value) => setState(() {
+                if (value == true && widget.selected.length < 30) {
+                  widget.selected.add(option.id);
+                } else if (value == false) {
+                  widget.selected.remove(option.id);
+                }
+              }),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
@@ -89,20 +130,7 @@ class _CatalogFacetPickerState extends State<CatalogFacetPicker> {
           ),
           if (failure case final text?) Text(tr(context, text)),
           if (loading) Text(tr(context, 'loading')),
-          for (final option in page.options)
-            CheckboxListTile(
-              value: widget.selected.contains(option.id),
-              title: Text('${widget.label(option)} (${option.skuCount})'),
-              onChanged: loading
-                  ? null
-                  : (value) => setState(() {
-                      if (value == true && widget.selected.length < 30) {
-                        widget.selected.add(option.id);
-                      } else if (value == false) {
-                        widget.selected.remove(option.id);
-                      }
-                    }),
-            ),
+          ...choices(context),
           if (page.nextCursor case final after?)
             TextButton(
               onPressed: loading ? null : () => load(++version, after: after),

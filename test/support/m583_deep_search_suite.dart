@@ -117,6 +117,14 @@ void m583DeepSearchSuite(
           ),
           throwsA(isA<AppError>()),
         );
+        final foundSize = await app.search.deepFacet(
+          scoped,
+          CatalogFacet.size,
+          prefix: '400g',
+        );
+        expect(foundSize.options.single.id, 'weight:400000');
+        expect(foundSize.options.single.label, '400 g');
+        expect(foundSize.options.single.detail, 'weight');
         final variants = (await app.search.deepFacet(
           scoped,
           CatalogFacet.variant,
@@ -147,6 +155,26 @@ void m583DeepSearchSuite(
           )).items.length,
           2,
         );
+        final exactId = await app.inventory.create(
+          ProductInput(
+            name: 'Kode menyerupai ukuran',
+            barcode: 'lavender 400g',
+            sellingPrice: Money(12000, 'IDR', 0),
+            attributes: ProductAttributes(sizeMilli: 900000, unit: 'ml'),
+          ),
+          stockTracking: false,
+          referenceCost: CostAmount.fromMoney(Money(3000, 'IDR', 0)),
+        );
+        expect((await app.search.scan('lavender 400g')).id, exactId);
+        expect(
+          (await app.search.deepPage(global)).items.map((item) => item.id),
+          contains(exactId),
+        );
+        final currentSizePage = await app.search.deepFacet(
+          scoped,
+          CatalogFacet.size,
+          limit: 2,
+        );
         final aliases = await app.search.deepPage(
           DeepSearchRequest(query: 'laundry bundle'),
         );
@@ -163,6 +191,7 @@ void m583DeepSearchSuite(
           app.search.scan('laundry bundle'),
           throwsA(isA<AppError>()),
         );
+        final currentItems = await app.search.deepPage(scoped, pageSize: 1);
         final current = await app.inventory.productGroup(group);
         await expectLater(
           app.inventory.editProductGroup(
@@ -184,7 +213,7 @@ void m583DeepSearchSuite(
           archived: false,
         );
         await expectLater(
-          app.search.deepPage(scoped, after: first.nextCursor),
+          app.search.deepPage(scoped, after: currentItems.nextCursor),
           throwsA(isA<AppError>()),
         );
         await expectLater(
@@ -192,7 +221,7 @@ void m583DeepSearchSuite(
             scoped,
             CatalogFacet.size,
             limit: 2,
-            after: sizePage.nextCursor,
+            after: currentSizePage.nextCursor,
           ),
           throwsA(isA<AppError>()),
         );

@@ -198,6 +198,11 @@ void m55LanSuite({
         DeepSearchRequest(groupId: group, query: '400g'),
       );
       expect(only['products'], hasLength(1));
+      final global = await warehouse.deepCatalog(
+        DeepSearchRequest(query: 'Public 400g'),
+      );
+      final groupResult = (global['products'] as List).cast<LanJson>().single;
+      expect(groupResult['group'], group.value);
       final many = const IdGenerator().next();
       await app.inventory.createProductGroup(
         draftId: many,

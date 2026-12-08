@@ -50,6 +50,10 @@ final class DeepCatalogQuery {
       groupMetadata: true,
       groupAliases: groupAliases,
     );
+    if (engine.measurementScope case final size?) {
+      conditions.add(size.sql);
+      arguments.addAll(size.arguments);
+    }
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
         ? engine.typoCandidates('deep_eligible', request.typoBudget)
         : null;
@@ -109,9 +113,23 @@ final class DeepCatalogQuery {
         "coalesce(v.label,'')",
         "CASE WHEN v.id IS NOT NULL THEN g.name ELSE NULL END",
       ),
-      CatalogFacet.size => (key, 'p.deep_size_dimension'),
+      CatalogFacet.size => (
+        '''CASE WHEN p.deep_size_dimension IS NULL THEN '' ELSE
+          CAST(p.deep_size_milli/1000 AS TEXT) ||
+          CASE WHEN p.deep_size_milli%1000=0 THEN ''
+            ELSE '.' || rtrim(printf('%03d',p.deep_size_milli%1000),'0') END ||
+          CASE p.deep_size_dimension WHEN 'weight' THEN ' g' ELSE ' ml' END
+          END''',
+        'p.deep_size_dimension',
+      ),
     };
     final name = normalizeName(prefix);
+    final sized = facet == CatalogFacet.size;
+    final match = sized ? "replace(lower($label),' ','')" : 'lower($label)';
+    final search = sized ? name.replaceAll(' ', '').replaceAll(',', '.') : name;
+    final labelKey = sized
+        ? "coalesce(detail,'') || '|' || lower(label)"
+        : 'lower(label)';
     return SqlQuery(
       '''
       ${scope.sql}
@@ -120,17 +138,18 @@ final class DeepCatalogQuery {
         FROM deep_matches p
         LEFT JOIN product_groups g ON g.id=p.deep_group_id
         LEFT JOIN product_group_variants v ON v.id=p.deep_variant_id
-        WHERE (?='' OR instr(lower($label), ?) > 0)
+        WHERE (?='' OR instr($match, ?) > 0)
         GROUP BY 1,2,3
       )
-      SELECT *,lower(label) AS label_key FROM facet_values
-      ${after == null ? '' : 'WHERE (lower(label) COLLATE BINARY,id COLLATE BINARY)>(?,?)'}
+      ,facet_order AS (SELECT *,$labelKey AS label_key FROM facet_values)
+      SELECT * FROM facet_order
+      ${after == null ? '' : 'WHERE (label_key COLLATE BINARY,id COLLATE BINARY)>(?,?)'}
       ORDER BY label_key COLLATE BINARY,id COLLATE BINARY LIMIT ?
     ''',
       [
         ...scope.arguments,
-        name,
-        name,
+        search,
+        search,
         if (after != null) ...[after.label, after.id],
         limit + 1,
       ],

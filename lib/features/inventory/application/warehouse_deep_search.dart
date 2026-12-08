@@ -101,6 +101,7 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
     selected,
     day,
     reserveStock: true,
+    groupChoices: true,
   );
   final last = selected.lastOrNull;
   return Page(

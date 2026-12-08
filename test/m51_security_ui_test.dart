@@ -13,6 +13,7 @@ import 'package:kasir_app/features/management/presentation/management_session_pr
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'support/m51_security_suite.dart';
+import 'support/widget_database_fixture.dart';
 
 class _RetainedForm extends StatefulWidget {
   const _RetainedForm();
@@ -89,6 +90,12 @@ void main() {
     }
     await directory.delete(recursive: true);
   });
+  Future<void> closeWidgetFixture(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await drainWidgetDatabase(tester, db.close);
+    closedInWidget = true;
+  }
+
   for (final language in ['id', 'en']) {
     testWidgets(
       'timed session $language redacts, retains form, evaluates resume and leaves cashier visible',
@@ -168,7 +175,7 @@ void main() {
           expect(find.text('PUBLIC CASHIER DRAFT KEPT'), findsOneWidget);
           expect(tester.takeException(), isNull);
         } finally {
-          await tester.pumpWidget(const SizedBox());
+          await closeWidgetFixture(tester);
         }
       },
       timeout: const Timeout(Duration(minutes: 2)),
@@ -257,32 +264,7 @@ void main() {
         expect(bio.calls, 1);
         expect(tester.takeException(), isNull);
       } finally {
-        await tester.pumpWidget(const SizedBox());
-        Object? closeError;
-        var done = false;
-        db.close().then<void>(
-          (_) {
-            closedInWidget = true;
-            done = true;
-          },
-          onError: (Object error, StackTrace _) {
-            closeError = error;
-            done = true;
-          },
-        );
-        final closeDeadline = Stopwatch()..start();
-        while (!done && closeDeadline.elapsed < const Duration(seconds: 12)) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)),
-          );
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-        expect(
-          done,
-          isTrue,
-          reason: 'Close security fixture before ending widget clock',
-        );
-        if (closeError != null) throw closeError!;
+        await closeWidgetFixture(tester);
       }
     },
     timeout: const Timeout(Duration(minutes: 2)),

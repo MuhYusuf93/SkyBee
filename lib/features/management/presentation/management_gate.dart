@@ -29,7 +29,7 @@ class ManagementGate extends StatefulWidget {
 }
 
 class _ManagementGateState extends State<ManagementGate> {
-  bool _opened = false;
+  bool _opened = false, _opening = false;
   CashierLockNavigator? _cashierNavigator;
   ModalRoute<dynamic>? _route;
 
@@ -77,21 +77,34 @@ class _ManagementGateState extends State<ManagementGate> {
   }
 
   Future<void> _openLockedRoute(ManagementSessionProvider session) async {
-    if (await session.service.localOwnerMode) {
-      if (mounted) await session.enterLocalOwner();
-      return;
-    }
-    if (!mounted) return;
-    await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
+    if (_opening) return;
+    _opening = true;
+    try {
+      final localOwner = await session.service.localOwnerMode;
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (localOwner) {
+        await session.enterLocalOwner();
+        return;
+      }
+      final pinRoute = MaterialPageRoute<bool>(
         builder: (_) => PinScreen(
           role: widget.capability.permitsWarehouse
               ? session.service.lastRole
               : ManagementRole.owner,
         ),
-      ),
-    );
+      );
+      // The cashier observer can react before the PIN widget's first build.
+      // Register the protected destination while it is still safe to identify.
+      final cashier = _cashierNavigator;
+      cashier?.registerManagementRoute(pinRoute, this);
+      try {
+        await Navigator.of(context).push(pinRoute);
+      } finally {
+        cashier?.unregisterManagementRoute(pinRoute, this);
+      }
+    } finally {
+      _opening = false;
+    }
   }
 
   @override

@@ -460,7 +460,9 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         await tester.tap(find.text('Stay on locked screen'));
         await tester.pumpAndSettle();
         expect(session.unlocked, false);
-        await tester.runAsync(() => session.unlock('0001'));
+        await drainWidgetDatabase(tester, () async {
+          await session.unlock('0001');
+        });
         await tester.pumpAndSettle();
         final save = find.widgetWithText(FilledButton, 'Save');
         await tester.scrollUntilVisible(
@@ -586,7 +588,9 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
         );
         await tester.tap(find.text('Stay on locked screen'));
         await tester.pumpAndSettle();
-        await tester.runAsync(() => session.unlock('0001'));
+        await drainWidgetDatabase(tester, () async {
+          await session.unlock('0001');
+        });
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();

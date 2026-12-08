@@ -14,6 +14,8 @@ import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
+import 'package:kasir_app/features/members/domain/member_models.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:kasir_app/features/inventory/domain/stock_rules.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
 import 'package:kasir_app/features/inventory/domain/warehouse_filter.dart';
@@ -573,16 +575,72 @@ void managementInventorySuite(
         databasePath: legacyPath,
         schemaVersion: 57,
       );
-      final legacyAccess = ManagementService(legacy, clock);
+      addTearDown(() async {
+        await legacy.close();
+        await factory.deleteDatabase(legacyPath);
+      });
+      final legacyApp = AppServices(legacy, clock: clock);
+      final legacyAccess = legacyApp.management;
       await legacy.transaction(
         (sql) => sql.insert('management_credentials', verifier),
       );
       await legacyAccess.unlock('0001');
-      final id = await InventoryService(legacy, legacyAccess).create(
-        input(sku: 'LEGACY-01'),
-        initialQuantity: 3,
-        unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+      final supplier = await legacyApp.inventory.saveMaster(
+        MasterKind.supplier,
+        'Synthetic historic supplier',
       );
+      final id = await legacyApp.inventory.create(
+        ProductInput(
+          name: 'Synthetic historic SKU',
+          sku: 'LEGACY-01',
+          barcode: '0000075001',
+          sellingPrice: Rupiah(12000),
+          expiryEnabled: true,
+          masterSupplierId: supplier,
+          aliases: const ['old label'],
+        ),
+      );
+      await legacyApp.inventory.receive(
+        id,
+        6,
+        CostAmount.fromRupiah(Rupiah(5000)),
+        operationKey: 'm58-legacy-receive',
+        supplierId: supplier,
+        expiry: CalendarDate('2027-10-01'),
+      );
+      final member = await legacyApp.members.create(
+        const MemberInput(
+          name: 'Synthetic historic member',
+          phone: '081234567890',
+        ),
+      );
+      var draft = await legacyApp.cart.open();
+      draft = await legacyApp.cart.add(draft.id, id);
+      draft = await legacyApp.cart.add(draft.id, id);
+      final sale = await legacyApp.checkout.submit(
+        draft.id,
+        draft.revision,
+        CheckoutInput(
+          mode: PaymentMode.partial,
+          paid: Rupiah(3000),
+          customer: CustomerChoice(id: member.id),
+        ),
+      );
+      final source = await legacyApp.saleReturns.lookup(sale.number);
+      final quote = await legacyApp.saleReturns.preview(sale.id, [
+        SaleReturnSelection(
+          source.items.single.id,
+          1,
+          SaleReturnCondition.good,
+        ),
+      ]);
+      await legacyApp.saleReturns.post(
+        quote,
+        operationKey: 'm58-legacy-return',
+        reason: 'Synthetic historical return',
+      );
+      final active = await legacyApp.cart.next(draft.id);
+      final retainedDraft = await legacyApp.cart.add(active.id, id);
       final facts = [
         'products',
         'stock_batches',
@@ -590,12 +648,33 @@ void managementInventorySuite(
         'stock_receipts',
         'stock_receipt_items',
         'product_aliases',
+        'product_suppliers',
+        'suppliers',
+        'customers',
+        'sale_transactions',
+        'sale_transaction_items',
+        'sale_batch_allocations',
+        'print_receipts',
+        'payments',
+        'payment_allocations',
+        'sale_returns',
+        'sale_return_items',
+        'sale_return_batch_allocations',
+        'cart_drafts',
+        'cart_draft_items',
+        'cashier_state',
       ];
       final before = await legacy.read(
         (sql) async => {
-          for (final table in facts) table: await sql.query(table),
+          for (final table in facts)
+            table: await sql.query(table, orderBy: 'rowid'),
         },
       );
+      expect(before['payments'], hasLength(1));
+      expect(before['sale_returns'], hasLength(1));
+      expect(before['sale_return_batch_allocations'], hasLength(1));
+      expect(before['cart_draft_items'], isNotEmpty);
+      expect(before['product_suppliers'], isNotEmpty);
       await legacy.close();
       final migrated = DatabaseCoordinator(
         factory: factory,
@@ -603,11 +682,11 @@ void managementInventorySuite(
       );
       addTearDown(() async {
         await migrated.close();
-        await factory.deleteDatabase(legacyPath);
       });
       final after = await migrated.read(
         (sql) async => {
-          for (final table in facts) table: await sql.query(table),
+          for (final table in facts)
+            table: await sql.query(table, orderBy: 'rowid'),
         },
       );
       final oldSku = before['products']!.single;
@@ -615,13 +694,31 @@ void managementInventorySuite(
       expect(newSku['product_group_id'], isNull);
       expect({for (final field in oldSku.keys) field: newSku[field]}, oldSku);
       for (final table in facts.skip(1)) {
-        expect(after[table], before[table]);
+        final oldRows = before[table]!;
+        final newRows = after[table]!;
+        expect(newRows, hasLength(oldRows.length), reason: table);
+        for (var i = 0; i < oldRows.length; i++) {
+          expect(
+            {for (final field in oldRows[i].keys) field: newRows[i][field]},
+            oldRows[i],
+            reason: table,
+          );
+        }
       }
+      final migratedApp = AppServices(migrated, clock: clock);
+      expect((await migratedApp.cart.open()).id, retainedDraft.id);
+      expect((await migratedApp.checkout.receipt(sale.id)).outstanding, 9000);
+      expect(await migratedApp.management.localOwnerMode, isFalse);
       final currentAccess = ManagementService(migrated, clock);
       final current = InventoryService(migrated, currentAccess);
       await currentAccess.unlock('0001');
       final settings = SettingsService(migrated, currentAccess);
       expect((await settings.featurePolicy()).productGroups, isFalse);
+      expect(
+        (await settings.storeProfile()).status,
+        StoreProfileStatus.migrated,
+      );
+
       await settings.saveFeaturePolicy(
         const StoreFeaturePolicy(productGroups: true),
       );
