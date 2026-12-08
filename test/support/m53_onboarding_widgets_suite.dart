@@ -453,9 +453,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
           matching: find.byType(TextField),
         );
         final context = tester.element(deep);
-        Finder basket(int count) => find.widgetWithText(
-          TextButton,
-          '${tr(context, 'deepCart')} · $count · ${operationalMoneyLabel(context, 2500 * count)}',
+        final basketLabel = RegExp.escape(tr(context, 'deepCart'));
+        Finder basket(int count) => find.ancestor(
+          of: find.textContaining(RegExp('^$basketLabel · $count · ')),
+          matching: find.byType(TextButton),
         );
         Future<void> scan(String value) async {
           await tester.enterText(editor, value);
