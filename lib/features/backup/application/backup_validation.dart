@@ -167,8 +167,35 @@ final class BackupValidation {
       length(kdf_parameters)>1024 LIMIT 1''')).isNotEmpty) {
       throw const FormatException('backupCredentialsInvalid');
     }
-    final credentials = await db.query('management_credentials');
-    if (credentials.length != 1) {
+    var localOwner = false;
+    if (schema >= 59) {
+      final policy = (await db.query(
+        'store_feature_policy',
+        where: 'id=1',
+      )).single;
+      final mode = policy['management_mode'];
+      if (mode != 'pin' && mode != 'localOwner') {
+        throw const FormatException('backupCredentialsInvalid');
+      }
+      localOwner = mode == 'localOwner';
+      if (localOwner &&
+          (policy['task_pattern'] != 1 ||
+              policy['onboarding_completed'] != 1 ||
+              (await db.query(
+                'warehouse_credentials',
+                columns: ['id'],
+                limit: 1,
+              )).isNotEmpty ||
+              (await db.query(
+                'cashier_lock_policy',
+                where: "enabled=1 AND pin_source='owner'",
+                limit: 1,
+              )).isNotEmpty)) {
+        throw const FormatException('backupCredentialsInvalid');
+      }
+    }
+    final credentials = await db.query('management_credentials', limit: 2);
+    if (credentials.length != (localOwner ? 0 : 1)) {
       throw const FormatException('backupCredentialsInvalid');
     }
     // Imported SQLite can remove CHECK constraints. Do not restore a policy
@@ -192,7 +219,6 @@ final class BackupValidation {
         ].contains(policies.single['session_policy'])) {
       throw const FormatException('backupSessionPolicyInvalid');
     }
-    final row = credentials.single;
     if ((await db.rawQuery(
       '''SELECT 1 FROM cart_drafts WHERE
       typeof(cash_input)<>'integer' OR cash_input NOT IN (0,1)
@@ -256,16 +282,19 @@ final class BackupValidation {
       }
       QuickCashService.validate(quick['currency_code'] as String, decoded);
     }
-    final parameters = jsonDecode(row['kdf_parameters'] as String) as Map;
-    if (row['kdf_name'] != 'PBKDF2-HMAC-SHA256' ||
-        parameters['bits'] != 256 ||
-        parameters['iterations'] is! int ||
-        (parameters['iterations'] as int) < PinHasher.iterations ||
-        (parameters['iterations'] as int) > 2000000 ||
-        (row['salt'] as List).length < 16 ||
-        (row['pin_verifier'] as List).length != 32 ||
-        (row['recovery_verifier'] as List).length != 32) {
-      throw const FormatException('backupCredentialsInvalid');
+    if (!localOwner) {
+      final row = credentials.single;
+      final parameters = jsonDecode(row['kdf_parameters'] as String) as Map;
+      if (row['kdf_name'] != 'PBKDF2-HMAC-SHA256' ||
+          parameters['bits'] != 256 ||
+          parameters['iterations'] is! int ||
+          (parameters['iterations'] as int) < PinHasher.iterations ||
+          (parameters['iterations'] as int) > 2000000 ||
+          (row['salt'] as List).length < 16 ||
+          (row['pin_verifier'] as List).length != 32 ||
+          (row['recovery_verifier'] as List).length != 32) {
+        throw const FormatException('backupCredentialsInvalid');
+      }
     }
     if ((await db.rawQuery(
       "SELECT 1 FROM cart_drafts WHERE state='completed' AND completed_sale_transaction_id NOT IN (SELECT id FROM sale_transactions) LIMIT 1",
@@ -379,6 +408,11 @@ final class BackupValidation {
   /// for an empty/invalid/duplicate phone. Validated new writes must remain
   /// canonical and unique; visit counts are checked against immutable sales.
   static Future<void> _members(DatabaseExecutor db) async {
+    final schema =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final allowedAbsentPhone = schema >= 59
+        ? 'c.identity_optional_phone=1 AND c.phone_e164 IS NULL AND c.phone_number IS NULL'
+        : '0';
     if ((await db.rawQuery(
           '''SELECT 1 FROM customers c WHERE
       typeof(c.revision)<>'integer' OR c.revision<0 OR
@@ -390,9 +424,13 @@ final class BackupValidation {
       (c.address IS NOT NULL AND (typeof(c.address)<>'text' OR length(c.address)>4096)) OR
       (c.phone_e164 IS NOT NULL AND (typeof(c.phone_e164)<>'text' OR length(c.phone_e164)>24)) OR
       (c.profile_version=1 AND (typeof(c.name)<>'text' OR length(trim(c.name)) NOT BETWEEN 1 AND 200 OR
-        typeof(c.phone_number)<>'text' OR length(c.phone_number)>128 OR
-        c.phone_e164 IS NULL OR c.phone_number IS NOT c.phone_e164 OR
-        EXISTS(SELECT 1 FROM customers other WHERE other.id<>c.id AND other.phone_e164=c.phone_e164))) OR
+        (NOT ($allowedAbsentPhone) AND (
+          typeof(c.phone_number)<>'text' OR length(c.phone_number)>128 OR
+          c.phone_e164 IS NULL OR c.phone_number IS NOT c.phone_e164 OR
+          EXISTS(SELECT 1 FROM customers other WHERE other.id<>c.id AND other.phone_e164=c.phone_e164)
+        )))) OR
+      ${schema < 59 ? '' : '''(c.identity_optional_phone=1 AND
+        (c.profile_version<>1 OR c.phone_e164 IS NOT NULL OR c.phone_number IS NOT NULL)) OR'''}
       c.visit_count<>(SELECT COUNT(*) FROM sale_transactions s WHERE s.customer_id=c.id
         AND NOT EXISTS(SELECT 1 FROM sale_transaction_reversals r WHERE r.sale_transaction_id=s.id)) LIMIT 1''',
         )).isNotEmpty ||

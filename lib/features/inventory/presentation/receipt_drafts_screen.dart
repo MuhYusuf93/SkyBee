@@ -1,3 +1,4 @@
+import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -215,6 +216,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
   String? error;
   bool busy = false, started = false;
   bool billingCosts = false;
+  bool allowsSupplierFinance = false;
   int generation = 0;
   MasterRecord? get supplier => doc?.supplierId == null
       ? null
@@ -228,6 +230,18 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadSupplierFinance();
+  }
+
+  Future<void> _loadSupplierFinance() async {
+    try {
+      final value = await context.read<AppServices>().settings.profileAllows(
+        StoreProfileFeature.supplierFinance,
+      );
+      if (mounted) setState(() => allowsSupplierFinance = value);
+    } on Object {
+      // Receiving without a new supplier invoice remains available.
+    }
   }
 
   @override
@@ -829,13 +843,14 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                     '${tr(context, "total")}: ${doc!.totalMicros == null ? tr(context, "m53CostIncomplete") : moneyCodec(context, currency: doc!.currency).formatSignedCost(doc!.totalMicros!, operational: true)}',
                   ),
                 if (doc?.status == 'draft') ...[
-                  OutlinedButton(
-                    key: const ValueKey('receipt-draft-confirm-invoice'),
-                    onPressed: working || doc!.lines.isEmpty
-                        ? null
-                        : confirmWithInvoice,
-                    child: Text(tr(context, 'm53SupplierReceiveInvoice')),
-                  ),
+                  if (allowsSupplierFinance)
+                    OutlinedButton(
+                      key: const ValueKey('receipt-draft-confirm-invoice'),
+                      onPressed: working || doc!.lines.isEmpty
+                          ? null
+                          : confirmWithInvoice,
+                      child: Text(tr(context, 'm53SupplierReceiveInvoice')),
+                    ),
                   FilledButton(
                     key: const ValueKey('receipt-draft-confirm'),
                     onPressed: working || doc!.lines.isEmpty ? null : confirm,

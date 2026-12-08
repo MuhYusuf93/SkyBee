@@ -5,6 +5,7 @@ import '../../cash_drawer/domain/cash_drawer_models.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import 'dart:convert';
 import '../../members/domain/member_models.dart';
+import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/contact_validation.dart';
@@ -178,6 +179,9 @@ final class CheckoutProvider extends ChangeNotifier {
           drawerSessionId != drawerContext!.session!.id ||
           drawerContext!.session!.timeZone != drawerContext!.timeZone);
   String region = 'ID';
+  MemberIdentityMode memberIdentityMode = MemberIdentityMode.legacyPhone;
+  bool get memberPhoneOptional =>
+      memberIdentityMode == MemberIdentityMode.uniqueName;
   String? get phoneError {
     if (!needsMember) return null;
     if (selected != null) {
@@ -185,7 +189,9 @@ final class CheckoutProvider extends ChangeNotifier {
           ? 'm53MemberRepairRequired'
           : null;
     }
-    if (phone.text.trim().isEmpty) return 'm53MemberPhoneRequired';
+    if (phone.text.trim().isEmpty) {
+      return memberPhoneOptional ? null : 'm53MemberPhoneRequired';
+    }
     try {
       ContactValidation.phone(phone.text, region: region);
       return null;
@@ -272,6 +278,9 @@ final class CheckoutProvider extends ChangeNotifier {
     List<int> next;
     try {
       region = await phoneRegion?.call() ?? 'ID';
+      if (service.database.schemaVersion >= 59) {
+        memberIdentityMode = await service.memberIdentityMode();
+      }
       next = await quickCash?.read(code) ?? QuickCashService.defaults(code);
     } on Object {
       next = QuickCashService.defaults(code);
@@ -624,7 +633,7 @@ final class CheckoutProvider extends ChangeNotifier {
   void customer(MemberProfile value) {
     _settingCustomer = true;
     selected = value.id;
-    selectedNeedsReview = value.needsReview || value.archived;
+    selectedNeedsReview = value.restrictedCredit || value.archived;
     useMember = true;
     name.text = value.name;
     phone.text = value.phone ?? '';

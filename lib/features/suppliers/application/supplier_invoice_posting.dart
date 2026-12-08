@@ -147,6 +147,13 @@ extension SupplierInvoicePosting on SupplierService {
         EntityId(prior.single['id'] as String),
       );
     }
+    if (!await SettingsService.profileAllowsOn(
+      db,
+      database.schemaVersion,
+      StoreProfileFeature.supplierFinance,
+    )) {
+      throw const AppError('storeProfileFeatureDisabled');
+    }
     final source = await _sourceOn(db, receipt), header = source.header;
     final sid = header['supplier_id'] as String?;
     if (sid != null &&

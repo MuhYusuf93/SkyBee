@@ -1,3 +1,5 @@
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
 import '../../management/domain/management_role.dart';
 import '../../../core/money/money_field.dart';
 import 'package:kasir_app/features/settings/presentation/language_button.dart';
@@ -36,6 +38,27 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen> {
   int tab = 0;
+  StoreProfileValues? _profile;
+
+  bool _allows(StoreProfileFeature feature) =>
+      _profile?.allows(feature) ?? true;
+
+  @override
+  void initState() {
+    super.initState();
+    final app = context.read<AppServices>();
+    if (app.database.schemaVersion >= 59) _loadProfile(app);
+  }
+
+  Future<void> _loadProfile(AppServices app) async {
+    try {
+      final profile = await app.settings.storeProfile();
+      if (mounted) setState(() => _profile = profile.values);
+    } on Object {
+      // Legacy permissions still govern the underlying warehouse operations.
+    }
+  }
+
   Future<void> camera() async {
     final services = context.read<AppServices>();
     await Navigator.of(context).push<void>(
@@ -94,11 +117,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ),
             itemBuilder: (context) => [
-              PopupMenuItem(
-                key: const ValueKey('inventory-stocktakes'),
-                value: 'stocktakes',
-                child: Text(tr(context, 'm53Stocktakes')),
-              ),
+              if (_allows(StoreProfileFeature.advancedStocktake))
+                PopupMenuItem(
+                  key: const ValueKey('inventory-stocktakes'),
+                  value: 'stocktakes',
+                  child: Text(tr(context, 'm53Stocktakes')),
+                ),
               PopupMenuItem(
                 key: const ValueKey('inventory-receipt-drafts'),
                 value: 'receipts',
@@ -140,10 +164,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 .schemaVersion >=
                             58)
                           (5, tr(context, 'm581ByGroup')),
-                        (1, tr(context, 'categories')),
-                        (2, tr(context, 'suppliers')),
-                        (3, tr(context, 'm56ShelfTab')),
-                        (4, tr(context, 'm56PromoTab')),
+                        if (_allows(StoreProfileFeature.categories) || tab == 1)
+                          (1, tr(context, 'categories')),
+                        if (_allows(StoreProfileFeature.suppliers) || tab == 2)
+                          (2, tr(context, 'suppliers')),
+                        if (_allows(StoreProfileFeature.shelves) || tab == 3)
+                          (3, tr(context, 'm56ShelfTab')),
+                        if (_allows(StoreProfileFeature.promotions) || tab == 4)
+                          (4, tr(context, 'm56PromoTab')),
                       ])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),

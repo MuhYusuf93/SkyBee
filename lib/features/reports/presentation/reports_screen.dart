@@ -9,6 +9,8 @@ import '../../corrections/presentation/correction_dialog.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../sale_history/presentation/sale_detail_screen.dart';
 import '../../settings/presentation/language_button.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/presentation/setup_hint.dart';
 import '../domain/report_models.dart';
 import 'financial_filters.dart';
 import 'reports_provider.dart';
@@ -127,6 +129,10 @@ class _ReportsBodyState extends State<_ReportsBody> {
                   slivers: [
                     SliverList.list(
                       children: [
+                        const SetupHintCard(
+                          hint: SetupHint.reports,
+                          message: 'storeProfileReportTip',
+                        ),
                         if (filter != null)
                           ListTile(
                             key: const ValueKey('reports-grouped-profit'),

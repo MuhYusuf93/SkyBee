@@ -237,6 +237,13 @@ extension SupplierReturns on InventoryService {
 
   Future<SupplierReturnDraft> createSupplierReturnDraft(EntityId receipt) =>
       _write((db) async {
+        if (!await SettingsService.profileAllowsOn(
+          db,
+          database.schemaVersion,
+          StoreProfileFeature.supplierFinance,
+        )) {
+          throw const AppError('storeProfileFeatureDisabled');
+        }
         final source = await _returnReceiptOn(db, receipt),
             id = InventoryService._ids.next();
         final supplier = await SupplierService.termsOn(

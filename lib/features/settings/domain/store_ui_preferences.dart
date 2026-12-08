@@ -12,6 +12,22 @@ final class StoreUiPreferences {
   final bool favorites, debts, returns, detailedProductForm;
   final bool requirePurchaseCost, requireInitialStock;
 
+  StoreUiPreferences copyWith({
+    bool? favorites,
+    bool? debts,
+    bool? returns,
+    bool? detailedProductForm,
+    bool? requirePurchaseCost,
+    bool? requireInitialStock,
+  }) => StoreUiPreferences(
+    favorites: favorites ?? this.favorites,
+    debts: debts ?? this.debts,
+    returns: returns ?? this.returns,
+    detailedProductForm: detailedProductForm ?? this.detailedProductForm,
+    requirePurchaseCost: requirePurchaseCost ?? this.requirePurchaseCost,
+    requireInitialStock: requireInitialStock ?? this.requireInitialStock,
+  );
+
   factory StoreUiPreferences.fromFlags(int flags) => StoreUiPreferences(
     favorites: flags & 1 != 0,
     debts: flags & 2 != 0,

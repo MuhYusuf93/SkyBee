@@ -347,7 +347,14 @@ class _MembersListState extends State<_MembersList> {
                           '${tr(context, 'm54MemberCurrentDebt')} ${moneyLabel(context, amount)}',
                         ),
                       if (member.needsReview)
-                        Text(tr(context, 'm53MemberRepairRequired')),
+                        Text(
+                          tr(
+                            context,
+                            member.restrictedCredit
+                                ? 'm53MemberRepairRequired'
+                                : 'storeProfileLegacyMember',
+                          ),
+                        ),
                     ],
                   ),
                   onTap: busy ? null : () => openHistory(member),

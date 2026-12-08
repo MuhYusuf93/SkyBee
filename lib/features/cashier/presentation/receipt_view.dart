@@ -20,6 +20,7 @@ class ReceiptView extends StatelessWidget {
     this.embedded = false,
     this.operationalCurrency = false,
     this.nextError,
+    this.guidance,
   });
   final SaleReceipt receipt;
   final String time;
@@ -27,6 +28,7 @@ class ReceiptView extends StatelessWidget {
   final bool recovered;
   final bool embedded, operationalCurrency;
   final String? nextError;
+  final Widget? guidance;
   @override
   Widget build(BuildContext context) {
     final currency = CurrencyPolicy.forCode(receipt.total.currencyCode);
@@ -65,6 +67,7 @@ class ReceiptView extends StatelessWidget {
             ),
           ),
         ),
+        ?guidance,
         Text(time),
         if (receipt.customerName != null)
           Text('${tr(context, 'm3Customer')}: ${receipt.customerName}'),

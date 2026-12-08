@@ -1,7 +1,10 @@
 import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../management/application/management_service.dart';
 import '../data/onboarding_store.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
 import '../domain/onboarding_draft.dart';
 
 /// Persists only whitelisted non-secret draft values. Completion is one SQL
@@ -25,10 +28,11 @@ final class OnboardingService {
             'step': 1,
             'revision': 1,
             'pins_ready': 0,
+            if (database.schemaVersion >= 59) 'adaptive_setup': 1,
           });
         }
         final progress = await OnboardingStore.progress(dbTxn);
-        if (!forWizard) return progress;
+        if (!forWizard || progress.adaptiveSetup) return progress;
         final draft = progress.draft;
         final changedModel = draft.taskPattern != 1;
         if (!changedModel && draft.selfManaged && progress.step != 2) {
@@ -87,10 +91,19 @@ final class OnboardingService {
     await _finish(revision);
   }
 
-  Future<void> _finish(int revision) => database
+  Future<void> finishWithoutPin(int revision) =>
+      _finish(revision, localOwner: true);
+
+  Future<void> _finish(int revision, {bool localOwner = false}) => database
       .transaction((dbTxn) async {
         final current = await OnboardingStore.expect(dbTxn, revision);
-        if (!current.pinsReady || current.step != 7) {
+        final template = current.draft.profileTemplate;
+        if (localOwner
+            ? !current.adaptiveSetup ||
+                  current.step != 2 ||
+                  current.draft.taskPattern != 1 ||
+                  template == null
+            : !current.pinsReady || current.step != 7) {
           throw const AppError('m53SetupPinsRequired');
         }
         final region =
@@ -102,13 +115,15 @@ final class OnboardingService {
         final identity = current.draft.identity(region);
         final credentials = await dbTxn.query('onboarding_credentials');
         final expected = current.draft.taskPattern == 3 ? 2 : 1;
-        if (credentials.length != expected ||
-            !credentials.any((r) => r['role'] == 'owner') ||
-            (expected == 2 &&
-                !credentials.any((r) => r['role'] == 'warehouse'))) {
+        if (!localOwner &&
+            (credentials.length != expected ||
+                !credentials.any((r) => r['role'] == 'owner') ||
+                (expected == 2 &&
+                    !credentials.any((r) => r['role'] == 'warehouse')))) {
           throw const AppError('m53SetupPinsRequired');
         }
-        for (final row in credentials) {
+        for (final row
+            in localOwner ? const <Map<String, Object?>>[] : credentials) {
           final values = Map<String, Object?>.from(row)..remove('role');
           await dbTxn.insert(
             row['role'] == 'owner'
@@ -128,14 +143,39 @@ final class OnboardingService {
                   columns: ['revision'],
                 )).single['revision']
                 as int;
+        final profile = template == null
+            ? null
+            : current.draft.profileValues ??
+                  StoreProfileValues.defaults(template);
+        profile?.validate();
         await dbTxn.update('store_feature_policy', {
           ...current.draft.policy(policyRevision).values,
+          if (profile != null) ...{
+            ...profile.columns,
+            'cost_visible': profile.ui.requirePurchaseCost ? 1 : 0,
+            'profile_origin': template!.name,
+            'profile_status':
+                (current.draft.profileValues != null
+                        ? StoreProfileStatus.customized
+                        : template == StoreProfileTemplate.custom
+                        ? StoreProfileStatus.customTemplate
+                        : StoreProfileStatus.preset)
+                    .name,
+            'profile_template_version': StoreProfileSettings.templateVersion,
+          },
+          if (localOwner) 'management_mode': 'localOwner',
           'onboarding_completed': 1,
           'revision': policyRevision + 1,
         }, where: 'id=1');
         await dbTxn.rawUpdate(
           'UPDATE management_access_epoch SET revision=revision+1 WHERE id=1',
         );
+        if (profile != null) {
+          await dbTxn.rawInsert(
+            'INSERT OR IGNORE INTO m5_store(id,store_id) VALUES(1,?)',
+            [const IdGenerator().next().value],
+          );
+        }
         await access.audit(dbTxn, 'onboarding_completed');
         await dbTxn.delete('onboarding_credentials');
         await dbTxn.delete('onboarding_progress');

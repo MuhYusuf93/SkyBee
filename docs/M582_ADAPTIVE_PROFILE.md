@@ -1,0 +1,74 @@
+# M5.8.2 · Profil kebutuhan toko
+
+Kandidat skema 59 menggunakan baris kebijakan toko yang sama untuk preset,
+opsi fitur, preferensi form dan kebijakan identitas pelanggan. Perubahan
+preset menampilkan selisih dan jumlah data yang perlu ditinjau. Simpan
+memeriksa revisi, generasi database, dampak dan otorisasi di dalam transaksi.
+Stok, pola kerja, perangkat, dan keamanan tetap memiliki alur masing-masing.
+Toko sebelumnya memakai kebijakan lama. Preferensi platform diimpor satu
+kali memakai penunjuk instalasi aktif. Setelah pemulihan arsip lama,
+preferensi yang tidak ikut diarsipkan memakai default kompatibilitas jika
+preferensi instalasi yang sedang aktif tidak dapat dibuktikan.
+
+## Alur yang sudah tersedia pada kandidat
+
+- Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko
+  menyediakan Simple, Growing, Advanced, dan Custom. Reset menggunakan
+  preset asal. Toko yang dimigrasikan perlu memilih asal secara eksplisit.
+- Pengaturan toko → Penjualan & Checkout menyediakan pintasan ke kebijakan
+  identitas pelanggan. Simple mengizinkan telepon kosong dengan nama unik.
+  Growing dan Advanced mewajibkan nomor canonical unik. Member yang sudah
+  ada mempertahankan ID dan dapat dipilih secara eksplisit saat checkout.
+- Toko baru menunjukkan identitas dan profil kebutuhan. Pilihan satu pemilik
+  lokal dapat selesai tanpa PIN. Mode tersebut membuat sesi lokal melalui
+  tahap masuk yang eksplisit. Operasi yang mewajibkan PIN segar membuka
+  penyiapan PIN, dengan kode pemulihan yang harus diakui sebelum commit.
+- Simulasi memakai contoh produk dan keranjang dalam memori. Membuka, mencoba
+  atau menutup simulasi tidak menyimpan perubahan ke database toko.
+- Pemulihan awal menerima arsip portabel terenkripsi dari file lokal atau
+  daftar arsip Google Drive yang dipilih dengan persetujuan akun. Daftar
+  hanya memuat arsip aplikasi yang ditandai selesai. Pengunduhan memeriksa
+  ukuran, SHA-256 dan MD5. Pemilihan akun ini tidak menyimpan tujuan backup
+  otomatis. Pemulihan menyiapkan dan memvalidasi file dalam lokasi terpisah.
+  Pada Android file aktif yang masih kosong dipertahankan sebagai citra
+  rollback selama promosi. Pada Web slot yang masih aktif dipertahankan
+  sampai slot pasif tervalidasi dan ditetapkan sebagai slot baru.
+- Panduan kontekstual tersedia saat mulai mencari, mencatat kasbon,
+  membuka laporan dan membaca struk pertama. Katalog kosong menawarkan
+  Tambah barang pertama melalui akses Pengelolaan yang berlaku. Checklist
+  Pengelolaan memakai fakta toko, dapat disembunyikan dan dibuka lagi.
+- Profil menentukan ketersediaan audit kas terperinci, pembuatan tagihan
+  supplier baru dan awal retur supplier baru. Perubahan profil tidak
+  mengubah konfigurasi audit yang sudah berlaku atau menulis ulang fakta
+  supplier. Penyelesaian kewajiban dan draft yang ada tetap tersedia.
+
+## Pemeriksaan
+
+- **PASS** · Analyzer Dart tanpa temuan. Windows lulus sembilan kasus
+  gabungan, mencakup tiga kasus profil, empat kasus PIN dan dua fixture
+  portable. Rangkaian regresi member lulus seluruh kasusnya.
+  Bukti mencakup matriks preset, tolak pratinjau stale, perubahan member
+  lintas preset, keterbacaan fakta backup, onboarding pemilik lokal,
+  penolakan bukti segar tanpa PIN, serta penyiapan PIN setelah persetujuan.
+- **PASS** · Putaran awal Chrome +27 pada profil browser terisolasi menguji
+  identitas toko, simulasi, dua halaman tanpa PIN, akses Pengelolaan dan
+  form produk ringkas. Putaran pertama alat uji gagal menunggu nama tombol;
+  uji ulang memeriksa label yang ditampilkan aplikasi.
+- **PASS** · Poco F6 tiga kasus awal C2 dengan database biasa dan 76 hash
+  SkyBee identik. Putaran pemulihan final lulus empat kasus pada Poco F6
+  dan Realme C11. Realme mengembalikan APK fixture asli serta 639 hash;
+  paket biasa dan SkyBee tidak terpasang sebelum maupun setelah uji.
+- **FAIL** · Uji pemulihan Drive pertama pada Realme terhenti pada guard
+  namespace fixture sebelum pembacaan arsip. Namespace uji diperbaiki tanpa
+  mengubah guard. Uji ulang Poco F6 lulus empat kasus, termasuk pemulihan
+  portabel dari Drive tiruan. Jejak HTTP hanya GET. Kode salah dan batal
+  mempertahankan hash database awal, konfirmasi memulihkan identitas lama,
+  dan Pengelolaan tetap terkunci sampai PIN pulihan dimasukkan.
+- **BLOCKED** · DV8910 tidak terotorisasi ADB pada pemeriksaan lanjutan.
+  Bukti C1 sebelumnya tetap tercatat.
+- **NOT RUN** · Penerimaan C2 terintegrasi, restore dari Drive sebelum
+  penyiapan dengan akun Drive nyata, C3, benchmark C4,
+  instalasi SkyBee, dan promosi Web standar.
+
+C2 masih memerlukan audit seluruh pintasan fitur, kelengkapan alur
+pemulihan awal, penerimaan perangkat dan pengukuran onboarding.

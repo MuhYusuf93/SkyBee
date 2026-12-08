@@ -102,6 +102,7 @@ final class LanHost {
         db,
       ) async {
         await access.authorize(db);
+        await access.requirePinAccessOn(db);
         if (session != access.generation) throw const AppError('m55Access');
         await db.rawInsert(
           'INSERT OR IGNORE INTO m5_store(id,store_id) VALUES(1,?)',

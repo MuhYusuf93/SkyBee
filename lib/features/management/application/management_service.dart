@@ -16,6 +16,8 @@ import 'strong_biometrics.dart';
 import '../domain/management_role.dart';
 export '../domain/management_role.dart';
 
+part 'local_owner_access.dart';
+
 /// Opaque, single-operation authority. UI booleans or copied timestamps cannot
 /// manufacture a claim; the issuing service retains its identity until release.
 final class FreshActionProof {
@@ -79,6 +81,7 @@ final class ManagementService {
   final Map<String, (int, int)> _fresh = {};
   final Set<FreshActionProof> _claims = {};
   String? _authorizedEpoch;
+  LocalOwnerPinPreparation? _localPinPreparation;
   ManagementRole _role = ManagementRole.owner;
   ManagementRole? get role => isUnlocked ? _role : null;
   ManagementRole get lastRole => _role;
@@ -101,6 +104,7 @@ final class ManagementService {
     _authorizedEpoch = null;
     _fresh.clear();
     _claims.clear();
+    _localPinPreparation = null;
     _interaction = null;
     _externalSuspended = false;
     _changes.add(_generation);
@@ -392,6 +396,9 @@ final class ManagementService {
     DatabaseExecutor db,
     ManagementRole role,
   ) async {
+    if (role == ManagementRole.owner && await _localOwnerModeOn(db)) {
+      return _localOwnerEpochOn(db);
+    }
     final credential = await _credentialEpochOn(db, role: role);
     if (database.schemaVersion < 16) return credential;
     final epoch = (await db.query(
@@ -413,7 +420,7 @@ final class ManagementService {
   }
 
   Future<BiometricState> biometricState() async {
-    if (database.schemaVersion < 10) {
+    if (database.schemaVersion < 10 || await localOwnerMode) {
       return const BiometricState(available: false, enabled: false);
     }
     final value = await biometrics.status(
@@ -583,15 +590,19 @@ final class ManagementService {
               verifiedAuthorization != authorization)) {
         throw const AppError('sessionLockedEnterPinAgain');
       }
-      _authorizedEpoch = authorization;
-      _role = role;
-      _screenGeneration = screen.generation;
-      _grantedDatabaseGeneration = database.generation;
-      _externalSuspended = false;
-      _interaction = null;
-      _expiresAt = clock.elapsedMilliseconds + _policy.idle.inMilliseconds;
-      _changes.add(_generation);
+      _publishGrant(role, authorization, screen.generation);
     });
+  }
+
+  void _publishGrant(ManagementRole role, String epoch, int screenGeneration) {
+    _authorizedEpoch = epoch;
+    _role = role;
+    _screenGeneration = screenGeneration;
+    _grantedDatabaseGeneration = database.generation;
+    _externalSuspended = false;
+    _interaction = null;
+    _expiresAt = clock.elapsedMilliseconds + _policy.idle.inMilliseconds;
+    _changes.add(_generation);
   }
 
   Future<bool> get isConfigured => database.read(
@@ -620,7 +631,8 @@ final class ManagementService {
     }
     final credentials = await _credentials(pin);
     await database.transaction((dbTxn) async {
-      if ((await dbTxn.query('management_credentials')).isNotEmpty) {
+      if (await _localOwnerModeOn(dbTxn) ||
+          (await dbTxn.query('management_credentials')).isNotEmpty) {
         throw const AppError('pinAlreadyConfigured');
       }
       await dbTxn.insert('management_credentials', credentials.$1);

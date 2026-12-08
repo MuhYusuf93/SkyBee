@@ -15,6 +15,8 @@ import '../../../l10n/localization.dart';
 import '../../settings/presentation/language_button.dart';
 import 'cart_provider.dart';
 import 'checkout_provider.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/presentation/setup_hint.dart';
 import '../domain/checkout_settlement.dart';
 import '../domain/cashier_models.dart';
 import '../domain/tender_draft.dart';
@@ -529,6 +531,11 @@ class _CheckoutFormState extends State<_CheckoutForm>
                   title: Text(tr(context, 'm53UseMember')),
                   subtitle: Text(tr(context, 'm53GuestHelp')),
                 ),
+                if (form.needsCustomer)
+                  const SetupHintCard(
+                    hint: SetupHint.debt,
+                    message: 'storeProfileDebtTip',
+                  ),
                 if (form.needsMember) ...[
                   if (form.selected == null) ...[
                     ManagedTextField(
@@ -552,7 +559,12 @@ class _CheckoutFormState extends State<_CheckoutForm>
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         labelText: tr(context, 'm53MemberPhone'),
-                        helperText: tr(context, 'm53MemberPhoneHelp'),
+                        helperText: tr(
+                          context,
+                          form.memberPhoneOptional
+                              ? 'storeProfileMemberPhoneOptional'
+                              : 'm53MemberPhoneHelp',
+                        ),
                         errorText: form.phoneError == null
                             ? null
                             : tr(context, form.phoneError!),
@@ -591,7 +603,14 @@ class _CheckoutFormState extends State<_CheckoutForm>
                               '${tr(context, 'm53MemberVisits')}: ${person.visits}',
                             ),
                             if (person.needsReview)
-                              Text(tr(context, 'm53MemberRepairRequired')),
+                              Text(
+                                tr(
+                                  context,
+                                  person.restrictedCredit
+                                      ? 'm53MemberRepairRequired'
+                                      : 'storeProfileLegacyMember',
+                                ),
+                              ),
                           ],
                         ),
                         onTap: form.submitting

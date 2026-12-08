@@ -1,3 +1,6 @@
+import '../../management/application/management_service.dart'
+    show LocalOwnerAccess;
+import '../../management/presentation/management_session_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 import '../../../core/presentation/bottom_action_bar.dart';
@@ -25,6 +28,9 @@ import '../../receivables/presentation/receivables_screen.dart';
 import '../../settings/presentation/language_button.dart';
 import '../../settings/domain/store_ui_preferences.dart';
 import '../../settings/presentation/appearance_screen.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/presentation/setup_hint.dart';
+import '../../inventory/presentation/product_form.dart';
 import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
@@ -68,6 +74,7 @@ class _CashierBodyState extends State<_CashierBody>
     with WidgetsBindingObserver {
   String? name;
   bool _printerConnected = false;
+  bool _firstProduct = false;
   int _printerRequest = 0;
   StoreUiPreferences _ui = const StoreUiPreferences();
 
@@ -133,14 +140,17 @@ class _CashierBodyState extends State<_CashierBody>
       final service = context.read<AppServices>().settings;
       final settings = await service.cashierInfo();
       var ui = _ui;
+      var firstProduct = _firstProduct;
       try {
         ui = await service.storeUiPreferences();
+        firstProduct = await service.firstProductNeeded();
       } on Object {
         // Keep the shop title usable if the display preference is unavailable.
       }
       if (mounted) {
         setState(() {
           _ui = ui;
+          _firstProduct = firstProduct;
           name = settings['name'] as String?;
           zone = settings['time_zone'] as String;
         });
@@ -150,23 +160,43 @@ class _CashierBodyState extends State<_CashierBody>
     }
   }
 
-  Future<void> _manage() async {
+  Future<void> _manage({bool firstProduct = false}) async {
     final services = context.read<AppServices>();
-    final configured = await services.management.isConfigured;
-    if (!mounted) return;
-    final role = await chooseManagementRole(context);
-    if (!mounted || role == null) return;
-    final unlocked = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PinScreen(configure: !configured, role: role),
-      ),
-    );
-    if (unlocked == true && mounted) {
-      await Navigator.push<void>(
+    bool? unlocked;
+    if (await services.management.localOwnerMode) {
+      if (!mounted) return;
+      unlocked = await context
+          .read<ManagementSessionProvider>()
+          .enterLocalOwner();
+    } else {
+      final configured = await services.management.isConfigured;
+      if (!mounted) return;
+      final role = await chooseManagementRole(context);
+      if (!mounted || role == null) return;
+      unlocked = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(builder: (_) => const ManagementScreen()),
+        MaterialPageRoute(
+          builder: (_) => PinScreen(configure: !configured, role: role),
+        ),
       );
+    }
+    if (unlocked == true && mounted) {
+      if (firstProduct) {
+        final sessions = context.read<ManagementSessionProvider>();
+        try {
+          await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (_) => const ProductForm()),
+          );
+        } finally {
+          sessions.lock();
+        }
+      } else {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => const ManagementScreen()),
+        );
+      }
     }
     if (mounted) {
       await _preferences();
@@ -374,6 +404,12 @@ class _CashierBodyState extends State<_CashierBody>
     ],
   );
 
+  Widget _addFirstProduct() => OutlinedButton.icon(
+    onPressed: () => _manage(firstProduct: true),
+    icon: const Icon(Icons.add),
+    label: Text(tr(context, 'storeProfileFirstProduct')),
+  );
+
   Widget _shortcuts() => Wrap(
     spacing: 8,
     children: [
@@ -434,6 +470,12 @@ class _CashierBodyState extends State<_CashierBody>
                   operationalCurrency: true,
                   receipt: receipt!,
                   nextError: cart.error,
+                  guidance: SetupHintCard(
+                    hint: SetupHint.receipt,
+                    message: kIsWeb
+                        ? 'storeProfileWebBackupTip'
+                        : 'storeProfileFirstReceiptTip',
+                  ),
                   recovered: receiptWasRecovered,
                   time: context
                       .read<AppServices>()
@@ -501,6 +543,7 @@ class _CashierBodyState extends State<_CashierBody>
                                   favoritesExpanded: _favoritesExpanded,
                                   toggleFavorites: _toggleFavorites,
                                 ),
+                                if (_firstProduct) _addFirstProduct(),
                                 _shortcuts(),
                               ],
                             ),
@@ -525,6 +568,7 @@ class _CashierBodyState extends State<_CashierBody>
                         favoritesExpanded: _favoritesExpanded,
                         toggleFavorites: _toggleFavorites,
                       ),
+                      if (_firstProduct) _addFirstProduct(),
                       _shortcuts(),
                       const SizedBox(height: 16),
                       _Basket(snapshot),
@@ -739,6 +783,7 @@ class _SearchPaneState extends State<_SearchPane> {
   FocusNode get focus => widget.focusNode;
   String? addError;
   Object _searchInteraction = Object();
+  bool _startedTyping = false;
   bool _selectingSuggestion = false;
 
   Future<void> _chooseSuggestion(CashierProduct product) async {
@@ -997,6 +1042,11 @@ class _SearchPaneState extends State<_SearchPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_startedTyping && search.query.trim().isEmpty)
+          const SetupHintCard(
+            hint: SetupHint.search,
+            message: 'storeProfileSearchTip',
+          ),
         Row(
           children: [
             IconButton.outlined(
@@ -1026,6 +1076,9 @@ class _SearchPaneState extends State<_SearchPane> {
                     _inputRevision++;
                     _searchInteraction = Object();
                     addError = null;
+                    if (!_startedTyping && value.trim().isNotEmpty) {
+                      setState(() => _startedTyping = true);
+                    }
                     search.change(value);
                   },
                   onSubmitted: submit,

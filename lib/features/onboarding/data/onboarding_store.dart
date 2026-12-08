@@ -48,6 +48,7 @@ final class OnboardingStore {
       step: row['step'] as int,
       revision: row['revision'] as int,
       pinsReady: row['pins_ready'] == 1,
+      adaptiveSetup: row['adaptive_setup'] == 1,
     );
   }
 

@@ -8,6 +8,8 @@ import '../../management/application/management_service.dart';
 import '../domain/cash_pieces.dart';
 import '../domain/cash_drawer_models.dart';
 import 'cash_drawer_ledger.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
 
 /// Scoped use cases only. Drawer facts and derived balances share the exact
 /// coordinator transaction/proof boundary used by checkout and repayment.
@@ -133,6 +135,14 @@ final class CashDrawerService {
           WHERE NOT EXISTS(SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id)
           LIMIT 1''')).isNotEmpty;
         if (old.mode != mode) {
+          if (mode == CashDrawerMode.audit &&
+              !await SettingsService.profileAllowsOn(
+                sql,
+                database.schemaVersion,
+                StoreProfileFeature.cashAudit,
+              )) {
+            throw const AppError('storeProfileFeatureDisabled');
+          }
           if (mode == CashDrawerMode.off && open) {
             throw const AppError('m53CashCloseSessionsFirst');
           }

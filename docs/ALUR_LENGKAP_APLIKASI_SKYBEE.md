@@ -1,5 +1,30 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Kandidat M5.8.2
+
+Identitas toko dilanjutkan ke **Profil kebutuhan toko**. Pemilik dapat
+mencoba simulasi tanpa menyimpan perubahan. Mode satu pemilik lokal
+menawarkan mulai tanpa PIN. Tindakan yang memerlukan autentikasi segar
+mengarah ke penyiapan PIN pemilik dan pengakuan kode pemulihan. Pengaturan
+toko → Katalog, Stok & Fitur menampilkan profil dan reset preset.
+Pengaturan toko → Penjualan & Checkout mengarahkan ke kebijakan identitas
+pelanggan Kasbon. Pemilihan member lama memakai ID yang dipilih pengguna.
+
+Di layar Identitas Toko, Android menawarkan **Pulihkan dari Google Drive**
+dan **Pulihkan dari file backup lokal**. Pilih arsip lalu masukkan kode
+pemulihan arsip dan tinjau toko sebelum mengonfirmasi. Jalur Drive hanya
+mengunduh arsip terpilih. Pengaturan Drive otomatis dikonfigurasi terpisah.
+Pada Web, pilih arsip Web terenkripsi dan masukkan frasa sandinya. PIN
+yang tersimpan pada toko pulihan tetap berlaku untuk akses Pengelolaan.
+
+Kasir menawarkan **Tambah barang pertama** saat katalog toko berprofil
+kosong. Setelah simpan, barang dapat langsung dicari untuk dijual. Panduan
+singkat muncul pada langkah yang relevan. **Checklist penyiapan** di
+Pengelolaan bisa disembunyikan dan dibuka lagi. Selesainya langkah mengikuti
+fakta toko, misalnya barang yang sudah tersimpan atau penjualan yang telah
+berhasil.
+
+
 ## Pratinjau kandidat V58 · Gudang
 
 `INV-GRP-01` · Gudang lokal → **Per Kelompok** menampilkan kelompok

@@ -1,5 +1,21 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 59 · Profil kebutuhan dan identitas
+
+Migrasi aditif menambah status, asal, versi preset, bit fitur, opsi UI dan
+kebijakan identitas pada `store_feature_policy`. Baris yang sama memakai
+revisi untuk perubahan atomik. Opsi UI lama diimpor satu kali, dengan `NULL`
+sebagai penanda impor belum selesai. Mode lama memakai kebijakan member dan
+PIN yang sudah berlaku. `onboarding_progress.adaptive_setup` membedakan
+draft baru dan draft wizard lama.
+
+`customers.identity_optional_phone` menandai member yang dibuat dengan
+telepon opsional. Nomor canonical, bila ada, tetap unik. Indeks nama
+mendukung pemeriksaan nama di dalam transaksi tanpa mengubah ID pelanggan
+atau menyatukan nama lama. Pemulihan arsip memakai database staging sebelum
+promosi dan memeriksa hasil buka ulang.
+
+
 ## V58 · Kelompok produk dan pilihan varian
 
 Kandidat menambah `product_groups` dan `product_group_variants`.

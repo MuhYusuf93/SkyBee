@@ -11,7 +11,8 @@ import '../l10n/localization.dart';
 import 'workspace_backup.dart';
 
 class WorkspaceBackupScreen extends StatefulWidget {
-  const WorkspaceBackupScreen({super.key});
+  const WorkspaceBackupScreen({super.key, this.beforeSetup = false});
+  final bool beforeSetup;
 
   @override
   State<WorkspaceBackupScreen> createState() => _WorkspaceBackupScreenState();
@@ -60,13 +61,17 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
           ),
         );
         if (!mounted || confirmed != true) return;
-        final proof = await freshAuthentication(
-          context,
-          'restore',
-          pinOnly: true,
-        );
-        if (!mounted || !proof) return;
-        await service.restore(chosen, phrase);
+        if (widget.beforeSetup) {
+          await service.restoreBeforeSetup(chosen, phrase);
+        } else {
+          final proof = await freshAuthentication(
+            context,
+            'restore',
+            pinOnly: true,
+          );
+          if (!mounted || !proof) return;
+          await service.restore(chosen, phrase);
+        }
       } else {
         final bytes = await service.create(phrase);
         if (!mounted) return;
@@ -91,8 +96,8 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ManagementGate(
-    child: ScreenPrivacy(
+  Widget build(BuildContext context) {
+    final screen = ScreenPrivacy(
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'm56WebBackupTitle'))),
         body: ListView(
@@ -118,10 +123,11 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                FilledButton(
-                  onPressed: _busy ? null : () => _run(restore: false),
-                  child: Text(tr(context, 'm5CreateBackup')),
-                ),
+                if (!widget.beforeSetup)
+                  FilledButton(
+                    onPressed: _busy ? null : () => _run(restore: false),
+                    child: Text(tr(context, 'm5CreateBackup')),
+                  ),
                 OutlinedButton(
                   onPressed: _busy ? null : () => _run(restore: true),
                   child: Text(tr(context, 'm56WebBackupRestore')),
@@ -131,6 +137,7 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
           ],
         ),
       ),
-    ),
-  );
+    );
+    return widget.beforeSetup ? screen : ManagementGate(child: screen);
+  }
 }

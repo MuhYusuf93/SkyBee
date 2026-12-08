@@ -12487,6 +12487,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The products can still be sold. Archiving keeps SKU links and history.'**
   String get m581ArchiveGroupHelp;
+
+  /// No description provided for @storeProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Store needs profile'**
+  String get storeProfileTitle;
+
+  /// No description provided for @storeProfileSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple Store'**
+  String get storeProfileSimple;
+
+  /// No description provided for @storeProfileGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing Store'**
+  String get storeProfileGrowing;
+
+  /// No description provided for @storeProfileAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Operations'**
+  String get storeProfileAdvanced;
+
+  /// No description provided for @storeProfileCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get storeProfileCustom;
+
+  /// No description provided for @storeProfileTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a preset'**
+  String get storeProfileTemplate;
+
+  /// No description provided for @storeProfileReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to preset defaults'**
+  String get storeProfileReset;
+
+  /// No description provided for @storeProfileMigrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing store configuration'**
+  String get storeProfileMigrated;
+
+  /// No description provided for @storeProfileAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customized'**
+  String get storeProfileAdjusted;
+
+  /// No description provided for @storeProfileIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit customer identity'**
+  String get storeProfileIdentity;
+
+  /// No description provided for @storeProfileLegacyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing phone policy'**
+  String get storeProfileLegacyPhone;
+
+  /// No description provided for @storeProfileUniqueName.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique name, optional phone'**
+  String get storeProfileUniqueName;
+
+  /// No description provided for @storeProfileRequiredPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique phone required'**
+  String get storeProfileRequiredPhone;
+
+  /// No description provided for @storeProfileHiddenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a field before you require it.'**
+  String get storeProfileHiddenRequired;
+
+  /// No description provided for @storeProfileChooseTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a preset first.'**
+  String get storeProfileChooseTemplate;
+
+  /// No description provided for @storeProfileKeepRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'The change keeps products, balances, and transaction history.'**
+  String get storeProfileKeepRecords;
+
+  /// No description provided for @storeProfileCostImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked products with unknown cost'**
+  String get storeProfileCostImpact;
+
+  /// No description provided for @storeProfileIdentityImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Members needing an identity review'**
+  String get storeProfileIdentityImpact;
+
+  /// No description provided for @storeProfileMemberNameUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another member has this name.'**
+  String get storeProfileMemberNameUsed;
+
+  /// No description provided for @storeProfileMemberPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Use a valid number if provided.'**
+  String get storeProfileMemberPhoneOptional;
+
+  /// No description provided for @storeProfileLegacyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing member. Confirm the correct record before selecting.'**
+  String get storeProfileLegacyMember;
+
+  /// No description provided for @storeProfileSingleSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight or volume'**
+  String get storeProfileSingleSize;
+
+  /// No description provided for @storeProfilePurchasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost'**
+  String get storeProfilePurchasing;
+
+  /// No description provided for @storeProfileWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale price'**
+  String get storeProfileWholesale;
+
+  /// No description provided for @storeProfilePackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Box packaging'**
+  String get storeProfilePackaging;
+
+  /// No description provided for @storeProfileWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get storeProfileWarranty;
+
+  /// No description provided for @storeProfileDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer credit'**
+  String get storeProfileDebts;
+
+  /// No description provided for @storeProfileReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales returns'**
+  String get storeProfileReturns;
+
+  /// No description provided for @storeProfileCashAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed cash audit'**
+  String get storeProfileCashAudit;
+
+  /// No description provided for @storeProfileSupplierFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bills and returns'**
+  String get storeProfileSupplierFinance;
+
+  /// No description provided for @storeProfileOnboardingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the store will start. You can change its profile later.'**
+  String get storeProfileOnboardingHelp;
+
+  /// No description provided for @storeProfileLocalOwnerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who can use this unlocked device can access ordinary store management.'**
+  String get storeProfileLocalOwnerHelp;
+
+  /// No description provided for @storeProfileUseWithoutPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a PIN'**
+  String get storeProfileUseWithoutPin;
+
+  /// No description provided for @storeProfileContinueWithPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to PIN setup'**
+  String get storeProfileContinueWithPin;
+
+  /// No description provided for @storeProfileContinueLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to store management'**
+  String get storeProfileContinueLocal;
+
+  /// No description provided for @storeProfileSensitiveNeedsPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an owner PIN first. Then return and authenticate to perform this action.'**
+  String get storeProfileSensitiveNeedsPin;
+
+  /// No description provided for @storeProfileSetupPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up owner PIN'**
+  String get storeProfileSetupPin;
+
+  /// No description provided for @storeProfileRecoverySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved my recovery code.'**
+  String get storeProfileRecoverySaved;
+
+  /// No description provided for @storeProfileConfirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get storeProfileConfirmPin;
+
+  /// No description provided for @storeProfileSimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get storeProfileSimulation;
+
+  /// No description provided for @storeProfileSimulationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice with sample products. Changes stay on this screen.'**
+  String get storeProfileSimulationHelp;
+
+  /// No description provided for @storeProfileSimulationSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice transactions'**
+  String get storeProfileSimulationSales;
+
+  /// No description provided for @storeProfileLocalOwnerConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a single-role store and disable any LAN pairing or cashier lock that uses the owner PIN first.'**
+  String get storeProfileLocalOwnerConflict;
+
+  /// No description provided for @storeProfileFirstProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first product'**
+  String get storeProfileFirstProduct;
+
+  /// No description provided for @storeProfileFirstSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your first sale at the cashier'**
+  String get storeProfileFirstSale;
+
+  /// No description provided for @storeProfileDismissGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss guide'**
+  String get storeProfileDismissGuide;
+
+  /// No description provided for @storeProfileFirstReceiptTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved. Set up a printer or an encrypted backup in Management.'**
+  String get storeProfileFirstReceiptTip;
+
+  /// No description provided for @storeProfileWebBackupTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved. Protect your data with an encrypted Web backup from Management.'**
+  String get storeProfileWebBackupTip;
+
+  /// No description provided for @storeProfileSearchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, code, or barcode. Check the result before adding it.'**
+  String get storeProfileSearchTip;
+
+  /// No description provided for @storeProfileDebtTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer to record the debt. Later repayments settle that same debt.'**
+  String get storeProfileDebtTip;
+
+  /// No description provided for @storeProfileReportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date range to see sales, payments, and profit.'**
+  String get storeProfileReportTip;
+
+  /// No description provided for @storeProfileChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup checklist'**
+  String get storeProfileChecklist;
+
+  /// No description provided for @storeProfileGuideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get storeProfileGuideDone;
+
+  /// No description provided for @storeProfileGuidePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get storeProfileGuidePending;
+
+  /// No description provided for @storeProfileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About SkyBee'**
+  String get storeProfileAbout;
+
+  /// No description provided for @storeProfileFeatureDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this feature in Store profile.'**
+  String get storeProfileFeatureDisabled;
+
+  /// No description provided for @storeProfileRestoreDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Google Drive'**
+  String get storeProfileRestoreDrive;
+
+  /// No description provided for @storeProfileMoreArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more archives'**
+  String get storeProfileMoreArchives;
+
+  /// No description provided for @storeProfileRestoreFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup file'**
+  String get storeProfileRestoreFile;
 }
 
 class _AppLocalizationsDelegate

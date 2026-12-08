@@ -5,6 +5,7 @@ import '../../../core/domain/contact_validation.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/repositories/keyset_queries.dart';
 import '../domain/member_models.dart';
+import '../../settings/domain/store_profile.dart';
 
 /// Shared transaction-bound member rules. This helper never opens a database,
 /// grants access, writes a sale, or merges records based on a matching name.
@@ -54,27 +55,43 @@ final class MemberRules {
     }
   }
 
-  static ({String name, String phone, String address}) normalize(
+  static Future<MemberIdentityMode> identityOn(DatabaseExecutor db) async {
+    final version =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    if (version < 59) return MemberIdentityMode.legacyPhone;
+    final row = (await db.query(
+      'store_feature_policy',
+      columns: ['member_identity_mode'],
+      where: 'id=1',
+    )).single;
+    return MemberIdentityMode.values.byName(
+      row['member_identity_mode'] as String,
+    );
+  }
+
+  static ({String name, String? phone, String address}) normalize(
     MemberInput input,
     String region,
+    MemberIdentityMode mode,
   ) {
     final name = input.name.trim(), address = input.address.trim();
     if (name.isEmpty || name.length > 200 || address.length > 4096) {
       throw const AppError('m53MemberFieldsInvalid');
     }
-    if (input.phone.trim().isEmpty) {
+    if (input.phone.trim().isEmpty && mode != MemberIdentityMode.uniqueName) {
       throw const AppError('m53MemberPhoneRequired');
     }
     if (input.phone.length > 128) throw const AppError('m52PhoneInvalid');
-    final phone = ContactValidation.phone(input.phone, region: region)!;
+    final phone = ContactValidation.phone(input.phone, region: region);
     return (name: name, phone: phone, address: address);
   }
 
   static Future<void> requireUnique(
     DatabaseExecutor db,
-    String phone, {
+    String? phone, {
     EntityId? except,
   }) async {
+    if (phone == null) return;
     final matches = await db.rawQuery(
       '''SELECT 1 FROM customers
       WHERE phone_e164=? ${except == null ? '' : 'AND id<>?'} LIMIT 1''',
@@ -83,8 +100,25 @@ final class MemberRules {
     if (matches.isNotEmpty) throw const AppError('m53MemberPhoneUsed');
   }
 
-  /// Old debt repayment and explicitly selected paid sales retain legacy IDs.
-  /// New credit rechecks current completeness and uniqueness.
+  static Future<void> requireIdentity(
+    DatabaseExecutor db,
+    MemberIdentityMode mode, {
+    required String name,
+    required String? phone,
+    EntityId? except,
+  }) async {
+    await requireUnique(db, phone, except: except);
+    if (mode != MemberIdentityMode.uniqueName) return;
+    final names = await db.rawQuery(
+      '''SELECT 1 FROM customers WHERE normalized_name=?
+        ${except == null ? '' : 'AND id<>?'} LIMIT 1''',
+      [normalizeName(name), ?except?.value],
+    );
+    if (names.isNotEmpty) throw const AppError('storeProfileMemberNameUsed');
+  }
+
+  /// Explicitly selected members keep their IDs across a profile transition.
+  /// Unconverted stores retain the earlier credit completeness requirement.
   static Future<ResolvedMember> existingOn(
     DatabaseExecutor db,
     EntityId id, {
@@ -101,7 +135,8 @@ final class MemberRules {
     }
     final row = rows.single;
     final phone = row['phone_e164'] as String?;
-    if (!requireComplete) {
+    if (!requireComplete ||
+        await identityOn(db) != MemberIdentityMode.legacyPhone) {
       return ResolvedMember(
         id,
         row['name'] as String,
@@ -136,14 +171,17 @@ final class MemberRules {
     String region,
     int now,
   ) async {
-    final values = normalize(input, region);
-    await requireUnique(db, values.phone);
+    final mode = await identityOn(db);
+    final values = normalize(input, region, mode);
+    await requireIdentity(db, mode, name: values.name, phone: values.phone);
     await db.insert('customers', {
       'id': id.value,
       'name': values.name,
       'normalized_name': normalizeName(values.name),
       'phone_number': values.phone,
       'phone_e164': values.phone,
+      if (mode == MemberIdentityMode.uniqueName)
+        'identity_optional_phone': values.phone == null ? 1 : 0,
       'member_phone_region': region,
       'profile_version': 1,
       'address': values.address,

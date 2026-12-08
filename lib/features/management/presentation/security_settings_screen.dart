@@ -9,6 +9,7 @@ import '../application/employee_access_attempts.dart';
 import '../application/strong_biometrics.dart';
 import '../domain/session_policy.dart';
 import 'fresh_authentication.dart';
+import 'local_owner_pin_screen.dart';
 import 'management_gate.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 
@@ -18,7 +19,7 @@ final class SecuritySettingsProvider extends ChangeNotifier {
   SessionPolicy current = SessionPolicy.legacy,
       selected = SessionPolicy.immediate;
   BiometricState? biometric;
-  bool busy = false, _disposed = false;
+  bool busy = false, _disposed = false, localOwner = false;
   String? message;
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -27,6 +28,7 @@ final class SecuritySettingsProvider extends ChangeNotifier {
   Future<void> load() => run(() async {
     service.requireAccess();
     current = await service.loadSessionPolicy();
+    localOwner = await service.localOwnerMode;
     selected = current == SessionPolicy.legacy
         ? SessionPolicy.immediate
         : current;
@@ -115,6 +117,67 @@ class _SecuritySettingsBody extends StatelessWidget {
                   Semantics(
                     liveRegion: true,
                     child: Text(message(context, state.message!)),
+                  ),
+                if (state.service.database.schemaVersion >= 59)
+                  ListTile(
+                    title: Text(
+                      tr(
+                        context,
+                        state.localOwner
+                            ? 'storeProfileSetupPin'
+                            : 'storeProfileUseWithoutPin',
+                      ),
+                    ),
+                    onTap: state.busy
+                        ? null
+                        : () async {
+                            if (state.localOwner) {
+                              await Navigator.push<void>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => LocalOwnerPinScreen(
+                                    service: state.service,
+                                  ),
+                                ),
+                              );
+                              if (context.mounted && state.service.isUnlocked) {
+                                await state.load();
+                              }
+                              return;
+                            }
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                content: Text(
+                                  tr(context, 'storeProfileLocalOwnerHelp'),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: Text(tr(context, 'cancel')),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: Text(tr(context, 'continueAction')),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true &&
+                                context.mounted &&
+                                await freshAuthentication(
+                                  context,
+                                  'security',
+                                  pinOnly: true,
+                                ) &&
+                                context.mounted) {
+                              await state.run(
+                                state.service.enableLocalOwnerMode,
+                              );
+                            }
+                          },
                   ),
                 ListTile(
                   title: Text(tr(context, 'm53CashierLockSettings')),

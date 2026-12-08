@@ -8,6 +8,9 @@ import 'package:sqflite/sqflite.dart';
 
 import '../core/platform/browser_tools.dart';
 import '../data/database/database_validation.dart';
+import '../data/database/schema.dart';
+import '../features/onboarding/data/onboarding_store.dart';
+import '../data/repositories/sqlite_reports_repository.dart';
 import '../features/backup/application/backup_validation.dart';
 import '../features/management/application/management_service.dart';
 
@@ -111,10 +114,42 @@ final class WorkspaceBackup {
         .takeBytes();
   }
 
-  Future<void> restore(Uint8List input, String phrase) async {
+  Future<void> restore(Uint8List input, String phrase) =>
+      _restore(input, phrase, beforeSetup: false);
+
+  /// Only an unconfigured workspace can use archive authentication without an
+  /// existing owner. The same fresh-store predicate is rechecked under the
+  /// database lease immediately before the browser slot is promoted.
+  Future<void> restoreBeforeSetup(Uint8List input, String phrase) =>
+      _restore(input, phrase, beforeSetup: true);
+
+  Future<void> _restore(
+    Uint8List input,
+    String phrase, {
+    required bool beforeSetup,
+  }) async {
     _checkPhrase(phrase);
-    await access.authorizeCurrent();
-    final claim = access.claimFresh('restore');
+    final generation = access.database.generation;
+    FreshActionProof? claim;
+    if (beforeSetup) {
+      await access.database.read(OnboardingStore.requireFresh);
+    } else {
+      await access.authorizeCurrent();
+      claim = access.claimFresh('restore');
+    }
+
+    Future<void> recheck(DatabaseExecutor sql) async {
+      if (generation != access.database.generation) {
+        throw StateError('browserBackupSessionChanged');
+      }
+      if (beforeSetup) {
+        await OnboardingStore.requireFresh(sql);
+      } else {
+        await access.authorize(sql);
+        access.requireClaim(claim!, 'restore');
+      }
+    }
+
     try {
       final crypto = AesGcm.with256bits();
       final saltAt = _format.length;
@@ -140,14 +175,16 @@ final class WorkspaceBackup {
         ),
       );
       await access.database.exclusive((sql) async {
-        await access.authorize(sql);
-        access.requireClaim(claim, 'restore');
+        await recheck(sql);
         final version = await sql.getVersion();
         final catalog = await _catalog(sql);
         final (first, second) = _slots(selectionKey);
         final target = access.database.databasePath == first ? second : first;
         // Only the inactive slot is replaced. Failure leaves the live slot and
         // pointer intact, including if the browser quota is exhausted.
+        if (beforeSetup && await factory.databaseExists(target)) {
+          throw StateError('browserExistingWorkspace');
+        }
         await factory.deleteDatabase(target);
         var switched = false;
         try {
@@ -156,7 +193,11 @@ final class WorkspaceBackup {
           if (!listEquals(bytes, saved)) throw StateError('browserBackupWrite');
           final staged = await factory.openDatabase(
             target,
-            options: OpenDatabaseOptions(readOnly: true),
+            options: OpenDatabaseOptions(
+              version: version,
+              onConfigure: (db) => db.execute('PRAGMA foreign_keys=ON'),
+              onUpgrade: Schema.migrate,
+            ),
           );
           try {
             if (await staged.getVersion() != version ||
@@ -165,10 +206,15 @@ final class WorkspaceBackup {
             }
             await DatabaseValidation.integrity(staged);
             await BackupValidation.validateWeb(staged);
+            if (!(await SqliteReportsRepository.reconcileDatabase(
+              staged,
+            )).consistent) {
+              throw const FormatException('backupFinancialIntegrityFailed');
+            }
           } finally {
             await staged.close();
           }
-          access.requireClaim(claim, 'restore');
+          await recheck(sql);
           markOpened(selectionKey, target);
           switched = true;
           reloadBrowserWorkspace();
@@ -177,7 +223,7 @@ final class WorkspaceBackup {
         }
       });
     } finally {
-      access.releaseClaim(claim);
+      if (claim != null) access.releaseClaim(claim);
     }
   }
 

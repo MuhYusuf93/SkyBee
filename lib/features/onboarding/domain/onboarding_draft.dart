@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../settings/domain/store_profile.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/contact_validation.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
@@ -19,6 +20,8 @@ final class OnboardingDraft {
     this.barcode = false,
     this.expiry = false,
     this.wantsPrinter = false,
+    this.profileTemplate,
+    this.profileValues,
   });
   final String name, address, contact;
   final int taskPattern;
@@ -30,6 +33,8 @@ final class OnboardingDraft {
       expiry,
       wantsPrinter;
   final StockMode stockMode;
+  final StoreProfileTemplate? profileTemplate;
+  final StoreProfileValues? profileValues;
   static const _keys = {
     'version',
     'name',
@@ -44,6 +49,8 @@ final class OnboardingDraft {
     'barcode',
     'expiry',
     'wantsPrinter',
+    'profileTemplate',
+    'profileValues',
   };
 
   factory OnboardingDraft.decode(String text) {
@@ -75,6 +82,18 @@ final class OnboardingDraft {
         barcode: flag('barcode'),
         expiry: flag('expiry'),
         wantsPrinter: flag('wantsPrinter'),
+        profileTemplate: value['profileTemplate'] == null
+            ? null
+            : StoreProfileTemplate.values.byName(
+                value['profileTemplate'] as String,
+              ),
+        profileValues: value['profileValues'] == null
+            ? null
+            : StoreProfileValues.fromRow({
+                ...const StoreFeaturePolicy().values,
+                'revision': 1,
+                ...value['profileValues'] as Map<String, dynamic>,
+              }),
       );
       result.validateBounds();
       return result;
@@ -88,9 +107,11 @@ final class OnboardingDraft {
         contact.length > 64 ||
         ![1, 2, 3].contains(taskPattern) ||
         (selfManaged && taskPattern != 1) ||
-        (taskPattern == 3 && stockMode != StockMode.all)) {
+        (taskPattern == 3 && stockMode != StockMode.all) ||
+        (profileValues != null && profileTemplate == null)) {
       throw const AppError('m53SetupDraftInvalid');
     }
+    profileValues?.validate();
   }
 
   String encode() {
@@ -109,6 +130,8 @@ final class OnboardingDraft {
       'barcode': barcode,
       'expiry': expiry,
       'wantsPrinter': wantsPrinter,
+      if (profileTemplate != null) 'profileTemplate': profileTemplate!.name,
+      if (profileValues != null) 'profileValues': profileValues!.columns,
     });
   }
 
@@ -135,6 +158,8 @@ final class OnboardingDraft {
     bool? barcode,
     bool? expiry,
     bool? wantsPrinter,
+    StoreProfileTemplate? profileTemplate,
+    StoreProfileValues? profileValues,
   }) {
     final pattern = taskPattern ?? this.taskPattern;
     return OnboardingDraft(
@@ -150,6 +175,10 @@ final class OnboardingDraft {
       barcode: barcode ?? this.barcode,
       expiry: expiry ?? this.expiry,
       wantsPrinter: wantsPrinter ?? this.wantsPrinter,
+      profileTemplate: profileTemplate ?? this.profileTemplate,
+      profileValues:
+          profileValues ??
+          (profileTemplate == null ? this.profileValues : null),
     );
   }
 
@@ -174,8 +203,9 @@ final class OnboardingProgress {
     required this.step,
     required this.revision,
     required this.pinsReady,
+    this.adaptiveSetup = false,
   });
   final OnboardingDraft draft;
   final int step, revision;
-  final bool pinsReady;
+  final bool pinsReady, adaptiveSetup;
 }

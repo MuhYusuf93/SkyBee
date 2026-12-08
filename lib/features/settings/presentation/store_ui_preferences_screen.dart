@@ -8,6 +8,7 @@ import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/store_ui_preferences.dart';
+import '../application/settings_service.dart';
 
 class StoreUiPreferencesScreen extends StatefulWidget {
   const StoreUiPreferencesScreen({super.key, this.productForm = false});
@@ -21,6 +22,7 @@ class StoreUiPreferencesScreen extends StatefulWidget {
 
 class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
   StoreUiPreferences? _saved;
+  int? _revision;
   var _draft = const StoreUiPreferences();
   bool _busy = false;
   String? _error;
@@ -33,13 +35,16 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
 
   Future<void> _load() async {
     try {
-      final value = await context
-          .read<AppServices>()
-          .settings
-          .storeUiPreferences();
+      final app = context.read<AppServices>();
+      final profile = app.database.schemaVersion >= 59
+          ? await app.settings.storeProfile()
+          : null;
+      final value =
+          profile?.values.ui ?? await app.settings.storeUiPreferences();
       if (mounted) {
         setState(() {
           _saved = _draft = value;
+          _revision = profile?.revision;
           _error = null;
         });
       }
@@ -74,7 +79,12 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
       _error = null;
     });
     try {
-      await context.read<AppServices>().settings.saveStoreUiPreferences(_draft);
+      final settings = context.read<AppServices>().settings;
+      await settings.saveStoreUiPreferences(
+        _draft,
+        expectedRevision: _revision,
+      );
+      await _load();
       if (!mounted) return;
       FocusScope.of(context).unfocus();
       ScaffoldMessenger.of(

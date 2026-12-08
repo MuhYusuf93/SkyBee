@@ -22,6 +22,7 @@ import '../../../data/database/installation_identity.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
 import '../../management/application/employee_access_attempts.dart';
+import '../../onboarding/data/onboarding_store.dart';
 import '../domain/backup_manifest.dart';
 import 'drive_authorization.dart';
 import 'backup_validation.dart';
@@ -65,6 +66,7 @@ final class BackupService {
   final ManagementService access;
   final KasirPlatform platform;
   final DatabaseGate workGate;
+  final _setupInspections = Expando<int>();
   final Future<int> Function(String directory)? availableBytes;
 
   /// Fixture-only barriers/faults; production supplies no delay or hook.
@@ -653,14 +655,42 @@ final class BackupService {
     });
   }
 
+  /// A pre-setup inspection grants no management session. Its private
+  /// preparation is bound to a fresh workspace and a single DB generation.
+  Future<BackupInspection> inspectBeforeSetup(
+    File archive,
+    String enteredCode,
+  ) {
+    final generation = database.generation;
+    return workGate.run(() async {
+      await database.read(OnboardingStore.requireFresh);
+      final inspection = await _inspect(
+        archive,
+        enteredCode,
+        access.generation,
+        generation,
+        beforeSetup: true,
+      );
+      _setupInspections[inspection] = generation;
+      return inspection;
+    });
+  }
+
   Future<BackupInspection> _inspect(
     File archive,
     String enteredCode,
     int grant,
-    int generation,
-  ) async {
-    await access.authorizeCurrent();
+    int generation, {
+    bool beforeSetup = false,
+  }) async {
+    Future<void> recheck() => beforeSetup
+        ? database.read(OnboardingStore.requireFresh)
+        : access.authorizeCurrent();
+    await recheck();
     final envelope = await BackupEnvelope.peek(archive);
+    if (beforeSetup && envelope.mode != BackupMode.safe) {
+      throw const FormatException('m57SimpleKeyUnavailable');
+    }
     final input = enteredCode.trim();
     final qr =
         envelope.mode == BackupMode.safe && RecoveryMnemonic.isRecoveryQr(input)
@@ -739,7 +769,7 @@ final class BackupService {
       } finally {
         await validated.close();
       }
-      await access.authorizeCurrent();
+      await recheck();
       if (grant != access.generation || generation != database.generation) {
         throw StateError('backupSessionChanged');
       }
@@ -776,15 +806,42 @@ final class BackupService {
   Future<PortableBackup> restore(
     BackupInspection incoming, {
     required bool confirmReplaceAndDrafts,
-  }) => workGate.run(
-    () => _restore(incoming, confirmReplaceAndDrafts: confirmReplaceAndDrafts),
-  );
-  Future<PortableBackup> _restore(
+  }) => workGate.run(() async {
+    if (_setupInspections[incoming] != null) {
+      throw StateError('backupSessionChanged');
+    }
+    return (await _restore(
+      incoming,
+      confirmReplaceAndDrafts: confirmReplaceAndDrafts,
+    ))!;
+  });
+
+  Future<void> restoreBeforeSetup(
+    BackupInspection incoming, {
+    required bool confirmed,
+  }) => workGate.run(() async {
+    if (_setupInspections[incoming] != database.generation) {
+      throw StateError('backupSessionChanged');
+    }
+    await _restore(
+      incoming,
+      confirmReplaceAndDrafts: confirmed,
+      beforeSetup: true,
+    );
+    _setupInspections[incoming] = null;
+  });
+
+  Future<PortableBackup?> _restore(
     BackupInspection incoming, {
     required bool confirmReplaceAndDrafts,
+    bool beforeSetup = false,
   }) async {
-    await access.authorizeCurrent();
-    access.requireFresh('restore');
+    if (beforeSetup) {
+      await database.read(OnboardingStore.requireFresh);
+    } else {
+      await access.authorizeCurrent();
+      access.requireFresh('restore');
+    }
     if (!confirmReplaceAndDrafts) {
       throw StateError('restoreConfirmationRequired');
     }
@@ -803,9 +860,9 @@ final class BackupService {
         safetyCode = incoming.code;
         safetyMode = incoming.mode;
       }
-      late PortableBackup safety;
+      PortableBackup? safety;
       await database.maintenance((path) async {
-        access.requireAccess();
+        if (!beforeSetup) access.requireAccess();
         await incoming.verify();
         final promotion = DurablePromotion(
           path,
@@ -847,14 +904,20 @@ final class BackupService {
                 ? null
                 : stores.single['store_id'] as String;
           }
-          await testStage?.call('beforeSafetySnapshot');
-          safety = await create(
-            code: safetyCode,
-            mode: safetyMode,
-            frozen: frozen,
-            workLeaseHeld: true,
-          );
-          await testStage?.call('safetyCreated');
+          if (beforeSetup) {
+            // A fresh setup has no business data. The previous encrypted file
+            // remains the rollback image in the promotion journal.
+            await OnboardingStore.requireFresh(frozen);
+          } else {
+            await testStage?.call('beforeSafetySnapshot');
+            safety = await create(
+              code: safetyCode,
+              mode: safetyMode,
+              frozen: frozen,
+              workLeaseHeld: true,
+            );
+            await testStage?.call('safetyCreated');
+          }
         } finally {
           await frozen.close();
         }
@@ -961,10 +1024,11 @@ final class BackupService {
         final live = await EncryptedDatabase.openFile(path, liveKey);
         try {
           await EncryptedDatabase.quiesce(live);
+          if (beforeSetup) await OnboardingStore.requireFresh(live);
         } finally {
           await live.close();
         }
-        access.requireAccess();
+        if (!beforeSetup) access.requireAccess();
         // Revoke the old service capability while still inside maintenance.
         // Coordinator generation also rejects pre-restore queued intents.
         access.lock();

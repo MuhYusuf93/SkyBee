@@ -10,8 +10,12 @@ import 'package:kasir_platform/kasir_platform.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import '../domain/store_ui_preferences.dart';
+import '../domain/store_profile.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/platform/browser_tools.dart';
+
+part 'store_profile_settings.dart';
+part 'setup_guidance.dart';
 
 /// Basic store forms only. Printer/logo/Drive/consent remain their milestones.
 final class SettingsService {
@@ -22,19 +26,57 @@ final class SettingsService {
   // The private preference is keyed by installation so a different store or
   // a reset starts with compatible defaults. It is outside the business schema.
   Future<String> _storeUiScope(DatabaseExecutor db) async {
-    final rows = await db.query(
-      'installation_metadata',
-      columns: ['id'],
-      limit: 1,
-    );
-    final id = rows.singleOrNull?['id'] as String? ?? '';
+    final hasPointer = (await db.rawQuery(
+      "SELECT 1 FROM sqlite_master "
+      "WHERE type='table' AND name='active_installation'",
+    )).isNotEmpty;
+    final active = hasPointer
+        ? ((await db.query(
+                'active_installation',
+                where: 'id=1',
+              )).singleOrNull?['installation_id']
+              as String?)
+        : null;
+    final id =
+        active ??
+        (await db.query(
+              'installation_metadata',
+              columns: ['id'],
+              limit: 2,
+            )).singleOrNull?['id']
+            as String? ??
+        '';
     if (id.isEmpty) throw const AppError('m3OperationFailed');
     return sha256.convert(utf8.encode(id)).toString();
   }
 
+  Future<bool> profileAllows(StoreProfileFeature feature) => database.read(
+    (db) => profileAllowsOn(db, database.schemaVersion, feature),
+  );
+
+  /// Evaluate this on the writer's transaction when starting a new optional
+  /// workflow. Previously saved facts and drafts retain their normal paths.
+  static Future<bool> profileAllowsOn(
+    DatabaseExecutor db,
+    int schemaVersion,
+    StoreProfileFeature feature,
+  ) async {
+    if (schemaVersion < 59) return true;
+    final row = (await db.query(
+      'store_feature_policy',
+      columns: ['profile_features'],
+      where: 'id=1',
+    )).single;
+    return (row['profile_features'] as int) & (1 << feature.index) != 0;
+  }
+
   Future<StoreUiPreferences> storeUiPreferences() async {
+    if (database.schemaVersion >= 59) return (await storeProfile()).values.ui;
+    return _readLegacyStoreUi(await database.read(_storeUiScope));
+  }
+
+  Future<StoreUiPreferences> _readLegacyStoreUi(String scope) async {
     try {
-      final scope = await database.read(_storeUiScope);
       final flags = kIsWeb
           ? int.tryParse(readBrowserPreference('store-ui:$scope') ?? '')
           : await const KasirPlatform().callNullable<int>('storeUiRead', {
@@ -48,23 +90,30 @@ final class SettingsService {
     }
   }
 
-  Future<void> saveStoreUiPreferences(StoreUiPreferences value) =>
-      database.read((db) async {
-        await access.authorize(db);
-        final scope = await _storeUiScope(db);
-        await access.authorize(db);
-        if (kIsWeb) {
-          writeBrowserPreference('store-ui:$scope', value.flags.toString());
-          access.touch();
-          return;
-        }
-        final saved = await const KasirPlatform().call<bool>('storeUiWrite', {
-          'scope': scope,
-          'flags': value.flags,
-        });
-        if (!saved) throw const AppError('m3OperationFailed');
+  Future<void> saveStoreUiPreferences(
+    StoreUiPreferences value, {
+    int? expectedRevision,
+  }) {
+    if (database.schemaVersion >= 59) {
+      return _writeProfileUi(value, expectedRevision);
+    }
+    return database.read((db) async {
+      await access.authorize(db);
+      final scope = await _storeUiScope(db);
+      await access.authorize(db);
+      if (kIsWeb) {
+        writeBrowserPreference('store-ui:$scope', value.flags.toString());
         access.touch();
+        return;
+      }
+      final saved = await const KasirPlatform().call<bool>('storeUiWrite', {
+        'scope': scope,
+        'flags': value.flags,
       });
+      if (!saved) throw const AppError('m3OperationFailed');
+      access.touch();
+    });
+  }
 
   /// Only presentation switches are public. Protected configuration edits and
   /// previews still authorize before and after the serialized database read.
@@ -121,8 +170,28 @@ final class SettingsService {
             (await _impactOn(dbTxn)).conflicts(value.stockMode) != 0) {
           throw const AppError('m53StockReconciliationRequired');
         }
+        final profileFieldsChanged =
+            value.wholesale != current.wholesale ||
+            value.packaging != current.packaging ||
+            value.cost != current.cost ||
+            value.barcode != current.barcode ||
+            value.expiry != current.expiry ||
+            value.warranty != current.warranty ||
+            value.productGroups != current.productGroups ||
+            value.productVariants != current.productVariants ||
+            value.productMultiSize != current.productMultiSize;
+        final customized =
+            database.schemaVersion >= 59 &&
+            profileFieldsChanged &&
+            (await dbTxn.query(
+                  'store_feature_policy',
+                  columns: ['profile_origin'],
+                  where: 'id=1',
+                )).single['profile_origin'] !=
+                null;
         await dbTxn.update('store_feature_policy', {
           ...value.values,
+          if (customized) 'profile_status': StoreProfileStatus.customized.name,
           if (database.schemaVersion >= 39)
             'warranty_visible': value.warranty ? 1 : 0,
           if (database.schemaVersion >= 58) ...{

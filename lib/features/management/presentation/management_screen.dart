@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import '../../../app/app_services.dart';
 import 'operating_model_tour.dart';
+import 'setup_checklist_card.dart';
 import 'package:kasir_app/features/settings/presentation/language_button.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
@@ -108,6 +109,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                     onDismiss: _completeTour,
                     onNext: () => _openSettings(tour: true),
                   ),
+                if (owner) const SetupChecklistCard(),
                 Text(
                   tr(context, 'm56Operations'),
                   style: Theme.of(context).textTheme.titleMedium,

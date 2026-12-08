@@ -3,6 +3,7 @@ import '../../../core/domain/warranty_term.dart';
 import '../../settings/application/settings_service.dart';
 import '../../cash_drawer/application/cash_payment_posting.dart';
 import '../../members/application/member_rules.dart';
+import '../../settings/domain/store_profile.dart';
 import '../../members/domain/member_models.dart';
 import '../domain/cash_tender.dart';
 import '../domain/checkout_settlement.dart';
@@ -22,6 +23,9 @@ import '../../printer/application/receipt_policy_service.dart';
 /// checkout key; retry reads immutable result before looking at current stock.
 final class CheckoutService {
   CheckoutService(this.database, this.store, {this.testStage});
+  Future<MemberIdentityMode> memberIdentityMode() =>
+      database.read(MemberRules.identityOn);
+
   final DatabaseCoordinator database;
   final CashierStore store;
 

@@ -5,6 +5,8 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../management/application/management_service.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
 import '../domain/supplier_terms.dart';
 import '../domain/supplier_invoice.dart';
 import '../domain/supplier_credit.dart';

@@ -60,6 +60,8 @@ final class ManagementSessionProvider extends ChangeNotifier
     }
   }
 
+  Future<bool> enterLocalOwner() => _authentication(service.enterLocalOwner);
+
   Future<bool> reauthenticate(String pin, String purpose) =>
       _authentication(() => service.reauthenticate(pin, purpose));
   Future<bool> unlockBiometric({

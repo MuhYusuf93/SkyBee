@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/presentation/native_feature_notice.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
 import 'store_ui_preferences_screen.dart';
+import 'store_profile_screen.dart';
 import '../../lan/presentation/lan_host_screen.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import 'low_price_settings_screen.dart';
@@ -35,6 +36,8 @@ import 'appearance_controller.dart';
 import '../domain/appearance_preferences.dart';
 import '../domain/store_ui_preferences.dart';
 import '../domain/store_feature_policy.dart';
+import '../domain/store_profile.dart';
+import '../application/settings_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.completeOperatingModelTour});
@@ -78,6 +81,7 @@ class _SettingsFormState extends State<_SettingsForm> {
   final _tourAnchor = GlobalKey();
   StoreUiPreferences? _storeUi;
   StoreFeaturePolicy? _features;
+  StoreProfile? _profile;
   bool? _receiptRequired;
   int _summaryRequest = 0;
 
@@ -102,12 +106,16 @@ class _SettingsFormState extends State<_SettingsForm> {
     final app = context.read<AppServices>();
     try {
       final features = await app.settings.featurePolicy();
-      final ui = await app.settings.storeUiPreferences();
+      final profile = app.database.schemaVersion >= 59
+          ? await app.settings.storeProfile()
+          : null;
+      final ui = profile?.values.ui ?? await app.settings.storeUiPreferences();
       final receipt = await app.receiptPolicy.policy();
       if (mounted && request == _summaryRequest) {
         setState(() {
           _features = features;
           _storeUi = ui;
+          _profile = profile;
           _receiptRequired = receipt.required;
         });
       }
@@ -135,9 +143,17 @@ class _SettingsFormState extends State<_SettingsForm> {
         context,
         _receiptRequired! ? 'm56ReceiptRequired' : 'm56ReceiptOptional',
       ),
-      'm56CatalogSettings' when _features != null && _storeUi != null =>
-        '${tr(context, 'm53Stock${_features!.stockMode.name}')} · '
-            '${tr(context, _storeUi!.detailedProductForm ? 'm56Detailed' : 'm56Compact')}',
+      'm56CatalogSettings' when _features != null && _storeUi != null => [
+        if (_profile?.origin case final template?)
+          profileTitle(context, template),
+        if (_profile?.status == StoreProfileStatus.customized)
+          tr(context, 'storeProfileAdjusted'),
+        tr(context, 'm53Stock${_features!.stockMode.name}'),
+        tr(
+          context,
+          _storeUi!.detailedProductForm ? 'm56Detailed' : 'm56Compact',
+        ),
+      ].join(' · '),
       'm56DeviceSettings' when appearance != null => tr(
         context,
         switch (appearance.theme) {
@@ -223,7 +239,6 @@ class _SettingsFormState extends State<_SettingsForm> {
                         (_name, tr(context, 'storeName')),
                         (_address, tr(context, 'addressOptional')),
                         (_contact, tr(context, 'whatsappOrPhoneOptional')),
-                        (_footer, tr(context, 'receiptFooterOptional')),
                         (_zone, tr(context, 'storeTimeZoneEGAsiaJakarta')),
                         (_phoneRegion, tr(context, 'm52PhoneRegion')),
                       ])
@@ -243,6 +258,16 @@ class _SettingsFormState extends State<_SettingsForm> {
                       'm53ReceiptPolicy',
                       <(Widget, String)>[
                         (const StoreUiPreferencesScreen(), 'm56Shortcuts'),
+                        if (context
+                                .read<AppServices>()
+                                .database
+                                .schemaVersion >=
+                            59)
+                          (
+                            const StoreProfileScreen(identityShortcut: true),
+                            'storeProfileIdentity',
+                          ),
+                        (const LowPriceSettingsScreen(), 'm52LowPriceSettings'),
                         (const CashDrawerPolicyScreen(), 'm53CashPolicy'),
                         if (context
                                 .read<AppServices>()
@@ -268,12 +293,18 @@ class _SettingsFormState extends State<_SettingsForm> {
                       'm56CatalogSettings',
                       'm53Features',
                       <(Widget, String)>[
+                        if (context
+                                .read<AppServices>()
+                                .database
+                                .schemaVersion >=
+                            59)
+                          (const StoreProfileScreen(), 'storeProfileTitle'),
                         (const FeatureSettingsScreen(), 'm53Features'),
                         (
                           const StoreUiPreferencesScreen(productForm: true),
                           'm56FormPreference',
                         ),
-                        (const LowPriceSettingsScreen(), 'm52LowPriceSettings'),
+
                         (const AlertsScreen(), 'm5Alerts'),
                       ],
                     ),
@@ -322,6 +353,17 @@ class _SettingsFormState extends State<_SettingsForm> {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       children: [
+                        if (group.$1 == 'm56CheckoutSettings')
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: ManagedTextField(
+                              controller: _footer,
+                              enabled: !state.busy,
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'receiptFooterOptional'),
+                              ),
+                            ),
+                          ),
                         for (final destination in group.$3)
                           if (_tour && destination.$2 == 'm53TaskPattern')
                             OperatingModelCoachMark(
@@ -367,17 +409,19 @@ class _SettingsFormState extends State<_SettingsForm> {
                               tr(context, 'changePinOrRenewRecoveryCode'),
                             ),
                           ),
-                          ListTile(
-                            onTap: () => showLicensePage(
-                              context: context,
-                              applicationName: 'kasir_app',
-                              applicationVersion: appVersion,
-                            ),
-                            title: Text(tr(context, 'm5OpenSourceLicenses')),
-                          ),
                         ],
                       ],
                     ),
+                  ListTile(
+                    title: Text(tr(context, 'storeProfileAbout')),
+                    subtitle: Text(appVersion),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showAboutDialog(
+                      context: context,
+                      applicationName: 'SkyBee',
+                      applicationVersion: appVersion,
+                    ),
+                  ),
                   ListTile(
                     key: const ValueKey('settings-m53ResetTitle'),
                     title: Text(

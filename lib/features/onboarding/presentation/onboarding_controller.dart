@@ -123,6 +123,12 @@ final class OnboardingController extends ChangeNotifier {
     await service.finish(progress!.revision);
   }
 
+  Future<void> finishWithoutPin() async {
+    _debounce?.cancel();
+    await flush(targetStep: 2);
+    await service.finishWithoutPin(progress!.revision);
+  }
+
   @override
   void dispose() {
     _disposed = true;

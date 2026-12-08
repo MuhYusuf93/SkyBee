@@ -1,5 +1,15 @@
 # Status proyek
 
+## Lanjutan M5.8 · Kandidat C2 · 8 Desember 2026
+
+Skema 59 menambah profil kebutuhan, identitas member dan mode pemilik lokal
+tanpa PIN. Pemeriksaan awal lulus pada Windows, Chrome, Poco F6 dan Realme
+C11. Pemulihan awal, panduan dan audit fitur memiliki pemeriksaan tambahan
+pada laporan kandidat. Regresi Windows C1 tetap diuji secara independen.
+DV8910 tidak terotorisasi pada putaran lanjutan. Soak M5.5 tetap dijeda.
+C3, C4 dan rollout belum selesai.
+[Laporan C2](M582_ADAPTIVE_PROFILE.md).
+
 ## Lanjutan M5.8 · Verifikasi ulang C1
 
 Kandidat menambah generator varian/ukuran, nilai awal bersama,

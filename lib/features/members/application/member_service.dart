@@ -9,6 +9,7 @@ import '../../cashier_lock/application/cashier_lock_service.dart';
 import '../domain/member_models.dart';
 import '../domain/member_history.dart';
 import 'member_rules.dart';
+import '../../settings/domain/store_profile.dart';
 
 part 'member_history_service.dart';
 
@@ -49,25 +50,45 @@ final class MemberService {
     c.revision,c.is_deleted,c.visit_count,c.phone_e164,
     EXISTS(SELECT 1 FROM customers other WHERE other.phone_e164=c.phone_e164
       AND other.id<>c.id) AS phone_conflict''';
-  static MemberProfile profile(Map<String, Object?> row) => MemberProfile(
+  static MemberProfile profile(
+    Map<String, Object?> row, {
+    MemberIdentityMode mode = MemberIdentityMode.legacyPhone,
+  }) => MemberProfile(
     EntityId(row['id'] as String),
     row['name'] as String,
     row['phone_number'] as String?,
     row['address'] as String? ?? '',
     row['revision'] as int,
     row['is_deleted'] == 1,
-    row['phone_e164'] == null || row['phone_conflict'] == 1,
+    row['phone_conflict'] == 1 ||
+        (mode == MemberIdentityMode.uniqueName
+            ? row['name_conflict'] == 1 ||
+                  (row['phone_number'] != null && row['phone_e164'] == null)
+            : row['phone_e164'] == null),
     row['visit_count'] as int,
+    restrictedCredit:
+        mode == MemberIdentityMode.legacyPhone &&
+        (row['phone_e164'] == null || row['phone_conflict'] == 1),
     outstandingMinor: row['outstanding_minor'] as int?,
   );
 
+  static String _identityColumns(MemberIdentityMode mode) =>
+      mode == MemberIdentityMode.uniqueName
+      ? '''$_columns, EXISTS(SELECT 1 FROM customers peer
+            WHERE peer.normalized_name=c.normalized_name AND peer.id<>c.id) AS name_conflict'''
+      : _columns;
+
+  Future<MemberIdentityMode> identityMode() =>
+      database.read(MemberRules.identityOn);
+
   Future<MemberProfile> _detailOn(DatabaseExecutor db, EntityId id) async {
+    final mode = await MemberRules.identityOn(db);
     final rows = await db.rawQuery(
-      'SELECT $_columns FROM customers c WHERE c.id=?',
+      'SELECT ${_identityColumns(mode)} FROM customers c WHERE c.id=?',
       [id.value],
     );
     if (rows.isEmpty) throw const AppError('m3CustomerUnavailable');
-    return profile(rows.single);
+    return profile(rows.single, mode: mode);
   }
 
   Future<MemberProfile> ownerDetail(EntityId id) =>
@@ -133,6 +154,7 @@ final class MemberService {
     }
     final region = (await cashier.settings(db))['phone_region'] as String;
     final search = MemberRules.searchWhere(query, region);
+    final mode = await MemberRules.identityOn(db);
     final includeDebt = onlyDebtors || sort == MemberListSort.debt;
     final debtCte = includeDebt
         ? 'debts AS (${CashierStore.debtSqlFor(database.schemaVersion)}),'
@@ -175,7 +197,7 @@ final class MemberService {
     ];
     final rows = await db.rawQuery(
       '''WITH ${debtCte}members AS (
-        SELECT $_columns,c.created_at,$balance AS outstanding_minor
+        SELECT ${_identityColumns(mode)},c.created_at,$balance AS outstanding_minor
         FROM customers c WHERE c.is_deleted=? AND ${search.sql}
       )
       SELECT * FROM members
@@ -191,7 +213,7 @@ final class MemberService {
     final limited = rows.take(pageSize).toList(),
         last = rows.take(pageSize).lastOrNull;
     return Page(
-      items: limited.map(profile).toList(),
+      items: limited.map((row) => profile(row, mode: mode)).toList(),
       nextCursor: rows.length > pageSize && last != null
           ? MemberCursor(
               last['visit_count'] as int,
@@ -219,7 +241,11 @@ final class MemberService {
         final id = requestId ?? CashierStore.ids.next();
         final region =
             (await cashier.settings(dbTxn))['phone_region'] as String;
-        final value = MemberRules.normalize(input, region);
+        final value = MemberRules.normalize(
+          input,
+          region,
+          await MemberRules.identityOn(dbTxn),
+        );
         final previous = await dbTxn.query(
           'customers',
           where: 'id=?',
@@ -246,32 +272,60 @@ final class MemberService {
         return _detailOn(dbTxn, id);
       });
 
-  Future<MemberProfile> update(EntityId id, int revision, MemberInput input) =>
-      _ownerWrite((dbTxn) async {
-        final region =
-            (await cashier.settings(dbTxn))['phone_region'] as String;
-        final values = MemberRules.normalize(input, region);
-        await MemberRules.requireUnique(dbTxn, values.phone, except: id);
-        final changed = await dbTxn.update(
-          'customers',
-          {
-            'name': values.name,
-            'normalized_name': normalizeName(values.name),
-            'phone_number': values.phone,
-            'phone_e164': values.phone,
-            'member_phone_region': region,
-            'profile_version': 1,
-            'address': values.address,
-            'revision': revision + 1,
-            'updated_at': access.clock.milliseconds,
-          },
-          where: 'id=? AND revision=?',
-          whereArgs: [id.value, revision],
-        );
-        if (changed != 1) throw const AppError('m3DraftChanged');
-        await access.audit(dbTxn, 'member_updated', entityId: id.value);
-        return _detailOn(dbTxn, id);
+  Future<MemberProfile> update(
+    EntityId id,
+    int revision,
+    MemberInput input,
+  ) => _ownerWrite((dbTxn) async {
+    final region = (await cashier.settings(dbTxn))['phone_region'] as String;
+    final mode = await MemberRules.identityOn(dbTxn);
+    final rows = await dbTxn.query(
+      'customers',
+      where: 'id=?',
+      whereArgs: [id.value],
+    );
+    if (rows.isEmpty) throw const AppError('m3CustomerUnavailable');
+    final prior = rows.single;
+    final identityChanged =
+        prior['name'] != input.name.trim() ||
+        (prior['phone_number']?.toString().trim() ?? '') != input.phone.trim();
+    final address = input.address.trim();
+    if (address.length > 4096) throw const AppError('m53MemberFieldsInvalid');
+    final patch = <String, Object?>{
+      'address': address,
+      'revision': revision + 1,
+      'updated_at': access.clock.milliseconds,
+    };
+    if (identityChanged) {
+      final values = MemberRules.normalize(input, region, mode);
+      await MemberRules.requireIdentity(
+        dbTxn,
+        mode,
+        name: values.name,
+        phone: values.phone,
+        except: id,
+      );
+      patch.addAll({
+        'name': values.name,
+        'normalized_name': normalizeName(values.name),
+        'phone_number': values.phone,
+        'phone_e164': values.phone,
+        'member_phone_region': region,
+        'profile_version': 1,
+        if (database.schemaVersion >= 59)
+          'identity_optional_phone': values.phone == null ? 1 : 0,
       });
+    }
+    final changed = await dbTxn.update(
+      'customers',
+      patch,
+      where: 'id=? AND revision=?',
+      whereArgs: [id.value, revision],
+    );
+    if (changed != 1) throw const AppError('m3DraftChanged');
+    await access.audit(dbTxn, 'member_updated', entityId: id.value);
+    return _detailOn(dbTxn, id);
+  });
 
   Future<MemberProfile> archive(EntityId id, int revision, bool archived) =>
       _ownerWrite((dbTxn) async {
@@ -289,8 +343,17 @@ final class MemberService {
             whereArgs: [id.value],
           )).single;
           final phone = row['phone_e164'] as String?;
-          if (phone == null) throw const AppError('m53MemberRepairRequired');
-          await MemberRules.requireUnique(dbTxn, phone, except: id);
+          final mode = await MemberRules.identityOn(dbTxn);
+          if (phone == null && mode != MemberIdentityMode.uniqueName) {
+            throw const AppError('m53MemberRepairRequired');
+          }
+          await MemberRules.requireIdentity(
+            dbTxn,
+            mode,
+            name: row['name'] as String,
+            phone: phone,
+            except: id,
+          );
         }
         final changed = await dbTxn.update(
           'customers',

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -26,6 +27,7 @@ class _MemberFormState extends State<MemberForm> {
       address = TextEditingController();
   final requestId = const IdGenerator().next();
   bool busy = false;
+  Future<MemberIdentityMode>? identity;
   String? error;
   late String baseline;
   String get current =>
@@ -40,6 +42,12 @@ class _MemberFormState extends State<MemberForm> {
     for (final controller in [name, phone, address]) {
       controller.addListener(edited);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    identity ??= context.read<AppServices>().members.identityMode();
   }
 
   void edited() {
@@ -113,7 +121,14 @@ class _MemberFormState extends State<MemberForm> {
           padding: const EdgeInsets.all(16),
           children: [
             if (widget.member?.needsReview ?? false)
-              Text(tr(context, 'm53MemberRepairRequired')),
+              Text(
+                tr(
+                  context,
+                  widget.member!.restrictedCredit
+                      ? 'm53MemberRepairRequired'
+                      : 'storeProfileLegacyMember',
+                ),
+              ),
             ManagedTextField(
               key: const ValueKey('member-owner-name'),
               controller: name,
@@ -133,7 +148,17 @@ class _MemberFormState extends State<MemberForm> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: tr(context, 'm53MemberPhone'),
-                helperText: tr(context, 'm53MemberPhoneHelp'),
+                helper: FutureBuilder<MemberIdentityMode>(
+                  future: identity,
+                  builder: (context, snapshot) => Text(
+                    tr(
+                      context,
+                      snapshot.data == MemberIdentityMode.uniqueName
+                          ? 'storeProfileMemberPhoneOptional'
+                          : 'm53MemberPhoneHelp',
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),

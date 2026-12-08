@@ -6964,4 +6964,196 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m581ArchiveGroupHelp =>
       'The products can still be sold. Archiving keeps SKU links and history.';
+
+  @override
+  String get storeProfileTitle => 'Store needs profile';
+
+  @override
+  String get storeProfileSimple => 'Simple Store';
+
+  @override
+  String get storeProfileGrowing => 'Growing Store';
+
+  @override
+  String get storeProfileAdvanced => 'Advanced Operations';
+
+  @override
+  String get storeProfileCustom => 'Customize';
+
+  @override
+  String get storeProfileTemplate => 'Choose a preset';
+
+  @override
+  String get storeProfileReset => 'Reset to preset defaults';
+
+  @override
+  String get storeProfileMigrated => 'Existing store configuration';
+
+  @override
+  String get storeProfileAdjusted => 'Customized';
+
+  @override
+  String get storeProfileIdentity => 'Credit customer identity';
+
+  @override
+  String get storeProfileLegacyPhone => 'Existing phone policy';
+
+  @override
+  String get storeProfileUniqueName => 'Unique name, optional phone';
+
+  @override
+  String get storeProfileRequiredPhone => 'Unique phone required';
+
+  @override
+  String get storeProfileHiddenRequired =>
+      'Show a field before you require it.';
+
+  @override
+  String get storeProfileChooseTemplate => 'Choose a preset first.';
+
+  @override
+  String get storeProfileKeepRecords =>
+      'The change keeps products, balances, and transaction history.';
+
+  @override
+  String get storeProfileCostImpact => 'Tracked products with unknown cost';
+
+  @override
+  String get storeProfileIdentityImpact => 'Members needing an identity review';
+
+  @override
+  String get storeProfileMemberNameUsed => 'Another member has this name.';
+
+  @override
+  String get storeProfileMemberPhoneOptional =>
+      'Optional. Use a valid number if provided.';
+
+  @override
+  String get storeProfileLegacyMember =>
+      'Existing member. Confirm the correct record before selecting.';
+
+  @override
+  String get storeProfileSingleSize => 'Weight or volume';
+
+  @override
+  String get storeProfilePurchasing => 'Purchase cost';
+
+  @override
+  String get storeProfileWholesale => 'Wholesale price';
+
+  @override
+  String get storeProfilePackaging => 'Box packaging';
+
+  @override
+  String get storeProfileWarranty => 'Warranty';
+
+  @override
+  String get storeProfileDebts => 'Customer credit';
+
+  @override
+  String get storeProfileReturns => 'Sales returns';
+
+  @override
+  String get storeProfileCashAudit => 'Detailed cash audit';
+
+  @override
+  String get storeProfileSupplierFinance => 'Supplier bills and returns';
+
+  @override
+  String get storeProfileOnboardingHelp =>
+      'Choose how the store will start. You can change its profile later.';
+
+  @override
+  String get storeProfileLocalOwnerHelp =>
+      'Someone who can use this unlocked device can access ordinary store management.';
+
+  @override
+  String get storeProfileUseWithoutPin => 'Start without a PIN';
+
+  @override
+  String get storeProfileContinueWithPin => 'Continue to PIN setup';
+
+  @override
+  String get storeProfileContinueLocal => 'Continue to store management';
+
+  @override
+  String get storeProfileSensitiveNeedsPin =>
+      'Set up an owner PIN first. Then return and authenticate to perform this action.';
+
+  @override
+  String get storeProfileSetupPin => 'Set up owner PIN';
+
+  @override
+  String get storeProfileRecoverySaved => 'I saved my recovery code.';
+
+  @override
+  String get storeProfileConfirmPin => 'Confirm PIN';
+
+  @override
+  String get storeProfileSimulation => 'Simulation';
+
+  @override
+  String get storeProfileSimulationHelp =>
+      'Practice with sample products. Changes stay on this screen.';
+
+  @override
+  String get storeProfileSimulationSales => 'Practice transactions';
+
+  @override
+  String get storeProfileLocalOwnerConflict =>
+      'Use a single-role store and disable any LAN pairing or cashier lock that uses the owner PIN first.';
+
+  @override
+  String get storeProfileFirstProduct => 'Add your first product';
+
+  @override
+  String get storeProfileFirstSale => 'Complete your first sale at the cashier';
+
+  @override
+  String get storeProfileDismissGuide => 'Dismiss guide';
+
+  @override
+  String get storeProfileFirstReceiptTip =>
+      'Sale saved. Set up a printer or an encrypted backup in Management.';
+
+  @override
+  String get storeProfileWebBackupTip =>
+      'Sale saved. Protect your data with an encrypted Web backup from Management.';
+
+  @override
+  String get storeProfileSearchTip =>
+      'Search by name, code, or barcode. Check the result before adding it.';
+
+  @override
+  String get storeProfileDebtTip =>
+      'Choose a customer to record the debt. Later repayments settle that same debt.';
+
+  @override
+  String get storeProfileReportTip =>
+      'Choose a date range to see sales, payments, and profit.';
+
+  @override
+  String get storeProfileChecklist => 'Setup checklist';
+
+  @override
+  String get storeProfileGuideDone => 'Available';
+
+  @override
+  String get storeProfileGuidePending => 'Pending';
+
+  @override
+  String get storeProfileAbout => 'About SkyBee';
+
+  @override
+  String get storeProfileFeatureDisabled =>
+      'Enable this feature in Store profile.';
+
+  @override
+  String get storeProfileRestoreDrive => 'Restore from Google Drive';
+
+  @override
+  String get storeProfileMoreArchives => 'Load more archives';
+
+  @override
+  String get storeProfileRestoreFile => 'Restore from a backup file';
 }

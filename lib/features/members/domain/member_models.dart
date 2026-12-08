@@ -21,14 +21,15 @@ final class MemberProfile {
     this.needsReview,
     this.visits, {
     this.outstandingMinor,
-  });
+    bool? restrictedCredit,
+  }) : restrictedCredit = restrictedCredit ?? needsReview;
   final EntityId id;
   final String name;
   final String? phone;
   final String address;
   final int revision, visits;
   final int? outstandingMinor;
-  final bool archived, needsReview;
+  final bool archived, needsReview, restrictedCredit;
 }
 
 enum MemberListSort { name, added, visits, debt }

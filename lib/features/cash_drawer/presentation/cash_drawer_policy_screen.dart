@@ -8,6 +8,7 @@ import '../../management/presentation/fresh_authentication.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/cash_drawer_models.dart';
 import 'cash_drawer_history_screen.dart';
+import '../../settings/domain/store_profile.dart';
 
 class CashDrawerPolicyScreen extends StatefulWidget {
   const CashDrawerPolicyScreen({super.key});
@@ -20,6 +21,7 @@ class _CashDrawerPolicyScreenState extends State<CashDrawerPolicyScreen> {
   CashDrawerPolicy? get baseline => snapshot?.policy;
   CashDrawerMode? mode;
   bool busy = false;
+  bool allowsAudit = false;
   String? error;
   bool get dirty => baseline != null && mode != baseline!.mode;
   @override
@@ -34,13 +36,15 @@ class _CashDrawerPolicyScreenState extends State<CashDrawerPolicyScreen> {
       error = null;
     });
     try {
-      final policy = await context
-          .read<AppServices>()
-          .cashDrawerHistory
-          .policyState();
+      final app = context.read<AppServices>();
+      final policy = await app.cashDrawerHistory.policyState();
+      final audit = await app.settings.profileAllows(
+        StoreProfileFeature.cashAudit,
+      );
       if (mounted) {
         setState(() {
           snapshot = policy;
+          allowsAudit = audit;
           if (!keepDraft || mode == null) mode = policy.policy.mode;
         });
       }
@@ -171,9 +175,12 @@ class _CashDrawerPolicyScreenState extends State<CashDrawerPolicyScreen> {
                 child: Column(
                   children: [
                     for (final value in CashDrawerMode.values)
-                      if (value != CashDrawerMode.notes ||
-                          snapshot!.hasOpenSessions ||
-                          baseline!.mode == CashDrawerMode.notes)
+                      if ((value != CashDrawerMode.audit ||
+                              allowsAudit ||
+                              baseline!.mode == CashDrawerMode.audit) &&
+                          (value != CashDrawerMode.notes ||
+                              snapshot!.hasOpenSessions ||
+                              baseline!.mode == CashDrawerMode.notes))
                         RadioListTile<CashDrawerMode>(
                           key: ValueKey('drawer-policy-${value.name}'),
                           value: value,

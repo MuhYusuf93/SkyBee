@@ -6981,4 +6981,200 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m581ArchiveGroupHelp =>
       'Barang tetap bisa dijual. Pengarsipan mempertahankan kait SKU dan riwayat.';
+
+  @override
+  String get storeProfileTitle => 'Profil kebutuhan toko';
+
+  @override
+  String get storeProfileSimple => 'Toko Sederhana';
+
+  @override
+  String get storeProfileGrowing => 'Toko Berkembang';
+
+  @override
+  String get storeProfileAdvanced => 'Operasional Lanjutan';
+
+  @override
+  String get storeProfileCustom => 'Sesuaikan Sendiri';
+
+  @override
+  String get storeProfileTemplate => 'Pilih preset';
+
+  @override
+  String get storeProfileReset => 'Kembalikan ke Default Preset';
+
+  @override
+  String get storeProfileMigrated => 'Pengaturan toko sebelumnya';
+
+  @override
+  String get storeProfileAdjusted => 'Disesuaikan';
+
+  @override
+  String get storeProfileIdentity => 'Identitas pelanggan Kasbon';
+
+  @override
+  String get storeProfileLegacyPhone => 'Kebijakan telepon sebelumnya';
+
+  @override
+  String get storeProfileUniqueName => 'Nama unik, telepon opsional';
+
+  @override
+  String get storeProfileRequiredPhone => 'Telepon unik wajib';
+
+  @override
+  String get storeProfileHiddenRequired =>
+      'Tampilkan field sebelum mewajibkannya.';
+
+  @override
+  String get storeProfileChooseTemplate => 'Pilih preset terlebih dahulu.';
+
+  @override
+  String get storeProfileKeepRecords =>
+      'Perubahan ini mempertahankan produk, saldo, dan riwayat transaksi.';
+
+  @override
+  String get storeProfileCostImpact =>
+      'Barang terlacak dengan modal belum diketahui';
+
+  @override
+  String get storeProfileIdentityImpact =>
+      'Member yang perlu ditinjau identitasnya';
+
+  @override
+  String get storeProfileMemberNameUsed =>
+      'Nama ini sudah dipakai member lain.';
+
+  @override
+  String get storeProfileMemberPhoneOptional =>
+      'Opsional. Gunakan nomor yang valid jika diisi.';
+
+  @override
+  String get storeProfileLegacyMember =>
+      'Member lama. Pastikan data member benar sebelum memilih.';
+
+  @override
+  String get storeProfileSingleSize => 'Berat atau volume';
+
+  @override
+  String get storeProfilePurchasing => 'Harga modal';
+
+  @override
+  String get storeProfileWholesale => 'Harga grosir';
+
+  @override
+  String get storeProfilePackaging => 'Kemasan dus';
+
+  @override
+  String get storeProfileWarranty => 'Garansi';
+
+  @override
+  String get storeProfileDebts => 'Kasbon pelanggan';
+
+  @override
+  String get storeProfileReturns => 'Retur penjualan';
+
+  @override
+  String get storeProfileCashAudit => 'Audit kas terperinci';
+
+  @override
+  String get storeProfileSupplierFinance => 'Tagihan dan retur supplier';
+
+  @override
+  String get storeProfileOnboardingHelp =>
+      'Pilih cara toko mulai beroperasi. Profil dapat diubah kemudian.';
+
+  @override
+  String get storeProfileLocalOwnerHelp =>
+      'Siapa pun yang dapat menggunakan perangkat terbuka ini dapat mengakses pengelolaan rutin toko.';
+
+  @override
+  String get storeProfileUseWithoutPin => 'Mulai tanpa PIN';
+
+  @override
+  String get storeProfileContinueWithPin => 'Lanjut ke pengaturan PIN';
+
+  @override
+  String get storeProfileContinueLocal => 'Lanjut ke pengelolaan toko';
+
+  @override
+  String get storeProfileSensitiveNeedsPin =>
+      'Siapkan PIN pemilik terlebih dahulu. Setelah itu, kembali dan lakukan autentikasi untuk tindakan ini.';
+
+  @override
+  String get storeProfileSetupPin => 'Siapkan PIN pemilik';
+
+  @override
+  String get storeProfileRecoverySaved =>
+      'Saya sudah menyimpan kode pemulihan.';
+
+  @override
+  String get storeProfileConfirmPin => 'Konfirmasi PIN';
+
+  @override
+  String get storeProfileSimulation => 'Simulasi';
+
+  @override
+  String get storeProfileSimulationHelp =>
+      'Coba dengan barang contoh. Perubahan hanya berlaku pada layar ini.';
+
+  @override
+  String get storeProfileSimulationSales => 'Transaksi latihan';
+
+  @override
+  String get storeProfileLocalOwnerConflict =>
+      'Gunakan toko satu peran, lalu nonaktifkan pairing LAN atau kunci kasir yang memakai PIN pemilik terlebih dahulu.';
+
+  @override
+  String get storeProfileFirstProduct => 'Tambah barang pertama';
+
+  @override
+  String get storeProfileFirstSale => 'Selesaikan penjualan pertama di Kasir';
+
+  @override
+  String get storeProfileDismissGuide => 'Sembunyikan panduan';
+
+  @override
+  String get storeProfileFirstReceiptTip =>
+      'Penjualan tersimpan. Printer dan cadangan terenkripsi dapat disiapkan melalui Pengelolaan.';
+
+  @override
+  String get storeProfileWebBackupTip =>
+      'Penjualan tersimpan. Lindungi data dengan cadangan Web terenkripsi dari Pengelolaan.';
+
+  @override
+  String get storeProfileSearchTip =>
+      'Cari dengan nama, kode, atau barcode. Periksa pilihan sebelum menambahkan barang.';
+
+  @override
+  String get storeProfileDebtTip =>
+      'Pilih pelanggan untuk mencatat tagihan. Pembayaran kasbon berikutnya melunasi tagihan yang sama.';
+
+  @override
+  String get storeProfileReportTip =>
+      'Pilih rentang tanggal untuk melihat penjualan, pembayaran dan laba.';
+
+  @override
+  String get storeProfileChecklist => 'Checklist penyiapan';
+
+  @override
+  String get storeProfileGuideDone => 'Sudah tersedia';
+
+  @override
+  String get storeProfileGuidePending => 'Belum tersedia';
+
+  @override
+  String get storeProfileAbout => 'Tentang SkyBee';
+
+  @override
+  String get storeProfileFeatureDisabled =>
+      'Fitur ini dapat diaktifkan dari Profil kebutuhan toko.';
+
+  @override
+  String get storeProfileRestoreDrive => 'Pulihkan dari Google Drive';
+
+  @override
+  String get storeProfileMoreArchives => 'Muat arsip berikutnya';
+
+  @override
+  String get storeProfileRestoreFile => 'Pulihkan dari file backup';
 }

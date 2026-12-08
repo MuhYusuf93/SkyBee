@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:provider/provider.dart';
 import 'management_session_provider.dart';
+import '../application/management_service.dart' show LocalOwnerAccess;
 import '../../../core/presentation/screen_privacy.dart';
 import 'pin_screen.dart';
 import '../../settings/presentation/language_button.dart';
@@ -75,6 +76,24 @@ class _ManagementGateState extends State<ManagementGate> {
     super.dispose();
   }
 
+  Future<void> _openLockedRoute(ManagementSessionProvider session) async {
+    if (await session.service.localOwnerMode) {
+      if (mounted) await session.enterLocalOwner();
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PinScreen(
+          role: widget.capability.permitsWarehouse
+              ? session.service.lastRole
+              : ManagementRole.owner,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) =>
       Selector<ManagementSessionProvider, (bool, bool)>(
@@ -140,20 +159,23 @@ class _ManagementGateState extends State<ManagementGate> {
                       ),
                       body: Center(
                         child: FilledButton(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute<bool>(
-                              builder: (_) => PinScreen(
-                                role: widget.capability.permitsWarehouse
-                                    ? context
-                                          .read<ManagementSessionProvider>()
-                                          .service
-                                          .lastRole
-                                    : ManagementRole.owner,
+                          onPressed: () => _openLockedRoute(
+                            context.read<ManagementSessionProvider>(),
+                          ),
+                          child: FutureBuilder<bool>(
+                            future: context
+                                .read<ManagementSessionProvider>()
+                                .service
+                                .localOwnerMode,
+                            builder: (context, mode) => Text(
+                              tr(
+                                context,
+                                mode.data == true
+                                    ? 'storeProfileContinueLocal'
+                                    : 'enterPinAgain',
                               ),
                             ),
                           ),
-                          child: Text(tr(context, 'enterPinAgain')),
                         ),
                       ),
                     ),

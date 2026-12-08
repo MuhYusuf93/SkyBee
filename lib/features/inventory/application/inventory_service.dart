@@ -42,6 +42,8 @@ import '../domain/stocktake_draft.dart';
 import '../../suppliers/domain/supplier_return.dart';
 import '../../suppliers/domain/supplier_return_preparation.dart';
 
+import '../../settings/domain/store_profile.dart';
+
 part 'receipt_draft_service.dart';
 part 'product_group_service.dart';
 part 'receipt_photo_service.dart';
