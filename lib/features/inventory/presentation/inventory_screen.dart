@@ -339,6 +339,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
           group: group,
           currency: currency,
           label: (product) => product.displayName,
+          exact: service.lookupCode,
           load: (request, after) async {
             final page = await service.deepPage(
               request,

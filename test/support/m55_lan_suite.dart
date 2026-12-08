@@ -160,6 +160,7 @@ void m55LanSuite({
             GroupedProductInput(
               ProductInput(
                 name: 'Public SKU $measure',
+                barcode: '00$measure',
                 sellingPrice: Money(12000, 'IDR', 0),
                 attributes: ProductAttributes(sizeMilli: measure, unit: 'g'),
               ),
@@ -181,6 +182,10 @@ void m55LanSuite({
       expect(products, hasLength(2));
       expect(products.every((item) => !item.containsKey('costMicros')), isTrue);
       expect(products.first['name'], contains('400'));
+      final byCode = await warehouse.exactProduct('00800000');
+      expect(byCode?['id'], products.last['id']);
+      expect(await warehouse.exactProduct('Public SKU 800000'), isNull);
+      expect(await warehouse.exactProduct('800000'), isNull);
       final facets = await warehouse.deepCatalog(
         request,
         facet: CatalogFacet.size,

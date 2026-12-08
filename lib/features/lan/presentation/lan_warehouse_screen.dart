@@ -172,6 +172,7 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
             group: group,
             currency: CurrencyPolicy.forCode(currency),
             label: (item) => item['name'] as String,
+            exact: warehouse.exactProduct,
             masters: warehouse.filterMasters,
             load: (request, cursor) async {
               final (after, revision) =

@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../l10n/localization.dart';
+import '../../../core/presentation/route_input_scope.dart';
 import '../domain/deep_search.dart';
 import '../domain/product_selection_filter.dart';
 import 'catalog_facet_picker.dart';
@@ -23,6 +25,7 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
     required this.facet,
     required this.label,
     this.masters,
+    this.exact,
     this.group,
   });
   final DeepSearchRequest initial;
@@ -38,6 +41,7 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
   facet;
   final String Function(T) label;
   final SelectionMasterLoader? masters;
+  final Future<T?> Function(String)? exact;
   final EntityId? group;
 
   @override
@@ -57,7 +61,9 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   final options = <CatalogFacet, CatalogFacetPage>{};
   final products = <T>[];
   Object? next;
+  final route = RouteInputScope();
   Timer? timer;
+  bool resolvingCode = false;
   int generation = 0;
   bool loading = true;
   String? failure;
@@ -66,6 +72,49 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   void initState() {
     super.initState();
     _queue(immediate: true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    route.attach(
+      context.read<RouteObserver<ModalRoute<dynamic>>?>(),
+      ModalRoute.of(context),
+    );
+  }
+
+  Future<void> _submit(String value) async {
+    final exact = widget.exact;
+    if (exact == null ||
+        resolvingCode ||
+        !route.canReceive ||
+        value != query.text ||
+        value.trim().isEmpty)
+      return;
+    final check = route.capture();
+    final epoch = generation;
+    resolvingCode = true;
+    timer?.cancel();
+    try {
+      final result = await exact(value);
+      if (!mounted || !route.canReceive || epoch != generation) return;
+      check();
+      if (result != null) {
+        query.clear();
+        Navigator.pop(context, result);
+      } else {
+        _queue(immediate: true);
+      }
+    } on Object catch (error) {
+      if (mounted && route.canReceive && epoch == generation) {
+        setState(() {
+          loading = false;
+          failure = safeError(error);
+        });
+      }
+    } finally {
+      resolvingCode = false;
+    }
   }
 
   DeepSearchRequest _request() => DeepSearchRequest(
@@ -172,6 +221,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   @override
   void dispose() {
     timer?.cancel();
+    route.dispose();
     query.dispose();
     super.dispose();
   }
@@ -193,7 +243,9 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
                 TextField(
                   controller: query,
                   maxLength: 200,
+                  textInputAction: TextInputAction.search,
                   onChanged: (_) => _queue(),
+                  onSubmitted: _submit,
                   decoration: InputDecoration(
                     labelText: tr(context, 'nameCodeOrBarcode'),
                   ),

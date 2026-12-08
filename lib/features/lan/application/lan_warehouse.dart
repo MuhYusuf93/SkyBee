@@ -33,6 +33,7 @@ final class LanWarehouse {
   bool get supportsSelection => _supportsSelection;
   bool _supportsAdaptiveSearch = false;
   bool _supportsDeepSearch = false;
+  bool _supportsExactCatalogCode = false;
   bool get supportsDeepSearch => _supportsDeepSearch;
   bool get supportsAdaptiveSearch => _supportsAdaptiveSearch;
   bool get configured => _state['endpoint'] != null;
@@ -196,6 +197,7 @@ final class LanWarehouse {
     _supportsSelection = result['selectionVersion'] == 1;
     _supportsAdaptiveSearch = result['searchVersion'] == 1;
     _supportsDeepSearch = result['deepSearchVersion'] == 1;
+    _supportsExactCatalogCode = result['exactCatalogCodeVersion'] == 1;
     if (adaptive && query.trim().isNotEmpty && !_supportsAdaptiveSearch) {
       throw const AppError('m58SearchVersion');
     }
@@ -212,6 +214,7 @@ final class LanWarehouse {
     CatalogFacet? facet,
     String prefix = '',
     CatalogFacetCursor? facetAfter,
+    String? exactCode,
   }) async {
     if (!_supportsDeepSearch) throw const AppError('m58SearchVersion');
     final result = await _call('catalog-deep', {
@@ -223,9 +226,19 @@ final class LanWarehouse {
       if (facet != null) 'prefix': prefix,
       if (facetAfter != null)
         'facetAfter': catalogFacetPositionJson(facetAfter),
+      if (exactCode != null) 'exactCode': exactCode,
     });
     if (result['version'] != 1) throw const AppError('m58SearchVersion');
     return result;
+  }
+
+  Future<LanJson?> exactProduct(String code) async {
+    if (!_supportsExactCatalogCode) return null;
+    final result = await deepCatalog(DeepSearchRequest(), exactCode: code);
+    if (result['exactCatalogCodeVersion'] != 1) {
+      throw const AppError('m58SearchVersion');
+    }
+    return (result['products'] as List).cast<LanJson>().singleOrNull;
   }
 
   Future<LanJson> filterMasters(

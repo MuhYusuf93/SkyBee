@@ -21,6 +21,8 @@ import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/application/live_search_schedule.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/product_code_resolver.dart';
+import '../../../data/repositories/query_support.dart';
 import '../../catalog/domain/deep_search.dart';
 import '../../inventory/application/warehouse_deep_search.dart';
 import '../../inventory/domain/inventory_models.dart';
@@ -550,6 +552,7 @@ final class LanHost {
       'selectionVersion': inventory.database.schemaVersion >= 56 ? 1 : 0,
       'searchVersion': 1,
       'deepSearchVersion': inventory.database.schemaVersion >= 60 ? 1 : 0,
+      'exactCatalogCodeVersion': inventory.database.schemaVersion >= 60 ? 1 : 0,
       'after': page.nextCursor == null
           ? null
           : [page.nextCursor!.normalizedName, page.nextCursor!.id.value],
@@ -636,7 +639,39 @@ final class LanHost {
           throw const AppError('m53WarehouseChanged');
         }
         LanJson result;
-        if (body['facet'] case final String name) {
+        if (body['exactCode'] case final String input) {
+          final code = input.trim();
+          if (after != null ||
+              facetAfter != null ||
+              body['facet'] != null ||
+              source.query.isNotEmpty ||
+              source.groupId != null ||
+              source.selection.active ||
+              source.facets.isNotEmpty ||
+              code.isEmpty ||
+              code.length > 200) {
+            throw const AppError('selectionInvalid');
+          }
+          final matches = await ProductCodeResolver.lookup(db, code);
+          if (matches.length > 1) throw const AppError('m3AmbiguousCode');
+          final items = matches.isEmpty
+              ? const <InventoryProduct>[]
+              : (await deepWarehouseOn(
+                  db,
+                  request,
+                  day,
+                  limit: 1,
+                  allowedProducts: SqlQuery('SELECT ? AS id', [
+                    matches.single['id'],
+                  ]),
+                )).items;
+          result = {
+            'exactCatalogCodeVersion': 1,
+            'products': items.map(_catalogProduct).toList(),
+          };
+        } else if (body['exactCode'] != null) {
+          throw const AppError('selectionInvalid');
+        } else if (body['facet'] case final String name) {
           if (after != null ||
               !CatalogFacet.values.any((value) => value.name == name)) {
             throw const AppError('selectionInvalid');
