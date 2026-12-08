@@ -6,7 +6,8 @@ Skema 59 menambah profil kebutuhan, identitas member dan mode pemilik lokal
 tanpa PIN. Pemeriksaan awal lulus pada Windows, Chrome, Poco F6 dan Realme
 C11. Pemulihan awal, panduan dan audit fitur memiliki pemeriksaan tambahan
 pada laporan kandidat. Regresi Windows C1 tetap diuji secara independen.
-DV8910 tidak terotorisasi pada putaran lanjutan. Soak M5.5 tetap dijeda.
+DV8910 tersedia melalui ADB. Transport VM Flutter gagal sebelum kasus C2
+berjalan. Chrome lulus uji pemulihan cadangan terisolasi. Soak M5.5 dijeda.
 C3, C4 dan rollout belum selesai.
 [Laporan C2](M582_ADAPTIVE_PROFILE.md).
 
