@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/kasir_app.dart';
+import 'package:kasir_app/core/money/money_field.dart';
+import 'package:kasir_app/features/cashier/presentation/receipt_view.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/features/inventory/presentation/product_form.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/onboarding/presentation/onboarding_controller.dart';
@@ -91,6 +95,16 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
     await tester.pump();
   }
 
+  Future<void> legacyDraft(WidgetTester tester) => io(tester, () async {
+    await app.onboarding.load();
+    // This is the row left by a wizard opened before the V59 migration.
+    await db.transaction(
+      (sql) => sql.update('onboarding_progress', {
+        'adaptive_setup': 0,
+      }, where: 'id=1'),
+    );
+  });
+
   Future<void> cleanup(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await io(tester, () async {
@@ -104,6 +118,7 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
     'M53 wizard six steps persist language and complete without printer or management grant',
     (tester) async {
       tester.testTextInput.register();
+      await legacyDraft(tester);
       await tester.pumpWidget(KasirApp(services: app));
       await ready(tester, 1);
       await tester.enterText(find.byType(TextField).at(0), 'PUBLIC WIZARD');
@@ -194,6 +209,7 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
     'M57 wizard resumes an older operating-model draft with the one-person default',
     (tester) async {
       tester.testTextInput.register();
+      await legacyDraft(tester);
       await io(tester, () async {
         var progress = await app.onboarding.load();
         progress = await app.onboarding.save(
@@ -265,6 +281,133 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       expectSync(tester.takeException(), isNull);
       await cleanup(tester);
     },
+  );
+  testWidgets(
+    'M582 Simple owner first product and cash sale through the actual routes',
+    (tester) async {
+      tester.testTextInput.register();
+      try {
+        final coldStart = Stopwatch()..start();
+        await tester.pumpWidget(KasirApp(services: app));
+        await ready(tester, 1);
+        final coldStartup = coldStart.elapsedMilliseconds;
+        final stopwatch = Stopwatch()..start();
+        final wizard = tester.element(find.byType(OnboardingScreen));
+        final setup = tr(wizard, 'storeProfileUseWithoutPin');
+        await tester.enterText(find.byType(TextField).first, 'PUBLIC TIMING');
+        await next(tester, 2);
+        final finish = find.text(setup);
+        await tester.ensureVisible(finish);
+        await tester.tap(finish);
+        await tester.pump();
+        await drain(
+          tester,
+          () =>
+              find.byType(CashierScreen).evaluate().isNotEmpty &&
+              find.byType(OnboardingScreen).evaluate().isEmpty,
+        );
+        final setupMs = stopwatch.elapsedMilliseconds;
+        final cashier = tester.element(find.byType(CashierScreen));
+        final add = find.text(tr(cashier, 'storeProfileFirstProduct'));
+        await drain(tester, () => add.evaluate().isNotEmpty);
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pump();
+        await drain(
+          tester,
+          () =>
+              find.byType(ProductForm).evaluate().isNotEmpty &&
+              find
+                  .byKey(const ValueKey('product-policy-loading'))
+                  .evaluate()
+                  .isEmpty &&
+              find.byType(MoneyField).evaluate().isNotEmpty,
+        );
+        final form = tester.element(find.byType(ProductForm));
+        final name = find.byWidgetPredicate(
+          (value) =>
+              value is TextField &&
+              value.decoration?.labelText == tr(form, 'productName'),
+        );
+        await tester.enterText(name, 'Roti Uji');
+        final retail = find.descendant(
+          of: find.byType(MoneyField).first,
+          matching: find.byType(TextField),
+        );
+        await tester.ensureVisible(retail);
+        await tester.enterText(retail, '2500');
+        await tester.pump();
+        await tester.tap(find.text(tr(form, 'saveProduct')));
+        await tester.pump();
+        await drain(
+          tester,
+          () =>
+              find.byType(ProductForm).evaluate().isEmpty &&
+              find.byType(CashierScreen).evaluate().isNotEmpty,
+        );
+        final search = find.descendant(
+          of: find.byKey(const ValueKey('cashier-product-search')),
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(search, 'Roti Uji');
+        await tester.pump(const Duration(milliseconds: 400));
+        final product = find.widgetWithText(ListTile, 'Roti Uji');
+        await drain(tester, () => product.hitTestable().evaluate().isNotEmpty);
+        await tester.tap(product.hitTestable());
+        await tester.pump();
+        final pay = find.widgetWithText(FilledButton, tr(cashier, 'pay'));
+        await drain(
+          tester,
+          () =>
+              pay.evaluate().isNotEmpty &&
+              tester.widget<FilledButton>(pay).onPressed != null,
+        );
+        await tester.ensureVisible(pay);
+        await tester.tap(pay);
+        await tester.pump();
+        await drain(
+          tester,
+          () => find.byType(CheckoutScreen).evaluate().isNotEmpty,
+        );
+        final checkout = tester.element(find.byType(CheckoutScreen));
+        final exact = find.text(tr(checkout, 'm51ExactCash'));
+        await drain(tester, () => exact.evaluate().isNotEmpty);
+        await tester.ensureVisible(exact);
+        await tester.tap(exact);
+        await tester.pump();
+        final confirm = find.byKey(const ValueKey('checkout-confirm'));
+        await drain(
+          tester,
+          () =>
+              confirm.evaluate().isNotEmpty &&
+              tester.widget<FilledButton>(confirm).onPressed != null,
+        );
+        await tester.tap(confirm);
+        await tester.pump();
+        await drain(
+          tester,
+          () => find.byType(ReceiptView).evaluate().isNotEmpty,
+        );
+        final checkoutMs = stopwatch.elapsedMilliseconds;
+        await io(tester, () async {
+          final rows = await db.read((sql) => sql.query('sale_transactions'));
+          expectSync(rows, hasLength(1));
+          expectSync(rows.single['total_rupiah'], 2500);
+          expectSync(
+            await db.read((sql) => sql.query('management_credentials')),
+            isEmpty,
+          );
+        });
+        // ignore: avoid_print
+        print(
+          'M582_TIMING startup_ms=$coldStartup setup_ms=$setupMs first_sale_ms=$checkoutMs',
+        );
+        expectSync(tester.takeException(), isNull);
+      } finally {
+        await cleanup(tester);
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
   );
   testWidgets(
     'M53 configured store starts Cashier without overwriting legacy identity or preferences',
