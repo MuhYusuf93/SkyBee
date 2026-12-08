@@ -7,6 +7,8 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/lan/application/lan_host.dart';
 import 'package:kasir_app/features/lan/application/lan_transport.dart';
@@ -65,6 +67,33 @@ Future<void> main() async {
           unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
         );
       }
+      await db.transaction(
+        (sql) => sql.update('store_feature_policy', {
+          'product_groups_enabled': 1,
+        }, where: 'id=1'),
+      );
+      await app.inventory.createProductGroup(
+        draftId: const IdGenerator().next(),
+        name: 'Public Laundry',
+        attributeLabel: 'Aroma',
+        products: [
+          for (final (size, code) in [
+            (400000, '0001334001'),
+            (800000, '0001338001'),
+          ])
+            GroupedProductInput(
+              ProductInput(
+                name: 'Lavender $size',
+                barcode: code,
+                sellingPrice: Money(20000, 'IDR', 0),
+                attributes: ProductAttributes(sizeMilli: size, unit: 'g'),
+              ),
+              choice: const ProductGroupChoice(variant: 'Lavender'),
+              initialQuantity: 5,
+              unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
+            ),
+        ],
+      );
       stage = 'host-start';
       host = app.lanHost;
       await host.start(address);
@@ -111,7 +140,57 @@ Future<void> main() async {
       if ((filtered['products'] as List<dynamic>).isNotEmpty) {
         throw StateError('Filter ignored');
       }
-      await record({'client': 'passed', 'roundTripMs': latency});
+      stage = 'client-deep-search';
+      if (!workspace.supportsDeepSearch) {
+        throw StateError('Missing deep search capability');
+      }
+      final deepWatch = Stopwatch()..start();
+      final global = await workspace.deepCatalog(
+        DeepSearchRequest(query: 'public laundry lavender 400g'),
+      );
+      final deepLatency = deepWatch.elapsedMilliseconds;
+      final match = (global['products'] as List).cast<LanJson>().single;
+      if (!(match['name'] as String).contains('400') ||
+          match['group'] is! String ||
+          match.containsKey('reference_cost_micros')) {
+        throw StateError('Global query or public contract differs');
+      }
+      final scoped = DeepSearchRequest(
+        groupId: EntityId(match['group'] as String),
+        rankingHint: 'lavender 400g',
+      );
+      final alternatives = await workspace.deepCatalog(scoped);
+      final rows = (alternatives['products'] as List).cast<LanJson>();
+      if (rows.length != 2 || rows.first['id'] != match['id']) {
+        throw StateError('Scoped ranking or alternatives differ');
+      }
+      final facet = await workspace.deepCatalog(
+        scoped,
+        facet: CatalogFacet.size,
+      );
+      final options = (facet['options'] as List).cast<LanJson>();
+      if (options.length != 2 ||
+          !options.any(
+            (item) => item['id'] == 'weight:400000' && item['sku_count'] == 1,
+          ) ||
+          !options.any(
+            (item) => item['id'] == 'weight:800000' && item['sku_count'] == 1,
+          )) {
+        throw StateError('Scoped facet counts differ');
+      }
+      final exact = await workspace.exactProduct('0001338001');
+      if (exact?['id'] != rows.last['id'] ||
+          await workspace.exactProduct('Lavender 800000') != null) {
+        throw StateError('Exact catalogue scan differs');
+      }
+      await record({
+        'client': 'passed',
+        'roundTripMs': latency,
+        'deepRoundTripMs': deepLatency,
+        'scopedSkuCount': rows.length,
+        'facetOptions': options.length,
+        'exactCode': 'passed',
+      });
     }
   } catch (error) {
     await record({
