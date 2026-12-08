@@ -352,8 +352,9 @@ final class _Fixture extends ChangeNotifier {
   }
 
   Future<LanJson> deep() async {
-    if (namespace == null)
+    if (namespace == null) {
       throw StateError('Deep Search fixture mode required');
+    }
     await warehouse.catalog('');
     final watch = Stopwatch()..start();
     final global = await warehouse.deepCatalog(
