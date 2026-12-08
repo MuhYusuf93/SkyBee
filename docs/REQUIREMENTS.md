@@ -7,8 +7,8 @@
 | C0 | Desain, peta 36 keputusan dan baseline aktual | Delapan kasus lama dan sepuluh tambahan diklasifikasikan. Uji layout Kasir kini selesai tanpa teardown macet. [Regresi Windows](M58_WINDOWS_REGRESSION.md). |
 | C1 | Metadata, revisi, operasi kelompok, migrasi dan backup | Kandidat V58 menambah kombinasi SKU eksplisit, saran manual, harga massal, label transaksi baru dan filter di Per Kelompok. Verifikasi perangkat dan sisa gate dirinci pada [laporan C1](M581_VARIANTS.md). |
 | C2 | Profil atomik, member, no-PIN, onboarding dan pemulihan awal | Windows, Chrome, Poco F6 dan Realme C11 lulus pemeriksaan terarah awal. Penerimaan lanjutan dilacak pada [laporan C2](M582_ADAPTIVE_PROFILE.md). |
-| C3 | Pencarian hibrida, facet, scanner dan integrasi LAN | Windows memeriksa query, alias dan transport TLS loopback. [Laporan C3](M583_DEEP_SEARCH.md). Gate terintegrasi masih terbuka. |
-| C4 | Regresi terintegrasi, benchmark dan rollout | Gate terbuka. |
+| C3 | Pencarian hibrida, facet, scanner dan integrasi LAN | Query, alias, pagination 27 facet, scanner sintetis dan TLS loopback lulus. Gate perangkat dan performa masih terbuka. [Laporan C3](M583_DEEP_SEARCH.md). |
+| C4 | Regresi terintegrasi, benchmark dan rollout | Pratinjau +29 terverifikasi pada Chrome/Edge serta tersedia sebagai APK SkyBee. Suite penuh, recovery dan rollout menunggu gate. [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
 
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan
 setelah tersedia kembali. [Catatan perangkat](STATUS.md#m58--pencarian-barang-adaptif--6-desember-2026).

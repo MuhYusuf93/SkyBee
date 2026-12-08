@@ -1,5 +1,15 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## Lanjutan M5.8 · Profil dan pencarian katalog
+
+Koordinator menjalankan migrasi profil serta metadata secara aditif.
+Satu baris kebijakan mengikat preset dan reset pada revisi yang sama.
+`DeepCatalogQuery` memakai `AdaptiveProductQuery` untuk Kasir,
+Gudang lokal dan host LAN. Cursor facet memakai label dan ID dengan
+collation BINARY. Otorisasi dan epoch diverifikasi pada adapter.
+Input kode memakai resolver persis dan guard rute. Host LAN
+mengiklankan dukungan lookup kode dan mengembalikan DTO publik.
+
 ## Lanjutan M5.8 · Metadata katalog
 
 `InventoryService` mengotorisasi penulisan dan pemeriksaan akhir dalam

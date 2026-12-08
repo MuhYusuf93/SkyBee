@@ -8,7 +8,8 @@
 4. C3 pencarian hibrida, facet, input scanner, dan LAN setelah gate C2.
 5. C4 verifikasi integrasi dan rollout Android/Web setelah semua gate.
 
-[Rancangan](M581_582_583_DESIGN.md) · [Catatan C1](M581_VARIANTS.md).
+[Rancangan](M581_582_583_DESIGN.md) · [Catatan C1](M581_VARIANTS.md) ·
+[Gate integrasi](M58_INTEGRATED_ACCEPTANCE.md).
 
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
 

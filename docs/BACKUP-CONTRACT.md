@@ -1,5 +1,14 @@
 # Kontrak backup/restore untuk M5
 
+## Kandidat 59–60 · Profil dan pencarian
+
+Arsip berisi kebijakan profil, identitas member dan alias kelompok dalam
+snapshot. Migrasi staging mempertahankan owner PIN dan fakta lama serta
+memeriksa relasi sebelum aktivasi. Profil Web menggunakan slot terpisah.
+Otorisasi Drive sebelum penyiapan hanya mengambil arsip yang dipilih.
+Akses setelah pulih mengikuti keamanan yang tersimpan pada arsip.
+[Hasil uji terisolasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Kandidat V58 · Metadata kelompok
 
 Arsip kandidat membawa kelompok, pilihan varian, kait SKU, dan flag

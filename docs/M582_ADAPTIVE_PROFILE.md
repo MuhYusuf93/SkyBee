@@ -76,9 +76,14 @@ preferensi instalasi yang sedang aktif tidak dapat dibuktikan.
   Setiap percobaan mengembalikan APK awal dan memverifikasi 1.496 hash
   berkas fixture. Bukti C1 sebelumnya tetap berlaku.
 - **NOT RUN** · Penerimaan C2 terintegrasi, restore dari Drive sebelum
-  penyiapan dengan akun Drive nyata, timing transaksi pertama pada Android,
-  C3, benchmark C4,
-  instalasi SkyBee, dan promosi Web standar.
+  penyiapan dengan akun Drive nyata, observasi pengguna baru, instalasi
+  SkyBee, dan promosi Web standar.
+- **PASS** · Fixture Realme C11 mencapai layar penyiapan dalam 20.247 ms.
+  Dari pengisian identitas sampai Kasir 7.045 ms. Dari identitas sampai
+  penjualan tersimpan dan struk 27.321 ms. Fixture Windows mencatat
+  1.900 ms startup, 1.037 ms penyiapan dan 8.071 ms sampai struk pada
+  putaran terarah. Satu sampel per putaran memakai interaksi widget
+  sintetis dan SQL asli. Batas dua menit terpenuhi pada harness.
 
 C2 masih memerlukan audit seluruh pintasan fitur, kelengkapan alur
 pemulihan awal, penerimaan perangkat dan pengukuran onboarding.

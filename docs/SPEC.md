@@ -11,6 +11,9 @@ secara terpisah. Perubahan pengaturan mempertahankan data lama.
 Tahap lanjutan mencakup empat template dengan konfigurasi bisnis atomik,
 onboarding progresif dan keamanan sesuai pola kerja, serta Quick Search,
 Global Search, dan Scoped Search dengan facet berdasarkan hasil.
+Facet berkardinalitas tinggi memakai pilihan terbatas dan cursor
+terikat scope. Cari mendalam dibuka melalui aksi eksplisit. Pemindai
+menggunakan kode persis sesuai kapabilitas rute.
 [Rancangan dan peta keputusan](M581_582_583_DESIGN.md).
 
 ## M5.8 · Peralihan dari Hutang semua ke Tunai

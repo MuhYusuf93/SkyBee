@@ -16,7 +16,10 @@ pilihan pada facet itu sendiri. Beberapa pilihan pada satu facet memakai
 OR. Antarfacet memakai AND. Jumlah menunjukkan SKU pada himpunan hasil.
 Hasil typo dibatasi anggaran; pencocokan nama, kode dan ukuran canonical
 tetap memakai himpunan kecocokan kuat. Ukuran massa dan volume memakai
-identitas berbeda. Pilihan aktif dapat dibuang meskipun hasilnya kosong.
+identitas berbeda. Pilihan aktif dapat dibuang meskipun hasilnya kosong. Picker membatasi
+jumlah opsi per halaman, menerima kata pencarian, dan memakai **Muat
+lainnya** untuk melanjutkan. Cursor mengikat permintaan, facet, kata
+picker, otorisasi, hari toko dan epoch katalog.
 
 Alias kelompok disimpan pada skema 60. Editor mengecek konflik di
 transaksi yang sama dengan revisi profil kelompok. Alias kelompok
@@ -34,10 +37,12 @@ tetap memiliki katalog M5.8 awal; tampilan pencarian mendalam mengikuti
 negosiasi versi host, tanpa meminta seluruh katalog.
 
 Enter tetap memakai jalur input yang sudah ada pada Kasir utama.
-Pencarian mendalam membuka rute melalui tombol eksplisit. Form Kasir
-mencoba resolver persis saat menerima suffix Enter. Bukti optik Cashcow,
-kompatibilitas fokus pada seluruh rute dan pengujian dua perangkat
-masih diperlukan.
+Pencarian mendalam membuka rute melalui tombol eksplisit. Kasir memakai resolver persis saat menerima suffix Enter dan melalui
+kamera native Pencarian Katalog. Picker Gudang dapat memilih SKU dengan
+kode persis sesuai akses. Klien LAN menunggu negosiasi versi kode persis
+dan memeriksa versi balasan. Nama dan alias tetap menjadi kueri manual.
+Cashcow pada Poco F6 lulus pembacaan barcode dan QR produk pada Kasir.
+Penerimaan optik untuk setiap konteks rute masih terbuka.
 
 ## Benchmark Windows
 
@@ -59,7 +64,33 @@ Pengujian Windows dan pekerjaan build lain berjalan pada host yang sama.
 Pada 50.000 SKU, M5.8 sebelumnya mencatat p95 Quick 13,0 ms. Kondisi
 beban host berbeda antarputaran. RSS proses runner pada akhir putaran
 terkini sekitar 280 MiB. Waktu antarmuka, antre checkout/restock, uji
-tekanan memori, puncak RSS, dan pengukuran native belum termasuk.
+tekanan memori dan puncak RSS belum termasuk.
+
+## Benchmark Android SQLCipher
+
+Delapan sampel per ukuran, build debug, corpus yang sama. Angka dalam
+ms. Realme C11 menyelesaikan 100, 1.000, 5.000 dan 10.000 SKU. Poco F6
+menghasilkan sampel hingga 25.000 SKU sebelum satu kasus kumulatif
+mencapai timeout 12 menit. APK dan sidik jari fixture pulih pada kedua
+perangkat. Observasi suhu Realme merupakan konteks pengujian.
+
+| Perangkat dan SKU | Quick berindeks median / p95 | Global median / p95 | Scoped median / p95 | Facet ukuran median / p95 | Facet kelompok median / p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Realme C11 · 100 | 233 / 234 | 684 / 713 | 267 / 267 | 117 / 133 | 367 / 367 |
+| Realme C11 · 1.000 | 233 / 234 | 800 / 816 | 266 / 267 | 117 / 117 | 483 / 484 |
+| Realme C11 · 5.000 | 233 / 250 | 1.333 / 1.349 | 267 / 267 | 117 / 117 | 1.033 / 1.049 |
+| Realme C11 · 10.000 | 233 / 283 | 2.516 / 2.532 | 266 / 267 | 117 / 117 | 2.115 / 2.116 |
+| Poco F6 · 100 | 235 / 250 | 501 / 598 | 267 / 283 | 185 / 216 | 283 / 334 |
+| Poco F6 · 1.000 | 234 / 236 | 465 / 517 | 266 / 268 | 166 / 183 | 284 / 468 |
+| Poco F6 · 5.000 | 233 / 252 | 764 / 867 | 267 / 281 | 166 / 183 | 416 / 482 |
+| Poco F6 · 10.000 | 249 / 282 | 850 / 1.812 | 267 / 280 | 182 / 184 | 816 / 948 |
+| Poco F6 · 25.000 | 266 / 268 | 1.732 / 2.378 | 266 / 283 | 183 / 184 | 1.797 / 2.445 |
+
+Pada 10.000 SKU, Global pada Realme melampaui sasaran awal 300–500 ms.
+Quick berindeks dan Global mengukur waktu layanan harness. Angka ini
+tidak mengukur kecepatan penambahan barcode, jank atau build rilis.
+RSS proses pada sampel 10.000 Realme sekitar 142 MiB. Sampel 25.000 Poco
+sekitar 508 MiB.
 
 
 ## Pemeriksaan dan sisa gate
@@ -69,20 +100,36 @@ tekanan memori, puncak RSS, dan pengukuran native belum termasuk.
   facet, alias kelompok, konflik alias, revisi, dan keranjang yang belum
   ditulis. Loopback TLS memeriksa negosiasi, count facet host, pembatas
   400 g, DTO produk publik, dan penolakan setelah revoke.
-- **PASS** · Build Flutter Web +28 tersedia di direktori pratinjau. Chrome
-  membuka Global dan menambahkan satu SKU pada draft asli.
-- **FAIL** · Skrip Chrome awal berhenti pada kontrol pembayaran.
-  Pemeriksaan ulang menemukan kontrol Kas muncul setelah konteks dimuat.
-  Skrip memakai pemilih Uang pas yang ditampilkan aplikasi.
+- **PASS** · Pratinjau Web +28 menjalankan penjualan sintetis Chrome
+  melalui Global, keranjang asli, Uang pas dan struk dalam 7.180 ms
+  sejak pengisian identitas. Skrip awal berhenti sebelum konteks
+  pembayaran siap. Uji ulang menunggu kontrol pembayaran aktual.
+- **PASS** · Windows memeriksa 27 facet dalam dua halaman, cursor salah
+  scope, serta barcode bernol awal di TLS loopback. Tes widget ID/EN pada
+  320 px dan 2× menjadi hijau setelah panel saran kosong dapat digulir.
+  Windows dan Realme lulus dua scan baru berkode sama, suffix ganda
+  serta penolakan nama mirip sebagai scan persis.
+- **FAIL** · Kasus benchmark kumulatif Poco mencapai timeout 12 menit
+  sebelum sampel 50.000 SKU. Sampel lengkap hingga 25.000 dicatat di atas.
 - **PASS** · Poco F6 lulus satu kasus mesin C3 terisolasi. Hash database
   biasa dan 76 hash SkyBee cocok. APK fixture awal dan 1.657 hash lama
   cocok setelah pengujian. Realme C11 lulus kasus yang sama serta
   mengembalikan APK awal dan 648 hash fixture. Paket biasa dan SkyBee
   tidak terpasang pada Realme selama pemeriksaan.
-- **BLOCKED** · Pengujian C2 lanjutan di DV8910 berhenti pada transport
-  Flutter VM meskipun ADB terotorisasi. Bukti hasil C3 dicatat terpisah.
-- **NOT RUN** · Uji optik Cashcow, router N301 dan Wi-Fi Direct fisik C3,
-  pengukuran akhir C4, pemasangan SkyBee dan promosi Web standar.
+- **PASS** · Router fisik dengan Poco F6 sebagai host dan Realme C11
+  sebagai klien memeriksa Global 400 g, alternatif 800 g, dua hitungan
+  ukuran, DTO publik dan kode persis. Quick 303 ms dan Global 675 ms
+  pada satu sampel. APK fixture dan 1.750/653 hash terlindungi cocok.
+- **PASS** · Cashcow di Poco F6 membaca dua scan EAN-13 yang sama dan
+  satu QR identitas SKU. Keranjang terisolasi mencatat 2 dan 1 unit.
+  Pada putaran awal, scanner mengirim UPC-A tanpa nol awal untuk label
+  EAN-13. Pencocokan persis menolak kode tersebut. Label ulang memakai
+  awalan selain nol.
+- **BLOCKED** · Transport Flutter VM DV8910 berhenti pada C2 walau ADB
+  terotorisasi. Dua putaran LAN di DV8910 mencapai aplikasi fixture
+  tetapi gagal saat koneksi pairing. Bukti router Poco–Realme terpisah.
+- **NOT RUN** · Wi-Fi Direct fisik C3, pengukuran akhir C4, pemasangan
+  SkyBee dan promosi Web standar.
 
 Soak penuh M5.5 tetap dijeda. Laporan ini mengikuti kandidat pengembangan
 dan publikasi akhir membutuhkan gate integrasi yang terpisah.

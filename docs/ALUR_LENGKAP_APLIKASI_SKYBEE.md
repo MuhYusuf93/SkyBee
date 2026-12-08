@@ -9,12 +9,18 @@ aktif yang menyediakan pilihan. Pada pencarian kelompok, **Seluruh
 kelompok** menampilkan alternatif dan **Pencarian awal** membatasi hasil
 menurut kata atau ukuran yang sebelumnya dicari. Hapus chip untuk
 melonggarkan batas di rute tersebut. **Lihat keranjang** kembali ke draf
-Kasir yang sama.
+Kasir yang sama. Pilih kelompok, varian atau ukuran untuk melihat
+jumlah SKU yang cocok. Gunakan pencarian pada picker dan **Muat lainnya**
+untuk meneruskan daftar. Enter memproses kode persis. Kamera native pada
+pencarian Kasir meminta konfirmasi seperti kamera di layar Kasir utama.
 
 Gudang lokal menggunakan pilihan untuk membuka detail. Gudang LAN dengan
 host yang mendukung pencarian mendalam memakai pilihan untuk menyiapkan
 penerimaan. SKU hasil pencarian tetap tunduk pada akses dan pemeriksaan
-revisi di layanan penerimaan.
+revisi di layanan penerimaan. Dalam picker Gudang, Enter dapat memilih
+SKU dengan barcode atau SKU yang persis. Pada Gudang LAN, host harus
+menyatakan dukungan resolusi tersebut. Nama dan alias tetap dapat
+dicari dan dipilih dari hasil.
 
 
 ## Kandidat M5.8.2

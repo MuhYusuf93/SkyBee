@@ -1,5 +1,22 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Verifikasi 9 Desember 2026
+
+Kampanye lengkap pada `7c82072` selesai dengan 1.059 PASS, 6 skip bawaan
+dan 3 FAIL. Dua fixture arsip perlu membuka **Tindakan stok**, termasuk
+setelah revisi produk dimuat. Satu fixture 12 percobaan PIN melakukan
+KDF nyata hingga melewati batas bawaan saat host sibuk. Ketiganya
+lulus terarah pada `9a54335`. Semua asersi dipertahankan.
+
+Putaran `9a54335` yang berikutnya berakhir tanpa peristiwa selesai setelah
+877 PASS, 6 skip dan 4 FAIL. Keempat kegagalan mengandung timeout KDF
+dan akses pada database yang telah ditutup saat cleanup. Dua suite
+Windows sempat berjalan bersamaan. Putaran integrasi paralel dihentikan.
+Dua kegagalan overflow pada kandidat integrasi merupakan regresi UI
+terpisah. Panel saran kosong kini dapat digulir, dan kasus ID/EN 320 px
+dengan skala teks 2× lulus ulang. Putaran integrasi baru memakai dua
+worker dan satu runner. Hasilnya belum dihitung sebagai kelulusan.
+
 ## Uji ulang putaran penuh
 
 Putaran penuh dari 5edaec3 melewati kelompok 18 kegagalan awal yang sudah

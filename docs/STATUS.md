@@ -1,5 +1,28 @@
 # Status proyek
 
+## Lanjutan M5.8 · Verifikasi integrasi · 9 Desember 2026
+
+Kandidat skema 60 menjalankan pencarian katalog Global dan Scoped,
+pagination keyset facet, pilihan SKU persis di Gudang, dan kamera native
+pada Kasir. Pengujian terarah Windows meliputi 27 pilihan facet dalam dua
+halaman, penolakan cursor lintas scope, TLS loopback, dan penjualan
+pertama melalui jalur aplikasi. Regresi Kasir pada 320 px dan teks 2×
+lulus pada ID serta EN. Realme C11 lulus penjualan pertama dan dua scan
+kode yang sama dengan suffix ganda sintetis. APK fixture asal dan 650
+hash cocok setelah pengujian. Router fisik Poco F6–Realme C11 lulus
+pencarian Global/Scoped, facet dan lookup kode. Poco F6 mencatat dua
+unit dari dua scan barcode optik dan satu unit dari QR produk Cashcow.
+
+Chrome dan Edge lulus pembukaan kembali fixture Web +23 pada pratinjau
++29 dalam browser dan origin yang sama. Tab kedua ditolak. Pemisahan
+ruang demo tetap berlaku dan katalog dapat digunakan saat koneksi
+diputus setelah aplikasi dimuat. Tidak ada permintaan CDN pada putaran
+kandidat. APK SkyBee +29 dibangun sebagai pratinjau. Poco F6 masih
+memakai +25 dan build Web standar masih +23. Gate integrasi serta
+pemulihan operasional menentukan promosi. Soak M5.5 tetap dijeda.
+
+[Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md) · [Laporan C3](M583_DEEP_SEARCH.md).
+
 ## Lanjutan M5.8 · Kandidat C2 · 8 Desember 2026
 
 Skema 59 menambah profil kebutuhan, identitas member dan mode pemilik lokal
