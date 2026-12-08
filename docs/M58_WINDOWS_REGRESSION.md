@@ -75,6 +75,16 @@ Pemeriksaan berikutnya mencakup:
   tanpa membuat pembelian stok nol biaya yang akan ditolak layanan.
 
 
+Runner 7c82072 mengakhiri putaran secara normal dengan 1.059 PASS,
+6 skip dan 3 gagal. Dua kasus layout arsip ID/EN gagal menemukan tombol
+di bagian Tindakan stok yang baru dimuat ulang dan tertutup. Fixture kini
+membuka bagian tersebut dan memverifikasi tombol arsip masih terkunci
+saat ada stok. Uji akses pegawai paralel melewati batas 30 detik lalu
+teardown menutup koneksi yang masih bekerja. Batas lokal dua menit
+mempertahankan derivasi PIN dan pemeriksaan jumlah percobaan nyata.
+Ketiga kasus lulus bersama pada uji ulang terarah Windows.
+
+
 ## Skema, paralelisme, dan teardown
 
 Empat pesan duplikasi dapat ditelusuri ke injeksi yang disengaja pada uji

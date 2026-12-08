@@ -612,6 +612,10 @@ void m54ArchiveSuite(DatabaseFactory factory) {
             return detail!.product != null && !detail!.busy;
           });
           final c = t.element(find.byType(ProductDetailScreen));
+          final stockActions = find.text(tr(c, 'm56StockActions'));
+          await reveal(t, stockActions);
+          await t.tap(stockActions);
+          await t.pump(const Duration(milliseconds: 400));
           final archive = find.widgetWithText(OutlinedButton, tr(c, 'archive'));
           await reveal(t, archive);
           expectSync(t.widget<OutlinedButton>(archive).onPressed, isNull);
@@ -630,7 +634,13 @@ void m54ArchiveSuite(DatabaseFactory factory) {
             await detail!.load();
           });
           await t.pump();
+          if (archive.evaluate().isEmpty) {
+            await reveal(t, stockActions);
+            await t.tap(stockActions);
+            await t.pump(const Duration(milliseconds: 400));
+          }
           await reveal(t, archive);
+          expectSync(t.widget<OutlinedButton>(archive).onPressed, isNotNull);
           await t.tap(archive);
           await t.pump();
           await drain(t, () => find.byType(AlertDialog).evaluate().isNotEmpty);
