@@ -117,6 +117,14 @@ void m583DeepSearchSuite(
           ),
           throwsA(isA<AppError>()),
         );
+        final foundSize = await app.search.deepFacet(
+          scoped,
+          CatalogFacet.size,
+          prefix: '400g',
+        );
+        expect(foundSize.options.single.id, 'weight:400000');
+        expect(foundSize.options.single.label, '400 g');
+        expect(foundSize.options.single.detail, 'weight');
         final variants = (await app.search.deepFacet(
           scoped,
           CatalogFacet.variant,

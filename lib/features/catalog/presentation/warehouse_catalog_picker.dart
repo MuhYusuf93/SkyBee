@@ -194,6 +194,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
     final answer = await showDialog<Set<String>>(
       context: context,
       builder: (_) => CatalogFacetPicker(
+        facet: facet,
         heading: _title(facet),
         first: options[facet]!,
         selected: Set.of(chosen[facet] ?? const {}),

@@ -145,6 +145,7 @@ Future<void> main() async {
       if (!workspace.supportsDeepSearch) {
         throw StateError('Missing deep search capability');
       }
+      stage = 'client-global';
       final deepWatch = Stopwatch()..start();
       final global = await workspace.deepCatalog(
         DeepSearchRequest(query: 'public laundry lavender 400g'),
@@ -156,6 +157,7 @@ Future<void> main() async {
           match.containsKey('reference_cost_micros')) {
         throw StateError('Global query or public contract differs');
       }
+      stage = 'client-scoped';
       final scoped = DeepSearchRequest(
         groupId: EntityId(match['group'] as String),
         rankingHint: 'lavender 400g',
@@ -165,6 +167,7 @@ Future<void> main() async {
       if (rows.length != 2 || rows.first['id'] != match['id']) {
         throw StateError('Scoped ranking or alternatives differ');
       }
+      stage = 'client-facet';
       final facet = await workspace.deepCatalog(
         scoped,
         facet: CatalogFacet.size,
@@ -179,6 +182,7 @@ Future<void> main() async {
           )) {
         throw StateError('Scoped facet counts differ');
       }
+      stage = 'client-exact';
       final exact = await workspace.exactProduct('0001338001');
       if (exact?['id'] != rows.last['id'] ||
           await workspace.exactProduct('Lavender 800000') != null) {
