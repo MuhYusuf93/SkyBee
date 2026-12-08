@@ -9,6 +9,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/lan/application/lan_host.dart';
 import 'package:kasir_app/features/lan/application/lan_transport.dart';
