@@ -223,15 +223,14 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           );
           expect(await session.unlock('0001'), true);
         });
+        final settings = find.widgetWithText(ListTile, 'Store settings');
         await open(
           tester,
           const ManagementScreen(),
-          ready: () => find
-              .widgetWithText(OutlinedButton, 'Store settings')
-              .evaluate()
-              .isNotEmpty,
+          ready: () => settings.evaluate().isNotEmpty,
         );
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Store settings'));
+        await tester.ensureVisible(settings);
+        await tester.tap(settings);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
         await tester.scrollUntilVisible(
@@ -385,18 +384,7 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
           scrollable: find.byType(Scrollable).first,
         );
         await tester.enterText(selling, '10000');
-        final initial = find.text('Initial stock');
-        await tester.scrollUntilVisible(
-          initial,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.pumpAndSettle();
         final quantity = input('Initial quantity');
-        if (quantity.evaluate().isEmpty) {
-          await tester.tap(initial);
-          await tester.pumpAndSettle();
-        }
         await tester.scrollUntilVisible(
           quantity,
           200,

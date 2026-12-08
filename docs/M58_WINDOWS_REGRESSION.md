@@ -81,3 +81,17 @@ Putaran terarah pada salinan terisolasi kandidat selesai dengan 14 lulus
 dan 0 gagal. Putaran ini mencakup dua kasus harga grosir pada draft aktif
 yang sebelumnya tertahan, regresi layout lokalisasi, penerimaan C1, dan
 laporan terkait.
+
+Kampanye berikutnya menemukan satu fixture gestur Kasir yang tertahan
+saat memanggil `CartProvider` dari zona real tanpa memompa antrean widget.
+Kasus terpisah lulus setelah antrean dipompa dan locator diselaraskan
+dengan kolom pencarian barcode, chip Grosir, dan tombol Hapus. Asersi
+fokus, kuantitas, mode harga, penghapusan dan sesi tetap diperiksa.
+
+Kampanye luas mencatat 726 lulus, 3 skip bawaan, dan 16 kasus dengan
+status gagal sebelum proses berakhir tanpa peristiwa penyelesaian suite.
+Angka itu merujuk pada kampanye luas, terpisah dari uji ulang 18 kasus
+awal. Perbaikan locator Pengaturan toko dan field jumlah awal, serta
+cleanup gestur Kasir, menghasilkan 4 lulus pada uji ulang terpisah.
+Uji Back dari PIN bersarang ikut lulus setelah cleanup kasus
+sebelumnya diperbaiki.

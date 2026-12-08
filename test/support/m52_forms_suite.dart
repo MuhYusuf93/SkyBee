@@ -29,6 +29,8 @@ import 'package:kasir_app/features/receivables/presentation/receivables_provider
 import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/inventory_provider.dart';
 
+import 'widget_database_fixture.dart';
+
 /// Identical host/native form assertions with disposable namespaced databases.
 void m52FormsSuite(DatabaseFactory factory) {
   late Directory root;
@@ -888,107 +890,117 @@ void m52FormsSuite(DatabaseFactory factory) {
     'cashier focus releases outside; row plus minus wholesale and quantity gestures are single actions',
     (tester) async {
       final (db, app, session) = await setup(tester);
-      late EntityId id;
-      await tester.runAsync(() async {
-        id = await app.inventory.create(
-          ProductInput(
-            name: 'PUBLIC gesture',
-            sellingPrice: Money(10000, 'IDR', 0),
-            wholesalePrice: Money(8000, 'IDR', 0),
-          ),
-          initialQuantity: 10,
-          unitCost: CostAmount.fromMoney(Money(7000, 'IDR', 0)),
+      try {
+        late EntityId id;
+        await tester.runAsync(() async {
+          id = await app.inventory.create(
+            ProductInput(
+              name: 'PUBLIC gesture',
+              sellingPrice: Money(10000, 'IDR', 0),
+              wholesalePrice: Money(8000, 'IDR', 0),
+            ),
+            initialQuantity: 10,
+            unitCost: CostAmount.fromMoney(Money(7000, 'IDR', 0)),
+          );
+        });
+        session.lock();
+        await tester.pumpWidget(shell(app, session, const CashierScreen()));
+        final cart = tester
+            .element(find.byType(CashierScreen))
+            .read<AppServices>();
+        expect(identical(cart, app), true);
+        final provider = tester
+            .element(
+              find
+                  .descendant(
+                    of: find.byType(CashierScreen),
+                    matching: find.byType(Scaffold),
+                  )
+                  .first,
+            )
+            .read<CartProvider>();
+        await drain(tester, () => provider.snapshot != null);
+        await drainWidgetDatabase(tester, () async {
+          expect(await provider.add(id), isTrue);
+        });
+        await tester.pumpAndSettle();
+        final search = find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.focusNode != null &&
+              w.decoration?.labelText ==
+                  tr(
+                    tester.element(find.byType(CashierScreen)),
+                    'nameCodeOrBarcode',
+                  ),
         );
-      });
-      session.lock();
-      await tester.pumpWidget(shell(app, session, const CashierScreen()));
-      final cart = tester
-          .element(find.byType(CashierScreen))
-          .read<AppServices>();
-      expect(identical(cart, app), true);
-      final provider = tester
-          .element(
-            find
-                .descendant(
-                  of: find.byType(CashierScreen),
-                  matching: find.byType(Scaffold),
-                )
-                .first,
-          )
-          .read<CartProvider>();
-      await drain(tester, () => provider.snapshot != null);
-      await tester.runAsync(() => provider.add(id));
-      await tester.pumpAndSettle();
-      final search = find.byWidgetPredicate(
-        (w) =>
-            w is TextField &&
-            w.focusNode != null &&
-            w.decoration?.labelText ==
-                tr(
-                  tester.element(find.byType(CashierScreen)),
-                  'searchProducts',
-                ),
-      );
-      final searchNode = tester.widget<TextField>(search).focusNode!;
-      expect(searchNode.hasFocus, true);
-      await tester.tap(find.text('PUBLIC calendar').first);
-      await tester.pump();
-      expect(searchNode.hasFocus, false);
-      await tester.runAsync(provider.refresh);
-      await tester.pumpAndSettle();
-      expect(
-        searchNode.hasFocus,
-        false,
-        reason: 'A rebuild must not steal deliberate unfocus',
-      );
-      final row = find.byKey(ValueKey('cart-row-${id.value}'));
-      await tester.ensureVisible(row);
-      await tester.tap(
-        find.descendant(of: row, matching: find.text('PUBLIC gesture')),
-      );
-      await drain(tester, () => !provider.busy);
-      expect(provider.snapshot!.lines.single.quantity, 2);
-      await tester.tap(
-        find.descendant(of: row, matching: find.byIcon(Icons.add)),
-      );
-      await drain(tester, () => !provider.busy);
-      expect(provider.snapshot!.lines.single.quantity, 3);
-      await tester.tap(
-        find.descendant(of: row, matching: find.byIcon(Icons.remove)),
-      );
-      await drain(tester, () => !provider.busy);
-      expect(provider.snapshot!.lines.single.quantity, 2);
-      searchNode.requestFocus();
-      await tester.pump();
-      await tester.tap(
-        find.descendant(of: row, matching: find.byType(CheckboxListTile)),
-      );
-      await drain(tester, () => !provider.busy);
-      expect(provider.snapshot!.lines.single.quantity, 2);
-      expect(
-        provider.snapshot!.lines.single.pricingMode,
-        PricingMode.wholesale,
-      );
-      expect(searchNode.hasFocus, false);
-      await tester.tap(
-        find.descendant(
-          of: row,
-          matching: find.widgetWithText(TextButton, '2'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(provider.snapshot!.lines.single.quantity, 2);
-      await tester.tap(find.text('Cancel').last);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(of: row, matching: find.byIcon(Icons.delete_outline)),
-      );
-      await drain(tester, () => !provider.busy);
-      expect(provider.snapshot!.lines, isEmpty);
-      expect(app.management.isUnlocked, false);
-      await tester.pumpWidget(const SizedBox());
-      session.dispose();
-      await tester.runAsync(db.close);
+        final searchNode = tester.widget<TextField>(search).focusNode!;
+        expect(searchNode.hasFocus, true);
+        await tester.tap(find.text('Shopping list'));
+        await tester.pump();
+        expect(searchNode.hasFocus, false);
+        await drainWidgetDatabase(tester, () async {
+          expect(await provider.refresh(), isTrue);
+        });
+        await tester.pumpAndSettle();
+        expect(
+          searchNode.hasFocus,
+          false,
+          reason: 'A rebuild must not steal deliberate unfocus',
+        );
+        final row = find.byKey(ValueKey('cart-row-${id.value}'));
+        await tester.ensureVisible(row);
+        await tester.tap(
+          find.descendant(of: row, matching: find.text('PUBLIC gesture')),
+        );
+        await drain(tester, () => !provider.busy);
+        expect(provider.snapshot!.lines.single.quantity, 2);
+        await tester.tap(
+          find.descendant(of: row, matching: find.byIcon(Icons.add)),
+        );
+        await drain(tester, () => !provider.busy);
+        expect(provider.snapshot!.lines.single.quantity, 3);
+        await tester.tap(
+          find.descendant(of: row, matching: find.byIcon(Icons.remove)),
+        );
+        await drain(tester, () => !provider.busy);
+        expect(provider.snapshot!.lines.single.quantity, 2);
+        searchNode.requestFocus();
+        await tester.pump();
+        await tester.tap(
+          find.descendant(of: row, matching: find.byType(FilterChip)),
+        );
+        await drain(tester, () => !provider.busy);
+        expect(provider.snapshot!.lines.single.quantity, 2);
+        expect(
+          provider.snapshot!.lines.single.pricingMode,
+          PricingMode.wholesale,
+        );
+        expect(searchNode.hasFocus, false);
+        await tester.tap(
+          find.descendant(
+            of: row,
+            matching: find.widgetWithText(TextButton, '2'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(provider.snapshot!.lines.single.quantity, 2);
+        await tester.tap(find.text('Cancel').last);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: row,
+            matching: find.widgetWithText(TextButton, 'Delete'),
+          ),
+        );
+        await drain(tester, () => !provider.busy);
+        expect(provider.snapshot!.lines, isEmpty);
+        expect(app.management.isUnlocked, false);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        session.dispose();
+        await drainWidgetDatabase(tester, db.close);
+      }
     },
   );
   testWidgets(
