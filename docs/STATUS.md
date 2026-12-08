@@ -1,5 +1,22 @@
 # Status proyek
 
+## Lanjutan M5.8 · Checkpoint aman · 9 Desember 2026
+
+Poco F6 lulus pemindaian optik Cashcow. Dua scan EAN-13 menambah dua unit
+`barang uji coba cashcow`. Satu scan QR menambah satu unit `barang uji kode QR`.
+APK fixture, 1.673 sidik jari fixture, 76 sidik jari SkyBee, dan database
+biasa cocok sesudah uji. DV8910 lulus pemeriksaan SQLCipher mandiri. Realme
+C11 lulus migrasi, konkurensi, dan benchmark 10.000 SKU. Chrome desktop
+membuka kembali toko standar sintetis +23 pada kandidat +29 dengan PIN lama,
+SKU, dan struk yang sama.
+
+Pekerjaan dijeda pada checkpoint kandidat. Suite Windows yang sudah aktif
+memakai basis `23ee45a`. Versi Poco F6 tetap +25 dan Web standar tetap +23.
+Penyelesaian suite, kinerja Global, pemulihan operasional, dan promosi
+tercatat pada [handoff integrasi](M58_INTEGRATED_ACCEPTANCE.md#lanjutkan-dari-checkpoint).
+Cabang `codex/m58-c4-verification` menyimpan perbaikan fixture dan bukti
+teknis terakhir di `8e9f7c2`. Soak penuh M5.5 tetap dijeda.
+
 ## Lanjutan M5.8 · Verifikasi integrasi · 9 Desember 2026
 
 Kandidat skema 60 menjalankan pencarian katalog Global dan Scoped,

@@ -28,6 +28,20 @@ Build lokal diperbarui ke **M5.8 (0.5.8+23)** pada 6 Desember 2026. Build ini
 menyertakan pencarian adaptif di Kasir dan Gudang lokal. Gunakan alamat dan
 profil browser yang sama untuk membuka kembali data uji yang tersimpan.
 
+## Checkpoint pratinjau +29
+
+Pratinjau 0.5.8+29 membuka ruang standar sintetis +23 pada origin dan
+profil Chrome yang sama. PIN lama, SKU, dan struk tersimpan tetap bisa
+dibuka. Demo tetap terpisah. Chrome dan Edge desktop serta Chrome Android
+di Poco F6 dan Realme C11 lulus putaran migrasi demo. Arsip sintetis
+menolak frasa sandi salah dan memulihkan data saat frasa benar.
+
+ZIP `skybee-kasir-web-0.5.8+29-integrated-preview.zip` tersedia di
+`build/m58-followup` pada worktree `m58-c2-device`. SHA-256
+`e7cc0ef6ce8f67a00b7ce7ddc1a8280e1ea7dd761c05e260b70b42606dd96d3a`.
+Build `build/web` standar masih +23. Tahapan promosi dan bukti uji ada
+pada [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Jalankan secara lokal
 
 Dari akar repositori dengan Flutter 3.44.7/Dart 3.12.2:

@@ -183,3 +183,12 @@ teks 2×. Kasus ID dan EN lulus. Uji impor menyiapkan header yang sesuai
 sebelum fault injection. Uji opname membawa kontrol hasil scroll
 kembali ke viewport. Uji nominal cepat menunggu editor aktif sebelum
 mengirim input melalui keyboard. Hasil ini terpisah dari suite penuh.
+
+Pada checkpoint kandidat `23ee45a`, putaran penuh masih berjalan. Dua
+kegagalan onboarding memakai allowlist V58. Allowlist V60 tetap eksak,
+termasuk `adaptive_setup`, dan uji memeriksa nilai tersimpan serta resume.
+Fixture dokumen Kasir menunggu indikator kesiapan kebijakannya sendiri.
+Dua fixture Gudang kini memompa clock widget selama operasi database.
+Uji terarah menghasilkan 2 PASS untuk onboarding, 2 PASS ID/EN untuk
+Kasir, dan 8 PASS untuk suite widget Gudang. Perbaikan disimpan di
+`411fff0` pada `codex/m58-c4-verification`. Asersi perilaku tetap berlaku.

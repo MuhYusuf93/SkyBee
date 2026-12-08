@@ -151,3 +151,11 @@ dan Global masih melampaui target pada katalog besar.
 
 Soak penuh M5.5 tetap dijeda. Laporan ini mengikuti kandidat pengembangan
 dan publikasi akhir membutuhkan gate integrasi yang terpisah.
+
+Pada pengulangan terpisah 10.000 SKU, Realme C11 mencatat p95 300 ms
+untuk Quick berindeks, 3.531 ms untuk Global, 267 ms untuk Scoped, 200 ms
+untuk facet ukuran, dan 2.249 ms untuk facet kelompok Global. Pengujian
+selesai dan 662 sidik jari fixture serta APK awal cocok. Pada satu sampel
+konkurensi SQLCipher terpisah, Scoped, facet, penerimaan, dan checkout
+selesai pada 267, 450, 949 dan 2.048 ms. Asersi ID SKU, HPP, nilai dan
+jumlah stok, serta FK lulus. Latensi Global tetap perlu ditangani.

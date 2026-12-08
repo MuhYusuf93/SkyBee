@@ -106,6 +106,88 @@ atau fixture.
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.
 
+## Checkpoint aman · 9 Desember 2026
+
+### PASS
+
+- Poco F6 · EAN-13 `2100000005833` menambah `barang uji coba cashcow`
+  dua kali melalui dua scan. QR produk menambah `barang uji kode QR`
+  satu kali. Jumlah tetap 2 dan 1 setelah empat detik. APK lama,
+  1.673 sidik jari fixture, 76 sidik jari SkyBee, dan DB biasa cocok.
+- DV8910 · Fixture mandiri yang dibangun melalui `tools/test_android.ps1`
+  membuka SQLCipher V60, menyelesaikan penyiapan Sederhana tanpa PIN,
+  memeriksa identitas member dan facet, serta mencatat checkout kredit
+  beserta HPP. APK lama serta 1.500 sidik jari cocok.
+- Realme C11 · SQLCipher menjaga FK, ID SKU, HPP, jumlah dan nilai stok
+  ketika Scoped, facet, penerimaan, dan checkout mulai bersamaan. Waktu
+  selesai dari satu sampel masing-masing 267, 450, 949 dan 2.048 ms.
+  APK lama serta 661 sidik jari cocok setelah uji.
+- Realme C11 · Benchmark terpisah 10.000 SKU lulus. P95 Quick berindeks
+  300 ms, Global 3.531 ms, Scoped 267 ms, facet ukuran 200 ms dan facet
+  kelompok Global 2.249 ms. APK lama serta 662 sidik jari cocok.
+- Chrome desktop · Ruang standar sintetis +23 dibuka kembali di +29
+  dengan profil dan origin yang sama. PIN lama tetap membuka Pengelolaan.
+  SKU, nomor struk, dan nilai Rp4.200 tetap sama. Demo tetap terpisah.
+- `411fff0` · Dua kasus allowlist onboarding, dua kasus dokumen Kasir
+  ID/EN, dan delapan kasus widget terkait lulus pada pengujian terarah.
+
+### FAIL
+
+- Snapshot putaran Windows `23ee45a` mencatat 792 PASS, 3 skip bawaan,
+  dan 5 FAIL. Putaran masih berjalan saat snapshot. Dua kasus memakai
+  allowlist onboarding V58, satu dokumen Kasir memeriksa UI terlalu dini,
+  dan dua fixture Gudang menunggu IO di dalam clock widget. PASS uji
+  ulang di `411fff0` dicatat terpisah dari kegagalan putaran penuh.
+- P95 Global 5.007 ms pada Poco F6 (50.000 SKU) dan 3.531 ms pada Realme
+  C11 (10.000 SKU) melampaui sasaran awal hasil pencarian 300–500 ms.
+
+### BLOCKED
+
+- Suite native lengkap DV8910 masih terhambat transport Flutter VM.
+  Dua percobaan DV8910 sebagai klien router berhenti pada pairing socket.
+  Uji SQLCipher mandiri dan uji router dengan Realme memberi bukti
+  terpisah pada ruang lingkup yang dicatat.
+- Realisasi pemasangan SkyBee +29 tertahan oleh gate integrasi dan bukti
+  cadangan +25 yang masih dapat dipulihkan. SkyBee di Poco F6 tetap +25.
+  Promosi Web standar juga dijeda di +23 pada checkpoint ini.
+
+### NOT RUN
+
+- Startup dan migrasi pada SkyBee pengguna, promosi Flutter Web standar,
+  Google Drive nyata, Wi-Fi Direct C3 dengan router mati, distribusi
+  antrean checkout atau penerimaan, puncak RAM, dan jank.
+
+## Lanjutkan dari checkpoint
+
+1. Baca peristiwa terminal `done` pada
+   `build/m58-followup/windows-integrated-c4-rerun.jsonl` di worktree
+   `m58-c2`. Hitung `testDone` nonhidden dan pisahkan skip. Uji ulang
+   kegagalan tambahan secara mandiri. Tunggu putaran ini selesai sebelum
+   memulai suite penuh akhir.
+2. Gabungkan `codex/m58-c4-verification` (`8e9f7c2`) ke `codex/m58-c3`.
+   Cabang verifikasi mencakup rollback V60 (`377e318`), uji konkurensi
+   (`2d38551`), perbaikan fixture Windows (`411fff0`), dan SQLCipher
+   mandiri DV8910. Gunakan bukti yang sudah tersimpan di
+   `build/m58-followup` pada worktree `m58-c2-device`:
+   `windows-onboarding-allowlist-corrected.log`,
+   `windows-receipt-policy-ready.log`, `windows-m53-feature-drain.log`,
+   `dv-c4-smoke.log`, `realme-c4-concurrent.log`,
+   `cashcow-poco-dual-physical.log`, dan
+   `web-standard-synthetic-upgrade-stored-sale.log`. Bukti benchmark
+   `realme-c4-10k-repeat.log` dan `poco-c4-bench-50k.log` ada di `m58-c2`.
+3. Bandingkan latensi Global dengan baseline sebanding, diagnosis dan
+   ukur ulang setelah koreksi. Selesaikan gate regresi dan penerimaan
+   yang masih terbuka. Gunakan kembali bukti optik dan Wi-Fi Direct
+   selama jalur aplikasi terkait masih sama. Soak penuh M5.5 tetap dijeda.
+4. Siapkan cadangan terkini SkyBee +25 yang sah dan dapat dipulihkan
+   sebelum pemasangan. Bukti pemulihan fixture dan cadangan lama belum
+   membuktikan pemulihan toko aktif. APK +29 hanya pratinjau. Untuk Web,
+   47 berkas statis +29 telah diverifikasi dan disiapkan di checkout utama
+   pada `build/m58-followup/web-standard-v29-staged`. `build/web` masih
+   +23. Setelah gate terkait lulus, sajikan pada origin sebelumnya
+   `http://127.0.0.1:8765/`, verifikasi HTTP, dan pertahankan state browser.
+   Jangan promosikan ke `main` sebelum penerimaan dan pemulihan siap.
+
 ## Artefak pratinjau
 
 Artefak lokal disimpan di `build/m58-followup` pada worktree pengujian.

@@ -10,6 +10,12 @@
 | C3 | Pencarian hibrida, facet, scanner dan integrasi LAN | Query, alias, pagination 27 facet, scanner sintetis dan TLS loopback lulus. Gate perangkat dan performa masih terbuka. [Laporan C3](M583_DEEP_SEARCH.md). |
 | C4 | Regresi terintegrasi, benchmark dan rollout | Pratinjau +29 terverifikasi pada Chrome/Edge serta tersedia sebagai APK SkyBee. Suite penuh, recovery dan rollout menunggu gate. [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
 
+Pemeriksaan terbaru mencakup optik barcode dan QR Poco F6, SQLCipher
+mandiri DV8910, konkurensi SQLCipher Realme C11, serta pembukaan kembali
+ruang standar sintetis Web +23 di +29. Suite Windows akhir, latensi Global,
+pemulihan operasional, dan promosi masih terbuka.
+[Laporan checkpoint](M58_INTEGRATED_ACCEPTANCE.md#checkpoint-aman--9-desember-2026).
+
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan
 setelah tersedia kembali. [Catatan perangkat](STATUS.md#m58--pencarian-barang-adaptif--6-desember-2026).
 
