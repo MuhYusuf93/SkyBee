@@ -31,7 +31,8 @@ Daftar barang dalam grup menerima filter dari daftar induk.
   setelah grup berganti nama. Android, lima kasus SQLCipher masing-masing
   di Poco F6, Realme C11, dan DV8910, termasuk arsip dan pemulihan grup.
   Chrome, peningkatan fixture +23, pembuatan empat kandidat dengan satu
-  SKU terpilih, pratinjau harga, serta arsip dan pemulihan grup.
+  SKU terpilih, pratinjau harga, arsip dan pemulihan grup, serta pencarian
+  yang membatasi grup dan daftar SKU pada kandidat +26.
 - **FAIL** · Kampanye regresi luas memiliki kasus yang belum terselesaikan.
   Klasifikasi dan perbaikan infrastruktur ada pada
   [laporan regresi Windows](M58_WINDOWS_REGRESSION.md).
@@ -52,6 +53,17 @@ Artefak lokal dari putaran pratinjau awal lanjutan C1:
 | --- | --- |
 | APK debug ARM64, kode build 26 | `build/m58-followup/skybee-c1-resumed-v58-preview.apk` · `aac5e1d08537ffdaa0095f48ae465f3aae07329f570c13efa89ef30a6c6588586` |
 | Web | `build/m58-followup/skybee-web-c1-resumed-v58-preview.zip` · `83851b1f3fe07b4c9e89aa6cf3deca3046d2b6cf9cdccf5eea183adec1e2920d` |
+
+Artefak Web +26 yang memuat filter Per Kelompok:
+`build/m58-followup/skybee-web-c1-filtered-v58-preview.zip`.
+SHA-256 `23ebba4956a49a774da8639b08f56935f361df102876dfb08bb743df97cef4f3`.
+Chrome memeriksa kembali fixture pada origin loopback yang sama. Origin
+lokal standar terverifikasi masih +23.
+
+APK pratinjau +26 dengan filter Per Kelompok tersedia di
+`build/m58-followup/skybee-c1-filtered-v58-preview.apk`.
+SHA-256 `a5bf6535df8ecbd9f00d1cf4230b1f1b1bc7a053c8dcd3585dfdcabaf57572ac`.
+Nama paket, sertifikat debug, dan alignment 16 KiB terverifikasi.
 
 APK pratinjau lulus verifikasi paket, tanda tangan, dan alignment 16 KiB.
 Upgrade in-place `.skybee` dan promosi Web ke origin standar belum dijalankan.
@@ -122,6 +134,7 @@ paket `com.example.kasir_app.skybee`, build 26, tanda tangan, dan alignment
 `e6dcfa1ee81fb87baa568b579e06263b3f321c5e06d11e8a32fd428eec201c8a`.
 Kandidat ini hanya dibangun lokal. Entrypoint SkyBee memang dibatasi ke debug.
 
-Gate C1 masih memerlukan hasil kampanye regresi penuh serta putaran
-pemulihan arsip portable mode peran terpisah. C2, C3, dan penerimaan
-akhir menunggu gate yang relevan.
+Pemulihan arsip portable mode peran terpisah lulus pada fixture Poco F6.
+APK fixture asal, 1.638 berkas fixture, 76 berkas SkyBee, dan sidik jari
+database operasional cocok sesudah pengujian. Regresi suite penuh dan
+penerimaan C4 masih terbuka. C2 dilanjutkan pada worktree terpisah.

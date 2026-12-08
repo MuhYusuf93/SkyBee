@@ -72,6 +72,7 @@ final class RetentionHostFixture {
     int age, {
     bool verified = true,
     bool safety = false,
+    bool framed = false,
   }) async {
     final id = const Uuid().v4(),
         dir = await Directory(
@@ -95,7 +96,8 @@ final class RetentionHostFixture {
       },
     });
     final file = archive(manifest);
-    await file.writeAsString('SYNTHETIC OPAQUE $id', flush: true);
+    final header = framed ? 'SKYBEE-KASIR/1/A\n' : '';
+    await file.writeAsString('${header}SYNTHETIC OPAQUE $id', flush: true);
     final sha = await DurablePromotion.digest(file);
     await File(p.join(dir.path, 'completed.json')).writeAsString(
       jsonEncode({'manifest': manifest.values, 'sha256': sha}),

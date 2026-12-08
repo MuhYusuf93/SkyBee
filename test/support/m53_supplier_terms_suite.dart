@@ -223,7 +223,11 @@ void m53SupplierTermsSuite(DatabaseFactory factory) {
         }
       });
       await old.close();
-      old = DatabaseCoordinator(factory: factory, databasePath: oldPath);
+      old = DatabaseCoordinator(
+        factory: factory,
+        databasePath: oldPath,
+        schemaVersion: 30,
+      );
       try {
         await old.read((sql) async {
           for (final name in before.keys) {

@@ -1,5 +1,22 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Uji ulang putaran penuh
+
+Putaran penuh dari 5edaec3 melewati kelompok 18 kegagalan awal yang sudah
+diperbaiki dan mengungkap dua jenis kegagalan tambahan. Kasus portable
+separated melewati batas bawaan 30 detik pada Windows ketika suite dan
+toolchain berjalan bersamaan. Empat kasus widget PIN (buat dan ganti,
+ID/EN) mencari label dekorasi field yang telah diganti PinBoxes. Locator
+sekarang memilih komponen berdasarkan label aksesibilitas dan memakai
+viewport vertikal formulir. Batas dua menit hanya berlaku pada fixture
+portable yang melakukan derivasi kredensial dan rekonsiliasi nyata.
+
+Uji terarah pada worktree C2 menunjukkan sembilan PASS, termasuk empat
+kasus PIN, dua mode portable, dan tiga skenario profil. Pemeriksaan input
+barcode penuh, ketiadaan penulisan pada Enter, dan fakta arsip tetap sama.
+Hasil penuh akhir mengikuti log runner pada putaran berikutnya.
+
+
 Kampanye awal berhenti pada 235 lulus, 2 dilewati, dan 18 gagal.
 Audit lanjutan mengambil source bersih `8ceee81` dari arsip Git ke
 direktori build tersendiri dan menjalankan ulang suite bermasalah.
@@ -81,3 +98,27 @@ Putaran terarah pada salinan terisolasi kandidat selesai dengan 14 lulus
 dan 0 gagal. Putaran ini mencakup dua kasus harga grosir pada draft aktif
 yang sebelumnya tertahan, regresi layout lokalisasi, penerimaan C1, dan
 laporan terkait.
+
+Kampanye berikutnya menemukan satu fixture gestur Kasir yang tertahan
+saat memanggil `CartProvider` dari zona real tanpa memompa antrean widget.
+Kasus terpisah lulus setelah antrean dipompa dan locator diselaraskan
+dengan kolom pencarian barcode, chip Grosir, dan tombol Hapus. Asersi
+fokus, kuantitas, mode harga, penghapusan dan sesi tetap diperiksa.
+
+Kampanye luas mencatat 726 lulus, 3 skip bawaan, dan 16 kasus dengan
+status gagal sebelum proses berakhir tanpa peristiwa penyelesaian suite.
+Angka itu merujuk pada kampanye luas, terpisah dari uji ulang 18 kasus
+awal. Perbaikan locator Pengaturan toko dan field jumlah awal, serta
+cleanup gestur Kasir, menghasilkan 4 lulus pada uji ulang terpisah.
+Uji Back dari PIN bersarang ikut lulus setelah cleanup kasus
+sebelumnya diperbaiki.
+
+Seluruh 16 kasus gagal dari kampanye luas berikutnya lulus pada
+pengujian terarah. Empat fixture migrasi kini menguji transisi
+29→30, 30→31, 33→34, dan 45→46 sesuai kontrak aslinya. Empat
+fixture widget Kasir dan Gudang menguji tampilan dan navigasi saat ini.
+Dropdown format label diperbaiki karena overflow pada 320 px dan skala
+teks 2×. Kasus ID dan EN lulus. Uji impor menyiapkan header yang sesuai
+sebelum fault injection. Uji opname membawa kontrol hasil scroll
+kembali ke viewport. Uji nominal cepat menunggu editor aktif sebelum
+mengirim input melalui keyboard. Hasil ini terpisah dari suite penuh.

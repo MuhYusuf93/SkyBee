@@ -997,10 +997,7 @@ void m53SupplierFinanceSuite(DatabaseFactory factory) {
         await legacy.close();
         legacy = await factory.openDatabase(
           location,
-          options: OpenDatabaseOptions(
-            version: Schema.version,
-            onUpgrade: Schema.migrate,
-          ),
+          options: OpenDatabaseOptions(version: 31, onUpgrade: Schema.migrate),
         );
         for (final entry in before.entries) {
           expect(

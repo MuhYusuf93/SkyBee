@@ -30,7 +30,8 @@ void main() {
   test(
     'inspection holds backup-work through unpack and failure releases its candidate without reentry',
     () async {
-      final manifest = await f.add(0), archive = f.archive(manifest);
+      final manifest = await f.add(0, framed: true),
+          archive = f.archive(manifest);
       final entered = Completer<void>(), release = Completer<void>();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(KasirPlatform.channel, (call) async {

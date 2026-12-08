@@ -358,6 +358,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
               DropdownButtonFormField<ProductLabelFormat>(
                 key: ValueKey('label-format-${selected?.id}'),
                 initialValue: codeFormat,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: tr(context, 'm54LabelCodeFormat'),
                 ),

@@ -34,6 +34,11 @@ terpisah. SQLCipher terisolasi menjalankan lima kasus pada Poco F6,
 Realme C11 dan DV8910. APK fixture dan berkas lama cocok setelah uji.
 [Laporan regresi](M58_WINDOWS_REGRESSION.md) · [Laporan C1](M581_VARIANTS.md).
 
+Kampanye Windows lanjutan mencatat 726 lulus, 3 skip bawaan, dan 16
+gagal sebelum runner berhenti. Uji ulang 16 kasus lulus. Penerimaan
+penuh masih membutuhkan hasil satu putaran suite lengkap. Artefak
+pratinjau Android dan Web +26 telah diverifikasi secara terpisah.
+
 ## Lanjutan M5.8 · Kandidat C1 · 8 Desember 2026
 
 Skema kandidat 58 menambah kelompok, pilihan varian, dan kait SKU opsional.

@@ -533,12 +533,24 @@ void m53StocktakeWidgetsSuite(DatabaseFactory factory) {
               0,
             );
           });
-          await t.binding.handlePopRoute();
-          await t.pump();
+          await tap(
+            t,
+            find.descendant(
+              of: find.byType(StocktakeLineScreen),
+              matching: find.byType(BackButton),
+            ),
+          );
           await wait(
             t,
             () =>
                 find.byType(StocktakeLineScreen).evaluate().isEmpty &&
+                find.byType(StocktakeScreen).evaluate().isNotEmpty,
+          );
+          await reveal(t, scan);
+          await wait(
+            t,
+            () =>
+                scan.evaluate().isNotEmpty &&
                 t.widget<FilledButton>(scan).onPressed != null,
           );
           await tap(t, find.byKey(const ValueKey('stocktake-undo')));
@@ -578,13 +590,18 @@ void m53StocktakeWidgetsSuite(DatabaseFactory factory) {
             expectSync(refreshed.lines.single.baselineEpoch, 1);
             expectSync(refreshed.lines.single.counted, isNull);
           });
-          await t.binding.handlePopRoute();
-          await t.pump();
+          await tap(
+            t,
+            find.descendant(
+              of: find.byType(StocktakeLineScreen),
+              matching: find.byType(BackButton),
+            ),
+          );
           await wait(
             t,
             () =>
                 find.byType(StocktakeLineScreen).evaluate().isEmpty &&
-                t.widget<FilledButton>(scan).onPressed != null,
+                find.byType(StocktakeScreen).evaluate().isNotEmpty,
           );
           // A fresh actual count, followed by one atomic final review.
           await reveal(t, code);
