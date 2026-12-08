@@ -1,3 +1,4 @@
+import 'widget_database_fixture.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ void m54ArchiveSuite(DatabaseFactory factory) {
   late DateTime now;
   late EntityId product, other, category, supplier, shelf;
   var serial = 0;
+  var fixtureDisposed = false;
   String path() =>
       '${dir.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_${serial++}.db';
   AppServices services() => AppServices(
@@ -57,6 +59,7 @@ void m54ArchiveSuite(DatabaseFactory factory) {
     }
   });
   setUp(() async {
+    fixtureDisposed = false;
     now = DateTime.utc(2026, 11, 10);
     db = DatabaseCoordinator(factory: factory, databasePath: path());
     await db.transaction((sql) async {
@@ -97,10 +100,14 @@ void m54ArchiveSuite(DatabaseFactory factory) {
       unitCost: CostAmount.fromMoney(Money(1000, 'IDR', 0)),
     );
   });
-  tearDown(() async {
+  Future<void> disposeFixture() async {
+    if (fixtureDisposed) return;
     await db.close();
     await factory.deleteDatabase(db.databasePath);
-  });
+    fixtureDisposed = true;
+  }
+
+  tearDown(disposeFixture);
   tearDownAll(() async => dir.delete());
 
   Future<void> scopes(bool archived) async {
@@ -460,14 +467,17 @@ void m54ArchiveSuite(DatabaseFactory factory) {
         for (final entry in [
           ('categories', 'PUBLIC CATEGORY'),
           ('suppliers', 'PUBLIC SUPPLIER'),
-          ('m52Shelves', 'PUBLIC SHELF'),
+          ('m56ShelfTab', 'PUBLIC SHELF'),
         ]) {
           final outer = t
               .state<NestedScrollViewState>(find.byType(NestedScrollView))
               .outerController;
           outer.jumpTo(outer.position.minScrollExtent);
           await t.pump();
-          final tab = find.widgetWithText(ChoiceChip, tr(context, entry.$1));
+          final tab = find.widgetWithText(
+            OutlinedButton,
+            tr(context, entry.$1),
+          );
           await t.ensureVisible(tab);
           await t.pump();
           await t.tap(tab);
@@ -505,7 +515,10 @@ void m54ArchiveSuite(DatabaseFactory factory) {
             .outerController;
         outer.jumpTo(outer.position.minScrollExtent);
         await t.pump();
-        final promo = find.widgetWithText(ChoiceChip, tr(context, 'm52Promo'));
+        final promo = find.widgetWithText(
+          OutlinedButton,
+          tr(context, 'm56PromoTab'),
+        );
         await t.ensureVisible(promo);
         await t.pump();
         await t.tap(promo);
@@ -546,7 +559,7 @@ void m54ArchiveSuite(DatabaseFactory factory) {
         expect(t.takeException(), isNull);
       } finally {
         await t.pumpWidget(const SizedBox());
-        await t.runAsync(db.close);
+        await drainWidgetDatabase(t, disposeFixture);
       }
     },
   );
@@ -647,7 +660,7 @@ void m54ArchiveSuite(DatabaseFactory factory) {
           expectSync(t.takeException(), isNull);
         } finally {
           await t.pumpWidget(const SizedBox());
-          await t.runAsync(db.close);
+          await drainWidgetDatabase(t, disposeFixture);
         }
       },
     );

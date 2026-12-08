@@ -159,14 +159,17 @@ void wholesalePackagingSuite(
     },
   );
   test(
-    'toggle scan/quantity reopen undo preserve mode and payment intent, snapshot retry',
+    'toggle scan/quantity clear changed cash, preserve member intent and retry snapshot',
     () async {
       final id = await inventory.create(input(), initialPurchase: purchase());
       var draft = await basket(id);
       draft = await cart.pricing(draft.id, id, PricingMode.wholesale);
       draft = await cart.add(draft.id, id);
       draft = await cart.quantity(draft.id, id, 3);
-      const customer = CustomerChoice(name: 'Synthetic customer');
+      const customer = CustomerChoice(
+        name: 'Synthetic customer',
+        phone: '+628155555002',
+      );
       final pay = CheckoutInput(
         mode: PaymentMode.partial,
         paid: Money(5000, 'IDR', 0),
@@ -184,6 +187,10 @@ void wholesalePackagingSuite(
       draft = await cart.pricing(draft.id, id, PricingMode.retail);
       expect(draft.total.amountMinor, 36000);
       draft = await cart.pricing(draft.id, id, PricingMode.wholesale);
+      expect(draft.input.paid, isNull);
+      expect(draft.input.customer.name, customer.name);
+      await cart.saveInput(draft.id, draft.revision, pay);
+      draft = await cart.open();
       expect(draft.input.paid!.amountMinor, 5000);
       final receipt = await checkout.submit(draft.id, draft.revision, pay);
       expect(receipt.total.amountMinor, 30000);
@@ -291,7 +298,7 @@ void wholesalePackagingSuite(
       );
       await inventory.edit(
         id,
-        input(wholesale: 12000),
+        input(wholesale: 11500),
         (await inventory.detail(id)).revision,
       );
       await expectLater(inventory.undo(stale!), throwsA(isA<AppError>()));

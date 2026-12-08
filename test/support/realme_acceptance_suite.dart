@@ -83,7 +83,10 @@ void realmeAcceptanceSuite(
       final payment = CheckoutInput(
         mode: PaymentMode.partial,
         paid: Money(10000, 'IDR', 0),
-        customer: const CustomerChoice(name: 'Synthetic customer'),
+        customer: const CustomerChoice(
+          name: 'Synthetic customer',
+          phone: '+628155555001',
+        ),
       );
       final sale = await services.checkout.submit(
         draft.id,

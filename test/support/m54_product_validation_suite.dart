@@ -157,7 +157,11 @@ void m54ProductValidationSuite(DatabaseFactory factory) {
         );
         final before = await db.read(SkybeeUpgradeAudit.capture);
         await db.close();
-        db = DatabaseCoordinator(factory: factory, databasePath: path);
+        db = DatabaseCoordinator(
+          factory: factory,
+          databasePath: path,
+          schemaVersion: 38,
+        );
         final proof = await db.read(
           (sql) => SkybeeUpgradeAudit.verify(sql, before),
         );

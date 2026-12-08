@@ -64,10 +64,20 @@ preferensi instalasi yang sedang aktif tidak dapat dibuktikan.
   portabel dari Drive tiruan. Jejak HTTP hanya GET. Kode salah dan batal
   mempertahankan hash database awal, konfirmasi memulihkan identitas lama,
   dan Pengelolaan tetap terkunci sampai PIN pulihan dimasukkan.
-- **BLOCKED** · DV8910 tidak terotorisasi ADB pada pemeriksaan lanjutan.
-  Bukti C1 sebelumnya tetap tercatat.
+- **PASS** · Chrome +27 membuat arsip terenkripsi pada ruang uji, menolak
+  frasa yang salah, membuka toko dari halaman identitas dengan frasa benar,
+  dan menemukan SKU sintetis Roti dengan harga lama. Instalasi dan data
+  browser standar tidak ikut dibuka. Pengukuran Playwright dari pengisian
+  nama sampai judul Kasir terlihat mencatat 3.490 ms dengan satu kunjungan
+  simulasi. Angka ini hanya pengukuran harness.
+- **BLOCKED** · ADB DV8910 kembali terotorisasi. Tiga percobaan memuat
+  paket fixture terisolasi tanpa menjalankan kasus. Dua koneksi WebSocket
+  VM tertutup sebelum header lengkap. Tanpa DDS, koneksi mencapai timeout.
+  Setiap percobaan mengembalikan APK awal dan memverifikasi 1.496 hash
+  berkas fixture. Bukti C1 sebelumnya tetap berlaku.
 - **NOT RUN** · Penerimaan C2 terintegrasi, restore dari Drive sebelum
-  penyiapan dengan akun Drive nyata, C3, benchmark C4,
+  penyiapan dengan akun Drive nyata, timing transaksi pertama pada Android,
+  C3, benchmark C4,
   instalasi SkyBee, dan promosi Web standar.
 
 C2 masih memerlukan audit seluruh pintasan fitur, kelengkapan alur

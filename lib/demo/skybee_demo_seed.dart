@@ -100,7 +100,11 @@ final class SkybeeDemoSeed {
       final group = i % 10;
       final serial = (i + 1).toString().padLeft(3, '0');
       final price = group == 9 && i < 50 ? 0 : 1500 + i * 750;
-      final quantity = group == 0
+      final shelfName = 'Rak ${1 + i ~/ 10}-${String.fromCharCode(65 + group)}';
+      final shelfId = database.schemaVersion >= 14 && i % 4 != 0
+          ? await app.inventory.saveMaster(MasterKind.shelf, shelfName)
+          : null;
+      final quantity = group == 0 || price == 0
           ? 0
           : group == 1
           ? 2
@@ -117,6 +121,7 @@ final class SkybeeDemoSeed {
               : '000${(i + 1).toString().padLeft(10, '0')}',
           aliases: ['barang $serial', 'demo $serial'],
           categoryId: categories[i % categories.length],
+          shelfId: shelfId,
           sellingPrice: money(price),
           wholesalePrice: group == 8 ? money(price - 500) : null,
           packLabel: group == 8 ? 'dus' : null,
@@ -128,8 +133,7 @@ final class SkybeeDemoSeed {
               : ProductAttributes(
                   sizeMilli: [500000, 1500, 250000, 1000][i % 4],
                   unit: ['g', 'kg', 'ml', 'l'][i % 4],
-                  shelf:
-                      'Rak ${1 + i ~/ 10}-${String.fromCharCode(65 + group)}',
+                  shelf: shelfId == null ? shelfName : null,
                   note: group == 7
                       ? 'Catatan internal demo, bukan untuk struk. '
                             '${List.filled(12, 'Periksa kemasan dan simpan di tempat kering.').join(' ')}'
@@ -179,7 +183,8 @@ final class SkybeeDemoSeed {
     // device clock. Cash tender, debt and repayment remain production facts.
     for (var i = 0; i < 20; i++) {
       clock.value = anchor.subtract(Duration(days: 19 - i));
-      final product = products[(i ~/ 4) * 10 + 6 + i % 4];
+      final itemOffset = i % 4 == 3 ? 6 : 6 + i % 4;
+      final product = products[(i ~/ 4) * 10 + itemOffset];
       var cart = await app.cart.open();
       cart = await app.cart.add(cart.id, product);
       cart = await app.cart.quantity(cart.id, product, 1 + i % 3);
@@ -202,7 +207,10 @@ final class SkybeeDemoSeed {
           tender: money(tender),
           tenderRaw: '$tender',
           customer: mode == 1 || mode == 2
-              ? CustomerChoice(name: 'Pelanggan Demo ${i + 1}')
+              ? CustomerChoice(
+                  name: 'Pelanggan Demo ${i + 1}',
+                  phone: '+628155555${(i + 1).toString().padLeft(3, "0")}',
+                )
               : const CustomerChoice(),
         ),
       );

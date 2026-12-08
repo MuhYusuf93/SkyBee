@@ -47,9 +47,11 @@ void main() {
             ),
           ),
         );
-        final pin = find.byWidgetPredicate(
-          (widget) =>
-              widget is TextField && widget.decoration?.labelText == 'PIN baru',
+        final pin = find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is PinBoxes && widget.label == 'PIN baru',
+          ),
+          matching: find.byKey(const ValueKey('management-pin-editor')),
         );
         await tester.scrollUntilVisible(
           pin,

@@ -964,6 +964,7 @@ void m55LanSuite({
             );
           }
           final oldRows = <String, List<String>>{};
+          final oldColumns = <String, List<String>>{};
           if (oldVersion == 55) {
             await legacy.read((sql) async {
               final tables = await sql.rawQuery(
@@ -972,6 +973,9 @@ void m55LanSuite({
               for (final table in tables) {
                 final name = table['name'] as String;
                 expect(RegExp(r'^[A-Za-z0-9_]+$').hasMatch(name), isTrue);
+                oldColumns[name] = (await sql.rawQuery(
+                  'PRAGMA table_info("$name")',
+                )).map((column) => column['name'] as String).toList();
                 oldRows[name] = (await sql.query(name)).map(jsonEncode).toList()
                   ..sort();
               }
@@ -987,7 +991,9 @@ void m55LanSuite({
           try {
             // Compare before an intentional unlock can update attempt/audit rows.
             for (final entry in oldRows.entries) {
-              final rows = await upgraded.read((sql) => sql.query(entry.key));
+              final rows = await upgraded.read(
+                (sql) => sql.query(entry.key, columns: oldColumns[entry.key]!),
+              );
               expect(
                 rows.map(jsonEncode).toList()..sort(),
                 entry.value,
@@ -1016,7 +1022,12 @@ void m55LanSuite({
               Schema.version,
             );
             expect(
-              await upgraded.read((sql) => sql.query('products')),
+              await upgraded.read(
+                (sql) => sql.query(
+                  'products',
+                  columns: oldProducts.single.keys.toList(),
+                ),
+              ),
               oldProducts,
             );
             expect(
