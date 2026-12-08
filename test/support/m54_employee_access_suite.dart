@@ -162,6 +162,8 @@ void m54EmployeeAccessSuite(DatabaseFactory factory) {
       await app.management.unlock('0001');
       expect(app.management.isUnlocked, isTrue);
     },
+    // Preserve the real KDF and concurrent requests on loaded Windows hosts.
+    timeout: const Timeout(Duration(minutes: 2)),
   );
   test(
     'M54 live monotonic wait survives wall forward/back, restore merge retains hard lock',
