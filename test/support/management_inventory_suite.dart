@@ -761,68 +761,74 @@ void managementInventorySuite(
     },
   );
 
-  test(
-    'M581 migration failure rolls back V58 additions and permits retry',
-    () async {
-      final path = await newPath();
-      DatabaseCoordinator open(int version) => DatabaseCoordinator(
-        factory: factory,
-        databasePath: path,
-        schemaVersion: version,
-      );
-      var database = open(57);
-      try {
-        await database.transaction((sql) async {
-          await sql.insert('products', productRow(801, 'Synthetic V57 SKU'));
-          // Fail after the policy columns have been added by the new migration.
-          await sql.execute(
-            'CREATE TABLE product_groups(fixture_conflict INTEGER)',
-          );
-        });
-        final before = await database.read((sql) => sql.query('products'));
-        await database.close();
-
-        database = open(Schema.version);
-        await expectLater(
-          database.read((sql) => sql.getVersion()),
-          throwsA(anything),
+  for (final (target, occupiedTable) in [
+    (58, 'product_groups'),
+    (60, 'product_group_aliases'),
+  ]) {
+    test(
+      'M581 migration failure in V$target rolls back and permits retry',
+      () async {
+        final path = await newPath();
+        DatabaseCoordinator open(int version) => DatabaseCoordinator(
+          factory: factory,
+          databasePath: path,
+          schemaVersion: version,
         );
-        await database.close();
+        var database = open(57);
+        try {
+          await database.transaction((sql) async {
+            await sql.insert('products', productRow(801, 'Synthetic V57 SKU'));
+            // Fail after the upgrade begins, either in the V58 group DDL or
+            // after V59 has already prepared the profile and member policy.
+            await sql.execute(
+              'CREATE TABLE $occupiedTable(fixture_conflict INTEGER)',
+            );
+          });
+          final before = await database.read((sql) => sql.query('products'));
+          await database.close();
 
-        database = open(57);
-        await database.read((sql) async {
-          expect(await sql.getVersion(), 57);
-          final columns = await sql.rawQuery(
-            'PRAGMA table_info(store_feature_policy)',
+          database = open(Schema.version);
+          await expectLater(
+            database.read((sql) => sql.getVersion()),
+            throwsA(anything),
           );
-          expect(
-            columns.map((row) => row['name']),
-            isNot(contains('product_groups_enabled')),
-          );
-          expect(await sql.query('products'), before);
-          expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-        });
-        await database.transaction(
-          (sql) => sql.execute('DROP TABLE product_groups'),
-        );
-        await database.close();
+          await database.close();
 
-        database = open(Schema.version);
-        await database.read((sql) async {
-          expect(await sql.getVersion(), Schema.version);
-          final row = (await sql.query('products')).single;
-          expect(row['product_group_id'], isNull);
-          expect({
-            for (final field in before.single.keys) field: row[field],
-          }, before.single);
-          expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-        });
-      } finally {
-        await database.close();
-        await factory.deleteDatabase(path);
-      }
-    },
-  );
+          database = open(57);
+          await database.read((sql) async {
+            expect(await sql.getVersion(), 57);
+            final columns = await sql.rawQuery(
+              'PRAGMA table_info(store_feature_policy)',
+            );
+            final fields = columns.map((row) => row['name']);
+            expect(fields, isNot(contains('product_groups_enabled')));
+            expect(fields, isNot(contains('management_mode')));
+            expect(fields, isNot(contains('member_identity_mode')));
+            expect(await sql.query('products'), before);
+            expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+          });
+          await database.transaction(
+            (sql) => sql.execute('DROP TABLE $occupiedTable'),
+          );
+          await database.close();
+
+          database = open(Schema.version);
+          await database.read((sql) async {
+            expect(await sql.getVersion(), Schema.version);
+            final row = (await sql.query('products')).single;
+            expect(row['product_group_id'], isNull);
+            expect({
+              for (final field in before.single.keys) field: row[field],
+            }, before.single);
+            expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+          });
+        } finally {
+          await database.close();
+          await factory.deleteDatabase(path);
+        }
+      },
+    );
+  }
 
   test(
     'authorization is service-enforced, idle expiry and lock revoke queued writes',
