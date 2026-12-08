@@ -13,6 +13,8 @@ SqlQuery catalogQuery(
   String? adaptiveQuery,
   bool suggestions = false,
   bool structuredSize = true,
+  bool groupMetadata = false,
+  bool groupAliases = false,
   int? typoLimit,
 }) {
   validatePageSize(pageSize);
@@ -25,7 +27,10 @@ SqlQuery catalogQuery(
   conditions.add(selection.sql);
   arguments.addAll(selection.arguments);
   if (adaptiveQuery != null && adaptiveQuery.trim().isNotEmpty) {
-    final query = AdaptiveProductQuery(adaptiveQuery);
+    final query = AdaptiveProductQuery(
+      adaptiveQuery,
+      groupMetadata: groupMetadata,
+    );
     final shortlist = query.typoCandidates(
       'eligible',
       typoLimit ?? (suggestions ? 120 : 500),

@@ -7149,6 +7149,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable this feature in Store profile.';
 
   @override
+  String get deepGroupAliases => 'Group aliases, one per line';
+
+  @override
+  String get deepAliasInvalid =>
+      'Use up to 20 aliases with 2–80 characters each.';
+
+  @override
+  String get deepAliasConflict =>
+      'This alias is already used in the catalogue.';
+
+  @override
+  String get deepGlobal => 'Catalogue search';
+
+  @override
+  String get deepScoped => 'Group search';
+
+  @override
+  String get deepAllGroup => 'Whole group';
+
+  @override
+  String get deepOriginal => 'Original search';
+
+  @override
+  String get deepLayers => 'View product group';
+
+  @override
+  String get deepSeeAll => 'See all results';
+
+  @override
+  String get deepWithoutValue => 'No value';
+
+  @override
+  String get deepNarrowFacet => 'Type to find more options.';
+
+  @override
+  String get deepCart => 'View cart';
+
+  @override
   String get storeProfileRestoreDrive => 'Restore from Google Drive';
 
   @override

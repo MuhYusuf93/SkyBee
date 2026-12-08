@@ -570,6 +570,9 @@ class _GroupEditorState extends State<_GroupEditor> {
   late final attribute = TextEditingController(
     text: widget.existing?.attributeLabel,
   );
+  late final searchAliases = TextEditingController(
+    text: widget.existing?.searchAliases.join('\n'),
+  );
   late bool showAttribute = widget.existing?.attributeLabel != null;
   late bool archived = widget.existing?.archived ?? false;
   final draftId = const IdGenerator().next();
@@ -583,6 +586,7 @@ class _GroupEditorState extends State<_GroupEditor> {
   @override
   void dispose() {
     name.dispose();
+    searchAliases.dispose();
     attribute.dispose();
     super.dispose();
   }
@@ -594,6 +598,9 @@ class _GroupEditorState extends State<_GroupEditor> {
     });
     final existing = widget.existing;
     final label = showAttribute ? attribute.text : null;
+    final aliases = widget.service.database.schemaVersion >= 60
+        ? searchAliases.text.split(RegExp(r'[,\n]')).toList()
+        : null;
     try {
       if (existing == null) {
         if (selected.any(generated.contains)) {
@@ -603,6 +610,7 @@ class _GroupEditorState extends State<_GroupEditor> {
           draftId: draftId,
           name: name.text,
           attributeLabel: label,
+          searchAliases: aliases ?? const [],
           products: candidates.where(selected.contains).toList(),
         );
       } else {
@@ -611,6 +619,7 @@ class _GroupEditorState extends State<_GroupEditor> {
           expectedRevision: existing.revision,
           name: name.text,
           attributeLabel: label,
+          searchAliases: aliases,
           archived: archived,
         );
       }
@@ -749,6 +758,16 @@ class _GroupEditorState extends State<_GroupEditor> {
               maxLength: 80,
               decoration: InputDecoration(
                 labelText: tr(context, 'm581AttributeName'),
+              ),
+            ),
+          if (widget.service.database.schemaVersion >= 60)
+            ManagedTextField(
+              controller: searchAliases,
+              enabled: !busy,
+              maxLines: 3,
+              maxLength: 1800,
+              decoration: InputDecoration(
+                labelText: tr(context, 'deepGroupAliases'),
               ),
             ),
           if (widget.existing != null)

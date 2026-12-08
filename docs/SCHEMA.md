@@ -1,5 +1,14 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 60 · Alias kelompok dan epoch pencarian
+
+Migrasi aditif membuat tabel product_group_aliases dengan identitas alias
+canonical unik dan foreign key kelompok. Alias produk lama tetap memakai
+tabelnya sendiri. Trigger menaikkan epoch katalog ketika metadata atau
+alias kelompok berubah. Migrasi ini tidak mengubah baris SKU, transaksi,
+stok, ataupun harga pokok.
+
+
 ## Skema 59 · Profil kebutuhan dan identitas
 
 Migrasi aditif menambah status, asal, versi preset, bit fitur, opsi UI dan

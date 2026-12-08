@@ -391,6 +391,8 @@ extension ProductGroupInventory on InventoryService {
       useSupplierLinks: true,
       reserveStock: true,
       adaptiveSearch: true,
+      groupMetadata: true,
+      groupAliases: database.schemaVersion >= 60,
       selectionOnly: true,
     );
     final projectGroups = groupId == null;
@@ -512,7 +514,19 @@ extension ProductGroupInventory on InventoryService {
       whereArgs: [id.value],
     );
     if (rows.isEmpty) throw const AppError('m581GroupUnavailable');
-    return ProductGroup.fromRow(rows.single);
+    final aliases = database.schemaVersion < 60
+        ? const <Map<String, Object?>>[]
+        : await db.query(
+            'product_group_aliases',
+            columns: ['normalized_alias'],
+            where: 'group_id=?',
+            whereArgs: [id.value],
+            orderBy: 'normalized_alias COLLATE BINARY',
+          );
+    return ProductGroup.fromRow(
+      rows.single,
+      aliases: aliases.map((row) => row['normalized_alias'] as String),
+    );
   }
 
   /// Apply only the selected combinations. Any validation or stock receipt
@@ -523,6 +537,7 @@ extension ProductGroupInventory on InventoryService {
     required String name,
     String? attributeLabel,
     List<GroupedProductInput> products = const [],
+    List<String> searchAliases = const [],
   }) {
     final selected = List<GroupedProductInput>.unmodifiable(products);
     if (selected.length > 50) throw const AppError('m581GroupBatchLimit');
@@ -571,6 +586,9 @@ extension ProductGroupInventory on InventoryService {
           groupValues: await _groupValues(dbTxn, draftId, row.choice),
         );
       }
+      if (searchAliases.isNotEmpty) {
+        await _saveGroupAliasesOn(dbTxn, draftId, searchAliases);
+      }
       await access.audit(
         dbTxn,
         'product_group_created',
@@ -588,6 +606,7 @@ extension ProductGroupInventory on InventoryService {
     required String name,
     String? attributeLabel,
     required bool archived,
+    List<String>? searchAliases,
   }) => _write((dbTxn) async {
     final changed = await dbTxn.update(
       'product_groups',
@@ -601,8 +620,58 @@ extension ProductGroupInventory on InventoryService {
       whereArgs: [id.value, expectedRevision],
     );
     if (changed != 1) throw const AppError('m581GroupChanged');
+    if (searchAliases != null) {
+      await _saveGroupAliasesOn(dbTxn, id, searchAliases);
+    }
     await access.audit(dbTxn, 'product_group_edited', entityId: id.value);
   });
+
+  Future<void> _saveGroupAliasesOn(
+    Transaction db,
+    EntityId group,
+    List<String> input,
+  ) async {
+    final aliases = input
+        .map(normalizeName)
+        .where((name) => name.isNotEmpty)
+        .toSet();
+    if (database.schemaVersion < 60 ||
+        aliases.length > 20 ||
+        aliases.any(
+          (text) =>
+              text.length < 2 ||
+              text.length > 80 ||
+              text.contains(RegExp(r'[\x00-\x1f\x7f]')),
+        )) {
+      throw const AppError('deepAliasInvalid');
+    }
+    for (final alias in aliases) {
+      final conflict = await db.rawQuery(
+        '''
+        SELECT 1 FROM products
+          WHERE normalized_name=? OR lower(sku)=? OR lower(barcode)=?
+        UNION ALL SELECT 1 FROM product_aliases WHERE normalized_alias=?
+        UNION ALL SELECT 1 FROM product_groups WHERE lower(trim(name))=? AND id<>?
+        UNION ALL SELECT 1 FROM product_group_aliases
+          WHERE normalized_alias=? AND group_id<>?
+        LIMIT 1
+      ''',
+        [alias, alias, alias, alias, alias, group.value, alias, group.value],
+      );
+      if (conflict.isNotEmpty) throw const AppError('deepAliasConflict');
+    }
+    await db.delete(
+      'product_group_aliases',
+      where: 'group_id=?',
+      whereArgs: [group.value],
+    );
+    for (final alias in aliases) {
+      await db.insert('product_group_aliases', {
+        'group_id': group.value,
+        'normalized_alias': alias,
+      });
+    }
+  }
 
   /// The caller must review the current SKU and target group before changing
   /// association. Only metadata and the SKU revision change.

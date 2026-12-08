@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart' show EntityId;
 import '../../../core/presentation/route_input_scope.dart';
 import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
@@ -42,6 +43,8 @@ import 'receipt_view.dart';
 import 'sale_returns_screen.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/domain/product_selection_filter.dart';
+import '../../catalog/domain/deep_search.dart';
+import 'deep_cashier_search_screen.dart';
 
 /// Cashier flow owns Cart and Search for its lifetime. Payment/history/debts
 /// create their own scoped state; public cashier never displays purchase cost.
@@ -939,22 +942,64 @@ class _SearchPaneState extends State<_SearchPane> {
     super.dispose();
   }
 
+  Future<void> _deep({EntityId? group}) async {
+    final app = context.read<AppServices>();
+    if (!inputScope.canReceive || app.database.schemaVersion < 58) return;
+    final search = context.read<ProductSearchProvider>();
+    final cart = context.read<CartProvider>();
+    final query = search.query.trim();
+    if (cart.snapshot == null || (query.isEmpty && group == null)) return;
+    focus.unfocus();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DeepCashierSearchScreen(
+          global: DeepSearchRequest(
+            query: query,
+            selection: search.filter,
+            typoBudget: search.schedule.performance.typoLimit,
+          ),
+          cart: cart,
+          group: group,
+        ),
+      ),
+    );
+    if (mounted && inputScope.canReceive) {
+      search.refresh();
+      focus.requestFocus();
+    }
+  }
+
   Widget _resultPanel(
     BuildContext context,
     ProductSearchProvider search,
     CartProvider cart,
   ) {
+    final showDeep =
+        search.query.trim().isNotEmpty &&
+        context.read<AppServices>().database.schemaVersion >= 58;
+    final seeAll = TextButton(
+      key: const ValueKey('cashier-deep-search'),
+      onPressed: () => _deep(),
+      child: Text(tr(context, 'deepSeeAll')),
+    );
     if (search.results.isEmpty || search.error != null) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          tr(
-            context,
-            search.error ??
-                (search.filter.active
-                    ? 'selectionNoResults'
-                    : 'productNotFound'),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(
+                context,
+                search.error ??
+                    (search.filter.active
+                        ? 'selectionNoResults'
+                        : 'productNotFound'),
+              ),
+            ),
+            if (showDeep) seeAll,
+          ],
         ),
       );
     }
@@ -963,8 +1008,13 @@ class _SearchPaneState extends State<_SearchPane> {
       child: ListView.builder(
         primary: false,
         shrinkWrap: true,
-        itemCount: search.results.length + (search.hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
+        itemCount:
+            search.results.length +
+            (search.hasMore ? 1 : 0) +
+            (showDeep ? 1 : 0),
+        itemBuilder: (context, position) {
+          if (showDeep && position == 0) return seeAll;
+          final index = position - (showDeep ? 1 : 0);
           if (index == search.results.length) {
             return TextButton(
               key: const ValueKey('product-search-more'),
@@ -1012,20 +1062,20 @@ class _SearchPaneState extends State<_SearchPane> {
                   ? '${tr(context, 'm3Available')}: ${product.saleable}'
                   : tr(context, 'm52Untracked')}',
             ),
-            enabled: product.saleable > 0 && !cart.busy,
+            enabled:
+                product.saleable > 0 || product.groupWithAlternatives != null,
             onTap: product.saleable > 0 && !cart.busy
                 ? () => _chooseSuggestion(product)
                 : null,
             trailing: Wrap(
               children: [
                 _RackInfo(product),
-                IconButton(
-                  tooltip: tr(context, 'add'),
-                  onPressed: product.saleable > 0 && !cart.busy
-                      ? () => _chooseSuggestion(product)
-                      : null,
-                  icon: const Icon(Icons.add_circle_outline),
-                ),
+                if (product.groupWithAlternatives case final group?)
+                  IconButton(
+                    tooltip: tr(context, 'deepLayers'),
+                    onPressed: () => _deep(group: group),
+                    icon: const Icon(Icons.layers_outlined),
+                  ),
               ],
             ),
           );

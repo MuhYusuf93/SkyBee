@@ -9,6 +9,7 @@ import '../../../core/domain/value_types.dart';
 import 'lan_transport.dart';
 import 'wifi_direct.dart';
 import '../../catalog/domain/product_selection_filter.dart';
+import '../../catalog/domain/deep_search.dart';
 
 const _alias = 'lan-warehouse-v1';
 
@@ -31,6 +32,8 @@ final class LanWarehouse {
   bool get directLinkSelected => _selectedPath != null;
   bool get supportsSelection => _supportsSelection;
   bool _supportsAdaptiveSearch = false;
+  bool _supportsDeepSearch = false;
+  bool get supportsDeepSearch => _supportsDeepSearch;
   bool get supportsAdaptiveSearch => _supportsAdaptiveSearch;
   bool get configured => _state['endpoint'] != null;
   bool get paired => _state['paired'] == true;
@@ -192,12 +195,33 @@ final class LanWarehouse {
     });
     _supportsSelection = result['selectionVersion'] == 1;
     _supportsAdaptiveSearch = result['searchVersion'] == 1;
+    _supportsDeepSearch = result['deepSearchVersion'] == 1;
     if (adaptive && query.trim().isNotEmpty && !_supportsAdaptiveSearch) {
       throw const AppError('m58SearchVersion');
     }
     if (filter.active && !_supportsSelection) {
       throw const AppError('selectionUnavailable');
     }
+    return result;
+  }
+
+  Future<LanJson> deepCatalog(
+    DeepSearchRequest request, {
+    List<dynamic>? after,
+    String? revision,
+    CatalogFacet? facet,
+    String prefix = '',
+  }) async {
+    if (!_supportsDeepSearch) throw const AppError('m58SearchVersion');
+    final result = await _call('catalog-deep', {
+      'version': 1,
+      'request': request.toJson(),
+      'after': after,
+      'revision': revision,
+      if (facet != null) 'facet': facet.name,
+      if (facet != null) 'prefix': prefix,
+    });
+    if (result['version'] != 1) throw const AppError('m58SearchVersion');
     return result;
   }
 

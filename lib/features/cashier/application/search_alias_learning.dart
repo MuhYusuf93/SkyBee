@@ -33,6 +33,7 @@ final class SearchAliasLearning {
 
   bool suggested(String query, CashierProduct product) {
     _synchronize();
+    if (product.groupWithAlternatives != null) return false;
     final evidence = _pending[normalizeName(query)];
     return evidence != null &&
         evidence.id == product.id &&
@@ -83,6 +84,30 @@ final class SearchAliasLearning {
                 found.single['is_deleted'] != 0 ||
                 found.single['name'] != product.name ||
                 found.single['relevance'] != 8) {
+              return false;
+            }
+            if (_database.schemaVersion >= 58 &&
+                (await dbTxn.rawQuery(
+                  '''
+                  SELECT 1 FROM products p
+                  JOIN product_groups g ON g.id=p.product_group_id AND g.archived=0
+                  JOIN products other ON other.product_group_id=g.id
+                    AND other.id<>p.id AND other.is_deleted=0
+                  WHERE p.id=? LIMIT 1
+                ''',
+                  [product.id.value],
+                )).isNotEmpty) {
+              _pending.remove(query);
+              return false;
+            }
+            if (_database.schemaVersion >= 60 &&
+                (await dbTxn.query(
+                  'product_group_aliases',
+                  columns: ['normalized_alias'],
+                  where: 'normalized_alias=?',
+                  whereArgs: [query],
+                )).isNotEmpty) {
+              _pending.remove(query);
               return false;
             }
             final conflicts = await dbTxn.rawQuery(

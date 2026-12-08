@@ -12824,6 +12824,78 @@ abstract class AppLocalizations {
   /// **'Enable this feature in Store profile.'**
   String get storeProfileFeatureDisabled;
 
+  /// No description provided for @deepGroupAliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Group aliases, one per line'**
+  String get deepGroupAliases;
+
+  /// No description provided for @deepAliasInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 20 aliases with 2–80 characters each.'**
+  String get deepAliasInvalid;
+
+  /// No description provided for @deepAliasConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This alias is already used in the catalogue.'**
+  String get deepAliasConflict;
+
+  /// No description provided for @deepGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue search'**
+  String get deepGlobal;
+
+  /// No description provided for @deepScoped.
+  ///
+  /// In en, this message translates to:
+  /// **'Group search'**
+  String get deepScoped;
+
+  /// No description provided for @deepAllGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole group'**
+  String get deepAllGroup;
+
+  /// No description provided for @deepOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original search'**
+  String get deepOriginal;
+
+  /// No description provided for @deepLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'View product group'**
+  String get deepLayers;
+
+  /// No description provided for @deepSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all results'**
+  String get deepSeeAll;
+
+  /// No description provided for @deepWithoutValue.
+  ///
+  /// In en, this message translates to:
+  /// **'No value'**
+  String get deepWithoutValue;
+
+  /// No description provided for @deepNarrowFacet.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to find more options.'**
+  String get deepNarrowFacet;
+
+  /// No description provided for @deepCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get deepCart;
+
   /// No description provided for @storeProfileRestoreDrive.
   ///
   /// In en, this message translates to:

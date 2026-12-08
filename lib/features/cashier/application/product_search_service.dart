@@ -368,6 +368,8 @@ final class ProductSearchService implements PagedProductSearch {
         indexedFirst: indexedFirst,
         typoLimit: expansion,
         structuredSize: database.schemaVersion >= 56,
+        groupMetadata: database.schemaVersion >= 58,
+        groupAliases: database.schemaVersion >= 60,
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final results = await store.publicProductPage(
@@ -378,6 +380,7 @@ final class ProductSearchService implements PagedProductSearch {
             .toList(),
         today: day,
         schema: database.schemaVersion,
+        includeGroupChoices: database.schemaVersion >= 58,
       );
       if (store.clock.today(zone).iso != day) {
         throw const AppError('m3DraftChanged');

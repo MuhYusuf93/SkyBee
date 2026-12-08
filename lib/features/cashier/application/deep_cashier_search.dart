@@ -1,0 +1,169 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/pagination/page.dart';
+import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/product_selection_queries.dart';
+import '../../catalog/domain/deep_search.dart';
+import '../../cashier_lock/application/cashier_lock_service.dart';
+import '../domain/cashier_models.dart';
+import 'product_popularity_store.dart';
+import 'product_search_queries.dart';
+import 'product_search_service.dart';
+
+typedef DeepCashierCursor = ({
+  String request,
+  int generation,
+  int catalogue,
+  int filter,
+  String day,
+  int eligibility,
+  int rank,
+  int hint,
+  String name,
+  EntityId id,
+  int authorization,
+});
+
+extension DeepCashierSearch on ProductSearchService {
+  Future<Page<CashierProduct, DeepCashierCursor>> deepPage(
+    DeepSearchRequest request, {
+    DeepCashierCursor? after,
+    int pageSize = 24,
+  }) {
+    validatePageSize(pageSize);
+    return database.read((db) async {
+      final proof = await CashierLockService.beginOn(db, store.cashierAccess);
+      await _validateDeep(db, request);
+      final versions = await ProductPopularityStore.versions(db);
+      final catalogue = versions['catalogue_epoch'] as int;
+      final filter = await selectionEpochOn(db, database.schemaVersion);
+      final generation = database.generation;
+      final authorization = proof.generation;
+      final scope = request.fingerprint;
+      final settings = await store.settings(db);
+      final zone = settings['time_zone'] as String;
+      final day = store.clock.today(zone).iso;
+      if (after != null &&
+          (after.request != scope ||
+              after.generation != generation ||
+              after.catalogue != catalogue ||
+              after.filter != filter ||
+              after.day != day ||
+              after.authorization != authorization)) {
+        throw const AppError('m3DraftChanged');
+      }
+      final matches = DeepCatalogQuery(
+        request,
+        groupAliases: database.schemaVersion >= 60,
+      ).matches();
+      const order =
+          'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
+      final rows = await db.rawQuery(
+        '''
+        ${matches.sql}, deep_ordered AS (
+          SELECT p.id,p.normalized_name,p.deep_relevance,
+            COALESCE(p.deep_hint,999) AS hint,
+            CASE WHEN ${saleableProductPredicate(database.schemaVersion >= 47)}
+              THEN 0 ELSE 1 END AS eligible
+          FROM deep_matches p
+        )
+        SELECT * FROM deep_ordered
+        ${after == null ? '' : 'WHERE ($order)>(?,?,?,?,?)'}
+        ORDER BY $order LIMIT ?
+      ''',
+        [
+          ...matches.arguments,
+          day,
+          day,
+          if (after != null) ...[
+            after.eligibility,
+            after.rank,
+            after.hint,
+            after.name,
+            after.id.value,
+          ],
+          pageSize + 1,
+        ],
+      );
+      final selected = rows.take(pageSize);
+      final items = await store.publicProductPage(
+        db,
+        [for (final row in selected) EntityId(row['id'] as String)],
+        today: day,
+        schema: database.schemaVersion,
+      );
+      if (store.clock.today(zone).iso != day) {
+        throw const AppError('m3DraftChanged');
+      }
+      await CashierLockService.endOn(db, proof);
+      final last = selected.lastOrNull;
+      return Page(
+        items: items,
+        nextCursor: rows.length <= pageSize || last == null
+            ? null
+            : (
+                request: scope,
+                generation: generation,
+                catalogue: catalogue,
+                filter: filter,
+                day: day,
+                eligibility: last['eligible'] as int,
+                rank: last['deep_relevance'] as int,
+                hint: last['hint'] as int,
+                name: last['normalized_name'] as String,
+                id: EntityId(last['id'] as String),
+                authorization: authorization,
+              ),
+      );
+    });
+  }
+
+  Future<CatalogFacetPage> deepFacet(
+    DeepSearchRequest request,
+    CatalogFacet facet, {
+    String prefix = '',
+    int limit = 24,
+  }) {
+    validatePageSize(limit);
+    if (prefix.length > 100) throw const AppError('selectionInvalid');
+    return database.read((db) async {
+      final proof = await CashierLockService.beginOn(db, store.cashierAccess);
+      await _validateDeep(db, request);
+      final query = DeepCatalogQuery(
+        request,
+      ).facet(facet, prefix: prefix, limit: limit);
+      final rows = await db.rawQuery(query.sql, query.arguments);
+      await CashierLockService.endOn(db, proof);
+      return CatalogFacetPage([
+        for (final row in rows.take(limit))
+          CatalogFacetOption(
+            row['id'] as String,
+            row['label'] as String,
+            row['sku_count'] as int,
+            detail: row['detail'] as String?,
+          ),
+      ], hasMore: rows.length > limit);
+    });
+  }
+
+  Future<void> _validateDeep(
+    DatabaseExecutor db,
+    DeepSearchRequest request,
+  ) async {
+    if (database.schemaVersion < 58) {
+      throw const AppError('selectionUnavailable');
+    }
+    await validateSelectionOn(db, request.selection, database.schemaVersion);
+    if (request.groupId case final group?) {
+      final active = await db.query(
+        'product_groups',
+        columns: ['id'],
+        where: 'id=? AND archived=0',
+        whereArgs: [group.value],
+      );
+      if (active.isEmpty) throw const AppError('m581GroupUnavailable');
+    }
+  }
+}

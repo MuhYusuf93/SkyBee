@@ -33,6 +33,27 @@ Future<Map<String, String>> productGroupLabels(
   return {for (final row in rows) row['id'] as String: _label(row)};
 }
 
+/// One bounded lookup for displayed SKUs. Archived siblings do not make an
+/// active Layers action available.
+Future<Set<Object?>> activeGroupAlternativesOn(
+  DatabaseExecutor db,
+  Iterable<Map<String, Object?>> products,
+) async {
+  final groups = products
+      .map((row) => row['product_group_id'])
+      .nonNulls
+      .toSet();
+  if (groups.isEmpty) return const {};
+  final result = await db.rawQuery('''
+    SELECT g.id FROM product_groups g
+    WHERE g.archived=0 AND g.id IN (${List.filled(groups.length, '?').join(',')})
+      AND EXISTS(SELECT 1 FROM products p
+        WHERE p.product_group_id=g.id AND p.is_deleted=0
+        LIMIT 1 OFFSET 1)
+  ''', groups.toList());
+  return result.map((row) => row['id']).toSet();
+}
+
 final _nameSize = RegExp(
   r'(?:^|[^\p{L}\p{N}])([0-9]{1,9}(?:[.,][0-9]{1,3})?)\s*(ons|kg|ml|g|l)(?![\p{L}\p{N}])',
   caseSensitive: false,

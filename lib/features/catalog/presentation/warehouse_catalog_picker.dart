@@ -1,0 +1,291 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../l10n/localization.dart';
+import '../domain/deep_search.dart';
+import '../domain/product_selection_filter.dart';
+import 'catalog_facet_picker.dart';
+import 'product_selection_dialog.dart';
+
+typedef WarehouseSearchPage<T> = ({List<T> products, Object? next});
+
+/// Both warehouse adapters return selections to their original route. The
+/// remote caller can only put an authorized product into its receipt editor.
+class WarehouseCatalogPicker<T> extends StatefulWidget {
+  const WarehouseCatalogPicker({
+    super.key,
+    required this.initial,
+    required this.currency,
+    required this.load,
+    required this.facet,
+    required this.label,
+    this.masters,
+    this.group,
+  });
+  final DeepSearchRequest initial;
+  final CurrencyPolicy currency;
+  final Future<WarehouseSearchPage<T>> Function(DeepSearchRequest, Object?)
+  load;
+  final Future<CatalogFacetPage> Function(
+    DeepSearchRequest,
+    CatalogFacet,
+    String,
+  )
+  facet;
+  final String Function(T) label;
+  final SelectionMasterLoader? masters;
+  final EntityId? group;
+
+  @override
+  State<WarehouseCatalogPicker<T>> createState() =>
+      _WarehouseCatalogPickerState<T>();
+}
+
+class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
+  late EntityId? group = widget.group;
+  late final query = TextEditingController(
+    text: group == null ? widget.initial.query : '',
+  );
+  late ProductSelectionFilter selection = group == null
+      ? widget.initial.selection
+      : ProductSelectionFilter.none;
+  final chosen = <CatalogFacet, Set<String>>{};
+  final options = <CatalogFacet, CatalogFacetPage>{};
+  final products = <T>[];
+  Object? next;
+  Timer? timer;
+  int generation = 0;
+  bool loading = true;
+  String? failure;
+
+  @override
+  void initState() {
+    super.initState();
+    _queue(immediate: true);
+  }
+
+  DeepSearchRequest _request() => DeepSearchRequest(
+    query: query.text,
+    selection: selection,
+    facets: chosen,
+    groupId: group,
+    rankingHint: group == null ? '' : widget.initial.query,
+    typoBudget: widget.initial.typoBudget,
+  );
+
+  void _queue({bool immediate = false}) {
+    timer?.cancel();
+    final request = ++generation;
+    setState(() {
+      loading = true;
+      products.clear();
+      options.clear();
+      next = null;
+      failure = null;
+    });
+    if (immediate) {
+      unawaited(_load(request));
+    } else {
+      timer = Timer(const Duration(milliseconds: 320), () => _load(request));
+    }
+  }
+
+  Future<void> _load(int epoch, {bool append = false}) async {
+    final search = _request();
+    try {
+      final page = await widget.load(search, append ? next : null);
+      if (!mounted || epoch != generation) return;
+      setState(() {
+        products.addAll(page.products);
+        next = page.next;
+        loading = false;
+      });
+      if (append) return;
+      for (final facet in CatalogFacet.values) {
+        if (!mounted || epoch != generation) return;
+        if (group != null && facet == CatalogFacet.group) continue;
+        final values = await widget.facet(search, facet, '');
+        if (!mounted || epoch != generation) return;
+        setState(() => options[facet] = values);
+      }
+    } on Object catch (error) {
+      if (mounted && epoch == generation) {
+        setState(() {
+          failure = safeError(error);
+          loading = false;
+        });
+      }
+    }
+  }
+
+  String _title(CatalogFacet facet) => tr(context, switch (facet) {
+    CatalogFacet.group => 'm581Groups',
+    CatalogFacet.variant => 'm581Variants',
+    CatalogFacet.size => 'storeProfileSingleSize',
+  });
+
+  String _option(CatalogFacet facet, CatalogFacetOption value) {
+    if (value.id.isEmpty) return tr(context, 'deepWithoutValue');
+    if (facet == CatalogFacet.size) {
+      final parts = value.id.split(':');
+      final size = int.parse(parts.last) / 1000;
+      return '${size == size.toInt() ? size.toInt() : size} ${parts.first == 'weight' ? 'g' : 'ml'}';
+    }
+    return value.detail == null
+        ? value.label
+        : '${value.label} · ${value.detail}';
+  }
+
+  Future<void> _choose(CatalogFacet facet) async {
+    final request = _request();
+    final answer = await showDialog<Set<String>>(
+      context: context,
+      builder: (_) => CatalogFacetPicker(
+        heading: _title(facet),
+        first: options[facet]!,
+        selected: Set.of(chosen[facet] ?? const {}),
+        label: (value) => _option(facet, value),
+        search: (value) => widget.facet(request, facet, value),
+      ),
+    );
+    if (!mounted || answer == null) return;
+    chosen[facet] = answer;
+    _queue(immediate: true);
+  }
+
+  Future<void> _filter() async {
+    final value = await showProductSelectionDialog(
+      context,
+      current: selection,
+      currency: widget.currency,
+      loadMasters: widget.masters,
+    );
+    if (!mounted || value == null) return;
+    selection = value;
+    _queue(immediate: true);
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(tr(context, group == null ? 'deepGlobal' : 'deepScoped')),
+    ),
+    body: ListView.builder(
+      itemCount: products.length + 2,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: query,
+                  maxLength: 200,
+                  onChanged: (_) => _queue(),
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'nameCodeOrBarcode'),
+                  ),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (group != null) ...[
+                      TextButton(
+                        onPressed: () {
+                          query.clear();
+                          _queue(immediate: true);
+                        },
+                        child: Text(tr(context, 'deepAllGroup')),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          query.text = widget.initial.query;
+                          _queue(immediate: true);
+                        },
+                        child: Text(tr(context, 'deepOriginal')),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          group = null;
+                          selection = widget.initial.selection;
+                          chosen.clear();
+                          query.text = widget.initial.query;
+                          _queue(immediate: true);
+                        },
+                        child: Text(tr(context, 'deepGlobal')),
+                      ),
+                    ],
+                    OutlinedButton(
+                      onPressed: _filter,
+                      child: Text(tr(context, 'selectionTitle')),
+                    ),
+                    for (final entry in options.entries)
+                      if (entry.value.hasMore || entry.value.options.length > 1)
+                        OutlinedButton(
+                          onPressed: () => _choose(entry.key),
+                          child: Text(_title(entry.key)),
+                        ),
+                    for (final entry in chosen.entries)
+                      if (entry.value.isNotEmpty)
+                        InputChip(
+                          label: Text(
+                            '${_title(entry.key)} (${entry.value.length})',
+                          ),
+                          onDeleted: () {
+                            chosen.remove(entry.key);
+                            _queue(immediate: true);
+                          },
+                        ),
+                    if (chosen.isNotEmpty || selection.active)
+                      TextButton(
+                        onPressed: () {
+                          selection = ProductSelectionFilter.none;
+                          chosen.clear();
+                          _queue(immediate: true);
+                        },
+                        child: Text(tr(context, 'selectionClear')),
+                      ),
+                  ],
+                ),
+                if (loading) const LinearProgressIndicator(),
+                if (failure != null) Text(tr(context, failure!)),
+                if (!loading && failure == null && products.isEmpty)
+                  Text(tr(context, 'selectionNoResults')),
+              ],
+            ),
+          );
+        }
+        if (index > products.length) {
+          return next == null
+              ? const SizedBox.shrink()
+              : TextButton(
+                  onPressed: loading
+                      ? null
+                      : () {
+                          setState(() => loading = true);
+                          _load(generation, append: true);
+                        },
+                  child: Text(tr(context, 'm53SearchMore')),
+                );
+        }
+        final product = products[index - 1];
+        return ListTile(
+          title: Text(widget.label(product)),
+          onTap: () => Navigator.pop(context, product),
+        );
+      },
+    ),
+  );
+}

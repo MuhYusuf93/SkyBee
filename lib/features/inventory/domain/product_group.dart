@@ -6,18 +6,22 @@ import 'warehouse_filter.dart';
 
 /// A group carries labels only. All saleable and financial facts belong to SKUs.
 final class ProductGroup {
-  ProductGroup.fromRow(Map<String, Object?> row)
-    : id = EntityId(row['id'] as String),
-      name = row['name'] as String,
-      attributeLabel = row['attribute_label'] as String?,
-      revision = row['revision'] as int,
-      archived = row['archived'] == 1;
+  ProductGroup.fromRow(
+    Map<String, Object?> row, {
+    Iterable<String> aliases = const [],
+  }) : id = EntityId(row['id'] as String),
+       name = row['name'] as String,
+       attributeLabel = row['attribute_label'] as String?,
+       revision = row['revision'] as int,
+       archived = row['archived'] == 1,
+       searchAliases = List.unmodifiable(aliases);
 
   final EntityId id;
   final String name;
   final String? attributeLabel;
   final int revision;
   final bool archived;
+  final List<String> searchAliases;
 
   static String? label(String? value, {int limit = 80, bool required = false}) {
     final text = value?.trim();

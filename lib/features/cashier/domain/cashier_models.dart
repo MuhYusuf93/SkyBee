@@ -18,6 +18,9 @@ final class CashierProduct {
   EntityId get id => EntityId(row['id'] as String);
   String get name => row['name'] as String;
   String get displayName => row['group_display_name'] as String? ?? name;
+  EntityId? get groupWithAlternatives => row['group_alternatives'] == 1
+      ? EntityId(row['product_group_id'] as String)
+      : null;
   Money get price => Money.fromStoredMinor(
     row['selling_price_rupiah'] as int,
     row['currency_code'] as String,

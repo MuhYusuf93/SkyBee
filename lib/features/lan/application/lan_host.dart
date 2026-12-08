@@ -20,6 +20,10 @@ import 'lan_host_lifetime.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/application/live_search_schedule.dart';
 import '../../../data/repositories/product_selection_queries.dart';
+import '../../../data/repositories/deep_catalog_query.dart';
+import '../../catalog/domain/deep_search.dart';
+import '../../inventory/application/warehouse_deep_search.dart';
+import '../../inventory/domain/inventory_models.dart';
 
 /// One optional listener on the owner's chosen interface. Its only business
 /// write is the inventory receipt command; local checkout keeps its own gate.
@@ -318,6 +322,12 @@ final class LanHost {
       final result = switch (request.uri.path) {
         '/v1/pair' => await _pair(body['code'], tokenHash, binding, generation),
         '/v1/catalog' => await _catalog(body, tokenHash, binding, generation),
+        '/v1/catalog-deep' => await _deepCatalog(
+          body,
+          tokenHash,
+          binding,
+          generation,
+        ),
         '/v1/filter-masters' => await _filterMasters(
           body,
           tokenHash,
@@ -539,27 +549,130 @@ final class LanHost {
       'revision': revision,
       'selectionVersion': inventory.database.schemaVersion >= 56 ? 1 : 0,
       'searchVersion': 1,
+      'deepSearchVersion': inventory.database.schemaVersion >= 60 ? 1 : 0,
       'after': page.nextCursor == null
           ? null
           : [page.nextCursor!.normalizedName, page.nextCursor!.id.value],
-      'products': [
-        for (final product in page.items)
-          {
-            'id': product.id.value,
-            'name': product.displayName,
-            'sku': product.sku,
-            'revision': product.revision,
-            'stockRevision': product.stockRevision,
-            'quantity': product.quantity,
-            'free': product.saleable,
-            'tracked': product.stockTracked,
-            'price': product.priceMinor,
-            'packSize': product.packSize,
-            'packLabel': product.packLabel,
-          },
-      ],
+      'products': [for (final product in page.items) _catalogProduct(product)],
     };
   });
+
+  LanJson _catalogProduct(InventoryProduct product) => {
+    'id': product.id.value,
+    'name': product.displayName,
+    if (product.groupWithAlternatives case final group?) 'group': group.value,
+    'sku': product.sku,
+    'revision': product.revision,
+    'stockRevision': product.stockRevision,
+    'quantity': product.quantity,
+    'free': product.saleable,
+    'tracked': product.stockTracked,
+    'price': product.priceMinor,
+    'packSize': product.packSize,
+    'packLabel': product.packLabel,
+  };
+
+  Future<LanJson> _deepCatalog(
+    LanJson body,
+    String tokenHash,
+    LanEndpoint binding,
+    int generation,
+  ) async {
+    if (body['version'] != 1 || inventory.database.schemaVersion < 60) {
+      throw const AppError('m58SearchVersion');
+    }
+    if (_suggestionActive || _requests > 2) {
+      throw const AppError('m58SearchLater');
+    }
+    _suggestionActive = true;
+    try {
+      return await inventory.database.read((db) async {
+        final device = await _authorize(db, tokenHash, binding, generation);
+        final source = DeepSearchRequest.fromJson(body['request'] as LanJson);
+        final budget = _searchPerformance.typoLimit;
+        final request = DeepSearchRequest(
+          query: source.query,
+          groupId: source.groupId,
+          rankingHint: source.rankingHint,
+          selection: source.selection,
+          facets: source.facets,
+          typoBudget: source.typoBudget < budget ? source.typoBudget : budget,
+        );
+        await validateDeepWarehouse(
+          db,
+          inventory.database.schemaVersion,
+          request,
+        );
+        final zone =
+            (await db.query(
+                  'store_settings',
+                  where: 'id=1',
+                )).single['time_zone']
+                as String;
+        final day = access.clock.today(zone).iso;
+        final schema = inventory.database.schemaVersion;
+        final catalogue = (await db.query(
+          'cashier_search_versions',
+          columns: ['catalogue_epoch'],
+          where: 'id=1',
+        )).single['catalogue_epoch'];
+        final revision = lanHash(
+          jsonEncode([
+            'deep1',
+            device,
+            binding.store,
+            generation,
+            day,
+            zone,
+            catalogue,
+            await selectionEpochOn(db, schema),
+            await _warehouseEpoch(db),
+            request.fingerprint,
+          ]),
+        );
+        final after = deepWarehousePosition(body['after']);
+        if (after != null && body['revision'] != revision) {
+          throw const AppError('m53WarehouseChanged');
+        }
+        LanJson result;
+        if (body['facet'] case final String name) {
+          if (after != null ||
+              !CatalogFacet.values.any((value) => value.name == name)) {
+            throw const AppError('selectionInvalid');
+          }
+          final prefix = body['prefix'] as String? ?? '';
+          if (prefix.length > 100) throw const AppError('selectionInvalid');
+          final facet = CatalogFacet.values.byName(name);
+          final query = DeepCatalogQuery(
+            request,
+            groupAliases: true,
+          ).facet(facet, prefix: prefix);
+          final found = await db.rawQuery(query.sql, query.arguments);
+          result = {
+            'options': found.take(24).toList(),
+            'hasMore': found.length > 24,
+          };
+        } else {
+          final page = await deepWarehouseOn(db, request, day, after: after);
+          final currency = (await db.query(
+            'store_settings',
+            columns: ['currency_code'],
+            where: 'id=1',
+          )).single['currency_code'];
+          result = {
+            'products': page.items.map(_catalogProduct).toList(),
+            'after': page.nextCursor?.toJson(),
+            'currency': currency,
+            'zone': zone,
+          };
+        }
+        await _authorize(db, tokenHash, binding, generation);
+        return {'version': 1, 'revision': revision, ...result};
+      });
+    } finally {
+      _suggestionActive = false;
+    }
+  }
 
   Future<LanJson> _filterMasters(
     LanJson body,

@@ -2,6 +2,7 @@ import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../management/domain/management_role.dart';
 import '../../../core/money/money_field.dart';
+import '../../../core/domain/value_types.dart' show EntityId;
 import 'package:kasir_app/features/settings/presentation/language_button.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,9 @@ import '../../../core/presentation/bottom_action_bar.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/domain/product_selection_filter.dart';
+import '../../catalog/domain/deep_search.dart';
+import '../../catalog/presentation/warehouse_catalog_picker.dart';
+import '../application/warehouse_deep_search.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -318,6 +322,39 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
     if (mounted) await state.refresh();
   }
 
+  Future<void> _deepSearch(InventoryProvider state, {EntityId? group}) async {
+    final raw = _searchInput.text.trim();
+    if (raw.isEmpty && group == null) return;
+    _searchFocus.unfocus();
+    state.dismissSearch();
+    final scope = state.paging.filter;
+    final service = state.service;
+    final currency = await service.warehouseCurrency();
+    if (!mounted) return;
+    final selected = await Navigator.push<InventoryProduct>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WarehouseCatalogPicker<InventoryProduct>(
+          initial: DeepSearchRequest(query: raw, selection: scope.selection),
+          group: group,
+          currency: currency,
+          label: (product) => product.displayName,
+          load: (request, after) async {
+            final page = await service.deepPage(
+              request,
+              scope,
+              after: after as LocalWarehouseCursor?,
+            );
+            return (products: page.items, next: page.nextCursor);
+          },
+          facet: (request, facet, prefix) =>
+              service.deepFacet(request, scope, facet, prefix),
+        ),
+      ),
+    );
+    if (selected != null && mounted) await _openProduct(selected);
+  }
+
   Future<void> _selection(InventoryProvider state) async {
     _searchFocus.unfocus();
     state.dismissSearch();
@@ -447,6 +484,11 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                       primary: false,
                       shrinkWrap: true,
                       children: [
+                        if (state.service.database.schemaVersion >= 60)
+                          TextButton(
+                            onPressed: () => _deepSearch(state),
+                            child: Text(tr(context, 'deepSeeAll')),
+                          ),
                         for (final product in state.suggestions)
                           ListTile(
                             title: highlightedProductName(
@@ -457,6 +499,23 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                             subtitle: product.row['search_relevance'] == 8
                                 ? Text(tr(context, 'm58SimilarWords'))
                                 : null,
+                            trailing:
+                                product.groupWithAlternatives == null ||
+                                    paging.filter.isDeleted ||
+                                    paging.filter.stock !=
+                                        WarehouseStockFilter.all ||
+                                    paging.filter.supplierId != null ||
+                                    paging.filter.categoryId != null ||
+                                    paging.filter.shelfId != null
+                                ? null
+                                : IconButton(
+                                    tooltip: tr(context, 'deepLayers'),
+                                    icon: const Icon(Icons.layers_outlined),
+                                    onPressed: () => _deepSearch(
+                                      state,
+                                      group: product.groupWithAlternatives,
+                                    ),
+                                  ),
                             onTap: () => _openProduct(product),
                           ),
                       ],

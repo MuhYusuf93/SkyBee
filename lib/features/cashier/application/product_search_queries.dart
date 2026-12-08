@@ -8,7 +8,7 @@ import '../../../data/repositories/adaptive_product_query.dart';
 
 /// Match the cart's availability rule before LIMIT, including held batches.
 /// Both references to the store day use the caller's one date snapshot.
-String _saleableProduct(bool reserveStock) {
+String saleableProductPredicate(bool reserveStock) {
   final reservedTotal = reserveStock
       ? '''COALESCE((SELECT SUM(r.quantity) FROM stock_batches held
         JOIN supplier_stock_reserved_batches r ON r.batch_id=held.id
@@ -29,7 +29,7 @@ SqlQuery favoriteProductsQuery(String today, {required bool reserveStock}) =>
     SqlQuery(
       '''SELECT p.id FROM cashier_product_popularity stats
       JOIN products p ON p.id=stats.product_id
-      WHERE p.is_deleted=0 AND ${_saleableProduct(reserveStock)}
+      WHERE p.is_deleted=0 AND ${saleableProductPredicate(reserveStock)}
       ORDER BY stats.receipts DESC,stats.net_quantity DESC,
         stats.product_id COLLATE BINARY DESC LIMIT 8''',
       [today, today],
@@ -47,6 +47,8 @@ SqlQuery pagedProductSearchQuery(
   ProductSelectionFilter filter = ProductSelectionFilter.none,
   bool typo = true,
   bool structuredSize = true,
+  bool groupMetadata = false,
+  bool groupAliases = false,
   bool indexedFirst = false,
   int typoLimit = 240,
 }) {
@@ -57,7 +59,13 @@ SqlQuery pagedProductSearchQuery(
   final selection = selectionWhere(filter);
   final labelId = ProductLabelCode.productId(raw);
   final adaptive = order == ProductSearchOrder.adaptive;
-  final adaptiveQuery = adaptive ? AdaptiveProductQuery(raw) : null;
+  final adaptiveQuery = adaptive
+      ? AdaptiveProductQuery(
+          raw,
+          groupMetadata: groupMetadata,
+          groupAliases: groupAliases,
+        )
+      : null;
   final indexed = indexedFirst
       ? adaptiveQuery?.indexedActiveCandidates()
       : null;
@@ -79,7 +87,7 @@ SqlQuery pagedProductSearchQuery(
     relevance,normalized_name COLLATE BINARY,id COLLATE BINARY''';
   return SqlQuery(
     '''WITH ${shortlist == null ? '' : '''search_scope AS (
-        SELECT p.id,p.compact_name,p.normalized_name FROM products p
+        SELECT p.* FROM products p
         WHERE p.is_deleted=0 AND ${selection.sql}),
       search_typos AS (${shortlist.sql}),'''}
     ${indexed != null
@@ -98,7 +106,7 @@ SqlQuery pagedProductSearchQuery(
     matched AS(SELECT product_id,MIN(priority) AS relevance FROM candidates GROUP BY product_id)'''},
     scored AS(SELECT p.id,p.normalized_name,m.relevance,
       CASE WHEN p.barcode=? OR p.sku=? ${labelId == null ? '' : 'OR p.id=?'} THEN 0 ELSE 1 END AS code_tier,
-      CASE WHEN ${_saleableProduct(reserveStock)} THEN 0 ELSE 1 END AS eligibility,
+      CASE WHEN ${saleableProductPredicate(reserveStock)} THEN 0 ELSE 1 END AS eligibility,
       ${frequent ? 'COALESCE(stats.receipts,0)' : '0'} AS receipts,
       ${frequent ? 'COALESCE(stats.net_quantity,0)' : '0'} AS net_quantity
       FROM matched m JOIN products p ON p.id=m.product_id

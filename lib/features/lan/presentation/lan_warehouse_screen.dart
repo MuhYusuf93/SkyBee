@@ -17,6 +17,8 @@ import 'wifi_direct_screen.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/application/live_search_schedule.dart';
+import '../../catalog/domain/deep_search.dart';
+import '../../catalog/presentation/warehouse_catalog_picker.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
 import '../../settings/presentation/appearance_controller.dart';
 import '../../settings/presentation/appearance_screen.dart';
@@ -146,8 +148,82 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
     }
   }
 
+  bool deepOpen = false;
+
+  Future<void> _deepSearch([EntityId? group]) async {
+    final initial = query.text.trim();
+    final currency = loadedCurrency;
+    if (deepOpen ||
+        busy ||
+        !online ||
+        currency == null ||
+        !warehouse.supportsDeepSearch ||
+        (initial.isEmpty && group == null)) {
+      return;
+    }
+    _queryFocus.unfocus();
+    deepOpen = true;
+    try {
+      final selected = await Navigator.push<LanJson>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => WarehouseCatalogPicker<LanJson>(
+            initial: DeepSearchRequest(query: initial, selection: selection),
+            group: group,
+            currency: CurrencyPolicy.forCode(currency),
+            label: (item) => item['name'] as String,
+            masters: warehouse.filterMasters,
+            load: (request, cursor) async {
+              final (after, revision) =
+                  (cursor as (List<dynamic>, String)?) ?? (null, null);
+              final result = await warehouse.deepCatalog(
+                request,
+                after: after,
+                revision: revision,
+              );
+              return (
+                products: (result['products'] as List).cast<LanJson>(),
+                next: result['after'] == null
+                    ? null
+                    : (
+                        result['after'] as List<dynamic>,
+                        result['revision'] as String,
+                      ),
+              );
+            },
+            facet: (request, facet, prefix) async {
+              final result = await warehouse.deepCatalog(
+                request,
+                facet: facet,
+                prefix: prefix,
+              );
+              return CatalogFacetPage([
+                for (final row in (result['options'] as List).cast<LanJson>())
+                  CatalogFacetOption(
+                    row['id'] as String,
+                    row['label'] as String,
+                    row['sku_count'] as int,
+                    detail: row['detail'] as String?,
+                  ),
+              ], hasMore: result['hasMore'] == true);
+            },
+          ),
+        ),
+      );
+      if (mounted && selected != null && online) await _edit(product: selected);
+    } finally {
+      deepOpen = false;
+    }
+  }
+
   Future<void> _poll() async {
-    if (polling || busy || _liveSearch.busy || _queryFocus.hasFocus) return;
+    if (polling ||
+        deepOpen ||
+        busy ||
+        _liveSearch.busy ||
+        _queryFocus.hasFocus) {
+      return;
+    }
     polling = true;
     final expected = _refreshRequest + 1;
     try {
@@ -651,6 +727,21 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
                                     product['name'] as String,
                                     query.text,
                                   ),
+                                  trailing:
+                                      warehouse.supportsDeepSearch &&
+                                          product['group'] is String
+                                      ? IconButton(
+                                          tooltip: tr(context, 'deepLayers'),
+                                          icon: const Icon(
+                                            Icons.layers_outlined,
+                                          ),
+                                          onPressed: () => _deepSearch(
+                                            EntityId(
+                                              product['group'] as String,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
                                   onTap: editable
                                       ? () {
                                           _queryFocus.unfocus();
@@ -681,6 +772,12 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
                     onPressed: busy ? null : _submitSearch,
                     child: Text(tr(context, 'm58SearchProducts')),
                   ),
+                  if (warehouse.supportsDeepSearch &&
+                      query.text.trim().isNotEmpty)
+                    TextButton(
+                      onPressed: busy || !online ? null : () => _deepSearch(),
+                      child: Text(tr(context, 'deepSeeAll')),
+                    ),
                   if (busy && page == null && activeQuery.isNotEmpty)
                     const ProductSearchSkeleton(),
                   if (loadedCurrency != null)

@@ -15,6 +15,8 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/installation_identity.dart';
 import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
@@ -139,6 +141,66 @@ void m55LanSuite({
 
   Matcher failure(String message) =>
       isA<AppError>().having((e) => e.message, 'code', message);
+
+  test(
+    'M583 LAN negotiates deep search and counts only scoped public SKUs',
+    () async {
+      final group = const IdGenerator().next();
+      await app.management.unlock('8041');
+      await db.transaction(
+        (sql) => sql.update('store_feature_policy', {
+          'product_groups_enabled': 1,
+        }, where: 'id=1'),
+      );
+      await app.inventory.createProductGroup(
+        draftId: group,
+        name: 'Public LAN collection',
+        products: [
+          for (final measure in [400000, 800000])
+            GroupedProductInput(
+              ProductInput(
+                name: 'Public SKU $measure',
+                sellingPrice: Money(12000, 'IDR', 0),
+                attributes: ProductAttributes(sizeMilli: measure, unit: 'g'),
+              ),
+              initialQuantity: 2,
+              unitCost: CostAmount.fromMoney(Money(7000, 'IDR', 0)),
+            ),
+        ],
+      );
+      expect(warehouse.supportsDeepSearch, isFalse);
+      await expectLater(
+        warehouse.deepCatalog(DeepSearchRequest(query: 'Public')),
+        throwsA(isA<AppError>()),
+      );
+      await warehouse.catalog('');
+      expect(warehouse.supportsDeepSearch, isTrue);
+      final request = DeepSearchRequest(groupId: group, rankingHint: '400g');
+      final scoped = await warehouse.deepCatalog(request);
+      final products = (scoped['products'] as List).cast<LanJson>();
+      expect(products, hasLength(2));
+      expect(products.every((item) => !item.containsKey('costMicros')), isTrue);
+      expect(products.first['name'], contains('400'));
+      final facets = await warehouse.deepCatalog(
+        request,
+        facet: CatalogFacet.size,
+      );
+      expect(
+        (facets['options'] as List).map((value) => (value as LanJson)['id']),
+        unorderedEquals(['weight:400000', 'weight:800000']),
+      );
+      final only = await warehouse.deepCatalog(
+        DeepSearchRequest(groupId: group, query: '400g'),
+      );
+      expect(only['products'], hasLength(1));
+      await app.management.unlock('8041');
+      await host.revoke();
+      await expectLater(
+        warehouse.deepCatalog(request),
+        throwsA(isA<AppError>()),
+      );
+    },
+  );
 
   test(
     'M58 negotiated remote search keeps hard filters and public DTOs',

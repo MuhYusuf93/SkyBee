@@ -1,5 +1,22 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Kandidat M5.8.3
+
+Kasir menampilkan SKU dari pengetikan atau kode. Ketuk SKU yang bisa
+dijual untuk menambahkannya langsung. **Lihat semua hasil** membuka
+pencarian katalog. Tombol lapisan **Lihat semua varian** membuka kelompok
+aktif yang menyediakan pilihan. Pada pencarian kelompok, **Seluruh
+kelompok** menampilkan alternatif dan **Pencarian awal** membatasi hasil
+menurut kata atau ukuran yang sebelumnya dicari. Hapus chip untuk
+melonggarkan batas di rute tersebut. **Lihat keranjang** kembali ke draf
+Kasir yang sama.
+
+Gudang lokal menggunakan pilihan untuk membuka detail. Gudang LAN dengan
+host yang mendukung pencarian mendalam memakai pilihan untuk menyiapkan
+penerimaan. SKU hasil pencarian tetap tunduk pada akses dan pemeriksaan
+revisi di layanan penerimaan.
+
+
 ## Kandidat M5.8.2
 
 Identitas toko dilanjutkan ke **Profil kebutuhan toko**. Pemilik dapat

@@ -1963,6 +1963,8 @@ final class InventoryService {
         adaptiveSearch: adaptiveSearch,
         suggestions: suggestions,
         structuredSize: database.schemaVersion >= 56,
+        groupMetadata: database.schemaVersion >= 58,
+        groupAliases: database.schemaVersion >= 60,
         typoLimit: typoLimit ?? (suggestions ? 160 : 600),
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
@@ -1972,6 +1974,7 @@ final class InventoryService {
         selected,
         day,
         reserveStock: database.schemaVersion >= 47,
+        groupChoices: suggestions && database.schemaVersion >= 60,
       );
       if (access.clock.today(zone).iso != day ||
           database.generation != generation) {

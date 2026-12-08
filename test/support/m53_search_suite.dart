@@ -15,6 +15,8 @@ import 'package:kasir_app/features/cashier/application/checkout_service.dart';
 import 'package:kasir_app/features/cashier/application/product_popularity_store.dart';
 import 'package:kasir_app/features/cashier/application/product_search_queries.dart';
 import 'package:kasir_app/features/cashier/application/product_search_service.dart';
+import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 import 'package:kasir_app/features/cashier/presentation/product_search_provider.dart';
@@ -925,11 +927,21 @@ void m53SearchSuite(DatabaseFactory factory) {
       ].where((count) => count <= limit);
       expect(sizes, isNotEmpty);
       var seeded = 0;
+      const deep = bool.fromEnvironment('KASIR_M583_BENCH');
+      final aquaGroup = EntityId(fixtureId(100001));
+
       for (final count in sizes) {
         while (seeded < count) {
           final end = (seeded + 250).clamp(0, count);
           await db.transaction((sql) async {
             final batch = sql.batch();
+            if (deep && seeded == 0) {
+              batch.insert('product_groups', {
+                'id': aquaGroup.value,
+                'name': 'Aqua',
+              });
+            }
+
             for (var i = seeded + 1; i <= end; i++) {
               final name = switch (i) {
                 1 => 'Aqua 600 ml',
@@ -945,6 +957,11 @@ void m53SearchSuite(DatabaseFactory factory) {
                   name,
                   barcode: i % 5 == 1 ? i.toString().padLeft(9, '0') : null,
                 ),
+                if (deep && i <= 2) ...{
+                  'product_group_id': aquaGroup.value,
+                  'size_milli': i == 1 ? 600000 : 1500000,
+                  'size_unit': 'ml',
+                },
                 'stock_quantity': i % 7 == 0 ? 0 : 12,
                 'is_deleted': i % 11 == 0 ? 1 : 0,
               });
@@ -1007,6 +1024,37 @@ void m53SearchSuite(DatabaseFactory factory) {
             samples[samples.length ~/ 2],
             samples.last,
           ];
+        }
+        if (deep) {
+          final global = DeepSearchRequest(query: 'aqua 600 ml');
+          final scoped = DeepSearchRequest(
+            groupId: aquaGroup,
+            rankingHint: 'aqua 600 ml',
+          );
+          for (final (name, operation) in <(String, Future<Object> Function())>[
+            ('deep_global', () => search.deepPage(global)),
+            ('deep_scoped', () => search.deepPage(scoped)),
+            (
+              'deep_size_facet',
+              () => search.deepFacet(scoped, CatalogFacet.size),
+            ),
+            (
+              'global_groups_facet',
+              () => search.deepFacet(
+                DeepSearchRequest(query: 'aqua'),
+                CatalogFacet.group,
+              ),
+            ),
+          ]) {
+            final samples = <int>[];
+            for (var iteration = 0; iteration < 8; iteration++) {
+              final watch = Stopwatch()..start();
+              await operation();
+              samples.add(watch.elapsedMicroseconds);
+            }
+            samples.sort();
+            timings[name] = [samples[samples.length ~/ 2], samples.last];
+          }
         }
         // ignore: avoid_print
         print(

@@ -27,6 +27,8 @@ SqlQuery warehouseQuery(
   bool adaptiveSearch = false,
   bool suggestions = false,
   bool structuredSize = true,
+  bool groupMetadata = false,
+  bool groupAliases = false,
   int typoLimit = 600,
   bool selectionOnly = false,
 }) {
@@ -41,7 +43,11 @@ SqlQuery warehouseQuery(
   ];
   final conditions = <String>['p.is_deleted=?'];
   final search = adaptiveSearch && filter.namePrefix.isNotEmpty
-      ? AdaptiveProductQuery(filter.rawQuery)
+      ? AdaptiveProductQuery(
+          filter.rawQuery,
+          groupMetadata: groupMetadata,
+          groupAliases: groupAliases,
+        )
       : null;
   final shortlist = search?.typoCandidates('eligible', typoLimit);
   final score = search?.score(
@@ -174,6 +180,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   List<Map<String, Object?>> rows,
   String today, {
   bool reserveStock = false,
+  bool groupChoices = false,
 }) async {
   if (rows.isEmpty) return const [];
   if (rows.length > 200) throw RangeError.range(rows.length, 1, 200);
@@ -195,6 +202,10 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   );
   final byId = {for (final b in batches) b['product_id']: b};
   final labels = await productGroupLabels(db, rows);
+  final alternatives = groupChoices
+      ? await activeGroupAlternativesOn(db, rows)
+      : const <Object?>{};
+
   return List.unmodifiable(
     rows.map((source) {
       final row = Map<String, Object?>.of(source),
@@ -202,6 +213,9 @@ Future<List<InventoryProduct>> warehouseProductsOn(
           tracked = row['stock_tracking_enabled'] != 0,
           expiry = row['expiry_enabled'] == 1,
           quantity = row['stock_quantity'] as int;
+      if (alternatives.contains(row['product_group_id'])) {
+        row['group_alternatives'] = 1;
+      }
       final reference = row['reference_expiry_date'] as String?;
       if (labels[row['id']] case final label?) {
         row['group_display_name'] = label;

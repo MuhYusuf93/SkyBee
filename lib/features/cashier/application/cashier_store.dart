@@ -114,6 +114,7 @@ final class CashierStore {
     List<EntityId> ids, {
     required String today,
     required int schema,
+    bool includeGroupChoices = false,
   }) async {
     if (ids.isEmpty) return const [];
     if (ids.length > 200) throw RangeError.range(ids.length, 1, 200);
@@ -126,6 +127,9 @@ final class CashierStore {
       whereArgs: values,
     );
     final labels = await productGroupLabels(db, rows);
+    final alternatives = includeGroupChoices
+        ? await activeGroupAlternativesOn(db, rows)
+        : const <Object?>{};
     final promotions = await db.query(
       'quantity_promotions',
       where: 'product_id IN($marks) AND active=1 AND is_deleted=0',
@@ -140,6 +144,9 @@ final class CashierStore {
     for (final source in rows) {
       final row = Map<String, Object?>.of(source), id = source['id'] as String;
       if (labels[id] case final label?) row['group_display_name'] = label;
+      if (alternatives.contains(row['product_group_id'])) {
+        row['group_alternatives'] = 1;
+      }
       row['promotion_json'] = promoByProduct[id];
       final tracked = row['stock_tracking_enabled'] != 0,
           expiry = row['expiry_enabled'] == 1;

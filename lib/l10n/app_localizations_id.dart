@@ -7170,6 +7170,43 @@ class AppLocalizationsId extends AppLocalizations {
       'Fitur ini dapat diaktifkan dari Profil kebutuhan toko.';
 
   @override
+  String get deepGroupAliases => 'Alias kelompok, satu per baris';
+
+  @override
+  String get deepAliasInvalid =>
+      'Gunakan hingga 20 alias, masing-masing 2–80 karakter.';
+
+  @override
+  String get deepAliasConflict => 'Alias ini sudah digunakan pada katalog.';
+
+  @override
+  String get deepGlobal => 'Pencarian katalog';
+
+  @override
+  String get deepScoped => 'Pencarian kelompok';
+
+  @override
+  String get deepAllGroup => 'Seluruh kelompok';
+
+  @override
+  String get deepOriginal => 'Pencarian awal';
+
+  @override
+  String get deepLayers => 'Lihat semua varian';
+
+  @override
+  String get deepSeeAll => 'Lihat semua hasil';
+
+  @override
+  String get deepWithoutValue => 'Tanpa nilai';
+
+  @override
+  String get deepNarrowFacet => 'Ketik untuk menemukan pilihan lainnya.';
+
+  @override
+  String get deepCart => 'Lihat keranjang';
+
+  @override
   String get storeProfileRestoreDrive => 'Pulihkan dari Google Drive';
 
   @override

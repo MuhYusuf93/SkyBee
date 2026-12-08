@@ -1,0 +1,160 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
+import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:sqflite/sqflite.dart';
+
+/// The same production queries run against Windows SQLite and native SQLCipher.
+void m583DeepSearchSuite(
+  DatabaseFactory factory,
+  Future<String> Function() path,
+) {
+  test(
+    'M583 strict Global and ranked Scoped use the same group and size metadata',
+    () async {
+      final db = DatabaseCoordinator(
+        factory: factory,
+        databasePath: await path(),
+      );
+      try {
+        final app = AppServices(db);
+        await app.management.configure('Public search fixture', '0001', '0001');
+        await app.management.unlock('0001');
+        await db.transaction(
+          (sql) => sql.update('store_feature_policy', {
+            'product_groups_enabled': 1,
+          }, where: 'id=1'),
+        );
+        const ids = IdGenerator();
+        final group = await app.inventory.createProductGroup(
+          draftId: ids.next(),
+          name: 'So Klin Softergent',
+          attributeLabel: 'Aroma',
+          searchAliases: const ['Laundry bundle'],
+          products: [
+            for (final (name, variant, size, unit) in [
+              ('Bubuk 1', 'Lavender', 400000, 'g'),
+              ('Bubuk 2', 'Lavender', 800000, 'g'),
+              ('Bubuk 3', 'Citrus', 400000, 'g'),
+              ('Cair 1', 'Lavender', 700000, 'ml'),
+            ])
+              GroupedProductInput(
+                ProductInput(
+                  name: name,
+                  sellingPrice: Money(12000, 'IDR', 0),
+                  attributes: ProductAttributes(sizeMilli: size, unit: unit),
+                ),
+                choice: ProductGroupChoice(variant: variant),
+                stockTracking: false,
+                referenceCost: CostAmount.fromMoney(Money(6000, 'IDR', 0)),
+              ),
+          ],
+        );
+        final quick = await app.search.page(
+          'so klin lavender 0,4 kg',
+          order: ProductSearchOrder.adaptive,
+        );
+        expect(quick.items.single.name, 'Bubuk 1');
+        expect(quick.items.single.groupWithAlternatives, group);
+        final global = DeepSearchRequest(query: 'lavender 400g');
+        expect((await app.search.deepPage(global)).items.map((p) => p.name), [
+          'Bubuk 1',
+        ]);
+        final scoped = DeepSearchRequest(
+          groupId: group,
+          rankingHint: 'lavender 400g',
+        );
+        final first = await app.search.deepPage(scoped, pageSize: 1);
+        expect(first.items.single.name, 'Bubuk 1');
+        expect(first.nextCursor, isNotNull);
+        final rest = await app.search.deepPage(scoped, after: first.nextCursor);
+        expect(
+          rest.items.map((p) => p.name),
+          unorderedEquals(['Bubuk 2', 'Bubuk 3', 'Cair 1']),
+        );
+        await expectLater(
+          app.search.deepPage(global, after: first.nextCursor),
+          throwsA(isA<AppError>()),
+        );
+        final size = await app.search.deepFacet(scoped, CatalogFacet.size);
+        expect(
+          {for (final item in size.options) item.id: item.skuCount},
+          {'weight:400000': 2, 'weight:800000': 1, 'volume:700000': 1},
+        );
+        final variants = (await app.search.deepFacet(
+          scoped,
+          CatalogFacet.variant,
+        )).options;
+        final lavender = variants
+            .singleWhere((item) => item.label == 'Lavender')
+            .id;
+        final citrus = variants
+            .singleWhere((item) => item.label == 'Citrus')
+            .id;
+        DeepSearchRequest filtered(Set<String> variantIds) => DeepSearchRequest(
+          groupId: group,
+          facets: {
+            CatalogFacet.variant: variantIds,
+            CatalogFacet.size: {'weight:400000'},
+          },
+        );
+        final one = filtered({lavender});
+        expect((await app.search.deepPage(one)).items.single.name, 'Bubuk 1');
+        final other = await app.search.deepFacet(one, CatalogFacet.variant);
+        expect(
+          other.options.map((item) => item.id),
+          unorderedEquals([lavender, citrus]),
+        );
+        expect(
+          (await app.search.deepPage(
+            filtered({lavender, citrus}),
+          )).items.length,
+          2,
+        );
+        final aliases = await app.search.deepPage(
+          DeepSearchRequest(query: 'laundry bundle'),
+        );
+        expect(aliases.items.length, 4);
+        await expectLater(
+          app.search.scan('laundry bundle'),
+          throwsA(isA<AppError>()),
+        );
+        final current = await app.inventory.productGroup(group);
+        await expectLater(
+          app.inventory.editProductGroup(
+            group,
+            expectedRevision: current.revision,
+            name: current.name,
+            archived: false,
+            searchAliases: const ['Bubuk 1'],
+          ),
+          throwsA(isA<AppError>()),
+        );
+        expect((await app.inventory.productGroup(group)).searchAliases, [
+          'laundry bundle',
+        ]);
+        await app.inventory.editProductGroup(
+          group,
+          expectedRevision: current.revision,
+          name: 'Fresh title',
+          archived: false,
+        );
+        await expectLater(
+          app.search.deepPage(scoped, after: first.nextCursor),
+          throwsA(isA<AppError>()),
+        );
+        expect((await app.cart.open()).lines, isEmpty);
+      } finally {
+        await db.close();
+        await factory.deleteDatabase(db.databasePath);
+      }
+    },
+  );
+}

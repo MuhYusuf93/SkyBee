@@ -23,11 +23,15 @@ const _unitScale = {
 /// on authoritative rows, so renamed, archived and not-yet-indexed items have
 /// the same search visibility as the rest of the catalogue.
 final class AdaptiveProductQuery {
-  AdaptiveProductQuery(String text)
-    : raw = text.trim(),
-      phrase = normalizeName(text);
+  AdaptiveProductQuery(
+    String text, {
+    this.groupMetadata = false,
+    this.groupAliases = false,
+  }) : raw = text.trim(),
+       phrase = normalizeName(text);
 
   final String raw, phrase;
+  final bool groupMetadata, groupAliases;
 
   RegExpMatch? get _measure => _numberUnit.firstMatch(phrase);
 
@@ -55,12 +59,21 @@ final class AdaptiveProductQuery {
     ]);
     final names = anchors('p.compact_name');
     final aliases = anchors("replace(a.normalized_alias,' ','')");
+    final metadata = groupMetadata
+        ? _groupField((field) => anchors("replace($field,' ','')"))
+        : null;
     return SqlQuery(
       '''SELECT p.id FROM $scope p WHERE ${names.sql}
        OR EXISTS(SELECT 1 FROM product_aliases a
           WHERE a.product_id=p.id AND ${aliases.sql})
+       ${metadata == null ? '' : 'OR ${metadata.sql}'}
        ORDER BY p.normalized_name COLLATE BINARY,p.id COLLATE BINARY LIMIT ?''',
-      [...names.arguments, ...aliases.arguments, limit],
+      [
+        ...names.arguments,
+        ...aliases.arguments,
+        ...?metadata?.arguments,
+        limit,
+      ],
     );
   }
 
@@ -169,6 +182,25 @@ final class AdaptiveProductQuery {
     );
   }
 
+  /// Combine stored terms only for SKUs in an active group. Variant IDs are
+  /// joined through the same group to preserve attribute identity.
+  SqlQuery _groupField(SqlQuery Function(String field) match) {
+    final test = match(
+      _field(
+        "p.normalized_name || ' ' || lower(g.name) || ' ' || "
+        "lower(coalesce(g.attribute_label,'')) || ' ' || "
+        "coalesce(v.normalized_label,'') || ' ' || "
+        "coalesce(p.product_group_distinction_key,'')",
+      ),
+    );
+    return SqlQuery('''
+      EXISTS(SELECT 1 FROM product_groups g
+        LEFT JOIN product_group_variants v
+          ON v.id=p.product_group_variant_id AND v.group_id=g.id
+        WHERE g.id=p.product_group_id AND g.archived=0 AND ${test.sql})
+    ''', test.arguments);
+  }
+
   SqlQuery _matching(
     List<String> terms,
     RegExpMatch? measure,
@@ -199,9 +231,22 @@ final class AdaptiveProductQuery {
       ]);
     }
 
+    SqlQuery groupAlias(String field) {
+      final tested = inField(field);
+      return SqlQuery(
+        'EXISTS(SELECT 1 FROM product_group_aliases a '
+        'JOIN product_groups g ON g.id=a.group_id AND g.archived=0 '
+        'WHERE g.id=p.product_group_id AND ${tested.sql})',
+        tested.arguments,
+      );
+    }
+
     final match = _combine('OR', [
       inField(name),
       if (terms.isNotEmpty) alias(inField(_field('a.normalized_alias'))),
+      if (groupMetadata && terms.isNotEmpty) _groupField(inField),
+      if (groupAliases && terms.isNotEmpty && !typo)
+        groupAlias(_field('a.normalized_alias')),
       if (terms.isNotEmpty && !typo && measure == null)
         SqlQuery(
           'EXISTS(SELECT 1 FROM categories c WHERE c.id=p.category_id AND c.is_deleted=0 AND ${inField(_field('c.normalized_name')).sql})',

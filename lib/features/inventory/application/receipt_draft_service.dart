@@ -661,6 +661,8 @@ extension ReceiptDocuments on InventoryService {
       adaptiveQuery: adaptiveQuery,
       suggestions: suggestions,
       structuredSize: database.schemaVersion >= 56,
+      groupMetadata: database.schemaVersion >= 58,
+      groupAliases: database.schemaVersion >= 60,
       typoLimit: typoLimit,
     );
     final rows = await db.rawQuery(query.sql, query.arguments);
@@ -677,6 +679,7 @@ extension ReceiptDocuments on InventoryService {
       [for (final id in ids) byId[id]!],
       day,
       reserveStock: true,
+      groupChoices: suggestions && database.schemaVersion >= 60,
     );
     return Page(
       items: items,
