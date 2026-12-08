@@ -89,8 +89,9 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
         resolvingCode ||
         !route.canReceive ||
         value != query.text ||
-        value.trim().isEmpty)
+        value.trim().isEmpty) {
       return;
+    }
     final check = route.capture();
     final epoch = generation;
     resolvingCode = true;
