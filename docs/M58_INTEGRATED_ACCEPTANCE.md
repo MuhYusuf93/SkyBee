@@ -26,24 +26,35 @@ atau fixture.
   Respons Quick 303 ms dan Global 675 ms pada satu sampel.
 - Cashcow Poco F6 · EAN-13 berulang menghasilkan dua unit dan QR resmi
   `ProductLabelCode` menghasilkan satu unit SKU yang lain. Bukti
-  berasal dari pembacaan optik dan perhitungan SQL di fixture.
+  berasal dari pembacaan optik dan perhitungan SQL di fixture. APK
+  fixture awal, 1.673 sidik jari lama, 76 sidik jari SkyBee, dan hash
+  database biasa cocok setelah pengujian.
 - Chrome 158.0.8127.108 dan Edge 158.0.4370.61 · Fixture demo berpindah
   dari +23 ke pratinjau +29 dalam origin dan profil yang sama. Tidak
   ada unduhan ulang, dua tab untuk ruang yang sama ditolak, ruang
   standar tetap terpisah, browser Back mengembalikan Kasir dan
   katalog masih berfungsi offline setelah dimuat. Pratinjau tidak
-  meminta CDN. Pengujian arsip Chrome +27 memakai dua profil terisolasi
-  dan memeriksa frasa salah, frasa benar serta data yang dipulihkan.
-- APK SkyBee debug ARM64 `f37b270` · Identitas paket
-  `com.example.kasir_app.skybee`, versionCode 29, sertifikat dan
-  alignment 16 KiB diperiksa pada artefak pratinjau. SHA-256
-  `7dba8f7ac6c942d03140d419de092b9db7fac7f9c9c4147dcf1260d54737831e`.
-  Build ini tidak dipasang.
+  meminta CDN. Chrome Android Realme C11 versi 158.0.8127.107 pada
+  viewport 360 px lulus upgrade +23→+29, checkout satu SKU, pemulihan
+  struk setelah reload, lalu kembali ke Kasir.
+- Chrome +29 · Arsip Web sintetis menolak frasa salah, memulihkan toko,
+  dan menemukan kembali SKU. Waktu penyiapan 3.656 ms dengan satu
+  kunjungan simulasi pada harness Playwright.
+- Build Android terintegrasi dari implementasi `917380b` · APK
+  SkyBee debug ARM64 +29 memakai paket `com.example.kasir_app.skybee`,
+  sertifikat sama dengan SkyBee +25 terpasang, dan alignment 16 KiB.
+  APK ordinary release +29 memakai paket `com.example.kasir_app` dan
+  ABI ARM64. Keduanya berupa artefak pratinjau.
+- Formatter dan analyzer kandidat integrasi selesai tanpa temuan
+  setelah tiga peringatan lint diperbaiki.
 - Pembandingan fakta SQLite 57→60 · Uji Windows membandingkan kolom
   lama per baris untuk SKU bernol awal, supplier, stok dan expiry,
   member, penjualan kredit, pembayaran sebagian, retur, alokasi
   batch dan draf aktif. PIN lama tetap menjadi mode awal setelah
-  migrasi dan FK lulus. Bukti ini memakai fixture sintetis.
+  migrasi dan FK lulus. Realme C11 lulus pengujian fakta yang sama
+  melalui SQLCipher, serta rollback dan retry pada V58. APK fixture
+  awal dan 654 hash lama cocok. Paket biasa dan SkyBee tidak dipasang
+  pada Realme.
 
 ## FAIL
 
@@ -70,12 +81,22 @@ atau fixture.
 
 ## NOT RUN
 
-- Wi-Fi Direct C3 dan Chrome Android untuk upgrade
-  Web terintegrasi, Google Drive nyata, serta pengukuran peak RAM/jank
+- Wi-Fi Direct C3, Google Drive nyata, serta pengukuran peak RAM/jank
   dan antrean checkout atau restock dalam beban bersamaan.
 - Pemasangan, startup, dan migrasi pada data SkyBee yang dipakai
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.
+
+## Artefak pratinjau
+
+Artefak lokal disimpan di `build/m58-followup` pada worktree pengujian.
+Hash SHA-256 berikut berasal dari berkas yang diperiksa.
+
+| Artefak | SHA-256 |
+| --- | --- |
+| `skybee-0.5.8+29-integrated-preview.apk` | `6cdeae7c813e2cc2eeb545e0d89b55bfe2f650b180b6e200221949123a71d3a4` |
+| `ordinary-0.5.8+29-integrated-preview.apk` | `aaf6ca77e7e1c1fe004683ee96fce68e17f4c21812e7cea3e0a9561300252312` |
+| `skybee-kasir-web-0.5.8+29-integrated-preview.zip` | `e7cc0ef6ce8f67a00b7ce7ddc1a8280e1ea7dd761c05e260b70b42606dd96d3a` |
 
 [Rancangan dan peta 36 keputusan](M581_582_583_DESIGN.md) ·
 [Laporan C1](M581_VARIANTS.md) · [Laporan C2](M582_ADAPTIVE_PROFILE.md) ·

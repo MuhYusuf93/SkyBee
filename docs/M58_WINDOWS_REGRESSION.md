@@ -15,7 +15,15 @@ Windows sempat berjalan bersamaan. Putaran integrasi paralel dihentikan.
 Dua kegagalan overflow pada kandidat integrasi merupakan regresi UI
 terpisah. Panel saran kosong kini dapat digulir, dan kasus ID/EN 320 px
 dengan skala teks 2× lulus ulang. Putaran integrasi baru memakai dua
-worker dan satu runner. Hasilnya belum dihitung sebagai kelulusan.
+worker dan satu runner. Putaran kandidat `738eea5` dihentikan
+setelah 291 PASS, 2 skip dan 6 FAIL. Dua fixture sesi timed, dialog
+perubahan belum disimpan, dan rekonsiliasi valuasi menunggu antrean
+SQLite dalam zona widget. Perbaikan memompa clock dan IO selama cleanup
+serta selama unlock. Kesalahan pemanggilan runAsync berulang pada
+kasus setelah timeout adalah efek lanjutan. Satu regresi aplikasi
+diperbaiki dengan mendaftarkan rute PIN pengelolaan sebelum observer
+kunci Kasir dapat menutupinya. Kasus PIN dan no-PIN lulus terarah.
+Putaran dengan tiga worker dimulai dari kandidat `23ee45a`.
 
 ## Uji ulang putaran penuh
 

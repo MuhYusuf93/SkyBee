@@ -3,7 +3,10 @@
 Pratinjau integrasi +29 menguji migrasi fixture +23 pada Chrome dan Edge.
 Aset CanvasKit, SQLite, dan Roboto dimuat dari origin lokal. Registrasi
 Google Sign-In pada Web tidak membuka SDK eksternal. Pengunduhan fixture
-GitHub tetap dijalankan atas tindakan pengguna. Hasil Web Locks,
+GitHub tetap dijalankan atas tindakan pengguna. Chrome Android pada
+Realme C11 lulus upgrade, checkout dan pemulihan struk setelah reload.
+Chrome desktop lulus cadangan Web +29 dengan frasa benar dan salah.
+Hasil Web Locks,
 pencarian offline setelah muat, dan batas promosi tercatat pada
 [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
 

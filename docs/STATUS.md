@@ -17,7 +17,9 @@ Chrome dan Edge lulus pembukaan kembali fixture Web +23 pada pratinjau
 +29 dalam browser dan origin yang sama. Tab kedua ditolak. Pemisahan
 ruang demo tetap berlaku dan katalog dapat digunakan saat koneksi
 diputus setelah aplikasi dimuat. Tidak ada permintaan CDN pada putaran
-kandidat. APK SkyBee +29 dibangun sebagai pratinjau. Poco F6 masih
+kandidat. Realme juga lulus migrasi native 57→60. Chrome Android
+memeriksa migrasi Web, checkout dan struk setelah reload. APK SkyBee
+dan ordinary +29 serta ZIP Flutter Web +29 tersedia sebagai pratinjau. Poco F6 masih
 memakai +25 dan build Web standar masih +23. Gate integrasi serta
 pemulihan operasional menentukan promosi. Soak M5.5 tetap dijeda.
 
