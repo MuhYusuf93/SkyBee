@@ -88,6 +88,35 @@ void m583DeepSearchSuite(
           {for (final item in size.options) item.id: item.skuCount},
           {'weight:400000': 2, 'weight:800000': 1, 'volume:700000': 1},
         );
+        final sizePage = await app.search.deepFacet(
+          scoped,
+          CatalogFacet.size,
+          limit: 2,
+        );
+        expect(sizePage.options, hasLength(2));
+        expect(sizePage.nextCursor, isNotNull);
+        final sizeRest = await app.search.deepFacet(
+          scoped,
+          CatalogFacet.size,
+          limit: 2,
+          after: sizePage.nextCursor,
+        );
+        expect(sizeRest.options, hasLength(1));
+        expect(sizeRest.nextCursor, isNull);
+        expect(
+          [...sizePage.options, ...sizeRest.options].map((option) => option.id),
+          unorderedEquals(['weight:400000', 'weight:800000', 'volume:700000']),
+        );
+        await expectLater(
+          app.search.deepFacet(
+            scoped,
+            CatalogFacet.size,
+            limit: 2,
+            prefix: 'weight',
+            after: sizePage.nextCursor,
+          ),
+          throwsA(isA<AppError>()),
+        );
         final variants = (await app.search.deepFacet(
           scoped,
           CatalogFacet.variant,
@@ -122,6 +151,14 @@ void m583DeepSearchSuite(
           DeepSearchRequest(query: 'laundry bundle'),
         );
         expect(aliases.items.length, 4);
+        final aliasSizes = await app.search.deepFacet(
+          DeepSearchRequest(query: 'laundry bundle'),
+          CatalogFacet.size,
+        );
+        expect(
+          aliasSizes.options.map((option) => option.skuCount),
+          unorderedEquals([1, 1, 2]),
+        );
         await expectLater(
           app.search.scan('laundry bundle'),
           throwsA(isA<AppError>()),
@@ -148,6 +185,15 @@ void m583DeepSearchSuite(
         );
         await expectLater(
           app.search.deepPage(scoped, after: first.nextCursor),
+          throwsA(isA<AppError>()),
+        );
+        await expectLater(
+          app.search.deepFacet(
+            scoped,
+            CatalogFacet.size,
+            limit: 2,
+            after: sizePage.nextCursor,
+          ),
           throwsA(isA<AppError>()),
         );
         expect((await app.cart.open()).lines, isEmpty);

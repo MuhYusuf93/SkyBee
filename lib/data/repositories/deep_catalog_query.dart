@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../core/domain/app_error.dart';
 import '../../core/domain/value_types.dart';
 import '../../features/catalog/domain/deep_search.dart';
 import '../database/product_selection_schema.dart';
@@ -89,7 +95,12 @@ final class DeepCatalogQuery {
 
   /// Facets exclude their own selected values. The bounded page contains
   /// counts across the full matched set, not across the first results page.
-  SqlQuery facet(CatalogFacet facet, {String prefix = '', int limit = 24}) {
+  SqlQuery facet(
+    CatalogFacet facet, {
+    String prefix = '',
+    int limit = 24,
+    CatalogFacetCursor? after,
+  }) {
     final scope = matches(omit: facet);
     final key = _key(facet);
     final (label, detail) = switch (facet) {
@@ -112,10 +123,65 @@ final class DeepCatalogQuery {
         WHERE (?='' OR instr(lower($label), ?) > 0)
         GROUP BY 1,2,3
       )
-      SELECT * FROM facet_values
-      ORDER BY lower(label) COLLATE BINARY,id COLLATE BINARY LIMIT ?
+      SELECT *,lower(label) AS label_key FROM facet_values
+      ${after == null ? '' : 'WHERE (lower(label) COLLATE BINARY,id COLLATE BINARY)>(?,?)'}
+      ORDER BY label_key COLLATE BINARY,id COLLATE BINARY LIMIT ?
     ''',
-      [...scope.arguments, name, name, limit + 1],
+      [
+        ...scope.arguments,
+        name,
+        name,
+        if (after != null) ...[after.label, after.id],
+        limit + 1,
+      ],
+    );
+  }
+
+  /// Continuation belongs to one authorized catalogue snapshot and one facet.
+  Future<CatalogFacetPage> readFacet(
+    DatabaseExecutor db,
+    CatalogFacet facet, {
+    required String scope,
+    String prefix = '',
+    int limit = 24,
+    CatalogFacetCursor? after,
+  }) async {
+    if (prefix.length > 100) throw const AppError('selectionInvalid');
+    final scopeBytes = utf8.encode(
+      jsonEncode([
+        scope,
+        request.fingerprint,
+        facet.name,
+        normalizeName(prefix),
+        limit,
+      ]),
+    );
+    final snapshot = sha256.convert(scopeBytes).toString();
+    if (after != null && after.snapshot != snapshot) {
+      throw const AppError('m53WarehouseChanged');
+    }
+    final sql = this.facet(facet, prefix: prefix, limit: limit, after: after);
+    final rows = await db.rawQuery(sql.sql, sql.arguments);
+    final more = rows.length > limit;
+    final last = more ? rows[limit - 1] : null;
+    return CatalogFacetPage(
+      [
+        for (final row in rows.take(limit))
+          CatalogFacetOption(
+            row['id'] as String,
+            row['label'] as String,
+            row['sku_count'] as int,
+            detail: row['detail'] as String?,
+          ),
+      ],
+      hasMore: more,
+      nextCursor: last == null
+          ? null
+          : (
+              label: last['label_key'] as String,
+              id: last['id'] as String,
+              snapshot: snapshot,
+            ),
     );
   }
 

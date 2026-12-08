@@ -33,6 +33,7 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
     DeepSearchRequest,
     CatalogFacet,
     String,
+    CatalogFacetCursor?,
   )
   facet;
   final String Function(T) label;
@@ -107,7 +108,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
       for (final facet in CatalogFacet.values) {
         if (!mounted || epoch != generation) return;
         if (group != null && facet == CatalogFacet.group) continue;
-        final values = await widget.facet(search, facet, '');
+        final values = await widget.facet(search, facet, '', null);
         if (!mounted || epoch != generation) return;
         setState(() => options[facet] = values);
       }
@@ -148,7 +149,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
         first: options[facet]!,
         selected: Set.of(chosen[facet] ?? const {}),
         label: (value) => _option(facet, value),
-        search: (value) => widget.facet(request, facet, value),
+        search: (value, after) => widget.facet(request, facet, value, after),
       ),
     );
     if (!mounted || answer == null) return;

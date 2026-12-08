@@ -125,26 +125,33 @@ extension DeepCashierSearch on ProductSearchService {
     CatalogFacet facet, {
     String prefix = '',
     int limit = 24,
+    CatalogFacetCursor? after,
   }) {
     validatePageSize(limit);
-    if (prefix.length > 100) throw const AppError('selectionInvalid');
     return database.read((db) async {
       final proof = await CashierLockService.beginOn(db, store.cashierAccess);
       await _validateDeep(db, request);
-      final query = DeepCatalogQuery(
-        request,
-      ).facet(facet, prefix: prefix, limit: limit);
-      final rows = await db.rawQuery(query.sql, query.arguments);
+      final versions = await ProductPopularityStore.versions(db);
+      final catalogue = versions['catalogue_epoch'];
+      final filter = await selectionEpochOn(db, database.schemaVersion);
+      final settings = await store.settings(db);
+      final zone = settings['time_zone'] as String;
+      final day = store.clock.today(zone).iso;
+      final page =
+          await DeepCatalogQuery(
+            request,
+            groupAliases: database.schemaVersion >= 60,
+          ).readFacet(
+            db,
+            facet,
+            prefix: prefix,
+            limit: limit,
+            after: after,
+            scope:
+                '${database.generation}:${proof.generation}:$zone:$day:$catalogue:$filter',
+          );
       await CashierLockService.endOn(db, proof);
-      return CatalogFacetPage([
-        for (final row in rows.take(limit))
-          CatalogFacetOption(
-            row['id'] as String,
-            row['label'] as String,
-            row['sku_count'] as int,
-            detail: row['detail'] as String?,
-          ),
-      ], hasMore: rows.length > limit);
+      return page;
     });
   }
 

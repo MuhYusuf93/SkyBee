@@ -105,8 +105,29 @@ final class CatalogFacetOption {
   final int skuCount;
 }
 
+typedef CatalogFacetCursor = ({String label, String id, String snapshot});
+
 final class CatalogFacetPage {
-  const CatalogFacetPage(this.options, {required this.hasMore});
+  const CatalogFacetPage(
+    this.options, {
+    required this.hasMore,
+    this.nextCursor,
+  });
   final List<CatalogFacetOption> options;
   final bool hasMore;
+  final CatalogFacetCursor? nextCursor;
 }
+
+CatalogFacetCursor? catalogFacetPosition(Object? wire) {
+  if (wire == null) return null;
+  if (wire case [final String label, final String id, final String snapshot]
+      when label.length <= 256 &&
+          id.length <= 128 &&
+          RegExp(r'^[a-f0-9]{64}$').hasMatch(snapshot)) {
+    return (label: label, id: id, snapshot: snapshot);
+  }
+  throw const AppError('selectionInvalid');
+}
+
+List<String>? catalogFacetPositionJson(CatalogFacetCursor? cursor) =>
+    cursor == null ? null : [cursor.label, cursor.id, cursor.snapshot];

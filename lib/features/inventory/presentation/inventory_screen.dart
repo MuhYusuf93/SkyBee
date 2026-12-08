@@ -347,8 +347,8 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
             );
             return (products: page.items, next: page.nextCursor);
           },
-          facet: (request, facet, prefix) =>
-              service.deepFacet(request, scope, facet, prefix),
+          facet: (request, facet, prefix, after) =>
+              service.deepFacet(request, scope, facet, prefix, after: after),
         ),
       ),
     );

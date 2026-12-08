@@ -211,6 +211,7 @@ final class LanWarehouse {
     String? revision,
     CatalogFacet? facet,
     String prefix = '',
+    CatalogFacetCursor? facetAfter,
   }) async {
     if (!_supportsDeepSearch) throw const AppError('m58SearchVersion');
     final result = await _call('catalog-deep', {
@@ -220,6 +221,8 @@ final class LanWarehouse {
       'revision': revision,
       if (facet != null) 'facet': facet.name,
       if (facet != null) 'prefix': prefix,
+      if (facetAfter != null)
+        'facetAfter': catalogFacetPositionJson(facetAfter),
     });
     if (result['version'] != 1) throw const AppError('m58SearchVersion');
     return result;

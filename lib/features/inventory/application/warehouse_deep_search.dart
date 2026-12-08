@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
@@ -161,27 +163,32 @@ extension LocalWarehouseDeepSearch on InventoryService {
     DeepSearchRequest request,
     WarehouseFilter scope,
     CatalogFacet facet,
-    String prefix,
-  ) => database.read((db) async {
-    if (prefix.length > 100) throw const AppError('selectionInvalid');
-    final (day, _) = await _deepContext(db, request);
-    final query = DeepCatalogQuery(
-      request,
-      archived: scope.isDeleted,
-      groupAliases: true,
-      allowedProducts: _warehouseScope(scope, day),
-    ).facet(facet, prefix: prefix);
-    final rows = await db.rawQuery(query.sql, query.arguments);
+    String prefix, {
+    CatalogFacetCursor? after,
+  }) => database.read((db) async {
+    final (day, stamp) = await _deepContext(db, request);
+    final page =
+        await DeepCatalogQuery(
+          request,
+          archived: scope.isDeleted,
+          groupAliases: true,
+          allowedProducts: _warehouseScope(scope, day),
+        ).readFacet(
+          db,
+          facet,
+          prefix: prefix,
+          after: after,
+          scope: jsonEncode([
+            stamp,
+            scope.isDeleted,
+            scope.categoryId?.value,
+            scope.supplierId?.value,
+            scope.shelfId?.value,
+            scope.stock.name,
+          ]),
+        );
     await access.authorize(db, capability: ManagementCapability.inventory);
-    return CatalogFacetPage([
-      for (final row in rows.take(24))
-        CatalogFacetOption(
-          row['id'] as String,
-          row['label'] as String,
-          row['sku_count'] as int,
-          detail: row['detail'] as String?,
-        ),
-    ], hasMore: rows.length > 24);
+    return page;
   });
 
   Future<(String, String)> _deepContext(

@@ -631,6 +631,7 @@ final class LanHost {
           ]),
         );
         final after = deepWarehousePosition(body['after']);
+        final facetAfter = catalogFacetPosition(body['facetAfter']);
         if (after != null && body['revision'] != revision) {
           throw const AppError('m53WarehouseChanged');
         }
@@ -641,18 +642,32 @@ final class LanHost {
             throw const AppError('selectionInvalid');
           }
           final prefix = body['prefix'] as String? ?? '';
-          if (prefix.length > 100) throw const AppError('selectionInvalid');
           final facet = CatalogFacet.values.byName(name);
-          final query = DeepCatalogQuery(
-            request,
-            groupAliases: true,
-          ).facet(facet, prefix: prefix);
-          final found = await db.rawQuery(query.sql, query.arguments);
+          final page = await DeepCatalogQuery(request, groupAliases: true)
+              .readFacet(
+                db,
+                facet,
+                prefix: prefix,
+                after: facetAfter,
+                scope: revision,
+              );
           result = {
-            'options': found.take(24).toList(),
-            'hasMore': found.length > 24,
+            'options': [
+              for (final option in page.options)
+                {
+                  'id': option.id,
+                  'label': option.label,
+                  'detail': option.detail,
+                  'sku_count': option.skuCount,
+                },
+            ],
+            'hasMore': page.hasMore,
+            'facetAfter': catalogFacetPositionJson(page.nextCursor),
           };
         } else {
+          if (facetAfter != null || body['facet'] != null) {
+            throw const AppError('selectionInvalid');
+          }
           final page = await deepWarehouseOn(db, request, day, after: after);
           final currency = (await db.query(
             'store_settings',

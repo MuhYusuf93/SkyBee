@@ -193,6 +193,53 @@ void m55LanSuite({
         DeepSearchRequest(groupId: group, query: '400g'),
       );
       expect(only['products'], hasLength(1));
+      final many = const IdGenerator().next();
+      await app.inventory.createProductGroup(
+        draftId: many,
+        name: 'Public high cardinality',
+        products: [
+          for (var i = 1; i <= 27; i++)
+            GroupedProductInput(
+              ProductInput(
+                name: 'Public size $i',
+                sellingPrice: Money(12000, 'IDR', 0),
+                attributes: ProductAttributes(sizeMilli: i * 1000, unit: 'g'),
+              ),
+              initialQuantity: 2,
+              unitCost: CostAmount.fromMoney(Money(7000, 'IDR', 0)),
+            ),
+        ],
+      );
+      final manyRequest = DeepSearchRequest(groupId: many);
+      final first = await warehouse.deepCatalog(
+        manyRequest,
+        facet: CatalogFacet.size,
+      );
+      final position = catalogFacetPosition(first['facetAfter']);
+      expect(first['options'], hasLength(24));
+      expect(position, isNotNull);
+      final following = await warehouse.deepCatalog(
+        manyRequest,
+        facet: CatalogFacet.size,
+        facetAfter: position,
+      );
+      expect(following['options'], hasLength(3));
+      expect(following['facetAfter'], isNull);
+      expect(
+        [
+          ...first['options'] as List,
+          ...following['options'] as List,
+        ].map((option) => (option as LanJson)['id']),
+        unorderedEquals([for (var i = 1; i <= 27; i++) 'weight:${i * 1000}']),
+      );
+      await expectLater(
+        warehouse.deepCatalog(
+          request,
+          facet: CatalogFacet.size,
+          facetAfter: position,
+        ),
+        throwsA(isA<AppError>()),
+      );
       await app.management.unlock('8041');
       await host.revoke();
       await expectLater(

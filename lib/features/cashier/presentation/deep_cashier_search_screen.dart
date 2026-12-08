@@ -239,8 +239,8 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         first: options[facet]!,
         selected: chosen,
         label: (option) => _optionLabel(facet, option),
-        search: (prefix) =>
-            app.search.deepFacet(request, facet, prefix: prefix),
+        search: (prefix, after) =>
+            app.search.deepFacet(request, facet, prefix: prefix, after: after),
       ),
     );
     if (!mounted || result == null) return;

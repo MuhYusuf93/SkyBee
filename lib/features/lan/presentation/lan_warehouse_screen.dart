@@ -191,21 +191,26 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
                       ),
               );
             },
-            facet: (request, facet, prefix) async {
+            facet: (request, facet, prefix, after) async {
               final result = await warehouse.deepCatalog(
                 request,
                 facet: facet,
                 prefix: prefix,
+                facetAfter: after,
               );
-              return CatalogFacetPage([
-                for (final row in (result['options'] as List).cast<LanJson>())
-                  CatalogFacetOption(
-                    row['id'] as String,
-                    row['label'] as String,
-                    row['sku_count'] as int,
-                    detail: row['detail'] as String?,
-                  ),
-              ], hasMore: result['hasMore'] == true);
+              return CatalogFacetPage(
+                [
+                  for (final row in (result['options'] as List).cast<LanJson>())
+                    CatalogFacetOption(
+                      row['id'] as String,
+                      row['label'] as String,
+                      row['sku_count'] as int,
+                      detail: row['detail'] as String?,
+                    ),
+                ],
+                hasMore: result['hasMore'] == true,
+                nextCursor: catalogFacetPosition(result['facetAfter']),
+              );
             },
           ),
         ),

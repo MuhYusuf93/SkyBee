@@ -19,7 +19,7 @@ class CatalogFacetPicker extends StatefulWidget {
   final CatalogFacetPage first;
   final Set<String> selected;
   final String Function(CatalogFacetOption) label;
-  final Future<CatalogFacetPage> Function(String) search;
+  final Future<CatalogFacetPage> Function(String, CatalogFacetCursor?) search;
 
   @override
   State<CatalogFacetPicker> createState() => _CatalogFacetPickerState();
@@ -30,24 +30,39 @@ class _CatalogFacetPickerState extends State<CatalogFacetPicker> {
   Timer? wait;
   int version = 0;
   String? failure;
+  String prefix = '';
+  bool loading = false;
+
   void change(String text) {
     wait?.cancel();
+    prefix = text;
     final request = ++version;
-    wait = Timer(const Duration(milliseconds: 300), () async {
-      try {
-        final value = await widget.search(text);
-        if (mounted && request == version) {
-          setState(() {
-            page = value;
-            failure = null;
-          });
-        }
-      } on Object catch (error) {
-        if (mounted && request == version) {
-          setState(() => failure = safeError(error));
-        }
-      }
+    setState(() {
+      loading = true;
+      failure = null;
     });
+    wait = Timer(const Duration(milliseconds: 300), () => load(request));
+  }
+
+  Future<void> load(int request, {CatalogFacetCursor? after}) async {
+    setState(() => loading = true);
+    try {
+      final result = await widget.search(prefix, after);
+      if (!mounted || request != version) return;
+      setState(() {
+        // Replace the bounded viewport. Explicit selections remain checked
+        // when their page is visited again or the prefix is cleared.
+        page = result;
+        failure = null;
+        loading = false;
+      });
+    } on Object catch (error) {
+      if (!mounted || request != version) return;
+      setState(() {
+        failure = safeError(error);
+        loading = false;
+      });
+    }
   }
 
   @override
@@ -73,19 +88,33 @@ class _CatalogFacetPickerState extends State<CatalogFacetPicker> {
             onChanged: change,
           ),
           if (failure case final text?) Text(tr(context, text)),
+          if (loading) Text(tr(context, 'loading')),
           for (final option in page.options)
             CheckboxListTile(
               value: widget.selected.contains(option.id),
               title: Text('${widget.label(option)} (${option.skuCount})'),
-              onChanged: (value) => setState(() {
-                if (value == true && widget.selected.length < 30) {
-                  widget.selected.add(option.id);
-                } else if (value == false) {
-                  widget.selected.remove(option.id);
-                }
-              }),
+              onChanged: loading
+                  ? null
+                  : (value) => setState(() {
+                      if (value == true && widget.selected.length < 30) {
+                        widget.selected.add(option.id);
+                      } else if (value == false) {
+                        widget.selected.remove(option.id);
+                      }
+                    }),
             ),
-          if (page.hasMore) Text(tr(context, 'deepNarrowFacet')),
+          if (page.nextCursor case final after?)
+            TextButton(
+              onPressed: loading ? null : () => load(++version, after: after),
+              child: Text(tr(context, 'loadMore')),
+            )
+          else if (page.hasMore)
+            Text(tr(context, 'deepNarrowFacet')),
+          if (failure != null)
+            TextButton(
+              onPressed: loading ? null : () => load(++version),
+              child: Text(tr(context, 'm55Retry')),
+            ),
         ],
       ),
     ),
