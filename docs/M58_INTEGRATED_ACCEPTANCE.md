@@ -24,6 +24,11 @@ atau fixture.
 - Router fisik Poco F6–Realme C11 · Negosiasi, batas Global 400 g,
   dua SKU Scoped, jumlah facet dan resolver kode persis lulus.
   Respons Quick 303 ms dan Global 675 ms pada satu sampel.
+- Wi-Fi Direct · Realme C11 sebagai host dan Poco F6 sebagai klien
+  memeriksa pencarian setelah reconnect, respons penerimaan yang
+  hilang sesudah commit dan retry lewat satu permintaan status.
+  Stok akhir 6 dengan satu penerimaan dan satu penjualan. APK awal
+  dan 1.761/658 hash terverifikasi setelah sesi ditutup.
 - Cashcow Poco F6 · EAN-13 berulang menghasilkan dua unit dan QR resmi
   `ProductLabelCode` menghasilkan satu unit SKU yang lain. Bukti
   berasal dari pembacaan optik dan perhitungan SQL di fixture. APK
@@ -36,7 +41,8 @@ atau fixture.
   katalog masih berfungsi offline setelah dimuat. Pratinjau tidak
   meminta CDN. Chrome Android Realme C11 versi 158.0.8127.107 pada
   viewport 360 px lulus upgrade +23→+29, checkout satu SKU, pemulihan
-  struk setelah reload, lalu kembali ke Kasir.
+  struk setelah reload, lalu kembali ke Kasir. Chrome Android pada
+  Poco F6 mengulangi pemeriksaan pada viewport 406 px dan lulus.
 - Chrome +29 · Arsip Web sintetis menolak frasa salah, memulihkan toko,
   dan menemukan kembali SKU. Waktu penyiapan 3.656 ms dengan satu
   kunjungan simulasi pada harness Playwright.
@@ -95,7 +101,7 @@ atau fixture.
 
 - Google Drive nyata, pengukuran puncak RAM dan jank, serta
   distribusi waktu antrean checkout atau restock di bawah beban berulang.
-  Percobaan Wi-Fi Direct C3 dilacak pada laporan pencarian.
+  Wi-Fi Direct C3 dengan router mati belum dijalankan.
 - Pemasangan, startup, dan migrasi pada data SkyBee yang dipakai
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.

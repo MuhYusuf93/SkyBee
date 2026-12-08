@@ -126,6 +126,15 @@ dan Global masih melampaui target pada katalog besar.
   sebagai klien memeriksa Global 400 g, alternatif 800 g, dua hitungan
   ukuran, DTO publik dan kode persis. Quick 303 ms dan Global 675 ms
   pada satu sampel. APK fixture dan 1.750/653 hash terlindungi cocok.
+- **PASS** · Wi-Fi Direct memakai Realme C11 sebagai pemilik grup dan
+  Poco F6 sebagai klien. Global, dua alternatif Scoped, dua facet
+  dan kode persis lulus sebelum dan setelah pembentukan ulang grup.
+  Waktu Global 1.359 dan 1.523 ms untuk dua sampel. Host melakukan satu
+  commit penerimaan, menutup respons untuk uji gangguan, lalu menjual
+  secara lokal ketika grup diputus. Setelah reconnect, satu pemeriksaan
+  status menyelesaikan draft penerimaan. Satu POST tercatat, stok
+  5+2−1=6 dan ledger cocok. APK dan 1.761/658 hash cocok setelah uji.
+  Router tetap menyala.
 - **PASS** · Cashcow di Poco F6 membaca dua scan EAN-13 yang sama dan
   satu QR identitas SKU. Keranjang terisolasi mencatat 2 dan 1 unit.
   Pada putaran awal, scanner mengirim UPC-A tanpa nol awal untuk label
@@ -137,8 +146,8 @@ dan Global masih melampaui target pada katalog besar.
 - **PASS** · Windows memeriksa satu checkout dan penerimaan saat dua
   pembacaan pencarian berjalan, termasuk ID SKU, HPP, harga historis,
   stok akhir, nilai stok dan FK.
-- **NOT RUN** · Pemasangan SkyBee dan promosi Web standar. Jalur Wi-Fi
-  Direct fisik sedang diuji terpisah dari soak satu sif.
+- **NOT RUN** · Uji C3 dengan router dimatikan, pemasangan SkyBee
+  dan promosi Web standar. Soak satu sif tetap dijeda.
 
 Soak penuh M5.5 tetap dijeda. Laporan ini mengikuti kandidat pengembangan
 dan publikasi akhir membutuhkan gate integrasi yang terpisah.

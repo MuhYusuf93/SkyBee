@@ -5,6 +5,12 @@ Pemilik/Kasir dan satu klien Gudang. LAN melalui router tetap tersedia melalui
 layar yang sama. Uji satu sif tetap dijeda. Tidak ada perubahan pada pekerjaan
 desain ulang M5.6 untuk kebutuhan ini.
 
+Kandidat skema 60 menambah kasus pencarian ke fixture Direct terisolasi.
+Realme C11 sebagai host dan Poco F6 sebagai klien lulus Global, Scoped,
+facet, pembacaan kode persis dan pemulihan penerimaan setelah koneksi
+putus. Router tetap aktif dan paket operasional terpisah. Rincian
+ada pada [laporan pencarian M5.8.3](M583_DEEP_SEARCH.md).
+
 ## Kontrak
 
 - Pemilik membuka **Pengaturan toko → Host LAN → Aktifkan host Wi-Fi Direct**.

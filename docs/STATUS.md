@@ -10,7 +10,9 @@ pertama melalui jalur aplikasi. Regresi Kasir pada 320 px dan teks 2×
 lulus pada ID serta EN. Realme C11 lulus penjualan pertama dan dua scan
 kode yang sama dengan suffix ganda sintetis. APK fixture asal dan 650
 hash cocok setelah pengujian. Router fisik Poco F6–Realme C11 lulus
-pencarian Global/Scoped, facet dan lookup kode. Poco F6 mencatat dua
+pencarian Global/Scoped, facet dan lookup kode. Wi-Fi Direct dengan
+peran terbalik lulus putus koneksi, checkout lokal dan pemulihan satu
+penerimaan tanpa duplikasi. Poco F6 mencatat dua
 unit dari dua scan barcode optik dan satu unit dari QR produk Cashcow.
 
 Chrome dan Edge lulus pembukaan kembali fixture Web +23 pada pratinjau
