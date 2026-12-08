@@ -136,6 +136,10 @@ void main() {
           await root.delete(recursive: true);
         }
       },
+      // Both modes run the full business fixture, including real credential
+      // derivation and reconciliation. On a busy Windows host the separated
+      // path takes more than the runner's 30-second default.
+      timeout: const Timeout(Duration(minutes: 2)),
     );
   }
 }

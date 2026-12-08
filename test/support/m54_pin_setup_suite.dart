@@ -7,6 +7,7 @@ import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
+import 'package:kasir_app/features/management/presentation/pin_boxes.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
 /// Input/layout only: Enter must not bootstrap any DB or save a credential.
@@ -56,15 +57,30 @@ void m54PinSetupSuite(DatabaseFactory factory) {
             );
             await tester.pumpAndSettle();
             final c = tester.element(find.byType(PinScreen));
-            Finder field(String key) => find.byWidgetPredicate(
-              (w) => w is TextField && w.decoration?.labelText == tr(c, key),
+            final vertical = find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
             );
+            Finder field(String key) {
+              final label = tr(c, key);
+              if (key == 'recoveryCode') {
+                return find.byWidgetPredicate(
+                  (w) => w is TextField && w.decoration?.labelText == label,
+                );
+              }
+              return find.descendant(
+                of: find.byWidgetPredicate(
+                  (widget) => widget is PinBoxes && widget.label == label,
+                ),
+                matching: find.byKey(const ValueKey('management-pin-editor')),
+              );
+            }
+
             Future<void> enter(String key, String text) async {
               final target = field(key);
               await tester.scrollUntilVisible(
                 target,
                 160,
-                scrollable: find.byType(Scrollable).first,
+                scrollable: vertical,
               );
               await tester.ensureVisible(target);
               await tester.pump(const Duration(milliseconds: 250));
@@ -88,9 +104,6 @@ void m54PinSetupSuite(DatabaseFactory factory) {
               final recovery = find.byType(SwitchListTile);
               // Jump the vertical form viewport, not an IME-dependent drag
               // that may lose its lazy target while Android changes insets.
-              final vertical = find.byWidgetPredicate(
-                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-              );
               expect(vertical, findsOneWidget);
               final position = tester.state<ScrollableState>(vertical).position;
               position.jumpTo(position.minScrollExtent);
