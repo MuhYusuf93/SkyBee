@@ -7192,6 +7192,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get deepOriginal => 'Pencarian awal';
 
   @override
+  String get deepTypoBudgetNotice =>
+      'Pencocokan salah ketik memeriksa sejumlah barang terbatas. Coba pencarian yang lebih spesifik jika barang belum ditemukan.';
+
+  @override
   String get deepLayers => 'Lihat semua varian';
 
   @override

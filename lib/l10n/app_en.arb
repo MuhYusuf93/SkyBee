@@ -8209,6 +8209,7 @@
   "deepScoped": "Group search",
   "deepAllGroup": "Whole group",
   "deepOriginal": "Original search",
+  "deepTypoBudgetNotice": "Typo matching checks a limited set of items. Try a more specific search if an item is missing.",
   "deepLayers": "View product group",
   "deepSeeAll": "See all results",
   "deepWithoutValue": "No value",

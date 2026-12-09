@@ -12866,6 +12866,12 @@ abstract class AppLocalizations {
   /// **'Original search'**
   String get deepOriginal;
 
+  /// No description provided for @deepTypoBudgetNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Typo matching checks a limited set of items. Try a more specific search if an item is missing.'**
+  String get deepTypoBudgetNotice;
+
   /// No description provided for @deepLayers.
   ///
   /// In en, this message translates to:

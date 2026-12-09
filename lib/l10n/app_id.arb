@@ -8209,6 +8209,7 @@
   "deepScoped": "Pencarian kelompok",
   "deepAllGroup": "Seluruh kelompok",
   "deepOriginal": "Pencarian awal",
+  "deepTypoBudgetNotice": "Pencocokan salah ketik memeriksa sejumlah barang terbatas. Coba pencarian yang lebih spesifik jika barang belum ditemukan.",
   "deepLayers": "Lihat semua varian",
   "deepSeeAll": "Lihat semua hasil",
   "deepWithoutValue": "Tanpa nilai",

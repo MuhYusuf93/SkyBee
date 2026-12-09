@@ -17,6 +17,7 @@ import '../../catalog/domain/deep_search.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/presentation/catalog_facet_picker.dart';
+import '../../catalog/presentation/live_product_overlay.dart';
 import '../application/deep_cashier_search.dart';
 import '../domain/cashier_models.dart';
 import 'cart_provider.dart';
@@ -50,13 +51,14 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   late ProductSelectionFilter selection;
   EntityId? group;
   DeepCashierCursor? next;
-  Timer? debounce;
+  Timer? debounce, skeletonTimer;
   StreamSubscription<void>? invalidation;
   Future<void> scanTail = Future.value();
   int intent = 0, inputRevision = 0;
   int? consumedInput;
   bool busy = true, applying = false;
-  String? failure;
+  bool loadingFacets = false, showSkeleton = false, boundedTypos = false;
+  String? failure, facetFailure;
 
   @override
   void initState() {
@@ -96,10 +98,20 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     final version = ++intent;
     setState(() {
       busy = true;
+      showSkeleton = false;
+      loadingFacets = false;
+      facetFailure = null;
+      boundedTypos = false;
       next = null;
       failure = null;
       results.clear();
       options.clear();
+    });
+    skeletonTimer?.cancel();
+    skeletonTimer = Timer(const Duration(milliseconds: 460), () {
+      if (mounted && version == intent && busy && route.canReceive) {
+        setState(() => showSkeleton = true);
+      }
     });
     if (immediate) {
       unawaited(_load(version));
@@ -121,8 +133,25 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         results.addAll(page.items);
         next = page.nextCursor;
         busy = false;
+        if (!append) {
+          loadingFacets = true;
+          boundedTypos = app.search.hasBoundedDeepTypos(request);
+        }
       });
       if (append) return;
+      await _loadFacets(version, request);
+    } on Object catch (error) {
+      if (mounted && version == intent) {
+        setState(() {
+          busy = false;
+          failure = safeError(error);
+        });
+      }
+    }
+  }
+
+  Future<void> _loadFacets(int version, DeepSearchRequest request) async {
+    try {
       for (final facet in CatalogFacet.values) {
         if (!mounted || version != intent || !route.canReceive) return;
         if (group != null && facet == CatalogFacet.group) continue;
@@ -132,11 +161,10 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       }
     } on Object catch (error) {
       if (mounted && version == intent) {
-        setState(() {
-          busy = false;
-          failure = safeError(error);
-        });
+        setState(() => facetFailure = safeError(error));
       }
+    } finally {
+      if (mounted && version == intent) setState(() => loadingFacets = false);
     }
   }
 
@@ -298,6 +326,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
 
   @override
   void dispose() {
+    skeletonTimer?.cancel();
     debounce?.cancel();
     unawaited(invalidation?.cancel());
     route.dispose();
@@ -397,8 +426,20 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                         ),
                     ],
                   ),
-                  if (busy) const LinearProgressIndicator(),
+                  if (loadingFacets)
+                    Text(
+                      '${tr(context, 'selectionTitle')} · ${tr(context, 'loading')}',
+                    ),
+                  if (facetFailure case final message?)
+                    Text(
+                      '${tr(context, 'selectionTitle')} · ${tr(context, message)}',
+                    ),
+                  if (busy && results.isEmpty && showSkeleton)
+                    const ProductSearchSkeleton(),
+                  if (busy && results.isNotEmpty)
+                    const LinearProgressIndicator(),
                   if (failure case final message?) Text(tr(context, message)),
+                  if (boundedTypos) Text(tr(context, 'deepTypoBudgetNotice')),
                   if (!busy && failure == null && results.isEmpty)
                     Text(tr(context, 'selectionNoResults')),
                 ],
@@ -432,6 +473,8 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                   item.stockTracked
                       ? '${tr(context, 'm3Available')}: ${item.saleable}'
                       : tr(context, 'm52Untracked'),
+                  if (item.stockTracked && item.saleable <= 0)
+                    tr(context, 'insufficientStock'),
                   if (inCart > 0) '${tr(context, 'deepCart')}: $inCart',
                 ].join(' · '),
               ),

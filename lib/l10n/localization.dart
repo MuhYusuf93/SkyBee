@@ -2209,6 +2209,7 @@ String? _lookupFollowUp(AppLocalizations l, String key) => switch (key) {
   'deepScoped' => l.deepScoped,
   'deepAllGroup' => l.deepAllGroup,
   'deepOriginal' => l.deepOriginal,
+  'deepTypoBudgetNotice' => l.deepTypoBudgetNotice,
   'deepLayers' => l.deepLayers,
   'deepSeeAll' => l.deepSeeAll,
   'deepWithoutValue' => l.deepWithoutValue,

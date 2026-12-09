@@ -10,6 +10,7 @@ import '../../../core/presentation/route_input_scope.dart';
 import '../domain/deep_search.dart';
 import '../domain/product_selection_filter.dart';
 import 'catalog_facet_picker.dart';
+import 'live_product_overlay.dart';
 import 'product_selection_dialog.dart';
 
 typedef WarehouseSearchPage<T> = ({List<T> products, Object? next});
@@ -62,11 +63,12 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   final products = <T>[];
   Object? next;
   final route = RouteInputScope();
-  Timer? timer;
+  Timer? timer, skeletonTimer;
   bool resolvingCode = false;
   int generation = 0;
   bool loading = true;
-  String? failure;
+  bool loadingFacets = false, showSkeleton = false;
+  String? failure, facetFailure;
 
   @override
   void initState() {
@@ -132,10 +134,19 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
     final request = ++generation;
     setState(() {
       loading = true;
+      loadingFacets = false;
+      showSkeleton = false;
+      facetFailure = null;
       products.clear();
       options.clear();
       next = null;
       failure = null;
+    });
+    skeletonTimer?.cancel();
+    skeletonTimer = Timer(const Duration(milliseconds: 460), () {
+      if (mounted && request == generation && loading && route.canReceive) {
+        setState(() => showSkeleton = true);
+      }
     });
     if (immediate) {
       unawaited(_load(request));
@@ -153,15 +164,10 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
         products.addAll(page.products);
         next = page.next;
         loading = false;
+        if (!append) loadingFacets = true;
       });
       if (append) return;
-      for (final facet in CatalogFacet.values) {
-        if (!mounted || epoch != generation) return;
-        if (group != null && facet == CatalogFacet.group) continue;
-        final values = await widget.facet(search, facet, '', null);
-        if (!mounted || epoch != generation) return;
-        setState(() => options[facet] = values);
-      }
+      await _loadFacets(epoch, search);
     } on Object catch (error) {
       if (mounted && epoch == generation) {
         setState(() {
@@ -169,6 +175,24 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
           loading = false;
         });
       }
+    }
+  }
+
+  Future<void> _loadFacets(int epoch, DeepSearchRequest search) async {
+    try {
+      for (final facet in CatalogFacet.values) {
+        if (!mounted || epoch != generation) return;
+        if (search.groupId != null && facet == CatalogFacet.group) continue;
+        final values = await widget.facet(search, facet, '', null);
+        if (!mounted || epoch != generation) return;
+        setState(() => options[facet] = values);
+      }
+    } on Object catch (error) {
+      if (mounted && epoch == generation) {
+        setState(() => facetFailure = safeError(error));
+      }
+    } finally {
+      if (mounted && epoch == generation) setState(() => loadingFacets = false);
     }
   }
 
@@ -222,6 +246,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
 
   @override
   void dispose() {
+    skeletonTimer?.cancel();
     timer?.cancel();
     route.dispose();
     query.dispose();
@@ -314,7 +339,18 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
                       ),
                   ],
                 ),
-                if (loading) const LinearProgressIndicator(),
+                if (loadingFacets)
+                  Text(
+                    '${tr(context, 'selectionTitle')} · ${tr(context, 'loading')}',
+                  ),
+                if (facetFailure case final message?)
+                  Text(
+                    '${tr(context, 'selectionTitle')} · ${tr(context, message)}',
+                  ),
+                if (loading && products.isEmpty && showSkeleton)
+                  const ProductSearchSkeleton(),
+                if (loading && products.isNotEmpty)
+                  const LinearProgressIndicator(),
                 if (failure != null) Text(tr(context, failure!)),
                 if (!loading && failure == null && products.isEmpty)
                   Text(tr(context, 'selectionNoResults')),

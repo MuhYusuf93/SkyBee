@@ -7172,6 +7172,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deepOriginal => 'Original search';
 
   @override
+  String get deepTypoBudgetNotice =>
+      'Typo matching checks a limited set of items. Try a more specific search if an item is missing.';
+
+  @override
   String get deepLayers => 'View product group';
 
   @override

@@ -4,6 +4,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 import '../../catalog/domain/deep_search.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
@@ -27,6 +28,13 @@ typedef DeepCashierCursor = ({
 });
 
 extension DeepCashierSearch on ProductSearchService {
+  /// Whether this query may omit typo matches due to its candidate budget.
+  bool hasBoundedDeepTypos(DeepSearchRequest request) =>
+      AdaptiveProductQuery(
+        request.query,
+      ).typoCandidates('deep_eligible', request.typoBudget) !=
+      null;
+
   Future<Page<CashierProduct, DeepCashierCursor>> deepPage(
     DeepSearchRequest request, {
     DeepCashierCursor? after,
