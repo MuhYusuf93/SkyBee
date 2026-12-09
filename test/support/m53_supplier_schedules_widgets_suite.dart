@@ -16,7 +16,22 @@ import 'package:kasir_app/features/suppliers/domain/supplier_visit.dart';
 import 'package:kasir_app/features/suppliers/presentation/supplier_schedules_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
-void m53SupplierSchedulesWidgetsSuite(DatabaseFactory factory) {
+/// Prepares the synthetic store through the real owner and warehouse setup.
+Future<void> provisionSupplierScheduleStore(AppServices app) async {
+  await app.management.configure('PUBLIC PLANS UI', '0001', '0001');
+  await app.management.unlock('0001');
+  await app.management.reauthenticate('0001', 'security');
+  await app.management.setTaskPattern(
+    3,
+    warehousePin: '1234',
+    confirmation: '1234',
+  );
+}
+
+void m53SupplierSchedulesWidgetsSuite(
+  DatabaseFactory factory, {
+  Future<void> Function(String path)? copyProvisioned,
+}) {
   Future<void> wait(
     WidgetTester t,
     bool Function() ready, {
@@ -169,6 +184,7 @@ void m53SupplierSchedulesWidgetsSuite(DatabaseFactory factory) {
             databasePath:
                 '${root.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_0.db',
           );
+          if (copyProvisioned != null) await copyProvisioned(db.databasePath);
           app = AppServices(
             db,
             clock: StoreClock(
@@ -176,14 +192,9 @@ void m53SupplierSchedulesWidgetsSuite(DatabaseFactory factory) {
               elapsedMilliseconds: () => 0,
             ),
           );
-          await app.management.configure('PUBLIC PLANS UI', '0001', '0001');
-          await app.management.unlock('0001');
-          await app.management.reauthenticate('0001', 'security');
-          await app.management.setTaskPattern(
-            3,
-            warehousePin: '1234',
-            confirmation: '1234',
-          );
+          if (copyProvisioned == null) {
+            await provisionSupplierScheduleStore(app);
+          }
           await app.management.unlock('0001');
           await app.settings.setLanguage(language);
           await db.transaction(
