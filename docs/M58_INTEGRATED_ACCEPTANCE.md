@@ -1,5 +1,9 @@
 # Verifikasi integrasi M5.8 lanjutan
 
+## Rekonsiliasi penerimaan akhir
+
+Status tiap platform, baseline hasil Windows dan gate kandidat terbaru disatukan pada [ledger penerimaan akhir](M58_FINAL_ACCEPTANCE.md).
+
 ## Versi dan lingkup
 
 Baseline yang diminta `b3afc419013813b49ae270db97745d8bc601d60d`.

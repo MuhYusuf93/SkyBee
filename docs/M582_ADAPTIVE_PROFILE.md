@@ -1,5 +1,9 @@
 # M5.8.2 · Profil kebutuhan toko
 
+## Rekonsiliasi penerimaan akhir
+
+Realme C11 menyelesaikan alur Simple ke penjualan kas pada fixture ARM32, termasuk pengisian produk pertama dan commit. Satu pengukuran otomasi menghasilkan 22,690 detik startup, 6,923 detik setup, dan 26,421 detik transaksi pertama. Hasil ini mencatat latensi harness debug. [Bukti serta cakupan yang masih terbuka](M58_FINAL_ACCEPTANCE.md).
+
 Kandidat skema 59 menggunakan baris kebijakan toko yang sama untuk preset,
 opsi fitur, preferensi form dan kebijakan identitas pelanggan. Perubahan
 preset menampilkan selisih dan jumlah data yang perlu ditinjau. Simpan

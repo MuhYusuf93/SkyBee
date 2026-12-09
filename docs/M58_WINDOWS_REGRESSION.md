@@ -1,5 +1,11 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Penerimaan kandidat · 10 Desember 2026
+
+`flutter test --no-pub --machine --concurrency=3` pada `b4c358e780f0d7cedae6cb4777019b0254f8635d` selesai normal di 171 file dengan **1.076 PASS, 0 FAIL, 6 SKIP**, exit 0, `done.success=true`, tanpa timeout, kasus belum selesai, atau teardown tertahan. Satu tes baru memeriksa hasil Gudang tetap terlihat ketika facet gagal. Keenam skip sama dengan baseline. `flutter analyze --no-pub` lulus. Permintaan daya sementara dilepas.
+
+Putaran pertama pada `f356b4c` mencatat 1.075 PASS, 1 FAIL dan 6 SKIP. Kasus jadwal EN berhenti di batas helper setup 30 detik sebelum asersi UI. Probe tiga file lulus 17 tes dan mengukur provisioning+unlock sebesar 16,238–16,667 detik pada kondisi terarah. Tahap pasti saat batas tercapai pada putaran pertama tidak terekam. Fixture FFI memakai snapshot terkunci per suite dan salinan per kasus. Unlock pemilik dan gudang tetap nyata. Tiga file lulus 17 tes lagi setelah koreksi. Bukti di `build/m58-final-acceptance/`: `first-full.summary.json`, `schedule-probe.jsonl`, `schedule-fixed.jsonl`, `analyze.log`, `full.summary.json` dan `power-True.json`.
+
 ## Penutupan terverifikasi · 9 Desember 2026
 
 Pada `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`, `flutter test --no-pub --machine --concurrency=3` menyelesaikan 170 file dengan **1.075 PASS, 0 FAIL, 6 SKIP**, tanpa timeout, kasus menggantung atau teardown tertahan. Runner mengirim `done.success=true` dan keluar dengan kode 0. Permintaan daya sementara dilepas.

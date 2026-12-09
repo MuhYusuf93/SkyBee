@@ -1,5 +1,9 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Pencarian Katalog M5.8
+
+Pada kandidat penerimaan, Kasir dan pemilih produk Gudang menampilkan penanda baris statis bila hasil awal belum siap setelah 460 ms. Setelah hasil tampil, status Filter menunjukkan bahwa opsi masih dihitung. Gangguan pengambilan filter tetap membiarkan hasil yang sudah tersedia tampil. Di Kasir, SKU terlacak tanpa stok layak jual menampilkan alasan stok tidak mencukupi. Kueri yang memakai kandidat salah ketik terbatas menampilkan petunjuk untuk mempersempit kata pencarian. [Status penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 Poco F6 memakai **SkyBee 0.5.8+29, skema 60** setelah pembaruan in-place.
 Alur katalog, profil toko, dan pencarian di bawah berlaku pada edisi ini.
 Web lokal juga memakai +29. Pembuktian migrasi dan batas perangkat

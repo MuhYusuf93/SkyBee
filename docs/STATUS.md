@@ -1,5 +1,9 @@
 # Status proyek
 
+## Penerimaan M5.8 · 10 Desember 2026
+
+Kandidat `f356b4c` memisahkan status hasil dan filter di Pencarian Katalog Kasir dan Gudang. Realme C11 lulus alur onboarding sampai transaksi pertama serta barcode bergaya HID pada fixture ARM32. [Ledger penerimaan dan sisa gate](M58_FINAL_ACCEPTANCE.md). Windows lulus pada `b4c358e780f0d7cedae6cb4777019b0254f8635d` dengan 1.076 PASS dan 6 SKIP. Chrome lulus pemeriksaan kandidat terisolasi. M5.8 tetap terbuka karena latensi Global dan cakupan profil serta perangkat belum memenuhi bukti penerimaan.
+
 ## Regresi Windows M5.8 selesai · 9 Desember 2026
 
 SHA teruji `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`. Satu putaran penuh tiga worker menyelesaikan 170 file: **1.075 PASS, 0 FAIL, 6 SKIP bawaan**, tanpa timeout atau tes tertinggal. Runner selesai normal (exit 0). F01 dan ketiga kasus LAN lulus. [Perintah, bukti dan rekonsiliasi skip](M58_WINDOWS_REGRESSION.md).

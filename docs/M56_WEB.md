@@ -1,5 +1,9 @@
 # M5.6 · SkyBee Kasir Web
 
+## Kandidat penerimaan M5.8 · 10 Desember 2026
+
+Kandidat terpisah lulus uji Chrome untuk Pencarian Katalog, keranjang setelah reload, dan pembuatan SKU terpilih dengan pratinjau harga massal. Riwayat migrasi dan backup Web +29 memakai ruang browser sintetis. Server origin standar tidak merespons saat diverifikasi. Berkas build lama +29 tetap tersedia dan `main.dart.js` cocok dengan arsipnya. Bukti kandidat dan status origin standar tercatat pada [ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Pembaruan standar · 9 Desember 2026
 
 Build **0.5.8+29** dari `1d0fcf8` aktif di `http://127.0.0.1:8765/` pada

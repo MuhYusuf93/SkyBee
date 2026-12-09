@@ -1,5 +1,9 @@
 # M5.8.1 · Kelompok produk — kandidat
 
+## Rekonsiliasi penerimaan akhir
+
+Generator membawa kategori, rak, pemasok, harga, kemasan dan garansi dari draft awal. SKU terpilih dapat diedit sebelum disimpan. Uji pratinjau massal yang tersedia mencakup perubahan harga dengan persetujuan. [Ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md).
+
 ## Status integrasi terkini
 
 Pengujian C4 mencakup perubahan SKU C1, preflight V57→V60, pemulihan
