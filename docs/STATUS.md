@@ -1,5 +1,9 @@
 # Status proyek
 
+## Regresi Windows · penutupan F01 dan eskalasi LAN
+
+SHA teruji `133bdecbddb91f7b249204d97852628ab4387b09`. Locator draf pemasok kini menunggu baris yang dapat diketuk dan memeriksa ID lengkap saat dibuka ulang. Uji terisolasi 2/2 PASS, tiga file terkait 15/15 PASS dua kali; `flutter analyze --no-pub` PASS. Perintah `flutter test --no-pub --machine --concurrency=3` selesai: 1.072 PASS, 3 FAIL akibat timeout LAN, 6 SKIP bawaan, 0 tanpa hasil akhir, `done.success=false`, exit 1. Bukti: `build/m58-f01-closure/full.summary.json`. Gate Windows masih terbuka. [Hasil dan perintah](M58_WINDOWS_REGRESSION.md) · [Tindak lanjut High](M58_REGRESSION_HIGH_HANDOFF.md).
+
 ## Investigasi regresi Windows M5.8
 
 Snapshot integrasi `f3e5f5b` menyelesaikan 170 file dengan 1.074 PASS,

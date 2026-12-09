@@ -1,5 +1,20 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Uji penutupan F01 · 9 Desember 2026
+
+Worktree integrasi `m58-c2/codex-kasir-kit`, branch `codex/m58-c3`. Baseline Putaran B `f3e5f5b` merupakan leluhur `cc5c9a7`; perbedaannya hanya dokumentasi. SHA koreksi yang diuji penuh ialah `133bdecbddb91f7b249204d97852628ab4387b09`.
+
+Probe menemukan tiga ListTile sebelum layar daftar draf tampil. Saat draf tersedia, ada empat ListTile global dan satu target draf aktif yang bisa diketuk. Snapshot saat kegagalan lama tidak tersedia. Fixture kini menunggu baris aktif pada layar daftar dengan label yang memuat prefiks ID draf. Setelah membuka, tes juga mencocokkan ID lengkap. Seluruh asersi pemasok, penguncian, perubahan nama serta draf umum tetap diperiksa.
+
+| Pemeriksaan | Hasil aktual |
+| --- | --- |
+| `flutter test --no-pub --machine --concurrency=1 --plain-name "Supplier shortcut binds the selected supplier across reopening" test/m53_receipt_document_widgets_test.dart` | 1 PASS pada masing-masing dari dua eksekusi |
+| `flutter test --no-pub --machine --concurrency=3 test/m53_receipt_document_widgets_test.dart test/m53_receipt_document_test.dart test/m53_receipt_stock_guard_test.dart` | 15 PASS pada masing-masing dari dua eksekusi |
+| `flutter analyze --no-pub` | PASS, tanpa temuan |
+| `flutter test --no-pub --machine --concurrency=3` | 170 file, 1.072 PASS termasuk F01, 3 FAIL (semuanya timeout), 6 SKIP, 0 tanpa hasil akhir. Runner selesai, `done.success=false`, exit 1 |
+
+Keenam nama SKIP cocok dengan Putaran B: dua benchmark M4, benchmark katalog sintetis M5.8, dua kasus M5.7 dan satu kasus M5.6 dengan guard Android. Bukti di `build/m58-f01-closure/`: `probe.jsonl`, `isolated-*`, `related-*`, `analyze.log`, `full.jsonl`, `full.stderr.log`, `full.summary.json`, `full.finish.json` dan `power-True.json` (permintaan daya dilepas). F01 selesai; penutupan Windows **terhambat** oleh tiga timeout LAN. [Eskalasi, stack dan uji pembanding](M58_REGRESSION_HIGH_HANDOFF.md).
+
 ## Verifikasi 9 Desember 2026
 
 Kampanye lengkap pada `7c82072` selesai dengan 1.059 PASS, 6 skip bawaan
