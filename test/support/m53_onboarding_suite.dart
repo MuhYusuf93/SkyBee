@@ -228,8 +228,11 @@ void m53OnboardingSuite(DatabaseFactory factory) {
         throwsA(error('m53SetupPinsRequired')),
       );
       expect((await app.onboarding.load()).revision, progress.revision);
+      final row = (await db.read(
+        (sql) => sql.query('onboarding_progress'),
+      )).single;
       expect(
-        (await db.read((sql) => sql.query('onboarding_progress'))).single.keys,
+        row.keys,
         unorderedEquals([
           'id',
           'draft_json',
@@ -237,8 +240,11 @@ void m53OnboardingSuite(DatabaseFactory factory) {
           'revision',
           'pins_ready',
           'preparation_id',
+          'adaptive_setup',
         ]),
       );
+      expect(row['adaptive_setup'], 1);
+      expect(resumed.adaptiveSetup, isTrue);
     },
   );
   test(

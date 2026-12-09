@@ -5,6 +5,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
 import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
@@ -231,5 +232,113 @@ void m583DeepSearchSuite(
         await factory.deleteDatabase(db.databasePath);
       }
     },
+  );
+  test(
+    'M583 checkout and receiving stay consistent with queued deep search and facets',
+    () async {
+      final db = DatabaseCoordinator(
+        factory: factory,
+        databasePath: await path(),
+      );
+      try {
+        final app = AppServices(db);
+        await app.management.configure(
+          'Public concurrent search fixture',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        await db.transaction(
+          (sql) => sql.update('store_feature_policy', {
+            'product_groups_enabled': 1,
+          }, where: 'id=1'),
+        );
+        final group = await app.inventory.createProductGroup(
+          draftId: const IdGenerator().next(),
+          name: 'Concurrent Powder',
+          products: [
+            for (final cartons in [400000, 800000])
+              GroupedProductInput(
+                ProductInput(
+                  name: 'Lavender $cartons',
+                  sellingPrice: Rupiah(12000),
+                  attributes: ProductAttributes(sizeMilli: cartons, unit: 'g'),
+                ),
+                initialQuantity: 3,
+                unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+              ),
+          ],
+        );
+        final scoped = DeepSearchRequest(groupId: group, rankingHint: '400g');
+        final sku = (await app.search.deepPage(scoped)).items.first;
+        var draft = await app.cart.open();
+        draft = await app.cart.add(draft.id, sku.id);
+        final clock = Stopwatch()..start();
+        final completedMs = <String, int>{};
+        Future<T> observe<T>(String action, Future<T> pending) async {
+          final value = await pending;
+          completedMs[action] = clock.elapsedMilliseconds;
+          return value;
+        }
+
+        final receiptPending = observe(
+          'checkout',
+          app.checkout.submit(draft.id, draft.revision, const CheckoutInput()),
+        );
+        final searchPending = observe('scoped', app.search.deepPage(scoped));
+        final facetPending = observe(
+          'facet',
+          app.search.deepFacet(scoped, CatalogFacet.size),
+        );
+        final receivePending = observe(
+          'receiving',
+          app.inventory.receive(
+            sku.id,
+            2,
+            CostAmount.fromRupiah(Rupiah(5000)),
+            operationKey: 'm583-concurrent-receive',
+          ),
+        );
+        await Future.wait<void>([
+          receiptPending.then((_) {}),
+          searchPending.then((_) {}),
+          facetPending.then((_) {}),
+          receivePending.then((_) {}),
+        ]);
+        final receipt = await receiptPending;
+        expect(receipt.total.amountMinor, 12000);
+        expect(receipt.total.currencyCode, 'IDR');
+        expect(receipt.items, hasLength(1));
+        expect(
+          (await searchPending).items.map((item) => item.id),
+          contains(sku.id),
+        );
+        expect((await facetPending).options.map((option) => option.skuCount), [
+          1,
+          1,
+        ]);
+        final stored = await app.inventory.detail(sku.id);
+        expect(stored.quantity, 4);
+        expect(stored.valueMicros, CostAmount.fromRupiah(Rupiah(20000)).micros);
+        await db.read((sql) async {
+          final saleRows = await sql.query('sale_transactions');
+          final saleItems = await sql.query('sale_transaction_items');
+          expect(saleRows.single['id'], receipt.id.value);
+          expect(saleItems.single['product_id'], sku.id.value);
+          expect(saleItems.single['product_name_snapshot'], sku.displayName);
+          expect(
+            saleRows.single['cost_micros'],
+            CostAmount.fromRupiah(Rupiah(5000)).micros,
+          );
+          expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        });
+        // ignore: avoid_print
+        print('M583_CONCURRENT completion_from_start_ms=$completedMs');
+      } finally {
+        await db.close();
+        await factory.deleteDatabase(db.databasePath);
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
   );
 }
