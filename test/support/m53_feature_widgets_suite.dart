@@ -205,7 +205,9 @@ void m53FeatureWidgetsSuite(DatabaseFactory factory, {String? only}) {
       tester.testTextInput.register();
       try {
         late String draftId;
-        await drainWidgetDatabase(tester, () async {
+        // No widget is mounted yet. Run the SQLite setup and multiple PIN
+        // derivations in real time before starting the widget waits.
+        await tester.runAsync(() async {
           final id = await app.inventory.create(
             ProductInput(
               name: 'PUBLIC cart retained',
