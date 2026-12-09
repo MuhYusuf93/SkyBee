@@ -16,6 +16,7 @@ import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/receipt_view.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/warehouse_filter.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
@@ -28,13 +29,17 @@ import 'package:kasir_app/features/settings/presentation/currency_selector.dart'
 import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
+import 'widget_database_fixture.dart';
+
 void m56RedesignSuite(DatabaseFactory factory) {
   late Directory fixture;
   late DatabaseCoordinator db;
   late AppServices app;
+  var fixtureReleased = false;
   Money idr(int minor) => Money(minor, 'IDR', 0);
 
   setUp(() async {
+    fixtureReleased = false;
     fixture = await Directory.systemTemp.createTemp('kasir_m56_redesign_');
     db = DatabaseCoordinator(
       factory: factory,
@@ -46,11 +51,15 @@ void m56RedesignSuite(DatabaseFactory factory) {
     await app.management.unlock('0001');
   });
 
-  tearDown(() async {
+  Future<void> releaseFixture() async {
+    if (fixtureReleased) return;
     await db.close();
     await factory.deleteDatabase(db.databasePath);
     await fixture.delete();
-  });
+    fixtureReleased = true;
+  }
+
+  tearDown(releaseFixture);
 
   Future<void> waitFor(WidgetTester tester, bool Function() ready) async {
     final watch = Stopwatch()..start();
@@ -278,7 +287,10 @@ void m56RedesignSuite(DatabaseFactory factory) {
       findsNothing,
     );
     await tester.enterText(input, 'PUBLIC-SCAN-001');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await drainWidgetDatabase(
+      tester,
+      () => tester.testTextInput.receiveAction(TextInputAction.search),
+    );
     await waitFor(
       tester,
       () =>
@@ -362,10 +374,15 @@ void m56RedesignSuite(DatabaseFactory factory) {
     final submit = tester.widget<FilledButton>(confirm).onPressed!;
     submit();
     submit();
-    await waitFor(tester, () => cart.snapshot?.completedId != null);
+    await waitFor(
+      tester,
+      () =>
+          cart.snapshot?.completedId != null &&
+          !state.submitting &&
+          find.byType(ReceiptView).evaluate().isNotEmpty,
+    );
     expectSync(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() async {
+    await drainWidgetDatabase(tester, () async {
       final rows = await db.read((sql) => sql.query('sale_transactions'));
       expectSync(rows.length, 1);
       final receipt = await app.checkout.receipt(
@@ -374,6 +391,9 @@ void m56RedesignSuite(DatabaseFactory factory) {
       expectSync(receipt.total.amountMinor, 90000);
       expectSync(receipt.paid.amountMinor, 8000);
     });
+    await tester.pumpWidget(const SizedBox());
+    // Close and delete this fixture while its widget-zone work can still run.
+    await drainWidgetDatabase(tester, releaseFixture);
   });
 
   testWidgets('M56 Store & Identity repeatedly collapses and reopens', (
