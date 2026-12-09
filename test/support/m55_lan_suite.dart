@@ -31,10 +31,23 @@ import 'package:provider/provider.dart';
 import 'package:kasir_app/features/lan/presentation/lan_host_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 
+/// Creates a locked synthetic store through the normal owner and warehouse setup.
+Future<void> provisionM55LanStore(AppServices app) async {
+  await app.management.configure('Synthetic LAN Store', '8041', '8041');
+  await app.management.unlock('8041');
+  await app.management.reauthenticate('8041', 'security');
+  await app.management.setTaskPattern(
+    3,
+    warehousePin: '3790',
+    confirmation: '3790',
+  );
+}
+
 void m55LanSuite({
   required Future<DatabaseCoordinator> Function({int? version, String? path})
   open,
   required KasirPlatform Function() platform,
+  Future<DatabaseCoordinator> Function()? openProvisioned,
   bool migration = false,
 }) {
   late DatabaseCoordinator db;
@@ -56,14 +69,31 @@ void m55LanSuite({
     throw const SocketException('synthetic response loss');
   }
 
+  // Replacement hosts and databases are closed explicitly before reopening.
+  void ownHost(LanHost acquired) {
+    host = acquired;
+    addTearDown(() async {
+      if (identical(host, acquired)) await acquired.close();
+    });
+  }
+
+  void ownDatabase(DatabaseCoordinator acquired) {
+    db = acquired;
+    addTearDown(() async {
+      if (identical(db, acquired)) await acquired.close();
+    });
+  }
+
   Future<void> setupHost() async {
-    host = LanHost(
-      app.inventory,
-      app.management,
-      storage,
-      fixtureIdentity: identity,
-      testStage: wireFault,
-      lifetime: FixtureLanHostLifetime(storage),
+    ownHost(
+      LanHost(
+        app.inventory,
+        app.management,
+        storage,
+        fixtureIdentity: identity,
+        testStage: wireFault,
+        lifetime: FixtureLanHostLifetime(storage),
+      ),
     );
     await host.start(InternetAddress.loopbackIPv4.address);
   }
@@ -71,17 +101,14 @@ void m55LanSuite({
   setUpAll(() => identity = LanTlsIdentity.generate());
   setUp(() async {
     fault = null;
-    db = await open();
-    storage = platform();
-    app = AppServices(db, backupPlatform: storage);
-    await app.management.configure('Synthetic LAN Store', '8041', '8041');
-    await app.management.unlock('8041');
-    await app.management.reauthenticate('8041', 'security');
-    await app.management.setTaskPattern(
-      3,
-      warehousePin: '3790',
-      confirmation: '3790',
+    ownDatabase(
+      openProvisioned == null ? await open() : await openProvisioned(),
     );
+    final acquiredStorage = platform();
+    storage = acquiredStorage;
+    addTearDown(() => acquiredStorage.removeSecret('lan-warehouse-v1'));
+    app = AppServices(db, backupPlatform: storage);
+    if (openProvisioned == null) await provisionM55LanStore(app);
     await app.management.unlock('8041');
     product = await app.inventory.create(
       ProductInput(name: 'Fixture Rice', sellingPrice: Money(20000, 'IDR', 0)),
@@ -92,12 +119,6 @@ void m55LanSuite({
     warehouse = LanWarehouse(storage, allowLoopbackForTest: true);
     await warehouse.load();
     await warehouse.pair(await host.invite());
-  });
-
-  tearDown(() async {
-    await host.close();
-    await storage.removeSecret('lan-warehouse-v1');
-    await db.close();
   });
 
   Future<void> draft(int count) async {
@@ -406,7 +427,7 @@ void m55LanSuite({
       final oldEndpoint = host.endpoint!;
       await host.close();
       await db.close();
-      db = await open(path: db.databasePath);
+      ownDatabase(await open(path: db.databasePath));
       app = AppServices(db, backupPlatform: storage);
       await app.management.unlock('8041');
       await setupHost();
@@ -731,12 +752,14 @@ void m55LanSuite({
       () async {
         await host.close();
         final failing = _FailingLanLifetime(storage);
-        host = LanHost(
-          app.inventory,
-          app.management,
-          storage,
-          fixtureIdentity: identity,
-          lifetime: failing,
+        ownHost(
+          LanHost(
+            app.inventory,
+            app.management,
+            storage,
+            fixtureIdentity: identity,
+            lifetime: failing,
+          ),
         );
         await expectLater(
           host.start(InternetAddress.loopbackIPv4.address),
