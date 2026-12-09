@@ -172,6 +172,8 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
       final screen = t.widget<ReceiptDraftScreen>(
         find.byType(ReceiptDraftScreen),
       );
+      final draftLabel =
+          "${tr(t.element(locked), 'm53ReceiptDraft')} ${screen.id.value.substring(0, 8)}";
       final renamed = List.filled(30, 'Supplier A').join(' ');
       await io(t, () async {
         final draft = await app.inventory.receiptDraft(screen.id);
@@ -189,13 +191,26 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
       await t.tap(find.byTooltip('Lainnya'));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('inventory-receipt-drafts')));
+      final drafts = find.byType(ReceiptDraftsScreen);
+      final target = find
+          .descendant(
+            of: drafts,
+            matching: find.widgetWithText(ListTile, draftLabel),
+          )
+          .hitTestable();
       await wait(
         t,
-        () => find.byType(ReceiptDraftsScreen).evaluate().isNotEmpty,
+        () =>
+            target.evaluate().length == 1 &&
+            t.widget<ListTile>(target).onTap != null,
       );
-      await wait(t, () => find.byType(ListTile).evaluate().isNotEmpty);
-      await t.tap(find.byType(ListTile).first);
+      expectSync(target, findsOneWidget);
+      await t.tap(target);
       await wait(t, () => locked.evaluate().isNotEmpty);
+      expectSync(
+        t.widget<ReceiptDraftScreen>(find.byType(ReceiptDraftScreen)).id,
+        screen.id,
+      );
       expectLocked(renamed);
 
       await t.binding.handlePopRoute();
