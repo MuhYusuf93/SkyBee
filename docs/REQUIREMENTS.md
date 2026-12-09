@@ -20,6 +20,10 @@ latensi Global dan cakupan native lengkap DV8910 masih terbuka.
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan
 setelah tersedia kembali. [Catatan perangkat](STATUS.md#m58--pencarian-barang-adaptif--6-desember-2026).
 
+Regresi Windows teranyar pada SHA `f3e5f5b` selesai dengan 1.074 PASS,
+1 FAIL, dan 6 SKIP. Rincian reproduksi, klasifikasi, dan batas bukti
+tercatat dalam [laporan investigasi](M58_FULL_REGRESSION_INVESTIGATION.md).
+
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
 
 | ID | Kriteria penerimaan | Status bukti |

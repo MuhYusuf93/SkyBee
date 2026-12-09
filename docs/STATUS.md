@@ -1,5 +1,12 @@
 # Status proyek
 
+## Investigasi regresi Windows M5.8
+
+Snapshot integrasi `f3e5f5b` menyelesaikan 170 file dengan 1.074 PASS,
+1 FAIL dan 6 SKIP. Satu kegagalan pembukaan draf supplier lulus dua
+uji ulang terisolasi. Diagnosis dan bukti putaran terinterupsi tersedia pada
+[laporan investigasi](M58_FULL_REGRESSION_INVESTIGATION.md).
+
 ## Lanjutan M5.8 · Hasil integrasi dan rollout lokal · 9 Desember 2026
 
 SkyBee **0.5.8+29** terpasang in-place pada Poco F6 dan membuka Kasir.
