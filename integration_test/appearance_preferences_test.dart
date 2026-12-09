@@ -27,7 +27,7 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('Requires the isolated and paused Android runner');
   }
-  for (final oldVersion in [54, 55, 56]) {
+  for (final oldVersion in [54, 55, 56, 57]) {
     test(
       'SQLCipher populated $oldVersion upgrades to ${Schema.version} with every old row preserved',
       () async {

@@ -15,7 +15,7 @@ import 'package:kasir_app/features/inventory/application/inventory_service.dart'
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
-  for (final version in [54, 55, 56]) {
+  for (final version in [54, 55, 56, 57]) {
     test(
       'exploration preflight $version preserves all old rows and resumes prepared proof',
       () async {
