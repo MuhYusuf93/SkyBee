@@ -1,5 +1,20 @@
 # M5.6 · SkyBee Kasir Web
 
+## Pembaruan standar · 9 Desember 2026
+
+Build **0.5.8+29** dari `1d0fcf8` aktif di `http://127.0.0.1:8765/` pada
+checkout utama. Gunakan profil dan alamat yang sama untuk melanjutkan
+ruang uji. Chrome membuka ruang standar sintetis dan struk dari +23.
+Chrome dan Edge mengunduh CSV dengan ID penjualan, SKU, kuantitas dan
+nilai yang sama dengan transaksi fixture. 47 berkas statis telah dicocokkan.
+Profil browser pengguna tidak dibuka oleh pengujian.
+
+Arsip `build/m58-followup/skybee-kasir-web-0.5.8+29-resumed-preview.zip`
+tersedia di checkout utama. SHA-256
+`5281122bc351329d01224ced88231438c8ee8174df17858d0614cc85f8253109`.
+Build +23 dipertahankan di `build/m58-followup/web-standard-retained-0.5.8+23`.
+State browser tetap memakai origin asal. Build standar bersifat lokal.
+
 Pratinjau integrasi +29 menguji migrasi fixture +23 pada Chrome dan Edge.
 Aset CanvasKit, SQLite, dan Roboto dimuat dari origin lokal. Registrasi
 Google Sign-In pada Web tidak membuka SDK eksternal. Pengunduhan fixture
@@ -24,7 +39,7 @@ konfirmasi perubahan harga melalui origin uji. Rincian
 
 Edisi Flutter Web menyediakan ruang uji mandiri berbahasa Indonesia dan Inggris. Tema, komponen, peran, layar Kasir, Gudang, dan Laporan menggunakan implementasi UI/UX M5.6 yang sama. Referensi visual adalah PDF revisi 3 dan prototipe HTML SkyBee. Ruang uji ditandai pada bagian atas layar dan menyimpan data dummy per asal situs dan profil browser.
 
-Build lokal diperbarui ke **M5.8 (0.5.8+23)** pada 6 Desember 2026. Build ini
+Build pembanding **M5.8 (0.5.8+23)** diperbarui pada 6 Desember 2026. Build itu
 menyertakan pencarian adaptif di Kasir dan Gudang lokal. Gunakan alamat dan
 profil browser yang sama untuk membuka kembali data uji yang tersimpan.
 
@@ -39,7 +54,7 @@ menolak frasa sandi salah dan memulihkan data saat frasa benar.
 ZIP `skybee-kasir-web-0.5.8+29-integrated-preview.zip` tersedia di
 `build/m58-followup` pada worktree `m58-c2-device`. SHA-256
 `e7cc0ef6ce8f67a00b7ce7ddc1a8280e1ea7dd761c05e260b70b42606dd96d3a`.
-Build `build/web` standar masih +23. Tahapan promosi dan bukti uji ada
+Pada checkpoint pratinjau, `build/web` standar masih +23. Bukti uji ada
 pada [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
 
 ## Jalankan secara lokal
@@ -52,7 +67,7 @@ flutter build web --no-web-resources-cdn --no-wasm-dry-run
 dart tools/serve_web.dart
 ```
 
-Buka `http://127.0.0.1:8765/` di Chrome atau Edge. Server uji mendengarkan loopback. Base path build adalah `/`. Aset SQLite WASM, worker, CanvasKit, dan font disajikan lokal. Jika versi adapter atau aset generator diubah, regenerasikan kedua aset SQLite dengan `dart run sqflite_common_ffi_web:setup --force` dan uji ulang. Hasil build ada di `build/web` dan arsip M5.8 ada di `build/m58/skybee-kasir-web-0.5.8+23.zip`. Ekstrak isi arsip ke `build/web` untuk menggunakan perintah server yang sama.
+Buka `http://127.0.0.1:8765/` di Chrome atau Edge. Server uji mendengarkan loopback. Base path build adalah `/`. Aset SQLite WASM, worker, CanvasKit, dan font disajikan lokal. Jika versi adapter atau aset generator diubah, regenerasikan kedua aset SQLite dengan `dart run sqflite_common_ffi_web:setup --force` dan uji ulang. Hasil build ada di `build/web`. Gunakan arsip +29 yang tercantum di atas. Ekstrak isi arsip ke `build/web` untuk menggunakan perintah server yang sama.
 
 Untuk Chrome Android fisik, gunakan serial yang dikonfirmasi:
 

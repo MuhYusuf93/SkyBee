@@ -192,3 +192,10 @@ Dua fixture Gudang kini memompa clock widget selama operasi database.
 Uji terarah menghasilkan 2 PASS untuk onboarding, 2 PASS ID/EN untuk
 Kasir, dan 8 PASS untuk suite widget Gudang. Perbaikan disimpan di
 `411fff0` pada `codex/m58-c4-verification`. Asersi perilaku tetap berlaku.
+
+Putaran `23ee45a` berakhir tanpa `done` dengan 794 PASS, 5 skip bawaan
+serta 8 FAIL termasuk duplikasi fixture antara suite. Fixture tracking,
+tracking acceptance, dan feature widgets lulus 33 kasus pada uji ulang
+terpisah. Hasil awal dan uji ulang tetap dicatat terpisah. Putaran penuh
+baru memakai `1d0fcf8` dengan tiga worker,
+`build/m58-followup/windows-integrated-c4-resumed.jsonl` di `m58-c2`.

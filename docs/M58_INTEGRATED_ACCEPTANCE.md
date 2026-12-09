@@ -106,6 +106,40 @@ atau fixture.
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.
 
+## Verifikasi dilanjutkan · 9 Desember 2026
+
+- **PASS** · Basis `23ee45a` telah diperiksa ulang. Tiga suite tracking
+  dan widget Gudang lulus 33 kasus, termasuk mode biaya tersembunyi,
+  dua replika dalam suite tracking dan konfirmasi opname nol. Uji
+  pencarian dan transaksi paralel sesudah `1d0fcf8` lulus 17 kasus
+  dan satu skip opt-in. Uji preflight SkyBee Windows lulus lima kasus,
+  termasuk V57→V60 dengan interupsi setelah bukti disiapkan dan retry.
+- **PASS** · Realme C11, 10.000 SKU, delapan sampel per operasi. P95
+  Global turun dari 3.531 menjadi 1.928 ms, Quick berindeks dari 300
+  menjadi 283 ms, Scoped tetap sekitar 267 ms. Aset lama fixture cocok
+  dengan 663 sidik jari. Hasil pengukuran layanan debug ini terpisah
+  dari UX typing, RAM puncak, dan jank.
+- **PASS** · Chrome membuka ruang standar sintetis +23 pada +29.
+  Chrome dan Edge menguji checkout dan CSV dengan satu baris barang dan
+  satu penjualan yang mempunyai ID serta nilai Rp5.000 yang cocok.
+  47 aset kandidat `1d0fcf8` cocok sesudah disalin ke `build/web` pada
+  checkout utama. Origin standar yang sama menyajikan +29 dan HTTP 200.
+  Chrome membuka penyiapan pada profil sementara tanpa permintaan
+  eksternal. Profil browser pengguna tidak ikut dibuka. Build +23 lama
+  disimpan di `build/m58-followup/web-standard-retained-0.5.8+23`.
+- **FAIL** · Putaran `23ee45a` berakhir tanpa `done` dengan 794 PASS,
+  5 skip bawaan dan 8 hasil gagal. Kegagalan ganda berasal dari fixture
+  Gudang yang dipanggil dari beberapa suite. Suite penuh baru memakai
+  `1d0fcf8`. P95 Global pada Realme masih melampaui sasaran 300–500 ms.
+- **BLOCKED** · Pemasangan Android menunggu penyelesaian gate integrasi
+  dan validasi arsip ekspor terbaru di Poco F6. Web lokal sudah diperbarui.
+- **NOT RUN** · Startup/migrasi pada data SkyBee pengguna, akun Drive
+  nyata, dan uji Wi-Fi Direct C3 dengan router mati.
+
+ZIP Web `build/m58-followup/skybee-kasir-web-0.5.8+29-resumed-preview.zip`
+tersedia pada checkout utama. SHA-256
+`5281122bc351329d01224ced88231438c8ee8174df17858d0614cc85f8253109`.
+
 ## Checkpoint aman · 9 Desember 2026
 
 ### PASS

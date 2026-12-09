@@ -159,3 +159,12 @@ selesai dan 662 sidik jari fixture serta APK awal cocok. Pada satu sampel
 konkurensi SQLCipher terpisah, Scoped, facet, penerimaan, dan checkout
 selesai pada 267, 450, 949 dan 2.048 ms. Asersi ID SKU, HPP, nilai dan
 jumlah stok, serta FK lulus. Latensi Global tetap perlu ditangani.
+
+Kandidat `1d0fcf8` memakai batas pemisah langsung untuk ukuran yang
+tertulis di nama SKU lama. Perbandingan SQLite meliputi 7.098 kombinasi
+pemisah. Uji Global mempertahankan kecocokan `0,6-l` dan menolak `600.ml`.
+Uji terarah Windows lulus 17 kasus dengan satu benchmark opt-in dilewati.
+Pada Realme C11 dengan korpus 10.000 SKU dan delapan sampel, p95 Global
+1.928 ms dari pembanding 3.531 ms. P95 Quick berindeks 283 ms, Scoped
+267 ms, serta facet kelompok Global 2.232 ms. APK lama dan 663 sidik
+jari fixture cocok. Sasaran awal Global dan latensi facet tetap terbuka.

@@ -1,5 +1,24 @@
 # Status proyek
 
+## Lanjutan M5.8 · Verifikasi dilanjutkan · 9 Desember 2026
+
+Flutter Web standar **0.5.8+29** berjalan di `http://127.0.0.1:8765/`.
+Chrome menguji pemulihan ruang standar sintetis dari +23. Chrome dan Edge
+mengunduh CSV yang mempertahankan ID penjualan, SKU, kuantitas, dan nilai.
+Startup Chrome menggunakan profil sementara. Build lama +23 disimpan di
+`build/m58-followup/web-standard-retained-0.5.8+23` pada checkout utama.
+
+Putaran Windows `23ee45a` berakhir tanpa `done` dengan 794 PASS, 5 skip
+bawaan dan 8 FAIL. Tiga suite terkait lulus 33 kasus setelah cabang
+verifikasi digabung. Uji terarah pencarian lulus 17 kasus dan satu skip
+benchmark opt-in. Suite penuh kandidat `1d0fcf8` sedang berlangsung.
+
+Realme C11 pada 10.000 SKU mencatat p95 Global 1.928 ms sesudah perbaikan,
+dari 3.531 ms. P95 Quick berindeks 283 ms dan Scoped 267 ms. Sasaran Global
+300–500 ms masih terbuka. SkyBee di Poco F6 masih +25 dan menunggu validasi
+cadangan terbaru serta gate integrasi. Soak penuh M5.5 tetap dijeda.
+[Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Lanjutan M5.8 · Checkpoint aman · 9 Desember 2026
 
 Poco F6 lulus pemindaian optik Cashcow. Dua scan EAN-13 menambah dua unit

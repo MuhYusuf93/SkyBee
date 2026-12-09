@@ -12,8 +12,9 @@
 
 Pemeriksaan terbaru mencakup optik barcode dan QR Poco F6, SQLCipher
 mandiri DV8910, konkurensi SQLCipher Realme C11, serta pembukaan kembali
-ruang standar sintetis Web +23 di +29. Suite Windows akhir, latensi Global,
-pemulihan operasional, dan promosi masih terbuka.
+ruang standar sintetis Web +23 di +29. Web standar aktif pada +29 dengan startup loopback dan CSV terverifikasi.
+Suite Windows akhir, latensi Global, serta pemulihan dan rollout Android
+masih terbuka.
 [Laporan checkpoint](M58_INTEGRATED_ACCEPTANCE.md#checkpoint-aman--9-desember-2026).
 
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan
