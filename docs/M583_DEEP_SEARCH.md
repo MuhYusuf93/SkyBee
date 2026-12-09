@@ -168,3 +168,11 @@ Pada Realme C11 dengan korpus 10.000 SKU dan delapan sampel, p95 Global
 1.928 ms dari pembanding 3.531 ms. P95 Quick berindeks 283 ms, Scoped
 267 ms, serta facet kelompok Global 2.232 ms. APK lama dan 663 sidik
 jari fixture cocok. Sasaran awal Global dan latensi facet tetap terbuka.
+
+Pada pengulangan Poco F6 dengan 50.000 SKU dan delapan sampel, p95 Global
+2.233 ms dari 5.007 ms. P95 Quick berindeks 465 ms dari 463 ms, Scoped
+282 ms, facet ukuran 215 ms, dan facet kelompok Global 2.160 ms.
+Benchmark selesai dalam 6 menit 28 detik. APK asal, 1.680 sidik jari
+fixture, 81 sidik jari SkyBee, dan database biasa cocok setelah uji.
+DV8910 juga lulus fixture mandiri untuk pencarian `minyak 600 ml` dari
+nama lama `Minyak Demo (0,6-l)`. Batas sasaran Global tetap tercatat.

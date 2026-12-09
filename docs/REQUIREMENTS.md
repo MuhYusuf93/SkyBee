@@ -8,13 +8,13 @@
 | C1 | Metadata, revisi, operasi kelompok, migrasi dan backup | Kandidat V58 menambah kombinasi SKU eksplisit, saran manual, harga massal, label transaksi baru dan filter di Per Kelompok. Verifikasi perangkat dan sisa gate dirinci pada [laporan C1](M581_VARIANTS.md). |
 | C2 | Profil atomik, member, no-PIN, onboarding dan pemulihan awal | Windows, Chrome, Poco F6 dan Realme C11 lulus pemeriksaan terarah awal. Penerimaan lanjutan dilacak pada [laporan C2](M582_ADAPTIVE_PROFILE.md). |
 | C3 | Pencarian hibrida, facet, scanner dan integrasi LAN | Query, alias, pagination 27 facet, scanner sintetis dan TLS loopback lulus. Gate perangkat dan performa masih terbuka. [Laporan C3](M583_DEEP_SEARCH.md). |
-| C4 | Regresi terintegrasi, benchmark dan rollout | Pratinjau +29 terverifikasi pada Chrome/Edge serta tersedia sebagai APK SkyBee. Suite penuh, recovery dan rollout menunggu gate. [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
+| C4 | Regresi terintegrasi, benchmark dan rollout | SkyBee +29 terpasang in-place pada Poco F6 dengan audit V57→V60. Flutter Web standar +29 aktif di origin sebelumnya. Windows mencakup 170 file melalui putaran luas dan uji ulang. [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
 
 Pemeriksaan terbaru mencakup optik barcode dan QR Poco F6, SQLCipher
 mandiri DV8910, konkurensi SQLCipher Realme C11, serta pembukaan kembali
 ruang standar sintetis Web +23 di +29. Web standar aktif pada +29 dengan startup loopback dan CSV terverifikasi.
-Suite Windows akhir, latensi Global, serta pemulihan dan rollout Android
-masih terbuka.
+Rollout Android dan pemulihan cadangan terbaru tercatat. Sasaran
+latensi Global dan cakupan native lengkap DV8910 masih terbuka.
 [Laporan checkpoint](M58_INTEGRATED_ACCEPTANCE.md#checkpoint-aman--9-desember-2026).
 
 DV8910 dan Poco F6 dipakai pada putaran awal M5.8. Realme C11 ditambahkan

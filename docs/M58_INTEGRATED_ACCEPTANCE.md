@@ -106,6 +106,78 @@ atau fixture.
   pengguna. Promosi Flutter Web standar pada origin yang digunakan
   pengguna. Kedua aksi menunggu gate.
 
+## Hasil integrasi dan rollout lokal · 9 Desember 2026
+
+### PASS
+
+- Windows menemukan seluruh 170 file tes. Setelah mengganti hasil file
+  `m56_redesign_test.dart` dan `m5_settings_ui_test.dart` dengan hasil
+  uji ulang final serta memverifikasi satu kegagalan fixture Gudang,
+  gabungan mencatat **1.075 PASS dan 6 skip bawaan** tanpa kegagalan
+  tersisa dalam kasus yang dihitung. Ini gabungan beberapa proses.
+  Di luar dua file tersebut, 1.033 kasus lulus pada putaran luas dan
+  satu kasus gagal lulus ulang. M56 lulus 6 dengan 3 skip. Pengaturan
+  backup lulus 35. Penjelasan reproduksi dan log ada pada
+  [laporan regresi Windows](M58_WINDOWS_REGRESSION.md).
+- Poco F6 · SkyBee +25→+29 terpasang in-place pada pukul 07.58 WIB.
+  Pengguna melaporkan pemulihan cadangan terbaru berhasil sebelum
+  pemasangan. Paket, UID 10384, sertifikat, ABI ARM64, alignment 16 KiB,
+  versi naik, dan hash APK terpasang terverifikasi. Seluruh 81 sidik
+  jari terlindungi sebelum startup cocok. Kasir terbuka setelah migrasi.
+  Audit V57→V60 mencocokkan kolom lama pada 128 tabel dan lulus FK serta
+  `quick_check`. Bukti menyatakan kesetaraan fakta setelah migrasi.
+  Paket biasa, database biasa, paket fixture, dan pembungkus kunci DB
+  SkyBee cocok sebelum dan sesudah startup. Tidak ada transaksi uji di
+  database SkyBee yang digunakan pengguna.
+- Flutter Web standar +29 aktif pada origin semula. Migrasi sintetis,
+  penjualan dan CSV Chrome/Edge, serta startup loopback telah diperiksa.
+  [Panduan Web](M56_WEB.md).
+- Poco F6 · Putaran 50.000 SKU pada kandidat baru lulus. P95 Global
+  2.233 ms dari 5.007 ms. P95 Quick berindeks 465 ms, Scoped 282 ms,
+  facet ukuran 215 ms, dan facet kelompok Global 2.160 ms. APK fixture
+  serta 1.680/81 sidik jari fixture dan SkyBee cocok.
+- DV8910 · Fixture mandiri V60 juga lulus kueri 600 ml dari nama lama
+  `0,6-l`. APK fixture lama serta 1.502 sidik jari cocok.
+
+### FAIL
+
+- Putaran luas Windows `1d0fcf8` dihentikan tanpa acara `done` pada
+  1.034 PASS, 5 skip dan 4 FAIL. Dua kasus masih tanpa hasil terminal.
+  Hasil awal dipertahankan. Koreksi yang lulus dicatat sebagai uji ulang.
+- P95 Global di Android tetap melewati sasaran awal 300–500 ms. Quick
+  berindeks tetap di sekitar 465 ms pada Poco 50.000 SKU dan 283 ms pada
+  Realme 10.000 SKU. Pengukuran memakai fixture debug, delapan sampel.
+
+### BLOCKED
+
+- Rangkaian Flutter VM native lengkap DV8910 terhambat transport.
+  DV8910 sebagai klien router juga masih terhambat pairing socket.
+  Bukti router dan Wi-Fi Direct lintas Poco F6–Realme C11 berlaku pada
+  peran dan cakupan yang sudah diuji.
+
+### NOT RUN
+
+- Akun Google Drive nyata, Wi-Fi Direct C3 dengan router dimatikan,
+  distribusi latensi antrean transaksi berulang, puncak RAM dan jank.
+  Soak penuh M5.5 tetap dijeda.
+
+### Artefak yang diverifikasi
+
+Berkas Android tersimpan di `build/m58-followup` pada worktree
+`m58-c2-device`. ZIP Web tersedia pada `build/m58-followup` checkout utama.
+Artefak berasal dari sumber aplikasi `1d0fcf8`. Commit sesudahnya
+menambah bukti, dokumentasi, dan perbaikan fixture.
+
+| Berkas | SHA-256 |
+| --- | --- |
+| `skybee-0.5.8+29-resumed.apk` | `5ce1a4a599fb0856fdfdc312548fb037fd8c42a4aae30451d8d5d611d097958a` |
+| `ordinary-0.5.8+29-resumed.apk` | `14dec0496ab21fdbfec58119c3e0e0de5b46c1403fdd85361a0cd75f3c591d17` |
+| `skybee-kasir-web-0.5.8+29-resumed-preview.zip` | `5281122bc351329d01224ced88231438c8ee8174df17858d0614cc85f8253109` |
+
+APK ordinary diperiksa identitas dan alignment, tanpa dipasang. Bukti
+pemasangan SkyBee yang telah diringkas tersimpan di
+`build/m58-followup/poco-skybee-v29-rollout-evidence.json`.
+
 ## Verifikasi dilanjutkan · 9 Desember 2026
 
 - **PASS** · Basis `23ee45a` telah diperiksa ulang. Tiga suite tracking

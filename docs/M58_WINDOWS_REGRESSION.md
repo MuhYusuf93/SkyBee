@@ -199,3 +199,33 @@ tracking acceptance, dan feature widgets lulus 33 kasus pada uji ulang
 terpisah. Hasil awal dan uji ulang tetap dicatat terpisah. Putaran penuh
 baru memakai `1d0fcf8` dengan tiga worker,
 `build/m58-followup/windows-integrated-c4-resumed.jsonl` di `m58-c2`.
+
+Putaran `1d0fcf8` menemukan seluruh 170 file tes. Runner dihentikan
+setelah dua fixture tertahan saat melanjutkan route atau teardown.
+Hasil parsial aktual adalah 1.034 PASS, 5 skip, dan 4 FAIL, serta dua
+kasus dimulai tanpa `testDone`. Log asli disimpan. Tiga hasil gagal
+pada Pengaturan backup berasal dari penguncian clock widget dan IO
+saat reload. Satu hasil gagal pada fixture Gudang berasal dari
+beberapa derivasi PIN sebelum widget dirender. Kedua bentuk masalah
+terbukti terpisah. Penyelesaian fixture Gudang lulus dua kasus.
+
+Uji ulang M56 memeriksa struk selesai dan membersihkan SQLite selama
+clock widget masih dapat dipompa. Pemeriksaan preferensi dipertahankan
+pada V58 dan ditambah V60. Pada V60 penulisan yang pertama memerlukan
+Pemilik dan menaikkan revisi profil atomik. Uji M56 lulus 6 kasus dengan
+3 skip bawaan. Pengujian ulang file Pengaturan backup tercatat terpisah.
+
+File Pengaturan backup lulus **35 kasus** pada uji akhir. Fixture
+memompa IO SQLite dan clock widget bersama, memakai asersi sinkron pada
+callback HTTP tiruan, serta menunggu rute PIN sebelum menguji isinya.
+Akses, versi data, integritas sesudah aksi, perilaku ekspor, pembatasan
+rahasia dan asersi lokalisasi dipertahankan. Teardown M56 menutup dan
+menghapus fixture di dalam siklus hidup widget. Dua uji preferensi
+mempertahankan kontrak V58 dan mencakup revisi serta penyimpanan V60.
+
+Hasil gabungan M5.8 mencakup 170 file. Di luar kedua file yang diulang
+lengkap, 1.033 kasus lulus pada putaran luas dan satu fixture Gudang lulus
+ulang. Kedua file menyumbang 35 dan 6 PASS. Gabungan menjadi 1.075 PASS
+dan 6 skip bawaan. Bukti mentah ada pada `windows-integrated-c4-resumed.jsonl`,
+`windows-m56-redesign-final.log`, `windows-m5-settings-final.log`, dan
+`windows-m53-feature-kdf-setup.log` di kedua worktree pengujian.

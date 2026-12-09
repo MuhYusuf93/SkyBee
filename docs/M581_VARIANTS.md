@@ -1,5 +1,12 @@
 # M5.8.1 · Kelompok produk — kandidat
 
+## Status integrasi terkini
+
+Pengujian C4 mencakup perubahan SKU C1, preflight V57→V60, pemulihan
+fixture, serta pemasangan +29 di Poco F6 dan Web standar. Audit startup
+Poco membandingkan kolom lama pada 128 tabel. Batas penerimaan dan
+hasil aktual dicatat pada [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Lanjutan dari b3afc41
 
 Editor dapat membentuk kandidat dari nilai varian dan ukuran eksplisit.

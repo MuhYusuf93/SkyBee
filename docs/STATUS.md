@@ -1,5 +1,26 @@
 # Status proyek
 
+## Lanjutan M5.8 · Hasil integrasi dan rollout lokal · 9 Desember 2026
+
+SkyBee **0.5.8+29** terpasang in-place pada Poco F6 dan membuka Kasir.
+UID dan sertifikat tetap sama. Sebelum startup, 81 sidik jari terlindungi
+cocok. Audit migrasi V57→V60 mencocokkan kolom lama pada 128 tabel serta
+lulus `foreign_key_check` dan `quick_check`. Paket biasa dan fixture
+cocok dalam pemeriksaan pemasangan. Pemulihan cadangan terbaru telah
+dilaporkan berhasil oleh pengguna sebelum pemasangan.
+
+Web standar **0.5.8+29** juga aktif di `http://127.0.0.1:8765/`. Windows
+mencakup 170 file melalui putaran luas dan uji ulang suite terkait,
+dengan 1.075 PASS dan 6 skip bawaan pada hasil gabungan. Putaran luas
+sendiri mencatat 1.034 PASS, 5 skip, 4 FAIL, dan dua kasus tanpa status
+akhir. Kegagalan fixture diperbaiki dan diuji ulang. Cakupan dan batas
+bukti tercatat di [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
+P95 Global turun menjadi 2.233 ms di Poco F6 pada 50.000 SKU dan
+1.928 ms di Realme C11 pada 10.000 SKU. Sasaran 300–500 ms tetap terbuka.
+Suite berbasis Flutter VM dan router klien DV8910 masih terhambat,
+meski fixture SQLCipher mandiri lulus. Soak penuh M5.5 tetap dijeda.
+
 ## Lanjutan M5.8 · Verifikasi dilanjutkan · 9 Desember 2026
 
 Flutter Web standar **0.5.8+29** berjalan di `http://127.0.0.1:8765/`.

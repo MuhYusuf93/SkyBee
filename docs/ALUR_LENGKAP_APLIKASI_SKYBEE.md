@@ -1,5 +1,10 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+Poco F6 memakai **SkyBee 0.5.8+29, skema 60** setelah pembaruan in-place.
+Alur katalog, profil toko, dan pencarian di bawah berlaku pada edisi ini.
+Web lokal juga memakai +29. Pembuktian migrasi dan batas perangkat
+tercatat di [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Kandidat M5.8.3
 
 Kasir menampilkan SKU dari pengetikan atau kode. Ketuk SKU yang bisa

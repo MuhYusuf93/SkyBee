@@ -10,6 +10,13 @@ kali memakai penunjuk instalasi aktif. Setelah pemulihan arsip lama,
 preferensi yang tidak ikut diarsipkan memakai default kompatibilitas jika
 preferensi instalasi yang sedang aktif tidak dapat dibuktikan.
 
+## Status integrasi terkini
+
+Profil dan identitas pelanggan tersedia pada SkyBee dan Web +29.
+Realme membuktikan preflight SQLCipher V57→V60. DV8910 menyelesaikan
+penyiapan Sederhana dan checkout kredit lewat fixture mandiri. Pengujian
+Drive sebelum setup memakai akun tiruan. [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+
 ## Alur yang sudah tersedia pada kandidat
 
 - Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko
