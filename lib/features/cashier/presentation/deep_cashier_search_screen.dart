@@ -21,6 +21,7 @@ import '../../catalog/presentation/live_product_overlay.dart';
 import '../application/deep_cashier_search.dart';
 import '../domain/cashier_models.dart';
 import 'cart_provider.dart';
+import 'cashier_availability_label.dart';
 
 /// This route uses the active cashier cart and a private search request.
 class DeepCashierSearchScreen extends StatefulWidget {
@@ -50,6 +51,8 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   final results = <CashierProduct>[];
   late ProductSelectionFilter selection;
   EntityId? group;
+  DeepSearchRequest? previousScope;
+  int? expandedTypos;
   DeepCashierCursor? next;
   Timer? debounce, skeletonTimer;
   StreamSubscription<void>? invalidation;
@@ -89,7 +92,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     groupId: group,
     selection: selection,
     facets: facets,
-    typoBudget: widget.global.typoBudget,
+    typoBudget: expandedTypos ?? widget.global.typoBudget,
   );
 
   void _reload({bool immediate = false}) {
@@ -108,7 +111,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       options.clear();
     });
     skeletonTimer?.cancel();
-    skeletonTimer = Timer(const Duration(milliseconds: 460), () {
+    skeletonTimer = Timer(const Duration(milliseconds: 120), () {
       if (mounted && version == intent && busy && route.canReceive) {
         setState(() => showSkeleton = true);
       }
@@ -170,11 +173,31 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
 
   void _setGroupMode({bool originalOnly = false, bool global = false}) {
     if (global) {
+      previousScope = _request();
       group = null;
       selection = widget.global.selection;
       facets.clear();
     }
+    expandedTypos = null;
     input.text = global || originalOnly ? widget.global.query : '';
+    inputRevision++;
+    _reload(immediate: true);
+  }
+
+  void _restoreScope() {
+    final previous = previousScope!;
+    previousScope = null;
+    group = previous.groupId;
+    selection = previous.selection;
+    facets
+      ..clear()
+      ..addEntries(
+        previous.facets.entries.map(
+          (entry) => MapEntry(entry.key, Set.of(entry.value)),
+        ),
+      );
+    expandedTypos = previous.typoBudget;
+    input.text = previous.query;
     inputRevision++;
     _reload(immediate: true);
   }
@@ -367,6 +390,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                     autocorrect: false,
                     textInputAction: TextInputAction.search,
                     onChanged: (_) {
+                      expandedTypos = null;
                       inputRevision++;
                       _reload();
                     },
@@ -393,6 +417,11 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                           child: Text(tr(context, 'deepGlobal')),
                         ),
                       ],
+                      if (previousScope != null)
+                        OutlinedButton(
+                          onPressed: _restoreScope,
+                          child: Text(tr(context, 'deepBackToGroup')),
+                        ),
                       OutlinedButton(
                         onPressed: _advanced,
                         child: Text(tr(context, 'selectionTitle')),
@@ -439,7 +468,20 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                   if (busy && results.isNotEmpty)
                     const LinearProgressIndicator(),
                   if (failure case final message?) Text(tr(context, message)),
-                  if (boundedTypos) Text(tr(context, 'deepTypoBudgetNotice')),
+                  if (boundedTypos) ...[
+                    Text(tr(context, 'deepTypoBudgetNotice')),
+                    if ((expandedTypos ?? widget.global.typoBudget) <
+                        DeepSearchRequest.maxTypoBudget)
+                      TextButton(
+                        onPressed: busy
+                            ? null
+                            : () {
+                                expandedTypos = DeepSearchRequest.maxTypoBudget;
+                                _reload(immediate: true);
+                              },
+                        child: Text(tr(context, 'deepExpandTypos')),
+                      ),
+                  ],
                   if (!busy && failure == null && results.isEmpty)
                     Text(tr(context, 'selectionNoResults')),
                 ],
@@ -470,15 +512,15 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
               subtitle: Text(
                 [
                   operationalMoneyLabel(context, item.price.amountMinor),
-                  item.stockTracked
-                      ? '${tr(context, 'm3Available')}: ${item.saleable}'
-                      : tr(context, 'm52Untracked'),
-                  if (item.stockTracked && item.saleable <= 0)
-                    tr(context, 'insufficientStock'),
+                  cashierAvailabilityLabel(
+                    context,
+                    item,
+                    requested: inCart + 1,
+                  ),
                   if (inCart > 0) '${tr(context, 'deepCart')}: $inCart',
                 ].join(' · '),
               ),
-              onTap: item.saleable > 0 && !applying && !widget.cart.busy
+              onTap: item.canSell(1) && !applying && !widget.cart.busy
                   ? () => _select(item)
                   : null,
             );

@@ -11,10 +11,22 @@ export '../../../core/domain/pricing_mode.dart';
 
 /// Public cashier snapshots intentionally exclude purchase cost/valuation.
 final class CashierProduct {
-  CashierProduct(Map<String, Object?> row, this.saleable)
-    : row = Map.unmodifiable(row);
+  CashierProduct(
+    Map<String, Object?> row,
+    this.saleable, {
+    this.expiredStock = 0,
+    this.reservedStock = 0,
+  }) : row = Map.unmodifiable(row);
   final Map<String, Object?> row;
   final int saleable;
+  final int expiredStock, reservedStock;
+  int? get physicalStock => stockTracked ? row['stock_quantity'] as int? : null;
+
+  /// Evaluates the requested total in base units using the current snapshot.
+  /// Writers still reload availability transactionally before changing a draft.
+  bool canSell(int quantity) =>
+      !archived && !referenceExpired && (!stockTracked || quantity <= saleable);
+
   EntityId get id => EntityId(row['id'] as String);
   String get name => row['name'] as String;
   String get displayName => row['group_display_name'] as String? ?? name;
@@ -77,10 +89,7 @@ final class CartLine {
       currentPrice == null ||
       acceptedPrice.amountMinor != currentPrice!.amountMinor ||
       currentPromotion?.snapshot != acceptedPromoJson;
-  bool get unavailable =>
-      product.archived ||
-      product.referenceExpired ||
-      (product.stockTracked && quantity > product.saleable);
+  bool get unavailable => !product.canSell(quantity);
 }
 
 enum PaymentMode { paid, partial, debt }

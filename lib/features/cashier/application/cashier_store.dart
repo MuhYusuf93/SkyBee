@@ -163,7 +163,12 @@ final class CashierStore {
           reference != null &&
           reference.compareTo(today) <= 0;
       row['reference_expired'] = expired ? 1 : 0;
-      byId[id] = CashierProduct(row, expired ? 0 : saleable);
+      byId[id] = CashierProduct(
+        row,
+        expired ? 0 : saleable,
+        expiredStock: tracked && expiry ? availability[id]?.expired ?? 0 : 0,
+        reservedStock: tracked ? availability[id]?.reserved ?? 0 : 0,
+      );
     }
     return List.unmodifiable(
       ids.map(
@@ -172,7 +177,8 @@ final class CashierStore {
     );
   }
 
-  Future<Map<String, ({int eligible, int reserved})>> _availabilityOn(
+  Future<Map<String, ({int eligible, int expired, int reserved})>>
+  _availabilityOn(
     DatabaseExecutor db,
     List<String> ids,
     String today,
@@ -184,16 +190,19 @@ final class CashierStore {
       '''SELECT b.product_id,
       SUM(CASE WHEN b.expiry_date IS NULL OR b.expiry_date>?
         THEN b.remaining_quantity-$reserved ELSE 0 END) AS eligible,
+      SUM(CASE WHEN b.expiry_date<=? THEN b.remaining_quantity ELSE 0 END)
+        AS expired,
       SUM($reserved) AS reserved
       FROM stock_batches b
       ${schema >= 47 ? 'LEFT JOIN supplier_stock_reserved_batches r ON r.batch_id=b.id' : ''}
       WHERE b.product_id IN($marks) GROUP BY b.product_id''',
-      [today, ...ids],
+      [today, today, ...ids],
     );
     return {
       for (final row in rows)
         row['product_id'] as String: (
           eligible: row['eligible'] as int,
+          expired: row['expired'] as int,
           reserved: row['reserved'] as int,
         ),
     };
@@ -201,7 +210,7 @@ final class CashierStore {
 
   int _saleableQuantity(
     Map<String, Object?> product,
-    ({int eligible, int reserved})? batches,
+    ({int eligible, int expired, int reserved})? batches,
     bool tracked,
     bool expiry,
   ) {
@@ -239,7 +248,7 @@ final class CashierStore {
     }
     final tracked = row['stock_tracking_enabled'] != 0;
     final expiry = row['expiry_enabled'] == 1;
-    ({int eligible, int reserved})? availability;
+    ({int eligible, int expired, int reserved})? availability;
     if (tracked && (expiry || schema >= 47)) {
       final today = clock
           .today((await settings(db))['time_zone'] as String)
@@ -268,6 +277,8 @@ final class CashierStore {
       referenceExpired
           ? 0
           : _saleableQuantity(row, availability, tracked, expiry),
+      expiredStock: tracked && expiry ? availability?.expired ?? 0 : 0,
+      reservedStock: tracked ? availability?.reserved ?? 0 : 0,
     );
   }
 

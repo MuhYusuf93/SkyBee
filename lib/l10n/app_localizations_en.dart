@@ -6956,6 +6956,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m581BulkPrice => 'Change prices for selected products';
 
   @override
+  String get m581BulkAttributes => 'Edit selected product attributes';
+
+  @override
+  String get m581ClearWholesale => 'Clear wholesale price';
+
+  @override
+  String get m581KeepAttributes => 'Keep attributes unchanged';
+
+  @override
+  String get m581ClearAttribute => 'Clear this attribute';
+
+  @override
   String get m581ArchivedGroups => 'Show archived groups';
 
   @override
@@ -7170,6 +7182,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deepOriginal => 'Original search';
+
+  @override
+  String get deepBackToGroup => 'Return to group';
+
+  @override
+  String get deepExpandTypos => 'Check more items for typos';
+
+  @override
+  String get cashierStockEmpty => 'Out of stock';
+
+  @override
+  String get cashierStockExpired => 'Expired stock';
+
+  @override
+  String get cashierStockReserved => 'Stock reserved';
 
   @override
   String get deepTypoBudgetNotice =>

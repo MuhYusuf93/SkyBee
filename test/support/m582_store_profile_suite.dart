@@ -4,6 +4,7 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
@@ -39,6 +40,62 @@ void m582StoreProfileSuite(
   });
 
   test(
+    'M582 product creation enforces applied requirements atomically',
+    () async {
+      final path = await newPath();
+      final db = DatabaseCoordinator(factory: factory, databasePath: path);
+      try {
+        final app = AppServices(db);
+        await app.management.configure(
+          'Synthetic requirements',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        final advanced = await app.settings.previewStoreProfile(
+          template: StoreProfileTemplate.advanced,
+        );
+        await app.settings.applyStoreProfile(advanced);
+        final input = ProductInput(
+          name: 'Fixture item',
+          sellingPrice: Rupiah(7000),
+        );
+        Matcher reason(String key) =>
+            isA<AppError>().having((e) => e.message, 'reason', key);
+        await expectLater(
+          app.inventory.create(input),
+          throwsA(reason('m53InitialQuantityRequired')),
+        );
+        await expectLater(
+          app.inventory.create(input, initialQuantity: 0),
+          throwsA(reason('purchasePriceIsRequiredForInitialStock')),
+        );
+        expect(await db.read((sql) => sql.query('products')), isEmpty);
+        final id = await app.inventory.create(
+          input,
+          initialQuantity: 0,
+          unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+        );
+        final item = await app.inventory.detail(id);
+        expect(item.quantity, 0);
+        expect(
+          await db.read((sql) => sql.query('stock_receipt_items')),
+          isEmpty,
+        );
+        await app.inventory.edit(
+          id,
+          ProductInput(name: 'Renamed fixture', sellingPrice: Rupiah(7000)),
+          item.revision,
+        );
+        expect((await app.inventory.detail(id)).name, 'Renamed fixture');
+      } finally {
+        await db.close();
+        await factory.deleteDatabase(path);
+      }
+    },
+  );
+
+  test(
     'M582 preset revision, member identity and backup facts stay consistent',
     () async {
       final path = await newPath();
@@ -66,6 +123,29 @@ void m582StoreProfileSuite(
         );
         expect((await app.settings.storeProfile()).revision, migrated.revision);
         await app.settings.applyStoreProfile(simple);
+        final simpleSku = await app.inventory.create(
+          ProductInput(
+            name: 'Synthetic Simple product',
+            sellingPrice: Rupiah(6000),
+          ),
+          stockTracking: false,
+        );
+        final disabled = isA<AppError>().having(
+          (e) => e.message,
+          'reason',
+          'storeProfileFeatureDisabled',
+        );
+        await expectLater(app.inventory.createStocktake(), throwsA(disabled));
+        await expectLater(
+          app.promotions.save(
+            product: simpleSku,
+            name: 'Public promotion',
+            minimum: 2,
+            basisPoints: 100,
+            active: true,
+          ),
+          throwsA(disabled),
+        );
         await expectLater(
           app.settings.applyStoreProfile(simple),
           throwsA(isA<AppError>()),

@@ -15,7 +15,7 @@ String saleableProductPredicate(bool reserveStock) {
         WHERE held.product_id=p.id),0)'''
       : '0';
   return '''(
-    (p.stock_tracking_enabled=0 AND p.stock_quantity>0 AND
+    (p.stock_tracking_enabled=0 AND
       (p.expiry_enabled=0 OR p.reference_expiry_date IS NULL OR p.reference_expiry_date>?))
     OR (p.stock_tracking_enabled=1 AND p.stock_quantity>$reservedTotal AND
       (p.expiry_enabled=0 OR EXISTS(SELECT 1 FROM stock_batches b

@@ -19,6 +19,7 @@ import '../domain/product_group.dart';
 import '../domain/warehouse_filter.dart';
 import 'product_detail_screen.dart';
 import 'product_form.dart';
+import 'relation_field.dart';
 
 class ProductGroupsScreen extends StatelessWidget {
   const ProductGroupsScreen({
@@ -287,21 +288,23 @@ class _ProductGroupListState extends State<ProductGroupList> {
     );
   });
 
-  Future<void> groupPricing(ProductGroup selected) => run(() async {
-    final entries = paging.items;
-    final preview = await showManagedDialog<GroupPricePreview>(
-      context: context,
-      builder: (_) => ProtectedDialog(
-        capability: ManagementCapability.inventory,
-        child: _GroupPriceEditor(
-          group: selected,
-          candidates: entries,
-          service: service,
-        ),
-      ),
-    );
-    if (preview != null) await service.applyGroupPrices(preview);
-  });
+  Future<void> groupPricing(ProductGroup selected, {bool attributes = false}) =>
+      run(() async {
+        final entries = paging.items;
+        final preview = await showManagedDialog<GroupPricePreview>(
+          context: context,
+          builder: (_) => ProtectedDialog(
+            capability: ManagementCapability.inventory,
+            child: _GroupPriceEditor(
+              group: selected,
+              candidates: entries,
+              service: service,
+              attributes: attributes,
+            ),
+          ),
+        );
+        if (preview != null) await service.applyGroupPrices(preview);
+      });
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -329,6 +332,16 @@ class _ProductGroupListState extends State<ProductGroupList> {
               leading: const Icon(Icons.price_change_outlined),
               title: Text(tr(context, 'm581BulkPrice')),
               onTap: busy ? null : () => groupPricing(selected),
+            ),
+          if (!selected.archived &&
+              widget.filter?.isDeleted != true &&
+              items.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.edit_note),
+              title: Text(tr(context, 'm581BulkAttributes')),
+              onTap: busy
+                  ? null
+                  : () => groupPricing(selected, attributes: true),
             ),
           if (canCreate && !selected.archived)
             ListTile(
@@ -416,10 +429,12 @@ class _GroupPriceEditor extends StatefulWidget {
     required this.group,
     required this.candidates,
     required this.service,
+    this.attributes = false,
   });
 
   final ProductGroup group;
   final List<GroupBrowseEntry> candidates;
+  final bool attributes;
   final InventoryService service;
 
   @override
@@ -430,6 +445,50 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
   final retail = MoneyEditingController();
   final wholesale = MoneyEditingController();
   final selected = <EntityId>{};
+  final packageLabel = TextEditingController();
+  final attributeNumber = TextEditingController();
+  GroupSkuField? field;
+  MasterRecord? master;
+  bool clearAttribute = false, clearWholesale = false;
+
+  String _fieldLabel(GroupSkuField value) => switch (value) {
+    GroupSkuField.category => 'selectionCategory',
+    GroupSkuField.supplier => 'selectionSupplier',
+    GroupSkuField.shelf => 'm52Shelf',
+    GroupSkuField.packaging => 'm31PackLabel',
+    GroupSkuField.warranty => 'm54WarrantyMonths',
+  };
+
+  MasterKind? get _masterKind => switch (field) {
+    GroupSkuField.category => MasterKind.category,
+    GroupSkuField.supplier => MasterKind.supplier,
+    GroupSkuField.shelf => MasterKind.shelf,
+    _ => null,
+  };
+
+  GroupSkuEdit? _attribute() {
+    final chosen = field;
+    if (chosen == null) return null;
+    if (_masterKind != null) {
+      if (master == null && !clearAttribute) {
+        throw const AppError('selectionInvalid');
+      }
+      return GroupSkuEdit.master(chosen, clearAttribute ? null : master!.id);
+    }
+    final number = clearAttribute
+        ? null
+        : int.tryParse(attributeNumber.text.trim());
+    if (!clearAttribute && number == null) {
+      throw const AppError('selectionInvalid');
+    }
+    return chosen == GroupSkuField.packaging
+        ? GroupSkuEdit.packaging(
+            clearAttribute ? null : packageLabel.text,
+            number,
+          )
+        : GroupSkuEdit.warranty(number);
+  }
+
   GroupPricePreview? preview;
   bool busy = false;
   String? error;
@@ -438,6 +497,8 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
   void dispose() {
     retail.dispose();
     wholesale.dispose();
+    packageLabel.dispose();
+    attributeNumber.dispose();
     super.dispose();
   }
 
@@ -453,7 +514,9 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
         retail: retail.text.trim().isEmpty
             ? null
             : retail.parseMoney(finish: true),
-        wholesale: wholesale.text.trim().isEmpty
+        attribute: _attribute(),
+        clearWholesale: clearWholesale,
+        wholesale: clearWholesale || wholesale.text.trim().isEmpty
             ? null
             : wholesale.parseMoney(finish: true),
       );
@@ -471,7 +534,9 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
     String amount(Money? value) =>
         value == null ? '—' : moneyCodec(context).format(value);
     return AlertDialog(
-      title: Text(tr(context, 'm581BulkPrice')),
+      title: Text(
+        tr(context, widget.attributes ? 'm581BulkAttributes' : 'm581BulkPrice'),
+      ),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -488,8 +553,87 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                 MoneyField(
                   controller: wholesale,
                   label: tr(context, 'm31WholesalePrice'),
-                  enabled: !busy,
+                  enabled: !busy && !clearWholesale,
                 ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm581ClearWholesale')),
+                  value: clearWholesale,
+                  onChanged: busy
+                      ? null
+                      : (value) =>
+                            setState(() => clearWholesale = value ?? false),
+                ),
+                if (widget.attributes) ...[
+                  DropdownButtonFormField<GroupSkuField>(
+                    initialValue: field,
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'm581BulkAttributes'),
+                    ),
+                    hint: Text(tr(context, 'm581KeepAttributes')),
+                    items: [
+                      DropdownMenuItem<GroupSkuField>(
+                        child: Text(tr(context, 'm581KeepAttributes')),
+                      ),
+                      for (final option in GroupSkuField.values)
+                        DropdownMenuItem(
+                          value: option,
+                          child: Text(tr(context, _fieldLabel(option))),
+                        ),
+                    ],
+                    onChanged: busy
+                        ? null
+                        : (value) => setState(() {
+                            field = value;
+                            master = null;
+                            clearAttribute = false;
+                            packageLabel.clear();
+                            attributeNumber.clear();
+                          }),
+                  ),
+                  if (field != null)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tr(context, 'm581ClearAttribute')),
+                      value: clearAttribute,
+                      onChanged: busy
+                          ? null
+                          : (value) =>
+                                setState(() => clearAttribute = value ?? false),
+                    ),
+                  if (_masterKind case final kind? when !clearAttribute)
+                    RelationField(
+                      key: ValueKey(kind),
+                      kind: kind,
+                      value: master,
+                      enabled: !busy,
+                      onChanged: (value) => setState(() => master = value),
+                    ),
+                  if (!clearAttribute && field == GroupSkuField.packaging)
+                    ManagedTextField(
+                      controller: packageLabel,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm31PackLabel'),
+                      ),
+                    ),
+                  if (!clearAttribute &&
+                      (field == GroupSkuField.packaging ||
+                          field == GroupSkuField.warranty))
+                    ManagedTextField(
+                      controller: attributeNumber,
+                      enabled: !busy,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: tr(
+                          context,
+                          field == GroupSkuField.packaging
+                              ? 'm31PackSize'
+                              : 'm54WarrantyMonths',
+                        ),
+                      ),
+                    ),
+                ],
                 for (final row in widget.candidates)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -520,6 +664,9 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                         if (line.wholesale?.amountMinor !=
                             line.oldWholesale?.amountMinor)
                           '${tr(context, 'm31WholesalePrice')}  ${amount(line.oldWholesale)} → ${amount(line.wholesale)}',
+                        if (line.attribute case final impact?
+                            when field != null)
+                          '${tr(context, _fieldLabel(field!))}  ${impact.oldValue ?? '—'} → ${impact.newValue ?? '—'}',
                         ...line.warnings.map((key) => tr(context, key)),
                       ].join('\n'),
                     ),

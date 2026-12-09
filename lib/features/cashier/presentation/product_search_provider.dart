@@ -98,7 +98,7 @@ final class ProductSearchProvider extends ChangeNotifier {
             );
             if (!isCurrent()) return;
             if (first.items.isNotEmpty &&
-                first.items.every((product) => product.saleable > 0)) {
+                first.items.every((product) => product.canSell(1))) {
               results = first.items;
               loading = false;
               notifyListeners();

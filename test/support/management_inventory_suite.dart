@@ -266,6 +266,121 @@ void managementInventorySuite(
   );
 
   test(
+    'Bulk SKU attributes keep unselected stock and reject stale previews',
+    () async {
+      await unlock();
+      final settings = SettingsService(db, access);
+      await settings.saveFeaturePolicy(
+        const StoreFeaturePolicy(
+          productGroups: true,
+          packaging: true,
+          wholesale: true,
+          warranty: true,
+        ),
+      );
+      final category = await inventory.saveMaster(
+        MasterKind.category,
+        'Fixture category',
+      );
+      final shelf = await inventory.saveMaster(
+        MasterKind.shelf,
+        'Fixture shelf',
+      );
+      final supplier = await inventory.saveMaster(
+        MasterKind.supplier,
+        'Fixture supplier',
+      );
+      final secondary = await inventory.saveMaster(
+        MasterKind.supplier,
+        'Fixture alternative',
+      );
+      final group = await inventory.createProductGroup(
+        draftId: const IdGenerator().next(),
+        name: 'Fixture group',
+        products: [
+          GroupedProductInput(
+            ProductInput(
+              name: 'Selected fixture',
+              sellingPrice: Rupiah(12000),
+              wholesalePrice: Rupiah(10000),
+              supplierIds: [secondary],
+              barcode: '000001',
+            ),
+            choice: const ProductGroupChoice(variant: 'Selected'),
+            initialQuantity: 3,
+            unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+          ),
+          GroupedProductInput(
+            ProductInput(name: 'Other fixture', sellingPrice: Rupiah(12000)),
+            choice: const ProductGroupChoice(variant: 'Other'),
+          ),
+        ],
+      );
+      final selected = (await inventory.lookupCode('000001'))!;
+      final other = (await inventory.browseProductGroups(
+        groupId: group,
+      )).items.singleWhere((item) => item.id != selected.id);
+      Future<GroupPricePreview> preview(GroupSkuEdit edit) =>
+          inventory.previewGroupPrices(group, {selected.id}, attribute: edit);
+      final stale = await preview(
+        GroupSkuEdit.master(GroupSkuField.category, category),
+      );
+      expect(stale.lines.single.attribute?.newValue, 'Fixture category');
+      expect((await inventory.detail(selected.id)).row['category_id'], isNull);
+      await inventory.applyGroupPrices(
+        await preview(GroupSkuEdit.master(GroupSkuField.shelf, shelf)),
+      );
+      await expectLater(
+        inventory.applyGroupPrices(stale),
+        throwsA(isA<AppError>()),
+      );
+      for (final edit in [
+        GroupSkuEdit.master(GroupSkuField.category, category),
+        GroupSkuEdit.master(GroupSkuField.supplier, supplier),
+        const GroupSkuEdit.packaging('Box', 6),
+        const GroupSkuEdit.warranty(12),
+      ]) {
+        await inventory.applyGroupPrices(await preview(edit));
+      }
+      final changed = await inventory.detail(selected.id);
+      expect(changed.row['category_id'], category.value);
+      expect(changed.row['master_supplier_id'], supplier.value);
+      expect(changed.row['shelf_id'], shelf.value);
+      expect(changed.row['pack_label'], 'Box');
+      expect(changed.row['pack_size'], 6);
+      expect(changed.row['warranty_months'], 12);
+      expect(changed.row['stock_quantity'], selected.row['stock_quantity']);
+      expect(changed.valueMicros, selected.valueMicros);
+      final links = await db.read(
+        (sql) => sql.query(
+          'product_suppliers',
+          columns: ['supplier_id'],
+          where: 'product_id=?',
+          whereArgs: [selected.id.value],
+        ),
+      );
+      expect(
+        links.map((row) => row['supplier_id']),
+        unorderedEquals([supplier.value, secondary.value]),
+      );
+      final cleared = await inventory.previewGroupPrices(
+        group,
+        {selected.id},
+        attribute: const GroupSkuEdit.packaging(null, null),
+        clearWholesale: true,
+      );
+      await inventory.applyGroupPrices(cleared);
+      final result = await inventory.detail(selected.id);
+      expect(result.row['wholesale_price_minor'], isNull);
+      expect(result.row['pack_size'], isNull);
+      expect(result.row['barcode'], '000001');
+      final untouched = await inventory.detail(other.id);
+      expect(untouched.row['category_id'], isNull);
+      expect(untouched.row['warranty_months'], isNull);
+    },
+  );
+
+  test(
     'M581 bulk price approval is atomic and checkout snapshots the SKU caption',
     () async {
       await unlock();

@@ -6973,6 +6973,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get m581BulkPrice => 'Ubah harga barang terpilih';
 
   @override
+  String get m581BulkAttributes => 'Ubah atribut barang terpilih';
+
+  @override
+  String get m581ClearWholesale => 'Kosongkan harga grosir';
+
+  @override
+  String get m581KeepAttributes => 'Pertahankan atribut';
+
+  @override
+  String get m581ClearAttribute => 'Kosongkan atribut ini';
+
+  @override
   String get m581ArchivedGroups => 'Tampilkan kelompok arsip';
 
   @override
@@ -7190,6 +7202,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deepOriginal => 'Pencarian awal';
+
+  @override
+  String get deepBackToGroup => 'Kembali ke kelompok';
+
+  @override
+  String get deepExpandTypos => 'Periksa lebih banyak barang untuk salah ketik';
+
+  @override
+  String get cashierStockEmpty => 'Stok habis';
+
+  @override
+  String get cashierStockExpired => 'Stok kedaluwarsa';
+
+  @override
+  String get cashierStockReserved => 'Stok dicadangkan';
 
   @override
   String get deepTypoBudgetNotice =>

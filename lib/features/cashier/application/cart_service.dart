@@ -132,8 +132,7 @@ final class CartService {
       whereArgs: [draftId.value, productId.value],
     );
     final quantity = (rows.firstOrNull?['quantity'] as int? ?? 0) + 1;
-    if (product.referenceExpired ||
-        (product.stockTracked && quantity > product.saleable)) {
+    if (!product.canSell(quantity)) {
       throw const AppError('insufficientSaleableStock');
     }
     if (rows.isEmpty) {
@@ -167,9 +166,7 @@ final class CartService {
     await store.draft(dbTxn, draftId);
     final before = await store.cart(dbTxn, draftId);
     final product = await store.product(dbTxn, productId);
-    if (product.archived ||
-        product.referenceExpired ||
-        (product.stockTracked && quantity > product.saleable)) {
+    if (!product.canSell(quantity)) {
       throw const AppError('insufficientSaleableStock');
     }
     final changed = await dbTxn.update(

@@ -119,6 +119,13 @@ extension StocktakeDraftOperations on InventoryService {
   }
 
   Future<StocktakeDraft> createStocktake() => _draftWrite((db) async {
+    if (!await SettingsService.profileAllowsOn(
+      db,
+      database.schemaVersion,
+      StoreProfileFeature.advancedStocktake,
+    )) {
+      throw const AppError('storeProfileFeatureDisabled');
+    }
     final id = InventoryService._ids.next(), now = access.clock.milliseconds;
     final settings = (await db.query(
       'store_settings',

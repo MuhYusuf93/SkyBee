@@ -886,7 +886,14 @@ class _ProductFormState extends State<ProductForm> {
               )
             : CostAmount.fromMoney(cost.parseMoney(finish: true));
       }
-      final newCost = purchase?.costPerInput ?? (untracked ? reference : null);
+      final zeroQuantityCost =
+          entered?.quantityBase == 0 &&
+              _form.requirePurchaseCost &&
+              cost.text.isNotEmpty
+          ? CostAmount.fromMoney(cost.parseMoney(finish: true))
+          : null;
+      final newCost =
+          purchase?.costPerInput ?? (untracked ? reference : zeroQuantityCost);
       final warnings = wholesaleWarnings(
         input.sellingPrice,
         input.wholesalePrice,
@@ -999,6 +1006,7 @@ class _ProductFormState extends State<ProductForm> {
             input,
             initialQuantity: entered?.quantityBase == 0 ? 0 : null,
             initialPurchase: purchase,
+            unitCost: zeroQuantityCost,
             initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
                 ? entered
                 : null,
@@ -1015,6 +1023,7 @@ class _ProductFormState extends State<ProductForm> {
           input,
           initialQuantity: entered?.quantityBase == 0 ? 0 : null,
           initialPurchase: purchase,
+          unitCost: zeroQuantityCost,
           initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
               ? entered
               : null,

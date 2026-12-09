@@ -5,6 +5,8 @@ import '../../../data/database/database_coordinator.dart';
 import '../../../data/repositories/keyset_queries.dart';
 import '../../../data/repositories/product_group_labels.dart';
 import '../../management/application/management_service.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
 
 typedef PromotionCursor = ({String name, String id, String prefix});
 
@@ -71,6 +73,14 @@ final class QuantityPromotionService {
     int? expectedRevision,
   }) => database.transaction((dbTxn) async {
     await access.authorize(dbTxn, capability: ManagementCapability.inventory);
+    if ((id == null || active) &&
+        !await SettingsService.profileAllowsOn(
+          dbTxn,
+          database.schemaVersion,
+          StoreProfileFeature.promotions,
+        )) {
+      throw const AppError('storeProfileFeatureDisabled');
+    }
     Quantity.positive(minimum);
     if (basisPoints < 1 ||
         basisPoints > 10000 ||

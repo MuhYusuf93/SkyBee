@@ -52,6 +52,7 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
 
 class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   late EntityId? group = widget.group;
+  DeepSearchRequest? previousScope;
   late final query = TextEditingController(
     text: group == null ? widget.initial.query : '',
   );
@@ -143,7 +144,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
       failure = null;
     });
     skeletonTimer?.cancel();
-    skeletonTimer = Timer(const Duration(milliseconds: 460), () {
+    skeletonTimer = Timer(const Duration(milliseconds: 120), () {
       if (mounted && request == generation && loading && route.canReceive) {
         setState(() => showSkeleton = true);
       }
@@ -298,6 +299,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
                       ),
                       TextButton(
                         onPressed: () {
+                          previousScope = _request();
                           group = null;
                           selection = widget.initial.selection;
                           chosen.clear();
@@ -307,6 +309,25 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
                         child: Text(tr(context, 'deepGlobal')),
                       ),
                     ],
+                    if (previousScope case final previous?)
+                      OutlinedButton(
+                        onPressed: () {
+                          previousScope = null;
+                          group = previous.groupId;
+                          selection = previous.selection;
+                          chosen
+                            ..clear()
+                            ..addEntries(
+                              previous.facets.entries.map(
+                                (entry) =>
+                                    MapEntry(entry.key, Set.of(entry.value)),
+                              ),
+                            );
+                          query.text = previous.query;
+                          _queue(immediate: true);
+                        },
+                        child: Text(tr(context, 'deepBackToGroup')),
+                      ),
                     OutlinedButton(
                       onPressed: _filter,
                       child: Text(tr(context, 'selectionTitle')),

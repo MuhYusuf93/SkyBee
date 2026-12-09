@@ -43,6 +43,7 @@ import '../../suppliers/domain/supplier_return.dart';
 import '../../suppliers/domain/supplier_return_preparation.dart';
 
 import '../../settings/domain/store_profile.dart';
+import '../../settings/domain/store_ui_preferences.dart';
 
 part 'receipt_draft_service.dart';
 part 'product_group_service.dart';
@@ -452,17 +453,38 @@ final class InventoryService {
     }
     var startingQuantity = initialInput?.quantityBase ?? initialQuantity ?? 0;
     final policy = await SettingsService.policyOn(dbTxn);
-    if (policy.enforced) {
-      if ((policy.stockMode == StockMode.all && !stockTracking) ||
-          (policy.stockMode == StockMode.off && stockTracking)) {
-        throw const AppError('m53StockModeConflict');
-      }
-      if (stockTracking &&
-          initialQuantity == null &&
-          initialPurchase == null &&
-          initialInput == null) {
-        throw const AppError('m53InitialQuantityRequired');
-      }
+    final flags = database.schemaVersion < 59
+        ? null
+        : (await dbTxn.query(
+                'store_feature_policy',
+                columns: ['store_ui_flags'],
+                where: 'id=1',
+              )).single['store_ui_flags']
+              as int?;
+    final form = flags == null
+        ? const StoreUiPreferences()
+        : StoreUiPreferences.fromFlags(flags);
+    if (policy.enforced &&
+        ((policy.stockMode == StockMode.all && !stockTracking) ||
+            (policy.stockMode == StockMode.off && stockTracking))) {
+      throw const AppError('m53StockModeConflict');
+    }
+    if ((policy.enforced || form.requireInitialStock) &&
+        stockTracking &&
+        initialQuantity == null &&
+        initialPurchase == null &&
+        initialInput == null) {
+      throw const AppError('m53InitialQuantityRequired');
+    }
+    if (form.requirePurchaseCost &&
+        (stockTracking
+            ? (initialPurchase == null && unitCost == null)
+            : referenceCost == null)) {
+      throw AppError(
+        stockTracking
+            ? 'purchasePriceIsRequiredForInitialStock'
+            : 'm52ReferenceCostRequired',
+      );
     }
     if (database.schemaVersion >= 14) {
       validateNewExpiry(expiry, access.clock.now);
@@ -494,7 +516,7 @@ final class InventoryService {
       costQuantity: initialPurchase?.input.quantityBase ?? 1,
     );
     if (priceErrors.isNotEmpty) throw AppError(priceErrors.first);
-    if (stockTracking && startingQuantity > 0) {
+    if (stockTracking && (startingQuantity > 0 || unitCost != null)) {
       // A positive pack price may round to zero per base unit at micro precision;
       // zero consent concerns the actual input price, not that rounded display.
       await _purchaseCost(

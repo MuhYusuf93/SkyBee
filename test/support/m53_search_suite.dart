@@ -416,7 +416,21 @@ void m53SearchSuite(DatabaseFactory factory) {
         page.items.singleWhere((p) => p.id.value == fixtureId(10)).saleable,
         999,
       );
+      final bySku = {for (final item in page.items) item.id.value: item};
+      expect(bySku[fixtureId(4)]!.physicalStock, 0);
+      expect(bySku[fixtureId(5)]!.physicalStock, isNull);
+      expect(bySku[fixtureId(5)]!.canSell(1000), isTrue);
+      expect(bySku[fixtureId(6)]!.referenceExpired, isTrue);
+      expect(bySku[fixtureId(6)]!.canSell(1), isFalse);
+      expect(bySku[fixtureId(7)]!.expiredStock, 994);
+      expect(bySku[fixtureId(7)]!.canSell(5), isTrue);
+      expect(bySku[fixtureId(7)]!.canSell(6), isFalse);
+      final expired = await search.scan('TEST-8');
+      expect(expired.expiredStock, 999);
+      expect(expired.canSell(1), isFalse);
       final unavailable = await search.scan('TEST-9');
+      expect(unavailable.expiredStock, 0);
+      expect(unavailable.reservedStock, 0);
       expect(unavailable.saleable, 0);
       final cart = CartService(db, store),
           draft = await CartService(db, store).open();

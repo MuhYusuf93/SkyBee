@@ -35,7 +35,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 460));
+    await tester.pump(const Duration(milliseconds: 120));
     expect(find.byType(ProductSearchSkeleton), findsOneWidget);
 
     products.complete((products: ['Fixture rice'], next: null));
@@ -51,4 +51,55 @@ void main() {
     expect(find.textContaining('Filter · '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'Warehouse can restore edited Scoped query after leaving Global',
+    (tester) async {
+      final observer = RouteObserver<ModalRoute<dynamic>>();
+      final group = EntityId('00000000-0000-4000-8000-000000000001');
+      final requests = <DeepSearchRequest>[];
+      final globalResponse = Completer<WarehouseSearchPage<String>>();
+      await tester.pumpWidget(
+        Provider<RouteObserver<ModalRoute<dynamic>>>.value(
+          value: observer,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            navigatorObservers: [observer],
+            home: WarehouseCatalogPicker<String>(
+              group: group,
+              initial: DeepSearchRequest(query: 'original'),
+              currency: CurrencyPolicy.forCode('IDR'),
+              load: (request, _) async {
+                requests.add(request);
+                if (request.groupId == null) return globalResponse.future;
+                return (products: ['Scoped result'], next: null);
+              },
+              facet: (_, _, _, _) async =>
+                  const CatalogFacetPage([], hasMore: false),
+              label: (item) => item,
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField).first, 'scoped edit');
+      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pumpAndSettle();
+      expect(requests.last.query, 'scoped edit');
+      expect(requests.last.groupId, group);
+      await tester.tap(find.widgetWithText(TextButton, 'Catalogue search'));
+      await tester.pump();
+      expect(requests.last.query, 'original');
+      expect(requests.last.groupId, isNull);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Return to group'));
+      await tester.pumpAndSettle();
+      expect(requests.last.query, 'scoped edit');
+      expect(requests.last.groupId, group);
+      globalResponse.complete((products: ['Stale global result'], next: null));
+      await tester.pumpAndSettle();
+      expect(find.text('Scoped result'), findsOneWidget);
+      expect(find.text('Stale global result'), findsNothing);
+    },
+  );
 }

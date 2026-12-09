@@ -24,7 +24,7 @@ final class DeepSearchRequest {
         rankingHint.length > 200 ||
         (groupId == null && rankingHint.isNotEmpty) ||
         typoBudget < 0 ||
-        typoBudget > 600) {
+        typoBudget > maxTypoBudget) {
       throw const AppError('selectionInvalid');
     }
     for (final entry in this.facets.entries) {
@@ -39,6 +39,7 @@ final class DeepSearchRequest {
   final EntityId? groupId;
   final ProductSelectionFilter selection;
   final Map<CatalogFacet, Set<String>> facets;
+  static const maxTypoBudget = 600;
   final int typoBudget;
 
   static bool _validFacet(CatalogFacet facet, String value) {

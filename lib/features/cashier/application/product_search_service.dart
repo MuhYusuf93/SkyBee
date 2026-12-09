@@ -245,9 +245,7 @@ final class ProductSearchService implements PagedProductSearch {
       throw const AppError('m3DraftChanged');
     }
     await CashierLockService.endOn(dbTxn, proof);
-    return List.unmodifiable(
-      products.where((product) => !product.archived && product.saleable > 0),
-    );
+    return List.unmodifiable(products.where((product) => product.canSell(1)));
   });
 
   Future<List<CashierProduct>> _legacySuggest(String text) async {

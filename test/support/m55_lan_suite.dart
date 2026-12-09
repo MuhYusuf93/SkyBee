@@ -18,6 +18,7 @@ import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart'
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/lan/application/lan_host.dart';
@@ -582,6 +583,15 @@ void m55LanSuite({
       expect(held['quantity'], 3);
       expect(held['free'], 1);
       expect(held['price'], 24000);
+      final search = await app.search.deepPage(
+        DeepSearchRequest(query: 'Fixture'),
+      );
+      final availability = search.items.single;
+      expect(availability.physicalStock, 3);
+      expect(availability.reservedStock, 2);
+      expect(availability.saleable, 1);
+      expect(availability.canSell(1), isTrue);
+      expect(availability.canSell(2), isFalse);
       await draft(1);
       await warehouse.submit();
       expect(warehouse.receipt, isNotNull);

@@ -36,6 +36,7 @@ import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
 import 'cart_provider.dart';
+import 'cashier_availability_label.dart';
 import 'cashier_favorites_sheet.dart';
 import 'product_search_provider.dart';
 import 'checkout_screen.dart';
@@ -1026,6 +1027,12 @@ class _SearchPaneState extends State<_SearchPane> {
             );
           }
           final product = search.results[index];
+          final inCart =
+              cart.snapshot?.lines
+                  .where((line) => line.product.id == product.id)
+                  .firstOrNull
+                  ?.quantity ??
+              0;
           final learned =
               search.similarIds.contains(product.id) &&
               context.read<AppServices>().search.aliasLearning.suggested(
@@ -1057,15 +1064,11 @@ class _SearchPaneState extends State<_SearchPane> {
             subtitle: Text(
               ''
               '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'
-              '${operationalMoneyLabel(context, product.price.amountMinor)} · ${product.referenceExpired
-                  ? tr(context, 'm4ExpiredStock')
-                  : product.stockTracked
-                  ? '${tr(context, 'm3Available')}: ${product.saleable}'
-                  : tr(context, 'm52Untracked')}',
+              '${operationalMoneyLabel(context, product.price.amountMinor)} · ${cashierAvailabilityLabel(context, product, requested: inCart + 1)}',
             ),
             enabled:
-                product.saleable > 0 || product.groupWithAlternatives != null,
-            onTap: product.saleable > 0 && !cart.busy
+                product.canSell(1) || product.groupWithAlternatives != null,
+            onTap: product.canSell(1) && !cart.busy
                 ? () => _chooseSuggestion(product)
                 : null,
             trailing: Wrap(

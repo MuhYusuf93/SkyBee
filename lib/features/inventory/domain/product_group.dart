@@ -135,6 +135,34 @@ typedef GroupBrowseCursor = ({
   List<Object> sortValues,
 });
 
+enum GroupSkuField { category, supplier, shelf, packaging, warranty }
+
+/// A null value clears the selected optional field; a null edit preserves it.
+final class GroupSkuEdit {
+  const GroupSkuEdit.master(this.field, this.master)
+    : assert(
+        field == GroupSkuField.category ||
+            field == GroupSkuField.supplier ||
+            field == GroupSkuField.shelf,
+      ),
+      packageLabel = null,
+      number = null;
+  const GroupSkuEdit.packaging(this.packageLabel, this.number)
+    : field = GroupSkuField.packaging,
+      master = null;
+  const GroupSkuEdit.warranty(this.number)
+    : field = GroupSkuField.warranty,
+      master = null,
+      packageLabel = null;
+
+  final GroupSkuField field;
+  final EntityId? master;
+  final String? packageLabel;
+  final int? number;
+}
+
+typedef GroupSkuImpact = ({String? oldValue, String? newValue, bool changed});
+
 typedef GroupPriceLine = ({
   EntityId product,
   String name,
@@ -145,6 +173,7 @@ typedef GroupPriceLine = ({
   Money retail,
   Money? wholesale,
   List<String> warnings,
+  GroupSkuImpact? attribute,
 });
 
 /// Binds approval to the exact group/SKU revisions and values shown in preview.
@@ -155,12 +184,16 @@ final class GroupPricePreview {
     required this.retail,
     required this.wholesale,
     required List<GroupPriceLine> lines,
+    this.attribute,
+    this.clearWholesale = false,
   }) : lines = List.unmodifiable(lines);
 
   final EntityId group;
   final int groupRevision;
   final Money? retail, wholesale;
   final List<GroupPriceLine> lines;
+  final GroupSkuEdit? attribute;
+  final bool clearWholesale;
 }
 
 /// One selected row in the group creation draft. A batch posts only these rows.

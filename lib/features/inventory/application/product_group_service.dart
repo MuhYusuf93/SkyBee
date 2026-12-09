@@ -68,16 +68,29 @@ extension ProductGroupInventory on InventoryService {
     Set<EntityId> selected, {
     Money? retail,
     Money? wholesale,
+    GroupSkuEdit? attribute,
+    bool clearWholesale = false,
   }) {
     final ids = Set<EntityId>.of(selected);
     if (ids.isEmpty ||
         ids.length > 50 ||
-        (retail == null && wholesale == null)) {
+        (retail == null &&
+            wholesale == null &&
+            attribute == null &&
+            !clearWholesale)) {
       throw const AppError('m581GroupBatchLimit');
     }
     return _read(
       (db) => db.transaction(
-        (dbTxn) => _groupPricesOn(dbTxn, groupId, ids, retail, wholesale),
+        (dbTxn) => _groupPricesOn(
+          dbTxn,
+          groupId,
+          ids,
+          retail,
+          wholesale,
+          attribute,
+          clearWholesale,
+        ),
         exclusive: false,
       ),
     );
@@ -92,7 +105,10 @@ extension ProductGroupInventory on InventoryService {
     if (ids.isEmpty ||
         ids.length > 50 ||
         ids.length != preview.lines.length ||
-        (preview.retail == null && preview.wholesale == null)) {
+        (preview.retail == null &&
+            preview.wholesale == null &&
+            preview.attribute == null &&
+            !preview.clearWholesale)) {
       throw const AppError('m581GroupBatchLimit');
     }
     final current = await _groupPricesOn(
@@ -101,6 +117,8 @@ extension ProductGroupInventory on InventoryService {
       ids,
       preview.retail,
       preview.wholesale,
+      preview.attribute,
+      preview.clearWholesale,
     );
     if (preview.groupRevision != current.groupRevision) {
       throw const AppError('m581GroupChanged');
@@ -114,6 +132,7 @@ extension ProductGroupInventory on InventoryService {
           line.oldRetail.amountMinor != approved.oldRetail.amountMinor ||
           line.oldWholesale?.amountMinor !=
               approved.oldWholesale?.amountMinor ||
+          line.attribute != approved.attribute ||
           !listEquals(line.warnings, approved.warnings)) {
         throw const AppError('productChangedReloadBeforeSaving');
       }
@@ -123,15 +142,24 @@ extension ProductGroupInventory on InventoryService {
           line.retail.amountMinor != line.oldRetail.amountMinor;
       final wholesaleChanged =
           line.wholesale?.amountMinor != line.oldWholesale?.amountMinor;
-      if (!retailChanged && !wholesaleChanged) {
+      final attributeChanged = line.attribute?.changed ?? false;
+      if (!retailChanged && !wholesaleChanged && !attributeChanged) {
         continue;
       }
+      final before = attributeChanged
+          ? await _product(dbTxn, line.product)
+          : null;
+      final edit = attributeChanged ? preview.attribute : null;
+      final changes = edit == null
+          ? const <String, Object?>{}
+          : (await _groupSkuAttributeOn(dbTxn, before!, edit)).values;
       final next = line.revision + 1;
       final count = await dbTxn.update(
         'products',
         {
           'selling_price_rupiah': line.retail.amountMinor,
           'wholesale_price_minor': line.wholesale?.amountMinor,
+          ...changes,
           'revision': next,
           'updated_at': access.clock.milliseconds,
         },
@@ -139,6 +167,18 @@ extension ProductGroupInventory on InventoryService {
         whereArgs: [line.product.value, line.revision, line.stockRevision],
       );
       if (count != 1) throw const AppError('productChangedReloadBeforeSaving');
+      if (edit?.field == GroupSkuField.supplier) {
+        await _syncProductSuppliers(
+          dbTxn,
+          line.product,
+          ProductInput(
+            name: line.name,
+            sellingPrice: line.retail,
+            masterSupplierId: edit!.master,
+          ),
+          previousPrimary: before!['master_supplier_id'] as String?,
+        );
+      }
       if (retailChanged) {
         await _priceHistory(
           dbTxn,
@@ -170,7 +210,12 @@ extension ProductGroupInventory on InventoryService {
     Set<EntityId> ids,
     Money? retail,
     Money? wholesale,
+    GroupSkuEdit? attribute,
+    bool clearWholesale,
   ) async {
+    if (clearWholesale && wholesale != null) {
+      throw const AppError('m31ConflictingInput');
+    }
     final group = await _groupOn(db, groupId);
     if (group.archived) throw const AppError('m581GroupUnavailable');
     if (retail != null) await _money(db, retail);
@@ -206,7 +251,7 @@ extension ProductGroupInventory on InventoryService {
           ? null
           : amount(row['wholesale_price_minor'] as int);
       final newRetail = retail ?? oldRetail;
-      final newWholesale = wholesale ?? oldWholesale;
+      final newWholesale = clearWholesale ? null : wholesale ?? oldWholesale;
       final tracked = row['stock_tracking_enabled'] != 0;
       final units = tracked ? row['stock_quantity'] as int : 1;
       final cost = tracked
@@ -228,6 +273,9 @@ extension ProductGroupInventory on InventoryService {
         oldWholesale: oldWholesale,
         retail: newRetail,
         wholesale: newWholesale,
+        attribute: attribute == null
+            ? null
+            : (await _groupSkuAttributeOn(db, row, attribute)).impact,
         warnings: [
           ...wholesaleWarnings(newRetail, newWholesale, units, cost),
           if (warnLow &&
@@ -244,6 +292,106 @@ extension ProductGroupInventory on InventoryService {
       retail: retail,
       wholesale: wholesale,
       lines: lines,
+      attribute: attribute,
+      clearWholesale: clearWholesale,
+    );
+  }
+
+  Future<({Map<String, Object?> values, GroupSkuImpact impact})>
+  _groupSkuAttributeOn(
+    DatabaseExecutor db,
+    Map<String, Object?> row,
+    GroupSkuEdit edit,
+  ) async {
+    if (database.schemaVersion < 59) {
+      throw const AppError('selectionUnavailable');
+    }
+    final field = edit.field;
+    final capability = switch (field) {
+      GroupSkuField.category => StoreProfileFeature.categories,
+      GroupSkuField.supplier => StoreProfileFeature.suppliers,
+      GroupSkuField.shelf => StoreProfileFeature.shelves,
+      _ => null,
+    };
+    if (capability != null) {
+      final (table, column) = switch (field) {
+        GroupSkuField.category => ('categories', 'category_id'),
+        GroupSkuField.supplier => ('suppliers', 'master_supplier_id'),
+        GroupSkuField.shelf => ('shelves', 'shelf_id'),
+        _ => throw StateError('Bulk relation field'),
+      };
+      final previous = row[column] as String?;
+      if (edit.master != null &&
+          !await SettingsService.profileAllowsOn(
+            db,
+            database.schemaVersion,
+            capability,
+          )) {
+        throw const AppError('selectionUnavailable');
+      }
+      if (previous != edit.master?.value) {
+        await _relation(db, table, edit.master);
+      }
+      Future<String?> label(String? id) async => id == null
+          ? null
+          : (await db.query(
+                      table,
+                      columns: ['name'],
+                      where: 'id=?',
+                      whereArgs: [id],
+                    )).singleOrNull?['name']
+                    as String? ??
+                id;
+      final oldLabel = await label(previous);
+      final newLabel = await label(edit.master?.value);
+      return (
+        values: {
+          column: edit.master?.value,
+          if (field == GroupSkuField.shelf) 'shelf_location': newLabel,
+        },
+        impact: (
+          oldValue: field == GroupSkuField.shelf && previous == null
+              ? row['shelf_location'] as String?
+              : oldLabel,
+          newValue: newLabel,
+          changed:
+              previous != edit.master?.value ||
+              (field == GroupSkuField.shelf &&
+                  row['shelf_location'] != newLabel),
+        ),
+      );
+    }
+    if (field == GroupSkuField.warranty) {
+      await _requireWarrantyOn(db, edit.number);
+      return (
+        values: {'warranty_months': edit.number},
+        impact: (
+          oldValue: row['warranty_months']?.toString(),
+          newValue: edit.number?.toString(),
+          changed: row['warranty_months'] != edit.number,
+        ),
+      );
+    }
+    final label = _optional(edit.packageLabel);
+    final units = edit.number;
+    if ((label == null) != (units == null)) {
+      throw const AppError('m31PackRequired');
+    }
+    if (units != null) {
+      if (!(await SettingsService.policyOn(db)).packaging) {
+        throw const AppError('selectionUnavailable');
+      }
+      Quantity.positive(units);
+    }
+    String? describe(Object? name, Object? count) =>
+        name == null || count == null ? null : '$name × $count';
+    return (
+      values: {'pack_label': label, 'pack_size': units},
+      impact: (
+        oldValue: describe(row['pack_label'], row['pack_size']),
+        newValue: describe(label, units),
+        changed: row['pack_label'] != label || row['pack_size'] != units,
+      ),
     );
   }
 

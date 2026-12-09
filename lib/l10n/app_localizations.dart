@@ -12470,6 +12470,30 @@ abstract class AppLocalizations {
   /// **'Change prices for selected products'**
   String get m581BulkPrice;
 
+  /// No description provided for @m581BulkAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit selected product attributes'**
+  String get m581BulkAttributes;
+
+  /// No description provided for @m581ClearWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear wholesale price'**
+  String get m581ClearWholesale;
+
+  /// No description provided for @m581KeepAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep attributes unchanged'**
+  String get m581KeepAttributes;
+
+  /// No description provided for @m581ClearAttribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this attribute'**
+  String get m581ClearAttribute;
+
   /// No description provided for @m581ArchivedGroups.
   ///
   /// In en, this message translates to:
@@ -12865,6 +12889,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original search'**
   String get deepOriginal;
+
+  /// No description provided for @deepBackToGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to group'**
+  String get deepBackToGroup;
+
+  /// No description provided for @deepExpandTypos.
+  ///
+  /// In en, this message translates to:
+  /// **'Check more items for typos'**
+  String get deepExpandTypos;
+
+  /// No description provided for @cashierStockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get cashierStockEmpty;
+
+  /// No description provided for @cashierStockExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired stock'**
+  String get cashierStockExpired;
+
+  /// No description provided for @cashierStockReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock reserved'**
+  String get cashierStockReserved;
 
   /// No description provided for @deepTypoBudgetNotice.
   ///
