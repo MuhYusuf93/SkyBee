@@ -1,5 +1,39 @@
 # Eskalasi regresi Windows · siklus hidup fixture LAN
 
+## Eskalasi ditutup · 9 Desember 2026
+
+Cleanup kini terikat pada sumber daya yang diperoleh kasus aktif. Probe gagal sebelum alokasi host membuktikan bahwa teardown melewati host kasus sebelumnya. Dua tes pergantian sumber daya lulus pada sumber akhir. Putaran penuh pada `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9` selesai normal: 1.075 PASS, 0 FAIL, 6 SKIP, exit 0. [Laporan akhir dan lokasi bukti](M58_WINDOWS_REGRESSION.md).
+
+## Hasil investigasi terarah · 9 Desember 2026
+
+**Koreksi fixture terverifikasi; gate penuh menunggu Astra Medium.** HEAD lokal `108bac3455006fabc09420829ae8353bc42fb16f` merupakan penerus `133bdec` dengan delta awal hanya dokumentasi. Sebelum perubahan, tiga file dijalankan bersama pada Windows: `flutter test --no-pub --machine --concurrency=3 test/m55_lan_test.dart test/management_inventory_test.dart test/m5_settings_ui_test.dart`. Hasil instrumentasi: **67 PASS, 2 FAIL karena timeout, 0 SKIP**, exit 1. Dua kegagalan diikuti pembacaan DB tertutup seperti pada putaran penuh sebelumnya.
+
+### Tahap pertama yang melewati tenggat
+
+Waktu monotonik berikut dalam detik sejak awal setup masing-masing fixture. Kolom tahap menunjukkan durasi. Angka mulai unlock terakhir menunjukkan waktu kumulatif.
+
+| Kasus / ID fixture | Konfigurasi | Unlock awal | Autentikasi ulang | Pola tugas | Mulai unlock terakhir | Isi tes dan cleanup |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Harga/reservasi · 7 | 3,084 | 2,304 | 4,113 | 14,000 | 23,503 | Unlock 5,234; host mulai 0,010; pairing 0,022; isi tes 0,372; selesai 29,162 |
+| Katalog/pencabutan · 8 | 5,176 | 4,783 | 4,832 | 13,941 | 28,734 | Timeout saat unlock. Cleanup mulai 30,014; penutupan DB 3,451 |
+| Listener/lease · 9 | 5,065 | 5,076 | 5,045 | 14,114 | 29,303 | Timeout saat unlock. Cleanup mulai 30,012; penutupan DB 3,998 |
+
+**Penyebab yang direproduksi** adalah akumulasi biaya provisioning kredensial nyata di setiap setup. Tahap tunggal terlama adalah `setTaskPattern`, yang memverifikasi perbedaan PIN, membentuk kredensial gudang, dan memeriksa kembali PIN dalam transaksi. Pada fixture 8 dan 9, verifikasi PIN pemilik di unlock terakhir masih berlangsung saat batas 30 detik tercapai. Pembuatan produk, startup host untuk fixture tersebut, pairing, dan badan tes belum dimulai. Setup membaca dan menulis lewat koordinator asli. Durasi KDF bervariasi antarkasus di host yang sama; kontribusi spesifik penjadwalan CPU/IO Windows tidak diukur. Untuk kasus harga/reservasi, uji terarah mencapai batas dengan sisa kurang dari satu detik dan lulus. Tahap persis timeout pada putaran historisnya tidak terekam.
+
+**Urutan cleanup.** Probe mengikat ID fixture dan stopwatch pada objek koordinator serta memberi nomor pada operasi antrean. Pada kedua timeout, operasi 10 (transaksi verifikasi unlock) sudah berjalan. Operasi 11 (close) mengantre di belakangnya. Setelah transaksi selesai dan close memasang flag tertutup, kelanjutan unlock mencoba operasi 12 (read) pada koordinator fixture **yang sama**. Urutan ini sesuai dengan `ManagementService._verify → _grant` dan `DatabaseCoordinator.close/_serialize/_open`. Antrean close menunggu 3,449 dan 3,996 detik. Panggilan cleanup host kembali dalam kurang dari 1 ms; host untuk kasus yang gagal belum dibuat dan variabel suite masih menunjuk host kasus sebelumnya. Tidak ditemukan kebuntuan listener atau antrean DB sebagai pemicu. Tidak ada bukti untuk mengubah kode transaksi, otorisasi, atau shutdown produksi.
+
+### Perubahan lokal dan verifikasi
+
+- `test/support/m55_lan_suite.dart` memisahkan provisioning melalui layanan asli. Kasus tetap membuka sesi baru dengan PIN pemilik dan memasangkan klien. Pemanggil tanpa penyedia fixture siap pakai, termasuk integration test Android, tetap menjalankan provisioning per kasus.
+- `test/m55_lan_test.dart` menyiapkan satu toko sintetis terkunci. SQLite membuat snapshot mandiri melalui `VACUUM INTO` sebelum stok, listener, atau pemasangan klien dibuat. Setiap kasus menggunakan salinan tersendiri dan penyimpanan rahasia tiruan yang dikosongkan antar kasus; restart di dalam satu kasus mempertahankan data. Pembukaan ulang dengan path eksplisit serta fixture migrasi versi lama tetap melalui jalur semula.
+- Tanpa probe: filter tiga kasus dengan satu worker **3 PASS**. Perintah tiga file persis seperti sebelum koreksi **69 PASS, 0 FAIL, 0 SKIP**, exit 0, `done.success=true`. Durasi awal tes sampai hasil akhir pada tiga worker: harga/reservasi 2,494 dtk, katalog/pencabutan 2,810 dtk, dan listener/lease 2,308 dtk. Seluruh file LAN mencakup kehilangan respons, idempotensi, pencabutan akses, pelepasan lease serta migrasi 54/55.
+- Analisis statis pada kedua file tes lulus tanpa temuan (`analyze.log`).
+- Bukti lokal: `build/m58-lan-lifecycle/{traced,verified-cases,verified-context}.jsonl`, beserta `*.finish.json`, `*.timings.json`, stderr dan status pelepasan permintaan daya. Trace memuat identitas numerik fixture/operasi, tahap, status antrean dan waktu; seluruh instrumentasi sementara telah dilepas dari sumber. Putaran penuh tambahan **belum dijalankan**.
+
+**Serah terima.** Branch `codex/m58-c3`: dua file tes di atas dan laporan ini berubah lokal, belum di-stage atau di-commit. Lanjutkan verifikasi rutin dengan satu putaran Windows penuh pada tiga worker dan pencegahan tidur sementara. Rekonsiliasi hasil/skip dan perbarui laporan akhir sebelum commit/push. Untuk pemeliharaan fixture berikutnya, cakup jalur kegagalan setup sebelum alokasi host agar teardown hanya menangani sumber daya yang telah diperoleh oleh kasus tersebut.
+
+## Bukti awal sebelum investigasi terarah
+
 **Status 9 Desember 2026: penutupan regresi Windows terhambat.** SHA yang diuji `133bdecbddb91f7b249204d97852628ab4387b09`. F01 lulus. Pada putaran penuh, tiga tes LAN berturut-turut mengalami timeout 30 detik lalu pembacaan database tertutup. Pola berulang dalam satu putaran. Reproduksi mandiri yang deterministik belum ditemukan.
 
 | Tes pada `test/support/m55_lan_suite.dart` | Baris | ID event | Jeda timeout sampai galat DB |

@@ -1,5 +1,9 @@
 # Status proyek
 
+## Regresi Windows M5.8 selesai · 9 Desember 2026
+
+SHA teruji `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`. Satu putaran penuh tiga worker menyelesaikan 170 file: **1.075 PASS, 0 FAIL, 6 SKIP bawaan**, tanpa timeout atau tes tertinggal. Runner selesai normal (exit 0). F01 dan ketiga kasus LAN lulus. [Perintah, bukti dan rekonsiliasi skip](M58_WINDOWS_REGRESSION.md).
+
 ## Regresi Windows · penutupan F01 dan eskalasi LAN
 
 SHA teruji `133bdecbddb91f7b249204d97852628ab4387b09`. Locator draf pemasok kini menunggu baris yang dapat diketuk dan memeriksa ID lengkap saat dibuka ulang. Uji terisolasi 2/2 PASS, tiga file terkait 15/15 PASS dua kali; `flutter analyze --no-pub` PASS. Perintah `flutter test --no-pub --machine --concurrency=3` selesai: 1.072 PASS, 3 FAIL akibat timeout LAN, 6 SKIP bawaan, 0 tanpa hasil akhir, `done.success=false`, exit 1. Bukti: `build/m58-f01-closure/full.summary.json`. Gate Windows masih terbuka. [Hasil dan perintah](M58_WINDOWS_REGRESSION.md) · [Tindak lanjut High](M58_REGRESSION_HIGH_HANDOFF.md).

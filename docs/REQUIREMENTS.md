@@ -8,7 +8,7 @@
 | C1 | Metadata, revisi, operasi kelompok, migrasi dan backup | Kandidat V58 menambah kombinasi SKU eksplisit, saran manual, harga massal, label transaksi baru dan filter di Per Kelompok. Verifikasi perangkat dan sisa gate dirinci pada [laporan C1](M581_VARIANTS.md). |
 | C2 | Profil atomik, member, no-PIN, onboarding dan pemulihan awal | Windows, Chrome, Poco F6 dan Realme C11 lulus pemeriksaan terarah awal. Penerimaan lanjutan dilacak pada [laporan C2](M582_ADAPTIVE_PROFILE.md). |
 | C3 | Pencarian hibrida, facet, scanner dan integrasi LAN | Query, alias, pagination 27 facet, scanner sintetis dan TLS loopback lulus. Gate perangkat dan performa masih terbuka. [Laporan C3](M583_DEEP_SEARCH.md). |
-| C4 | Regresi terintegrasi, benchmark dan rollout | SkyBee +29 terpasang in-place pada Poco F6 dengan audit V57→V60. Flutter Web standar +29 aktif di origin sebelumnya. Putaran Windows terbaru mencakup 170 file. F01 lulus; tiga timeout LAN menahan gate. [Eskalasi Windows](M58_REGRESSION_HIGH_HANDOFF.md). [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
+| C4 | Regresi terintegrasi, benchmark dan rollout | SkyBee +29 terpasang in-place pada Poco F6 dengan audit V57→V60. Flutter Web standar +29 aktif di origin sebelumnya. Putaran Windows terbaru mencakup 170 file. F01 dan ketiga kasus LAN lulus dalam satu putaran penuh (1.075 PASS, 6 SKIP). [Regresi Windows](M58_WINDOWS_REGRESSION.md). [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md). |
 
 Pemeriksaan terbaru mencakup optik barcode dan QR Poco F6, SQLCipher
 mandiri DV8910, konkurensi SQLCipher Realme C11, serta pembukaan kembali

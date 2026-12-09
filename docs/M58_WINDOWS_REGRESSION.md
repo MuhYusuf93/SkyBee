@@ -1,5 +1,13 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Penutupan terverifikasi · 9 Desember 2026
+
+Pada `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`, `flutter test --no-pub --machine --concurrency=3` menyelesaikan 170 file dengan **1.075 PASS, 0 FAIL, 6 SKIP**, tanpa timeout, kasus menggantung atau teardown tertahan. Runner mengirim `done.success=true` dan keluar dengan kode 0. Permintaan daya sementara dilepas.
+
+Keenam SKIP cocok dengan nama tes pada Putaran B. Benchmark M4 1.000 produk dan M4 10.000 produk masing-masing mensyaratkan `KASIR_PERFORMANCE_FIXTURE=true`. Benchmark katalog M5.8 mensyaratkan `KASIR_M58_BENCH`. Tiga kasus memiliki guard Android: pengaturan mata uang/reset memakai penyimpanan terlindungi, panduan Pemilik memakai preferensi instalasi, dan pengembalian pelacakan produk dibatasi ke Android oleh fixture.
+
+Snapshot toko uji disalin per kasus sebelum unlock dan pairing nyata. Cleanup didaftarkan ketika sumber daya diperoleh. Dalam probe dengan kegagalan sengaja sebelum alokasi host, kasus kedua hanya melepas rahasia tiruan dan menutup DB miliknya. Probe dihapus sebelum verifikasi. Perintah `flutter test --no-pub --machine --concurrency=1 --name "failed host lifetime activation|response loss after commit" test/m55_lan_test.dart` menghasilkan 2 PASS. `flutter analyze --no-pub` lulus tanpa temuan. Bukti lokal di `build/m58-windows-final/`: `probe.jsonl`, `targeted.summary.json`, `analyze.log`, `full.jsonl`, `full.stderr.log`, `full.summary.json`, `full.finish.json` dan `power-True.json`.
+
 ## Uji penutupan F01 · 9 Desember 2026
 
 Worktree integrasi `m58-c2/codex-kasir-kit`, branch `codex/m58-c3`. Baseline Putaran B `f3e5f5b` merupakan leluhur `cc5c9a7`; perbedaannya hanya dokumentasi. SHA koreksi yang diuji penuh ialah `133bdecbddb91f7b249204d97852628ab4387b09`.
