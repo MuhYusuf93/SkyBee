@@ -171,6 +171,28 @@ void m583DeepSearchSuite(
           (await app.search.deepPage(global)).items.map((item) => item.id),
           contains(exactId),
         );
+        final legacy = await app.inventory.create(
+          ProductInput(
+            name: 'Legacy Aqua (0,6-l)',
+            sellingPrice: Money(12000, 'IDR', 0),
+          ),
+          stockTracking: false,
+          referenceCost: CostAmount.fromMoney(Money(3000, 'IDR', 0)),
+        );
+        await app.inventory.create(
+          ProductInput(
+            name: 'Legacy Aqua (600.ml)',
+            sellingPrice: Money(12000, 'IDR', 0),
+          ),
+          stockTracking: false,
+          referenceCost: CostAmount.fromMoney(Money(3000, 'IDR', 0)),
+        );
+        expect(
+          (await app.search.deepPage(
+            DeepSearchRequest(query: 'aqua 600 ml'),
+          )).items.map((item) => item.id),
+          [legacy],
+        );
         final currentSizePage = await app.search.deepFacet(
           scoped,
           CatalogFacet.size,

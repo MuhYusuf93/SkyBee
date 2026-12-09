@@ -279,14 +279,16 @@ final class AdaptiveProductQuery {
       if ((entry.key == 'ml' || entry.key == 'l') != volume) continue;
       final amount = _formatAmount(magnitude, entry.value);
       if (amount == null) continue;
+      // Match the same separators that _field replaces without rebuilding
+      // the normalized name for every legacy SKU and every candidate unit.
+      const separator = '[ /()_+-]';
       for (final decimal in {amount, amount.replaceAll('.', ',')}) {
-        for (final gap in ['', ' ']) {
-          patterns.add('* $decimal$gap${entry.key} *');
+        for (final gap in ['', separator]) {
+          patterns.add('*$separator$decimal$gap${entry.key}$separator*');
         }
       }
     }
-    final sizeName = _field('p.normalized_name', keepDecimals: true);
-    final literalSize = _glob("' '||$sizeName||' '", patterns);
+    final literalSize = _glob("' '||p.normalized_name||' '", patterns);
     // Structured size is authoritative if a value is present; a conflicting
     // number printed in an older product name cannot override that value.
     final constrained = structuredSize
@@ -330,16 +332,8 @@ String? _formatAmount(int magnitude, int scale) {
   return '${milli ~/ 1000}.$fractional';
 }
 
-String _field(String column, {bool keepDecimals = false}) {
-  for (final separator in [
-    '-',
-    '/',
-    '(',
-    ')',
-    '_',
-    '+',
-    if (!keepDecimals) ...['.', ','],
-  ]) {
+String _field(String column) {
+  for (final separator in ['-', '/', '(', ')', '_', '+', '.', ',']) {
     column = "replace($column,'$separator',' ')";
   }
   return column;
