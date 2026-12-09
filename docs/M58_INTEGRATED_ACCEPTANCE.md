@@ -131,8 +131,15 @@ atau fixture.
   5 skip bawaan dan 8 hasil gagal. Kegagalan ganda berasal dari fixture
   Gudang yang dipanggil dari beberapa suite. Suite penuh baru memakai
   `1d0fcf8`. P95 Global pada Realme masih melampaui sasaran 300–500 ms.
-- **BLOCKED** · Pemasangan Android menunggu penyelesaian gate integrasi
-  dan validasi arsip ekspor terbaru di Poco F6. Web lokal sudah diperbarui.
+- **PASS** · Realme C11 lulus preflight SQLCipher V57→V60 serta dua kasus
+  Deep Search dan konkurensi pada fixture yang sama. Ketiga kasus
+  memulihkan APK fixture awal dan 664 sidik jari. Analyzer tanpa temuan.
+- **PASS dilaporkan pengguna** · Pengguna mengekspor cadangan terkini di
+  Poco F6 dan melaporkan pemulihan arsip selesai. Codex melakukan
+  pemeriksaan baca-saja sesudahnya. ADB mengonfirmasi paket +25, UID
+  10384, berkas database aktif, bukti V57 selesai, dan aplikasi terbuka.
+- **BLOCKED** · Pemasangan Android menunggu penyelesaian gate regresi
+  integrasi dan verifikasi akhir artefak. Web lokal sudah diperbarui.
 - **NOT RUN** · Startup/migrasi pada data SkyBee pengguna, akun Drive
   nyata, dan uji Wi-Fi Direct C3 dengan router mati.
 

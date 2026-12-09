@@ -15,8 +15,9 @@ benchmark opt-in. Suite penuh kandidat `1d0fcf8` sedang berlangsung.
 
 Realme C11 pada 10.000 SKU mencatat p95 Global 1.928 ms sesudah perbaikan,
 dari 3.531 ms. P95 Quick berindeks 283 ms dan Scoped 267 ms. Sasaran Global
-300–500 ms masih terbuka. SkyBee di Poco F6 masih +25 dan menunggu validasi
-cadangan terbaru serta gate integrasi. Soak penuh M5.5 tetap dijeda.
+300–500 ms masih terbuka. SkyBee di Poco F6 masih +25 dan menunggu gate
+integrasi. Pengguna melaporkan pemulihan berhasil dari arsip ekspor
+terbaru. ADB mengonfirmasi database aktif dan bukti awal V57 masih ada. Soak penuh M5.5 tetap dijeda.
 [Laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
 
 ## Lanjutan M5.8 · Checkpoint aman · 9 Desember 2026
