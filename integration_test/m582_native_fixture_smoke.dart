@@ -91,6 +91,15 @@ Future<void> main() async {
       CatalogFacet.size,
     );
     _require(facets.options.single.id == 'weight:400000');
+    final legacy = await app.inventory.create(
+      ProductInput(name: 'Minyak Demo (0,6-l)', sellingPrice: Rupiah(9500)),
+      stockTracking: false,
+      referenceCost: CostAmount.fromRupiah(Rupiah(6000)),
+    );
+    final legacyResults = await app.search.deepPage(
+      DeepSearchRequest(query: 'minyak 600 ml'),
+    );
+    _require(legacyResults.items.single.id == legacy);
     stage = 'credit checkout';
     var cart = await app.cart.open();
     cart = await app.cart.add(cart.id, sku);
@@ -122,6 +131,7 @@ Future<void> main() async {
         'schema': 60,
         'profile': 'simple',
         'checkout': 'credit',
+        'legacyMeasure': true,
         'scanned': false,
       }),
       flush: true,
