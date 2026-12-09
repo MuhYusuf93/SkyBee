@@ -1,6 +1,7 @@
 import 'package:kasir_app/core/security/recovery_mnemonic.dart';
 import 'dart:io';
 import 'support/m51_security_suite.dart';
+import 'support/widget_database_fixture.dart';
 import 'package:kasir_app/features/printer/application/printer_output_gate.dart';
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'dart:async';
@@ -195,14 +196,20 @@ void m5SettingsUiSuite(
     expect(finished(), true);
   }
 
+  Future<Map<String, Object?>> widgetFingerprint(WidgetTester tester) async {
+    late Map<String, Object?> result;
+    await drainWidgetDatabase(tester, () async {
+      result = await db.read(DatabaseValidation.fingerprint);
+    });
+    return result;
+  }
+
   Future<void> cleanup(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(() async {
-      session.dispose();
-      locale.dispose();
-      await db.close();
-      await root.delete(recursive: true);
-    });
+    session.dispose();
+    locale.dispose();
+    await drainWidgetDatabase(tester, db.close);
+    await tester.runAsync(() => root.delete(recursive: true));
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('kasir_app/platform'),
@@ -341,7 +348,8 @@ void m5SettingsUiSuite(
             'driveRetryLimitReached': 'm5DriveFailed',
             'public-unrecognized-code': 'm5DriveFailed',
           }.entries) {
-            await tester.runAsync(
+            await drainWidgetDatabase(
+              tester,
               () => db.exclusive(
                 (sql) => sql.update('backup_schedule', {
                   'last_attempt': 1792332300000,
@@ -349,16 +357,15 @@ void m5SettingsUiSuite(
                 }, where: 'id=1'),
               ),
             );
-            final before = await tester.runAsync(
-              () => db.read(DatabaseValidation.fingerprint),
-            );
+            final before = await widgetFingerprint(tester);
             if (find.byType(BackupSettingsScreen).evaluate().isEmpty) {
               await tester.pumpWidget(shell(const BackupSettingsScreen(), 1));
             }
             final state = tester
                 .element(find.byType(Consumer<BackupSettingsProvider>))
                 .read<BackupSettingsProvider>();
-            if (state.loaded) await tester.runAsync(state.load);
+            // Reload can wait on both SQLite and the widget-zone platform mock.
+            if (state.loaded) await drainWidgetDatabase(tester, state.load);
             await drain(tester, () => state.loaded && !state.busy);
             await tester.pump();
             expect(state.overview['error_code'], entry.key);
@@ -407,14 +414,10 @@ void m5SettingsUiSuite(
               findsNothing,
               reason: 'Internal or unknown codes must not become UI text',
             );
-            expect(
-              await tester.runAsync(
-                () => db.read(DatabaseValidation.fingerprint),
-              ),
-              before,
-            );
+            expect(await widgetFingerprint(tester), before);
           }
-          await tester.runAsync(
+          await drainWidgetDatabase(
+            tester,
             () => db.exclusive(
               (sql) => sql.update('backup_schedule', {
                 'error_code': null,
@@ -424,20 +427,21 @@ void m5SettingsUiSuite(
           final state = tester
               .element(find.byType(Consumer<BackupSettingsProvider>))
               .read<BackupSettingsProvider>();
-          await tester.runAsync(state.load);
+          await drainWidgetDatabase(tester, state.load);
           await tester.pump();
           expect(
             find.byKey(const ValueKey('drive-automatic-failure')),
             findsNothing,
           );
-          await tester.runAsync(
+          await drainWidgetDatabase(
+            tester,
             () => db.exclusive(
               (sql) => sql.update('backup_schedule', {
                 'error_code': 'driveNeedsAuthorization',
               }, where: 'id=1'),
             ),
           );
-          await tester.runAsync(state.load);
+          await drainWidgetDatabase(tester, state.load);
           await tester.pump();
           expect(
             find.byKey(const ValueKey('drive-automatic-failure')),
@@ -520,10 +524,9 @@ void m5SettingsUiSuite(
               .read<BackupSettingsProvider>();
           await drain(tester, () => state.loaded && !state.busy);
           expect(state.runs.length, 3);
-          final before = await tester.runAsync(
-            () => db.read(DatabaseValidation.fingerprint),
-          );
-          await tester.runAsync(
+          final before = await widgetFingerprint(tester);
+          await drainWidgetDatabase(
+            tester,
             () => http.runWithClient(
               state.versions,
               () => MockClient((request) async {
@@ -538,15 +541,18 @@ void m5SettingsUiSuite(
                     200,
                   );
                 }
-                expect(request.url.path, '/drive/v3/files');
-                expect(request.url.queryParameters['spaces'], 'appDataFolder');
+                expectSync(request.url.path, '/drive/v3/files');
+                expectSync(
+                  request.url.queryParameters['spaces'],
+                  'appDataFolder',
+                );
                 return http.Response('{"files":[]}', 200);
               }),
             ),
           );
           await tester.pump();
           expect(state.remote, isEmpty);
-          expect(state.remoteLoaded, true);
+          expect(state.remoteLoaded, true, reason: state.message);
           expect(
             state.runs.length,
             3,
@@ -643,12 +649,7 @@ void m5SettingsUiSuite(
             expect(texts, isNot(contains('public-permission')));
             expect(texts, isNot(contains('@example.invalid')));
           }
-          expect(
-            await tester.runAsync(
-              () => db.read(DatabaseValidation.fingerprint),
-            ),
-            before,
-          );
+          expect(await widgetFingerprint(tester), before);
         } finally {
           GoogleSignInPlatform.instance = previousGoogle;
           await cleanup(tester);
@@ -1122,7 +1123,9 @@ void m5SettingsUiSuite(
         await tester.pump();
         expect(field, findsNothing);
         expect(exportArguments, isNull);
-        await tester.runAsync(() => session.unlock('0001'));
+        await drainWidgetDatabase(tester, () async {
+          expect(await session.unlock('0001'), true);
+        });
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
         debugPrint(
@@ -1242,15 +1245,13 @@ void m5SettingsUiSuite(
         await tester.pump();
         await tester.tap(print);
         await tester.pump(const Duration(milliseconds: 350));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)),
-        );
-        await tester.pump();
+        await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
         expect(find.byType(PinScreen), findsOneWidget);
         expect(calls, isEmpty, reason: 'No secret read before fresh PIN');
         final pin = find.byKey(const ValueKey('management-pin-editor'));
         await tester.enterText(pin, '0001');
-        await tester.runAsync(
+        await drainWidgetDatabase(
+          tester,
           () => tester.testTextInput.receiveAction(TextInputAction.done),
         );
         await drain(tester, () => app.management.hasFresh('recoveryPrint'));
@@ -1453,16 +1454,13 @@ void m5SettingsUiSuite(
       addTearDown(tester.view.resetDevicePixelRatio);
       Future<void> enterFreshPin() async {
         await tester.pump(const Duration(milliseconds: 350));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
-        await tester.pump();
-        debugPrint('M51_RECOVERY_UI phase=pin-route');
+        await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
         expect(find.byType(PinScreen), findsOneWidget);
         final input = find.byKey(const ValueKey('management-pin-editor'));
         await tester.enterText(input, '0001');
         debugPrint('M51_RECOVERY_UI phase=submit-pin');
-        await tester.runAsync(
+        await drainWidgetDatabase(
+          tester,
           () => tester.testTextInput.receiveAction(TextInputAction.done),
         );
         await drain(tester, () => app.management.hasFresh('recovery'));
@@ -1508,7 +1506,9 @@ void m5SettingsUiSuite(
           findsNothing,
         );
         expect(find.text('Management locked'), findsOneWidget);
-        await tester.runAsync(() => session.unlock('0001'));
+        await drainWidgetDatabase(tester, () async {
+          expectSync(await session.unlock('0001'), true);
+        });
         await tester.pump();
         await tester.pump();
         expect(
