@@ -142,7 +142,7 @@ dan Global masih melampaui target pada katalog besar.
   secara lokal ketika grup diputus. Setelah reconnect, satu pemeriksaan
   status menyelesaikan draft penerimaan. Satu POST tercatat, stok
   5+2−1=6 dan ledger cocok. APK dan 1.761/658 hash cocok setelah uji.
-  Router tetap menyala.
+  Router tetap menyala. Uji lanjutan pada kandidat `1cab943` membuktikan kedua HP tetap tanpa asosiasi jaringan router saat grup dibentuk, Deep dijalankan dan penerimaan diulang setelah reconnect.  PC tetap daring. Bukti dan audit fixture dicatat pada [ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
 - **PASS** · Cashcow di Poco F6 membaca dua scan EAN-13 yang sama dan
   satu QR identitas SKU. Keranjang terisolasi mencatat 2 dan 1 unit.
   Pada putaran awal, scanner mengirim UPC-A tanpa nol awal untuk label
