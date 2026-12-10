@@ -1,5 +1,9 @@
 # Status proyek
 
+## Penutupan kandidat M5.8 · 10 Desember 2026
+
+Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap, Drive nyata terisolasi dan regresi akhir lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Penerimaan M5.8 · 10 Desember 2026
 
 Kandidat `f356b4c` memisahkan status hasil dan filter di Pencarian Katalog Kasir dan Gudang. Realme C11 lulus alur onboarding sampai transaksi pertama serta barcode bergaya HID pada fixture ARM32. [Ledger penerimaan dan sisa gate](M58_FINAL_ACCEPTANCE.md). Windows lulus pada `b4c358e780f0d7cedae6cb4777019b0254f8635d` dengan 1.076 PASS dan 6 SKIP. Chrome lulus pemeriksaan kandidat terisolasi. M5.8 tetap terbuka karena latensi Global dan cakupan profil serta perangkat belum memenuhi bukti penerimaan.

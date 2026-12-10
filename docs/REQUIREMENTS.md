@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Bukti penutupan M5.8 · 10 Desember 2026
+
+Kandidat `1cab943` menutup sebagian kesenjangan implementasi C1–C3. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md) mencatat hasil per keputusan, ambang kinerja Global yang direvisi pengguna dan gate rollout yang tersisa.
+
 ## Lanjutan M5.8 · 8 Desember 2026
 
 | Checkpoint | Kriteria | Status |

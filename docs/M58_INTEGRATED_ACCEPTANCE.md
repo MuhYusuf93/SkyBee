@@ -1,5 +1,9 @@
 # Verifikasi integrasi M5.8 lanjutan
 
+## Kandidat penutupan terbaru
+
+Sumber baru `1cab943` memiliki hasil analisis dan uji terarah. Rollout +29 terdahulu tetap sebagai baseline. [Ledger penutupan](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi penerimaan akhir
 
 Status tiap platform, baseline hasil Windows dan gate kandidat terbaru disatukan pada [ledger penerimaan akhir](M58_FINAL_ACCEPTANCE.md).

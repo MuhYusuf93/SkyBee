@@ -1,5 +1,9 @@
 # M5.8.1 · Kelompok produk — kandidat
 
+## Edit massal kandidat penutupan
+
+Layanan memperluas pratinjau perubahan harga ke atribut master, kemasan dan garansi pada SKU terpilih. Edit pemasok utama menjaga pemasok alternatif. Revisi pratinjau, stok dan nilai HPP diperiksa di fixture. Chrome menguji pratinjau serta konfirmasi kategori. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi penerimaan akhir
 
 Generator membawa kategori, rak, pemasok, harga, kemasan dan garansi dari draft awal. SKU terpilih dapat diedit sebelum disimpan. Uji pratinjau massal yang tersedia mencakup perubahan harga dengan persetujuan. [Ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md).

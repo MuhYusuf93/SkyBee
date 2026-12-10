@@ -2,7 +2,43 @@
 
 ## Baseline dan status
 
-**M5.8 masih terbuka.** Cabang integrasi `codex/m58-c3` lokal dan remote bermula pada `bff7a93`, penerus dokumentasi dari baseline Windows `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`. Main pada `9a54335` merupakan leluhur kandidat. Versi aplikasi 0.5.8+29, skema 60. SHA integrasi teruji `b4c358e780f0d7cedae6cb4777019b0254f8635d`. Kode produksi sama dengan `f356b4c`, sumber build kandidat Web dan benchmark.
+**M5.8 masih terbuka.** Cabang integrasi `codex/m58-c3` lokal dan remote bermula pada `bff7a93`, penerus dokumentasi dari baseline Windows `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`. Main pada `9a54335` merupakan leluhur kandidat. Versi aplikasi 0.5.8+29, skema 60. Baseline regresi penuh `b4c358e780f0d7cedae6cb4777019b0254f8635d`. Kandidat `1cab94328e568559209ce9de704ee6bc807e0a23` lulus uji terarah; regresi penuh kandidat menunggu gate penerimaan.
+
+## Gate penutupan terbaru
+
+Batas Global yang disetujui pengguna berlaku pada **p95 hasil UI pertama siap pakai, pencarian lokal hangat**. Target 300–500 ms sebelumnya menjadi sasaran UX. Tolok ukur layanan debug historis tetap menjadi data pembanding. Ambang baru hanya untuk Global. Hasil UI dipisahkan dari layanan, jaringan dan penyelesaian facet.
+
+| Katalog | Poco F6 | Realme C11 / DV8910 |
+| ---: | ---: | ---: |
+| 100 SKU | 700 ms | 1.000 ms |
+| 1.000 SKU | 1.000 ms | 1.500 ms |
+| 5.000 SKU | 1.500 ms | 2.000 ms |
+| 10.000 SKU | 1.500 ms | 2.000 ms |
+| 25.000 SKU | 2.000 ms | 3.000 ms |
+| 50.000 SKU | 2.500 ms | 4.000 ms |
+
+Katalog 25.000 dan 50.000 SKU pada ARM32 adalah uji stres. Typo pada ukuran biasa diupayakan sekitar 1 s dan hasil terbatas sekitar 2 s pada 10.000 SKU dapat diterima bila UI responsif dan kualitas hasil terjaga.
+
+| Langkah | Status kandidat | Bukti dan sisa |
+| --- | --- | --- |
+| A1 · Eligibility | PASS terarah | Quick dan Deep Kasir memakai fakta fisik, batch kedaluwarsa, reservasi dan jumlah layak jual. Fixture memeriksa stok parsial, stok nol, referensi kedaluwarsa, untracked dan reservasi sebelum checkout. |
+| A2 · Edit massal | PASS terarah layanan | Pratinjau dan revisi mengikat SKU yang dipilih. Harga ecer/grosir dapat ditetapkan, grosir dapat dikosongkan. Kategori, pemasok utama, rak, kemasan dan garansi dapat diubah satu atribut per persetujuan bersama harga. Pemasok alternatif dan fakta stok dipertahankan. Penerimaan UI lintas perangkat masih diperlukan. |
+| A3 · Profil | PASS terarah | Field biaya dan jumlah awal kini diperiksa oleh layanan penciptaan produk. Jumlah nol tetap sah. Preset juga menolak promo baru/aktif dan draft opname lanjutan saat fitur terkait nonaktif. Matriks pada laporan desain. |
+| A4 · Deep Search | PASS terarah | Gudang mempertahankan hasil saat facet gagal. Uji menunjukkan pindah Global lalu kembali ke query Scoped dan respons Global lama diabaikan. Kasir menawarkan perluasan batas typo secara eksplisit. |
+| A5 · Fixture | PASS probe sebelumnya | Probe sebelum alokasi host membuktikan kepemilikan cleanup. Probe tersimpan sebagai bukti lokal. |
+| B · Kinerja | PASS idle ARM32 / FAIL buka ulang cepat | Mode profil, 30 sampel per skenario. Pada 10.000 SKU Realme, idle 1.813 ms p95, buka ulang cepat 2.707 ms p95. DV8910 idle 1.625 ms p95 dan buka ulang cepat 2.361 ms p95. [Eskalasi terukur](M58_C4_HIGH_HANDOFF.md). |
+| C · Penerimaan perangkat | PASS terarah | Realme lulus ketiga guard native. DV8910 sebagai klien router Realme lulus katalog, Global/Scoped, facet dan kode persis. RTT katalog 655 ms dan Deep 1.236 ms pada skenario tunggal. Kedua APK fixture dan sidik jari (685/1.510) cocok setelah pemulihan. Router dimatikan serta Drive nyata masih terbuka. |
+| C4 · Origin Web | PASS pemulihan origin | Server standar dinyalakan lewat `dart tools/serve_web.dart 8765`. `/version.json` mengembalikan 0.5.8+29. Build yang sudah ada dan origin dipakai kembali. |
+| D · Regresi dan rollout | NOT RUN | Hasil 1.076 PASS berlaku untuk baseline lama. Kandidat baru membutuhkan regresi setelah gate yang terdampak selesai. Build akhir direncanakan memakai nomor minimal +30. |
+
+### Bukti kandidat `1cab943`
+
+- **PASS** Host. Uji eligibility, pencarian dan LAN 31 PASS dengan satu benchmark opt-in dilewati; uji layanan/form/katalog dan feedback 9 PASS; rute UI pencarian dan onboarding 7 PASS; tes promo, opname, checkout dan kebijakan penerimaan 34 PASS. `flutter analyze --no-pub` bersih. Bukti: `build/m58-closure/{eligibility,phase-a,search-ui}.jsonl` dan `analyze-final.log`.
+- **PASS** Realme C11 ARM32. Lima kasus `m58_store_profile_test.dart` lulus. Validasi sebelum setup menggunakan Drive fixture. APK fixture sebelumnya dipulihkan dan 669 sidik jari cocok. Tiga kasus ber-guard Android pada Windows juga lulus di Realme dengan APK awal pulih dan 681 sidik jari cocok.
+- **PASS** Chrome lokal terisolasi. Kueri Kasir, draf setelah reload, dialog edit massal kategori dengan konfirmasi, backup terenkripsi dan restore kelompok melintasi reload. Layout 390×750 lulus uji pencarian/draf. SHA-256 `build/web/main.dart.js` adalah `47d035ec2d34e7c03a897b706e8784d9b87bea749956d534dc44244dd8cc5229`. Bukti `web-cashier.log`, `web-bulk-attribute.log`, `web-restore-retry.log`, `web-narrow.log`.
+- **FAIL** Realme C11, Global UI buka ulang cepat 10.000 SKU. p95 2.707 ms. Ukuran 100/1.000/5.000 dan 10.000 SKU idle berhasil terhadap batas revisi. Probe antrean mendukung investigasi penjadwalan sebelum perubahan arsitektur. APK profil ARM32 `build/m58-closure/realme-profile.apk` SHA-256 `49b2cdcb2d3cc631ce19105aa71dc3af658cf30a2b0b6786c87ca778d17ed25c`. [Handoff kinerja](M58_C4_HIGH_HANDOFF.md).
+- **BLOCKED** Google Drive nyata. Pengguna memberi izin akun khusus dan menyiapkan profil Android `SkyBee Test` (user 10). Paket uji khusus menolak direktori di luar profil itu. Pemasangan ditolak dengan `INSTALL_FAILED_USER_RESTRICTED` sebelum akun dipilih atau data diunggah. Log `poco-drive.log`. Installer Chrome dari loopback berhasil pada percobaan pertama. Fixture berhenti sebelum akun dipilih karena input modal SKU sintetis belum diisi. APK fixture lama dipulihkan dari profil Owner dan 1.681 sidik jari beserta tiga hash APK terlindungi cocok. Fixture dengan modal lulus setup tetapi pemilih akun berhenti sebelum koneksi, dengan `DriveSelectionFailure`. Saat sesi dilanjutkan, profil uji memiliki satu akun Google, dan APK fixture sementara masih terpasang setelah pemulihan terputus saat ADB berpindah profil. Salinan APK sebelum tes tetap tersedia. Retry dan audit pemulihan dilacak di `poco-drive-resume.log`.
+- **NOT RUN** Final Windows untuk kandidat baru, merge main, APK produksi +30, pemasangan Poco dan promosi Web. Basis 1.076 PASS berlaku untuk `b4c358e`. Soak M5.5 tetap dijeda.
 
 ## Ledger bukti lintas platform
 
@@ -13,7 +49,7 @@
 | C4 Windows · putaran kandidat pertama | Windows | f356b4c | FAIL | 1.075 PASS, 1 FAIL di setup jadwal EN, 6 SKIP. Uji ulang sesudah perbaikan tercatat di atas. |
 | C1–C3 perangkat | Poco, Realme, DV8910 | Kandidat V60, SHA per putaran pada laporan asal | PASS terarah | Audit migrasi, kelompok, profil, pencarian dan backup. Cakupan per perangkat berbeda. |
 | LAN fisik | Poco ↔ Realme | Kandidat V60, laporan C3 | PASS terarah | Router dan Wi-Fi Direct. Router mati belum diuji. |
-| DV8910 | DV8947-KIX ARM32 | f356b4c + harness benchmark | PASS terarah / BLOCKED sebagian | SQLCipher mandiri lulus hingga 10.000 SKU. Transport VM dan pairing router tetap terhambat pada bukti terakhir. |
+| DV8910 | DV8947-KIX ARM32 | f356b4c + harness benchmark | PASS terarah / BLOCKED sebagian | SQLCipher mandiri lulus hingga 10.000 SKU. Transport VM lengkap tetap terhambat. Pairing router dengan host Realme lulus pada kandidat baru. |
 | Benchmark Global | Poco 50.000 SKU / Realme 10.000 SKU | Kandidat V60, laporan C3 | FAIL sasaran | P95 2.233 / 1.928 ms, debug, 8 sampel. DV8910 terukur di tabel berikut. Latensi UI masih perlu bukti. |
 | Web historis dan rollout +29 | Chrome/Edge dan Poco | 1d0fcf8 | PASS historis | Artefak dan SHA-256 pada laporan C4. |
 | Web kandidat terisolasi | Chrome desktop | f356b4c | PASS terarah | Fixture lama dibuka pada origin uji yang sama. Pencarian Katalog menampilkan petunjuk fuzzy. Draf belanja tetap ada setelah reload. |
@@ -50,10 +86,10 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 
 - **PASS** · Bukti perangkat yang tercatat mencakup fixture SQLCipher mandiri DV8910, onboarding dan HID sintetis Realme, Cashcow barcode dan QR Poco, serta pairing router dan Wi-Fi Direct Poco–Realme pada peran yang diuji. Kandidat Web lulus pemeriksaan terarah dengan profil terpisah.
 - **FAIL** · Global Search masih melampaui sasaran latensi pada pengukuran debug yang sebanding. Angka ini mengukur layanan. Putaran Windows pertama kandidat juga gagal pada penyiapan fixture jadwal EN. Putaran sesudah koreksi dicatat terpisah.
-- **BLOCKED** · Cakupan Flutter VM lengkap dan pairing router pada DV8910 masih terhambat pada bukti terakhir. Rollout kandidat tertahan oleh hasil kinerja dan cakupan penerimaan yang belum lengkap. Origin standar `127.0.0.1:8765` tidak merespons saat diperiksa. Pemulihan proses latar untuk build lama ditolak oleh kebijakan eksekusi; berkas build +29 masih cocok dengan arsipnya.
+- **BLOCKED** · Cakupan Flutter VM lengkap DV8910 masih terhambat. Pairing router DV8910 dengan Realme lulus. Rollout kandidat tertahan oleh penundaan buka ulang cepat dan cakupan penerimaan yang belum lengkap. Origin standar kembali menyajikan build lama +29 melalui server lokal yang didukung.
 - **NOT RUN** · Uji C3 Wi-Fi Direct dengan router dimatikan, persetujuan Drive nyata, matriks aktivasi/kewajiban seluruh rute profil, distribusi latensi saat transaksi pada ARM32, instalasi Poco kandidat, promosi Web kandidat, serta merge main. Soak M5.5 tetap dijeda.
 
-**Rekomendasi** Pertahankan M5.8 terbuka. Gunakan baseline verifikasi dan artefak +29 yang telah diaudit saat menyelesaikan pemeriksaan profil, pengukuran Global dan ketertinggalan DV8910. Integrasi main serta rollout produksi mengikuti gate penerimaan dan bukti pemulihan baru pada saat pemasangan.
+**Putusan M5.8** OPEN. **Kesiapan uji toko fisik** Kandidat penutupan belum siap. Pertahankan M5.8 terbuka. Gunakan baseline verifikasi dan artefak +29 yang telah diaudit saat menyelesaikan pemeriksaan profil, pengukuran Global dan ketertinggalan DV8910. Integrasi main serta rollout produksi mengikuti gate penerimaan dan bukti pemulihan baru pada saat pemasangan.
 
 ## Jejak 36 keputusan
 
@@ -64,7 +100,7 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 3 | C1 · Editor grup | PASS | Chrome memverifikasi kontrol label plus/minus. |
 | 4 | C1/C2 · Form inventaris | PASS | Chrome +27 memeriksa form SKU ringkas Simple. Windows memeriksa matriks kewajiban. |
 | 5 | C1 · Draft kelompok | PASS | Windows memverifikasi matriks sparse. Chrome membentuk empat opsi dan menyimpan satu SKU yang disetujui. |
-| 6 | C1 · Layanan inventaris | NOT RUN sebagian | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Uji penerimaan edit massal di luar harga masih terbuka. |
+| 6 | C1 · Layanan inventaris | NOT RUN sebagian | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Kategori lulus di Chrome; kemasan, garansi, rak dan pemasok utama lulus uji layanan. Cakupan UI perangkat masih terbuka. |
 | 7 | C1 · Editor SKU lama | PASS | Fixture memeriksa saran tanpa penulisan serta kait/lepas eksplisit dengan ID lama. |
 | 8 | C1 · Daftar Gudang | PASS | Daftar kelompok dan SKU memakai cursor. Filter Gudang diterapkan ke SKU sebelum diringkas per kelompok. Grup diurutkan menurut posisi SKU terbaik untuk sort selain nama. |
 | 9 | C2 · Layanan profil | PASS | Windows memeriksa preset, asal, reset, pratinjau dan penolakan revisi kedaluwarsa. |

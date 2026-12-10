@@ -1,5 +1,9 @@
 # M5.8.2 · Profil kebutuhan toko
 
+## Penerimaan kandidat penutupan
+
+Form dan layanan penciptaan produk membaca field wajib dari kebijakan yang sudah diterapkan. Fixture Realme ARM32 lulus lima kasus profil, termasuk no-PIN, member lama dan validasi cadangan portabel sebelum setup selesai. [Matriks aktivasi](M581_582_583_DESIGN.md) dan [ledger](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi penerimaan akhir
 
 Realme C11 menyelesaikan alur Simple ke penjualan kas pada fixture ARM32, termasuk pengisian produk pertama dan commit. Satu pengukuran otomasi menghasilkan 22,690 detik startup, 6,923 detik setup, dan 26,421 detik transaksi pertama. Hasil ini mencatat latensi harness debug. [Bukti serta cakupan yang masih terbuka](M58_FINAL_ACCEPTANCE.md).

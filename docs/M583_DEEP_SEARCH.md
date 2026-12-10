@@ -1,5 +1,9 @@
 # M5.8.3 · Pencarian katalog hibrida
 
+## Kinerja mode profil kandidat penutupan
+
+Realme mengukur 30 sampel per ukuran. Pada 10.000 SKU, Global idle lulus p95 1.813 ms dan seri buka ulang cepat mencapai 2.707 ms. Fence menunjukkan p95 tunggu antrean 980 ms. [Data terukur dan eskalasi](M58_C4_HIGH_HANDOFF.md).
+
 ## Rekonsiliasi penerimaan akhir
 
 Kandidat menampilkan umpan balik statis hasil awal dan status Filter tersendiri. Saat facet gagal, daftar produk yang telah dimuat tetap tersedia. Pada Kasir, kueri yang memakai kumpulan kandidat salah ketik terbatas menampilkan petunjuk dan SKU terlacak tanpa stok layak jual menampilkan alasan. [Hasil uji kandidat](M58_FINAL_ACCEPTANCE.md). Pada DV8910 debug, delapan sampel dengan 10.000 SKU menghasilkan p95 Quick 84 ms, Global 1.457 ms, Scoped 73 ms, facet ukuran 39 ms, dan typo 1.600 ms. Global serta typo masih melampaui sasaran pada ukuran itu.

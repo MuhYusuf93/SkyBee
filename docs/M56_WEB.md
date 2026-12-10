@@ -1,5 +1,9 @@
 # M5.6 · SkyBee Kasir Web
 
+## Pemulihan origin lokal · 10 Desember 2026
+
+Perintah `dart tools/serve_web.dart 8765` dari checkout utama memulihkan penyajian build lama 0.5.8+29. Endpoint versi mengonfirmasi origin standar. Kandidat `1cab943` lulus uji profil Chrome terisolasi untuk Deep Search, reload draf, edit massal kategori, serta backup terenkripsi dan restore objek kelompok. [Ledger dan batas promosi](M58_FINAL_ACCEPTANCE.md).
+
 ## Kandidat penerimaan M5.8 · 10 Desember 2026
 
 Kandidat terpisah lulus uji Chrome untuk Pencarian Katalog, keranjang setelah reload, dan pembuatan SKU terpilih dengan pratinjau harga massal. Riwayat migrasi dan backup Web +29 memakai ruang browser sintetis. Server origin standar tidak merespons saat diverifikasi. Berkas build lama +29 tetap tersedia dan `main.dart.js` cocok dengan arsipnya. Bukti kandidat dan status origin standar tercatat pada [ledger penerimaan](M58_FINAL_ACCEPTANCE.md).

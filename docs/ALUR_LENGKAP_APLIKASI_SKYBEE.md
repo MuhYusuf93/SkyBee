@@ -1,5 +1,11 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Perubahan kandidat penutupan M5.8
+
+Kasir menampilkan stok layak jual, kedaluwarsa, dan reservasi sebagai fakta yang dapat muncul bersamaan. Baris barang tidak terlacak memakai status tersendiri. Deep Search dapat kembali ke query dan filter kelompok terakhir setelah membuka katalog Global. Di Kasir, pengguna dapat meminta pemeriksaan salah ketik yang lebih luas.
+
+Di Gudang, buka kelompok dan pilih **Ubah atribut barang terpilih**. Pilih SKU secara eksplisit dan tentukan atribut yang ingin diubah. Harga dapat disertakan. Opsi kosongkan berbeda dari membiarkan atribut tetap. Tinjau nilai sebelum dan sesudah, lalu simpan. Pemasok yang diubah adalah pemasok utama. Perubahan revisi setelah pratinjau meminta peninjauan ulang. [Status kandidat](M58_FINAL_ACCEPTANCE.md).
+
 ## Pencarian Katalog M5.8
 
 Pada kandidat penerimaan, Kasir dan pemilih produk Gudang menampilkan penanda baris statis bila hasil awal belum siap setelah 460 ms. Setelah hasil tampil, status Filter menunjukkan bahwa opsi masih dihitung. Gangguan pengambilan filter tetap membiarkan hasil yang sudah tersedia tampil. Di Kasir, SKU terlacak tanpa stok layak jual menampilkan alasan stok tidak mencukupi. Kueri yang memakai kandidat salah ketik terbatas menampilkan petunjuk untuk mempersempit kata pencarian. [Status penerimaan](M58_FINAL_ACCEPTANCE.md).
