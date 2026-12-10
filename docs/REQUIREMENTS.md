@@ -2,6 +2,8 @@
 
 ## Bukti penutupan M5.8 · 10 Desember 2026
 
+Facet otomatis dijadwalkan setelah hasil pertama dan pekerjaan usang tidak memasuki SQL utama Kasir. Optimasi SQL ukuran mempercepat Global pada ketiga perangkat acuan. Toleransi praktis yang disetujui pada 11 Desember lulus untuk kueri ukuran, termasuk barcode dan operasi ARM32. Operasi ketika kueri luas aktif tetap melampaui batas pada probe Poco dan DV8910. Ambang Global tetap. Bukti buka ulang, dampak ke operasi bisnis, dan sisa verifikasi Poco dicatat pada [handoff kinerja](M58_C4_HIGH_HANDOFF.md).
+
 Kandidat `1cab943` menutup sebagian kesenjangan implementasi C1–C3. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md) mencatat hasil per keputusan, ambang kinerja Global yang direvisi pengguna dan gate rollout yang tersisa. Backup dan restore Google Drive nyata lulus pada profil Android uji terpisah dengan data sintetis.
 
 ## Lanjutan M5.8 · 8 Desember 2026

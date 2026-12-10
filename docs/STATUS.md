@@ -1,5 +1,17 @@
 # Status proyek
 
+## Rekonsiliasi penutupan M5.8 · 11 Desember 2026
+
+Sumber terarah di `5dfa142`. Kueri ukuran memenuhi toleransi berbeban baru. Probe kueri luas pada Poco dan DV8910 masih melampaui batas operasi. Realme menolak APK fixture dengan kegagalan verifikasi. Host 38 PASS, widget label stok ID/EN 2 PASS, serta preview Chrome lulus pada alur yang diuji. Regresi penuh dan rollout menunggu gate wajib. Paket Owner Poco dan origin Web standar tetap +29. [Ledger dan jejak 36 keputusan](M58_FINAL_ACCEPTANCE.md).
+
+## Kontensi operasi bisnis saat Deep Search M5.8 · 10 Desember 2026
+
+Optimasi SQL ukuran lulus ambang p95 Global pada Realme C11, DV8910 dan Poco F6. Checkout dan penerimaan dengan Global aktif lulus objektif sementara pada Poco. Barcode berbeban pada tiga perangkat serta checkout dan penerimaan berbeban pada ARM32 masih di atas sasaran. Fakta transaksi dan data fixture terverifikasi. [Bukti dan sisa pekerjaan](M58_C4_HIGH_HANDOFF.md).
+
+## Penjadwalan Deep Search M5.8 · 10 Desember 2026
+
+Buka ulang cepat pada 10.000 SKU lulus pada Realme C11 dan DV8910. Poco F6 mencapai p95 2.544 ms pada 50.000 SKU terhadap ambang 2.500 ms. Transaksi sintetis tetap konsisten. Operasi interaktif masih menunggu saat SQL Global aktif. [Hasil, batas bukti dan langkah berikutnya](M58_C4_HIGH_HANDOFF.md).
+
 ## Penutupan kandidat M5.8 · 10 Desember 2026
 
 Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. Backup dan restore Google Drive nyata lulus pada profil uji Poco dengan akun khusus. Wi-Fi Direct lulus setelah kedua HP terputus dari jaringan router. Global Search Poco lulus ambang sampai 25.000 SKU; pada 50.000 SKU p95 UI 3.007 ms terhadap batas 2.500 ms. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap serta regresi akhir kandidat lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).

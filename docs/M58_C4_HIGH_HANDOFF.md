@@ -57,3 +57,116 @@ Bukti mentah dan audit ada di `build/m58-closure/poco-profile-idle.log`. SHA-256
 - Bandingkan seri ulang dengan queue fence sebelum waktu aksi, lalu rekam latensi menunggu, proses SQL, frame pertama, dan penyelesaian facet. Ulangi sampel cepat dengan Back dan penggantian query sebagai beban terpisah. Pertahankan keamanan kasir, fakta transaksi, hasil exact dan cakupan typo.
 
 **Kriteria sisa** Kepala antrean tidak menghambat secara material scan dan transaksi. Ukur p95 UI Global 10.000 SKU sampai ≤2.000 ms pada ARM32 atau dokumentasikan kegagalan, lalu telusuri kenaikan p95 Poco pada 50.000 SKU dan lengkapi uji stres ARM32. Perubahan besar pada SQL, koordinator, atau penjadwalan membutuhkan bukti dari trace tersebut dan uji regresi yang sesuai.
+
+## Investigasi penjadwalan terfokus
+
+Baseline bersih `f7daa9597ccfe06dc32d2cd9f1334cdae2533101` pada `codex/m58-c3`, turunan `1cab94328e568559209ce9de704ee6bc807e0a23`. Bukti penerimaan sebelumnya tetap berlaku pada baseline masing-masing.
+
+Probe mode profil SQLCipher menelusuri waktu monoton dari buka rute, masuk FIFO, mulai operasi, SQL, pemetaan, publikasi, frame pertama, Back dan disposal. Delapan sampel dan dua pemanasan per perangkat. Probe dipakai untuk atribusi, sementara seri penerimaan memakai 30 sampel. Jejak lengkap tetap lokal pada `build/m58-closure/scheduling/baseline-*-trace.json` dan ringkasan `baseline-summary.log`. Tidak ada isi kueri, kredensial atau data toko dalam jejak.
+
+| Perangkat / SKU | Latensi UI median/p95 probe (ms) | Antrean halaman median (ms) | SQL halaman median (ms) | Pemetaan median (ms) | SQL facet grup median (ms) | Publikasi ke UI median (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Realme / 10.000 | 2.592 / 2.723 | 895 | 1.615 | 16 | 1.376 | 21 |
+| DV8910 / 10.000 | 2.292 / 2.375 | 712 | 1.403 | 12 | 1.183 | 20 |
+| Poco / 50.000 | 3.229 / 4.095 | 1.274 | 1.907 | 7 | 1.778 | 12 |
+
+Pada 9 dari 10 pembukaan per perangkat, halaman baru mengantre ketika facet grup milik rute sebelumnya masih berjalan. Median tumpang tindih 893 ms pada Realme, 721 ms pada DV8910 dan 1.275 ms pada Poco. Animasi selesai sekitar 463–478 ms dan tumpang tindih dengan pencarian. Biaya utama setelah antrean adalah SQL halaman, bukan pemetaan atau render.
+
+Kasir dan pemilih Gudang memulai facet otomatis setelah frame hasil dan jeda interaksi 150 ms. Penggantian kueri, barcode dan penutupan rute membatalkan penjadwalan yang sudah tidak relevan. Layanan Kasir memvalidasi kepemilikan baca setelah mencapai FIFO dan sebelum SQL utama. Guard juga menghentikan pemetaan halaman yang telah usang setelah SQL selesai. Koordinator, SQL, otorisasi, ranking, semantik facet, snapshot dan protokol LAN tetap memakai jalur lama. Satu operasi SQL aktif masih tidak dapat diinterupsi dengan aman.
+
+### Hasil setelah koreksi
+
+APK fixture mode profil `32b460655d8adfb2f93ae17d4a3498490a01f585021e577c3478fb3575b26eed`, dibangun melalui `tools/test_android.ps1 -PrepareOnly -BuildMode profile`. Tiga seri buka ulang cepat memakai dua pemanasan dan 30 sampel per perangkat. Stopwatch mulai pada aksi buka rute dan mencakup waktu antrean nyata tanpa fence. P95 menggunakan nearest rank. Uji layanan dijalankan terpisah.
+
+| Perangkat / SKU | Sebelum (ms) | UI median / p95 (ms) | Layanan median / p95 (ms) | Batas UI p95 (ms) | Hasil |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Realme C11 / 10.000 | 2.707 p95 | 1.755 / 1.772 | 1.653 / 1.721 | 2.000 | PASS |
+| DV8910 / 10.000 | 2.361 p95 | 1.602 / 1.638 | 1.398 / 1.422 | 2.000 | PASS |
+| Poco F6 / 50.000 | 3.007 p95 idle / 4.095 p95 probe cepat | 2.273 / 2.544 | 2.158 / 2.203 | 2.500 | FAIL |
+
+Realme C11: skeleton p95 172 ms (30/30), penggantian kueri 2.429 ms, facet selesai 7.888 ms, RSS 135 MiB; DV8910: skeleton p95 170 ms (30/30), penggantian kueri 2.165 ms, facet selesai 6.684 ms, RSS 237 MiB; Poco F6: skeleton p95 168 ms (30/30), penggantian kueri 2.427 ms, facet selesai 8.667 ms, RSS 335 MiB. Penggantian kueri dan penyelesaian facet merupakan probe tunggal per perangkat. RSS diambil pada titik sampel. Target umpan balik 100–150 ms belum tercapai di pengukuran p95. Bukti `build/m58-closure/scheduling/candidate-realme.log`, `candidate-dv.log`, `candidate-poco.log`. APK fixture asli dipulihkan. Audit Realme 693, DV8910 1.515 dan Poco 1.686 sidik jari fixture cocok. Pada Poco sidik jari data paket biasa dan SkyBee juga cocok.
+
+### Operasi bisnis saat pencarian berlangsung
+
+Empat sampel per kondisi per operasi. Nilai kedua adalah nilai tertinggi, yang juga menjadi p95 nearest-rank dengan empat sampel. Barcode memakai kode sintetis dari layanan resolve sampai SKU masuk keranjang. Beban memakai halaman Global yang lebih dahulu dimasukkan ke FIFO. Durasi mencakup tunggu pada SQL aktif. Angka ini menggambarkan kondisi berbeban, tanpa klaim pengujian scanner fisik atau kesimpulan distribusi populasi.
+
+| Perangkat | Operasi | Idle median / maksimum (ms) | Global aktif median / maksimum (ms) |
+| --- | --- | ---: | ---: |
+| Realme C11 | Barcode ke keranjang | 96 / 106 | 1.853 / 1.868 |
+| Realme C11 | Checkout | 180 / 227 | 1.930 / 2.004 |
+| Realme C11 | Penerimaan | 109 / 125 | 1.895 / 1.930 |
+| DV8910 | Barcode ke keranjang | 87 / 93 | 1.560 / 1.562 |
+| DV8910 | Checkout | 166 / 186 | 1.631 / 1.636 |
+| DV8910 | Penerimaan | 101 / 105 | 1.572 / 1.586 |
+| Poco F6 | Barcode ke keranjang | 112 / 114 | 3.163 / 3.932 |
+| Poco F6 | Checkout | 165 / 186 | 2.308 / 4.057 |
+| Poco F6 | Penerimaan | 105 / 110 | 2.273 / 2.320 |
+
+Delapan checkout dan delapan penerimaan sintetis per perangkat selesai. SKU barcode tepat, keranjang berisi satu baris, jumlah dan nilai stok akhir cocok, serta `foreign_key_check` dan `quick_check` lulus. Responsivitas operasi saat Global sedang memegang koneksi tetap terbuka. Pembatalan yang aman hanya berlaku pada pekerjaan belum mulai atau pada batas antartahap. SQL aktif pada benchmark ini menahan operasi bisnis sekitar 1,4 hingga 3,9 detik di atas kondisi idle.
+
+### Regresi dan serah terima
+
+- **PASS** `flutter analyze --no-pub` exit 0. `flutter test --no-pub --machine --concurrency=3 test/m583_search_feedback_test.dart test/m583_deep_search_test.dart test/m55_lan_test.dart` exit 0, 20 PASS, 0 FAIL, 0 SKIP, `done.success=true`. Tes mencakup pelepasan FIFO dari baca usang, tidak ada facet sesudah Back sebelum jadwal, penolakan hasil lama, facet dan error terpisah, serta transaksi, otorisasi dan konsistensi LAN. Bukti `build/m58-closure/scheduling/analyze.log` dan `targeted.jsonl`.
+- **PASS** Realme dan DV8910 pada 10.000 SKU untuk buka ulang cepat.
+- **FAIL** Poco pada 50.000 SKU, p95 2.544 ms, sekitar 44 ms di atas ambang 2.500 ms. Layanan p95 2.203 ms. Berikutnya rekam profil SQL dan perbedaan frame pada sampel ekor Poco sambil membedakan SQL aktif dari facet. Bandingkan rencana eksekusi dan biaya kandidat ukuran/ranking sebelum mengubah query. Uji kembali latensi scan, checkout dan penerimaan dengan probe antrian yang sama. Pertahankan hasil, facet, otorisasi, kursor dan transaksi; ambang tidak diubah.
+- **NOT RUN** Uji stres ARM32 25.000–50.000 SKU, regresi Windows penuh, rollout, promosi Web dan merge. Soak M5.5 tetap dijeda.
+- HEAD `f7daa9597ccfe06dc32d2cd9f1334cdae2533101` pada `codex/m58-c3`. Perubahan terverifikasi tersedia di working tree dan belum di-stage, di-commit atau di-push. Berkas produksi yang berubah ialah `deep_cashier_search.dart`, `deep_cashier_search_screen.dart`, `deep_search.dart`, `catalog_facet_picker.dart`, dan `warehouse_catalog_picker.dart`. Tambahan tes berada pada `m583_search_feedback_test.dart` dan `support/m583_deep_search_suite.dart`. Instrumentasi produksi dan entrypoint sementara telah dipindahkan keluar sumber terlacak; fixture, APK uji dan bukti tetap lokal di `build/m58-closure/scheduling`.
+
+## Kontensi operasi bisnis saat SQL Deep Search aktif
+
+Pemeriksaan dilanjutkan pada `codex/m58-c3` di `f7daa9597ccfe06dc32d2cd9f1334cdae2533101`, dengan perubahan penjadwalan terverifikasi dari sesi sebelumnya tetap lokal. Fokus pada SQL aktif. Perlakuan FIFO dan pembatalan facet usang sebelumnya dipertahankan.
+
+Probe Windows SQLite 3.53.4 dan Android SQLCipher mode profil memakai katalog sintetis yang sama serta tiga sampel hangat per varian. `EXPLAIN QUERY PLAN` asli halaman berukuran menunjukkan dua lintasan produk menurut `is_deleted`, untuk ranking dan kandidat typo. Indeks alias dan kelompok dipakai untuk lookup masing-masing SKU. Pemilihan ukuran lama melakukan beberapa wildcard atas nama yang tidak memuat angka ukuran yang diperlukan. Pada Realme 10.000 SKU, median SQL halaman `aqua 600 ml` 1.564 ms, ukuran saja 610 ms, dan halaman tanpa evaluasi stok 1.539 ms. Pada Poco 50.000 SKU hasilnya 1.859, 572, dan 1.873 ms. Perhitungan reservasi dipertahankan. Untuk `kopi` tanpa ukuran, SQL halaman masih berat, masing-masing 1.812 ms dan 1.439 ms. Memaksa table scan pada probe menghasilkan 1.245 ms (Realme) dan 1.148 ms (Poco) untuk kueri ukuran, sehingga hint indeks tersebut sendiri tidak memenuhi sasaran.
+
+Koreksi menambah prasyarat numerik murah sebelum evaluasi GLOB legacy di `adaptive_product_query.dart`. Nilai dibuat dari representasi angka persis yang dipakai pola, termasuk titik dan koma; SKU terstruktur serta predikat lengkap tetap berwenang. `deep_catalog_query.dart` mempertahankan himpunan eligible yang sama untuk ranking dan shortlist typo pada kueri ukuran. `LIMIT -1 OFFSET 0` mencegah flattening tanpa membatasi kandidat. Planner Windows mematerialisasi himpunan itu sekali melalui `products_selection_size`. Query tanpa ukuran mempertahankan SQL sebelumnya. Tidak ada perubahan skema, koordinasi koneksi, snapshot, transaksi, otorisasi, ranking, atau kontrak LAN.
+
+Pada Windows 50.000 SKU, median SQL hasil `aqua 600 ml` 680 → 61 ms dan facet grup 593 → 49 ms. `aqua 1500 ml` 149 → 61 ms; kueri `lavendr 600 ml` 337 → 70 ms. Seluruh baris, ranking dan hitungan keluaran probe sama. Pembanding A/B dengan prasyarat ukuran saja mencatat median halaman `aqua 600 ml` 173 ms; varian dengan eligible dipakai bersama sekitar 73 ms. Waktu host berfungsi untuk atribusi dan seleksi perubahan. Bukti mentah ada pada `build/m58-closure/scheduling/contention/{host-diagnostic,host-variants,host-chosen}.json` dan `build/m58-closure/scheduling/contention-probe-{realme,poco}-trace.json`.
+
+### Hasil mode profil dan objektif operasi
+
+APK integrasi SHA-256 `e5ff425cebaae26ef5e4977cac3f607e4ca02330592087ccaf79a87134c7ef8f` disiapkan dengan `tools/test_android.ps1 -PrepareOnly -BuildMode profile`. Setiap seri memakai 30 sampel per kondisi. P95 menggunakan nearest rank. Pengukuran UI dimulai pada pembukaan rute dan tidak memasang fence. Pengujian berbeban memasukkan operasi hanya setelah guard kedua Deep Search menandai batas dispatch SQL, sehingga latensi benar-benar mencakup antrean di belakang SQL aktif. Data dan kueri sintetis sama dengan uji sebelumnya. Nilai sebelumnya pada operasi berasal dari empat sampel diagnostik, karena itu ditampilkan sebagai maksimum.
+
+| Perangkat / SKU | UI p95 sebelumnya (ms) | UI median / p95 (ms) | Layanan median / p95 (ms) | Batas p95 (ms) | Hasil |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Realme C11 / 10.000 | 1.772 | 806 / 839 | 717 / 729 | 2.000 | PASS |
+| DV8910 / 10.000 | 1.638 | 787 / 822 | 664 / 673 | 2.000 | PASS |
+| Poco F6 / 50.000 | 2.544 | 534 / 633 | 448 / 466 | 2.500 | PASS |
+
+| Perangkat | Operasi | Sebelum, idle / aktif (ms) | Idle median / p95 (ms) | Global aktif median / p95 (ms) | Objektif berbeban |
+| --- | --- | ---: | ---: | ---: | --- |
+| Realme C11 | Barcode ke keranjang | (maks.) 106 / 1.868 | 88 / 112 | 789 / 809 | FAIL |
+| Realme C11 | Checkout | (maks.) 227 / 2.004 | 175 / 210 | 934 / 970 | FAIL |
+| Realme C11 | Penerimaan | (maks.) 125 / 1.930 | 106 / 128 | 855 / 876 | FAIL |
+| Realme C11 | Quick Search | — | 54 / 65 | 805 / 851 | — |
+| Realme C11 | Scoped Search | — | 73 / 84 | 771 / 892 | — |
+| DV8910 | Barcode ke keranjang | (maks.) 93 / 1.562 | 78 / 92 | 735 / 744 | FAIL |
+| DV8910 | Checkout | (maks.) 186 / 1.636 | 155 / 166 | 848 / 859 | FAIL |
+| DV8910 | Penerimaan | (maks.) 105 / 1.586 | 94 / 99 | 785 / 795 | FAIL |
+| DV8910 | Quick Search | — | 45 / 50 | 733 / 744 | — |
+| DV8910 | Scoped Search | — | 63 / 71 | 710 / 734 | — |
+| Poco F6 | Barcode ke keranjang | (maks.) 114 / 3.932 | 112 / 160 | 529 / 544 | FAIL |
+| Poco F6 | Checkout | (maks.) 186 / 4.057 | 258 / 306 | 580 / 620 | PASS |
+| Poco F6 | Penerimaan | (maks.) 110 / 2.320 | 139 / 160 | 531 / 653 | PASS |
+| Poco F6 | Quick Search | — | 183 / 277 | 547 / 622 | — |
+| Poco F6 | Scoped Search | — | 53 / 97 | 479 / 498 | — |
+
+Objektif sementara 300 ms untuk barcode dan 700 ms untuk checkout serta penerimaan. Barcode diukur mulai resolver sintetis sampai penambahan ke keranjang. Target barcode belum tercapai pada tiga perangkat. Checkout dan penerimaan berbeban lulus pada Poco dan masih terbuka pada Realme serta DV8910. Quick dan Scoped diukur melalui jalur layanan. Umpan balik visual p95 172 ms pada Realme, 171 ms pada DV8910 dan 173 ms pada Poco. Target 100–150 ms belum tercapai. Ambang Global awal lulus pada ketiga konfigurasi, jadi tidak diperlukan toleransi 2.750 ms.
+
+Uji memverifikasi SKU dan satu unit per scan, 60 penjualan serta 60 penerimaan per perangkat, nilai transaksi, stok akhir, HPP dan integritas SQLite. Regresi LAN dan Deep Search mencakup harga/stok host, reservasi, rollback transaksi dan retry idempoten, otorisasi dan kursor. APK awal dipulihkan di ketiga perangkat. Sidik jari fixture cocok pada Realme (697), DV8910 (1517) dan Poco (1690). Sidik jari kedua paket terlindung pada Poco juga cocok. Bukti mentah `build/m58-closure/scheduling/contention/contention-final-{device}.log`, termasuk hasil sidik jari dan pemulihan.
+
+### Batas bukti dan tindak lanjut
+
+Probe 10.000 SKU dengan hampir semua SKU berukuran sama mencatat biaya reuse yang kecil: `kopi 600 ml` sekitar 63 ms dibandingkan 55 ms tanpa reuse; baris hasil sama. Eksperimen memecah pencarian ukuran ke lookup barcode, SKU, indeks ukuran dan pemindaian nama legacy memberi sekitar 29 ms dibandingkan 32 ms untuk halaman 50.000 SKU di Windows. Bukti belum menunjukkan bahwa tambahan percabangan SQL itu akan memenuhi objektif operasi. Kueri luas `kopi` tidak berubah, sehingga hasil kueri ukuran tidak berlaku untuk seluruh Global Search. Jejak lama mengukur 1.812 ms pada Realme dan 1.439 ms pada Poco untuk kueri luas ini. Bukti `host-dense.json` dan `host-index-split.json` pada folder yang sama.
+
+Langkah berikutnya ialah mengukur biaya baca nama legacy dan ranking dalam potongan berbatas untuk kueri berukuran dan tanpa ukuran. Gunakan indeks yang ada terlebih dahulu. Eksperimen yield harus membawa batas generasi, revisi katalog dan otorisasi, memperbarui hasil jika snapshot berubah, dan mempertahankan shortlist typo global, urutan serta hitungan facet. Rancang dan ukur sebelum mengubah arsitektur baca. SQL aktif tetap menahan satu koneksi serial. Hasil ini belum memenuhi penerimaan responsivitas transaksi M5.8.
+
+- **PASS** `flutter analyze --no-pub`, exit 0 dan bersih (`analyze-final.log`). `flutter test --no-pub --machine --concurrency=3 test/m583_search_feedback_test.dart test/m583_deep_search_test.dart test/m55_lan_test.dart test/m53_search_test.dart` exit 0, 35 PASS, 0 FAIL, 1 SKIP benchmark opt-in, `done.success=true` (`targeted.jsonl`). Bukti host mencakup padanan liter, desimal koma/titik, salah ketik, ukuran legacy, facet, invalidasi dan keamanan LAN.
+- **FAIL** Target barcode berbeban pada tiga perangkat, checkout serta penerimaan berbeban pada ARM32, dan waktu umpan balik visual pada tiga perangkat. Fixture dan transaksi selesai normal.
+- **NOT RUN** Regresi Windows penuh, stres ARM32, rollout APK SkyBee, promosi Web dan merge. Soak M5.5 tetap dijeda. Lanjutkan gate integrasi setelah kontensi sisa terukur dan diterima.
+- HEAD tetap `f7daa9597ccfe06dc32d2cd9f1334cdae2533101` pada `codex/m58-c3`. Perubahan scheduler dan dua berkas SQL di atas tersedia lokal, tanpa staging, commit atau push. Cakupan tes tambahan berada di `test/support/m583_deep_search_suite.dart`. Seluruh entrypoint diagnostik dan fixture sementara dipindahkan keluar sumber terlacak.
+
+## Eskalasi kueri luas · 11 Desember 2026
+
+Sumber terarah dipush pada `5dfa1428d9bceede597efdc7485bad3760d9844b`. Kebijakan toleransi terbaru dan angka probe dicatat di [ledger penerimaan](M58_FINAL_ACCEPTANCE.md). Toleransi baru menutup gate berbeban untuk kueri ukuran yang sudah diukur. Pohon SQL kueri tanpa ukuran tetap memakai jalur sebelumnya. Reproduksi minimal memakai `kopi` pada fixture profil `build/m58-closure/scheduling/contention/final_broad.dart.txt`, kemudian memulai scan, checkout atau penerimaan setelah SQL masuk tahap eksekusi pada FIFO. Waktu layanan Global hangat 881 ms pada Poco dan 1.447 ms pada DV8910 (nilai maksimum enam sampel). Cek SKU, kuantitas, jumlah transaksi, penilaian persediaan, integritas dan FK lulus. Barcode berbeban sekitar 1,0–1,6 detik. Pemberian prioritas pada antrean saja masih meninggalkan SQL aktif sebagai penghalang.
+
+Gunakan penalaran tinggi untuk menyelidiki kueri tanpa ukuran dan dampaknya pada operasi. Langkah minimum adalah profil kandidat, ranking dan facet lalu uji satu pemotongan pembacaan yang menjaga snapshot katalog dan shortlist typo global. Ketidakpastian terletak pada biaya tahap dominan untuk kueri luas. Bukti lama dengan hint indeks atau materialisasi skor masih menunjukkan sekitar 1,36–1,73 detik pada profil perangkat tertentu. Verifikasi koreksi dengan 30 sampel, latensi ekor dan scan berulang pada fixture. Pekerjaan itu memblokir keberlanjutan gate rilis. Tidak ada perubahan arsitektur spekulatif.

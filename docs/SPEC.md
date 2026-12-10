@@ -14,6 +14,9 @@ Global Search, dan Scoped Search dengan facet berdasarkan hasil.
 Facet berkardinalitas tinggi memakai pilihan terbatas dan cursor
 terikat scope. Cari mendalam dibuka melalui aksi eksplisit. Pemindai
 menggunakan kode persis sesuai kapabilitas rute.
+Ambang penerimaan Global dan toleransi operasi saat pencarian berat
+dicatat pada [ledger M5.8](M58_FINAL_ACCEPTANCE.md). Target idle tetap
+berlaku dan penundaan berulang tetap menjadi penghalang penerimaan.
 [Rancangan dan peta keputusan](M581_582_583_DESIGN.md).
 
 ## M5.8 · Peralihan dari Hutang semua ke Tunai
