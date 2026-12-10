@@ -19,6 +19,61 @@ void m583DeepSearchSuite(
   DatabaseFactory factory,
   Future<String> Function() path,
 ) {
+  test('M583 fast text matching keeps punctuation and abbreviations', () async {
+    final db = DatabaseCoordinator(
+      factory: factory,
+      databasePath: await path(),
+    );
+    try {
+      const names = [
+        'Kopi utuh',
+        'Ekonomi kopian',
+        '(Ko)-pi',
+        'Kuat Orang Paham Ini',
+        'Kura Pis Orang Ikan',
+        'Lemon/Sabun',
+        'Sa-bun Lemon',
+        'Sabun lem-on',
+        'Sa Lemon',
+      ];
+      const ids = IdGenerator();
+      await db.transaction((sql) async {
+        final batch = sql.batch();
+        for (final (index, name) in names.indexed) {
+          final normalized = normalizeName(name);
+          batch.insert('products', {
+            'id': ids.next().value,
+            'name': name,
+            'sku': 'M583-TEST-$index',
+            'normalized_name': normalized,
+            'compact_name': normalized.replaceAll(' ', ''),
+            'selling_price_rupiah': 12000,
+            'created_at': 1,
+            'updated_at': 1,
+          });
+        }
+        await batch.commit(noResult: true);
+      });
+
+      final app = AppServices(db);
+      Future<List<String>> search(String text) async {
+        final page = await app.search.deepPage(
+          DeepSearchRequest(query: text, typoBudget: 0),
+        );
+        return page.items.map((product) => product.name).toList();
+      }
+
+      final coffee = await search('kopi');
+      expect(coffee.first, 'Kopi utuh');
+      expect(coffee, unorderedEquals(names.take(4)));
+      expect(await search('sabun lemon'), ['Lemon/Sabun']);
+      expect(await search('salemon'), ['Sa Lemon']);
+    } finally {
+      await db.close();
+      await factory.deleteDatabase(db.databasePath);
+    }
+  });
+
   test(
     'M583 queued obsolete search releases FIFO without reading SKU data',
     () async {

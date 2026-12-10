@@ -6,6 +6,7 @@ import 'query_support.dart';
 final _words = RegExp(r'[\p{L}\p{N}]+', unicode: true);
 final _digits = RegExp(r'\d');
 final _onlyDigits = RegExp(r'^\d+$');
+final _substringTerm = RegExp(r'^[a-z]{3,}$');
 final _numberUnit = RegExp(
   r'(^|[^\p{L}\p{N}])(\d{1,8}(?:[.,]\d{1,3})?)\s*(ons|kg|mg|ml|g|l)(?=$|[^\p{L}\p{N}])',
   unicode: true,
@@ -130,7 +131,6 @@ final class AdaptiveProductQuery {
         (terms.isEmpty && measure == null)) {
       return SqlQuery('CASE WHEN ${code.sql} THEN 0 END', code.arguments);
     }
-    final name = _field('p.normalized_name');
     SqlQuery alias(SqlQuery match) => SqlQuery(
       'EXISTS(SELECT 1 FROM product_aliases a WHERE a.product_id=p.id AND ${match.sql})',
       match.arguments,
@@ -157,7 +157,13 @@ final class AdaptiveProductQuery {
       }
     }
     tiers.add((
-      _matching(terms, measure, name, alias, structuredSize: structuredSize),
+      _matching(
+        terms,
+        measure,
+        'p.normalized_name',
+        alias,
+        structuredSize: structuredSize,
+      ),
       4,
     ));
     if (typo && terms.length <= 3 && terms.any(_mayCorrect)) {
@@ -167,7 +173,7 @@ final class AdaptiveProductQuery {
           _matching(
             terms,
             measure,
-            name,
+            'p.normalized_name',
             alias,
             structuredSize: structuredSize,
             typo: true,
@@ -204,21 +210,28 @@ final class AdaptiveProductQuery {
   SqlQuery _matching(
     List<String> terms,
     RegExpMatch? measure,
-    String name,
+    String nameColumn,
     SqlQuery Function(SqlQuery) alias, {
     required bool structuredSize,
     bool typo = false,
   }) {
-    SqlQuery inField(String field) {
+    final directTerms =
+        measure == null && !typo && terms.every(_substringTerm.hasMatch);
+    SqlQuery inField(String column, {bool normalized = false}) {
       if (terms.isEmpty) return const SqlQuery('1', []);
+      final field = normalized ? column : _field(column);
       final tokens = _combine('AND', [
-        for (final token in terms) _token(field, token, typo: typo),
+        for (final token in terms)
+          if (directTerms)
+            SqlQuery('$column GLOB ?', ['*$token*'])
+          else
+            _token(field, token, typo: typo),
       ]);
       if (terms.length != 1 || _digits.hasMatch(terms.single)) return tokens;
       final token = terms.single;
       final compact = "replace($field,' ','')";
-      return _combine('OR', [
-        tokens,
+      final alternatives = _combine('OR', [
+        if (!directTerms) tokens,
         if (token.length >= 3) SqlQuery('$compact GLOB ?', ['$token*']),
         if (token.length >= 2 && token.length <= 4)
           SqlQuery("' '||$field||' ' GLOB ?", [
@@ -229,6 +242,18 @@ final class AdaptiveProductQuery {
         if (typo && _mayCorrect(token))
           _fuzzy(compact, token, _edits(token).map((pattern) => '$pattern*')),
       ]);
+      if (!directTerms) return alternatives;
+      // Replacing punctuation can split words and compacting can join them.
+      // Either fallback still needs every ASCII letter in order.
+      return SqlQuery(
+        'CASE WHEN ${tokens.sql} THEN 1 WHEN $column GLOB ? '
+        'THEN ${alternatives.sql} ELSE 0 END',
+        [
+          ...tokens.arguments,
+          "*${token.split('').join('*')}*",
+          ...alternatives.arguments,
+        ],
+      );
     }
 
     SqlQuery groupAlias(String field) {
@@ -242,15 +267,16 @@ final class AdaptiveProductQuery {
     }
 
     final match = _combine('OR', [
-      inField(name),
-      if (terms.isNotEmpty) alias(inField(_field('a.normalized_alias'))),
-      if (groupMetadata && terms.isNotEmpty) _groupField(inField),
+      inField(nameColumn),
+      if (terms.isNotEmpty) alias(inField('a.normalized_alias')),
+      if (groupMetadata && terms.isNotEmpty)
+        _groupField((field) => inField(field, normalized: true)),
       if (groupAliases && terms.isNotEmpty && !typo)
-        groupAlias(_field('a.normalized_alias')),
+        groupAlias('a.normalized_alias'),
       if (terms.isNotEmpty && !typo && measure == null)
         SqlQuery(
-          'EXISTS(SELECT 1 FROM categories c WHERE c.id=p.category_id AND c.is_deleted=0 AND ${inField(_field('c.normalized_name')).sql})',
-          inField(_field('c.normalized_name')).arguments,
+          'EXISTS(SELECT 1 FROM categories c WHERE c.id=p.category_id AND c.is_deleted=0 AND ${inField('c.normalized_name').sql})',
+          inField('c.normalized_name').arguments,
         ),
     ]);
     if (measure == null) return match;
