@@ -2,7 +2,7 @@
 
 ## Penutupan kandidat M5.8 · 10 Desember 2026
 
-Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap, Drive nyata terisolasi dan regresi akhir lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. Backup dan restore Google Drive nyata lulus pada profil uji Poco dengan akun khusus. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap serta regresi akhir kandidat lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
 
 ## Penerimaan M5.8 · 10 Desember 2026
 
