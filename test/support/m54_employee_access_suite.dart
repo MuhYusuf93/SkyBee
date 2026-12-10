@@ -10,8 +10,31 @@ import 'package:kasir_app/features/management/application/management_service.dar
 import 'package:kasir_app/features/cashier_lock/domain/cashier_lock_policy.dart';
 import 'm53_cashier_lock_suite.dart' show CashierSyntheticScreens;
 
-void m54EmployeeAccessSuite(DatabaseFactory factory) {
-  late Directory directory;
+/// Set up the real credentials and role policy before exercising attempts.
+Future<void> provisionM54EmployeeStore(AppServices app) async {
+  await app.management.configure('SYNTHETIC M54', '0001', '0001');
+  await app.management.reauthenticate('0001', 'security');
+  await app.management.setTaskPattern(
+    3,
+    warehousePin: '0002',
+    confirmation: '0002',
+  );
+  await app.management.reauthenticate('0001', 'security');
+  await app.cashierLock.load();
+  await app.cashierLock.configure(
+    enabled: true,
+    screenLock: false,
+    source: CashierPinSource.cashier,
+    revision: app.cashierLock.policy.revision,
+    pin: '0003',
+    confirmation: '0003',
+  );
+}
+
+void m54EmployeeAccessSuite(
+  DatabaseFactory factory, {
+  Future<void> Function(String path)? copyProvisioned,
+}) {
   late DatabaseCoordinator db;
   late AppServices app;
   late DateTime wall;
@@ -31,41 +54,32 @@ void m54EmployeeAccessSuite(DatabaseFactory factory) {
   }
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('kasir_m54_attempts_');
+    final directory = await Directory.systemTemp.createTemp(
+      'kasir_m54_attempts_',
+    );
+    final path =
+        '${directory.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_54.db';
+    addTearDown(() async {
+      await factory.deleteDatabase(path);
+      await directory.delete();
+    });
     wall = DateTime.utc(2026, 11, 6);
     elapsed = 0;
-    db = DatabaseCoordinator(
-      factory: factory,
-      databasePath:
-          '${directory.path}/m5_regression_${DateTime.now().microsecondsSinceEpoch}_54.db',
-    );
+    await copyProvisioned?.call(path);
+    final opened = DatabaseCoordinator(factory: factory, databasePath: path);
+    addTearDown(opened.close);
+    db = opened;
     app = AppServices(
       db,
       clock: StoreClock(now: () => wall, elapsedMilliseconds: () => elapsed),
       biometrics: CashierSyntheticScreens(),
     );
-    await app.management.configure('SYNTHETIC M54', '0001', '0001');
-    await app.management.reauthenticate('0001', 'security');
-    await app.management.setTaskPattern(
-      3,
-      warehousePin: '0002',
-      confirmation: '0002',
-    );
-    await app.management.reauthenticate('0001', 'security');
-    await app.cashierLock.load();
-    await app.cashierLock.configure(
-      enabled: true,
-      screenLock: false,
-      source: CashierPinSource.cashier,
-      revision: app.cashierLock.policy.revision,
-      pin: '0003',
-      confirmation: '0003',
-    );
-  });
-  tearDown(() async {
-    await db.close();
-    await factory.deleteDatabase(db.databasePath);
-    await directory.delete();
+    if (copyProvisioned == null) {
+      await provisionM54EmployeeStore(app);
+    } else {
+      await app.management.unlock('0001');
+      await app.cashierLock.load();
+    }
   });
   test(
     'M54 3/5/8 persists through service recreation, owner clears only chosen target',
@@ -95,7 +109,12 @@ void m54EmployeeAccessSuite(DatabaseFactory factory) {
         }
       }
       await db.close();
-      db = DatabaseCoordinator(factory: factory, databasePath: db.databasePath);
+      final reopened = DatabaseCoordinator(
+        factory: factory,
+        databasePath: db.databasePath,
+      );
+      addTearDown(reopened.close);
+      db = reopened;
       app = AppServices(
         db,
         clock: StoreClock(now: () => wall, elapsedMilliseconds: () => elapsed),
