@@ -6,6 +6,10 @@ import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../domain/deep_search.dart';
 
+/// Give a painted result a short window for Back, replacement, or scan input
+/// before automatic facet SQL can occupy the serialized database connection.
+const automaticFacetDelay = Duration(milliseconds: 150);
+
 class CatalogFacetPicker extends StatefulWidget {
   const CatalogFacetPicker({
     super.key,

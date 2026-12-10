@@ -54,7 +54,8 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   DeepSearchRequest? previousScope;
   int? expandedTypos;
   DeepCashierCursor? next;
-  Timer? debounce, skeletonTimer;
+  Timer? debounce, skeletonTimer, facetTimer;
+  ModalRoute<dynamic>? searchRoute;
   StreamSubscription<void>? invalidation;
   Future<void> scanTail = Future.value();
   int intent = 0, inputRevision = 0;
@@ -80,9 +81,10 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    searchRoute = ModalRoute.of(context);
     route.attach(
       context.read<RouteObserver<ModalRoute<dynamic>>?>(),
-      ModalRoute.of(context),
+      searchRoute,
     );
   }
 
@@ -95,9 +97,17 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     typoBudget: expandedTypos ?? widget.global.typoBudget,
   );
 
+  bool _isCurrent(int version) =>
+      mounted && version == intent && (searchRoute?.isActive ?? false);
+
+  void _requireCurrent(int version) {
+    if (!_isCurrent(version)) throw const DeepSearchSuperseded();
+  }
+
   void _reload({bool immediate = false}) {
     if (!mounted) return;
     debounce?.cancel();
+    facetTimer?.cancel();
     final version = ++intent;
     setState(() {
       busy = true;
@@ -124,14 +134,15 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   }
 
   Future<void> _load(int version, {bool append = false}) async {
-    if (!mounted || version != intent) return;
+    if (!_isCurrent(version)) return;
     final request = _request();
     try {
       final page = await app.search.deepPage(
         request,
         after: append ? next : null,
+        requireCurrent: () => _requireCurrent(version),
       );
-      if (!mounted || version != intent) return;
+      if (!_isCurrent(version)) return;
       setState(() {
         results.addAll(page.items);
         next = page.nextCursor;
@@ -142,9 +153,17 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         }
       });
       if (append) return;
-      await _loadFacets(version, request);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_isCurrent(version)) return;
+        facetTimer = Timer(
+          automaticFacetDelay,
+          () => _loadFacets(version, request),
+        );
+      });
+    } on DeepSearchSuperseded {
+      return;
     } on Object catch (error) {
-      if (mounted && version == intent) {
+      if (_isCurrent(version)) {
         setState(() {
           busy = false;
           failure = safeError(error);
@@ -156,18 +175,24 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   Future<void> _loadFacets(int version, DeepSearchRequest request) async {
     try {
       for (final facet in CatalogFacet.values) {
-        if (!mounted || version != intent || !route.canReceive) return;
-        if (group != null && facet == CatalogFacet.group) continue;
-        final list = await app.search.deepFacet(request, facet);
-        if (!mounted || version != intent) return;
+        if (!_isCurrent(version)) return;
+        if (request.groupId != null && facet == CatalogFacet.group) continue;
+        final list = await app.search.deepFacet(
+          request,
+          facet,
+          requireCurrent: () => _requireCurrent(version),
+        );
+        if (!_isCurrent(version)) return;
         setState(() => options[facet] = list);
       }
+    } on DeepSearchSuperseded {
+      return;
     } on Object catch (error) {
-      if (mounted && version == intent) {
+      if (_isCurrent(version)) {
         setState(() => facetFailure = safeError(error));
       }
     } finally {
-      if (mounted && version == intent) setState(() => loadingFacets = false);
+      if (_isCurrent(version)) setState(() => loadingFacets = false);
     }
   }
 
@@ -289,7 +314,9 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     final revision = ++inputRevision;
     consumedInput = revision;
     input.clear();
+    intent++;
     debounce?.cancel();
+    facetTimer?.cancel();
     scanTail = scanTail.then((_) async {
       if (!mounted) return;
       try {
@@ -351,6 +378,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   void dispose() {
     skeletonTimer?.cancel();
     debounce?.cancel();
+    facetTimer?.cancel();
     unawaited(invalidation?.cancel());
     route.dispose();
     input.dispose();

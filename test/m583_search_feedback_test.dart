@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/catalog/presentation/catalog_facet_picker.dart';
 import 'package:kasir_app/features/catalog/presentation/live_product_overlay.dart';
 import 'package:kasir_app/features/catalog/presentation/warehouse_catalog_picker.dart';
 import 'package:kasir_app/l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ void main() {
     final observer = RouteObserver<ModalRoute<dynamic>>();
     final products = Completer<WarehouseSearchPage<String>>();
     final facets = Completer<CatalogFacetPage>();
+    var facetCalls = 0;
     await tester.pumpWidget(
       Provider<RouteObserver<ModalRoute<dynamic>>>.value(
         value: observer,
@@ -29,7 +31,10 @@ void main() {
             initial: DeepSearchRequest(query: 'Rice'),
             currency: CurrencyPolicy.forCode('IDR'),
             load: (_, _) => products.future,
-            facet: (_, _, _, _) => facets.future,
+            facet: (_, _, _, _) {
+              facetCalls++;
+              return facets.future;
+            },
             label: (item) => item,
           ),
         ),
@@ -43,7 +48,10 @@ void main() {
     expect(find.byType(ProductSearchSkeleton), findsNothing);
     expect(find.text('Fixture rice'), findsOneWidget);
     expect(find.text('Filter · Loading…'), findsOneWidget);
+    expect(facetCalls, 0);
 
+    await tester.pump(automaticFacetDelay);
+    expect(facetCalls, 1);
     facets.completeError(const AppError('selectionUnavailable'));
     await tester.pumpAndSettle();
     expect(find.text('Fixture rice'), findsOneWidget);
@@ -51,6 +59,54 @@ void main() {
     expect(find.textContaining('Filter · '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Leaving a result before the facet delay skips all facet reads', (
+    tester,
+  ) async {
+    final nav = GlobalKey<NavigatorState>();
+    final route = RouteObserver<ModalRoute<dynamic>>();
+    var facetCalls = 0;
+    await tester.pumpWidget(
+      Provider<RouteObserver<ModalRoute<dynamic>>>.value(
+        value: route,
+        child: MaterialApp(
+          navigatorKey: nav,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          navigatorObservers: [route],
+          home: const Scaffold(),
+        ),
+      ),
+    );
+    unawaited(
+      nav.currentState!.push(
+        PageRouteBuilder<void>(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (_, _, _) => WarehouseCatalogPicker<String>(
+            initial: DeepSearchRequest(query: 'Rice'),
+            currency: CurrencyPolicy.forCode('IDR'),
+            load: (_, _) async => (products: ['Fixture rice'], next: null),
+            facet: (_, _, _, _) async {
+              facetCalls++;
+              return const CatalogFacetPage([], hasMore: false);
+            },
+            label: (item) => item,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Fixture rice'), findsOneWidget);
+    expect(facetCalls, 0);
+    nav.currentState!.pop();
+    await tester.pump();
+    await tester.pump(automaticFacetDelay);
+    expect(facetCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'Warehouse can restore edited Scoped query after leaving Global',
     (tester) async {
@@ -100,6 +156,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Scoped result'), findsOneWidget);
       expect(find.text('Stale global result'), findsNothing);
+      await tester.pump(automaticFacetDelay);
+      await tester.pumpAndSettle();
     },
   );
 }

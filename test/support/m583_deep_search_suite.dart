@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
@@ -17,6 +19,63 @@ void m583DeepSearchSuite(
   DatabaseFactory factory,
   Future<String> Function() path,
 ) {
+  test(
+    'M583 queued obsolete search releases FIFO without reading SKU data',
+    () async {
+      final db = DatabaseCoordinator(
+        factory: factory,
+        databasePath: await path(),
+      );
+      final release = Completer<void>();
+      try {
+        final app = AppServices(db);
+        final entered = Completer<void>();
+        final blocking = db.read((_) async {
+          entered.complete();
+          await release.future;
+        });
+        await entered.future;
+        var obsolete = false;
+        var admissionChecks = 0;
+        void requireCurrent() {
+          admissionChecks++;
+          if (obsolete) throw const DeepSearchSuperseded();
+        }
+
+        final request = DeepSearchRequest(query: 'fixture');
+        final page = expectLater(
+          app.search.deepPage(request, requireCurrent: requireCurrent),
+          throwsA(isA<DeepSearchSuperseded>()),
+        );
+        final facet = expectLater(
+          app.search.deepFacet(
+            request,
+            CatalogFacet.group,
+            requireCurrent: requireCurrent,
+          ),
+          throwsA(isA<DeepSearchSuperseded>()),
+        );
+        final following = db.transaction(
+          (sql) => sql.rawQuery('PRAGMA foreign_key_check'),
+        );
+        expect(admissionChecks, 0);
+        obsolete = true;
+        release.complete();
+        await blocking;
+        await page;
+        await facet;
+        expect(admissionChecks, 2);
+        expect(await following, isEmpty);
+        expect((await app.cart.open()).lines, isEmpty);
+        expect((await app.search.deepPage(request)).items, isEmpty);
+      } finally {
+        if (!release.isCompleted) release.complete();
+        await db.close();
+        await factory.deleteDatabase(db.databasePath);
+      }
+    },
+  );
+
   test(
     'M583 strict Global and ranked Scoped use the same group and size metadata',
     () async {
@@ -187,12 +246,27 @@ void m583DeepSearchSuite(
           stockTracking: false,
           referenceCost: CostAmount.fromMoney(Money(3000, 'IDR', 0)),
         );
-        expect(
-          (await app.search.deepPage(
-            DeepSearchRequest(query: 'aqua 600 ml'),
-          )).items.map((item) => item.id),
-          [legacy],
-        );
+        for (final query in [
+          'aqua 600 ml',
+          'aqua 0,6 l',
+          'aqua 0.6 l',
+          'aqau 600ml',
+        ]) {
+          final request = DeepSearchRequest(query: query);
+          expect(
+            (await app.search.deepPage(request)).items.map((item) => item.id),
+            [legacy],
+            reason: query,
+          );
+          expect(
+            (await app.search.deepFacet(
+              request,
+              CatalogFacet.group,
+            )).options.map((option) => option.skuCount),
+            [1],
+            reason: query,
+          );
+        }
         final currentSizePage = await app.search.deepFacet(
           scoped,
           CatalogFacet.size,

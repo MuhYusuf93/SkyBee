@@ -64,7 +64,8 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   final products = <T>[];
   Object? next;
   final route = RouteInputScope();
-  Timer? timer, skeletonTimer;
+  Timer? timer, skeletonTimer, facetTimer;
+  ModalRoute<dynamic>? searchRoute;
   bool resolvingCode = false;
   int generation = 0;
   bool loading = true;
@@ -74,15 +75,18 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   @override
   void initState() {
     super.initState();
-    _queue(immediate: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _queue(immediate: true);
+    });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    searchRoute = ModalRoute.of(context);
     route.attach(
       context.read<RouteObserver<ModalRoute<dynamic>>?>(),
-      ModalRoute.of(context),
+      searchRoute,
     );
   }
 
@@ -130,8 +134,12 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
     typoBudget: widget.initial.typoBudget,
   );
 
+  bool _isCurrent(int epoch) =>
+      mounted && epoch == generation && (searchRoute?.isActive ?? false);
+
   void _queue({bool immediate = false}) {
     timer?.cancel();
+    facetTimer?.cancel();
     final request = ++generation;
     setState(() {
       loading = true;
@@ -157,10 +165,11 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   }
 
   Future<void> _load(int epoch, {bool append = false}) async {
+    if (!_isCurrent(epoch)) return;
     final search = _request();
     try {
       final page = await widget.load(search, append ? next : null);
-      if (!mounted || epoch != generation) return;
+      if (!_isCurrent(epoch)) return;
       setState(() {
         products.addAll(page.products);
         next = page.next;
@@ -168,9 +177,15 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
         if (!append) loadingFacets = true;
       });
       if (append) return;
-      await _loadFacets(epoch, search);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_isCurrent(epoch)) return;
+        facetTimer = Timer(
+          automaticFacetDelay,
+          () => _loadFacets(epoch, search),
+        );
+      });
     } on Object catch (error) {
-      if (mounted && epoch == generation) {
+      if (_isCurrent(epoch)) {
         setState(() {
           failure = safeError(error);
           loading = false;
@@ -182,18 +197,18 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
   Future<void> _loadFacets(int epoch, DeepSearchRequest search) async {
     try {
       for (final facet in CatalogFacet.values) {
-        if (!mounted || epoch != generation) return;
+        if (!_isCurrent(epoch)) return;
         if (search.groupId != null && facet == CatalogFacet.group) continue;
         final values = await widget.facet(search, facet, '', null);
-        if (!mounted || epoch != generation) return;
+        if (!_isCurrent(epoch)) return;
         setState(() => options[facet] = values);
       }
     } on Object catch (error) {
-      if (mounted && epoch == generation) {
+      if (_isCurrent(epoch)) {
         setState(() => facetFailure = safeError(error));
       }
     } finally {
-      if (mounted && epoch == generation) setState(() => loadingFacets = false);
+      if (_isCurrent(epoch)) setState(() => loadingFacets = false);
     }
   }
 
@@ -247,6 +262,7 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
 
   @override
   void dispose() {
+    facetTimer?.cancel();
     skeletonTimer?.cancel();
     timer?.cancel();
     route.dispose();

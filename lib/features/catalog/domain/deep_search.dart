@@ -6,6 +6,11 @@ import 'product_selection_filter.dart';
 
 enum CatalogFacet { group, variant, size }
 
+/// A caller no longer owns the result of a read-only search request.
+final class DeepSearchSuperseded implements Exception {
+  const DeepSearchSuperseded();
+}
+
 /// Independent route state. A scoped ranking hint never becomes an implicit
 /// filter, and switching back to Global can restore the original request.
 final class DeepSearchRequest {

@@ -39,9 +39,11 @@ extension DeepCashierSearch on ProductSearchService {
     DeepSearchRequest request, {
     DeepCashierCursor? after,
     int pageSize = 24,
+    void Function()? requireCurrent,
   }) {
     validatePageSize(pageSize);
     return database.read((db) async {
+      requireCurrent?.call();
       final proof = await CashierLockService.beginOn(db, store.cashierAccess);
       await _validateDeep(db, request);
       final versions = await ProductPopularityStore.versions(db);
@@ -68,6 +70,7 @@ extension DeepCashierSearch on ProductSearchService {
       ).matches();
       const order =
           'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
+      requireCurrent?.call();
       final rows = await db.rawQuery(
         '''
         ${matches.sql}, deep_ordered AS (
@@ -95,6 +98,7 @@ extension DeepCashierSearch on ProductSearchService {
           pageSize + 1,
         ],
       );
+      requireCurrent?.call();
       final selected = rows.take(pageSize);
       final items = await store.publicProductPage(
         db,
@@ -134,9 +138,11 @@ extension DeepCashierSearch on ProductSearchService {
     String prefix = '',
     int limit = 24,
     CatalogFacetCursor? after,
+    void Function()? requireCurrent,
   }) {
     validatePageSize(limit);
     return database.read((db) async {
+      requireCurrent?.call();
       final proof = await CashierLockService.beginOn(db, store.cashierAccess);
       await _validateDeep(db, request);
       final versions = await ProductPopularityStore.versions(db);
@@ -145,6 +151,7 @@ extension DeepCashierSearch on ProductSearchService {
       final settings = await store.settings(db);
       final zone = settings['time_zone'] as String;
       final day = store.clock.today(zone).iso;
+      requireCurrent?.call();
       final page =
           await DeepCatalogQuery(
             request,

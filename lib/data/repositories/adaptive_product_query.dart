@@ -275,6 +275,7 @@ final class AdaptiveProductQuery {
     final volume = unit == 'ml' || unit == 'l';
     final dimension = volume ? 'volume' : 'weight';
     final patterns = <String>[];
+    final amounts = <String>{};
     for (final entry in _unitScale.entries) {
       if ((entry.key == 'ml' || entry.key == 'l') != volume) continue;
       final amount = _formatAmount(magnitude, entry.value);
@@ -283,12 +284,20 @@ final class AdaptiveProductQuery {
       // the normalized name for every legacy SKU and every candidate unit.
       const separator = '[ /()_+-]';
       for (final decimal in {amount, amount.replaceAll('.', ',')}) {
+        amounts.add(decimal);
         for (final gap in ['', separator]) {
           patterns.add('*$separator$decimal$gap${entry.key}$separator*');
         }
       }
     }
-    final literalSize = _glob("' '||p.normalized_name||' '", patterns);
+    final sizePatterns = _glob("' '||p.normalized_name||' '", patterns);
+    final amountPresent = amounts.map((_) => 'instr(p.normalized_name,?)>0');
+    // Every accepted legacy spelling contains one of these exact numeric
+    // substrings. CASE skips the wildcard checks for unrelated names.
+    final literalSize = SqlQuery(
+      "CASE WHEN ${amountPresent.join(' OR ')} THEN ${sizePatterns.sql} ELSE 0 END",
+      [...amounts, ...sizePatterns.arguments],
+    );
     // Structured size is authoritative if a value is present; a conflicting
     // number printed in an older product name cannot override that value.
     final constrained = structuredSize

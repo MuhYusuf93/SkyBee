@@ -50,13 +50,17 @@ final class DeepCatalogQuery {
       groupMetadata: true,
       groupAliases: groupAliases,
     );
-    if (engine.measurementScope case final size?) {
+    final measurement = engine.measurementScope;
+    if (measurement case final size?) {
       conditions.add(size.sql);
       arguments.addAll(size.arguments);
     }
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
         ? engine.typoCandidates('deep_eligible', request.typoBudget)
         : null;
+    // Keep the measured eligible set reusable by ranking and the typo
+    // shortlist. OFFSET 0 inhibits flattening without capping the scope.
+    final reusableScope = measurement != null && shortlist != null;
     final score = engine.score(
       typo: shortlist != null,
       typoScope: const SqlQuery('p.id IN (SELECT id FROM deep_typos)', []),
@@ -78,6 +82,7 @@ final class DeepCatalogQuery {
         LEFT JOIN product_group_variants v
           ON v.id=p.product_group_variant_id AND v.group_id=g.id
         WHERE p.is_deleted=? AND ${conditions.join(' AND ')}
+        ${reusableScope ? 'LIMIT -1 OFFSET 0' : ''}
       )
       ${shortlist == null ? '' : ',deep_typos AS (${shortlist.sql})'}
       ,deep_scored AS (
