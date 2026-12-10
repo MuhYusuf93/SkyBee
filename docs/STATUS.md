@@ -1,5 +1,9 @@
 # Status proyek
 
+## Audit lanjutan M5.8 · 11 Desember 2026
+
+Sumber `31a1212` lulus 40 uji terarah Windows, analyzer dan pratinjau Chrome. Kueri luas kopi dan kontrol ukuran memenuhi toleransi pada putaran profil 30 sampel di Poco F6 dan DV8910. Scan serta Quick ketika kueri typo aktif masih melampaui batas pada dua perangkat. Uji kandidat terbaru Realme terhambat penolakan verifier setelah fungsi lulus pada putaran lebih awal. APK fixture asli dipertahankan. Chrome juga membuktikan persistensi edit kemasan SKU dan dua penerapan preset. Web standar dan APK mandiri Poco tetap 0.5.8+29. [Matriks rekonsiliasi](M58_CONTINUATION_AUDIT.md) · [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi penutupan M5.8 · 11 Desember 2026
 
 Sumber terarah di `5dfa142`. Kueri ukuran memenuhi toleransi berbeban baru. Probe kueri luas pada Poco dan DV8910 masih melampaui batas operasi. Realme menolak APK fixture dengan kegagalan verifikasi. Host 38 PASS, widget label stok ID/EN 2 PASS, serta preview Chrome lulus pada alur yang diuji. Regresi penuh dan rollout menunggu gate wajib. Paket Owner Poco dan origin Web standar tetap +29. [Ledger dan jejak 36 keputusan](M58_FINAL_ACCEPTANCE.md).

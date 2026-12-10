@@ -1,5 +1,39 @@
 # Penerimaan akhir M5.8
 
+## Audit lanjutan · 11 Desember 2026
+
+**PARTIAL.** Kandidat aktif `31a1212` pada `codex/m58-c3` meneruskan optimasi literal ASCII `15eb1e6`. Skema 60 dan versi 0.5.8+29 tetap berlaku. Status bukti, rekonsiliasi sumber dan sisa pekerjaan tercatat pada [audit lanjutan](M58_CONTINUATION_AUDIT.md).
+
+- **PASS terarah Windows.** `flutter test --no-pub --machine --concurrency=3 test/m53_search_test.dart test/m583_deep_search_test.dart test/m583_search_feedback_test.dart test/m55_lan_test.dart test/m582_store_profile_test.dart` mencatat 40 PASS, 0 FAIL, 1 SKIP benchmark opt-in, exit 0, dan `done.success=true`. `flutter analyze --no-pub` bersih pada sumber literal yang sama. Bukti `build/m58-closure/scheduling/continuation/targeted-lexical-final.jsonl` dan `analyze.log`. Kampanye penuh 1.076 PASS dan 6 SKIP tetap berlaku untuk `b4c358e`.
+- **PASS fungsi native.** Poco F6, DV8910, dan Realme C11 menyelesaikan fixture profil SQLCipher pada sumber literal. Hasil menegaskan SKU, transaksi, stok, nilai persediaan, dan integritas untuk tiga kueri. APK fixture semula dipulihkan dan sidik jari paket terlindung yang tersedia cocok. Verifikator Realme menerima APK fixture baru. Bukti `native-{poco,dv,realme}.log` pada folder yang sama.
+- **FAIL kinerja berbeban.** P95 scan→keranjang untuk kopi dan koppi berturut-turut 626/879 ms pada Poco, 1.083/1.387 ms pada DV8910, dan 1.145/1.563 ms pada Realme. Semua hasil UI pertama dan kontrol ukuran pada kampanye literal berada dalam toleransi. Optimasi set metadata tidak dipilih setelah regresi pada probe typo native. [Angka, eksperimen dan reproduksi](M58_C4_HIGH_HANDOFF.md).
+- **PASS terarah Web C1/C2.** Chrome pada artefak pratinjau sebelumnya menguji persistensi edit kemasan SKU terpilih, pembatalan pratinjau preset, penerapan Operasional Lanjutan, serta pengembalian Toko Sederhana melalui konfirmasi. Bukti `web-packaging-final.log` dan `web-presets-final.log`. Origin standar kembali melayani artefak +29 yang telah diaudit.
+- **PASS Web pada sumber literal.** Build lokal terpisah dari `15eb1e6` memakai `flutter build web --release --no-pub --no-web-resources-cdn --no-wasm-dry-run --output <direktori-pratinjau>` dengan exit 0. Chrome membuka fixture sintetis +29 pada origin uji yang sama, menjalankan Global dan pencarian typo, lalu menambahkan hasil ke keranjang. SHA-256 JavaScript `3c4ed40658d478a939834ff5b6046d1d61dac29a40f815a2f65d630e2321135a`. Bukti `build/m58-closure/scheduling/continuation/web-lexical-{build,cashier}.log`. Build memberi peringatan aset CupertinoIcons. Alur yang diuji selesai dan origin standar tetap memakai build lama.
+- **BLOCKED rollout akhir.** Gate latensi operasi kueri luas dan typo masih terbuka. Poco Owner memakai 0.5.8+29. Regresi Windows penuh kandidat, merge dan promosi Web final **NOT RUN**. Soak M5.5 **DEFERRED**.
+
+### Kandidat sumber terkini
+
+`31a121266083de357bb824487cce3716052c08eb` menambah halaman Global Kasir dari indeks jika ada cukup hasil layak jual untuk membuktikan halaman serta kelanjutannya. Jalur lengkap memakai satu snapshot, ranking dan cursor yang sama. Koreksi menjaga data, izin, facet, SQLite V60 dan alur pengguna. Windows terarah 40 PASS, 0 FAIL, 1 SKIP, exit 0, `done.success=true`. Analyzer lulus. [Perintah dan bukti](M58_WINDOWS_REGRESSION.md).
+
+Build pratinjau Web dari sumber ini lulus di Chrome 158. Fixture lama dapat dibuka pada origin uji yang sama dan hasil pencarian bisa masuk ke keranjang. SHA-256 `5c31ee3b639ae0f383739589903dd9fe9d0c3974a06edb9e67defe3e8e4f3a14`. Bukti `build/m58-closure/scheduling/continuation/web-hybrid-{build,cashier}.log`. Web standar dan aplikasi mandiri pada Poco Owner terverifikasi tetap 0.5.8+29.
+
+Realme **BLOCKED** untuk kalkulasi kinerja kandidat terakhir. Verifikator menerima APK putaran literal, set dan pilot proyeksi, lalu menolak APK fixture indeks universal dan ARM32-only. Kedua penolakan mencatat `INSTALL_FAILED_VERIFICATION_FAILURE`. Hash APK asli cocok setelah penolakan. Bukti `native-indexed-realme.log` dan `native-indexed-arm-realme.log`. Soak M5.5 tetap dijeda.
+
+#### Putaran profil pada Poco dan DV8910
+
+P95 dalam ms, 30 sampel per kueri dan kondisi. Batas evaluasi menggunakan mikrodetik asli.
+
+| Perangkat / kueri | Global UI | Scan → keranjang | Checkout | Penerimaan | Quick | Scoped | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Poco / kopi | 489 | 405 | 472 | 395 | 401 | 345 | PASS |
+| Poco / koppi | 660 | 808 | 880 | 803 | 806 | 744 | FAIL scan, Quick |
+| Poco / kopi 600 ml | 481 | 475 | 565 | 530 | 498 | 420 | PASS |
+| DV8910 / kopi | 464 | 350 | 471 | 387 | 315 | 304 | PASS |
+| DV8910 / koppi | 1.178 | 1.040 | 1.170 | 1.092 | 1.040 | 976 | FAIL scan, Quick |
+| DV8910 / kopi 600 ml | 806 | 743 | 883 | 807 | 746 | 727 | PASS |
+
+Umpan balik p95 163–173 ms. Keduanya lulus fungsi dengan exit 0, 180 penjualan dan 180 penerimaan sintetis per perangkat, kecocokan SKU, stok, HPP, FK, dan integritas. APK awal serta sidik jari fixture 1.726 pada Poco dan 1.535 pada DV8910 terverifikasi. Bukti `native-hybrid-{poco,dv}.log`. SHA-256 APK profil `dcf68bf4300f270e89322f1aa4b104c34967aefd009c81345b76298519f3ce72`. Build melalui `& build/m58-closure/scheduling/continuation/build_native_hybrid.ps1`. Jalankan `python -u build/m58-closure/scheduling/closure-run.py <poco|dv> broad-hybrid`. Status keseluruhan **PARTIAL**. Regresi penuh kandidat dan rollout tetap menunggu gate.
+
 ## Baseline dan status
 
 **M5.8 masih terbuka.** Cabang integrasi `codex/m58-c3` lokal dan remote bermula pada `bff7a93`, penerus dokumentasi dari baseline Windows `c09a5f6623e83f80e5d330e3b3f24fc5a2d85ff9`. Main pada `9a54335` merupakan leluhur kandidat. Versi aplikasi 0.5.8+29, skema 60. Baseline regresi penuh `b4c358e780f0d7cedae6cb4777019b0254f8635d`. Kandidat sumber `5dfa1428d9bceede597efdc7485bad3760d9844b` mempertahankan perubahan sebelumnya. Regresi penuh kandidat menunggu gate penerimaan.
@@ -121,14 +155,14 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 3 | C1 · Editor grup | PASS | Chrome memverifikasi kontrol label plus/minus. |
 | 4 | C1/C2 · Form inventaris | PASS | Chrome +27 memeriksa form SKU ringkas Simple. Windows memeriksa matriks kewajiban. |
 | 5 | C1 · Draft kelompok | PASS | Windows memverifikasi matriks sparse. Chrome membentuk empat opsi dan menyimpan satu SKU yang disetujui. |
-| 6 | C1 · Layanan inventaris | NOT RUN sebagian | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Kategori lulus di Chrome; kemasan, garansi, rak dan pemasok utama lulus uji layanan. Cakupan UI perangkat masih terbuka. |
+| 6 | C1 · Layanan inventaris | NOT RUN sebagian | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Kategori dan kemasan lulus di Chrome. Kemasan, garansi, rak dan pemasok utama lulus uji layanan. Cakupan UI perangkat masih terbuka. |
 | 7 | C1 · Editor SKU lama | PASS | Fixture memeriksa saran tanpa penulisan serta kait/lepas eksplisit dengan ID lama. |
 | 8 | C1 · Daftar Gudang | PASS | Daftar kelompok dan SKU memakai cursor. Filter Gudang diterapkan ke SKU sebelum diringkas per kelompok. Grup diurutkan menurut posisi SKU terbaik untuk sort selain nama. |
 | 9 | C2 · Layanan profil | PASS | Windows memeriksa preset, asal, reset, pratinjau dan penolakan revisi kedaluwarsa. |
 | 10 | C2 · Profil dan member | PASS terarah | Windows dan Android memeriksa matriks serta identitas. Audit UI fitur tambahan menunggu penerimaan. Verifikasi cakupan matriks UI dan rute layanan. |
 | 11 | C2 · Kebijakan stok | PASS terarah | Windows memeriksa independensi mode, enforcement dan pola kerja. Penerimaan rekonsiliasi tetap diperlukan. |
 | 12 | C1/C2 · Kebijakan katalog | PASS terarah | Chrome C1 memeriksa tiga kontrol. Pratinjau C2 menampilkan perubahan profil serta dampak SKU dan kelompok. |
-| 13 | C2 · Onboarding dan pengelolaan | PASS terarah | Chrome memeriksa dua halaman, simulasi dan akses no-PIN. Android memeriksa sesi tanpa PIN dan konversi PIN. Pemulihan serta panduan kontekstual memiliki uji terpisah. |
+| 13 | C2 · Onboarding dan pengelolaan | PASS terarah | Chrome memeriksa dua halaman, simulasi, akses no-PIN, pembatalan serta dua penerapan preset. Android memeriksa sesi tanpa PIN dan konversi PIN. Pemulihan serta panduan kontekstual memiliki uji terpisah. |
 | 14 | C2 · Pengaturan toko | PASS terarah | Chrome memeriksa jalur Pengelolaan. Hierarki menempatkan identitas, penjualan, katalog, perangkat, Tentang SkyBee dan zona bahaya. |
 | 15 | C2 · Inventaris/member/checkout | PASS terarah | Kasus Windows dan Android memeriksa pilihan eksplisit member legacy pada transaksi kredit dan validasi fakta arsip. |
 | 16 | C2 · Migrasi konfigurasi | PASS terarah | Toko lama memakai Custom migrasi. Pemulihan preferensi memakai scope instalasi aktif. Restore terenkripsi Android V57→V60 dan V60→V60 lulus pada Poco. Upgrade Web fixture pada origin yang sama lulus; verifikasi konfigurasi semua rute dan preferensi instalasi tetap terpisah. |

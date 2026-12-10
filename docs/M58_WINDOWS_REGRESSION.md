@@ -1,5 +1,9 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Kandidat audit lanjutan · 11 Desember 2026
+
+Pada sumber `31a121266083de357bb824487cce3716052c08eb`, `flutter test --no-pub --machine --concurrency=3 test/m53_search_test.dart test/m583_deep_search_test.dart test/m583_search_feedback_test.dart test/m55_lan_test.dart test/m582_store_profile_test.dart` selesai normal dengan 40 PASS, 0 FAIL, 1 SKIP, exit 0 dan `done.success=true`. Skip adalah benchmark opt-in. `flutter analyze --no-pub` lulus tanpa temuan. Bukti `build/m58-closure/scheduling/continuation/targeted-hybrid-final.jsonl` dan `analyze-hybrid.log`. Suite penuh kandidat **NOT RUN**. Bukti kampanye penuh di bawah tetap terikat pada SHA masing-masing.
+
 ## Penerimaan kandidat · 10 Desember 2026
 
 `flutter test --no-pub --machine --concurrency=3` pada `b4c358e780f0d7cedae6cb4777019b0254f8635d` selesai normal di 171 file dengan **1.076 PASS, 0 FAIL, 6 SKIP**, exit 0, `done.success=true`, tanpa timeout, kasus belum selesai, atau teardown tertahan. Satu tes baru memeriksa hasil Gudang tetap terlihat ketika facet gagal. Keenam skip sama dengan baseline. `flutter analyze --no-pub` lulus. Permintaan daya sementara dilepas.

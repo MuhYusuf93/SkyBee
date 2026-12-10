@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Rekonsiliasi kandidat M5.8 · 11 Desember 2026
+
+Matriks audit memisahkan bukti historis dan bukti kandidat, termasuk hasil UI C2 baru untuk pembatalan serta dua perubahan preset melalui konfirmasi. Windows penuh pada `b4c358e` tetap menjadi baseline 1.076 PASS, 6 SKIP. Status kinerja kueri luas dan gate akhir mengikuti [matriks audit](M58_CONTINUATION_AUDIT.md) dan [ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md).
+
 ## Bukti penutupan M5.8 · 10 Desember 2026
 
 Facet otomatis dijadwalkan setelah hasil pertama dan pekerjaan usang tidak memasuki SQL utama Kasir. Optimasi SQL ukuran mempercepat Global pada ketiga perangkat acuan. Toleransi praktis yang disetujui pada 11 Desember lulus untuk kueri ukuran, termasuk barcode dan operasi ARM32. Operasi ketika kueri luas aktif tetap melampaui batas pada probe Poco dan DV8910. Ambang Global tetap. Bukti buka ulang, dampak ke operasi bisnis, dan sisa verifikasi Poco dicatat pada [handoff kinerja](M58_C4_HIGH_HANDOFF.md).

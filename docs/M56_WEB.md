@@ -1,5 +1,9 @@
 # M5.6 · SkyBee Kasir Web
 
+## Pemulihan origin dan penerimaan preset · 11 Desember 2026
+
+Layanan standar dipulihkan dengan build +29 yang sudah diaudit. SHA arsip dan JavaScript di disk cocok, lalu `/version.json` mengembalikan 0.5.8+29 pada port 8765. Chrome terisolasi memakai pratinjau kandidat yang sudah tersedia untuk menguji pembatalan pratinjau preset, konfirmasi Operasional Lanjutan, dan konfirmasi pengembalian Toko Sederhana. [Bukti audit](M58_CONTINUATION_AUDIT.md).
+
 ## Pemulihan origin lokal · 10 Desember 2026
 
 Perintah `dart tools/serve_web.dart 8765` dari checkout utama memulihkan penyajian build lama 0.5.8+29. Endpoint versi mengonfirmasi origin standar. Kandidat `1cab943` lulus uji profil Chrome terisolasi untuk Deep Search, reload draf, edit massal kategori, serta backup terenkripsi dan restore objek kelompok. [Ledger dan batas promosi](M58_FINAL_ACCEPTANCE.md).
