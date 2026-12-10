@@ -11,6 +11,8 @@ import 'adaptive_product_query.dart';
 import 'product_selection_queries.dart';
 import 'query_support.dart';
 
+final _indexedWord = RegExp(r'^[a-zA-Z]{3,18}$');
+
 /// Shared set of searchable SKU rows for paged results and separate facets.
 final class DeepCatalogQuery {
   const DeepCatalogQuery(
@@ -23,7 +25,34 @@ final class DeepCatalogQuery {
   final bool archived, groupAliases;
   final SqlQuery? allowedProducts;
 
-  SqlQuery matches({CatalogFacet? omit, bool includeWeakMatches = true}) {
+  /// A subset with all tiers zero through three for a plain Global word.
+  /// Callers must prove the subset fills an entire page before using it.
+  SqlQuery? indexedStrongMatches() {
+    if (archived ||
+        request.groupId != null ||
+        request.selection.active ||
+        request.facets.isNotEmpty ||
+        allowedProducts != null ||
+        !_indexedWord.hasMatch(request.query.trim())) {
+      return null;
+    }
+    final candidates = AdaptiveProductQuery(
+      request.query,
+    ).indexedActiveCandidates();
+    return SqlQuery('''
+      WITH deep_matches AS (
+        SELECT p.*,c.relevance AS deep_relevance,0 AS deep_hint
+        FROM (${candidates.sql}) c JOIN products p ON p.id=c.product_id
+        WHERE p.is_deleted=0
+      )
+    ''', candidates.arguments);
+  }
+
+  SqlQuery matches({
+    CatalogFacet? omit,
+    bool includeWeakMatches = true,
+    bool materializeRanking = false,
+  }) {
     final filter = selectionWhere(request.selection);
     final conditions = [filter.sql];
     final arguments = <Object?>[...filter.arguments];
@@ -61,6 +90,17 @@ final class DeepCatalogQuery {
     // Keep the measured eligible set reusable by ranking and the typo
     // shortlist. OFFSET 0 inhibits flattening without capping the scope.
     final reusableScope = measurement != null && shortlist != null;
+    // The broad cashier page can keep the score and id once, then fetch
+    // product columns for the matches. Facets and filtered scopes keep
+    // their regular query plan.
+    final narrowRanking =
+        materializeRanking &&
+        measurement == null &&
+        shortlist != null &&
+        request.groupId == null &&
+        !request.selection.active &&
+        request.facets.isEmpty &&
+        allowedProducts == null;
     final score = engine.score(
       typo: shortlist != null,
       typoScope: const SqlQuery('p.id IN (SELECT id FROM deep_typos)', []),
@@ -85,11 +125,14 @@ final class DeepCatalogQuery {
         ${reusableScope ? 'LIMIT -1 OFFSET 0' : ''}
       )
       ${shortlist == null ? '' : ',deep_typos AS (${shortlist.sql})'}
-      ,deep_scored AS (
-        SELECT p.*,(${score.sql}) AS deep_relevance,
+      ,deep_scored AS ${narrowRanking ? 'MATERIALIZED ' : ''}(
+        SELECT ${narrowRanking ? 'p.id' : 'p.*'},(${score.sql}) AS deep_relevance,
           (${hint.sql}) AS deep_hint FROM deep_eligible p
       ),deep_matches AS (
-        SELECT * FROM deep_scored WHERE deep_relevance IS NOT NULL
+        ${narrowRanking ? '''
+          SELECT p.*,s.deep_relevance,s.deep_hint FROM deep_scored s
+          CROSS JOIN deep_eligible p ON p.id=s.id WHERE s.deep_relevance IS NOT NULL
+        ''' : 'SELECT * FROM deep_scored WHERE deep_relevance IS NOT NULL'}
       )
     ''',
       [

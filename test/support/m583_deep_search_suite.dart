@@ -26,7 +26,9 @@ void m583DeepSearchSuite(
     );
     try {
       const names = [
+        'Kopi siap',
         'Kopi utuh',
+        'Kopi Awan',
         'Ekonomi kopian',
         '(Ko)-pi',
         'Kuat Orang Paham Ini',
@@ -48,6 +50,11 @@ void m583DeepSearchSuite(
             'normalized_name': normalized,
             'compact_name': normalized.replaceAll(' ', ''),
             'selling_price_rupiah': 12000,
+            if (name != 'Kopi Awan') ...{
+              'stock_tracking_enabled': 0,
+              'stock_quantity': 999,
+              'reference_cost_micros': 1000000,
+            },
             'created_at': 1,
             'updated_at': 1,
           });
@@ -64,8 +71,25 @@ void m583DeepSearchSuite(
       }
 
       final coffee = await search('kopi');
-      expect(coffee.first, 'Kopi utuh');
-      expect(coffee, unorderedEquals(names.take(4)));
+      expect(coffee.first, 'Kopi siap');
+      expect(coffee, unorderedEquals(names.take(6)));
+      expect(coffee.last, 'Kopi Awan');
+      final request = DeepSearchRequest(query: 'kopi');
+      final first = await app.search.deepPage(request, pageSize: 1);
+      final second = await app.search.deepPage(
+        request,
+        pageSize: 1,
+        after: first.nextCursor,
+      );
+      final third = await app.search.deepPage(
+        request,
+        pageSize: 1,
+        after: second.nextCursor,
+      );
+      expect(
+        [first, second, third].map((page) => page.items.single.name),
+        coffee.take(3),
+      );
       expect(await search('sabun lemon'), ['Lemon/Sabun']);
       expect(await search('salemon'), ['Sa Lemon']);
     } finally {

@@ -200,10 +200,10 @@ final class AdaptiveProductQuery {
       ),
     );
     return SqlQuery('''
-      EXISTS(SELECT 1 FROM product_groups g
+      (p.product_group_id IS NOT NULL AND EXISTS(SELECT 1 FROM product_groups g
         LEFT JOIN product_group_variants v
           ON v.id=p.product_group_variant_id AND v.group_id=g.id
-        WHERE g.id=p.product_group_id AND g.archived=0 AND ${test.sql})
+        WHERE g.id=p.product_group_id AND g.archived=0 AND ${test.sql}))
     ''', test.arguments);
   }
 
@@ -259,9 +259,9 @@ final class AdaptiveProductQuery {
     SqlQuery groupAlias(String field) {
       final tested = inField(field);
       return SqlQuery(
-        'EXISTS(SELECT 1 FROM product_group_aliases a '
+        '(p.product_group_id IS NOT NULL AND EXISTS(SELECT 1 FROM product_group_aliases a '
         'JOIN product_groups g ON g.id=a.group_id AND g.archived=0 '
-        'WHERE g.id=p.product_group_id AND ${tested.sql})',
+        'WHERE g.id=p.product_group_id AND ${tested.sql}))',
         tested.arguments,
       );
     }

@@ -6,6 +6,7 @@ import '../../../core/pagination/page.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
 import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/product_selection_queries.dart';
+import '../../../data/repositories/query_support.dart';
 import '../../catalog/domain/deep_search.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
 import '../domain/cashier_models.dart';
@@ -64,15 +65,16 @@ extension DeepCashierSearch on ProductSearchService {
               after.authorization != authorization)) {
         throw const AppError('m3DraftChanged');
       }
-      final matches = DeepCatalogQuery(
+      final query = DeepCatalogQuery(
         request,
         groupAliases: database.schemaVersion >= 60,
-      ).matches();
+      );
       const order =
           'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
-      requireCurrent?.call();
-      final rows = await db.rawQuery(
-        '''
+      Future<List<Map<String, Object?>>> readPage(SqlQuery matches) {
+        requireCurrent?.call();
+        return db.rawQuery(
+          '''
         ${matches.sql}, deep_ordered AS (
           SELECT p.id,p.normalized_name,p.deep_relevance,
             COALESCE(p.deep_hint,999) AS hint,
@@ -84,20 +86,32 @@ extension DeepCashierSearch on ProductSearchService {
         ${after == null ? '' : 'WHERE ($order)>(?,?,?,?,?)'}
         ORDER BY $order LIMIT ?
       ''',
-        [
-          ...matches.arguments,
-          day,
-          day,
-          if (after != null) ...[
-            after.eligibility,
-            after.rank,
-            after.hint,
-            after.name,
-            after.id.value,
+          [
+            ...matches.arguments,
+            day,
+            day,
+            if (after != null) ...[
+              after.eligibility,
+              after.rank,
+              after.hint,
+              after.name,
+              after.id.value,
+            ],
+            pageSize + 1,
           ],
-          pageSize + 1,
-        ],
-      );
+        );
+      }
+
+      final indexed = query.indexedStrongMatches();
+      final strong = indexed == null ? null : await readPage(indexed);
+      // Every remaining tier ranks below the indexed rows in the same stock
+      // bucket. The extra eligible row also proves the continuation exists.
+      final rows =
+          strong != null &&
+              strong.length > pageSize &&
+              strong.last['eligible'] == 0
+          ? strong
+          : await readPage(query.matches(materializeRanking: true));
       requireCurrent?.call();
       final selected = rows.take(pageSize);
       final items = await store.publicProductPage(
