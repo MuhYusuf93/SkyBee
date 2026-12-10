@@ -32,6 +32,23 @@ Upaya awal tidak menghasilkan marker. DV8910 ditemukan dalam kondisi layar mati.
 
 Bukti di `build/m58-closure/dv-profile.log`. Uji idle terpisah pada 10.000 SKU mencatat 30 sampel, UI median/p95 1.559/1.625 ms, layanan 1.403/1.422 ms, dan tunggu fence 717/743 ms. Kondisi idle lulus ambang 2.000 ms. APK fixture awal dipulihkan dengan 1.511 sidik jari cocok; pengaturan bangun dikembalikan. Lihat `dv-idle.log`. Hasil layanan debug lama tetap dicatat terpisah.
 
+### Uji Poco F6 ARM64 mode profil
+
+Fixture SQLCipher yang sama mengukur 30 sampel per ukuran setelah dua pemanasan dan queue fence sebelum stopwatch. P95 UI memakai nearest rank, median memakai sampel terurut ke-16. Waktu tunggu antrean di luar stopwatch UI.
+
+| SKU | UI median / p95 (ms) | Layanan median / p95 (ms) | Tunggu antrean p95 (ms) | Batas UI p95 (ms) | Status |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 100 | 478 / 485 | 208 / 224 | 7 | 700 | PASS |
+| 1.000 | 479 / 488 | 230 / 279 | 8 | 1.000 | PASS |
+| 5.000 | 474 / 485 | 324 / 347 | 9 | 1.500 | PASS |
+| 10.000 | 546 / 580 | 473 / 489 | 6 | 1.500 | PASS |
+| 25.000 | 1.123 / 1.737 | 1.038 / 1.062 | 698 | 2.000 | PASS |
+| 50.000 | 1.999 / 3.007 | 1.902 / 1.936 | 2.835 | 2.500 | FAIL |
+
+Harness selesai dengan exit 0. Waktu inisialisasi harness 13.801 ms, RSS sampel 258–297 MiB. RSS puncak, latensi transaksi bersamaan, dan penyelesaian semua facet belum terukur. Pada 50.000 SKU, p95 layanan di bawah ambang UI tetapi p95 UI melampaui batas 507 ms bahkan setelah queue fence. Ukur penjadwalan frame dan pekerjaan facet bersama antrean SQL sebelum koreksi.
+
+Bukti mentah dan audit ada di `build/m58-closure/poco-profile-idle.log`. SHA-256 APK `0b602eb584af3f4b841f5853b0ef9e4dee6a2a67b27daac9778dd4dd6c610a03`. APK awal dipulihkan, 1.681 sidik jari fixture awal cocok, dan sidik jari data kedua paket yang dilindungi cocok.
+
 ## Sumber dan pembatas bukti
 
 - `lib/features/cashier/presentation/deep_cashier_search_screen.dart` menjalankan hasil terlebih dahulu, lalu facet terpisah. Pekerjaan SQL facet yang sudah masuk antrean dapat selesai setelah rute ditutup.
@@ -39,4 +56,4 @@ Bukti di `build/m58-closure/dv-profile.log`. Uji idle terpisah pada 10.000 SKU m
 - `lib/data/database/database_coordinator.dart` menserialkan operasi. Seri UI menggulir rute buka/tutup berturut-turut; kontensi facet antariterasi merupakan hipotesis terukur selanjutnya. Uji fence menunjukkan kapasitas antrean merupakan kontributor. Pemilik operasi tertentu dan efektivitas pembatalan belum teratribusi.
 - Bandingkan seri ulang dengan queue fence sebelum waktu aksi, lalu rekam latensi menunggu, proses SQL, frame pertama, dan penyelesaian facet. Ulangi sampel cepat dengan Back dan penggantian query sebagai beban terpisah. Pertahankan keamanan kasir, fakta transaksi, hasil exact dan cakupan typo.
 
-**Kriteria sisa** Kepala antrean tidak menghambat secara material scan dan transaksi. Ukur p95 UI Global 10.000 SKU sampai ≤2.000 ms pada ARM32 atau dokumentasikan kegagalan, lalu lengkapi sampel Poco dan uji stres. Perubahan besar pada SQL, koordinator, atau penjadwalan membutuhkan bukti dari trace tersebut dan uji regresi yang sesuai.
+**Kriteria sisa** Kepala antrean tidak menghambat secara material scan dan transaksi. Ukur p95 UI Global 10.000 SKU sampai ≤2.000 ms pada ARM32 atau dokumentasikan kegagalan, lalu telusuri kenaikan p95 Poco pada 50.000 SKU dan lengkapi uji stres ARM32. Perubahan besar pada SQL, koordinator, atau penjadwalan membutuhkan bukti dari trace tersebut dan uji regresi yang sesuai.

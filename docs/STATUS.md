@@ -2,7 +2,7 @@
 
 ## Penutupan kandidat M5.8 · 10 Desember 2026
 
-Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. Backup dan restore Google Drive nyata lulus pada profil uji Poco dengan akun khusus. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap serta regresi akhir kandidat lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+Kandidat `1cab943` menambah alasan ketersediaan SKU, edit massal, pemeriksaan field wajib pada layanan dan pemulihan state Scoped. Pemeriksaan terarah lulus pada Windows, Realme dan Chrome. Server Web standar +29 kembali merespons. Backup dan restore Google Drive nyata lulus pada profil uji Poco dengan akun khusus. Global Search Poco lulus ambang sampai 25.000 SKU; pada 50.000 SKU p95 UI 3.007 ms terhadap batas 2.500 ms. M5.8 masih terbuka sampai bukti profil kinerja dan lintas perangkat lengkap serta regresi akhir kandidat lulus. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
 
 ## Penerimaan M5.8 · 10 Desember 2026
 
