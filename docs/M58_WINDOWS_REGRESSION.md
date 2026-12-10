@@ -1,5 +1,17 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Regresi akses Gudang pada kandidat +30
+
+Suite penuh `19707bb` selesai dengan 1.083 PASS, 1 FAIL, 6 SKIP, exit 1 dan `done.success=false`. `M54 warehouse isolated and success resets before hard lock` mencapai timeout 30 detik, disusul galat koordinator tertutup. Runner berakhir normal dan daya dilepas. Bukti `build/m58-prepare-final/corrected-full-with-timeout/`.
+
+Probe tiga worker dengan file checkout settlement dan PIN setup lulus 11 kasus. Fixture kasus yang dilaporkan memerlukan 14,198 detik sebelum badan tes dan selesai pada 21,918 detik. Tahap pola tugas memakai sekitar 7,946 detik. Timeout penuh belum direproduksi dalam probe; biaya provisioning berulang terukur besar. Perbaikan `70cb6d4` membuat satu snapshot FFI dari konfigurasi layanan nyata, lalu memakai salinan per kasus, unlock Pemilik aktual, serta teardown terikat koordinator. Seluruh asersi dan KDF tetap. Jalur Android tetap memakai provisioning per kasus. Kelompok uji relevan lulus 11 kasus dan `done.success=true` sesudah perbaikan. Bukti `employee-{timing,fixed}.jsonl` pada direktori persiapan. Kandidat runtime `19707bb` ekuivalen dengan `70cb6d4`.
+
+## Correksi metadata kandidat +30
+
+Putaran Windows awal `58dd820` menemukan satu kegagalan kontrak: `pubspec.yaml` menyatakan 0.5.8+30, sedangkan `appVersion` pada manifest backup dan layar Tentang masih +29. Putaran itu dihentikan setelah akar masalah terkonfirmasi. Exit 1, tanpa event `done` dan dengan sebagian tes belum berjalan. Permintaan daya dilepas. Bukti `build/m58-prepare-final/initial-full/`.
+
+Sumber diperbaiki pada `19707bb6d8cd8287451b4f016f47af5a22ae5376`. `flutter test --no-pub --machine --concurrency=1 test/m51_backup_metadata_test.dart` lulus, exit 0, `done.success=true`. Log `build/m58-prepare-final/backup-metadata-corrected.jsonl`. Perubahan hanya konstanta versi; perilaku SQL, UI fungsional, skema dan validasi format arsip tetap. Bukti yang tidak membaca versi itu tetap berlaku. Artefak baru dibuat terpisah pada `build/m58-prepare-final/corrected/`.
+
 ## Kandidat audit lanjutan · 11 Desember 2026
 
 Pada sumber `31a121266083de357bb824487cce3716052c08eb`, `flutter test --no-pub --machine --concurrency=3 test/m53_search_test.dart test/m583_deep_search_test.dart test/m583_search_feedback_test.dart test/m55_lan_test.dart test/m582_store_profile_test.dart` selesai normal dengan 40 PASS, 0 FAIL, 1 SKIP, exit 0 dan `done.success=true`. Skip adalah benchmark opt-in. `flutter analyze --no-pub` lulus tanpa temuan. Bukti `build/m58-closure/scheduling/continuation/targeted-hybrid-final.jsonl` dan `analyze-hybrid.log`. Suite penuh kandidat **NOT RUN**. Bukti kampanye penuh di bawah tetap terikat pada SHA masing-masing.

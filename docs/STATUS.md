@@ -1,5 +1,9 @@
 # Status proyek
 
+## Persiapan penutupan +30 · 11 Desember 2026
+
+Sumber `19707bb` menyiapkan 0.5.8+30, skema 60, dengan metadata backup dan Tentang yang selaras. Putaran Global dan facet normal Poco/DV8910 lulus. Stres DV8910 50.000 SKU masih menunjukkan jeda operasi facet berulang. Regresi final kandidat sedang berjalan. Realme C11 belum tersedia. APK +30 disiapkan tanpa pemasangan. [Ledger](M58_FINAL_ACCEPTANCE.md) · [Gate Realme](M58_REALME_FINAL_GATE.md).
+
 ## Audit lanjutan M5.8 · 11 Desember 2026
 
 Sumber `31a1212` lulus 40 uji terarah Windows, analyzer dan pratinjau Chrome. Kueri luas kopi dan kontrol ukuran memenuhi toleransi pada putaran profil 30 sampel di Poco F6 dan DV8910. Scan serta Quick ketika kueri typo aktif masih melampaui batas pada dua perangkat. Uji kandidat terbaru Realme terhambat penolakan verifier setelah fungsi lulus pada putaran lebih awal. APK fixture asli dipertahankan. Chrome juga membuktikan persistensi edit kemasan SKU dan dua penerapan preset. Web standar dan APK mandiri Poco tetap 0.5.8+29. [Matriks rekonsiliasi](M58_CONTINUATION_AUDIT.md) · [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md).

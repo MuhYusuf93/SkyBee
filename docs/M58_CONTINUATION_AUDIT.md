@@ -32,3 +32,21 @@ Seluruh status bersumber dari laporan sesuai SHA masing-masing. Hasil kampanye t
 ## Sumber kandidat yang telah diverifikasi
 
 `15eb1e6` mengurangi evaluasi SQL untuk token ASCII. `31a1212` memberi jalur indeks yang membuktikan halaman lengkap dan memakai proyeksi ranking sempit sebagai fallback. Uji cursor membuktikan kelanjutan halaman dan menjaga barang tanpa stok di belakang barang layak jual. Windows mencatat 40 PASS, 1 SKIP opt-in, dan analyzer bersih. Pratinjau Chrome dari `31a1212` memakai origin uji tersendiri. Tidak ada perubahan skema, string UI, transaksi atau jalur restore. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md) · [Handoff kinerja](M58_C4_HIGH_HANDOFF.md).
+
+## Rekonsiliasi snapshot Wi-Fi Direct
+
+Retry lama lulus fungsi. Audit terpisah menemukan database dan kunci TLS yang berubah berasal dari fixture nonce aktif. Satu marker M5.5 sudah berubah sebelum pengukuran retry. Kegagalan pemeriksaan snapshot runner lama tetap dicatat. Bukti ini mendukung penerimaan fungsi dan menerangkan batas snapshot semula. Soak M5.5 tetap dijeda. [Ledger dan bukti audit](M58_FINAL_ACCEPTANCE.md).
+
+## Penerimaan Web +30
+
+Pratinjau lokal pada sumber `58dd820` lulus di Chrome dan Edge. Empat preset berlaku lewat route produksi dengan 24 indikator profil diperiksa per preset, pembatalan tidak menulis, dan reset mempertahankan asal preset. Kemasan SKU terpilih lulus pratinjau, konfirmasi dan persistensi. Pada 390 px, fixture +29 dibuka pada origin uji yang sama, draf bertahan setelah reload, penjualan tunai menyimpan satu barang, dan receipt dengan nomor transaksi yang sama muncul setelah reload. Setup EN mempertahankan locale dan kolom Kasir setelah reload. Restore terenkripsi memulihkan grup. Bukti `build/m58-prepare-final/web-{preset-matrix-retry,packaging,narrow-edge,checkout-resume,en-setup,restore}.log`. Semua langkah ini memakai profil browser sementara. Cek EN terhadap fixture demo lama berhenti pada locator bahasa; uji setup EN mandiri lulus.
+
+## Katalog kecil
+
+Pada 1.000 dan 5.000 SKU, 30 pengukuran per kueri pada masing-masing perangkat mencakup `kopi`, `koppi`, `kopi 600 ml` dan alias `mi goreng unggulan`. P95 terburuk 490 dan 484 ms pada Poco, 643 dan 739 ms pada DV8910. Pemeriksaan penggantian kueri memeriksa hasil nyata dari kueri lama dan teks perantara. Corpus serta pemrosesan checkout sintetis terisolasi. Putaran awal mengalami timeout sesi Pemilik fixture sebelum transaksi tambahan. Hasil kecil yang sudah tertulis dipertahankan dalam `catalogue-{poco,dv}-initial-partial.json`. Ulang hanya facet pada ukuran besar dan stres dengan sesi fixture diperbarui. APK sebelum putaran awal dan sidik jari terlindung cocok.
+
+## Penerimaan native Poco +30
+
+UI Gudang pada SQLCipher lulus pengeditan pemasok utama, rak, kategori, garansi, dan kemasan. Pratinjau menyertakan satu SKU terpilih, mengabaikan SKU kedua, lalu menyimpan pilihan. Pengosongan garansi juga lulus. Identitas, barcode, stok dan HPP tetap cocok. Pemeriksaan revisi, rollback dan pemasok alternatif memakai bukti layanan yang sudah ada. Bukti `native-ui-poco.log`. Uji Global Kasir EN lulus label stok nol, stok referensi kedaluwarsa, tidak dilacak, serta pengabaian SKU arsip dan penambahan satu unit layak jual. Overlap batch kedaluwarsa/cadangan tetap menggunakan uji domain dan widget ID/EN. Bukti `native-eligibility-poco.log`. Uji ulang memperbaiki nama fixture yang ditolak guard dan menunggu hasil SQL sebelum mencari baris. APK asli dan sidik jari cocok setelah setiap putaran.
+
+Web menolak mematikan pelacakan jika 12 SKU terlacak belum direkonsiliasi dan menawarkan jalur mode sebagian. Konfirmasi langsung tidak tersedia. Bukti `web-stock-conflict-final.log`. Penerapan sebagian hingga penyesuaian individual menggunakan bukti transaksi rekonsiliasi pada Windows. Penerimaan rute native lain yang belum diperiksa tetap dicatat menurut cakupan masing-masing.

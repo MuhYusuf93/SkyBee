@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Toleransi dan gate kandidat +30 · 11 Desember 2026
+
+Keputusan 28 memakai toleransi p95 850/1.100 ms khusus barcode→keranjang dan Quick Search saat Global typo berat pada katalog besar. Skenario Global biasa tetap memakai batas sebelumnya. Kandidat +30 disiapkan dengan perilaku `31a1212`, skema 60 dan paket mandiri kompatibel. [Ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan) · [Gate dan langkah lanjut](M58_REALME_FINAL_GATE.md).
+
 ## Rekonsiliasi kandidat M5.8 · 11 Desember 2026
 
 Matriks audit memisahkan bukti historis dan bukti kandidat, termasuk hasil UI C2 baru untuk pembatalan serta dua perubahan preset melalui konfirmasi. Windows penuh pada `b4c358e` tetap menjadi baseline 1.076 PASS, 6 SKIP. Status kinerja kueri luas dan gate akhir mengikuti [matriks audit](M58_CONTINUATION_AUDIT.md) dan [ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md).

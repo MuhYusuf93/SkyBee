@@ -1,6 +1,29 @@
 # Penerimaan akhir M5.8
 
-## Audit lanjutan · 11 Desember 2026
+## Persiapan penutupan +30 · 11 Desember 2026
+
+**M5.8 OPEN.** Kandidat akhir `19707bb` menyelaraskan manifest backup dan layar Tentang dengan nomor build 0.5.8+30 dari `58dd820`. Skema 60 dan perilaku pencarian `31a1212` tetap berlaku. Kompatibilitas restore Web lulus lagi pada artefak terkoreksi. Realme C11 **BLOCKED — DEVICE TEMPORARILY UNAVAILABLE**. Riwayat penolakan APK dipertahankan. [Gate Realme dan prosedur rollout](M58_REALME_FINAL_GATE.md).
+
+Pengguna menerima toleransi praktis p95 **850 ms Poco / 1.100 ms ARM32** hanya untuk barcode→keranjang dan Quick Search yang bertumpang tindih dengan SQL Global typo berat pada katalog besar. Global biasa tetap memakai **800/1.000 ms** untuk kedua operasi. Checkout/penerimaan **1.000/1.200 ms**, Scoped **800/1.000 ms**, respons awal **200 ms**. Matriks Global UI, target idle, integritas, dan larangan starvation tetap berlaku.
+
+Enam kombinasi kueri dan perangkat dari putaran 30 sampel `31a1212` lulus ketika dinilai dengan kebijakan ini. Maksimum `koppi` barcode/Quick adalah 809,573/816,589 ms pada Poco dan 1.040,986/1.044,145 ms pada DV8910. Tidak ada sampel operasi multi-detik dalam ringkasan putaran itu. Hasil fungsi, stok, HPP, FK dan pemulihan fixture lulus. Bukti rekonsiliasi mikrodetik `build/m58-prepare-final/reclassified-{poco,dv}.json`. Angka dan verdict dengan batas sebelumnya disimpan di bawah sebagai histori. Uji facet aktif, input berulang dan stres dinilai terpisah.
+
+### Facet aktif dan stres ARM32
+
+**PASS beban normal.** Mode profil pada +30, masing-masing 30 sampel dengan waktu antre dihitung. Ulang scan dua kali pada draf yang sama, satu saat SQL Global aktif dan satu saat SQL facet aktif. Hasil tepat dua unit SKU dan total Rp24.000. Checkout dan penerimaan memakai API produksi. Jumlah transaksi, stok 10, HPP, `quick_check`, dan FK cocok.
+
+| Profil | Global scan p95 | Facet scan p95 | Facet checkout p95 | Facet penerimaan p95 | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Poco, 50.000 SKU | 330 ms | 532 ms | 583 ms | 547 ms | 333 MiB |
+| DV8910, 10.000 SKU | 353 ms | 803 ms | 924 ms | 850 ms | 250 MiB |
+| DV8910, 25.000 SKU, 5 sampel stres | 734 ms | 1.489 ms | 1.589 ms | 1.520 ms | 252 MiB |
+| DV8910, 50.000 SKU, 5 sampel stres | 1.365 ms | 2.609 ms | 2.723 ms | 2.659 ms | 260 MiB |
+
+**FAIL stres 50.000 SKU.** Semua lima pengulangan pada masing-masing operasi facet menunggu lebih dari dua detik. Tidak ada transaksi hilang atau ganda. UI pertama 1.426/3.479/1.689 ms untuk luas/typo/ukuran masih dalam batas stres 4.000 ms. Umpan balik 167–169 ms. Penggantian menuju kueri spesifik pada kondisi stres mencapai 5.596 ms dan facet selesai sekitar 21,46 detik. Tidak ada hasil usang yang menggantikan hasil yang aktif. Batas khusus typo tidak digunakan pada pengukuran facet ini. Kegagalan latensi stres tetap menjadi gate terpisah.
+
+**PASS isolasi.** Kedua runner profil exit 0. APK fixture awal dan sidik jari 1.730 Poco serta 1.539 DV8910 cocok, termasuk pemeriksaan paket terlindung yang tersedia. Bukti `build/m58-prepare-final/catalogue-{poco,dv}-retry.log` dan ringkasan berdampingan. Definisi harness `catalogue_and_facets_retry.dart.txt`. Build `& build/m58-prepare-final/build-catalogue-retry.ps1`, lalu `python -u build/m58-closure/scheduling/closure-run.py <poco|dv> final-catalogue-retry`. Hasil ukuran 1.000/5.000 dan batas awal fixture dicatat di audit.
+
+## Histori sebelum persiapan +30 · 11 Desember 2026
 
 **PARTIAL.** Kandidat aktif `31a1212` pada `codex/m58-c3` meneruskan optimasi literal ASCII `15eb1e6`. Skema 60 dan versi 0.5.8+29 tetap berlaku. Status bukti, rekonsiliasi sumber dan sisa pekerjaan tercatat pada [audit lanjutan](M58_CONTINUATION_AUDIT.md).
 
@@ -155,7 +178,7 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 3 | C1 · Editor grup | PASS | Chrome memverifikasi kontrol label plus/minus. |
 | 4 | C1/C2 · Form inventaris | PASS | Chrome +27 memeriksa form SKU ringkas Simple. Windows memeriksa matriks kewajiban. |
 | 5 | C1 · Draft kelompok | PASS | Windows memverifikasi matriks sparse. Chrome membentuk empat opsi dan menyimpan satu SKU yang disetujui. |
-| 6 | C1 · Layanan inventaris | NOT RUN sebagian | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Kategori dan kemasan lulus di Chrome. Kemasan, garansi, rak dan pemasok utama lulus uji layanan. Cakupan UI perangkat masih terbuka. |
+| 6 | C1 · Layanan inventaris | PASS terarah native dan Web | Default dapat ditimpa per SKU. Windows dan Chrome memeriksa pratinjau harga. Windows memeriksa konflik revisi dan rollback. Kode generator membawa pemasok, kategori, rak, harga, kemasan dan garansi. Kategori dan kemasan lulus di Chrome. UI Poco lulus pemasok, rak, kategori, garansi dan kemasan, termasuk pratinjau dan pengosongan garansi. Konflik revisi dan rollback lulus pada layanan. |
 | 7 | C1 · Editor SKU lama | PASS | Fixture memeriksa saran tanpa penulisan serta kait/lepas eksplisit dengan ID lama. |
 | 8 | C1 · Daftar Gudang | PASS | Daftar kelompok dan SKU memakai cursor. Filter Gudang diterapkan ke SKU sebelum diringkas per kelompok. Grup diurutkan menurut posisi SKU terbaik untuk sort selain nama. |
 | 9 | C2 · Layanan profil | PASS | Windows memeriksa preset, asal, reset, pratinjau dan penolakan revisi kedaluwarsa. |
@@ -177,7 +200,7 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 25 | C3 · Keranjang resmi | PASS | Chrome menambah dari Deep Search ke draf yang sama lalu mencatat satu penjualan. Realme dan Windows memeriksa scan berulang dan suffix ganda. |
 | 26 | C3 · Agregasi katalog | PASS | Facet berasal dari SKU yang cocok di scope aktif. Fixture menguji massa dan volume terpisah. |
 | 27 | C3 · Alias | PASS | Windows memeriksa alias grup, konflik, barcode tetap persis, dan cursor terinvalidasi. Pembelajaran otomatis diblokir bila ada anggota alternatif aktif. |
-| 28 | C3 · Penjadwalan pencarian | PASS skenario ukuran / FAIL probe luas | Mode profil ukuran memenuhi ambang untuk tiga perangkat. Obsolete read dan facet sebelum Back diuji. Kueri luas memiliki gate terpisah. |
+| 28 | C3 · Penjadwalan pencarian | PASS beban normal / FAIL stres ARM32 | Putaran 30 sampel Global dan facet normal lulus. Stres DV8910 50.000 SKU menunjukkan jeda berulang saat facet aktif. Kandidat Realme belum tersedia. |
 | 29 | C3 · Input router | PASS sintetis dan optik Poco | Kasir memakai fallback aksi eksplisit saat HID/IME ambigu. Windows dan Realme memeriksa dua scan kode identik dan suffix ganda. Kamera dan fallback manual Kasir diuji sintetis pada 320 px ID/EN. Cashcow Poco F6 menambah dua unit dengan barcode berulang dan satu unit dengan QR produk. |
 | 30 | C3 · Kasir/Gudang/LAN | PASS loopback, router dan Wi-Fi Direct | Loopback TLS memeriksa negosiasi deep, kode persis, DTO publik, facet/cursor dan revoke. Router Poco F6–Realme C11 lulus Global/Scoped dan facet. Wi-Fi Direct lulus saat kedua HP terputus dari jaringan infrastruktur, termasuk putus sesi, respons hilang, penjualan lokal, reconnect dan retry tanpa duplikasi. |
 | 31 | C1 · Migrasi SQLite | PASS fixture | SQLite 57→60 mempertahankan ID dan kolom fakta stok, HPP, member, penjualan, pembayaran, retur, supplier, dan draf aktif. DDL rollback/retry V58 teruji pada Realme dan Windows. Windows juga membuktikan rollback setelah V59 saat DDL V60 mulai dan retry sukses. |
@@ -185,6 +208,6 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 33 | C1–C4 · Urutan checkpoint | PASS rollout lokal / sisa penerimaan dicatat | C1–C3 memiliki bukti terarah. Gate data dan rollout lokal lulus. Latensi Global serta keterbatasan DV8910 dicatat di C4. |
 | 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED VM DV8910 | Windows, Chrome, Edge, Poco F6 dan Realme C11 memiliki hasil terarah. DV8910 lulus C1 dan fixture SQLCipher mandiri untuk C2 serta checkout kredit. Transport VM C2 berhenti sebelum kasus. |
 | 35 | C1–C4 · Suite Windows | PASS historis / NOT RUN final | Windows b4c358e · 1.076 PASS, 6 SKIP, exit 0, done.success=true. Kandidat penutupan menunggu gate penerimaan. |
-| 36 | C4 · Rollout | PASS rollout lama | Artefak +29 dari 1d0fcf8. Rollout final mengikuti gate kandidat. |
+| 36 | C4 · Rollout | NOT RUN final | Artefak +30 tersedia, paket dan signer cocok. Owner Poco dan Web standar tetap +29. |
 
 [Laporan C1](M581_VARIANTS.md) · [C2](M582_ADAPTIVE_PROFILE.md) · [C3](M583_DEEP_SEARCH.md) · [C4 dan artefak](M58_INTEGRATED_ACCEPTANCE.md) · [Windows](M58_WINDOWS_REGRESSION.md).
