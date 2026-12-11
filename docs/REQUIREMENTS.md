@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Regresi kandidat +30 · 11 Desember 2026
+
+Regresi Windows pada `1d9792a` lulus dengan 1.084 PASS dan 6 SKIP yang sama dengan baseline. Kinerja facet stres ARM32 dan cakupan penerimaan perangkat tetap dinilai terpisah. [Bukti Windows](M58_WINDOWS_REGRESSION.md) · [Matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan).
+
 ## Toleransi dan gate kandidat +30 · 11 Desember 2026
 
 Keputusan 28 memakai toleransi p95 850/1.100 ms khusus barcode→keranjang dan Quick Search saat Global typo berat pada katalog besar. Skenario Global biasa tetap memakai batas sebelumnya. Kandidat +30 disiapkan dengan perilaku `31a1212`, skema 60 dan paket mandiri kompatibel. [Ledger 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan) · [Gate dan langkah lanjut](M58_REALME_FINAL_GATE.md).

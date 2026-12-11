@@ -2,7 +2,7 @@
 
 ## Persiapan penutupan +30 · 11 Desember 2026
 
-**M5.8 OPEN.** Kandidat akhir `19707bb` menyelaraskan manifest backup dan layar Tentang dengan nomor build 0.5.8+30 dari `58dd820`. Skema 60 dan perilaku pencarian `31a1212` tetap berlaku. Kompatibilitas restore Web lulus lagi pada artefak terkoreksi. Realme C11 **BLOCKED — DEVICE TEMPORARILY UNAVAILABLE**. Riwayat penolakan APK dipertahankan. [Gate Realme dan prosedur rollout](M58_REALME_FINAL_GATE.md).
+**M5.8 OPEN.** Baseline aplikasi +30 `19707bb` menyelaraskan manifest backup dan layar Tentang dengan nomor build 0.5.8+30 dari `58dd820`. Skema 60 dan perilaku pencarian `31a1212` tetap berlaku. Kompatibilitas restore Web lulus lagi pada artefak terkoreksi. Regresi Windows pada `1d9792a` **PASS** (1.084 PASS, 0 FAIL, 6 SKIP, exit 0, `done.success=true`). Realme C11 kembali tersedia; APK fixture ARM32 +30 diterima dengan verifikasi Android normal. Penerimaan Realme belum lulus karena latensi operasi Global typo aktif dan waktu UI kueri alias. Riwayat penolakan APK dipertahankan. [Regresi Windows](M58_WINDOWS_REGRESSION.md). [Gate Realme dan prosedur rollout](M58_REALME_FINAL_GATE.md).
 
 Pengguna menerima toleransi praktis p95 **850 ms Poco / 1.100 ms ARM32** hanya untuk barcode→keranjang dan Quick Search yang bertumpang tindih dengan SQL Global typo berat pada katalog besar. Global biasa tetap memakai **800/1.000 ms** untuk kedua operasi. Checkout/penerimaan **1.000/1.200 ms**, Scoped **800/1.000 ms**, respons awal **200 ms**. Matriks Global UI, target idle, integritas, dan larangan starvation tetap berlaku.
 
@@ -22,6 +22,20 @@ Enam kombinasi kueri dan perangkat dari putaran 30 sampel `31a1212` lulus ketika
 **FAIL stres 50.000 SKU.** Semua lima pengulangan pada masing-masing operasi facet menunggu lebih dari dua detik. Tidak ada transaksi hilang atau ganda. UI pertama 1.426/3.479/1.689 ms untuk luas/typo/ukuran masih dalam batas stres 4.000 ms. Umpan balik 167–169 ms. Penggantian menuju kueri spesifik pada kondisi stres mencapai 5.596 ms dan facet selesai sekitar 21,46 detik. Tidak ada hasil usang yang menggantikan hasil yang aktif. Batas khusus typo tidak digunakan pada pengukuran facet ini. Kegagalan latensi stres tetap menjadi gate terpisah.
 
 **PASS isolasi.** Kedua runner profil exit 0. APK fixture awal dan sidik jari 1.730 Poco serta 1.539 DV8910 cocok, termasuk pemeriksaan paket terlindung yang tersedia. Bukti `build/m58-prepare-final/catalogue-{poco,dv}-retry.log` dan ringkasan berdampingan. Definisi harness `catalogue_and_facets_retry.dart.txt`. Build `& build/m58-prepare-final/build-catalogue-retry.ps1`, lalu `python -u build/m58-closure/scheduling/closure-run.py <poco|dv> final-catalogue-retry`. Hasil ukuran 1.000/5.000 dan batas awal fixture dicatat di audit.
+
+### Realme C11 · kandidat +30
+
+**PASS** instalasi fixture profil ARM32 melalui verifikasi Android normal. Putaran gabungan mengakhiri jendela 1.000 detik sebelum menulis penanda akhir, lalu berhasil mengembalikan APK fixture awal dengan 705 sidik jari cocok. Hasil tersimpan per kueri tetap dapat dinilai terpisah. Bukti `build/m58-prepare-final/native-realme-final.log` dan `native-realme-final.partial.json`.
+
+- **PASS** hasil pertama pada 1.000/5.000 SKU untuk empat kueri, p95 maksimum masing-masing 635/789 ms dari delapan sampel per kueri. Pada 10.000 SKU, 30 sampel memberi p95 478 ms untuk `kopi` dan 1.674 ms untuk `koppi`. Umpan balik skeleton untuk dua kueri 10.000 SKU terukur 169/178 ms. Pada `kopi` 1.000 dan 5.000 SKU, skeleton terlihat pada 1/8 dan 0/8 sampel. Waktu umpan balik pada sampel lain belum terukur.
+- **PASS** integritas stok/HPP, transaksi dan penerimaan, FK, serta pengulangan scan saat Global dan facet aktif. P95 `kopi` facet aktif untuk scan/checkout/penerimaan adalah 895/1.053/973 ms. P95 `kopi` Global aktif untuk scan/checkout/penerimaan/Quick/Scoped adalah 614/870/813/536/567 ms.
+- **FAIL** responsivitas `koppi` Global aktif pada 10.000 SKU. P95 scan/checkout/penerimaan/Quick/Scoped masing-masing 1.625/1.827/1.696/1.605/1.514 ms. Seluruh operasi melampaui batas masing-masing; tidak ada sampel operasi mencapai dua detik. P95 idle masing-masing 112/236/145/69/98 ms.
+- **PASS** tujuh kasus fixture debug pada `1d9792a`, termasuk profil, identitas, no-PIN, restore V57 dan V60, serta kelayakan Global Kasir. **FAIL** satu kasus edit massal. Dropdown atribut mencatat overflow 19 px pada lebar isi 204 px; asersi fakta produk tetap lulus.
+- **PASS** kasus edit massal yang sama pada koreksi `51715af`, 1 PASS, tanpa overflow. Pratinjau, pilihan SKU, konfirmasi, pengosongan dan fakta produk lulus. Windows terarah 23 PASS, analyzer lulus. Bukti `native-realme-final-ui.log`, `native-realme-narrow-bulk.log` dan [laporan Windows](M58_WINDOWS_REGRESSION.md).
+- **PASS** kontrol ukuran `kopi 600 ml` dan fungsi alias pada putaran terpisah 30 sampel dari `51715af`, runner exit 0 dengan penanda fixture PASS. UI ukuran p95 823 ms. P95 ukuran berbeban untuk scan/checkout/penerimaan/Quick/Scoped 803/952/864/814/785 ms. **FAIL** UI alias `mi goreng unggulan`, p95 2.023 ms dari batas 2.000 ms, maksimum 2.172 ms. Umpan balik alias p95 175 ms lulus. APK awal pulih dan 722 sidik jari cocok. Bukti `native-realme-final-tail.log` dan `native-realme-final.metrics.json` pada direktori persiapan.
+- **BLOCKED** rollout tertahan oleh kinerja Realme, stres facet DV8910 dan sisa penerimaan lintas rute. Merge, pemasangan Poco Owner, promosi Web, serta suite penuh sesudah koreksi visual **NOT RUN**.
+
+[Reproduksi Realme](M58_REALME_FINAL_GATE.md) · [Diagnosis ARM32](M58_C4_HIGH_HANDOFF.md).
 
 ## Histori sebelum persiapan +30 · 11 Desember 2026
 
@@ -103,10 +117,10 @@ Katalog 25.000 dan 50.000 SKU pada ARM32 adalah uji stres. Typo pada ukuran bias
 | A3 · Profil | PASS terarah | Field biaya dan jumlah awal kini diperiksa oleh layanan penciptaan produk. Jumlah nol tetap sah. Preset juga menolak promo baru/aktif dan draft opname lanjutan saat fitur terkait nonaktif. Matriks pada laporan desain. |
 | A4 · Deep Search | PASS terarah | Gudang mempertahankan hasil saat facet gagal. Uji menunjukkan pindah Global lalu kembali ke query Scoped dan respons Global lama diabaikan. Kasir menawarkan perluasan batas typo secara eksplisit. |
 | A5 · Fixture | PASS probe sebelumnya | Probe sebelum alokasi host membuktikan kepemilikan cleanup. Probe tersimpan sebagai bukti lokal. |
-| B · Kinerja | PASS ukuran / FAIL probe luas | Uji ukuran 30 sampel memenuhi toleransi. Probe `kopi` melampaui objektif operasi pada Poco dan DV8910; Realme terhambat verifikasi APK. [Eskalasi terukur](M58_C4_HIGH_HANDOFF.md). |
+| B · Kinerja | PASS beban normal / FAIL typo Realme dan stres DV8910 | Analisis kandidat +30 memakai bukti terbaru pada bagian awal laporan. [Diagnosis terukur](M58_C4_HIGH_HANDOFF.md). |
 | C · Penerimaan perangkat | PASS terarah | Realme lulus ketiga guard native. DV8910 sebagai klien router Realme lulus katalog, Global/Scoped, facet dan kode persis. RTT katalog 655 ms dan Deep 1.236 ms pada skenario tunggal. Kedua APK fixture dan sidik jari (685/1.510) cocok setelah pemulihan. Google Drive nyata lulus pada profil uji Poco. Wi-Fi Direct juga lulus saat kedua HP terputus dari jaringan router dan PC tetap daring. |
 | C4 · Origin Web | PASS pemulihan origin | Server standar dinyalakan lewat `dart tools/serve_web.dart 8765`. `/version.json` mengembalikan 0.5.8+29. Build yang sudah ada dan origin dipakai kembali. |
-| D · Regresi dan rollout | NOT RUN | Hasil 1.076 PASS berlaku untuk baseline lama. Kandidat baru membutuhkan regresi setelah gate yang terdampak selesai. Build akhir direncanakan memakai nomor minimal +30. |
+| D · Regresi dan rollout | PASS Windows / BLOCKED rollout | `1d9792a` lulus 1.084 tes, 6 SKIP, exit 0, dan `done.success=true`. Rollout +30 menunggu kinerja dan cakupan penerimaan yang masih terbuka. |
 
 ### Bukti kandidat `1cab943`
 
@@ -200,14 +214,14 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 25 | C3 · Keranjang resmi | PASS | Chrome menambah dari Deep Search ke draf yang sama lalu mencatat satu penjualan. Realme dan Windows memeriksa scan berulang dan suffix ganda. |
 | 26 | C3 · Agregasi katalog | PASS | Facet berasal dari SKU yang cocok di scope aktif. Fixture menguji massa dan volume terpisah. |
 | 27 | C3 · Alias | PASS | Windows memeriksa alias grup, konflik, barcode tetap persis, dan cursor terinvalidasi. Pembelajaran otomatis diblokir bila ada anggota alternatif aktif. |
-| 28 | C3 · Penjadwalan pencarian | PASS beban normal / FAIL stres ARM32 | Putaran 30 sampel Global dan facet normal lulus. Stres DV8910 50.000 SKU menunjukkan jeda berulang saat facet aktif. Kandidat Realme belum tersedia. |
+| 28 | C3 · Penjadwalan pencarian | PASS terarah / FAIL ARM32 | `kopi` pada 10.000 SKU Realme lulus. Operasi saat Global `koppi` aktif gagal. Stres facet DV8910 50.000 SKU masih menahan operasi selama lebih dari dua detik. |
 | 29 | C3 · Input router | PASS sintetis dan optik Poco | Kasir memakai fallback aksi eksplisit saat HID/IME ambigu. Windows dan Realme memeriksa dua scan kode identik dan suffix ganda. Kamera dan fallback manual Kasir diuji sintetis pada 320 px ID/EN. Cashcow Poco F6 menambah dua unit dengan barcode berulang dan satu unit dengan QR produk. |
 | 30 | C3 · Kasir/Gudang/LAN | PASS loopback, router dan Wi-Fi Direct | Loopback TLS memeriksa negosiasi deep, kode persis, DTO publik, facet/cursor dan revoke. Router Poco F6–Realme C11 lulus Global/Scoped dan facet. Wi-Fi Direct lulus saat kedua HP terputus dari jaringan infrastruktur, termasuk putus sesi, respons hilang, penjualan lokal, reconnect dan retry tanpa duplikasi. |
 | 31 | C1 · Migrasi SQLite | PASS fixture | SQLite 57→60 mempertahankan ID dan kolom fakta stok, HPP, member, penjualan, pembayaran, retur, supplier, dan draf aktif. DDL rollback/retry V58 teruji pada Realme dan Windows. Windows juga membuktikan rollback setelah V59 saat DDL V60 mulai dan retry sukses. |
 | 32 | C1–C4 · Backup, Web, LAN | PASS terarah | Pemulihan data Poco +29 dilaporkan berhasil. Perlu gate baru jika artefak berubah. |
 | 33 | C1–C4 · Urutan checkpoint | PASS rollout lokal / sisa penerimaan dicatat | C1–C3 memiliki bukti terarah. Gate data dan rollout lokal lulus. Latensi Global serta keterbatasan DV8910 dicatat di C4. |
-| 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED VM DV8910 | Windows, Chrome, Edge, Poco F6 dan Realme C11 memiliki hasil terarah. DV8910 lulus C1 dan fixture SQLCipher mandiri untuk C2 serta checkout kredit. Transport VM C2 berhenti sebelum kasus. |
-| 35 | C1–C4 · Suite Windows | PASS historis / NOT RUN final | Windows b4c358e · 1.076 PASS, 6 SKIP, exit 0, done.success=true. Kandidat penutupan menunggu gate penerimaan. |
-| 36 | C4 · Rollout | NOT RUN final | Artefak +30 tersedia, paket dan signer cocok. Owner Poco dan Web standar tetap +29. |
+| 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED VM DV8910 | Realme lulus profil, restore, Global Kasir dan uji ulang edit massal. Windows, Chrome, Edge dan Poco memiliki bukti terarah. DV8910 lulus fixture SQLCipher mandiri; transport VM C2 berhenti sebelum kasus. |
+| 35 | C1–C4 · Suite Windows | PASS baseline / NOT RUN sesudah koreksi UI | Windows `1d9792a` lulus 1.084 tes, 6 SKIP, exit 0, `done.success=true`, tanpa timeout atau kasus belum selesai. Sumber `51715af` lulus uji terarah dan analyzer. |
+| 36 | C4 · Rollout | BLOCKED / NOT RUN | Artefak +30 untuk sumber sebelum koreksi visual tersedia. Gate kinerja ARM32 masih terbuka. Owner Poco dan Web standar tetap +29. |
 
 [Laporan C1](M581_VARIANTS.md) · [C2](M582_ADAPTIVE_PROFILE.md) · [C3](M583_DEEP_SEARCH.md) · [C4 dan artefak](M58_INTEGRATED_ACCEPTANCE.md) · [Windows](M58_WINDOWS_REGRESSION.md).

@@ -4,7 +4,7 @@
 
 Kasir menampilkan stok layak jual, kedaluwarsa, dan reservasi sebagai fakta yang dapat muncul bersamaan. Baris barang tidak terlacak memakai status tersendiri. Deep Search dapat kembali ke query dan filter kelompok terakhir setelah membuka katalog Global. Di Kasir, pengguna dapat meminta pemeriksaan salah ketik yang lebih luas.
 
-Di Gudang, buka kelompok dan pilih **Ubah atribut barang terpilih**. Pilih SKU secara eksplisit dan tentukan atribut yang ingin diubah. Harga dapat disertakan. Opsi kosongkan berbeda dari membiarkan atribut tetap. Tinjau nilai sebelum dan sesudah, lalu simpan. Pemasok yang diubah adalah pemasok utama. Perubahan revisi setelah pratinjau meminta peninjauan ulang. [Status kandidat](M58_FINAL_ACCEPTANCE.md).
+Di Gudang, buka kelompok dan pilih **Ubah atribut barang terpilih**. Pilih SKU secara eksplisit dan tentukan atribut yang ingin diubah. Harga dapat disertakan. Opsi kosongkan berbeda dari membiarkan atribut tetap. Tinjau nilai sebelum dan sesudah, lalu simpan. Pemasok yang diubah adalah pemasok utama. Pada layar sempit, pemilih atribut menyesuaikan lebar dialog dan opsi dapat dibaca dari menu yang terbuka. Perubahan revisi setelah pratinjau meminta peninjauan ulang. [Status kandidat](M58_FINAL_ACCEPTANCE.md).
 
 ## Pencarian Katalog M5.8
 

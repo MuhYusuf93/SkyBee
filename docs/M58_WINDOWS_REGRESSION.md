@@ -1,5 +1,19 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Verifikasi penuh kandidat +30 · 11 Desember 2026
+
+`flutter test --no-pub --machine --concurrency=3` pada `1d9792aaf07324bffd94ff119693e98056f71577` menyelesaikan 172 file dengan **1.084 PASS, 0 FAIL, 6 SKIP**, exit 0 dan `done.success=true`. Tidak ada timeout, kasus belum selesai, atau teardown tertahan. Putaran berlangsung 05.58–06.29 WIB. Permintaan pencegahan tidur sementara dilepas. `flutter analyze --no-pub` lulus tanpa temuan. Sumber runtime sama dengan `19707bb` dan mencakup koreksi fixture `70cb6d4` pada suite Windows.
+
+Keenam skip sama dengan baseline. Dua benchmark M4 memerlukan `KASIR_PERFORMANCE_FIXTURE=true`, dan benchmark katalog M5.8 memerlukan `KASIR_M58_BENCH`. Tiga kasus pengaturan mata uang dan tindakan berisiko M5.7, panduan Pemilik M5.7, serta pengembalian pelacakan produk M5.6 tetap memakai guard Android. Ketiganya punya bukti uji terpisah pada Realme dari putaran sebelumnya.
+
+Direktori bukti `build/m58-prepare-final/` memuat `full.summary.json`, `full.jsonl`, `full.stderr.log`, `full.started.json`, `full.finish.json`, `power.json` dan `analyze-final.log`.
+
+## Verifikasi terarah koreksi dropdown atribut
+
+Sesudah regresi penuh `1d9792a`, Realme menemukan overflow horizontal di dropdown atribut edit massal. Koreksi UI `51715afed45273ed193cb03f36a0d3fe0bcfa7a9` diuji di Windows dengan `flutter test --no-pub --machine --concurrency=3 test/management_inventory_test.dart test/m58_availability_labels_test.dart`. Hasil 23 PASS, 0 FAIL, 0 SKIP, exit 0 dan `done.success=true`. `flutter analyze --no-pub` lulus tanpa temuan; `dart format` tidak memerlukan perubahan. Bukti `build/m58-prepare-final/narrow-bulk-targeted.jsonl`, `narrow-bulk-targeted.exit.txt` dan `narrow-bulk-analyze.log`.
+
+Suite penuh sesudah perubahan UI **NOT RUN**. Ulangi suite penuh pada sumber akhir setelah gate performa menjadi layak, untuk menghindari dua kampanye ketika perbaikan ARM32 masih terbuka.
+
 ## Regresi akses Gudang pada kandidat +30
 
 Suite penuh `19707bb` selesai dengan 1.083 PASS, 1 FAIL, 6 SKIP, exit 1 dan `done.success=false`. `M54 warehouse isolated and success resets before hard lock` mencapai timeout 30 detik, disusul galat koordinator tertutup. Runner berakhir normal dan daya dilepas. Bukti `build/m58-prepare-final/corrected-full-with-timeout/`.

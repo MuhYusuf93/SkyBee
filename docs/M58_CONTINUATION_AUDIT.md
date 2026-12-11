@@ -33,6 +33,10 @@ Seluruh status bersumber dari laporan sesuai SHA masing-masing. Hasil kampanye t
 
 `15eb1e6` mengurangi evaluasi SQL untuk token ASCII. `31a1212` memberi jalur indeks yang membuktikan halaman lengkap dan memakai proyeksi ranking sempit sebagai fallback. Uji cursor membuktikan kelanjutan halaman dan menjaga barang tanpa stok di belakang barang layak jual. Windows mencatat 40 PASS, 1 SKIP opt-in, dan analyzer bersih. Pratinjau Chrome dari `31a1212` memakai origin uji tersendiri. Tidak ada perubahan skema, string UI, transaksi atau jalur restore. [Ledger penerimaan](M58_FINAL_ACCEPTANCE.md) · [Handoff kinerja](M58_C4_HIGH_HANDOFF.md).
 
+## Verifikasi pada kandidat +30
+
+Regresi Windows akhir lulus pada `1d9792a`, dengan 1.084 PASS, 0 FAIL dan 6 SKIP. Realme menerima kembali APK integrasi dengan pengaman Android normal. Fungsi dan integritas pada 10.000 SKU lulus. Kontrol ukuran lulus sasaran. Operasi saat Global typo aktif dan hasil awal alias melampaui ambang. Koreksi `51715af` menuntaskan overflow edit massal pada uji ulang di perangkat. Pada stres DV8910, diagnosis memisahkan biaya penentuan keanggotaan dari pengelompokan; SQL penentuan keanggotaan sendiri melebihi dua detik. [Bukti dan status gate](M58_FINAL_ACCEPTANCE.md) · [Pengukuran bertahap](M58_C4_HIGH_HANDOFF.md).
+
 ## Rekonsiliasi snapshot Wi-Fi Direct
 
 Retry lama lulus fungsi. Audit terpisah menemukan database dan kunci TLS yang berubah berasal dari fixture nonce aktif. Satu marker M5.5 sudah berubah sebelum pengukuran retry. Kegagalan pemeriksaan snapshot runner lama tetap dicatat. Bukti ini mendukung penerimaan fungsi dan menerangkan batas snapshot semula. Soak M5.5 tetap dijeda. [Ledger dan bukti audit](M58_FINAL_ACCEPTANCE.md).
