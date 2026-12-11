@@ -8,12 +8,13 @@
 | Checkout member dan QRIS | Suite widget menguji pemilihan eksplisit, form member, QRIS tersembunyi pada metode baru, draf lama, Transfer/Gabungan, serta Kasbon semua → Tunai. |
 | Keutuhan transaksi | Uji SQL memeriksa penolakan member wajib di commit, identitas yang disiapkan, transaksi berikutnya, rollback dan retry. Uji M5.8 meliputi checkout dengan pencarian dan facet yang mengantre. |
 | Riwayat kasbon | Uji SQL memeriksa agregat setelah pelunasan, koreksi, pembatalan dan retur, termasuk cursor dan urutan dua retur pada waktu sama. |
-| Migrasi dan pemulihan | Snapshot V61 lolos validasi sebelum dan sesudah V62. Arsip terenkripsi untuk kandidat rollout diperiksa pada gate Sesi 2. |
+| Migrasi dan pemulihan | Fixture SQLCipher lulus migrasi V61→V62 dan pemulihan arsip V57, V61 dan V62. Arsip Owner lolos pratinjau autentikasi, dan audit upgrade mencocokkan fakta pada 132 tabel asal. |
 | Sesi 2A · Kompatibilitas profil | Matriks M5.8 dan bit UI lama dipertahankan. Perubahan pintasan menjaga status, asal, biaya, stok, field wajib, dan identitas toko migrasi. |
 | Sesi 2A · Visibilitas audit | Pengaturan, pratinjau, menu kasir dan checkout memakai kewajiban audit yang sama. Uji mencakup jadwal audit, sesi aktif, pergantian hari, penurunan preset, penutupan, dan pratinjau yang kedaluwarsa. |
 | Sesi 2B · Umpan balik, istilah, Urungkan | Preferensi lokal independen, suara hanya untuk kegagalan tambah dan commit penjualan, istilah kasir dan pemilik diperiksa terpisah, aksi Urungkan usang dinonaktifkan. |
 | Sesi 2B · PIN cepat | Enter memakai stabilisasi yang sama dengan pengiriman otomatis. Uji memasukkan komposisi, koreksi, angka nol awal, digit berulang, dan kode batang panjang. |
 | Sesi 2B · Ekspor manual | Nama memakai waktu snapshot dan zona toko, dapat diedit pada ekspor portabel Android, dan tidak memengaruhi pemulihan arsip lama. |
+| Sesi 2B · Penerimaan akhir | Windows lulus 1.105 kasus dengan enam skip beralasan. Rollout +31 diverifikasi pada Poco F6 Owner dan Web lokal standar. |
 
 [Checkpoint dan cakupan perangkat](M571_HANDOFF.md).
 

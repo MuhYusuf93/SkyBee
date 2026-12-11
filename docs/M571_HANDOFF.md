@@ -155,19 +155,51 @@ pada `1dc603d` berakhir 1.094 PASS, 9 FAIL, 6 SKIP. Penyebab
 termasuk locator teks lama, menu kasir yang menunggu pembacaan preferensi
 sebelum muncul, dan fixture checkout yang belum memakai draf member
 tervalidasi. Uji terarah yang terkena telah diperbarui atau diperbaiki.
-Regresi Windows kandidat akhir dicatat terpisah di `windows-acceptance/`.
+Regresi Windows kandidat akhir lulus **1.105 PASS, 0 FAIL, 6 SKIP**
+pada `9e398faa2f712dcbe0d5138d23969b2206842140`. Runner keluar 0
+dengan satu `done.success=true`, seluruh kasus mempunyai hasil terminal,
+tanpa timeout atau teardown tertahan, dan pencegah tidur dilepas.
+Enam skip sama dengan M5.8, yaitu dua benchmark M4 dan satu benchmark
+katalog yang opt-in, serta tiga pengujian widget ber-guard Android.
+Bukti lengkap ada di `windows-acceptance/full.summary.json`.
 
 Probe Poco lulus pemulihan SQLCipher untuk arsip V57, V61, dan V62.
 Uji ulang berkas ekspor bernama baru juga lulus fungsi. Pada uji ulang
 itu APK fixture awal kembali, tetapi perbandingan paket yang dilindungi
-mendeteksi sidik jari berubah saat data Owner sedang diakses. Verifikasi
-isolasi putaran itu tidak dinyatakan lulus. Arsip operasional baru sedang
-divalidasi oleh pengguna lewat pratinjau tanpa mengganti basis data Owner.
+mendeteksi perubahan sidik jari ketika akses Owner berlangsung.
+Verifikasi isolasi putaran itu tidak dinyatakan lulus. Realme C11
+ARM32 lulus migrasi langsung V61→V62 dan pemulihan arsip V57/V61/V62
+pada sumber kandidat akhir. Runner awal mencapai batas 150 detik,
+lalu percobaan dengan batas 420 detik selesai dan mengembalikan APK
+fixture awal serta mencocokkan 21 sidik jari. Hanya artefak dengan
+nonce percobaan yang dibersihkan sebelum uji ulang. Pengguna mengonfirmasi
+pratinjau arsip Owner menampilkan status autentikasi dan validasi data.
+Ukuran arsip 3.377.624 byte dan SHA-256
+`d90e8a84f6a43930c2a7e3d69d462bab8f7d9006c58b1d7810000c0445f3d1c5`
+diverifikasi di Downloads. Konfirmasi ini tidak mengganti database Owner.
 
 Chrome terisolasi membuka fixture +30 dengan kandidat +31, menambah
 produk, menyimpan kedua sakelar secara independen, memuat ulang, dan
-mengunduh arsip terenkripsi dengan pola nama baru. APK +31 melewati
+mengunduh arsip terenkripsi dengan pola nama baru. Pemulihan Web pada
+origin uji lulus serta mempertahankan preferensi lokal. APK +31 melewati
 verifikasi paket, sertifikat, tiga ABI, dan alignment 16 KiB. SHA-256 APK
 `9e9e70aec430172cea0d073d5f4596ea22ad137de72edff500cf26997792c8c4`.
-Pemasangan Owner, promosi Web standar, integrasi main, dan penutupan
-menunggu seluruh syarat penerimaan. Impor/ekspor katalog tetap M5.9.
+
+### Rollout dan penutupan
+
+- **Poco F6 Owner PASS.** APK 0.5.8+31 dipasang in-place dengan UID,
+  sertifikat, paket, dan pengguna Android yang sama. Pembacaan APK
+  terpasang cocok dengan hash kandidat. Upgrade V61→V62 mempertahankan
+  fakta pada 132 tabel lama, lolos pemeriksaan FK dan `quick_check=ok`.
+  Startup dingin menampilkan Kasir dan aksi Bayar. Hash arsip pemulihan
+  eksternal tetap cocok. Bukti `owner-rollout.json` dan `owner-ui.json`.
+- **Web standar PASS.** Origin `http://127.0.0.1:8765/` menyajikan
+  0.5.8+31 dengan SHA-256 JavaScript
+  `60afe3a393d7f3ece07207ea6d01705f7530b8e7159807db317c9d6f91e073b2`.
+  Startup lulus di profil browser disposable. Penyimpanan browser
+  tidak dibersihkan. Semua 47 berkas +30 disimpan pada `build/web-m571-v61-prior/`.
+  Bukti `web-promotion.log` dan `web-standard-smoke.log`.
+
+**M5.7.1 CLOSED.** Pengukuran fisik volume suara dan intensitas getaran
+tetap di luar bukti otomatis. M5.8 tetap CLOSED, soak M5.5 dijeda, dan
+impor/ekspor katalog tetap M5.9.

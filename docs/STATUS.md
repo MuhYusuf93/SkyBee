@@ -2,13 +2,12 @@
 
 ## M5.7.1 Sesi 2B · 12 Desember 2026
 
-Kandidat 0.5.8+31 skema 62 mencakup istilah kasbon, umpan balik kasir,
-suara dan getaran lokal, koreksi input PIN cepat, dan nama ekspor
-cadangan berbasis waktu snapshot. Pengujian terarah, verifikasi APK
-dan browser terisolasi selesai. Regresi Windows akhir dan syarat
-pemulihan operasional masih dalam pemeriksaan. M5.7.1 tetap OPEN.
-Rilis operasional tetap 0.5.8+30 skema 61, M5.8 CLOSED dan soak M5.5
-tetap dijeda. [Checkpoint dan bukti](M571_HANDOFF.md#sesi-2b--penyempurnaan-uji-toko).
+**M5.7.1 CLOSED.** Rilis 0.5.8+31 skema 62 aktif di Poco F6 Owner dan
+Web lokal standar. Windows lulus 1.105 kasus dengan enam skip beralasan
+dan tanpa kegagalan. Pemulihan arsip V57/V61/V62 lulus pada fixture,
+arsip Owner terautentikasi, dan migrasi in-place mempertahankan fakta
+132 tabel asal. M5.8 tetap CLOSED dan soak M5.5 tetap dijeda.
+[Penerimaan dan bukti](M571_HANDOFF.md#sesi-2b--penyempurnaan-uji-toko).
 
 ## M5.7.1 Sesi 2A · 12 Desember 2026
 
