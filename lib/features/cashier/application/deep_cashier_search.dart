@@ -53,17 +53,26 @@ extension DeepCashierSearch on ProductSearchService {
       request,
       groupAliases: database.schemaVersion >= 60,
     );
+    final canUseIndexedPage = query.indexedStrongMatches() != null;
+    // Two-word Global replacement can occupy one lease for several seconds
+    // on the largest ARM32 catalogues. Keep the ordinary two-word path on
+    // smaller catalogues, including the accepted 10,000-SKU workload.
     if (after == null &&
         query.supportsStagedPage &&
-        await _stageCatalogue(8192, requireCurrent, useStages)) {
-      final fast = await _readDeepPage(
-        request,
-        pageSize: pageSize,
-        requireCurrent: requireCurrent,
-        indexedOnly: true,
-      );
-      if (fast != null) return fast;
-
+        await _stageCatalogue(
+          canUseIndexedPage ? 8192 : 40000,
+          requireCurrent,
+          useStages,
+        )) {
+      if (canUseIndexedPage) {
+        final fast = await _readDeepPage(
+          request,
+          pageSize: pageSize,
+          requireCurrent: requireCurrent,
+          indexedOnly: true,
+        );
+        if (fast != null) return fast;
+      }
       final stages = DeepCatalogStages(
         database,
         query,

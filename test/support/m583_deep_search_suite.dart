@@ -196,6 +196,23 @@ void m583DeepSearchSuite(
         );
         expect(staged.items.first.id, strongId);
         expect(staged.nextCursor, plain.nextCursor);
+        final replacement = DeepSearchRequest(query: 'kopi satu');
+        final expectedReplacement = await app.search.deepPage(
+          replacement,
+          useStages: false,
+        );
+        var replacementStages = 0;
+        final batchedReplacement = await app.search.deepPage(
+          replacement,
+          useStages: true,
+          onSearchSql: () => replacementStages++,
+        );
+        expect(replacementStages, greaterThan(0));
+        expect(
+          batchedReplacement.items.map((sku) => sku.id),
+          expectedReplacement.items.map((sku) => sku.id),
+        );
+        expect(batchedReplacement.nextCursor, expectedReplacement.nextCursor);
       } finally {
         await db.close();
         await factory.deleteDatabase(file);
@@ -341,6 +358,85 @@ void m583DeepSearchSuite(
     } finally {
       await old.close();
       await current.close();
+      await factory.deleteDatabase(file);
+    }
+  });
+
+  test('M583 failed V61 upgrade rolls back and can be retried', () async {
+    final file = await path();
+    final original = DatabaseCoordinator(
+      factory: factory,
+      databasePath: file,
+      schemaVersion: 60,
+    );
+    final upgraded = DatabaseCoordinator(factory: factory, databasePath: file);
+    final product = productRow(73, 'Kopi Sintetis');
+    try {
+      await original.transaction((sql) => sql.insert('products', product));
+      await original.close();
+
+      var injected = false;
+      await expectLater(
+        factory.openDatabase(
+          file,
+          options: OpenDatabaseOptions(
+            version: 61,
+            singleInstance: false,
+            onUpgrade: (sql, previous, next) async {
+              await Schema.migrate(sql, previous, next);
+              injected = true;
+              throw StateError('Synthetic V61 interruption');
+            },
+          ),
+        ),
+        throwsA(anything),
+      );
+      expect(injected, isTrue);
+      final rolledBack = await factory.openDatabase(
+        file,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        expect(await rolledBack.getVersion(), 60);
+        expect(await rolledBack.query('products', columns: ['id', 'name']), [
+          {'id': product['id'], 'name': product['name']},
+        ]);
+        expect(
+          await rolledBack.rawQuery(
+            "SELECT name FROM sqlite_master WHERE name LIKE 'deep_membership_%'",
+          ),
+          isEmpty,
+        );
+      } finally {
+        await rolledBack.close();
+      }
+
+      await upgraded.read((sql) async {
+        expect(await sql.getVersion(), 61);
+        expect((await DeepCatalogStages.context(sql)).membership, 0);
+        expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        expect(
+          (await sql.rawQuery('PRAGMA quick_check')).single.values.single,
+          'ok',
+        );
+      });
+      final writer = await factory.openDatabase(
+        file,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await writer.rawUpdate('UPDATE products SET stock_quantity=2');
+        expect((await upgraded.read(DeepCatalogStages.context)).membership, 0);
+        await writer.rawUpdate("UPDATE products SET barcode='00102'");
+        await writer.rawUpdate('UPDATE products SET is_deleted=1');
+        await writer.rawUpdate('UPDATE products SET is_deleted=0');
+        expect((await upgraded.read(DeepCatalogStages.context)).membership, 3);
+      } finally {
+        await writer.close();
+      }
+    } finally {
+      await original.close();
+      await upgraded.close();
       await factory.deleteDatabase(file);
     }
   });

@@ -8,14 +8,21 @@ import 'package:kasir_app/core/money/money_field.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/sale_returns_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/deep_cashier_search_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cash_pad.dart';
 import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
 import 'package:kasir_app/l10n/localization.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
+import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'support/database_contract_suite.dart';
 
 void main() {
@@ -115,6 +122,169 @@ void main() {
       home: child,
     ),
   );
+  layoutTest(
+    'Simple profile keeps the existing sale and cash session reachable',
+    (tester) async {
+      final receipt = (await tester.runAsync(() async {
+        await services.management.configure(
+          'Synthetic downgrade routes',
+          '0001',
+          '0001',
+        );
+        await services.management.unlock('0001');
+        await services.settings.applyStoreProfile(
+          await services.settings.previewStoreProfile(
+            template: StoreProfileTemplate.advanced,
+          ),
+        );
+        final sale = await services.checkout.submit(
+          snapshot.id,
+          snapshot.revision,
+          const CheckoutInput(),
+        );
+        final cash = await services.cashDrawer.context();
+        await services.cashDrawer.open(
+          operationKey: 'downgrade-existing-drawer',
+          expected: cash,
+          opening: CashPieces(cash.currency, {10000: 1}),
+          reason: 'Synthetic opening',
+        );
+        await services.cart.next(snapshot.id);
+        await services.settings.applyStoreProfile(
+          await services.settings.previewStoreProfile(
+            template: StoreProfileTemplate.simple,
+          ),
+        );
+        return sale;
+      }))!;
+
+      await tester.pumpWidget(
+        app(const CashierScreen(), 'en', observer: RouteObserver()),
+      );
+      final more = find.byKey(const ValueKey('cashier-more'));
+      final returns = find.byKey(const ValueKey('cashier-menu-sale-returns'));
+      await waitFor(
+        tester,
+        () => more.evaluate().isNotEmpty,
+        'Open cashier after downgrade',
+      );
+      expect(find.byKey(const ValueKey('cashier-sale-returns')), findsNothing);
+      await tester.tap(more);
+      await waitFor(
+        tester,
+        () => returns.hitTestable().evaluate().isNotEmpty,
+        'Open cashier actions',
+      );
+      await tester.tap(returns.hitTestable());
+      await tester.pump(const Duration(milliseconds: 400));
+      final reference = find.byKey(const ValueKey('sale-return-reference'));
+      final lookup = find.descendant(
+        of: reference,
+        matching: find.byType(TextField),
+      );
+      await waitFor(
+        tester,
+        () => lookup.evaluate().isNotEmpty,
+        'Open historical return lookup',
+      );
+      await tester.enterText(lookup, receipt.number);
+      await tester.tap(find.text('Find sale'));
+      await waitFor(
+        tester,
+        () => find.text('Original user product').evaluate().isNotEmpty,
+        'Read original sale after downgrade',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await waitFor(
+        tester,
+        () => find
+            .descendant(
+              of: find.byType(SaleReturnsScreen),
+              matching: find.byType(LinearProgressIndicator),
+            )
+            .evaluate()
+            .isEmpty,
+        'Finish loading return history',
+      );
+      await tester.pump();
+      await tester.tap(find.byType(BackButton).hitTestable());
+      await tester.pump();
+      final discard = find.text('Go back without saving');
+      if (discard.evaluate().isNotEmpty) await tester.tap(discard);
+      await waitFor(
+        tester,
+        () => more.hitTestable().evaluate().isNotEmpty,
+        'Return to the cashier',
+      );
+      await tester.tap(more.hitTestable());
+      final drawer = find.byKey(const ValueKey('cashier-drawer'));
+      await waitFor(
+        tester,
+        () => drawer.hitTestable().evaluate().isNotEmpty,
+        'Open cashier cash action',
+      );
+      await tester.tap(drawer.hitTestable());
+      await tester.pump(const Duration(milliseconds: 400));
+      final close = find.byKey(const ValueKey('drawer-close'));
+      await waitFor(
+        tester,
+        () => close.evaluate().isNotEmpty,
+        'Open the existing cash session',
+      );
+      expect(tester.widget<OutlinedButton>(close).onPressed, isNotNull);
+
+      await tester.runAsync(() async {
+        final cash = await services.cashDrawer.context();
+        await services.management.reauthenticate('0001', 'security');
+        await expectLater(
+          services.cashDrawer.configure(
+            CashDrawerMode.audit,
+            cash.storePolicy.revision,
+          ),
+          throwsA(
+            isA<AppError>().having(
+              (error) => error.message,
+              'message',
+              'storeProfileFeatureDisabled',
+            ),
+          ),
+        );
+        final oldSession = cash.session!;
+        await services.cashDrawer.close(
+          session: oldSession.id,
+          revision: oldSession.balance.revision,
+          operationKey: 'downgrade-close-existing-drawer',
+          observed: oldSession.balance.pieces,
+          reason: 'Synthetic closing',
+        );
+        expect((await services.cashDrawer.context()).session!.closed, isTrue);
+        final original = await services.saleReturns.lookup(receipt.number);
+        expect(original.id, receipt.id);
+        final quote = await services.saleReturns.preview(receipt.id, [
+          SaleReturnSelection(
+            original.items.single.id,
+            1,
+            SaleReturnCondition.good,
+          ),
+        ]);
+        final returned = await services.saleReturns.post(
+          quote,
+          operationKey: 'downgrade-return-original-sale',
+          reason: 'Synthetic return',
+        );
+        expect(returned.saleId, receipt.id);
+        expect(returned.net.amountMinor, receipt.total.amountMinor);
+        expect(returned.net.currencyCode, receipt.total.currencyCode);
+        expect(
+          (await services.saleReturns.lookup(
+            receipt.number,
+          )).items.single.returned,
+          1,
+        );
+      });
+    },
+  );
+
   for (final language in ['id', 'en']) {
     layoutTest(
       'checkout $language 320x568 text2x keyboard conditional fields and live money',

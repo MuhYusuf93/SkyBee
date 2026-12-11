@@ -15,6 +15,7 @@ typedef DeepRangeKey = ({String name, String id});
 typedef DeepRange = ({DeepRangeKey? start, DeepRangeKey? end});
 
 final _indexedWord = RegExp(r'^[a-zA-Z]{3,18}$');
+final _stagedWords = RegExp(r'^[a-zA-Z]{3,18}(?: +[a-zA-Z]{3,18})?$');
 
 /// Shared set of searchable SKU rows for paged results and separate facets.
 final class DeepCatalogQuery {
@@ -28,14 +29,17 @@ final class DeepCatalogQuery {
   final bool archived, groupAliases;
   final SqlQuery? allowedProducts;
 
+  bool get _unfilteredActiveCatalogue =>
+      !archived &&
+      request.groupId == null &&
+      !request.selection.active &&
+      request.facets.isEmpty &&
+      allowedProducts == null;
+
   /// A subset with all tiers zero through three for a plain Global word.
   /// Callers must prove the subset fills an entire page before using it.
   SqlQuery? indexedStrongMatches() {
-    if (archived ||
-        request.groupId != null ||
-        request.selection.active ||
-        request.facets.isNotEmpty ||
-        allowedProducts != null ||
+    if (!_unfilteredActiveCatalogue ||
         !_indexedWord.hasMatch(request.query.trim())) {
       return null;
     }
@@ -52,7 +56,8 @@ final class DeepCatalogQuery {
   }
 
   bool get supportsStagedPage =>
-      indexedStrongMatches() != null &&
+      _unfilteredActiveCatalogue &&
+      _stagedWords.hasMatch(request.query.trim()) &&
       AdaptiveProductQuery(
             request.query,
           ).typoCandidates('deep_eligible', request.typoBudget) !=

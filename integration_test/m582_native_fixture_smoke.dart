@@ -1,4 +1,3 @@
-import 'package:kasir_app/data/database/schema.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +6,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
@@ -117,7 +117,7 @@ Future<void> main() async {
     stage = 'database';
     await db.read((sql) async {
       _require((await sql.rawQuery('PRAGMA cipher_version')).isNotEmpty);
-      _require(await sql.getVersion() == 60);
+      _require(await sql.getVersion() == Schema.version);
       _require((await sql.query('management_credentials')).isEmpty);
       final sale = (await sql.query('sale_transactions')).single;
       _require(sale['customer_id'] == member.id.value);
