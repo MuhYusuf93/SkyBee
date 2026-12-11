@@ -10,6 +10,8 @@ Di Gudang, buka kelompok dan pilih **Ubah atribut barang terpilih**. Pilih SKU s
 
 Pada kandidat penerimaan, Kasir dan pemilih produk Gudang menampilkan penanda baris statis bila hasil awal belum siap setelah 460 ms. Setelah hasil tampil, status Filter menunjukkan bahwa opsi masih dihitung. Gangguan pengambilan filter tetap membiarkan hasil yang sudah tersedia tampil. Di Kasir, SKU terlacak tanpa stok layak jual menampilkan alasan stok tidak mencukupi. Kueri yang memakai kandidat salah ketik terbatas menampilkan petunjuk untuk mempersempit kata pencarian. [Status penerimaan](M58_FINAL_ACCEPTANCE.md).
 
+Kandidat ARM32 memecah pemuatan facet katalog besar menjadi pembacaan singkat agar transaksi dapat masuk di antaranya. Halaman Kasir mengambil ulang kelayakan jual sebelum tampil. Selama penyegaran stok pada kueri yang sama, layar mempertahankan hasil lama sampai hasil pengganti siap. Perubahan kueri tetap mengganti hasil dan menghentikan perhitungan lama. Jika katalog berubah sebelum penghitungan selesai, pemilih dapat dimuat lagi.
+
 Poco F6 memakai **SkyBee 0.5.8+29, skema 60** setelah pembaruan in-place.
 Alur katalog, profil toko, dan pencarian di bawah berlaku pada edisi ini.
 Web lokal juga memakai +29. Pembuktian migrasi dan batas perangkat

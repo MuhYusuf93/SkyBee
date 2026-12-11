@@ -1,5 +1,9 @@
 # Status proyek
 
+## Checkpoint integrasi keyset ARM32 · 11 Desember 2026
+
+Kandidat lokal 0.5.8+30 menambah skema 61 dan membagi pencarian panjang di ARM32 dengan validasi revisi per tahap. Regresi Windows terarah lulus 53 kasus, satu SKIP benchmark opt-in. Revisi FIFO meluluskan lima operasi Realme saat SQL aktif, termasuk scan berulang. P95 UI masih 2.267 ms terhadap batas 2.000 ms. Koreksi FIFO menurunkan scan otomatis DV8910 25.000 menjadi 642 ms. Gate DV8910 50.000 masih terbuka setelah timeout fixture. Migrasi dan pencarian terarah lulus pada browser terisolasi. M5.8 OPEN, deployment Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti dan reproduksi](M58_C4_HIGH_HANDOFF.md).
+
 ## Fokus kontensi ARM32 · 11 Desember 2026
 
 Realme menerima APK probe profil melalui instalasi in-place dan APK awal kembali. Gate operasi typo produksi tetap gagal. Pada DV8910 50.000 SKU, pilot seek plus proyeksi membatasi SQL facet terlama ke 572 ms dan menghasilkan p95 scan/checkout/penerimaan 662/767/685 ms saat SQL aktif. Integrasi snapshot dan UI produksi masih terbuka. Windows terarah 38 PASS, satu SKIP opt-in dan analyzer bersih. M5.8 tetap terbuka dan perubahan produksi belum diadopsi. [Handoff](M58_C4_HIGH_HANDOFF.md).

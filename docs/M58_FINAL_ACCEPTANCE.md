@@ -1,5 +1,13 @@
 # Penerimaan akhir M5.8
 
+## Checkpoint integrasi produksi keyset · 11 Desember 2026
+
+**M5.8 OPEN.** Kesetaraan facet, validasi mutasi dan migrasi skema 60 ke 61 lulus pada Windows terarah, dengan 53 PASS, 0 FAIL, 1 SKIP opt-in, exit 0 dan done.success=true. Poco F6 10.000 SKU lulus kontrol terarah biasa, typo, ukuran dan facet. APK fixture awal serta data terlindungi cocok.
+
+**PASS Realme untuk lima operasi bisnis** pada 10.000 SKU, termasuk scan berulang, dengan 30 sampel per kondisi. **FAIL UI Realme** dengan p95 2.267 ms terhadap batas 2.000 ms. **PASS kontrol DV8910 10.000.** Pengukuran terbatas 25.000 mencatat p95 scan otomatis 642 ms sesudah koreksi. **FAIL runner DV8910 50.000** pada batas tunggu fixture. Pengukuran bisnis tier tersebut **NOT RUN**. APK awal dan sidik jari terlindungi kembali pada semua perangkat. Browser terisolasi lulus migrasi dan fungsi pencarian terarah. Kandidat runtime 2836c2a. Bukti dan tabel p95 ada pada [handoff](M58_C4_HIGH_HANDOFF.md).
+
+**NOT RUN** regresi Windows penuh, penerimaan toko fisik dan rollout berdasarkan ruang lingkup sesi ini.
+
 ## Kontensi ARM32 · 11 Desember 2026
 
 **M5.8 OPEN.** Kueri alias `mi goreng unggulan` di Realme 10.000 SKU lulus toleransi khusus 2.050 ms dengan p95 2.023 ms, maksimum 2.172 ms, umpan balik p95 175 ms dan SKU yang tepat. Ambang awal 2.000 ms tercatat dalam riwayat. Toleransi operasi typo dan seluruh ambang lain tetap berlaku.
