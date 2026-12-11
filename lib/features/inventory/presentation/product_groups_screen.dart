@@ -566,11 +566,16 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                 ),
                 if (widget.attributes) ...[
                   DropdownButtonFormField<GroupSkuField>(
+                    isExpanded: true,
                     initialValue: field,
                     decoration: InputDecoration(
                       labelText: tr(context, 'm581BulkAttributes'),
                     ),
-                    hint: Text(tr(context, 'm581KeepAttributes')),
+                    hint: Text(
+                      tr(context, 'm581KeepAttributes'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     items: [
                       DropdownMenuItem<GroupSkuField>(
                         child: Text(tr(context, 'm581KeepAttributes')),
