@@ -1,3 +1,4 @@
+import 'package:kasir_app/data/database/schema.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -128,7 +129,7 @@ Future<void> main() async {
     await output.writeAsString(
       jsonEncode({
         'result': 'PASS',
-        'schema': 60,
+        'schema': Schema.version,
         'profile': 'simple',
         'checkout': 'credit',
         'legacyMeasure': true,

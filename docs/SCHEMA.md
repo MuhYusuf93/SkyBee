@@ -1,5 +1,13 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 61 · Revisi keanggotaan pencarian mendalam
+
+Migrasi aditif membuat satu baris deep_membership_epoch dan trigger untuk
+perubahan keanggotaan katalog. Kueri adaptif memeriksa revisi tersebut
+sebelum dan sesudah setiap tahap. Mutasi stok yang tidak mengubah
+keanggotaan mempertahankan revisi ini. Katalog, HPP, stok, transaksi dan
+identitas yang ada dipertahankan.
+
 ## Skema 60 · Alias kelompok dan epoch pencarian
 
 Migrasi aditif membuat tabel product_group_aliases dengan identitas alias

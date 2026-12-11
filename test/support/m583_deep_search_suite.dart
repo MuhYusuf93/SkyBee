@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
 import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
@@ -12,6 +13,9 @@ import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:kasir_app/data/repositories/deep_catalog_query.dart';
+import 'package:kasir_app/data/repositories/deep_catalog_stages.dart';
+import 'database_contract_suite.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// The same production queries run against Windows SQLite and native SQLCipher.
@@ -19,6 +23,298 @@ void m583DeepSearchSuite(
   DatabaseFactory factory,
   Future<String> Function() path,
 ) {
+  test(
+    'M583 staged facets preserve exact prefix, rank, cursor and counts during inventory writes',
+    () async {
+      final file = await path();
+      final db = DatabaseCoordinator(factory: factory, databasePath: file);
+      try {
+        final app = AppServices(db);
+        const names = [
+          'Kopi Satu',
+          'Kopi Dua',
+          'Kopi Tiga',
+          'Kopi Empat',
+          'Kopi Lima',
+          'Kopi Enam',
+          'Kopi Tujuh',
+          'Kopi Delapan',
+        ];
+        for (final (index, name) in names.indexed) {
+          final group = fixtureId(index + 50);
+          await db.transaction((sql) async {
+            await sql.insert('product_groups', {
+              'id': group,
+              'name': 'Grüp ${index + 1}',
+            });
+            await sql.insert('products', {
+              ...productRow(index + 1, name),
+              'product_group_id': group,
+              'size_unit': 'g',
+              'size_milli': 10000 * (index + 1),
+            });
+          });
+        }
+        final req = DeepSearchRequest(query: 'koppi');
+        final query = DeepCatalogQuery(req, groupAliases: true);
+        Future<String> guard(DatabaseExecutor sql) async =>
+            '${db.generation}:${await DeepCatalogStages.context(sql)}';
+        DeepCatalogStages stages(DeepCatalogQuery q) =>
+            DeepCatalogStages(db, q, guard, batchSize: 2);
+
+        Future<CatalogFacetPage> baseline(
+          DeepCatalogQuery q,
+          CatalogFacet f, {
+          String prefix = '',
+          CatalogFacetCursor? after,
+        }) => db.read(
+          (sql) async => q.readFacet(
+            sql,
+            f,
+            scope: await guard(sql),
+            prefix: prefix,
+            limit: 2,
+            after: after,
+          ),
+        );
+        final writes = <Future<void>>[];
+        final order = <String>[];
+        Future<void>? foreground;
+        final result = await stages(query).facets(
+          CatalogFacet.values,
+          limit: 2,
+          onSql: () {
+            order.add('facet');
+            // A barcode reads the SKU before it can enqueue the cart write.
+            // Neither command should wait behind a second background batch.
+            foreground ??= () async {
+              await db.read((_) async {});
+              await db.transaction((_) async {
+                order.add('cart');
+              });
+            }();
+            // This write is actually queued behind each stage. Stock-only writes
+            // advance the old catalogue epoch and must not restart the traversal.
+            writes.add(
+              db.transaction((sql) async {
+                await sql.rawUpdate(
+                  'UPDATE products SET stock_quantity=stock_quantity+1 WHERE id=?',
+                  [fixtureId(1)],
+                );
+                await sql.rawUpdate(
+                  'UPDATE products SET stock_quantity=stock_quantity+1 WHERE id=?',
+                  [fixtureId(8)],
+                );
+              }, inventoryChanged: true),
+            );
+          },
+        );
+        await Future.wait(writes);
+        await foreground;
+        expect(order.take(3), ['facet', 'cart', 'facet']);
+        expect(writes.length, greaterThan(2));
+        List<Object?> signature(CatalogFacetPage page) => [
+          page.hasMore,
+          page.nextCursor,
+          [for (final o in page.options) (o.id, o.label, o.detail, o.skuCount)],
+        ];
+        for (final f in CatalogFacet.values) {
+          expect(signature(result[f]!), signature(await baseline(query, f)));
+        }
+        final cursor = result[CatalogFacet.group]!.nextCursor!;
+        final next = (await stages(query).facets(
+          [CatalogFacet.group],
+          limit: 2,
+          after: cursor,
+        ))[CatalogFacet.group]!;
+        expect(
+          signature(next),
+          signature(await baseline(query, CatalogFacet.group, after: cursor)),
+        );
+        final selected = DeepCatalogQuery(
+          DeepSearchRequest(
+            query: 'koppi',
+            facets: {
+              CatalogFacet.group: {fixtureId(50)},
+            },
+          ),
+          groupAliases: true,
+        );
+        final excluded = (await stages(selected).facets(
+          [CatalogFacet.group],
+          prefix: 'grü',
+          limit: 2,
+        ))[CatalogFacet.group]!;
+        expect(
+          signature(excluded),
+          signature(
+            await baseline(selected, CatalogFacet.group, prefix: 'grü'),
+          ),
+        );
+        final plain = await app.search.deepPage(
+          req,
+          pageSize: 2,
+          useStages: false,
+        );
+        final staged = await app.search.deepPage(
+          req,
+          pageSize: 2,
+          useStages: true,
+        );
+        expect(
+          staged.items.map((sku) => sku.id),
+          plain.items.map((sku) => sku.id),
+        );
+        expect(staged.nextCursor, plain.nextCursor);
+      } finally {
+        await db.close();
+        await factory.deleteDatabase(file);
+      }
+    },
+  );
+
+  test(
+    'M583 staged reads reject mutations, authorization loss and replacement before publication',
+    () async {
+      final file = await path();
+      final db = DatabaseCoordinator(factory: factory, databasePath: file);
+      try {
+        await db.transaction((sql) async {
+          for (var index = 1; index < 5; index++) {
+            await sql.insert('products', productRow(index, 'Kopi $index'));
+          }
+        });
+        const cancelled = DeepSearchSuperseded();
+        final query = DeepCatalogQuery(
+          DeepSearchRequest(query: 'kopi'),
+          groupAliases: true,
+        );
+        var current = true;
+        var authorization = 0;
+        var day = '2026-12-11';
+        final mutations = <Future<void> Function()>[
+          () => db.transaction(
+            (sql) => sql.update(
+              'products',
+              {'is_deleted': 1},
+              where: 'id=?',
+              whereArgs: [fixtureId(1)],
+            ),
+          ),
+          () => db.transaction(
+            (sql) => sql.update(
+              'products',
+              {
+                'name': 'Revised',
+                'normalized_name': 'revised',
+                'compact_name': 'revised',
+              },
+              where: 'id=?',
+              whereArgs: [fixtureId(2)],
+            ),
+          ),
+          () => db.transaction(
+            (sql) => sql.insert('product_aliases', {
+              'product_id': fixtureId(3),
+              'normalized_alias': 'kopi prima',
+            }),
+          ),
+          () => db.transaction(
+            (sql) => sql.insert('product_groups', {
+              'id': fixtureId(42),
+              'name': 'Other',
+            }),
+          ),
+          () async {
+            day = '2026-12-12';
+          },
+          () async {
+            authorization++;
+          },
+          () async {
+            current = false;
+          },
+          () => db.maintenance((_) async {}),
+        ];
+        for (final (index, mutate) in mutations.indexed) {
+          current = true;
+          Future<void>? queued;
+          final stages = DeepCatalogStages(db, query, (sql) async {
+            if (!current) throw cancelled;
+            final context = await DeepCatalogStages.context(sql);
+            return '${db.generation}:${context.membership}:$authorization:$day';
+          }, batchSize: 1);
+          await expectLater(
+            stages.facets(
+              [CatalogFacet.group],
+              onSql: () {
+                queued ??= index == 7
+                    ? mutate()
+                    : (index < 4
+                          ? mutate()
+                          : db.read((_) async {}).then((_) => mutate()));
+              },
+            ),
+            throwsA(switch (index) {
+              6 => same(cancelled),
+              7 => isA<AppError>().having(
+                (error) => error.message,
+                'message',
+                'm53WarehouseChanged',
+              ),
+              _ => isA<AppError>(),
+            }),
+          );
+          await queued;
+        }
+      } finally {
+        await db.close();
+        await factory.deleteDatabase(file);
+      }
+    },
+  );
+
+  test('M583 schema 60 upgrades without rewriting catalogue facts', () async {
+    final file = await path();
+    final old = DatabaseCoordinator(
+      factory: factory,
+      databasePath: file,
+      schemaVersion: 60,
+    );
+    final current = DatabaseCoordinator(factory: factory, databasePath: file);
+    try {
+      final original = await old.transaction((sql) async {
+        await sql.insert('products', {
+          ...productRow(72, 'Kopi 600 ml'),
+          'barcode': '00489191',
+          'stock_quantity': 7,
+        });
+        return (await sql.query('products')).single;
+      });
+      await old.close();
+      await current.read((sql) async {
+        expect(await sql.getVersion(), Schema.version);
+        expect((await sql.query('products')).single, original);
+        expect((await DeepCatalogStages.context(sql)).membership, 0);
+        expect(await sql.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        expect(
+          (await sql.rawQuery('PRAGMA quick_check')).single.values.single,
+          'ok',
+        );
+      });
+      await current.transaction((sql) async {
+        await sql.rawUpdate('UPDATE products SET stock_quantity=8');
+        expect((await DeepCatalogStages.context(sql)).membership, 0);
+        await sql.rawUpdate('UPDATE products SET selling_price_rupiah=24000');
+        expect((await DeepCatalogStages.context(sql)).membership, 1);
+      });
+    } finally {
+      await old.close();
+      await current.close();
+      await factory.deleteDatabase(file);
+    }
+  });
+
   test('M583 fast text matching keeps punctuation and abbreviations', () async {
     final db = DatabaseCoordinator(
       factory: factory,

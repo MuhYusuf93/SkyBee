@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/deep_catalog_stages.dart';
 import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 import '../../../data/repositories/query_support.dart';
@@ -29,6 +32,8 @@ typedef DeepCashierCursor = ({
 });
 
 extension DeepCashierSearch on ProductSearchService {
+  bool get stagedSearchAvailable => DeepCatalogStages.enabled(database);
+
   /// Whether this query may omit typo matches due to its candidate budget.
   bool hasBoundedDeepTypos(DeepSearchRequest request) =>
       AdaptiveProductQuery(
@@ -41,40 +46,194 @@ extension DeepCashierSearch on ProductSearchService {
     DeepCashierCursor? after,
     int pageSize = 24,
     void Function()? requireCurrent,
-  }) {
-    validatePageSize(pageSize);
-    return database.read((db) async {
-      requireCurrent?.call();
-      final proof = await CashierLockService.beginOn(db, store.cashierAccess);
-      await _validateDeep(db, request);
-      final versions = await ProductPopularityStore.versions(db);
-      final catalogue = versions['catalogue_epoch'] as int;
-      final filter = await selectionEpochOn(db, database.schemaVersion);
-      final generation = database.generation;
-      final authorization = proof.generation;
-      final scope = request.fingerprint;
-      final settings = await store.settings(db);
-      final zone = settings['time_zone'] as String;
-      final day = store.clock.today(zone).iso;
-      if (after != null &&
-          (after.request != scope ||
-              after.generation != generation ||
-              after.catalogue != catalogue ||
-              after.filter != filter ||
-              after.day != day ||
-              after.authorization != authorization)) {
-        throw const AppError('m3DraftChanged');
-      }
-      final query = DeepCatalogQuery(
+    bool? useStages,
+    void Function()? onSearchSql,
+  }) async {
+    final query = DeepCatalogQuery(
+      request,
+      groupAliases: database.schemaVersion >= 60,
+    );
+    if (after == null &&
+        query.supportsStagedPage &&
+        await _stageCatalogue(8192, requireCurrent, useStages)) {
+      final fast = await _readDeepPage(
         request,
-        groupAliases: database.schemaVersion >= 60,
+        pageSize: pageSize,
+        requireCurrent: requireCurrent,
+        indexedOnly: true,
       );
-      const order =
-          'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
-      Future<List<Map<String, Object?>>> readPage(SqlQuery matches) {
-        requireCurrent?.call();
-        return db.rawQuery(
-          '''
+      if (fast != null) return fast;
+
+      final stages = DeepCatalogStages(
+        database,
+        query,
+        (db) => _stageGuard(db, requireCurrent),
+        batchSize: 4096,
+      );
+      const maximumCandidates = 512;
+      final candidates = <List<Object?>>[];
+      var dense = false;
+      await stages.visit((db, range, shortlist) async {
+        final matches = query.matches(
+          range: range,
+          frozenShortlist: shortlist,
+          stagedRanks: true,
+        );
+        onSearchSql?.call();
+        final rows = await db.rawQuery(
+          '${matches.sql} SELECT id,deep_relevance FROM deep_matches LIMIT ?',
+          [...matches.arguments, maximumCandidates + 1 - candidates.length],
+        );
+        candidates.addAll(
+          rows.map((row) => [row['id'], row['deep_relevance']]),
+        );
+        dense = candidates.length > maximumCandidates;
+        return !dense;
+      });
+      if (!dense) {
+        // Saleability, pagination and product facts all use the same final
+        // lease. Inventory changes do not invalidate the staged lexical rank.
+        final result = await stages.read(
+          (db, _) => _readDeepPageOn(
+            db,
+            request,
+            pageSize: pageSize,
+            requireCurrent: requireCurrent,
+            staged: SqlQuery(
+              r'''WITH deep_matches AS (
+            SELECT p.*,json_extract(j.value,'$[1]') AS deep_relevance,0 AS deep_hint
+            FROM json_each(?) j JOIN products p ON p.id=json_extract(j.value,'$[0]')
+          )''',
+              [jsonEncode(candidates)],
+            ),
+          ),
+        );
+        return result!;
+      }
+    }
+    return (await _readDeepPage(
+      request,
+      after: after,
+      pageSize: pageSize,
+      requireCurrent: requireCurrent,
+    ))!;
+  }
+
+  Future<bool> _stageCatalogue(
+    int minimum,
+    void Function()? requireCurrent,
+    bool? useStages,
+  ) async {
+    if (database.schemaVersion < 61 || !(useStages ?? stagedSearchAvailable)) {
+      return false;
+    }
+    return database.read((db) {
+      requireCurrent?.call();
+      return DeepCatalogStages.hasCatalogue(
+        db,
+        useStages == true ? 1 : minimum,
+      );
+    });
+  }
+
+  Future<String> _stageGuard(
+    Database db,
+    void Function()? requireCurrent, {
+    bool selection = false,
+  }) async {
+    requireCurrent?.call();
+    final proof = await CashierLockService.beginOn(db, store.cashierAccess);
+    final context = await DeepCatalogStages.context(db);
+    final day = store.clock.today(context.zone).iso;
+    await CashierLockService.endOn(db, proof);
+    requireCurrent?.call();
+    return '${database.generation}:${proof.generation}:$day:${context.zone}:'
+        '${context.membership}:${selection ? context.filter : 0}';
+  }
+
+  Future<Map<CatalogFacet, CatalogFacetPage>?> deepAutomaticFacets(
+    DeepSearchRequest request, {
+    required void Function() requireCurrent,
+    void Function()? onSql,
+  }) async {
+    if (request.groupId != null ||
+        request.facets.isNotEmpty ||
+        !await _stageCatalogue(18000, requireCurrent, null)) {
+      return null;
+    }
+    return DeepCatalogStages(
+      database,
+      DeepCatalogQuery(request, groupAliases: true),
+      (db) async {
+        await _validateDeep(db, request);
+        return _stageGuard(
+          db,
+          requireCurrent,
+          selection: request.selection.active,
+        );
+      },
+      batchSize: 2048,
+    ).facets(CatalogFacet.values, onSql: onSql);
+  }
+
+  Future<Page<CashierProduct, DeepCashierCursor>?> _readDeepPage(
+    DeepSearchRequest request, {
+    DeepCashierCursor? after,
+    required int pageSize,
+    void Function()? requireCurrent,
+    bool indexedOnly = false,
+  }) => database.read(
+    (db) => _readDeepPageOn(
+      db,
+      request,
+      after: after,
+      pageSize: pageSize,
+      requireCurrent: requireCurrent,
+      indexedOnly: indexedOnly,
+    ),
+  );
+
+  Future<Page<CashierProduct, DeepCashierCursor>?> _readDeepPageOn(
+    Database db,
+    DeepSearchRequest request, {
+    DeepCashierCursor? after,
+    required int pageSize,
+    void Function()? requireCurrent,
+    bool indexedOnly = false,
+    SqlQuery? staged,
+  }) async {
+    validatePageSize(pageSize);
+    requireCurrent?.call();
+    final proof = await CashierLockService.beginOn(db, store.cashierAccess);
+    await _validateDeep(db, request);
+    final versions = await ProductPopularityStore.versions(db);
+    final catalogue = versions['catalogue_epoch'] as int;
+    final filter = await selectionEpochOn(db, database.schemaVersion);
+    final generation = database.generation;
+    final authorization = proof.generation;
+    final scope = request.fingerprint;
+    final settings = await store.settings(db);
+    final zone = settings['time_zone'] as String;
+    final day = store.clock.today(zone).iso;
+    if (after != null &&
+        (after.request != scope ||
+            after.generation != generation ||
+            after.catalogue != catalogue ||
+            after.filter != filter ||
+            after.day != day ||
+            after.authorization != authorization)) {
+      throw const AppError('m3DraftChanged');
+    }
+    final query = DeepCatalogQuery(
+      request,
+      groupAliases: database.schemaVersion >= 60,
+    );
+    const order =
+        'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
+    Future<List<Map<String, Object?>>> readPage(SqlQuery matches) {
+      requireCurrent?.call();
+      return db.rawQuery(
+        '''
         ${matches.sql}, deep_ordered AS (
           SELECT p.id,p.normalized_name,p.deep_relevance,
             COALESCE(p.deep_hint,999) AS hint,
@@ -86,64 +245,67 @@ extension DeepCashierSearch on ProductSearchService {
         ${after == null ? '' : 'WHERE ($order)>(?,?,?,?,?)'}
         ORDER BY $order LIMIT ?
       ''',
-          [
-            ...matches.arguments,
-            day,
-            day,
-            if (after != null) ...[
-              after.eligibility,
-              after.rank,
-              after.hint,
-              after.name,
-              after.id.value,
-            ],
-            pageSize + 1,
+        [
+          ...matches.arguments,
+          day,
+          day,
+          if (after != null) ...[
+            after.eligibility,
+            after.rank,
+            after.hint,
+            after.name,
+            after.id.value,
           ],
-        );
-      }
+          pageSize + 1,
+        ],
+      );
+    }
 
-      final indexed = query.indexedStrongMatches();
-      final strong = indexed == null ? null : await readPage(indexed);
-      // Every remaining tier ranks below the indexed rows in the same stock
-      // bucket. The extra eligible row also proves the continuation exists.
-      final rows =
-          strong != null &&
-              strong.length > pageSize &&
-              strong.last['eligible'] == 0
-          ? strong
-          : await readPage(query.matches(materializeRanking: true));
-      requireCurrent?.call();
-      final selected = rows.take(pageSize);
-      final items = await store.publicProductPage(
-        db,
-        [for (final row in selected) EntityId(row['id'] as String)],
-        today: day,
-        schema: database.schemaVersion,
-      );
-      if (store.clock.today(zone).iso != day) {
-        throw const AppError('m3DraftChanged');
-      }
-      await CashierLockService.endOn(db, proof);
-      final last = selected.lastOrNull;
-      return Page(
-        items: items,
-        nextCursor: rows.length <= pageSize || last == null
-            ? null
-            : (
-                request: scope,
-                generation: generation,
-                catalogue: catalogue,
-                filter: filter,
-                day: day,
-                eligibility: last['eligible'] as int,
-                rank: last['deep_relevance'] as int,
-                hint: last['hint'] as int,
-                name: last['normalized_name'] as String,
-                id: EntityId(last['id'] as String),
-                authorization: authorization,
-              ),
-      );
-    });
+    final indexed = query.indexedStrongMatches();
+    final strong = indexed == null || staged != null
+        ? null
+        : await readPage(indexed);
+    // Every remaining tier ranks below the indexed rows in the same stock
+    // bucket. The extra eligible row also proves the continuation exists.
+    final completeIndexed =
+        strong != null &&
+        strong.length > pageSize &&
+        strong.last['eligible'] == 0;
+    if (indexedOnly && !completeIndexed) return null;
+    final rows = completeIndexed
+        ? strong
+        : await readPage(staged ?? query.matches(materializeRanking: true));
+    requireCurrent?.call();
+    final selected = rows.take(pageSize);
+    final items = await store.publicProductPage(
+      db,
+      [for (final row in selected) EntityId(row['id'] as String)],
+      today: day,
+      schema: database.schemaVersion,
+    );
+    if (store.clock.today(zone).iso != day) {
+      throw const AppError('m3DraftChanged');
+    }
+    await CashierLockService.endOn(db, proof);
+    final last = selected.lastOrNull;
+    return Page(
+      items: items,
+      nextCursor: rows.length <= pageSize || last == null
+          ? null
+          : (
+              request: scope,
+              generation: generation,
+              catalogue: catalogue,
+              filter: filter,
+              day: day,
+              eligibility: last['eligible'] as int,
+              rank: last['deep_relevance'] as int,
+              hint: last['hint'] as int,
+              name: last['normalized_name'] as String,
+              id: EntityId(last['id'] as String),
+              authorization: authorization,
+            ),
+    );
   }
 
   Future<CatalogFacetPage> deepFacet(
@@ -153,8 +315,34 @@ extension DeepCashierSearch on ProductSearchService {
     int limit = 24,
     CatalogFacetCursor? after,
     void Function()? requireCurrent,
-  }) {
+    bool? useStages,
+    void Function()? onSearchSql,
+  }) async {
     validatePageSize(limit);
+    if (request.groupId == null &&
+        await _stageCatalogue(18000, requireCurrent, useStages)) {
+      final pages =
+          await DeepCatalogStages(
+            database,
+            DeepCatalogQuery(request, groupAliases: true),
+            (db) async {
+              await _validateDeep(db, request);
+              return _stageGuard(
+                db,
+                requireCurrent,
+                selection: request.selection.active,
+              );
+            },
+            batchSize: 2048,
+          ).facets(
+            [facet],
+            prefix: prefix,
+            limit: limit,
+            after: after,
+            onSql: onSearchSql,
+          );
+      return pages[facet]!;
+    }
     return database.read((db) async {
       requireCurrent?.call();
       final proof = await CashierLockService.beginOn(db, store.cashierAccess);
@@ -166,6 +354,7 @@ extension DeepCashierSearch on ProductSearchService {
       final zone = settings['time_zone'] as String;
       final day = store.clock.today(zone).iso;
       requireCurrent?.call();
+      onSearchSql?.call();
       final page =
           await DeepCatalogQuery(
             request,

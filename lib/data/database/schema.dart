@@ -37,7 +37,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 60;
+  static const version = 61;
 
   // Scoped to the current installation. Restored rows remain historical and
   // cannot authenticate or answer retries for the restored host generation.
@@ -165,6 +165,7 @@ final class Schema {
         58 => productGroupSchema,
         59 => storeProfileSchema,
         60 => deepSearchSchema,
+        61 => deepMembershipSchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

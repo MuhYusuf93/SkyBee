@@ -33,6 +33,7 @@ final class DatabaseCoordinator {
     this.encryption,
     this.closeAfterOperation = false,
     this.singleInstance = false,
+    this.onLeaseTiming,
     // ignore: prefer_initializing_formals
   }) : _factory = factory,
        _path = databasePath;
@@ -43,6 +44,10 @@ final class DatabaseCoordinator {
   final EncryptedDatabase? encryption;
   final bool closeAfterOperation;
   final bool singleInstance;
+
+  /// Optional synthetic-fixture telemetry for queue and ownership duration.
+  /// This receives no database content or operation arguments.
+  final void Function(Duration wait, Duration held)? onLeaseTiming;
   bool _bootstrapped = false;
   String get databasePath => _path;
   Database? _database;
@@ -82,6 +87,7 @@ final class DatabaseCoordinator {
   static Future<DatabaseCoordinator> android({
     bool headless = false,
     String databaseName = androidDatabaseName,
+    void Function(Duration wait, Duration held)? onLeaseTiming,
   }) async {
     // Retained integration packages can contain old periodic work. Domain-only
     // campaigns must not let that work open/migrate their legacy default DB.
@@ -114,6 +120,9 @@ final class DatabaseCoordinator {
             : 'fixture-${databaseName.replaceAll('.', '-')}',
       ),
       closeAfterOperation: headless,
+      onLeaseTiming: const bool.fromEnvironment('KASIR_INTEGRATION_TEST')
+          ? onLeaseTiming
+          : null,
     );
   }
 
@@ -123,10 +132,12 @@ final class DatabaseCoordinator {
     int? generation,
   }) {
     final expectedGeneration = generation ?? _generation;
+    final timing = onLeaseTiming == null ? null : (Stopwatch()..start());
     Future<T> perform() async {
       if (!acceptReplacement && expectedGeneration != _generation) {
         throw StateError('databaseReplacedRetry');
       }
+      final queued = timing?.elapsed;
       try {
         return await action();
       } finally {
@@ -134,6 +145,7 @@ final class DatabaseCoordinator {
           await _database?.close();
           _database = null;
         }
+        if (queued != null) onLeaseTiming!(queued, timing!.elapsed - queued);
       }
     }
 
@@ -143,6 +155,15 @@ final class DatabaseCoordinator {
         .whenComplete(() => _operations--);
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
+  }
+
+  /// Let already queued work finish and enqueue its immediate follow-up
+  /// before a background reader takes its next lease. Snapshot the FIFO once
+  /// so sustained foreground work cannot keep the reader out indefinitely.
+  Future<void> allowQueuedContinuations() async {
+    if (_operations == 0) return;
+    await _tail;
+    await Future<void>(() {});
   }
 
   Future<Database> _open() async {

@@ -11,6 +11,9 @@ import 'adaptive_product_query.dart';
 import 'product_selection_queries.dart';
 import 'query_support.dart';
 
+typedef DeepRangeKey = ({String name, String id});
+typedef DeepRange = ({DeepRangeKey? start, DeepRangeKey? end});
+
 final _indexedWord = RegExp(r'^[a-zA-Z]{3,18}$');
 
 /// Shared set of searchable SKU rows for paged results and separate facets.
@@ -48,14 +51,34 @@ final class DeepCatalogQuery {
     ''', candidates.arguments);
   }
 
+  bool get supportsStagedPage =>
+      indexedStrongMatches() != null &&
+      AdaptiveProductQuery(
+            request.query,
+          ).typoCandidates('deep_eligible', request.typoBudget) !=
+          null;
+
   SqlQuery matches({
     CatalogFacet? omit,
     bool includeWeakMatches = true,
     bool materializeRanking = false,
+    DeepRange? range,
+    List<String>? frozenShortlist,
+    bool shortlistOnly = false,
+    bool stagedRanks = false,
+    bool stagedFacet = false,
   }) {
     final filter = selectionWhere(request.selection);
     final conditions = [filter.sql];
     final arguments = <Object?>[...filter.arguments];
+    if (range?.start case final start?) {
+      conditions.add('(p.normalized_name,p.id)>(?,?)');
+      arguments.addAll([start.name, start.id]);
+    }
+    if (range?.end case final end?) {
+      conditions.add('(p.normalized_name,p.id)<=(?,?)');
+      arguments.addAll([end.name, end.id]);
+    }
     if (request.groupId case final id?) {
       conditions.add('p.product_group_id=? AND g.id IS NOT NULL');
       arguments.add(id.value);
@@ -109,24 +132,60 @@ final class DeepCatalogQuery {
       request.rankingHint,
       groupMetadata: true,
     ).score(typo: false);
-    return SqlQuery(
-      '''
+    final eligible =
+        '''
       WITH deep_eligible AS (
         SELECT p.*,g.id AS deep_group_id,g.name AS deep_group_name,
           g.attribute_label AS deep_attribute,
           v.id AS deep_variant_id,v.label AS deep_variant_name,
           ${selectionDimensionSql('p.')} AS deep_size_dimension,
           ${selectionSizeSql('p.')} AS deep_size_milli
-        FROM products p
+        FROM products p ${range == null ? '' : 'INDEXED BY products_catalog'}
         LEFT JOIN product_groups g ON g.id=p.product_group_id AND g.archived=0
         LEFT JOIN product_group_variants v
           ON v.id=p.product_group_variant_id AND v.group_id=g.id
         WHERE p.is_deleted=? AND ${conditions.join(' AND ')}
         ${reusableScope ? 'LIMIT -1 OFFSET 0' : ''}
       )
-      ${shortlist == null ? '' : ',deep_typos AS (${shortlist.sql})'}
-      ,deep_scored AS ${narrowRanking ? 'MATERIALIZED ' : ''}(
-        SELECT ${narrowRanking ? 'p.id' : 'p.*'},(${score.sql}) AS deep_relevance,
+      ''';
+    final eligibleArguments = [archived ? 1 : 0, ...arguments];
+    if (shortlistOnly) {
+      if (shortlist == null) {
+        return const SqlQuery('SELECT id FROM products WHERE 0', []);
+      }
+      return SqlQuery('$eligible ${shortlist.sql}', [
+        ...eligibleArguments,
+        ...shortlist.arguments,
+      ]);
+    }
+    final stagedTypo = frozenShortlist == null
+        ? shortlist
+        : SqlQuery('SELECT value AS id FROM json_each(?)', [
+            jsonEncode(frozenShortlist),
+          ]);
+    if (stagedFacet) {
+      // Keep relevance in the predicate. Facet materialization needs only
+      // membership and would otherwise also evaluate and store each score.
+      return SqlQuery(
+        '''
+        $eligible
+        ${stagedTypo == null ? '' : ',deep_typos AS (${stagedTypo.sql})'}
+        ,deep_matches AS (
+          SELECT deep_group_id,deep_variant_id,deep_size_dimension,deep_size_milli,
+            size_ons_milli,size_unit,size_milli
+          FROM deep_eligible p WHERE (${score.sql}) IS NOT NULL
+        )
+        ''',
+        [...eligibleArguments, ...?stagedTypo?.arguments, ...score.arguments],
+      );
+    }
+    final projection = narrowRanking || stagedRanks ? 'p.id' : 'p.*';
+    return SqlQuery(
+      '''
+      $eligible
+      ${stagedTypo == null ? '' : ',deep_typos AS (${stagedTypo.sql})'}
+      ,deep_scored AS ${narrowRanking || stagedRanks ? 'MATERIALIZED ' : ''}(
+        SELECT $projection,(${score.sql}) AS deep_relevance,
           (${hint.sql}) AS deep_hint FROM deep_eligible p
       ),deep_matches AS (
         ${narrowRanking ? '''
@@ -136,9 +195,8 @@ final class DeepCatalogQuery {
       )
     ''',
       [
-        archived ? 1 : 0,
-        ...arguments,
-        ...?shortlist?.arguments,
+        ...eligibleArguments,
+        ...?stagedTypo?.arguments,
         ...score.arguments,
         ...hint.arguments,
       ],
@@ -153,7 +211,23 @@ final class DeepCatalogQuery {
     int limit = 24,
     CatalogFacetCursor? after,
   }) {
-    final scope = matches(omit: facet);
+    return facetOf(
+      matches(omit: facet),
+      facet,
+      prefix: prefix,
+      limit: limit,
+      after: after,
+    );
+  }
+
+  SqlQuery facetOf(
+    SqlQuery scope,
+    CatalogFacet facet, {
+    required String prefix,
+    required int limit,
+    CatalogFacetCursor? after,
+    String source = 'deep_matches',
+  }) {
     final key = _key(facet);
     final (label, detail) = switch (facet) {
       CatalogFacet.group => ("coalesce(g.name,'')", 'NULL'),
@@ -183,7 +257,7 @@ final class DeepCatalogQuery {
       ${scope.sql}
       ,facet_values AS (
         SELECT $key AS id,$label AS label,$detail AS detail,COUNT(*) AS sku_count
-        FROM deep_matches p
+        FROM $source p
         LEFT JOIN product_groups g ON g.id=p.deep_group_id
         LEFT JOIN product_group_variants v ON v.id=p.deep_variant_id
         WHERE (?='' OR instr($match, ?) > 0)
@@ -213,6 +287,22 @@ final class DeepCatalogQuery {
     int limit = 24,
     CatalogFacetCursor? after,
   }) async {
+    final snapshot = facetSnapshot(facet, scope, prefix, limit, after);
+    final sql = this.facet(facet, prefix: prefix, limit: limit, after: after);
+    return facetPage(
+      await db.rawQuery(sql.sql, sql.arguments),
+      limit,
+      snapshot,
+    );
+  }
+
+  String facetSnapshot(
+    CatalogFacet facet,
+    String scope,
+    String prefix,
+    int limit,
+    CatalogFacetCursor? after,
+  ) {
     if (prefix.length > 100) throw const AppError('selectionInvalid');
     final scopeBytes = utf8.encode(
       jsonEncode([
@@ -227,8 +317,14 @@ final class DeepCatalogQuery {
     if (after != null && after.snapshot != snapshot) {
       throw const AppError('m53WarehouseChanged');
     }
-    final sql = this.facet(facet, prefix: prefix, limit: limit, after: after);
-    final rows = await db.rawQuery(sql.sql, sql.arguments);
+    return snapshot;
+  }
+
+  CatalogFacetPage facetPage(
+    List<Map<String, Object?>> rows,
+    int limit,
+    String snapshot,
+  ) {
     final more = rows.length > limit;
     final last = more ? rows[limit - 1] : null;
     return CatalogFacetPage(

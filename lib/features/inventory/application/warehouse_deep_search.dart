@@ -6,6 +6,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/deep_catalog_stages.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 import '../../../data/repositories/query_support.dart';
 import '../../catalog/domain/deep_search.dart';
@@ -166,31 +167,93 @@ extension LocalWarehouseDeepSearch on InventoryService {
     CatalogFacet facet,
     String prefix, {
     CatalogFacetCursor? after,
-  }) => database.read((db) async {
-    final (day, stamp) = await _deepContext(db, request);
-    final page =
-        await DeepCatalogQuery(
-          request,
-          archived: scope.isDeleted,
-          groupAliases: true,
-          allowedProducts: _warehouseScope(scope, day),
-        ).readFacet(
-          db,
-          facet,
-          prefix: prefix,
-          after: after,
-          scope: jsonEncode([
-            stamp,
-            scope.isDeleted,
-            scope.categoryId?.value,
-            scope.supplierId?.value,
-            scope.shelfId?.value,
-            scope.stock.name,
-          ]),
-        );
-    await access.authorize(db, capability: ManagementCapability.inventory);
-    return page;
-  });
+    void Function()? requireCurrent,
+  }) async {
+    if (await _stageWarehouse(request, scope, requireCurrent)) {
+      final pages = await _warehouseStages(
+        request,
+        requireCurrent,
+      ).facets([facet], prefix: prefix, after: after);
+      return pages[facet]!;
+    }
+    return database.read((db) async {
+      requireCurrent?.call();
+      final (day, stamp) = await _deepContext(db, request);
+      final page =
+          await DeepCatalogQuery(
+            request,
+            archived: scope.isDeleted,
+            groupAliases: true,
+            allowedProducts: _warehouseScope(scope, day),
+          ).readFacet(
+            db,
+            facet,
+            prefix: prefix,
+            after: after,
+            scope: jsonEncode([
+              stamp,
+              scope.isDeleted,
+              scope.categoryId?.value,
+              scope.supplierId?.value,
+              scope.shelfId?.value,
+              scope.stock.name,
+            ]),
+          );
+      await access.authorize(db, capability: ManagementCapability.inventory);
+      return page;
+    });
+  }
+
+  Future<Map<CatalogFacet, CatalogFacetPage>?> deepAutomaticFacets(
+    DeepSearchRequest request,
+    WarehouseFilter scope,
+    void Function() requireCurrent,
+  ) async {
+    if (request.facets.isNotEmpty ||
+        !await _stageWarehouse(request, scope, requireCurrent)) {
+      return null;
+    }
+    return _warehouseStages(
+      request,
+      requireCurrent,
+    ).facets(CatalogFacet.values);
+  }
+
+  Future<bool> _stageWarehouse(
+    DeepSearchRequest request,
+    WarehouseFilter scope,
+    void Function()? requireCurrent,
+  ) async {
+    if (!DeepCatalogStages.enabled(database) ||
+        request.groupId != null ||
+        scope.isDeleted ||
+        _warehouseScope(scope, '') != null) {
+      return false;
+    }
+    return database.read((db) {
+      requireCurrent?.call();
+      return DeepCatalogStages.hasCatalogue(db, 18000);
+    });
+  }
+
+  DeepCatalogStages _warehouseStages(
+    DeepSearchRequest request,
+    void Function()? requireCurrent,
+  ) => DeepCatalogStages(
+    database,
+    DeepCatalogQuery(request, groupAliases: true),
+    (db) async {
+      requireCurrent?.call();
+      await access.authorize(db, capability: ManagementCapability.inventory);
+      await validateDeepWarehouse(db, database.schemaVersion, request);
+      final context = await DeepCatalogStages.context(db);
+      final day = access.clock.today(context.zone).iso;
+      requireCurrent?.call();
+      return '${database.generation}:${access.generation}:$day:${context.zone}:'
+          '${context.membership}:${context.filter}';
+    },
+    batchSize: 2048,
+  );
 
   Future<(String, String)> _deepContext(
     DatabaseExecutor db,

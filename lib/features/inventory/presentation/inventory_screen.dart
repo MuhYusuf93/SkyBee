@@ -350,6 +350,17 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
           },
           facet: (request, facet, prefix, after) =>
               service.deepFacet(request, scope, facet, prefix, after: after),
+          guardedFacet: (request, facet, prefix, after, current) =>
+              service.deepFacet(
+                request,
+                scope,
+                facet,
+                prefix,
+                after: after,
+                requireCurrent: current,
+              ),
+          automaticFacets: (request, current) =>
+              service.deepAutomaticFacets(request, scope, current),
         ),
       ),
     );

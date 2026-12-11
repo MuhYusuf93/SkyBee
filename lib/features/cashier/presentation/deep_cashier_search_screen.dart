@@ -57,6 +57,8 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   Timer? debounce, skeletonTimer, facetTimer;
   ModalRoute<dynamic>? searchRoute;
   StreamSubscription<void>? invalidation;
+  StreamSubscription<int>? inventoryChanges;
+  bool pendingInventoryRefresh = false;
   Future<void> scanTail = Future.value();
   int intent = 0, inputRevision = 0;
   int? consumedInput;
@@ -72,7 +74,29 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     selection = group == null
         ? widget.global.selection
         : ProductSelectionFilter.none;
-    invalidation = app.search.invalidations.listen((_) => _reload());
+    if (app.search.stagedSearchAvailable) {
+      invalidation = Stream<void>.multi((sink) {
+        final replacement = app.database.replacements.listen(
+          (_) => sink.add(null),
+        );
+        final lock = app.search.store.cashierAccess?.changes.listen(
+          (_) => sink.add(null),
+        );
+        sink.onCancel = () async {
+          await replacement.cancel();
+          await lock?.cancel();
+        };
+      }).listen((_) => _reload());
+      inventoryChanges = app.database.inventoryChanges.listen((_) {
+        if (busy || loadingFacets) {
+          pendingInventoryRefresh = true;
+        } else {
+          _reload(keepResults: true);
+        }
+      });
+    } else {
+      invalidation = app.search.invalidations.listen((_) => _reload());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _reload(immediate: true);
     });
@@ -104,11 +128,21 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     if (!_isCurrent(version)) throw const DeepSearchSuperseded();
   }
 
-  void _reload({bool immediate = false}) {
+  void _refreshPendingInventory(int version) {
+    if (!pendingInventoryRefresh) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isCurrent(version) && pendingInventoryRefresh) {
+        _reload(keepResults: true);
+      }
+    });
+  }
+
+  void _reload({bool immediate = false, bool keepResults = false}) {
     if (!mounted) return;
     debounce?.cancel();
     facetTimer?.cancel();
     final version = ++intent;
+    pendingInventoryRefresh = false;
     setState(() {
       busy = true;
       showSkeleton = false;
@@ -117,7 +151,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       boundedTypos = false;
       next = null;
       failure = null;
-      results.clear();
+      if (!keepResults) results.clear();
       options.clear();
     });
     skeletonTimer?.cancel();
@@ -144,6 +178,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       );
       if (!_isCurrent(version)) return;
       setState(() {
+        if (!append) results.clear();
         results.addAll(page.items);
         next = page.nextCursor;
         busy = false;
@@ -168,12 +203,21 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
           busy = false;
           failure = safeError(error);
         });
+        _refreshPendingInventory(version);
       }
     }
   }
 
   Future<void> _loadFacets(int version, DeepSearchRequest request) async {
     try {
+      final staged = await app.search.deepAutomaticFacets(
+        request,
+        requireCurrent: () => _requireCurrent(version),
+      );
+      if (staged != null) {
+        if (_isCurrent(version)) setState(() => options.addAll(staged));
+        return;
+      }
       for (final facet in CatalogFacet.values) {
         if (!_isCurrent(version)) return;
         if (request.groupId != null && facet == CatalogFacet.group) continue;
@@ -192,7 +236,10 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         setState(() => facetFailure = safeError(error));
       }
     } finally {
-      if (_isCurrent(version)) setState(() => loadingFacets = false);
+      if (_isCurrent(version)) {
+        setState(() => loadingFacets = false);
+        _refreshPendingInventory(version);
+      }
     }
   }
 
@@ -367,6 +414,13 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         label: (option) => _optionLabel(facet, option),
         search: (prefix, after) =>
             app.search.deepFacet(request, facet, prefix: prefix, after: after),
+        guardedSearch: (prefix, after, current) => app.search.deepFacet(
+          request,
+          facet,
+          prefix: prefix,
+          after: after,
+          requireCurrent: current,
+        ),
       ),
     );
     if (!mounted || result == null) return;
@@ -380,6 +434,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     debounce?.cancel();
     facetTimer?.cancel();
     unawaited(invalidation?.cancel());
+    unawaited(inventoryChanges?.cancel());
     route.dispose();
     input.dispose();
     focus.dispose();

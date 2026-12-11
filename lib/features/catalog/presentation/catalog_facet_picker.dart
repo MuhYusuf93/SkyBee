@@ -19,6 +19,7 @@ class CatalogFacetPicker extends StatefulWidget {
     required this.selected,
     required this.label,
     required this.search,
+    this.guardedSearch,
   });
   final String heading;
   final CatalogFacet facet;
@@ -26,6 +27,13 @@ class CatalogFacetPicker extends StatefulWidget {
   final Set<String> selected;
   final String Function(CatalogFacetOption) label;
   final Future<CatalogFacetPage> Function(String, CatalogFacetCursor?) search;
+
+  final Future<CatalogFacetPage> Function(
+    String,
+    CatalogFacetCursor?,
+    void Function(),
+  )?
+  guardedSearch;
 
   @override
   State<CatalogFacetPicker> createState() => _CatalogFacetPickerState();
@@ -53,7 +61,13 @@ class _CatalogFacetPickerState extends State<CatalogFacetPicker> {
   Future<void> load(int request, {CatalogFacetCursor? after}) async {
     setState(() => loading = true);
     try {
-      final result = await widget.search(prefix, after);
+      void requireCurrent() {
+        if (!mounted || request != version) throw const DeepSearchSuperseded();
+      }
+
+      final result =
+          await (widget.guardedSearch?.call(prefix, after, requireCurrent) ??
+              widget.search(prefix, after));
       if (!mounted || request != version) return;
       setState(() {
         // Replace the bounded viewport. Explicit selections remain checked

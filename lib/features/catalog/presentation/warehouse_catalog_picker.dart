@@ -24,6 +24,8 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
     required this.currency,
     required this.load,
     required this.facet,
+    this.guardedFacet,
+    this.automaticFacets,
     required this.label,
     this.masters,
     this.exact,
@@ -40,6 +42,19 @@ class WarehouseCatalogPicker<T> extends StatefulWidget {
     CatalogFacetCursor?,
   )
   facet;
+  final Future<CatalogFacetPage> Function(
+    DeepSearchRequest,
+    CatalogFacet,
+    String,
+    CatalogFacetCursor?,
+    void Function(),
+  )?
+  guardedFacet;
+  final Future<Map<CatalogFacet, CatalogFacetPage>?> Function(
+    DeepSearchRequest,
+    void Function(),
+  )?
+  automaticFacets;
   final String Function(T) label;
   final SelectionMasterLoader? masters;
   final Future<T?> Function(String)? exact;
@@ -196,10 +211,27 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
 
   Future<void> _loadFacets(int epoch, DeepSearchRequest search) async {
     try {
+      void requireCurrent() {
+        if (!_isCurrent(epoch)) throw const DeepSearchSuperseded();
+      }
+
+      final staged = await widget.automaticFacets?.call(search, requireCurrent);
+      if (staged != null) {
+        if (_isCurrent(epoch)) setState(() => options.addAll(staged));
+        return;
+      }
       for (final facet in CatalogFacet.values) {
         if (!_isCurrent(epoch)) return;
         if (search.groupId != null && facet == CatalogFacet.group) continue;
-        final values = await widget.facet(search, facet, '', null);
+        final values =
+            await (widget.guardedFacet?.call(
+                  search,
+                  facet,
+                  '',
+                  null,
+                  requireCurrent,
+                ) ??
+                widget.facet(search, facet, '', null));
         if (!_isCurrent(epoch)) return;
         setState(() => options[facet] = values);
       }
@@ -241,6 +273,10 @@ class _WarehouseCatalogPickerState<T> extends State<WarehouseCatalogPicker<T>> {
         selected: Set.of(chosen[facet] ?? const {}),
         label: (value) => _option(facet, value),
         search: (value, after) => widget.facet(request, facet, value, after),
+        guardedSearch: widget.guardedFacet == null
+            ? null
+            : (value, after, current) =>
+                  widget.guardedFacet!(request, facet, value, after, current),
       ),
     );
     if (!mounted || answer == null) return;
