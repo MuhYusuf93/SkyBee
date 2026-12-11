@@ -1,8 +1,12 @@
 # Status proyek
 
+## Fokus kontensi ARM32 · 11 Desember 2026
+
+Realme menerima APK probe profil melalui instalasi in-place dan APK awal kembali. Gate operasi typo produksi tetap gagal. Pada DV8910 50.000 SKU, pilot seek plus proyeksi membatasi SQL facet terlama ke 572 ms dan menghasilkan p95 scan/checkout/penerimaan 662/767/685 ms saat SQL aktif. Integrasi snapshot dan UI produksi masih terbuka. Windows terarah 38 PASS, satu SKIP opt-in dan analyzer bersih. M5.8 tetap terbuka dan perubahan produksi belum diadopsi. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
 ## Gate penutupan M5.8 · 11 Desember 2026
 
-Windows terarah lulus 40 kasus, termasuk kewajiban lama setelah penurunan preset, rekonsiliasi stok, fakta kedaluwarsa dan reservasi pada Kasir/Gudang, serta Layers dan Back. Flutter sempat menghapus fixture Realme saat retry pemasangan yang ditolak. APK awal pulih, 724 sidik jari lama tidak ditemukan, dan paket operasional absen. Runner sekarang menolak jalur itu untuk fixture yang dipertahankan. Jalur aman Realme mempertahankan APK awal setelah verifikasi menolak APK profil. DV8910 lulus dua uji fungsi SQLCipher dan memulihkan 1.545 sidik jari. Analyzer bersih. Kinerja typo/alias Realme dan stres facet DV8910 tetap memblokir penutupan. Poco tetap +29. Layanan Web +29 dijalankan kembali dari artefak yang sama pada origin lokal standar. [Laporan penerimaan](M58_FINAL_ACCEPTANCE.md) · [Gate Realme](M58_REALME_FINAL_GATE.md).
+Windows terarah lulus 40 kasus, termasuk kewajiban lama setelah penurunan preset, rekonsiliasi stok, fakta kedaluwarsa dan reservasi pada Kasir/Gudang, serta Layers dan Back. Flutter sempat menghapus fixture Realme saat retry pemasangan yang ditolak. APK awal pulih, 724 sidik jari lama tidak ditemukan, dan paket operasional absen. Runner sekarang menolak jalur itu untuk fixture yang dipertahankan. Jalur aman Realme mempertahankan APK awal setelah verifikasi menolak APK profil. DV8910 lulus dua uji fungsi SQLCipher dan memulihkan 1.545 sidik jari. Analyzer bersih. Kinerja typo Realme dan stres facet DV8910 tetap memblokir penutupan. Alias `mi goreng unggulan` pada Realme 10.000 SKU lulus toleransi khusus p95 2.050 ms yang disetujui. Poco tetap +29. Layanan Web +29 dijalankan kembali dari artefak yang sama pada origin lokal standar. [Laporan penerimaan](M58_FINAL_ACCEPTANCE.md) · [Gate Realme](M58_REALME_FINAL_GATE.md).
 
 ## Verifikasi kandidat +30 · 11 Desember 2026
 
