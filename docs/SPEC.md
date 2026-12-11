@@ -24,6 +24,10 @@ Kebijakan member wajib dan audit kas pemilik memaksa pintasan masing-masing
 aktif dan menguncinya. Saat kebijakan dilepas, pintasan tetap aktif dan
 bisa diubah kembali. Menyembunyikan pencatatan kas tidak menutup sesi atau
 menyembunyikan kontrol yang diwajibkan oleh sesi audit aktif.
+Pintasan kas tetap wajib saat audit dijadwalkan untuk sesi berikutnya atau
+sesi audit masih terbuka, termasuk sesi hari sebelumnya. Mode transaksi
+tetap mengikuti sesi yang berlaku. Toko migrasi tanpa preset asal menjaga
+status, kemampuan, dan aturan lama saat mengubah pintasan checkout.
 
 Detail kasbon memakai saldo resmi, total historis kasbon dan pelunasan,
 pengurangan akibat retur, pembatalan penjualan dan koreksi pelunasan.

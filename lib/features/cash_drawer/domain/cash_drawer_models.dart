@@ -53,6 +53,7 @@ final class CashDrawerContext {
     required this.day,
     required this.timeZone,
     required this.currency,
+    required this.cashRecordingShortcutRequired,
     this.session,
     this.unclosedOlder = 0,
   }) : storePolicy = storePolicy ?? policy;
@@ -61,6 +62,7 @@ final class CashDrawerContext {
   /// The persisted owner preference is separate from the current physical
   /// session. A voluntary session never silently changes that preference.
   final CashDrawerPolicy storePolicy;
+  final bool cashRecordingShortcutRequired;
   final String day, timeZone;
   final CurrencyPolicy currency;
   final CashDrawerSession? session;

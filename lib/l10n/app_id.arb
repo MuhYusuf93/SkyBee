@@ -4,7 +4,7 @@
   "m571CreditOption": "Kasbon semua",
   "m571MemberLocked": "Toko mewajibkan member untuk setiap penjualan.",
   "m571CashRecording": "Pencatatan kas",
-  "m571CashLocked": "Audit kas Pemilik aktif. Pintasan wajib ditampilkan.",
+  "m571CashLocked": "Pintasan wajib ditampilkan selama audit kas masih terbuka atau dijadwalkan.",
   "m571SelectMember": "Pilih member atau siapkan member baru.",
   "m571MemberPrepared": "Member baru disiapkan dan disimpan saat penjualan berhasil.",
   "m571ChangeMember": "Ganti member",

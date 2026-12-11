@@ -10,6 +10,9 @@ sebelumnya dipertahankan. `cart_drafts.member_prepared` bernilai awal 0
 agar teks dari draf lama tidak dianggap draf member yang telah divalidasi.
 Saldo kasbon tetap berasal dari ledger pembayaran, alokasi, retur, dan
 pembatalan yang sudah ada. Arsip lama menggunakan jalur migrasi yang sama.
+Sesi 2A memakai skema yang sama. Penulisan preferensi checkout
+mempertahankan status migrasi dan asal preset. Visibilitas audit memakai
+konfigurasi serta sesi terbuka yang sudah tersimpan.
 
 ## Skema 61 · Revisi keanggotaan pencarian mendalam
 

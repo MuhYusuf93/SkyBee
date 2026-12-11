@@ -326,7 +326,7 @@ class CashPad extends StatelessWidget {
             ),
         ],
         if (form.shortcuts.cashRecording ||
-            form.drawerContext?.policy.mandatory == true)
+            form.drawerContext?.cashRecordingShortcutRequired == true)
           TextButton.icon(
             key: const ValueKey('cash-drawer'),
             onPressed: form.submitting ? null : openDrawer,

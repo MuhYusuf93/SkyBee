@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
+import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/cashier/application/checkout_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
@@ -100,16 +102,70 @@ void main() {
           );
         });
         await app.management.unlock('0001');
-        final costWasRequired = (await app.settings.featurePolicy()).cost;
-        for (final showQris in [false, true]) {
+        final stock = await app.settings.featurePolicy();
+        final legacyPreview = await app.settings.previewStoreProfile(
+          changes: profile.values.copyWith(
+            ui: profile.values.ui.copyWith(qris: false),
+          ),
+        );
+        expect(legacyPreview.status, StoreProfileStatus.migrated);
+        expect(legacyPreview.templateVersion, profile.templateVersion);
+        await app.settings.applyStoreProfile(legacyPreview);
+        for (final showQris in [false, true, false]) {
           final current = await app.settings.storeProfile();
           await app.settings.saveStoreUiPreferences(
-            current.values.ui.copyWith(qris: showQris),
+            current.values.ui.copyWith(qris: showQris, cashRecording: false),
             expectedRevision: current.revision,
             checkoutOnly: true,
           );
-          expect((await app.settings.featurePolicy()).cost, costWasRequired);
+          final next = await app.settings.storeProfile();
+          expect(next.status, StoreProfileStatus.migrated);
+          expect(next.origin, isNull);
+          expect(next.values.columns, profile.values.columns);
+          expect((await app.settings.featurePolicy()).values, stock.values);
+          expect(
+            await app.checkout.memberIdentityMode(),
+            profile.values.identity,
+          );
         }
+        await database.close();
+        await open(restored);
+        await app.management.unlock('0001');
+        final reopened = await app.settings.storeProfile();
+        expect(reopened.values.ui.qris, isFalse);
+        expect(reopened.values.ui.cashRecording, isFalse);
+        expect(reopened.values.ui.flags, original.flags);
+        final toggled = reopened.values.ui.copyWith(
+          detailedProductForm: true,
+          requirePurchaseCost: true,
+          requireInitialStock: true,
+        );
+        await app.settings.saveStoreUiPreferences(
+          toggled,
+          expectedRevision: reopened.revision,
+        );
+        final form = await app.settings.storeProfile();
+        expect(form.values.ui.flags, toggled.flags);
+        expect(form.values.ui.checkoutFlags, reopened.values.ui.checkoutFlags);
+        await app.settings.saveStoreUiPreferences(
+          form.values.ui.copyWith(requirePurchaseCost: false),
+          expectedRevision: form.revision,
+        );
+        expect((await app.settings.featurePolicy()).values, stock.values);
+        await expectLater(
+          app.settings.previewStoreProfile(reset: true),
+          throwsA(reason('storeProfileChooseTemplate')),
+        );
+        final drawer = await app.cashDrawer.context();
+        await app.management.reauthenticate('0001', 'security');
+        await app.cashDrawer.configure(
+          CashDrawerMode.audit,
+          drawer.storePolicy.revision,
+        );
+        final forced = await app.settings.storeProfile();
+        expect(forced.values.ui.cashRecording, isTrue);
+        expect(forced.status, StoreProfileStatus.migrated);
+        expect(forced.origin, isNull);
       } finally {
         await database.close();
         await directory.delete(recursive: true);
@@ -121,6 +177,8 @@ void main() {
     'M571 audit and member force visibility through profile revision and reset',
     () async {
       await open(inMemoryDatabasePath);
+      var day = DateTime.utc(2026, 12, 12, 3);
+      app = AppServices(database, clock: StoreClock(now: () => day));
       try {
         await configure();
         final customPreset = await app.settings.previewStoreProfile(
@@ -142,18 +200,31 @@ void main() {
         );
         final custom = await app.settings.storeProfile();
         expect(custom.status, StoreProfileStatus.customized);
+        expect(custom.origin, StoreProfileTemplate.custom);
         expect(custom.values.ui.member, isTrue);
         expect(custom.values.ui.cashRecording, isFalse);
         await expectLater(
           app.settings.applyStoreProfile(staleReset),
           throwsA(reason('m53PolicyChanged')),
         );
+        final notes = await app.cashDrawer.open(
+          operationKey: 'm571-notes',
+          expected: await app.cashDrawer.context(),
+          opening: null,
+          reason: 'Synthetic voluntary notes',
+        );
         final cash = await app.cashDrawer.context();
         await app.management.reauthenticate('0001', 'security');
         await app.cashDrawer.configure(
           CashDrawerMode.audit,
-          cash.policy.revision,
+          cash.storePolicy.revision,
+          applyFromNextSession: true,
         );
+        final scheduled = await app.cashDrawer.context();
+        expect(scheduled.policy.mode, CashDrawerMode.notes);
+        expect(scheduled.storePolicy.mode, CashDrawerMode.audit);
+        expect(scheduled.cashRecordingShortcutRequired, isTrue);
+        expect(await app.settings.cashRecordingShortcutRequired(), isTrue);
         final forced = await app.settings.storeProfile();
         expect(forced.values.ui.cashRecording, isTrue);
         await app.settings.saveStoreUiPreferences(
@@ -168,20 +239,118 @@ void main() {
         expect(releasedMember.values.ui.member, isTrue);
         expect(releasedMember.values.ui.mandatoryMember, isFalse);
         expect(releasedMember.values.ui.cashRecording, isTrue);
+        final zero = CashPieces(scheduled.currency, const {});
+        await app.cashDrawer.close(
+          session: notes,
+          revision: scheduled.session!.balance.revision,
+          operationKey: 'm571-notes-close',
+          observed: zero,
+          reason: 'Synthetic voluntary close',
+        );
+        final audit = await app.cashDrawer.open(
+          operationKey: 'm571-audit',
+          expected: await app.cashDrawer.context(),
+          opening: zero,
+          reason: 'Synthetic mandatory audit',
+        );
         final context = await app.cashDrawer.context();
         await app.management.reauthenticate('0001', 'security');
         await app.cashDrawer.configure(
-          CashDrawerMode.off,
-          context.policy.revision,
+          CashDrawerMode.notes,
+          context.storePolicy.revision,
+          applyFromNextSession: true,
+        );
+        final active = await app.cashDrawer.context();
+        expect(active.policy.mode, CashDrawerMode.audit);
+        expect(active.storePolicy.mode, CashDrawerMode.notes);
+        expect(active.cashRecordingShortcutRequired, isTrue);
+        expect(await app.settings.cashRecordingShortcutRequired(), isTrue);
+        await app.settings.saveStoreUiPreferences(
+          releasedMember.values.ui.copyWith(cashRecording: false),
+          expectedRevision: releasedMember.revision,
+          checkoutOnly: true,
         );
         expect(
           (await app.settings.storeProfile()).values.ui.cashRecording,
           isTrue,
         );
+        final beforeDowngrade = await app.settings.storeProfile();
+        final downgrade = await app.settings.previewStoreProfile(
+          template: StoreProfileTemplate.simple,
+          changes: StoreProfileValues.defaults(StoreProfileTemplate.simple)
+              .copyWith(
+                ui: StoreProfileValues.defaults(
+                  StoreProfileTemplate.simple,
+                ).ui.copyWith(cashRecording: false, qris: false),
+              ),
+        );
+        expect(downgrade.values.ui.cashRecording, isTrue);
+        expect(downgrade.before.revision, beforeDowngrade.revision);
+        await app.settings.applyStoreProfile(downgrade);
+        expect(
+          await app.settings.profileAllows(StoreProfileFeature.cashAudit),
+          isFalse,
+        );
+        expect((await app.cashDrawer.context()).session!.id, audit);
+        expect((await app.settings.storeProfile()).values.ui.qris, isFalse);
         await app.settings.applyStoreProfile(
           await app.settings.previewStoreProfile(reset: true),
         );
         expect((await app.settings.storeProfile()).values.ui.checkoutFlags, 15);
+        day = day.add(const Duration(days: 1));
+        final rolled = await app.cashDrawer.context();
+        expect(rolled.policy.mode, CashDrawerMode.off);
+        expect(rolled.unclosedOlder, 1);
+        expect(rolled.cashRecordingShortcutRequired, isTrue);
+        await app.management.reauthenticate('0001', 'security');
+        await app.cashDrawer.close(
+          session: audit,
+          revision: active.session!.balance.revision,
+          operationKey: 'm571-audit-close',
+          observed: null,
+          reason: 'Synthetic prior-day closure',
+          ownerException: true,
+        );
+        expect(await app.settings.cashRecordingShortcutRequired(), isFalse);
+        expect(
+          (await app.cashDrawer.context()).cashRecordingShortcutRequired,
+          isFalse,
+        );
+        final reset = await app.settings.storeProfile();
+        expect(reset.origin, StoreProfileTemplate.simple);
+        expect(reset.values.ui.cashRecording, isTrue);
+        await app.settings.saveStoreUiPreferences(
+          reset.values.ui.copyWith(cashRecording: false),
+          expectedRevision: reset.revision,
+          checkoutOnly: true,
+        );
+        expect(
+          (await app.settings.storeProfile()).values.ui.cashRecording,
+          isFalse,
+        );
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.custom,
+          ),
+        );
+        final unlocked = await app.settings.storeProfile();
+        final hide = await app.settings.previewStoreProfile(
+          changes: unlocked.values.copyWith(
+            ui: unlocked.values.ui.copyWith(cashRecording: false),
+          ),
+        );
+        expect(hide.values.ui.cashRecording, isFalse);
+        final configured = await app.cashDrawer.context();
+        await app.management.reauthenticate('0001', 'security');
+        await app.cashDrawer.configure(
+          CashDrawerMode.audit,
+          configured.storePolicy.revision,
+        );
+        expect((await app.settings.storeProfile()).revision, unlocked.revision);
+        await expectLater(
+          app.settings.applyStoreProfile(hide),
+          throwsA(reason('m53PolicyChanged')),
+        );
       } finally {
         await database.close();
       }

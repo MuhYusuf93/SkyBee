@@ -10,6 +10,7 @@ import '../domain/cash_drawer_models.dart';
 import 'cash_drawer_ledger.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
+import '../../settings/domain/store_ui_preferences.dart';
 
 /// Scoped use cases only. Drawer facts and derived balances share the exact
 /// coordinator transaction/proof boundary used by checkout and repayment.
@@ -71,6 +72,10 @@ final class CashDrawerService {
               [day],
             )).single['count']
             as int;
+    final shortcutRequired = await CashDrawerLedger.shortcutRequiredOn(
+      sql,
+      configuredMode: storePolicy.mode,
+    );
     await CashierLockService.endOn(sql, proof);
     return CashDrawerContext(
       policy: policy,
@@ -78,6 +83,7 @@ final class CashDrawerService {
       day: day,
       timeZone: zone,
       currency: currency,
+      cashRecordingShortcutRequired: shortcutRequired,
       session: session,
       unclosedOlder: pending,
     );
@@ -131,9 +137,7 @@ final class CashDrawerService {
         if (old.revision != revision) {
           throw const AppError('m53CashPolicyChanged');
         }
-        final open = (await sql.rawQuery('''SELECT 1 FROM cash_drawer_sessions s
-          WHERE NOT EXISTS(SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id)
-          LIMIT 1''')).isNotEmpty;
+        final open = await CashDrawerLedger.hasOpenSessionOn(sql);
         if (old.mode != mode) {
           if (mode == CashDrawerMode.audit &&
               !await SettingsService.profileAllowsOn(
@@ -160,11 +164,17 @@ final class CashDrawerService {
           whereArgs: [revision],
         );
         if (changed != 1) throw const AppError('m53CashPolicyChanged');
-        if (database.schemaVersion >= 62 && mode == CashDrawerMode.audit) {
+        if (database.schemaVersion >= 62 &&
+            await CashDrawerLedger.shortcutRequiredOn(
+              sql,
+              configuredMode: mode,
+            )) {
+          const bit = StoreUiPreferences.cashRecordingBit;
           await sql.execute('''UPDATE store_feature_policy
-            SET checkout_flags=checkout_flags | 8, revision=revision+1,
-                profile_status='customized'
-            WHERE id=1 AND (checkout_flags & 8)=0''');
+            SET checkout_flags=checkout_flags | $bit, revision=revision+1,
+                profile_status=CASE WHEN profile_origin IS NULL
+                  THEN profile_status ELSE 'customized' END
+            WHERE id=1 AND (checkout_flags & $bit)=0''');
         }
         await management.audit(sql, 'cash_drawer_policy_changed');
         await testStage?.call('policy-written');

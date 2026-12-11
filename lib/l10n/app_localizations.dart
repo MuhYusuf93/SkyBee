@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @m571CashLocked.
   ///
   /// In en, this message translates to:
-  /// **'Owner cash audit is active. The shortcut must stay visible.'**
+  /// **'A current or scheduled cash audit requires this shortcut.'**
   String get m571CashLocked;
 
   /// No description provided for @m571SelectMember.

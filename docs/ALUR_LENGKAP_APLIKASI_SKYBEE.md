@@ -311,8 +311,10 @@ kas melalui **Pengelolaan → Pengaturan toko → Kasir & Pembayaran →
 Pintasan kasir**. Pengaturan **Wajib menghubungkan member** ada pada
 Kasir & Pembayaran. Metode Tunai tetap menjadi pilihan awal. Transfer dan
 Gabungan tetap dapat dipilih. QRIS yang telah tersimpan di draf tetap muncul
-untuk ditinjau dan dikonfirmasi. Audit kas aktif tetap menampilkan kontrol
-sesi dan pecahan yang diperlukan.
+untuk ditinjau dan dikonfirmasi. Pintasan Pencatatan kas terkunci aktif
+selama ada sesi audit terbuka atau audit dijadwalkan. Kontrol sesi dan
+pecahan tetap mengikuti mode kas yang berlaku pada checkout. Saat
+kewajiban terakhir selesai, pintasan tetap aktif dan dapat diubah.
 
 Saat menghubungkan member atau membuat kasbon, cari nama atau nomor
 telepon dan ketuk hasil yang sesuai. Pilih **Buat member baru** bila belum

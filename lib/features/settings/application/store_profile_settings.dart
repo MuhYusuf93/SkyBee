@@ -14,13 +14,32 @@ extension StoreProfileSettings on SettingsService {
         (await db.query('store_feature_policy', where: 'id=1')).single,
       );
 
-  Future<bool> _cashAuditOn(DatabaseExecutor db) async =>
-      (await db.query(
-        'cash_drawer_policy',
-        columns: ['mode'],
-        where: 'id=1',
-      )).single['mode'] ==
-      'audit';
+  /// Presentation only. This does not grant drawer or audit capabilities.
+  Future<bool> cashRecordingShortcutRequired() => database.schemaVersion >= 62
+      ? database.read(CashDrawerLedger.shortcutRequiredOn)
+      : Future.value(false);
+
+  Future<bool> cashRecordingShortcutVisible() => database.schemaVersion < 62
+      ? Future.value(true)
+      : database.read((db) async {
+          final row = (await db.query(
+            'store_feature_policy',
+            columns: ['checkout_flags'],
+            where: 'id=1',
+          )).single;
+          final flags = row['checkout_flags'] as int;
+          return flags & StoreUiPreferences.cashRecordingBit != 0 ||
+              await CashDrawerLedger.shortcutRequiredOn(db);
+        });
+
+  bool _preserveLegacyProfile(
+    StoreProfile current,
+    StoreProfileTemplate? origin,
+    StoreProfileValues values,
+  ) =>
+      origin == null &&
+      current.origin == null &&
+      mapEquals(current.values.columns, values.columns);
 
   Future<StoreProfilePreview> previewStoreProfile({
     StoreProfileTemplate? template,
@@ -37,11 +56,15 @@ extension StoreProfileSettings on SettingsService {
         throw const AppError('storeProfileChooseTemplate');
       }
       var values = changes ?? StoreProfileValues.defaults(origin!);
-      if (database.schemaVersion >= 62 && await _cashAuditOn(db)) {
+      if (database.schemaVersion >= 62 &&
+          !values.ui.cashRecording &&
+          await CashDrawerLedger.shortcutRequiredOn(db)) {
         values = values.copyWith(ui: values.ui.copyWith(cashRecording: true));
       }
       values.validate();
+      final keepLegacy = _preserveLegacyProfile(current, origin, values);
       final status = switch ((origin, changes != null)) {
+        _ when keepLegacy => current.status,
         (_, true) => StoreProfileStatus.customized,
         (StoreProfileTemplate.custom, false) =>
           StoreProfileStatus.customTemplate,
@@ -51,7 +74,7 @@ extension StoreProfileSettings on SettingsService {
         before: current,
         origin: origin,
         status: status,
-        templateVersion: templateVersion,
+        templateVersion: keepLegacy ? current.templateVersion : templateVersion,
         values: values,
         impact: await _profileImpactOn(db, values),
         generation: database.generation,
@@ -61,44 +84,50 @@ extension StoreProfileSettings on SettingsService {
     });
   }
 
-  Future<void> applyStoreProfile(StoreProfilePreview preview) =>
-      database.transaction(
-        (dbTxn) async {
-          await access.authorize(dbTxn);
-          final current = await _profileOn(dbTxn);
-          if (current.revision != preview.before.revision ||
-              database.generation != preview.generation ||
-              await _profileImpactOn(dbTxn, preview.values) != preview.impact) {
-            throw const AppError('m53PolicyChanged');
-          }
-          preview.values.validate();
-          final updated = await dbTxn.update(
-            'store_feature_policy',
-            {
-              ...preview.values.columns,
-              if (database.schemaVersion >= 62)
-                'checkout_flags':
-                    preview.values.ui.checkoutFlags |
-                    (await _cashAuditOn(dbTxn)
-                        ? StoreUiPreferences.cashRecordingBit
-                        : 0),
+  Future<void> applyStoreProfile(StoreProfilePreview preview) {
+    final keepLegacy = _preserveLegacyProfile(
+      preview.before,
+      preview.origin,
+      preview.values,
+    );
+    return database.transaction(
+      (dbTxn) async {
+        await access.authorize(dbTxn);
+        final current = await _profileOn(dbTxn);
+        if (current.revision != preview.before.revision ||
+            database.generation != preview.generation ||
+            (database.schemaVersion >= 62 &&
+                !preview.values.ui.cashRecording &&
+                await CashDrawerLedger.shortcutRequiredOn(dbTxn)) ||
+            await _profileImpactOn(dbTxn, preview.values) != preview.impact) {
+          throw const AppError('m53PolicyChanged');
+        }
+        preview.values.validate();
+        final updated = await dbTxn.update(
+          'store_feature_policy',
+          {
+            ...preview.values.columns,
+            if (database.schemaVersion >= 62)
+              'checkout_flags': preview.values.ui.checkoutFlags,
+            if (!keepLegacy)
               'cost_visible': preview.values.ui.requirePurchaseCost ? 1 : 0,
-              'profile_origin': preview.origin?.name,
-              'profile_status': preview.status.name,
-              'profile_template_version': preview.templateVersion,
-              'revision': current.revision + 1,
-            },
-            where: 'id=1 AND revision=?',
-            whereArgs: [current.revision],
-          );
-          if (updated != 1) throw const AppError('m53PolicyChanged');
-          await access.audit(dbTxn, 'store_profile_changed');
-          await access.authorize(dbTxn);
-          access.touch();
-        },
-        expectedGeneration: preview.generation,
-        inventoryChanged: true,
-      );
+            'profile_origin': preview.origin?.name,
+            'profile_status': preview.status.name,
+            'profile_template_version': preview.templateVersion,
+            'revision': current.revision + 1,
+          },
+          where: 'id=1 AND revision=?',
+          whereArgs: [current.revision],
+        );
+        if (updated != 1) throw const AppError('m53PolicyChanged');
+        await access.audit(dbTxn, 'store_profile_changed');
+        await access.authorize(dbTxn);
+        access.touch();
+      },
+      expectedGeneration: preview.generation,
+      inventoryChanged: !keepLegacy,
+    );
+  }
 
   Future<StoreProfileImpact> _profileImpactOn(
     DatabaseExecutor db,
@@ -170,7 +199,9 @@ extension StoreProfileSettings on SettingsService {
       if (expectedRevision != null && current.revision != expectedRevision) {
         throw const AppError('m53PolicyChanged');
       }
-      if (database.schemaVersion >= 62 && await _cashAuditOn(dbTxn)) {
+      if (database.schemaVersion >= 62 &&
+          !value.cashRecording &&
+          await CashDrawerLedger.shortcutRequiredOn(dbTxn)) {
         value = value.copyWith(cashRecording: true);
       }
       if (current.values.ui.flags == value.flags &&
@@ -189,8 +220,7 @@ extension StoreProfileSettings on SettingsService {
           'store_ui_flags': value.flags,
           if (database.schemaVersion >= 62)
             'checkout_flags': value.checkoutFlags,
-          if (current.origin != null ||
-              current.values.ui.checkoutFlags != value.checkoutFlags)
+          if (current.origin != null)
             'profile_status': StoreProfileStatus.customized.name,
           if (current.status != StoreProfileStatus.migrated &&
               current.values.ui.requirePurchaseCost !=

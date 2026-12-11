@@ -25,7 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m571CashLocked =>
-      'Owner cash audit is active. The shortcut must stay visible.';
+      'A current or scheduled cash audit requires this shortcut.';
 
   @override
   String get m571SelectMember => 'Select a member or prepare a new member.';

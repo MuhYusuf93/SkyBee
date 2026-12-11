@@ -9,6 +9,8 @@
 | Keutuhan transaksi | Uji SQL memeriksa penolakan member wajib di commit, identitas yang disiapkan, transaksi berikutnya, rollback dan retry. Uji M5.8 meliputi checkout dengan pencarian dan facet yang mengantre. |
 | Riwayat kasbon | Uji SQL memeriksa agregat setelah pelunasan, koreksi, pembatalan dan retur, termasuk cursor dan urutan dua retur pada waktu sama. |
 | Migrasi dan pemulihan | Snapshot V61 lolos validasi sebelum dan sesudah V62. Arsip terenkripsi untuk kandidat rollout diperiksa pada gate Sesi 2. |
+| Sesi 2A · Kompatibilitas profil | Matriks M5.8 dan bit UI lama dipertahankan. Perubahan pintasan menjaga status, asal, biaya, stok, field wajib, dan identitas toko migrasi. |
+| Sesi 2A · Visibilitas audit | Pengaturan, pratinjau, menu kasir dan checkout memakai kewajiban audit yang sama. Uji mencakup jadwal audit, sesi aktif, pergantian hari, penurunan preset, penutupan, dan pratinjau yang kedaluwarsa. |
 
 [Checkpoint dan cakupan perangkat](M571_HANDOFF.md).
 

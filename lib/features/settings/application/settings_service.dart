@@ -13,6 +13,7 @@ import '../domain/store_ui_preferences.dart';
 import '../domain/store_profile.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/platform/browser_tools.dart';
+import '../../cash_drawer/application/cash_drawer_ledger.dart';
 
 part 'store_profile_settings.dart';
 part 'setup_guidance.dart';

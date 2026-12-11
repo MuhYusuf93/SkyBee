@@ -5,7 +5,10 @@
 1. Sesi 1 menerapkan visibilitas pintasan checkout, kebijakan member wajib,
    pemilihan member, dan ringkasan kasbon dari fakta pembayaran yang ada.
    Simpan checkpoint pada cabang khusus dan jalankan regresi terarah.
-2. Sesi 2 menyelesaikan lokalisasi serta umpan balik tambah produk dan
+2. Sesi 2A memeriksa kompatibilitas profil migrasi dan visibilitas pintasan
+   ketika audit aktif, masih terbuka, atau dijadwalkan. Perubahan dibuktikan
+   lewat regresi terarah dan checkpoint cabang khusus.
+3. Sesi 2B dijeda. Cakupannya meliputi lokalisasi, umpan balik tambah produk dan
    pemindaian pada kedua layar Kasir. Keberhasilan tampil secara visual
    dengan getaran singkat, tanpa bunyi sukses dari aplikasi. Satu operasi
    menghasilkan satu umpan balik. Audio dan getaran berjalan tanpa menunda

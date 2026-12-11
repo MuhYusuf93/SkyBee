@@ -268,6 +268,13 @@ class _CashierBodyState extends State<_CashierBody>
 
   Future<void> _more() async {
     final app = context.read<AppServices>();
+    var showCashRecording = true;
+    try {
+      showCashRecording = await app.settings.cashRecordingShortcutVisible();
+    } on Object {
+      // The drawer route still verifies access and its actual session.
+    }
+    if (!mounted) return;
     final selection = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -300,7 +307,7 @@ class _CashierBodyState extends State<_CashierBody>
                   title: Text(tr(sheet, 'm54SaleReturnStock')),
                   onTap: () => Navigator.pop(sheet, 'returns'),
                 ),
-              if (_ui.cashRecording)
+              if (showCashRecording)
                 ListTile(
                   key: const ValueKey('cashier-drawer'),
                   leading: const Icon(Icons.point_of_sale),

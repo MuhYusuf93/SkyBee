@@ -47,10 +47,9 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
       final value =
           profile?.values.ui ?? await app.settings.storeUiPreferences();
       final cashAudit =
-          app.database.schemaVersion >= 62 &&
           !widget.productForm &&
           !widget.memberPolicy &&
-          (await app.cashDrawer.context()).policy.mandatory;
+          await app.settings.cashRecordingShortcutRequired();
       if (mounted) {
         setState(() {
           _saved = _draft = value;

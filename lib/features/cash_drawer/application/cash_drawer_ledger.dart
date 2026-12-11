@@ -14,6 +14,25 @@ abstract final class CashDrawerLedger {
         (await db.query('cash_drawer_policy', where: 'id=1')).single,
       );
 
+  static Future<bool> hasOpenSessionOn(
+    DatabaseExecutor db, {
+    CashDrawerMode? mode,
+  }) async => (await db.rawQuery(
+    '''SELECT 1 FROM cash_drawer_sessions s
+      WHERE NOT EXISTS(SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id)
+      ${mode == null ? '' : 'AND s.policy_mode=?'} LIMIT 1''',
+    [if (mode != null) mode.name],
+  )).isNotEmpty;
+
+  /// The shortcut serves both the configured next session and outstanding
+  /// audit sessions, including prior days. It never sets the payment mode.
+  static Future<bool> shortcutRequiredOn(
+    DatabaseExecutor db, {
+    CashDrawerMode? configuredMode,
+  }) async =>
+      (configuredMode ?? (await policyOn(db)).mode) == CashDrawerMode.audit ||
+      await hasOpenSessionOn(db, mode: CashDrawerMode.audit);
+
   /// Money movements follow the immutable mode of today's actual open session.
   /// Owner policy changes can apply to the NEXT session; they never manufacture
   /// opening counts or relabel old notes as mandatory audit. Legacy `notes`

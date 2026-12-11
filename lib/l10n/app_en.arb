@@ -4,7 +4,7 @@
   "m571CreditOption": "Entirely on credit",
   "m571MemberLocked": "The store requires a member for every sale.",
   "m571CashRecording": "Cash recording",
-  "m571CashLocked": "Owner cash audit is active. The shortcut must stay visible.",
+  "m571CashLocked": "A current or scheduled cash audit requires this shortcut.",
   "m571SelectMember": "Select a member or prepare a new member.",
   "m571MemberPrepared": "New member prepared. The profile is saved when the sale succeeds.",
   "m571ChangeMember": "Change member",

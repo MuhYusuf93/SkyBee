@@ -29,6 +29,8 @@ import 'package:kasir_app/features/cash_drawer/presentation/cash_drawer_form_scr
 import 'package:kasir_app/features/cash_drawer/presentation/cash_pieces_screen.dart';
 import 'package:kasir_app/features/cashier_lock/presentation/cashier_lock_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_navigation.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/presentation/store_ui_preferences_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'database_contract_suite.dart' show fixtureId, productRow;
 import 'm53_cashier_lock_suite.dart' show CashierSyntheticScreens;
@@ -255,6 +257,92 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.resetViewInsets);
   }
+
+  scenario(
+    'M571 scheduled audit locks the shortcut without changing checkout mode',
+    (tester) async {
+      await io(tester, () async {
+        await app.management.unlock('0001');
+        final store = await app.settings.storeProfile();
+        await app.settings.saveStoreUiPreferences(
+          store.values.ui.copyWith(cashRecording: false),
+          expectedRevision: store.revision,
+          checkoutOnly: true,
+        );
+      });
+      final cart = await mount(tester);
+      final cashier = tester.element(find.byType(CashierScreen));
+      final nav = Navigator.of(cashier);
+      final more = find.byKey(const ValueKey('cashier-more'));
+      final menu = find.byKey(const ValueKey('cashier-drawer'));
+      final close = find.byKey(const ValueKey('cashier-more-close'));
+      await tap(tester, more);
+      await drain(tester, () => close.evaluate().isNotEmpty);
+      expectSync(menu, findsNothing);
+      await tap(tester, close);
+      await drain(tester, () => close.evaluate().isEmpty);
+
+      await io(tester, () async {
+        final initial = await app.cashDrawer.context();
+        await app.cashDrawer.open(
+          operationKey: 'm571-widget-notes',
+          expected: initial,
+          opening: null,
+          reason: 'Synthetic notes session',
+        );
+        final notes = await app.cashDrawer.context();
+        await app.management.reauthenticate('0001', 'security');
+        await app.cashDrawer.configure(
+          CashDrawerMode.audit,
+          notes.storePolicy.revision,
+          applyFromNextSession: true,
+        );
+      });
+      await tap(tester, more);
+      await drain(tester, () => menu.evaluate().isNotEmpty);
+      await tap(tester, close);
+      await drain(tester, () => close.evaluate().isEmpty);
+
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute(builder: (_) => const StoreUiPreferencesScreen()),
+        ),
+      );
+      final lockMessage = find.text(tr(cashier, 'm571CashLocked'));
+      final toggle = find.widgetWithText(
+        SwitchListTile,
+        tr(cashier, 'm571CashRecording'),
+      );
+      await drain(
+        tester,
+        () => find.byType(SwitchListTile).evaluate().isNotEmpty,
+      );
+      await reveal(tester, toggle);
+      expectSync(lockMessage, findsOneWidget);
+      expectSync(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expectSync(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+      nav.pop();
+      await drain(tester, () => toggle.evaluate().isEmpty);
+
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute(builder: (_) => CheckoutScreen(cart: cart)),
+        ),
+      );
+      await drain(tester, () {
+        final pad = find.byType(CashPad).evaluate().singleOrNull;
+        return pad?.read<CheckoutProvider>().drawerReady == true;
+      });
+      final form = tester
+          .element(find.byType(CashPad))
+          .read<CheckoutProvider>();
+      expectSync(form.drawerContext!.policy.mode, CashDrawerMode.notes);
+      expectSync(form.drawerContext!.storePolicy.mode, CashDrawerMode.audit);
+      expectSync(form.drawerContext!.session!.openingKnown, isFalse);
+      expectSync(find.byKey(const ValueKey('cash-drawer')), findsOneWidget);
+      expectSync(tester.takeException(), isNull);
+    },
+  );
 
   scenario('M57 exact cash hides the change editor when no change is due', (
     tester,

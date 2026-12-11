@@ -26,7 +26,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m571CashLocked =>
-      'Audit kas Pemilik aktif. Pintasan wajib ditampilkan.';
+      'Pintasan wajib ditampilkan selama audit kas masih terbuka atau dijadwalkan.';
 
   @override
   String get m571SelectMember => 'Pilih member atau siapkan member baru.';

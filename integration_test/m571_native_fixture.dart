@@ -6,6 +6,8 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
+import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/application/management_service.dart';
@@ -111,7 +113,96 @@ Future<void> main() async {
       pageSize: 1,
     );
     _require(first.events.items.single.balance == 6000);
-    result = {'result': 'PASS', 'schema': 62, 'assertedBalance': 5000};
+    stage = 'cash shortcut compatibility';
+    await app.settings.applyStoreProfile(
+      await app.settings.previewStoreProfile(
+        template: StoreProfileTemplate.custom,
+      ),
+    );
+    final pin = await app.management.prepareLocalOwnerPin('0001', '0001');
+    await app.management.finishLocalOwnerPin(pin.proof);
+    await app.management.unlock('0001');
+    final unlocked = await app.settings.storeProfile();
+    await app.settings.saveStoreUiPreferences(
+      unlocked.values.ui.copyWith(cashRecording: false),
+      expectedRevision: unlocked.revision,
+      checkoutOnly: true,
+    );
+    final initial = await app.cashDrawer.context();
+    final empty = CashPieces(initial.currency, const {});
+    final notes = await app.cashDrawer.open(
+      operationKey: 'm571-fixture-notes',
+      expected: initial,
+      opening: empty,
+      reason: '',
+    );
+    final current = await app.cashDrawer.context();
+    await app.management.reauthenticate('0001', 'security');
+    await app.cashDrawer.configure(
+      CashDrawerMode.audit,
+      current.storePolicy.revision,
+      applyFromNextSession: true,
+    );
+    final scheduled = await app.cashDrawer.context();
+    _require(
+      scheduled.policy.mode == CashDrawerMode.notes &&
+          scheduled.storePolicy.mode == CashDrawerMode.audit &&
+          scheduled.cashRecordingShortcutRequired &&
+          await app.settings.cashRecordingShortcutRequired(),
+    );
+    await app.cashDrawer.close(
+      session: notes,
+      revision: scheduled.session!.balance.revision,
+      operationKey: 'm571-fixture-notes-close',
+      observed: empty,
+      reason: '',
+    );
+    final audit = await app.cashDrawer.open(
+      operationKey: 'm571-fixture-audit',
+      expected: await app.cashDrawer.context(),
+      opening: empty,
+      reason: 'Synthetic audit after notes',
+    );
+    final active = await app.cashDrawer.context();
+    await app.management.reauthenticate('0001', 'security');
+    await app.cashDrawer.configure(
+      CashDrawerMode.notes,
+      active.storePolicy.revision,
+      applyFromNextSession: true,
+    );
+    await app.settings.applyStoreProfile(
+      await app.settings.previewStoreProfile(
+        template: StoreProfileTemplate.simple,
+      ),
+    );
+    final downgraded = await app.settings.storeProfile();
+    await app.settings.saveStoreUiPreferences(
+      downgraded.values.ui.copyWith(cashRecording: false),
+      expectedRevision: downgraded.revision,
+      checkoutOnly: true,
+    );
+    _require(
+      await app.settings.cashRecordingShortcutRequired() &&
+          (await app.settings.storeProfile()).values.ui.cashRecording &&
+          (await app.cashDrawer.context()).session?.id == audit,
+    );
+    await app.cashDrawer.close(
+      session: audit,
+      revision: active.session!.balance.revision,
+      operationKey: 'm571-fixture-audit-close',
+      observed: empty,
+      reason: '',
+    );
+    _require(
+      !await app.settings.cashRecordingShortcutRequired() &&
+          (await app.settings.storeProfile()).values.ui.cashRecording,
+    );
+    result = {
+      'result': 'PASS',
+      'schema': 62,
+      'assertedBalance': 5000,
+      'cashShortcutTransitions': true,
+    };
   } catch (error) {
     result = {
       'result': 'FAIL',
