@@ -119,14 +119,55 @@ DV8910 dari Sesi 1 dipakai kembali. Log Sesi 2A berada di
 `build/m571-session2a/`, terutama `final-windows.log`, `final-widget.log`,
 `final-analyze.log`, `final-native-build.log`, dan `poco.log`.
 
-## Sesi 2B · Dijeda
+## Sesi 2B · Penyempurnaan uji toko
 
-Periksa umpan balik di `cashier_screen.dart` dan
-`deep_cashier_search_screen.dart`. Terapkan satu umpan balik per operasi
-otoritatif dan hilangkan bunyi sukses penambahan produk, termasuk bunyi
-`SystemSoundType.click` yang masih dipakai pada jalur scan. Tampilkan
-umpan balik visual dan getaran singkat tanpa menunggu audio atau haptik
-untuk menyelesaikan operasi. Selesaikan lokalisasi, regresi terintegrasi
-Windows, verifikasi prasyarat pemulihan, dan rollout. Pengujian arsip
-terenkripsi lintas versi untuk kandidat akhir mengikuti gate pemulihan
-Sesi 2. Impor/ekspor katalog tetap ditunda ke M5.9.
+Sumber kandidat `9e398faa2f712dcbe0d5138d23969b2206842140`,
+versi 0.5.8+31, skema 62. Keempat preset M5.8 dan kontrak pencarian
+tetap berlaku. Status M5.8 tetap CLOSED dan soak M5.5 tetap dijeda.
+
+- Penambahan barang berhasil memberi tanda visual dan getaran singkat.
+  Penolakan dan kode tidak dikenal memiliki tanda galat, sedangkan
+  checkout sukses diberi umpan balik sesudah commit. Tombol suara dan
+  getaran independen disimpan di perangkat melalui preferensi native
+  atau penyimpanan lokal browser. Uji logis tidak membuktikan kekuatan
+  getaran atau keterdengaran perangkat.
+- Label kasbon dibedakan dari label piutang pelanggan dan hutang
+  supplier. Riwayat sale, snapshot struk, dan aturan keuangan tetap
+  menggunakan fakta sebelumnya. Tombol Urungkan berhenti berlaku saat
+  token kedaluwarsa, draft berganti, atau revisi berubah.
+- Uji reproduksi mengirim Enter saat empat digit sementara masih
+  dapat berubah dan sebelumnya memicu submit langsung. Enter kini
+  mengikuti jendela 200 ms yang sama, menunggu komposisi IME selesai
+  dan menolak input panjang secara utuh. Uji sintetis ini tidak
+  merekam urutan IME OEM pada laporan awal pengguna.
+- Ekspor manual Android menyarankan nama `backup-skybee-kasir`
+  dengan waktu snapshot dalam zona yang tercatat pada manifest.
+  Dialog edit dan pemilih dokumen tetap berlaku. Web menggunakan
+  pola yang sama dan ekstensi yang sebelumnya dipakai Web,
+  `.skybee-web`. Format, ID internal, dan kunci arsip tidak berubah.
+
+### Bukti checkpoint
+
+Log di `build/m571-session2b/`. Putaran terarah temuan tambahan
+56 PASS, 0 FAIL, 3 skip guard native. Render struk ID dan EN lulus
+2 kasus pada pengujian ulang. Analyzer bersih. Putaran Windows awal
+pada `1dc603d` berakhir 1.094 PASS, 9 FAIL, 6 SKIP. Penyebab
+termasuk locator teks lama, menu kasir yang menunggu pembacaan preferensi
+sebelum muncul, dan fixture checkout yang belum memakai draf member
+tervalidasi. Uji terarah yang terkena telah diperbarui atau diperbaiki.
+Regresi Windows kandidat akhir dicatat terpisah di `windows-acceptance/`.
+
+Probe Poco lulus pemulihan SQLCipher untuk arsip V57, V61, dan V62.
+Uji ulang berkas ekspor bernama baru juga lulus fungsi. Pada uji ulang
+itu APK fixture awal kembali, tetapi perbandingan paket yang dilindungi
+mendeteksi sidik jari berubah saat data Owner sedang diakses. Verifikasi
+isolasi putaran itu tidak dinyatakan lulus. Arsip operasional baru sedang
+divalidasi oleh pengguna lewat pratinjau tanpa mengganti basis data Owner.
+
+Chrome terisolasi membuka fixture +30 dengan kandidat +31, menambah
+produk, menyimpan kedua sakelar secara independen, memuat ulang, dan
+mengunduh arsip terenkripsi dengan pola nama baru. APK +31 melewati
+verifikasi paket, sertifikat, tiga ABI, dan alignment 16 KiB. SHA-256 APK
+`9e9e70aec430172cea0d073d5f4596ea22ad137de72edff500cf26997792c8c4`.
+Pemasangan Owner, promosi Web standar, integrasi main, dan penutupan
+menunggu seluruh syarat penerimaan. Impor/ekspor katalog tetap M5.9.

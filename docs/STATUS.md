@@ -1,5 +1,15 @@
 # Status proyek
 
+## M5.7.1 Sesi 2B · 12 Desember 2026
+
+Kandidat 0.5.8+31 skema 62 mencakup istilah kasbon, umpan balik kasir,
+suara dan getaran lokal, koreksi input PIN cepat, dan nama ekspor
+cadangan berbasis waktu snapshot. Pengujian terarah, verifikasi APK
+dan browser terisolasi selesai. Regresi Windows akhir dan syarat
+pemulihan operasional masih dalam pemeriksaan. M5.7.1 tetap OPEN.
+Rilis operasional tetap 0.5.8+30 skema 61, M5.8 CLOSED dan soak M5.5
+tetap dijeda. [Checkpoint dan bukti](M571_HANDOFF.md#sesi-2b--penyempurnaan-uji-toko).
+
 ## M5.7.1 Sesi 2A · 12 Desember 2026
 
 Checkpoint kompatibilitas skema 62 siap pada `codex/m571-session2a`.
