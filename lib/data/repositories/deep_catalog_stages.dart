@@ -81,6 +81,13 @@ final class DeepCatalogStages {
       ];
     });
     await database.allowQueuedContinuations();
+    await visitRanges((db, range) => batch(db, range, shortlist));
+  }
+
+  /// Bounds are ordered by the same key as the global typo shortlist.
+  Future<void> visitRanges(
+    Future<bool> Function(Database db, DeepRange range) batch,
+  ) async {
     DeepRangeKey? start;
     while (true) {
       final lower = start;
@@ -100,7 +107,7 @@ final class DeepCatalogStages {
         final end = row == null
             ? null
             : (name: row['normalized_name'] as String, id: row['id'] as String);
-        final keepGoing = await batch(db, (start: lower, end: end), shortlist);
+        final keepGoing = await batch(db, (start: lower, end: end));
         return (end, !keepGoing || end == null);
       });
       if (complete) return;

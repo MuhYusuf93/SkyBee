@@ -82,7 +82,7 @@ extension DeepCashierSearch on ProductSearchService {
       const maximumCandidates = 512;
       const typoBatchSize = 240;
       final candidates = <String, int>{};
-      var globalShortlist = const <String>[];
+      final globalShortlist = <String>[];
 
       Future<void> collectRanks(
         Database db,
@@ -102,10 +102,7 @@ extension DeepCashierSearch on ProductSearchService {
         }
       }
 
-      // Strong tiers must cover every row. Only the weak tier is bounded by the
-      // global shortlist, which is reused under the same snapshot across reads.
-      await stages.visit((db, range, shortlist) async {
-        globalShortlist = shortlist;
+      Future<bool> collectStrong(Database db, DeepRange range) async {
         await collectRanks(
           db,
           query.matches(
@@ -116,7 +113,31 @@ extension DeepCashierSearch on ProductSearchService {
           maximumCandidates + 1 - candidates.length,
         );
         return candidates.length <= maximumCandidates;
-      });
+      }
+
+      // Strong tiers cover every eligible product. For two-word searches,
+      // gather the same global typo prefix in primary-key range order so the
+      // shortlist itself cannot keep all foreground work in one long queue.
+      if (canUseIndexedPage) {
+        await stages.visit((db, range, shortlist) async {
+          if (globalShortlist.isEmpty) globalShortlist.addAll(shortlist);
+          return collectStrong(db, range);
+        });
+      } else {
+        await stages.visitRanges((db, range) async {
+          final remaining = request.typoBudget - globalShortlist.length;
+          if (remaining > 0) {
+            final shortlist = query.matches(
+              range: range,
+              shortlistOnly: true,
+              shortlistLimit: remaining,
+            );
+            final rows = await db.rawQuery(shortlist.sql, shortlist.arguments);
+            globalShortlist.addAll(rows.map((row) => row['id'] as String));
+          }
+          return collectStrong(db, range);
+        });
+      }
       for (
         var start = 0;
         start < globalShortlist.length &&

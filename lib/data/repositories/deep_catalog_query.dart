@@ -70,6 +70,7 @@ final class DeepCatalogQuery {
     DeepRange? range,
     List<String>? frozenShortlist,
     bool shortlistOnly = false,
+    int? shortlistLimit,
     bool stagedRanks = false,
     bool stagedFacet = false,
   }) {
@@ -113,7 +114,10 @@ final class DeepCatalogQuery {
       arguments.addAll(size.arguments);
     }
     final shortlist = request.query.trim().isNotEmpty && includeWeakMatches
-        ? engine.typoCandidates('deep_eligible', request.typoBudget)
+        ? engine.typoCandidates(
+            'deep_eligible',
+            shortlistLimit ?? request.typoBudget,
+          )
         : null;
     // Keep the measured eligible set reusable by ranking and the typo
     // shortlist. OFFSET 0 inhibits flattening without capping the scope.

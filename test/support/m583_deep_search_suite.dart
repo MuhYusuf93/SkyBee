@@ -196,6 +196,32 @@ void m583DeepSearchSuite(
         );
         expect(staged.items.first.id, strongId);
         expect(staged.nextCursor, plain.nextCursor);
+        final boundedRequest = DeepSearchRequest(
+          query: 'koppi kopi',
+          typoBudget: 3,
+        );
+        final boundedQuery = DeepCatalogQuery(
+          boundedRequest,
+          groupAliases: true,
+        );
+        final fullShortlist = boundedQuery.matches(shortlistOnly: true);
+        final orderedIds = await db.read(
+          (sql) => sql.rawQuery(fullShortlist.sql, fullShortlist.arguments),
+        );
+        final rangedIds = <Map<String, Object?>>[];
+        await stages(boundedQuery).visitRanges((sql, range) async {
+          final remaining = boundedRequest.typoBudget - rangedIds.length;
+          if (remaining == 0) return false;
+          final segment = boundedQuery.matches(
+            range: range,
+            shortlistOnly: true,
+            shortlistLimit: remaining,
+          );
+          rangedIds.addAll(await sql.rawQuery(segment.sql, segment.arguments));
+          return true;
+        });
+        expect(orderedIds.length, greaterThan(0));
+        expect(rangedIds, orderedIds);
         final replacement = DeepSearchRequest(query: 'kopi satu');
         final expectedReplacement = await app.search.deepPage(
           replacement,
