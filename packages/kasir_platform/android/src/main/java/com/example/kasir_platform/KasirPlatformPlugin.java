@@ -90,6 +90,40 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         for (String token : owned) { try { release(token); } catch (Exception ignored) {} }
     }
     @Override public void onMethodCall(@NonNull MethodCall call, @NonNull MethodChannel.Result result) {
+        if (call.method.equals("operationFeedbackRead") || call.method.equals("operationFeedbackWrite")) {
+            final boolean read = call.method.equals("operationFeedbackRead");
+            final Integer flags = call.argument("flags");
+            IO.execute(() -> {
+                try {
+                    var prefs = context.getSharedPreferences("kasir-operational-feedback", Context.MODE_PRIVATE);
+                    Object value = read ? prefs.getInt("flags", 3)
+                        : flags != null && flags >= 0 && flags <= 3 && prefs.edit().putInt("flags", flags).commit();
+                    main.post(() -> result.success(value));
+                } catch (Exception ignored) {
+                    main.post(() -> result.error("feedback_settings_unavailable", null, null));
+                }
+            });
+            return;
+        }
+        if (call.method.equals("operationFeedbackTone")) {
+            final boolean success = Boolean.TRUE.equals(call.argument("success"));
+            IO.execute(() -> {
+                android.media.ToneGenerator tone = null;
+                try {
+                    int duration = success ? 110 : 155;
+                    tone = new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 65);
+                    tone.startTone(success ? android.media.ToneGenerator.TONE_PROP_ACK
+                        : android.media.ToneGenerator.TONE_PROP_NACK, duration);
+                    final android.media.ToneGenerator playing = tone;
+                    main.postDelayed(playing::release, duration + 50);
+                    main.post(() -> result.success(true));
+                } catch (RuntimeException ignored) {
+                    if (tone != null) tone.release();
+                    main.post(() -> result.success(false));
+                }
+            });
+            return;
+        }
         if (call.method.startsWith("wifiDirect")) {
             wifiDirect.call(call, activity == null ? null : activity.getActivity(), result);
             return;

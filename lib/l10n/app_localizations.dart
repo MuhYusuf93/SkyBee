@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @m571Feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound & vibration'**
+  String get m571Feedback;
+
+  /// No description provided for @m571OperationSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Operational sound'**
+  String get m571OperationSound;
+
+  /// No description provided for @m571Vibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get m571Vibration;
+
   /// No description provided for @m571RequireMember.
   ///
   /// In en, this message translates to:

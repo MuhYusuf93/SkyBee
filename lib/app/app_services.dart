@@ -20,6 +20,7 @@ import '../features/inventory/application/inventory_service.dart';
 import '../features/management/application/management_service.dart';
 import '../features/management/application/strong_biometrics.dart';
 import '../features/settings/application/settings_service.dart';
+import '../features/settings/application/operational_feedback.dart';
 import '../features/settings/application/qris_asset_service.dart';
 import '../features/cashier/application/cashier_store.dart';
 import '../features/cashier/application/cart_service.dart';
@@ -53,6 +54,7 @@ import 'package:kasir_platform/kasir_platform.dart';
 
 /// Dependency composition only, no shared cart/catalog/report state.
 final class AppServices {
+  final feedback = OperationalFeedback();
   AppServices(
     this.database, {
     StoreClock? clock,

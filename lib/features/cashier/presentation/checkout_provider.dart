@@ -748,6 +748,7 @@ final class CheckoutProvider extends ChangeNotifier {
         snapshot.revision,
         savedInput,
       );
+      cart.feedback?.checkout(result.id.value);
       await cart.refresh();
       return result;
     } on AppError catch (e) {

@@ -9,6 +9,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get m571Feedback => 'Sound & vibration';
+
+  @override
+  String get m571OperationSound => 'Operational sound';
+
+  @override
+  String get m571Vibration => 'Vibration';
+
+  @override
   String get m571RequireMember => 'Require a linked member';
 
   @override

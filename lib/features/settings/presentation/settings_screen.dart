@@ -32,6 +32,7 @@ import '../../cash_drawer/presentation/cash_drawer_policy_screen.dart';
 import 'qris_settings_screen.dart';
 import '../../cashier/presentation/cash_rounding_screen.dart';
 import 'appearance_screen.dart';
+import 'operational_feedback_screen.dart';
 import 'appearance_controller.dart';
 import '../domain/appearance_preferences.dart';
 import '../domain/store_ui_preferences.dart';
@@ -322,6 +323,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                       'appearanceTitle',
                       <(Widget, String)>[
                         (const AppearanceScreen(), 'appearanceTitle'),
+                        (const OperationalFeedbackScreen(), 'm571Feedback'),
                         (const PrinterSettingsScreen(), 'm5Printer'),
                         (
                           kIsWeb

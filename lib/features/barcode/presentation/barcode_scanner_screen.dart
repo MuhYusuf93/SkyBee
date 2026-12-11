@@ -22,6 +22,7 @@ class BarcodeScannerScreen extends StatefulWidget {
     this.camera,
     this.onAccepted,
     this.recoveryOnly = false,
+    this.playDefaultSound = true,
   });
   final Future<BarcodeFeedback> Function(
     String code,
@@ -31,6 +32,7 @@ class BarcodeScannerScreen extends StatefulWidget {
   final Future<void> Function(String code)? registerUnknown;
   final bool inventory;
   final bool recoveryOnly;
+  final bool playDefaultSound;
   final BarcodeCamera? camera;
   final VoidCallback? onAccepted;
   @override
@@ -120,6 +122,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
       widget.onAccepted!();
       return;
     }
+    if (!widget.playDefaultSound) return;
     // A platform may suppress audio. The visible outcome is always primary.
     try {
       await SystemSound.play(

@@ -4,6 +4,42 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart';
 
+AudioContext? _feedbackAudio;
+
+/// Browser policies can suspend audio or omit vibration entirely.
+Future<void> playBrowserOperationalFeedback({
+  required int vibrationMs,
+  required int? frequency,
+}) async {
+  if (vibrationMs > 0) {
+    try {
+      window.navigator.vibrate(vibrationMs.toJS);
+    } on Object {
+      // Vibration is optional and independent of audio.
+    }
+  }
+  if (frequency == null) return;
+  final audio = _feedbackAudio ??= AudioContext();
+  if (audio.state != 'running') {
+    await audio.resume().toDart.timeout(const Duration(milliseconds: 250));
+  }
+  if (audio.state != 'running') return;
+  final oscillator = audio.createOscillator();
+  final gain = audio.createGain();
+  final start = audio.currentTime;
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.09, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.onended = ((Event _) {
+    oscillator.disconnect();
+    gain.disconnect();
+  }).toJS;
+  oscillator.start();
+  oscillator.stop(start + 0.12);
+}
+
 void reloadBrowserWorkspace() => window.location.reload();
 
 String? readBrowserPreference(String key) =>

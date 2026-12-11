@@ -28,6 +28,7 @@ import '../../management/presentation/management_role_picker.dart';
 import '../../receivables/presentation/receivables_screen.dart';
 import '../../settings/presentation/language_button.dart';
 import '../../settings/domain/store_ui_preferences.dart';
+import '../../settings/application/operational_feedback.dart';
 import '../../settings/presentation/appearance_screen.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/presentation/setup_hint.dart';
@@ -55,7 +56,11 @@ class CashierScreen extends StatelessWidget {
   Widget build(BuildContext context) => MultiProvider(
     providers: [
       ChangeNotifierProvider(
-        create: (_) => CartProvider(context.read<AppServices>().cart)..open(),
+        create: (_) {
+          final app = context.read<AppServices>();
+          unawaited(app.feedback.load());
+          return CartProvider(app.cart, feedback: app.feedback)..open();
+        },
       ),
       ChangeNotifierProvider(
         create: (_) => ProductSearchProvider(
@@ -794,6 +799,8 @@ class _SearchPaneState extends State<_SearchPane> {
 
   FocusNode get focus => widget.focusNode;
   String? addError;
+  String? addedProduct;
+  Timer? addedNotice;
   Object _searchInteraction = Object();
   bool _startedTyping = false;
   bool _selectingSuggestion = false;
@@ -823,7 +830,10 @@ class _SearchPaneState extends State<_SearchPane> {
     final product = await request;
     if (!mounted || !_current(guard)) return;
     if (product != null) {
-      await add(product, version: version, requireIntent: guard, scanned: true);
+      await add(product, version: version, requireIntent: guard);
+    } else if (_inputRevision == revision &&
+        RegExp(r'^\d+$').hasMatch(value.trim())) {
+      cartRejection(search.error ?? 'productNotFound');
     }
     // Keep name searches and failed attempts editable if no newer text arrived.
     if (mounted &&
@@ -838,24 +848,35 @@ class _SearchPaneState extends State<_SearchPane> {
     }
   }
 
+  void cartRejection(String reason) {
+    context.read<AppServices>().feedback.emit(OperationFeedback.rejected);
+    setState(() {
+      addedProduct = null;
+      addError = reason;
+    });
+  }
+
   Future<void> camera() async {
     if (!inputScope.canReceive) return;
     focus.unfocus();
     final search = context.read<ProductSearchProvider>(),
-        cart = context.read<CartProvider>();
+        cart = context.read<CartProvider>(),
+        feedback = context.read<AppServices>().feedback;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => BarcodeScannerScreen(
+          playDefaultSound: false,
           lookup: (code, requireIntent) async {
             if (!mounted) return const BarcodeFeedback('m3OperationFailed');
             final product = await search.scan(code);
+            requireIntent();
             if (product == null) {
+              feedback.emit(OperationFeedback.rejected);
               return BarcodeFeedback(
                 search.error ?? 'productNotFound',
                 unknown: search.error == 'productNotFound',
               );
             }
-            requireIntent();
             final version = search.inputVersion;
             final changed = await cart.add(
               product.id,
@@ -883,7 +904,6 @@ class _SearchPaneState extends State<_SearchPane> {
     CashierProduct product, {
     int? version,
     void Function()? requireIntent,
-    bool scanned = false,
     bool keepSearch = false,
     bool suggestion = false,
   }) async {
@@ -915,20 +935,11 @@ class _SearchPaneState extends State<_SearchPane> {
         );
       }
       if (!mounted || !_current(guard)) return;
-      if (scanned) {
-        final messenger = ScaffoldMessenger.of(context);
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              duration: const Duration(seconds: 2),
-              content: Text(
-                '${tr(context, 'm53CameraAdded')} · ${product.displayName} ×1',
-              ),
-            ),
-          );
-        unawaited(SystemSound.play(SystemSoundType.click));
-      }
+      addedNotice?.cancel();
+      setState(() => addedProduct = product.displayName);
+      addedNotice = Timer(const Duration(seconds: 2), () {
+        if (mounted) setState(() => addedProduct = null);
+      });
       if (keepSearch) {
         setState(() => addError = null);
         return;
@@ -940,12 +951,16 @@ class _SearchPaneState extends State<_SearchPane> {
     } else if (mounted &&
         _current(guard) &&
         search.inputVersion == acceptedVersion) {
-      setState(() => addError = cart.error);
+      setState(() {
+        addedProduct = null;
+        addError = cart.error;
+      });
     }
   }
 
   @override
   void dispose() {
+    addedNotice?.cancel();
     inputScope.dispose();
     input.dispose();
     super.dispose();
@@ -1211,7 +1226,13 @@ class _SearchPaneState extends State<_SearchPane> {
           ),
           Text(tr(context, 'selectionScanHelp')),
         ],
-        if (addError != null) Text(tr(context, addError!)),
+        if (addError != null)
+          Text(tr(context, addError!))
+        else if (addedProduct case final item?)
+          Semantics(
+            liveRegion: true,
+            child: Text('${tr(context, 'm53CameraAdded')} · $item ×1'),
+          ),
         if (!focus.hasFocus && search.error != null)
           Text(tr(context, search.error!)),
         if (search.query.trim().isEmpty && search.filter.active)
@@ -1313,7 +1334,16 @@ class _Basket extends StatelessWidget {
             duration: const Duration(seconds: 5),
             content: LocalizedNotice(
               messageKey: 'm3CartRemoved',
-              onUndo: () => provider.undo(token: removedToken),
+              onUndo: removedToken == null
+                  ? null
+                  : () => provider.undo(token: removedToken),
+              undoChanges: provider,
+              canUndo: removedToken == null
+                  ? null
+                  : () => provider.canUndo(removedToken),
+              expiresIn: removedToken == null
+                  ? null
+                  : provider.undoRemaining(removedToken),
             ),
           ),
         );

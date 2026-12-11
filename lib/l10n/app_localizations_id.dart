@@ -9,6 +9,15 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get m571Feedback => 'Suara & Getaran';
+
+  @override
+  String get m571OperationSound => 'Suara operasional';
+
+  @override
+  String get m571Vibration => 'Getaran';
+
+  @override
   String get m571RequireMember => 'Wajib menghubungkan member';
 
   @override
@@ -187,7 +196,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get sellingPrice => 'Harga jual';
 
   @override
-  String get debts => 'Hutang';
+  String get debts => 'Kasbon';
 
   @override
   String get initialQuantity => 'Jumlah awal';
@@ -419,7 +428,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get minimumStock => 'Stok minimum';
 
   @override
-  String get stockCount => 'Stok opname';
+  String get stockCount => 'Hitung stok fisik';
 
   @override
   String get stockByReceipt => 'Stok per penerimaan';
@@ -873,7 +882,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m3Paid => 'Pembayaran dicatat';
 
   @override
-  String get m3RemainingDebt => 'Sisa hutang';
+  String get m3RemainingDebt => 'Sisa kasbon';
 
   @override
   String get m3PrintingLater =>
@@ -889,7 +898,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m3PartialDebt => 'Sebagian hutang';
 
   @override
-  String get m3AllDebt => 'Hutang semua';
+  String get m3AllDebt => 'Kasbon semua';
 
   @override
   String get m3PaidExplanation =>
@@ -984,7 +993,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m3SaleHistory => 'Riwayat penjualan';
 
   @override
-  String get m3CostSnapshot => 'HPP tersimpan';
+  String get m3CostSnapshot => 'Modal barang (HPP) tersimpan';
 
   @override
   String get m3LaterFeatures =>
@@ -1133,7 +1142,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m4UnknownPayments => 'Pembayaran asal belum diketahui';
 
   @override
-  String get m4CurrentReceivables => 'Saldo piutang saat ini';
+  String get m4CurrentReceivables => 'Piutang pelanggan saat ini';
 
   @override
   String get m4InventoryValue => 'Nilai persediaan saat ini';
@@ -1169,7 +1178,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m4Cancelled => 'Dibatalkan';
 
   @override
-  String get m4Reversal => 'Pembalikan';
+  String get m4Reversal => 'Koreksi transaksi';
 
   @override
   String get m4SaleEvent => 'Penjualan';
@@ -1201,7 +1210,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m4ReloadStart => 'Muat ulang dari awal';
 
   @override
-  String get m4Reconcile => 'Periksa kesesuaian catatan';
+  String get m4Reconcile => 'Cocokkan catatan';
 
   @override
   String get m4Consistent => 'Catatan yang diperiksa sesuai.';
@@ -2351,7 +2360,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m52Tracked => 'Stok dilacak';
 
   @override
-  String get m52CostSource => 'Dasar HPP';
+  String get m52CostSource => 'Dasar modal barang (HPP)';
 
   @override
   String get m52Promo => 'Promo quantity eceran';
@@ -3455,7 +3464,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m53Stocktakes => 'Sesi stok opname';
 
   @override
-  String get m53Stocktake => 'Stok opname';
+  String get m53Stocktake => 'Hitung stok fisik';
 
   @override
   String get m53StocktakeNew => 'Buat draft opname';
@@ -4612,13 +4621,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Selisih stok / indikasi kekurangan barang';
 
   @override
-  String get m53OpSectionSupplierInvoices => 'Utang supplier saat ini';
+  String get m53OpSectionSupplierInvoices => 'Hutang supplier saat ini';
 
   @override
   String get m53OpSectionSupplierPayments => 'Pembayaran supplier periode';
 
   @override
-  String get m53OpSectionSupplierCredits => 'Kredit supplier saat ini';
+  String get m53OpSectionSupplierCredits => 'Saldo kredit supplier';
 
   @override
   String get m53OpSectionSupplierRefunds => 'Refund supplier periode';
@@ -5814,7 +5823,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get m54MemberNetPurchases => 'Pembelian bersih periode ini';
 
   @override
-  String get m54MemberCurrentDebt => 'Piutang saat ini';
+  String get m54MemberCurrentDebt => 'Piutang pelanggan saat ini';
 
   @override
   String get m54MemberSale => 'Penjualan';
@@ -6389,11 +6398,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get m56CashShortfall => 'Kekurangan pembayaran';
 
   @override
-  String get m56AllowDebt => 'Catat sisa sebagai piutang';
+  String get m56AllowDebt => 'Catat sisa sebagai kasbon';
 
   @override
   String get m56ChooseDebtMember =>
-      'Pilih Member yang aktif untuk mencatat sisa piutang.';
+      'Pilih member aktif untuk mencatat sisa kasbon.';
 
   @override
   String get m56Split => 'Campuran';
@@ -6421,7 +6430,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m56SaveShortfall =>
-      'Lengkapi pembayaran atau pilih untuk mencatat sisa sebagai piutang.';
+      'Lengkapi pembayaran atau catat sisa sebagai kasbon.';
 
   @override
   String get m56Saleable => 'Layak jual';

@@ -1,4 +1,7 @@
 {
+  "m571Feedback": "Suara & Getaran",
+  "m571OperationSound": "Suara operasional",
+  "m571Vibration": "Getaran",
   "m571RequireMember": "Wajib menghubungkan member",
   "m571ReceivablesShortcut": "Pintasan daftar kasbon",
   "m571CreditOption": "Kasbon semua",
@@ -171,7 +174,7 @@
   "@sellingPrice": {
     "description": "User-facing Selling price"
   },
-  "debts": "Hutang",
+  "debts": "Kasbon",
   "@debts": {
     "description": "User-facing Debts"
   },
@@ -467,7 +470,7 @@
   "@minimumStock": {
     "description": "User-facing Minimum stock"
   },
-  "stockCount": "Stok opname",
+  "stockCount": "Hitung stok fisik",
   "@stockCount": {
     "description": "User-facing Stock count"
   },
@@ -1043,7 +1046,7 @@
   "@m3Paid": {
     "description": "M3 cashier/debt message: m3Paid"
   },
-  "m3RemainingDebt": "Sisa hutang",
+  "m3RemainingDebt": "Sisa kasbon",
   "@m3RemainingDebt": {
     "description": "M3 cashier/debt message: m3RemainingDebt"
   },
@@ -1063,7 +1066,7 @@
   "@m3PartialDebt": {
     "description": "M3 cashier/debt message: m3PartialDebt"
   },
-  "m3AllDebt": "Hutang semua",
+  "m3AllDebt": "Kasbon semua",
   "@m3AllDebt": {
     "description": "M3 cashier/debt message: m3AllDebt"
   },
@@ -1183,7 +1186,7 @@
   "@m3SaleHistory": {
     "description": "M3 cashier/debt message: m3SaleHistory"
   },
-  "m3CostSnapshot": "HPP tersimpan",
+  "m3CostSnapshot": "Modal barang (HPP) tersimpan",
   "@m3CostSnapshot": {
     "description": "M3 cashier/debt message: m3CostSnapshot"
   },
@@ -1370,7 +1373,7 @@
   "@m4UnknownPayments": {
     "description": "M4 reports/corrections: Payments with unknown origin"
   },
-  "m4CurrentReceivables": "Saldo piutang saat ini",
+  "m4CurrentReceivables": "Piutang pelanggan saat ini",
   "@m4CurrentReceivables": {
     "description": "M4 reports/corrections: Current receivables balance"
   },
@@ -1418,7 +1421,7 @@
   "@m4Cancelled": {
     "description": "M4 reports/corrections: Cancelled"
   },
-  "m4Reversal": "Pembalikan",
+  "m4Reversal": "Koreksi transaksi",
   "@m4Reversal": {
     "description": "M4 reports/corrections: Reversal"
   },
@@ -1458,7 +1461,7 @@
   "@m4ReloadStart": {
     "description": "M4 reports/corrections: Reload from the start"
   },
-  "m4Reconcile": "Periksa kesesuaian catatan",
+  "m4Reconcile": "Cocokkan catatan",
   "@m4Reconcile": {
     "description": "M4 reports/corrections: Check records agree"
   },
@@ -2473,7 +2476,7 @@
   "m52StockTransition": "Selesaikan stok dan batch nyata sebelum mengubah mode pelacakan.",
   "m52ReferenceCost": "Harga beli acuan per pcs (tanpa pelacakan)",
   "m52Tracked": "Stok dilacak",
-  "m52CostSource": "Dasar HPP",
+  "m52CostSource": "Dasar modal barang (HPP)",
   "m52Promo": "Promo quantity eceran",
   "m52PromoName": "Nama promo",
   "m52PromoMinimum": "Minimum quantity pcs",
@@ -4100,7 +4103,7 @@
     "description": "M5.3 durable bounded receiving draft: m53ReceiptDraftHelp"
   },
   "m53Stocktakes": "Sesi stok opname",
-  "m53Stocktake": "Stok opname",
+  "m53Stocktake": "Hitung stok fisik",
   "m53StocktakeNew": "Buat draft opname",
   "m53StocktakeDraft": "Draft tersimpan · stok belum berubah",
   "m53StocktakePosted": "Opname selesai · snapshot tersimpan",
@@ -5417,7 +5420,7 @@
   "@m53OpSectionVariance": {
     "description": "Stock variance / indication of shortage"
   },
-  "m53OpSectionSupplierInvoices": "Utang supplier saat ini",
+  "m53OpSectionSupplierInvoices": "Hutang supplier saat ini",
   "@m53OpSectionSupplierInvoices": {
     "description": "Current supplier balances"
   },
@@ -5425,7 +5428,7 @@
   "@m53OpSectionSupplierPayments": {
     "description": "Supplier payments during period"
   },
-  "m53OpSectionSupplierCredits": "Kredit supplier saat ini",
+  "m53OpSectionSupplierCredits": "Saldo kredit supplier",
   "@m53OpSectionSupplierCredits": {
     "description": "Current supplier credits"
   },
@@ -6932,7 +6935,7 @@
   "@m54MemberNetPurchases": {
     "description": "M54: Net purchases in this period"
   },
-  "m54MemberCurrentDebt": "Piutang saat ini",
+  "m54MemberCurrentDebt": "Piutang pelanggan saat ini",
   "@m54MemberCurrentDebt": {
     "description": "M54: Current outstanding debt"
   },
@@ -7588,8 +7591,8 @@
   "m56Compact": "Ringkas",
   "m56ScrollMore": "Geser untuk melihat lainnya",
   "m56CashShortfall": "Kekurangan pembayaran",
-  "m56AllowDebt": "Catat sisa sebagai piutang",
-  "m56ChooseDebtMember": "Pilih Member yang aktif untuk mencatat sisa piutang.",
+  "m56AllowDebt": "Catat sisa sebagai kasbon",
+  "m56ChooseDebtMember": "Pilih member aktif untuk mencatat sisa kasbon.",
   "m56Split": "Campuran",
   "m56ExternalMethod": "Metode nontunai",
   "m56CashTarget": "Target numpad: Tunai",
@@ -7598,7 +7601,7 @@
   "m56CashOnly": "Tunai",
   "m56SaveSale": "Simpan penjualan",
   "m56SaveNeedsAmount": "Isi nominal pembayaran untuk melanjutkan.",
-  "m56SaveShortfall": "Lengkapi pembayaran atau pilih untuk mencatat sisa sebagai piutang.",
+  "m56SaveShortfall": "Lengkapi pembayaran atau catat sisa sebagai kasbon.",
   "m56Saleable": "Layak jual",
   "m56Physical": "Stok fisik",
   "m56Held": "Tertahan / reservasi",

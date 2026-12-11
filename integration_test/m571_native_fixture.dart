@@ -6,6 +6,10 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_gate.dart';
+import 'package:kasir_app/data/database/database_validation.dart';
+import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
@@ -197,11 +201,14 @@ Future<void> main() async {
       !await app.settings.cashRecordingShortcutRequired() &&
           (await app.settings.storeProfile()).values.ui.cashRecording,
     );
+    stage = 'encrypted cross-version restore';
+    final archives = await _portableArchives(directory, nonce);
     result = {
       'result': 'PASS',
       'schema': 62,
       'assertedBalance': 5000,
       'cashShortcutTransitions': true,
+      'portableArchiveSchemas': archives,
     };
   } catch (error) {
     result = {
@@ -221,4 +228,133 @@ Future<void> main() async {
 
 void _require(bool matched) {
   if (!matched) throw StateError('Unexpected checkout fixture fact');
+}
+
+/// Each archive is created by the portable exporter on its original schema.
+Future<List<int>> _portableArchives(Directory databases, String nonce) async {
+  final root = Directory('${databases.path}/m571-archives-$nonce');
+  await root.create();
+  final passed = <int>[];
+  try {
+    for (final version in [57, 61, 62]) {
+      final platform = KasirPlatform(
+        fixtureNamespace: 'test-m51-$nonce$version',
+      );
+      Future<DatabaseCoordinator> open(String label, int schema) async {
+        final local = await Directory('${root.path}/$version-$label').create();
+        final path = '${local.path}/fixture.db';
+        return DatabaseCoordinator(
+          factory: databaseFactory,
+          databasePath: path,
+          schemaVersion: schema,
+          gate: const AndroidDatabaseGate(),
+          encryption: EncryptedDatabase(
+            path,
+            keyName: label,
+            platform: platform,
+          ),
+        );
+      }
+
+      final source = await open('source', version);
+      final target = await open('target', 62);
+      BackupInspection? inspection;
+      File? exported;
+      try {
+        final from = AppServices(source, backupPlatform: platform);
+        await from.management.configure('Synthetic archive', '0001', '0001');
+        await from.management.unlock('0001');
+        if (version >= 61) {
+          await from.settings.applyStoreProfile(
+            await from.settings.previewStoreProfile(
+              template: StoreProfileTemplate.growing,
+            ),
+          );
+          if (version == 62) {
+            final profile = await from.settings.storeProfile();
+            await from.settings.saveStoreUiPreferences(
+              profile.values.ui.copyWith(
+                qris: false,
+                cashRecording: false,
+                mandatoryMember: true,
+              ),
+              expectedRevision: profile.revision,
+              checkoutOnly: true,
+            );
+          }
+        }
+        final product = await from.inventory.create(
+          ProductInput(
+            name: 'Synthetic archive product',
+            sellingPrice: Rupiah(2000),
+          ),
+          initialQuantity: 3,
+          unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+        );
+        final member = await from.members.create(
+          const MemberInput(
+            name: 'Synthetic archive member',
+            phone: '081230000005',
+          ),
+        );
+        final cart = await from.cart.open();
+        final basket = await from.cart.add(cart.id, product);
+        final sale = await from.checkout.submit(
+          basket.id,
+          basket.revision,
+          CheckoutInput(
+            mode: PaymentMode.debt,
+            customer: CustomerChoice(id: member.id),
+          ),
+        );
+        final code = BackupService.newRecoveryCode();
+        final archive = await from.backups.create(code: code);
+        exported = archive.file;
+        _require(archive.manifest.schema == version);
+        final into = AppServices(target, backupPlatform: platform);
+        inspection = await into.backups.inspectBeforeSetup(archive.file, code);
+        await into.backups.restoreBeforeSetup(inspection, confirmed: true);
+        await target.read(DatabaseValidation.integrity);
+        _require(await target.read((sql) => sql.getVersion()) == 62);
+        _require(target.encryption!.key != source.encryption!.key);
+        final restored = AppServices(target, backupPlatform: platform);
+        final profile = await restored.settings.storeProfile();
+        _require(
+          profile.origin ==
+              (version >= 61 ? StoreProfileTemplate.growing : null),
+        );
+        _require(profile.values.ui.checkoutFlags == (version == 62 ? 22 : 15));
+        final stock = await restored.inventory.detail(product);
+        _require(
+          stock.quantity == 2 &&
+              stock.valueMicros == CostAmount.fromRupiah(Rupiah(2000)).micros,
+        );
+        _require(
+          (await restored.checkout.receipt(sale.id)).outstanding == 2000,
+        );
+        _require(
+          (await restored.receivables.balance(member.id)).amountMinor == 2000,
+        );
+        passed.add(version);
+      } finally {
+        await inspection?.dispose();
+        if (exported != null && await exported.exists()) {
+          await exported.delete();
+        }
+        await target.close();
+        await source.close();
+        for (final key in [
+          'source',
+          'target',
+          'backup-origin-v1',
+          'backup-master-v1',
+        ]) {
+          await platform.removeSecret(key);
+        }
+      }
+    }
+  } finally {
+    await root.delete(recursive: true);
+  }
+  return passed;
 }

@@ -3,12 +3,14 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../application/cart_service.dart';
 import '../domain/cashier_models.dart';
+import '../../settings/application/operational_feedback.dart';
 
 /// Sole owner of the cashier basket. Mutations serialize while scanner input
 /// can continue; stock remains service-owned, not cached as an authority here.
 final class CartProvider extends ChangeNotifier {
-  CartProvider(this.service);
+  CartProvider(this.service, {this.feedback});
   final CartService service;
+  final OperationalFeedback? feedback;
   CartSnapshot? snapshot;
   String? error;
   int _pending = 0;
@@ -36,6 +38,7 @@ final class CartProvider extends ChangeNotifier {
   Future<bool> _run(
     Future<CartSnapshot> Function() action, {
     bool readOnly = false,
+    bool Function()? addition,
   }) {
     if (_disposed) return Future.value(false);
     if (saving && !readOnly) return Future.value(false);
@@ -44,17 +47,23 @@ final class CartProvider extends ChangeNotifier {
     error = null;
     _notify();
     final result = _tail.then((_) async {
+      final adding = addition?.call() ?? false;
       try {
         if (generation != service.database.generation) {
           throw const AppError('m3OperationFailed');
         }
         snapshot = await action();
+        if (adding) feedback?.emit(OperationFeedback.added);
         return true;
       } on AppError catch (e) {
         error = e.message;
+        if (adding && e.message != 'm54ScanRouteChanged') {
+          feedback?.emit(OperationFeedback.rejected);
+        }
         return false;
       } on Object {
         error = 'm3OperationFailed';
+        if (adding) feedback?.emit(OperationFeedback.rejected);
         return false;
       } finally {
         _pending--;
@@ -68,13 +77,33 @@ final class CartProvider extends ChangeNotifier {
   Future<bool> open() => _run(service.open);
   Future<bool> refresh() =>
       _run(() => service.read(snapshot!.id), readOnly: true);
-  Future<bool> add(EntityId id, {void Function()? requireIntent}) =>
-      _run(() => service.add(snapshot!.id, id, requireIntent: requireIntent));
-  Future<bool> quantity(EntityId id, int quantity) =>
-      _run(() => service.quantity(snapshot!.id, id, quantity));
+  Future<bool> add(EntityId id, {void Function()? requireIntent}) => _run(
+    () => service.add(snapshot!.id, id, requireIntent: requireIntent),
+    addition: () => true,
+  );
+  Future<bool> quantity(EntityId id, int quantity) => _run(
+    () => service.quantity(snapshot!.id, id, quantity),
+    addition: () =>
+        snapshot?.lines.any(
+          (line) => line.product.id == id && quantity > line.quantity,
+        ) ??
+        false,
+  );
   Future<bool> pricing(EntityId id, PricingMode mode) =>
       _run(() => service.pricing(snapshot!.id, id, mode));
   CartUndo? undoToken;
+  Duration undoRemaining(CartUndo token) => Duration(
+    milliseconds: token.expiresAt - service.store.clock.elapsedMilliseconds,
+  );
+
+  bool canUndo(CartUndo token) =>
+      !_disposed &&
+      !busy &&
+      identical(undoToken, token) &&
+      snapshot?.id == token.draftId &&
+      snapshot?.completedId == null &&
+      snapshot?.revision == token.expectedRevision &&
+      !undoRemaining(token).isNegative;
   Future<bool> remove({EntityId? productId}) => _run(() async {
     final result = await service.remove(snapshot!.id, productId: productId);
     undoToken = result.$2;

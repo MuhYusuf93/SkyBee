@@ -1,5 +1,10 @@
 import 'dart:typed_data';
 
+Future<void> playBrowserOperationalFeedback({
+  required int vibrationMs,
+  required int? frequency,
+}) async {}
+
 void reloadBrowserWorkspace() => throw UnsupportedError('Browser');
 
 String? readBrowserPreference(String key) => throw UnsupportedError('Browser');

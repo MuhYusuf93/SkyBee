@@ -2194,6 +2194,9 @@ String message(BuildContext context, String key) => tr(context, key);
 
 String? _lookupFollowUp(AppLocalizations l, String key) => switch (key) {
   'm571RequireMember' => l.m571RequireMember,
+  'm571Feedback' => l.m571Feedback,
+  'm571OperationSound' => l.m571OperationSound,
+  'm571Vibration' => l.m571Vibration,
   'm571ReceivablesShortcut' => l.m571ReceivablesShortcut,
   'm571CreditOption' => l.m571CreditOption,
   'm571MemberLocked' => l.m571MemberLocked,

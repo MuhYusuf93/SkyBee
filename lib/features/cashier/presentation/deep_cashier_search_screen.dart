@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
@@ -11,6 +10,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/route_input_scope.dart';
 import '../../../l10n/localization.dart';
+import '../../settings/application/operational_feedback.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../../catalog/domain/deep_search.dart';
@@ -307,7 +307,6 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         ..showSnackBar(
           SnackBar(content: Text('$status · ${item.displayName}')),
         );
-      if (added && scanned) unawaited(SystemSound.play(SystemSoundType.click));
     } finally {
       if (mounted && !scanned) setState(() => applying = false);
     }
@@ -320,6 +319,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => BarcodeScannerScreen(
+          playDefaultSound: false,
           lookup: (code, requireIntent) async {
             try {
               final item = await app.search.scan(code);
@@ -336,6 +336,9 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                 detail: added ? item.displayName : null,
               );
             } on AppError catch (error) {
+              if (error.message != 'm54ScanRouteChanged') {
+                app.feedback.emit(OperationFeedback.rejected);
+              }
               return BarcodeFeedback(
                 error.message,
                 unknown: error.message == 'productNotFound',
@@ -373,6 +376,9 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         await _select(item, requireIntent: guard);
       } on Object catch (error) {
         if (mounted && route.canReceive && revision == inputRevision) {
+          if (safeError(error) != 'm54ScanRouteChanged') {
+            app.feedback.emit(OperationFeedback.rejected);
+          }
           input.text = value;
           _reload();
           setState(() => failure = safeError(error));
