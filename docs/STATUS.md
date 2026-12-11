@@ -1,5 +1,17 @@
 # Status proyek
 
+## Verifikasi akhir DV8910 · 11 Desember 2026
+
+Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. UI penggantian 50.000 SKU p95 9.786 ms melewati ambang 4.000 ms. Pengecualian stres dimintakan persetujuan. Regresi penuh dijalankan pada kandidat akhir. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).
+
+## Checkpoint kuota penerimaan akhir · 11 Desember 2026
+
+**M5.8 OPEN. Uji toko fisik NOT READY.** Realme dan Poco SQLCipher lulus cakupan terarah, termasuk restore skema 61 dan pemeriksaan fakta stok, retur serta otorisasi Gudang. Web Chrome/Edge terisolasi lulus. DV8910 50.000 SKU lulus operasi saat komputasi hasil pengganti, tetapi p95 pengganti 9.785 ms terhadap 4.000 ms. Koreksi antrean facet terbaru lulus 19 uji Windows terarah dan analyzer. APK fixture siap dan uji DV lanjut ditunda. Regresi penuh, merge main dan rollout belum dijalankan. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
+## Checkpoint akhir skema 61 · 11 Desember 2026
+
+Web terisolasi lulus migrasi, pencarian, facet, checkout dan pemulihan terenkripsi. Realme tetap lulus dari putaran sebelumnya. DV8910 50.000 SKU menunjukkan hambatan operasi saat penggantian kueri dua kata. Koreksi dibatasi pada katalog ARM32 besar dan dipertahankan lokal hingga uji perangkat. Poco SQLCipher lulus restore V57/V60/V61 ke V61, termasuk kode salah, pembatalan, generasi, trigger dan migrasi langsung 131 tabel. Poco juga lulus UI overlap stok di Global Kasir dan detail Gudang. Regresi penuh, integrasi main dan rollout menunggu gate. Poco Owner dan Web standar tetap +29. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
 ## Gate Realme lulus · 11 Desember 2026
 
 Realme C11 10.000 SKU lulus UI Global typo pada kandidat ca49510 dengan p95 1.868 ms dan enam operasi berbeban 571–722 ms. Pengujian memakai 30 sampel per kondisi, mencakup 180 overlap SQL, dan lulus pemeriksaan integritas. APK fixture awal serta 18 sidik jari cocok. M5.8 tetap OPEN dengan penggantian kueri stres DV8910 masih di atas ambang pada satu sampel. Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti](M58_C4_HIGH_HANDOFF.md).

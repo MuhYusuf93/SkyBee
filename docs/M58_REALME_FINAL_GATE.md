@@ -4,6 +4,8 @@
 
 Sumber ca49510, ARM32 SQLCipher, 10.000 SKU, koppi. P95 hasil Global 1.868 ms dengan batas 2.000 ms. Umpan balik p95 172 ms. P95 scan pertama/ulang, checkout, penerimaan, Quick dan Scoped saat SQL aktif 659/646/722/649/599/571 ms. Setiap kondisi memakai 30 sampel, dengan 180 overlap SQL terkonfirmasi. Lease pencarian maksimum 543 ms. Ketepatan SKU, kuantitas, transaksi, stok, nilai persediaan, FK dan quick_check lulus. Runner exit 0 dan APK awal serta 18 sidik jari cocok. [Handoff dan bukti](M58_C4_HIGH_HANDOFF.md).
 
+Penerimaan lanjutan mempertahankan bukti ca49510. Koreksi DV8910 menargetkan pencarian tanpa filter dua kata pada katalog ARM32 besar. Putaran Realme memakai satu kata pada 10.000 SKU, sehingga strategi, ambang dan angka penerimaannya tetap berlaku. [Verifikasi lanjutan](M58_C4_HIGH_HANDOFF.md).
+
 ## Pemisahan ranking kandidat produksi · 11 Desember 2026
 
 Pada 10.000 SKU, empat pasangan A/B SQLCipher mempertahankan 240 ID dan rank. Total rencana ranking turun dari 1.716–1.796 ms ke 1.382–1.414 ms. Lease terpanjang turun dari 657–673 ms ke 485–495 ms. A/B tidak mengukur UI produksi kandidat. Kandidat memisahkan tier kuat dari penilaian weak untuk shortlist global dan memverifikasi keduanya pada Windows. Penerimaan UI nyata dan operasi bersamaan pada kandidat ini **BLOCKED** sampai Realme kembali tersedia. APK fixture lama dan 16 sidik jari cocok setelah probe terakhir. [Handoff dan langkah uji berikutnya](M58_C4_HIGH_HANDOFF.md).

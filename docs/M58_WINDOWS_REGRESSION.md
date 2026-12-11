@@ -1,5 +1,9 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Checkpoint skema 61 · 11 Desember 2026
+
+Regresi penuh kandidat akhir **NOT RUN**. Suite historis 1.084 PASS dan 6 SKIP tetap terikat pada sumber lama. Pada kandidat 200857f, Windows terarah menyelesaikan 48 PASS, 0 FAIL, 0 SKIP dan done.success=true. Tambahan posting retur setelah penurunan preset lulus satu uji terarah. Analyzer bersih, exit 0. Pengujian mencakup rollback migrasi V61, penulisan dari koneksi kedua, kesetaraan peringkat dua kata dan akses kas/retur. Bukti closure-resumed-targeted.jsonl, cashier-return-verified.jsonl dan closure-check-analyze.log pada build/m58-keyset-integrated/.
+
 ## Verifikasi fungsi penutupan · 11 Desember 2026
 
 `flutter test --no-pub --machine --concurrency=3 test/cashier_layout_test.dart test/m582_store_profile_test.dart test/m583_search_feedback_test.dart test/m53_feature_widgets_test.dart test/m53_tracking_acceptance_test.dart` lulus **40 PASS, 0 FAIL, 0 SKIP**, exit 0 dan `done.success=true`. Kasus baru mencakup penurunan preset, overlap kedaluwarsa dan reservasi, serta Layers dan Back. Satu percobaan pengembangan dihentikan setelah test widget menunggu operasi FIFO dari zona waktu tes. Asersi kini membaca snapshot Provider yang dipakai UI. Pemanggilan baca dari luar zona dihapus dan proses tester tersisa ditutup sebelum retry. Output lokal ada di `build/m58-final-closure/functional-retry.jsonl`. Uji fokus Layers/Back lulus lagi sesudah perbaikan lint, exit 0 dan `done.success=true` (`back-final.jsonl`). `flutter analyze --no-pub` lulus tanpa temuan, exit 0 (`analyze-final.log`).

@@ -2,7 +2,7 @@
 
 ## Toleransi alias Realme · 11 Desember 2026
 
-Keputusan 27 menerima hasil UI p95 2.023 ms pada kueri `mi goreng unggulan` dengan 10.000 SKU di Realme C11 sesuai batas khusus 2.050 ms. Keputusan 28 masih memiliki dua gate kontensi ARM32. [Bukti dan ambang](M58_FINAL_ACCEPTANCE.md#kontensi-arm32--11-desember-2026).
+Keputusan 27 menerima hasil UI p95 2.023 ms pada kueri `mi goreng unggulan` dengan 10.000 SKU di Realme C11 sesuai batas khusus 2.050 ms. Keputusan 28 lulus di Realme 10.000 SKU. Koreksi penggantian dua kata DV8910 50.000 SKU menunggu penerimaan kandidat. [Bukti dan ambang](M58_FINAL_ACCEPTANCE.md#kontensi-arm32--11-desember-2026).
 
 ## Penerimaan tambahan C2/C3 · 11 Desember 2026
 

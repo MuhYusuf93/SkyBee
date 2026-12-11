@@ -8,6 +8,11 @@ sebelum dan sesudah setiap tahap. Mutasi stok yang tidak mengubah
 keanggotaan mempertahankan revisi ini. Katalog, HPP, stok, transaksi dan
 identitas yang ada dipertahankan.
 
+Poco SQLCipher mencocokkan isi 131 tabel asal sesudah migrasi langsung V60.
+Restore terenkripsi V57, V60 dan V61 ke V61 lulus pada fixture terisolasi.
+Edge lulus migrasi penyimpanan V60, checkout, serta ekspor dan pemulihan
+terenkripsi. [Bukti dan cakupan](M58_C4_HIGH_HANDOFF.md).
+
 ## Skema 60 · Alias kelompok dan epoch pencarian
 
 Migrasi aditif membuat tabel product_group_aliases dengan identitas alias

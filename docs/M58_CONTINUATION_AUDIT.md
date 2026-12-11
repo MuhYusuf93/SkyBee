@@ -1,5 +1,9 @@
 # Rekonsiliasi dan audit kandidat M5.8
 
+## Lanjutan akhir skema 61 · 11 Desember 2026
+
+Gate Realme pada ca49510 tetap PASS. Edge terisolasi lulus migrasi V60→V61 dan backup terenkripsi beserta restore, checkout, pencarian dan facet sesudah migrasi. Penggantian dua kata DV8910 50.000 SKU terbukti menahan operasi lebih dari lima detik pada lease lama. Koreksi bertahap terbatas tersimpan lokal. Poco lulus restore arsip terenkripsi V57/V60/V61 ke V61 dan migrasi langsung 131 tabel. UI native Kasir dan Gudang lulus pada overlap reservasi dan batch kedaluwarsa. APK fixture awal dipulihkan. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
 ## Cakupan penutupan terbaru · 11 Desember 2026
 
 Uji Windows dan fixture SQLCipher DV8910 membuktikan bahwa tagihan lama, draft opname, promo dan fakta penjualan tetap dapat diakses saat aturan baru dinonaktifkan oleh preset Sederhana. Bukti Windows mencakup rekonsiliasi mode stok, kueri dan fokus saat Back, dan overlap kedaluwarsa/reservasi pada Kasir serta Gudang lokal. Rute tambahan yang belum lengkap meliputi akses UI kas dan retur setelah penurunan preset serta label overlap pada seluruh jalur native yang terdampak. Sumber produksi sejak `742a449` tetap sama. Bukti fungsi dan batas penerimaan di [ledger](M58_FINAL_ACCEPTANCE.md).

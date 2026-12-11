@@ -1,5 +1,17 @@
 # Penerimaan akhir M5.8
 
+## Validasi kandidat akhir DV8910 · 11 Desember 2026
+
+**PASS integritas serta respons operasi** DV8910 50.000 SKU pada 16385db. Dua belas overlap di fase hasil atau facet, operasi terlama 992 ms, umpan balik p95 144 ms, lease maksimum 800 ms, serta hasil dan hitungan tepat. **FAIL ambang UI penggantian.** Median/p95/maksimum 9.491/9.786/9.786 ms terhadap p95 4.000 ms. **BLOCKED** keputusan pengecualian stres, integrasi dan rollout. M5.8 **OPEN**, uji toko fisik **NOT READY**. [Bukti dan prosedur](M58_C4_HIGH_HANDOFF.md).
+
+## Putusan checkpoint kuota · 11 Desember 2026
+
+**M5.8 OPEN. Uji toko fisik NOT READY.** DV8910 5c4b6dc lulus operasi pada fase hasil pengganti, tetapi p95 UI 9.785 ms dari 30 sampel melampaui target 4.000 ms. Respons operasi ketika facet pengganti aktif pada kandidat 16385db **NOT RUN**. Poco V61, Realme, Web terisolasi, serta 19 uji terarah dan analyzer pada kandidat terakhir **PASS**. Regresi penuh dan rollout **NOT RUN**. Tidak ada pengecualian baru. [Bukti dan pelanjutan](M58_C4_HIGH_HANDOFF.md).
+
+## Checkpoint penerimaan akhir skema 61 · 11 Desember 2026
+
+**M5.8 OPEN. Uji toko fisik NOT READY.** Bukti Realme 10.000 SKU lulus pada runtime ca49510. Web terisolasi lulus migrasi V60→V61, checkout, pencarian, facet, ekspor dan restore terenkripsi melalui reload. DV8910 50.000 SKU masih gagal pada penggantian dua kata dan latensi operasi yang benar-benar bertumpang tindih. Koreksi dua kata disimpan lokal dan penerimaan perangkat belum dijalankan. Poco lulus restore V57/V60/V61 ke V61, migrasi langsung V60 pada 131 tabel, serta UI overlap stok. Regresi akhir **NOT RUN**. Main dan rollout masih menunggu gate wajib. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
 ## Gate Realme produksi · 11 Desember 2026
 
 **PASS Realme C11**, kueri koppi pada 10.000 SKU, sumber ca49510. P95 hasil Global 1.868 ms, umpan balik 172 ms dan enam operasi berbeban 571–722 ms. Setiap kondisi mempunyai 30 sampel dan integritas fixture lulus. Runner exit 0 serta memulihkan APK awal dan 18 sidik jari. **M5.8 OPEN** dengan satu sampel penggantian DV8910 50.000 SKU di atas ambang stres. Regresi penuh serta rollout Android dan Web **NOT RUN** pada putaran ini. [Handoff dan bukti](M58_C4_HIGH_HANDOFF.md).
@@ -233,13 +245,13 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 7 | C1 · Editor SKU lama | PASS | Fixture memeriksa saran tanpa penulisan serta kait/lepas eksplisit dengan ID lama. |
 | 8 | C1 · Daftar Gudang | PASS | Daftar kelompok dan SKU memakai cursor. Filter Gudang diterapkan ke SKU sebelum diringkas per kelompok. Grup diurutkan menurut posisi SKU terbaik untuk sort selain nama. |
 | 9 | C2 · Layanan profil | PASS | Windows memeriksa preset, asal, reset, pratinjau dan penolakan revisi kedaluwarsa. |
-| 10 | C2 · Profil dan member | PASS terarah | Matriks preset Web dan identitas native telah diverifikasi. Windows memeriksa penurunan preset dengan tagihan pemasok, promo dan opname yang telah ada. Audit UI rute kas, retur, dan fitur lainnya masih terbuka. |
+| 10 | C2 · Profil dan member | PASS terarah | Matriks preset Web dan identitas native terverifikasi. Windows membuktikan kas dan retur tetap dapat diakses setelah penurunan, sesi kas lama dapat ditutup, audit baru ditolak, dan retur transaksi lama dapat diposting. Bukti kewajiban, promo dan opname tetap berlaku. |
 | 11 | C2 · Kebijakan stok | PASS rekonsiliasi terarah | Windows memeriksa mode sebagian, rekonsiliasi per SKU, penerapan target dan perlindungan fakta stok; Web memeriksa pratinjau konflik. |
 | 12 | C1/C2 · Kebijakan katalog | PASS terarah | Chrome C1 memeriksa tiga kontrol. Pratinjau C2 menampilkan perubahan profil serta dampak SKU dan kelompok. |
 | 13 | C2 · Onboarding dan pengelolaan | PASS terarah | Chrome memeriksa dua halaman, simulasi, akses no-PIN, pembatalan serta dua penerapan preset. Android memeriksa sesi tanpa PIN dan konversi PIN. Pemulihan serta panduan kontekstual memiliki uji terpisah. |
 | 14 | C2 · Pengaturan toko | PASS terarah | Chrome memeriksa jalur Pengelolaan. Hierarki menempatkan identitas, penjualan, katalog, perangkat, Tentang SkyBee dan zona bahaya. |
 | 15 | C2 · Inventaris/member/checkout | PASS terarah | Kasus Windows dan Android memeriksa pilihan eksplisit member legacy pada transaksi kredit dan validasi fakta arsip. |
-| 16 | C2 · Migrasi konfigurasi | PASS terarah | Toko lama memakai Custom migrasi. Pemulihan preferensi memakai scope instalasi aktif. Restore terenkripsi Android V57→V60 dan V60→V60 lulus pada Poco. Upgrade Web fixture pada origin yang sama lulus; verifikasi konfigurasi semua rute dan preferensi instalasi tetap terpisah. |
+| 16 | C2 · Migrasi konfigurasi | PASS terarah | Schema 61 memulihkan profil V57 berstatus migrasi. Poco SQLCipher lulus tiga versi arsip. Edge lulus migrasi workspace dan pemeriksaan data setelah restore. Sumber dan cakupan dirinci pada handoff. |
 | 17 | C3 · Pencarian dan navigasi | PASS | Windows memeriksa ketiga mode pada DTO pencarian. Pratinjau UI tersedia di kandidat Web. |
 | 18 | C3 · Saran Kasir | PASS widget | Quick menampilkan Layers pada grup dengan alternatif. Barang mandiri tidak memiliki aksi tersebut. Ketuk Layers membuka Scoped tanpa menambah isi draf. |
 | 19 | C3 · State scope | PASS | Windows membuktikan 400 g sebagai syarat Global dan 800 g sebagai alternatif Scoped. Kueri awal mengurutkan Scoped. Tombol Pencarian awal dan keluar scope menerapkan perluasan eksplisit. |
@@ -247,18 +259,18 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 21 | C3 · Editor filter | PASS terarah | Facet kelompok/varian/ukuran dan editor filter lanjutan tersedia di kandidat. |
 | 22 | C3 · Agregasi | PASS | Windows membuktikan count untuk SKU setelah halaman hasil pertama. Loopback host mengembalikan 27 opsi dalam dua halaman tanpa duplikasi dan menolak cursor scope lain. |
 | 23 | C3 · Query facet | PASS | Windows memeriksa OR varian, AND ukuran, dan pilihan self-excluding. |
-| 24 | C3 · Eligibility SKU | PASS terarah Windows/DV8910 | Overlap pada batch yang sama lulus lewat Quick, Global, Gudang lokal dan checkout. Label ID/EN serta ketersediaan dasar di Global native sudah lulus. Rute UI overlap native belum lengkap. |
+| 24 | C3 · Eligibility SKU | PASS Windows dan Poco native | Overlap batch dan reservasi lulus lewat Quick, Global, Gudang lokal dan checkout. Poco fixture V61 memeriksa label Global Kasir, detail Gudang, jumlah yang ditolak dan HPP checkout. Label ID/EN lulus pada widget Windows. |
 | 25 | C3 · Keranjang resmi | PASS | Chrome menambah dari Deep Search ke draf yang sama lalu mencatat satu penjualan. Realme dan Windows memeriksa scan berulang dan suffix ganda. |
 | 26 | C3 · Agregasi katalog | PASS | Facet berasal dari SKU yang cocok di scope aktif. Fixture menguji massa dan volume terpisah. |
 | 27 | C3 · Alias | PASS | Windows memeriksa alias grup, konflik, barcode tetap persis, dan cursor terinvalidasi. Pembelajaran otomatis diblokir bila ada anggota alternatif aktif. |
-| 28 | C3 · Penjadwalan pencarian | PASS terarah / FAIL produksi ARM32 | `kopi` pada 10.000 SKU Realme lulus, aktivitas saat Global `koppi` aktif gagal. Pilot DV8910 50.000 mengurangi p95 operasi facet aktif ke 662–767 ms. Rute produksi masih memiliki baseline jeda berulang lebih dari dua detik. |
+| 28 | C3 · Penjadwalan pencarian | PASS Realme / FAIL baseline stres DV8910 | Realme ca49510 lulus 30 sampel per kondisi. Baseline DV8910 lulus operasi facet, tetapi penggantian dua kata masih melewati batas dan menahan operasi. Koreksi belum diterima perangkat. |
 | 29 | C3 · Input router | PASS sintetis dan optik Poco | Kasir memakai fallback aksi eksplisit saat HID/IME ambigu. Windows dan Realme memeriksa dua scan kode identik dan suffix ganda. Kamera dan fallback manual Kasir diuji sintetis pada 320 px ID/EN. Cashcow Poco F6 menambah dua unit dengan barcode berulang dan satu unit dengan QR produk. |
 | 30 | C3 · Kasir/Gudang/LAN | PASS loopback, router dan Wi-Fi Direct | Loopback TLS memeriksa negosiasi deep, kode persis, DTO publik, facet/cursor dan revoke. Router Poco F6–Realme C11 lulus Global/Scoped dan facet. Wi-Fi Direct lulus saat kedua HP terputus dari jaringan infrastruktur, termasuk putus sesi, respons hilang, penjualan lokal, reconnect dan retry tanpa duplikasi. |
-| 31 | C1 · Migrasi SQLite | PASS fixture | SQLite 57→60 mempertahankan ID dan kolom fakta stok, HPP, member, penjualan, pembayaran, retur, supplier, dan draf aktif. DDL rollback/retry V58 teruji pada Realme dan Windows. Windows juga membuktikan rollback setelah V59 saat DDL V60 mulai dan retry sukses. |
-| 32 | C1–C4 · Backup, Web, LAN | PASS terarah | Pemulihan data Poco +29 dilaporkan berhasil. Perlu gate baru jika artefak berubah. |
-| 33 | C1–C4 · Urutan checkpoint | PASS rollout lokal / sisa penerimaan dicatat | C1–C3 memiliki bukti terarah. Gate data dan rollout lokal lulus. Latensi Global serta keterbatasan DV8910 dicatat di C4. |
-| 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED sebagian | Realme sebelumnya lulus profil, restore, Global Kasir dan edit massal. Verifikasi APK memblokir dua uji fungsi terbaru. DV8910 lulus dua kasus baru pada fixture SQLCipher mandiri. Windows, Chrome, Edge dan Poco memiliki bukti terarah. |
-| 35 | C1–C4 · Suite Windows | PASS baseline / NOT RUN sesudah koreksi UI | Windows `1d9792a` lulus 1.084 tes, 6 SKIP, exit 0, `done.success=true`, tanpa timeout atau kasus belum selesai. Sumber `51715af` lulus uji terarah dan analyzer. |
-| 36 | C4 · Rollout | BLOCKED / NOT RUN | Artefak +30 untuk sumber sebelum koreksi visual tersedia. Gate kinerja ARM32 masih terbuka. Owner Poco dan Web standar tetap +29. |
+| 31 | C1 · Migrasi SQLite | PASS terarah | Poco SQLCipher V60→V61 mempertahankan 131 tabel asal. Windows membuktikan rollback V61 dan retry. Bukti perangkat lama V57→V60 tetap terpisah. |
+| 32 | C1–C4 · Backup, Web, LAN | PASS fixture / NOT RUN operasional baru | Poco SQLCipher lulus V57/V60/V61→V61, dan Edge lulus backup serta restore terenkripsi. Bukti Google Drive dan LAN sebelumnya tetap berlaku untuk jalur yang sama. Cadangan operasional baru menunggu rollout. |
+| 33 | C1–C4 · Urutan checkpoint | PASS pengembangan / BLOCKED penutupan | C1–C3 memiliki bukti terarah. Verifikasi ulang stres DV8910 dan regresi penuh diperlukan sebelum rollout. |
+| 34 | C1–C4 · Pengujian | PASS terarah | Realme ca49510, Poco SQLCipher V61 dan Edge terisolasi lulus untuk cakupan yang dicatat. DV8910 memiliki pengukuran SQLCipher dan rute produksi per sumber. |
+| 35 | C1–C4 · Suite Windows | PASS baseline / NOT RUN regresi akhir | Baseline 1d9792a lulus 1.084 tes dan 6 SKIP. Regresi penuh kandidat mengikuti verifikasi koreksi stres. |
+| 36 | C4 · Rollout | BLOCKED / NOT RUN | Gate koreksi stres, regresi final, backup operasional dan hasil verifikasi rilis masih terbuka. APK Poco Owner tetap +29. Promosi Web belum dilakukan. |
 
 [Laporan C1](M581_VARIANTS.md) · [C2](M582_ADAPTIVE_PROFILE.md) · [C3](M583_DEEP_SEARCH.md) · [C4 dan artefak](M58_INTEGRATED_ACCEPTANCE.md) · [Windows](M58_WINDOWS_REGRESSION.md).
