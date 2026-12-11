@@ -484,10 +484,11 @@ void m53FoundationSuite(DatabaseFactory factory, {String? only}) {
         biometrics: bio,
       );
       await warehouse.management.unlock('1234', role: ManagementRole.warehouse);
-      await app.management.unlock('0001');
+      // Fresh authentication reopens the owner's session through the same PIN
+      // check and issues the proof required for the next role change.
+      await app.management.reauthenticate('0001', 'security');
       expect((await app.management.biometricState()).enabled, true);
       expect(bio.boundEpoch, binding);
-      await app.management.reauthenticate('0001', 'security');
       await app.management.setTaskPattern(2);
       await expectLater(
         warehouse.inventory.saveMaster(

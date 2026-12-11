@@ -2,7 +2,7 @@
 
 ## Verifikasi akhir DV8910 · 11 Desember 2026
 
-Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. Penggantian `kopi` → `indomie goreng` pada fixture stres 50.000 SKU lulus p95 9.786 ms dengan ambang khusus 10.000 ms yang disetujui pengguna. Beban lain tetap 4.000 ms. Regresi penuh kandidat akhir mencatat satu timeout kasus role/PIN dan masih berlangsung. Pemulihan dari arsip baru Owner dilaporkan berhasil dan hash arsip diperiksa. Pengguna menyatakan tidak ada data Web standar yang perlu dipertahankan. APK Poco Owner dan Web standar tetap +29. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).
+Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. Penggantian `kopi` → `indomie goreng` pada fixture stres 50.000 SKU lulus p95 9.786 ms dengan ambang khusus 10.000 ms yang disetujui pengguna. Beban lain tetap 4.000 ms. Regresi penuh pertama menghasilkan 1.091 PASS, 1 timeout role/PIN dan 6 SKIP. Runner selesai tanpa kasus tertinggal dan pencegah tidur dilepas. Koreksi fixture lulus 1 kasus dengan satu worker dan 6 kasus dengan tiga worker. Pemulihan dari arsip baru Owner dilaporkan berhasil dan hash arsip diperiksa. Pengguna menyatakan tidak ada data Web standar yang perlu dipertahankan. APK Poco Owner dan Web standar tetap +29. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).
 
 ## Checkpoint kuota penerimaan akhir · 11 Desember 2026
 
