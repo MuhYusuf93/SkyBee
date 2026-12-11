@@ -11,6 +11,7 @@ import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/deep_cashier_search_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cash_pad.dart';
 import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
@@ -89,9 +90,15 @@ void main() {
     });
   }
 
-  Widget app(Widget child, String language) => MultiProvider(
+  Widget app(
+    Widget child,
+    String language, {
+    RouteObserver<ModalRoute<dynamic>>? observer,
+  }) => MultiProvider(
     providers: [
       Provider<AppServices>.value(value: services),
+      if (observer != null)
+        Provider<RouteObserver<ModalRoute<dynamic>>>.value(value: observer),
       ChangeNotifierProvider(
         create: (_) => LocaleProvider(services.settings, {
           ...preferences,
@@ -101,6 +108,7 @@ void main() {
     ],
     child: MaterialApp(
       theme: kasirTheme(),
+      navigatorObservers: [?observer],
       locale: Locale(language),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -161,6 +169,119 @@ void main() {
       },
     );
   }
+  layoutTest('Cashier Layers and Back preserve search focus and draft', (
+    tester,
+  ) async {
+    final group = fixtureId(200);
+    final found = EntityId(fixtureId(2));
+    final standalone = EntityId(fixtureId(4));
+    await tester.runAsync(
+      () => db.transaction((sql) async {
+        await sql.insert('product_groups', {
+          'id': group,
+          'name': 'Fixture tea group',
+        });
+        await sql.insert('products', {
+          ...productRow(2, 'Fixture tea 400 g'),
+          'product_group_id': group,
+          'size_milli': 400000,
+          'size_unit': 'g',
+          'stock_tracking_enabled': 0,
+          'stock_quantity': 999,
+          'reference_cost_micros': 1000000,
+        });
+        await sql.insert('products', {
+          ...productRow(3, 'Fixture tea 800 g'),
+          'product_group_id': group,
+          'size_milli': 800000,
+          'size_unit': 'g',
+          'stock_tracking_enabled': 0,
+          'stock_quantity': 999,
+          'reference_cost_micros': 1000000,
+        });
+        await sql.insert('products', {
+          ...productRow(4, 'Standalone fixture tea 400 g'),
+          'stock_tracking_enabled': 0,
+          'stock_quantity': 999,
+          'reference_cost_micros': 1000000,
+        });
+      }),
+    );
+    await tester.pumpWidget(
+      app(const CashierScreen(), 'en', observer: RouteObserver()),
+    );
+    final input = find.descendant(
+      of: find.byKey(const ValueKey('cashier-product-search')),
+      matching: find.byType(TextField),
+    );
+    await waitFor(tester, () => input.evaluate().isNotEmpty, 'Open cashier');
+    await tester.enterText(input, 'fixture tea 400 g');
+    await tester.pump(const Duration(milliseconds: 350));
+    final groupedRow = find.byKey(ValueKey(found));
+    final standaloneRow = find.byKey(ValueKey(standalone));
+    final layer = find.descendant(
+      of: groupedRow,
+      matching: find.byTooltip('View product group'),
+    );
+    await waitFor(
+      tester,
+      () => layer.hitTestable().evaluate().isNotEmpty,
+      'Find group action on matching Quick suggestion',
+    );
+    expect(standaloneRow, findsOneWidget);
+    expect(
+      find.descendant(
+        of: standaloneRow,
+        matching: find.byTooltip('View product group'),
+      ),
+      findsNothing,
+    );
+
+    final inputFocus = tester.widget<TextField>(input).focusNode!;
+    expect(inputFocus.hasFocus, isTrue);
+    await tester.tap(layer);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Group search'), findsOneWidget);
+    expect(inputFocus.hasFocus, isFalse);
+    final sibling = find.textContaining('Fixture tea 800 g');
+    await waitFor(
+      tester,
+      () => sibling.evaluate().isNotEmpty,
+      'Show 800 g alternative without filtering by the original 400 g query',
+    );
+    final scopedInput = find.descendant(
+      of: find.byType(DeepCashierSearchScreen),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(scopedInput, 'different scoped query');
+    expect(
+      tester.widget<TextField>(scopedInput).controller!.text,
+      'different scoped query',
+    );
+    await tester.pump(const Duration(milliseconds: 320));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await waitFor(
+      tester,
+      () => input.hitTestable().evaluate().isNotEmpty && inputFocus.hasFocus,
+      'Restore cashier input focus after Back',
+    );
+    expect(
+      tester.widget<TextField>(input).controller!.text,
+      'fixture tea 400 g',
+    );
+    final cart = tester.element(input).read<CartProvider>();
+    expect(cart.snapshot?.id, snapshot.id);
+    expect(cart.snapshot?.revision, snapshot.revision);
+    expect(
+      cart.snapshot?.lines.single.product.id,
+      snapshot.lines.single.product.id,
+    );
+    expect(cart.snapshot?.lines.single.quantity, 1);
+  });
+
   for (final size in [
     const Size(320, 568),
     const Size(1024, 768),

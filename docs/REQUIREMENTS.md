@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Penerimaan tambahan C2/C3 · 11 Desember 2026
+
+Keputusan 10–11, 18, 20, dan 24 mendapat bukti terarah tambahan. Cakupan baru meliputi penurunan preset Lanjutan ke Sederhana, rekonsiliasi mode stok, fokus dan Back di Kasir serta kedaluwarsa dan reservasi pada batch yang sama. Kegagalan kinerja pada keputusan 28 tetap memblokir keputusan 36. [Matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan).
+
 ## Regresi kandidat +30 · 11 Desember 2026
 
 Regresi Windows pada `1d9792a` lulus dengan 1.084 PASS dan 6 SKIP yang sama dengan baseline. Kinerja facet stres ARM32 dan cakupan penerimaan perangkat tetap dinilai terpisah. [Bukti Windows](M58_WINDOWS_REGRESSION.md) · [Matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan).

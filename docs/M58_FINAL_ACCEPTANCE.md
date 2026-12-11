@@ -1,5 +1,17 @@
 # Penerimaan akhir M5.8
 
+## Penerimaan terarah lanjutan · 11 Desember 2026
+
+**M5.8 OPEN. Uji toko fisik NOT READY.** Aplikasi kandidat tetap 0.5.8+30, skema 60, dengan sumber runtime `51715afed45273ed193cb03f36a0d3fe0bcfa7a9`. Perubahan lanjutan menambah uji dan pengaman runner Android. Bukti aplikasi sebelumnya tetap terikat pada sumber masing-masing.
+
+- **PASS Windows terarah.** 40 PASS, 0 FAIL, 0 SKIP, exit 0, dan `done.success=true`. Penurunan Lanjutan ke Sederhana menolak tagihan baru, perubahan promo aktif, dan draft opname baru. Tagihan lama tetap bisa dibayar, draft lama bisa diposting, promo bisa diarsip, dan fakta penjualan/HPP tetap sama. Rekonsiliasi mode stok mencakup konflik, peralihan melalui mode sebagian, serta penerapan ulang target. Saran Quick dan Global serta Gudang setuju pada stok fisik 4, kedaluwarsa 3, reservasi 2 dan jumlah layak jual 1 saat dua unit yang direservasi berada pada batch kedaluwarsa yang sama. Checkout hanya mengambil batch segar. Layers membuka alternatif grup, Back memulihkan kueri dan fokus serta menjaga draf. Bukti `build/m58-final-closure/functional-retry.jsonl`. `flutter analyze --no-pub` bersih, exit 0.
+- **PASS DV8910 SQLCipher.** Dua kasus profil memeriksa penurunan preset dan eligibility kedaluwarsa/reservasi. Hasil `PASS`, exit 0, APK awal kembali dan 1.545 sidik jari fixture cocok. Bukti `build/m58-final-closure/dv-functional.log`. Ini mencakup jalur layanan; bukti widget berasal dari Windows dan kampanye sebelumnya.
+- **FAIL instalasi fixture debug Realme.** Verifikasi Android menolak APK, kemudian fallback Flutter menghapus paket integrasi. APK semula dipasang ulang dan hash persis. Sebanyak 724 sidik jari fixture lama tidak cocok setelah reinstall. Paket reguler dan `.skybee` tidak terpasang pada Realme. Runner sekarang menolak instalasi Flutter di atas fixture yang harus dipertahankan. Android juga menolak APK profil terarah pada jalur in-place. Upaya itu berhenti tanpa menghapus APK awal. [Bukti pemulihan dan pengaman](M58_REALME_FINAL_GATE.md).
+- **FAIL kinerja, memakai checkpoint High.** Realme `koppi` pada 10.000 SKU gagal untuk lima operasi berbeban. UI alias 2.023 ms terhadap batas 2.000 ms. DV8910 50.000 SKU mengulang jeda operasi facet 2,56–2,73 detik. Poco dan kueri katalog normal yang sebelumnya memenuhi batas tetap tercatat PASS. [Angka, semantik dan batas bukti](M58_C4_HIGH_HANDOFF.md).
+- **BLOCKED** integrasi main dan rollout. **NOT RUN** regresi pada calon final terintegrasi, build distribusi baru, pemulihan operasional baru, pemasangan Poco dan promosi Web. Poco Owner serta Web standar masih +29. Server Web lokal diaktifkan kembali memakai artefak +29 yang sama dan JavaScript yang disajikan cocok dengan hash lokal. Bukti `build/m58-final-closure/web-retained.json`. Soak M5.5 dijeda.
+
+Selesaikan gate kinerja yang gagal dengan koreksi terukur dan ulangi hanya skenario terdampak. Tutup penerimaan UI native yang masih tersisa untuk rute kebijakan profil dan stok. Setelah kandidat memenuhi gate, jalankan regresi Windows penuh pada SHA itu serta verifikasi pemulihan operasional sebelum rollout.
+
 ## Persiapan penutupan +30 · 11 Desember 2026
 
 **M5.8 OPEN.** Baseline aplikasi +30 `19707bb` menyelaraskan manifest backup dan layar Tentang dengan nomor build 0.5.8+30 dari `58dd820`. Skema 60 dan perilaku pencarian `31a1212` tetap berlaku. Kompatibilitas restore Web lulus lagi pada artefak terkoreksi. Regresi Windows pada `1d9792a` **PASS** (1.084 PASS, 0 FAIL, 6 SKIP, exit 0, `done.success=true`). Realme C11 kembali tersedia; APK fixture ARM32 +30 diterima dengan verifikasi Android normal. Penerimaan Realme belum lulus karena latensi operasi Global typo aktif dan waktu UI kueri alias. Riwayat penolakan APK dipertahankan. [Regresi Windows](M58_WINDOWS_REGRESSION.md). [Gate Realme dan prosedur rollout](M58_REALME_FINAL_GATE.md).
@@ -196,21 +208,21 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 7 | C1 · Editor SKU lama | PASS | Fixture memeriksa saran tanpa penulisan serta kait/lepas eksplisit dengan ID lama. |
 | 8 | C1 · Daftar Gudang | PASS | Daftar kelompok dan SKU memakai cursor. Filter Gudang diterapkan ke SKU sebelum diringkas per kelompok. Grup diurutkan menurut posisi SKU terbaik untuk sort selain nama. |
 | 9 | C2 · Layanan profil | PASS | Windows memeriksa preset, asal, reset, pratinjau dan penolakan revisi kedaluwarsa. |
-| 10 | C2 · Profil dan member | PASS terarah | Windows dan Android memeriksa matriks serta identitas. Audit UI fitur tambahan menunggu penerimaan. Verifikasi cakupan matriks UI dan rute layanan. |
-| 11 | C2 · Kebijakan stok | PASS terarah | Windows memeriksa independensi mode, enforcement dan pola kerja. Penerimaan rekonsiliasi tetap diperlukan. |
+| 10 | C2 · Profil dan member | PASS terarah | Matriks preset Web dan identitas native telah diverifikasi. Windows memeriksa penurunan preset dengan tagihan pemasok, promo dan opname yang telah ada. Audit UI rute kas, retur, dan fitur lainnya masih terbuka. |
+| 11 | C2 · Kebijakan stok | PASS rekonsiliasi terarah | Windows memeriksa mode sebagian, rekonsiliasi per SKU, penerapan target dan perlindungan fakta stok; Web memeriksa pratinjau konflik. |
 | 12 | C1/C2 · Kebijakan katalog | PASS terarah | Chrome C1 memeriksa tiga kontrol. Pratinjau C2 menampilkan perubahan profil serta dampak SKU dan kelompok. |
 | 13 | C2 · Onboarding dan pengelolaan | PASS terarah | Chrome memeriksa dua halaman, simulasi, akses no-PIN, pembatalan serta dua penerapan preset. Android memeriksa sesi tanpa PIN dan konversi PIN. Pemulihan serta panduan kontekstual memiliki uji terpisah. |
 | 14 | C2 · Pengaturan toko | PASS terarah | Chrome memeriksa jalur Pengelolaan. Hierarki menempatkan identitas, penjualan, katalog, perangkat, Tentang SkyBee dan zona bahaya. |
 | 15 | C2 · Inventaris/member/checkout | PASS terarah | Kasus Windows dan Android memeriksa pilihan eksplisit member legacy pada transaksi kredit dan validasi fakta arsip. |
 | 16 | C2 · Migrasi konfigurasi | PASS terarah | Toko lama memakai Custom migrasi. Pemulihan preferensi memakai scope instalasi aktif. Restore terenkripsi Android V57→V60 dan V60→V60 lulus pada Poco. Upgrade Web fixture pada origin yang sama lulus; verifikasi konfigurasi semua rute dan preferensi instalasi tetap terpisah. |
 | 17 | C3 · Pencarian dan navigasi | PASS | Windows memeriksa ketiga mode pada DTO pencarian. Pratinjau UI tersedia di kandidat Web. |
-| 18 | C3 · Saran Kasir | PASS terarah | Windows memeriksa penanda kelompok pada hasil Quick. Uji lintas perangkat untuk aksi UI belum selesai. |
+| 18 | C3 · Saran Kasir | PASS widget | Quick menampilkan Layers pada grup dengan alternatif. Barang mandiri tidak memiliki aksi tersebut. Ketuk Layers membuka Scoped tanpa menambah isi draf. |
 | 19 | C3 · State scope | PASS | Windows membuktikan 400 g sebagai syarat Global dan 800 g sebagai alternatif Scoped. Kueri awal mengurutkan Scoped. Tombol Pencarian awal dan keluar scope menerapkan perluasan eksplisit. |
-| 20 | C3 · State filter | PASS terarah | Rute menyimpan permintaan asal. Penerimaan fokus dan Back lintas rute masih terbuka. Periksa fokus dan navigasi Back. |
+| 20 | C3 · State filter | PASS terarah | Widget Kasir memulihkan kueri dan fokus melalui Back serta mempertahankan draf. Uji Gudang mengembalikan kueri Scoped dan mengabaikan hasil Global yang usang. Bukti native untuk cakupan fokus lain masih terbuka. |
 | 21 | C3 · Editor filter | PASS terarah | Facet kelompok/varian/ukuran dan editor filter lanjutan tersedia di kandidat. |
 | 22 | C3 · Agregasi | PASS | Windows membuktikan count untuk SKU setelah halaman hasil pertama. Loopback host mengembalikan 27 opsi dalam dua halaman tanpa duplikasi dan menolak cursor scope lain. |
 | 23 | C3 · Query facet | PASS | Windows memeriksa OR varian, AND ukuran, dan pilihan self-excluding. |
-| 24 | C3 · Eligibility SKU | PASS terarah | Kasir memakai eligibility yang sama dan layanan keranjang yang sama. Label ID/EN bersama Quick dan Deep lulus. Masing-masing rute native dan Gudang tetap memerlukan penerimaan terpisah. |
+| 24 | C3 · Eligibility SKU | PASS terarah Windows/DV8910 | Overlap pada batch yang sama lulus lewat Quick, Global, Gudang lokal dan checkout. Label ID/EN serta ketersediaan dasar di Global native sudah lulus. Rute UI overlap native belum lengkap. |
 | 25 | C3 · Keranjang resmi | PASS | Chrome menambah dari Deep Search ke draf yang sama lalu mencatat satu penjualan. Realme dan Windows memeriksa scan berulang dan suffix ganda. |
 | 26 | C3 · Agregasi katalog | PASS | Facet berasal dari SKU yang cocok di scope aktif. Fixture menguji massa dan volume terpisah. |
 | 27 | C3 · Alias | PASS | Windows memeriksa alias grup, konflik, barcode tetap persis, dan cursor terinvalidasi. Pembelajaran otomatis diblokir bila ada anggota alternatif aktif. |
@@ -220,7 +232,7 @@ Build Web kandidat `build/web/main.dart.js` SHA-256 `4f16125a19e8579dafd8d2a8044
 | 31 | C1 · Migrasi SQLite | PASS fixture | SQLite 57→60 mempertahankan ID dan kolom fakta stok, HPP, member, penjualan, pembayaran, retur, supplier, dan draf aktif. DDL rollback/retry V58 teruji pada Realme dan Windows. Windows juga membuktikan rollback setelah V59 saat DDL V60 mulai dan retry sukses. |
 | 32 | C1–C4 · Backup, Web, LAN | PASS terarah | Pemulihan data Poco +29 dilaporkan berhasil. Perlu gate baru jika artefak berubah. |
 | 33 | C1–C4 · Urutan checkpoint | PASS rollout lokal / sisa penerimaan dicatat | C1–C3 memiliki bukti terarah. Gate data dan rollout lokal lulus. Latensi Global serta keterbatasan DV8910 dicatat di C4. |
-| 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED VM DV8910 | Realme lulus profil, restore, Global Kasir dan uji ulang edit massal. Windows, Chrome, Edge dan Poco memiliki bukti terarah. DV8910 lulus fixture SQLCipher mandiri; transport VM C2 berhenti sebelum kasus. |
+| 34 | C1–C4 · Pengujian | PASS terarah / BLOCKED sebagian | Realme sebelumnya lulus profil, restore, Global Kasir dan edit massal. Verifikasi APK memblokir dua uji fungsi terbaru. DV8910 lulus dua kasus baru pada fixture SQLCipher mandiri. Windows, Chrome, Edge dan Poco memiliki bukti terarah. |
 | 35 | C1–C4 · Suite Windows | PASS baseline / NOT RUN sesudah koreksi UI | Windows `1d9792a` lulus 1.084 tes, 6 SKIP, exit 0, `done.success=true`, tanpa timeout atau kasus belum selesai. Sumber `51715af` lulus uji terarah dan analyzer. |
 | 36 | C4 · Rollout | BLOCKED / NOT RUN | Artefak +30 untuk sumber sebelum koreksi visual tersedia. Gate kinerja ARM32 masih terbuka. Owner Poco dan Web standar tetap +29. |
 

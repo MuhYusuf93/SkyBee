@@ -1,5 +1,9 @@
 # Rekonsiliasi dan audit kandidat M5.8
 
+## Cakupan penutupan terbaru · 11 Desember 2026
+
+Uji Windows dan fixture SQLCipher DV8910 membuktikan bahwa tagihan lama, draft opname, promo dan fakta penjualan tetap dapat diakses saat aturan baru dinonaktifkan oleh preset Sederhana. Bukti Windows mencakup rekonsiliasi mode stok, kueri dan fokus saat Back, dan overlap kedaluwarsa/reservasi pada Kasir serta Gudang lokal. Rute tambahan yang belum lengkap meliputi akses UI kas dan retur setelah penurunan preset serta label overlap pada seluruh jalur native yang terdampak. Sumber produksi sejak `742a449` tetap sama. Bukti fungsi dan batas penerimaan di [ledger](M58_FINAL_ACCEPTANCE.md).
+
 ## Baseline kerja, 11 Desember 2026
 
 Kandidat integrasi `codex/m58-c3` bersih pada `08d8b13f5df2e3fa85c66529afaf3aac8baec206` saat mulai. Remote menunjuk SHA yang sama, dengan selisih 0/0. `main` lokal dan remote tetap `9a54335cf46fc01ca3ab9010201f45a09e4cada4`. Ujung C2 remote `19e3f5a` dan `main` adalah leluhur kandidat. Sumber 0.5.8+29, skema 60. Gunakan worktree `m58-c2/codex-kasir-kit` untuk cabang C3. Worktree lain mencakup `main`, fixture C2 terlepas `1a0ac83` dan dua checkout historis `e57aa7b`; worktree tersebut dipertahankan.

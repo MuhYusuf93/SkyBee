@@ -1,5 +1,11 @@
 # Regresi Windows · Lanjutan M5.8
 
+## Verifikasi fungsi penutupan · 11 Desember 2026
+
+`flutter test --no-pub --machine --concurrency=3 test/cashier_layout_test.dart test/m582_store_profile_test.dart test/m583_search_feedback_test.dart test/m53_feature_widgets_test.dart test/m53_tracking_acceptance_test.dart` lulus **40 PASS, 0 FAIL, 0 SKIP**, exit 0 dan `done.success=true`. Kasus baru mencakup penurunan preset, overlap kedaluwarsa dan reservasi, serta Layers dan Back. Satu percobaan pengembangan dihentikan setelah test widget menunggu operasi FIFO dari zona waktu tes. Asersi kini membaca snapshot Provider yang dipakai UI. Pemanggilan baca dari luar zona dihapus dan proses tester tersisa ditutup sebelum retry. Output lokal ada di `build/m58-final-closure/functional-retry.jsonl`. Uji fokus Layers/Back lulus lagi sesudah perbaikan lint, exit 0 dan `done.success=true` (`back-final.jsonl`). `flutter analyze --no-pub` lulus tanpa temuan, exit 0 (`analyze-final.log`).
+
+Suite penuh untuk sumber final terintegrasi **NOT RUN**. Kandidat masih memerlukan koreksi kinerja sebelum suite itu dapat memverifikasi sumber akhir. Hasil 1.084 PASS di bawah tetap terikat pada `1d9792a`. Keenam skip tetap dijustifikasi secara individual pada bagian tersebut.
+
 ## Verifikasi penuh kandidat +30 · 11 Desember 2026
 
 `flutter test --no-pub --machine --concurrency=3` pada `1d9792aaf07324bffd94ff119693e98056f71577` menyelesaikan 172 file dengan **1.084 PASS, 0 FAIL, 6 SKIP**, exit 0 dan `done.success=true`. Tidak ada timeout, kasus belum selesai, atau teardown tertahan. Putaran berlangsung 05.58–06.29 WIB. Permintaan pencegahan tidur sementara dilepas. `flutter analyze --no-pub` lulus tanpa temuan. Sumber runtime sama dengan `19707bb` dan mencakup koreksi fixture `70cb6d4` pada suite Windows.

@@ -729,6 +729,15 @@ terjadi di antaranya.
 
 ### Pengujian pencarian M5.8
 
+Pada 11 Desember, Flutter 3.44.7 menerima `INSTALL_FAILED_VERIFICATION_FAILURE`
+di Realme lalu memakai fallback uninstall sebelum mencoba lagi. Opsi
+`--no-uninstall` hanya memengaruhi teardown. Instalasi ulang memulihkan APK
+persis, sementara 724 sidik jari fixture lama tidak ditemukan. Paket reguler
+dan `.skybee` absen sebelum dan sesudah upaya. Gunakan `-PrepareOnly`
+dengan runner ADB in-place untuk paket integrasi yang harus dipertahankan.
+`tools/test_android.ps1` menghentikan peluncuran Flutter standar bila fixture
+sudah terpasang, kecuali seluruh data fixture dinyatakan disposable.
+
 Koneksi ADB dan proses Flutter yang hidup belum membuktikan bahwa jendela
 fixture menerima frame. DV8910 sempat masuk `DreamActivity` ketika kasus
 SQL sudah lulus. Uji widget berlanjut setelah helper layar aktif dijalankan.

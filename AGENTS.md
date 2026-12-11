@@ -45,6 +45,7 @@
 ## Keamanan pengujian Android setelah insiden M3.1
 
 - Native integration tests WAJIB melalui `tools/test_android.ps1` dengan DeviceId HP yang sudah dikonfirmasi dan AndroidSdkRoot. Script build/verifikasi APK package `com.example.kasir_app.integration` terlebih dahulu, memakai `--dart-define=KASIR_INTEGRATION_TEST=true` dan `--no-uninstall`.
+- Untuk mempertahankan data paket integrasi yang sudah terpasang, gunakan `-PrepareOnly` dan runner ADB yang hanya memasang in-place serta memverifikasi APK dan sidik jari awal. Flutter dapat menghapus paket saat instalasi gagal walaupun `--no-uninstall` aktif. Pakai `-AllowDisposableFixtureData` hanya jika seluruh data paket integrasi sasaran memang boleh dibuang.
 - Jangan menjalankan bare `flutter test integration_test/...` pada package operasional. Flutter3.44.7 default-uninstall setelah integration tests; database fixture terpisah di package yang sama tidak melindungi data pengguna. Gradle guard harus menolak test entrypoint tanpa flag isolasi.
 - Verifikasi APK biasa tetap package operasional. Jangan membuka/menginisialisasi database kosong setelah insiden kehilangan data tanpa keputusan pengguna. Catat data missing/unrecovered, jangan klaim preservation atau restore tanpa bukti.
 

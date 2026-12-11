@@ -7,6 +7,7 @@ param(
     [string]$NameFilter = '',
     [ValidatePattern('^[1-9][0-9]*[sm]$')][string]$TestTimeout = '30s',
     [switch]$PrepareOnly,
+    [switch]$AllowDisposableFixtureData,
     [ValidateSet('debug','profile','release')][string]$BuildMode='debug',
     [ValidateSet('android-arm','android-arm64','android-x64','android-arm,android-arm64,android-x64')][string]$TargetPlatform='android-arm,android-arm64,android-x64',
     [string[]]$AdditionalDartDefines=@(),
@@ -14,8 +15,8 @@ param(
 )
 
 # Build/verify a disposable package before letting Flutter install anything.
-# --no-uninstall disables default test cleanup; the separate applicationId also
-# confines install-failure fallback to fixtures instead of operational data.
+# --no-uninstall controls teardown only. Flutter can uninstall an installed
+# fixture while retrying a failed Android install, so retain it by default.
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $taskPreviousLocation = Get-Location
@@ -36,6 +37,18 @@ function Get-OperationalDatabaseHash {
     }
     return $Matches[1].ToLowerInvariant()
 }
+function Assert-FlutterFixtureIsDisposable {
+    if ($PrepareOnly -or $AllowDisposableFixtureData) { return }
+    $package = 'com.example.kasir_app.integration'
+    $installed = @(& $taskAdb -s $DeviceId shell pm list packages $package)
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Cannot inspect the fixture package. No Flutter install attempted.'
+    }
+    if ("package:$package" -in $installed) {
+        throw 'Flutter can uninstall this retained fixture on install failure. Use PrepareOnly and an in-place ADB runner, or explicitly allow disposable fixture data.'
+    }
+}
+
 try {
     Set-Location -LiteralPath $taskRoot
     $taskAdb = Join-Path $AndroidSdkRoot 'platform-tools/adb.exe'
@@ -44,6 +57,7 @@ try {
         throw 'Selected Android device is not connected/authorized; no build or install attempted.'
     }
     if ($TestFiles.Count -eq 0) { throw 'At least one integration suite is required.' }
+    Assert-FlutterFixtureIsDisposable
     if (@($TestFiles | Where-Object { (Split-Path -Leaf $_) -match '^m5[345678]_' }).Count -gt 0 -and
         'KASIR_FIXTURE_BACKGROUND_PAUSED=true' -notin $AdditionalDartDefines) {
         throw 'M5.3-M5.8 retained-package tests require KASIR_FIXTURE_BACKGROUND_PAUSED=true before build/install.'
@@ -114,6 +128,7 @@ try {
         $taskFlutterPackages = Join-Path $taskFlutterRoot 'packages/flutter_tools/.dart_tool/package_config.json'
     }
     foreach ($taskFile in $TestFiles) {
+        Assert-FlutterFixtureIsDisposable
         # Slow ARM test targets may need a longer bounded harness timeout;
         # this does not alter PIN KDF parameters or remove business assertions.
         $taskRunArgs = @('test', $taskFile, '-d', $DeviceId, '--no-uninstall',

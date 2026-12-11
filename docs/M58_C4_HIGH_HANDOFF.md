@@ -1,5 +1,11 @@
 # Eskalasi kinerja Global Deep Search M5.8
 
+## Rekonsiliasi terakhir · 11 Desember 2026
+
+Bukti kinerja `1d9792a` dan `51715af` masih berlaku. Perubahan setelah `742a449` hanya uji, pengaman runner dan dokumen. Tidak ada eksperimen SQL yang diulang. Gate yang gagal tetap mencakup aktivitas saat `koppi` pada Realme dengan 10.000 SKU, UI alias Realme, dan jeda facet DV8910 dengan 50.000 SKU. Titik pengukuran terakhir serta bentuk SQL yang ditolak tercatat di bagian bawah. Simpan data serta otorisasi selama koreksi. Verifikasi terarah pada tiga skenario gagal, lalu regresi penuh dan rollout dari sumber yang diterima.
+
+Penolakan instalasi Android pada fixture debug berikut memperlihatkan fallback uninstall milik Flutter. APK semula telah dipulihkan, data fixture lama hilang dari sandbox, dan paket operasional tidak terlibat. [Gate Realme](M58_REALME_FINAL_GATE.md) memuat bukti dan jalur pemasangan in-place. Gunakan `tools/test_android.ps1 -PrepareOnly` untuk fixture pada perangkat yang perlu dipertahankan.
+
 **Status** kandidat teruji terarah `1cab94328e568559209ce9de704ee6bc807e0a23`. M5.8 terbuka. Tinjau jalur Global di ARM32 dengan penalaran High sebelum mengganti arsitektur pencarian atau antrean transaksi.
 
 ## Reproduksi dan temuan

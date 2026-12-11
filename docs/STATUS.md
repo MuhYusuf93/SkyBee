@@ -1,5 +1,9 @@
 # Status proyek
 
+## Gate penutupan M5.8 · 11 Desember 2026
+
+Windows terarah lulus 40 kasus, termasuk kewajiban lama setelah penurunan preset, rekonsiliasi stok, fakta kedaluwarsa dan reservasi pada Kasir/Gudang, serta Layers dan Back. Flutter sempat menghapus fixture Realme saat retry pemasangan yang ditolak. APK awal pulih, 724 sidik jari lama tidak ditemukan, dan paket operasional absen. Runner sekarang menolak jalur itu untuk fixture yang dipertahankan. Jalur aman Realme mempertahankan APK awal setelah verifikasi menolak APK profil. DV8910 lulus dua uji fungsi SQLCipher dan memulihkan 1.545 sidik jari. Analyzer bersih. Kinerja typo/alias Realme dan stres facet DV8910 tetap memblokir penutupan. Poco tetap +29. Layanan Web +29 dijalankan kembali dari artefak yang sama pada origin lokal standar. [Laporan penerimaan](M58_FINAL_ACCEPTANCE.md) · [Gate Realme](M58_REALME_FINAL_GATE.md).
+
 ## Verifikasi kandidat +30 · 11 Desember 2026
 
 Windows lulus pada `1d9792a` dengan 1.084 PASS, 0 FAIL dan 6 SKIP. Runner exit 0, `done.success=true`, tanpa timeout. Realme C11 kembali tersedia. APK fixture ARM32 +30 diterima dengan verifikasi Android normal dan APK awal dipulihkan. Kueri biasa pada 10.000 SKU lulus; operasi berbeban typo melampaui ambang, walaupun hasil UI dan integritas lulus. Realme lulus tujuh kasus profil, restore dan pencarian Kasir. Satu overflow edit massal dikoreksi pada `51715af` dan lulus pada uji ulang Realme serta 23 uji Windows terarah. Kontrol ukuran lulus. UI alias mencatat p95 2.023 ms terhadap batas 2.000 ms. Stres facet DV8910 50.000 SKU dan sebagian cakupan UI masih terbuka. APK Poco Owner dan Web standar masih +29. [Regresi Windows](M58_WINDOWS_REGRESSION.md) · [Ledger](M58_FINAL_ACCEPTANCE.md) · [Gate Realme](M58_REALME_FINAL_GATE.md).
