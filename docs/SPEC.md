@@ -16,7 +16,10 @@ terikat scope. Cari mendalam dibuka melalui aksi eksplisit. Pemindai
 menggunakan kode persis sesuai kapabilitas rute.
 Ambang penerimaan Global dan toleransi operasi saat pencarian berat
 dicatat pada [ledger M5.8](M58_FINAL_ACCEPTANCE.md). Target idle tetap
-berlaku dan penundaan berulang tetap menjadi penghalang penerimaan.
+berlaku dan penundaan berulang tetap menjadi penghalang penerimaan. Pada DV8910
+khusus fixture stres 50.000 SKU dan penggantian kueri `kopi` → `indomie goreng`,
+pengguna menyetujui p95 hasil maksimal 10.000 ms. Ambang p95 4.000 ms tetap
+berlaku untuk beban stres 50.000 SKU lainnya. Ambang operasi bisnis tetap.
 [Rancangan dan peta keputusan](M581_582_583_DESIGN.md).
 
 ## M5.8 · Peralihan dari Hutang semua ke Tunai

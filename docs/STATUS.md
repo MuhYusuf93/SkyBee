@@ -2,7 +2,7 @@
 
 ## Verifikasi akhir DV8910 · 11 Desember 2026
 
-Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. UI penggantian 50.000 SKU p95 9.786 ms melewati ambang 4.000 ms. Pengecualian stres dimintakan persetujuan. Regresi penuh dijalankan pada kandidat akhir. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).
+Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. Penggantian `kopi` → `indomie goreng` pada fixture stres 50.000 SKU lulus p95 9.786 ms dengan ambang khusus 10.000 ms yang disetujui pengguna. Beban lain tetap 4.000 ms. Regresi penuh kandidat akhir sedang berlangsung. APK Poco Owner dan Web standar tetap +29. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).
 
 ## Checkpoint kuota penerimaan akhir · 11 Desember 2026
 

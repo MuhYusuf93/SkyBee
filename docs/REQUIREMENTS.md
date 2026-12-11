@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Toleransi penggantian kueri DV8910 · 11 Desember 2026
+
+Keputusan 28 **PASS** pada runtime `16385db` untuk DV8910 dengan 50.000 SKU. Khusus `kopi` → `indomie goreng`, pengguna menyetujui batas p95 hasil 10.000 ms. Hasil p95 9.786 ms dan 12 operasi bisnis selesai dalam satu detik. Kueri 50.000 SKU lain tetap 4.000 ms. [Bukti](M58_C4_HIGH_HANDOFF.md#verifikasi-replacement-dan-facet-dv8910--11-desember-2026).
+
 ## Toleransi alias Realme · 11 Desember 2026
 
 Keputusan 27 menerima hasil UI p95 2.023 ms pada kueri `mi goreng unggulan` dengan 10.000 SKU di Realme C11 sesuai batas khusus 2.050 ms. Keputusan 28 lulus di Realme 10.000 SKU. Koreksi penggantian dua kata DV8910 50.000 SKU menunggu penerimaan kandidat. [Bukti dan ambang](M58_FINAL_ACCEPTANCE.md#kontensi-arm32--11-desember-2026).
