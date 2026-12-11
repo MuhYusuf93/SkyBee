@@ -9,6 +9,7 @@ import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/corrections/application/correction_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
+import 'package:kasir_app/features/receivables/application/receivables_service.dart';
 import 'package:kasir_app/features/reports/domain/report_models.dart';
 
 /// Shared real SQL contracts. Small synthetic fixtures validate invariants;
@@ -297,6 +298,18 @@ void reportsCorrectionsSuite(
       );
       expect((await services.receivables.balance(customer)).amountMinor, 26000);
       await cancel(receipt);
+      final history = await services.receivables.history(customer);
+      expect(history.outstanding.amountMinor, 0);
+      expect(history.credit, 26000);
+      expect(history.repayments, 26000);
+      expect(history.paymentCorrections, 26000);
+      expect(history.saleReversals, 26000);
+      expect(history.events.items.map((event) => event.balance), [
+        0,
+        26000,
+        0,
+        26000,
+      ]);
       final old = await services.reports.summary(await october());
       expect(old.salesMinor, 36000);
       expect(old.paymentsMinor, 36000);

@@ -160,6 +160,12 @@ final class CashDrawerService {
           whereArgs: [revision],
         );
         if (changed != 1) throw const AppError('m53CashPolicyChanged');
+        if (database.schemaVersion >= 62 && mode == CashDrawerMode.audit) {
+          await sql.execute('''UPDATE store_feature_policy
+            SET checkout_flags=checkout_flags | 8, revision=revision+1,
+                profile_status='customized'
+            WHERE id=1 AND (checkout_flags & 8)=0''');
+        }
         await management.audit(sql, 'cash_drawer_policy_changed');
         await testStage?.call('policy-written');
         await management.authorize(sql);

@@ -389,6 +389,8 @@ final class CartService {
           'member_intent': input.memberIntent ? 1 : 0,
           'member_opt_in': (input.memberOptIn ?? input.memberIntent) ? 1 : 0,
           'customer_address': input.customer.address.trim(),
+          if (database.schemaVersion >= 62)
+            'member_prepared': input.memberPrepared ? 1 : 0,
         },
         if (database.schemaVersion >= 12) ...{
           'cash_input': input.cash ? 1 : 0,

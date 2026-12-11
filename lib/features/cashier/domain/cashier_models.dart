@@ -118,6 +118,7 @@ final class CheckoutInput {
     this.quickMode = false,
     this.memberIntent = false,
     this.memberOptIn,
+    this.memberPrepared = false,
     this.drawerSessionId,
     this.changePieces,
     this.nonCash,
@@ -132,6 +133,7 @@ final class CheckoutInput {
   /// Draft view preference only; null preserves intent for non-UI callers.
   /// Implicit credit membership must not become an opt-in merely on reopen.
   final bool? memberOptIn;
+  final bool memberPrepared;
   final EntityId? drawerSessionId;
   final CashPieces? changePieces;
   final NonCashTender? nonCash;

@@ -14,6 +14,14 @@ extension StoreProfileSettings on SettingsService {
         (await db.query('store_feature_policy', where: 'id=1')).single,
       );
 
+  Future<bool> _cashAuditOn(DatabaseExecutor db) async =>
+      (await db.query(
+        'cash_drawer_policy',
+        columns: ['mode'],
+        where: 'id=1',
+      )).single['mode'] ==
+      'audit';
+
   Future<StoreProfilePreview> previewStoreProfile({
     StoreProfileTemplate? template,
     StoreProfileValues? changes,
@@ -28,7 +36,10 @@ extension StoreProfileSettings on SettingsService {
           (!reset && changes == null && template == null)) {
         throw const AppError('storeProfileChooseTemplate');
       }
-      final values = changes ?? StoreProfileValues.defaults(origin!);
+      var values = changes ?? StoreProfileValues.defaults(origin!);
+      if (database.schemaVersion >= 62 && await _cashAuditOn(db)) {
+        values = values.copyWith(ui: values.ui.copyWith(cashRecording: true));
+      }
       values.validate();
       final status = switch ((origin, changes != null)) {
         (_, true) => StoreProfileStatus.customized,
@@ -65,6 +76,12 @@ extension StoreProfileSettings on SettingsService {
             'store_feature_policy',
             {
               ...preview.values.columns,
+              if (database.schemaVersion >= 62)
+                'checkout_flags':
+                    preview.values.ui.checkoutFlags |
+                    (await _cashAuditOn(dbTxn)
+                        ? StoreUiPreferences.cashRecordingBit
+                        : 0),
               'cost_visible': preview.values.ui.requirePurchaseCost ? 1 : 0,
               'profile_origin': preview.origin?.name,
               'profile_status': preview.status.name,
@@ -143,8 +160,9 @@ extension StoreProfileSettings on SettingsService {
 
   Future<void> _writeProfileUi(
     StoreUiPreferences value,
-    int? expectedRevision,
-  ) async {
+    int? expectedRevision, {
+    required bool checkoutOnly,
+  }) async {
     await _importStoreUiPreferences();
     await database.transaction((dbTxn) async {
       await access.authorize(dbTxn);
@@ -152,7 +170,13 @@ extension StoreProfileSettings on SettingsService {
       if (expectedRevision != null && current.revision != expectedRevision) {
         throw const AppError('m53PolicyChanged');
       }
-      if (current.values.ui.flags == value.flags) return;
+      if (database.schemaVersion >= 62 && await _cashAuditOn(dbTxn)) {
+        value = value.copyWith(cashRecording: true);
+      }
+      if (current.values.ui.flags == value.flags &&
+          current.values.ui.checkoutFlags == value.checkoutFlags) {
+        return;
+      }
       if ((value.requirePurchaseCost &&
               !current.values.allows(StoreProfileFeature.purchaseCost)) ||
           (value.requireInitialStock &&
@@ -163,9 +187,14 @@ extension StoreProfileSettings on SettingsService {
         'store_feature_policy',
         {
           'store_ui_flags': value.flags,
-          if (current.origin != null)
+          if (database.schemaVersion >= 62)
+            'checkout_flags': value.checkoutFlags,
+          if (current.origin != null ||
+              current.values.ui.checkoutFlags != value.checkoutFlags)
             'profile_status': StoreProfileStatus.customized.name,
-          if (current.status != StoreProfileStatus.migrated)
+          if (current.status != StoreProfileStatus.migrated &&
+              current.values.ui.requirePurchaseCost !=
+                  value.requirePurchaseCost)
             'cost_visible': value.requirePurchaseCost ? 1 : 0,
           'revision': current.revision + 1,
         },
@@ -175,6 +204,6 @@ extension StoreProfileSettings on SettingsService {
       await access.audit(dbTxn, 'store_ui_preferences_changed');
       await access.authorize(dbTxn);
       access.touch();
-    }, inventoryChanged: true);
+    }, inventoryChanged: !checkoutOnly);
   }
 }

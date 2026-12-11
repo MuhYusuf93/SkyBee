@@ -9,6 +9,67 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get m571RequireMember => 'Wajib menghubungkan member';
+
+  @override
+  String get m571ReceivablesShortcut => 'Pintasan daftar kasbon';
+
+  @override
+  String get m571CreditOption => 'Kasbon semua';
+
+  @override
+  String get m571MemberLocked =>
+      'Toko mewajibkan member untuk setiap penjualan.';
+
+  @override
+  String get m571CashRecording => 'Pencatatan kas';
+
+  @override
+  String get m571CashLocked =>
+      'Audit kas Pemilik aktif. Pintasan wajib ditampilkan.';
+
+  @override
+  String get m571SelectMember => 'Pilih member atau siapkan member baru.';
+
+  @override
+  String get m571MemberPrepared =>
+      'Member baru disiapkan dan disimpan saat penjualan berhasil.';
+
+  @override
+  String get m571ChangeMember => 'Ganti member';
+
+  @override
+  String get m571CreateMember => 'Buat member baru';
+
+  @override
+  String get m571PrepareMember => 'Gunakan member baru';
+
+  @override
+  String get m571RetainedQris =>
+      'QRIS pada draf ini sudah dikonfirmasi. Batalkan centang konfirmasi untuk mengubah metode atau nominal.';
+
+  @override
+  String get m571TotalCredit => 'Total kasbon tercatat';
+
+  @override
+  String get m571TotalRepayments => 'Total pelunasan';
+
+  @override
+  String get m571CreditReturns => 'Pengurangan kasbon dari retur';
+
+  @override
+  String get m571CreditVoids => 'Pembatalan penjualan kasbon';
+
+  @override
+  String get m571CreditCorrections => 'Koreksi pelunasan';
+
+  @override
+  String get m571PayCredit => 'Bayar kasbon';
+
+  @override
+  String get m571CreditEvent => 'Kasbon tercatat';
+
+  @override
   String get managementAccess => 'Akses pengelolaan';
 
   @override

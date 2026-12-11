@@ -9,6 +9,66 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get m571RequireMember => 'Require a linked member';
+
+  @override
+  String get m571ReceivablesShortcut => 'Receivables list shortcut';
+
+  @override
+  String get m571CreditOption => 'Entirely on credit';
+
+  @override
+  String get m571MemberLocked => 'The store requires a member for every sale.';
+
+  @override
+  String get m571CashRecording => 'Cash recording';
+
+  @override
+  String get m571CashLocked =>
+      'Owner cash audit is active. The shortcut must stay visible.';
+
+  @override
+  String get m571SelectMember => 'Select a member or prepare a new member.';
+
+  @override
+  String get m571MemberPrepared =>
+      'New member prepared. The profile is saved when the sale succeeds.';
+
+  @override
+  String get m571ChangeMember => 'Change member';
+
+  @override
+  String get m571CreateMember => 'Create new member';
+
+  @override
+  String get m571PrepareMember => 'Use new member';
+
+  @override
+  String get m571RetainedQris =>
+      'QRIS is confirmed for this draft. Clear the confirmation to change the method or amount.';
+
+  @override
+  String get m571TotalCredit => 'Total credit recorded';
+
+  @override
+  String get m571TotalRepayments => 'Total repayments';
+
+  @override
+  String get m571CreditReturns => 'Credit reductions from returns';
+
+  @override
+  String get m571CreditVoids => 'Credit sale reversals';
+
+  @override
+  String get m571CreditCorrections => 'Repayment corrections';
+
+  @override
+  String get m571PayCredit => 'Repay credit';
+
+  @override
+  String get m571CreditEvent => 'Credit recorded';
+
+  @override
   String get managementAccess => 'Management access';
 
   @override

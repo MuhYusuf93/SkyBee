@@ -11,9 +11,13 @@ import '../domain/store_ui_preferences.dart';
 import '../application/settings_service.dart';
 
 class StoreUiPreferencesScreen extends StatefulWidget {
-  const StoreUiPreferencesScreen({super.key, this.productForm = false});
+  const StoreUiPreferencesScreen({
+    super.key,
+    this.productForm = false,
+    this.memberPolicy = false,
+  });
 
-  final bool productForm;
+  final bool productForm, memberPolicy;
 
   @override
   State<StoreUiPreferencesScreen> createState() =>
@@ -25,6 +29,7 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
   int? _revision;
   var _draft = const StoreUiPreferences();
   bool _busy = false;
+  bool _cashAudit = false;
   String? _error;
 
   @override
@@ -41,10 +46,16 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
           : null;
       final value =
           profile?.values.ui ?? await app.settings.storeUiPreferences();
+      final cashAudit =
+          app.database.schemaVersion >= 62 &&
+          !widget.productForm &&
+          !widget.memberPolicy &&
+          (await app.cashDrawer.context()).policy.mandatory;
       if (mounted) {
         setState(() {
           _saved = _draft = value;
           _revision = profile?.revision;
+          _cashAudit = cashAudit;
           _error = null;
         });
       }
@@ -62,13 +73,13 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
     bool? requireStock,
   }) {
     setState(
-      () => _draft = StoreUiPreferences(
-        favorites: favorites ?? _draft.favorites,
-        debts: debts ?? _draft.debts,
-        returns: returns ?? _draft.returns,
-        detailedProductForm: detailed ?? _draft.detailedProductForm,
-        requirePurchaseCost: requireCost ?? _draft.requirePurchaseCost,
-        requireInitialStock: requireStock ?? _draft.requireInitialStock,
+      () => _draft = _draft.copyWith(
+        favorites: favorites,
+        debts: debts,
+        returns: returns,
+        detailedProductForm: detailed,
+        requirePurchaseCost: requireCost,
+        requireInitialStock: requireStock,
       ),
     );
   }
@@ -83,6 +94,7 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
       await settings.saveStoreUiPreferences(
         _draft,
         expectedRevision: _revision,
+        checkoutOnly: !widget.productForm,
       );
       await _load();
       if (!mounted) return;
@@ -101,7 +113,10 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
   @override
   Widget build(BuildContext context) {
     final ready = _saved != null;
-    final dirty = ready && _saved!.flags != _draft.flags;
+    final dirty =
+        ready &&
+        (_saved!.flags != _draft.flags ||
+            _saved!.checkoutFlags != _draft.checkoutFlags);
     return ManagementGate(
       child: FormExitGuard(
         busy: _busy,
@@ -111,7 +126,11 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
             title: Text(
               tr(
                 context,
-                widget.productForm ? 'm56FormPreference' : 'm56Shortcuts',
+                widget.memberPolicy
+                    ? 'm571RequireMember'
+                    : widget.productForm
+                    ? 'm56FormPreference'
+                    : 'm56Shortcuts',
               ),
             ),
           ),
@@ -128,6 +147,18 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                       onPressed: _load,
                       child: Text(tr(context, 'tryAgain')),
                     )
+                else if (widget.memberPolicy)
+                  SwitchListTile(
+                    title: Text(tr(context, 'm571RequireMember')),
+                    value: _draft.mandatoryMember,
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(
+                            () => _draft = _draft.copyWith(
+                              mandatoryMember: value,
+                            ),
+                          ),
+                  )
                 else if (widget.productForm) ...[
                   DropdownButtonFormField<bool>(
                     initialValue: _draft.detailedProductForm,
@@ -172,7 +203,7 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                         : (value) => _update(favorites: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'debts')),
+                    title: Text(tr(context, 'm571ReceivablesShortcut')),
                     value: _draft.debts,
                     onChanged: _busy ? null : (value) => _update(debts: value),
                   ),
@@ -183,6 +214,53 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                         ? null
                         : (value) => _update(returns: value),
                   ),
+                  if (context.read<AppServices>().database.schemaVersion >=
+                      62) ...[
+                    SwitchListTile(
+                      title: Text(tr(context, 'm54PayQris')),
+                      value: _draft.qris,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(
+                              () => _draft = _draft.copyWith(qris: value),
+                            ),
+                    ),
+                    SwitchListTile(
+                      title: Text(tr(context, 'm571CreditOption')),
+                      value: _draft.credit,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(
+                              () => _draft = _draft.copyWith(credit: value),
+                            ),
+                    ),
+                    SwitchListTile(
+                      title: Text(tr(context, 'm53UseMember')),
+                      subtitle: _draft.mandatoryMember
+                          ? Text(tr(context, 'm571MemberLocked'))
+                          : null,
+                      value: _draft.member,
+                      onChanged: _busy || _draft.mandatoryMember
+                          ? null
+                          : (value) => setState(
+                              () => _draft = _draft.copyWith(member: value),
+                            ),
+                    ),
+                    SwitchListTile(
+                      title: Text(tr(context, 'm571CashRecording')),
+                      subtitle: _cashAudit
+                          ? Text(tr(context, 'm571CashLocked'))
+                          : null,
+                      value: _cashAudit || _draft.cashRecording,
+                      onChanged: _busy || _cashAudit
+                          ? null
+                          : (value) => setState(
+                              () => _draft = _draft.copyWith(
+                                cashRecording: value,
+                              ),
+                            ),
+                    ),
+                  ],
                 ],
               ],
             ),

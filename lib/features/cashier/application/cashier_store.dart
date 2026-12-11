@@ -350,6 +350,7 @@ final class CashierStore {
         quickMode: row['tender_input_mode'] == 'quick',
         memberIntent: row['member_intent'] == 1,
         memberOptIn: row['member_opt_in'] == 1,
+        memberPrepared: row['member_prepared'] == 1,
         drawerSessionId: row['drawer_session_id'] == null
             ? null
             : EntityId(row['drawer_session_id'] as String),

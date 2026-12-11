@@ -1,5 +1,20 @@
 # Rencana milestone
 
+## M5.7.1 · Penyempurnaan berdasarkan uji toko
+
+1. Sesi 1 menerapkan visibilitas pintasan checkout, kebijakan member wajib,
+   pemilihan member, dan ringkasan kasbon dari fakta pembayaran yang ada.
+   Simpan checkpoint pada cabang khusus dan jalankan regresi terarah.
+2. Sesi 2 menyelesaikan lokalisasi serta umpan balik tambah produk dan
+   pemindaian pada kedua layar Kasir. Keberhasilan tampil secara visual
+   dengan getaran singkat, tanpa bunyi sukses dari aplikasi. Satu operasi
+   menghasilkan satu umpan balik. Audio dan getaran berjalan tanpa menunda
+   transaksi. Jalankan regresi Windows terintegrasi, verifikasi prasyarat
+   pemulihan, lalu rollout yang terverifikasi.
+
+M5.8 tetap ditutup dan soak M5.5 tetap dijeda. Impor/ekspor katalog dan
+migrasi dari aplikasi lain ditunda ke M5.9. [Checkpoint](M571_HANDOFF.md).
+
 ## Penutupan C0–C4 · 12 Desember 2026
 
 M5.8 selesai pada 0.5.8+30 skema 61. Regresi akhir, migrasi, pemulihan dan rollout lulus. Soak M5.5 tetap dijeda. [Hasil akhir](M58_FINAL_ACCEPTANCE.md).

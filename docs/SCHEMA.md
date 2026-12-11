@@ -1,5 +1,16 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 62 · Preferensi checkout dan draf member
+
+Migrasi aditif V61→V62 menambah `store_feature_policy.checkout_flags`
+dengan nilai awal 15. Empat bit pertama mengatur visibilitas QRIS, Kasbon
+semua, Hubungkan member, dan Pencatatan kas. Bit kelima menandai member
+wajib dan mensyaratkan bit visibilitas member. Revisi profil dan bit UI
+sebelumnya dipertahankan. `cart_drafts.member_prepared` bernilai awal 0
+agar teks dari draf lama tidak dianggap draf member yang telah divalidasi.
+Saldo kasbon tetap berasal dari ledger pembayaran, alokasi, retur, dan
+pembatalan yang sudah ada. Arsip lama menggunakan jalur migrasi yang sama.
+
 ## Skema 61 · Revisi keanggotaan pencarian mendalam
 
 Migrasi aditif membuat satu baris deep_membership_epoch dan trigger untuk

@@ -306,6 +306,22 @@ dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
 
 ## 5. Bayar, hasil dan retur: PAY-01–04, RET-01–02
 
+Pemilik dapat mengatur QRIS, Kasbon semua, Hubungkan member, dan Pencatatan
+kas melalui **Pengelolaan → Pengaturan toko → Kasir & Pembayaran →
+Pintasan kasir**. Pengaturan **Wajib menghubungkan member** ada pada
+Kasir & Pembayaran. Metode Tunai tetap menjadi pilihan awal. Transfer dan
+Gabungan tetap dapat dipilih. QRIS yang telah tersimpan di draf tetap muncul
+untuk ditinjau dan dikonfirmasi. Audit kas aktif tetap menampilkan kontrol
+sesi dan pecahan yang diperlukan.
+
+Saat menghubungkan member atau membuat kasbon, cari nama atau nomor
+telepon dan ketuk hasil yang sesuai. Pilih **Buat member baru** bila belum
+terdaftar. **Gunakan member baru** mengembalikan draf yang valid ke
+checkout, dengan metode dan nominal pembayaran tetap tersedia. Tombol
+akhir penjualan menyimpan member baru bersama penjualan. Di detail kasbon,
+saldo terkini ditampilkan bersama ringkasan seluruh riwayat dan saldo per
+kejadian. Tekan **Bayar kasbon** untuk mencatat pelunasan.
+
 ```mermaid
 flowchart TD
   A[Keranjang siap] --> B[Bayar: metode / nominal / member]

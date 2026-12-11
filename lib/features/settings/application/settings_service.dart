@@ -93,9 +93,14 @@ final class SettingsService {
   Future<void> saveStoreUiPreferences(
     StoreUiPreferences value, {
     int? expectedRevision,
+    bool checkoutOnly = false,
   }) {
     if (database.schemaVersion >= 59) {
-      return _writeProfileUi(value, expectedRevision);
+      return _writeProfileUi(
+        value,
+        expectedRevision,
+        checkoutOnly: checkoutOnly,
+      );
     }
     return database.read((db) async {
       await access.authorize(db);

@@ -1,5 +1,10 @@
 /// Preset-owned options share the existing policy row and its revision.
 /// Until legacy UI preferences are imported, NULL records the pending cutover.
+const checkoutPreferencesSchema = [
+  'ALTER TABLE store_feature_policy ADD COLUMN checkout_flags INTEGER NOT NULL DEFAULT 15 CHECK(checkout_flags BETWEEN 0 AND 31 AND ((checkout_flags & 16)=0 OR (checkout_flags & 4)<>0))',
+  'ALTER TABLE cart_drafts ADD COLUMN member_prepared INTEGER NOT NULL DEFAULT 0 CHECK(member_prepared IN (0,1))',
+];
+
 final storeProfileSchema = <String>[
   'ALTER TABLE onboarding_progress ADD COLUMN adaptive_setup INTEGER NOT NULL DEFAULT 0 CHECK(adaptive_setup IN (0,1))',
   "ALTER TABLE store_feature_policy ADD COLUMN management_mode TEXT NOT NULL DEFAULT 'pin' CHECK(management_mode IN ('pin','localOwner'))",

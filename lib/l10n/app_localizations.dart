@@ -98,6 +98,120 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @m571RequireMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a linked member'**
+  String get m571RequireMember;
+
+  /// No description provided for @m571ReceivablesShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables list shortcut'**
+  String get m571ReceivablesShortcut;
+
+  /// No description provided for @m571CreditOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Entirely on credit'**
+  String get m571CreditOption;
+
+  /// No description provided for @m571MemberLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The store requires a member for every sale.'**
+  String get m571MemberLocked;
+
+  /// No description provided for @m571CashRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash recording'**
+  String get m571CashRecording;
+
+  /// No description provided for @m571CashLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner cash audit is active. The shortcut must stay visible.'**
+  String get m571CashLocked;
+
+  /// No description provided for @m571SelectMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a member or prepare a new member.'**
+  String get m571SelectMember;
+
+  /// No description provided for @m571MemberPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'New member prepared. The profile is saved when the sale succeeds.'**
+  String get m571MemberPrepared;
+
+  /// No description provided for @m571ChangeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Change member'**
+  String get m571ChangeMember;
+
+  /// No description provided for @m571CreateMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new member'**
+  String get m571CreateMember;
+
+  /// No description provided for @m571PrepareMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Use new member'**
+  String get m571PrepareMember;
+
+  /// No description provided for @m571RetainedQris.
+  ///
+  /// In en, this message translates to:
+  /// **'QRIS is confirmed for this draft. Clear the confirmation to change the method or amount.'**
+  String get m571RetainedQris;
+
+  /// No description provided for @m571TotalCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total credit recorded'**
+  String get m571TotalCredit;
+
+  /// No description provided for @m571TotalRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Total repayments'**
+  String get m571TotalRepayments;
+
+  /// No description provided for @m571CreditReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit reductions from returns'**
+  String get m571CreditReturns;
+
+  /// No description provided for @m571CreditVoids.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale reversals'**
+  String get m571CreditVoids;
+
+  /// No description provided for @m571CreditCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment corrections'**
+  String get m571CreditCorrections;
+
+  /// No description provided for @m571PayCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Repay credit'**
+  String get m571PayCredit;
+
+  /// No description provided for @m571CreditEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit recorded'**
+  String get m571CreditEvent;
+
   /// User-facing Management access
   ///
   /// In en, this message translates to:

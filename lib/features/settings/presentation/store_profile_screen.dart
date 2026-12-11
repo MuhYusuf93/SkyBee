@@ -217,7 +217,17 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
   bool get dirty =>
       baseline != null &&
       draft != null &&
-      (choice != null || !mapEquals(baseline!.values.columns, draft!.columns));
+      (choice != null ||
+          !mapEquals(baseline!.values.comparison, draft!.comparison));
+
+  Map<String, bool> _previewControls(StoreProfileValues values) => {
+    for (final (label, enabled, _) in profileControls(values)) label: enabled,
+    'm54PayQris': values.ui.qris,
+    'm571CreditOption': values.ui.credit,
+    'm53UseMember': values.ui.member,
+    'm571CashRecording': values.ui.cashRecording,
+    'm571RequireMember': values.ui.mandatoryMember,
+  };
 
   @override
   void initState() {
@@ -257,7 +267,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
         changes:
             reset ||
                 (defaults != null &&
-                    mapEquals(defaults.columns, draft!.columns))
+                    mapEquals(defaults.comparison, draft!.comparison))
             ? null
             : draft,
       );
@@ -265,10 +275,8 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
         throw const AppError('m53PolicyChanged');
       }
       if (!mounted) return;
-      final before = {
-        for (final control in profileControls(preview.before.values))
-          control.$1: control.$2,
-      };
+      final before = _previewControls(preview.before.values);
+      final after = _previewControls(preview.values);
       final confirmed = await showManagedDialog<bool>(
         context: context,
         builder: (context) => ProtectedDialog(
@@ -296,9 +304,8 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                     Text(
                       '${identityTitle(context, preview.before.values.identity)} → ${identityTitle(context, preview.values.identity)}',
                     ),
-                  for (final (label, enabled, _) in profileControls(
-                    preview.values,
-                  ))
+                  for (final MapEntry(key: label, value: enabled)
+                      in after.entries)
                     if (before[label] != enabled)
                       ListTile(
                         dense: true,

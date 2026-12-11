@@ -10,6 +10,8 @@ import 'package:sqflite/sqflite.dart';
 import '../../cash_drawer/application/cash_payment_posting.dart';
 import '../../cash_drawer/domain/cash_drawer_models.dart';
 
+part 'receivable_history.dart';
+
 /// Cashier may record repayment without PIN. Balances derive from immutable
 /// sales/allocations across ALL rows, independent of the current UI page.
 final class ReceivablesService {

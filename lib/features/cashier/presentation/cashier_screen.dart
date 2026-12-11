@@ -300,12 +300,13 @@ class _CashierBodyState extends State<_CashierBody>
                   title: Text(tr(sheet, 'm54SaleReturnStock')),
                   onTap: () => Navigator.pop(sheet, 'returns'),
                 ),
-              ListTile(
-                key: const ValueKey('cashier-drawer'),
-                leading: const Icon(Icons.point_of_sale),
-                title: Text(tr(sheet, 'm53CashDrawer')),
-                onTap: () => Navigator.pop(sheet, 'drawer'),
-              ),
+              if (_ui.cashRecording)
+                ListTile(
+                  key: const ValueKey('cashier-drawer'),
+                  leading: const Icon(Icons.point_of_sale),
+                  title: Text(tr(sheet, 'm53CashDrawer')),
+                  onTap: () => Navigator.pop(sheet, 'drawer'),
+                ),
               if (!kIsWeb &&
                   app.database.schemaVersion >= 55 &&
                   app.lanHost.endpoint == null)

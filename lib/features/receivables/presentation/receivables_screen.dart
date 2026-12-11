@@ -16,6 +16,7 @@ import '../../settings/presentation/language_button.dart';
 import 'receivables_provider.dart';
 import '../../cash_drawer/domain/cash_drawer_models.dart';
 import '../../cash_drawer/presentation/cash_payment_screen.dart';
+import '../application/receivables_service.dart';
 
 class ReceivablesScreen extends StatelessWidget {
   const ReceivablesScreen({super.key});
@@ -268,8 +269,9 @@ class _DebtDetail extends StatefulWidget {
 
 class _DebtDetailState extends State<_DebtDetail> {
   final amount = MoneyEditingController();
-  List<SaleReceipt> transactions = const [];
-  DebtCursor? cursor;
+  ReceivableHistory? history;
+  List<ReceivableEvent> transactions = const [];
+  ReceivableHistoryCursor? cursor;
   PaymentPlan? plan;
   CashPaymentIntent? cash;
   String? error;
@@ -297,23 +299,22 @@ class _DebtDetailState extends State<_DebtDetail> {
     });
     try {
       final services = context.read<AppServices>();
-      final page = await services.receivables.transactions(
+      final page = await services.receivables.history(
         widget.customer.id,
         after: more ? cursor : null,
       );
-      final total = await services.receivables.balance(widget.customer.id);
-      final info = await services.settings.cashierInfo();
       if (mounted) {
         setState(() {
-          transactions = page.items;
-          cursor = page.nextCursor;
-          balance = total.amountMinor;
-          zone = info['time_zone'] as String;
+          history = page;
+          transactions = [if (more) ...transactions, ...page.events.items];
+          cursor = page.events.nextCursor;
+          balance = page.outstanding.amountMinor;
+          zone = page.zone;
           error = null;
         });
       }
-    } on Object {
-      if (mounted) setState(() => error = 'm3OperationFailed');
+    } on Object catch (failure) {
+      if (mounted) setState(() => error = safeError(failure));
     } finally {
       if (mounted) {
         setState(() {
@@ -321,6 +322,33 @@ class _DebtDetailState extends State<_DebtDetail> {
           processing = false;
         });
       }
+    }
+  }
+
+  Future<void> _showSale(ReceivableEvent event) async {
+    final services = context.read<AppServices>();
+    try {
+      final receipt = await services.checkout.receipt(event.saleId!);
+      if (!mounted) return;
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: Text(tr(context, 'm3ReceiptNumber'))),
+            body: SafeArea(
+              child: ReceiptView(
+                receipt: receipt,
+                time: services.management.clock.displayTime(
+                  receipt.createdAt,
+                  zone,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } on Object catch (failure) {
+      if (mounted) setState(() => error = safeError(failure));
     }
   }
 
@@ -464,7 +492,20 @@ class _DebtDetailState extends State<_DebtDetail> {
                 ContactOutputLink.phone(widget.customer.phone!),
               Text(
                 '${tr(context, 'm3RemainingDebt')}: ${moneyLabel(context, balance ?? widget.customer.balance.amountMinor)}',
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
+              if (history case final ledger?)
+                for (final (key, value) in [
+                  ('m571TotalCredit', ledger.credit),
+                  ('m571TotalRepayments', ledger.repayments),
+                  if (ledger.returns != 0)
+                    ('m571CreditReturns', ledger.returns),
+                  if (ledger.saleReversals != 0)
+                    ('m571CreditVoids', ledger.saleReversals),
+                  if (ledger.paymentCorrections != 0)
+                    ('m571CreditCorrections', ledger.paymentCorrections),
+                ])
+                  Text('${tr(context, key)}: ${moneyLabel(context, value)}'),
               if (processing) const LinearProgressIndicator(),
               MoneyField(
                 controller: amount,
@@ -495,7 +536,7 @@ class _DebtDetailState extends State<_DebtDetail> {
               FilledButton(
                 key: const ValueKey('repayment-submit'),
                 onPressed: busy || balance == 0 ? null : pay,
-                child: Text(tr(context, 'm3RecordPayment')),
+                child: Text(tr(context, 'm571PayCredit')),
               ),
               if (plan != null && cash != null)
                 TextButton(
@@ -522,32 +563,21 @@ class _DebtDetailState extends State<_DebtDetail> {
                   tr(context, error!),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              for (final receipt in transactions)
+              for (final event in transactions)
                 ListTile(
-                  title: Text(receipt.number),
+                  title: Text(
+                    '${tr(context, switch (event.kind) {
+                      ReceivableEventKind.credit => 'm571CreditEvent',
+                      ReceivableEventKind.repayment => 'm571PayCredit',
+                      ReceivableEventKind.repaymentReversal => 'm571CreditCorrections',
+                      ReceivableEventKind.saleReturn => 'm571CreditReturns',
+                      ReceivableEventKind.saleReversal => 'm571CreditVoids',
+                    })} · ${moneyLabel(context, event.delta.abs())}',
+                  ),
                   subtitle: Text(
-                    '${tr(context, 'm3RemainingDebt')}: ${moneyLabel(context, receipt.outstanding)}',
+                    '${context.read<AppServices>().management.clock.displayTime(event.at, zone)}\n${tr(context, 'm3RemainingDebt')}: ${moneyLabel(context, event.balance)}',
                   ),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(
-                          title: Text(tr(context, 'm3ReceiptNumber')),
-                        ),
-                        body: SafeArea(
-                          child: ReceiptView(
-                            receipt: receipt,
-                            time: context
-                                .read<AppServices>()
-                                .management
-                                .clock
-                                .displayTime(receipt.createdAt, zone),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  onTap: event.saleId == null ? null : () => _showSale(event),
                 ),
               if (cursor != null)
                 OutlinedButton(

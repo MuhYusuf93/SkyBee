@@ -12,6 +12,8 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/kasir_app.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/cash_pad.dart';
@@ -22,6 +24,7 @@ import 'package:kasir_app/features/cashier_lock/presentation/cashier_lock_screen
 import 'package:kasir_app/features/management/presentation/management_navigation.dart';
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'm53_cashier_lock_suite.dart' show CashierSyntheticScreens;
 
@@ -198,6 +201,77 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
     );
   }
 
+  for (final retained in [false, true]) {
+    scenario('M571 hidden QRIS and Kasbon preserve checkout draft=$retained', (
+      tester,
+    ) async {
+      await io(tester, () async {
+        await app.management.unlock('0001');
+        final profile = await app.settings.storeProfile();
+        await app.settings.saveStoreUiPreferences(
+          profile.values.ui.copyWith(qris: false, credit: false, member: false),
+          expectedRevision: profile.revision,
+          checkoutOnly: true,
+        );
+        app.management.lock();
+        if (retained) {
+          final draft = await app.cart.open();
+          await app.cart.saveInput(
+            draft.id,
+            draft.revision,
+            CheckoutInput(
+              cash: true,
+              mode: PaymentMode.partial,
+              tender: Rupiah(4000),
+              tenderRaw: '4000',
+              nonCash: NonCashTender(NonCashMethod.qris, Rupiah(89000)),
+            ),
+          );
+        }
+      });
+      final form = await mount(tester);
+      final context = tester.element(find.byType(CashPad));
+      final qris = tr(context, 'm54PayQris');
+      final transfer = tr(context, 'm54PayTransfer');
+      final credit = tr(context, 'm571CreditOption');
+      final method = find.byKey(
+        ValueKey(retained ? 'checkout-method-split' : 'checkout-method-null'),
+      );
+      expectSync(form.shortcuts.qris, isFalse);
+      expectSync(form.shortcuts.credit, isFalse);
+      expectSync(
+        find.byKey(const ValueKey('checkout-use-member')),
+        findsNothing,
+      );
+      await tap(tester, method);
+      expectSync(
+        find.text(qris).hitTestable(),
+        retained ? findsWidgets : findsNothing,
+      );
+      expectSync(find.text(credit).hitTestable(), findsNothing);
+      expectSync(find.text(transfer).hitTestable(), findsOneWidget);
+      await tap(tester, find.text(tr(context, 'm56Split')).hitTestable().last);
+      if (retained) {
+        expectSync(form.nonCash?.amount.amountMinor, 89000);
+        expectSync(form.nonCashReady, isFalse);
+        await tap(
+          tester,
+          find.byKey(const ValueKey('checkout-manual-confirmation')),
+        );
+        expectSync(form.lockedQris, isTrue);
+        expectSync(form.nonCashReady, isTrue);
+      } else {
+        expectSync(form.nonCashMethod, NonCashMethod.transfer);
+        await tap(
+          tester,
+          find.byKey(const ValueKey('checkout-split-transfer')),
+        );
+        expectSync(find.text(qris).hitTestable(), findsNothing);
+        expectSync(find.text(transfer).hitTestable(), findsWidgets);
+      }
+    });
+  }
+
   scenario(
     'M54 member archive selects the loaded page, reviews and requires a fresh PIN',
     (tester) async {
@@ -306,7 +380,7 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
     ) async {
       final form = await mount(tester);
       final context = tester.element(find.byType(CashPad));
-      final allDebtLabel = tr(context, 'm3AllDebt');
+      final allDebtLabel = tr(context, 'm571CreditOption');
       final member = find.byKey(const ValueKey('checkout-use-member'));
       final save = find.byKey(const ValueKey('checkout-confirm'));
       expectSync(find.widgetWithText(TextButton, allDebtLabel), findsNothing);
@@ -316,7 +390,7 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
       await tap(tester, find.text(allDebtLabel).hitTestable());
       await drain(tester, () => !form.hasUnsavedInput);
       expectSync(form.needsCustomer, isTrue);
-      expectSync(form.phoneError, 'm53MemberPhoneRequired');
+      expectSync(form.memberError, 'm571SelectMember');
       expectSync(tester.widget<CheckboxListTile>(member).onChanged, isNull);
 
       await tap(tester, find.byKey(const ValueKey('checkout-method-debt')));
@@ -326,7 +400,7 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
       expectSync(form.needsCustomer, isFalse);
       expectSync(tester.widget<CheckboxListTile>(member).value, optedIn);
       expectSync(tester.widget<CheckboxListTile>(member).onChanged, isNotNull);
-      expectSync(form.phoneError, optedIn ? 'm53MemberPhoneRequired' : null);
+      expectSync(form.memberError, optedIn ? 'm571SelectMember' : null);
       expectSync(tester.widget<FilledButton>(save).onPressed, isNull);
       await io(tester, () async {
         final draft = await app.cart.open();
@@ -362,15 +436,27 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
       final context = tester.element(find.byType(CashPad));
       expectSync(form.needsMember, isFalse);
       await tap(tester, find.byKey(const ValueKey('checkout-use-member')));
+      final create = find.byKey(const ValueKey('checkout-create-member'));
+      await visible(tester, create);
+      await tap(tester, create);
       await drain(
         tester,
         () => field('checkout-member-name').evaluate().isNotEmpty,
       );
-      expectSync(form.phoneError, 'm53MemberPhoneRequired');
       await visible(tester, field('checkout-member-name'));
       await tester.enterText(
         field('checkout-member-name'),
         'PUBLIC NEW MEMBER',
+      );
+      final prepare = find.byKey(const ValueKey('checkout-prepare-member'));
+      await visible(tester, prepare);
+      await tap(tester, prepare);
+      await drain(
+        tester,
+        () => find
+            .text(tr(context, 'm53MemberPhoneRequired'))
+            .evaluate()
+            .isNotEmpty,
       );
       await visible(tester, field('checkout-member-phone'));
       await tester.enterText(field('checkout-member-phone'), '081234567890');
@@ -379,6 +465,9 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
         field('checkout-member-address'),
         'PUBLIC OPTIONAL ADDRESS',
       );
+      await visible(tester, prepare);
+      await tap(tester, prepare);
+      await drain(tester, () => form.memberPrepared && !form.hasUnsavedInput);
       await io(tester, form.exact);
       expectSync(form.phoneError, isNull);
       expectSync(form.hasUnsavedInput, isFalse);
@@ -414,19 +503,20 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
       final form = await mount(tester);
       await io(tester, () => form.receive(Money(5000, 'IDR', 0)));
       expectSync(form.needsCustomer, isTrue);
-      expectSync(form.phoneError, 'm53MemberPhoneRequired');
-      await visible(tester, field('checkout-member-name'));
-      await tester.enterText(field('checkout-member-name'), 'PUBLIC');
+      expectSync(form.memberError, 'm571SelectMember');
+      final search = field('checkout-member-search');
+      await visible(tester, search);
+      await tester.enterText(search, 'PUBLIC');
       await tester.pump(const Duration(milliseconds: 300));
       await drain(
         tester,
         () => find.text('PUBLIC EXISTING').evaluate().isNotEmpty,
       );
-      await visible(tester, field('checkout-member-phone'));
-      await tester.enterText(field('checkout-member-phone'), '123');
-      await tester.pump();
-      expectSync(form.phoneError, 'm52PhoneInvalid');
-      await tester.enterText(field('checkout-member-phone'), '0812345');
+      await tester.enterText(search, '123');
+      await tester.pump(const Duration(milliseconds: 300));
+      expectSync(form.memberError, 'm571SelectMember');
+      expectSync(form.selected, isNull);
+      await tester.enterText(search, '0812345');
       await tester.pump(const Duration(milliseconds: 300));
       await drain(
         tester,

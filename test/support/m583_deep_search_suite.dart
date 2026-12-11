@@ -388,7 +388,11 @@ void m583DeepSearchSuite(
       databasePath: file,
       schemaVersion: 60,
     );
-    final upgraded = DatabaseCoordinator(factory: factory, databasePath: file);
+    final upgraded = DatabaseCoordinator(
+      factory: factory,
+      databasePath: file,
+      schemaVersion: 61,
+    );
     final product = productRow(73, 'Kopi Sintetis');
     try {
       await original.transaction((sql) => sql.insert('products', product));

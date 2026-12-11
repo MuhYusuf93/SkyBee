@@ -93,7 +93,10 @@ final class StoreProfileValues {
       groups: legacy.productGroups,
       variants: legacy.productVariants,
       multipleSizes: legacy.productMultiSize,
-      ui: StoreUiPreferences.fromFlags(row['store_ui_flags'] as int),
+      ui: StoreUiPreferences.fromFlags(
+        row['store_ui_flags'] as int,
+        checkout: row['checkout_flags'] as int? ?? 15,
+      ),
       identity: MemberIdentityMode.values.byName(
         row['member_identity_mode'] as String,
       ),
@@ -159,6 +162,11 @@ final class StoreProfileValues {
       0,
       (mask, feature) => mask | (1 << feature.index),
     ),
+  };
+
+  Map<String, Object?> get comparison => {
+    ...columns,
+    'checkout_flags': ui.checkoutFlags,
   };
 }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../settings/domain/store_ui_preferences.dart';
 import '../domain/tender_draft.dart';
 import '../../cash_drawer/application/cash_drawer_service.dart';
 import '../../cash_drawer/domain/cash_drawer_models.dart';
@@ -42,6 +43,7 @@ final class CheckoutProvider extends ChangeNotifier {
     quickMode = input.quickMode;
     mode = input.cash ? input.mode : PaymentMode.paid;
     selected = input.customer.id;
+    memberPrepared = input.memberPrepared;
     name.text = input.customer.name;
     phone.text = input.customer.phone;
     address.text = input.customer.address;
@@ -89,6 +91,9 @@ final class CheckoutProvider extends ChangeNotifier {
   NonCashMethod? nonCashMethod;
   bool get roundingReady => roundingService == null || rounding != null;
   bool get externalOnly => nonCash != null && tender?.amountMinor == 0;
+  bool get retainedQris =>
+      nonCashMethod == NonCashMethod.qris && !shortcuts.qris;
+  bool get lockedQris => retainedQris && nonCash?.reviewed != null;
   bool allowExternalDebt = false;
   bool get externalShortfall =>
       nonCash != null && (calculation?.debt.amountMinor ?? 0) > 0;
@@ -110,7 +115,7 @@ final class CheckoutProvider extends ChangeNotifier {
     if (!nonCashReady) return 'm54NonCashUnconfirmed';
     if (externalShortfall) {
       if (!allowExternalDebt) return 'm56SaveShortfall';
-      if (selected == null || selectedNeedsReview) return 'm56ChooseDebtMember';
+      if (!hasMemberChoice || selectedNeedsReview) return 'm56ChooseDebtMember';
     }
     final cashReceived = (tender?.amountMinor ?? 0) > 0;
     if (cashReceived && needsSessionReview) return 'm53CashSessionRequired';
@@ -122,7 +127,7 @@ final class CheckoutProvider extends ChangeNotifier {
         changePieces?.total.amountMinor != settlement?.change.amountMinor) {
       return 'm53CashChangeCounts';
     }
-    return phoneError ?? nameError;
+    return memberError ?? phoneError ?? nameError;
   }
 
   bool get nonCashReady =>
@@ -183,7 +188,7 @@ final class CheckoutProvider extends ChangeNotifier {
   bool get memberPhoneOptional =>
       memberIdentityMode == MemberIdentityMode.uniqueName;
   String? get phoneError {
-    if (!needsMember) return null;
+    if (!needsMember || (explicitMemberFlow && !hasMemberChoice)) return null;
     if (selected != null) {
       return needsCustomer && selectedNeedsReview
           ? 'm53MemberRepairRequired'
@@ -223,10 +228,22 @@ final class CheckoutProvider extends ChangeNotifier {
   CashTender? get settlement => calculation?.cash;
   bool get needsCustomer =>
       settlement != null && settlement!.debt.amountMinor > 0;
-  bool useMember = false, selectedNeedsReview = false;
-  bool get needsMember => needsCustomer || useMember;
+  StoreUiPreferences shortcuts = const StoreUiPreferences();
+  bool useMember = false, selectedNeedsReview = false, memberPrepared = false;
+  bool get explicitMemberFlow => service.database.schemaVersion >= 62;
+  bool get memberRequired => needsCustomer || shortcuts.mandatoryMember;
+  bool get hasMemberChoice => selected != null || memberPrepared;
+  bool get needsMember =>
+      memberRequired || (useMember && (shortcuts.member || hasMemberChoice));
+  String? get memberError =>
+      explicitMemberFlow && needsMember && !hasMemberChoice
+      ? 'm571SelectMember'
+      : null;
   String? get nameError =>
-      needsMember && selected == null && name.text.trim().isEmpty
+      needsMember &&
+          (!explicitMemberFlow || hasMemberChoice) &&
+          selected == null &&
+          name.text.trim().isEmpty
       ? 'm53MemberNameRequired'
       : null;
   late String _savedInputKey;
@@ -238,6 +255,7 @@ final class CheckoutProvider extends ChangeNotifier {
     value.quickMode,
     value.memberIntent,
     value.memberOptIn,
+    value.memberPrepared,
     value.drawerSessionId?.value,
     value.changePieces?.encode(),
     value.nonCash?.method.name,
@@ -259,6 +277,7 @@ final class CheckoutProvider extends ChangeNotifier {
     quickMode: quickMode,
     memberIntent: service.database.schemaVersion >= 22 && needsMember,
     memberOptIn: useMember,
+    memberPrepared: memberPrepared,
     drawerSessionId: externalOnly ? null : drawerSessionId,
     changePieces: externalOnly ? null : changePieces,
     nonCash: nonCash,
@@ -278,9 +297,7 @@ final class CheckoutProvider extends ChangeNotifier {
     List<int> next;
     try {
       region = await phoneRegion?.call() ?? 'ID';
-      if (service.database.schemaVersion >= 59) {
-        memberIdentityMode = await service.memberIdentityMode();
-      }
+      await _loadMemberOptions();
       next = await quickCash?.read(code) ?? QuickCashService.defaults(code);
     } on Object {
       next = QuickCashService.defaults(code);
@@ -290,6 +307,16 @@ final class CheckoutProvider extends ChangeNotifier {
     await loadRounding();
     amounts = next;
     if (!_disposed) notifyListeners();
+  }
+
+  Future<void> _loadMemberOptions() async {
+    if (explicitMemberFlow) {
+      final (identity, preferences) = await service.memberOptions();
+      memberIdentityMode = identity;
+      shortcuts = preferences;
+    } else if (service.database.schemaVersion >= 59) {
+      memberIdentityMode = await service.memberIdentityMode();
+    }
   }
 
   Future<void> loadRounding() async {
@@ -313,13 +340,17 @@ final class CheckoutProvider extends ChangeNotifier {
   /// Returning to cash clears the zero used for a no-cash payment. A positive
   /// amount already entered for split payment stays available for review.
   void selectCash() {
-    if (submitting) return;
+    if (submitting || lockedQris) return;
     if (tender?.amountMinor == 0) digits.clear();
     editNonCash(null, null);
   }
 
   void editNonCash(NonCashMethod? method, Money? amount) {
-    if (submitting) return;
+    if (submitting ||
+        lockedQris ||
+        (method == NonCashMethod.qris && !shortcuts.qris && !retainedQris)) {
+      return;
+    }
     nonCashMethod = method;
     nonCash = method == null || amount == null || amount.amountMinor == 0
         ? null
@@ -632,6 +663,7 @@ final class CheckoutProvider extends ChangeNotifier {
 
   void customer(MemberProfile value) {
     _settingCustomer = true;
+    memberPrepared = false;
     selected = value.id;
     selectedNeedsReview = value.restrictedCredit || value.archived;
     useMember = true;
@@ -644,7 +676,7 @@ final class CheckoutProvider extends ChangeNotifier {
   }
 
   void setUseMember(bool value) {
-    if (submitting || (!value && needsCustomer)) return;
+    if (submitting || (!value && memberRequired)) return;
     useMember = value;
     persist();
   }
@@ -652,6 +684,7 @@ final class CheckoutProvider extends ChangeNotifier {
   void newCustomer({bool clearFields = false}) {
     if (selected == null && !clearFields) return;
     selected = null;
+    memberPrepared = false;
     selectedNeedsReview = false;
     if (clearFields) {
       _settingCustomer = true;
@@ -662,6 +695,20 @@ final class CheckoutProvider extends ChangeNotifier {
     }
     persist();
     notifyListeners();
+  }
+
+  void preparedMember(MemberInput value) {
+    if (submitting || _disposed) return;
+    _settingCustomer = true;
+    selected = null;
+    selectedNeedsReview = false;
+    memberPrepared = true;
+    useMember = true;
+    name.text = value.name;
+    phone.text = value.phone;
+    address.text = value.address;
+    _settingCustomer = false;
+    unawaited(persist());
   }
 
   Future<SaleReceipt?> submit() async {
@@ -675,7 +722,7 @@ final class CheckoutProvider extends ChangeNotifier {
       if (!roundingReady) throw const AppError('m54RoundingChanged');
       if (!nonCashReady) throw const AppError('m54NonCashUnconfirmed');
       if (externalShortfall &&
-          (!allowExternalDebt || selected == null || selectedNeedsReview)) {
+          (!allowExternalDebt || !hasMemberChoice || selectedNeedsReview)) {
         throw AppError(
           allowExternalDebt ? 'm56ChooseDebtMember' : 'm56SaveShortfall',
         );
@@ -687,6 +734,7 @@ final class CheckoutProvider extends ChangeNotifier {
       final snapshot = cart.snapshot!;
       await _saveTail;
       if (tender == null) throw const AppError('m51TenderRequired');
+      if (memberError case final message?) throw AppError(message);
       if (phoneError != null) throw AppError(phoneError!);
       if (nameError != null) throw AppError(nameError!);
       final savedInput = input;
@@ -704,6 +752,13 @@ final class CheckoutProvider extends ChangeNotifier {
       return result;
     } on AppError catch (e) {
       error = e.message;
+      if (e.message == 'm571SelectMember') {
+        try {
+          await _loadMemberOptions();
+        } on Object {
+          // The original authoritative rejection remains actionable.
+        }
+      }
       await cart.refresh();
       return null;
     } on FormatException {

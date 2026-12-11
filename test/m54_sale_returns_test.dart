@@ -17,6 +17,7 @@ import 'package:kasir_app/features/cashier/domain/sale_refund_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/reports/domain/report_models.dart';
 import 'package:kasir_app/features/reports/domain/report_profit.dart';
+import 'package:kasir_app/features/receivables/application/receivables_service.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 
 void main() {
@@ -321,6 +322,32 @@ void m54SaleReturnsSuite(DatabaseFactory factory) {
           0,
         );
         expect((await app.receivables.balance(customer)).amountMinor, 0);
+        final history = await app.receivables.history(customer, pageSize: 1);
+        expect(history.outstanding.amountMinor, 0);
+        expect(history.credit, 20000);
+        expect(history.returns, 20000);
+        expect(history.repayments, 0);
+        expect(
+          history.events.items.single.kind,
+          ReceivableEventKind.saleReturn,
+        );
+        expect(history.events.items.single.balance, 0);
+        expect(history.events.items.single.id, damaged.id);
+        final previous = await app.receivables.history(
+          customer,
+          pageSize: 1,
+          after: history.events.nextCursor!,
+        );
+        expect(previous.returns, 20000);
+        expect(previous.events.items.single.id, returned.id);
+        expect(previous.events.items.single.balance, 14000);
+        final firstCredit = await app.receivables.history(
+          customer,
+          pageSize: 1,
+          after: previous.events.nextCursor!,
+        );
+        expect(firstCredit.events.items.single.balance, 20000);
+        expect(firstCredit.events.nextCursor, isNull);
         expect((await app.inventory.detail(product)).quantity, 6);
         expect(
           (await app.inventory.detail(product)).valueMicros,

@@ -4,6 +4,7 @@ import '../../settings/application/settings_service.dart';
 import '../../cash_drawer/application/cash_payment_posting.dart';
 import '../../members/application/member_rules.dart';
 import '../../settings/domain/store_profile.dart';
+import '../../settings/domain/store_ui_preferences.dart';
 import '../../members/domain/member_models.dart';
 import '../domain/cash_tender.dart';
 import '../domain/checkout_settlement.dart';
@@ -25,6 +26,45 @@ final class CheckoutService {
   CheckoutService(this.database, this.store, {this.testStage});
   Future<MemberIdentityMode> memberIdentityMode() =>
       database.read(MemberRules.identityOn);
+
+  Future<(MemberIdentityMode, StoreUiPreferences)> memberOptions() =>
+      database.read((db) async {
+        final row = (await db.query(
+          'store_feature_policy',
+          columns: ['member_identity_mode', 'checkout_flags'],
+          where: 'id=1',
+        )).single;
+        return (
+          MemberIdentityMode.values.byName(
+            row['member_identity_mode'] as String,
+          ),
+          StoreUiPreferences.fromFlags(
+            0,
+            checkout: row['checkout_flags'] as int,
+          ),
+        );
+      });
+
+  /// Validate a new member draft without writing a customer. Checkout repeats
+  /// the same identity checks inside the sale transaction.
+  Future<MemberInput> prepareMember(EntityId draftId, MemberInput input) =>
+      store.read(database, (db) async {
+        await store.draft(db, draftId);
+        final mode = await MemberRules.identityOn(db);
+        final region = (await store.settings(db))['phone_region'] as String;
+        final value = MemberRules.normalize(input, region, mode);
+        await MemberRules.requireIdentity(
+          db,
+          mode,
+          name: value.name,
+          phone: value.phone,
+        );
+        return MemberInput(
+          name: value.name,
+          phone: value.phone ?? '',
+          address: value.address,
+        );
+      });
 
   final DatabaseCoordinator database;
   final CashierStore store;
@@ -340,8 +380,21 @@ final class CheckoutService {
         await _stage('validated');
         EntityId? customerId;
         String? customerName, customerPhone;
+        final mandatoryMember =
+            database.schemaVersion >= 62 &&
+            (await dbTxn.rawQuery(
+                  'SELECT checkout_flags & 16 AS required FROM store_feature_policy WHERE id=1',
+                )).single['required'] !=
+                0;
+        if (mandatoryMember &&
+            input.customer.id == null &&
+            !input.memberPrepared) {
+          throw const AppError('m571SelectMember');
+        }
         if (database.schemaVersion >= 22 &&
-            (paid.amountMinor < total.amountMinor || input.memberIntent)) {
+            (paid.amountMinor < total.amountMinor ||
+                input.memberIntent ||
+                mandatoryMember)) {
           final choice = input.customer;
           final member = choice.id != null
               ? await MemberRules.existingOn(
@@ -620,6 +673,8 @@ final class CheckoutService {
                   ? 1
                   : 0,
               'customer_address': input.customer.address.trim(),
+              if (database.schemaVersion >= 62)
+                'member_prepared': input.memberPrepared ? 1 : 0,
             },
             if (database.schemaVersion >= 12) ...{
               'cash_input': input.cash ? 1 : 0,

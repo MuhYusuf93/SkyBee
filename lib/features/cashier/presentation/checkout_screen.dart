@@ -15,6 +15,7 @@ import '../../../l10n/localization.dart';
 import '../../settings/presentation/language_button.dart';
 import 'cart_provider.dart';
 import 'checkout_provider.dart';
+import 'checkout_member_form.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/presentation/setup_hint.dart';
 import '../domain/checkout_settlement.dart';
@@ -66,6 +67,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
   bool _initialized = false;
   Future<Uint8List?>? qrImage;
   bool amountLoaded = false;
+  final memberQuery = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -93,7 +95,6 @@ class _CheckoutFormState extends State<_CheckoutForm>
 
   void search(String query) {
     final form = context.read<CheckoutProvider>();
-    form.newCustomer();
     clearMemberSuggestions();
     final version = generation;
     if (query.trim().isEmpty) return;
@@ -124,7 +125,24 @@ class _CheckoutFormState extends State<_CheckoutForm>
     externalAmount.dispose();
     cashAmount.dispose();
     cashEditorFocus.dispose();
+    memberQuery.dispose();
     super.dispose();
+  }
+
+  Future<void> _createMember(CheckoutProvider form) async {
+    clearMemberSuggestions();
+    final draftId = form.cart.snapshot!.id;
+    final value = await Navigator.of(context).push<MemberInput>(
+      MaterialPageRoute(
+        builder: (_) => CheckoutMemberForm(
+          validate: (input) => form.service.prepareMember(draftId, input),
+          phoneOptional: form.memberPhoneOptional,
+        ),
+      ),
+    );
+    if (!mounted || value == null || form.cart.snapshot?.id != draftId) return;
+    memberQuery.clear();
+    form.preparedMember(value);
   }
 
   void _initialize(CheckoutProvider form) {
@@ -142,7 +160,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
 
   void _externalKey(CheckoutProvider form, String key) {
     final method = form.nonCashMethod;
-    if (method == null) return;
+    if (method == null || form.lockedQris) return;
     try {
       _externalDigits.key(key);
       final amount = _externalDigits.money;
@@ -267,10 +285,11 @@ class _CheckoutFormState extends State<_CheckoutForm>
               value: 'cash',
               child: Text(tr(context, 'm56CashOnly')),
             ),
-            DropdownMenuItem(
-              value: 'qris',
-              child: Text(tr(context, 'm54PayQris')),
-            ),
+            if (form.shortcuts.qris || form.retainedQris)
+              DropdownMenuItem(
+                value: 'qris',
+                child: Text(tr(context, 'm54PayQris')),
+              ),
             DropdownMenuItem(
               value: 'transfer',
               child: Text(tr(context, 'm54PayTransfer')),
@@ -279,12 +298,13 @@ class _CheckoutFormState extends State<_CheckoutForm>
               value: 'split',
               child: Text(tr(context, 'm56Split')),
             ),
-            DropdownMenuItem(
-              value: 'debt',
-              child: Text(tr(context, 'm3AllDebt')),
-            ),
+            if (form.shortcuts.credit || _allDebt)
+              DropdownMenuItem(
+                value: 'debt',
+                child: Text(tr(context, 'm571CreditOption')),
+              ),
           ],
-          onChanged: form.submitting
+          onChanged: form.submitting || form.lockedQris
               ? null
               : (value) {
                   setState(() {
@@ -327,26 +347,34 @@ class _CheckoutFormState extends State<_CheckoutForm>
               isExpanded: true,
               items: [
                 for (final choice in NonCashMethod.values)
-                  DropdownMenuItem(
-                    value: choice,
-                    child: Text(
-                      tr(
-                        context,
-                        choice == NonCashMethod.qris
-                            ? 'm54PayQris'
-                            : 'm54PayTransfer',
+                  if (choice != NonCashMethod.qris ||
+                      form.shortcuts.qris ||
+                      form.retainedQris)
+                    DropdownMenuItem(
+                      value: choice,
+                      child: Text(
+                        tr(
+                          context,
+                          choice == NonCashMethod.qris
+                              ? 'm54PayQris'
+                              : 'm54PayTransfer',
+                        ),
                       ),
                     ),
-                  ),
               ],
-              onChanged: form.submitting
+              onChanged: form.submitting || form.lockedQris
                   ? null
                   : (choice) {
                       qrImage = null;
                       form.editNonCash(choice, externalAmount.canonicalMoney);
                     },
             ),
-          Text(tr(context, 'm54ManualPaymentNotice')),
+          Text(
+            tr(
+              context,
+              form.lockedQris ? 'm571RetainedQris' : 'm54ManualPaymentNotice',
+            ),
+          ),
           if (!form.quickMode && !form.cashRecordingActive)
             _target(
               key: const ValueKey('checkout-external-target'),
@@ -366,7 +394,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
               controller: externalAmount,
               label: tr(context, 'm54NonCashAmount'),
               currency: cart.currency,
-              enabled: !form.submitting,
+              enabled: !form.submitting && !form.lockedQris,
               errorText: over ? tr(context, 'm54NonCashTooLarge') : null,
               onChanged: (_) {
                 final amount = externalAmount.canonicalMoney;
@@ -519,75 +547,59 @@ class _CheckoutFormState extends State<_CheckoutForm>
                       ),
                     ),
                   ),
-                CheckboxListTile(
-                  key: const ValueKey('checkout-use-member'),
-                  value: form.needsMember,
-                  onChanged: form.submitting || form.needsCustomer
-                      ? null
-                      : (value) {
-                          clearMemberSuggestions();
-                          form.setUseMember(value!);
-                        },
-                  title: Text(tr(context, 'm53UseMember')),
-                  subtitle: Text(tr(context, 'm53GuestHelp')),
-                ),
+                if (form.shortcuts.member || form.needsMember)
+                  CheckboxListTile(
+                    key: const ValueKey('checkout-use-member'),
+                    value: form.needsMember,
+                    onChanged: form.submitting || form.memberRequired
+                        ? null
+                        : (value) {
+                            memberQuery.clear();
+                            clearMemberSuggestions();
+                            form.setUseMember(value!);
+                          },
+                    title: Text(tr(context, 'm53UseMember')),
+                    subtitle: Text(
+                      tr(
+                        context,
+                        form.shortcuts.mandatoryMember
+                            ? 'm571MemberLocked'
+                            : 'm53GuestHelp',
+                      ),
+                    ),
+                  ),
                 if (form.needsCustomer)
                   const SetupHintCard(
                     hint: SetupHint.debt,
                     message: 'storeProfileDebtTip',
                   ),
                 if (form.needsMember) ...[
-                  if (form.selected == null) ...[
+                  if (!form.hasMemberChoice)
                     ManagedTextField(
-                      key: const ValueKey('checkout-member-name'),
-                      controller: form.name,
+                      key: const ValueKey('checkout-member-search'),
+                      controller: memberQuery,
                       enabled: !form.submitting,
                       onChanged: search,
                       decoration: InputDecoration(
-                        labelText: tr(context, 'm53MemberName'),
-                        helper: Text(tr(context, 'm54MemberNameHelp')),
-                        errorText: form.nameError == null
-                            ? null
-                            : tr(context, form.nameError!),
+                        labelText: tr(context, 'm53MemberSearch'),
                       ),
-                    ),
-                    ManagedTextField(
-                      key: const ValueKey('checkout-member-phone'),
-                      controller: form.phone,
-                      enabled: !form.submitting,
-                      onChanged: search,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm53MemberPhone'),
-                        helperText: tr(
-                          context,
-                          form.memberPhoneOptional
-                              ? 'storeProfileMemberPhoneOptional'
-                              : 'm53MemberPhoneHelp',
-                        ),
-                        errorText: form.phoneError == null
-                            ? null
-                            : tr(context, form.phoneError!),
-                      ),
-                    ),
-                    ManagedTextField(
-                      key: const ValueKey('checkout-member-address'),
-                      controller: form.address,
-                      enabled: !form.submitting,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm53MemberAddress'),
-                      ),
-                    ),
-                  ] else ...[
-                    Text(tr(context, 'm53MemberSelected')),
+                    )
+                  else ...[
                     ListTile(
                       title: Text(form.name.text),
-                      subtitle: Text(form.phone.text),
+                      subtitle: Text(
+                        tr(
+                          context,
+                          form.memberPrepared
+                              ? 'm571MemberPrepared'
+                              : 'm53MemberSelected',
+                        ),
+                      ),
                     ),
-                    if (form.phoneError != null)
-                      Text(tr(context, form.phoneError!)),
+                    if (form.phoneError case final error?)
+                      Text(tr(context, error)),
                   ],
-                  if (suggestions.isNotEmpty && form.selected == null) ...[
+                  if (suggestions.isNotEmpty && !form.hasMemberChoice) ...[
                     Text(tr(context, 'm3ChooseCustomer')),
                     for (final person in suggestions)
                       ListTile(
@@ -621,14 +633,23 @@ class _CheckoutFormState extends State<_CheckoutForm>
                               },
                       ),
                   ],
-                  TextButton(
+                  if (form.hasMemberChoice)
+                    TextButton(
+                      onPressed: form.submitting
+                          ? null
+                          : () {
+                              memberQuery.clear();
+                              clearMemberSuggestions();
+                              form.newCustomer(clearFields: true);
+                            },
+                      child: Text(tr(context, 'm571ChangeMember')),
+                    ),
+                  OutlinedButton(
+                    key: const ValueKey('checkout-create-member'),
                     onPressed: form.submitting
                         ? null
-                        : () {
-                            clearMemberSuggestions();
-                            form.newCustomer(clearFields: true);
-                          },
-                    child: Text(tr(context, 'm53ChangeMember')),
+                        : () => _createMember(form),
+                    child: Text(tr(context, 'm571CreateMember')),
                   ),
                 ],
               ],

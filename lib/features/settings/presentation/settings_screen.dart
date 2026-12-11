@@ -262,6 +262,15 @@ class _SettingsFormState extends State<_SettingsForm> {
                                 .read<AppServices>()
                                 .database
                                 .schemaVersion >=
+                            62)
+                          (
+                            const StoreUiPreferencesScreen(memberPolicy: true),
+                            'm571RequireMember',
+                          ),
+                        if (context
+                                .read<AppServices>()
+                                .database
+                                .schemaVersion >=
                             59)
                           (
                             const StoreProfileScreen(identityShortcut: true),

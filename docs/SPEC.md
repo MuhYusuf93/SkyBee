@@ -1,5 +1,37 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.7.1 · Checkout dan kasbon
+
+Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan
+Pencatatan kas di **Kasir & Pembayaran → Pintasan kasir**. Keempat pilihan
+aktif secara bawaan. Preferensi mengikuti revisi profil toko, pratinjau,
+status Disesuaikan, dan reset preset. Pintasan daftar kasbon adalah pilihan
+navigasi tersendiri. QRIS yang disembunyikan tetap sah pada draf yang sudah
+memuat QRIS. Transfer, pembayaran gabungan, data QRIS, pelunasan, dan
+koreksi lama tetap tersedia. Bukti pembayaran eksternal tetap diperiksa
+secara manual terhadap draf dan nominal aktif.
+
+**Wajib menghubungkan member** berada di bawah Kasir & Pembayaran dan
+nonaktif secara bawaan. Saat aktif, transaksi baru memerlukan member
+terpilih atau draf member baru yang disiapkan. Kasbon selalu membutuhkan
+member. Pencarian nama atau nomor menampilkan hasil terbatas, lalu kasir
+memilih hasil atau membuka **Buat member baru**. Validasi mengikuti identitas
+profil Simple, Growing, Advanced, Custom, atau kontrak lama yang berlaku.
+Teks pencarian tidak mengubah data. Pembuatan member dilakukan atomik
+bersama penjualan, setelah kebijakan dan identitas diperiksa ulang.
+
+Kebijakan member wajib dan audit kas pemilik memaksa pintasan masing-masing
+aktif dan menguncinya. Saat kebijakan dilepas, pintasan tetap aktif dan
+bisa diubah kembali. Menyembunyikan pencatatan kas tidak menutup sesi atau
+menyembunyikan kontrol yang diwajibkan oleh sesi audit aktif.
+
+Detail kasbon memakai saldo resmi, total historis kasbon dan pelunasan,
+pengurangan akibat retur, pembatalan penjualan dan koreksi pelunasan.
+Riwayat menampilkan saldo sesudah setiap kejadian dan memakai cursor terikat
+pada pelanggan serta revisi data. Agregat mencakup seluruh riwayat pelanggan.
+Kasir menggunakan **Bayar kasbon** untuk mencatat pelunasan melalui alokasi
+yang sudah berlaku.
+
 ## Lanjutan M5.8 · Katalog, profil, dan pencarian
 
 Produk mandiri tetap menjadi alur awal. Kelompok hanya menyimpan metadata

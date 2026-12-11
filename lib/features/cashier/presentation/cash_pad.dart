@@ -325,12 +325,14 @@ class CashPad extends StatelessWidget {
               ],
             ),
         ],
-        TextButton.icon(
-          key: const ValueKey('cash-drawer'),
-          onPressed: form.submitting ? null : openDrawer,
-          icon: const Icon(Icons.point_of_sale),
-          label: Text(tr(context, 'm53CashDrawer')),
-        ),
+        if (form.shortcuts.cashRecording ||
+            form.drawerContext?.policy.mandatory == true)
+          TextButton.icon(
+            key: const ValueKey('cash-drawer'),
+            onPressed: form.submitting ? null : openDrawer,
+            icon: const Icon(Icons.point_of_sale),
+            label: Text(tr(context, 'm53CashDrawer')),
+          ),
       ],
     );
   }
