@@ -1,5 +1,9 @@
 # Rekonsiliasi dan audit kandidat M5.8
 
+## Rekonsiliasi akhir ditutup · 12 Desember 2026
+
+Matriks final menerima seluruh gate C1–C4 pada cakupan yang tercatat. Sumber Windows dan artefak `e49b77d` terintegrasi di main. Timeout fixture role/PIN putaran pertama selesai melalui satu verifikasi Owner yang membuka sesi sekaligus menerbitkan bukti segar. Kasus yang sama lulus di suite akhir dengan asersi yang sama. Skema 61 dan integritas terbukti pada fixture native/Web serta migrasi Owner. Web standar +30 lulus startup dan verifikasi hash. [Bukti dan keterbatasan terukur](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi bukti kandidat akhir · 11 Desember 2026
 
 Verifikasi mengikat kandidat runtime `16385db62e3e6e1388256e4aaeaf1d08aede2413`, versi 0.5.8+30 dan skema 61. P95 hasil pengganti 9.786 ms memenuhi pengecualian yang disetujui hanya untuk stres DV8910 50.000 SKU `kopi` → `indomie goreng`. Dua belas operasi bisnis pada lease hasil atau facet lulus dalam satu detik. Bukti Realme `ca49510` tetap berlaku pada jalur satu kata 10.000 SKU. Poco dan Edge memberi bukti migrasi, pemulihan dan fungsi pada fixture. Status regresi, backup operasional dan rollout tercatat pada [ledger](M58_FINAL_ACCEPTANCE.md).

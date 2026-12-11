@@ -10,6 +10,8 @@ identitas yang ada dipertahankan.
 
 Poco SQLCipher mencocokkan isi 131 tabel asal sesudah migrasi langsung V60.
 Restore terenkripsi V57, V60 dan V61 ke V61 lulus pada fixture terisolasi.
+Migrasi Owner Poco V60→V61 mempertahankan fakta dan kolom lama pada
+131 tabel, dengan FK valid dan `quick_check=ok`.
 Edge lulus migrasi penyimpanan V60, checkout, serta ekspor dan pemulihan
 terenkripsi. [Bukti dan cakupan](M58_C4_HIGH_HANDOFF.md).
 

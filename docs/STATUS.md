@@ -1,5 +1,13 @@
 # Status proyek
 
+## M5.8 ditutup · 12 Desember 2026
+
+**CLOSED. Uji coba toko fisik READY.** SkyBee 0.5.8+30 skema 61 aktif di Poco F6 Owner dan Web lokal pada origin standar. Migrasi Poco V60→V61 membuktikan fakta 131 tabel, FK valid dan `quick_check=ok`. Windows dengan sumber `e49b77d4a93b9cf13e00f62fe0f1d1a2dd2b2fb7` lulus 1.092 kasus dan enam skip beralasan, tanpa timeout atau kegagalan. Analyzer bersih dan sumber terintegrasi di main GitHub. Pengecualian p95 stres DV8910 berlaku sesuai persetujuan pengguna. Soak M5.5 tetap dijeda. [Penerimaan dan matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md).
+
+## Windows kandidat akhir lulus · 12 Desember 2026
+
+Sumber `e49b77d` menyelesaikan 1.092 PASS, 0 FAIL, 6 SKIP, exit 0 dan `done.success=true` tanpa timeout atau teardown tertahan. Pencegah tidur dilepas dan analyzer bersih. Arsip Owner +29 dilaporkan pulih dan file eksternal diverifikasi. Artefak 0.5.8+30 skema 61 sedang dibangun dari sumber teruji. M5.8 masih OPEN selama rollout diperiksa. [Regresi](M58_WINDOWS_REGRESSION.md) · [Penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Verifikasi akhir DV8910 · 11 Desember 2026
 
 Dua belas operasi DV8910 saat penggantian atau pemuatan facet lulus dalam satu detik. Penggantian `kopi` → `indomie goreng` pada fixture stres 50.000 SKU lulus p95 9.786 ms dengan ambang khusus 10.000 ms yang disetujui pengguna. Beban lain tetap 4.000 ms. Regresi penuh pertama menghasilkan 1.091 PASS, 1 timeout role/PIN dan 6 SKIP. Runner selesai tanpa kasus tertinggal dan pencegah tidur dilepas. Koreksi fixture lulus 1 kasus dengan satu worker dan 6 kasus dengan tiga worker. Pemulihan dari arsip baru Owner dilaporkan berhasil dan hash arsip diperiksa. Pengguna menyatakan tidak ada data Web standar yang perlu dipertahankan. APK Poco Owner dan Web standar tetap +29. M5.8 OPEN dan uji toko fisik NOT READY. [Bukti](M58_C4_HIGH_HANDOFF.md).

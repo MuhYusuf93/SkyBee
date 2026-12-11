@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## Penutupan persyaratan M5.8 · 12 Desember 2026
+
+Keputusan 1–36 direkonsiliasi dengan bukti Windows, Poco, Realme, DV8910 serta browser. Keputusan 35 lulus 1.092 kasus dan enam skip beralasan. Keputusan 36 lulus dengan pemasangan in-place dan promosi Web +30 skema 61. Pengecualian pada keputusan 27 dan 28 berlaku hanya untuk beban yang disetujui. [Matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan).
+
 ## Toleransi penggantian kueri DV8910 · 11 Desember 2026
 
 Keputusan 28 **PASS** pada runtime `16385db` untuk DV8910 dengan 50.000 SKU. Khusus `kopi` → `indomie goreng`, pengguna menyetujui batas p95 hasil 10.000 ms. Hasil p95 9.786 ms dan 12 operasi bisnis selesai dalam satu detik. Kueri 50.000 SKU lain tetap 4.000 ms. [Bukti](M58_C4_HIGH_HANDOFF.md#verifikasi-replacement-dan-facet-dv8910--11-desember-2026).

@@ -1,5 +1,9 @@
 # Gate akhir Realme C11 dan persiapan rilis M5.8
 
+## Gate Realme diterima untuk rilis · 12 Desember 2026
+
+Bukti Realme C11 `ca49510` tetap berlaku untuk rute satu kata 10.000 SKU pada rilis 0.5.8+30. P95 `koppi` 1.868 ms, 30 sampel per kondisi. Pengecualian alias `mi goreng unggulan` tetap 2.050 ms sesuai persetujuan. Rilis akhir memakai koreksi khusus dua kata pada katalog ARM32 besar, dengan regresi Windows lulus pada `e49b77d` dan rollout pada Poco Owner serta Web lokal selesai. [Penerimaan lintas platform](M58_FINAL_ACCEPTANCE.md).
+
 ## Rekonsiliasi gate perangkat · 11 Desember 2026
 
 Gate Realme C11 tetap **PASS** pada `ca49510`. Jalur satu kata dengan 10.000 SKU memakai hasil uji yang sudah diterima. Gate DV8910 telah lulus pada `16385db` dengan toleransi khusus penggantian stres 50.000 SKU yang disetujui. Status build final dan kesiapan rollout tercatat di [ledger penerimaan](M58_FINAL_ACCEPTANCE.md).

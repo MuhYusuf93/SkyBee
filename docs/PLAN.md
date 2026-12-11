@@ -1,5 +1,9 @@
 # Rencana milestone
 
+## Penutupan C0–C4 · 12 Desember 2026
+
+M5.8 selesai pada 0.5.8+30 skema 61. Regresi akhir, migrasi, pemulihan dan rollout lulus. Soak M5.5 tetap dijeda. [Hasil akhir](M58_FINAL_ACCEPTANCE.md).
+
 ## Lanjutan M5.8 · Checkpoint
 
 1. C0 audit baseline, skema, backup, otorisasi, LAN, dan pemetaan keputusan.

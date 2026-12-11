@@ -12,10 +12,10 @@ Pada kandidat penerimaan, Kasir dan pemilih produk Gudang menampilkan penanda ba
 
 Kandidat ARM32 memecah pemuatan facet katalog besar menjadi pembacaan singkat agar transaksi dapat masuk di antaranya. Halaman Kasir mengambil ulang kelayakan jual sebelum tampil. Selama penyegaran stok pada kueri yang sama, layar mempertahankan hasil lama sampai hasil pengganti siap. Perubahan kueri tetap mengganti hasil dan menghentikan perhitungan lama. Hasil baru dapat langsung dipakai saat daftar filter pengganti masih dihitung. Jika katalog berubah sebelum penghitungan selesai, pemilih dapat dimuat lagi.
 
-Poco F6 memakai **SkyBee 0.5.8+29, skema 60** setelah pembaruan in-place.
-Alur katalog, profil toko, dan pencarian di bawah berlaku pada edisi ini.
-Web lokal juga memakai +29. Pembuktian migrasi dan batas perangkat
-tercatat di [laporan integrasi](M58_INTEGRATED_ACCEPTANCE.md).
+Poco F6 Owner memakai **SkyBee 0.5.8+30, skema 61** setelah pembaruan in-place.
+Web lokal memakai versi yang sama pada origin standar. Alur katalog, profil
+toko dan pencarian di bawah berlaku pada edisi ini.
+[Bukti migrasi dan penggunaan](M58_FINAL_ACCEPTANCE.md).
 
 ## Kandidat M5.8.3
 
