@@ -2,7 +2,7 @@
 
 ## Checkpoint skema 61 · 11 Desember 2026
 
-Regresi penuh kandidat akhir **NOT RUN**. Suite historis 1.084 PASS dan 6 SKIP tetap terikat pada sumber lama. Pada kandidat 200857f, Windows terarah menyelesaikan 48 PASS, 0 FAIL, 0 SKIP dan done.success=true. Tambahan posting retur setelah penurunan preset lulus satu uji terarah. Analyzer bersih, exit 0. Pengujian mencakup rollback migrasi V61, penulisan dari koneksi kedua, kesetaraan peringkat dua kata dan akses kas/retur. Bukti closure-resumed-targeted.jsonl, cashier-return-verified.jsonl dan closure-check-analyze.log pada build/m58-keyset-integrated/.
+Regresi penuh `1638189d3bebc6e50f26aa98c33fa97d5d1441ea` mencatat **FAIL sementara** saat kasus role/PIN mencapai batas 30 detik. Runner tetap berjalan. Bukti `build/m58-keyset-integrated/windows-final/full.jsonl`. [Handoff](M58_C4_HIGH_HANDOFF.md#regresi-akhir--timeout-pertama). Suite historis 1.084 PASS dan 6 SKIP tetap terikat pada sumber lama. Pada kandidat 200857f, Windows terarah menyelesaikan 48 PASS, 0 FAIL, 0 SKIP dan done.success=true. Tambahan posting retur setelah penurunan preset lulus satu uji terarah. Analyzer bersih, exit 0. Pengujian mencakup rollback migrasi V61, penulisan dari koneksi kedua, kesetaraan peringkat dua kata dan akses kas/retur. Bukti closure-resumed-targeted.jsonl, cashier-return-verified.jsonl dan closure-check-analyze.log pada build/m58-keyset-integrated/.
 
 ## Verifikasi fungsi penutupan · 11 Desember 2026
 

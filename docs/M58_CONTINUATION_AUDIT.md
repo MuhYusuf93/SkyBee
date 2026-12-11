@@ -1,5 +1,9 @@
 # Rekonsiliasi dan audit kandidat M5.8
 
+## Rekonsiliasi bukti kandidat akhir · 11 Desember 2026
+
+Verifikasi mengikat kandidat runtime `16385db62e3e6e1388256e4aaeaf1d08aede2413`, versi 0.5.8+30 dan skema 61. P95 hasil pengganti 9.786 ms memenuhi pengecualian yang disetujui hanya untuk stres DV8910 50.000 SKU `kopi` → `indomie goreng`. Dua belas operasi bisnis pada lease hasil atau facet lulus dalam satu detik. Bukti Realme `ca49510` tetap berlaku pada jalur satu kata 10.000 SKU. Poco dan Edge memberi bukti migrasi, pemulihan dan fungsi pada fixture. Status regresi, backup operasional dan rollout tercatat pada [ledger](M58_FINAL_ACCEPTANCE.md).
+
 ## Lanjutan akhir skema 61 · 11 Desember 2026
 
 Gate Realme pada ca49510 tetap PASS. Edge terisolasi lulus migrasi V60→V61 dan backup terenkripsi beserta restore, checkout, pencarian dan facet sesudah migrasi. Penggantian dua kata DV8910 50.000 SKU terbukti menahan operasi lebih dari lima detik pada lease lama. Koreksi bertahap terbatas tersimpan lokal. Poco lulus restore arsip terenkripsi V57/V60/V61 ke V61 dan migrasi langsung 131 tabel. UI native Kasir dan Gudang lulus pada overlap reservasi dan batch kedaluwarsa. APK fixture awal dipulihkan. [Handoff](M58_C4_HIGH_HANDOFF.md).

@@ -1,5 +1,9 @@
 # Gate akhir Realme C11 dan persiapan rilis M5.8
 
+## Rekonsiliasi gate perangkat · 11 Desember 2026
+
+Gate Realme C11 tetap **PASS** pada `ca49510`. Jalur satu kata dengan 10.000 SKU memakai hasil uji yang sudah diterima. Gate DV8910 telah lulus pada `16385db` dengan toleransi khusus penggantian stres 50.000 SKU yang disetujui. Status build final dan kesiapan rollout tercatat di [ledger penerimaan](M58_FINAL_ACCEPTANCE.md).
+
 ## Gate produksi Realme lulus · 11 Desember 2026
 
 Sumber ca49510, ARM32 SQLCipher, 10.000 SKU, koppi. P95 hasil Global 1.868 ms dengan batas 2.000 ms. Umpan balik p95 172 ms. P95 scan pertama/ulang, checkout, penerimaan, Quick dan Scoped saat SQL aktif 659/646/722/649/599/571 ms. Setiap kondisi memakai 30 sampel, dengan 180 overlap SQL terkonfirmasi. Lease pencarian maksimum 543 ms. Ketepatan SKU, kuantitas, transaksi, stok, nilai persediaan, FK dan quick_check lulus. Runner exit 0 dan APK awal serta 18 sidik jari cocok. [Handoff dan bukti](M58_C4_HIGH_HANDOFF.md).
