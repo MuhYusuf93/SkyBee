@@ -71,26 +71,67 @@ extension DeepCashierSearch on ProductSearchService {
         batchSize: 4096,
       );
       const maximumCandidates = 512;
-      final candidates = <List<Object?>>[];
-      var dense = false;
-      await stages.visit((db, range, shortlist) async {
-        final matches = query.matches(
-          range: range,
-          frozenShortlist: shortlist,
-          stagedRanks: true,
-        );
+      const typoBatchSize = 240;
+      final candidates = <String, int>{};
+      var globalShortlist = const <String>[];
+
+      Future<void> collectRanks(
+        Database db,
+        SqlQuery matches,
+        int limit,
+      ) async {
         onSearchSql?.call();
         final rows = await db.rawQuery(
           '${matches.sql} SELECT id,deep_relevance FROM deep_matches LIMIT ?',
-          [...matches.arguments, maximumCandidates + 1 - candidates.length],
+          [...matches.arguments, limit],
         );
-        candidates.addAll(
-          rows.map((row) => [row['id'], row['deep_relevance']]),
+        for (final row in rows) {
+          final id = row['id'] as String;
+          final rank = row['deep_relevance'] as int;
+          final previous = candidates[id];
+          if (previous == null || rank < previous) candidates[id] = rank;
+        }
+      }
+
+      // Strong tiers must cover every row. Only the weak tier is bounded by the
+      // global shortlist, which is reused under the same snapshot across reads.
+      await stages.visit((db, range, shortlist) async {
+        globalShortlist = shortlist;
+        await collectRanks(
+          db,
+          query.matches(
+            range: range,
+            includeWeakMatches: false,
+            stagedRanks: true,
+          ),
+          maximumCandidates + 1 - candidates.length,
         );
-        dense = candidates.length > maximumCandidates;
-        return !dense;
+        return candidates.length <= maximumCandidates;
       });
-      if (!dense) {
+      for (
+        var start = 0;
+        start < globalShortlist.length &&
+            candidates.length <= maximumCandidates;
+        start += typoBatchSize
+      ) {
+        final batch = globalShortlist.skip(start).take(typoBatchSize).toList();
+        final shortlisted = DeepCatalogQuery(
+          request,
+          groupAliases: true,
+          allowedProducts: SqlQuery('SELECT value AS id FROM json_each(?)', [
+            jsonEncode(batch),
+          ]),
+        );
+        await database.allowQueuedContinuations();
+        await stages.read(
+          (db, _) => collectRanks(
+            db,
+            shortlisted.matches(frozenShortlist: batch, stagedRanks: true),
+            batch.length,
+          ),
+        );
+      }
+      if (candidates.length <= maximumCandidates) {
         // Saleability, pagination and product facts all use the same final
         // lease. Inventory changes do not invalidate the staged lexical rank.
         final result = await stages.read(
@@ -104,7 +145,11 @@ extension DeepCashierSearch on ProductSearchService {
             SELECT p.*,json_extract(j.value,'$[1]') AS deep_relevance,0 AS deep_hint
             FROM json_each(?) j JOIN products p ON p.id=json_extract(j.value,'$[0]')
           )''',
-              [jsonEncode(candidates)],
+              [
+                jsonEncode([
+                  for (final row in candidates.entries) [row.key, row.value],
+                ]),
+              ],
             ),
           ),
         );

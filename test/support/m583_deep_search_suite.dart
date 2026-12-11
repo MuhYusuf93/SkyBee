@@ -151,6 +151,35 @@ void m583DeepSearchSuite(
             await baseline(selected, CatalogFacet.group, prefix: 'grü'),
           ),
         );
+        // A strong group alias is outside the name/alias typo shortlist.
+        // It must still participate in final ranking before the weak matches.
+        final strongId = EntityId(fixtureId(11));
+        await db.transaction((sql) async {
+          final group = fixtureId(65);
+          await sql.insert('product_groups', {
+            'id': group,
+            'name': 'Minuman Dingin',
+          });
+          await sql.insert('product_group_aliases', {
+            'normalized_alias': 'koppi',
+            'group_id': group,
+          });
+          await sql.insert('products', {
+            ...productRow(11, 'Aqua Botol'),
+            'product_group_id': group,
+            'stock_tracking_enabled': 0,
+            'stock_quantity': 999,
+            'reference_cost_micros': 1000000,
+          });
+        });
+        final shortlistSql = query.matches(shortlistOnly: true);
+        final shortlist = await db.read(
+          (sql) => sql.rawQuery(shortlistSql.sql, shortlistSql.arguments),
+        );
+        expect(
+          shortlist.map((row) => row['id']),
+          isNot(contains(strongId.value)),
+        );
         final plain = await app.search.deepPage(
           req,
           pageSize: 2,
@@ -165,6 +194,7 @@ void m583DeepSearchSuite(
           staged.items.map((sku) => sku.id),
           plain.items.map((sku) => sku.id),
         );
+        expect(staged.items.first.id, strongId);
         expect(staged.nextCursor, plain.nextCursor);
       } finally {
         await db.close();
