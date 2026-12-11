@@ -1,5 +1,9 @@
 # Status proyek
 
+## Gate Realme lulus · 11 Desember 2026
+
+Realme C11 10.000 SKU lulus UI Global typo pada kandidat ca49510 dengan p95 1.868 ms dan enam operasi berbeban 571–722 ms. Pengujian memakai 30 sampel per kondisi, mencakup 180 overlap SQL, dan lulus pemeriksaan integritas. APK fixture awal serta 18 sidik jari cocok. M5.8 tetap OPEN dengan penggantian kueri stres DV8910 masih di atas ambang pada satu sampel. Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti](M58_C4_HIGH_HANDOFF.md).
+
 ## Penerimaan ARM32 terarah · 11 Desember 2026
 
 DV8910 50.000 SKU lulus operasi bersamaan dengan SQL facet dan UI awal kopi, masing-masing 32 overlap aktual dan delapan sampel UI. Penggantian kueri lulus fungsi dan menghasilkan satu sampel 5.755 ms serta penyelesaian facet 27.208 ms. Gate Realme masih terbuka. Kandidat ca49510 mempertahankan keanggotaan dan ranking dengan 39 PASS, satu SKIP opt-in dan analyzer bersih. Waktu ranking probe SQLCipher membaik. Penerimaan rute produksi menunggu Realme kembali tersedia. M5.8 OPEN. Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti dan reproduksi](M58_C4_HIGH_HANDOFF.md).

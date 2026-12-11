@@ -1,5 +1,9 @@
 # Penerimaan akhir M5.8
 
+## Gate Realme produksi · 11 Desember 2026
+
+**PASS Realme C11**, kueri koppi pada 10.000 SKU, sumber ca49510. P95 hasil Global 1.868 ms, umpan balik 172 ms dan enam operasi berbeban 571–722 ms. Setiap kondisi mempunyai 30 sampel dan integritas fixture lulus. Runner exit 0 serta memulihkan APK awal dan 18 sidik jari. **M5.8 OPEN** dengan satu sampel penggantian DV8910 50.000 SKU di atas ambang stres. Regresi penuh serta rollout Android dan Web **NOT RUN** pada putaran ini. [Handoff dan bukti](M58_C4_HIGH_HANDOFF.md).
+
 ## Penerimaan terarah lanjutan ARM32 · 11 Desember 2026
 
 - **PASS DV8910 50.000 SKU, operasi facet.** 32 overlap. P95 scan pertama/ulang, checkout, penerimaan otomatis 649/653/787/705 ms dan eksplisit 455/461/586/503 ms. Puncak RSS 241 MiB. UI awal kopi p95 1.527 ms, umpan balik 168 ms, delapan sampel. Nilai stok, HPP, FK dan quick_check lulus.

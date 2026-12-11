@@ -1,5 +1,22 @@
 # Eskalasi kinerja Global Deep Search M5.8
 
+## Penerimaan produksi Realme C11 · 11 Desember 2026
+
+Sumber runtime ca495101bf0dff94ef5e84877846346acf32ea06. Paket fixture ARM32 0.5.8+30 memakai skema 61. Pada 10.000 SKU, kueri koppi mencapai hasil Global pertama p95 1.868 ms (maksimum 1.919 ms) dan umpan balik p95 172 ms dari 30 sampel. P95 layanan 1.714 ms dari delapan sampel. Penggantian kueri mencapai 1.620 ms dan facet pengganti selesai pada 5.864 ms. Respons lama ditolak. RSS saat sampel sekitar 183 MiB.
+
+| Operasi | P95 idle (ms) | P95 saat SQL aktif (ms) | Ambang ARM32 saat SQL aktif (ms) |
+| --- | ---: | ---: | ---: |
+| Barcode ke keranjang | 95 | 659 | 1.100 |
+| Barcode berulang | 78 | 646 | 1.100 |
+| Checkout | 193 | 722 | 1.200 |
+| Penerimaan | 110 | 649 | 1.200 |
+| Quick Search | 62 | 599 | 1.100 |
+| Scoped Search | 80 | 571 | 1.000 |
+
+Masing-masing 30 sampel idle dan 30 sampel berbeban per operasi. Ada 180 overlap SQL terkonfirmasi pada empat posisi bergilir. Lease pencarian terlama 543 ms, p95 504 ms. Antre p95 tiap operasi berbeban berkisar 487–495 ms. Penyelesaian Global berbeban p95 1.897 ms. Identitas SKU, dua unit saat scan berulang, checkout, penerimaan, stok akhir, nilai persediaan, FK dan quick_check lulus. Runner exit 0. APK fixture awal dipulihkan dan 18 sidik jari cocok. Tidak ada perubahan kode produksi pada putaran ini. Bukti realme-production-keyset-run.log dan realme-production-keyset-partial.json pada build/m58-keyset-integrated/. Reproduksi memakai APK siap pakai yang tercatat di bawah, backup-realme-production.py, lalu closure-run.py realme realme-production-keyset. Simpan arsip lama dan gunakan nama tahap baru untuk putaran berikutnya.
+
+M5.8 tetap OPEN. Satu sampel penggantian multi-kata DV8910 50.000 SKU masih di atas target stres. Regresi penuh dan rollout akhir berada di luar putaran Realme.
+
 ## Lanjutan dua gate ARM32 · 11 Desember 2026
 
 Lanjut dari af57eb0f40a858180aa07e5ec456d09a4ef58c54 dengan worktree bersih. Probe Realme mengukur lease seleksi strategi, halaman indeks, shortlist, batch ranking, pemetaan akhir dan waktu frame. Pada fixture yang sama, probe membandingkan hasil dengan jalur tunggal dan menguji materialisasi ranking lawan coroutine SQLite. Probe DV 50.000 menjalankan operasi saat SQL facet terlebih dahulu, menyimpan hasil itu secara terpisah, lalu mengukur hasil awal dan penggantian pada rute Kasir. Batas ukur penerimaan tidak berubah. Reproduksi lokal memakai acceptance-resume.ps1 -Role realme -Resume atau -Role dv -Resume dan closure-run.py dengan tahap realme-resume-keyset atau dv-resume-keyset. Bukti di build/m58-keyset-integrated/.
