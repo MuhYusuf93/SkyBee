@@ -39,6 +39,7 @@
 - Jangan mengarang hasil test, benchmark, printer, Drive, atau build. Catat blocked/unverified jika tool, akun, atau hardware belum tersedia.
 - Perbarui `docs/STATUS.md` dan `docs/REQUIREMENTS.md` berdasarkan bukti, termasuk pekerjaan tersisa dan langkah berikutnya.
 - Sesudah perubahan diverifikasi, tinjau `docs/ALUR_LENGKAP_APLIKASI_SKYBEE.md`. Perbarui bagian yang terdampak bila perilaku, navigasi, peran, atau alur yang terlihat oleh pengguna berubah.
+- Rekonsiliasi bagian alur aktif, jalur dan label menu, matriks fitur/peran, inventaris source, diagram, serta checklist yang terdampak dengan kode dan bukti terbaru. Pertahankan ID alur dan letakkan histori milestone pada laporan penerimaannya.
 - Bila perubahan siap dibagikan, buat commit yang hanya memuat pekerjaan terkait dan push ke remote GitHub repositori ini tanpa menunggu instruksi tambahan. Verifikasi commit di remote dan laporkan hasilnya. Ikuti arahan terbaru pengguna tentang waktu, branch, atau penundaan push.
 - Jangan mengklaim seluruh aplikasi selesai ketika baru satu tahap selesai. Jangan memublikasikan aplikasi/halaman atau menambahkan pengiriman data di luar spesifikasi tanpa instruksi pengguna.
 
@@ -48,6 +49,9 @@
 - Untuk mempertahankan data paket integrasi yang sudah terpasang, gunakan `-PrepareOnly` dan runner ADB yang hanya memasang in-place serta memverifikasi APK dan sidik jari awal. Flutter dapat menghapus paket saat instalasi gagal walaupun `--no-uninstall` aktif. Pakai `-AllowDisposableFixtureData` hanya jika seluruh data paket integrasi sasaran memang boleh dibuang.
 - Jangan menjalankan bare `flutter test integration_test/...` pada package operasional. Flutter3.44.7 default-uninstall setelah integration tests; database fixture terpisah di package yang sama tidak melindungi data pengguna. Gradle guard harus menolak test entrypoint tanpa flag isolasi.
 - Verifikasi APK biasa tetap package operasional. Jangan membuka/menginisialisasi database kosong setelah insiden kehilangan data tanpa keputusan pengguna. Catat data missing/unrecovered, jangan klaim preservation atau restore tanpa bukti.
+- Utamakan fixture terisolasi yang sudah tersedia. Jangan membuat, menghapus, mereset atau mengubah pengguna Android pada perangkat pribadi/operasional sebagai jalan pintas pengujian. Jika perubahan benar-benar diperlukan, jelaskan kebutuhan, cakupan isolasi, dampak keamanan lintas profil yang mungkin, dan alternatif; lanjut hanya dengan otorisasi eksplisit. Pemisahan pengguna Android tidak menjamin isolasi seluruh perilaku keamanan OEM.
+- Lindungi profil Android Owner, data SkyBee, biometrik, kredensial dan aplikasi pribadi. Jangan meminta perubahan biometrik, kunci layar, atau pengaturan keamanan Owner untuk uji yang tidak memerlukannya. Lewati penawaran biometrik opsional pada pengguna sekunder. Bila perangkat mewajibkannya, hentikan jalur setup dan minta otorisasi eksplisit setelah menjelaskan dampaknya. Untuk pengujian yang memerlukan perubahan biometrik, utamakan perangkat khusus dan otorisasi eksplisit. Jangan meminta pengguna melemahkan atau melewati keamanan Android.
+- Jangan memeriksa data aplikasi pribadi, termasuk perbankan atau kredensial. Jika pengguna melaporkan perubahan keamanan setelah pengujian, hentikan operasi terkait dan dokumentasikan pengamatan serta ketidakpastian. Pendaftaran ulang biometrik tidak membuktikan semua kredensial aplikasi terikat biometrik kembali berfungsi. Lihat [pelajaran Poco F6](docs/LESSONS-LEARNED.md#poco-f6-pengamatan-biometrik).
 
 ## Referensi pembelajaran dan status data pengembangan
 

@@ -1,118 +1,28 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-## Perubahan kandidat penutupan M5.8
+Referensi perilaku, navigasi, izin dan batas operasi per **12 Desember 2026**.
+**SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
+belum ditetapkan di baseline ini. Versi terverifikasi **0.5.8+31**, skema **62**,
+sumber main `ce7ad89c2edaf9af853ee226939888fe91ad0d1b`. M5.8 dan M5.7.1
+ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog menunggu
+M5.9. Ekspor laporan dan cadangan sudah tersedia.
 
-Kasir menampilkan stok layak jual, kedaluwarsa, dan reservasi sebagai fakta yang dapat muncul bersamaan. Baris barang tidak terlacak memakai status tersendiri. Deep Search dapat kembali ke query dan filter kelompok terakhir setelah membuka katalog Global. Di Kasir, pengguna dapat meminta pemeriksaan salah ketik yang lebih luas.
+| Lingkungan | Identitas dan batas |
+| --- | --- |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +31 terverifikasi melalui pemasangan in-place pada profil Android Owner Poco F6. Android Owner adalah pengguna OS; Pemilik adalah peran SkyBee. |
+| APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
+| Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
+| Web lokal standar | `http://127.0.0.1:8765/`; +31 terverifikasi, data menurut origin dan profil browser. Lihat WEB-01. |
+| Demo | Ruang dan fixture terpisah, mencakup Web `?demo=github` dan varian eksplorasi/transfer Android. Demo menggunakan data sintetis dan tidak menentukan status toko aktif. |
+| Klien Gudang LAN | Workspace Android terpasang ke satu host; otoritas katalog dan mutasi tetap di host. Lihat LAN-01–05. |
 
-Di Gudang, buka kelompok dan pilih **Ubah atribut barang terpilih**. Pilih SKU secara eksplisit dan tentukan atribut yang ingin diubah. Harga dapat disertakan. Opsi kosongkan berbeda dari membiarkan atribut tetap. Tinjau nilai sebelum dan sesudah, lalu simpan. Pemasok yang diubah adalah pemasok utama. Pada layar sempit, pemilih atribut menyesuaikan lebar dialog dan opsi dapat dibaca dari menu yang terbuka. Perubahan revisi setelah pratinjau meminta peninjauan ulang. [Status kandidat](M58_FINAL_ACCEPTANCE.md).
-
-## Pencarian Katalog M5.8
-
-Pada kandidat penerimaan, Kasir dan pemilih produk Gudang menampilkan penanda baris statis bila hasil awal belum siap setelah 460 ms. Setelah hasil tampil, status Filter menunjukkan bahwa opsi masih dihitung. Gangguan pengambilan filter tetap membiarkan hasil yang sudah tersedia tampil. Di Kasir, SKU terlacak tanpa stok layak jual menampilkan alasan stok tidak mencukupi. Kueri yang memakai kandidat salah ketik terbatas menampilkan petunjuk untuk mempersempit kata pencarian. [Status penerimaan](M58_FINAL_ACCEPTANCE.md).
-
-Kandidat ARM32 memecah pemuatan facet katalog besar menjadi pembacaan singkat agar transaksi dapat masuk di antaranya. Halaman Kasir mengambil ulang kelayakan jual sebelum tampil. Selama penyegaran stok pada kueri yang sama, layar mempertahankan hasil lama sampai hasil pengganti siap. Perubahan kueri tetap mengganti hasil dan menghentikan perhitungan lama. Hasil baru dapat langsung dipakai saat daftar filter pengganti masih dihitung. Jika katalog berubah sebelum penghitungan selesai, pemilih dapat dimuat lagi.
-
-Poco F6 Owner memakai **SkyBee 0.5.8+30, skema 61** setelah pembaruan in-place.
-Web lokal memakai versi yang sama pada origin standar. Alur katalog, profil
-toko dan pencarian di bawah berlaku pada edisi ini.
-[Bukti migrasi dan penggunaan](M58_FINAL_ACCEPTANCE.md).
-
-## Kandidat M5.8.3
-
-Kasir menampilkan SKU dari pengetikan atau kode. Ketuk SKU yang bisa
-dijual untuk menambahkannya langsung. **Lihat semua hasil** membuka
-pencarian katalog. Tombol lapisan **Lihat semua varian** membuka kelompok
-aktif yang menyediakan pilihan. Pada pencarian kelompok, **Seluruh
-kelompok** menampilkan alternatif dan **Pencarian awal** membatasi hasil
-menurut kata atau ukuran yang sebelumnya dicari. Hapus chip untuk
-melonggarkan batas di rute tersebut. **Lihat keranjang** kembali ke draf
-Kasir yang sama. Pilih kelompok, varian atau ukuran untuk melihat
-jumlah SKU yang cocok. Gunakan pencarian pada picker dan **Muat lainnya**
-untuk meneruskan daftar. Enter memproses kode persis. Kamera native pada
-pencarian Kasir meminta konfirmasi seperti kamera di layar Kasir utama.
-
-Gudang lokal menggunakan pilihan untuk membuka detail. Gudang LAN dengan
-host yang mendukung pencarian mendalam memakai pilihan untuk menyiapkan
-penerimaan. SKU hasil pencarian tetap tunduk pada akses dan pemeriksaan
-revisi di layanan penerimaan. Dalam picker Gudang, Enter dapat memilih
-SKU dengan barcode atau SKU yang persis. Pada Gudang LAN, host harus
-menyatakan dukungan resolusi tersebut. Nama dan alias tetap dapat
-dicari dan dipilih dari hasil.
-
-
-## Kandidat M5.8.2
-
-Identitas toko dilanjutkan ke **Profil kebutuhan toko**. Pemilik dapat
-mencoba simulasi tanpa menyimpan perubahan. Mode satu pemilik lokal
-menawarkan mulai tanpa PIN. Tindakan yang memerlukan autentikasi segar
-mengarah ke penyiapan PIN pemilik dan pengakuan kode pemulihan. Pengaturan
-toko → Katalog, Stok & Fitur menampilkan profil dan reset preset.
-Pengaturan toko → Penjualan & Checkout mengarahkan ke kebijakan identitas
-pelanggan Kasbon. Pemilihan member lama memakai ID yang dipilih pengguna.
-
-Di layar Identitas Toko, Android menawarkan **Pulihkan dari Google Drive**
-dan **Pulihkan dari file backup lokal**. Pilih arsip lalu masukkan kode
-pemulihan arsip dan tinjau toko sebelum mengonfirmasi. Jalur Drive hanya
-mengunduh arsip terpilih. Pengaturan Drive otomatis dikonfigurasi terpisah.
-Pada Web, pilih arsip Web terenkripsi dan masukkan frasa sandinya. PIN
-yang tersimpan pada toko pulihan tetap berlaku untuk akses Pengelolaan.
-
-Kasir menawarkan **Tambah barang pertama** saat katalog toko berprofil
-kosong. Setelah simpan, barang dapat langsung dicari untuk dijual. Panduan
-singkat muncul pada langkah yang relevan. **Checklist penyiapan** di
-Pengelolaan bisa disembunyikan dan dibuka lagi. Selesainya langkah mengikuti
-fakta toko, misalnya barang yang sudah tersimpan atau penjualan yang telah
-berhasil.
-
-
-## Pratinjau kandidat V58 · Gudang
-
-`INV-GRP-01` · Gudang lokal → **Per Kelompok** menampilkan kelompok
-dan barang mandiri. Pilih kelompok untuk melihat SKU serta varian dan
-ukuran yang tersedia.
-
-`INV-GRP-02` · Pengaturan toko → Katalog, Stok & Fitur → Fitur dan
-pelacakan stok mengaktifkan **Kelompok Produk**.
-Gudang → **Per Kelompok** → **Tambah kelompok** menerima nama, label atribut
-opsional, dan SKU kandidat. Centang SKU yang ingin disimpan. Gunakan menu
-baris untuk mengaitkan SKU lama, memindahkannya, atau melepas kaitannya.
-Status dan batas kandidat tercatat di [laporan C1](M581_VARIANTS.md).
-
-`INV-GRP-03` · Pada editor kelompok, pilih **Atur nilai awal bersama**
-untuk menyiapkan atribut awal. **Buat kandidat kombinasi** menerima nilai
-varian dan ukuran satu per baris. Tinjau SKU terpilih dan ubah atribut
-masing-masing di form barang sebelum menyimpan kelompok. Baris yang tidak
-dicentang tetap berupa kandidat.
-
-`INV-GRP-04` · Pada detail kelompok, **Saran barang untuk kelompok ini**
-menampilkan SKU mandiri yang namanya cocok. Pilih SKU dan konfirmasi
-atribut sebelum mengaitkannya. **Ubah harga barang terpilih** menerima
-pilihan SKU, menunjukkan harga lama dan usulan, lalu menyimpan hanya
-sesudah konfirmasi.
-
-`INV-GRP-05` · Di **Edit kelompok**, arsipkan kelompok untuk
-menyembunyikannya dari daftar aktif. SKU tetap dapat dijual. Gunakan
-**Tampilkan kelompok arsip** untuk membuka kelompok, lalu hapus centang
-arsip dan simpan untuk memulihkannya.
-
-`INV-GRP-06` · Gunakan pencarian, filter stok, relasi, arsip barang dan
-pengurutan Gudang di mode **Per Produk** atau **Per Kelompok**. Angka di baris
-kelompok menunjukkan jumlah SKU yang cocok. Buka kelompok untuk meninjau
-SKU yang memenuhi filter tersebut. Label kelompok, varian, dan ukuran
-ditampilkan pada alur pemilihan SKU dan dicatat pada transaksi baru.
-
-Pembaruan alur 6 Desember 2026 mengikuti **M5.8, build 0.5.8+23, skema 57**.
-Paket pengujian mandiri `com.example.kasir_app.skybee` terpasang in-place
-pada Poco F6. Bukti pemasangan, pencarian dan batas verifikasi tercatat pada
-[laporan M5.8](M58_SEARCH.md). Bukti perubahan penyiapan, checkout dan backup
-tersedia pada [laporan M5.7](M57_HANDOFF.md).
-
-Edisi Web lokal memakai **0.5.8+29, skema 60**. Buka
-`http://127.0.0.1:8765/` dengan profil browser yang sama untuk melanjutkan
-ruang uji yang tersimpan. Web mendukung kelompok SKU, profil toko,
-identitas pelanggan, pencarian mendalam dan Unduh laporan CSV.
-Tambahkan `?demo=github` ke alamat untuk membuka ruang demo GitHub.
-Langkah penyiapan dan pengunduhan fixture tersedia pada [panduan Web](M56_WEB.md).
+Kode dan lokalisasi Indonesia menjadi acuan perilaku dan label. Kontrak data
+ada pada [skema](SCHEMA.md), kebutuhan akhir pada [spesifikasi](SPEC.md), dan
+status pada [checkpoint](STATUS.md). [Penerimaan M5.8](M58_FINAL_ACCEPTANCE.md)
+dan [handoff M5.7.1](M571_HANDOFF.md) membedakan bukti perangkat dan host.
+Windows +31 mencatat 1.105 lulus, 0 gagal, 6 skip beralasan. Rollout Android
+Owner dan Web standar lulus; angka benchmark M5.8 tetap bukti baseline
+pengukuran masing-masing.
 
 ## 1. Cara membaca, istilah dan batas bukti
 
@@ -140,43 +50,55 @@ Jejak bukti dibedakan:
 - **D**: diamati pada perangkat; hasil M5.5 lama dan full-shift ada di
   `M55_ACCEPTANCE.md` dan `M55_SOAK.md`. Bukti untuk build M5.8 tercatat
   terpisah pada laporan milestone.
-- **Tangkapan pengguna**: checklist di akhir masih perlu diambil, kecuali
-  laporan akhir menyebut berkas bukti tertentu. Tidak ada screenshot rahasia
-  nyata yang disyaratkan.
+- **Tangkapan opsional**: checklist akhir untuk dokumentasi visual mendatang.
+  Satu tangkapan tidak membuktikan komit, izin perangkat, atau performa.
 
 ## 2. Matriks menu, peran dan mode
 
-Kasir bukan akun pegawai server. Ada akses publik Kasir, sesi lokal Pemilik,
-sesi lokal Gudang, dan identitas klien Gudang LAN tersendiri. Pola kerja
-menentukan apakah akses Gudang lokal memakai PIN terpisah. Capability service
-tetap memeriksa izin walaupun sebuah tombol terlihat.
+Kasir adalah akses operasional lokal. **Kelola** membuka **Pengelolaan** lewat
+akses Pemilik atau Gudang lokal sesuai pola kerja. Klien **Gudang LAN** memakai
+identitas pairing sendiri. Izin ditentukan ulang oleh service ketika tindakan
+berjalan. Pintasan mengikuti profil, kebijakan, konfigurasi, dan platform.
 
-| ID | Menu/keadaan | Akses dan pintu masuk | Satu perangkat/host | Klien LAN |
-| --- | --- | --- | --- | --- |
-| BOOT-01 | Startup/pemulihan storage | Buka aplikasi | Ya | Memulihkan workspace pairing bila dipilih |
-| SETUP-01–07 | Wizard toko | Toko yang memerlukan setup | Ya | Tidak membuat toko host dari klien |
-| KAS-01–06 | Cari, filter, favorit, keranjang, quantity, kamera | Kasir | Ya | Katalog penerimaan pada LAN-03; bukan checkout remote |
-| PAY-01–04 | Bayar, split, hasil/struk, pengecualian | Kasir; pengecualian pemilik | Ya | Tidak |
-| RET-01–02 | Retur/garansi, refund penjualan | Kasir; override tertentu pemilik | Ya | Tidak |
-| SEC-01–05 | Kelola, PIN, recovery, sesi, kunci Kasir | Sesuai pola/PIN; pengaturan pemilik | Ya | PIN lokal bukan kredensial pairing |
-| INV-01–10 | Gudang, master, produk, batch, opname, arsip | Pemilik/Gudang lokal | Ya | Hanya bagian penerimaan LAN-03–05 |
-| REC-01–05 | Draft penerimaan, editor, foto, tagihan | Pemilik/Gudang, pembayaran awal berscope nota | Ya | Draft sederhana LAN tanpa supplier/pembayaran/foto |
-| SUP-01–08 | Syarat, tagihan, bayar, retur, kredit, jadwal | Pembacaan/retur Gudang; aksi keuangan umum pemilik | Ya | Tidak |
-| MEM-01–02 | Member, histori | Pemilik dari Kelola | Ya | Tidak |
-| DEBT-01 | Piutang dan pelunasan | Kasir melalui Piutang | Ya | Tidak |
-| CASH-01–05 | Sesi/laci, pecahan, histori, audit, kebijakan | Kasir operasional; mode audit/histori tertentu pemilik | Ya | Tidak |
-| HIST-01–02 | Riwayat/detail penjualan | Pemilik melalui Kelola/laporan | Ya | Tidak |
-| REP-01–03 | Laporan, operasional, ekspor | Pemilik | Ya | Tidak |
-| PRINT-01–03 | Printer, struk, label | Printer publik Kasir; kebijakan pemilik; label Gudang | Ya | Tidak ada printer host jarak jauh |
-| BACK-01–03 | Cadangan, restore, retensi | Pemilik, autentikasi baru untuk tindakan sensitif | Ya | Bukan salinan data host untuk dipulihkan klien |
-| CFG-01–06 | Toko, fitur, harga, QRIS, pengingat, reset | Pemilik; bahasa/tampilan publik | Ya | Tampilan perangkat tersedia |
-| DISP-01–02 | Tampilan, contoh dokumentasi | Publik; contoh hanya debug .skybee | Ya | Tampilan tersedia; contoh melalui Kasir normal |
-| LAN-01–05 | Host, undangan, pairing, draft, rekonsiliasi | Host pemilik; klien satu Gudang | Opsional | Ya |
+Nama jalur di bawah mengikuti UI Indonesia. **Pengelolaan** dalam jalur berarti
+**Kasir → Kelola → autentikasi yang berlaku → Pengelolaan**. **Pengaturan toko**
+berada pada menu Pemilik. Pada layar sempit tindakan sekunder dapat berada di
+**Lainnya**. W berarti ruang Web lokal, A berarti Android. Tindakan lokal yang
+tidak diberi pengecualian tersedia pada A/W, sedangkan kolom klien LAN hanya
+berlaku untuk LAN-03–05.
+
+| ID | Jalur utama dan tujuan | Akses dan kondisi | Rincian |
+| --- | --- | --- | --- |
+| BOOT-01, SETUP-01–07 | Buka aplikasi → Penyiapan toko / Kasir / Gudang LAN | Startup, setup hanya bila toko belum siap | [Startup](#alur-startup) |
+| SETUP-02, BACK-02 | Penyiapan toko → Pulihkan dari file backup / Pulihkan dari Google Drive / Pulihkan cadangan web | Pilihan A atau W sesuai edisi, validasi arsip | [Penyiapan](#alur-startup), [Pemulihan](#alur-backup) |
+| SETUP-03R | Penyiapan toko → Pengamanan pengelolaan → Simpan kode pemulihan → Sudah saya simpan | Jalur PIN, bukti sensitif | [Penyiapan](#alur-startup) |
+| KAS-01–06 | Kasir → Nama, kode, atau barcode / Filter / Barang Favorit / Pindai dengan kamera → Daftar belanja | Kamera A, favorit sesuai pintasan | [Kasir](#alur-kasir) |
+| SRCH-01–03 | Kasir atau Gudang → Lihat semua hasil / Lihat semua varian → Pencarian katalog / Pencarian kelompok | Lokal, termasuk klien LAN dengan host mendukung | [Pencarian](#alur-pencarian) |
+| PAY-01–04 | Kasir → Bayar → Metode pembayaran → Simpan penjualan → hasil/struk | Kasir, pengecualian struk melalui Pemilik | [Checkout](#alur-bayar) |
+| PAY-05 | Bayar → Hubungkan dengan member → cari/pilih atau Buat member baru → Gunakan member baru | Opsional sesuai pintasan atau wajib karena kebijakan/kasbon | [Checkout](#alur-bayar) |
+| RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
+| SEC-01–05 | Kasir → Kelola; Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan / Bagaimana toko Anda dikelola? | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
+| INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
+| INV-GRP-01–06 | Gudang → Per Kelompok → Tambah kelompok / detail kelompok → Edit kelompok atau edit SKU terpilih | Tab skema 58 ke atas; pembuatan baru mengikuti fitur dan izin inventaris | [Kelompok](#alur-kelompok) |
+| REC-01–05 | Gudang → Draft barang masuk; dari baris Supplier atau Detail barang → Barang masuk | Gudang/Pemilik; foto/kamera A; pembayaran awal berscope nota | [Penerimaan](#alur-penerimaan) |
+| SUP-01–08 | Gudang → Supplier → Syarat pembayaran / Tagihan supplier / Retur supplier / Kredit dan refund supplier / jadwal | Baca/retur sesuai izin Gudang; keuangan umum Pemilik, kemampuan dan kewajiban aktif | [Supplier](#alur-supplier) |
+| MEM-01–02 | Pengelolaan → Member → Buat member / Ubah data / histori | Pemilik; identitas mengikuti profil | [Member](#alur-member) |
+| DEBT-01–02 | Kasir → Kasbon atau Lainnya → Kasbon → pilih pelanggan → Bayar kasbon / riwayat | Tombol cepat mengikuti preferensi; saldo resmi dari ledger | [Kasbon](#alur-member) |
+| CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
+| HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
+| REP-01–03 | Pengelolaan → Laporan → Pilih periode / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik; tujuan ekspor sistem A, unduhan yang didukung W | [Laporan](#alur-laporan) |
+| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Detail barang → Label QR barang | Transport fisik A; kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
+| BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W) | Pemilik; autentikasi tindakan sensitif; Drive opsional A | [Backup](#alur-backup) |
+| CFG-01–06 | Pengaturan toko → Toko & Identitas / Kasir & Pembayaran / Katalog, Stok & Fitur / Perangkat, Data & Keamanan / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
+| PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko → Simulasi / Tinjau perubahan / Kembalikan ke Default Preset | Pemilik; reset jika ada preset asal | [Profil](#alur-profil) |
+| DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
+| LAN-01–05 | Pengaturan toko → Perangkat, Data & Keamanan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
+| WEB-01 | Buka origin lokal → ruang uji standar atau demo terpisah | W, identitas ruang/origin/profil browser | [Web](#alur-web) |
 
 ```mermaid
 flowchart TD
   A[Buka aplikasi] --> B{Storage / workspace}
-  B -->|Toko belum siap| W[Wizard 7 langkah]
+  B -->|Toko belum siap| W[Penyiapan adaptif atau pemulihan]
   B -->|Toko lokal| K[Kasir]
   B -->|Pairing tersimpan| L[Gudang LAN]
   W --> K
@@ -190,17 +112,19 @@ flowchart TD
   M --> O[Member / Riwayat / Laporan / Pengaturan]
   O --> H[Host LAN / Backup]
   H --> L
-  K --> D[Piutang / Retur / Kas / Printer]
+  K --> D[Kasbon / Retur / Kas / Printer]
   K --> T[Bahasa / Tampilan]
   L --> T
 ```
 
-Dalam teks: startup memilih workspace yang sah, lalu wizard atau Kasir lokal,
+Dalam teks: startup memilih workspace yang sah, lalu penyiapan atau Kasir lokal,
 atau Gudang LAN yang sudah dipasangkan. Keranjang → Bayar → Hasil tidak melewati
 Kelola. Kelola membuka menu administratif sesudah autentikasi. Klien LAN tidak
 mendapatkan menu penjualan, uang, laporan atau ekspor host.
 
-## 3. Startup dan setup: BOOT-01, SETUP-01–07
+<a id="alur-startup"></a>
+
+## 3. Startup dan penyiapan adaptif: BOOT-01, SETUP-01–07
 
 **BOOT-01.** Buka aplikasi → indikator storage → workspace. SQLCipher dan migrasi
 dibuka sebelum data ditampilkan. Gagal membuka storage menampilkan pesan dan
@@ -209,33 +133,83 @@ services, cursor dan otorisasi lama tidak berlaku. Startup mengunci sesi Kelola
 lama; PIN tidak dihapus. Pilihan tampilan lokal dimuat terpisah dan zona toko
 resmi digunakan untuk jadwal tema.
 
-Wizard mempunyai enam halaman dengan **Kembali**, **Lanjut** dan halaman akhir
-**Selesai**. Toko baru mulai dari pola dikelola sendiri. Draft nonrahasia
-dapat dipulihkan. Draft lama pada langkah pembagian tugas dilanjutkan dari
-Keamanan. PIN dan peran toko yang sudah aktif dipertahankan.
+Pada toko baru, **Penyiapan toko → Identitas toko** meminta nama; alamat dan
+WA/telepon opsional. **Selanjutnya** membuka **Profil kebutuhan toko**. Profil
+menentukan nilai awal dan merekomendasikan mode stok serta pola kerja (lihat
+[matriks](#alur-profil)); **Simulasi** membuka latihan visual tanpa menulis
+transaksi. **Sebelumnya** kembali ke layar awal dan mempertahankan draft
+nonrahasia. Draft disimpan lokal dengan revisi. Draft lama dapat memakai jalur
+kompatibilitas yang mencakup fitur dan **Siapkan printer** atau **Lewati**;
+jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
 
-| ID | Isi dan nilai awal toko baru | Validasi/aksi dan keadaan penting |
+| ID | Cabang dan aksi | Hasil |
 | --- | --- | --- |
-| SETUP-01 | Nama kosong wajib; alamat/kontak opsional kosong | Nama/kontak sesuai validator; pilih bahasa; error berada di wizard |
-| SETUP-03 | Keamanan dan PIN Pemilik | PIN tepat empat digit dan konfirmasi sama. Biometrik bergantung pada perangkat. |
-| SETUP-03R | Bukti pemulihan yang baru dibuat | Tinjau/simpan bukti dan akui sudah aman sebelum lanjut; jangan screenshot rahasianya; kegagalan/ulang tetap eksplisit |
-| SETUP-04 | Stok parsial | Pilih nonaktif/parsial/semua; ini kebijakan produk, bukan saldo stok |
-| SETUP-05 | Grosir, kemasan, biaya, barcode, expiry awal nonaktif pada wizard baru | Menampilkan kebutuhan yang dipilih; tidak menghapus riwayat fitur yang sudah ada |
-| SETUP-06 | Printer awal tidak dipilih | Bisa lewati printer; bila dipilih gunakan PRINT-01; izin ditolak bisa ditangani tanpa penjualan palsu |
-| SETUP-07 | Ringkasan nilai yang dipilih | Tinjau → Selesai mengaktifkan konfigurasi toko; kegagalan tetap di wizard; sukses ke Kasir |
+| SETUP-01 | Identitas toko → isi nama, alamat/kontak opsional → Selanjutnya | Validasi identitas; error tetap di penyiapan |
+| SETUP-02 | Dari Identitas toko, pilih Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pemilih arsip, validasi dan pratinjau penggantian. Batal kembali ke penyiapan |
+| SETUP-03 | Lanjut ke pengaturan PIN → Pengamanan pengelolaan → Simpan pengamanan | PIN Pemilik dan konfirmasi empat digit; pola terpisah juga meminta PIN Gudang |
+| SETUP-03R | Simpan kode pemulihan → tinjau bukti → Sudah saya simpan | Pengakuan pemulihan wajib pada jalur PIN; rahasia tidak tersimpan sebagai draft input |
+| SETUP-04 | Profil kebutuhan toko → Pelacakan stok toko / Bagaimana toko Anda dikelola? | Bisa pilih alternatif rekomendasi ketika diizinkan; pola Gudang terpisah memerlukan stok aktif |
+| SETUP-05 | Profil kebutuhan toko → Fitur dan pelacakan stok | Ubah nilai awal profil; Sesuaikan Sendiri membuka opsi dari awal |
+| SETUP-06 | Siapkan printer atau Lewati pada jalur draft lama Android; pada alur adaptif dari Checklist penyiapan atau printer Kasir | Izin dan profil printer mengikuti PRINT-01 |
+| SETUP-07 | Tinjau penyiapan → Selesai dan buka Kasir; atau Mulai tanpa PIN pada pola satu Pemilik | Simpan konfigurasi toko dan buka Kasir hanya setelah service berhasil |
 
-Sesudah penyiapan, Pemilik dapat mengikuti atau melewati tur menuju
-**Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Bagaimana toko
-Anda dikelola?**. Pembagian tugas diubah lewat pengaturan tersebut.
+```mermaid
+flowchart TD
+  A[Identitas toko] --> B[Profil kebutuhan toko]
+  A --> R[Pilih file atau arsip Drive Android]
+  R --> V[Autentikasi dan tinjau arsip Android]
+  V -->|Batal| A
+  V -->|Pemulihan berhasil| K[Kasir]
+  A --> W[Pilih arsip Web dan konfirmasi penggantian]
+  W -->|Validasi dan pemulihan berhasil| K
+  W -->|Batal atau gagal| A
+  B -->|Simulasi| S[Latihan tanpa mutasi]
+  S --> B
+  B -->|Pola satu Pemilik dan memilih tanpa PIN| K
+  B -->|Lanjut dengan PIN| P[Pengamanan dan pengakuan pemulihan]
+  P --> T[Tinjau penyiapan]
+  T --> K
+```
 
-Fixture/entrypoint eksplorasi historis dapat memiliki marker seed. Jangan
-menyamakan marker tersebut dengan wizard produksi atau menjalankan seed ulang
-untuk mengambil screenshot. Toko eksplorasi saat ini dipertahankan.
+**Akses Pemilik lokal.** **Mulai tanpa PIN** mengikuti pola satu Pemilik.
+Kelola boleh dibuka lokal; tindakan sensitif yang meminta autentikasi baru
+mengarahkan ke pembuatan PIN Pemilik dan pengakuan kode (SEC-02–04). Mengubah
+pembagian akses atau memakai tindakan seperti pencadangan/restore yang dijaga
+mengikuti pemeriksaan PIN masing-masing. Toko aktif dan kredensial lama
+melanjutkan akses sesuai konfigurasi, tanpa mengulang proses sebagai toko baru.
+
+Jika belum ada barang, Kasir memberi **Tambah barang pertama** melalui gate
+pengelolaan. **Checklist penyiapan** pada Pengelolaan menautkan tindakan seperti
+barang pertama, penjualan pertama, keamanan, pola kerja, printer dan cadangan
+sesuai platform serta status. **Sembunyikan panduan** menyimpan pilihan panduan
+terkait. Tur pembagian tugas hanya untuk Pemilik yang memenuhi syarat dan bisa
+dilewati. Jalurnya **Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan →
+Bagaimana toko Anda dikelola?**. Foto, PIN, atau kode asli tidak diperlukan untuk
+mendokumentasikan alur (DISP-02).
+
+Pada penyiapan Android, **Pulihkan dari Google Drive → Pilih atau ganti akun
+Google** menampilkan daftar terbatas dengan **Muat arsip berikutnya**.
+Pilih arsip, isi **Kode pemulihan**, lalu jalankan pemulihan untuk
+mengunduh dan memeriksa arsip itu. Pada **Pulihkan dari file backup**,
+isi kode sebelum membuka pemilih dokumen. Jalur penyiapan ini menerima
+Backup Aman portabel. Pada pratinjau Android saat ini judul dan tombol
+konfirmasi memakai label **Pulihkan cadangan web** meski berkas yang
+divalidasi adalah arsip Android. Perbedaan label ini dicatat dalam audit.
+Setelah pemulihan, akses mengikuti PIN/peran dalam arsip, bila ada.
+[Alur restore awal](../lib/features/onboarding/presentation/onboarding_restore_screen.dart).
+
+<a id="alur-kasir"></a>
 
 ## 4. Kasir, filter dan keranjang: KAS-01–06
 
-**KAS-01.** Kasir menampilkan nama toko, bahasa, Printer, Piutang, Retur,
-Kelola, Kas, dan pintu Gudang LAN ketika host lokal belum aktif. Pada layar
+**KAS-01.** Kasir menampilkan nama toko, Bahasa, printer, Kelola serta pintasan
+**Kasbon**, **Retur penjualan**, **Kas dan pecahan uang**, dan
+**Koneksi LAN dengan Gudang** sesuai kemampuan dan konfigurasi. **Lainnya**
+adalah bottom sheet untuk Kasbon, Retur penjualan, Kas, LAN, Tampilan, Bahasa
+dan kunci sesuai syarat. Setelan Kasbon/Retur menyembunyikan tombol cepat
+masing-masing. Jalur **Lainnya → Kasbon** dan **Lainnya → Retur penjualan**
+tetap tersedia pada skema aktif. Jalur LAN hanya muncul di Android ketika
+host lokal tidak aktif. Pada layar
 lebar pencarian dan keranjang berdampingan; layar sempit bergulir vertikal.
 Ketik nama, alias, potongan kata atau kode untuk membuka panel saran di dekat
 kolom pencarian. Panel dapat digulir, tidak menggeser keranjang atau tombol
@@ -244,8 +218,9 @@ hasil lanjutan. Pencarian mengenali urutan kata terbalik, beberapa bentuk
 singkatan dan typo, serta ukuran setara seperti `600 ml` dan `0,6 l`.
 Angka varian dan nol awal pada kode tetap berarti.
 
-Kode persis diprioritaskan, diikuti kelayakan jual dan relevansi. Tombol
-muat lagi meneruskan cursor hasil. Saat kolom kosong, filter aktif masih
+Kode persis diprioritaskan, diikuti kelayakan jual dan relevansi. **Hasil
+berikutnya** meneruskan cursor. **Lihat semua hasil** membuka Global Search;
+**Lihat semua varian** membuka scope kelompok (SRCH-01–03). Saat kolom kosong, filter aktif masih
 dapat membuka katalog terfilter. Saat kolom dan filter kosong, Kasir
 menampilkan keadaan awal. Favorit memakai data penjualan efektif.
 
@@ -277,9 +252,14 @@ Filter bertahan ketika pergi/kembali dari Kelola, selama flow Kasir yang sama;
 bukan konfigurasi toko, bukan data backup atau sinkronisasi antarperangkat.
 
 **KAS-03. Favorit.** Buka Favorit → pilih produk yang sah → tambah keranjang.
-Favorit berada di luar daftar pencarian berfilter; petunjuk cakupan menjelaskan
-hal ini. Data favorit diturunkan dari penjualan efektif dalam jendela yang
-ditetapkan aplikasi, memperhitungkan retur. Kosong bukan katalog habis.
+Favorit berada di luar daftar pencarian berfilter. Maksimal delapan SKU layak
+jual dari jendela bergerak 30 × 24 jam, diurutkan menurut jumlah transaksi
+efektif, lalu unit bersih dan ID sebagai pengikat urutan. Penjualan yang
+dibalik dikeluarkan dan jumlah retur dikurangkan. Barang dapat hilang setelah
+penjualannya menua keluar dari jendela, diretur, diarsipkan, atau tidak lagi
+layak dijual. Perhitungan berasal dari seluruh jendela, terpisah dari halaman
+saran. Sumber [agregat](../lib/features/cashier/application/product_popularity_store.dart)
+dan [pemilihan favorit](../lib/features/cashier/application/product_search_queries.dart).
 
 **KAS-04–05.** Ketuk saran untuk menambah satu unit produk melalui keranjang.
 Setelah pola typo berulang, aplikasi dapat menampilkan **Apakah maksud Anda**
@@ -292,7 +272,8 @@ keranjang, belum mengurangi stok atau menambah penjualan. Harga grosir/promo
 ditentukan service berdasarkan quantity dan konfigurasi. Draft/revisi
 yang konflik perlu muat ulang; harga transaksi lama tidak dihitung ulang.
 Perubahan aktual item, kuantitas, mode, atau harga efektif mengosongkan
-nominal dan rincian pecahan tunai yang masih menjadi draft.
+nominal dan rincian pecahan tunai dalam draft secara atomik. Refresh atau
+pilihan ulang nilai yang sama mempertahankan input. Urungkan diatur pada DISP-03.
 Tombol Bayar memerlukan draft yang siap, tidak sedang diproses.
 
 **KAS-06. Scan persis.** Barcode/SKU dari scanner eksternal atau kamera memakai
@@ -304,60 +285,177 @@ Gudang dapat membuka detail atau menawarkan registrasi kode tidak dikenal;
 kamera recovery memakai mode terpisah yang sensitif. Kamera fisik, fokus optik
 dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
 
-## 5. Bayar, hasil dan retur: PAY-01–04, RET-01–02
+<a id="alur-pencarian"></a>
 
-Kasir menerima tanda visual dan getaran singkat setelah barang masuk ke
-keranjang. Kode tidak dikenal dan penambahan yang ditolak memperlihatkan
-alasannya dengan umpan balik galat. Penjualan tersimpan memakai tanda
-sukses tersendiri. Pemilik dapat mengatur suara dan getaran untuk perangkat
-ini melalui **Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran**.
-Setelah menghapus barang atau mengosongkan keranjang, **Urungkan** tersedia
-sesuai revisi keranjang dan batas lima detik.
+### Pencarian adaptif: SRCH-01–03
+
+| ID | Jalur dan interaksi | Hasil, Back dan kondisi |
+| --- | --- | --- |
+| SRCH-01 · Quick | **Nama, kode, atau barcode** → ketik → panel saran di Kasir, Gudang lokal, atau Gudang LAN yang kompatibel | Ketuk untuk tambah satu unit di Kasir, buka detail di Gudang, atau pilih barang penerimaan di klien. Pada Gudang **Enter**/**Cari barang** menerapkan kueri ke daftar utama dengan urutan Gudang. Di Kasir kode persis memakai resolusi khusus; teks biasa tidak otomatis memilih saran pertama. |
+| SRCH-02 · Global | Panel saran → **Lihat semua hasil** → **Pencarian katalog** di Kasir atau hasil katalog penuh di Gudang/LAN | Memulai pencarian mendalam secara eksplisit. Filter awal dibawa; **Kembali** menutup layar/pemilih dan mempertahankan pencarian serta draft pemanggil. **Lihat keranjang** kembali dari pencarian Kasir. |
+| SRCH-03 · Scoped | Saran yang berkelompok → **Lihat semua varian** → **Pencarian kelompok** atau pemilih katalog Gudang/LAN | Scope terikat ID kelompok. Aksi **Seluruh kelompok** dan **Pencarian awal** mengubah cakupan sesuai route Kasir; **Kembali ke kelompok** mengembalikan konteks. Scope kosong hanya mencakup kelompok dan filter aktif. |
+
+~~~mermaid
+flowchart TD
+  A[Ketik di Kasir atau Gudang] --> Q[Quick dan saran]
+  A -->|Kode persis dari HID atau kamera| X[Resolusi kode pada route aktif]
+  Q -->|Lihat semua hasil| G[Global dengan filter aktif]
+  Q -->|Lihat semua varian| S[Scoped pada kelompok]
+  G --> F[Hasil dahulu dan facet menyusul]
+  S --> F
+  X --> B[Tambah keranjang atau pilih produk sesuai route]
+  F --> B
+  F -->|Kembali| Q
+~~~
+
+- **Sumber kecocokan.** Nama SKU/kelompok, alias, potongan dan urutan kata,
+  serta atribut ukuran yang setara (misalnya 600 ml dan 0,6 l). Penanganan
+  typo dibatasi daftar kandidat. **Apakah maksud Anda** dan **Kata yang
+  mirip** menjelaskan saran; dua pilihan berhasil pada saran yang memenuhi
+  syarat dalam interaksi terpisah bisa mempelajari satu alias. Konflik kode,
+  alias, atau SKU alternatif aktif menghalangi pembelajaran; alias kelompok
+  dapat diedit dari editor kelompok. Pilihan ukuran/varian dan nol awal pada
+  kode tetap bermakna.
+- **Urutan dan status.** Kode persis bisa tetap ditampilkan saat barang tidak
+  tersedia. Hasil biasa Kasir memprioritaskan kelayakan lalu relevansi. Label
+  ketersediaan bersama menerangkan stok fisik/bebas, batch dan reservasi yang
+  relevan. Keranjang dan checkout memeriksa jual dengan fakta resmi melalui
+  `CashierProduct.canSell()` dan validasi service. Gudang menawarkan **Urut
+  berdasarkan → Prioritas stok / Nama / Terakhir diubah / Paling laku** dan arah
+  urutan yang tersedia. Favorit adalah peringkat historis terpisah (KAS-03).
+- **Filter dan facet.** Filter dasar KAS-02 ikut dalam request. Pilihan
+  **Kelompok Produk**, **Atribut Varian**, **Berat atau volume** dan
+  **Tanpa nilai** muncul sesuai scope/metadata. Pilihan dihitung dari hasil
+  yang relevan, dengan filter facet sendiri dilepas ketika menawarkan pilihan
+  lain dari dimensi itu. Pemilih mengenakan filter setelah pengguna memilih.
+  Hitungan merujuk SKU yang cocok; pencarian dan halaman lanjut membatasi
+  pilihan facet yang banyak. Query kosong dengan scope/filter tetap berisi
+  katalog yang memenuhi batas; Quick Kasir tanpa teks/filter kembali ke
+  keadaan awal. **Periksa lebih banyak barang untuk salah ketik** memperluas
+  batas secara eksplisit bila pencarian dibatasi.
+- **Siklus hasil.** Cursor keyset mempertahankan urutan, tie-breaker dan
+  scope. Tampilkan skeleton saat pencarian perlu waktu; facet dapat menyusul
+  ketika halaman awal sudah bisa dipakai. Saat refresh stok hasil yang masih
+  sesuai dapat dipertahankan sambil dibaca ulang. Respons query/filter/izin/
+  generasi lama tidak menggantikan hasil aktif. Konflik cursor meminta muat
+  ulang. Pada LAN, daftar dasar dan persis bergantung host; hasil lama saat
+  putus ditandai usang, dan commit penerimaan tetap di host.
+
+#### Kontrak waktu dan beban pencarian
+
+| Jalur | Nilai sumber dan pemicu |
+| --- | --- |
+| Saran Quick lokal/LAN | Balanced awal. Lite/Balanced/Enhanced memakai debounce 300/220/150 ms dan batas kandidat typo 100/240/450 pada jalur yang memakai anggaran Quick. Enter dan scan persis tidak menunggu debounce ketikan. |
+| Penyesuaian Quick | Tiga sampel nyata beruntun di atas 150 ms atau notifikasi tekanan memori menurunkan ke Lite. Delapan sampel di bawah 35 ms menaikkan satu tingkat, setelah cooldown yang berlaku. RTT/beban host memengaruhi sampel klien. |
+| Skeleton | Overlay saran memakai ambang 460 ms. Layar Deep Kasir dan pemilih Deep Gudang memakai timer 120 ms saat hasil belum ada. |
+| Deep Kasir dan pemilih Deep Gudang | Debounce 300 ms di Kasir dan 320 ms di pemilih Gudang. Facet otomatis dijadwalkan 150 ms sesudah frame hasil; gagalnya facet tidak menghapus hasil. Anggaran awal typo Deep 240, perluasan eksplisit Kasir maksimal 600. Halaman layanan Quick Kasir standar 16 hasil; Deep Kasir dan facet individual standar 24. |
+| Jalur Android ARM32 | Skema ≥61 dan coordinator dengan koneksi yang dipertahankan memungkinkan tahap berindeks dan baca keyset berlease terbatas. Halaman awal yang memenuhi syarat memakai batas katalog menurut bentuk kueri (8.192 untuk tahap berindeks, 40.000 untuk jalur kuat dua kata tanpa tahap cepat), rangkaian 4.096 produk, kandidat kuat terbatas dan potongan typo. Pemilihan jalur juga melihat ukuran dan bentuk scope. |
+
+Di ARM32 setiap tahap mengembalikan lease. Antrean FIFO memberi kesempatan
+kepada operasi yang sudah menunggu, termasuk lanjutan checkout dan penerimaan;
+lease tidak ditahan sampai semua facet selesai. `deep_membership_epoch`,
+trigger invalidasi katalog/filter serta guard generasi, tanggal dan izin
+mengikat snapshot. Pembatalan UI menjatuhkan respons lama; SQL yang sudah
+berjalan bisa perlu selesai. Hasil rank dan kontrak cursor/facet tetap sama.
+Perbedaan ABI, runtime, katalog, memori dan beban host memengaruhi performa.
+
+| SKU | Batas p95 UI pertama Global lokal hangat Poco | Realme C11 / DV8910 |
+| ---: | ---: | ---: |
+| 100 | 700 ms | 1.000 ms |
+| 1.000 | 1.000 ms | 1.500 ms |
+| 5.000 | 1.500 ms | 2.000 ms |
+| 10.000 | 1.500 ms | 2.000 ms |
+| 25.000 | 2.000 ms | 3.000 ms |
+| 50.000 | 2.500 ms | 4.000 ms |
+
+Sasaran UX awal Global 300–500 ms berbeda dari gate tabel. Ukuran 25.000 dan
+50.000 di ARM32 adalah stres. Pada Global aktif dengan katalog besar, ambang
+p95 Poco/ARM32 adalah 800/1.000 ms untuk barcode, Quick dan Scoped,
+1.000/1.200 ms untuk checkout dan penerimaan, serta 200 ms untuk umpan balik.
+Khusus overlap Global typo berat, barcode dan Quick memakai 850/1.100 ms.
+Target idle dan guard integritas, stall berulang, starvation serta ANR tetap
+berlaku. Realme 10.000 SKU alias `mi goreng unggulan` memakai batas khusus
+2.050 ms (hasil 2.023 ms); DV8910 50.000 SKU penggantian `kopi` ke
+`indomie goreng` memakai batas khusus 10.000 ms (hasil 9.786 ms). Dua
+pengecualian itu hanya untuk skenario tersebut. Durasi facet, SQL, dan RTT
+LAN dinilai terpisah. Bukti benchmark berasal dari penerimaan M5.8; +31
+memakai regresi dan verifikasi rollout M5.7.1.
+
+Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.dart),
+[layar Deep Kasir](../lib/features/cashier/presentation/deep_cashier_search_screen.dart),
+[query halaman](../lib/features/cashier/application/deep_cashier_search.dart),
+[tahap ARM32](../lib/data/repositories/deep_catalog_stages.dart),
+[tes Deep](../test/m583_deep_search_test.dart) dan
+[ledger target](M58_FINAL_ACCEPTANCE.md).
+
+<a id="alur-bayar"></a>
+
+## 5. Bayar, hasil dan retur: PAY-01–05, RET-01–02
 
 Pemilik dapat mengatur QRIS, Kasbon semua, Hubungkan member, dan Pencatatan
 kas melalui **Pengelolaan → Pengaturan toko → Kasir & Pembayaran →
 Pintasan kasir**. Pengaturan **Wajib menghubungkan member** ada pada
-Kasir & Pembayaran. Metode Tunai tetap menjadi pilihan awal. Transfer dan
-Gabungan tetap dapat dipilih. QRIS yang telah tersimpan di draf tetap muncul
-untuk ditinjau dan dikonfirmasi. Pintasan Pencatatan kas terkunci aktif
-selama ada sesi audit terbuka atau audit dijadwalkan. Kontrol sesi dan
-pecahan tetap mengikuti mode kas yang berlaku pada checkout. Saat
-kewajiban terakhir selesai, pintasan tetap aktif dan dapat diubah.
+Kasir & Pembayaran (layar terpisah). Empat pintasan aktif dan kebijakan
+member wajib nonaktif pada semua preset awal. **Pintasan daftar kasbon**
+mengendalikan tombol cepat Kasbon secara independen dari metode pembayaran.
+Preferensi tersimpan pada profil,
+termasuk pratinjau dan reset. Toko migrasi tanpa preset asal mempertahankan
+status, asal dan aturan lama ketika mengubah pintasan.
 
-Saat menghubungkan member atau membuat kasbon, cari nama atau nomor
-telepon dan ketuk hasil yang sesuai. Pilih **Buat member baru** bila belum
-terdaftar. **Gunakan member baru** mengembalikan draf yang valid ke
-checkout, dengan metode dan nominal pembayaran tetap tersedia. Tombol
-akhir penjualan menyimpan member baru bersama penjualan. Di detail kasbon,
-saldo terkini ditampilkan bersama ringkasan seluruh riwayat dan saldo per
-kejadian. Tekan **Bayar kasbon** untuk mencatat pelunasan.
+| Kontrol | Jika dimatikan atau dipaksa aktif |
+| --- | --- |
+| QRIS + tunai opsional | Pilihan baru tersembunyi, termasuk QRIS di Campuran. QRIS yang sah pada draft aktif masih dapat ditinjau dan dikonfirmasi. Gambar QRIS, Transfer + tunai opsional, Campuran tanpa QRIS, pelunasan dan koreksi yang berlaku tetap tersedia. |
+| Kasbon semua | Metode eksplisit disembunyikan untuk pilihan baru; draft dengan pilihan itu dipertahankan. Kekurangan pembayaran masih bisa menimbulkan kasbon melalui Catat sisa sebagai kasbon dan member yang sah. |
+| Hubungkan dengan member | Pilihan opsional dapat disembunyikan. Kasbon dan kebijakan wajib tetap menghadirkan pemilihan member; saat kebijakan wajib aktif sakelar setelan terkunci aktif. |
+| Pencatatan kas | Hanya pintasan. Sesi audit efektif, sesi audit masih terbuka (termasuk hari sebelumnya), atau audit terjadwal memaksa aktif dan terkunci. Kontrol commit mengikuti sesi efektif. |
+
+Setelah kewajiban member atau audit terakhir dilepas, pintasan terkait tetap
+aktif dan dapat diubah kembali. Reset mengikuti default presentasi dan
+mempertahankan kewajiban operasional yang berlaku.
+
+**PAY-05.** **Bayar → Hubungkan dengan member → Cari nama atau nomor telepon**.
+Pilih hasil yang sesuai secara eksplisit; teks pencarian tidak membuat atau
+memilih member. **Ganti member** membuka pilihan kembali. **Buat member baru**
+membuka form terpisah berisi **Nama member**, **Nomor telepon member**, dan
+**Alamat (opsional)** dengan aturan MEM-01. **Gunakan member baru** menyiapkan
+draft tervalidasi sambil mempertahankan metode dan nominal. Back/Batal dari
+form mempertahankan checkout dan input awal. **Simpan penjualan** memeriksa
+kembali kebijakan wajib, identitas dan keaktifan member pada batas commit.
+Member baru dibuat pada transaksi DB yang sama dengan penjualan; kegagalan
+tidak menyisakan member yatim. Draft baru dan transaksi berikutnya tidak
+mewarisi member diam-diam. [Tes checkout](../test/m571_checkout_test.dart).
 
 ```mermaid
 flowchart TD
-  A[Keranjang siap] --> B[Bayar: metode / nominal / member]
-  B --> C{Semua valid dan konfirmasi nyata?}
+  A[Keranjang siap] --> B[Bayar dan tinjau metode serta nominal]
+  B --> M{Kasbon atau kebijakan member wajib}
+  M -->|Ya| P[Pilih member atau siapkan draft member baru]
+  M -->|Tidak| C
+  P --> C{Validasi otoritatif lulus}
   C -->|Tidak| B
   C -->|Ya| D[Commit atomik penjualan + stok + pembayaran + draft selesai]
   D --> E[Hasil transaksi]
   E --> F{Wajib struk?}
-  F -->|Tidak / sudah keluar| G[Transaksi berikutnya]
+  F -->|Tidak / sudah keluar| G[Belanja berikutnya]
   F -->|Gagal cetak| H[Coba cetak / SALINAN / pengecualian pemilik]
   H --> E
 ```
 
-**PAY-01.** Keranjang → Bayar. Pilih pembayaran yang tersedia, tinjau total dan
-nominal aktual. Isian uang mengikuti mata uang/locale; pelanggan/member wajib
-untuk piutang dan dapat dicari terbatas atau dibuat sesuai field yang muncul.
-Pilih Hutang semua dari menu Metode pembayaran. Saat beralih dari Hutang
-semua ke Tunai, isian nominal kembali kosong.
-Kasir dapat mengisi nominal atau memilih Uang pas. Hubungkan dengan member
+**PAY-01.** Daftar belanja → **Bayar → Metode pembayaran**. **Tunai** awal,
+**QRIS + tunai opsional**, **Transfer + tunai opsional**, **Campuran**,
+dan **Kasbon semua** sesuai setelan. Saat beralih dari Kasbon semua ke Tunai,
+nominal dikosongkan. Kasir dapat mengisi nominal atau memilih **Uang pas**.
+**Hubungkan dengan member**
 kembali opsional sampai nominal yang dimasukkan menyisakan piutang.
 Pilihan member yang dibuat secara eksplisit tetap dipertahankan.
 Nominal tidak boleh negatif, kelebihan tidak menjadi piutang negatif. Tunai
 menampilkan kembalian; pembulatan mengikuti kebijakan toko dan ditinjau di
 checkout. Tombol nominal cepat/cash pad membantu mengisi, bukan bukti uang
 sudah diterima. Jika kas aktif, buka/tinjau sesi hari ini dan pecahan diterima/
-kembalian. Untuk uang pas, editor pecahan kembalian tidak diperlukan.
+kembalian. Untuk uang pas, audit tetap memeriksa pecahan diterima bila
+diperlukan. Hitungan kembalian lama tidak membatalkan uang pas; tidak ada
+hitungan kembalian untuk nilai nol. Pecahan yang diperlukan harus berjumlah
+tepat terhadap nominal pencatatan, tanpa pembulatan otomatis oleh editor.
 Jika audit kas mewajibkan sesi dan sesi hari ini belum ada, gunakan akses
 pembukaan sesi dari checkout. Back mempertahankan draft sesuai guard.
 
@@ -370,12 +468,12 @@ stok berubah, reservasi, sesi kas/PIN berakhir atau draft berubah menolak commit
 dan memberi jalur tinjau/muat ulang. Jangan menekan submit baru untuk menebak
 hasil; jalur yang sama idempotent mengembalikan hasil commit yang sudah ada.
 
-**PAY-03.** Konfirmasi pembayaran mencatat penjualan, item/HPP snapshot, alokasi
+**PAY-03.** **Simpan penjualan** mencatat penjualan, item/HPP snapshot, alokasi
 batch, pengurangan stok bebas, pembayaran/piutang/kas dan draft selesai dalam
 satu transaksi. Sesudah sukses tampil Hasil/Struk; printer bekerja **sesudah**
 commit. Cetak gagal, cetak ulang/SALINAN atau app terbuka ulang tidak menjual
 dua kali. Hasil yang dipulihkan sesudah restart ditandai; Coba lagi memuat hasil
-yang sama. **Transaksi berikutnya** membuat keranjang baru setelah kewajiban
+yang sama. **Belanja berikutnya** membuat keranjang baru setelah kewajiban
 struk diselesaikan jika kebijakan tersebut aktif.
 
 **PAY-04.** Minta pengecualian struk → alasan wajib → pemilik autentikasi ulang
@@ -399,16 +497,41 @@ menggunakan fakta efektif. Koreksi memerlukan alasan/reversal; histori tidak
 dihapus. Konflik atau hasil tidak pasti ditinjau lewat referensi operasi yang
 sama. Back/Cancel sebelum konfirmasi tidak membayar uang.
 
+~~~mermaid
+flowchart TD
+  A[Retur penjualan dan cek batas quantity] --> B[Catat kembali ke stok bebas atau karantina]
+  B --> C[Hitung dampak penjualan dan piutang efektif]
+  C --> D{Refund uang masih harus dibayar}
+  D -->|Ya| E[Pilih sumber lalu konfirmasi refund terpisah]
+  D -->|Tidak| F[Riwayat retur]
+  E --> F
+~~~
+
+<a id="alur-keamanan"></a>
+
 ## 6. Kelola, PIN, biometrik dan recovery: SEC-01–05
 
-**SEC-01.** Kasir → Kelola → pilih akses sesuai pola kerja → PIN → halaman **Pengelolaan** (pintu masuk berlabel **Kelola**).
+**SEC-01.** **Kasir → Kelola** → pilih akses sesuai pola kerja → PIN
+jika diwajibkan → **Pengelolaan**. Pola satu Pemilik lokal yang belum
+memakai PIN dapat masuk melalui akses lokal sesuai SETUP-07.
 Pemilik melihat Gudang, Member, Pengaturan toko, Riwayat penjualan, Laporan dan
 riwayat kas. Gudang lokal hanya capability inventory dan pembayaran penerimaan
 yang secara eksplisit diberikan. Tidak ada akun pegawai cloud. Keluar dari
 Kelola mengunci sesi administratif, tetapi keranjang/filter Kasir bertahan.
 
+| Pola di Bagaimana toko Anda dikelola? | Akses aplikasi |
+| --- | --- |
+| 1 — Pemilik menjalankan kasir dan pengelolaan | Satu Pemilik. Bisa memilih akses lokal tanpa PIN saat penyiapan yang memenuhi syarat. Pengamanan PIN tersedia kemudian. |
+| 2 — Kasir dan pengelola | Operasi Kasir tetap terpisah dari akses Kelola Pemilik. Kunci Kasir opsional mengikuti kebijakan sendiri. |
+| 3 atau lebih — Tugas dipisahkan | Pemilik dan Gudang lokal mempunyai autentikasi terpisah. Stok aktif diperlukan untuk mode Gudang. Klien Gudang LAN tetap memerlukan pairing terpisah. |
+
 **SEC-02.** PIN lama/baru/konfirmasi pada setup/rotasi tepat empat digit.
 Input scanner yang panjang tidak boleh diterima sebagai prefix empat digit.
+Pada editor autentikasi `PinBoxes`, input cepat, Enter dan auto-submit memakai
+jendela stabilisasi 200 ms. Komposisi IME atau digit parsial ditunggu. Edit
+lengkap disubmit paling banyak sekali; isi panjang diuji utuh agar barcode
+wedge tidak dianggap PIN. Uji sintetis mereproduksi submit terlalu dini;
+urutan event keyboard OEM yang dilaporkan pengguna belum direkam.
 Tampilkan/sembunyikan hanya memengaruhi tampilan sementara; nilai tidak ditulis
 ke draft/log. Biometrik pemilik hanya bila tersedia dan enrollment/key sah;
 gagal/cancel kembali ke PIN. Tidak tersedia bukan bypass. Percobaan salah
@@ -423,11 +546,14 @@ kata acak atau QR pairing dapat membuka backup. Bukti 24 kata kompatibel lama
 dipertahankan. Menampilkan/menyalin/mencetak rahasia memerlukan alur autentikasi
 dan peringatan yang ada; tidak pernah dimasukkan dalam dokumen ini.
 
-**SEC-04.** Pengaturan toko → Keamanan: pilih kebijakan sesi tersimpan
+**SEC-04.** **Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
 (langsung/1/5/15 menit sesuai opsi), biometrik, rotasi PIN dan buka blokir akses.
 Perubahan sensitif meminta PIN pemilik baru-baru ini, bukan sekadar sesi lama.
 Background/timeout menutup tampilan rahasia segera; resume mengevaluasi ulang
-otorisasi. Form belum ditandatangani dapat dipertahankan tersembunyi; masuk
+otorisasi di balik penutup sebelum konten muncul. Android `inactive → resumed`
+saat membuka panel notifikasi tidak dianggap background penuh. Home
+menghasilkan `paused`; sesi yang masih valid dapat dilanjutkan. Form tertunda
+dapat dipertahankan tersembunyi; masuk
 PIN lagi untuk lanjut atau buang draft lewat konfirmasi keluar. Batal dari
 dialog sistem tidak menghidupkan sesi diam-diam.
 
@@ -438,10 +564,15 @@ memiliki batas percobaan sendiri. Pengaturan pola kerja dengan PIN Gudang dan
 pengaturan PIN Kasir adalah route sensitif saat editor PIN ditampilkan.
 Gunakan DISP-02 untuk contoh screenshot PIN/recovery, bukan kredensial nyata.
 
+<a id="alur-gudang"></a>
+
 ## 7. Gudang dan produk: INV-01–10
 
-**INV-01.** Kelola → Gudang. Tab Produk, Kategori, Supplier, Rak, Promo;
-toolbar Draft penerimaan, Opname, Kamera dan bahasa. Ketik untuk membuka saran
+**INV-01.** **Pengelolaan → Gudang**. Tab **Barang**, **Kategori**, **Supplier**,
+**Rak** dan **Promo** mengikuti kemampuan profil. **Per Kelompok** tampil
+sejak skema 58; tombol pembuatan kelompok mengikuti sakelar fitur. Toolbar
+**Draft barang masuk**, **Sesi stok opname**, **Pindai dengan kamera**, dan
+bahasa mengikuti konfigurasi/platform. Ketik untuk membuka saran
 yang diurutkan berdasarkan relevansi. Ketuk saran untuk membuka detail produk.
 Tekan **Enter** atau **Cari barang** untuk menerapkan pencarian ke daftar
 utama dengan urutan Gudang yang dipilih. Daftar memakai cursor dan **Muat
@@ -458,7 +589,9 @@ produk, bukan hierarki stok. Master yang diarsipkan tidak dihapus dari
 referensi historis. Pemilih relasi mencari/paginasi terbatas; Cancel tidak
 mengganti pilihan sebelumnya.
 
-**INV-03. Tambah/ubah produk.** Daftar → tambah, atau detail → Ubah.
+**INV-03. Tambah/ubah produk.** Gudang → Barang → **Tambah barang**, atau
+**Detail barang → Ubah barang**. Form Ringkas/Lengkap dan field wajib
+mengikuti profil dan mode stok. Produk baru dimulai dari SKU mandiri.
 Nama dan harga eceran wajib. SKU/barcode/alias, kategori, relasi supplier ganda
 dan supplier utama, rak, isi berat/volume, catatan, label/isi kemasan, harga
 grosir, minimum stok/pengingat, expiry, masa garansi, biaya referensi serta
@@ -478,13 +611,15 @@ mutasi. Konflik revisi harus muat ulang, bukan menimpa data terbaru.
 
 **INV-04. Detail.** Tampilkan stok dasar/bebas, harga, atribut, rak/supplier,
 nilai persediaan/biaya referensi dan batch expiry. Barang tanpa pelacakan stok
-ditandai, bukan saldo nol palsu. Tindakan: Terima stok, Opname/koreksi,
-Ubah, Tracking, Rekonsiliasi nilai, Arsip/Restore, Histori stok/harga,
-Histori pembelian, Label, rusak/expired per batch, muat batch berikutnya.
+ditandai, bukan saldo nol palsu. Tindakan: **Barang masuk**, **Hitung stok fisik**,
+**Ubah barang**, **Ubah mode pelacakan stok**, **Lengkapi nilai seluruh stok**,
+**Arsip**/**Pulihkan**, **Riwayat stok & harga**, **Histori pembelian**,
+**Label QR barang**, **Catat rusak / kedaluwarsa** per batch dan
+**Penerimaan berikutnya**.
 Stok tersisa dapat memblokir arsip; penjelasan tersedia. Batch tanpa expiry
 ditandai belum tercatat; tanggal tidak dibuat otomatis.
 
-**INV-05. Terima/koreksi cepat.** Detail → Terima stok → REC-02 dengan callback
+**INV-05. Terima/koreksi cepat.** Detail barang → **Barang masuk** → REC-02 dengan callback
 langsung. Simpan langsung melakukan penerimaan, bukan draft nota. Quantity,
 unit/isi kemasan, biaya per unit input, supplier opsional, expiry dan biaya
 nol ditinjau. Koreksi penerimaan terakhir/reversal memerlukan alasan dan
@@ -499,7 +634,14 @@ transaksi tetap ada. Nilai tidak diketahui berbeda dari nol. Rekonsiliasi
 penilaian mengisi fakta yang memenuhi syarat, tidak menghitung ulang HPP
 penjualan lama memakai biaya produk terbaru.
 
-**INV-07. Histori.** Detail → Histori stok/harga menampilkan mutasi, sumber,
+Persediaan terlacak memakai rata-rata tertimbang bergerak menurut biaya
+masuk dan nilai stok yang tersedia. Kuantitas serta biaya per unit dasar
+diturunkan dari satuan/kemasan yang dikonfirmasi. Checkout menyimpan
+snapshot HPP per item. Koreksi, retur, dan laporan lama merujuk fakta
+transaksi dan ledger, termasuk biaya tidak diketahui atau nol yang diakui.
+[Kontrak persediaan dan HPP](SPEC.md#10-hpp-harga-dan-laporan).
+
+**INV-07. Histori.** Detail barang → **Riwayat stok & harga** menampilkan mutasi, sumber,
 quantity/nilai/waktu dan muat berikutnya. Histori pembelian menampilkan dokumen
 penerimaan, supplier, biaya per pcs/tren dan batas data biaya tidak diketahui.
 Keduanya baca saja; filter tanggal/sort tidak mengubah ledger.
@@ -511,7 +653,7 @@ yang sah untuk quantity transaksi; label harga checkout dapat berbeda dari harga
 eceran filter. Screenshot daftar kosong, form valid/error, dan harga promo di
 keranjang penting untuk rancangan.
 
-**INV-09. Opname.** Gudang → Opname → buat/pilih draft → cari/scan barang →
+**INV-09. Opname.** Gudang → **Sesi stok opname** → buat/pilih draft → cari/scan barang →
 editor jumlah fisik per unit/kemasan → Simpan hitungan. Simpan baris belum
 menyesuaikan saldo. Tinjau selisih/nilai → konfirmasi dokumen atomik. Stok yang
 berubah sejak snapshot memerlukan tinjau ulang; gagal satu baris membatalkan
@@ -526,6 +668,87 @@ jumlah/ketergantungan → konfirmasi; writer memeriksa ulang dalam transaksi.
 Data keuangan append-only tidak dihapus melalui menu ini. Pilih halaman,
 batal, dependency berubah atau akses hilang tidak boleh menghapus sebagian
 data secara diam-diam. Reset toko berbeda, lihat CFG-06.
+
+<a id="alur-kelompok"></a>
+
+### Kelompok, varian dan SKU: INV-GRP-01–06
+
+~~~mermaid
+flowchart TD
+  I[Gudang] -->|Tambah barang| S[SKU mandiri]
+  I -->|Per Kelompok| M[Kelompok dengan nama dan atribut bersama]
+  M --> C[Pilih dan tinjau kandidat varian dan ukuran]
+  M --> V[Kaitkan SKU lama secara eksplisit]
+  C --> P[SKU dengan ID harga stok biaya dan batch sendiri]
+  V --> P
+  S --> V
+~~~
+
+**INV-GRP-01. Buka kelompok.** **Pengelolaan → Gudang → Per Kelompok**
+menampilkan kelompok dan SKU mandiri. Ketuk kelompok untuk membuka SKU
+dalam kelompok, atau barang mandiri untuk membuka **Detail barang**.
+
+**INV-GRP-02. Buat kelompok.** **Pengelolaan → Gudang → Per Kelompok →
+Tambah kelompok**. Isi **Nama kelompok**, opsional **Tampilkan nama atribut**
+untuk memilih label seperti rasa atau warna (label awal **Varian**),
+dan alias kelompok satu per baris. Pengaturan fitur berada di **Pengaturan toko
+→ Katalog, Stok & Fitur → Fitur dan pelacakan stok**.
+
+**INV-GRP-03. Pilih dan tinjau kandidat SKU.** **Atur nilai awal bersama** dapat
+menyalin kategori, supplier, rak, harga, kemasan dan garansi ke kandidat.
+Masukkan nilai varian bebas dan ukuran dengan satuan, lalu **Buat kandidat
+kombinasi**, atau **Tambahkan kandidat SKU**. Ukuran yang setara secara
+canonical digabung; ukuran adalah isi produk, kemasan adalah konversi pcs.
+Kandidat hasil generator mulai tanpa pilihan. Tandai kandidat yang ingin
+dibuat (atau **Pilih semua kandidat**), buka **Tinjau SKU kandidat**, lengkapi
+SKU/barcode, pembeda dan fakta stok/biaya per SKU, lalu **Simpan**. Draft
+kelompok dan SKU terpilih disimpan atomik; kegagalan satu SKU membatalkan
+perubahan. Back sebelum simpan mengikuti guard form.
+
+**INV-GRP-04. Kaitkan, pindahkan, lepaskan dan edit terpilih.** **Per Kelompok →
+pilih kelompok → Saran barang untuk kelompok ini** menawarkan barang lama
+yang relevan. Pemilih **Pilih kelompok** menyediakan penetapan eksplisit
+dengan varian, ukuran dan pembeda. Pindahkan SKU ke kelompok lain atau
+**Lepaskan dari kelompok**. Operasi ini mempertahankan ID, barcode, stok dan
+histori SKU, serta menolak kombinasi terpakai.
+
+Untuk edit massal, **Per Kelompok → detail kelompok → Ubah atribut barang
+terpilih** atau **Ubah harga barang terpilih** membuka dialog. Tandai SKU
+yang akan diubah dari baris yang telah dimuat.
+Pilih atribut yang tersedia (kategori, pemasok utama, rak, kemasan atau
+garansi) dan nilai, termasuk **Pertahankan atribut** dan **Kosongkan atribut
+ini** bila diizinkan. Pemasok alternatif dipertahankan. Harga eceran dan
+grosir dapat diubah; **Kosongkan harga grosir** menghapus nilai opsional.
+**Tinjau perubahan** menampilkan pilihan dan dampak. **Periksa kembali**
+mengembalikan ke draft; **Simpan** menerapkan sekaligus setelah pemeriksaan
+ulang izin, harga terhadap biaya, dan revisi. Data berubah antarpratinjau
+dan commit memerlukan peninjauan ulang. Edit atribut tidak mengubah valuasi
+lama.
+
+**INV-GRP-05. Arsip dan pulihkan kelompok.** **Edit kelompok → Arsipkan
+kelompok ini → Simpan** mengarsipkan metadata. Pada **Tampilkan kelompok
+arsip**, buka detail → **Edit kelompok**, kosongkan centang arsip, lalu
+**Simpan** untuk memulihkan. SKU dipertahankan dan tetap tunduk pada syarat jualnya.
+
+**INV-GRP-06. Cari dan urutkan.** Mode Per Produk (daftar **Barang**) dan
+**Per Kelompok** memakai cakupan filter Gudang. Per Kelompok menampilkan
+kelompok serta SKU mandiri. Hitungan kelompok dan isi halaman detail
+mengikuti filter aktif; urutan kelompok menurut stok, perubahan atau
+popularitas mengambil posisi SKU terbaik menurut urutan itu. Stok,
+biaya, harga, expiry, reservasi, transaksi dan izin keuangan melekat pada
+SKU. Label kelompok/varian/ukuran/pembeda dapat masuk snapshot transaksi
+baru. Snapshot lama tetap sama setelah pengeditan. **Kelompok Produk**,
+**Atribut Varian** dan **Pendataan Banyak Ukuran** dapat diatur terpisah;
+fitur turunan memerlukan induk agar berlaku dan preferensinya diingat.
+Model menyediakan satu label atribut varian bebas dan ukuran/pembeda.
+Hierarki keluarga dan kombinasi multiatribut bebas belum diimplementasikan.
+
+Sumber [editor kelompok](../lib/features/inventory/presentation/product_groups_screen.dart),
+[service kelompok](../lib/features/inventory/application/product_group_service.dart),
+[tes integrasi](../integration_test/m58_product_groups_test.dart) dan
+[penerimaan varian](M581_VARIANTS.md).
+
+<a id="alur-penerimaan"></a>
 
 ## 8. Penerimaan nota, batch dan foto: REC-01–05
 
@@ -544,7 +767,7 @@ flowchart TD
   H -->|Ya| J[Commit atomik penerimaan / batch / nilai / keuangan terkait]
 ```
 
-**REC-01.** Gudang → Draft penerimaan → baru atau pilih dokumen tersimpan.
+**REC-01.** Gudang → **Draft barang masuk** → baru atau pilih dokumen tersimpan.
 Pilih supplier opsional, barcode/SKU persis, kamera atau pencarian produk.
 Ikon draft pada baris supplier aktif membuat draft baru dengan supplier itu
 terisi dan terkunci, termasuk saat dibuka ulang dari daftar draft umum.
@@ -561,7 +784,7 @@ pembelian hanya bantuan; perubahan basis pcs/kemasan harus ditinjau agar tidak
 mengalikan biaya keliru. Biaya kosong tidak sama dengan gratis; biaya nol
 memerlukan konfirmasi eksplisit. Error ditampilkan pada field; fokus/scroll
 ke field salah. **Simpan draft** hanya baris pada REC-01. Editor yang dibuka
-dari Terima stok langsung INV-05 mempunyai callback commit langsung.
+dari **Barang masuk** langsung INV-05 mempunyai callback commit langsung.
 
 **REC-03.** Konfirmasi penerimaan → dialog memeriksa quantity, unit, isi
 kemasan, biaya, supplier transaksi dan expiry → konfirmasi lagi. Semua baris,
@@ -587,12 +810,18 @@ Gudang tidak memperoleh izin pembayaran supplier umum. Batal editor keuangan
 tidak membayar uang. Penerimaan tanpa nota supplier tidak otomatis dianggap
 lunas maupun berutang; tersedia rekonsiliasi terpisah.
 
+<a id="alur-supplier"></a>
+
 ## 9. Supplier: SUP-01–08
 
 **SUP-01.** Gudang → Supplier → pilih → Syarat pembayaran. Default izin tempo
 nonaktif. Gudang boleh membaca, pemilik mengubah izin sesuai kesepakatan nyata.
 Mematikan izin hanya menghentikan tagihan tempo baru, tidak menghapus utang
 lama. Menu terhubung ke Tagihan, Kredit/refund, Retur dan Jadwal.
+Kemampuan **Tagihan dan retur supplier** mengendalikan pembukaan kewajiban
+baru. Penyelesaian tagihan, retur atau kredit yang sudah ada tetap dapat
+dijalankan dengan izin yang sesuai. Laporan memakai label **Hutang supplier
+saat ini** dan **Saldo kredit supplier**.
 
 **SUP-02.** Tagihan supplier → daftar dengan filter saldo/status, halaman
 berikutnya/kembali awal, penerimaan belum direkonsiliasi. Pilih invoice → detail
@@ -651,37 +880,70 @@ bukan dikirim ulang sebagai janji tepat waktu. Detail invoice menyediakan
 toggle H-1; halaman tagihan jatuh tempo dan Pengaturan pengingat terhubung.
 Izin notifikasi ditolak tidak menghapus jadwal/tagihan.
 
-## 10. Member dan piutang: MEM-01–02, DEBT-01
+<a id="alur-member"></a>
 
-**MEM-01.** Kelola pemilik → Member → cari/halaman → tambah/ubah profil.
-Nama dan nomor telepon wajib; alamat opsional. Nama maksimal200karakter,
-alamat4096, input telepon128 sebelum normalisasi. Format kontak memakai
-region toko dan keunikan nomor canonical diperiksa, bukan substring pencarian
-bebas untuk identitas. Simpan profil tidak membuat penjualan atau piutang.
-Arsip/koreksi profil tidak menghapus histori. Pemilih member checkout memakai
-identitas yang sama dan paging terbatas.
+## 10. Member dan kasbon: MEM-01–02, DEBT-01–02
+
+**MEM-01.** **Pengelolaan → Member → Buat member** atau pilih profil →
+**Ubah data**. Cari melalui **Cari nama atau nomor telepon**, urutkan atau
+pilih filter utang dan arsip. Nama wajib maksimal 200 karakter, alamat
+opsional maksimal 4.096, input telepon maksimal 128 sebelum normalisasi.
+Format nomor memakai region toko. Simpan profil tidak membuat penjualan
+atau piutang. Arsip atau pulihkan meminta konfirmasi; histori dipertahankan.
+Checkout memakai identitas yang sama dan pencarian awalan berhalaman.
+
+| Profil awal | Identitas pada buat/ubah member | Dampak untuk pilihan member lama |
+| --- | --- | --- |
+| Toko Sederhana | Nama unik setelah normalisasi. Telepon opsional; bila diisi harus valid dan unik | ID aktif tetap dapat dipilih setelah transisi profil |
+| Toko Berkembang | Nama wajib, telepon valid dan unik wajib | ID aktif tetap dapat dipilih |
+| Operasional Lanjutan | Nama wajib, telepon valid dan unik wajib | ID aktif tetap dapat dipilih |
+| Sesuaikan Sendiri | Default nama wajib dan telepon valid/unik wajib; pilihan identitas dapat disesuaikan | ID aktif tetap dapat dipilih |
+| Toko migrasi tanpa preset asal | Kebijakan telepon sebelumnya: nama dan telepon valid/unik untuk penulisan baru; nilai lama tetap tersimpan dan dapat dicari | Kontrak lama memeriksa kelengkapan identitas pada kasbon; nomor lama yang kosong/tidak sah dapat meminta perbaikan Pemilik |
+
+Pilihan **Identitas pelanggan Kasbon** berada di **Pengaturan toko → Kasir &
+Pembayaran** dan di editor profil. Ganti mode melalui pratinjau dampak;
+konflik nama/telepon tidak menggabungkan member atau menulis ulang transaksi
+lama. Sumber [aturan member](../lib/features/members/application/member_rules.dart).
 
 **MEM-02.** Profil → Histori member → periode/filter/sort → detail transaksi.
 Ringkasan mengikuti seluruh periode yang dipilih, daftar dimuat bertahap.
 Pembayaran piutang bukan penjualan tambahan. Data kosong dan error/muat ulang
 harus dibedakan; perubahan filter membatalkan respons lama.
 
-**DEBT-01.** Kasir → Piutang → filter saldo/status/sort/pelanggan → pilih
-pelanggan/transaksi → lihat sisa dan pembayaran → jumlah pelunasan/metode,
-catatan dan pecahan jika cash → konfirmasi. Nilai harus positif dan tidak
+**DEBT-01.** **Kasir → Kasbon** atau **Lainnya → Kasbon** → cari nama/no. HP
+atau pilih filter/status →
+pilih pelanggan → **Bayar kasbon** → **Nominal pelunasan** atau **Lunas semua**.
+Pilih **Sumber dan rincian pembayaran** dan catat pecahan bila diperlukan →
+pratinjau → **Catat pembayaran ini**. Alokasi dimulai dari transaksi tertua.
+Nilai harus positif dan tidak
 melebihi saldo efektif. Commit menambah pembayaran/pelunasan satu kali,
 mengurangi piutang, serta jurnal kas bila berlaku; tidak mengurangi stok,
 tidak menambah omzet. Retry memakai operasi yang sama. Sesi kas invalid,
 saldo berubah atau input salah memberi error dan tinjau ulang. Batal kembali
 ke detail tanpa pelunasan. Histori/filter memperhitungkan reversal/refund.
 
+**DEBT-02.** Detail kasbon memisahkan **Sisa kasbon** (saldo resmi), **Total
+kasbon tercatat**, **Total pelunasan**, **Pengurangan kasbon dari retur**,
+**Pembatalan penjualan kasbon**, dan **Koreksi pelunasan**. Retur dapat
+mengurangi tagihan tanpa menerima uang dan koreksi pelunasan dapat
+mengembalikan saldo. Tiap kejadian menunjukkan saldo berjalan sesudahnya.
+Agregat mencakup seluruh histori; halaman terbatas memuat dari terbaru dengan
+cursor waktu, urutan, jenis dan ID yang terikat ke member, generasi dan
+revisi. Perubahan data meminta muat ulang. [Query ledger](../lib/features/receivables/application/receivable_history.dart).
+
+<a id="alur-kas"></a>
+
 ## 11. Sesi dan pecahan kas: CASH-01–05
 
-**CASH-01.** Kasir → Kas dan pecahan uang → lihat kebijakan/sesi → Buka sesi
-hari ini. Pilih saldo awal sudah dihitung atau belum diketahui; yang terakhir
+**CASH-01.** **Kasir → Kas dan pecahan uang → Buka sesi kas**. Pilih saldo
+awal sudah dihitung atau belum diketahui; yang terakhir
 bukan nol. Bila dihitung isi lembar/koin, tanggal, pengakuan sesi hari lain
 belum ditutup dan alasan bila diperlukan → tinjau → gunakan sesi. Berganti
-tanggal tidak menutup sesi lama atau menyalin saldo awal otomatis.
+tanggal tidak menutup sesi lama atau menyalin saldo awal otomatis. Jika
+audit wajib, kasir bisa membuka sesi hari ini dari checkout tanpa meminta
+Pemilik menutup sesi historis dahulu, dengan pengakuan dan saldo awal
+sesuai aturan. Saat sesi sukarela lama tidak lagi berlaku, muat ulang
+checkout melepaskan referensi lama sambil mempertahankan nominal/pecahan.
 
 **CASH-02.** Editor pecahan: ketik bilangan bulat 0–1.000.000 per denominasi,
 tombol tambah satu, kosongkan/urungkan dan total diperlukan. Tinjau uang
@@ -690,24 +952,39 @@ draft hitungan; ledger berubah pada konfirmasi operasi pemanggil. Ketersediaan
 pecahan membatasi uang keluar, tidak boleh negatif. Catatan pernyataan kasir
 bukan hasil sensor uang.
 
-**CASH-03.** Sesi aktif → kas masuk nonpenjualan/keluar/hitung ulang/tutup →
+**CASH-03.** Sesi aktif → **Kas masuk nonpenjualan**, **Kas keluar**,
+**Hitung ulang dan catat koreksi** atau **Tutup sesi kas** →
 jumlah/pecahan/alasan yang sesuai → konfirmasi. Hitung tutup membandingkan
 catatan dan hitungan fisik, tidak mengubah penjualan dan bukan bukti pencurian.
 Riwayat sesi/jurnal menyimpan opening, closing, discrepancy, sumber transaksi
 dan koreksi. Owner close tanpa hitungan historis memerlukan PIN pemilik dan
-alasan, ditandai belum terverifikasi, bukan selisih nol.
+alasan, ditandai belum terverifikasi. **Minimum pecahan yang sudah tercatat**
+menjelaskan batas bawah saldo yang diketahui. Status buka/tutup ditampilkan
+terpisah di **Riwayat sesi dan jurnal**.
 
 **CASH-04.** Riwayat/detail transaksi → Rincian uang transaksi → pecahan
 diterima/kembalian, nominal tanpa rincian, referensi sesi. Data tidak diketahui
 ditandai. Mode audit dan histori yang dibatasi pemilik tidak tersedia bagi
 kasir hanya karena mengetahui nomor sesi.
 
-**CASH-05.** Pemilik → Pengaturan toko → Kebijakan kas: nonaktif/catatan
+**CASH-05.** **Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas**:
+nonaktif/catatan
 sukarela/audit wajib sesuai pilihan. Sesi terbuka dapat memblokir perubahan;
 tutup/tinjau terlebih dahulu. Kebijakan berlaku sesi berikutnya, tidak
 menulis ulang histori. Nonaktif tidak menutup sesi sukarela secara otomatis.
 Audit wajib tidak dapat dimatikan kasir. Screenshot dense: editor pecahan,
 saldo belum diketahui, selisih, error uang keluar dan histori panjang.
+
+~~~mermaid
+flowchart TD
+  A[Kebijakan dan keadaan sesi] --> B{Audit efektif terjadwal atau masih terbuka}
+  B -->|Ya| C[Pintasan Pencatatan kas aktif dan terkunci]
+  B -->|Tidak| D[Pemilik boleh mengubah pintasan]
+  A --> E[Checkout memeriksa sesi yang efektif]
+  E --> F[Buka sesi hari ini dari checkout bila wajib]
+~~~
+
+<a id="alur-laporan"></a>
 
 ## 12. Riwayat, laporan dan ekspor: HIST-01–02, REP-01–03
 
@@ -719,20 +996,22 @@ alasan dan izin; tidak hard delete transaksi. Cetak ulang tidak mengubah
 stok/utang/uang. Referensi tidak ditemukan → pesan/muat ulang, bukan transaksi
 baru. Return dari detail mempertahankan konteks daftar selama route hidup.
 
-**REP-01.** Kelola → Laporan, default periode bulan berjalan zona toko.
+**REP-01.** **Pengelolaan → Laporan → Pilih periode**, default **Bulan ini** dalam zona toko.
 Pilih periode/custom date dan pelanggan → ringkasan omzet bersih, pembayaran
 checkout/pelunasan, refund, HPP, laba, nilai/expiry dan hitungan yang tersedia.
 HPP/nilai tidak lengkap ditandai, bukan nol. Grafik laba harian/mingguan/bulanan
 dan tabel menggunakan periode/snapshot yang sama; chart memiliki padanan tabel
 untuk aksesibilitas. Pagination grafik berbeda dari pagination detail.
-Rekonsiliasi/koreksi memakai dialog alasan/capability, bukan mengubah harga
-produk agar laporan lama berubah.
+**Alat pemulihan & audit data → Cocokkan catatan** memeriksa kesesuaian.
+**Koreksi transaksi** memakai dialog alasan dan izin. Harga produk terbaru
+tidak digunakan untuk menghitung ulang laporan lama.
 
 Pemilih rentang menyorot seluruh periode. Pilih tanggal awal dan akhir
 dengan dua ketukan atau tahan lalu seret. Isian keyboard serta tombol
 **Terapkan** dan **Batal** tetap tersedia.
+[Tes pemilih rentang](../test/m57_date_range_picker_test.dart).
 
-**REP-02.** Laporan → Laporan operasional: potensi, selisih, invoice supplier,
+**REP-02.** Laporan → **Laporan stok dan supplier**: potensi, selisih, invoice supplier,
 pembayaran, kredit, refund, penerimaan belum direkonsiliasi, retur tertunda.
 Pilih bagian → grouping produk/kategori/supplier/toko bila berlaku, master,
 status saldo, search dan tanggal → Muat ulang. Field yang tidak relevan tidak
@@ -741,8 +1020,8 @@ keseluruhan, baris dimuat terbatas. Baris menautkan ke dokumen/detail terkait.
 Sesi habis menyembunyikan laporan dan meminta PIN lagi; hasil async lama tidak
 mengisi data di balik gate yang terkunci.
 
-**REP-03.** Laporan → Ekspor → format/opsi yang ditampilkan → buat berkas →
-pilih tujuan/share Android. Filter periode/zone/currency dibawa ke export,
+**REP-03.** **Laporan → Ekspor laporan** → format/opsi yang ditampilkan → buat berkas →
+pilih tujuan/share Android atau **Unduh laporan CSV** di Web. Filter periode/zone/currency dibawa ke export,
 termasuk seluruh hasil yang lolos filter. XLSX memakai Ringkasan dan tabel
 sesuai jenis laporan dengan tanggal lokal, mata uang dan pengenal teks.
 Snapshot stok mencatat waktu pengambilan. Nama berkas mengikuti jenis,
@@ -751,10 +1030,12 @@ Batal file picker tidak
 menandai file telah disimpan. Akses berakhir/IO gagal → error/retry, tanpa
 mutasi stok/uang. Tidak ada upload otomatis laporan ke pihak ketiga.
 
+<a id="alur-printer"></a>
+
 ## 13. Printer, struk dan label: PRINT-01–03
 
-**PRINT-01.** Kasir → Printer (akses publik terbatas) atau Pemilik → Pengaturan
-toko → Printer. Pilih Bluetooth/USB, minta izin saat tindakan, cari/perangkat
+**PRINT-01.** **Kasir → Printer Bluetooth / USB** (akses publik terbatas)
+atau **Pengaturan toko → Perangkat, Data & Keamanan → Printer Bluetooth**. Pilih Bluetooth/USB, minta izin saat tindakan, cari/perangkat
 berpasangan → pilih → profil. Izin ditolak memberi petunjuk Android dan Coba
 lagi; Bluetooth pairing sistem/USB grant dapat memerlukan interaksi sistem.
 Printer tanpa serial stabil perlu dipilih kembali sesudah lepas/restart;
@@ -772,13 +1053,15 @@ berlaku transaksi berikutnya, tidak membebaskan kewajiban lama. Jalur pengecuali
 PAY-04 tersedia untuk satu transaksi. Preview/output terpisah dari ukuran font
 UI dan tema; dark mode tidak mencetak kertas hitam.
 
-**PRINT-03.** Detail produk → Label → pilih format QR/barcode/teks, quantity,
+**PRINT-03.** Detail barang → **Label QR barang** → pilih format QR/barcode/teks, quantity,
 profil/output yang didukung, ukuran/layout → preview/kalibrasi → cetak.
 Job besar diproses bertahap; hentikan/retry menurut status queue. Label
 mengenali produk, tidak mengurangi stok atau menjual. Konfigurasi invalid,
 printer tidak mendukung atau izin ditolak memberi error dan kembali ke editor.
 Physical acceptance printer/hasil scan label harus dipisahkan dari renderer
 test host dan build APK.
+
+<a id="alur-backup"></a>
 
 ## 14. Backup, restore, retensi dan reset: BACK-01–03, CFG-06
 
@@ -789,19 +1072,32 @@ flowchart TD
   C --> D[Pilih arsip restore + recovery + PIN baru-baru ini]
   D --> E[Validasi manifest / kunci / bisnis / safety]
   E -->|Gagal| F[Data aktif tetap / pulihkan safety bila swap sudah dimulai]
-  E -->|Lulus| G[Ganti data aktif dan generasi]
+  E -->|Lulus| P[Tinjau isi arsip dan identitas toko]
+  P -->|Batal| F
+  P -->|Konfirmasi penggantian| G[Ganti data aktif dan generasi]
   G --> H[Kunci sesi / batalkan otoritas LAN lama / buka ulang layanan]
 ```
 
-**BACK-01.** Pemilik → Pengaturan toko → Backup & Google Drive. Gunakan
+**BACK-01.** **Pengaturan toko → Perangkat, Data & Keamanan →
+Backup & Google Drive** (Android). Gunakan
 pemilih mode dan ringkasan cadangan lokal serta Drive. **Backup Aman**
 memakai kode pemulihan yang dapat digunakan di perangkat lain.
 **Backup Sederhana** memakai kunci Android Keystore dari pemasangan yang
 membuat arsip. Pilihan berlaku untuk arsip baru, termasuk ekspor dan Drive.
 Aksi tersedia di **Cadangan Lokal & Pemulihan**, **Google Drive**, dan
 **Kode Pemulihan Backup**. Arsip lokal dan Pemeliharaan ruang mulai terlipat.
-Buat backup konsisten → status/arsip → verifikasi → ekspor nama berkas (ekstensi otomatis
-`.kasirbackup`) → file picker Android. Backup memuat DB/logo/lampiran yang
+Buka **Cadangan Lokal & Pemulihan → Buat backup lokal sekarang** →
+pilih arsip tervalidasi → **Ekspor berkas**. Dialog nama dapat diedit;
+ekstensi `.kasirbackup` dikelola aplikasi. Pemilih dokumen Android menentukan
+direktori dan mekanisme tabrakan nama (penyedia penyimpanan dapat memberi
+sufiks; aplikasi tidak memakai nama untuk memilih/menimpa arsip internal).
+Saran nama portabel `backup-skybee-kasir-YYYY-MM-DD_HH-mm-ss.kasirbackup`
+memakai waktu pembuatan arsip dalam zona toko pada manifest. Jika zona tidak
+tersedia atau tidak dapat dibaca, gunakan UTC. Web memakai dasar nama sama
+dengan ekstensi `.skybee-web` dan unduhan dikelola browser. Nama kerja SkyBee
+tidak mengubah ID, autentikasi atau portabilitas arsip. Cadangan dengan nama
+UUID lama tetap kompatibel bila format dan kunci sah. Format Web/Android
+dipulihkan pada edisinya masing-masing. Backup memuat DB/logo/lampiran yang
 didukung, terenkripsi; bukan preferensi tampilan per perangkat. Kode pemulihan
 ditinjau/konfirmasi dan disimpan terpisah. Reveal/copy/print/lembar pemulihan
 memerlukan autentikasi yang ditentukan dan peringatan rahasia; printer tidak
@@ -814,11 +1110,21 @@ arsip → retry/disconnect sesuai menu. Batal login, akun berubah, offline,
 kuota/token ditolak atau upload terputus mempertahankan backup lokal/status
 yang dapat ditinjau. Koneksi Drive bukan izin menggabungkan toko atau menerima
 penjualan dari perangkat lain. Tidak ada sinkronisasi database aktif.
+Di **Google Drive → Pilih atau ganti akun Google → Gunakan akun ini**,
+pemilihan dikonfirmasi terpisah. **Backup ke Drive sekarang** dan **Backup
+Drive otomatis** memakai akun tujuan yang tersimpan. Pemulihan Drive
+sebelum penyiapan hanya memilih sumber arsip dan tidak menetapkan akun
+cadangan otomatis toko.
 
-**BACK-02.** Pilih backup lokal/Drive → input atau scan recovery jika format
-arsip meminta kode → tinjau
-identitas toko/arsip → autentikasi pemilik baru-baru ini → konfirmasi penggantian
-seluruh data aktif. Format pemulihan arsip menerima frasa24kata dengan checksum dan legacyHEX64;
+**BACK-02.** **Pulihkan dari berkas** atau **Google Drive → Arsip Drive akun
+tujuan → Pilih untuk pemulihan**. Jika arsip meminta kode, isi **Kode recovery
+backup** atau **Pindai QR dengan kamera**, lalu **Validasi arsip**. Arsip
+Sederhana meminta kunci pemasangan asal: tersimpan di Drive pun hanya
+instalasi dengan kunci itu yang dapat membuka. Lanjut ke **Isi arsip dan
+identitas toko**. Status autentikasi/validasi berarti pratinjau berhasil;
+**Batal** di pratinjau mempertahankan dataset. **Pulihkan** membuka konfirmasi
+penggantian penuh dan alur autentikasi yang berlaku. Format pemulihan Android
+menerima frasa 24 kata dengan checksum serta HEX64 lama;
 QR recovery memiliki namespace sendiri. Kata/format salah ditolak, bukan
 menghasilkan kode baru. Arsip/key/schema/business invalid ditolak sebelum aktivasi;
 safety archive dan recovery failure menjaga jalur pulih. Setelah dialog sistem
@@ -837,7 +1143,8 @@ upload/restore atau bukti/key belum terverifikasi dilindungi. Verifikasi gagal
 menunda cleanup; tidak menghapus DB aktif atau transaksi. Drive retensi butuh
 akun yang sesuai. Batal preview tidak mengaktifkan kebijakan.
 
-**CFG-06. Reset toko.** Pemilik → Pengaturan toko → Reset → pratinjau dampak,
+**CFG-06. Reset toko.** Android: **Pengaturan toko → Zona bahaya → Hapus
+seluruh data toko di perangkat ini** → pratinjau dampak,
 backup/recovery yang dipersyaratkan, PIN baru-baru ini dan konfirmasi eksplisit.
 Reset berbeda dari arsip produk dan restore. Jangan melakukannya hanya untuk
 screenshot; gunakan tampilan pratinjau/batal atau fixture yang terisolasi.
@@ -845,12 +1152,16 @@ Pekerjaan ini tidak mengizinkan reset .skybee yang telah berisi data. Kegagalan
 atau bukti safety tidak lengkap harus menghalangi tindakan; data yang hilang
 pada insiden lama tidak dianggap pulih hanya karena wizard dapat dibuka.
 
-## 15. Pengaturan dan tampilan: CFG-01–05, DISP-01–02
+<a id="alur-pengaturan"></a>
+
+## 15. Pengaturan dan tampilan: CFG-01–05, DISP-01–03
 
 **CFG-01.** Pemilik → Pengaturan toko: nama, alamat/kontak/footer opsional,
 region telepon awal ID bila belum ada, zona IANA (misalnya Asia/Jakarta),
 mata uang dari daftar yang tersedia. Nilai awal editor berasal dari toko
-aktif; perubahan mata uang dibatasi invariant data yang sudah ada. Salah zona/
+aktif. **Toko & Identitas** menampilkan mata uang hanya-baca dan alasannya
+ketika data mengunci mata uang, beserta info presisi dan bahasa. Editor
+mata uang tersedia bagi toko yang memenuhi syarat. Salah zona/
 kontak/nilai ditolak. Simpan mengubah konfigurasi resmi, tidak transaksi lama.
 Back dirty menanyakan buang/lanjut. Bahasa ID/EN merupakan pilihan publik yang
 tersedia pada toolbar; perubahan label tidak mengubah nominal canonical.
@@ -862,21 +1173,108 @@ fitur tidak menghapus fakta stok/expiry/garansi historis. Pola kerja ada di
 SEC-01/05. Harga rendah memiliki kebijakan/ambang dan izin yang ditampilkan;
 bukan pengedit HPP historis.
 
-**CFG-03.** QRIS → pilih gambar statis → preview → simpan/hapus sesuai menu.
-Kasir tetap mengonfirmasi pembayaran manual. Tidak ada callback provider atau
-saldo rekening yang dibaca. Cash rounding/nominal cepat memakai editor
-tersendiri; validasi nilai/aturan dan preview checkout, bukan koreksi otomatis
-data penjualan yang sudah tersimpan.
+<a id="alur-profil"></a>
 
-**CFG-04–05.** Pengingat → kategori/rentang/notifikasi sesuai opsi, izin
-Android dan status jadwal. Alert stok rendah/expiry/supplier mengarah ke
-detail terkait. Izin ditolak/timing ditunda tidak mengubah stok atau due date.
+### Profil kebutuhan toko: PROF-01–03
+
+**PROF-01.** Saat penyiapan pilih **Toko Sederhana**, **Toko Berkembang**,
+**Operasional Lanjutan**, atau **Sesuaikan Sendiri**. Daftar juga tersedia
+melalui **Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko →
+Pilih preset**. **Simulasi** menampilkan contoh Tambah barang, Kasir dan
+Laporan sesuai proposal, dengan transaksi latihan tanpa mutasi. Back dari
+simulasi mempertahankan proposal dan Batal dari tinjauan mempertahankan
+profil tersimpan.
+
+| Fitur, preferensi atau rekomendasi | Sederhana | Berkembang | Lanjutan | Custom |
+| --- | --- | --- | --- | --- |
+| Nama dan harga jual barang | Wajib | Wajib | Wajib | Wajib |
+| Berat atau volume satu ukuran | Aktif | Aktif | Aktif | Aktif |
+| Kategori, supplier, rak, promo quantity | Nonaktif | Aktif | Aktif | Aktif |
+| Field harga modal dan stok awal | Nonaktif | Opsional | Wajib sesuai mode stok | Wajib sesuai mode stok |
+| Tampilan form barang | Ringkas | Ringkas | Lengkap | Lengkap |
+| Grosir, kemasan, barcode | Nonaktif | Aktif | Aktif | Aktif |
+| Kelompok Produk, Atribut Varian, Pendataan Banyak Ukuran | Nonaktif | Aktif | Aktif | Aktif |
+| Pelacakan kedaluwarsa | Nonaktif | Nonaktif | Aktif | Aktif |
+| Garansi | Nonaktif | Nonaktif | Nonaktif | Aktif |
+| Sesi stok opname lanjutan | Nonaktif | Aktif | Aktif | Aktif |
+| Tagihan dan retur supplier | Nonaktif | Nonaktif | Aktif | Aktif |
+| Audit kas terperinci tersedia | Nonaktif | Nonaktif | Nonaktif | Aktif |
+| Barang Favorit dan Pintasan daftar kasbon | Tampil | Tampil | Tampil | Tampil |
+| Pintasan Retur penjualan | Sembunyi | Tampil | Tampil | Tampil |
+| Identitas member baru | Nama unik; telepon opsional | Telepon valid/unik wajib | Telepon valid/unik wajib | Telepon valid/unik wajib (default) |
+| QRIS, Kasbon semua, Hubungkan dengan member, Pencatatan kas | Tampil | Tampil | Tampil | Tampil |
+| Wajib menghubungkan member | Nonaktif | Nonaktif | Nonaktif | Nonaktif |
+| Rekomendasi awal pelacakan stok | Nonaktif | Parsial | Semua | Semua |
+| Rekomendasi awal pembagian tugas | 1 orang | 1 orang | 3 atau lebih | 3 atau lebih |
+
+Aktif berarti tersedia untuk alur terkait. Kontrol yang tampil masih
+memerlukan data/izin operasional: QRIS memerlukan gambar dan pengakuan
+pembayaran, saldo harus cukup untuk kas keluar, dan audit memerlukan
+kebijakan/sesi yang berlaku. Kemampuan audit Custom tidak otomatis
+menjadwalkan audit. Rekomendasi stok dan peran diterapkan sebagai nilai
+awal penyiapan dan dapat diubah di alurnya; reset profil tidak menggantinya.
+Target field wajib dinilai terhadap mode produk dan konfigurasi aktif.
+
+**PROF-02.** Dari **Profil kebutuhan toko**, ubah **Fitur dan pelacakan
+stok**, preferensi dan **Identitas pelanggan Kasbon**. Shortcut khusus
+identitas ada di **Kasir & Pembayaran → Identitas pelanggan Kasbon**.
+**Tinjau perubahan** memaparkan perubahan dan dampak (jumlah barang,
+kelompok, barang terlacak dengan modal belum diketahui, serta konflik
+identitas). **Simpan** menerapkan pilihan secara atomik dengan audit.
+Revisi profil, generasi DB, dampak dan kewajiban kas dibandingkan ulang;
+proposal stale memerlukan **Muat ulang** dan tinjauan baru.
+
+**PROF-03.** Status **Disesuaikan** mempertahankan asal preset saat
+opsinya diubah. **Sesuaikan Sendiri** adalah preset tersendiri; memilihnya
+secara eksplisit berbeda dari menyesuaikan preset Sederhana/Berkembang/
+Lanjutan. **Kembalikan ke Default Preset** meninjau lalu mengembalikan
+nilai asal yang tersimpan. Toko migrasi tanpa asal tampil sebagai
+**Pengaturan toko sebelumnya**, tidak memiliki tombol reset asal, dan
+mempertahankan aturan lama saat hanya pintasan checkout diubah. Memilih
+preset baru secara eksplisit menetapkan asal baru. Penurunan profil
+mempertahankan stok, snapshot, grup, member, hutang supplier, retur dan
+sesi yang sudah berjalan. Tindakan baru dapat dibatasi, tetapi kewajiban
+lama tetap dapat ditinjau/diselesaikan sesuai izin. Mode stok, keamanan,
+pola kerja, kebijakan kas dan preferensi perangkat berumur sendiri.
+
+~~~mermaid
+flowchart TD
+  A[Pilih preset atau edit profil berjalan] --> S[Simulasi opsional]
+  S --> A
+  A --> P[Tinjau perubahan dan dampak]
+  R[Kembalikan ke Default Preset bila ada asal] --> P
+  P -->|Batal| A
+  P -->|Simpan| G{Izin revisi generasi dan dampak sah}
+  G -->|Ya| C[Komit profil dan audit]
+  G -->|Berubah| A
+~~~
+
+Sumber [default preset](../lib/features/settings/domain/store_profile.dart),
+[pintasan](../lib/features/settings/domain/store_ui_preferences.dart),
+[preview dan commit](../lib/features/settings/application/store_profile_settings.dart),
+[tes profil](../test/m582_store_profile_test.dart) dan
+[penerimaan profil adaptif](M582_ADAPTIVE_PROFILE.md).
+
+**CFG-03.** **Pengaturan toko → Kasir & Pembayaran → Gambar QRIS toko** →
+pilih gambar statis → preview → simpan/hapus sesuai menu.
+Kasir tetap mengonfirmasi pembayaran manual. Tidak ada callback provider atau
+saldo rekening yang dibaca. **Kasir & Pembayaran → Potongan pembulatan tunai**
+mengatur aturan yang ditinjau di checkout. Dari **Bayar → Uang cepat →
+Atur nominal**, kasir mengubah opsi nominal ketika editor cepat tersedia
+dan pencatatan kas sedang tidak aktif. Kedua editor mengatur isian
+transaksi berikutnya dan tidak mengoreksi penjualan yang sudah tersimpan.
+
+**CFG-04–05.** **Pengaturan toko → Katalog, Stok & Fitur → Peringatan
+persediaan** → kategori/rentang/notifikasi sesuai opsi. Peringatan stok
+rendah/kedaluwarsa mengarah ke detail terkait. Pengingat supplier mengikuti
+SUP-08. Izin Android yang ditolak atau jadwal yang tertunda tidak mengubah
+stok atau jatuh tempo. **Tentang SkyBee** memuat identitas versi.
 Pengaturan printer/struk, kas, backup, LAN, keamanan dan reset memiliki
 konfirmasi masing-masing, tidak ikut tersimpan hanya karena menekan Simpan
 identitas toko.
 
-**DISP-01.** Kasir → tombol ID/EN → **Tampilan**, atau Pengaturan toko →
-Tampilan; Gudang LAN melalui ikon palet. Publik, tanpa memberi izin pemilik.
+**DISP-01.** Kasir → **Tampilan** (aksi langsung atau di **Lainnya**), atau
+**Pengaturan toko → Perangkat, Data & Keamanan → Tampilan**; Gudang LAN melalui ikon palet. Publik, tanpa memberi izin pemilik.
 Pilihan: Terang, Gelap, Sistem (default), Otomatis berdasarkan waktu. Jadwal
 awal terang 06.00 hingga sebelum 18.00, di luar itu gelap. Dua time picker dapat
 melintasi tengah malam; waktu sama ditolak. Acuan zona toko ditampilkan.
@@ -914,6 +1312,35 @@ dokumentasikan struktur teks/state dan gunakan mockup sintetis berlabel.
 Status verifikasi pixel di perangkat ada di laporan akhir; perubahan source
 flag saja bukan bukti screenshot berhasil.
 
+**DISP-03. Umpan balik dan Urungkan.** **Pengelolaan → Pengaturan toko →
+Perangkat, Data & Keamanan → Suara & Getaran**. **Suara operasional** dan
+**Getaran** independen, keduanya aktif secara langsung pada pemasangan baru.
+Nilai ditulis ke preferensi native atau penyimpanan browser lokal; reset
+profil dan arsip toko tidak ikut membawa pilihan. Gagal simpan menampilkan
+galat, dan dukungan suara/getar perangkat atau browser dapat terbatas.
+
+| Operasi | Indikator dan tindakan |
+| --- | --- |
+| Tambah barang sah melalui ketuk, HID, kamera, Quick/Global/Scoped | Sekali umpan balik visual dan getaran singkat bila tersedia. Aplikasi tidak mengeluarkan suara sukses tambah barang. |
+| Kode tidak dikenal atau penambahan ditolak | Alasan visual, bunyi galat dan getaran yang berbeda bila diaktifkan dan didukung. |
+| Checkout berhasil | Hasil tersimpan dan umpan balik berbeda sesudah commit; pemulihan atau cetak ulang tidak mengulang transaksi. |
+| Navigasi/ketikan biasa | Tidak memicu suara maupun getaran operasional. |
+
+Audio/haptik dilepas asinkron setelah operasi berwenang. Kegagalan perangkat
+tidak menunda atau membatalkan bisnis; umpan balik visual tetap tersedia.
+Verifikasi logis mencakup pengaturan dan pengiriman event. Keterdengaran
+suara dan intensitas haptik fisik belum diukur.
+
+Model konfirmasi mempertahankan konfirmasi tindakan bisnis yang berisiko.
+Sesudah hapus baris atau **Kosongkan**, snackbar **Urungkan** memulihkan
+keadaan yang disimpan hanya dalam lima detik dan ketika draft/revisi masih
+sama. Token berakhir ketika waktu habis, revisi berubah, draft diganti,
+atau checkout selesai. Token usang tidak bisa menimpa perubahan baru.
+Riwayat hanya menyimpan satu aksi yang dapat diurungkan. [Service umpan balik](../lib/features/settings/application/operational_feedback.dart),
+[tes](../test/m571_operational_feedback_test.dart).
+
+<a id="alur-lan"></a>
+
 ## 16. Host dan klien Gudang LAN: LAN-01–05
 
 ```mermaid
@@ -931,7 +1358,7 @@ flowchart TD
   J --> G
 ```
 
-**LAN-01.** Pemilik → Pengaturan toko → Host LAN. Gunakan IPv4 privat untuk
+**LAN-01.** Pemilik → Pengaturan toko → Perangkat, Data & Keamanan → **Host LAN**. Gunakan IPv4 privat untuk
 host melalui router, atau bentuk grup dengan **Aktifkan host Wi-Fi Direct**.
 Untuk Wi-Fi Direct, klien memilih host, menyelesaikan persetujuan Android,
 lalu memasangkan workspace dengan undangan SkyBee bila diperlukan.
@@ -948,15 +1375,16 @@ expired, foreign host/cert, perangkat lain atau warehouse epoch dicabut
 ditolak. Host → Cabut perangkat Gudang → umpan balik hasil; pairing lama tidak
 dapat membaca/menulis lagi. Buat undangan baru untuk pairing ulang.
 
-**LAN-03.** Kasir perangkat klien → ikon jaringan → Gudang LAN → Pindai undangan
-host, atau workspace tersimpan saat startup. Pairing berhasil menampilkan
+**LAN-03.** Kasir perangkat klien → **Koneksi LAN dengan Gudang → Gudang LAN →
+Pindai undangan host**, atau workspace tersimpan saat startup. Pairing berhasil menampilkan
 alamat/status/katalog stok bebas/harga resmi. Pada host yang mendukung
 pencarian M5.8, ketik untuk melihat saran relevansi. Tekan **Cari barang**
 atau **Enter** untuk memuat daftar katalog berurutan nama. Saat saran
 sementara tertunda atau host lama dipakai, gunakan aksi **Cari barang**.
 Filter memakai KAS-02 yang sama sebelum pagination di host. Endpoint master
 memberi ID dan nama yang terotorisasi. Host lama yang belum mendukung filter diberi
-petunjuk update dan tidak diam-diam mengabaikan filter aktif. Muat ulang
+petunjuk update dan tidak diam-diam mengabaikan filter aktif. Kueri teks, Global dan Scoped/facet yang didukung bergantung
+versi host. Muat ulang
 mempertahankan filter pada pairing yang sama; pairing/toko baru mengosongkan
 filter lama. Klien tidak menampilkan uang/laporan/data pemilik host.
 
@@ -981,7 +1409,57 @@ Edit alamat hanya alamat privat yang sah sambil tetap memeriksa certificate pin.
 retry biasa ketika operasi masih belum diketahui. Koneksi/resume tampilan tidak
 membuat toko atau pairing baru.
 
+<a id="alur-web"></a>
+
+### Ruang kerja Web dan demo: WEB-01
+
+Buka origin standar pada profil browser yang sama. Banner **SkyBee Kasir
+Web · Ruang uji mandiri** menandai edisi. SQLite WASM menyimpan data aktif
+di IndexedDB per origin dan profil. Web Locks memegang satu tab aktif untuk
+workspace selama umur halaman; tutup tab yang memegang lock lalu coba lagi.
+Loopback/HTTPS serta browser yang mendukung Web Locks dan Web Crypto diperlukan.
+Startup gagal bila database yang sebelumnya dipilih hilang; pilih tindakan
+pemulihan dengan arsip yang diketahui. Mode privat, pengosongan data situs
+atau perpindahan origin dapat membuat data ruang lama tidak tersedia.
+
+**Demo:** buka origin dengan `?demo=github` → **Unduh data demo dari GitHub**
+→ buka fixture sintetis setelah pemeriksaan integritas. Impor fixture hanya
+berlaku untuk namespace demo terpisah. Hapus parameter URL untuk kembali ke
+ruang standar. Permintaan internet demo terjadi saat pengguna memilih unduhan;
+aset inti build standar terlayani lokal.
+
+**Cadangan Web:** **Pengaturan toko → Perangkat, Data & Keamanan →
+Cadangan ruang uji web** → **Frasa sandi cadangan (minimal 12 karakter)** →
+buat cadangan atau **Pulihkan cadangan web**. Pemulihan memilih berkas
+hingga 32 MiB, meminta konfirmasi penggantian dan PIN Pemilik baru-baru
+ini pada toko aktif, lalu memvalidasi di slot terpisah. Jalur sebelum
+penyiapan tidak memakai PIN toko aktif. Arsip memakai PBKDF2-HMAC-SHA256
+dan AES-256-GCM. IndexedDB aktif tidak terenkripsi dan PIN membatasi akses
+UI, sehingga ruang uji ditujukan untuk data sintetis. Saat pemulihan berhasil,
+pilihan database aktif berubah dan PIN di arsip berlaku setelah reload.
+Pembatalan atau arsip/frasa salah tidak mengaktifkan dataset.
+Preferensi perangkat tetap lokal. Struk tampil di layar dan laporan bisa
+diunduh sebagai CSV. Pencetakan Android, kamera native, biometrik Android,
+Google Drive, host LAN dan Wi-Fi Direct tidak tersedia di Web.
+
+Sumber [startup Web](../lib/web/start_web.dart),
+[editor cadangan Web](../lib/web/workspace_backup_screen.dart) dan
+[kontrak serta batas Web](M56_WEB.md).
+
 ## 17. Kontrak cabang lintas layar dan dampak desain
+
+| Pemicu atau dependensi | Efek presentasi | Pemeriksaan atau komit resmi |
+| --- | --- | --- |
+| Profil → fitur/field produk | Tab/shortcut, Ringkas/Lengkap, field opsional atau wajib | Izin inventaris, stock mode, aturan SKU, biaya dan revisi pada simpan |
+| Member wajib atau kasbon → member | Pemilih tetap tampak dan wajib sesuai draft/policy | Member aktif atau calon sah diperiksa ulang bersama penjualan |
+| Audit → pencatatan kas | Sakelar pintasan dikunci ketika audit efektif, masih terbuka atau terjadwal | Sesi/tanggal/mode, pecahan dan jurnal berdasarkan sesi efektif |
+| Stok, expiry, arsip, reservasi → jual | Label ketersediaan dan peringkat hasil | Validasi stok bebas dan batch di service; checkout atomik/idempotent |
+| Retur pelanggan → saldo dan fisik | Pilihan stok bebas/karantina serta refund tertunda | Retur, pengurangan kasbon dan pembayaran refund tercatat menurut kejadian tersendiri |
+| Retur supplier → reservasi/kredit | Alokasi fisik, status pengiriman dan klaim | Reservasi menahan stok bebas; penerimaan/otorisasi kredit dan pembayaran menjalankan ledger sendiri |
+| Mode backup → portabilitas | Opsi Aman, Sederhana, kode atau kunci pemasangan | Autentikasi arsip, validasi penuh, keputusan swap dan generasi DB |
+| Pola kerja → Kelola | Pemilik, akses Gudang lokal atau Kasir terkunci | Sesi/recovery dan capability membatasi tindakan; tidak menggunakan identitas klien LAN |
+| Pairing LAN → Gudang remote | Katalog host, penanda offline, draft lokal | TLS, izin, generasi, stok/revisi dan UUID dijaga host |
+| Preferensi perangkat → presentasi dan umpan balik | Bahasa, tema/font, suara/getaran sesuai pilihan dan perangkat | Data lokal, tidak menentukan eligibility, pembayaran atau komit |
 
 Semua daftar besar memiliki keadaan loading, empty, error dan pagination yang
 harus dibedakan. Empty filter menyediakan cara kembali ke scope yang lebih
@@ -998,8 +1476,7 @@ chart harus tetap terlihat. Layar padat dapat bergulir vertikal/horizontal,
 angka uang panjang mempertahankan digit dan dapat digulir tanpa mengecilkan
 skala sistem. Input quantity/uang/PIN memiliki tujuan fokus berbeda. Screenshot
 tidak membuktikan urutan fokus TalkBack atau input keyboard OEM; pemeriksaan
-perangkat tetap perlu dinyatakan terpisah. Perancangan visual lanjutan belum
-dipilih; catatan ini menjelaskan perilaku aktual yang harus dipertahankan.
+perangkat tetap perlu dinyatakan terpisah. Periksa keterbacaan dan fokus tanpa mengubah skala sistem pengguna.
 
 ## 18. Inventaris source dan audit keterjangkauan
 
@@ -1013,186 +1490,240 @@ muncul pada tabel; review manual menghubungkannya ke alur, bukan sekadar
 menganggap nama file sudah membuktikan jalur runtime.
 
 <!-- UI_SOURCE_MAP_START -->
-| Source aktual | Alur/ID | Surface/kelas termasuk editor privat |
+| Source aktual | Alur/ID | Rute, surface atau komponen |
 | --- | --- | --- |
-| `lib/app/appearance_scope.dart` | BOOT-01 | `AppearanceScope` |
-| `lib/app/kasir_app.dart` | BOOT-01 | `KasirApp`, `_KasirAppContent`, `_InstallationMode`, `_ManagementApp` |
-| `lib/core/presentation/contact_output_link.dart` | SEC-04 | `ContactOutputLink` |
-| `lib/core/presentation/form_exit_guard.dart` | SEC-04 | `FormExitGuard` |
-| `lib/core/presentation/screen_privacy.dart` | SEC-04 | `ScreenPrivacy`, `SensitiveInputPrivacy` |
-| `lib/features/alerts/presentation/alerts_screen.dart` | CFG-04 | `AlertsScreen` |
-| `lib/features/archive/presentation/archive_selection_screen.dart` | INV-10 | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
-| `lib/features/backup/presentation/backup_export_name_dialog.dart` | BACK-01 | `BackupExportNameDialog` |
-| `lib/features/backup/presentation/backup_retention_screen.dart` | BACK-03 | `BackupRetentionScreen`, `_RetentionForm` |
-| `lib/features/backup/presentation/backup_settings_screen.dart` | BACK-01–03 | `BackupSettingsScreen` |
-| `lib/features/barcode/presentation/barcode_scanner_screen.dart` | KAS-06 / SEC-03 | `BarcodeScannerScreen` |
-| `lib/features/cash_drawer/presentation/cash_drawer_form_screen.dart` | CASH-01 / CASH-03 | `CashDrawerFormScreen` |
-| `lib/features/cash_drawer/presentation/cash_drawer_history_screen.dart` | CASH-03–04 | `CashPiecesSummary`, `CashDrawerHistoryScreen`, `CashDrawerDetailScreen`, `_OwnerCloseScreen` |
-| `lib/features/cash_drawer/presentation/cash_drawer_policy_screen.dart` | CASH-05 | `CashDrawerPolicyScreen` |
-| `lib/features/cash_drawer/presentation/cash_drawer_screen.dart` | CASH-01–05 | `CashDrawerScreen`, `_CashDrawerBody` |
-| `lib/features/cash_drawer/presentation/cash_payment_screen.dart` | CASH-02 / PAY-01 / SUP-03 | `CashPaymentScreen` |
-| `lib/features/cash_drawer/presentation/cash_pieces_screen.dart` | CASH-02 | `CashPiecesScreen`, `_CashPiecesBody` |
-| `lib/features/cash_drawer/presentation/cash_sale_audit_screen.dart` | CASH-04 | `CashSaleAuditScreen` |
-| `lib/features/cashier/presentation/cash_pad.dart` | PAY-01 | `CashPad` |
-| `lib/features/cashier/presentation/cash_rounding_screen.dart` | CFG-03 | `CashRoundingScreen` |
-| `lib/features/cashier/presentation/cashier_favorites_sheet.dart` | KAS-03 | `CashierFavoritesSheet` |
-| `lib/features/cashier/presentation/cashier_screen.dart` | KAS-01–06 / PAY-03 | `CashierScreen`, `_CashierBody`, `_SearchPane`, `_Basket`, `_QuantityDialog` |
-| `lib/features/cashier/presentation/checkout_screen.dart` | PAY-01–02 | `CheckoutScreen`, `_CheckoutForm` |
-| `lib/features/cashier/presentation/quick_cash_settings_screen.dart` | CFG-03 | `QuickCashSettingsScreen` |
-| `lib/features/cashier/presentation/receipt_view.dart` | PAY-03 | `ReceiptView` |
-| `lib/features/cashier/presentation/sale_refund_screen.dart` | RET-02 | `SaleRefundScreen` |
-| `lib/features/cashier/presentation/sale_returns_screen.dart` | RET-01 | `SaleReturnsScreen` |
-| `lib/features/cashier_lock/presentation/cashier_lock_button.dart` | SEC-05 | `CashierLockButton` |
-| `lib/features/cashier_lock/presentation/cashier_lock_navigator.dart` | SEC-05 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/cashier_lock/presentation/cashier_lock_screen.dart` | SEC-05 | `CashierLockScreen` |
-| `lib/features/cashier_lock/presentation/cashier_lock_settings_screen.dart` | SEC-05 | `CashierLockSettingsScreen` |
-| `lib/features/catalog/presentation/product_selection_dialog.dart` | KAS-02 / LAN-03 | `ProductSelectionDialog`, `_MasterPicker` |
-| `lib/features/corrections/presentation/correction_dialog.dart` | HIST-02 / REP-01 | `_CorrectionBody` |
-| `lib/features/foundation/presentation/cashier_shell.dart` | BOOT-01 (historis) | `CashierShell` |
-| `lib/features/inventory/presentation/confirm_free_cost.dart` | REC-02 / INV-03 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/inventory/presentation/expiry_date_field.dart` | REC-02 | `ExpiryDateField` |
-| `lib/features/inventory/presentation/inventory_history_screen.dart` | INV-07 | `InventoryHistoryScreen` |
-| `lib/features/inventory/presentation/inventory_screen.dart` | INV-01–10 / REC-01–05 | `InventoryScreen`, `InventoryBrowseScreen`, `_Products` |
-| `lib/features/inventory/presentation/master_list.dart` | INV-02 / SUP-01 | `MasterList`, `_MasterBody` |
-| `lib/features/inventory/presentation/product_attributes_view.dart` | INV-03–04 | `ProductAttributesView` |
-| `lib/features/inventory/presentation/product_detail_screen.dart` | INV-04–06 | `ProductDetailScreen`, `_DetailBody` |
-| `lib/features/inventory/presentation/product_form.dart` | INV-03 | `ProductForm` |
-| `lib/features/inventory/presentation/promotions_screen.dart` | INV-08 | `PromotionsScreen`, `_PromotionForm` |
-| `lib/features/inventory/presentation/purchase_history_screen.dart` | INV-07 | `PurchaseHistoryScreen`, `_PurchaseTile` |
-| `lib/features/inventory/presentation/receipt_drafts_screen.dart` | REC-01 / REC-03 | `ReceiptDraftsScreen`, `ReceiptDraftScreen` |
-| `lib/features/inventory/presentation/receipt_line_editor.dart` | REC-02 | `ReceiptLineEditor` |
-| `lib/features/inventory/presentation/receipt_photo_capture_screen.dart` | REC-04 | `_ReceiptPhotoCaptureScreen` |
-| `lib/features/inventory/presentation/receipt_photo_screen.dart` | REC-04 | `ReceiptPhotoScreen`, `_ReceiptPhotoViewer`, `_PhotoPreview` |
-| `lib/features/inventory/presentation/receipt_product_picker.dart` | REC-01 | `ReceiptProductPicker` |
-| `lib/features/inventory/presentation/relation_field.dart` | INV-02–03 / REC-02 | `RelationField` |
-| `lib/features/inventory/presentation/shelves_screen.dart` | INV-02 | `ShelvesScreen` |
-| `lib/features/inventory/presentation/stock_input_fields.dart` | INV-01–10 / REC-01–05 | `StockInputFields` |
-| `lib/features/inventory/presentation/stock_tracking_screen.dart` | INV-06 | `StockTrackingScreen` |
-| `lib/features/inventory/presentation/stocktake_editors.dart` | INV-09 | `StocktakeCountEditor`, `StocktakeValueEditor` |
-| `lib/features/inventory/presentation/stocktake_screen.dart` | INV-09 | `StocktakesScreen`, `StocktakeScreen`, `StocktakeLineScreen` |
-| `lib/features/inventory/presentation/valuation_reconciliation_screen.dart` | INV-06 | `ValuationReconciliationScreen` |
-| `lib/features/labels/presentation/product_label_screen.dart` | PRINT-03 | `ProductLabelScreen` |
-| `lib/features/lan/presentation/lan_host_screen.dart` | LAN-01–02 | `LanHostScreen`, `_HostPanel`, `_InvitationScreen` |
-| `lib/features/lan/presentation/lan_warehouse_screen.dart` | LAN-03–05 | `LanWarehouseButton`, `LanWarehouseScreen`, `_AddressEditor`, `_LineEditor`, `_PairScanner` |
-| `lib/features/management/presentation/fresh_authentication.dart` | SEC-04 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/management/presentation/managed_text_field.dart` | SEC-01–05 | `ManagedTextField` |
-| `lib/features/management/presentation/management_gate.dart` | SEC-04 | `ManagementGate` |
-| `lib/features/management/presentation/management_navigation.dart` | SEC-04 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/management/presentation/management_role_picker.dart` | SEC-01 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/management/presentation/management_screen.dart` | SEC-01–05 | `ManagementScreen` |
-| `lib/features/management/presentation/pin_boxes.dart` | SEC-02 / DISP-02 | `PinBoxes` |
-| `lib/features/management/presentation/pin_screen.dart` | SEC-02–03 | `PinScreen` |
-| `lib/features/management/presentation/protected_dialog.dart` | SEC-04 | `ProtectedDialog` |
-| `lib/features/management/presentation/security_settings_screen.dart` | SEC-04 | `SecuritySettingsScreen`, `_SecuritySettingsBody` |
-| `lib/features/management/presentation/task_pattern_screen.dart` | SEC-01 / SEC-05 | `TaskPatternScreen` |
-| `lib/features/members/presentation/member_form.dart` | MEM-01–02 | `MemberForm` |
-| `lib/features/members/presentation/member_history_screen.dart` | MEM-01–02 | `MemberHistoryScreen`, `_HistoryBody` |
-| `lib/features/members/presentation/members_screen.dart` | MEM-01–02 | `MembersScreen`, `_MembersList` |
-| `lib/features/onboarding/presentation/onboarding_screen.dart` | SETUP-01–07 | `OnboardingScreen` |
-| `lib/features/printer/presentation/printer_settings_screen.dart` | PRINT-01–03 / PAY-04 | `PrinterSettingsScreen` |
-| `lib/features/printer/presentation/receipt_exception_screen.dart` | PAY-04 | `ReceiptExceptionScreen` |
-| `lib/features/printer/presentation/receipt_policy_screen.dart` | PRINT-02 | `ReceiptPolicyScreen` |
-| `lib/features/printer/presentation/receipt_preview.dart` | PRINT-02 | `ReceiptPreview` |
-| `lib/features/printer/presentation/receipt_print_actions.dart` | PRINT-02 | `ReceiptPrintActions` |
-| `lib/features/receivables/presentation/receivables_screen.dart` | DEBT-01 | `ReceivablesScreen`, `_DebtList`, `_DebtDetail` |
-| `lib/features/reports/presentation/financial_filters.dart` | HIST-01 / REP-01 | `_CustomerPicker` |
-| `lib/features/reports/presentation/operational_reports_screen.dart` | REP-02 | `OperationalReportsScreen` |
-| `lib/features/reports/presentation/report_export_screen.dart` | REP-03 | `ReportExportScreen` |
-| `lib/features/reports/presentation/report_master_picker.dart` | REP-02 | `ReportMasterPicker` |
-| `lib/features/reports/presentation/report_profit_section.dart` | REP-01 | `ReportProfitSection`, `_ProfitTable` |
-| `lib/features/reports/presentation/reports_screen.dart` | REP-01–03 | `ReportsScreen`, `_ReportsBody` |
-| `lib/features/sale_history/presentation/sale_detail_screen.dart` | HIST-01–02 | `SaleDetailScreen`, `_DetailBody` |
-| `lib/features/sale_history/presentation/sale_history_screen.dart` | HIST-01–02 | `SaleHistoryScreen`, `_HistoryBody` |
-| `lib/features/settings/presentation/appearance_screen.dart` | DISP-01 | `AppearanceButton`, `AppearanceScreen` |
-| `lib/features/settings/presentation/currency_selector.dart` | CFG-01–05 | `CurrencySelector` |
-| `lib/features/settings/presentation/documentation_samples_screen.dart` | DISP-02 | `DocumentationSamplesScreen` |
-| `lib/features/settings/presentation/feature_settings_screen.dart` | CFG-02 | `FeatureSettingsScreen` |
-| `lib/features/settings/presentation/language_button.dart` | CFG-01 / DISP-01 | `LanguageButton`, `_LanguageMenu` |
-| `lib/features/settings/presentation/low_price_settings_screen.dart` | CFG-02 | `LowPriceSettingsScreen` |
-| `lib/features/settings/presentation/qris_settings_screen.dart` | CFG-03 | `QrisSettingsScreen` |
-| `lib/features/settings/presentation/settings_screen.dart` | CFG-01–05 | `SettingsScreen`, `_SettingsForm` |
-| `lib/features/store_reset/presentation/store_reset_screen.dart` | CFG-06 | `StoreResetScreen` |
-| `lib/features/suppliers/presentation/supplier_billing_screen.dart` | REC-05 / SUP-02 | `SupplierBillingScreen` |
-| `lib/features/suppliers/presentation/supplier_credit_approval_screen.dart` | SUP-06 | `SupplierCreditApprovalScreen` |
-| `lib/features/suppliers/presentation/supplier_credit_money_screen.dart` | SUP-07 | `SupplierCreditMoneyScreen` |
-| `lib/features/suppliers/presentation/supplier_credits_screen.dart` | SUP-06–07 | `SupplierCreditsScreen`, `SupplierCreditInvoicePicker`, `SupplierCreditScreen` |
-| `lib/features/suppliers/presentation/supplier_finance_forms.dart` | SUP-02–07 | Helper dialog/navigasi; lihat lokasi pemanggilan pada inventaris |
-| `lib/features/suppliers/presentation/supplier_invoice_screen.dart` | SUP-02–03 | `SupplierInvoiceScreen` |
-| `lib/features/suppliers/presentation/supplier_invoices_screen.dart` | SUP-02 | `SupplierInvoicesScreen` |
-| `lib/features/suppliers/presentation/supplier_payment_screen.dart` | SUP-03 | `SupplierPaymentScreen` |
-| `lib/features/suppliers/presentation/supplier_preparation_forms.dart` | SUP-05 | `_PreparationSourcePicker`, `_PreparationDispatchScreen`, `_PreparationTextScreen` |
-| `lib/features/suppliers/presentation/supplier_preparation_screen.dart` | SUP-05 | `SupplierPreparationScreen` |
-| `lib/features/suppliers/presentation/supplier_return_screen.dart` | SUP-04 | `SupplierReturnScreen` |
-| `lib/features/suppliers/presentation/supplier_returns_screen.dart` | SUP-04–05 | `SupplierReturnsScreen` |
-| `lib/features/suppliers/presentation/supplier_schedules_screen.dart` | SUP-08 | `SupplierSchedulesScreen`, `SupplierVisitScreen`, `SupplierDueRemindersScreen` |
-| `lib/features/suppliers/presentation/supplier_terms_screen.dart` | SUP-01 | `SupplierTermsScreen` |
+| [`lib/app/appearance_scope.dart`](../lib/app/appearance_scope.dart) | [BOOT-01](#alur-startup) | Komponen/helper induk: `AppearanceScope` |
+| [`lib/app/kasir_app.dart`](../lib/app/kasir_app.dart) | [BOOT-01](#alur-startup) | `KasirApp`, `_KasirAppContent`, `_InstallationMode`, `_ManagementApp` |
+| [`lib/core/presentation/bottom_action_bar.dart`](../lib/core/presentation/bottom_action_bar.dart) | [PAY-01](#alur-bayar) / [INV-03](#alur-gudang) | Komponen/helper induk: `BottomActionBar`, `BottomActionMessage` |
+| [`lib/core/presentation/contact_output_link.dart`](../lib/core/presentation/contact_output_link.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ContactOutputLink` |
+| [`lib/core/presentation/form_exit_guard.dart`](../lib/core/presentation/form_exit_guard.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `FormExitGuard` |
+| [`lib/core/presentation/native_feature_notice.dart`](../lib/core/presentation/native_feature_notice.dart) | [WEB-01](#alur-web) | Komponen/helper induk: `NativeFeatureNotice` |
+| [`lib/core/presentation/screen_privacy.dart`](../lib/core/presentation/screen_privacy.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ScreenPrivacy`, `SensitiveInputPrivacy` |
+| [`lib/features/alerts/presentation/alerts_screen.dart`](../lib/features/alerts/presentation/alerts_screen.dart) | [CFG-04](#alur-pengaturan) | `AlertsScreen` |
+| [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
+| [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
+| [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |
+| [`lib/features/backup/presentation/backup_settings_layout.dart`](../lib/features/backup/presentation/backup_settings_layout.dart) | [BACK-01–03](#alur-backup) | Komponen/helper induk: `_BackupActionPair` |
+| [`lib/features/backup/presentation/backup_settings_screen.dart`](../lib/features/backup/presentation/backup_settings_screen.dart) | [BACK-01–03](#alur-backup) | `BackupSettingsScreen` |
+| [`lib/features/barcode/presentation/barcode_scanner_screen.dart`](../lib/features/barcode/presentation/barcode_scanner_screen.dart) | [KAS-06](#alur-kasir) / [SEC-03](#alur-keamanan) | `BarcodeScannerScreen` |
+| [`lib/features/cash_drawer/presentation/cash_drawer_form_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_form_screen.dart) | [CASH-01](#alur-kas) / [CASH-03](#alur-kas) | `CashDrawerFormScreen` |
+| [`lib/features/cash_drawer/presentation/cash_drawer_history_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_history_screen.dart) | [CASH-03–04](#alur-kas) | `CashPiecesSummary`, `_SessionTable`, `CashDrawerHistoryScreen`, `CashDrawerDetailScreen`, `_OwnerCloseScreen` |
+| [`lib/features/cash_drawer/presentation/cash_drawer_policy_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_policy_screen.dart) | [CASH-05](#alur-kas) | `CashDrawerPolicyScreen` |
+| [`lib/features/cash_drawer/presentation/cash_drawer_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_screen.dart) | [CASH-01–05](#alur-kas) | `CashDrawerScreen`, `_CashDrawerBody` |
+| [`lib/features/cash_drawer/presentation/cash_payment_screen.dart`](../lib/features/cash_drawer/presentation/cash_payment_screen.dart) | [CASH-02](#alur-kas) / [PAY-01](#alur-bayar) / [SUP-03](#alur-supplier) | `CashPaymentScreen` |
+| [`lib/features/cash_drawer/presentation/cash_pieces_screen.dart`](../lib/features/cash_drawer/presentation/cash_pieces_screen.dart) | [CASH-02](#alur-kas) | `CashPiecesScreen`, `_CashPiecesBody` |
+| [`lib/features/cash_drawer/presentation/cash_sale_audit_screen.dart`](../lib/features/cash_drawer/presentation/cash_sale_audit_screen.dart) | [CASH-04](#alur-kas) | `CashSaleAuditScreen` |
+| [`lib/features/cashier/presentation/cash_pad.dart`](../lib/features/cashier/presentation/cash_pad.dart) | [PAY-01](#alur-bayar) | `CashPad` |
+| [`lib/features/cashier/presentation/cash_rounding_screen.dart`](../lib/features/cashier/presentation/cash_rounding_screen.dart) | [CFG-03](#alur-pengaturan) | `CashRoundingScreen` |
+| [`lib/features/cashier/presentation/cashier_favorites_sheet.dart`](../lib/features/cashier/presentation/cashier_favorites_sheet.dart) | [KAS-03](#alur-kasir) | `CashierFavoritesBar` |
+| [`lib/features/cashier/presentation/cashier_screen.dart`](../lib/features/cashier/presentation/cashier_screen.dart) | [KAS-01–06](#alur-kasir) / [SRCH-01–02](#alur-pencarian) / [PAY-03](#alur-bayar) / [DISP-03](#alur-pengaturan) | `CashierScreen`, `_CashierBody`, `_SearchPane`, `_RackInfo`, `_Basket`, `_QuantityDialog` |
+| [`lib/features/cashier/presentation/checkout_member_form.dart`](../lib/features/cashier/presentation/checkout_member_form.dart) | [PAY-05](#alur-bayar) | `CheckoutMemberForm` |
+| [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–02](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm` |
+| [`lib/features/cashier/presentation/deep_cashier_search_screen.dart`](../lib/features/cashier/presentation/deep_cashier_search_screen.dart) | [SRCH-02–03](#alur-pencarian) | `DeepCashierSearchScreen` |
+| [`lib/features/cashier/presentation/quick_cash_settings_screen.dart`](../lib/features/cashier/presentation/quick_cash_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QuickCashSettingsScreen` |
+| [`lib/features/cashier/presentation/receipt_view.dart`](../lib/features/cashier/presentation/receipt_view.dart) | [PAY-03](#alur-bayar) | `ReceiptView` |
+| [`lib/features/cashier/presentation/sale_refund_screen.dart`](../lib/features/cashier/presentation/sale_refund_screen.dart) | [RET-02](#alur-bayar) | `SaleRefundScreen` |
+| [`lib/features/cashier/presentation/sale_returns_screen.dart`](../lib/features/cashier/presentation/sale_returns_screen.dart) | [RET-01](#alur-bayar) | `SaleReturnsScreen` |
+| [`lib/features/cashier_lock/presentation/cashier_lock_button.dart`](../lib/features/cashier_lock/presentation/cashier_lock_button.dart) | [SEC-05](#alur-keamanan) | Komponen/helper induk: `CashierLockButton` |
+| [`lib/features/cashier_lock/presentation/cashier_lock_navigator.dart`](../lib/features/cashier_lock/presentation/cashier_lock_navigator.dart) | [SEC-05](#alur-keamanan) | Komponen/helper induk |
+| [`lib/features/cashier_lock/presentation/cashier_lock_screen.dart`](../lib/features/cashier_lock/presentation/cashier_lock_screen.dart) | [SEC-05](#alur-keamanan) | `CashierLockScreen` |
+| [`lib/features/cashier_lock/presentation/cashier_lock_settings_screen.dart`](../lib/features/cashier_lock/presentation/cashier_lock_settings_screen.dart) | [SEC-05](#alur-keamanan) | `CashierLockSettingsScreen` |
+| [`lib/features/catalog/presentation/catalog_facet_picker.dart`](../lib/features/catalog/presentation/catalog_facet_picker.dart) | [SRCH-02–03](#alur-pencarian) | `CatalogFacetPicker` |
+| [`lib/features/catalog/presentation/live_product_overlay.dart`](../lib/features/catalog/presentation/live_product_overlay.dart) | [SRCH-01](#alur-pencarian) | Komponen/helper induk: `LiveProductOverlay`, `ProductSearchSkeleton` |
+| [`lib/features/catalog/presentation/product_selection_dialog.dart`](../lib/features/catalog/presentation/product_selection_dialog.dart) | [KAS-02](#alur-kasir) / [LAN-03](#alur-lan) | `ProductSelectionDialog`, `_MasterPicker` |
+| [`lib/features/catalog/presentation/warehouse_catalog_picker.dart`](../lib/features/catalog/presentation/warehouse_catalog_picker.dart) | [SRCH-02–03](#alur-pencarian) / [LAN-03](#alur-lan) | Dialog/editor part dari route induk |
+| [`lib/features/corrections/presentation/correction_dialog.dart`](../lib/features/corrections/presentation/correction_dialog.dart) | [HIST-02](#alur-laporan) / [REP-01](#alur-laporan) | `_CorrectionBody` |
+| [`lib/features/foundation/presentation/cashier_shell.dart`](../lib/features/foundation/presentation/cashier_shell.dart) | [BOOT-01](#alur-startup) (historis) | Shell fondasi historis; tidak dirutekan oleh startup aktif |
+| [`lib/features/inventory/presentation/confirm_free_cost.dart`](../lib/features/inventory/presentation/confirm_free_cost.dart) | [REC-02](#alur-penerimaan) / [INV-03](#alur-gudang) | Komponen/helper induk |
+| [`lib/features/inventory/presentation/expiry_date_field.dart`](../lib/features/inventory/presentation/expiry_date_field.dart) | [REC-02](#alur-penerimaan) | Komponen/helper induk: `ExpiryDateField` |
+| [`lib/features/inventory/presentation/inventory_history_screen.dart`](../lib/features/inventory/presentation/inventory_history_screen.dart) | [INV-07](#alur-gudang) | `InventoryHistoryScreen` |
+| [`lib/features/inventory/presentation/inventory_screen.dart`](../lib/features/inventory/presentation/inventory_screen.dart) | [INV-01–10](#alur-gudang) / [INV-GRP-01–06](#alur-kelompok) / [SRCH-01–03](#alur-pencarian) | `InventoryScreen`, `InventoryBrowseScreen`, `_Products` |
+| [`lib/features/inventory/presentation/master_list.dart`](../lib/features/inventory/presentation/master_list.dart) | [INV-02](#alur-gudang) / [SUP-01](#alur-supplier) | `MasterList`, `_MasterBody` |
+| [`lib/features/inventory/presentation/product_attributes_view.dart`](../lib/features/inventory/presentation/product_attributes_view.dart) | [INV-03–04](#alur-gudang) | Komponen/helper induk: `ProductAttributesView` |
+| [`lib/features/inventory/presentation/product_detail_screen.dart`](../lib/features/inventory/presentation/product_detail_screen.dart) | [INV-04–06](#alur-gudang) | `ProductDetailScreen`, `_DetailBody` |
+| [`lib/features/inventory/presentation/product_form.dart`](../lib/features/inventory/presentation/product_form.dart) | [INV-03](#alur-gudang) | `ProductForm` |
+| [`lib/features/inventory/presentation/product_groups_screen.dart`](../lib/features/inventory/presentation/product_groups_screen.dart) | [INV-GRP-01–06](#alur-kelompok) | `ProductGroupsScreen`, `ProductGroupList`, `_GroupPriceEditor`, `_GroupEditor`, `_CandidateAxes`, `_GroupChoiceDialog` |
+| [`lib/features/inventory/presentation/promotions_screen.dart`](../lib/features/inventory/presentation/promotions_screen.dart) | [INV-08](#alur-gudang) | `PromotionsScreen`, `_PromotionForm` |
+| [`lib/features/inventory/presentation/purchase_history_screen.dart`](../lib/features/inventory/presentation/purchase_history_screen.dart) | [INV-07](#alur-gudang) | `PurchaseHistoryScreen`, `_PurchaseTile` |
+| [`lib/features/inventory/presentation/receipt_drafts_screen.dart`](../lib/features/inventory/presentation/receipt_drafts_screen.dart) | [REC-01](#alur-penerimaan) / [REC-03](#alur-penerimaan) | `ReceiptDraftsScreen`, `ReceiptDraftScreen` |
+| [`lib/features/inventory/presentation/receipt_line_editor.dart`](../lib/features/inventory/presentation/receipt_line_editor.dart) | [REC-02](#alur-penerimaan) | `ReceiptLineEditor` |
+| [`lib/features/inventory/presentation/receipt_photo_capture_screen.dart`](../lib/features/inventory/presentation/receipt_photo_capture_screen.dart) | [REC-04](#alur-penerimaan) | `_ReceiptPhotoCaptureScreen` |
+| [`lib/features/inventory/presentation/receipt_photo_screen.dart`](../lib/features/inventory/presentation/receipt_photo_screen.dart) | [REC-04](#alur-penerimaan) | `ReceiptPhotoScreen`, `_ReceiptPhotoViewer`, `_PhotoPreview` |
+| [`lib/features/inventory/presentation/receipt_product_picker.dart`](../lib/features/inventory/presentation/receipt_product_picker.dart) | [REC-01](#alur-penerimaan) | `ReceiptProductPicker` |
+| [`lib/features/inventory/presentation/relation_field.dart`](../lib/features/inventory/presentation/relation_field.dart) | [INV-02–03](#alur-gudang) / [REC-02](#alur-penerimaan) | Komponen/helper induk: `RelationField` |
+| [`lib/features/inventory/presentation/shelves_screen.dart`](../lib/features/inventory/presentation/shelves_screen.dart) | [INV-02](#alur-gudang) | `ShelvesScreen` |
+| [`lib/features/inventory/presentation/stock_input_fields.dart`](../lib/features/inventory/presentation/stock_input_fields.dart) | [INV-01–10](#alur-gudang) / [REC-01–05](#alur-penerimaan) | Komponen/helper induk: `StockInputFields` |
+| [`lib/features/inventory/presentation/stock_tracking_screen.dart`](../lib/features/inventory/presentation/stock_tracking_screen.dart) | [INV-06](#alur-gudang) | `StockTrackingScreen` |
+| [`lib/features/inventory/presentation/stocktake_editors.dart`](../lib/features/inventory/presentation/stocktake_editors.dart) | [INV-09](#alur-gudang) | `StocktakeCountEditor`, `StocktakeValueEditor` |
+| [`lib/features/inventory/presentation/stocktake_screen.dart`](../lib/features/inventory/presentation/stocktake_screen.dart) | [INV-09](#alur-gudang) | `StocktakesScreen`, `StocktakeScreen`, `StocktakeLineScreen` |
+| [`lib/features/inventory/presentation/valuation_reconciliation_screen.dart`](../lib/features/inventory/presentation/valuation_reconciliation_screen.dart) | [INV-06](#alur-gudang) | `ValuationReconciliationScreen` |
+| [`lib/features/labels/presentation/product_label_screen.dart`](../lib/features/labels/presentation/product_label_screen.dart) | [PRINT-03](#alur-printer) | `ProductLabelScreen` |
+| [`lib/features/lan/presentation/lan_host_screen.dart`](../lib/features/lan/presentation/lan_host_screen.dart) | [LAN-01–02](#alur-lan) | `LanHostScreen`, `_HostPanel`, `_InvitationScreen` |
+| [`lib/features/lan/presentation/lan_warehouse_screen.dart`](../lib/features/lan/presentation/lan_warehouse_screen.dart) | [LAN-03–05](#alur-lan) | `LanWarehouseButton`, `LanWarehouseScreen`, `_AddressEditor`, `_LineEditor`, `_PairScanner` |
+| [`lib/features/lan/presentation/wifi_direct_screen.dart`](../lib/features/lan/presentation/wifi_direct_screen.dart) | [LAN-01–03](#alur-lan) | `_WifiDirectScreen` |
+| [`lib/features/management/presentation/fresh_authentication.dart`](../lib/features/management/presentation/fresh_authentication.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk |
+| [`lib/features/management/presentation/local_owner_pin_screen.dart`](../lib/features/management/presentation/local_owner_pin_screen.dart) | [SEC-02](#alur-keamanan) / [SETUP-03](#alur-startup) | `LocalOwnerPinScreen` |
+| [`lib/features/management/presentation/managed_text_field.dart`](../lib/features/management/presentation/managed_text_field.dart) | [SEC-01–05](#alur-keamanan) | Komponen/helper induk: `ManagedTextField` |
+| [`lib/features/management/presentation/management_gate.dart`](../lib/features/management/presentation/management_gate.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ManagementGate` |
+| [`lib/features/management/presentation/management_navigation.dart`](../lib/features/management/presentation/management_navigation.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk |
+| [`lib/features/management/presentation/management_role_picker.dart`](../lib/features/management/presentation/management_role_picker.dart) | [SEC-01](#alur-keamanan) | Komponen/helper induk |
+| [`lib/features/management/presentation/management_screen.dart`](../lib/features/management/presentation/management_screen.dart) | [SEC-01](#alur-keamanan) / [SETUP-07](#alur-startup) | `ManagementScreen` |
+| [`lib/features/management/presentation/operating_model_tour.dart`](../lib/features/management/presentation/operating_model_tour.dart) | [SETUP-07](#alur-startup) / [SEC-01](#alur-keamanan) | Komponen/helper induk: `OperatingModelCoachMark` |
+| [`lib/features/management/presentation/pin_boxes.dart`](../lib/features/management/presentation/pin_boxes.dart) | [SEC-02](#alur-keamanan) / [DISP-02](#alur-pengaturan) | Komponen/helper induk: `PinBoxes` |
+| [`lib/features/management/presentation/pin_screen.dart`](../lib/features/management/presentation/pin_screen.dart) | [SEC-02–03](#alur-keamanan) | `PinScreen` |
+| [`lib/features/management/presentation/protected_dialog.dart`](../lib/features/management/presentation/protected_dialog.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ProtectedDialog` |
+| [`lib/features/management/presentation/security_settings_screen.dart`](../lib/features/management/presentation/security_settings_screen.dart) | [SEC-04](#alur-keamanan) | `SecuritySettingsScreen`, `_SecuritySettingsBody` |
+| [`lib/features/management/presentation/setup_checklist_card.dart`](../lib/features/management/presentation/setup_checklist_card.dart) | [SETUP-07](#alur-startup) | Komponen/helper induk: `SetupChecklistCard` |
+| [`lib/features/management/presentation/task_pattern_screen.dart`](../lib/features/management/presentation/task_pattern_screen.dart) | [SEC-01](#alur-keamanan) / [SEC-05](#alur-keamanan) | `TaskPatternScreen` |
+| [`lib/features/members/presentation/member_form.dart`](../lib/features/members/presentation/member_form.dart) | [MEM-01–02](#alur-member) | `MemberForm` |
+| [`lib/features/members/presentation/member_history_screen.dart`](../lib/features/members/presentation/member_history_screen.dart) | [MEM-01–02](#alur-member) | `MemberHistoryScreen`, `_HistoryBody` |
+| [`lib/features/members/presentation/members_screen.dart`](../lib/features/members/presentation/members_screen.dart) | [MEM-01–02](#alur-member) | `MembersScreen`, `_MembersList` |
+| [`lib/features/onboarding/presentation/onboarding_restore_screen.dart`](../lib/features/onboarding/presentation/onboarding_restore_screen.dart) | [SETUP-02](#alur-startup) / [BACK-02](#alur-backup) | `OnboardingRestoreScreen` |
+| [`lib/features/onboarding/presentation/onboarding_screen.dart`](../lib/features/onboarding/presentation/onboarding_screen.dart) | [SETUP-01–07](#alur-startup) / [SETUP-03R](#alur-startup) | `OnboardingScreen` |
+| [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
+| [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
+| [`lib/features/printer/presentation/receipt_policy_screen.dart`](../lib/features/printer/presentation/receipt_policy_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptPolicyScreen` |
+| [`lib/features/printer/presentation/receipt_preview.dart`](../lib/features/printer/presentation/receipt_preview.dart) | [PRINT-02](#alur-printer) | Komponen/helper induk: `ReceiptPreview` |
+| [`lib/features/printer/presentation/receipt_print_actions.dart`](../lib/features/printer/presentation/receipt_print_actions.dart) | [PRINT-02](#alur-printer) | Komponen/helper induk: `ReceiptPrintActions` |
+| [`lib/features/receivables/presentation/receivables_screen.dart`](../lib/features/receivables/presentation/receivables_screen.dart) | [DEBT-01–02](#alur-member) | `ReceivablesScreen`, `_DebtList`, `_DebtAmount`, `_DebtDetail` |
+| [`lib/features/reports/presentation/financial_filters.dart`](../lib/features/reports/presentation/financial_filters.dart) | [HIST-01](#alur-laporan) / [REP-01](#alur-laporan) | `_CustomerPicker` |
+| [`lib/features/reports/presentation/grouped_profit_screen.dart`](../lib/features/reports/presentation/grouped_profit_screen.dart) | [REP-01](#alur-laporan) | `GroupedProfitScreen` |
+| [`lib/features/reports/presentation/operational_reports_screen.dart`](../lib/features/reports/presentation/operational_reports_screen.dart) | [REP-02](#alur-laporan) | `OperationalReportsScreen` |
+| [`lib/features/reports/presentation/report_date_range_picker.dart`](../lib/features/reports/presentation/report_date_range_picker.dart) | [REP-01](#alur-laporan) / [HIST-01](#alur-laporan) | `ReportDateRangePicker` |
+| [`lib/features/reports/presentation/report_export_screen.dart`](../lib/features/reports/presentation/report_export_screen.dart) | [REP-03](#alur-laporan) | `ReportExportScreen` |
+| [`lib/features/reports/presentation/report_master_picker.dart`](../lib/features/reports/presentation/report_master_picker.dart) | [REP-02](#alur-laporan) | `ReportMasterPicker` |
+| [`lib/features/reports/presentation/report_profit_section.dart`](../lib/features/reports/presentation/report_profit_section.dart) | [REP-01](#alur-laporan) | `ReportProfitSection`, `_ProfitTable` |
+| [`lib/features/reports/presentation/reports_screen.dart`](../lib/features/reports/presentation/reports_screen.dart) | [REP-01–03](#alur-laporan) | `ReportsScreen`, `_ReportsBody`, `_PeriodHero`, `_MetricGrid` |
+| [`lib/features/sale_history/presentation/sale_detail_screen.dart`](../lib/features/sale_history/presentation/sale_detail_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleDetailScreen`, `_DetailBody` |
+| [`lib/features/sale_history/presentation/sale_history_screen.dart`](../lib/features/sale_history/presentation/sale_history_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleHistoryScreen`, `_HistoryBody` |
+| [`lib/features/settings/presentation/appearance_screen.dart`](../lib/features/settings/presentation/appearance_screen.dart) | [DISP-01](#alur-pengaturan) | `AppearanceButton`, `AppearanceScreen` |
+| [`lib/features/settings/presentation/currency_selector.dart`](../lib/features/settings/presentation/currency_selector.dart) | [CFG-01–05](#alur-pengaturan) | Komponen/helper induk: `CurrencySelector` |
+| [`lib/features/settings/presentation/documentation_samples_screen.dart`](../lib/features/settings/presentation/documentation_samples_screen.dart) | [DISP-02](#alur-pengaturan) | `DocumentationSamplesScreen` |
+| [`lib/features/settings/presentation/feature_settings_screen.dart`](../lib/features/settings/presentation/feature_settings_screen.dart) | [CFG-02](#alur-pengaturan) | `FeatureSettingsScreen` |
+| [`lib/features/settings/presentation/language_button.dart`](../lib/features/settings/presentation/language_button.dart) | [CFG-01](#alur-pengaturan) / [DISP-01](#alur-pengaturan) | Komponen/helper induk: `LanguageButton`, `_LanguageMenu` |
+| [`lib/features/settings/presentation/low_price_settings_screen.dart`](../lib/features/settings/presentation/low_price_settings_screen.dart) | [CFG-02](#alur-pengaturan) | `LowPriceSettingsScreen` |
+| [`lib/features/settings/presentation/operational_feedback_screen.dart`](../lib/features/settings/presentation/operational_feedback_screen.dart) | [DISP-03](#alur-pengaturan) | `OperationalFeedbackScreen` |
+| [`lib/features/settings/presentation/qris_settings_screen.dart`](../lib/features/settings/presentation/qris_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QrisSettingsScreen` |
+| [`lib/features/settings/presentation/settings_screen.dart`](../lib/features/settings/presentation/settings_screen.dart) | [CFG-01–06](#alur-pengaturan) / [PROF-01–03](#alur-profil) / [DISP-03](#alur-pengaturan) | `SettingsScreen`, `_SettingsForm` |
+| [`lib/features/settings/presentation/setup_hint.dart`](../lib/features/settings/presentation/setup_hint.dart) | [SETUP-07](#alur-startup) | Komponen/helper induk: `SetupHintCard` |
+| [`lib/features/settings/presentation/store_profile_screen.dart`](../lib/features/settings/presentation/store_profile_screen.dart) | [PROF-01–03](#alur-profil) / [MEM-01](#alur-member) | `StoreProfileOptions`, `StoreProfileScreen` |
+| [`lib/features/settings/presentation/store_profile_simulation.dart`](../lib/features/settings/presentation/store_profile_simulation.dart) | [PROF-01](#alur-profil) / [SETUP-05](#alur-startup) | `StoreProfileSimulation` |
+| [`lib/features/settings/presentation/store_ui_preferences_screen.dart`](../lib/features/settings/presentation/store_ui_preferences_screen.dart) | [PROF-02](#alur-profil) / [PAY-01](#alur-bayar) / [PAY-05](#alur-bayar) | `StoreUiPreferencesScreen` |
+| [`lib/features/store_reset/presentation/store_reset_screen.dart`](../lib/features/store_reset/presentation/store_reset_screen.dart) | [CFG-06](#alur-pengaturan) | `StoreResetScreen` |
+| [`lib/features/suppliers/presentation/supplier_billing_screen.dart`](../lib/features/suppliers/presentation/supplier_billing_screen.dart) | [REC-05](#alur-penerimaan) / [SUP-02](#alur-supplier) | `SupplierBillingScreen` |
+| [`lib/features/suppliers/presentation/supplier_credit_approval_screen.dart`](../lib/features/suppliers/presentation/supplier_credit_approval_screen.dart) | [SUP-06](#alur-supplier) | `SupplierCreditApprovalScreen` |
+| [`lib/features/suppliers/presentation/supplier_credit_money_screen.dart`](../lib/features/suppliers/presentation/supplier_credit_money_screen.dart) | [SUP-07](#alur-supplier) | `SupplierCreditMoneyScreen` |
+| [`lib/features/suppliers/presentation/supplier_credits_screen.dart`](../lib/features/suppliers/presentation/supplier_credits_screen.dart) | [SUP-06–07](#alur-supplier) | `SupplierCreditsScreen`, `SupplierCreditInvoicePicker`, `SupplierCreditScreen` |
+| [`lib/features/suppliers/presentation/supplier_finance_forms.dart`](../lib/features/suppliers/presentation/supplier_finance_forms.dart) | [SUP-02–07](#alur-supplier) | Komponen/helper induk |
+| [`lib/features/suppliers/presentation/supplier_invoice_screen.dart`](../lib/features/suppliers/presentation/supplier_invoice_screen.dart) | [SUP-02–03](#alur-supplier) | `SupplierInvoiceScreen` |
+| [`lib/features/suppliers/presentation/supplier_invoices_screen.dart`](../lib/features/suppliers/presentation/supplier_invoices_screen.dart) | [SUP-02](#alur-supplier) | `SupplierInvoicesScreen` |
+| [`lib/features/suppliers/presentation/supplier_payment_screen.dart`](../lib/features/suppliers/presentation/supplier_payment_screen.dart) | [SUP-03](#alur-supplier) | `SupplierPaymentScreen` |
+| [`lib/features/suppliers/presentation/supplier_preparation_forms.dart`](../lib/features/suppliers/presentation/supplier_preparation_forms.dart) | [SUP-05](#alur-supplier) | `_PreparationSourcePicker`, `_PreparationDispatchScreen`, `_PreparationTextScreen` |
+| [`lib/features/suppliers/presentation/supplier_preparation_screen.dart`](../lib/features/suppliers/presentation/supplier_preparation_screen.dart) | [SUP-05](#alur-supplier) | `SupplierPreparationScreen` |
+| [`lib/features/suppliers/presentation/supplier_return_screen.dart`](../lib/features/suppliers/presentation/supplier_return_screen.dart) | [SUP-04](#alur-supplier) | `SupplierReturnScreen` |
+| [`lib/features/suppliers/presentation/supplier_returns_screen.dart`](../lib/features/suppliers/presentation/supplier_returns_screen.dart) | [SUP-04–05](#alur-supplier) | `SupplierReturnsScreen` |
+| [`lib/features/suppliers/presentation/supplier_schedules_screen.dart`](../lib/features/suppliers/presentation/supplier_schedules_screen.dart) | [SUP-08](#alur-supplier) | `SupplierSchedulesScreen`, `SupplierVisitScreen`, `SupplierDueRemindersScreen` |
+| [`lib/features/suppliers/presentation/supplier_terms_screen.dart`](../lib/features/suppliers/presentation/supplier_terms_screen.dart) | [SUP-01](#alur-supplier) | `SupplierTermsScreen` |
+| [`lib/web/github_demo_fixture.dart`](../lib/web/github_demo_fixture.dart) | [WEB-01](#alur-web) | Loader fixture demo atas tindakan pengguna; tanpa route sendiri |
+| [`lib/web/start_web.dart`](../lib/web/start_web.dart) | [BOOT-01](#alur-startup) / [WEB-01](#alur-web) | Entrypoint browser dan `_WebWorkspace` |
+| [`lib/web/workspace_backup.dart`](../lib/web/workspace_backup.dart) | [BACK-01–02](#alur-backup) / [WEB-01](#alur-web) | Service arsip dan pemilihan dataset; tanpa route sendiri |
+| [`lib/web/workspace_backup_screen.dart`](../lib/web/workspace_backup_screen.dart) | [BACK-01–02](#alur-backup) / [WEB-01](#alur-web) | Layar pengaturan atau sebelum penyiapan: `WorkspaceBackupScreen` |
+| [`lib/web/workspace_lock.dart`](../lib/web/workspace_lock.dart) | [BOOT-01](#alur-startup) / [WEB-01](#alur-web) | Helper lock antartab; tanpa route sendiri |
 <!-- UI_SOURCE_MAP_END -->
 
-Temuan UI yang diamati30 November padaSEC-01: judul halaman adalah
-**Pengelolaan**, sementara tombol masuk Kasir berlabel **Kelola**. Footer
-`m4LaterFeatures` masih menyatakan printer/notifikasi/backup tahap berikutnya;
-ini teks historis yang tidak menggambarkan route aktif. Printer tersedia dari
-Kasir (PRINT-01) dan backup/pengingat dari Pengaturan toko (BACK-01/CFG-04).
-Teks ini dicatat sebagai ketidakkonsistenan untuk keputusan desain, bukan
-alasan menyembunyikan alur yang sebenarnya tersedia. Tidak ada perubahan
-visual menyeluruh pada pekerjaan ini.
+Inventaris menghubungkan setiap file ke alur pemiliknya. Kelas privat, sheet,
+picker, editor inline dan overlay autentikasi dibuka melalui induknya.
+`CashierShell` adalah shell fondasi historis; startup normal memakai
+`KasirApp` dan `CashierScreen`. Entri Web ditambahkan manual karena pemindai
+terbatas pada direktori presentasi dan app. Galeri dokumentasi hanya ada pada
+varian debug yang memenuhi syarat. Aksi notifikasi Android tetap melewati gate.
+Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
-Temuan keterjangkauan: `foundation/presentation/cashier_shell.dart` adalah shell
-fondasi historis; startup kandidat normal memakai CashierScreen. Ia dicatat
-untuk audit source, tidak dijadikan menu tambahan yang dapat dibuka dari
-Kasir saat ini. Class privat editor/picker berada di file route induk atau
-`part`; tidak memiliki deep link publik tersendiri. Galeri DEMO hanya varian
-debug eksplorasi. Notification entrypoint alert/supplier memerlukan event
-Android, tetap melewati gate. Tidak ada remote Kasir pada klien Gudang.
+## 19. Checklist screenshot opsional
 
-## 19. Checklist screenshot pengguna
-
-Gunakan build `.skybee` 0.5.8+23 yang identitasnya telah diverifikasi pada
-laporan M5.8. Isi data sintetis bernama DEMO, tanpa nomor telepon pribadi/QR rekening
-nyata/foto nota nyata. Jangan reset toko yang sudah ada. Jika suatu state
+Acuan checklist adalah 0.5.8+31 skema 62. Gunakan hanya fixture terisolasi
+yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
+pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
 dipilih, catat referensinya dan hindari mengulang konfirmasi untuk foto.
 
 Pola nama: `ID__peran__mode__id-en__terang-gelap__font__state__01.png`.
 Contoh `KAS-02__kasir__lokal__id__gelap__besar__dialog__01.png`.
 Untuk scroll: `01-atas`, `02-tengah`, `03-bawah`; pertahankan ID yang sama.
-Semua entri di bawah berstatus **perlu diambil pengguna**. Tangkapan kandidat
-untuk verifikasi teknis, bila ada, bukan otomatis paket screenshot desain.
+Checklist ini opsional untuk dokumentasi visual mendatang. Bukti visual
+kandidat lama tidak otomatis membuktikan baseline aktif.
 
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
-| SETUP-01–07 | Enam halaman wizard di fixture/toko baru terotorisasi, ringkasan, error input, dan tur Pemilik. Keamanan memakai DISP-02. |
+| SETUP-01–07 | Penyiapan adaptif, pilihan empat preset, simulasi, jalur mulai tanpa PIN atau tinjau pengamanan, file/Drive/Web, panduan barang pertama dan tur Pemilik. Keadaan keamanan menggunakan contoh DISP-02. |
 | KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
-| PAY-01–02 | Tunai/kembalian, split+piutang, QRIS DEMO+konfirmasi manual, sesi kas belum siap, validasi nominal; atas/tengah/bawah |
+| PAY-01–02, PAY-05 | Tunai/Uang pas, Campuran dengan Sisa kasbon, QRIS DEMO, member wajib, pemilih dan form Buat member baru terpisah, preferensi tersembunyi, Pencatatan kas terkunci saat audit |
 | PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund nominal/sumber/pecahan, konflik/review |
 | SEC-01/04 | Pemilik vs Gudang, Kelola terkunci, kebijakan sesi/biometrik unavailable; jangan isi PIN untuk foto |
 | SEC-02/03/05 | Gunakan DISP-02 untuk PIN/recovery/QR; route nyata sensitif dideskripsikan tertulis, tidak ditangkap rahasianya |
 | INV-01–03 | Lima tab, saran relevansi, daftar setelah Enter, filter/sort/arsip, master picker, form produk dan error, supplier ganda, ukuran/kemasan/grosir |
+| INV-GRP-01–06 | Kelompok, kandidat varian/ukuran yang belum dipilih, tinjau SKU, pilihan pertahankan/kosongkan dan pratinjau atribut massal, hitungan hasil kelompok |
+| SRCH-01–03 | Quick, Global dan Scoped, skeleton, facet menyusul, filter aktif, hasil kosong dan kembali ke scope |
 | INV-04–08 | Detail stok bebas/reservasi/batch tanpa expiry, tracking/nilai unknown, histori/tren, promo daftar/form, archive blocked |
 | INV-09–10 | Draft opname, belum dihitung vs nol, selisih/review/post, arsip/purge preview/dependency; batal sebelum destructive commit |
 | REC-01–05 | Draft kosong/berisi, editor biaya invalid/gratis/pcs/kemasan, data berubah/review, konfirmasi+hasil, foto DEMO+viewer, tagihan awal/pecahan |
 | SUP-01–03 | Tempo off/read-only Gudang, invoice empty/overdue/paid, bayar dari transfer/laci, nominal salah, histori reversal |
 | SUP-04–05 | Retur batch/draft/reservasi, pilihan kelompok fisik, penyerahan parsial, sisa ditolak, klaim kredit tertunda |
 | SUP-06–08 | Persetujuan kredit, alokasi invoice, refund, schedule/visit/status/reminder denied, due date berbeda dari visit |
-| MEM-01–02 / DEBT-01 | Profil DEMO, histori/filter, saldo piutang, detail/pelunasan/error/reversal; tidak memakai kontak orang nyata |
+| MEM-01–02 / DEBT-01–02 | Member DEMO, identitas nama unik vs telepon wajib, riwayat dan saldo berjalan, Bayar kasbon, koreksi dan muat berikutnya |
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan, grafik+tabel beberapa periode, unknown HPP, seluruh bagian operasional, filter master, export options/Android picker tanpa path pribadi |
 | PRINT-01–03 | Bluetooth/USB denied/empty/profil, kalibrasi/preview/logo DEMO, struk wajib, label/queue/error; jangan klaim kertas sukses dari layar |
-| BACK-01–03 | Status backup lokal/Drive offline, nama ekspor, retensi preview/keep; kode kosong saja, jangan recovery/token/akun pribadi |
+| BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
-| DISP-01–02 | Empat tema, jadwal lintas tengah malam/error waktu sama, tiga font/preview, toggle screenshot, galeri DEMO |
+| PROF-01–03 | Empat preset, Simulasi, Tinjau perubahan, Disesuaikan, dan Kembalikan ke Default Preset |
+| DISP-01–03 | Empat tema, jadwal/font, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |
 | LAN-01–05 | Status host dan feedback cabut akses tanpa QR nyata, saran atau aksi Cari, katalog/filternya, draft, dan status pending/retry/stale/confirmed |
 
 Ambil tambahan **Kasir, checkout, filter, tabel/form Gudang, PIN DEMO, laporan,
 pengaturan** dalam Bahasa Indonesia dan Inggris pada font Besar + pembesaran
-sistem yang digunakan, minimal satu contoh gelap dan satu layar kecil. Periksa
+sistem yang digunakan, dengan contoh gelap dan layar kecil bila dokumentasi visual dilakukan. Periksa
 semua digit uang, label, error, tombol dan bagian bawah dapat dicapai; jangan
 mengurangi skala sistem hanya agar tangkapan muat. Untuk flow panjang kirim
 urutan gambar dan ID, bukan satu gambar terpotong. Semua usulan perubahan
 desain nanti harus mempertahankan batas commit, izin, offline/retry dan
 invariant yang dijelaskan di sini.
+
+## 20. Catatan audit dokumentasi
+
+Rekonsiliasi meninjau startup/otorisasi, Kasir/retur, inventaris/varian,
+penerimaan dan supplier, member/kasbon, laci kas, laporan/koreksi, cetak,
+cadangan/pemulihan, pengaturan/profil, LAN dan Web. Ringkasan kandidat lama
+kembali menjadi referensi historis di handoff masing-masing; panduan aktif
+memakai +31/skema 62 dan ID alur lama tetap berada pada domain semula.
+Indeks jalur dibandingkan dengan entrypoint Flutter dan string Indonesia.
+Matriks memakai factory preset dan default flags. Inventaris dipindai ulang
+serta diberi pemetaan manual untuk route dan komponen Web.
+
+Validasi dokumentasi mencakup semua ID alur dan rujukan inventaris, tautan
+lokal dan anchor, struktur tabel, label lokal terpilih, versi/skema, serta
+parse Mermaid. Pemindai repo menemukan 132 file dan 620 lokasi surface
+tanpa file hilang, ditambah lima entri Web yang dipetakan manual.
+
+Batas bukti: urutan IME OEM yang memicu laporan pengguna belum direkam,
+volume/getaran fisik belum diukur, dan benchmark M5.8 tidak diulang pada
++31. Label `m4LaterFeatures` masih ada di resource locale sebagai teks lama.
+Rute Pengelolaan aktif tidak memakainya. Riwayat penerimaan lengkap tetap
+berada di [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.7.1](M571_HANDOFF.md).
+[Pelajaran keamanan Poco F6](LESSONS-LEARNED.md#poco-f6-pengamatan-biometrik)
+menyimpan kronologi pengguna dan membedakannya dari hash fixture serta hasil
+migrasi. Audit ini memakai sumber dan bukti terdahulu, tanpa pemeriksaan
+perangkat baru.
+
+**Temuan UI dari source.** Konfirmasi pemulihan Android sebelum penyiapan
+memakai resource `m56WebBackupRestore` untuk judul dan tombol, sehingga
+menampilkan **Pulihkan cadangan web** pada pemulihan Backup Aman Android.
+Jalur meneruskan arsip ke service Android. Temuan ini menyangkut teks UI;
+audit tidak menjalankan pemulihan atau mengubah implementasi.
+[Pemanggilan dialog](../lib/features/onboarding/presentation/onboarding_restore_screen.dart)
+dan [lokalisasi](../lib/l10n/app_id.arb).

@@ -1,5 +1,45 @@
 # Referensi pembelajaran dan protokol pengujian
 
+<a id="poco-f6-pengamatan-biometrik"></a>
+
+## Poco F6 · Koreksi pengamatan biometrik
+
+**Kronologi yang dilaporkan pengguna.** Pada pengujian sebelumnya Codex meminta
+pembuatan pengguna Android terpisah bernama **SkyBee Test** untuk menyediakan
+lingkungan uji terisolasi. Permintaan Codex sebatas pembuatan pengguna Android;
+Codex tidak meminta pendaftaran sidik jari. Saat pembuatan atau setup awal
+pengguna itu, Android/HyperOS menampilkan permintaan pendaftaran sidik jari.
+Pengguna mendaftarkan sidik jari pada pengguna sekunder tersebut. Setelah
+kembali ke profil Android Owner semula, pengguna menemukan bahwa sidik jari
+Owner yang sebelumnya terdaftar tidak lagi tersedia dan kemudian
+mendaftarkannya kembali pada profil Owner.
+
+**Dampak yang dilaporkan.** SkyBee kehilangan ketersediaan atau registrasi
+autentikasi biometrik sebelumnya. Login biometrik lama pada aplikasi
+perbankan seluler juga tidak diterima setelah perubahan enrollment. Dampak
+ini merupakan laporan pengguna dan belum direproduksi secara independen.
+
+**Ketidakpastian dan bukti terpisah.** Pengguna tidak dapat menjelaskan sebab
+hilangnya sidik jari Owner. Rangkaian peristiwa tidak menetapkan penyebab
+atau cacat pada Codex, SkyBee, Android, maupun HyperOS, dan tidak menunjukkan
+bahwa perangkat Android lain selalu meminta biometrik saat menyiapkan
+pengguna kedua. Perubahan enrollment dapat membatalkan sebagian kredensial
+yang terikat biometrik. Sifat keamanan umum itu tidak menjelaskan mengapa
+enrollment Owner menghilang pada perangkat ini. Registrasi ulang tidak
+membuktikan semua kredensial sebelumnya pulih.
+
+Sidik jari biometrik berbeda dari hash berkas yang dipakai untuk verifikasi
+fixture. Tidak ada bukti hubungan kausal dengan selisih hash putaran
+Sesi 2B. Verifikasi isolasi putaran itu tetap tidak dinyatakan lulus.
+Rollout in-place Owner dan verifikasi migrasi V61→V62 tetap lulus
+berdasarkan bukti tersendiri. [Handoff dan bukti Sesi 2B](M571_HANDOFF.md#bukti-checkpoint).
+
+**Pelajaran pencegahan.** Pakai fixture yang sudah terisolasi, hindari
+perubahan pengguna atau keamanan perangkat pribadi sebagai bagian rutin
+pengujian, dan lewati enrollment yang tidak dibutuhkan. Perubahan yang
+betul-betul diperlukan mengikuti otorisasi eksplisit dan aturan penghentian
+di [AGENTS.md](../AGENTS.md#keamanan-pengujian-android-setelah-insiden-m31).
+
 Tambahan validasi M5 setelah reboot: hasil picker Android dapat tiba setelah route disposed; hapus salinan temporary milik aplikasi ketika tidak ada lagi pemilik, jangan file sumber pengguna. Preview logo harus memakai threshold/alpha composite yang sama dengan thermal encoder, bukan sekadar geometri yang sama. Driver SQLCipher dapat mengembalikan PRAGMA sebagai string; verifikasi kontrak nilai aktual dan plaintext-handle negatif. Safe exception aplikasi berbeda dari exception driver lama: adapter test boleh memetakan boundary yang tepat tanpa menghapus assertion rollback/data. Closed snapshot lintas nama DB memerlukan export ke key target, bukan asumsi key Keystore sama. Logcat dapat memotong JSON hasil benchmark; simpan private flushed result dan pulihkan artefak itu sebelum menyimpulkan pengukuran gagal. Reboot Realme oleh pengguna diikuti88 PASS hanya membuktikan retest, tidak membuktikan penyebab internal load sebelumnya. Angka PASS host/native/mock/manual/hardware dan lintas key/perangkat wajib tetap dipisah.
 
 Tambahan M5 16 Oktober: bekukan satu kelompok source sebelum native build; perubahan renderer yang belum lengkap dapat membuat build berikut gagal dan tidak boleh disebut bug runtime. Verifikasi APK semua ABI yang diiklankan, bukan library custom saja: Flutter3.44 dapat menimpa ndk filter dan dependency AAR lalu memasukkan ABI tanpa engine. WorkManager bisa memakai proses foreground; catat PID sebelum/sesudah dan status native untuk bukti headless. Memanggil SystemNavigator.pop dapat mematikan Dart engine sebelum Timer exit dijalankan, sehingga callback tersebut bukan proof proses mati. APK fixture versi lama memerlukan install-r-d ketika kembali dari versionCode lebih tinggi; hanya target sandbox terverifikasi, jangan uninstall atau downgrade aplikasi operasional. DB manual lama tidak dimigrasikan untuk regresi M5; gunakan nama baru dan fingerprint DB/sidecar sebelum/sesudah. APK release non-debuggable membatasi pre-install run-as: sebutkan gap bukti, jangan mengarang hash.
