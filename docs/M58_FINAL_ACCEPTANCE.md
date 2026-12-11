@@ -1,5 +1,12 @@
 # Penerimaan akhir M5.8
 
+## Penerimaan terarah lanjutan ARM32 · 11 Desember 2026
+
+- **PASS DV8910 50.000 SKU, operasi facet.** 32 overlap. P95 scan pertama/ulang, checkout, penerimaan otomatis 649/653/787/705 ms dan eksplisit 455/461/586/503 ms. Puncak RSS 241 MiB. UI awal kopi p95 1.527 ms, umpan balik 168 ms, delapan sampel. Nilai stok, HPP, FK dan quick_check lulus.
+- **PASS fungsi penggantian kueri DV8910.** Satu sampel menunjukkan hasil 5.755 ms dan facet selesai 27.208 ms. Durasi hasil melebihi sasaran UI stres 4.000 ms pada sampel itu. Distribusi p95 penggantian **NOT RUN**. Tidak ada toleransi baru.
+- **PASS kandidat strong/shortlist di Windows dan probe SQLCipher.** Rencana probe mempertahankan 240 ID dan peringkat. Penerimaan UI aktual Realme untuk kandidat ini **BLOCKED** sampai perangkat tersedia. Rute dan operasi produksi versi sebelumnya tetap terikat pada SHA masing-masing.
+- Regresi Windows penuh, rollout APK dan promosi Web **NOT RUN**. M5.8 **OPEN**. [Handoff](M58_C4_HIGH_HANDOFF.md).
+
 ## Checkpoint integrasi produksi keyset · 11 Desember 2026
 
 **M5.8 OPEN.** Kesetaraan facet, validasi mutasi dan migrasi skema 60 ke 61 lulus pada Windows terarah, dengan 53 PASS, 0 FAIL, 1 SKIP opt-in, exit 0 dan done.success=true. Poco F6 10.000 SKU lulus kontrol terarah biasa, typo, ukuran dan facet. APK fixture awal serta data terlindungi cocok.

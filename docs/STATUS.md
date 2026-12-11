@@ -1,5 +1,9 @@
 # Status proyek
 
+## Penerimaan ARM32 terarah · 11 Desember 2026
+
+DV8910 50.000 SKU lulus operasi bersamaan dengan SQL facet dan UI awal kopi, masing-masing 32 overlap aktual dan delapan sampel UI. Penggantian kueri lulus fungsi dan menghasilkan satu sampel 5.755 ms serta penyelesaian facet 27.208 ms. Gate Realme masih terbuka. Kandidat ca49510 mempertahankan keanggotaan dan ranking dengan 39 PASS, satu SKIP opt-in dan analyzer bersih. Waktu ranking probe SQLCipher membaik. Penerimaan rute produksi menunggu Realme kembali tersedia. M5.8 OPEN. Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti dan reproduksi](M58_C4_HIGH_HANDOFF.md).
+
 ## Checkpoint integrasi keyset ARM32 · 11 Desember 2026
 
 Kandidat lokal 0.5.8+30 menambah skema 61 dan membagi pencarian panjang di ARM32 dengan validasi revisi per tahap. Regresi Windows terarah lulus 53 kasus, satu SKIP benchmark opt-in. Revisi FIFO meluluskan lima operasi Realme saat SQL aktif, termasuk scan berulang. P95 UI masih 2.267 ms terhadap batas 2.000 ms. Koreksi FIFO menurunkan scan otomatis DV8910 25.000 menjadi 642 ms. Gate DV8910 50.000 masih terbuka setelah timeout fixture. Migrasi dan pencarian terarah lulus pada browser terisolasi. M5.8 OPEN, deployment Poco Owner dan Web standar tetap +29. Soak M5.5 tetap dijeda. [Bukti dan reproduksi](M58_C4_HIGH_HANDOFF.md).

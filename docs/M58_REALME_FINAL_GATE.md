@@ -1,5 +1,9 @@
 # Gate akhir Realme C11 dan persiapan rilis M5.8
 
+## Pemisahan ranking kandidat produksi · 11 Desember 2026
+
+Pada 10.000 SKU, empat pasangan A/B SQLCipher mempertahankan 240 ID dan rank. Total rencana ranking turun dari 1.716–1.796 ms ke 1.382–1.414 ms. Lease terpanjang turun dari 657–673 ms ke 485–495 ms. A/B tidak mengukur UI produksi kandidat. Kandidat memisahkan tier kuat dari penilaian weak untuk shortlist global dan memverifikasi keduanya pada Windows. Penerimaan UI nyata dan operasi bersamaan pada kandidat ini **BLOCKED** sampai Realme kembali tersedia. APK fixture lama dan 16 sidik jari cocok setelah probe terakhir. [Handoff dan langkah uji berikutnya](M58_C4_HIGH_HANDOFF.md).
+
 ## Kandidat keyset produksi · 11 Desember 2026
 
 **FAIL putaran integrasi awal**, 30 sampel per kondisi pada Realme C11, Global typo koppi pada 10.000 SKU. P95 scan/checkout/penerimaan/Quick/Scoped = 1.333/895/813/771/734 ms. P95 rute hingga hasil pertama 2.217 ms terhadap batas 2.000 ms. P95 umpan balik 169 ms. Lease pencarian maksimum 722 ms. P95 antre lease operasi scan tertinggi 659 ms, tetapi scan diikuti penulisan keranjang yang dapat mengantre di belakang tahap lain. APK fixture awal dan enam hash cocok. Bukti build/m58-keyset-integrated/realme-keyset-run.log. Revisi FIFO lulus lima operasi yang sama serta scan berulang dengan 30 sampel per kondisi. P95 748/900/797/756/723 ms, scan berulang 734 ms. P95 antre scan 650 ms, lease pencarian maksimum 711 ms. **FAIL UI** dengan p95 2.267 ms dan maksimum 2.586 ms. P95 umpan balik 169 ms. Runner exit 0, APK awal dan delapan sidik jari cocok. Bukti build/m58-keyset-integrated/realme-fair-keyset-run.log.
