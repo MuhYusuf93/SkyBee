@@ -76,7 +76,50 @@ Fixture awal juga meninggalkan material kunci tersendiri untuk basis data
 uji bernonce. Fixture berikutnya menghapus basis data dan kuncinya sendiri
 sebelum pemeriksaan sidik jari. Tidak ada reset paket atau data lama.
 
-## Sesi 2
+## Sesi 2A · Kompatibilitas profil
+
+Dasar cabang `codex/m571-session2a` ialah checkpoint Sesi 1
+`71ba7ccf8e1961fe73b233b13ca3dc1ed3107e46`. Audit mengonfirmasi dua
+masalah. Penulisan pintasan atau pemaksaan pintasan kas bisa mengubah
+status toko tanpa preset asal menjadi Disesuaikan. Pengaturan memakai mode
+sesi, sedangkan penyimpanan memakai mode terkonfigurasi. Perbedaan itu
+muncul ketika konfigurasi berlaku mulai sesi berikutnya.
+
+- Toko migrasi tanpa preset asal mempertahankan status dan nilai biaya
+  lama saat mengubah pintasan. Pratinjau yang hanya mengubah pintasan
+  juga mempertahankan asal dan versi preset. Toko dengan preset tetap
+  mencatat penyesuaian pada asal yang sama.
+- Ledger kas menentukan kewajiban visibilitas berdasarkan audit
+  terkonfigurasi atau sesi audit terbuka, termasuk sesi hari sebelumnya.
+  Pengaturan, pratinjau, menu kasir, dan checkout menggunakan aturan itu.
+  Pratinjau OFF ditolak jika kewajiban muncul sebelum diterapkan.
+  Pintasan tetap ON ketika kewajiban terakhir berakhir.
+- Keempat preset M5.8, nilai bit UI 3/7/63/63, nilai awal checkout 15,
+  identitas member, skema 62, serta aturan kas dan pencarian tetap berlaku.
+  Pengujian widget juga memeriksa pintasan tersembunyi sebelum audit
+  dijadwalkan dan perpindahan menu saat pintasan menjadi wajib.
+
+Sumber yang diuji ialah `7a9ea36351751992cd3a4447dd23b04506a01c38`.
+Windows lulus 46 kasus pada lima suite dan satu kasus widget terarah,
+total 47 PASS, 0 FAIL, 0 SKIP. Regresi mencakup penyimpanan ulang
+preferensi setelah restart, pratinjau yang kedaluwarsa setelah audit
+dijadwalkan, serta checkout dan penerimaan selama pencarian mengantre.
+Analyzer dan formatter bersih. Percobaan widget awal menemukan menu
+yang sempat membaca nilai bawaan saat pemuatan. Menu sekarang membaca
+preferensi yang tersimpan ketika dibuka. Uji ulang lulus.
+
+Poco F6 lulus SQLCipher pada skema 62, termasuk transisi konfigurasi
+audit, penurunan preset, penutupan, serta checkout dan saldo kasbon.
+APK fixture dibangun dengan `tools/test_android.ps1 -PrepareOnly` untuk
+ARM64, SHA-256
+`201a27eb9096dc4e47049a8d7755b08e9dbe73e8ea72a909cdadb8b8d35b6a32`.
+Runner ADB memulihkan APK fixture awal dan mencocokkan 1.800 sidik jari
+fixture serta sidik jari paket reguler dan Owner. Bukti Realme C11 dan
+DV8910 dari Sesi 1 dipakai kembali. Log Sesi 2A berada di
+`build/m571-session2a/`, terutama `final-windows.log`, `final-widget.log`,
+`final-analyze.log`, `final-native-build.log`, dan `poco.log`.
+
+## Sesi 2B · Dijeda
 
 Periksa umpan balik di `cashier_screen.dart` dan
 `deep_cashier_search_screen.dart`. Terapkan satu umpan balik per operasi

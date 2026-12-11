@@ -1,5 +1,17 @@
 # Status proyek
 
+## M5.7.1 Sesi 2A · 12 Desember 2026
+
+Checkpoint kompatibilitas skema 62 siap pada `codex/m571-session2a`.
+Toko migrasi menjaga status, asal dan aturan biaya lama saat mengubah
+pintasan. Pintasan kas konsisten untuk audit yang dijadwalkan dan sesi
+audit yang masih terbuka. Keempat preset M5.8 tetap berlaku. Windows lulus
+47 uji terarah, analyzer bersih, dan Poco F6 lulus verifikasi SQLCipher
+dengan APK fixture awal serta sidik jari data cocok setelah dipulihkan.
+Sesi 2B dijeda sesuai arahan pengguna. Rilis operasional tetap
+0.5.8+30 skema 61, M5.8 CLOSED, soak M5.5 dijeda, dan impor/ekspor katalog
+menunggu M5.9. [Checkpoint dan bukti](M571_HANDOFF.md#sesi-2a--kompatibilitas-profil).
+
 ## M5.7.1 Sesi 1 · 12 Desember 2026
 
 Kandidat skema 62 tersedia pada `codex/m571-session1` dengan pengaturan
