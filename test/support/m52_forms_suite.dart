@@ -679,7 +679,7 @@ void m52FormsSuite(DatabaseFactory factory) {
                 .text ==
             '9,000',
       );
-      final record = find.widgetWithText(FilledButton, 'Record payment');
+      final record = find.byKey(const ValueKey('repayment-submit'));
       await tester.ensureVisible(record);
       await tester.tap(record);
       // Schema24 adds an explicit monetary source before confirmation. Keep

@@ -1122,6 +1122,11 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
     (tester) async {
       await mount(tester);
       await tap(tester, find.byKey(const ValueKey('cashier-more')));
+      await drain(
+        tester,
+        () =>
+            find.byKey(const ValueKey('cashier-drawer')).evaluate().isNotEmpty,
+      );
       await tap(tester, find.byKey(const ValueKey('cashier-drawer')));
       await drain(
         tester,

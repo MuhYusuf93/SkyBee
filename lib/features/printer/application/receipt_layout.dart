@@ -255,7 +255,7 @@ final class ReceiptLayout implements PrinterRasterSource {
       ],
       ReceiptLine('${id ? 'Dibayar' : 'Paid'}: ${amount(receipt['paid'])}'),
       ReceiptLine(
-        '${id ? 'Sisa hutang' : 'Remaining debt'}: ${amount(receipt['debt'])}',
+        '${id ? 'Sisa kasbon' : 'Remaining debt'}: ${amount(receipt['debt'])}',
       ),
       if (receipt['customer'] != null)
         ReceiptLine(receipt['customer'] as String),

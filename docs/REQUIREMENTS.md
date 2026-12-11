@@ -11,6 +11,9 @@
 | Migrasi dan pemulihan | Snapshot V61 lolos validasi sebelum dan sesudah V62. Arsip terenkripsi untuk kandidat rollout diperiksa pada gate Sesi 2. |
 | Sesi 2A · Kompatibilitas profil | Matriks M5.8 dan bit UI lama dipertahankan. Perubahan pintasan menjaga status, asal, biaya, stok, field wajib, dan identitas toko migrasi. |
 | Sesi 2A · Visibilitas audit | Pengaturan, pratinjau, menu kasir dan checkout memakai kewajiban audit yang sama. Uji mencakup jadwal audit, sesi aktif, pergantian hari, penurunan preset, penutupan, dan pratinjau yang kedaluwarsa. |
+| Sesi 2B · Umpan balik, istilah, Urungkan | Preferensi lokal independen, suara hanya untuk kegagalan tambah dan commit penjualan, istilah kasir dan pemilik diperiksa terpisah, aksi Urungkan usang dinonaktifkan. |
+| Sesi 2B · PIN cepat | Enter memakai stabilisasi yang sama dengan pengiriman otomatis. Uji memasukkan komposisi, koreksi, angka nol awal, digit berulang, dan kode batang panjang. |
+| Sesi 2B · Ekspor manual | Nama memakai waktu snapshot dan zona toko, dapat diedit pada ekspor portabel Android, dan tidak memengaruhi pemulihan arsip lama. |
 
 [Checkpoint dan cakupan perangkat](M571_HANDOFF.md).
 

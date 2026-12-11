@@ -203,10 +203,16 @@ final class BackupSettingsProvider extends ChangeNotifier {
         : BackupExportName.normalize(displayName);
     final selection = await app.backups.selectLocal(id);
     try {
+      final metadata = name == null ? selection.manifest!.values : null;
       final result = await app.management.systemInteraction(
         () => app.backups.platform.callNullable<bool>('pickExport', {
           'path': selection.file.path,
-          'displayName': ?name,
+          'displayName':
+              name ??
+              BackupExportName.defaultName(
+                createdAt: metadata!['createdAt'] as int,
+                timeZone: metadata['timeZone'] as String?,
+              ),
         }),
       );
       message = result == true ? 'm5ExportVerified' : 'm5Cancelled';

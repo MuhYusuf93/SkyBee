@@ -23,34 +23,61 @@ class PinBoxes extends StatefulWidget {
   final bool enabled, visible;
   final ValueChanged<String> onChanged, onSubmitted;
   final bool autoSubmit;
+  static final _validPin = RegExp(r'^[0-9]{4}$');
+  static bool isComplete(String value) => _validPin.hasMatch(value);
   @override
   State<PinBoxes> createState() => _PinBoxesState();
 }
 
 class _PinBoxesState extends State<PinBoxes> {
   Timer? _pending;
-  static final _validPin = RegExp(r'^\d{4}$');
+  String? _submitted;
+  late TextEditingValue _previous;
 
-  void _changed(String value) {
+  @override
+  void initState() {
+    super.initState();
+    _previous = widget.controller.value;
+    widget.controller.addListener(_editingChanged);
+  }
+
+  void _editingChanged() {
+    final value = widget.controller.value;
+    final textChanged = value.text != _previous.text;
+    final compositionChanged = value.composing != _previous.composing;
+    _previous = value;
+    if (!textChanged && !compositionChanged) return;
+    if (textChanged) _submitted = null;
     _pending?.cancel();
-    widget.onChanged(value);
     // Wedges can deliver commitText or individual edits. Keep the WHOLE input:
     // length limiting would authenticate the first four digits of a barcode.
     // This settling interval is not source identification; a four-digit wedge
     // and a human PIN remain indistinguishable and use the same attempt limits.
-    if (widget.autoSubmit && _validPin.hasMatch(value)) {
-      _pending = Timer(const Duration(milliseconds: 200), () {
-        if (mounted && widget.controller.text == value) _submit(value);
-      });
+    if (widget.autoSubmit) _schedule();
+  }
+
+  void _schedule() {
+    final value = widget.controller.value;
+    if (!widget.enabled ||
+        !PinBoxes.isComplete(value.text) ||
+        !value.composing.isCollapsed ||
+        _submitted == value.text ||
+        _pending?.isActive == true) {
+      return;
     }
-    setState(() {});
+    _pending = Timer(const Duration(milliseconds: 200), () {
+      if (mounted && widget.controller.text == value.text) _submit(value.text);
+    });
   }
 
   void _submit(String value) {
-    _pending?.cancel();
     if (widget.enabled &&
-        _validPin.hasMatch(value) &&
+        widget.controller.text == value &&
+        widget.controller.value.composing.isCollapsed &&
+        PinBoxes.isComplete(value) &&
+        (!widget.autoSubmit || _submitted != value) &&
         (ModalRoute.of(context)?.isCurrent ?? true)) {
+      if (widget.autoSubmit) _submitted = value;
       widget.onSubmitted(value);
     }
   }
@@ -61,11 +88,18 @@ class _PinBoxesState extends State<PinBoxes> {
     if (!widget.enabled || oldWidget.controller != widget.controller) {
       _pending?.cancel();
     }
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_editingChanged);
+      _previous = widget.controller.value;
+      _submitted = null;
+      widget.controller.addListener(_editingChanged);
+    }
   }
 
   @override
   void dispose() {
     _pending?.cancel();
+    widget.controller.removeListener(_editingChanged);
     super.dispose();
   }
 
@@ -118,8 +152,11 @@ class _PinBoxesState extends State<PinBoxes> {
                             focusedBorder: InputBorder.none,
                           ),
                       onTapOutside: (_) => widget.focusNode.unfocus(),
-                      onChanged: _changed,
-                      onSubmitted: _submit,
+                      onChanged: widget.onChanged,
+                      onEditingComplete: widget.autoSubmit ? () {} : null,
+                      onSubmitted: widget.autoSubmit
+                          ? (_) => _schedule()
+                          : _submit,
                     ),
                   ),
                 ),

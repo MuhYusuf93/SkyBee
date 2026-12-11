@@ -273,13 +273,7 @@ class _CashierBodyState extends State<_CashierBody>
 
   Future<void> _more() async {
     final app = context.read<AppServices>();
-    var showCashRecording = true;
-    try {
-      showCashRecording = await app.settings.cashRecordingShortcutVisible();
-    } on Object {
-      // The drawer route still verifies access and its actual session.
-    }
-    if (!mounted) return;
+    final cashShortcut = app.settings.cashRecordingShortcutVisible();
     final selection = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -312,13 +306,18 @@ class _CashierBodyState extends State<_CashierBody>
                   title: Text(tr(sheet, 'm54SaleReturnStock')),
                   onTap: () => Navigator.pop(sheet, 'returns'),
                 ),
-              if (showCashRecording)
-                ListTile(
-                  key: const ValueKey('cashier-drawer'),
-                  leading: const Icon(Icons.point_of_sale),
-                  title: Text(tr(sheet, 'm53CashDrawer')),
-                  onTap: () => Navigator.pop(sheet, 'drawer'),
-                ),
+              FutureBuilder<bool>(
+                future: cashShortcut,
+                builder: (context, state) =>
+                    state.data == true || state.hasError
+                    ? ListTile(
+                        key: const ValueKey('cashier-drawer'),
+                        leading: const Icon(Icons.point_of_sale),
+                        title: Text(tr(sheet, 'm53CashDrawer')),
+                        onTap: () => Navigator.pop(sheet, 'drawer'),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               if (!kIsWeb &&
                   app.database.schemaVersion >= 55 &&
                   app.lanHost.endpoint == null)
@@ -832,7 +831,8 @@ class _SearchPaneState extends State<_SearchPane> {
     if (product != null) {
       await add(product, version: version, requireIntent: guard);
     } else if (_inputRevision == revision &&
-        RegExp(r'^\d+$').hasMatch(value.trim())) {
+        (search.error != null ||
+            RegExp(r'^(?=.*[0-9])[A-Za-z0-9._/-]+$').hasMatch(value.trim()))) {
       cartRejection(search.error ?? 'productNotFound');
     }
     // Keep name searches and failed attempts editable if no newer text arrived.
@@ -976,14 +976,16 @@ class _SearchPaneState extends State<_SearchPane> {
     focus.unfocus();
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => DeepCashierSearchScreen(
-          global: DeepSearchRequest(
-            query: query,
-            selection: search.filter,
-            typoBudget: search.schedule.performance.typoLimit,
+        builder: (_) => ScaffoldMessenger(
+          child: DeepCashierSearchScreen(
+            global: DeepSearchRequest(
+              query: query,
+              selection: search.filter,
+              typoBudget: search.schedule.performance.typoLimit,
+            ),
+            cart: cart,
+            group: group,
           ),
-          cart: cart,
-          group: group,
         ),
       ),
     );

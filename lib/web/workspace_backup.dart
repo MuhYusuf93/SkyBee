@@ -74,11 +74,13 @@ final class WorkspaceBackup {
     bits: 256,
   ).deriveKey(secretKey: SecretKey(utf8.encode(phrase)), nonce: salt);
 
-  Future<Uint8List> create(String phrase) async {
+  Future<({Uint8List bytes, int createdAt, String? timeZone})> create(
+    String phrase,
+  ) async {
     _checkPhrase(phrase);
     final generation = access.generation;
     final dbGeneration = access.database.generation;
-    final bytes = await access.database.exclusive((sql) async {
+    final snapshot = await access.database.exclusive((sql) async {
       await access.authorize(sql);
       final journal = (await sql.rawQuery('PRAGMA journal_mode')).single;
       if (journal.values.single != 'delete') {
@@ -91,13 +93,22 @@ final class WorkspaceBackup {
       if (pages * size > maxBytes - _overhead) {
         throw StateError('browserBackupLimit');
       }
-      return factory.readDatabaseBytes(access.database.databasePath);
+      final store = (await sql.query(
+        'store_settings',
+        columns: ['time_zone'],
+        where: 'id=1',
+      )).single;
+      return (
+        bytes: await factory.readDatabaseBytes(access.database.databasePath),
+        createdAt: access.clock.milliseconds,
+        timeZone: store['time_zone'] as String?,
+      );
     });
     final random = Random.secure();
     final salt = List.generate(_saltSize, (_) => random.nextInt(256));
     final cipher = AesGcm.with256bits();
     final box = await cipher.encrypt(
-      bytes,
+      snapshot.bytes,
       secretKey: await _key(phrase, salt),
     );
     await access.authorizeCurrent();
@@ -105,13 +116,18 @@ final class WorkspaceBackup {
         dbGeneration != access.database.generation) {
       throw StateError('browserBackupSessionChanged');
     }
-    return (BytesBuilder(copy: false)
-          ..add(ascii.encode(_format))
-          ..add(salt)
-          ..add(box.nonce)
-          ..add(box.cipherText)
-          ..add(box.mac.bytes))
-        .takeBytes();
+    return (
+      bytes:
+          (BytesBuilder(copy: false)
+                ..add(ascii.encode(_format))
+                ..add(salt)
+                ..add(box.nonce)
+                ..add(box.cipherText)
+                ..add(box.mac.bytes))
+              .takeBytes(),
+      createdAt: snapshot.createdAt,
+      timeZone: snapshot.timeZone,
+    );
   }
 
   Future<void> restore(Uint8List input, String phrase) =>

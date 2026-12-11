@@ -3,6 +3,66 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/features/management/presentation/pin_boxes.dart';
 
 void main() {
+  testWidgets('M54 Enter during a rapid edit burst waits for the settled PIN', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    final focus = FocusNode();
+    final submitted = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PinBoxes(
+            controller: controller,
+            focusNode: focus,
+            label: 'PIN',
+            enabled: true,
+            visible: false,
+            autoSubmit: true,
+            onChanged: (_) {},
+            onSubmitted: submitted.add,
+          ),
+        ),
+      ),
+    );
+    final editor = find.byType(TextField);
+    for (final text in ['0', '00', '000', '0000']) {
+      await tester.enterText(editor, text);
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(submitted, isEmpty);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '000',
+        selection: TextSelection.collapsed(offset: 3),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 201));
+    expect(submitted, isEmpty);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '0001',
+        selection: TextSelection.collapsed(offset: 4),
+        composing: TextRange(start: 3, end: 4),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 201));
+    expect(submitted, isEmpty);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '0001',
+        selection: TextSelection.collapsed(offset: 2),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 201));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 201));
+    expect(submitted, ['0001']);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    focus.dispose();
+  });
   for (final mode in ['commitText', 'individual edits', 'alphanumeric']) {
     testWidgets('M54 PIN rejects complete barcode via $mode and Enter', (
       tester,

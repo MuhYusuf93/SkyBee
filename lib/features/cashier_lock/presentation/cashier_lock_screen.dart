@@ -93,6 +93,11 @@ class _CashierLockScreenState extends State<CashierLockScreen>
 
   Future<void> _submit() async {
     if (_busy) return;
+    final pin = _pin.text;
+    if (!PinBoxes.isComplete(pin)) {
+      _focus.requestFocus();
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -105,7 +110,7 @@ class _CashierLockScreenState extends State<CashierLockScreen>
           throw const AppError('m53CashierDisableConsent');
         }
         try {
-          await service.management.reauthenticate(_pin.text, 'security');
+          await service.management.reauthenticate(pin, 'security');
           if (_ownerUnblock) {
             await service.management.unlockEmployeeAccess(
               EmployeeAccessTarget.cashier,
@@ -129,7 +134,7 @@ class _CashierLockScreenState extends State<CashierLockScreen>
           service.management.lock();
         }
       } else {
-        await widget.controller.unlock(_pin.text);
+        await widget.controller.unlock(pin);
       }
     } catch (e) {
       if (mounted) setState(() => _error = safeError(e));

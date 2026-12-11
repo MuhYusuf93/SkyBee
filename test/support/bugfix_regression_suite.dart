@@ -377,12 +377,15 @@ void bugfixRegressionSuite(
             tester,
             () =>
                 find.byType(TextField).evaluate().length == 1 &&
-                find.text('Record payment').evaluate().isNotEmpty,
+                find
+                    .byKey(const ValueKey('repayment-submit'))
+                    .evaluate()
+                    .isNotEmpty,
           );
           await drain(tester);
           final input = find.byType(TextField).last;
           await tester.enterText(input, '100');
-          final button = find.text('Record payment');
+          final button = find.byKey(const ValueKey('repayment-submit'));
           await tester.ensureVisible(button);
           await tester.tap(button);
           final source = find.byKey(const ValueKey('payment-source-external'));

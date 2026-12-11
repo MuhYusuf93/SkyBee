@@ -18,6 +18,7 @@ import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../application/recovery_sheet_service.dart';
 import 'backup_settings_provider.dart';
 import 'backup_export_name_dialog.dart';
+import '../domain/backup_export_name.dart';
 import 'backup_retention_screen.dart';
 import '../domain/backup_retention.dart';
 
@@ -215,10 +216,10 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     if (mounted && s.inspection != null) code.clear();
   }
 
-  Future<void> exportBackup(String id) async {
+  Future<void> exportBackup(String id, String suggestedName) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => BackupExportNameDialog(initialName: 'kasir-backup-$id'),
+      builder: (_) => BackupExportNameDialog(initialName: suggestedName),
     );
     if (mounted && name != null) {
       await state!.export(id, displayName: name);
@@ -1154,7 +1155,17 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       _BackupActionPair(
         children: [
           OutlinedButton(
-            onPressed: s.busy ? null : () => exportBackup(id),
+            onPressed: s.busy
+                ? null
+                : () => exportBackup(
+                    id,
+                    BackupExportName.defaultName(
+                      createdAt:
+                          manifest['createdAt'] as int? ??
+                          row['created_at'] as int,
+                      timeZone: manifest['timeZone'] as String?,
+                    ),
+                  ),
             child: Text(tr(context, 'm5Export')),
           ),
           OutlinedButton(

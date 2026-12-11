@@ -8,12 +8,13 @@
 2. Sesi 2A memeriksa kompatibilitas profil migrasi dan visibilitas pintasan
    ketika audit aktif, masih terbuka, atau dijadwalkan. Perubahan dibuktikan
    lewat regresi terarah dan checkpoint cabang khusus.
-3. Sesi 2B dijeda. Cakupannya meliputi lokalisasi, umpan balik tambah produk dan
+3. Sesi 2B meliputi lokalisasi, umpan balik tambah produk dan
    pemindaian pada kedua layar Kasir. Keberhasilan tampil secara visual
    dengan getaran singkat, tanpa bunyi sukses dari aplikasi. Satu operasi
    menghasilkan satu umpan balik. Audio dan getaran berjalan tanpa menunda
    transaksi. Jalankan regresi Windows terintegrasi, verifikasi prasyarat
-   pemulihan, lalu rollout yang terverifikasi.
+   pemulihan, lalu rollout yang terverifikasi. Temuan uji toko tambahan
+   mencakup input PIN cepat dan nama ekspor cadangan.
 
 M5.8 tetap ditutup dan soak M5.5 tetap dijeda. Impor/ekspor katalog dan
 migrasi dari aplikasi lain ditunda ke M5.9. [Checkpoint](M571_HANDOFF.md).

@@ -8,7 +8,7 @@ import '../domain/backup_export_name.dart';
 
 /// The app can position this input above the IME; it cannot resize Android's
 /// DocumentsUI. The normalized name pre-fills that picker, which still owns the
-/// destination and its overwrite confirmation. Controllers survive PIN relock.
+/// destination and safely resolves name collisions. Controllers survive PIN relock.
 class BackupExportNameDialog extends StatefulWidget {
   const BackupExportNameDialog({super.key, required this.initialName});
   final String initialName;

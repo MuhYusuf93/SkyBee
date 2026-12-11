@@ -39,9 +39,13 @@ final class PortableBackup {
 /// A selected restore source stays protected independently of the UI's SQL or
 /// work leases. Dispose on cancellation as well as after successful restore.
 final class BackupSelection {
-  const BackupSelection(this.file, this.candidate);
+  const BackupSelection(this.file, this.candidate, [this._manifestJson]);
   final File file;
   final RetentionCandidate candidate;
+  final String? _manifestJson;
+  BackupManifest? get manifest => _manifestJson == null
+      ? null
+      : BackupManifest(jsonDecode(_manifestJson) as Map<String, dynamic>);
 }
 
 /// Coordinates only consistent, closed encrypted snapshots. Network and SAF I/O
@@ -589,12 +593,14 @@ final class BackupService {
   }
 
   Future<BackupSelection> selectLocal(String id) => workGate.run(() async {
-    final file = await localFile(id);
+    final (file, manifestJson) = await _localArchive(id);
     final candidate = await retention.protectLocal(file, workLeaseHeld: true);
-    return BackupSelection(file, candidate);
+    return BackupSelection(file, candidate, manifestJson);
   });
 
-  Future<File> localFile(String id) async {
+  Future<File> localFile(String id) async => (await _localArchive(id)).$1;
+
+  Future<(File, String)> _localArchive(String id) async {
     access.requireAccess();
     final row = await database.read((db) async {
       await access.authorize(db);
@@ -615,7 +621,7 @@ final class BackupService {
       throw StateError('backupChecksumMismatch');
     }
     access.requireAccess();
-    return file;
+    return (file, row['manifest_json'] as String);
   }
 
   static Future<void> validateMembers(

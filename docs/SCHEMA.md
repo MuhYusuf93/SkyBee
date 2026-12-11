@@ -13,6 +13,8 @@ pembatalan yang sudah ada. Arsip lama menggunakan jalur migrasi yang sama.
 Sesi 2A memakai skema yang sama. Penulisan preferensi checkout
 mempertahankan status migrasi dan asal preset. Visibilitas audit memakai
 konfigurasi serta sesi terbuka yang sudah tersimpan.
+Sesi 2B mempertahankan skema 62. Preferensi suara dan getaran disimpan
+di perangkat. Nama ekspor diturunkan dari metadata snapshot yang sudah ada.
 
 ## Skema 61 · Revisi keanggotaan pencarian mendalam
 

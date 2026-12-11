@@ -159,6 +159,18 @@ void m53ReceiptPolicySuite(DatabaseFactory factory) {
           const PrinterProfile(),
         ).lines.map((line) => line.text.toLowerCase()).join('\n');
         expect(text, contains('public dated goods'));
+        expect(
+          text,
+          contains(language == 'id' ? 'sisa kasbon' : 'remaining debt'),
+        );
+        final translated = ReceiptLayout.sale({
+          ...snapshot,
+          'language': 'id',
+        }, const PrinterProfile());
+        expect(
+          translated.lines.map((line) => line.text),
+          contains(startsWith('Sisa kasbon')),
+        );
         expect(text, isNot(contains('hampir kedaluwarsa')));
         expect(text, isNot(contains('expiring soon')));
         expect(text, isNot(contains('near expiry')));

@@ -48,7 +48,7 @@ void main() {
         expect(
           tester
               .widget<OutlinedButton>(
-                find.widgetWithText(OutlinedButton, 'Hutang'),
+                find.widgetWithText(OutlinedButton, 'Kasbon'),
               )
               .onPressed,
           isNull,

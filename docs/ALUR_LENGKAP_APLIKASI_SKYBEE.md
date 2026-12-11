@@ -306,6 +306,14 @@ dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
 
 ## 5. Bayar, hasil dan retur: PAY-01–04, RET-01–02
 
+Kasir menerima tanda visual dan getaran singkat setelah barang masuk ke
+keranjang. Kode tidak dikenal dan penambahan yang ditolak memperlihatkan
+alasannya dengan umpan balik galat. Penjualan tersimpan memakai tanda
+sukses tersendiri. Pemilik dapat mengatur suara dan getaran untuk perangkat
+ini melalui **Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran**.
+Setelah menghapus barang atau mengosongkan keranjang, **Urungkan** tersedia
+sesuai revisi keranjang dan batas lima detik.
+
 Pemilik dapat mengatur QRIS, Kasbon semua, Hubungkan member, dan Pencatatan
 kas melalui **Pengelolaan → Pengaturan toko → Kasir & Pembayaran →
 Pintasan kasir**. Pengaturan **Wajib menghubungkan member** ada pada

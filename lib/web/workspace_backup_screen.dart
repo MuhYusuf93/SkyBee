@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../core/platform/browser_tools.dart';
 import '../core/presentation/screen_privacy.dart';
+import '../features/backup/domain/backup_export_name.dart';
 import '../features/management/presentation/fresh_authentication.dart';
 import '../features/management/presentation/management_gate.dart';
 import '../l10n/localization.dart';
@@ -73,12 +74,16 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
           await service.restore(chosen, phrase);
         }
       } else {
-        final bytes = await service.create(phrase);
+        final archive = await service.create(phrase);
         if (!mounted) return;
         downloadBrowserFile(
-          'skybee-web-${DateTime.now().millisecondsSinceEpoch}${WorkspaceBackup.suffix}',
+          BackupExportName.defaultName(
+            createdAt: archive.createdAt,
+            timeZone: archive.timeZone,
+            suffix: WorkspaceBackup.suffix,
+          ),
           'application/octet-stream',
-          bytes,
+          archive.bytes,
         );
         _message = 'm56WebDownloadStarted';
       }

@@ -150,6 +150,11 @@ class _PinScreenState extends State<PinScreen> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    final pin = _pin.text;
+    if (!widget.configure && !widget.rotate && !PinBoxes.isComplete(pin)) {
+      _pinFocus.requestFocus();
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -201,8 +206,8 @@ class _PinScreenState extends State<PinScreen> {
       } else {
         final state = context.read<ManagementSessionProvider>();
         final result = widget.freshPurpose == null
-            ? await state.unlock(_pin.text, role: widget.role)
-            : await state.reauthenticate(_pin.text, widget.freshPurpose!);
+            ? await state.unlock(pin, role: widget.role)
+            : await state.reauthenticate(pin, widget.freshPurpose!);
         _pin.clear();
         if (!mounted) return;
         if (result) {

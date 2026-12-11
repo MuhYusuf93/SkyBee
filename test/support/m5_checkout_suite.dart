@@ -10,6 +10,8 @@ import 'package:kasir_app/features/cashier/domain/cashier_models.dart'
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/members/domain/member_models.dart';
+import 'package:kasir_app/features/settings/application/operational_feedback.dart';
 
 /// Two real Provider events while the first SQL transaction is held at a test
 /// barrier. A discarded response and a new coordinator simulate caller recovery;
@@ -38,7 +40,12 @@ void m5CheckoutSuite(
           initialQuantity: 5,
           unitCost: CostAmount.fromMoney(Money(9000, 'IDR', 0)),
         );
-        cart = CartProvider(services.cart);
+        final feedbackEvents = <OperationFeedback>[];
+        final feedback = OperationalFeedback(
+          read: () async => null,
+          play: (event, _, _) async => feedbackEvents.add(event),
+        );
+        cart = CartProvider(services.cart, feedback: feedback);
         await cart.open();
         await cart.add(product);
         final draft = cart.snapshot!;
@@ -54,8 +61,16 @@ void m5CheckoutSuite(
         );
         form = CheckoutProvider(cart, services.cart, service)
           ..selectMode(PaymentMode.debt);
-        form.name.text = 'Synthetic M5 debtor';
-        form.phone.text = '081230000001';
+        final member = const MemberInput(
+          name: 'Synthetic M5 debtor',
+          phone: '081230000001',
+        );
+        if (form.explicitMemberFlow) {
+          form.preparedMember(await service.prepareMember(draft.id, member));
+        } else {
+          form.name.text = member.name;
+          form.phone.text = member.phone;
+        }
         final input = form.input;
         final first = form.submit();
         await Future.any<void>([
@@ -66,9 +81,15 @@ void m5CheckoutSuite(
         ]).timeout(const Duration(seconds: 30));
         expect(form.submitting, true);
         expect(await form.submit(), isNull);
+        expect(feedbackEvents, isNot(contains(OperationFeedback.checkout)));
         release.complete();
         final receipt = await first;
         expect(receipt, isNotNull);
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          feedbackEvents.where((event) => event == OperationFeedback.checkout),
+          hasLength(1),
+        );
         final id = receipt!.id;
         form.dispose();
         form = null;

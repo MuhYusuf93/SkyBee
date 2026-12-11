@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
@@ -10,6 +11,8 @@ import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
+import 'package:kasir_app/features/backup/domain/backup_export_name.dart';
+import 'package:kasir_app/demo/skybee_additive_upgrade.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
@@ -202,7 +205,11 @@ Future<void> main() async {
           (await app.settings.storeProfile()).values.ui.cashRecording,
     );
     stage = 'encrypted cross-version restore';
-    final archives = await _portableArchives(directory, nonce);
+    final archives = await _portableArchives(
+      directory,
+      nonce,
+      (next) => stage = next,
+    );
     result = {
       'result': 'PASS',
       'schema': 62,
@@ -231,12 +238,17 @@ void _require(bool matched) {
 }
 
 /// Each archive is created by the portable exporter on its original schema.
-Future<List<int>> _portableArchives(Directory databases, String nonce) async {
+Future<List<int>> _portableArchives(
+  Directory databases,
+  String nonce,
+  void Function(String) stage,
+) async {
   final root = Directory('${databases.path}/m571-archives-$nonce');
   await root.create();
   final passed = <int>[];
   try {
     for (final version in [57, 61, 62]) {
+      stage('prepare V$version archive');
       final platform = KasirPlatform(
         fixtureNamespace: 'test-m51-$nonce$version',
       );
@@ -308,16 +320,41 @@ Future<List<int>> _portableArchives(Directory databases, String nonce) async {
           ),
         );
         final code = BackupService.newRecoveryCode();
+        stage('export V$version archive');
         final archive = await from.backups.create(code: code);
         exported = archive.file;
         _require(archive.manifest.schema == version);
         final into = AppServices(target, backupPlatform: platform);
-        inspection = await into.backups.inspectBeforeSetup(archive.file, code);
+        stage('restore V$version archive');
+        final exportDirectory = await Directory(
+          '${root.path}/export-$version',
+        ).create();
+        final restoredFilename = version == 62
+            ? BackupExportName.defaultName(
+                createdAt: archive.manifest.values['createdAt'] as int,
+                timeZone: archive.manifest.values['timeZone'] as String?,
+              )
+            : 'kasir-backup-${archive.manifest.id}.kasirbackup';
+        final exportCopy = await archive.file.copy(
+          '${exportDirectory.path}/$restoredFilename',
+        );
+        if (version == 62) {
+          try {
+            await into.backups.inspectBeforeSetup(exportCopy, '00' * 32);
+            throw StateError('Unexpected acceptance of incorrect backup code');
+          } on PlatformException catch (error) {
+            // Incorrect code is rejected before the active store is replaced.
+            _require(error.code == 'platform_io_failed');
+          }
+        }
+        inspection = await into.backups.inspectBeforeSetup(exportCopy, code);
         await into.backups.restoreBeforeSetup(inspection, confirmed: true);
         await target.read(DatabaseValidation.integrity);
         _require(await target.read((sql) => sql.getVersion()) == 62);
         _require(target.encryption!.key != source.encryption!.key);
+        stage('verify V$version archive');
         final restored = AppServices(target, backupPlatform: platform);
+        await restored.management.unlock('0001');
         final profile = await restored.settings.storeProfile();
         _require(
           profile.origin ==
@@ -335,6 +372,33 @@ Future<List<int>> _portableArchives(Directory databases, String nonce) async {
         _require(
           (await restored.receivables.balance(member.id)).amountMinor == 2000,
         );
+        if (version == 61) {
+          stage('direct V61 migration');
+          await source.close();
+          final migrated = DatabaseCoordinator(
+            factory: databaseFactory,
+            databasePath: source.databasePath,
+            gate: const AndroidDatabaseGate(),
+            encryption: EncryptedDatabase(
+              source.databasePath,
+              keyName: 'source',
+              platform: platform,
+            ),
+          );
+          try {
+            final report = File('${root.path}/v61-migration.json');
+            await SkybeeAdditiveUpgrade.run(migrated, report);
+            final proof = jsonDecode(await report.readAsString()) as Map;
+            _require(proof['fromVersion'] == 61 && proof['toVersion'] == 62);
+            _require(
+              proof['allExistingFactsMatch'] == true &&
+                  proof['foreignKeysValid'] == true &&
+                  proof['quickCheck'] == 'ok',
+            );
+          } finally {
+            await migrated.close();
+          }
+        }
         passed.add(version);
       } finally {
         await inspection?.dispose();
@@ -354,6 +418,16 @@ Future<List<int>> _portableArchives(Directory databases, String nonce) async {
       }
     }
   } finally {
+    final secrets = Directory('${databases.parent.path}/no_backup');
+    final alias = RegExp('^secret-(test-m51-$nonce(?:57|61|62)-[a-z0-9-]+)\$');
+    if (await secrets.exists()) {
+      await for (final entity in secrets.list(followLinks: false)) {
+        final name = alias.firstMatch(entity.uri.pathSegments.last)?.group(1);
+        if (name != null && entity is File) {
+          await const KasirPlatform().removeSecret(name);
+        }
+      }
+    }
     await root.delete(recursive: true);
   }
   return passed;

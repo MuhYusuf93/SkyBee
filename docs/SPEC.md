@@ -36,6 +36,25 @@ pada pelanggan serta revisi data. Agregat mencakup seluruh riwayat pelanggan.
 Kasir menggunakan **Bayar kasbon** untuk mencatat pelunasan melalui alokasi
 yang sudah berlaku.
 
+Kasir dan struk memakai istilah kasbon. Pengelolaan dan laporan memakai
+istilah piutang pelanggan dan membedakan hutang, tagihan, serta kredit supplier.
+Penambahan barang berhasil memberi indikator visual dan getaran singkat.
+Kode tidak dikenal dan penambahan yang ditolak memberi alasan visual
+serta suara dan getaran galat. Penjualan yang sudah dikomit memberi umpan
+balik sukses yang berbeda. Suara operasional dan Getaran dapat diatur secara
+terpisah di **Perangkat, Data & Keamanan → Suara & Getaran** pada perangkat
+yang digunakan. Perangkat atau browser tanpa dukungan tetap menampilkan
+umpan balik visual. Aksi Urungkan mengikuti masa berlaku dan revisi keranjang.
+
+Enter dan pengiriman otomatis pada PIN autentikasi memakai waktu stabilisasi
+yang sama. Input parsial menunggu digit berikutnya dan satu edit lengkap
+menghasilkan paling banyak satu percobaan. Input panjang tetap diperiksa
+utuh. Ekspor manual cadangan portabel menyarankan
+`backup-skybee-kasir-YYYY-MM-DD_HH-mm-ss.kasirbackup` berdasarkan waktu
+pembuatan arsip dalam zona waktu toko. Jika metadata zona tidak tersedia
+untuk tampilan, gunakan UTC. Cadangan Web memakai pola yang sama dengan
+ekstensi `.skybee-web`.
+
 ## Lanjutan M5.8 · Katalog, profil, dan pencarian
 
 Produk mandiri tetap menjadi alur awal. Kelompok hanya menyimpan metadata
