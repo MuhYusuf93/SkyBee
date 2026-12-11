@@ -125,16 +125,7 @@ extension DeepCashierSearch on ProductSearchService {
         });
       } else {
         await stages.visitRanges((db, range) async {
-          final remaining = request.typoBudget - globalShortlist.length;
-          if (remaining > 0) {
-            final shortlist = query.matches(
-              range: range,
-              shortlistOnly: true,
-              shortlistLimit: remaining,
-            );
-            final rows = await db.rawQuery(shortlist.sql, shortlist.arguments);
-            globalShortlist.addAll(rows.map((row) => row['id'] as String));
-          }
+          await stages.extendShortlist(db, range, globalShortlist);
           return collectStrong(db, range);
         });
       }

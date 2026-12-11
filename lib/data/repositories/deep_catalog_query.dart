@@ -55,6 +55,11 @@ final class DeepCatalogQuery {
     ''', candidates.arguments);
   }
 
+  bool get usesOrderedShortlist =>
+      _unfilteredActiveCatalogue &&
+      _stagedWords.hasMatch(request.query.trim()) &&
+      !_indexedWord.hasMatch(request.query.trim());
+
   bool get supportsStagedPage =>
       _unfilteredActiveCatalogue &&
       _stagedWords.hasMatch(request.query.trim()) &&

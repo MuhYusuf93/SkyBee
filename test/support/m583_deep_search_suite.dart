@@ -208,20 +208,13 @@ void m583DeepSearchSuite(
         final orderedIds = await db.read(
           (sql) => sql.rawQuery(fullShortlist.sql, fullShortlist.arguments),
         );
-        final rangedIds = <Map<String, Object?>>[];
-        await stages(boundedQuery).visitRanges((sql, range) async {
-          final remaining = boundedRequest.typoBudget - rangedIds.length;
-          if (remaining == 0) return false;
-          final segment = boundedQuery.matches(
-            range: range,
-            shortlistOnly: true,
-            shortlistLimit: remaining,
-          );
-          rangedIds.addAll(await sql.rawQuery(segment.sql, segment.arguments));
-          return true;
+        List<String>? batchShortlist;
+        await stages(boundedQuery).visit((db, range, shortlist) async {
+          batchShortlist = shortlist;
+          return false;
         });
-        expect(orderedIds.length, greaterThan(0));
-        expect(rangedIds, orderedIds);
+        expect(orderedIds, hasLength(boundedRequest.typoBudget));
+        expect(batchShortlist, orderedIds.map((row) => row['id']));
         final replacement = DeepSearchRequest(query: 'kopi satu');
         final expectedReplacement = await app.search.deepPage(
           replacement,

@@ -73,15 +73,37 @@ final class DeepCatalogStages {
     batch, {
     CatalogFacet? omit,
   }) async {
-    final shortlist = await read((db, _) async {
-      final sql = query.matches(omit: omit, shortlistOnly: true);
-      return [
-        for (final row in await db.rawQuery(sql.sql, sql.arguments))
-          row['id'] as String,
-      ];
-    });
+    final shortlist = <String>[];
+    if (query.usesOrderedShortlist) {
+      // A two-word shortlist can take longer than the facet itself. Read the
+      // same ordered prefix in bounded leases before starting the counts.
+      await visitRanges((db, range) async {
+        await extendShortlist(db, range, shortlist, omit: omit);
+        return shortlist.length < query.request.typoBudget;
+      });
+    } else {
+      await read((db, _) => extendShortlist(db, null, shortlist, omit: omit));
+    }
     await database.allowQueuedContinuations();
     await visitRanges((db, range) => batch(db, range, shortlist));
+  }
+
+  Future<void> extendShortlist(
+    Database db,
+    DeepRange? range,
+    List<String> shortlist, {
+    CatalogFacet? omit,
+  }) async {
+    final remaining = query.request.typoBudget - shortlist.length;
+    if (remaining == 0) return;
+    final sql = query.matches(
+      omit: omit,
+      range: range,
+      shortlistOnly: true,
+      shortlistLimit: remaining,
+    );
+    final rows = await db.rawQuery(sql.sql, sql.arguments);
+    shortlist.addAll(rows.map((row) => row['id'] as String));
   }
 
   /// Bounds are ordered by the same key as the global typo shortlist.
