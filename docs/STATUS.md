@@ -1,5 +1,18 @@
 # Status proyek
 
+## M5.7.1 Sesi 1 · 12 Desember 2026
+
+Kandidat skema 62 tersedia pada `codex/m571-session1` dengan pengaturan
+pintasan kasir, member wajib, pemilihan member, dan ringkasan kasbon
+berdasarkan ledger. Windows lulus 94 uji terarah dan analyzer bersih.
+Fixture SQLCipher lulus di Poco F6, Realme C11, dan DV8910. APK awal
+ketiga fixture dipulihkan dan sidik jari data cocok.
+Sesi 2 mencakup penyempurnaan umpan balik, lokalisasi,
+regresi Windows terintegrasi, verifikasi pemulihan dan rollout. M5.8 tetap
+CLOSED, rilis operasional tetap 0.5.8+30 skema 61, dan soak M5.5 tetap
+dijeda. Impor/ekspor katalog tertunda ke M5.9.
+[Bukti Sesi 1](M571_HANDOFF.md).
+
 ## M5.8 ditutup · 12 Desember 2026
 
 **CLOSED. Uji coba toko fisik READY.** SkyBee 0.5.8+30 skema 61 aktif di Poco F6 Owner dan Web lokal pada origin standar. Migrasi Poco V60→V61 membuktikan fakta 131 tabel, FK valid dan `quick_check=ok`. Windows dengan sumber `e49b77d4a93b9cf13e00f62fe0f1d1a2dd2b2fb7` lulus 1.092 kasus dan enam skip beralasan, tanpa timeout atau kegagalan. Analyzer bersih dan sumber terintegrasi di main GitHub. Pengecualian p95 stres DV8910 berlaku sesuai persetujuan pengguna. Soak M5.5 tetap dijeda. [Penerimaan dan matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md).

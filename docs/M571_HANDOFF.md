@@ -1,0 +1,89 @@
+# Checkpoint M5.7.1 · Sesi 1
+
+Cabang `codex/m571-session1` dimulai dari main lokal dan GitHub
+`ee936506b5c6a2a6e4f5cca2ccbe49bad8a1a3b4`. Baseline rilis
+0.5.8+30 memakai skema 61. [Penerimaan M5.8](M58_FINAL_ACCEPTANCE.md)
+mencatat 1.092 PASS, 0 FAIL, dan 6 skip beralasan pada Windows, serta
+rollout Poco F6 Owner dan Web lokal. M5.8 CLOSED, uji toko fisik READY,
+dan soak M5.5 tetap dijeda.
+
+Commit implementasi yang diperiksa ialah
+`295c03b5d07a2662c92917f8d8ae1d4b2ddf9fe1`. Commit dokumentasi
+setelahnya merekam bukti untuk sumber tersebut.
+
+## Implementasi
+
+- `lib/features/settings/` dan `lib/data/database/` menyimpan visibilitas
+  checkout dan member wajib dalam revisi profil. Skema 62 menambah dua
+  kolom, dengan nilai bawaan bagi profil dan draf lama. Pratinjau serta
+  reset menggunakan jalur profil yang sama. Perubahan pintasan tidak
+  mengubah epoch keanggotaan pencarian. [Skema](SCHEMA.md)
+- `lib/features/cashier/` mempertahankan dropdown, tinjauan manual QRIS,
+  komposisi kas dan pergantian Kasbon semua ke Tunai. Draf dengan QRIS
+  tetap dapat ditinjau saat pintasan disembunyikan. Konfirmasi eksternal
+  tetap terikat pada sesi layar dan revisi draf sesuai kontrak sebelumnya.
+  `lib/features/cash_drawer/` memaksa visibilitas aktif bila audit
+  diwajibkan. Sesi kas dan aturan pecahan tetap mengikuti ledger yang ada.
+- Pemilihan member memakai pencarian terbatas yang sudah ada. Form
+  terpisah menyiapkan draf tanpa menulis pelanggan. Checkout memvalidasi
+  kebijakan serta identitas kembali ketika penjualan di-commit. Retry
+  merujuk pada transaksi yang sudah tersimpan.
+- `lib/features/receivables/` menampilkan saldo resmi, agregat seluruh
+  riwayat, dan saldo sesudah tiap kejadian dengan cursor. Riwayat memakai
+  fakta alokasi pembayaran, retur, dan pembatalan. Urutan audit membedakan
+  kejadian pada milidetik yang sama. Pelunasan tetap
+  mengikuti alokasi utang tertua terlebih dahulu. Teks baru tersedia
+  dalam Bahasa Indonesia dan Inggris melalui `lib/l10n/`.
+- Cakupan terarah ada di `test/m571_checkout_test.dart`, suite widget
+  member, regresi pencarian M5.8, retur dan koreksi, serta
+  `integration_test/m571_native_fixture.dart`.
+
+## Bukti
+
+Bukti lokal tersimpan di `build/m571-session1/`. APK fixture dibangun
+melalui `tools/test_android.ps1 -PrepareOnly` dengan nama basis data
+bernonce dan pekerjaan latar ditangguhkan. Runner ADB memakai verifikasi
+Android normal dan pemasangan in-place. Hanya paket
+`com.example.kasir_app.integration` yang dipasang atau dikembalikan.
+APK checkpoint Profil 0.5.8+30 dengan skema 62 memiliki SHA-256
+`205bf83ac2cd473bbb97b747c9035bb0bbd31ffc2f29bc1fc09cb233a6ee7b0b`.
+
+Windows pada sumber akhir menghasilkan 94 PASS, 0 FAIL, 0 SKIP dalam
+sembilan suite terarah, exit 0. Log `session1-windows.log` mencakup
+checkout, drawer, widget member, profil, pencarian dalam, pembayaran
+gabungan, retur, dan koreksi. Uji ulang ledger dan checkout secara
+terpisah menghasilkan 30 PASS, 0 FAIL. Bukti mencakup validasi snapshot
+V61 sebelum dan sesudah migrasi,
+integritas basis data, retensi konfigurasi dan QRIS, penguncian kedua
+preferensi, rollback, retry, pemisahan pelanggan transaksi berikutnya,
+dan urutan saldo retur serta koreksi. Lihat `ledger-verified.log`.
+`flutter analyze --no-pub`, formatter, dan `git diff --check` bersih.
+
+| Perangkat | Uji SQLCipher | APK fixture awal dan data |
+| --- | --- | --- |
+| Poco F6 | PASS skema 62, member wajib, retry, dan saldo kasbon 5.000 | APK awal identik, 1.800 sidik jari fixture cocok. Paket reguler dan Owner lolos perbandingan sidik jari. |
+| Realme C11 | PASS skema 62 pada ARM32 setelah layar terbuka | APK awal identik dan 21 sidik jari fixture cocok. |
+| DV8910 | PASS skema 62 pada ARM32 | APK awal identik dan 1.574 sidik jari fixture cocok. |
+
+Log perangkat akhir ialah `poco-verified.log`, `realme-verified.log`,
+dan `dv-verified.log`. Cakupannya adalah operasi SQLCipher, bukan uji
+gestur, pemindai fisik, atau pengukuran performa katalog.
+
+Putaran awal menemukan urutan UUID yang dapat menukar dua retur dengan
+waktu sama. Sumber akhir menggunakan urutan audit. Realme pada percobaan
+awal tertahan penguncian layar dan lulus setelah pengguna membukanya.
+Fixture awal juga meninggalkan material kunci tersendiri untuk basis data
+uji bernonce. Fixture berikutnya menghapus basis data dan kuncinya sendiri
+sebelum pemeriksaan sidik jari. Tidak ada reset paket atau data lama.
+
+## Sesi 2
+
+Periksa umpan balik di `cashier_screen.dart` dan
+`deep_cashier_search_screen.dart`. Terapkan satu umpan balik per operasi
+otoritatif dan hilangkan bunyi sukses penambahan produk, termasuk bunyi
+`SystemSoundType.click` yang masih dipakai pada jalur scan. Tampilkan
+umpan balik visual dan getaran singkat tanpa menunggu audio atau haptik
+untuk menyelesaikan operasi. Selesaikan lokalisasi, regresi terintegrasi
+Windows, verifikasi prasyarat pemulihan, dan rollout. Pengujian arsip
+terenkripsi lintas versi untuk kandidat akhir mengikuti gate pemulihan
+Sesi 2. Impor/ekspor katalog tetap ditunda ke M5.9.

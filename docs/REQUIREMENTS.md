@@ -1,5 +1,17 @@
 # Matriks persyaratan
 
+## M5.7.1 · Checkout dan kasbon
+
+| Persyaratan | Bukti terarah |
+| --- | --- |
+| Visibilitas dan reset profil | Nilai awal V61→V62, preferensi lama, revisi, alih preset, reset serta penguncian member dan audit diuji di `m571_checkout_test.dart`. |
+| Checkout member dan QRIS | Suite widget menguji pemilihan eksplisit, form member, QRIS tersembunyi pada metode baru, draf lama, Transfer/Gabungan, serta Kasbon semua → Tunai. |
+| Keutuhan transaksi | Uji SQL memeriksa penolakan member wajib di commit, identitas yang disiapkan, transaksi berikutnya, rollback dan retry. Uji M5.8 meliputi checkout dengan pencarian dan facet yang mengantre. |
+| Riwayat kasbon | Uji SQL memeriksa agregat setelah pelunasan, koreksi, pembatalan dan retur, termasuk cursor dan urutan dua retur pada waktu sama. |
+| Migrasi dan pemulihan | Snapshot V61 lolos validasi sebelum dan sesudah V62. Arsip terenkripsi untuk kandidat rollout diperiksa pada gate Sesi 2. |
+
+[Checkpoint dan cakupan perangkat](M571_HANDOFF.md).
+
 ## Penutupan persyaratan M5.8 · 12 Desember 2026
 
 Keputusan 1–36 direkonsiliasi dengan bukti Windows, Poco, Realme, DV8910 serta browser. Keputusan 35 lulus 1.092 kasus dan enam skip beralasan. Keputusan 36 lulus dengan pemasangan in-place dan promosi Web +30 skema 61. Pengecualian pada keputusan 27 dan 28 berlaku hanya untuk beban yang disetujui. [Matriks 36 keputusan](M58_FINAL_ACCEPTANCE.md#jejak-36-keputusan).
