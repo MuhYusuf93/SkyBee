@@ -1,5 +1,13 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+## Paket Uji Eksternal
+
+SkyBee Uji Eksternal 0.5.8+31 menggunakan alur produksi pada sandbox
+tersendiri. Untuk memuat data DEMO, selesaikan **Penyiapan toko**, lalu
+gunakan **Kelola → Pengaturan toko → Backup & Google Drive → Pulihkan
+dari berkas**. Gunakan petunjuk paket untuk kode pemulihan dan PIN DEMO.
+[Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
+
 Referensi perilaku, navigasi, izin dan batas operasi per **12 Desember 2026**.
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. Versi terverifikasi **0.5.8+31**, skema **62**,

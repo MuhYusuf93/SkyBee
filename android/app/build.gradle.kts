@@ -19,6 +19,10 @@ val isSkybeeDemo = project.findProperty("dart-defines")?.toString()
     ?.split(',')?.any {
         String(Base64.getDecoder().decode(it)) == "KASIR_SKYBEE_DEMO=true"
     } == true
+val isExternalRelease = project.findProperty("dart-defines")?.toString()
+    ?.split(',')?.any {
+        String(Base64.getDecoder().decode(it)) == "KASIR_EXTERNAL_RELEASE=true"
+    } == true
 val isSkybeeTransfer = project.findProperty("dart-defines")?.toString()
     ?.split(',')?.any {
         String(Base64.getDecoder().decode(it)) == "KASIR_SKYBEE_TRANSFER=true"
@@ -85,6 +89,18 @@ if (isSkybeeDemo && gradle.startParameter.taskNames.any {
 }) {
     throw GradleException("Skybee populated demo is debug-only.")
 }
+// External exploration uses the exact production entrypoint and a distinct
+// application ID and signing key. Dataset generation is a separate fixture.
+if (isExternalRelease && (
+    isIntegrationFixture || isSkybeeDemo ||
+    entrypointFile.canonicalFile != project.rootProject.projectDir.parentFile.resolve("lib/main.dart").canonicalFile ||
+    gradle.startParameter.taskNames.none { it.endsWith("Release", ignoreCase = true) } ||
+    gradle.startParameter.taskNames.any {
+        it.endsWith("Debug", ignoreCase = true) || it.endsWith("Profile", ignoreCase = true)
+    }
+)) {
+    throw GradleException("External SkyBee requires a release build of lib/main.dart without fixture flags.")
+}
 val fixtureDirectory = project.rootProject.projectDir.parentFile.resolve("integration_test").canonicalFile.toPath()
 if (!isIntegrationFixture && entrypointFile.canonicalFile.toPath().startsWith(fixtureDirectory)) {
     throw GradleException("Fixture entrypoints require KASIR_INTEGRATION_TEST=true. Use tools/test_android.ps1.")
@@ -135,11 +151,13 @@ android {
         applicationId = when {
             isIntegrationFixture -> "com.example.kasir_app.integration"
             isSkybeeDemo -> "com.example.kasir_app.skybee"
+            isExternalRelease -> "com.example.kasir_app.external"
             else -> "com.example.kasir_app"
         }
         manifestPlaceholders["appLabel"] = when {
             isIntegrationFixture -> "kasir_app tests"
             isSkybeeDemo -> "skybee kasir"
+            isExternalRelease -> "SkyBee Uji Eksternal"
             else -> "kasir_app"
         }
         manifestPlaceholders["launcherActivity"] = when {
@@ -155,11 +173,20 @@ android {
         versionName = flutter.versionName
     }
 
+    if (isExternalRelease) {
+        signingConfigs.create("externalExploration") {
+            storeFile = file(providers.environmentVariable("SKYBEE_EXTERNAL_KEYSTORE").get())
+            storePassword = providers.environmentVariable("SKYBEE_EXTERNAL_STOREPASS").get()
+            keyAlias = "skybee-external"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (isExternalRelease) "externalExploration" else "debug")
         }
     }
 }

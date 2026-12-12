@@ -1,5 +1,14 @@
 # Matriks persyaratan
 
+## Verifikasi paket uji eksternal · 12 Desember 2026
+
+Identitas, sertifikat uji khusus, AOT non-debuggable, tiga ABI dan
+alignment 16 KiB lulus. Integritas arsip SQLCipher serta pemulihan
+melalui Pengaturan dan restart aplikasi lulus. Pemulihan sebelum
+penyiapan gagal pada emulator dan dicatat sebagai keterbatasan jalur.
+Google Drive paket eksternal menunggu konfigurasi OAuth tersendiri.
+[Verifikasi dan cakupan](SKYBEE_EXTERNAL_RELEASE.md).
+
 ## M5.7.1 · Checkout dan kasbon
 
 | Persyaratan | Bukti terarah |

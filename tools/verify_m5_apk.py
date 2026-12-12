@@ -10,7 +10,7 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--apk', type=Path, required=True)
-parser.add_argument('--kind', choices=['ordinary', 'fixture', 'skybee'], required=True)
+parser.add_argument('--kind', choices=['ordinary', 'fixture', 'skybee', 'external'], required=True)
 parser.add_argument('--abis', default='armeabi-v7a,arm64-v8a,x86_64')
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--expected-version-name')
@@ -19,7 +19,7 @@ args = parser.parse_args()
 sdk = Path(r'C:\Users\ACER\AppData\Local\Android\sdk')
 expected_abis = set(args.abis.split(','))
 assert expected_abis <= {'armeabi-v7a', 'arm64-v8a', 'x86_64'}
-package = 'com.example.kasir_app' + {'ordinary':'', 'fixture':'.integration', 'skybee':'.skybee'}[args.kind]
+package = 'com.example.kasir_app' + {'ordinary':'', 'fixture':'.integration', 'skybee':'.skybee', 'external':'.external'}[args.kind]
 badging = subprocess.check_output([str(sdk/'build-tools/36.0.0/aapt.exe'),'dump','badging',str(args.apk)], text=True, encoding='utf-8')
 assert f"package: name='{package}' " in badging
 version = re.search(r"versionCode='(\d+)' versionName='([^']+)'", badging)
@@ -34,7 +34,7 @@ assert "sdkVersion:'24'" in badging
 # strip it. Inspect the compiled resource table, not just source/ZIP filenames.
 resources = subprocess.check_output([str(sdk/'build-tools/36.0.0/aapt.exe'),'dump','resources',str(args.apk)], text=True, encoding='utf-8')
 assert re.search(r'\bdrawable/ic_stock_notification\b', resources), 'Required notification icon stripped/missing'
-launcher = {'ordinary':'MainActivity', 'fixture':'IntegrationActivity', 'skybee':'SkybeeDemoActivity'}[args.kind]
+launcher = {'ordinary':'MainActivity', 'fixture':'IntegrationActivity', 'skybee':'SkybeeDemoActivity', 'external':'MainActivity'}[args.kind]
 assert f"name='com.example.kasir_app.{launcher}'" in badging
 result = {'apk':str(args.apk),'sha256':hashlib.sha256(args.apk.read_bytes()).hexdigest(),'package':package,
           'version_code':version_code,'version_name':version_name,
@@ -79,16 +79,24 @@ with zipfile.ZipFile(args.apk) as archive:
         assert all(n >= 16384 for n in alignments),(name,alignments)
         assert elf_class == ('ELF32' if Path(name).parts[1] == 'armeabi-v7a' else 'ELF64')
         result['native'][name]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'class':elf_class,'load_alignments':alignments}
-    if args.kind in ('ordinary', 'skybee'):
+    if args.kind in ('ordinary', 'skybee', 'external'):
         for name in archive.namelist():
             if re.fullmatch(r'classes\d*\.dex',name):
                 assert b'Lcom/example/kasir_app/IntegrationActivity;' not in archive.read(name)
-                if args.kind == 'ordinary':
+                if args.kind in ('ordinary', 'external'):
                     assert b'Lcom/example/kasir_app/SkybeeDemoActivity;' not in archive.read(name)
-        label = 'skybee kasir' if args.kind == 'skybee' else 'kasir_app'
+        label = {'ordinary': 'kasir_app', 'skybee': 'skybee kasir', 'external': 'SkyBee Uji Eksternal'}[args.kind]
         assert f"application-label:'{label}'" in badging
     if args.kind == 'skybee':
         assert 'application-debuggable' in badging
+    if args.kind == 'external':
+        assert 'application-debuggable' not in badging
+        assert not result['android_debug_certificate']
+        assert 'assets/flutter_assets/kernel_blob.bin' not in archive.namelist()
+        assert not any(name.endswith('.kasirbackup') for name in archive.namelist())
+        assert all(f'lib/{abi}/libapp.so' in files for abi in actual)
+        result['release_aot'] = True
+        result['debuggable'] = False
     assert archive.read('assets/third_party/mbedtls-LICENSE.txt') == (Path(__file__).resolve().parents[1]/'android/app/src/main/cpp/third_party/mbedtls/LICENSE').read_bytes()
     for license_file in (Path(__file__).resolve().parents[1]/'assets/third_party').glob('*LICENSE.txt'):
         assert archive.read('assets/flutter_assets/assets/third_party/'+license_file.name)==license_file.read_bytes(),license_file.name

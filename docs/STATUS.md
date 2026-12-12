@@ -1,5 +1,15 @@
 # Status proyek
 
+## Paket Uji Eksternal · 12 Desember 2026
+
+APK release AOT 0.5.8+31, skema 62, tersedia dengan identitas
+`com.example.kasir_app.external` dan arsip Backup Aman sintetis.
+1.500 SKU, 150 kelompok dan 5.000 penjualan lulus integritas SQLCipher,
+ledger dan pemulihan. Restore lewat Pengaturan dan startup dingin lulus
+pada emulator 16 KiB. Jalur restore sebelum penyiapan menghasilkan
+penolakan pada emulator. Google Drive eksternal dan perangkat fisik
+NOT RUN. [Petunjuk, batasan dan bukti](SKYBEE_EXTERNAL_RELEASE.md).
+
 ## M5.7.1 Sesi 2B · 12 Desember 2026
 
 **M5.7.1 CLOSED.** Rilis 0.5.8+31 skema 62 aktif di Poco F6 Owner dan
