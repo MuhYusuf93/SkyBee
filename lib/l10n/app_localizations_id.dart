@@ -9,6 +9,29 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get m572PinKeypadHint => 'Gunakan papan angka PIN di layar';
+
+  @override
+  String get m572PinDeleteDigit => 'Hapus satu digit';
+
+  @override
+  String get m572SafeBackupCode => 'Kode pemulihan Backup Aman';
+
+  @override
+  String get m572BackupCodeInvalid =>
+      'Masukkan kode pemulihan Backup Aman yang valid.';
+
+  @override
+  String get m572LoadSelectedArchive => 'Buka arsip terpilih';
+
+  @override
+  String get m572PreviewRestore => 'Tinjau pemulihan';
+
+  @override
+  String get m572DeferPinHelp =>
+      'Anda bisa menyiapkan PIN sekarang atau nanti melalui Keamanan Pengelolaan.';
+
+  @override
   String get m571Feedback => 'Suara & Getaran';
 
   @override

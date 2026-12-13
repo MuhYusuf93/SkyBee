@@ -1,3 +1,4 @@
+import 'support/pin_keypad.dart';
 import 'package:kasir_app/core/security/recovery_mnemonic.dart';
 import 'dart:io';
 import 'support/m51_security_suite.dart';
@@ -1249,7 +1250,7 @@ void m5SettingsUiSuite(
         expect(find.byType(PinScreen), findsOneWidget);
         expect(calls, isEmpty, reason: 'No secret read before fresh PIN');
         final pin = find.byKey(const ValueKey('management-pin-editor'));
-        await tester.enterText(pin, '0001');
+        await enterPin(tester, pin, '0001');
         await drainWidgetDatabase(
           tester,
           () => tester.testTextInput.receiveAction(TextInputAction.done),
@@ -1457,7 +1458,7 @@ void m5SettingsUiSuite(
         await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
         expect(find.byType(PinScreen), findsOneWidget);
         final input = find.byKey(const ValueKey('management-pin-editor'));
-        await tester.enterText(input, '0001');
+        await enterPin(tester, input, '0001');
         debugPrint('M51_RECOVERY_UI phase=submit-pin');
         await drainWidgetDatabase(
           tester,

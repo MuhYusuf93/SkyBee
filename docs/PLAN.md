@@ -1,5 +1,15 @@
 # Rencana milestone
 
+## M5.7.2 · Penyempurnaan penerimaan
+
+Sesi aktif berhenti di checkpoint A setelah audit implementasi, uji Windows,
+Web dan perangkat yang tersedia, serta rollout internal .skybee bila lolos.
+Lanjutkan B setelah dataset, lisensi, dan provenance dinilai. C memakai hasil
+A dan B untuk onboarding. D memakai kontrak mode serta mekanisme pencarian
+yang ada. E menyatukan regresi lintas varian, kebijakan tangkapan layar, dan
+kandidat eksternal. M5.8 tetap ditutup. Simpan status per ID dan hasil aktual
+di [spesifikasi M5.7.2](M572.md).
+
 ## M5.7.1 · Penyempurnaan berdasarkan uji toko
 
 1. Sesi 1 menerapkan visibilitas pintasan checkout, kebijakan member wajib,

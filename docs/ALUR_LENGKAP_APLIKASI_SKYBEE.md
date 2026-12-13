@@ -8,10 +8,11 @@ gunakan **Kelola → Pengaturan toko → Backup & Google Drive → Pulihkan
 dari berkas**. Gunakan petunjuk paket untuk kode pemulihan dan PIN DEMO.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi per **12 Desember 2026**.
+Referensi perilaku, navigasi, izin dan batas operasi dengan pembaruan paket A pada **14 Desember 2026**.
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
-belum ditetapkan di baseline ini. Versi terverifikasi **0.5.8+31**, skema **62**,
-sumber main `ce7ad89c2edaf9af853ee226939888fe91ad0d1b`. M5.8 dan M5.7.1
+belum ditetapkan di baseline ini. Paket pengujian mandiri di Poco F6 memakai
+**0.5.8+32**, skema **62**. Paket eksternal tetap pada **0.5.8+31**.
+[Checkpoint paket A](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog menunggu
 M5.9. Ekspor laporan dan cadangan sudah tersedia.
 
@@ -78,7 +79,7 @@ berlaku untuk LAN-03–05.
 | ID | Jalur utama dan tujuan | Akses dan kondisi | Rincian |
 | --- | --- | --- | --- |
 | BOOT-01, SETUP-01–07 | Buka aplikasi → Penyiapan toko / Kasir / Gudang LAN | Startup, setup hanya bila toko belum siap | [Startup](#alur-startup) |
-| SETUP-02, BACK-02 | Penyiapan toko → Pulihkan dari file backup / Pulihkan dari Google Drive / Pulihkan cadangan web | Pilihan A atau W sesuai edisi, validasi arsip | [Penyiapan](#alur-startup), [Pemulihan](#alur-backup) |
+| SETUP-02, BACK-02 | Penyiapan toko → Pulihkan dari file backup / Pulihkan dari Google Drive / Pulihkan cadangan web | Backup Aman, Backup Sederhana dari pemasangan asal, atau arsip Web sesuai edisi | [Penyiapan](#alur-startup), [Pemulihan](#alur-backup) |
 | SETUP-03R | Penyiapan toko → Pengamanan pengelolaan → Simpan kode pemulihan → Sudah saya simpan | Jalur PIN, bukti sensitif | [Penyiapan](#alur-startup) |
 | KAS-01–06 | Kasir → Nama, kode, atau barcode / Filter / Barang Favorit / Pindai dengan kamera → Daftar belanja | Kamera A, favorit sesuai pintasan | [Kasir](#alur-kasir) |
 | SRCH-01–03 | Kasir atau Gudang → Lihat semua hasil / Lihat semua varian → Pencarian katalog / Pencarian kelompok | Lokal, termasuk klien LAN dengan host mendukung | [Pencarian](#alur-pencarian) |
@@ -153,8 +154,8 @@ jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
 | ID | Cabang dan aksi | Hasil |
 | --- | --- | --- |
 | SETUP-01 | Identitas toko → isi nama, alamat/kontak opsional → Selanjutnya | Validasi identitas; error tetap di penyiapan |
-| SETUP-02 | Dari Identitas toko, pilih Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pemilih arsip, validasi dan pratinjau penggantian. Batal kembali ke penyiapan |
-| SETUP-03 | Lanjut ke pengaturan PIN → Pengamanan pengelolaan → Simpan pengamanan | PIN Pemilik dan konfirmasi empat digit; pola terpisah juga meminta PIN Gudang |
+| SETUP-02 | Dari Identitas toko, pilih Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pilih arsip dahulu. Masukkan kode sesuai format, buka pratinjau, lalu konfirmasi. Batal menjaga isi workspace. |
+| SETUP-03 | Lanjut ke pengaturan PIN → Pengamanan pengelolaan → Simpan pengamanan | Papan angka aplikasi untuk PIN Pemilik dan konfirmasi empat digit. Pola terpisah juga meminta PIN Gudang. |
 | SETUP-03R | Simpan kode pemulihan → tinjau bukti → Sudah saya simpan | Pengakuan pemulihan wajib pada jalur PIN; rahasia tidak tersimpan sebagai draft input |
 | SETUP-04 | Profil kebutuhan toko → Pelacakan stok toko / Bagaimana toko Anda dikelola? | Bisa pilih alternatif rekomendasi ketika diizinkan; pola Gudang terpisah memerlukan stok aktif |
 | SETUP-05 | Profil kebutuhan toko → Fitur dan pelacakan stok | Ubah nilai awal profil; Sesuaikan Sendiri membuka opsi dari awal |
@@ -165,10 +166,10 @@ jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
 flowchart TD
   A[Identitas toko] --> B[Profil kebutuhan toko]
   A --> R[Pilih file atau arsip Drive Android]
-  R --> V[Autentikasi dan tinjau arsip Android]
+  R --> V[Identifikasi mode, autentikasi dan tinjau arsip Android]
   V -->|Batal| A
   V -->|Pemulihan berhasil| K[Kasir]
-  A --> W[Pilih arsip Web dan konfirmasi penggantian]
+  A --> W[Pilih arsip Web, isi frasa sandi, tinjau dan konfirmasi]
   W -->|Validasi dan pemulihan berhasil| K
   W -->|Batal atau gagal| A
   B -->|Simulasi| S[Latihan tanpa mutasi]
@@ -179,7 +180,7 @@ flowchart TD
   T --> K
 ```
 
-**Akses Pemilik lokal.** **Mulai tanpa PIN** mengikuti pola satu Pemilik.
+**Akses Pemilik lokal.** Pola satu Pemilik bisa memilih **Lanjut ke pengaturan PIN** atau **Mulai tanpa PIN**. PIN bisa disiapkan kemudian di **Keamanan Pengelolaan**.
 Kelola boleh dibuka lokal; tindakan sensitif yang meminta autentikasi baru
 mengarahkan ke pembuatan PIN Pemilik dan pengakuan kode (SEC-02–04). Mengubah
 pembagian akses atau memakai tindakan seperti pencadangan/restore yang dijaga
@@ -197,12 +198,13 @@ mendokumentasikan alur (DISP-02).
 
 Pada penyiapan Android, **Pulihkan dari Google Drive → Pilih atau ganti akun
 Google** menampilkan daftar terbatas dengan **Muat arsip berikutnya**.
-Pilih arsip, isi **Kode pemulihan**, lalu jalankan pemulihan untuk
-mengunduh dan memeriksa arsip itu. Pada **Pulihkan dari file backup**,
-isi kode sebelum membuka pemilih dokumen. Jalur penyiapan ini menerima
-Backup Aman portabel. Pada pratinjau Android saat ini judul dan tombol
-konfirmasi memakai label **Pulihkan cadangan web** meski berkas yang
-divalidasi adalah arsip Android. Perbedaan label ini dicatat dalam audit.
+Pilih versi dan tekan **Buka arsip terpilih**. Untuk file Android, buka
+**Pilih arsip dari berkas**. Pada kedua sumber, **Kode pemulihan Backup Aman**
+hanya muncul untuk Backup Aman dan format portabel kompatibel. Backup
+Sederhana membuka **Tinjau pemulihan** tanpa kode bila kunci pemasangan asal
+tersedia. Pratinjau menunjukkan identitas toko serta jumlah produk dan
+penjualan sebelum konfirmasi. Web memakai alur terpisah dengan frasa sandi
+arsip Web setelah berkas dipilih.
 Setelah pemulihan, akses mengikuti PIN/peran dalam arsip, bila ada.
 [Alur restore awal](../lib/features/onboarding/presentation/onboarding_restore_screen.dart).
 
@@ -533,13 +535,12 @@ Kelola mengunci sesi administratif, tetapi keranjang/filter Kasir bertahan.
 | 2 — Kasir dan pengelola | Operasi Kasir tetap terpisah dari akses Kelola Pemilik. Kunci Kasir opsional mengikuti kebijakan sendiri. |
 | 3 atau lebih — Tugas dipisahkan | Pemilik dan Gudang lokal mempunyai autentikasi terpisah. Stok aktif diperlukan untuk mode Gudang. Klien Gudang LAN tetap memerlukan pairing terpisah. |
 
-**SEC-02.** PIN lama/baru/konfirmasi pada setup/rotasi tepat empat digit.
-Input scanner yang panjang tidak boleh diterima sebagai prefix empat digit.
-Pada editor autentikasi `PinBoxes`, input cepat, Enter dan auto-submit memakai
-jendela stabilisasi 200 ms. Komposisi IME atau digit parsial ditunggu. Edit
-lengkap disubmit paling banyak sekali; isi panjang diuji utuh agar barcode
-wedge tidak dianggap PIN. Uji sintetis mereproduksi submit terlalu dini;
-urutan event keyboard OEM yang dilaporkan pengguna belum direkam.
+**SEC-02.** Pilih bidang PIN dan gunakan papan angka di layar untuk PIN
+lama, baru serta konfirmasi. Hanya empat digit yang tersimpan. Hapus
+mengurangi satu digit dan digit tambahan diabaikan. PIN lengkap pada jalur
+autentikasi otomatis memiliki waktu koreksi 200 ms. Papan angka tidak membuka
+kanal editor IME. Keyboard, tempel, autofill dan barcode HID, termasuk kode
+empat digit dan akhiran Enter, tidak memasok PIN atau menjalankan autentikasi.
 Tampilkan/sembunyikan hanya memengaruhi tampilan sementara; nilai tidak ditulis
 ke draft/log. Biometrik pemilik hanya bila tersedia dan enrollment/key sah;
 gagal/cancel kembali ke PIN. Tidak tersedia bukan bypass. Percobaan salah
@@ -556,7 +557,7 @@ dan peringatan yang ada; tidak pernah dimasukkan dalam dokumen ini.
 
 **SEC-04.** **Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
 (langsung/1/5/15 menit sesuai opsi), biometrik, rotasi PIN dan buka blokir akses.
-Perubahan sensitif meminta PIN pemilik baru-baru ini, bukan sekadar sesi lama.
+Perubahan sensitif meminta autentikasi PIN Pemilik yang baru. Setelah **Siapkan PIN Pemilik** berhasil, buka kembali sesi dengan PIN pada gate. Pilihan keamanan di layar yang sama langsung mengikuti status tersimpan.
 Background/timeout menutup tampilan rahasia segera; resume mengevaluasi ulang
 otorisasi di balik penutup sebelum konten muncul. Android `inactive → resumed`
 saat membuka panel notifikasi tidak dianggap background penuh. Home
@@ -1124,7 +1125,7 @@ Drive otomatis** memakai akun tujuan yang tersimpan. Pemulihan Drive
 sebelum penyiapan hanya memilih sumber arsip dan tidak menetapkan akun
 cadangan otomatis toko.
 
-**BACK-02.** **Pulihkan dari berkas** atau **Google Drive → Arsip Drive akun
+**BACK-02.** Untuk toko aktif, gunakan **Pulihkan dari berkas** atau **Google Drive → Arsip Drive akun
 tujuan → Pilih untuk pemulihan**. Jika arsip meminta kode, isi **Kode recovery
 backup** atau **Pindai QR dengan kamera**, lalu **Validasi arsip**. Arsip
 Sederhana meminta kunci pemasangan asal: tersimpan di Drive pun hanya
@@ -1141,6 +1142,9 @@ picker mempertahankan sesi tanpa batas. Restore sukses mengganti generasi DB,
 services/cursor/draft in-memory lama tidak dipakai. Otoritas/pairing LAN lama
 tidak boleh menjadi writer terhadap generasi baru. Preferensi tampilan lokal
 tetap di perangkat; zona toko baru dievaluasi ulang.
+Sebelum penyiapan, pilih berkas atau versi Drive, lalu **Tinjau pemulihan**.
+Toko kosong diperiksa lagi sebelum aktivasi. Web meminta frasa sandi setelah
+pemilihan dan memakai pratinjau staging sebelum konfirmasi. Lihat [SETUP-02](#alur-startup).
 
 **BACK-03. Retensi.** Backup → Bersihkan cadangan lama → pilih kebijakan lokal/
 Drive dan minimum cadangan valid terbaru → Tinjau kebijakan dan jumlah → Simpan.
@@ -1649,7 +1653,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah 0.5.8+31 skema 62. Gunakan hanya fixture terisolasi
+Acuan checklist paket A adalah 0.5.8+32 skema 62. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -1664,7 +1668,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
-| SETUP-01–07 | Penyiapan adaptif, pilihan empat preset, simulasi, jalur mulai tanpa PIN atau tinjau pengamanan, file/Drive/Web, panduan barang pertama dan tur Pemilik. Keadaan keamanan menggunakan contoh DISP-02. |
+| SETUP-01–07 | Penyiapan adaptif, empat preset, simulasi, PIN sekarang atau nanti, pilihan arsip sebelum kredensial lokal/Drive/Web, pratinjau, panduan barang pertama dan tur Pemilik. Keadaan keamanan menggunakan contoh DISP-02. |
 | KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |

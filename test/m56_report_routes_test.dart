@@ -1,3 +1,4 @@
+import 'support/pin_keypad.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ void main() {
       await press(find.byTooltip(tr(ctx, 'manage')));
       final pin = find.byKey(const ValueKey('management-pin-editor'));
       await until(() => pin.evaluate().isNotEmpty);
-      await tester.enterText(pin, '0001');
+      await enterPin(tester, pin, '0001');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump(const Duration(milliseconds: 400));
       await press(find.text(tr(ctx, 'm4Reports')));

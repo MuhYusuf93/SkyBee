@@ -1,3 +1,4 @@
+import 'support/pin_keypad.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -64,10 +65,20 @@ void main() {
               )
               .first,
         );
-        await tester.enterText(pin, '0001');
+        await enterPin(tester, pin, '0001');
         await tester.pump();
-        expect(tester.widget<TextField>(pin).controller!.text, '0001');
-        expect(tester.widget<TextField>(pin).obscureText, true);
+        final boxes = find.ancestor(of: pin, matching: find.byType(PinBoxes));
+        expect(tester.widget<PinBoxes>(boxes).controller.text, '0001');
+        expect(
+          find.descendant(of: boxes, matching: find.byType(EditableText)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: boxes, matching: find.text('●')),
+          findsNWidgets(4),
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
         final toggle = find.text('Tampilkan PIN');
         await tester.scrollUntilVisible(
           toggle,
@@ -93,10 +104,7 @@ void main() {
               )
               .first,
         );
-        // The accessible logical editor remains masked. Show PIN changes the
-        // four visual cells, without exposing each digit as a semantic editor.
-        expect(tester.widget<TextField>(pin).obscureText, true);
-        final boxes = find.ancestor(of: pin, matching: find.byType(PinBoxes));
+        // Show PIN updates the cells. Their visual values are excluded from semantics.
         expect(
           find.descendant(of: boxes, matching: find.text('0')),
           findsNWidgets(3),

@@ -25,6 +25,7 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
   bool busy = false, acknowledged = false;
 
   Future<void> save() async {
+    if (busy) return;
     FocusScope.of(context).unfocus();
     setState(() {
       busy = true;
@@ -74,51 +75,53 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
   Widget build(BuildContext context) => ManagementGate(
     child: ScreenPrivacy(
       sensitive: true,
-      child: Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'storeProfileSetupPin'))),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (recovery case final code?) ...[
-              Text(tr(context, 'recoveryCode')),
-              SelectableText(code),
-              CheckboxListTile(
-                value: acknowledged,
-                title: Text(tr(context, 'storeProfileRecoverySaved')),
-                onChanged: busy
+      child: PinKeyIsolation(
+        child: Scaffold(
+          appBar: AppBar(title: Text(tr(context, 'storeProfileSetupPin'))),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (recovery case final code?) ...[
+                Text(tr(context, 'recoveryCode')),
+                SelectableText(code),
+                CheckboxListTile(
+                  value: acknowledged,
+                  title: Text(tr(context, 'storeProfileRecoverySaved')),
+                  onChanged: busy
+                      ? null
+                      : (checked) =>
+                            setState(() => acknowledged = checked ?? false),
+                ),
+              ] else ...[
+                PinBoxes(
+                  controller: pin,
+                  focusNode: pinFocus,
+                  label: 'PIN',
+                  enabled: !busy,
+                  visible: false,
+                  onChanged: (_) {},
+                ),
+                PinBoxes(
+                  controller: confirmation,
+                  focusNode: confirmationFocus,
+                  label: tr(context, 'storeProfileConfirmPin'),
+                  enabled: !busy,
+                  visible: false,
+                  onChanged: (_) {},
+                ),
+              ],
+              if (error != null) Text(tr(context, error!)),
+              if (busy) const LinearProgressIndicator(),
+              FilledButton(
+                onPressed: busy || (proof != null && !acknowledged)
                     ? null
-                    : (checked) =>
-                          setState(() => acknowledged = checked ?? false),
-              ),
-            ] else ...[
-              PinBoxes(
-                controller: pin,
-                focusNode: pinFocus,
-                label: 'PIN',
-                enabled: !busy,
-                visible: false,
-                onChanged: (_) {},
-                onSubmitted: (_) => confirmationFocus.requestFocus(),
-              ),
-              PinBoxes(
-                controller: confirmation,
-                focusNode: confirmationFocus,
-                label: tr(context, 'storeProfileConfirmPin'),
-                enabled: !busy,
-                visible: false,
-                onChanged: (_) {},
-                onSubmitted: (_) {},
+                    : save,
+                child: Text(
+                  tr(context, proof == null ? 'continueAction' : 'save'),
+                ),
               ),
             ],
-            if (error != null) Text(tr(context, error!)),
-            if (busy) const LinearProgressIndicator(),
-            FilledButton(
-              onPressed: busy || (proof != null && !acknowledged) ? null : save,
-              child: Text(
-                tr(context, proof == null ? 'continueAction' : 'save'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),

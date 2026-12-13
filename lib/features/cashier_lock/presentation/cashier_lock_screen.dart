@@ -152,171 +152,174 @@ class _CashierLockScreenState extends State<CashierLockScreen>
     onPopInvokedWithResult: (didPop, result) {
       if (!didPop && !_busy) unawaited(widget.controller.back(context));
     },
-    child: Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(tr(context, 'm53CashierLocked')),
-        leading: IconButton(
-          onPressed: _busy ? null : () => widget.controller.back(context),
-          icon: const Icon(Icons.arrow_back),
+    child: PinKeyIsolation(
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(tr(context, 'm53CashierLocked')),
+          leading: IconButton(
+            onPressed: _busy ? null : () => widget.controller.back(context),
+            icon: const Icon(Icons.arrow_back),
+          ),
+          actions: [
+            for (final language in ['id', 'en'])
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        try {
+                          await context.read<LocaleProvider>().selectLanguage(
+                            language,
+                          );
+                        } catch (e) {
+                          if (mounted) setState(() => _error = safeError(e));
+                        }
+                      },
+                child: Text(language.toUpperCase()),
+              ),
+          ],
         ),
-        actions: [
-          for (final language in ['id', 'en'])
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      try {
-                        await context.read<LocaleProvider>().selectLanguage(
-                          language,
-                        );
-                      } catch (e) {
-                        if (mounted) setState(() => _error = safeError(e));
-                      }
-                    },
-              child: Text(language.toUpperCase()),
-            ),
-        ],
-      ),
-      body: !_active
-          ? const SizedBox.expand()
-          : SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          tr(
-                            context,
-                            _ownerRecovery
-                                ? _ownerUnblock
-                                      ? 'm54UnblockOwnerHelp'
-                                      : 'm53CashierOwnerDisableHelp'
-                                : widget.controller.service.policy.source ==
-                                      CashierPinSource.owner
-                                ? 'm53CashierOwnerReferenceHelp'
-                                : 'm53CashierUnlockHelp',
-                          ),
-                        ),
-                        if (_ownerRecovery && !_ownerUnblock)
-                          CheckboxListTile(
-                            value: _disableConfirmed,
-                            title: Text(
-                              tr(context, 'm53CashierDisableConsent'),
-                            ),
-                            onChanged: _busy
-                                ? null
-                                : (v) => setState(() => _disableConfirmed = v!),
-                          ),
-                        PinBoxes(
-                          key: const ValueKey('cashier-pin-boxes'),
-                          controller: _pin,
-                          focusNode: _focus,
-                          label: tr(
-                            context,
-                            _ownerRecovery
-                                ? 'm53CashierOwnerPin'
-                                : 'm53CashierPin',
-                          ),
-                          enabled: !_busy,
-                          visible: _visible,
-                          autoSubmit:
-                              !_ownerRecovery ||
-                              _ownerUnblock ||
-                              _disableConfirmed,
-                          onChanged: (v) {
-                            _edit++;
-                          },
-                          onSubmitted: (v) {
-                            if (RegExp(r'^\d{4}$').hasMatch(v) &&
-                                _submitted != _edit &&
-                                (!_ownerRecovery ||
-                                    _ownerUnblock ||
-                                    _disableConfirmed)) {
-                              _submitted = _edit;
-                              unawaited(_submit());
-                            }
-                          },
-                        ),
-                        SwitchListTile(
-                          value: _visible,
-                          title: Text(tr(context, 'm53SetupVisiblePin')),
-                          onChanged: _busy
-                              ? null
-                              : (v) => setState(() => _visible = v),
-                        ),
-                        if (_busy) const LinearProgressIndicator(),
-                        if (_error != null) Text(message(context, _error!)),
-                        ValueListenableBuilder<int>(
-                          valueListenable: widget.controller.presentation,
-                          builder: (context, value, _) =>
-                              widget.controller.screenError == null
-                              ? const SizedBox()
-                              : Text(
-                                  message(
-                                    context,
-                                    widget.controller.screenError!,
-                                  ),
-                                ),
-                        ),
-                        FilledButton(
-                          key: const ValueKey('cashier-pin-submit'),
-                          onPressed: _busy ? null : _submit,
-                          child: Text(
+        body: !_active
+            ? const SizedBox.expand()
+            : SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
                             tr(
                               context,
                               _ownerRecovery
                                   ? _ownerUnblock
-                                        ? 'm54UnlockCashier'
-                                        : 'm53CashierDisable'
-                                  : 'm53CashierUnlock',
+                                        ? 'm54UnblockOwnerHelp'
+                                        : 'm53CashierOwnerDisableHelp'
+                                  : widget.controller.service.policy.source ==
+                                        CashierPinSource.owner
+                                  ? 'm53CashierOwnerReferenceHelp'
+                                  : 'm53CashierUnlockHelp',
                             ),
                           ),
-                        ),
-                        TextButton(
-                          key: const ValueKey('cashier-owner-recovery'),
-                          onPressed: _busy
-                              ? null
-                              : () => setState(() {
-                                  _ownerRecovery = !_ownerRecovery;
-                                  _ownerUnblock = false;
-                                  _pin.clear();
-                                  _error = null;
-                                  _visible = false;
-                                  _disableConfirmed = false;
-                                }),
-                          child: Text(
-                            tr(
+                          if (_ownerRecovery && !_ownerUnblock)
+                            CheckboxListTile(
+                              value: _disableConfirmed,
+                              title: Text(
+                                tr(context, 'm53CashierDisableConsent'),
+                              ),
+                              onChanged: _busy
+                                  ? null
+                                  : (v) =>
+                                        setState(() => _disableConfirmed = v!),
+                            ),
+                          PinBoxes(
+                            key: const ValueKey('cashier-pin-boxes'),
+                            controller: _pin,
+                            focusNode: _focus,
+                            label: tr(
                               context,
                               _ownerRecovery
-                                  ? 'm53CashierUsePin'
-                                  : 'm53CashierForgotPin',
+                                  ? 'm53CashierOwnerPin'
+                                  : 'm53CashierPin',
+                            ),
+                            enabled: !_busy,
+                            visible: _visible,
+                            autoSubmit:
+                                !_ownerRecovery ||
+                                _ownerUnblock ||
+                                _disableConfirmed,
+                            onChanged: (v) {
+                              _edit++;
+                            },
+                            onSubmitted: (v) {
+                              if (RegExp(r'^\d{4}$').hasMatch(v) &&
+                                  _submitted != _edit &&
+                                  (!_ownerRecovery ||
+                                      _ownerUnblock ||
+                                      _disableConfirmed)) {
+                                _submitted = _edit;
+                                unawaited(_submit());
+                              }
+                            },
+                          ),
+                          SwitchListTile(
+                            value: _visible,
+                            title: Text(tr(context, 'm53SetupVisiblePin')),
+                            onChanged: _busy
+                                ? null
+                                : (v) => setState(() => _visible = v),
+                          ),
+                          if (_busy) const LinearProgressIndicator(),
+                          if (_error != null) Text(message(context, _error!)),
+                          ValueListenableBuilder<int>(
+                            valueListenable: widget.controller.presentation,
+                            builder: (context, value, _) =>
+                                widget.controller.screenError == null
+                                ? const SizedBox()
+                                : Text(
+                                    message(
+                                      context,
+                                      widget.controller.screenError!,
+                                    ),
+                                  ),
+                          ),
+                          FilledButton(
+                            key: const ValueKey('cashier-pin-submit'),
+                            onPressed: _busy ? null : _submit,
+                            child: Text(
+                              tr(
+                                context,
+                                _ownerRecovery
+                                    ? _ownerUnblock
+                                          ? 'm54UnlockCashier'
+                                          : 'm53CashierDisable'
+                                    : 'm53CashierUnlock',
+                              ),
                             ),
                           ),
-                        ),
-                        TextButton(
-                          key: const ValueKey('cashier-owner-unblock'),
-                          onPressed: _busy
-                              ? null
-                              : () => setState(() {
-                                  _ownerRecovery = true;
-                                  _ownerUnblock = true;
-                                  _pin.clear();
-                                  _error = null;
-                                  _visible = false;
-                                }),
-                          child: Text(tr(context, 'm54UnlockCashier')),
-                        ),
-                      ],
+                          TextButton(
+                            key: const ValueKey('cashier-owner-recovery'),
+                            onPressed: _busy
+                                ? null
+                                : () => setState(() {
+                                    _ownerRecovery = !_ownerRecovery;
+                                    _ownerUnblock = false;
+                                    _pin.clear();
+                                    _error = null;
+                                    _visible = false;
+                                    _disableConfirmed = false;
+                                  }),
+                            child: Text(
+                              tr(
+                                context,
+                                _ownerRecovery
+                                    ? 'm53CashierUsePin'
+                                    : 'm53CashierForgotPin',
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            key: const ValueKey('cashier-owner-unblock'),
+                            onPressed: _busy
+                                ? null
+                                : () => setState(() {
+                                    _ownerRecovery = true;
+                                    _ownerUnblock = true;
+                                    _pin.clear();
+                                    _error = null;
+                                    _visible = false;
+                                  }),
+                            child: Text(tr(context, 'm54UnlockCashier')),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+      ),
     ),
   );
 }

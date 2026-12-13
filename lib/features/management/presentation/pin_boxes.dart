@@ -1,10 +1,39 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:async';
+
 import '../../../l10n/localization.dart';
 
-/// One obscured logical editor supports paste/selection/backspace and native
-/// accessibility. The four visual cells never expose individual digit semantics.
+/// Hardware activation cannot distinguish a keyboard from a HID scanner. Leave
+/// focus traversal, text editing in other fields, pointer and semantics intact.
+class PinKeyIsolation extends StatelessWidget {
+  const PinKeyIsolation({super.key, required this.child, this.enabled = true});
+
+  final Widget child;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    onKeyEvent: (_, event) {
+      if (!enabled) return KeyEventResult.ignored;
+      return switch (event.logicalKey) {
+        // A name or recovery-phrase field can still receive a space via IME.
+        LogicalKeyboardKey.space => KeyEventResult.skipRemainingHandlers,
+        LogicalKeyboardKey.enter ||
+        LogicalKeyboardKey.numpadEnter ||
+        LogicalKeyboardKey.gameButtonA ||
+        LogicalKeyboardKey.select => KeyEventResult.handled,
+        _ => KeyEventResult.ignored,
+      };
+    },
+    child: child,
+  );
+}
+
+/// The four cells have no EditableText or IME connection. Only pointer and
+/// accessibility activation of the app keypad can add or delete a digit.
 class PinBoxes extends StatefulWidget {
   const PinBoxes({
     super.key,
@@ -14,212 +43,207 @@ class PinBoxes extends StatefulWidget {
     required this.enabled,
     required this.visible,
     required this.onChanged,
-    required this.onSubmitted,
+    this.onSubmitted,
     this.autoSubmit = false,
-  });
+  }) : assert(!autoSubmit || onSubmitted != null);
+
   final TextEditingController controller;
   final FocusNode focusNode;
   final String label;
   final bool enabled, visible;
-  final ValueChanged<String> onChanged, onSubmitted;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onSubmitted;
   final bool autoSubmit;
+
   static final _validPin = RegExp(r'^[0-9]{4}$');
   static bool isComplete(String value) => _validPin.hasMatch(value);
+
   @override
   State<PinBoxes> createState() => _PinBoxesState();
 }
 
-class _PinBoxesState extends State<PinBoxes> {
+class _PinBoxesState extends State<PinBoxes> with WidgetsBindingObserver {
   Timer? _pending;
-  String? _submitted;
-  late TextEditingValue _previous;
+  bool _active = true;
 
   @override
   void initState() {
     super.initState();
-    _previous = widget.controller.value;
-    widget.controller.addListener(_editingChanged);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _active = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
+    widget.controller.addListener(_cancelPending);
   }
 
-  void _editingChanged() {
-    final value = widget.controller.value;
-    final textChanged = value.text != _previous.text;
-    final compositionChanged = value.composing != _previous.composing;
-    _previous = value;
-    if (!textChanged && !compositionChanged) return;
-    if (textChanged) _submitted = null;
-    _pending?.cancel();
-    // Wedges can deliver commitText or individual edits. Keep the WHOLE input:
-    // length limiting would authenticate the first four digits of a barcode.
-    // This settling interval is not source identification; a four-digit wedge
-    // and a human PIN remain indistinguishable and use the same attempt limits.
-    if (widget.autoSubmit) _schedule();
-  }
+  void _cancelPending() => _pending?.cancel();
 
-  void _schedule() {
-    final value = widget.controller.value;
-    if (!widget.enabled ||
-        !PinBoxes.isComplete(value.text) ||
-        !value.composing.isCollapsed ||
-        _submitted == value.text ||
-        _pending?.isActive == true) {
+  void _edit({String? digit}) {
+    if (!_active ||
+        !widget.enabled ||
+        ModalRoute.isCurrentOf(context) == false) {
       return;
     }
+    final old = widget.controller.text;
+    if (digit == null ? old.isEmpty : old.length >= 4) return;
+    final pin = digit == null ? old.substring(0, old.length - 1) : '$old$digit';
+    widget.controller.text = pin;
+    widget.onChanged(pin);
+    if (!widget.autoSubmit || !PinBoxes.isComplete(pin)) return;
+    // Keep the correction window. A subsequent edit, route cover, background
+    // transition, or disabled form invalidates this one automatic attempt.
     _pending = Timer(const Duration(milliseconds: 200), () {
-      if (mounted && widget.controller.text == value.text) _submit(value.text);
+      if (mounted &&
+          _active &&
+          widget.enabled &&
+          widget.autoSubmit &&
+          ModalRoute.of(context)?.isCurrent != false &&
+          widget.controller.text == pin) {
+        widget.onSubmitted!(pin);
+      }
     });
   }
 
-  void _submit(String value) {
-    if (widget.enabled &&
-        widget.controller.text == value &&
-        widget.controller.value.composing.isCollapsed &&
-        PinBoxes.isComplete(value) &&
-        (!widget.autoSubmit || _submitted != value) &&
-        (ModalRoute.of(context)?.isCurrent ?? true)) {
-      if (widget.autoSubmit) _submitted = value;
-      widget.onSubmitted(value);
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false) _cancelPending();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _active = state == AppLifecycleState.resumed;
+    if (!_active) _cancelPending();
   }
 
   @override
   void didUpdateWidget(PinBoxes oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.enabled || oldWidget.controller != widget.controller) {
-      _pending?.cancel();
-    }
+    if (!widget.enabled || !widget.autoSubmit) _cancelPending();
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_editingChanged);
-      _previous = widget.controller.value;
-      _submitted = null;
-      widget.controller.addListener(_editingChanged);
+      _cancelPending();
+      oldWidget.controller.removeListener(_cancelPending);
+      widget.controller.addListener(_cancelPending);
     }
   }
 
   @override
   void dispose() {
-    _pending?.cancel();
-    widget.controller.removeListener(_editingChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    _cancelPending();
+    widget.controller.removeListener(_cancelPending);
     super.dispose();
   }
 
+  Widget _digit(int digit) => OutlinedButton(
+    key: ValueKey('pin-key-$digit'),
+    onPressed: widget.enabled ? () => _edit(digit: '$digit') : null,
+    child: Text('$digit'),
+  );
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([widget.controller, widget.focusNode]),
-    builder: (context, _) {
-      final colors = Theme.of(context).colorScheme;
-      final editor = widget.controller.value;
-      final invalid =
-          editor.text.isNotEmpty &&
-          (editor.text.length > 4 || RegExp(r'\D').hasMatch(editor.text));
-      final active =
-          (editor.selection.extentOffset < 0
-                  ? editor.text.length
-                  : editor.selection.extentOffset)
-              .clamp(0, 3);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(child: Text(widget.label)),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: 54,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Semantics(
-                    label: widget.label,
-                    child: TextField(
-                      key: const ValueKey('management-pin-editor'),
-                      controller: widget.controller,
-                      focusNode: widget.focusNode,
-                      enabled: widget.enabled,
-                      obscureText: true,
-                      keyboardType: TextInputType.number,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      maxLength: 4,
-                      maxLengthEnforcement: MaxLengthEnforcement.none,
-                      style: const TextStyle(color: Colors.transparent),
-                      cursorColor: Colors.transparent,
-                      decoration:
-                          const InputDecoration.collapsed(
-                            hintText: '',
-                            filled: false,
-                          ).copyWith(
-                            counterText: '',
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                          ),
-                      onTapOutside: (_) => widget.focusNode.unfocus(),
-                      onChanged: widget.onChanged,
-                      onEditingComplete: widget.autoSubmit ? () {} : null,
-                      onSubmitted: widget.autoSubmit
-                          ? (_) => _schedule()
-                          : _submit,
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: ExcludeSemantics(
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < 4; i++)
-                            Expanded(
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color:
-                                      widget.focusNode.hasFocus && active == i
-                                      ? Color.alphaBlend(
-                                          colors.primary.withValues(alpha: .09),
-                                          colors.surface,
-                                        )
-                                      : colors.surface,
-                                  border: Border.all(
-                                    color:
-                                        widget.focusNode.hasFocus && active == i
-                                        ? colors.primary
-                                        : colors.outline,
-                                    width:
-                                        widget.focusNode.hasFocus && active == i
-                                        ? 2
-                                        : 1,
+  Widget build(BuildContext context) => PinKeyIsolation(
+    child: Focus(
+      focusNode: widget.focusNode,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([widget.controller, widget.focusNode]),
+        builder: (context, _) {
+          final colors = Theme.of(context).colorScheme;
+          final pin = widget.controller.text;
+          final count = pin.length.clamp(0, 4);
+          final expanded = widget.focusNode.hasFocus;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                label: widget.label,
+                value: '$count/4',
+                hint: tr(context, 'm572PinKeypadHint'),
+                button: true,
+                enabled: widget.enabled,
+                expanded: expanded,
+                child: InkWell(
+                  key: const ValueKey('management-pin-editor'),
+                  canRequestFocus: false,
+                  excludeFromSemantics: false,
+                  onTap: widget.enabled ? widget.focusNode.requestFocus : null,
+                  child: ExcludeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.label),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            for (var i = 0; i < 4; i++)
+                              Expanded(
+                                child: Container(
+                                  height: 48,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 3,
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  i >= editor.text.length
-                                      ? ''
-                                      : widget.visible
-                                      ? editor.text[i]
-                                      : '●',
-                                  style: const TextStyle(fontSize: 24),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: expanded && i == count.clamp(0, 3)
+                                          ? colors.primary
+                                          : colors.outline,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    i >= count
+                                        ? ''
+                                        : widget.visible
+                                        ? pin[i]
+                                        : '●',
+                                    style: const TextStyle(fontSize: 24),
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (invalid)
-            Padding(
-              padding: const EdgeInsets.only(top: 5),
-              child: Text(
-                tr(context, 'pinMustContainFourDigits'),
-                style: TextStyle(color: colors.error),
               ),
-            ),
-        ],
-      );
-    },
+              if (expanded) ...[
+                const SizedBox(height: 8),
+                for (var row = 0; row < 4; row++)
+                  Row(
+                    children: [
+                      for (var col = 0; col < 3; col++)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: row < 3
+                                ? _digit(3 * row + col + 1)
+                                : switch (col) {
+                                    0 => const SizedBox.shrink(),
+                                    1 => _digit(0),
+                                    _ => IconButton.outlined(
+                                      key: const ValueKey('pin-key-delete'),
+                                      tooltip: tr(
+                                        context,
+                                        'm572PinDeleteDigit',
+                                      ),
+                                      onPressed: widget.enabled && count > 0
+                                          ? () => _edit()
+                                          : null,
+                                      icon: const Icon(
+                                        Icons.backspace_outlined,
+                                      ),
+                                    ),
+                                  },
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    ),
   );
 }

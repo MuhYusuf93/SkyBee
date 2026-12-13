@@ -1,3 +1,5 @@
+import 'package:kasir_app/features/management/presentation/pin_boxes.dart';
+import 'pin_keypad.dart';
 import 'package:kasir_app/features/management/presentation/management_gate.dart';
 import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'package:kasir_app/features/cashier_lock/presentation/cashier_lock_settings_screen.dart';
@@ -107,9 +109,9 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
   Future<void> unlock(WidgetTester tester) async {
     final editor = find.descendant(
       of: find.byKey(const ValueKey('cashier-pin-boxes')),
-      matching: find.byType(TextField),
+      matching: pinEditor,
     );
-    await tester.enterText(editor, '0001');
+    await enterPin(tester, editor, '0001');
     await tester.pump();
     await drain(
       tester,
@@ -364,16 +366,16 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
         tester,
         () =>
             editor.evaluate().isNotEmpty &&
-            tester.widget<TextField>(editor).enabled != false,
+            tester.widget<PinBoxes>(pinBoxesFor(editor)).enabled,
       );
       tester.testTextInput.register();
       await tester.tap(editor);
       await tester.pump();
-      await tester.enterText(editor, '0001');
+      await enterPin(tester, editor, '0001');
       expectSync(
-        tester.widget<TextField>(editor).controller!.text.length,
+        tester.widget<PinBoxes>(pinBoxesFor(editor)).controller.text.length,
         4,
-        reason: 'PIN text-client dispatch before authentication',
+        reason: 'PIN is complete before authentication',
       );
       await tester.pump(const Duration(milliseconds: 201));
       await drain(
@@ -413,11 +415,11 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
       await tester.pump();
       final editor = find.descendant(
         of: find.byKey(const ValueKey('cashier-pin-boxes')),
-        matching: find.byType(TextField),
+        matching: pinEditor,
       );
       await tester.ensureVisible(editor);
       tester.testTextInput.register();
-      await tester.enterText(editor, '0001');
+      await enterPin(tester, editor, '0001');
       await tester.pump(const Duration(milliseconds: 201));
       final gateContext = tester.element(find.byType(CashierLockScreen));
       await drain(
@@ -447,15 +449,20 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
     'M53 cashier owner recovery disables only after consent and owner PIN, retaining drafts',
     (tester) async {
       await mount(tester);
-      await tester.tap(find.byKey(const ValueKey('cashier-owner-recovery')));
+      final ownerRecovery = find.byKey(
+        const ValueKey('cashier-owner-recovery'),
+      );
+      await tester.ensureVisible(ownerRecovery);
+      await tester.pump();
+      await tester.tap(ownerRecovery.hitTestable());
       await tester.pump();
       await tester.tap(find.byType(CheckboxListTile));
       await tester.pump();
       final editor = find.descendant(
         of: find.byKey(const ValueKey('cashier-pin-boxes')),
-        matching: find.byType(TextField),
+        matching: pinEditor,
       );
-      await tester.enterText(editor, '0002');
+      await enterPin(tester, editor, '0002');
       await tester.pump();
       final context = tester.element(find.byType(CashierLockScreen));
       await drain(
@@ -467,7 +474,7 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
       );
       expectSync(app.cashierLock.policy.enabled, isTrue);
       expectSync(app.management.isUnlocked, isFalse);
-      await tester.enterText(editor, '0001');
+      await enterPin(tester, editor, '0001');
       await tester.pump();
       await drain(
         tester,
@@ -534,13 +541,13 @@ void m53CashierLockWidgetsSuite(DatabaseFactory factory) {
         tester,
         () =>
             find.byType(PinScreen).evaluate().isNotEmpty &&
-            find.byType(TextField).evaluate().isNotEmpty,
+            pinEditor.evaluate().isNotEmpty,
       );
       final freshEditor = find.descendant(
         of: find.byType(PinScreen),
         matching: find.byKey(const ValueKey('management-pin-editor')),
       );
-      await tester.enterText(freshEditor, '0001');
+      await enterPin(tester, freshEditor, '0001');
       await tester.pump();
       await drain(
         tester,

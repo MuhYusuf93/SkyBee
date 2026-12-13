@@ -99,89 +99,89 @@ class _TaskPatternScreenState extends State<TaskPatternScreen> {
             (baseline != pattern ||
                 pin.text.isNotEmpty ||
                 confirmation.text.isNotEmpty),
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(tr(context, 'm53TaskPattern')),
-            actions: const [LanguageButton()],
-          ),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                if (busy) Text(tr(context, 'loading')),
-                if (widget.completeTour != null && !_tourFinished)
-                  OperatingModelCoachMark(
-                    heading: 'm53TaskPattern',
-                    body: 'm57TourRoles',
-                    onDismiss: () async {
-                      final finished = await widget.completeTour!();
-                      if (mounted && finished) {
-                        setState(() => _tourFinished = true);
-                      }
-                    },
-                  ),
-                Text(tr(context, 'm53TaskHelp')),
-                for (final details in [
-                  'm57RoleOne',
-                  'm57RoleTwo',
-                  'm57RoleThree',
-                  'm57RoleChoice',
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(tr(context, details)),
-                  ),
-                const SizedBox(height: 16),
-                if (baseline != null) ...[
-                  DropdownButtonFormField<int>(
-                    initialValue: pattern,
-                    isExpanded: true,
-                    items: [
-                      for (final value in [1, 2, 3])
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(tr(context, 'm53Pattern$value')),
-                        ),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (value) => setState(() => pattern = value!),
-                  ),
-                  if (pattern == 3) ...[
-                    Text(tr(context, 'm53WarehousePinHelp')),
-                    PinBoxes(
-                      controller: pin,
-                      focusNode: pinFocus,
-                      label: tr(context, 'm53WarehousePin'),
-                      enabled: !busy,
-                      visible: visible,
-                      onChanged: (_) => setState(() {}),
-                      onSubmitted: (_) => confirmationFocus.requestFocus(),
+        child: PinKeyIsolation(
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(tr(context, 'm53TaskPattern')),
+              actions: const [LanguageButton()],
+            ),
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (busy) Text(tr(context, 'loading')),
+                  if (widget.completeTour != null && !_tourFinished)
+                    OperatingModelCoachMark(
+                      heading: 'm53TaskPattern',
+                      body: 'm57TourRoles',
+                      onDismiss: () async {
+                        final finished = await widget.completeTour!();
+                        if (mounted && finished) {
+                          setState(() => _tourFinished = true);
+                        }
+                      },
                     ),
-                    PinBoxes(
-                      controller: confirmation,
-                      focusNode: confirmationFocus,
-                      label: tr(context, 'confirmNewPin'),
-                      enabled: !busy,
-                      visible: visible,
-                      onChanged: (_) => setState(() {}),
-                      onSubmitted: (_) {},
+                  Text(tr(context, 'm53TaskHelp')),
+                  for (final details in [
+                    'm57RoleOne',
+                    'm57RoleTwo',
+                    'm57RoleThree',
+                    'm57RoleChoice',
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(tr(context, details)),
                     ),
-                    SwitchListTile(
-                      title: Text(tr(context, 'showPin')),
-                      value: visible,
+                  const SizedBox(height: 16),
+                  if (baseline != null) ...[
+                    DropdownButtonFormField<int>(
+                      initialValue: pattern,
+                      isExpanded: true,
+                      items: [
+                        for (final value in [1, 2, 3])
+                          DropdownMenuItem(
+                            value: value,
+                            child: Text(tr(context, 'm53Pattern$value')),
+                          ),
+                      ],
                       onChanged: busy
                           ? null
-                          : (value) => setState(() => visible = value),
+                          : (value) => setState(() => pattern = value!),
+                    ),
+                    if (pattern == 3) ...[
+                      Text(tr(context, 'm53WarehousePinHelp')),
+                      PinBoxes(
+                        controller: pin,
+                        focusNode: pinFocus,
+                        label: tr(context, 'm53WarehousePin'),
+                        enabled: !busy,
+                        visible: visible,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      PinBoxes(
+                        controller: confirmation,
+                        focusNode: confirmationFocus,
+                        label: tr(context, 'confirmNewPin'),
+                        enabled: !busy,
+                        visible: visible,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      SwitchListTile(
+                        title: Text(tr(context, 'showPin')),
+                        value: visible,
+                        onChanged: busy
+                            ? null
+                            : (value) => setState(() => visible = value),
+                      ),
+                    ],
+                    FilledButton(
+                      onPressed: busy ? null : _save,
+                      child: Text(tr(context, 'save')),
                     ),
                   ],
-                  FilledButton(
-                    onPressed: busy ? null : _save,
-                    child: Text(tr(context, 'save')),
-                  ),
+                  if (error != null) Text(message(context, error!)),
                 ],
-                if (error != null) Text(message(context, error!)),
-              ],
+              ),
             ),
           ),
         ),

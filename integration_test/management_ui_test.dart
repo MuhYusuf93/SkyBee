@@ -1,4 +1,6 @@
+import '../test/support/pin_keypad.dart';
 import 'package:flutter/material.dart';
+import 'package:kasir_app/features/management/presentation/pin_boxes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as path;
@@ -82,9 +84,20 @@ void main() {
       }
 
       Future<void> fill(String label, String value) async {
-        final target = field(label);
-        await show(target);
-        await tester.enterText(target, value);
+        if (label == 'PIN' || label.endsWith('PIN baru')) {
+          final target = find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) => widget is PinBoxes && widget.label == label,
+            ),
+            matching: pinEditor,
+          );
+          await show(target);
+          await enterPin(tester, target, value);
+        } else {
+          final target = field(label);
+          await show(target);
+          await tester.enterText(target, value);
+        }
       }
 
       try {

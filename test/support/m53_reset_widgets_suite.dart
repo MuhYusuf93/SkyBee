@@ -1,3 +1,4 @@
+import 'pin_keypad.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -179,7 +180,7 @@ void m53ResetWidgetsSuite({
             matching: find.byKey(const ValueKey('management-pin-editor')),
           );
           await tap(t, editor);
-          await t.enterText(editor, '0001');
+          await enterPin(t, editor, '0001');
           await t.pump();
           await wait(
             t,

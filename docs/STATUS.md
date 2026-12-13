@@ -1,5 +1,14 @@
 # Status proyek
 
+## M5.7.2-A · 14 Desember 2026
+
+Implementasi A-01–A-05 tersedia pada 0.5.8+32 skema 62. Fixture SQLCipher
+lulus pada Poco F6, Realme C11 dan DV8910. Build dan uji browser lokal lulus.
+APK `.skybee` dipasang in-place di Poco F6 Owner. Sidik jari DB sebelum startup
+cocok dan Kasir lama terbuka setelah startup dingin. Penerimaan fisik HID,
+TalkBack, SAF demo eksternal dan Google Drive nyata masih menunggu. Sesi
+berhenti sebelum B. [Checklist, keputusan, dan bukti](M572.md).
+
 ## Paket Uji Eksternal · 12 Desember 2026
 
 APK release AOT 0.5.8+31, skema 62, tersedia dengan identitas

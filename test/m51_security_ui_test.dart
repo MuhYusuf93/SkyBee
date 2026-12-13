@@ -1,3 +1,4 @@
+import 'support/pin_keypad.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,12 +235,12 @@ void main() {
         await tester.pump();
         final field = find.descendant(
           of: find.byType(PinScreen),
-          matching: find.byType(TextField),
+          matching: pinEditor,
         );
         expect(field, findsOneWidget);
         // The fourth digit starts the real KDF. Pump both IO and route frames
         // while the actual automatic submission completes.
-        await tester.enterText(field, '0001');
+        await enterPin(tester, field, '0001');
         final unlockDeadline = Stopwatch()..start();
         while (!session.unlocked &&
             unlockDeadline.elapsed < const Duration(seconds: 30)) {

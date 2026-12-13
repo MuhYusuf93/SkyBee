@@ -42,7 +42,6 @@ class _PinScreenState extends State<PinScreen> {
   bool _visible = false, _busy = false, _recovery = false;
   String? _error;
   bool _focusScheduled = false;
-  String? _submittedPin;
   CashierLockNavigator? _cashierNavigator;
   ModalRoute<dynamic>? _route;
   bool get _useBiometrics =>
@@ -178,25 +177,27 @@ class _PinScreenState extends State<PinScreen> {
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
-          builder: (context) => AlertDialog(
-            title: Text(tr(context, 'saveRecoveryCode')),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(tr(context, 'writeThisCodeDownAndStoreIt')),
-                  const SizedBox(height: 16),
-                  SelectableText(code),
-                ],
+          builder: (context) => PinKeyIsolation(
+            child: AlertDialog(
+              title: Text(tr(context, 'saveRecoveryCode')),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(tr(context, 'writeThisCodeDownAndStoreIt')),
+                    const SizedBox(height: 16),
+                    SelectableText(code),
+                  ],
+                ),
               ),
+              actions: [
+                const LanguageButton(),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(tr(context, 'iHaveSavedIt')),
+                ),
+              ],
             ),
-            actions: [
-              const LanguageButton(),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(tr(context, 'iHaveSavedIt')),
-              ),
-            ],
           ),
         );
         _pin.clear();
@@ -208,7 +209,6 @@ class _PinScreenState extends State<PinScreen> {
         final result = widget.freshPurpose == null
             ? await state.unlock(pin, role: widget.role)
             : await state.reauthenticate(pin, widget.freshPurpose!);
-        _pin.clear();
         if (!mounted) return;
         if (result) {
           Navigator.pop(context, true);
@@ -219,8 +219,10 @@ class _PinScreenState extends State<PinScreen> {
     } catch (error) {
       if (mounted) setState(() => _error = safeError(error));
     } finally {
-      _submittedPin = null;
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        if (!widget.configure && !widget.rotate) _pin.clear();
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -243,29 +245,9 @@ class _PinScreenState extends State<PinScreen> {
               !widget.configure &&
               !widget.rotate &&
               identical(controller, _pin),
-          onChanged: (value) {
-            context.read<ManagementSessionProvider>().activity();
-            if (value.length < 4) _submittedPin = null;
-          },
-          onSubmitted: (value) {
-            // Setup/rotation never saves from Enter, including scanner suffixes.
-            if (widget.configure || widget.rotate) {
-              if (identical(controller, _old)) {
-                _pinFocus.requestFocus();
-              } else if (identical(controller, _pin)) {
-                _confirmationFocus.requestFocus();
-              } else {
-                FocusScope.of(context).unfocus();
-              }
-              return;
-            }
-            if (RegExp(r'^\d{4}$').hasMatch(value) &&
-                !_busy &&
-                _submittedPin != value) {
-              _submittedPin = value;
-              _submit();
-            }
-          },
+          onChanged: (_) =>
+              context.read<ManagementSessionProvider>().activity(),
+          onSubmitted: (_) => _submit(),
         )
       : ManagedTextField(
           focusNode: _oldFocus,
@@ -277,9 +259,6 @@ class _PinScreenState extends State<PinScreen> {
             labelText: label,
             border: const OutlineInputBorder(),
           ),
-          onSubmitted: (_) {
-            if (!widget.configure && !widget.rotate) _submit();
-          },
         );
   @override
   Widget build(BuildContext context) => ScreenPrivacy(
@@ -288,121 +267,128 @@ class _PinScreenState extends State<PinScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _ordinaryGate) _cancelGate();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: _ordinaryGate ? BackButton(onPressed: _cancelGate) : null,
-          actions: const [LanguageButton()],
-          title: Text(
-            widget.configure
-                ? tr(context, 'createManagementPin')
-                : widget.rotate
-                ? tr(context, 'changePinOrRecovery')
-                : tr(
-                    context,
-                    widget.role == ManagementRole.warehouse
-                        ? 'm53WarehouseRole'
-                        : 'managementAccess',
-                  ),
-          ),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (widget.configure) ...[
-                    Text(tr(context, 'createAPinForInventoryAndSettings')),
-                    const SizedBox(height: 12),
-                    ManagedTextField(
-                      controller: _name,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'storeName'),
-                      ),
+      child: PinKeyIsolation(
+        child: Scaffold(
+          appBar: AppBar(
+            leading: _ordinaryGate ? BackButton(onPressed: _cancelGate) : null,
+            actions: const [LanguageButton()],
+            title: Text(
+              widget.configure
+                  ? tr(context, 'createManagementPin')
+                  : widget.rotate
+                  ? tr(context, 'changePinOrRecovery')
+                  : tr(
+                      context,
+                      widget.role == ManagementRole.warehouse
+                          ? 'm53WarehouseRole'
+                          : 'managementAccess',
                     ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (widget.rotate) ...[
-                    SwitchListTile(
-                      title: Text(tr(context, 'useRecoveryCode')),
-                      value: _recovery,
+            ),
+          ),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    if (widget.configure) ...[
+                      Text(tr(context, 'createAPinForInventoryAndSettings')),
+                      const SizedBox(height: 12),
+                      ManagedTextField(
+                        controller: _name,
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'storeName'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (widget.rotate) ...[
+                      SwitchListTile(
+                        title: Text(tr(context, 'useRecoveryCode')),
+                        value: _recovery,
+                        onChanged: _busy
+                            ? null
+                            : (value) => setState(() => _recovery = value),
+                      ),
+                      _pinField(
+                        _old,
+                        _recovery
+                            ? tr(context, 'recoveryCode')
+                            : tr(context, 'oldPin'),
+                        recovery: _recovery,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (_biometricAvailable) ...[
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _tryBiometrics(automatic: false),
+                        icon: const Icon(Icons.fingerprint),
+                        label: Text(tr(context, 'm51UseBiometric')),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _pinFocus.requestFocus(),
+                        child: Text(tr(context, 'm51UseAppPin')),
+                      ),
+                    ],
+                    _pinField(
+                      _pin,
+                      widget.configure || widget.rotate
+                          ? tr(context, 'newPin')
+                          : tr(context, 'pin'),
+                    ),
+                    if (widget.configure || widget.rotate) ...[
+                      const SizedBox(height: 16),
+                      _pinField(_confirm, tr(context, 'confirmNewPin')),
+                    ],
+                    CheckboxListTile(
+                      value: _visible,
                       onChanged: _busy
                           ? null
-                          : (value) => setState(() => _recovery = value),
+                          : (value) =>
+                                setState(() => _visible = value ?? false),
+                      title: Text(tr(context, 'showPin')),
                     ),
-                    _pinField(
-                      _old,
-                      _recovery
-                          ? tr(context, 'recoveryCode')
-                          : tr(context, 'oldPin'),
-                      recovery: _recovery,
-                    ),
+                    if (_error != null)
+                      Text(
+                        message(context, _error!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                     const SizedBox(height: 16),
-                  ],
-                  if (_biometricAvailable) ...[
-                    OutlinedButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () => _tryBiometrics(automatic: false),
-                      icon: const Icon(Icons.fingerprint),
-                      label: Text(tr(context, 'm51UseBiometric')),
-                    ),
-                    TextButton(
-                      onPressed: _busy ? null : () => _pinFocus.requestFocus(),
-                      child: Text(tr(context, 'm51UseAppPin')),
-                    ),
-                  ],
-                  _pinField(
-                    _pin,
-                    widget.configure || widget.rotate
-                        ? tr(context, 'newPin')
-                        : tr(context, 'pin'),
-                  ),
-                  if (widget.configure || widget.rotate) ...[
-                    const SizedBox(height: 16),
-                    _pinField(_confirm, tr(context, 'confirmNewPin')),
-                  ],
-                  CheckboxListTile(
-                    value: _visible,
-                    onChanged: _busy
-                        ? null
-                        : (value) => setState(() => _visible = value ?? false),
-                    title: Text(tr(context, 'showPin')),
-                  ),
-                  if (_error != null)
-                    Text(
-                      message(context, _error!),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    FilledButton(
+                      onPressed: _busy ? null : _submit,
+                      child: Text(
+                        _busy
+                            ? tr(context, 'checking')
+                            : widget.configure || widget.rotate
+                            ? tr(context, 'save')
+                            : tr(context, 'openManagement'),
                       ),
                     ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(
-                      _busy
-                          ? tr(context, 'checking')
-                          : widget.configure || widget.rotate
-                          ? tr(context, 'save')
-                          : tr(context, 'openManagement'),
-                    ),
-                  ),
-                  if (!widget.configure && !widget.rotate)
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => const PinScreen(rotate: true),
+                    if (!widget.configure && !widget.rotate)
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const PinScreen(rotate: true),
+                                ),
                               ),
-                            ),
-                      child: Text(tr(context, 'forgotPinOrChangeRecoveryCode')),
-                    ),
-                  const SizedBox(height: 16),
-                  Text(tr(context, 'theFourDigitPinRestrictsAccessWithin')),
-                ],
+                        child: Text(
+                          tr(context, 'forgotPinOrChangeRecoveryCode'),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    Text(tr(context, 'theFourDigitPinRestrictsAccessWithin')),
+                  ],
+                ),
               ),
             ),
           ),

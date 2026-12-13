@@ -1,3 +1,4 @@
+import 'pin_keypad.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -322,16 +323,11 @@ void m53ReceiptPolicyWidgetsSuite(DatabaseFactory factory) {
           );
           await tap(t, find.byKey(const ValueKey('receipt-exception-approve')));
           final pin = find.byKey(const ValueKey('management-pin-editor'));
-          await wait(
-            t,
-            () =>
-                pin.evaluate().isNotEmpty &&
-                t.widget<TextField>(pin).enabled == true,
-          );
+          await wait(t, () => pin.evaluate().isNotEmpty);
           await reveal(t, pin);
           t.testTextInput.register();
           await t.tap(pin.hitTestable());
-          await t.enterText(pin, '0001');
+          await enterPin(t, pin, '0001');
           await t.pump();
           await wait(
             t,

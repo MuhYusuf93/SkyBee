@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,9 +11,10 @@ import '../../../core/presentation/screen_privacy.dart';
 import '../../../l10n/localization.dart';
 import '../../backup/application/drive_rest.dart';
 import '../../backup/application/setup_drive_restore.dart';
+import '../../backup/domain/backup_mode.dart';
 
-/// Imports an opaque archive into private staging. The backup service owns
-/// decryption, the pre-setup claim and recovery of the original encrypted file.
+/// Both sources stage the archive and use its header to choose the input UI.
+/// The service authenticates the header before exposing a preview.
 class OnboardingRestoreScreen extends StatefulWidget {
   const OnboardingRestoreScreen({
     super.key,
@@ -29,27 +31,62 @@ class OnboardingRestoreScreen extends StatefulWidget {
 
 class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
   final recovery = TextEditingController();
-  bool busy = false, failed = false;
-  SetupDriveRestore? drive;
   final archives = <Map<String, dynamic>>[];
-  String? nextPage, archiveId;
+  SetupDriveRestore? drive;
+  String? nextPage, archiveId, error;
+  File? archive;
+  BackupEnvelope? envelope;
+  Future<void>? _operation;
 
+  bool get busy => _operation != null;
+  bool get needsCode => envelope?.mode == BackupMode.safe;
   String get title =>
       widget.fromDrive ? 'storeProfileRestoreDrive' : 'storeProfileRestoreFile';
 
-  Future<void> listVersions({bool more = false}) async {
-    final app = context.read<AppServices>();
+  Future<void> _run(Future<void> Function() action) async {
+    if (busy) return;
+    final task = Future<void>.microtask(action);
     setState(() {
-      busy = true;
-      failed = false;
+      error = null;
+      _operation = task;
+    });
+    try {
+      await task;
+    } on Object catch (failure) {
+      if (mounted) {
+        error = switch (failure) {
+          FormatException(message: 'm57SimpleKeyUnavailable') =>
+            'm57SimpleKeyUnavailable',
+          FormatException(message: 'backupCodeInvalid') =>
+            'm572BackupCodeInvalid',
+          _ => 'archiveCannotBeValidated',
+        };
+      }
+    } finally {
+      if (mounted) setState(() => _operation = null);
+    }
+  }
+
+  Future<void> _clearArchive() async {
+    final previous = archive;
+    archive = null;
+    envelope = null;
+    if (mounted) recovery.clear();
+    await _deleteTemporary(previous);
+  }
+
+  Future<void> _deleteTemporary(File? file) async {
+    if (file != null && await file.exists()) await file.delete();
+  }
+
+  Future<void> _listVersions({bool more = false}) {
+    final app = context.read<AppServices>();
+    return _run(() async {
       if (!more) {
+        await _clearArchive();
         archives.clear();
         nextPage = null;
         archiveId = null;
-      }
-    });
-    try {
-      if (!more) {
         drive?.close();
         drive = null;
         final opened = await SetupDriveRestore.open(
@@ -66,151 +103,204 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
         pageToken: more ? nextPage : null,
       );
       if (!mounted) return;
-      setState(() {
-        archives.addAll(page.files);
-        nextPage = page.next;
-      });
-    } on Object {
-      if (mounted) setState(() => failed = true);
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+      archives.addAll(page.files);
+      nextPage = page.next;
+    });
   }
 
-  Future<void> restore() async {
-    final id = archiveId;
-    if (busy ||
-        recovery.text.trim().isEmpty ||
-        (widget.fromDrive && id == null)) {
-      return;
-    }
+  Future<void> _choose() {
     final app = context.read<AppServices>();
-    final candidate = File(
-      p.join(
-        p.dirname(app.database.databasePath),
-        'm5_import_${const IdGenerator().next().value}.kasirbackup',
-      ),
-    );
-    final code = recovery.text.trim();
-    recovery.clear();
-    setState(() {
-      busy = true;
-      failed = false;
-    });
-    try {
-      if (id != null) {
-        await drive!.download(id, candidate);
-      } else {
-        final chosen = await app.backups.platform.callNullable<String>(
-          'pickImport',
-          {'path': candidate.path},
-        );
-        if (chosen == null) return;
-        if (chosen != candidate.path) throw StateError('backupImportPath');
+    final id = archiveId;
+    return _run(() async {
+      if (widget.fromDrive && id == null) return;
+      final candidate = File(
+        p.join(
+          p.dirname(app.database.databasePath),
+          'm5_import_${const IdGenerator().next().value}.kasirbackup',
+        ),
+      );
+      try {
+        if (id != null) {
+          await drive!.download(id, candidate);
+        } else {
+          final chosen = await app.backups.platform.callNullable<String>(
+            'pickImport',
+            {'path': candidate.path},
+          );
+          if (chosen == null) return;
+          // SAF returns the canonical Android path, which may use /data/data
+          // where the database plugin supplied /data/user/0 (or vice versa).
+          if (!await FileSystemEntity.identical(chosen, candidate.path)) {
+            throw StateError('backupImportPath');
+          }
+        }
+        await _clearArchive();
+        if (!mounted) return;
+        final marker = await app.backups.identifyBeforeSetup(candidate);
+        if (!mounted) return;
+        archive = candidate;
+        envelope = marker;
+      } finally {
+        if (!identical(archive, candidate)) await _deleteTemporary(candidate);
       }
-      if (!mounted) return;
+    });
+  }
+
+  Future<void> _restore() {
+    final app = context.read<AppServices>();
+    final candidate = archive;
+    if (candidate == null) return Future.value();
+    return _run(() async {
+      final code = needsCode ? recovery.text : '';
+      recovery.clear();
       final inspection = await app.backups.inspectBeforeSetup(candidate, code);
       try {
         if (!mounted) return;
         final accepted = await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(tr(context, 'm56WebBackupRestore')),
-            content: Text(inspection.summary['name'] as String? ?? ''),
+          builder: (dialog) => AlertDialog(
+            title: Text(tr(dialog, title)),
+            content: Text(
+              [
+                '${tr(dialog, 'storeName')}: ${inspection.summary['name']}',
+                '${tr(dialog, 'products')}: ${inspection.summary['products']}',
+                '${tr(dialog, 'm3SaleHistory')}: ${inspection.summary['sale_transactions']}',
+              ].join('\n'),
+            ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(tr(context, 'cancel')),
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(tr(dialog, 'cancel')),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(tr(context, 'm56WebBackupRestore')),
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(tr(dialog, 'm5Confirm')),
               ),
             ],
           ),
         );
         if (accepted != true || !mounted) return;
         await app.backups.restoreBeforeSetup(inspection, confirmed: true);
-        if (!mounted) return;
-        final onRestored = widget.onRestored;
-        Navigator.pop(context);
-        onRestored();
       } finally {
         await inspection.dispose();
       }
-    } on Object {
-      if (mounted) setState(() => failed = true);
-    } finally {
-      try {
-        if (await candidate.exists()) await candidate.delete();
-      } finally {
-        if (mounted) setState(() => busy = false);
-      }
-    }
+      if (!mounted) return;
+      final onRestored = widget.onRestored;
+      Navigator.pop(context);
+      onRestored();
+    });
   }
 
   @override
   void dispose() {
     drive?.close();
     recovery.dispose();
+    final pending = _operation;
+    unawaited(() async {
+      try {
+        await pending;
+      } on Object {
+        // The operation owns error presentation while the route is active.
+      }
+      try {
+        await _deleteTemporary(archive);
+      } on FileSystemException {
+        // A failed cleanup must not surface after the route is closed.
+      }
+    }());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => ScreenPrivacy(
     sensitive: true,
-    child: Scaffold(
-      appBar: AppBar(title: Text(tr(context, title))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (widget.fromDrive) ...[
+    child: PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr(context, title))),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (widget.fromDrive) ...[
+              OutlinedButton(
+                onPressed: busy ? null : _listVersions,
+                child: Text(tr(context, 'm5ChooseAccount')),
+              ),
+              if (drive != null && !busy && error == null && archives.isEmpty)
+                Text(tr(context, 'm5DriveArchiveEmpty')),
+              RadioGroup<String>(
+                groupValue: archiveId,
+                onChanged: (value) {
+                  if (busy || value == archiveId) return;
+                  unawaited(
+                    _run(() async {
+                      archiveId = value;
+                      await _clearArchive();
+                    }),
+                  );
+                },
+                child: Column(
+                  children: [
+                    for (final version in archives)
+                      RadioListTile<String>(
+                        enabled: !busy,
+                        value: version['id'] as String,
+                        title: Text(version['name'] as String? ?? ''),
+                        subtitle: Text(version['createdTime'] as String? ?? ''),
+                      ),
+                  ],
+                ),
+              ),
+              if (nextPage != null)
+                OutlinedButton(
+                  onPressed: busy ? null : () => _listVersions(more: true),
+                  child: Text(tr(context, 'storeProfileMoreArchives')),
+                ),
+            ],
             OutlinedButton(
-              onPressed: busy ? null : listVersions,
-              child: Text(tr(context, 'm5ChooseAccount')),
-            ),
-            if (drive != null && !busy && !failed && archives.isEmpty)
-              Text(tr(context, 'm5DriveArchiveEmpty')),
-            RadioGroup<String>(
-              groupValue: archiveId,
-              onChanged: busy
-                  ? (_) {}
-                  : (value) => setState(() => archiveId = value),
-              child: Column(
-                children: [
-                  for (final archive in archives)
-                    RadioListTile<String>(
-                      enabled: !busy,
-                      value: archive['id'] as String,
-                      title: Text(archive['name'] as String? ?? ''),
-                      subtitle: Text(archive['createdTime'] as String? ?? ''),
-                    ),
-                ],
+              onPressed: busy || (widget.fromDrive && archiveId == null)
+                  ? null
+                  : _choose,
+              child: Text(
+                tr(
+                  context,
+                  widget.fromDrive
+                      ? 'm572LoadSelectedArchive'
+                      : 'm5ChooseArchive',
+                ),
               ),
             ),
-            if (nextPage != null)
-              OutlinedButton(
-                onPressed: busy ? null : () => listVersions(more: true),
-                child: Text(tr(context, 'storeProfileMoreArchives')),
+            if (envelope != null)
+              Text(
+                tr(context, needsCode ? 'm57BackupSafe' : 'm57BackupSimple'),
+              ),
+            if (needsCode)
+              TextField(
+                controller: recovery,
+                enabled: !busy,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                maxLength: 1024,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'm572SafeBackupCode'),
+                ),
+              ),
+            if (busy) const LinearProgressIndicator(),
+            if (error case final message?)
+              Semantics(liveRegion: true, child: Text(tr(context, message))),
+            if (envelope != null)
+              ListenableBuilder(
+                listenable: recovery,
+                builder: (context, _) => FilledButton(
+                  onPressed: busy || (needsCode && recovery.text.trim().isEmpty)
+                      ? null
+                      : _restore,
+                  child: Text(tr(context, 'm572PreviewRestore')),
+                ),
               ),
           ],
-          TextField(
-            controller: recovery,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            maxLength: 1024,
-            decoration: InputDecoration(labelText: tr(context, 'recoveryCode')),
-          ),
-          if (busy) const LinearProgressIndicator(),
-          if (failed) Text(tr(context, 'archiveCannotBeValidated')),
-          FilledButton(
-            onPressed: busy || (widget.fromDrive && archiveId == null)
-                ? null
-                : restore,
-            child: Text(tr(context, title)),
-          ),
-        ],
+        ),
       ),
     ),
   );

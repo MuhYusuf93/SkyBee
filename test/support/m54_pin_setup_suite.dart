@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'pin_keypad.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +18,7 @@ void m54PinSetupSuite(DatabaseFactory factory) {
   for (final language in ['id', 'en']) {
     for (final rotate in [false, true]) {
       testWidgets(
-        'M54 raw PIN ${rotate ? 'rotation' : 'setup'} $language keeps entire barcode and Enter never saves 320px text2',
+        'M54 raw PIN ${rotate ? 'rotation' : 'setup'} $language rejects HID barcode and Enter 320px text2',
         (tester) async {
           tester.testTextInput.register();
           tester.view.physicalSize = const Size(320, 700);
@@ -84,21 +86,33 @@ void m54PinSetupSuite(DatabaseFactory factory) {
               );
               await tester.ensureVisible(target);
               await tester.pump(const Duration(milliseconds: 250));
-              tester.testTextInput.register();
-              await tester.enterText(target, text);
-              await tester.pump();
-              expect(tester.widget<TextField>(target).controller!.text, text);
+              if (key == 'recoveryCode') {
+                await tester.enterText(target, text);
+                expect(tester.widget<TextField>(target).controller!.text, text);
+              } else {
+                await enterPin(tester, target, text);
+              }
             }
 
-            if (rotate) {
-              await enter('oldPin', '0001123456789');
-              await tester.testTextInput.receiveAction(TextInputAction.done);
-              await tester.pump(const Duration(milliseconds: 300));
-              expect(db.revision, 0);
+            final first = field(rotate ? 'oldPin' : 'newPin');
+            await tester.scrollUntilVisible(first, 160, scrollable: vertical);
+            await tester.ensureVisible(first);
+            await tester.pump();
+            await tester.tap(first);
+            await tester.pump();
+            for (var i = 0; i < 12; i++) {
+              await tester.sendKeyEvent(LogicalKeyboardKey.digit7);
             }
-            await enter('newPin', '0001123456789');
-            await tester.testTextInput.receiveAction(TextInputAction.done);
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
             await tester.pump(const Duration(milliseconds: 300));
+            final firstBoxes = find.ancestor(
+              of: first,
+              matching: find.byType(PinBoxes),
+            );
+            expect(
+              tester.widget<PinBoxes>(firstBoxes).controller.text,
+              isEmpty,
+            );
             expect(db.revision, 0);
             if (rotate) {
               final recovery = find.byType(SwitchListTile);
@@ -122,10 +136,10 @@ void m54PinSetupSuite(DatabaseFactory factory) {
               expect(db.revision, 0);
             }
             await enter('newPin', '0002');
-            await tester.testTextInput.receiveAction(TextInputAction.next);
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
             await tester.pump(const Duration(milliseconds: 300));
             await enter('confirmNewPin', '0002');
-            await tester.testTextInput.receiveAction(TextInputAction.done);
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
             await tester.pump(const Duration(milliseconds: 300));
             expect(db.revision, 0);
             expect(tester.takeException(), isNull);

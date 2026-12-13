@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.7.2 · Penyempurnaan penerimaan
+
+| ID | Implementasi dan bukti | Status |
+| --- | --- | --- |
+| A-01 | `PinBoxes` membatasi empat digit. Uji ketukan identik, hapus satu, koreksi dan kiriman tunggal. | Diimplementasikan |
+| A-02 | `PinKeyIsolation` menjaga kontrol autentikasi. Uji HID sintetis, Enter, input IME, aksi semantik, cover rute, layout dan Web. | Penerimaan scanner fisik dan TalkBack menunggu |
+| A-03 | Wizard dan `OnboardingService` mempertahankan pilihan pemilik tunggal serta aturan banyak peran. Fixture SQLCipher menguji penyiapan tanpa PIN dan pendaftaran kemudian. | Diimplementasikan |
+| A-04 | `SecuritySettingsProvider` menyegarkan mode setelah perubahan akses Pemilik. Uji widget mendaftarkan PIN, membuka gate dan memeriksa aksi baru pada rute pengaturan yang sama. | Uji rute lulus |
+| A-05 | `BackupEnvelope`, `BackupService`, pemulihan penyiapan lokal/Drive dan `WorkspaceBackup` memilih input berdasarkan format. Fixture native dan smoke Web lulus. | Drive nyata dan OEM picker demo eksternal menunggu |
+| B-01–B-06, C-01–C-08, D-01–D-06, E-01–E-02 | Urutan dependensi, kontrak dan checklist tersedia di [spesifikasi M5.7.2](M572.md). | Antre sesi berikutnya |
+
 ## Verifikasi paket uji eksternal · 12 Desember 2026
 
 Identitas, sertifikat uji khusus, AOT non-debuggable, tiga ABI dan

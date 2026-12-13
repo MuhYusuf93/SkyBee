@@ -1,4 +1,11 @@
 {
+  "m572PinKeypadHint": "Gunakan papan angka PIN di layar",
+  "m572PinDeleteDigit": "Hapus satu digit",
+  "m572SafeBackupCode": "Kode pemulihan Backup Aman",
+  "m572BackupCodeInvalid": "Masukkan kode pemulihan Backup Aman yang valid.",
+  "m572LoadSelectedArchive": "Buka arsip terpilih",
+  "m572PreviewRestore": "Tinjau pemulihan",
+  "m572DeferPinHelp": "Anda bisa menyiapkan PIN sekarang atau nanti melalui Keamanan Pengelolaan.",
   "m571Feedback": "Suara & Getaran",
   "m571OperationSound": "Suara operasional",
   "m571Vibration": "Getaran",

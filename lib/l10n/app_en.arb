@@ -1,4 +1,11 @@
 {
+  "m572PinKeypadHint": "Use the on-screen PIN keypad",
+  "m572PinDeleteDigit": "Delete one digit",
+  "m572SafeBackupCode": "Safe Backup recovery code",
+  "m572BackupCodeInvalid": "Enter a valid Safe Backup recovery code.",
+  "m572LoadSelectedArchive": "Open selected archive",
+  "m572PreviewRestore": "Preview restore",
+  "m572DeferPinHelp": "You can set up your PIN now or later in Management Security.",
   "m571Feedback": "Sound & vibration",
   "m571OperationSound": "Operational sound",
   "m571Vibration": "Vibration",

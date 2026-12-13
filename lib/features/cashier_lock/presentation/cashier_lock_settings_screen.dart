@@ -107,86 +107,85 @@ class _CashierLockSettingsScreenState extends State<CashierLockSettingsScreen> {
       child: FormExitGuard(
         dirty: dirty,
         busy: busy,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(tr(context, 'm53CashierLockSettings')),
-            actions: const [LanguageButton()],
-          ),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (busy) const LinearProgressIndicator(),
-                Text(tr(context, 'm53CashierPolicyHelp')),
-                SwitchListTile(
-                  key: const ValueKey('cashier-lock-enabled'),
-                  title: Text(tr(context, 'm53CashierEnable')),
-                  value: enabled,
-                  onChanged: busy ? null : (v) => setState(() => enabled = v),
-                ),
-                SwitchListTile(
-                  key: const ValueKey('cashier-lock-screen'),
-                  title: Text(tr(context, 'm53CashierScreenLock')),
-                  value: screenLock,
-                  onChanged: busy || !enabled
-                      ? null
-                      : (v) => setState(() => screenLock = v),
-                ),
-                DropdownButtonFormField<CashierPinSource>(
-                  initialValue: source,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'm53CashierPinSource'),
+        child: PinKeyIsolation(
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(tr(context, 'm53CashierLockSettings')),
+              actions: const [LanguageButton()],
+            ),
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (busy) const LinearProgressIndicator(),
+                  Text(tr(context, 'm53CashierPolicyHelp')),
+                  SwitchListTile(
+                    key: const ValueKey('cashier-lock-enabled'),
+                    title: Text(tr(context, 'm53CashierEnable')),
+                    value: enabled,
+                    onChanged: busy ? null : (v) => setState(() => enabled = v),
                   ),
-                  items: [
-                    for (final option in CashierPinSource.values)
-                      DropdownMenuItem(
-                        value: option,
-                        child: Text(
-                          tr(
-                            context,
-                            option == CashierPinSource.owner
-                                ? 'm53CashierOwnerReference'
-                                : 'm53CashierOwnPin',
+                  SwitchListTile(
+                    key: const ValueKey('cashier-lock-screen'),
+                    title: Text(tr(context, 'm53CashierScreenLock')),
+                    value: screenLock,
+                    onChanged: busy || !enabled
+                        ? null
+                        : (v) => setState(() => screenLock = v),
+                  ),
+                  DropdownButtonFormField<CashierPinSource>(
+                    initialValue: source,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'm53CashierPinSource'),
+                    ),
+                    items: [
+                      for (final option in CashierPinSource.values)
+                        DropdownMenuItem(
+                          value: option,
+                          child: Text(
+                            tr(
+                              context,
+                              option == CashierPinSource.owner
+                                  ? 'm53CashierOwnerReference'
+                                  : 'm53CashierOwnPin',
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                  onChanged: busy || !enabled
-                      ? null
-                      : (v) => setState(() => source = v!),
-                ),
-                if (enabled && source == CashierPinSource.cashier) ...[
-                  Text(tr(context, 'm53CashierOwnPinHelp')),
-                  PinBoxes(
-                    key: const ValueKey('cashier-settings-pin'),
-                    controller: pin,
-                    focusNode: pinFocus,
-                    label: tr(context, 'm53CashierNewPin'),
-                    enabled: !busy,
-                    visible: false,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => confirmFocus.requestFocus(),
+                    ],
+                    onChanged: busy || !enabled
+                        ? null
+                        : (v) => setState(() => source = v!),
                   ),
-                  PinBoxes(
-                    key: const ValueKey('cashier-settings-confirm'),
-                    controller: confirm,
-                    focusNode: confirmFocus,
-                    label: tr(context, 'confirmNewPin'),
-                    enabled: !busy,
-                    visible: false,
-                    onChanged: (_) => setState(() {}),
-                    // Saving policy requires the explicit action, not a wedge's Enter.
-                    onSubmitted: (_) {},
+                  if (enabled && source == CashierPinSource.cashier) ...[
+                    Text(tr(context, 'm53CashierOwnPinHelp')),
+                    PinBoxes(
+                      key: const ValueKey('cashier-settings-pin'),
+                      controller: pin,
+                      focusNode: pinFocus,
+                      label: tr(context, 'm53CashierNewPin'),
+                      enabled: !busy,
+                      visible: false,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    PinBoxes(
+                      key: const ValueKey('cashier-settings-confirm'),
+                      controller: confirm,
+                      focusNode: confirmFocus,
+                      label: tr(context, 'confirmNewPin'),
+                      enabled: !busy,
+                      visible: false,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ],
+                  if (error != null) Text(message(context, error!)),
+                  FilledButton(
+                    key: const ValueKey('cashier-lock-save'),
+                    onPressed: busy || baseline == null ? null : _save,
+                    child: Text(tr(context, 'save')),
                   ),
                 ],
-                if (error != null) Text(message(context, error!)),
-                FilledButton(
-                  key: const ValueKey('cashier-lock-save'),
-                  onPressed: busy || baseline == null ? null : _save,
-                  child: Text(tr(context, 'save')),
-                ),
-              ],
+              ),
             ),
           ),
         ),

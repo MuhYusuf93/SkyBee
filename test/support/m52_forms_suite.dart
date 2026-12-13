@@ -1,3 +1,5 @@
+import 'package:kasir_app/features/management/presentation/pin_boxes.dart';
+import 'pin_keypad.dart';
 import 'package:flutter/material.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -572,10 +574,10 @@ void m52FormsSuite(DatabaseFactory factory) {
       );
       await tester.pumpAndSettle();
       final editor = find.byKey(const ValueKey('management-pin-editor'));
-      await tester.enterText(editor, '999');
+      await enterPin(tester, editor, '999');
       await tester.pump();
       expect(session.busy, false);
-      await tester.enterText(editor, '9999');
+      await enterPin(tester, editor, '9999');
       await tester.pump(const Duration(milliseconds: 201));
       expect(session.busy, true);
       expect(
@@ -602,7 +604,10 @@ void m52FormsSuite(DatabaseFactory factory) {
           1,
         );
       });
-      expect(tester.widget<TextField>(editor).controller!.text, isEmpty);
+      expect(
+        tester.widget<PinBoxes>(pinBoxesFor(editor)).controller.text,
+        isEmpty,
+      );
       await tester.pumpWidget(const SizedBox());
       session.dispose();
       await tester.runAsync(db.close);
@@ -1050,12 +1055,7 @@ void m52FormsSuite(DatabaseFactory factory) {
       await tester.pumpAndSettle();
       await tester.tap(find.text('PIN'));
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => tester.enterText(
-          find.byKey(const ValueKey('management-pin-editor')),
-          '0001',
-        ),
-      );
+      await enterPin(tester, pinEditor, '0001');
       await tester.pageBack();
       await tester.pumpAndSettle();
       await drain(tester, () => !session.busy);

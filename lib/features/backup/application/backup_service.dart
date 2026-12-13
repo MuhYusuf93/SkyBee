@@ -661,6 +661,13 @@ final class BackupService {
     });
   }
 
+  /// A header only chooses which credentials to request. The archive is still
+  /// authenticated and validated by [inspectBeforeSetup].
+  Future<BackupEnvelope> identifyBeforeSetup(File archive) async {
+    await database.read(OnboardingStore.requireFresh);
+    return BackupEnvelope.peek(archive);
+  }
+
   /// A pre-setup inspection grants no management session. Its private
   /// preparation is bound to a fresh workspace and a single DB generation.
   Future<BackupInspection> inspectBeforeSetup(
@@ -694,9 +701,6 @@ final class BackupService {
         : access.authorizeCurrent();
     await recheck();
     final envelope = await BackupEnvelope.peek(archive);
-    if (beforeSetup && envelope.mode != BackupMode.safe) {
-      throw const FormatException('m57SimpleKeyUnavailable');
-    }
     final input = enteredCode.trim();
     final qr =
         envelope.mode == BackupMode.safe && RecoveryMnemonic.isRecoveryQr(input)

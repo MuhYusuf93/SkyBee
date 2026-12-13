@@ -1,5 +1,22 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.7.2 · Penyempurnaan penerimaan
+
+Paket A mengatur input PIN melalui papan angka aplikasi dengan empat digit
+kanonik, penghapusan satu digit dan stabilisasi koreksi 200 ms untuk kiriman
+otomatis. HID, Enter, IME, tempel dan autofill tidak memasok PIN. Penyiapan
+pemilik tunggal menyediakan pilihan PIN sekarang atau **Mulai tanpa PIN**.
+Setelah pendaftaran melalui Pengaturan, mode terbaca kembali dari data
+tersimpan saat sesi Pemilik pulih. Otorisasi peran dan pemulihan akses tetap
+mengikuti kebijakan yang berlaku.
+
+Pemulihan prapenyiapan memilih dan mengidentifikasi arsip dahulu. Backup Aman
+dan arsip portabel lama meminta kode pemulihan backup. Backup Sederhana
+memerlukan kunci pemasangan asal. Arsip Web yang didukung meminta frasa sandi
+Web. Validasi, pratinjau, konfirmasi dan pemeriksaan workspace segar dilakukan
+sebelum aktivasi. Kontrak operasional, paket B–E dan checklist lengkap dicatat
+pada [spesifikasi M5.7.2](M572.md).
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan
@@ -46,10 +63,7 @@ terpisah di **Perangkat, Data & Keamanan → Suara & Getaran** pada perangkat
 yang digunakan. Perangkat atau browser tanpa dukungan tetap menampilkan
 umpan balik visual. Aksi Urungkan mengikuti masa berlaku dan revisi keranjang.
 
-Enter dan pengiriman otomatis pada PIN autentikasi memakai waktu stabilisasi
-yang sama. Input parsial menunggu digit berikutnya dan satu edit lengkap
-menghasilkan paling banyak satu percobaan. Input panjang tetap diperiksa
-utuh. Ekspor manual cadangan portabel menyarankan
+Ekspor manual cadangan portabel menyarankan
 `backup-skybee-kasir-YYYY-MM-DD_HH-mm-ss.kasirbackup` berdasarkan waktu
 pembuatan arsip dalam zona waktu toko. Jika metadata zona tidak tersedia
 untuk tampilan, gunakan UTC. Cadangan Web memakai pola yang sama dengan

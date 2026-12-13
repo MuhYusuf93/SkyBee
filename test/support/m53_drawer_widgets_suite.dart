@@ -1,3 +1,4 @@
+import 'pin_keypad.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -447,15 +448,11 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
             tester,
             () =>
                 find.byType(PinScreen).evaluate().isNotEmpty &&
-                find.byType(TextField).evaluate().isNotEmpty &&
-                tester.widget<TextField>(find.byType(TextField)).enabled !=
-                    false,
+                pinEditor.evaluate().isNotEmpty,
             'Fresh PIN route ready for a new input client',
           );
           tester.testTextInput.register();
-          await tester.tap(find.byType(TextField));
-          await tester.pump();
-          await tester.enterText(find.byType(TextField), '0001');
+          await enterPin(tester, pinEditor, '0001');
           await tester.pump(const Duration(milliseconds: 250));
           await drain(
             tester,
@@ -815,10 +812,11 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
       await tester.pump();
       await drain(tester, () => find.text(stay).evaluate().isNotEmpty);
       await tap(tester, find.text(stay));
-      await tester.enterText(
+      await enterPin(
+        tester,
         find.descendant(
           of: find.byKey(const ValueKey('cashier-pin-boxes')),
-          matching: find.byType(TextField),
+          matching: pinEditor,
         ),
         '0001',
       );
@@ -1027,7 +1025,7 @@ void m53DrawerWidgetsSuite(DatabaseFactory factory) {
       await tap(tester, find.byKey(const ValueKey('drawer-policy-audit')));
       await tap(tester, find.byKey(const ValueKey('drawer-policy-save')));
       await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
-      await tester.enterText(find.byType(TextField), '0001');
+      await enterPin(tester, pinEditor, '0001');
       await tester.pump();
       await drain(tester, () => find.byType(PinScreen).evaluate().isEmpty);
       await io(tester, () async {

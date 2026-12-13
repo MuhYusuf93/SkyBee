@@ -1,3 +1,4 @@
+import 'pin_keypad.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,10 @@ import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/cashier/presentation/receipt_view.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
+import 'package:kasir_app/features/management/application/management_service.dart';
+import 'package:kasir_app/features/management/presentation/local_owner_pin_screen.dart';
+import 'package:kasir_app/features/management/presentation/pin_screen.dart';
+import 'package:kasir_app/features/management/presentation/security_settings_screen.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/onboarding/presentation/onboarding_controller.dart';
@@ -91,10 +96,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
   Future<void> pin(WidgetTester tester, int index, String value) async {
     final editor = find.descendant(
       of: find.byKey(ValueKey('setup-pin-$index')),
-      matching: find.byType(TextField),
+      matching: pinEditor,
     );
     await tester.ensureVisible(editor);
-    await tester.enterText(editor, value);
+    await enterPin(tester, editor, value);
     await tester.pump();
   }
 
@@ -285,6 +290,85 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await cleanup(tester);
     },
   );
+  testWidgets('M572 security route refreshes after owner PIN enrollment', (
+    tester,
+  ) async {
+    try {
+      await tester.pumpWidget(KasirApp(services: app));
+      await ready(tester, 1);
+      await tester.enterText(find.byType(TextField).first, 'PUBLIC SECURITY');
+      await next(tester, 2);
+      final wizard = tester.element(find.byType(OnboardingScreen));
+      final skip = find.text(tr(wizard, 'storeProfileUseWithoutPin'));
+      await tester.ensureVisible(skip);
+      await tester.tap(skip);
+      await drain(
+        tester,
+        () => find.byType(CashierScreen).evaluate().isNotEmpty,
+      );
+      await io(tester, app.management.enterLocalOwner);
+      final nav = Navigator.of(tester.element(find.byType(CashierScreen)));
+      nav.push<void>(
+        MaterialPageRoute(builder: (_) => const SecuritySettingsScreen()),
+      );
+      await drain(
+        tester,
+        () => find.byType(SecuritySettingsScreen).evaluate().isNotEmpty,
+      );
+      final settings = tester.element(find.byType(SecuritySettingsScreen));
+      final enroll = find.widgetWithText(
+        ListTile,
+        tr(settings, 'storeProfileSetupPin'),
+      );
+      await drain(
+        tester,
+        () =>
+            enroll.evaluate().isNotEmpty &&
+            tester.widget<ListTile>(enroll).onTap != null,
+      );
+      await tester.ensureVisible(enroll);
+      await tester.pump();
+      await tester.tap(enroll.hitTestable());
+      final setup = find.byType(LocalOwnerPinScreen);
+      await drain(tester, () => setup.evaluate().isNotEmpty);
+      final editors = find.descendant(of: setup, matching: pinEditor);
+      await enterPin(tester, editors.first, '7777');
+      await enterPin(tester, editors.last, '7777');
+      final prepare = find.widgetWithText(
+        FilledButton,
+        tr(settings, 'continueAction'),
+      );
+      await tester.ensureVisible(prepare);
+      await tester.pump();
+      await tester.tap(prepare);
+      final acknowledge = find.byType(CheckboxListTile);
+      await drain(tester, () => acknowledge.evaluate().isNotEmpty);
+      await tester.ensureVisible(acknowledge);
+      await tester.pump();
+      await tester.tap(acknowledge);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, tr(settings, 'save')));
+      final locked = find.text(tr(settings, 'enterPinAgain'));
+      await drain(
+        tester,
+        () =>
+            setup.evaluate().isEmpty &&
+            locked.hitTestable().evaluate().length == 1,
+      );
+      expectSync(app.management.isUnlocked, isFalse);
+      await tester.tap(locked.hitTestable());
+      await drain(tester, () => find.byType(PinScreen).evaluate().isNotEmpty);
+      await enterPin(tester, pinEditor, '7777');
+      final configured = find.text(tr(settings, 'storeProfileUseWithoutPin'));
+      await drain(tester, () => configured.evaluate().isNotEmpty);
+      expectSync(enroll, findsNothing);
+      expectSync(find.byType(SecuritySettingsScreen), findsOneWidget);
+      expectSync(app.management.isUnlocked, isTrue);
+    } finally {
+      await cleanup(tester);
+    }
+  });
+
   testWidgets(
     'M582 Simple owner first product and cash sale through the actual routes',
     (tester) async {

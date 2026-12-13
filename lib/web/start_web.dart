@@ -54,6 +54,7 @@ class _WebWorkspaceState extends State<_WebWorkspace> {
       final factory = createDatabaseFactoryFfiWeb(
         options: SqfliteFfiWebOptions(indexedDbName: _namespace),
       );
+      await WorkspaceBackup.clearRestorePreview(factory, _selectionKey);
       final databasePath = WorkspaceBackup.activeDatabase(_selectionKey);
       if (firstDemo) {
         final bytes = await githubDemoFixture();

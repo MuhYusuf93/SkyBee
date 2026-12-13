@@ -2193,6 +2193,13 @@ String? _lookupM56(AppLocalizations l, String key) => switch (key) {
 String message(BuildContext context, String key) => tr(context, key);
 
 String? _lookupFollowUp(AppLocalizations l, String key) => switch (key) {
+  'm572PinKeypadHint' => l.m572PinKeypadHint,
+  'm572PinDeleteDigit' => l.m572PinDeleteDigit,
+  'm572SafeBackupCode' => l.m572SafeBackupCode,
+  'm572BackupCodeInvalid' => l.m572BackupCodeInvalid,
+  'm572LoadSelectedArchive' => l.m572LoadSelectedArchive,
+  'm572PreviewRestore' => l.m572PreviewRestore,
+  'm572DeferPinHelp' => l.m572DeferPinHelp,
   'm571RequireMember' => l.m571RequireMember,
   'm571Feedback' => l.m571Feedback,
   'm571OperationSound' => l.m571OperationSound,

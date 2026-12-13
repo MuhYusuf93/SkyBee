@@ -1,3 +1,4 @@
+import 'pin_keypad.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
 import 'package:kasir_app/features/members/presentation/member_form.dart';
 import 'package:kasir_app/features/members/presentation/member_history_screen.dart';
@@ -187,10 +188,11 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
   }
 
   Future<void> unlock(WidgetTester tester) async {
-    await tester.enterText(
+    await enterPin(
+      tester,
       find.descendant(
         of: find.byKey(const ValueKey('cashier-pin-boxes')),
-        matching: find.byType(TextField),
+        matching: pinEditor,
       ),
       '0001',
     );
@@ -348,7 +350,7 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
       );
       final pin = find.descendant(
         of: find.byType(PinScreen),
-        matching: find.byType(TextField),
+        matching: pinEditor,
       );
       await drain(tester, () => pin.evaluate().isNotEmpty);
       await io(tester, () async {
@@ -357,7 +359,7 @@ void m53MemberWidgetsSuite(DatabaseFactory factory) {
           isTrue,
         );
       });
-      await tester.enterText(pin, '0001');
+      await enterPin(tester, pin, '0001');
       await drain(
         tester,
         () =>

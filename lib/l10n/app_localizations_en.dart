@@ -9,6 +9,29 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get m572PinKeypadHint => 'Use the on-screen PIN keypad';
+
+  @override
+  String get m572PinDeleteDigit => 'Delete one digit';
+
+  @override
+  String get m572SafeBackupCode => 'Safe Backup recovery code';
+
+  @override
+  String get m572BackupCodeInvalid =>
+      'Enter a valid Safe Backup recovery code.';
+
+  @override
+  String get m572LoadSelectedArchive => 'Open selected archive';
+
+  @override
+  String get m572PreviewRestore => 'Preview restore';
+
+  @override
+  String get m572DeferPinHelp =>
+      'You can set up your PIN now or later in Management Security.';
+
+  @override
   String get m571Feedback => 'Sound & vibration';
 
   @override

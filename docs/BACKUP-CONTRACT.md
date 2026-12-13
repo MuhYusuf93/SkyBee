@@ -1,5 +1,21 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-A · Pemulihan sebelum penyiapan
+
+Pilih dan identifikasi arsip terlebih dahulu. Marker A dan arsip portabel lama
+memerlukan kode Backup Aman. Marker B memakai kunci Backup Sederhana dari
+pemasangan asal. Tidak tersedia kunci berarti arsip tersebut tidak dapat
+dipulihkan, termasuk setelah memasang aplikasi baru. Sumber lokal dan Drive
+menggunakan pemeriksaan yang sama. Marker hanya menentukan prompt. AEAD,
+integritas isi dan keuangan, pratinjau serta konfirmasi tetap wajib. Izin
+prapenyiapan hanya berlaku bagi workspace kosong dan diperiksa kembali sebelum
+promosi. Akses toko yang sudah berjalan tetap memerlukan autentikasi resmi.
+
+Web menerima arsip .skybee-web yang didukung. Setelah memilih arsip, masukkan
+frasa sandi Web. Pratinjau memakai salinan sementara yang divalidasi, lalu
+konfirmasi mengaktifkan slot pemulihan di bawah otorisasi yang berlaku.
+Lihat [checklist M5.7.2](M572.md).
+
 ## Kandidat 59–60 · Profil dan pencarian
 
 Arsip berisi kebijakan profil, identitas member dan alias kelompok dalam

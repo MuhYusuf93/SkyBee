@@ -33,6 +33,11 @@ final class WorkspaceBackup {
   );
   static const defaultSelectionKey = 'active-database';
   final String selectionKey;
+
+  static Future<void> clearRestorePreview(
+    DatabaseFactory factory,
+    String key,
+  ) => factory.deleteDatabase('$key-restore-preview.db');
   static const suffix = '.skybee-web';
   static const maxBytes = 32 * 1024 * 1024;
   static const _format = 'SkyBee Web Backup 1\n';
@@ -130,20 +135,38 @@ final class WorkspaceBackup {
     );
   }
 
-  Future<void> restore(Uint8List input, String phrase) =>
-      _restore(input, phrase, beforeSetup: false);
+  Future<void> restore(
+    Uint8List input,
+    String phrase, {
+    required Future<bool> Function(String storeName) confirm,
+  }) => _restore(input, phrase, beforeSetup: false, confirm: confirm);
 
   /// Only an unconfigured workspace can use archive authentication without an
   /// existing owner. The same fresh-store predicate is rechecked under the
   /// database lease immediately before the browser slot is promoted.
-  Future<void> restoreBeforeSetup(Uint8List input, String phrase) =>
-      _restore(input, phrase, beforeSetup: true);
+  Future<void> restoreBeforeSetup(
+    Uint8List input,
+    String phrase, {
+    required Future<bool> Function(String storeName) confirm,
+  }) => _restore(input, phrase, beforeSetup: true, confirm: confirm);
+
+  /// The supported browser envelope always requires a Web passphrase.
+  /// Checking the header does not authenticate it or open the stored data.
+  static void identify(Uint8List input) {
+    if (input.length > maxBytes ||
+        input.length <= _overhead ||
+        !listEquals(input.sublist(0, _format.length), ascii.encode(_format))) {
+      throw const FormatException('browserBackupFormat');
+    }
+  }
 
   Future<void> _restore(
     Uint8List input,
     String phrase, {
     required bool beforeSetup,
+    required Future<bool> Function(String storeName) confirm,
   }) async {
+    identify(input);
     _checkPhrase(phrase);
     final generation = access.database.generation;
     FreshActionProof? claim;
@@ -172,11 +195,6 @@ final class WorkspaceBackup {
       final nonceAt = saltAt + _saltSize;
       final dataAt = nonceAt + _nonceSize;
       final tagAt = input.length - _tagSize;
-      if (input.length > maxBytes ||
-          input.length <= _overhead ||
-          !listEquals(input.sublist(0, saltAt), ascii.encode(_format))) {
-        throw const FormatException('browserBackupFormat');
-      }
       final bytes = Uint8List.fromList(
         await crypto.decrypt(
           SecretBox(
@@ -190,45 +208,71 @@ final class WorkspaceBackup {
           ),
         ),
       );
+      final (version, catalog) = await access.database.exclusive((sql) async {
+        await recheck(sql);
+        return (await sql.getVersion(), await _catalog(sql));
+      });
+      final scratch = '$selectionKey-restore-preview.db';
+      late final String storeName;
+      late final Uint8List validated;
+      // The active browser writer owns an origin lock. Only this dedicated
+      // scratch file is touched before user confirmation.
+      try {
+        await clearRestorePreview(factory, selectionKey);
+        await factory.writeDatabaseBytes(scratch, bytes);
+        final staged = await factory.openDatabase(
+          scratch,
+          options: OpenDatabaseOptions(
+            version: version,
+            onConfigure: (db) => db.execute('PRAGMA foreign_keys=ON'),
+            onUpgrade: Schema.migrate,
+          ),
+        );
+        try {
+          if (await staged.getVersion() != version ||
+              await _catalog(staged) != catalog) {
+            throw const FormatException('browserBackupSchema');
+          }
+          await DatabaseValidation.integrity(staged);
+          await BackupValidation.validateWeb(staged);
+          if (!(await SqliteReportsRepository.reconcileDatabase(
+            staged,
+          )).consistent) {
+            throw const FormatException('backupFinancialIntegrityFailed');
+          }
+          storeName =
+              (await staged.query(
+                    'store_settings',
+                    columns: ['name'],
+                    where: 'id=1',
+                  )).single['name']
+                  as String;
+        } finally {
+          await staged.close();
+        }
+        validated = await factory.readDatabaseBytes(scratch);
+      } finally {
+        await clearRestorePreview(factory, selectionKey);
+      }
+      if (!await confirm(storeName)) return;
       await access.database.exclusive((sql) async {
         await recheck(sql);
-        final version = await sql.getVersion();
-        final catalog = await _catalog(sql);
+        if (await sql.getVersion() != version ||
+            await _catalog(sql) != catalog) {
+          throw StateError('browserBackupSessionChanged');
+        }
         final (first, second) = _slots(selectionKey);
         final target = access.database.databasePath == first ? second : first;
-        // Only the inactive slot is replaced. Failure leaves the live slot and
-        // pointer intact, including if the browser quota is exhausted.
         if (beforeSetup && await factory.databaseExists(target)) {
           throw StateError('browserExistingWorkspace');
         }
         await factory.deleteDatabase(target);
         var switched = false;
         try {
-          await factory.writeDatabaseBytes(target, bytes);
+          await factory.writeDatabaseBytes(target, validated);
           final saved = await factory.readDatabaseBytes(target);
-          if (!listEquals(bytes, saved)) throw StateError('browserBackupWrite');
-          final staged = await factory.openDatabase(
-            target,
-            options: OpenDatabaseOptions(
-              version: version,
-              onConfigure: (db) => db.execute('PRAGMA foreign_keys=ON'),
-              onUpgrade: Schema.migrate,
-            ),
-          );
-          try {
-            if (await staged.getVersion() != version ||
-                await _catalog(staged) != catalog) {
-              throw const FormatException('browserBackupSchema');
-            }
-            await DatabaseValidation.integrity(staged);
-            await BackupValidation.validateWeb(staged);
-            if (!(await SqliteReportsRepository.reconcileDatabase(
-              staged,
-            )).consistent) {
-              throw const FormatException('backupFinancialIntegrityFailed');
-            }
-          } finally {
-            await staged.close();
+          if (!listEquals(validated, saved)) {
+            throw StateError('browserBackupWrite');
           }
           await recheck(sql);
           markOpened(selectionKey, target);

@@ -98,6 +98,48 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @m572PinKeypadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the on-screen PIN keypad'**
+  String get m572PinKeypadHint;
+
+  /// No description provided for @m572PinDeleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete one digit'**
+  String get m572PinDeleteDigit;
+
+  /// No description provided for @m572SafeBackupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Backup recovery code'**
+  String get m572SafeBackupCode;
+
+  /// No description provided for @m572BackupCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Safe Backup recovery code.'**
+  String get m572BackupCodeInvalid;
+
+  /// No description provided for @m572LoadSelectedArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open selected archive'**
+  String get m572LoadSelectedArchive;
+
+  /// No description provided for @m572PreviewRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview restore'**
+  String get m572PreviewRestore;
+
+  /// No description provided for @m572DeferPinHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set up your PIN now or later in Management Security.'**
+  String get m572DeferPinHelp;
+
   /// No description provided for @m571Feedback.
   ///
   /// In en, this message translates to:

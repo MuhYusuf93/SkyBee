@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../cashier_lock/presentation/cashier_lock_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -14,12 +16,16 @@ import 'management_gate.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 
 final class SecuritySettingsProvider extends ChangeNotifier {
-  SecuritySettingsProvider(this.service);
+  SecuritySettingsProvider(this.service) {
+    _sessions = service.sessionChanges.listen((_) => unawaited(_refreshMode()));
+  }
   final ManagementService service;
+  late final StreamSubscription<int> _sessions;
   SessionPolicy current = SessionPolicy.legacy,
       selected = SessionPolicy.immediate;
   BiometricState? biometric;
-  bool busy = false, _disposed = false, localOwner = false;
+  bool busy = false, _disposed = false;
+  bool? localOwner;
   String? message;
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -28,13 +34,35 @@ final class SecuritySettingsProvider extends ChangeNotifier {
   Future<void> load() => run(() async {
     service.requireAccess();
     current = await service.loadSessionPolicy();
-    localOwner = await service.localOwnerMode;
+    await _refreshMode();
     selected = current == SessionPolicy.legacy
         ? SessionPolicy.immediate
         : current;
     biometric = await service.biometricState();
     service.requireAccess();
   });
+
+  /// Enrollment revokes the local-owner grant. Read the persisted mode under
+  /// the next owner grant, even if enrollment began in another nested route.
+  Future<void> _refreshMode() async {
+    localOwner = null;
+    if (_disposed || service.database.schemaVersion < 59) return;
+    final generation = service.generation;
+    _notify();
+    if (!service.isUnlocked) return;
+    try {
+      await service.authorizeCurrent();
+      final mode = await service.localOwnerMode;
+      service.requireAccess();
+      if (_disposed || generation != service.generation) return;
+      localOwner = mode;
+    } on Object catch (error) {
+      if (_disposed || generation != service.generation) return;
+      message = safeError(error);
+    }
+    _notify();
+  }
+
   Future<void> run(Future<void> Function() action) async {
     if (busy || _disposed) return;
     busy = true;
@@ -73,6 +101,7 @@ final class SecuritySettingsProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_sessions.cancel());
     super.dispose();
   }
 }
@@ -118,12 +147,12 @@ class _SecuritySettingsBody extends StatelessWidget {
                     liveRegion: true,
                     child: Text(message(context, state.message!)),
                   ),
-                if (state.service.database.schemaVersion >= 59)
+                if (state.localOwner case final localOwner?)
                   ListTile(
                     title: Text(
                       tr(
                         context,
-                        state.localOwner
+                        localOwner
                             ? 'storeProfileSetupPin'
                             : 'storeProfileUseWithoutPin',
                       ),
@@ -131,7 +160,7 @@ class _SecuritySettingsBody extends StatelessWidget {
                     onTap: state.busy
                         ? null
                         : () async {
-                            if (state.localOwner) {
+                            if (localOwner) {
                               await Navigator.push<void>(
                                 context,
                                 MaterialPageRoute(
@@ -140,9 +169,6 @@ class _SecuritySettingsBody extends StatelessWidget {
                                   ),
                                 ),
                               );
-                              if (context.mounted && state.service.isUnlocked) {
-                                await state.load();
-                              }
                               return;
                             }
                             final confirmed = await showDialog<bool>(
