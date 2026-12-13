@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import '../../address/domain/store_address.dart';
+import '../../address/presentation/store_address_card.dart';
 import '../../management/presentation/operating_model_tour.dart';
 import '../../../web/workspace_backup_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -68,10 +72,15 @@ class _SettingsFormState extends State<_SettingsForm> {
       _footer = TextEditingController(),
       _phoneRegion = TextEditingController(text: 'ID');
   List<String>? baseline;
+  StoreAddress? _addressParts;
+  bool _addressLookupBusy = false;
   List<String> snapshot() => [
     _name.text,
     _zone.text,
     _address.text,
+    jsonEncode(
+      _addressParts?.hasStructure == true ? _addressParts?.toJson() : null,
+    ),
     _contact.text,
     _footer.text,
     _phoneRegion.text,
@@ -154,7 +163,7 @@ class _SettingsFormState extends State<_SettingsForm> {
           context,
           _storeUi!.detailedProductForm ? 'm56Detailed' : 'm56Compact',
         ),
-      ].join(' · '),
+      ].join(' Â· '),
       'm56DeviceSettings' when appearance != null => tr(
         context,
         switch (appearance.theme) {
@@ -179,11 +188,17 @@ class _SettingsFormState extends State<_SettingsForm> {
   @override
   Widget build(BuildContext context) => Consumer<SettingsProvider>(
     builder: (context, state, _) {
+      final structured = StoreAddress.supports(
+        state.service.database.schemaVersion,
+      );
       if (state.values != null && !_loaded) {
         final values = state.values!;
         _name.text = values['name'] as String? ?? '';
         _zone.text = values['time_zone'] as String;
         _address.text = values['address'] as String? ?? '';
+        if (structured && values[StoreAddress.column] != null) {
+          _addressParts = StoreAddress.fromSettings(values);
+        }
         _contact.text = values['contact_number'] as String? ?? '';
         _footer.text = values['receipt_footer'] as String? ?? '';
         _phoneRegion.text = values['phone_region'] as String? ?? 'ID';
@@ -221,6 +236,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                     // scroll offsets with the tile's saved boolean.
                     key: const ValueKey('store-settings-identity'),
                     initiallyExpanded: _identityExpanded,
+                    maintainState: structured,
                     onExpansionChanged: (expanded) =>
                         _identityExpanded = expanded,
                     title: Text(tr(context, 'm56Identity')),
@@ -232,13 +248,14 @@ class _SettingsFormState extends State<_SettingsForm> {
                           ]
                           .whereType<String>()
                           .where((value) => value.isNotEmpty)
-                          .join(' · '),
+                          .join(' Â· '),
                     ),
                     children: [
                       const CurrencySelector(),
                       for (final field in [
                         (_name, tr(context, 'storeName')),
-                        (_address, tr(context, 'addressOptional')),
+                        if (!structured)
+                          (_address, tr(context, 'addressOptional')),
                         (_contact, tr(context, 'whatsappOrPhoneOptional')),
                         (_zone, tr(context, 'storeTimeZoneEGAsiaJakarta')),
                         (_phoneRegion, tr(context, 'm52PhoneRegion')),
@@ -250,6 +267,21 @@ class _SettingsFormState extends State<_SettingsForm> {
                             enabled: !state.busy,
                             decoration: InputDecoration(labelText: field.$2),
                           ),
+                        ),
+                      if (structured && _loaded)
+                        StoreAddressCard(
+                          initialValue:
+                              _addressParts ??
+                              StoreAddress(detail: _address.text),
+                          enabled: !state.busy,
+                          onLookupBusy: (busy) =>
+                              setState(() => _addressLookupBusy = busy),
+                          onChanged: (value) => setState(() {
+                            _addressParts = value;
+                            _address.text = value.hasStructure
+                                ? value.formatted
+                                : value.detail;
+                          }),
                         ),
                     ],
                   ),
@@ -465,7 +497,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                   if (state.error != null)
                     BottomActionMessage(message(context, state.error!)),
                   FilledButton(
-                    onPressed: state.busy || !_loaded
+                    onPressed: state.busy || !_loaded || _addressLookupBusy
                         ? null
                         : () async {
                             if (await state.save(
@@ -475,6 +507,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                                   _contact.text,
                                   _footer.text,
                                   _phoneRegion.text,
+                                  _addressParts,
                                 ) &&
                                 context.mounted) {
                               setState(() => baseline = snapshot());

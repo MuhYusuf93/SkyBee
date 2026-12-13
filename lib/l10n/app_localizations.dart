@@ -98,6 +98,138 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @m572Province.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get m572Province;
+
+  /// No description provided for @m572Regency.
+  ///
+  /// In en, this message translates to:
+  /// **'Regency or city'**
+  String get m572Regency;
+
+  /// No description provided for @m572District.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get m572District;
+
+  /// No description provided for @m572Village.
+  ///
+  /// In en, this message translates to:
+  /// **'Village or urban village'**
+  String get m572Village;
+
+  /// No description provided for @m572PostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get m572PostalCode;
+
+  /// No description provided for @m572AddressDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Address details'**
+  String get m572AddressDetail;
+
+  /// No description provided for @m572SelectProvinceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a province first'**
+  String get m572SelectProvinceFirst;
+
+  /// No description provided for @m572SelectRegencyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a regency or city first'**
+  String get m572SelectRegencyFirst;
+
+  /// No description provided for @m572SelectDistrictFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a district first'**
+  String get m572SelectDistrictFirst;
+
+  /// No description provided for @m572SearchRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Search regions'**
+  String get m572SearchRegion;
+
+  /// No description provided for @m572ClearRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear region selection'**
+  String get m572ClearRegion;
+
+  /// No description provided for @m572NoRegionResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching regions'**
+  String get m572NoRegionResults;
+
+  /// No description provided for @m572ChoosePostalDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a district for this postal code'**
+  String get m572ChoosePostalDistrict;
+
+  /// No description provided for @m572ChoosePostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the matching postal code'**
+  String get m572ChoosePostalCode;
+
+  /// No description provided for @m572PostalMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This postal code is missing from the reference. Check it or continue with a manual address.'**
+  String get m572PostalMissing;
+
+  /// No description provided for @m572VillagePostalMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference has no postal code for this village. You can enter one manually.'**
+  String get m572VillagePostalMissing;
+
+  /// No description provided for @m572PostalConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The postal code and village do not match. Review the address selections.'**
+  String get m572PostalConflict;
+
+  /// No description provided for @m572PostalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The postal code was updated to match the selected village.'**
+  String get m572PostalChanged;
+
+  /// No description provided for @m572AddressUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The regional reference could not be opened. You can enter the address manually.'**
+  String get m572AddressUnavailable;
+
+  /// No description provided for @m572AddressManualHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address here if the region is missing. Postal code suggestions come from a community reference.'**
+  String get m572AddressManualHelp;
+
+  /// No description provided for @m572PostalIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a five-digit postal code or leave it blank.'**
+  String get m572PostalIncomplete;
+
+  /// No description provided for @m572AddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the address details and region selections.'**
+  String get m572AddressInvalid;
+
   /// No description provided for @m572PinKeypadHint.
   ///
   /// In en, this message translates to:

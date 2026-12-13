@@ -1,5 +1,14 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-B · Alamat toko
+
+Snapshot V63 mempertahankan alamat siap tampil serta metadata alamat
+aktual. Validasi membaca struktur hanya bila kolom metadata terisi dan
+mencocokkannya dengan alamat siap tampil. Arsip lama memperoleh metadata
+NULL melalui migrasi staging yang sama. SQLite referensi wilayah dan
+kode pos merupakan aset aplikasi terpisah. Snapshot dan Drive memuat data
+toko sesuai kontrak yang ada.
+
 ## M5.7.2-A · Pemulihan sebelum penyiapan
 
 Pilih dan identifikasi arsip terlebih dahulu. Marker A dan arsip portabel lama

@@ -2,10 +2,11 @@
 
 ## M5.7.2 · Penyempurnaan penerimaan
 
-Sesi aktif berhenti di checkpoint A setelah audit implementasi, uji Windows,
-Web dan perangkat yang tersedia, serta rollout internal .skybee bila lolos.
-Lanjutkan B setelah dataset, lisensi, dan provenance dinilai. C memakai hasil
-A dan B untuk onboarding. D memakai kontrak mode serta mekanisme pencarian
+Paket A telah mencapai checkpoint. Sesi ini mengerjakan B setelah dataset,
+lisensi, perlakuan pembaruan dan provenance dinilai. Selesaikan B dengan
+uji migrasi alamat, lookup offline, aplikasi Web dan rollout APK mandiri.
+Sesi berikutnya memakai hasil A dan B pada penyiapan paket C.
+D memakai kontrak mode serta mekanisme pencarian
 yang ada. E menyatukan regresi lintas varian, kebijakan tangkapan layar, dan
 kandidat eksternal. M5.8 tetap ditutup. Simpan status per ID dan hasil aktual
 di [spesifikasi M5.7.2](M572.md).

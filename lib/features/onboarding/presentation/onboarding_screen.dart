@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../address/domain/store_address.dart';
+import '../../address/presentation/store_address_card.dart';
 import '../../../app/app_services.dart';
 import '../../../l10n/localization.dart';
 import '../../management/application/management_service.dart';
@@ -39,6 +41,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final _pins = List.generate(4, (_) => TextEditingController());
   final _focus = List.generate(4, (_) => FocusNode());
   bool _active = true, _visible = false, _redo = false, _showRecovery = true;
+  bool _addressLookupBusy = false;
   int? _lastEditedPin;
   String? _recoveryCode;
   OnboardingPinProof? _proof;
@@ -497,13 +500,21 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         (v) => state.update(state.draft.copyWith(name: v)),
         maxLength: 120,
       ),
-      _text(
-        _address,
-        'm53SetupAddress',
-        (v) => state.update(state.draft.copyWith(address: v)),
-        lines: 3,
-        maxLength: 500,
-      ),
+      if (StoreAddress.supports(state.service.database.schemaVersion))
+        StoreAddressCard(
+          initialValue: state.draft.storeAddress,
+          enabled: !state.busy,
+          onChanged: (value) => state.update(state.draft.withAddress(value)),
+          onLookupBusy: (busy) => setState(() => _addressLookupBusy = busy),
+        )
+      else
+        _text(
+          _address,
+          'm53SetupAddress',
+          (v) => state.update(state.draft.copyWith(address: v)),
+          lines: 3,
+          maxLength: StoreAddress.detailLimit,
+        ),
       _text(
         _contact,
         'm53SetupContact',
@@ -716,7 +727,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           ),
                         FilledButton(
                           key: const ValueKey('setup-next'),
-                          onPressed: state.busy || (state.step == 3 && _redo)
+                          onPressed:
+                              state.busy ||
+                                  _addressLookupBusy ||
+                                  (state.step == 3 && _redo)
                               ? null
                               : _next,
                           child: Text(

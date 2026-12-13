@@ -1,5 +1,14 @@
 # Status proyek
 
+## M5.7.2-B · 14 Desember 2026
+
+Paket B selesai pada 0.5.8+33 skema 63. Aset SQLite Indonesia terpatok,
+lookup alamat offline, dan kartu alamat opsional tersedia. Windows, Web,
+serta fixture SQLCipher V62→V63 dan restore V62/V63 pada Poco F6, Realme C11,
+dan DV8910 lulus. `.skybee` dipasang in-place di Poco F6 Owner. Audit mencocokkan
+fakta lama pada 132 tabel, FK dan integritas valid, dan Kasir terbuka.
+Lanjut ke paket C pada sesi berikutnya. [Bukti dan batas penerimaan](M572.md#checkpoint-b--wilayah-dan-kode-pos-lokal).
+
 ## M5.7.2-A · 14 Desember 2026
 
 Implementasi A-01–A-05 tersedia pada 0.5.8+32 skema 62. Fixture SQLCipher

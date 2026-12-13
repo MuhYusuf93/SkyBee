@@ -33,6 +33,7 @@ import '../../cashier/application/sale_return_validation.dart';
 import '../../cashier/application/sale_refund_service.dart';
 import '../../settings/application/qris_asset_service.dart';
 import '../../cashier/application/checkout_settlement_validation.dart';
+import '../../address/domain/store_address.dart';
 
 /// Archive authentication is necessary but not a substitute for supported
 /// business metadata. Scan bounded rows, preserving all accepted legacy values.
@@ -129,6 +130,9 @@ final class BackupValidation {
       throw const FormatException('backupProductMetadataInvalid');
     }
     final settings = (await db.query('store_settings')).single;
+    if (settings[StoreAddress.column] != null) {
+      StoreAddress.fromSettings(settings);
+    }
     final currency = CurrencyPolicy.forCode(
       settings['currency_code'] as String,
     );

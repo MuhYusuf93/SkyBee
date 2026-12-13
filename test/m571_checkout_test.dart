@@ -82,7 +82,7 @@ void main() {
         await database.close();
         final restored = '${directory.path}/restored.db';
         await File(path).copy(restored);
-        await open(restored);
+        await open(restored, version: 62);
         final profile = await app.settings.storeProfile();
         expect(profile.values.ui.flags, original.flags);
         expect(profile.values.ui.checkoutFlags, 15);

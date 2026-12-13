@@ -3,6 +3,7 @@ import '../../settings/domain/store_profile.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/contact_validation.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
+import '../../address/domain/store_address.dart';
 
 /// Only non-secret setup values. Credentials and recovery material have no
 /// place in this codec, including when restoring a locally saved draft.
@@ -10,6 +11,7 @@ final class OnboardingDraft {
   const OnboardingDraft({
     this.name = '',
     this.address = '',
+    this.addressParts,
     this.contact = '',
     this.taskPattern = 1,
     this.selfManaged = true,
@@ -24,6 +26,9 @@ final class OnboardingDraft {
     this.profileValues,
   });
   final String name, address, contact;
+  final StoreAddress? addressParts;
+  StoreAddress get storeAddress =>
+      addressParts ?? StoreAddress(detail: address);
   final int taskPattern;
   final bool selfManaged,
       wholesale,
@@ -39,6 +44,7 @@ final class OnboardingDraft {
     'version',
     'name',
     'address',
+    'addressParts',
     'contact',
     'taskPattern',
     'selfManaged',
@@ -70,6 +76,9 @@ final class OnboardingDraft {
       final result = OnboardingDraft(
         name: string('name'),
         address: string('address'),
+        addressParts: value['addressParts'] == null
+            ? null
+            : StoreAddress.fromJson(value['addressParts'], draft: true),
         contact: string('contact'),
         taskPattern: pattern,
         selfManaged: flag('selfManaged', fallback: pattern == 1),
@@ -103,7 +112,9 @@ final class OnboardingDraft {
   }
   void validateBounds() {
     if (name.runes.length > 120 ||
-        address.runes.length > 500 ||
+        (addressParts == null &&
+            address.runes.length > StoreAddress.detailLimit) ||
+        (addressParts != null && addressParts!.formatted != address) ||
         contact.length > 64 ||
         ![1, 2, 3].contains(taskPattern) ||
         (selfManaged && taskPattern != 1) ||
@@ -112,6 +123,7 @@ final class OnboardingDraft {
       throw const AppError('m53SetupDraftInvalid');
     }
     profileValues?.validate();
+    addressParts?.validate(draft: true);
   }
 
   String encode() {
@@ -120,6 +132,7 @@ final class OnboardingDraft {
       'version': 1,
       'name': name,
       'address': address,
+      if (addressParts != null) 'addressParts': addressParts!.toJson(),
       'contact': contact,
       'taskPattern': taskPattern,
       'selfManaged': selfManaged,
@@ -145,9 +158,15 @@ final class OnboardingDraft {
     );
   }
 
+  OnboardingDraft withAddress(StoreAddress value) => copyWith(
+    address: value.hasStructure ? value.formatted : value.detail,
+    addressParts: value.hasStructure ? value : null,
+  );
+
   OnboardingDraft copyWith({
     String? name,
     String? address,
+    StoreAddress? addressParts,
     String? contact,
     int? taskPattern,
     bool? selfManaged,
@@ -165,6 +184,7 @@ final class OnboardingDraft {
     return OnboardingDraft(
       name: name ?? this.name,
       address: address ?? this.address,
+      addressParts: address == null ? this.addressParts : addressParts,
       contact: contact ?? this.contact,
       taskPattern: pattern,
       selfManaged: selfManaged ?? (pattern == 1 && this.selfManaged),

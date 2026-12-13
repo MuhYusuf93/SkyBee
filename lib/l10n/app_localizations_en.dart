@@ -9,6 +9,81 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get m572Province => 'Province';
+
+  @override
+  String get m572Regency => 'Regency or city';
+
+  @override
+  String get m572District => 'District';
+
+  @override
+  String get m572Village => 'Village or urban village';
+
+  @override
+  String get m572PostalCode => 'Postal code';
+
+  @override
+  String get m572AddressDetail => 'Address details';
+
+  @override
+  String get m572SelectProvinceFirst => 'Select a province first';
+
+  @override
+  String get m572SelectRegencyFirst => 'Select a regency or city first';
+
+  @override
+  String get m572SelectDistrictFirst => 'Select a district first';
+
+  @override
+  String get m572SearchRegion => 'Search regions';
+
+  @override
+  String get m572ClearRegion => 'Clear region selection';
+
+  @override
+  String get m572NoRegionResults => 'No matching regions';
+
+  @override
+  String get m572ChoosePostalDistrict =>
+      'Choose a district for this postal code';
+
+  @override
+  String get m572ChoosePostalCode => 'Choose the matching postal code';
+
+  @override
+  String get m572PostalMissing =>
+      'This postal code is missing from the reference. Check it or continue with a manual address.';
+
+  @override
+  String get m572VillagePostalMissing =>
+      'The reference has no postal code for this village. You can enter one manually.';
+
+  @override
+  String get m572PostalConflict =>
+      'The postal code and village do not match. Review the address selections.';
+
+  @override
+  String get m572PostalChanged =>
+      'The postal code was updated to match the selected village.';
+
+  @override
+  String get m572AddressUnavailable =>
+      'The regional reference could not be opened. You can enter the address manually.';
+
+  @override
+  String get m572AddressManualHelp =>
+      'Enter the address here if the region is missing. Postal code suggestions come from a community reference.';
+
+  @override
+  String get m572PostalIncomplete =>
+      'Enter a five-digit postal code or leave it blank.';
+
+  @override
+  String get m572AddressInvalid =>
+      'Review the address details and region selections.';
+
+  @override
   String get m572PinKeypadHint => 'Use the on-screen PIN keypad';
 
   @override

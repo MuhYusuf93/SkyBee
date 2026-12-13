@@ -1,3 +1,4 @@
+import '../../address/domain/store_address.dart';
 import '../../../core/domain/app_error.dart';
 import 'package:dlibphonenumber/dlibphonenumber.dart';
 import '../../../core/money/money.dart';
@@ -379,6 +380,7 @@ final class SettingsService {
     required String name,
     required String zone,
     String? address,
+    StoreAddress? addressParts,
     String? contact,
     String? footer,
     String? phoneRegion,
@@ -395,10 +397,33 @@ final class SettingsService {
     } catch (_) {
       throw const AppError('unknownTimeZoneExampleAsiaJakarta');
     }
+    var displayAddress = address?.trim();
+    final addressColumns = <String, Object?>{};
+    if (StoreAddress.supports(database.schemaVersion)) {
+      if (addressParts != null) {
+        final serialized = addressParts.persistedJson();
+        displayAddress = addressParts.formatted;
+        addressColumns[StoreAddress.column] = serialized;
+      } else {
+        // A legacy caller can update other settings without losing selected
+        // regions, or change free text and retire the superseded structure.
+        final current = (await dbTxn.query(
+          'store_settings',
+          columns: ['address', StoreAddress.column],
+          where: 'id=1',
+        )).single;
+        if (address == current['address']) {
+          displayAddress = address;
+        } else if (displayAddress != current['address']) {
+          addressColumns[StoreAddress.column] = null;
+        }
+      }
+    }
     await dbTxn.update('store_settings', {
       'name': name.trim(),
       'time_zone': zone.trim(),
-      'address': address?.trim(),
+      'address': displayAddress,
+      ...addressColumns,
       'contact_number': contact?.trim(),
       'receipt_footer': footer?.trim(),
       if (region != null && database.schemaVersion >= 14)

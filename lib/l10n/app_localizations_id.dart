@@ -9,6 +9,80 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get m572Province => 'Provinsi';
+
+  @override
+  String get m572Regency => 'Kabupaten/Kota';
+
+  @override
+  String get m572District => 'Kecamatan';
+
+  @override
+  String get m572Village => 'Desa/Kelurahan';
+
+  @override
+  String get m572PostalCode => 'Kode Pos';
+
+  @override
+  String get m572AddressDetail => 'Detail Alamat';
+
+  @override
+  String get m572SelectProvinceFirst => 'Pilih provinsi terlebih dahulu';
+
+  @override
+  String get m572SelectRegencyFirst => 'Pilih kabupaten/kota terlebih dahulu';
+
+  @override
+  String get m572SelectDistrictFirst => 'Pilih kecamatan terlebih dahulu';
+
+  @override
+  String get m572SearchRegion => 'Cari wilayah';
+
+  @override
+  String get m572ClearRegion => 'Hapus pilihan wilayah';
+
+  @override
+  String get m572NoRegionResults => 'Wilayah tidak ditemukan';
+
+  @override
+  String get m572ChoosePostalDistrict => 'Pilih kecamatan untuk kode pos ini';
+
+  @override
+  String get m572ChoosePostalCode => 'Pilih kode pos yang sesuai';
+
+  @override
+  String get m572PostalMissing =>
+      'Kode pos belum ada di referensi. Periksa kodenya atau lanjutkan dengan alamat manual.';
+
+  @override
+  String get m572VillagePostalMissing =>
+      'Kode pos desa/kelurahan belum tersedia. Anda bisa mengisinya sendiri.';
+
+  @override
+  String get m572PostalConflict =>
+      'Kode pos dan desa/kelurahan belum cocok. Periksa kembali pilihan alamat.';
+
+  @override
+  String get m572PostalChanged =>
+      'Kode pos disesuaikan dengan desa/kelurahan yang dipilih.';
+
+  @override
+  String get m572AddressUnavailable =>
+      'Referensi wilayah belum dapat dibuka. Anda bisa mengisi alamat secara manual.';
+
+  @override
+  String get m572AddressManualHelp =>
+      'Isi alamat di sini jika wilayah tidak tersedia. Saran kode pos berasal dari referensi komunitas.';
+
+  @override
+  String get m572PostalIncomplete =>
+      'Isi lima digit kode pos atau kosongkan kolomnya.';
+
+  @override
+  String get m572AddressInvalid =>
+      'Periksa kembali detail dan pilihan wilayah alamat.';
+
+  @override
   String get m572PinKeypadHint => 'Gunakan papan angka PIN di layar';
 
   @override

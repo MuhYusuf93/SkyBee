@@ -130,8 +130,20 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await tester.pumpWidget(KasirApp(services: app));
       await ready(tester, 1);
       await tester.enterText(find.byType(TextField).at(0), 'PUBLIC WIZARD');
-      await tester.enterText(find.byType(TextField).at(1), 'PUBLIC ADDRESS');
-      await tester.enterText(find.byType(TextField).at(2), '081234567890');
+      final setup = tester.element(find.byType(OnboardingScreen));
+      final detail = find.byKey(const ValueKey('store-address-detail'));
+      final address = detail.evaluate().isNotEmpty
+          ? find.descendant(of: detail, matching: find.byType(TextField))
+          : find.byType(TextField).at(1);
+      await tester.ensureVisible(address);
+      await tester.enterText(address, 'PUBLIC ADDRESS');
+      final contact = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == tr(setup, 'm53SetupContact'),
+      );
+      await tester.ensureVisible(contact);
+      await tester.enterText(contact, '081234567890');
       await tap(tester, 'setup-language-en');
       await drain(tester, () => !controller(tester).busy);
       expectSync(find.text('PUBLIC WIZARD'), findsOneWidget);

@@ -6,6 +6,7 @@ import '../data/onboarding_store.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../domain/onboarding_draft.dart';
+import '../../address/domain/store_address.dart';
 
 /// Persists only whitelisted non-secret draft values. Completion is one SQL
 /// transaction so failure cannot leave a usable PIN with half-applied setup.
@@ -64,6 +65,7 @@ final class OnboardingService {
     final ready = previous.pinsReady && !changedPattern;
     if (step > 3 && !ready) throw const AppError('m53SetupPinsRequired');
     if (step > 1) {
+      value.addressParts?.validate();
       final region =
           (await dbTxn.query(
                 'store_settings',
@@ -113,6 +115,7 @@ final class OnboardingService {
                 )).single['phone_region']
                 as String;
         final identity = current.draft.identity(region);
+        final address = current.draft.addressParts?.persistedJson();
         final credentials = await dbTxn.query('onboarding_credentials');
         final expected = current.draft.taskPattern == 3 ? 2 : 1;
         if (!localOwner &&
@@ -135,6 +138,8 @@ final class OnboardingService {
         await dbTxn.update('store_settings', {
           'name': identity.name,
           'address': identity.address,
+          if (StoreAddress.supports(database.schemaVersion))
+            StoreAddress.column: address,
           'contact_number': identity.contact,
         }, where: 'id=1');
         final policyRevision =

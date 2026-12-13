@@ -1,3 +1,4 @@
+import '../../address/domain/store_address.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/domain/app_error.dart';
 import '../application/settings_service.dart';
@@ -54,6 +55,7 @@ final class SettingsProvider extends ChangeNotifier {
     String contact,
     String footer, [
     String? phoneRegion,
+    StoreAddress? addressParts,
   ]) async {
     if (busy) return false;
     busy = true;
@@ -64,6 +66,7 @@ final class SettingsProvider extends ChangeNotifier {
         name: name,
         zone: zone,
         address: address,
+        addressParts: addressParts,
         contact: contact,
         footer: footer,
         phoneRegion: phoneRegion,

@@ -8,20 +8,20 @@ gunakan **Kelola → Pengaturan toko → Backup & Google Drive → Pulihkan
 dari berkas**. Gunakan petunjuk paket untuk kode pemulihan dan PIN DEMO.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi dengan pembaruan paket A pada **14 Desember 2026**.
+Referensi perilaku, navigasi, izin dan batas operasi dengan pembaruan paket A dan B pada **14 Desember 2026**.
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. Paket pengujian mandiri di Poco F6 memakai
-**0.5.8+32**, skema **62**. Paket eksternal tetap pada **0.5.8+31**.
-[Checkpoint paket A](M572.md). M5.8 dan M5.7.1
+**0.5.8+33**, skema **63**. Paket eksternal tetap pada **0.5.8+31**.
+[Checkpoint paket A dan B](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog menunggu
 M5.9. Ekspor laporan dan cadangan sudah tersedia.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +31 terverifikasi melalui pemasangan in-place pada profil Android Owner Poco F6. Android Owner adalah pengguna OS; Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +33 terverifikasi melalui pemasangan in-place pada profil Android Owner Poco F6 dengan migrasi V62→V63. Android Owner adalah pengguna OS; Pemilik adalah peran SkyBee. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
-| Web lokal standar | `http://127.0.0.1:8765/`; +31 terverifikasi, data menurut origin dan profil browser. Lihat WEB-01. |
+| Web lokal standar | `http://127.0.0.1:8765/`; data menurut origin dan profil browser. Kandidat +33 telah diuji pada origin sementara. Lihat WEB-01. |
 | Demo | Ruang dan fixture terpisah, mencakup Web `?demo=github` dan varian eksplorasi/transfer Android. Demo menggunakan data sintetis dan tidak menentukan status toko aktif. |
 | Klien Gudang LAN | Workspace Android terpasang ke satu host; otoritas katalog dan mutasi tetap di host. Lihat LAN-01–05. |
 
@@ -153,7 +153,7 @@ jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
 
 | ID | Cabang dan aksi | Hasil |
 | --- | --- | --- |
-| SETUP-01 | Identitas toko → isi nama, alamat/kontak opsional → Selanjutnya | Validasi identitas; error tetap di penyiapan |
+| SETUP-01 | Identitas toko → isi nama, kontak dan kartu Alamat opsional → Selanjutnya | Kode pos lima digit memberi saran wilayah hingga kecamatan. Desa/kelurahan dipilih pengguna. Detail alamat bebas tetap tersedia. |
 | SETUP-02 | Dari Identitas toko, pilih Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pilih arsip dahulu. Masukkan kode sesuai format, buka pratinjau, lalu konfirmasi. Batal menjaga isi workspace. |
 | SETUP-03 | Lanjut ke pengaturan PIN → Pengamanan pengelolaan → Simpan pengamanan | Papan angka aplikasi untuk PIN Pemilik dan konfirmasi empat digit. Pola terpisah juga meminta PIN Gudang. |
 | SETUP-03R | Simpan kode pemulihan → tinjau bukti → Sudah saya simpan | Pengakuan pemulihan wajib pada jalur PIN; rahasia tidak tersimpan sebagai draft input |
@@ -161,6 +161,13 @@ jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
 | SETUP-05 | Profil kebutuhan toko → Fitur dan pelacakan stok | Ubah nilai awal profil; Sesuaikan Sendiri membuka opsi dari awal |
 | SETUP-06 | Siapkan printer atau Lewati pada jalur draft lama Android; pada alur adaptif dari Checklist penyiapan atau printer Kasir | Izin dan profil printer mengikuti PRINT-01 |
 | SETUP-07 | Tinjau penyiapan → Selesai dan buka Kasir; atau Mulai tanpa PIN pada pola satu Pemilik | Simpan konfigurasi toko dan buka Kasir hanya setelah service berhasil |
+
+Urutan kartu Alamat adalah **Kode Pos**, **Provinsi**, **Kabupaten/Kota**,
+**Kecamatan**, **Desa/Kelurahan**, dan **Detail Alamat**. Setiap daftar wilayah
+bisa dicari setelah induknya dipilih. Bila kode pos mencakup beberapa kecamatan,
+pilih kecamatan yang sesuai. Desa/kelurahan selalu dipilih manual. Gunakan
+Detail Alamat jika referensi belum mencakup wilayah yang diperlukan. Saran
+kode pos berasal dari referensi komunitas.
 
 ```mermaid
 flowchart TD
@@ -1177,6 +1184,10 @@ mata uang tersedia bagi toko yang memenuhi syarat. Salah zona/
 kontak/nilai ditolak. Simpan mengubah konfigurasi resmi, tidak transaksi lama.
 Back dirty menanyakan buang/lanjut. Bahasa ID/EN merupakan pilihan publik yang
 tersedia pada toolbar; perubahan label tidak mengubah nominal canonical.
+Kartu **Alamat (opsional)** memakai kontrol yang sama dengan SETUP-01.
+Alamat bebas lama muncul pada **Detail Alamat** dan tidak otomatis dipecah.
+Perubahan mengikuti tampilan alamat toko baru pada struk berikutnya. Struk
+yang sudah tercatat memakai snapshot alamat saat transaksi.
 
 **CFG-02.** Fitur: mode stok nonaktif/parsial/semua; grosir, kemasan, biaya,
 barcode, expiry, garansi sesuai opsi. Tinjau dampak seluruh katalog sebelum
@@ -1592,6 +1603,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/members/presentation/members_screen.dart`](../lib/features/members/presentation/members_screen.dart) | [MEM-01–02](#alur-member) | `MembersScreen`, `_MembersList` |
 | [`lib/features/onboarding/presentation/onboarding_restore_screen.dart`](../lib/features/onboarding/presentation/onboarding_restore_screen.dart) | [SETUP-02](#alur-startup) / [BACK-02](#alur-backup) | `OnboardingRestoreScreen` |
 | [`lib/features/onboarding/presentation/onboarding_screen.dart`](../lib/features/onboarding/presentation/onboarding_screen.dart) | [SETUP-01–07](#alur-startup) / [SETUP-03R](#alur-startup) | `OnboardingScreen` |
+| [`lib/features/address/presentation/store_address_card.dart`](../lib/features/address/presentation/store_address_card.dart) | [SETUP-01](#alur-startup) / [CFG-01](#alur-pengaturan) | `StoreAddressCard` dan pilihan wilayah yang dapat dicari |
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
 | [`lib/features/printer/presentation/receipt_policy_screen.dart`](../lib/features/printer/presentation/receipt_policy_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptPolicyScreen` |
@@ -1653,7 +1665,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist paket A adalah 0.5.8+32 skema 62. Gunakan hanya fixture terisolasi
+Acuan checklist paket B adalah 0.5.8+33 skema 63. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -1668,7 +1680,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
-| SETUP-01–07 | Penyiapan adaptif, empat preset, simulasi, PIN sekarang atau nanti, pilihan arsip sebelum kredensial lokal/Drive/Web, pratinjau, panduan barang pertama dan tur Pemilik. Keadaan keamanan menggunakan contoh DISP-02. |
+| SETUP-01–07 | Penyiapan adaptif, kartu alamat opsional dan pemilihan kecamatan ambigu, empat preset, simulasi, PIN sekarang atau nanti, pemilihan arsip, pratinjau, dan panduan barang pertama. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |

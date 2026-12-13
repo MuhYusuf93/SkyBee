@@ -17,6 +17,14 @@ Web. Validasi, pratinjau, konfirmasi dan pemeriksaan workspace segar dilakukan
 sebelum aktivasi. Kontrak operasional, paket B–E dan checklist lengkap dicatat
 pada [spesifikasi M5.7.2](M572.md).
 
+Paket B memakai kartu alamat opsional yang sama pada penyiapan dan identitas
+toko. Kode pos lima digit memakai referensi wilayah Indonesia yang dipatok
+dan dibundel saat build. Pengisian otomatis berhenti pada tingkat kecamatan.
+Kecamatan ambigu meminta pilihan dan desa/kelurahan selalu dipilih pengguna.
+Pilihan wilayah berjenjang, detail teks, serta pengisian manual tetap tersedia.
+Simpan alamat siap tampil dan metadata pilihan aktual pada skema 63.
+Pertahankan alamat bebas lama dan keluarkan dataset referensi dari arsip toko.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan

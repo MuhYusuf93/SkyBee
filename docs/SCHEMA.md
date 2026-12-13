@@ -1,5 +1,15 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 63 · Alamat toko terstruktur
+
+Migrasi V62→V63 menambah `store_settings.address_structure` sebagai TEXT
+nullable berisi detail, kode pos, serta ID dan nama pilihan wilayah saat
+disimpan. `store_settings.address` tetap memuat alamat siap tampil untuk
+struk dan konsumen lama. Toko lama mendapat NULL pada metadata alamat dan
+teks lama tetap utuh. Snapshot SQLCipher dan Web membawa data alamat toko
+melalui jalur yang sudah ada. Data referensi Indonesia berada di aset
+SQLite terpisah dan tidak ikut snapshot. [Checkpoint B](M572.md#checkpoint-b--wilayah-dan-kode-pos-lokal).
+
 ## Skema 62 · Preferensi checkout dan draf member
 
 Migrasi aditif V61→V62 menambah `store_feature_policy.checkout_flags`

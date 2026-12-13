@@ -18,6 +18,8 @@ void registerNativeLicenses() {
       'Mbed TLS (native PIN PBKDF2)': 'mbedtls-LICENSE.txt',
       'ZXing Android Embedded 4.3.0': 'barcode-embedded-LICENSE.txt',
       'ZXing core 3.4.1': 'barcode-core-LICENSE.txt',
+      'Cahya DSN — wilayah (dataset)': 'indonesia-wilayah-MIT.txt',
+      'Cahya DSN — wilayah_kodepos (dataset)': 'indonesia-kodepos-MIT.txt',
     }.entries) {
       yield LicenseEntryWithLineBreaks([
         entry.key,
