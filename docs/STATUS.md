@@ -12,9 +12,11 @@ B2. Google Drive nyata pada Poco berhasil mengunggah, menampilkan,
 mengunduh dan memulihkan A2 serta B2 pada workspace terisolasi. Pesan
 penolakan QR A2 diperbaiki di kandidat +41. Picker OEM Poco berhasil
 memulihkan demo asli dan B2 lokal. MP-581RL mencetak lembar uji 58 mm
-hingga selesai. Hasil dan ketergantungan per gerbang
+hingga selesai beserta dua salinan struk. Pengujian dijeda atas permintaan
+pengguna. Regresi Windows dihentikan dengan hasil parsial dan pemasangan
+mandiri +41 di Poco masih tertunda. Hasil serta urutan melanjutkan uji
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
-M5.7.2 tetap terbuka. E.3 belum dimulai.
+E.2 dan M5.7.2 tetap terbuka. E.3 belum dimulai.
 
 ## M5.7.2-E.1a · 15 Desember 2026
 
