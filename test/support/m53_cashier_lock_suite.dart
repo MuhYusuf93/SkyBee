@@ -381,6 +381,28 @@ void m53CashierLockSuite(DatabaseFactory factory) {
     },
   );
   test(
+    'M53 cashier reads rejected while locked do not cancel a valid PIN attempt',
+    () async {
+      await staged(source: CashierPinSource.owner, screen: true);
+      bio.screenStarted = Completer();
+      bio.screenPending = Completer();
+      final pending = app.cashierLock.unlock('0001');
+      try {
+        await bio.screenStarted!.future;
+        await expectLater(
+          app.search.suggest('fixture'),
+          throwsA(error('m53CashierLocked')),
+        );
+      } finally {
+        bio.screenPending!.complete();
+        await pending;
+      }
+      expect(app.cashierLock.locked, isFalse);
+      expect(app.management.isUnlocked, isFalse);
+      expect(await app.search.suggest('fixture'), isEmpty);
+    },
+  );
+  test(
     'M53 cashier screen check rejects noninteractive and a pending PIN after a newer manual lock',
     () async {
       await staged(screen: true);

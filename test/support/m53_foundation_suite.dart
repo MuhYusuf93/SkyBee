@@ -20,8 +20,8 @@ import 'm51_security_suite.dart' show SyntheticStrongBiometrics;
 
 /// Shared FFI/native SQLCipher assertions; only newly owned temporary fixtures.
 void m53FoundationSuite(DatabaseFactory factory, {String? only}) {
-  void scenario(String name, Future<void> Function() body) {
-    if (only == null || name.contains(only)) test(name, body);
+  void scenario(String name, Future<void> Function() body, {Timeout? timeout}) {
+    if (only == null || name.contains(only)) test(name, body, timeout: timeout);
   }
 
   late Directory directory;
@@ -595,6 +595,9 @@ void m53FoundationSuite(DatabaseFactory factory, {String? only}) {
       await warehouse.management.unlock('5678', role: ManagementRole.warehouse);
       expect(warehouse.management.role, ManagementRole.warehouse);
     },
+    // This case performs several real KDF operations and shares the host CPU
+    // with other suites. Bound the fixture without changing the PIN policy.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   scenario(

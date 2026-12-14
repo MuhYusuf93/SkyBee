@@ -1,5 +1,27 @@
 # Status proyek
 
+## M5.7.2-E.1 · 14 Desember 2026
+
+Versi 0.5.8+38 memakai skema 64. Android mengizinkan tangkapan layar
+sehari-hari. PIN, kode pemulihan, QR undangan dan overlay rahasia tetap
+dilindungi selama tampil, ketika transisi dan ketika aktivitas masuk
+latar belakang. Fixture rilis sintetis membuktikan perilaku ini pada
+Poco F6, Realme C11 dan DV8910. Web menyamarkan input dan meredaksi
+bagian sensitif sesuai siklus hidup halaman.
+
+Regresi terintegrasi menemukan balapan lama pada kunci Kasir sejak
+baseline D.3. Pembacaan yang ditolak saat terkunci tetap ditolak dan kini
+tidak membatalkan verifikasi PIN sah yang sedang berjalan. Penguncian
+baru tetap mencabut bukti lama. Windows final mencatat 1.156 lulus,
+0 gagal, 6 skip dan nol timeout. Fixture SQLCipher, LAN, Chromium
+dan profile mode lulus. APK mandiri akhir terpasang in-place
+di Poco F6 dan startup Kasir terlihat. Rincian bukti tercatat di
+[checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
+
+Gerbang perangkat fisik, aksesibilitas, SAF dan layanan langsung masuk
+E.2 setelah hasil E.1 ditinjau. APK penerimaan eksternal masuk E.3.
+Paket E dan M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
+
 ## M5.7.2-D.3 · 14 Desember 2026
 
 Versi 0.5.8+37 memakai skema 64. D-04 memakai state rute Deep Search dengan

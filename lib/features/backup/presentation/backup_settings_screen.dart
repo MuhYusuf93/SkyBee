@@ -433,7 +433,9 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
         child: Consumer<BackupSettingsProvider>(
           builder: (context, s, _) => SensitiveInputPrivacy(
             controllers: [code, confirmation],
-            sensitive: s.generatedCode != null,
+            sensitive:
+                s.generatedCode != null ||
+                s.selectedEnvelope?.mode == BackupMode.safe,
             child: PopScope(
               canPop: !s.restoring,
               child: Scaffold(

@@ -199,20 +199,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 textScaler: AppearanceTextScaler(system, value.fontFactor),
               ),
             ),
-            if (documentation) ...[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(context, 'documentationScreenshots')),
-                subtitle: Text(tr(context, 'documentationHelp')),
-                value: value.documentationScreenshots,
-                onChanged: enabled
-                    ? (allow) => setState(
-                        () => draft = value.copyWith(
-                          documentationScreenshots: allow,
-                        ),
-                      )
-                    : null,
-              ),
+            if (documentation)
               OutlinedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -221,7 +208,6 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 ),
                 child: Text(tr(context, 'documentationSamples')),
               ),
-            ],
             if (error != null || controller.error != null)
               Text(
                 tr(context, error ?? controller.error!),

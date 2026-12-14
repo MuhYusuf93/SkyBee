@@ -12,7 +12,7 @@ import 'package:kasir_app/features/printer/presentation/printer_settings_provide
 import 'package:kasir_app/features/printer/presentation/printer_settings_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
-/// Actual form/save/reopen path on FFI and SQLCipher; no printer IO permitted.
+/// Checks form/save/reopen on FFI and SQLCipher without printer interaction.
 void printerFeedSuite(DatabaseFactory factory) {
   testWidgets(
     'printer spacing manual fields persist independently, zero and bounds, new defaults three',
@@ -26,7 +26,8 @@ void printerFeedSuite(DatabaseFactory factory) {
       late DatabaseCoordinator db;
       late AppServices app;
       const first = '00:11:22:33:44:55', other = '00:11:22:33:44:66';
-      var printerCalls = 0;
+      var statusReads = 0;
+      final unexpectedCalls = <String>[];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       Future<void> drain(bool Function() ready) async {
@@ -134,10 +135,13 @@ void printerFeedSuite(DatabaseFactory factory) {
           );
         });
         messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
-          printerCalls++;
-          throw StateError(
-            'No Bluetooth, USB, print or permission action expected',
-          );
+          // Opening public settings reads the existing connection state (D-02).
+          if (call.method == 'btStatus') {
+            statusReads++;
+            return {'available': true, 'enabled': true, 'connected': false};
+          }
+          unexpectedCalls.add(call.method);
+          throw StateError('Unexpected platform action: ${call.method}');
         });
         await tester.pumpWidget(screen());
         await choose();
@@ -256,7 +260,8 @@ void printerFeedSuite(DatabaseFactory factory) {
               .initialValue,
           PrinterProtocol.tspl,
         );
-        expect(printerCalls, 0);
+        expect(statusReads, greaterThan(0));
+        expect(unexpectedCalls, isEmpty);
         expect(app.management.isUnlocked, false);
         expect(tester.takeException(), isNull);
       } finally {

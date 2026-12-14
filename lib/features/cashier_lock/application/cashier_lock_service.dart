@@ -170,8 +170,10 @@ final class CashierLockService {
         null,
       );
     }
+    // Reads queued while the PIN is being checked have no grant to revoke.
+    // Invalidate the generation only when an existing grant fails validation.
+    if (locked) throw const AppError('m53CashierLocked');
     try {
-      if (locked) throw const AppError('m53CashierLocked');
       final generation = _generation, grant = _grantEpoch;
       final epoch = await _epochOn(db, value);
       if (locked ||

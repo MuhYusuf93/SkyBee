@@ -179,6 +179,17 @@ izin portable. Headless backup tidak memerlukan prompt atau Activity. Scoped
 permission/SAF/account results tidak memberikan capability dan tidak merevive
 sesi. Capture input privat dibuang hanya bila dimiliki scope yang kadaluwarsa.
 
+### Proteksi jendela M5.7.2-E.1
+
+`ScreenPrivacy` meredaksi subtree sensitif sebelum mendapat konfirmasi
+jendela Android dan ketika lifecycle kehilangan status aktif. Satu scope
+sensitif memiliki satu referensi pada plugin. `ScreenPrivacyWindow`
+menahan `FLAG_SECURE` sampai seluruh referensi berakhir, frame pengganti
+selesai diraster, dan aktivitas berada di foreground. Menutup dialog
+tidak melepas proteksi rute sensitif di bawahnya. Web hanya mengelola
+visibilitas subtree dan fokus input. Otorisasi layanan tetap diperiksa
+secara mandiri. [Kontrak penerimaan](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
+
 
 ## M5.1-C — kepemilikan output sensitif
 

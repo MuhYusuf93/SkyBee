@@ -213,7 +213,7 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
 
   @override
   Widget build(BuildContext context) => ScreenPrivacy(
-    sensitive: true,
+    sensitive: needsCode,
     child: PopScope(
       canPop: !busy,
       child: Scaffold(

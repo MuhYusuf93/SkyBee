@@ -2,6 +2,7 @@ package com.example.kasir_app
 
 import android.os.Bundle
 import android.content.ClipboardManager
+import android.content.Intent
 import android.app.NotificationManager
 import android.app.Notification
 import android.view.WindowManager
@@ -24,6 +25,8 @@ class IntegrationActivity : MainActivity() {
                 "secureFlag" -> result.success(window.attributes.flags and
                     WindowManager.LayoutParams.FLAG_SECURE != 0)
                 "hasFocus" -> result.success(hasWindowFocus())
+                "privacyFixtureStage" -> result.success(
+                    intent.getIntExtra("m572_e1_privacy_stage", 0).coerceIn(0, 5))
                 else -> result.notImplemented()
             }
         }
@@ -62,6 +65,11 @@ class IntegrationActivity : MainActivity() {
                     "plainTextMime" to (owned && description?.hasMimeType("text/plain") == true)))
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

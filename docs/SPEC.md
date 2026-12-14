@@ -344,8 +344,15 @@ kontrak; host lama tanpa capability filter tidak boleh mengabaikan filter aktif.
 Tampilan publik perperangkat: Terang/Gelap/Sistem/Jadwal06–18 dapat diubah,
 zona toko dan midnight/resume/clock, font .90/1/1.15 dikomposisi dengan
 TextScaler sistem tanpa clamp. SharedPreferences lokal di luar DB/backup/LAN,
-tanpa reset cart/sesi/pairing. Pengecualian screenshot hanya debug.skybee
-dengan opt-in eksplisit; rahasia tetap dilindungi dan galeri DEMO tersedia.
+tanpa reset cart/sesi/pairing. Pada Android, layar biasa dapat ditangkap
+pada semua varian. PIN, autentikasi, kredensial pemulihan PIN dan Backup
+Aman, undangan atau QR rahasia, serta dialog terkait memakai perlindungan
+jendela selama konten dapat tampil, termasuk transisi dan latar belakang.
+Perlindungan dilepas sesudah frame pengganti diraster dan jendela aktif
+tanpa cakupan sensitif. Web menyamarkan input dan menyembunyikan bagian
+sensitif saat halaman tidak aktif. Browser dan sistem operasi tetap
+mengendalikan alat tangkap layar Web. Galeri DEMO tersedia pada debug
+`.skybee`.
 Dokumen alur final kandidat adalah
 [ALUR_LENGKAP_APLIKASI_SKYBEE](ALUR_LENGKAP_APLIKASI_SKYBEE.md).
 Hasil/batas aktual: [laporan](FILTER_DISPLAY_REPORT.md).

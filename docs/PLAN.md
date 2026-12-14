@@ -16,9 +16,18 @@ internal dalam milestone yang sama.
   pemisahan rute pada katalog kosong serta berisi. Pakai fixture Android
   dan Web. Pertahankan ambang kinerja M5.8 yang telah diterima.
 
-Paket E menyatukan regresi lintas varian, kebijakan tangkapan layar dan
-kandidat eksternal. M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
-Simpan bukti aktual per ID di [spesifikasi M5.7.2](M572.md).
+Paket D telah mencapai checkpoint implementasi D.3 dan diterima bersyarat.
+Paket E memiliki tiga sesi internal.
+
+- E.1 menerapkan E-01 dan memeriksa regresi lengkap Windows, SQLCipher
+  Android, Web, kompatibilitas varian dan kinerja dalam mode profile.
+- E.2 menyelesaikan pemeriksaan perangkat fisik, aksesibilitas, pemilih
+  berkas Android, tujuan keluaran pemulihan dan layanan langsung.
+- E.3 menyiapkan APK eksternal terpadu dan menilai penerimaan pengguna
+  serta kesiapan penutupan setelah gerbang E.1–E.2 ditinjau.
+
+Paket E dan M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
+Bukti dan gerbang tersisa dicatat di [spesifikasi M5.7.2](M572.md).
 
 ## M5.7.1 · Penyempurnaan berdasarkan uji toko
 

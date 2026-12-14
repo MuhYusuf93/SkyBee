@@ -1,5 +1,9 @@
 # Laporan filter, tampilan dan dokumentasi alur
 
+Aturan izin tangkapan layar aktif ada di [DISP-02](ALUR_LENGKAP_APLIKASI_SKYBEE.md#alur-pengaturan)
+dan [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
+Pengujian sakelar debug di laporan ini merupakan bukti historis.
+
 Ditutup 30 November 2026 WIB; pemeriksaan native/build/upgrade pada 29 November,
 pixel Pemilik pada 30 November. Build **0.5.6+18, skema 56**, baseline Git
 `e57aa7b5f68c18c5b226e5ae5a11914d3674b842` ditambah source aktual M5.5.

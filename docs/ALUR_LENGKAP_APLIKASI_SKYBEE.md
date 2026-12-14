@@ -1374,26 +1374,23 @@ menyembunyikan overflow. Perubahan tidak membuat keranjang, autentikasi, service
 atau pairing baru; sesi dapat tetap terkunci karena kebijakan keluar Kelola/
 timeout yang memang berlaku. Format printer/label/PDF/ekspor tetap terpisah.
 
-**DISP-02. Screenshot eksplorasi.** Hanya debug `.skybee` menampilkan toggle
-**Izinkan screenshot untuk dokumentasi**. Aktifkan lalu **Simpan** saat app
-foreground. Halaman biasa, Kelola sesudah login, form nonrahasia, dialog dan
-filter boleh ditangkap. Penyebab blok menyeluruh sebelumnya adalah lease
-`ManagementGate._privacy` selama route hidup ditambah native set
-`protectedScreen` → `FLAG_SECURE` pada `KasirPlatformPlugin.java`. Kandidat
-membedakan browsing/sensitive dan melepas lease ketika overlay ditutup.
-Operational/release tidak menerima pengecualian ini.
+**DISP-02. Tangkapan layar dan contoh dokumentasi.** Kasir, Kelola setelah
+autentikasi, formulir biasa, dialog nonrahasia dan filter dapat ditangkap
+pada Android tanpa pengaturan tambahan. PIN, kunci Kasir, penyiapan
+keamanan, pemulihan PIN dan Backup Aman, pemindai pemulihan, undangan host,
+serta QR kredensial memakai perlindungan jendela Android. Menutup dialog
+tetap melindungi layar sensitif yang masih terbuka di bawahnya. Setelah
+keluar dari cakupan sensitif, layar biasa bisa ditangkap kembali. Jika
+aplikasi masuk latar belakang saat rahasia terlihat, proteksi jendela
+dipertahankan untuk transisi dan snapshot tugas.
 
-Route PIN, kunci Kasir, setup keamanan/recovery, undangan host/QR pairing,
-scanner recovery, editor PIN Gudang/Kasir dan input/reveal kode pemulihan tetap
-sensitif. Jangan screenshot kode nyata walaupun milik sendiri. Dari Kasir
-normal → Tampilan → **Contoh dokumentasi** menyediakan PIN nonfungsional,
-24 marker DEMO dan QR yang bukan undangan sah. Ini contoh komponen, bukan
-replika seluruh route/secret yang dapat dipakai login. Jangan membuka contoh
-di atas route sensitif lalu mengharapkan FLAG_SECURE dilepas: route di bawah
-masih memiliki lease. Untuk layout route rahasia yang belum direplikasi,
-dokumentasikan struktur teks/state dan gunakan mockup sintetis berlabel.
-Status verifikasi pixel di perangkat ada di laporan akhir; perubahan source
-flag saja bukan bukti screenshot berhasil.
+Web menyamarkan kolom rahasia dan menyembunyikan bagian sensitif ketika
+halaman kehilangan status aktif. Tangkapan layar Web tetap dapat dibuat
+melalui browser atau sistem operasi. Jangan gunakan kredensial asli untuk
+dokumentasi. Pada debug `.skybee`, Kasir → **Tampilan** → **Contoh
+dokumentasi** menyediakan PIN nonfungsional, 24 penanda DEMO dan QR
+sintetis. Untuk alur lain gunakan mockup sintetis berlabel. Bukti tangkapan
+pada perangkat dicatat pada [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
 
 **DISP-03. Umpan balik dan Urungkan.** **Pengelolaan → Pengaturan toko →
 Perangkat, Data & Keamanan → Suara & Getaran**. **Suara operasional** dan
@@ -1582,6 +1579,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/core/presentation/form_exit_guard.dart`](../lib/core/presentation/form_exit_guard.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `FormExitGuard` |
 | [`lib/core/presentation/native_feature_notice.dart`](../lib/core/presentation/native_feature_notice.dart) | [WEB-01](#alur-web) | Komponen/helper induk: `NativeFeatureNotice` |
 | [`lib/core/presentation/screen_privacy.dart`](../lib/core/presentation/screen_privacy.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ScreenPrivacy`, `SensitiveInputPrivacy` |
+| [`ScreenPrivacyWindow.java`](../packages/kasir_platform/android/src/main/java/com/example/kasir_platform/ScreenPrivacyWindow.java) | [DISP-02](#alur-pengaturan) | Proteksi jendela Android, referensi cakupan sensitif dan snapshot tugas |
 | [`lib/features/alerts/presentation/alerts_screen.dart`](../lib/features/alerts/presentation/alerts_screen.dart) | [CFG-04](#alur-pengaturan) | `AlertsScreen` |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
@@ -1770,7 +1768,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |
-| DISP-01–03 | Empat tema, jadwal/font, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |
+| DISP-01–03 | Empat tema, jadwal/font, tangkapan layar biasa Android, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |
 | LAN-01–05 | Status host dan feedback cabut akses tanpa QR nyata, saran atau aksi Cari, katalog/filternya, draft, dan status pending/retry/stale/confirmed |
 
 Ambil tambahan **Kasir, checkout, filter, tabel/form Gudang, PIN DEMO, laporan,

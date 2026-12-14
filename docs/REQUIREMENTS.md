@@ -22,9 +22,10 @@
 | D-04 | Global mengambil snapshot kueri/filter; Scoped memulai dari kelompok dan petunjuk peringkat awal tanpa filter Kasir yang tidak terkait. Perubahan rute tetap lokal, keranjang bersama, dan Back memulihkan keadaan Kasir. | Windows dan SQLCipher pada tiga perangkat lulus |
 | D-05 | Refokus memvalidasi halaman awal Quick Search dengan kueri/filter yang sama. Invalidation dan generasi menahan respons usang. Status loading, kosong dan gagal terpisah. | Regresi hasil usang, harga dan stok lulus |
 | D-06 | Input fokus dan saran sama lebar; kamera/Filter kembali saat blur. Tes tap, layout sempit/split, kode persis dan suffix berulang melindungi alur yang berlaku. | Android serta regresi kamera dan HID sintetis lulus; HID fisik menunggu |
-| E-01–E-02 | Urutan dependensi, kontrak dan checklist tersedia di [spesifikasi M5.7.2](M572.md). | Antre, penerimaan menyeluruh belum dimulai |
 | D-07 | Exception pertama `bool` pada offset `double?` terkonfirmasi. Ekspansi lokal dan kepemilikan fokus mengatasi benturan PageStorage. Pengeditan, refresh, navigasi, perubahan draft dan simpan lulus Windows, lalu fixture Poco F6. | Diverifikasi pada D.1 |
 | D-08 | Skema 64 menyimpan empat pilihan bawaan aktif di tingkat toko. Pratinjau langsung dan snapshot memakai komposisi yang sama serta metadata kode pos bila tersedia. Snapshot lama, reprint dan otorisasi Pemilik dipertahankan. | Fixture SQLCipher dan Web lulus pada D.1 |
+| E-01 | `ScreenPrivacy` meredaksi bagian sensitif sebelum proteksi native aktif dan saat ke latar. Cakupan bertingkat dan frame pengganti mengatur kapan `FLAG_SECURE` dilepas. Web mengandalkan redaksi aplikasi, sedangkan penangkapan layar dikendalikan browser/OS. | Fixture rilis sintetis pada Poco F6, Realme C11 dan DV8910 lulus |
+| E-02 | Windows final 1.156 lulus, 0 gagal, 6 skip, dan nol timeout. Android/JVM, SQLCipher, Chromium, LAN dan profile mode tersedia di [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja). Kunci Kasir memiliki regresi untuk balapan pembacaan saat PIN diverifikasi. | E.1 selesai. Penerimaan fisik E.2 serta APK dan penerimaan pengguna E.3 menunggu |
 
 ## Verifikasi paket uji eksternal · 12 Desember 2026
 
@@ -382,7 +383,7 @@ Status mulai aktual/target/checkpoint dan audit final dicatat setelah bukti ada.
 | FILTER-03 | Kontrak LAN sama dan scope terotorisasi | Parity61hasil melewati50baris host, endpoint master/revocation dan LAN7kasus native per device Poco/Realme/DV lulus. Bukan klaim dua UI filter18 pada dua HP. |
 | DISPLAY-01 | Empat tema, zona/jadwal/midnight/resume, font+aksesibilitas | Controller waktu/DST/race/timer lulus; root320px/Besar+sistem2 IDterang/ENgelap dan native persistensi terpisah lulus. |
 | DISPLAY-02 | Lokal perangkat; cart/sesi/pairing tidak direset | SharedPreferences di luar DB/backup/LAN; pairing/draft LAN bertahan saat tampilan berubah; namespace native/security diuji. |
-| DOCSHOT-01 | Screenshot debug.skybee opt-in, rahasia/ordinary/release dilindungi | Lease browsing/sensitif dan galeriDEMO tersedia, native negative guard lulus tiga device; pixel .skybee public/DEMO/Pengelolaan sesudah auth, returnPIN/resume/cold start terverifikasi. |
+| DOCSHOT-01 | Histori izin tangkapan layar debug `.skybee` | Bukti sakelar dan galeri DEMO dipertahankan di laporan tahap ini. Aturan aktif Android mengikuti E-01, termasuk tangkapan layar biasa pada rilis. |
 | FLOWS-01 | Satu dokumen lengkap, inventaris source dan checklist | [Alur](ALUR_LENGKAP_APLIKASI_SKYBEE.md),111file/510 surface/0 missing; bukti sumber dan runtime/hardware dibedakan. Screenshot desain lengkap milik pengguna. |
 | UPGRADE-18 | .skybee in-place tanpa kehilangan data/reset | Backup/recovery eksternal dan cert lama cocok; native54/55→56 semua oldrow lulus tiga device, preflight/worker guard tersedia; Poco update-r16→18/skema54→56 lulus, seluruh fakta125 tabel lama dan59 hash pra-first launch/45key-prefs-arsip sesudahlaunch cocok. |
 

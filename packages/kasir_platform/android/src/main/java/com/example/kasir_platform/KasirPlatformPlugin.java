@@ -52,8 +52,7 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
     private volatile String connectingPrinter;
     private StrongBiometricsBridge biometrics;
     private WifiDirectBridge wifiDirect;
-    private final Set<String> protectedScreens = new HashSet<>();
-    private final Set<String> browsingScreens = new HashSet<>();
+    private final ScreenPrivacyWindow screenPrivacy = new ScreenPrivacyWindow();
     private final DocumentPicker picker=new DocumentPicker(IO);
     private final ReportDocumentExport reportPicker=new ReportDocumentExport(IO);
     private final RecoverySheetShare recoveryShare=new RecoverySheetShare(IO);
@@ -273,7 +272,7 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                         boolean enabling=parsed.optBoolean("documentationScreenshots",false) && !previousDocumentation;
                         if(enabling && (!debugExplorationBuild() || activity==null || !activity.getActivity().hasWindowFocus()))throw new IllegalStateException();
                         boolean saved=preferences.edit().putString("v1",value).commit();
-                        main.post(() -> {applyScreenPrivacy();result.success(saved);});
+                        main.post(() -> result.success(saved));
                     }
                 } catch(Exception error) {main.post(() -> result.error("appearance_unavailable","Device preferences unavailable.",null));}
             });
@@ -282,11 +281,12 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         if(call.method.equals("protectedScreen")) {
             String id=call.argument("id");
             if(id==null||!id.matches("[0-9]{1,20}")){result.error("invalid_scope","Invalid screen scope.",null);return;}
-            if(Boolean.TRUE.equals(call.argument("active"))) {
-                protectedScreens.add(id);
-                if("browsing".equals(call.argument("scope")))browsingScreens.add(id);else browsingScreens.remove(id);
-            } else {protectedScreens.remove(id);browsingScreens.remove(id);}
-            applyScreenPrivacy();result.success(null);return;
+            screenPrivacy.update(
+                id, Boolean.TRUE.equals(call.argument("active")) && !"browsing".equals(call.argument("scope")),
+                () -> result.success(null),
+                () -> result.error("window_unavailable", "Screen protection unavailable.", null)
+            );
+            return;
         }
         if(biometrics.handle(call,result))return;
         if(ownerPinOutput.handle(context,activity==null?null:activity.getActivity(),call,result))return;
@@ -522,33 +522,18 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         permissionResult.success(granted);permissionResult=null;return true;
     }
     @Override public boolean onActivityResult(int request,int code,Intent data){return reportPicker.result(request,code,data)||picker.result(request,code,data);}
-    /** Only an explicitly enabled debug exploration package may exempt ordinary
-     * management browsing. Sensitive scopes and all operational/release builds
-     * retain FLAG_SECURE, including after resume/Activity reattachment. */
-    private boolean documentationScreenshots() {
-        if(!debugExplorationBuild())return false;
-        try {return new org.json.JSONObject(context.getSharedPreferences("kasir-local-appearance",Context.MODE_PRIVATE)
-            .getString("v1","{}")).optBoolean("documentationScreenshots",false);}
-        catch(Exception ignored){return false;}
-    }
     private boolean debugExplorationBuild() {
         return context.getPackageName().equals("com.example.kasir_app.skybee") &&
             (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
     }
-    private void applyScreenPrivacy(){if(activity!=null){
-        boolean secure=!protectedScreens.isEmpty() &&
-            !(documentationScreenshots() && browsingScreens.containsAll(protectedScreens));
-        if(secure)activity.getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-        else activity.getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-    }}
-    @Override public void onAttachedToActivity(ActivityPluginBinding binding){activity=binding;picker.attach(binding.getActivity());reportPicker.attach(binding.getActivity());biometrics.attach(binding.getActivity());usb.attach(binding.getActivity());applyScreenPrivacy();binding.addActivityResultListener(this);binding.addRequestPermissionsResultListener(this);
+    @Override public void onAttachedToActivity(ActivityPluginBinding binding){activity=binding;screenPrivacy.attach(binding.getActivity());picker.attach(binding.getActivity());reportPicker.attach(binding.getActivity());biometrics.attach(binding.getActivity());usb.attach(binding.getActivity());binding.addActivityResultListener(this);binding.addRequestPermissionsResultListener(this);
         binding.getActivity().getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(recoveryClipboardFocus);
     }
     @Override public void onDetachedFromActivityForConfigChanges(){detachActivity();}
     @Override public void onReattachedToActivityForConfigChanges(ActivityPluginBinding binding){onAttachedToActivity(binding);}
     @Override public void onDetachedFromActivity(){detachActivity();}
-    private void detachActivity(){wifiDirect.detachActivity();biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);
+    private void detachActivity(){screenPrivacy.detach();wifiDirect.detachActivity();biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);
         activity.getActivity().getWindow().getDecorView().getViewTreeObserver()
                 .removeOnWindowFocusChangeListener(recoveryClipboardFocus);
     }activity=null;picker.detach();reportPicker.detach();if(permissionResult!=null){permissionResult.error("permission_interrupted","Permission request interrupted.",null);permissionResult=null;}}
