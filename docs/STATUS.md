@@ -6,8 +6,8 @@ Penerimaan fisik, aksesibilitas dan layanan nyata memakai kandidat
 0.5.8+40 skema 64. Arsip demo asli ditemukan dan teridentifikasi sebagai
 Backup Aman V1 dengan hash yang cocok. Koreksi scanner Quick Search
 mempertahankan editor aktif antar-scan pada kandidat 0.5.8+41 skema 64.
-Uji fisik Quick Search, Global, Scoped dan isolasi PIN di Poco telah lulus. Android
-DocumentsUI pada emulator juga telah membuktikan pemulihan demo, A2 dan
+Uji fisik Quick Search, Global, Scoped dan isolasi PIN di Poco telah
+lulus. Android DocumentsUI pada emulator membuktikan pemulihan demo, A2 dan
 B2. Google Drive nyata pada Poco berhasil mengunggah, menampilkan,
 mengunduh dan memulihkan A2 serta B2 pada workspace terisolasi. Pesan
 penolakan QR A2 diperbaiki di kandidat +41. Picker OEM Poco berhasil
@@ -21,7 +21,8 @@ Poco. Cadangan lokal rutin terverifikasi tanpa pengakuan risiko berulang.
 APK fixture awal dipulihkan dengan sidik jari data yang cocok. APK mandiri
 +41 terpasang in-place di Poco dan startup berskema 64 terverifikasi.
 TalkBack ditunda atas permintaan pengguna. Regresi Windows kandidat akhir
-berjalan. Hasil dan gerbang yang tersisa
+mencatat 1.159 lulus, 0 gagal, 6 dilewati dan 0 timeout. Android JVM
+mencatat 30 lulus dan smoke Chromium lulus. Hasil dan gerbang yang tersisa
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
 E.2 dan M5.7.2 tetap terbuka. E.3 belum dimulai.
 
