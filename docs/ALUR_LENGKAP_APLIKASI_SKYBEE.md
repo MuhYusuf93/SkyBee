@@ -239,9 +239,13 @@ tersendiri. Jalur LAN hanya muncul di Android ketika
 host lokal tidak aktif. Pada layar
 lebar pencarian dan keranjang berdampingan; layar sempit bergulir vertikal.
 Ketik nama, alias, potongan kata atau kode untuk membuka panel saran di dekat
-kolom pencarian. Panel dapat digulir, tidak menggeser keranjang atau tombol
-Bayar, dan tertutup saat fokus berpindah. Hasil awal dapat tampil sebelum
-hasil lanjutan. Pencarian mengenali urutan kata terbalik, beberapa bentuk
+kolom pencarian. Saat fokus, kolom dan panel saran sama lebar dengan area
+pencarian. Tombol kamera dan Filter kembali saat kolom kehilangan fokus.
+Panel dapat digulir tanpa menggeser keranjang atau tombol Bayar. Ketukan
+saran selesai sebelum panel ditutup. Kueri serta filter bertahan saat fokus
+pindah, dan saat fokus kembali halaman pertama diperbarui dari sumber
+resmi. Hasil awal yang telah divalidasi dapat tampil sebelum hasil
+lanjutan. Pencarian mengenali urutan kata terbalik, beberapa bentuk
 singkatan dan typo, serta ukuran setara seperti `600 ml` dan `0,6 l`.
 Angka varian dan nol awal pada kode tetap berarti.
 
@@ -330,20 +334,22 @@ dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
 | ID | Jalur dan interaksi | Hasil, Back dan kondisi |
 | --- | --- | --- |
 | SRCH-01 · Quick | **Nama, kode, atau barcode** → ketik → panel saran di Kasir, Gudang lokal, atau Gudang LAN yang kompatibel | Ketuk untuk tambah satu unit di Kasir, buka detail di Gudang, atau pilih barang penerimaan di klien. Pada Gudang **Enter**/**Cari barang** menerapkan kueri ke daftar utama dengan urutan Gudang. Di Kasir kode persis memakai resolusi khusus; teks biasa tidak otomatis memilih saran pertama. |
-| SRCH-02 · Global | Panel saran → **Lihat semua hasil** → **Pencarian katalog** di Kasir atau hasil katalog penuh di Gudang/LAN | Memulai pencarian mendalam secara eksplisit. Filter awal dibawa; **Kembali** menutup layar/pemilih dan mempertahankan pencarian serta draft pemanggil. **Lihat keranjang** kembali dari pencarian Kasir. |
-| SRCH-03 · Scoped | Saran yang berkelompok → **Lihat semua varian** → **Pencarian kelompok** atau pemilih katalog Gudang/LAN | Scope terikat ID kelompok. Aksi **Seluruh kelompok** dan **Pencarian awal** mengubah cakupan sesuai route Kasir; **Kembali ke kelompok** mengembalikan konteks. Scope kosong hanya mencakup kelompok dan filter aktif. |
+| SRCH-02 · Global | Panel saran → **Lihat semua hasil** → **Pencarian katalog** di Kasir atau hasil katalog penuh di Gudang/LAN | Kueri dan filter awal Kasir disalin ke rute. Perubahan dalam rute tetap lokal. Tambah barang mempertahankan rute dan mengubah keranjang yang sama. **Kembali** atau **Lihat keranjang** memulihkan Quick Search dari kueri dan filter pemanggil. |
+| SRCH-03 · Scoped | Saran yang berkelompok → **Lihat semua varian** → **Pencarian kelompok** atau pemilih katalog Gudang/LAN | Scope memakai ID kelompok, dengan peringkat awal berdasarkan kueri pemanggil dan tanpa filter Kasir yang tidak terkait. **Seluruh kelompok**, **Pencarian awal**, dan **Kembali ke kelompok** mengatur konteks rute. Filter yang ditetapkan di kelompok berlaku di rute itu. |
 
 ~~~mermaid
 flowchart TD
   A[Ketik di Kasir atau Gudang] --> Q[Quick dan saran]
   A -->|Kode persis dari HID atau kamera| X[Resolusi kode pada route aktif]
-  Q -->|Lihat semua hasil| G[Global dengan filter aktif]
-  Q -->|Lihat semua varian| S[Scoped pada kelompok]
+  Q -->|Fokus Kasir kembali| V[Baca saran dengan kueri dan filter Kasir]
+  V --> Q
+  Q -->|Lihat semua hasil| G[Global dengan salinan filter Kasir]
+  Q -->|Lihat semua varian| S[Scoped pada kelompok dengan filter rute]
   G --> F[Hasil dahulu dan facet menyusul]
   S --> F
   X --> B[Tambah keranjang atau pilih produk sesuai route]
   F --> B
-  F -->|Kembali| Q
+  F -->|Kembali ke Kasir| V
 ~~~
 
 - **Sumber kecocokan.** Nama SKU/kelompok, alias, potongan dan urutan kata,
@@ -1749,7 +1755,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | SEC-02/03/05 | Gunakan DISP-02 untuk PIN/recovery/QR; route nyata sensitif dideskripsikan tertulis, tidak ditangkap rahasianya |
 | INV-01–03 | Lima tab, saran relevansi, daftar setelah Enter, filter/sort/arsip, master picker, form produk dan error, supplier ganda, ukuran/kemasan/grosir |
 | INV-GRP-01–06 | Kelompok, kandidat varian/ukuran yang belum dipilih, tinjau SKU, pilihan pertahankan/kosongkan dan pratinjau atribut massal, hitungan hasil kelompok |
-| SRCH-01–03 | Quick, Global dan Scoped, skeleton, facet menyusul, filter aktif, hasil kosong dan kembali ke scope |
+| SRCH-01–03 | Quick saat blur/refokus dan resize, lebar panel, ketukan saran, invalidasi stok/harga, respons usang, Global/Scoped independen, facet menyusul, filter, fokus pulih, keranjang bertahan, kode persis dan Enter |
 | INV-04–08 | Detail stok bebas/reservasi/batch tanpa expiry, tracking/nilai unknown, histori/tren, promo daftar/form, archive blocked |
 | INV-09–10 | Draft opname, belum dihitung vs nol, selisih/review/post, arsip/purge preview/dependency; batal sebelum destructive commit |
 | REC-01–05 | Draft kosong/berisi, editor biaya invalid/gratis/pcs/kemasan, data berubah/review, konfirmasi+hasil, foto DEMO+viewer, tagihan awal/pecahan |

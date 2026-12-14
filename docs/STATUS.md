@@ -1,5 +1,19 @@
 # Status proyek
 
+## M5.7.2-D.3 · 14 Desember 2026
+
+Versi 0.5.8+37 memakai skema 64. D-04 memakai state rute Deep Search dengan
+nilai awal Global/Scoped yang berlaku dan keranjang Kasir yang sama.
+D-05 memulihkan Quick Search dengan pembacaan baru saat fokus kembali.
+D-06 memperlebar input dan panel saran selama fokus serta menjaga ketukan
+barang, tombol kamera dan filter. Regresi Windows, Chromium dan fixture
+Android di Realme C11, DV8910 dan Poco F6 lulus. APK mandiri diperbarui
+in-place pada Poco F6 dengan sidik jari cocok sebelum startup.
+
+Lingkup implementasi Paket D selesai. Penerimaan fisik dan terpadu terbuka.
+M5.7.2 tetap terbuka. Paket E menunggu tinjauan D.3.
+[Checkpoint dan gerbang penerimaan](M572.md#checkpoint-d3--fokus-pencarian-dan-isolasi-state-kasir).
+
 ## M5.7.2-D.2 · 14 Desember 2026
 
 Versi 0.5.8+36 memakai skema 64. D-01 menerapkan bawaan pintasan

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,10 @@ class CashierPrinterButton extends StatefulWidget {
 class _CashierPrinterButtonState extends State<CashierPrinterButton>
     with WidgetsBindingObserver {
   bool get _native =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (Platform.isAndroid ||
+          (kDebugMode &&
+              debugDefaultTargetPlatformOverride == TargetPlatform.android));
   StreamSubscription<void>? _changes;
   PrinterConnectionState _state = PrinterConnectionState.unknown;
   String? _transport;

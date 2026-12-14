@@ -18,6 +18,12 @@ urutan kecocokan. **Pencarian awal** menjadikannya pembatas eksplisit.
 Kasir memakai draft keranjang yang sama sebelum, selama, dan setelah
 membuka pencarian.
 
+D.3 mengunci nilai awal pada saat pengguna membuka rute. Global membawa
+salinan kueri dan filter. Scoped memakai kelompok dan petunjuk peringkat
+awal, dengan pilihan filter milik rute. Kasir mempertahankan kueri serta
+filter aslinya, lalu memuat halaman Quick Search yang baru saat fokus
+kembali. [Checkpoint D.3](M572.md).
+
 Pencocokan manual memakai nama SKU, metadata kelompok dan alias. Facet
 kelompok, varian dan ukuran dihitung dengan kueri yang mengecualikan
 pilihan pada facet itu sendiri. Beberapa pilihan pada satu facet memakai

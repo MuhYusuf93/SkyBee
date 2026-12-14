@@ -16,11 +16,13 @@ class LiveProductOverlay extends StatefulWidget {
     required this.loading,
     required this.panel,
     required this.session,
+    this.restoreOnFocus = false,
   });
 
   final FocusNode focus;
   final Widget anchor, panel;
   final bool active, loading;
+  final bool restoreOnFocus;
   final Object session;
 
   @override
@@ -42,7 +44,9 @@ class _LiveProductOverlayState extends State<LiveProductOverlay>
       (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _focusChanged() {
-    if (!widget.focus.hasFocus) _dismissedSession = widget.session;
+    if (!widget.restoreOnFocus && !widget.focus.hasFocus) {
+      _dismissedSession = widget.session;
+    }
     _schedule();
   }
 

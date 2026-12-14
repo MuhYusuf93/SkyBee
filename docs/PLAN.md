@@ -12,7 +12,9 @@ internal dalam milestone yang sama.
   serta validasi perangkat Android dan Web. Lanjutkan gerbang printer
   fisik pada Paket E.
 - D.3 mencakup interaksi pencarian Kasir dan state Deep Search yang
-  independen (D-04–D-06).
+  independen (D-04–D-06). Uji pemulihan fokus, ukuran panel, input kode dan
+  pemisahan rute pada katalog kosong serta berisi. Pakai fixture Android
+  dan Web. Pertahankan ambang kinerja M5.8 yang telah diterima.
 
 Paket E menyatukan regresi lintas varian, kebijakan tangkapan layar dan
 kandidat eksternal. M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.

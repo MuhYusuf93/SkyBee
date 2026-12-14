@@ -198,6 +198,12 @@ void m53BarcodeWidgetsSuite(DatabaseFactory factory) {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(tester.view.resetViewInsets);
         await tester.pump(const Duration(milliseconds: 400));
+        final search = find.descendant(
+          of: find.byKey(const ValueKey('cashier-product-search')),
+          matching: find.byType(TextField),
+        );
+        tester.widget<TextField>(search).focusNode!.unfocus();
+        await tester.pump();
         await tap(tester, find.byKey(const ValueKey('cashier-camera')));
         await drain(
           tester,

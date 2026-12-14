@@ -273,6 +273,8 @@ void m56RedesignSuite(DatabaseFactory factory) {
     await waitFor(tester, () => input.evaluate().isNotEmpty);
     final cart = tester.element(input).read<CartProvider>();
     await waitFor(tester, () => cart.snapshot != null && !cart.busy);
+    tester.widget<TextField>(input).focusNode!.unfocus();
+    await tester.pump();
     for (final action in ['cashier-camera', 'cashier-filter']) {
       final button = tester.widget<IconButton>(key(action));
       final shape = button.style!.shape!.resolve({}) as RoundedRectangleBorder;

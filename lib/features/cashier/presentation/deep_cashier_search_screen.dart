@@ -473,6 +473,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TextField(
+                    key: const ValueKey('cashier-deep-query'),
                     controller: input,
                     focusNode: focus,
                     maxLength: 200,
@@ -597,6 +598,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                     ?.quantity ??
                 0;
             return ListTile(
+              key: ValueKey(item.id),
               title: Text(item.displayName),
               subtitle: Text(
                 [

@@ -72,6 +72,27 @@ dan kandidat yang sudah terperingkat tetapi sedang tidak layak jual memiliki
 tampilan sendiri. Hasil filter pencarian tetap terpisah. Kartu memakai
 kelayakan, urutan dan pembelajaran M5.8 yang sama.
 
+Paket D.3 mempertahankan kueri dan filter Quick Search saat fokus Kasir
+berpindah. Saat fokus kembali, pembacaan halaman pertama memvalidasi ulang
+katalog, stok, harga, reservasi, dan generasi basis data sebelum menampilkan
+saran. Respons usang tidak berlaku untuk permintaan baru. Input kosong
+tanpa filter kembali ke tampilan awal. Filter pada input kosong tetap
+memakai daftar dalam panel Kasir.
+
+Kolom Kasir yang fokus memakai lebar panelnya; tombol kamera dan filter
+tampil kembali setelah fokus dilepas. Panel saran mengikuti geometri
+kolom. Ketukan saran termasuk wilayah input sehingga penyelesaian aksi
+dan penambahan keranjang tetap diproses. Perubahan antara layar sempit
+dan split pane mempertahankan editor serta fokus.
+
+Global Deep Search mulai dari salinan kueri dan filter Kasir. Scoped
+mulai pada kelompok dengan aturan kueri awal M5.8 dan tanpa filter
+Kasir yang tidak terkait. Kueri dan pilihan di Deep Search dimiliki rute,
+sedangkan keranjang operasional dipakai bersama. Penambahan barang
+mempertahankan rute. Kembali memulihkan Quick Search dengan pembacaan baru.
+Enter tetap memanggil resolver kode persis. Nama biasa memakai Quick
+Search dan rute Global dibuka dari tindakan eksplisit M5.8.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan

@@ -102,6 +102,77 @@ void main() {
   }
 
   test(
+    'D-05 refocus reads once with retained filters and discards a hidden reply',
+    () async {
+      await initial();
+      final filter = ProductSelectionFilter(
+        minimumPriceMinor: 500,
+        currencyCode: 'IDR',
+      );
+      provider.setFilter(filter);
+      await tick();
+      final hidden = service.requests.last;
+      final input = provider.inputVersion;
+      provider.setQuickSearchFocus(false);
+      service.events.add(null);
+      await tick();
+      expect(service.requests, hasLength(2));
+      expect(provider.query, 'b');
+      expect(provider.filter, filter);
+
+      provider.setQuickSearchFocus(true);
+      provider.setQuickSearchFocus(true);
+      expect(provider.loading, isTrue);
+      expect(provider.results, isEmpty);
+      await tick();
+      hidden.result.complete(page(17));
+      await tick();
+      expect(service.requests, hasLength(3));
+      final resumed = service.requests.last;
+      expect(resumed.query, 'b');
+      expect(resumed.filter, filter);
+      expect(resumed.after, isNull);
+      expect(provider.inputVersion, input);
+      expect(provider.results, isEmpty);
+      resumed.result.complete(page(33, last: true));
+      await tick();
+      expect(provider.results.first.id.value, fixtureId(33));
+      expect(provider.loading, isFalse);
+    },
+  );
+
+  test(
+    'D-05 inline filter survives blur and invalidation leaves a scan intent live',
+    () async {
+      provider.setQuickSearchFocus(false);
+      provider.setFilter(
+        ProductSelectionFilter(minimumPriceMinor: 500, currencyCode: 'IDR'),
+      );
+      await tick();
+      expect(service.requests.single.query, isEmpty);
+      service.requests.single.result.complete(page(1));
+      await tick();
+      provider.setQuickSearchFocus(true);
+      await tick();
+      expect(service.requests, hasLength(2));
+      final scan = provider.scan('000001');
+      service.requests.last.result.complete(page(1));
+      final version = provider.inputVersion;
+      service.events.add(null);
+      await tick();
+      expect(service.requests, hasLength(2));
+      expect(provider.inputVersion, version);
+      service.scans.single.complete(page(1).items.first);
+      expect(await scan, isNotNull);
+      expect(provider.clearAfter(version), isTrue);
+      await tick();
+      expect(service.requests, hasLength(3));
+      service.requests.last.result.complete(page(1));
+      await tick();
+    },
+  );
+
+  test(
     'M53 paged view bounds memory to 48 while retaining forward cursor',
     () async {
       await initial();

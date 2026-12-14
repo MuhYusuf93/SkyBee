@@ -66,7 +66,7 @@ class CashierScreen extends StatelessWidget {
         create: (_) => ProductSearchProvider(
           context.read<AppServices>().search,
           order: ProductSearchOrder.adaptive,
-        ),
+        )..setQuickSearchFocus(false),
       ),
     ],
     child: const _CashierBody(),
@@ -502,27 +502,37 @@ class _CashierBodyState extends State<_CashierBody>
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  if (constraints.maxWidth >= 840) {
-                    return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: ListView(
-                              key: const ValueKey('cashier-products-viewport'),
-                              children: [
-                                _SearchPane(
-                                  focusNode: searchFocus,
-                                  showFavorites: _ui.favorites,
-                                  favoritesExpanded: _favoritesExpanded,
-                                  toggleFavorites: _toggleFavorites,
-                                ),
-                                if (_firstProduct) _addFirstProduct(),
-                                _shortcuts(),
+                  final split = constraints.maxWidth >= 840;
+                  // Keep the search sliver in one place as the basket moves.
+                  // This keeps its text client and pending pointer events live.
+                  return Padding(
+                    padding: split ? const EdgeInsets.all(16) : EdgeInsets.zero,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ListView(
+                            key: const ValueKey('cashier-products-viewport'),
+                            padding: split
+                                ? EdgeInsets.zero
+                                : const EdgeInsets.all(16),
+                            children: [
+                              _SearchPane(
+                                focusNode: searchFocus,
+                                showFavorites: _ui.favorites,
+                                favoritesExpanded: _favoritesExpanded,
+                                toggleFavorites: _toggleFavorites,
+                              ),
+                              if (_firstProduct) _addFirstProduct(),
+                              _shortcuts(),
+                              if (!split) ...[
+                                const SizedBox(height: 16),
+                                _Basket(snapshot),
                               ],
-                            ),
+                            ],
                           ),
+                        ),
+                        if (split) ...[
                           const SizedBox(width: 24),
                           Expanded(
                             child: SingleChildScrollView(
@@ -530,24 +540,8 @@ class _CashierBodyState extends State<_CashierBody>
                             ),
                           ),
                         ],
-                      ),
-                    );
-                  }
-                  return ListView(
-                    key: const ValueKey('cashier-products-viewport'),
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _SearchPane(
-                        focusNode: searchFocus,
-                        showFavorites: _ui.favorites,
-                        favoritesExpanded: _favoritesExpanded,
-                        toggleFavorites: _toggleFavorites,
-                      ),
-                      if (_firstProduct) _addFirstProduct(),
-                      _shortcuts(),
-                      const SizedBox(height: 16),
-                      _Basket(snapshot),
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),
@@ -726,6 +720,7 @@ class _SearchPane extends StatefulWidget {
 class _SearchPaneState extends State<_SearchPane> {
   final inputScope = RouteInputScope();
   late final TextEditingController input;
+  late final ProductSearchProvider _search;
   int _inputRevision = 0;
   @override
   void didChangeDependencies() {
@@ -748,11 +743,16 @@ class _SearchPaneState extends State<_SearchPane> {
   @override
   void initState() {
     super.initState();
-    // The responsive layout can recreate this pane while the flow-owned search
-    // remains alive. Reattach its current text rather than showing an empty box.
-    input = TextEditingController(
-      text: context.read<ProductSearchProvider>().query,
-    );
+    _search = context.read<ProductSearchProvider>();
+    input = TextEditingController(text: _search.query);
+    focus.addListener(_syncSearchFocus);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncSearchFocus();
+    });
+  }
+
+  void _syncSearchFocus() {
+    _search.setQuickSearchFocus(focus.hasFocus);
   }
 
   FocusNode get focus => widget.focusNode;
@@ -920,6 +920,8 @@ class _SearchPaneState extends State<_SearchPane> {
   @override
   void dispose() {
     addedNotice?.cancel();
+    focus.removeListener(_syncSearchFocus);
+    _search.setQuickSearchFocus(false);
     inputScope.dispose();
     input.dispose();
     super.dispose();
@@ -932,16 +934,19 @@ class _SearchPaneState extends State<_SearchPane> {
     final cart = context.read<CartProvider>();
     final query = search.query.trim();
     if (cart.snapshot == null || (query.isEmpty && group == null)) return;
+    // The route builder may run later. Capture the immutable entry request
+    // before the cashier loses focus and retains its own query and filters.
+    final initial = DeepSearchRequest(
+      query: query,
+      selection: search.filter,
+      typoBudget: search.schedule.performance.typoLimit,
+    );
     focus.unfocus();
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => ScaffoldMessenger(
           child: DeepCashierSearchScreen(
-            global: DeepSearchRequest(
-              query: query,
-              selection: search.filter,
-              typoBudget: search.schedule.performance.typoLimit,
-            ),
+            global: initial,
             cart: cart,
             group: group,
           ),
@@ -949,7 +954,6 @@ class _SearchPaneState extends State<_SearchPane> {
       ),
     );
     if (mounted && inputScope.canReceive) {
-      search.refresh();
       focus.requestFocus();
     }
   }
@@ -1085,96 +1089,109 @@ class _SearchPaneState extends State<_SearchPane> {
             hint: SetupHint.search,
             message: 'storeProfileSearchTip',
           ),
-        Row(
-          children: [
-            IconButton.outlined(
-              key: const ValueKey('cashier-camera'),
-              style: _cashierControl(context),
-              tooltip: tr(context, 'm53CameraScan'),
-              onPressed: cart.busy ? null : camera,
-              icon: const Icon(Icons.qr_code_scanner),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: LiveProductOverlay(
-                focus: focus,
-                active: !search.scanning && search.query.trim().isNotEmpty,
-                loading: search.loading,
-                session: _searchInteraction,
-                panel: _resultPanel(context, search, cart),
-                anchor: ManagedTextField(
-                  key: const ValueKey('cashier-product-search'),
-                  controller: input,
-                  focusNode: focus,
-                  onTapOutside: (_) => focus.unfocus(),
-                  autocorrect: false,
-                  textInputAction: TextInputAction.search,
-                  retainFocusOnSubmit: true,
-                  onChanged: (value) {
-                    _inputRevision++;
-                    _searchInteraction = Object();
-                    addError = null;
-                    if (!_startedTyping && value.trim().isNotEmpty) {
-                      setState(() => _startedTyping = true);
-                    }
-                    search.change(value);
-                  },
-                  onSubmitted: submit,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'nameCodeOrBarcode'),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
-                    ),
-                    suffixIcon: search.query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: tr(context, 'm3ClearSearch'),
-                            onPressed: () {
-                              _inputRevision++;
-                              input.clear();
-                              search.change('');
-                              setState(() => addError = null);
-                              focus.requestFocus();
-                            },
-                            icon: const Icon(Icons.close),
-                          ),
+        ListenableBuilder(
+          listenable: focus,
+          builder: (context, searchField) => Row(
+            key: const ValueKey('cashier-search-row'),
+            children: [
+              if (!focus.hasFocus) ...[
+                IconButton.outlined(
+                  key: const ValueKey('cashier-camera'),
+                  style: _cashierControl(context),
+                  tooltip: tr(context, 'm53CameraScan'),
+                  onPressed: cart.busy ? null : camera,
+                  icon: const Icon(Icons.qr_code_scanner),
+                ),
+                const SizedBox(width: 4),
+              ],
+              searchField!,
+              if (!focus.hasFocus &&
+                  context.read<AppServices>().database.schemaVersion >= 56) ...[
+                const SizedBox(width: 4),
+                IconButton.outlined(
+                  key: const ValueKey('cashier-filter'),
+                  style: _cashierControl(
+                    context,
+                    selected: search.filter.active,
                   ),
+                  isSelected: search.filter.active,
+                  icon: const Icon(Icons.filter_alt_outlined),
+                  selectedIcon: const Badge(
+                    child: Icon(Icons.filter_alt_outlined),
+                  ),
+                  tooltip: tr(
+                    context,
+                    search.filter.active ? 'selectionActive' : 'selectionTitle',
+                  ),
+                  onPressed: cart.snapshot == null
+                      ? null
+                      : () async {
+                          FocusScope.of(context).unfocus();
+                          final app = context.read<AppServices>();
+                          final selected = await showProductSelectionDialog(
+                            context,
+                            current: search.filter,
+                            currency: cart.snapshot!.currency,
+                            loadMasters: app.search.filterMasters,
+                          );
+                          if (mounted && selected != null) {
+                            search.setFilter(selected);
+                          }
+                        },
+                ),
+              ],
+            ],
+          ),
+          child: Expanded(
+            key: const ValueKey('cashier-search-anchor'),
+            child: LiveProductOverlay(
+              focus: focus,
+              restoreOnFocus: true,
+              active: !search.scanning && search.query.trim().isNotEmpty,
+              loading: search.loading,
+              session: _searchInteraction,
+              panel: _resultPanel(context, search, cart),
+              anchor: ManagedTextField(
+                key: const ValueKey('cashier-product-search'),
+                controller: input,
+                focusNode: focus,
+                onTapOutside: (_) => focus.unfocus(),
+                autocorrect: false,
+                textInputAction: TextInputAction.search,
+                retainFocusOnSubmit: true,
+                onChanged: (value) {
+                  _inputRevision++;
+                  _searchInteraction = Object();
+                  addError = null;
+                  if (!_startedTyping && value.trim().isNotEmpty) {
+                    setState(() => _startedTyping = true);
+                  }
+                  search.change(value);
+                },
+                onSubmitted: submit,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'nameCodeOrBarcode'),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 12,
+                  ),
+                  suffixIcon: search.query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: tr(context, 'm3ClearSearch'),
+                          onPressed: () {
+                            _inputRevision++;
+                            input.clear();
+                            search.change('');
+                            setState(() => addError = null);
+                            focus.requestFocus();
+                          },
+                          icon: const Icon(Icons.close),
+                        ),
                 ),
               ),
             ),
-            if (context.read<AppServices>().database.schemaVersion >= 56) ...[
-              const SizedBox(width: 4),
-              IconButton.outlined(
-                key: const ValueKey('cashier-filter'),
-                style: _cashierControl(context, selected: search.filter.active),
-                isSelected: search.filter.active,
-                icon: const Icon(Icons.filter_alt_outlined),
-                selectedIcon: const Badge(
-                  child: Icon(Icons.filter_alt_outlined),
-                ),
-                tooltip: tr(
-                  context,
-                  search.filter.active ? 'selectionActive' : 'selectionTitle',
-                ),
-                onPressed: cart.snapshot == null
-                    ? null
-                    : () async {
-                        FocusScope.of(context).unfocus();
-                        final app = context.read<AppServices>();
-                        final selected = await showProductSelectionDialog(
-                          context,
-                          current: search.filter,
-                          currency: cart.snapshot!.currency,
-                          loadMasters: app.search.filterMasters,
-                        );
-                        if (mounted && selected != null) {
-                          search.setFilter(selected);
-                        }
-                      },
-              ),
-            ],
-          ],
+          ),
         ),
         if (search.filter.active) ...[
           Align(
@@ -1194,8 +1211,13 @@ class _SearchPaneState extends State<_SearchPane> {
             liveRegion: true,
             child: Text('${tr(context, 'm53CameraAdded')} · $item ×1'),
           ),
-        if (!focus.hasFocus && search.error != null)
-          Text(tr(context, search.error!)),
+        if (search.error case final message?)
+          ListenableBuilder(
+            listenable: focus,
+            builder: (context, _) => focus.hasFocus
+                ? const SizedBox.shrink()
+                : Text(tr(context, message)),
+          ),
         if (search.query.trim().isEmpty && search.filter.active)
           if (search.loading)
             const ProductSearchSkeleton()
