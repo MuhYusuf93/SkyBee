@@ -18,6 +18,9 @@ final class KasirPlatform {
   }
 
   static const channel = MethodChannel('kasir_app/platform');
+  static final printerStatusChanges = const EventChannel(
+    'kasir_app/printer_status',
+  ).receiveBroadcastStream().map<void>((_) {});
   Future<T?> callNullable<T>(String name, [Map<String, Object?>? args]) =>
       channel.invokeMethod<T>(name, args);
   Future<T> call<T>(String name, [Map<String, Object?>? args]) async =>

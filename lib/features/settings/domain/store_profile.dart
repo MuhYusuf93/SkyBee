@@ -40,7 +40,12 @@ final class StoreProfileValues {
     required Iterable<StoreProfileFeature> features,
   }) : features = Set.unmodifiable(features);
 
-  factory StoreProfileValues.defaults(StoreProfileTemplate template) {
+  /// Applying a preset to an existing store preserves independent cashier
+  /// and checkout preferences. Pass no preferences when creating a store.
+  factory StoreProfileValues.defaults(
+    StoreProfileTemplate template, {
+    StoreUiPreferences? currentUi,
+  }) {
     final simple = template == StoreProfileTemplate.simple;
     final advanced = template == StoreProfileTemplate.advanced;
     final custom = template == StoreProfileTemplate.custom;
@@ -54,9 +59,9 @@ final class StoreProfileValues {
       groups: !simple,
       variants: !simple,
       multipleSizes: !simple,
-      ui: StoreUiPreferences(
-        debts: true,
-        returns: !simple,
+      ui: (currentUi ?? const StoreUiPreferences()).copyWith(
+        debts: custom,
+        returns: custom,
         detailedProductForm: required,
         requirePurchaseCost: required,
         requireInitialStock: required,

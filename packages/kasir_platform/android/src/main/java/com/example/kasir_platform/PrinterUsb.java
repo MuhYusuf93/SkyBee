@@ -39,8 +39,11 @@ final class PrinterUsb {
     private volatile String connectedId;
     private volatile boolean disposed;
 
-    PrinterUsb(Context context, Executor executor) {
+    private final Runnable statusChanged;
+
+    PrinterUsb(Context context, Executor executor, Runnable statusChanged) {
         this.context = context; this.executor = executor;
+        this.statusChanged = statusChanged;
         manager = (UsbManager)context.getSystemService(Context.USB_SERVICE);
         permissionAction = context.getPackageName()+".USB_PERMISSION."+UUID.randomUUID();
         IntentFilter filter = new IntentFilter(permissionAction);
@@ -166,6 +169,7 @@ final class PrinterUsb {
                 if(current!=null&&key(current.device).equals(key(d))) {
                     UsbPrinterIo stale=link; link=null;connected=null;connectedId=null;
                     if(stale!=null)executor.execute(stale::close);
+                    statusChanged.run();
                 }
             }
         }

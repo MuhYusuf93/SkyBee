@@ -8,7 +8,9 @@ internal dalam milestone yang sama.
 - D.1 mencakup perbaikan ekspansi Kasir & Pembayaran (D-07), lalu isi struk
   dan pratinjau (D-08).
 - D.2 mencakup pintasan Kasir, status printer dan kartu favorit (D-01–D-03).
-  Rekonsiliasi matriks mode setelah D-01.
+  Sertakan perbandingan mode yang selaras, keadaan favorit tanpa riwayat,
+  serta validasi perangkat Android dan Web. Lanjutkan gerbang printer
+  fisik pada Paket E.
 - D.3 mencakup interaksi pencarian Kasir dan state Deep Search yang
   independen (D-04–D-06).
 

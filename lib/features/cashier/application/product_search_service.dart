@@ -71,7 +71,7 @@ final class ProductSearchService implements PagedProductSearch {
   /// Deterministic cache-fault injection for newly owned fixtures only.
   final Future<void> Function(String stage)? testStage;
   @override
-  Stream<void> get invalidations => Stream<void>.multi((sink) {
+  late final Stream<void> invalidations = Stream<void>.multi((sink) {
     final subscriptions = <StreamSubscription<dynamic>>[
       database.inventoryChanges.listen((_) => sink.add(null)),
       database.replacements.listen((_) => sink.add(null)),
@@ -212,41 +212,58 @@ final class ProductSearchService implements PagedProductSearch {
 
   /// The shortcut is scoped to the active basket and returns public, sellable
   /// products from the same bounded popularity cache as ranked search.
-  Future<List<CashierProduct>> favorites(
-    EntityId draftId,
-  ) => database.transaction((dbTxn) async {
-    final proof = await CashierLockService.beginOn(dbTxn, store.cashierAccess);
-    await store.draft(dbTxn, draftId);
-    final schema = database.schemaVersion;
-    final settings = await store.settings(dbTxn);
-    final zone = settings['time_zone'] as String;
-    final day = store.clock.today(zone).iso;
-    final now = store.clock.milliseconds;
-    final versions = await ProductPopularityStore.versions(dbTxn);
-    final saleEpoch = versions['sale_epoch'] as int;
-    final window = await ProductPopularityStore.window(dbTxn);
-    if (!ProductPopularityStore.fresh(window, now, saleEpoch)) {
-      await ProductPopularityStore.rebuild(
-        dbTxn,
-        now,
-        saleEpoch,
-        schema: schema,
-      );
-    }
-    final query = favoriteProductsQuery(day, reserveStock: schema >= 47);
-    final rows = await dbTxn.rawQuery(query.sql, query.arguments);
-    final products = await store.publicProductPage(
-      dbTxn,
-      rows.map((row) => EntityId(row['id'] as String)).toList(),
-      today: day,
-      schema: schema,
-    );
-    if (store.clock.today(zone).iso != day) {
-      throw const AppError('m3DraftChanged');
-    }
-    await CashierLockService.endOn(dbTxn, proof);
-    return List.unmodifiable(products.where((product) => product.canSell(1)));
-  });
+  Future<List<CashierProduct>> favorites(EntityId draftId) async =>
+      (await favoriteSelection(draftId)).items;
+
+  /// Distinguishes an empty ranking window from ranked but unsellable items.
+  /// Only an empty result needs the bounded probe of the derived cache.
+  Future<CashierFavoriteSelection> favoriteSelection(EntityId draftId) =>
+      database.transaction((dbTxn) async {
+        final proof = await CashierLockService.beginOn(
+          dbTxn,
+          store.cashierAccess,
+        );
+        await store.draft(dbTxn, draftId);
+        final schema = database.schemaVersion;
+        final settings = await store.settings(dbTxn);
+        final zone = settings['time_zone'] as String;
+        final day = store.clock.today(zone).iso;
+        final now = store.clock.milliseconds;
+        final versions = await ProductPopularityStore.versions(dbTxn);
+        final saleEpoch = versions['sale_epoch'] as int;
+        final window = await ProductPopularityStore.window(dbTxn);
+        if (!ProductPopularityStore.fresh(window, now, saleEpoch)) {
+          await ProductPopularityStore.rebuild(
+            dbTxn,
+            now,
+            saleEpoch,
+            schema: schema,
+          );
+        }
+        final query = favoriteProductsQuery(day, reserveStock: schema >= 47);
+        final rows = await dbTxn.rawQuery(query.sql, query.arguments);
+        final products = await store.publicProductPage(
+          dbTxn,
+          rows.map((row) => EntityId(row['id'] as String)).toList(),
+          today: day,
+          schema: schema,
+        );
+        if (store.clock.today(zone).iso != day) {
+          throw const AppError('m3DraftChanged');
+        }
+        final items = List<CashierProduct>.unmodifiable(
+          products.where((product) => product.canSell(1)),
+        );
+        final hasRankedHistory =
+            items.isNotEmpty ||
+            (await dbTxn.query(
+              'cashier_product_popularity',
+              columns: ['product_id'],
+              limit: 1,
+            )).isNotEmpty;
+        await CashierLockService.endOn(dbTxn, proof);
+        return (items: items, hasRankedHistory: hasRankedHistory);
+      });
 
   Future<List<CashierProduct>> _legacySuggest(String text) async {
     final query = normalizeName(text);

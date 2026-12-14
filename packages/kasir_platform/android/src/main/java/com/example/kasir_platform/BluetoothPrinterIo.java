@@ -21,8 +21,9 @@ final class BluetoothPrinterIo {
     private final AtomicBoolean closed = new AtomicBoolean();
     BluetoothPrinterIo(Link link) { this(link, Thread::sleep); }
     BluetoothPrinterIo(Link link, Wait wait) { this.link=link; this.wait=wait; }
+    boolean connected() { return !closed.get() && link.connected(); }
     private void ready() throws IOException {
-        if (closed.get() || !link.connected()) throw new IOException("Printer disconnected");
+        if (!connected()) throw new IOException("Printer disconnected");
     }
     private void pause(long millis) throws IOException {
         try { wait.pause(millis); }

@@ -404,11 +404,53 @@ abstract class AppLocalizations {
   /// **'Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.'**
   String get m572ModeChanging;
 
-  /// No description provided for @m572ModePendingD.
+  /// No description provided for @m572PrimaryShortcutHelp.
   ///
   /// In en, this message translates to:
-  /// **'This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.'**
-  String get m572ModePendingD;
+  /// **'These options control shortcuts on the main Cashier screen. The receivables list and Sales Returns are always in More. Credit payments are configured separately.'**
+  String get m572PrimaryShortcutHelp;
+
+  /// No description provided for @m572PrinterUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'No printer registered'**
+  String get m572PrinterUnregistered;
+
+  /// No description provided for @m572PrinterUnselected.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer registered, none selected'**
+  String get m572PrinterUnselected;
+
+  /// No description provided for @m572PrinterUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer connection status could not be confirmed'**
+  String get m572PrinterUnknown;
+
+  /// No description provided for @m572FavoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite products yet'**
+  String get m572FavoritesEmpty;
+
+  /// No description provided for @m572FavoritesEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Start making sales. Frequently sold products will appear here automatically.'**
+  String get m572FavoritesEmptyHelp;
+
+  /// No description provided for @m572FavoritesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite products are currently unavailable for sale'**
+  String get m572FavoritesUnavailable;
+
+  /// No description provided for @m572FavoritesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load favorite products'**
+  String get m572FavoritesFailed;
 
   /// No description provided for @m572ModePolicies.
   ///
@@ -419,13 +461,13 @@ abstract class AppLocalizations {
   /// No description provided for @m572ModeCreditShortcut.
   ///
   /// In en, this message translates to:
-  /// **'Credit shortcut in Checkout'**
+  /// **'Receivables shortcut on the main Cashier screen'**
   String get m572ModeCreditShortcut;
 
   /// No description provided for @m572ModeReturnsShortcut.
   ///
   /// In en, this message translates to:
-  /// **'Returns shortcut in Checkout'**
+  /// **'Sales Returns shortcut on the main Cashier screen'**
   String get m572ModeReturnsShortcut;
 
   /// No description provided for @m572OwnerRecoveryTitle.

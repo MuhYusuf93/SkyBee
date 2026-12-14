@@ -121,7 +121,8 @@ flowchart TD
   M --> O[Member / Riwayat / Laporan / Pengaturan]
   O --> H[Host LAN / Backup]
   H --> L
-  K --> D[Kasbon / Retur / Kas / Printer]
+  K --> D[Lainnya: Kasbon / Retur penjualan / Kas]
+  K --> Q[Printer: status dan pengaturan Android]
   K --> T[Bahasa / Tampilan]
   L --> T
 ```
@@ -230,9 +231,11 @@ Setelah pemulihan, akses mengikuti PIN/peran dalam arsip, bila ada.
 **Kasbon**, **Retur penjualan**, **Kas dan pecahan uang**, dan
 **Koneksi LAN dengan Gudang** sesuai kemampuan dan konfigurasi. **Lainnya**
 adalah bottom sheet untuk Kasbon, Retur penjualan, Kas, LAN, Tampilan, Bahasa
-dan kunci sesuai syarat. Setelan Kasbon/Retur menyembunyikan tombol cepat
-masing-masing. Jalur **Lainnya → Kasbon** dan **Lainnya → Retur penjualan**
-tetap tersedia pada skema aktif. Jalur LAN hanya muncul di Android ketika
+dan kunci sesuai syarat. **Kasir & Pembayaran → Pintasan kasir** mengatur
+tombol cepat Kasbon dan Retur pada layar utama saja. **Lainnya → Kasbon**
+dan **Lainnya → Retur penjualan** selalu memuat kedua daftar, termasuk saat
+kedua tombol cepat tampil. Pilihan **Kasbon semua** di checkout diatur
+tersendiri. Jalur LAN hanya muncul di Android ketika
 host lokal tidak aktif. Pada layar
 lebar pencarian dan keranjang berdampingan; layar sempit bergulir vertikal.
 Ketik nama, alias, potongan kata atau kode untuk membuka panel saran di dekat
@@ -284,6 +287,17 @@ penjualannya menua keluar dari jendela, diretur, diarsipkan, atau tidak lagi
 layak dijual. Perhitungan berasal dari seluruh jendela, terpisah dari halaman
 saran. Sumber [agregat](../lib/features/cashier/application/product_popularity_store.dart)
 dan [pemilihan favorit](../lib/features/cashier/application/product_search_queries.dart).
+
+Dalam mode Ringkas, kartu bergulir mendatar dengan tinggi mengikuti kartu
+tertinggi. Mode Luas menyelaraskan tinggi dan posisi harga per baris, dengan
+satu kolom pada lebar sempit atau skala teks besar. Nama dan varian lengkap
+dibaca pembaca layar atau ditampilkan dengan tekan lama/hover. Pemuatan
+menampilkan placeholder, sedangkan kegagalan menawarkan **Coba lagi**.
+Jendela riwayat kosong menampilkan **Belum ada barang favorit** dan teks
+**Mulai lakukan penjualan. Barang yang sering terjual akan otomatis muncul
+di sini.** Kandidat terperingkat yang seluruhnya tidak layak jual memiliki
+pesan terpisah. Peringkat baru tampil setelah transaksi atau perubahan
+kelayakan dibaca. Hasil kosong dari filter katalog tetap di panel pencarian.
 
 **KAS-04–05.** Ketuk saran untuk menambah satu unit produk melalui keranjang.
 Setelah pola typo berulang, aplikasi dapat menampilkan **Apakah maksud Anda**
@@ -505,7 +519,8 @@ untuk satu transaksi → persetujuan tercatat dan sesi pemilik dikunci kembali.
 Ini tidak membatalkan penjualan atau membuat tagihan baru. Batal kembali ke
 hasil transaksi yang masih membutuhkan penyelesaian struk.
 
-**RET-01.** Kasir → Retur/garansi → cari transaksi berdasarkan referensi/tanggal
+**RET-01.** Kasir → Lainnya → Retur penjualan, atau pintasan langsung yang
+diaktifkan → cari transaksi berdasarkan referensi/tanggal
 sesuai form → pilih barang/quantity/reason dan tujuan fisik. Quantity dibatasi
 jumlah efektif yang belum diretur, stok layak jual/karantina dibedakan. Status
 garansi memakai snapshot/aturan masa berlaku; override yang memerlukan pemilik
@@ -1071,6 +1086,15 @@ Logo toko dipilih, ditinjau dan digunakan/disembunyikan lewat alur sendiri.
 Mode firmware printer tidak diganti otomatis. Status transport terkirim bukan
 bukti kertas tercetak; error tidak memengaruhi transaksi yang telah commit.
 
+Ikon printer Kasir menampilkan tambah untuk penyiapan jika belum terdaftar,
+titik merah jika printer terdaftar terputus, dan titik hijau jika tautan aktif
+cocok dengan printer terpilih. Saat transport menghubungkan perangkat, ikon
+memakai progres. Izin atau dukungan yang belum dapat memastikan status
+ditampilkan dengan keterangan netral. Ketuk untuk membuka pengaturan printer
+yang sama pada tab transport terkait. Bluetooth/USB yang terhubung hanya
+selama pekerjaan cetak kembali terputus setelah pekerjaan selesai. Web
+menjelaskan batas dukungan Android.
+
 **PRINT-02.** Hasil/detail transaksi → preview struk → Cetak atau SALINAN →
 tinjau hasil kertas/konfirmasi sesuai kebijakan. Retry dapat menghasilkan
 duplikat fisik; UI meminta memeriksa kertas. Pengaturan kebijakan wajib struk
@@ -1226,7 +1250,8 @@ bukan pengedit HPP historis.
 melalui **Pengaturan toko → Katalog, Stok & Fitur → Mode operasional →
 Pilih mode operasional**. **Bandingkan mode operasional** memuat contoh dan
 perbandingan yang dapat dibuka offline. Tautan website mengikuti ketersediaan
-deployment. Revisi bawaan pintasan Kasbon/Retur menunggu Paket D.
+deployment. Perbandingan dan simulasi memakai bawaan pintasan layar utama
+di bawah ini. Simulasi selalu menyediakan Kasbon dan Retur di **Lainnya**.
 **Simulasi** menampilkan contoh Tambah barang, Kasir dan
 Laporan sesuai proposal, dengan transaksi latihan tanpa mutasi. Back dari
 simulasi mempertahankan proposal dan Batal dari tinjauan mempertahankan
@@ -1246,10 +1271,11 @@ profil tersimpan.
 | Sesi stok opname lanjutan | Nonaktif | Aktif | Aktif | Aktif |
 | Tagihan dan retur supplier | Nonaktif | Nonaktif | Aktif | Aktif |
 | Audit kas terperinci tersedia | Nonaktif | Nonaktif | Nonaktif | Aktif |
-| Barang Favorit dan Pintasan daftar kasbon | Tampil | Tampil | Tampil | Tampil |
-| Pintasan Retur penjualan | Sembunyi | Tampil | Tampil | Tampil |
+| Barang Favorit | Tampil | Tampil | Tampil | Tampil |
+| Pintasan Kasbon dan Retur Penjualan di layar utama Kasir | Sembunyi | Sembunyi | Sembunyi | Tampil |
+| Kasbon dan Retur Penjualan di Lainnya | Tampil | Tampil | Tampil | Tampil |
 | Identitas member baru | Nama unik; telepon opsional | Telepon valid/unik wajib | Telepon valid/unik wajib | Telepon valid/unik wajib (default) |
-| QRIS, Kasbon semua, Hubungkan dengan member, Pencatatan kas | Tampil | Tampil | Tampil | Tampil |
+| Bawaan toko baru untuk QRIS, Kasbon semua, Hubungkan dengan member, Pencatatan kas | Tampil | Tampil | Tampil | Tampil |
 | Wajib menghubungkan member | Nonaktif | Nonaktif | Nonaktif | Nonaktif |
 | Rekomendasi awal pelacakan stok | Nonaktif | Parsial | Semua | Semua |
 | Rekomendasi awal pembagian tugas | 1 orang | 1 orang | 3 atau lebih | 3 atau lebih |
@@ -1275,7 +1301,9 @@ proposal stale memerlukan **Muat ulang** dan tinjauan baru.
 opsinya diubah. **Custom** adalah mode tersendiri; memilihnya
 secara eksplisit berbeda dari menyesuaikan preset Sederhana/Berkembang/
 Lanjutan. **Kembalikan ke bawaan mode** meninjau lalu mengembalikan
-nilai asal yang tersimpan. Toko migrasi tanpa asal tampil sebagai
+nilai bawaan asal dengan mempertahankan pilihan Barang Favorit dan checkout
+yang tersimpan. Pilihan pintasan langsung disimpan saat upgrade dan restore.
+Toko migrasi tanpa asal tampil sebagai
 **Pengaturan toko sebelumnya**, tidak memiliki tombol reset asal, dan
 mempertahankan aturan lama saat hanya pintasan checkout diubah. Memilih
 preset baru secara eksplisit menetapkan asal baru. Penurunan profil
@@ -1633,6 +1661,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/settings/presentation/store_mode_comparison.dart`](../lib/features/settings/presentation/store_mode_comparison.dart) | [PROF-01](#alur-profil) / [SETUP-05](#alur-startup) | `StoreModeComparison` dan tautan website |
 | [`lib/features/address/presentation/store_address_card.dart`](../lib/features/address/presentation/store_address_card.dart) | [SETUP-01](#alur-startup) / [CFG-01](#alur-pengaturan) | `StoreAddressCard` dan pilihan wilayah yang dapat dicari |
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
+| [`lib/features/printer/presentation/cashier_printer_button.dart`](../lib/features/printer/presentation/cashier_printer_button.dart) | [PRINT-01](#alur-printer) / [KAS-01](#alur-kasir) | Indikator registrasi, koneksi terpilih dan navigasi pengelolaan |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
 | [`lib/features/printer/presentation/receipt_policy_screen.dart`](../lib/features/printer/presentation/receipt_policy_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptPolicyScreen` |
 | [`lib/features/printer/presentation/receipt_content_screen.dart`](../lib/features/printer/presentation/receipt_content_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptContentScreen` dan pratinjau perubahan |
@@ -1710,9 +1739,9 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
-| KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
+| KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
-| KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
+| KAS-03–06 | Favorit memuat, riwayat kosong, kandidat tak layak jual, gagal/muat ulang dan terisi; tinggi serta harga sejajar, nama lengkap; quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
 | PAY-01–02, PAY-05 | Tunai/Uang pas, Campuran dengan Sisa kasbon, QRIS DEMO, member wajib, pemilih dan form Buat member baru terpisah, preferensi tersembunyi, Pencatatan kas terkunci saat audit |
 | PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund nominal/sumber/pecahan, konflik/review |
@@ -1731,7 +1760,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan, grafik+tabel beberapa periode, unknown HPP, seluruh bagian operasional, filter master, export options/Android picker tanpa path pribadi |
-| PRINT-01–03 | Bluetooth/USB denied/empty/profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan dependensi kode pos, struk wajib, label/queue/error; jangan klaim kertas sukses dari layar |
+| PRINT-01–03 | Ikon tambah/terputus/progres/tersambung/tidak pasti, Bluetooth/USB izin ditolak serta lepas dan hubung ulang, profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan kode pos, struk wajib, label dan antrean/error; verifikasi hasil kertas secara fisik |
 | BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |

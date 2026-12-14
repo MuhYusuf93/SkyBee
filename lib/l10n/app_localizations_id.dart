@@ -180,17 +180,42 @@ class AppLocalizationsId extends AppLocalizations {
       'Ubah mode melalui Pengaturan toko → Katalog, Stok & Fitur → Mode operasional. Tinjau dampak sebelum menerapkan. Produk, saldo, dan riwayat transaksi tetap tersimpan.';
 
   @override
-  String get m572ModePendingD =>
-      'Perbandingan ini memakai perilaku versi saat ini. Perubahan bawaan pintasan Kasbon dan Retur dijadwalkan untuk Paket D.';
+  String get m572PrimaryShortcutHelp =>
+      'Pilihan ini hanya mengatur pintasan di layar utama Kasir. Daftar Kasbon dan Retur Penjualan selalu ada di Lainnya. Pembayaran Kasbon diatur terpisah.';
+
+  @override
+  String get m572PrinterUnregistered => 'Belum ada printer terdaftar';
+
+  @override
+  String get m572PrinterUnselected => 'Printer terdaftar, belum dipilih';
+
+  @override
+  String get m572PrinterUnknown =>
+      'Status koneksi printer belum dapat dipastikan';
+
+  @override
+  String get m572FavoritesEmpty => 'Belum ada barang favorit';
+
+  @override
+  String get m572FavoritesEmptyHelp =>
+      'Mulai lakukan penjualan. Barang yang sering terjual akan otomatis muncul di sini.';
+
+  @override
+  String get m572FavoritesUnavailable =>
+      'Barang favorit sedang tidak tersedia untuk dijual';
+
+  @override
+  String get m572FavoritesFailed => 'Barang favorit gagal dimuat';
 
   @override
   String get m572ModePolicies => 'Fitur dan kebijakan';
 
   @override
-  String get m572ModeCreditShortcut => 'Pintasan Kasbon di Kasir';
+  String get m572ModeCreditShortcut => 'Pintasan Kasbon di layar utama Kasir';
 
   @override
-  String get m572ModeReturnsShortcut => 'Pintasan Retur di Kasir';
+  String get m572ModeReturnsShortcut =>
+      'Pintasan Retur Penjualan di layar utama Kasir';
 
   @override
   String get m572OwnerRecoveryTitle => 'Kode Pemulihan PIN';

@@ -73,7 +73,7 @@ class StoreModeComparison extends StatelessWidget {
                 ),
               ),
             ),
-          Text(tr(context, 'm572ModePendingD')),
+          Text(tr(context, 'm572PrimaryShortcutHelp')),
           const SizedBox(height: 8),
           TextButton.icon(
             onPressed: !kIsWeb && !nativeWebsite

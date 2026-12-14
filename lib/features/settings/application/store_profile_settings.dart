@@ -2,7 +2,7 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static const templateVersion = 1;
+  static const templateVersion = 2;
 
   Future<StoreProfile> storeProfile() async {
     await _importStoreUiPreferences();
@@ -55,7 +55,9 @@ extension StoreProfileSettings on SettingsService {
           (!reset && changes == null && template == null)) {
         throw const AppError('storeProfileChooseTemplate');
       }
-      var values = changes ?? StoreProfileValues.defaults(origin!);
+      var values =
+          changes ??
+          StoreProfileValues.defaults(origin!, currentUi: current.values.ui);
       if (database.schemaVersion >= 62 &&
           !values.ui.cashRecording &&
           await CashDrawerLedger.shortcutRequiredOn(db)) {

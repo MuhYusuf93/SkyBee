@@ -1,11 +1,22 @@
 import 'package:sqflite/sqflite.dart';
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../management/application/management_service.dart';
 import '../domain/printer_profile.dart';
 import '../domain/printer_device.dart';
 import 'printer_output_gate.dart';
+
+enum PrinterConnectionState {
+  unregistered,
+  unselected,
+  disconnected,
+  bluetoothDisabled,
+  connecting,
+  connected,
+  unknown,
+}
 
 /// Discovery is on-demand, cancellable and bounded by Android transport timeout.
 /// Forget affects only this application's binding, never system paired devices.
@@ -130,6 +141,73 @@ final class PrinterSettingsService {
     );
     await _authorizeCurrent();
     return Map<String, dynamic>.from(result);
+  }
+
+  Stream<void> get connectionChanges => KasirPlatform.printerStatusChanges;
+
+  /// Observes the selected device's existing link without asking permission,
+  /// discovering peripherals or opening a connection for the indicator.
+  Future<({PrinterConnectionState state, String? transport})>
+  selectedConnection() async {
+    if (database.schemaVersion < 8) {
+      return (state: PrinterConnectionState.unregistered, transport: null);
+    }
+    final modern = database.schemaVersion >= 11;
+    final rows = await database.read((db) async {
+      await _authorize(db);
+      return db.query(
+        'printer_profiles',
+        columns: ['device_id', 'selected', if (modern) 'transport'],
+        orderBy: 'selected DESC, device_id COLLATE BINARY',
+        limit: 1,
+      );
+    });
+    if (rows.isEmpty) {
+      return (state: PrinterConnectionState.unregistered, transport: null);
+    }
+    final row = rows.single;
+    final device = row['device_id'] as String;
+    final transport = row['transport'] as String? ?? 'bluetooth';
+    if (row['selected'] != 1) {
+      return (state: PrinterConnectionState.unselected, transport: transport);
+    }
+    var state = PrinterConnectionState.unknown;
+    try {
+      final live = await connection(transport: transport);
+      bool matches(Object? id) =>
+          id is String &&
+          (transport == 'bluetooth'
+              ? id.toUpperCase() == device.toUpperCase()
+              : id == device);
+      state = switch (live) {
+        {'available': true, 'enabled': false} when transport == 'bluetooth' =>
+          PrinterConnectionState.bluetoothDisabled,
+        {'available': true, 'enabled': true, 'connectingDevice': final id}
+            when matches(id) =>
+          PrinterConnectionState.connecting,
+        {
+          'available': true,
+          'enabled': true,
+          'connected': true,
+          'device': final id,
+        }
+            when matches(id) =>
+          PrinterConnectionState.connected,
+        {'available': true, 'enabled': true, 'connected': false} ||
+        {
+          'available': true,
+          'enabled': true,
+          'connected': true,
+          'device': String _,
+        } => PrinterConnectionState.disconnected,
+        _ => PrinterConnectionState.unknown,
+      };
+    } on PlatformException {
+      // Runtime permission changes and transport errors leave the state unknown.
+    } on MissingPluginException {
+      // Legacy/unsupported engines cannot provide a live result.
+    }
+    return (state: state, transport: transport);
   }
 
   Future<bool> pair(String device) async {

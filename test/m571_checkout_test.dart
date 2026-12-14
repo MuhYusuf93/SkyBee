@@ -296,7 +296,7 @@ void main() {
         await app.settings.applyStoreProfile(
           await app.settings.previewStoreProfile(reset: true),
         );
-        expect((await app.settings.storeProfile()).values.ui.checkoutFlags, 15);
+        expect((await app.settings.storeProfile()).values.ui.checkoutFlags, 14);
         day = day.add(const Duration(days: 1));
         final rolled = await app.cashDrawer.context();
         expect(rolled.policy.mode, CashDrawerMode.off);
@@ -332,6 +332,13 @@ void main() {
           await app.settings.previewStoreProfile(
             template: StoreProfileTemplate.custom,
           ),
+        );
+        final selected = await app.settings.storeProfile();
+        expect(selected.values.ui.cashRecording, isFalse);
+        await app.settings.saveStoreUiPreferences(
+          selected.values.ui.copyWith(cashRecording: true),
+          expectedRevision: selected.revision,
+          checkoutOnly: true,
         );
         final unlocked = await app.settings.storeProfile();
         final hide = await app.settings.previewStoreProfile(

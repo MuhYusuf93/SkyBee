@@ -47,12 +47,38 @@ hanya dipisah jika metadata alamat tersedia. Simpan pengaturan menerapkan
 pilihan pada snapshot transaksi berikutnya. Preferensi tersimpan di skema
 64 dan ikut backup/restore. Kebijakan struk dan profil printer terpisah.
 
+Paket D.2 menerapkan bawaan pintasan langsung Kasbon dan Retur Penjualan di
+layar utama Kasir. Keduanya nonaktif untuk Sederhana, Berkembang dan
+Lanjutan, serta aktif untuk Custom. Kasir → Lainnya selalu memuat kedua
+daftar, termasuk saat kedua pintasan tampil. Pilihan memengaruhi navigasi
+saja, sedangkan metode pembayaran Kasbon mengikuti pengaturannya sendiri.
+Bawaan berlaku pada toko baru, penerapan mode atau reset eksplisit.
+Upgrade dan restore membaca pilihan tersimpan. Pada toko berjalan,
+penerapan dan reset preset mempertahankan preferensi favorit serta
+pembayaran, member, dan pencatatan kas yang dimiliki toko.
+
+Indikator printer Kasir mengamati registrasi dan tautan printer terpilih.
+Tanda tambah membuka penyiapan, titik merah menandai printer terdaftar
+yang belum tersambung, dan titik hijau memerlukan bukti tautan aktif.
+Progres dan kondisi yang belum dapat dipastikan punya keterangan
+aksesibel. Pengamatan mengikuti peristiwa dan lifecycle tanpa polling
+atau sambungan tambahan. Web menampilkan keterangan dukungan Android.
+
+Kartu Barang Favorit menyamakan tinggi dalam kelompok dengan tinggi kartu
+tertinggi, menyelaraskan harga dan menyediakan nama serta varian lengkap.
+Setelah pembacaan sukses, jendela riwayat yang kosong menampilkan pesan
+**Belum ada barang favorit** beserta petunjuk penjualan. Pemuatan, kegagalan
+dan kandidat yang sudah terperingkat tetapi sedang tidak layak jual memiliki
+tampilan sendiri. Hasil filter pencarian tetap terpisah. Kartu memakai
+kelayakan, urutan dan pembelajaran M5.8 yang sama.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan
 Pencatatan kas di **Kasir & Pembayaran → Pintasan kasir**. Keempat pilihan
-aktif secara bawaan. Preferensi mengikuti revisi profil toko, pratinjau,
-status Disesuaikan, dan reset preset. Pintasan daftar kasbon adalah pilihan
+aktif secara bawaan. Preferensi mengikuti revisi profil toko, pratinjau
+dan status Disesuaikan. Sejak D.2, mode diterapkan atau direset dengan
+mempertahankan pilihan checkout yang tersimpan. Pintasan daftar kasbon adalah pilihan
 navigasi tersendiri. QRIS yang disembunyikan tetap sah pada draf yang sudah
 memuat QRIS. Transfer, pembayaran gabungan, data QRIS, pelunasan, dan
 koreksi lama tetap tersedia. Bukti pembayaran eksternal tetap diperiksa

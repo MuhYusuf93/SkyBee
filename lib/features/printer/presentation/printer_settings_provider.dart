@@ -9,7 +9,7 @@ import '../application/store_logo_service.dart';
 /// Route-scoped UI discovery state; SQL, socket and permission work stay service
 /// owned. Its owner can retain a pending Android dialog result behind the PIN gate.
 final class PrinterSettingsProvider extends ChangeNotifier {
-  PrinterSettingsProvider(this.service);
+  PrinterSettingsProvider(this.service, {this.transport = 'bluetooth'});
   final PrinterSettingsService service;
   File? pendingLogo;
   Uint8List? currentLogo;
@@ -41,7 +41,7 @@ final class PrinterSettingsProvider extends ChangeNotifier {
     message = 'm5SettingsSaved';
   });
   bool busy = false, scanning = false, _disposed = false;
-  String transport = 'bluetooth';
+  String transport;
   bool get usb => transport == 'usb';
   String? message;
   bool get permissionDenied => message == 'm5PrinterPermissionDenied';
@@ -161,7 +161,21 @@ final class PrinterSettingsProvider extends ChangeNotifier {
 
   Future<void> load({String? after}) => run(() async {
     saved = await service.profiles(after: after, transport: transport);
-    if (!service.publicAccess) currentLogo = await logos.current();
+    if (service.publicAccess) {
+      if (after == null && saved.isNotEmpty) {
+        try {
+          _showConnection(await service.connection(transport: transport));
+        } on PlatformException {
+          connectionStatus = 'm572PrinterUnknown';
+          connectedDevice = null;
+        } on MissingPluginException {
+          connectionStatus = 'm572PrinterUnknown';
+          connectedDevice = null;
+        }
+      }
+    } else {
+      currentLogo = await logos.current();
+    }
   });
   Future<void> selectTransport(String value) => run(() async {
     if (!['bluetooth', 'usb'].contains(value)) return;

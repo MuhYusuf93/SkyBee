@@ -202,12 +202,13 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                         : (value) => _update(favorites: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm571ReceivablesShortcut')),
+                    title: Text(tr(context, 'm572ModeCreditShortcut')),
+                    subtitle: Text(tr(context, 'm572PrimaryShortcutHelp')),
                     value: _draft.debts,
                     onChanged: _busy ? null : (value) => _update(debts: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm54SaleReturnStock')),
+                    title: Text(tr(context, 'm572ModeReturnsShortcut')),
                     value: _draft.returns,
                     onChanged: _busy
                         ? null

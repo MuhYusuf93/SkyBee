@@ -94,6 +94,21 @@ class _StoreProfileSimulationState extends State<StoreProfileSimulation> {
                 ),
               ),
           ] else if (_section == 1) ...[
+            Wrap(
+              spacing: 8,
+              children: [
+                if (profile.ui.debts) Chip(label: Text(tr(context, 'debts'))),
+                if (profile.ui.returns)
+                  Chip(label: Text(tr(context, 'm54SaleReturnStock'))),
+              ],
+            ),
+            ExpansionTile(
+              title: Text(tr(context, 'm56More')),
+              children: [
+                ListTile(title: Text(tr(context, 'debts'))),
+                ListTile(title: Text(tr(context, 'm54SaleReturnStock'))),
+              ],
+            ),
             for (var i = 0; i < items.length; i++)
               ListTile(
                 title: Text(items[i]),

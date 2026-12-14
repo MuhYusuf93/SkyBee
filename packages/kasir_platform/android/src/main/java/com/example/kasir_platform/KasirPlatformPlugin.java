@@ -25,6 +25,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import io.flutter.plugin.common.PluginRegistry;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
+import io.flutter.plugin.common.EventChannel;
 import java.io.*;
 import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
@@ -42,10 +43,13 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
     PluginRegistry.ActivityResultListener, PluginRegistry.RequestPermissionsResultListener {
     private Context context;
     private MethodChannel channel;
+    private EventChannel printerEvents;
+    private EventChannel.EventSink printerEventSink;
     private ActivityPluginBinding activity;
     private PrinterBluetooth bluetooth;
     private PrinterUsb usb;
     private volatile String activePrinter;
+    private volatile String connectingPrinter;
     private StrongBiometricsBridge biometrics;
     private WifiDirectBridge wifiDirect;
     private final Set<String> protectedScreens = new HashSet<>();
@@ -72,12 +76,19 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         detached = false;
         context = binding.getApplicationContext();
         recoveryShare.prune(context);
-        bluetooth=new PrinterBluetooth(context);
-        usb=new PrinterUsb(context,IO);
+        bluetooth=new PrinterBluetooth(context,this::printerChanged);
+        usb=new PrinterUsb(context,IO,this::printerChanged);
         biometrics=new StrongBiometricsBridge(context);
         wifiDirect = new WifiDirectBridge(context);
         channel = new MethodChannel(binding.getBinaryMessenger(), "kasir_app/platform");
         channel.setMethodCallHandler(this);
+        printerEvents=new EventChannel(binding.getBinaryMessenger(),"kasir_app/printer_status");
+        printerEvents.setStreamHandler(new EventChannel.StreamHandler() {
+            @Override public void onListen(Object arguments, EventChannel.EventSink events) {
+                printerEventSink=events;
+            }
+            @Override public void onCancel(Object arguments) { printerEventSink=null; }
+        });
     }
     @Override public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
         detached = true;
@@ -85,6 +96,8 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         for (String owner : lanOwners) LanHostService.stop(owner);
         lanOwners.clear();
         channel.setMethodCallHandler(null);
+        printerEvents.setStreamHandler(null);
+        printerEventSink=null;
         bluetooth.dispose();picker.detach();reportPicker.dispose();
         usb.dispose();
         biometrics.dispose();
@@ -392,11 +405,11 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                         syncPrivateDirectory(directory);yield true;
                     }
                     case "btPaired" -> bluetooth.paired();
-                    case "btStatus" -> bluetooth.status();
+                    case "btStatus" -> printerStatus(false);
                     case "btCancelDiscovery" -> {bluetooth.finishDiscovery(true,false);yield true;}
                     case "btPair" -> bluetooth.pair(call.argument("device"));
                     case "usbDevices" -> usb.devices();
-                    case "usbStatus" -> usb.status();
+                    case "usbStatus" -> printerStatus(true);
                     case "usbIdentity" -> usb.identity(call.argument("device"));
                     case "usbConnect" -> {connectPrinter(call.argument("device"));yield true;}
                     case "printerConnect" -> {connectPrinter(call.argument("device"));yield true;}
@@ -421,25 +434,54 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                         else if(!"usb".equals(activePrinter)||!Boolean.TRUE.equals(usb.status().get("connected")))throw new IOException("Printer not connected");
                         yield true;
                     }
-                    case "printerDisconnect", "btDisconnect" -> {activePrinter=null;usb.disconnect();bluetooth.disconnect();yield true;}
+                    case "printerDisconnect", "btDisconnect" -> {
+                        activePrinter=null;
+                        try { usb.disconnect();bluetooth.disconnect(); }
+                        finally { printerChanged(); }
+                        yield true;
+                    }
                     default -> null;
                 };
                 if (answer == null && !call.method.equals("tryAcquire")) main.post(result::notImplemented);
                 else main.post(() -> result.success(answer));
             } catch (Exception error) {
+                if (Set.of("printerWrite","btWrite","printerFinish").contains(call.method)) printerChanged();
                 String code = error instanceof IOException && error.getMessage()!=null && error.getMessage().matches("usb_[a-z_]{1,40}") ? error.getMessage() : error instanceof FileNotFoundException ? "key_missing" :
                     error instanceof GeneralSecurityException ? "authentication_failed" : "platform_io_failed";
                 main.post(() -> result.error(code, "Secure operation failed; existing data retained.", null));
             }
         });
     }
+    /** An invalidation event contains neither device identities nor receipts. */
+    private void printerChanged() {
+        main.post(() -> { if (printerEventSink!=null) printerEventSink.success(true); });
+    }
+    private Map<String,Object> printerStatus(boolean useUsb) {
+        String target=connectingPrinter;
+        Map<String,Object> status=useUsb?usb.status():bluetooth.status();
+        if (target!=null && target.startsWith("usb:")==useUsb) {
+            status=new HashMap<>(status);
+            status.put("connectingDevice",target);
+        }
+        return status;
+    }
     private void connectPrinter(String device) throws Exception {
         activePrinter=null;
-        if(device!=null&&device.startsWith("usb:")) {
-            bluetooth.disconnect();usb.connect(device);activePrinter="usb";
-        } else {
-            if(device==null||!device.matches("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}"))throw new IOException("Invalid printer identity");
-            usb.disconnect();bluetooth.connect(device);activePrinter="bluetooth";
+        boolean useUsb=device!=null&&device.startsWith("usb:");
+        if (!useUsb && (device==null||!device.matches("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}"))) {
+            throw new IOException("Invalid printer identity");
+        }
+        connectingPrinter=device;
+        printerChanged();
+        try {
+            if(useUsb) {
+                bluetooth.disconnect();usb.connect(device);activePrinter="usb";
+            } else {
+                usb.disconnect();bluetooth.connect(device);activePrinter="bluetooth";
+            }
+        } finally {
+            connectingPrinter=null;
+            printerChanged();
         }
     }
     private void requestBluetoothPermissions(MethodChannel.Result result){

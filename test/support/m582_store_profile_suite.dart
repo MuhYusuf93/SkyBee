@@ -39,7 +39,7 @@ void m582StoreProfileSuite(
     expect(profiles.map((p) => p.barcode), [false, true, true, true]);
     expect(profiles.map((p) => p.expiry), [false, false, true, true]);
     expect(profiles.map((p) => p.warranty), [false, false, false, true]);
-    expect(profiles.map((p) => p.ui.flags), [3, 7, 63, 63]);
+    expect(profiles.map((p) => p.ui.flags), [1, 1, 57, 63]);
     expect(profiles.map((p) => p.ui.checkoutFlags), [15, 15, 15, 15]);
     expect(profiles.map((p) => p.ui.mandatoryMember), everyElement(isFalse));
     expect(profiles.first.identity, MemberIdentityMode.uniqueName);

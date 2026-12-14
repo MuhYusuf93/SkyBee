@@ -9,6 +9,11 @@ import '../../../core/domain/pricing_mode.dart';
 import '../../inventory/domain/product_attributes.dart';
 export '../../../core/domain/pricing_mode.dart';
 
+typedef CashierFavoriteSelection = ({
+  List<CashierProduct> items,
+  bool hasRankedHistory,
+});
+
 /// Public cashier snapshots intentionally exclude purchase cost/valuation.
 final class CashierProduct {
   CashierProduct(

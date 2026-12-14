@@ -4,7 +4,7 @@ const modeComparison = {
     "title": "Bandingkan mode operasional",
     "policy": "Fitur dan kebijakan",
     "help": "Ubah mode melalui Pengaturan toko → Katalog, Stok & Fitur → Mode operasional. Tinjau dampak sebelum menerapkan. Produk, saldo, dan riwayat transaksi tetap tersimpan.",
-    "pending": "Perbandingan ini memakai perilaku versi saat ini. Perubahan bawaan pintasan Kasbon dan Retur dijadwalkan untuk Paket D.",
+    "shortcuts": "Pilihan ini hanya mengatur pintasan di layar utama Kasir. Daftar Kasbon dan Retur Penjualan selalu ada di Lainnya. Pembayaran Kasbon diatur terpisah.",
     "modes": [
       [
         [
@@ -48,11 +48,11 @@ const modeComparison = {
           "Nonaktif"
         ],
         [
-          "Pintasan Kasbon di Kasir",
-          "Aktif"
+          "Pintasan Kasbon di layar utama Kasir",
+          "Nonaktif"
         ],
         [
-          "Pintasan Retur di Kasir",
+          "Pintasan Retur Penjualan di layar utama Kasir",
           "Nonaktif"
         ],
         [
@@ -102,12 +102,12 @@ const modeComparison = {
           "Nonaktif"
         ],
         [
-          "Pintasan Kasbon di Kasir",
-          "Aktif"
+          "Pintasan Kasbon di layar utama Kasir",
+          "Nonaktif"
         ],
         [
-          "Pintasan Retur di Kasir",
-          "Aktif"
+          "Pintasan Retur Penjualan di layar utama Kasir",
+          "Nonaktif"
         ],
         [
           "Audit kas terperinci",
@@ -156,12 +156,12 @@ const modeComparison = {
           "Aktif"
         ],
         [
-          "Pintasan Kasbon di Kasir",
-          "Aktif"
+          "Pintasan Kasbon di layar utama Kasir",
+          "Nonaktif"
         ],
         [
-          "Pintasan Retur di Kasir",
-          "Aktif"
+          "Pintasan Retur Penjualan di layar utama Kasir",
+          "Nonaktif"
         ],
         [
           "Audit kas terperinci",
@@ -210,11 +210,11 @@ const modeComparison = {
           "Aktif"
         ],
         [
-          "Pintasan Kasbon di Kasir",
+          "Pintasan Kasbon di layar utama Kasir",
           "Aktif"
         ],
         [
-          "Pintasan Retur di Kasir",
+          "Pintasan Retur Penjualan di layar utama Kasir",
           "Aktif"
         ],
         [
@@ -228,7 +228,7 @@ const modeComparison = {
     "title": "Compare operating modes",
     "policy": "Features and policies",
     "help": "Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.",
-    "pending": "This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.",
+    "shortcuts": "These options control shortcuts on the main Cashier screen. The receivables list and Sales Returns are always in More. Credit payments are configured separately.",
     "modes": [
       [
         [
@@ -272,11 +272,11 @@ const modeComparison = {
           "Off"
         ],
         [
-          "Credit shortcut in Checkout",
-          "On"
+          "Receivables shortcut on the main Cashier screen",
+          "Off"
         ],
         [
-          "Returns shortcut in Checkout",
+          "Sales Returns shortcut on the main Cashier screen",
           "Off"
         ],
         [
@@ -326,12 +326,12 @@ const modeComparison = {
           "Off"
         ],
         [
-          "Credit shortcut in Checkout",
-          "On"
+          "Receivables shortcut on the main Cashier screen",
+          "Off"
         ],
         [
-          "Returns shortcut in Checkout",
-          "On"
+          "Sales Returns shortcut on the main Cashier screen",
+          "Off"
         ],
         [
           "Detailed cash audit",
@@ -380,12 +380,12 @@ const modeComparison = {
           "On"
         ],
         [
-          "Credit shortcut in Checkout",
-          "On"
+          "Receivables shortcut on the main Cashier screen",
+          "Off"
         ],
         [
-          "Returns shortcut in Checkout",
-          "On"
+          "Sales Returns shortcut on the main Cashier screen",
+          "Off"
         ],
         [
           "Detailed cash audit",
@@ -434,11 +434,11 @@ const modeComparison = {
           "On"
         ],
         [
-          "Credit shortcut in Checkout",
+          "Receivables shortcut on the main Cashier screen",
           "On"
         ],
         [
-          "Returns shortcut in Checkout",
+          "Sales Returns shortcut on the main Cashier screen",
           "On"
         ],
         [

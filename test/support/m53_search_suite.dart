@@ -303,7 +303,14 @@ void m53SearchSuite(DatabaseFactory factory) {
     'M54 favorites are bounded, sellable and share the rolling cache',
     () async {
       final cart = await CartService(db, store).open();
-      expect(await search.favorites(cart.id), isEmpty);
+      final empty = await search.favoriteSelection(cart.id);
+      expect(empty.items, isEmpty);
+      expect(empty.hasRankedHistory, isFalse);
+      await product(12, 'PUBLIC EXHAUSTED', stock: 0);
+      await fact(12, 12, 999);
+      final excluded = await search.favoriteSelection(cart.id);
+      expect(excluded.items, isEmpty);
+      expect(excluded.hasRankedHistory, isTrue);
       for (var i = 1; i <= 10; i++) {
         await product(i, 'PUBLIC FAVORITE $i', tracked: i != 10);
         await fact(i, i, i);
@@ -314,7 +321,6 @@ void m53SearchSuite(DatabaseFactory factory) {
         expiry: true,
         batchExpiry: '2026-10-27',
       );
-      await product(12, 'PUBLIC EXHAUSTED', stock: 0);
       await product(13, 'PUBLIC ARCHIVE');
       await product(14, 'PUBLIC REVERSED');
       await product(15, 'PUBLIC OUTSIDE WINDOW');
@@ -325,7 +331,7 @@ void m53SearchSuite(DatabaseFactory factory) {
         expiry: true,
         reference: '2026-10-27',
       );
-      for (final i in [11, 12, 13, 14, 16]) {
+      for (final i in [11, 13, 14, 16]) {
         await fact(i, i, 999);
       }
       await fact(15, 15, 999, at: now.subtract(const Duration(days: 31)));

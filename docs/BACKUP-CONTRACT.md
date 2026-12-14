@@ -1,5 +1,15 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-D.2 · Pintasan Kasir
+
+Arsip membawa pilihan pintasan langsung yang tersimpan pada
+`store_feature_policy.store_ui_flags` serta pilihan pembayaran yang
+tersimpan pada `checkout_flags`. Pemulihan mempertahankan keduanya dan
+tidak menerapkan ulang bawaan mode. D.2 menggunakan skema 64 beserta
+format arsip yang sama. Registrasi printer tetap merupakan pengaturan
+perangkat yang dibersihkan oleh pemulihan. Status koneksi hidup tidak
+menjadi isi arsip.
+
 ## M5.7.2-D.1 · Preferensi isi struk
 
 Arsip V64 membawa `store_settings.receipt_content_flags` dan hasil

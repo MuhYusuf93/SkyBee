@@ -50,12 +50,12 @@ List<ProfileToggle> profileControls(StoreProfileValues config) {
       (value) => config.copyWith(ui: config.ui.copyWith(favorites: value)),
     ),
     (
-      'storeProfileDebts',
+      'm572ModeCreditShortcut',
       config.ui.debts,
       (value) => config.copyWith(ui: config.ui.copyWith(debts: value)),
     ),
     (
-      'storeProfileReturns',
+      'm572ModeReturnsShortcut',
       config.ui.returns,
       (value) => config.copyWith(ui: config.ui.copyWith(returns: value)),
     ),
@@ -261,7 +261,10 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       final settings = context.read<AppServices>().settings;
       final defaults = choice == null
           ? null
-          : StoreProfileValues.defaults(choice!);
+          : StoreProfileValues.defaults(
+              choice!,
+              currentUi: baseline!.values.ui,
+            );
       final preview = await settings.previewStoreProfile(
         template: reset ? null : choice,
         reset: reset,
@@ -384,7 +387,10 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                         if (template == null) return;
                         setState(() {
                           choice = template;
-                          draft = StoreProfileValues.defaults(template);
+                          draft = StoreProfileValues.defaults(
+                            template,
+                            currentUi: baseline!.values.ui,
+                          );
                         });
                       },
               ),

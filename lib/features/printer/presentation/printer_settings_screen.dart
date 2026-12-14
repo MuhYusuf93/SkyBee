@@ -16,8 +16,13 @@ import 'receipt_preview.dart';
 /// Form/controller lifetime spans Android permission/pair dialogs, while the
 /// gate removes all protected content immediately until PIN is entered again.
 class PrinterSettingsScreen extends StatefulWidget {
-  const PrinterSettingsScreen({super.key, this.publicAccess = false});
+  const PrinterSettingsScreen({
+    super.key,
+    this.publicAccess = false,
+    this.initialTransport = 'bluetooth',
+  });
   final bool publicAccess;
+  final String initialTransport;
   @override
   State<PrinterSettingsScreen> createState() => _PrinterSettingsScreenState();
 }
@@ -129,6 +134,7 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
       widget.publicAccess
           ? context.read<AppServices>().cashierPrinters
           : context.read<AppServices>().printers,
+      transport: widget.initialTransport,
     )..load();
     baseline ??= snapshot();
   }

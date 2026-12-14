@@ -180,17 +180,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.';
 
   @override
-  String get m572ModePendingD =>
-      'This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.';
+  String get m572PrimaryShortcutHelp =>
+      'These options control shortcuts on the main Cashier screen. The receivables list and Sales Returns are always in More. Credit payments are configured separately.';
+
+  @override
+  String get m572PrinterUnregistered => 'No printer registered';
+
+  @override
+  String get m572PrinterUnselected => 'Printer registered, none selected';
+
+  @override
+  String get m572PrinterUnknown =>
+      'Printer connection status could not be confirmed';
+
+  @override
+  String get m572FavoritesEmpty => 'No favorite products yet';
+
+  @override
+  String get m572FavoritesEmptyHelp =>
+      'Start making sales. Frequently sold products will appear here automatically.';
+
+  @override
+  String get m572FavoritesUnavailable =>
+      'Favorite products are currently unavailable for sale';
+
+  @override
+  String get m572FavoritesFailed => 'Could not load favorite products';
 
   @override
   String get m572ModePolicies => 'Features and policies';
 
   @override
-  String get m572ModeCreditShortcut => 'Credit shortcut in Checkout';
+  String get m572ModeCreditShortcut =>
+      'Receivables shortcut on the main Cashier screen';
 
   @override
-  String get m572ModeReturnsShortcut => 'Returns shortcut in Checkout';
+  String get m572ModeReturnsShortcut =>
+      'Sales Returns shortcut on the main Cashier screen';
 
   @override
   String get m572OwnerRecoveryTitle => 'PIN Recovery Code';

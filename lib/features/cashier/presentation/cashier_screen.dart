@@ -9,7 +9,7 @@ import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../../cash_drawer/presentation/cash_drawer_screen.dart';
-import '../../printer/presentation/printer_settings_screen.dart';
+import '../../printer/presentation/cashier_printer_button.dart';
 import '../../management/presentation/managed_text_field.dart';
 import 'package:flutter/material.dart';
 import '../../inventory/presentation/product_attributes_view.dart';
@@ -82,9 +82,7 @@ class _CashierBody extends StatefulWidget {
 class _CashierBodyState extends State<_CashierBody>
     with WidgetsBindingObserver {
   String? name;
-  bool _printerConnected = false;
   bool _firstProduct = false;
-  int _printerRequest = 0;
   StoreUiPreferences _ui = const StoreUiPreferences();
 
   String zone = 'Asia/Jakarta';
@@ -126,14 +124,12 @@ class _CashierBodyState extends State<_CashierBody>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_preferences());
-    unawaited(_refreshPrinter());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<ProductSearchProvider>().refresh();
-      unawaited(_refreshPrinter());
     }
   }
 
@@ -234,31 +230,6 @@ class _CashierBodyState extends State<_CashierBody>
     }
   }
 
-  Future<void> _refreshPrinter() async {
-    if (kIsWeb) return;
-    final app = context.read<AppServices>();
-    if (app.database.schemaVersion < 5) return;
-    final request = ++_printerRequest;
-    Future<bool> connected(String transport) async {
-      try {
-        return (await app.cashierPrinters.connection(
-              transport: transport,
-            ))['connected'] ==
-            true;
-      } on Object {
-        return false;
-      }
-    }
-
-    final connections = await Future.wait([
-      connected('bluetooth'),
-      if (app.database.schemaVersion >= 11) connected('usb'),
-    ]);
-    if (mounted && request == _printerRequest) {
-      setState(() => _printerConnected = connections.contains(true));
-    }
-  }
-
   Future<void> _open(Widget screen) async {
     await Navigator.push<void>(
       context,
@@ -294,7 +265,9 @@ class _CashierBodyState extends State<_CashierBody>
                   icon: const Icon(Icons.close),
                 ),
               ),
+              // These entries stay available with any primary shortcut choice.
               ListTile(
+                key: const ValueKey('cashier-menu-receivables'),
                 leading: const Icon(Icons.account_balance_wallet_outlined),
                 title: Text(tr(sheet, 'debts')),
                 onTap: () => Navigator.pop(sheet, 'debts'),
@@ -383,24 +356,9 @@ class _CashierBodyState extends State<_CashierBody>
     toolbarHeight: MediaQuery.textScalerOf(context).scale(34) + 32,
     actionsPadding: const EdgeInsetsDirectional.only(end: 12),
     actions: [
-      IconButton.outlined(
+      CashierPrinterButton(
+        key: const ValueKey('cashier-printer'),
         style: _cashierControl(context),
-        tooltip:
-            '${tr(context, 'm51PrinterTitle')} · ${tr(context, kIsWeb
-                ? 'm56WebNativeOnly'
-                : _printerConnected
-                ? 'm5Connected'
-                : 'm56PrinterDisconnected')}',
-        onPressed: () async {
-          await _open(const PrinterSettingsScreen(publicAccess: true));
-          if (mounted) await _refreshPrinter();
-        },
-        icon: Badge(
-          backgroundColor: _printerConnected
-              ? const Color(0xff36ad68)
-              : Theme.of(context).colorScheme.error,
-          child: const Icon(Icons.print_outlined),
-        ),
       ),
       const SizedBox(width: 4),
       IconButton.outlined(
@@ -431,6 +389,7 @@ class _CashierBodyState extends State<_CashierBody>
     children: [
       if (_ui.debts)
         TextButton(
+          key: const ValueKey('cashier-receivables'),
           onPressed: () => _open(const ReceivablesScreen()),
           child: Text(tr(context, 'debts')),
         ),
@@ -1249,7 +1208,8 @@ class _SearchPaneState extends State<_SearchPane> {
             draft: draft,
             expanded: widget.favoritesExpanded,
             onToggle: widget.toggleFavorites,
-            load: context.read<AppServices>().search.favorites,
+            load: context.read<AppServices>().search.favoriteSelection,
+            changes: context.read<AppServices>().search.invalidations,
             onAdd: cart.busy
                 ? null
                 : (product) {

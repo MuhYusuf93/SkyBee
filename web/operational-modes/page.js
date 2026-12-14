@@ -1,11 +1,11 @@
 'use strict';
 
 const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'id';
-const {title, policy, help, pending, modes} = modeComparison[language];
+const {title, policy, help, shortcuts, modes} = modeComparison[language];
 document.documentElement.lang = language;
 document.querySelector('nav').setAttribute('aria-label', language === 'id' ? 'Bahasa' : 'Language');
 document.title = `${title} · SkyBee Kasir`;
-for (const [id, value] of Object.entries({title, help, pending})) {
+for (const [id, value] of Object.entries({title, help, shortcuts})) {
   document.getElementById(id).textContent = value;
 }
 

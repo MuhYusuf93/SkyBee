@@ -2,6 +2,7 @@ package com.example.kasir_platform;
 
 import android.bluetooth.*;
 import android.content.*;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import java.io.*;
@@ -15,6 +16,7 @@ import java.util.concurrent.*;
 final class PrinterBluetooth {
     private final Context context;
     private final BluetoothAdapter adapter;
+    private final Runnable statusChanged;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newCachedThreadPool();
     private BluetoothSocket socket;
@@ -22,8 +24,41 @@ final class PrinterBluetooth {
     private CompletableFuture<Map<String,Object>> discovery;
     private final Map<String,Map<String,Object>> found=new LinkedHashMap<>();
     private boolean registered;
+    private boolean observingLink;
+    private volatile boolean linkLost;
     private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-    PrinterBluetooth(Context context){this.context=context;BluetoothManager manager=(BluetoothManager)context.getSystemService(Context.BLUETOOTH_SERVICE);adapter=manager==null?null:manager.getAdapter();}
+    PrinterBluetooth(Context context, Runnable statusChanged) {
+        this.context=context;
+        this.statusChanged=statusChanged;
+        BluetoothManager manager=(BluetoothManager)context.getSystemService(Context.BLUETOOTH_SERVICE);
+        adapter=manager==null?null:manager.getAdapter();
+        if (adapter!=null) {
+            IntentFilter filter=new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+            filter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+            // These protected broadcasts originate from Android's Bluetooth
+            // process. An event can invalidate our own link, never verify one.
+            if (Build.VERSION.SDK_INT>=33) context.registerReceiver(linkReceiver,filter,Context.RECEIVER_EXPORTED);
+            else context.registerReceiver(linkReceiver,filter);
+            observingLink=true;
+        }
+    }
+    private final BroadcastReceiver linkReceiver=new BroadcastReceiver() {
+        @Override public void onReceive(Context receiverContext, Intent intent) {
+            boolean adapterEvent=BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction());
+            BluetoothDevice device=adapterEvent?null:intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+            synchronized (PrinterBluetooth.this) {
+                if (adapterEvent) {
+                    int state=intent.getIntExtra(BluetoothAdapter.EXTRA_STATE,BluetoothAdapter.ERROR);
+                    if (state!=BluetoothAdapter.STATE_ON) linkLost=true;
+                } else if (device!=null && socket!=null && device.equals(socket.getRemoteDevice())) {
+                    linkLost=true;
+                } else {
+                    return;
+                }
+            }
+            statusChanged.run();
+        }
+    };
     private void ready() throws IOException {if(adapter==null)throw new IOException("Bluetooth unavailable");if(!adapter.isEnabled())throw new IOException("Bluetooth is disabled");}
     private Map<String,Object> describe(BluetoothDevice device){
         Map<String,Object> row=new HashMap<>();row.put("id",device.getAddress());
@@ -58,8 +93,13 @@ final class PrinterBluetooth {
         result.complete(Map.of("devices",new ArrayList<>(found.values()),"cancelled",cancelled,"timedOut",timeout));
     }
     synchronized Map<String,Object> status(){
+        if (adapter!=null && Build.VERSION.SDK_INT>=31 &&
+                context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+                    !=android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            throw new SecurityException("Bluetooth connection status unavailable");
+        }
         boolean enabled=adapter!=null&&adapter.isEnabled();
-        boolean connected=enabled&&socket!=null&&socket.isConnected();
+        boolean connected=enabled&&writer!=null&&writer.connected();
         return Map.of("available",adapter!=null,"enabled",enabled,"connected",connected,
             "device",connected?socket.getRemoteDevice().getAddress():"");
     }
@@ -69,8 +109,8 @@ final class PrinterBluetooth {
         BluetoothDevice device=adapter.getRemoteDevice(address);
         if(device.getType()==BluetoothDevice.DEVICE_TYPE_LE)throw new IOException("BLE-only printer unsupported");
         BluetoothSocket candidate=device.createRfcommSocketToServiceRecord(SPP);
-        synchronized(this){socket=candidate;writer=new BluetoothPrinterIo(new BluetoothPrinterIo.Link(){
-            public boolean connected(){return candidate.isConnected();}
+        synchronized(this){socket=candidate;linkLost=false;writer=new BluetoothPrinterIo(new BluetoothPrinterIo.Link(){
+            public boolean connected(){return !linkLost&&candidate.isConnected();}
             public OutputStream output() throws IOException{return candidate.getOutputStream();}
             public void close() throws IOException{candidate.close();}
         });}
@@ -91,5 +131,8 @@ final class PrinterBluetooth {
         try{request.get(10,TimeUnit.SECONDS);}catch(Exception error){target.close();request.cancel(true);throw error;}
     }
     synchronized void disconnect() throws IOException {if(socket!=null){BluetoothSocket previous=socket;BluetoothPrinterIo old=writer;socket=null;writer=null;if(old!=null)old.close();else previous.close();}}
-    void dispose(){finishDiscovery(true,false);try{disconnect();}catch(IOException ignored){}io.shutdownNow();}
+    void dispose(){
+        if (observingLink) { context.unregisterReceiver(linkReceiver); observingLink=false; }
+        finishDiscovery(true,false);try{disconnect();}catch(IOException ignored){}io.shutdownNow();
+    }
 }

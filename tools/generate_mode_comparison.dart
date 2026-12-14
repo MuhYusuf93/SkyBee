@@ -17,7 +17,7 @@ void main(List<String> args) {
       'title': text('m572ModeCompare'),
       'policy': text('m572ModePolicies'),
       'help': text('m572ModeChanging'),
-      'pending': text('m572ModePendingD'),
+      'shortcuts': text('m572PrimaryShortcutHelp'),
       'modes': [
         for (final mode in modes)
           [

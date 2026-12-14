@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.7.2-D.2 · 14 Desember 2026
+
+Versi 0.5.8+36 memakai skema 64. D-01 menerapkan bawaan pintasan
+Kasbon/Retur di layar utama menurut mode. Kedua daftar selalu tersedia
+di Lainnya. D-02 menambah indikator printer berdasarkan perangkat
+terpilih, status tautan dan lifecycle. D-03 menyelaraskan kartu Barang
+Favorit dan menambah pesan untuk riwayat kosong. Bukti Windows,
+Chromium, SQLCipher Android, dan pemasangan in-place di Poco F6 tercatat pada
+[checkpoint D.2](M572.md#checkpoint-d2--pintasan-kasir-printer-dan-barang-favorit).
+Paket D dan M5.7.2 tetap terbuka. D.3 menunggu tinjauan D.2.
+
 ## M5.7.2-D.1 · 14 Desember 2026
 
 D-07 mereproduksi assertion ekspansi dan mengonfirmasi benturan
