@@ -1,4 +1,5 @@
 import 'pin_boxes.dart';
+import 'owner_pin_recovery.dart';
 import 'package:kasir_app/features/settings/presentation/language_button.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'managed_text_field.dart';
@@ -161,6 +162,10 @@ class _PinScreenState extends State<PinScreen> {
     final services = context.read<AppServices>();
     try {
       if (widget.configure || widget.rotate) {
+        final store = widget.configure
+            ? _name.text.trim()
+            : await services.settings.storeName();
+        if (!mounted) return;
         final code = widget.configure
             ? await services.management.configure(
                 _name.text,
@@ -174,35 +179,42 @@ class _PinScreenState extends State<PinScreen> {
                 useRecovery: _recovery,
               );
         if (!mounted) return;
+        _pin.clear();
+        _confirm.clear();
+        _old.clear();
+        final created = DateTime.now();
+        final databaseGeneration = services.database.generation;
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (context) => PinKeyIsolation(
-            child: AlertDialog(
-              title: Text(tr(context, 'saveRecoveryCode')),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(tr(context, 'writeThisCodeDownAndStoreIt')),
-                    const SizedBox(height: 16),
-                    SelectableText(code),
-                  ],
+            child: PopScope(
+              canPop: false,
+              child: AlertDialog(
+                content: SizedBox(
+                  width: 410,
+                  child: SingleChildScrollView(
+                    child: OwnerPinRecovery(
+                      code: code,
+                      store: store ?? tr(context, 'storeName'),
+                      created: created,
+                      platform: services.backupPlatform,
+                      authorized: () =>
+                          databaseGeneration == services.database.generation,
+                      acknowledgment: (revealed) => FilledButton(
+                        onPressed: revealed
+                            ? () => Navigator.pop(context)
+                            : null,
+                        child: Text(tr(context, 'iHaveSavedIt')),
+                      ),
+                    ),
+                  ),
                 ),
+                actions: const [LanguageButton()],
               ),
-              actions: [
-                const LanguageButton(),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(tr(context, 'iHaveSavedIt')),
-                ),
-              ],
             ),
           ),
         );
-        _pin.clear();
-        _confirm.clear();
-        _old.clear();
         if (mounted) Navigator.pop(context, false);
       } else {
         final state = context.read<ManagementSessionProvider>();

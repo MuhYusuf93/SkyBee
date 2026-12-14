@@ -103,6 +103,181 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m572PreviewRestore => 'Preview restore';
 
   @override
+  String get m572SetupNew => 'Create a New Store';
+
+  @override
+  String get m572SetupNewHelp => 'Start bookkeeping and checkout from scratch.';
+
+  @override
+  String get m572SetupExisting => 'Continue an Existing Store';
+
+  @override
+  String get m572SetupExistingHelp => 'Restore data from a previous backup.';
+
+  @override
+  String get m572SetupRestoreSource => 'Choose a backup source';
+
+  @override
+  String get m572SetupRestoreUnavailable =>
+      'Restore during setup is available on Android and Web.';
+
+  @override
+  String get m572SetupChooseMode => 'Choose an operating mode';
+
+  @override
+  String get m572SetupSaved => 'Progress saved';
+
+  @override
+  String get m572SetupUnset => 'Not set';
+
+  @override
+  String get m572SetupOn => 'On';
+
+  @override
+  String get m572SetupOff => 'Off';
+
+  @override
+  String get m572SetupPinReady => 'Owner PIN is set up.';
+
+  @override
+  String get m572SetupBothPinsReady => 'Owner and Warehouse PINs are set up.';
+
+  @override
+  String get m572SetupPinDeferred =>
+      'No Owner PIN. You can set one up later in Management.';
+
+  @override
+  String get m572SetupPrinterOpened => 'Printer settings opened.';
+
+  @override
+  String get m572ModeCompare => 'Compare operating modes';
+
+  @override
+  String get m572ModeWebsite => 'Learn more on the SkyBee website';
+
+  @override
+  String get m572ModeWebsitePending =>
+      'The website link is unavailable in this version.';
+
+  @override
+  String get m572ModeSimpleExample =>
+      'For stores getting started with checkout and basic bookkeeping.';
+
+  @override
+  String get m572ModeGrowingExample =>
+      'For stores with a broader catalog that track selected stock.';
+
+  @override
+  String get m572ModeAdvancedExample =>
+      'For stores that track all stock and separate warehouse duties.';
+
+  @override
+  String get m572ModeCustomExample =>
+      'For stores that want to choose which features to use.';
+
+  @override
+  String get m572ModeChanging =>
+      'Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.';
+
+  @override
+  String get m572ModePendingD =>
+      'This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.';
+
+  @override
+  String get m572ModePolicies => 'Features and policies';
+
+  @override
+  String get m572ModeCreditShortcut => 'Credit shortcut in Checkout';
+
+  @override
+  String get m572ModeReturnsShortcut => 'Returns shortcut in Checkout';
+
+  @override
+  String get m572OwnerRecoveryTitle => 'PIN Recovery Code';
+
+  @override
+  String get m572OwnerRecoveryDocument =>
+      'SkyBee POS — Access Recovery Information';
+
+  @override
+  String get m572OwnerRecoveryDate => 'Created';
+
+  @override
+  String get m572OwnerRecoveryInstructions => 'Recovery instructions';
+
+  @override
+  String get m572OwnerRecoveryImportant => 'Important';
+
+  @override
+  String get m572OwnerRecoveryPurpose =>
+      'Use this recovery code to regain Owner access if you forget your SkyBee POS security PIN.';
+
+  @override
+  String get m572OwnerRecoverySteps =>
+      '1. Open SkyBee POS.\n2. On the PIN authentication screen, select Forgot PIN.\n3. Enter the saved recovery code.\n4. Create a new PIN.';
+
+  @override
+  String get m572OwnerRecoverySafety =>
+      'Keep the recovery sheet somewhere safe.\nDo not forward this email to anyone.\nThe PIN recovery code differs from the Secure Backup recovery code.\nSkyBee developers will never ask for your recovery code.';
+
+  @override
+  String get m572OwnerRecoveryWarning =>
+      'Anyone with this code can recover Owner access. Continue only to a location or recipient you trust.';
+
+  @override
+  String get m572OwnerRecoveryPrivate =>
+      'Confidential · keep this sheet somewhere safe.';
+
+  @override
+  String get m572OwnerRecoveryCopy => 'Copy';
+
+  @override
+  String get m572OwnerRecoveryShare => 'Share';
+
+  @override
+  String get m572OwnerRecoveryPrint => 'Print';
+
+  @override
+  String get m572OwnerRecoveryEmail => 'Email';
+
+  @override
+  String get m572OwnerRecoveryDownload => 'Download PDF';
+
+  @override
+  String get m572OwnerRecoverySavePdf => 'Save PDF to the selected location';
+
+  @override
+  String get m572OwnerRecoveryWebShare =>
+      'When sharing is unavailable in this browser, download the PDF and share it yourself.';
+
+  @override
+  String get m572OwnerRecoveryCopied => 'Code copied to the clipboard.';
+
+  @override
+  String get m572OwnerRecoveryClipboardNotice =>
+      'Clear the clipboard copy and its history after use.';
+
+  @override
+  String get m572OwnerRecoveryEmailNotice =>
+      'SkyBee opens an email draft. Download the PDF and select the file to attach. Check the recipient before sending.';
+
+  @override
+  String get m572OwnerRecoveryEmailAttachment =>
+      'The recovery code is in the recovery sheet you choose to attach.';
+
+  @override
+  String get m572OwnerRecoveryEmailClose =>
+      'This email was prepared at the user\'s request through SkyBee POS.';
+
+  @override
+  String get m572OwnerRecoveryUnavailable =>
+      'This device or browser could not open that action. Use Download PDF if available.';
+
+  @override
+  String get m572OwnerRecoveryFileWarning =>
+      'The PDF and system preview contain the code. Control access and delete copies when you no longer need them.';
+
+  @override
   String get m572DeferPinHelp =>
       'You can set up your PIN now or later in Management Security.';
 
@@ -7145,25 +7320,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'The products can still be sold. Archiving keeps SKU links and history.';
 
   @override
-  String get storeProfileTitle => 'Store needs profile';
+  String get storeProfileTitle => 'Operating modes';
 
   @override
-  String get storeProfileSimple => 'Simple Store';
+  String get storeProfileSimple => 'Simple Operations';
 
   @override
-  String get storeProfileGrowing => 'Growing Store';
+  String get storeProfileGrowing => 'Growing Operations';
 
   @override
   String get storeProfileAdvanced => 'Advanced Operations';
 
   @override
-  String get storeProfileCustom => 'Customize';
+  String get storeProfileCustom => 'Custom';
 
   @override
-  String get storeProfileTemplate => 'Choose a preset';
+  String get storeProfileTemplate => 'Choose an operating mode';
 
   @override
-  String get storeProfileReset => 'Reset to preset defaults';
+  String get storeProfileReset => 'Restore mode defaults';
 
   @override
   String get storeProfileMigrated => 'Existing store configuration';
@@ -7188,7 +7363,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show a field before you require it.';
 
   @override
-  String get storeProfileChooseTemplate => 'Choose a preset first.';
+  String get storeProfileChooseTemplate => 'Choose an operating mode first.';
 
   @override
   String get storeProfileKeepRecords =>
@@ -7240,7 +7415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeProfileOnboardingHelp =>
-      'Choose how the store will start. You can change its profile later.';
+      'The operating mode shapes how the app works for your store. You can change it after setup.';
 
   @override
   String get storeProfileLocalOwnerHelp =>
@@ -7325,7 +7500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeProfileFeatureDisabled =>
-      'Enable this feature in Store profile.';
+      'You can enable this feature under Operating modes.';
 
   @override
   String get deepGroupAliases => 'Group aliases, one per line';

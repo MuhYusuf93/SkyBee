@@ -1,5 +1,17 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-C · Pemulihan toko dan lembar akses Pemilik
+
+Pada penyiapan, **Lanjutkan Toko Lama** membuka sumber pemulihan yang
+didukung platform. Kontrak identifikasi arsip, validasi, konfirmasi, dan
+penggantian workspace kosong tetap mengikuti Paket A. Setelah aktivasi,
+aplikasi membuka Kasir dan mengikuti konfigurasi keamanan hasil pemulihan.
+
+Lembar **Kode Pemulihan PIN** berisi kode akses Pemilik, terpisah dari
+Backup Aman dan tanpa QR backup. Lembar ini dibuat untuk ekspor sadar,
+tanpa memasukkannya ke arsip toko, log, atau draf penyiapan. Email membuka
+draf berisi metadata dan petunjuk. Pengguna memilih lampiran sendiri.
+
 ## M5.7.2-B · Alamat toko
 
 Snapshot V63 mempertahankan alamat siap tampil serta metadata alamat

@@ -2,14 +2,13 @@
 
 ## M5.7.2 · Penyempurnaan penerimaan
 
-Paket A telah mencapai checkpoint. Sesi ini mengerjakan B setelah dataset,
-lisensi, perlakuan pembaruan dan provenance dinilai. Selesaikan B dengan
-uji migrasi alamat, lookup offline, aplikasi Web dan rollout APK mandiri.
-Sesi berikutnya memakai hasil A dan B pada penyiapan paket C.
-D memakai kontrak mode serta mekanisme pencarian
-yang ada. E menyatukan regresi lintas varian, kebijakan tangkapan layar, dan
-kandidat eksternal. M5.8 tetap ditutup. Simpan status per ID dan hasil aktual
-di [spesifikasi M5.7.2](M572.md).
+Paket A dan Paket B telah mencapai checkpoint. Paket C memakai pemulihan dan
+PIN dari A serta kartu alamat dari B. Paket D menuntaskan pintasan, printer,
+pencarian dan pengaturan pembayaran. Selesaikan D-07 sebelum D-08 dan
+rekonsiliasi matriks mode setelah D-01. Paket E menyatukan regresi lintas
+varian, kebijakan tangkapan layar dan kandidat eksternal. M5.7.2 tetap
+terbuka. M5.8 dan M5.7.1 tetap ditutup. Simpan bukti aktual per ID di
+[spesifikasi M5.7.2](M572.md).
 
 ## M5.7.1 · Penyempurnaan berdasarkan uji toko
 

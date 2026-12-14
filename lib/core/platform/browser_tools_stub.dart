@@ -6,6 +6,14 @@ Future<void> playBrowserOperationalFeedback({
 }) async {}
 
 void reloadBrowserWorkspace() => throw UnsupportedError('Browser');
+void openBrowserPage(String path) => throw UnsupportedError('Browser');
+void composeBrowserEmail(String subject, String body) =>
+    throw UnsupportedError('Browser');
+bool get browserCanShareRecoveryFile => false;
+Future<void> shareBrowserRecoveryFile(String name, Uint8List bytes) =>
+    throw UnsupportedError('Browser');
+void printBrowserRecovery(String title, List<String> lines) =>
+    throw UnsupportedError('Browser');
 
 String? readBrowserPreference(String key) => throw UnsupportedError('Browser');
 void writeBrowserPreference(String key, String value) =>

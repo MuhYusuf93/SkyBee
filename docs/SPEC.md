@@ -25,6 +25,20 @@ Pilihan wilayah berjenjang, detail teks, serta pengisian manual tetap tersedia.
 Simpan alamat siap tampil dan metadata pilihan aktual pada skema 63.
 Pertahankan alamat bebas lama dan keluarkan dataset referensi dari arsip toko.
 
+Paket C memisahkan penyiapan toko baru dan pemulihan toko lama. Penyiapan baru
+memakai nama mode operasional, perbandingan offline dan Simulasi M5.8, lalu
+tinjauan pilihan nonrahasia yang dapat diedit. Langkah mengikuti pilihan
+PIN dan pola kerja. Pemilik tunggal boleh menunda PIN sampai nanti dan
+tetap meninjau sebelum komit. Sumber pemulihan memilih format arsip dahulu
+dan melewati penyiapan toko baru setelah aktivasi. Aksi LAN tetap tersedia
+dalam operasi, terpisah dari header penyiapan.
+
+Lembar pemulihan akses Pemilik menyediakan Salin, Bagikan, Cetak, Email
+dan Unduh PDF sesuai dukungan perangkat. Ekspor perlu persetujuan sadar
+dan berhenti ketika rute atau otorisasi tidak berlaku. Isi draf email hanya
+memuat metadata dan petunjuk, dengan lampiran dipilih pengguna. Kode dan
+lembar ini terpisah dari format pemulihan Backup Aman.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan

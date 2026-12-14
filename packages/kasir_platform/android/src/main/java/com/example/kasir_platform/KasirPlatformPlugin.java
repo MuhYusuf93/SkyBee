@@ -53,6 +53,9 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
     private final DocumentPicker picker=new DocumentPicker(IO);
     private final ReportDocumentExport reportPicker=new ReportDocumentExport(IO);
     private final RecoverySheetShare recoveryShare=new RecoverySheetShare(IO);
+    private final OwnerPinRecoveryOutput ownerPinOutput=new OwnerPinRecoveryOutput(IO);
+    private final android.view.ViewTreeObserver.OnWindowFocusChangeListener recoveryClipboardFocus =
+            focused -> { if (focused) ownerPinOutput.windowFocused(context); };
     private MethodChannel.Result permissionResult;
     private static final ExecutorService IO = Executors.newCachedThreadPool();
     private static final Map<String,Semaphore> GATES = new ConcurrentHashMap<>();
@@ -273,6 +276,7 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             applyScreenPrivacy();result.success(null);return;
         }
         if(biometrics.handle(call,result))return;
+        if(ownerPinOutput.handle(context,activity==null?null:activity.getActivity(),call,result))return;
         if(call.method.equals("copyRecoveryCode")){
             try {
                 // A foreground user action only; no worker can copy a secret.
@@ -326,6 +330,11 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         if(call.method.equals("shareRecoverySheet")){
             recoveryShare.share(activity==null?null:activity.getActivity(),
                     call.argument("bytes"),result);
+            return;
+        }
+        if(call.method.equals("shareOwnerPinRecovery")){
+            recoveryShare.share(activity==null?null:activity.getActivity(),
+                    call.argument("bytes"),result,"SkyBee-PIN-Recovery.pdf");
             return;
         }
         if(call.method.equals("btDiscover")){
@@ -490,11 +499,17 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         if(secure)activity.getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         else activity.getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
     }}
-    @Override public void onAttachedToActivity(ActivityPluginBinding binding){activity=binding;picker.attach(binding.getActivity());reportPicker.attach(binding.getActivity());biometrics.attach(binding.getActivity());usb.attach(binding.getActivity());applyScreenPrivacy();binding.addActivityResultListener(this);binding.addRequestPermissionsResultListener(this);}
+    @Override public void onAttachedToActivity(ActivityPluginBinding binding){activity=binding;picker.attach(binding.getActivity());reportPicker.attach(binding.getActivity());biometrics.attach(binding.getActivity());usb.attach(binding.getActivity());applyScreenPrivacy();binding.addActivityResultListener(this);binding.addRequestPermissionsResultListener(this);
+        binding.getActivity().getWindow().getDecorView().getViewTreeObserver()
+                .addOnWindowFocusChangeListener(recoveryClipboardFocus);
+    }
     @Override public void onDetachedFromActivityForConfigChanges(){detachActivity();}
     @Override public void onReattachedToActivityForConfigChanges(ActivityPluginBinding binding){onAttachedToActivity(binding);}
     @Override public void onDetachedFromActivity(){detachActivity();}
-    private void detachActivity(){wifiDirect.detachActivity();biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);}activity=null;picker.detach();reportPicker.detach();if(permissionResult!=null){permissionResult.error("permission_interrupted","Permission request interrupted.",null);permissionResult=null;}}
+    private void detachActivity(){wifiDirect.detachActivity();biometrics.detach();usb.detach();if(activity!=null){activity.removeActivityResultListener(this);activity.removeRequestPermissionsResultListener(this);
+        activity.getActivity().getWindow().getDecorView().getViewTreeObserver()
+                .removeOnWindowFocusChangeListener(recoveryClipboardFocus);
+    }activity=null;picker.detach();reportPicker.detach();if(permissionResult!=null){permissionResult.error("permission_interrupted","Permission request interrupted.",null);permissionResult=null;}}
     private File privateFile(String path) throws IOException {
         File file = new File(path).getCanonicalFile();
         String root = context.getDataDir().getCanonicalPath() + File.separator;

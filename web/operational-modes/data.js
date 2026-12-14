@@ -1,0 +1,451 @@
+// Dihasilkan oleh tools/generate_mode_comparison.dart.
+const modeComparison = {
+  "id": {
+    "title": "Bandingkan mode operasional",
+    "policy": "Fitur dan kebijakan",
+    "help": "Ubah mode melalui Pengaturan toko → Katalog, Stok & Fitur → Mode operasional. Tinjau dampak sebelum menerapkan. Produk, saldo, dan riwayat transaksi tetap tersimpan.",
+    "pending": "Perbandingan ini memakai perilaku versi saat ini. Perubahan bawaan pintasan Kasbon dan Retur dijadwalkan untuk Paket D.",
+    "modes": [
+      [
+        [
+          "Operasional Sederhana",
+          "Untuk toko yang ingin mulai dengan kasir dan pembukuan dasar."
+        ],
+        [
+          "Bagaimana toko Anda dikelola?",
+          "1 — Pemilik menjalankan kasir dan pengelolaan"
+        ],
+        [
+          "Pelacakan stok toko",
+          "Tidak melacak stok"
+        ],
+        [
+          "Identitas pelanggan Kasbon",
+          "Nama unik, telepon opsional"
+        ],
+        [
+          "Harga grosir",
+          "Nonaktif"
+        ],
+        [
+          "Barcode (opsional)",
+          "Nonaktif"
+        ],
+        [
+          "Peringatan stok & kedaluwarsa",
+          "Nonaktif"
+        ],
+        [
+          "Garansi",
+          "Nonaktif"
+        ],
+        [
+          "Wajibkan harga beli",
+          "Nonaktif"
+        ],
+        [
+          "Wajibkan jumlah awal",
+          "Nonaktif"
+        ],
+        [
+          "Pintasan Kasbon di Kasir",
+          "Aktif"
+        ],
+        [
+          "Pintasan Retur di Kasir",
+          "Nonaktif"
+        ],
+        [
+          "Audit kas terperinci",
+          "Nonaktif"
+        ]
+      ],
+      [
+        [
+          "Operasional Berkembang",
+          "Untuk toko dengan katalog lebih beragam dan sebagian stok perlu dilacak."
+        ],
+        [
+          "Bagaimana toko Anda dikelola?",
+          "1 — Pemilik menjalankan kasir dan pengelolaan"
+        ],
+        [
+          "Pelacakan stok toko",
+          "Melacak sebagian barang"
+        ],
+        [
+          "Identitas pelanggan Kasbon",
+          "Telepon unik wajib"
+        ],
+        [
+          "Harga grosir",
+          "Aktif"
+        ],
+        [
+          "Barcode (opsional)",
+          "Aktif"
+        ],
+        [
+          "Peringatan stok & kedaluwarsa",
+          "Nonaktif"
+        ],
+        [
+          "Garansi",
+          "Nonaktif"
+        ],
+        [
+          "Wajibkan harga beli",
+          "Nonaktif"
+        ],
+        [
+          "Wajibkan jumlah awal",
+          "Nonaktif"
+        ],
+        [
+          "Pintasan Kasbon di Kasir",
+          "Aktif"
+        ],
+        [
+          "Pintasan Retur di Kasir",
+          "Aktif"
+        ],
+        [
+          "Audit kas terperinci",
+          "Nonaktif"
+        ]
+      ],
+      [
+        [
+          "Operasional Lanjutan",
+          "Untuk toko yang melacak seluruh stok dan memisahkan tugas Gudang."
+        ],
+        [
+          "Bagaimana toko Anda dikelola?",
+          "3 atau lebih — Tugas dipisahkan"
+        ],
+        [
+          "Pelacakan stok toko",
+          "Melacak semua barang"
+        ],
+        [
+          "Identitas pelanggan Kasbon",
+          "Telepon unik wajib"
+        ],
+        [
+          "Harga grosir",
+          "Aktif"
+        ],
+        [
+          "Barcode (opsional)",
+          "Aktif"
+        ],
+        [
+          "Peringatan stok & kedaluwarsa",
+          "Aktif"
+        ],
+        [
+          "Garansi",
+          "Nonaktif"
+        ],
+        [
+          "Wajibkan harga beli",
+          "Aktif"
+        ],
+        [
+          "Wajibkan jumlah awal",
+          "Aktif"
+        ],
+        [
+          "Pintasan Kasbon di Kasir",
+          "Aktif"
+        ],
+        [
+          "Pintasan Retur di Kasir",
+          "Aktif"
+        ],
+        [
+          "Audit kas terperinci",
+          "Nonaktif"
+        ]
+      ],
+      [
+        [
+          "Custom",
+          "Untuk toko yang ingin mengatur sendiri fitur yang digunakan."
+        ],
+        [
+          "Bagaimana toko Anda dikelola?",
+          "3 atau lebih — Tugas dipisahkan"
+        ],
+        [
+          "Pelacakan stok toko",
+          "Melacak semua barang"
+        ],
+        [
+          "Identitas pelanggan Kasbon",
+          "Telepon unik wajib"
+        ],
+        [
+          "Harga grosir",
+          "Aktif"
+        ],
+        [
+          "Barcode (opsional)",
+          "Aktif"
+        ],
+        [
+          "Peringatan stok & kedaluwarsa",
+          "Aktif"
+        ],
+        [
+          "Garansi",
+          "Aktif"
+        ],
+        [
+          "Wajibkan harga beli",
+          "Aktif"
+        ],
+        [
+          "Wajibkan jumlah awal",
+          "Aktif"
+        ],
+        [
+          "Pintasan Kasbon di Kasir",
+          "Aktif"
+        ],
+        [
+          "Pintasan Retur di Kasir",
+          "Aktif"
+        ],
+        [
+          "Audit kas terperinci",
+          "Aktif"
+        ]
+      ]
+    ]
+  },
+  "en": {
+    "title": "Compare operating modes",
+    "policy": "Features and policies",
+    "help": "Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.",
+    "pending": "This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.",
+    "modes": [
+      [
+        [
+          "Simple Operations",
+          "For stores getting started with checkout and basic bookkeeping."
+        ],
+        [
+          "How is your store managed?",
+          "1 — Owner handles checkout and management"
+        ],
+        [
+          "Store stock tracking",
+          "Do not track stock"
+        ],
+        [
+          "Credit customer identity",
+          "Unique name, optional phone"
+        ],
+        [
+          "Wholesale price",
+          "Off"
+        ],
+        [
+          "Barcode (optional)",
+          "Off"
+        ],
+        [
+          "Stock and expiry warnings",
+          "Off"
+        ],
+        [
+          "Warranty",
+          "Off"
+        ],
+        [
+          "Require purchase cost",
+          "Off"
+        ],
+        [
+          "Require opening quantity",
+          "Off"
+        ],
+        [
+          "Credit shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Returns shortcut in Checkout",
+          "Off"
+        ],
+        [
+          "Detailed cash audit",
+          "Off"
+        ]
+      ],
+      [
+        [
+          "Growing Operations",
+          "For stores with a broader catalog that track selected stock."
+        ],
+        [
+          "How is your store managed?",
+          "1 — Owner handles checkout and management"
+        ],
+        [
+          "Store stock tracking",
+          "Track selected products"
+        ],
+        [
+          "Credit customer identity",
+          "Unique phone required"
+        ],
+        [
+          "Wholesale price",
+          "On"
+        ],
+        [
+          "Barcode (optional)",
+          "On"
+        ],
+        [
+          "Stock and expiry warnings",
+          "Off"
+        ],
+        [
+          "Warranty",
+          "Off"
+        ],
+        [
+          "Require purchase cost",
+          "Off"
+        ],
+        [
+          "Require opening quantity",
+          "Off"
+        ],
+        [
+          "Credit shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Returns shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Detailed cash audit",
+          "Off"
+        ]
+      ],
+      [
+        [
+          "Advanced Operations",
+          "For stores that track all stock and separate warehouse duties."
+        ],
+        [
+          "How is your store managed?",
+          "3 or more — Separate responsibilities"
+        ],
+        [
+          "Store stock tracking",
+          "Track all products"
+        ],
+        [
+          "Credit customer identity",
+          "Unique phone required"
+        ],
+        [
+          "Wholesale price",
+          "On"
+        ],
+        [
+          "Barcode (optional)",
+          "On"
+        ],
+        [
+          "Stock and expiry warnings",
+          "On"
+        ],
+        [
+          "Warranty",
+          "Off"
+        ],
+        [
+          "Require purchase cost",
+          "On"
+        ],
+        [
+          "Require opening quantity",
+          "On"
+        ],
+        [
+          "Credit shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Returns shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Detailed cash audit",
+          "Off"
+        ]
+      ],
+      [
+        [
+          "Custom",
+          "For stores that want to choose which features to use."
+        ],
+        [
+          "How is your store managed?",
+          "3 or more — Separate responsibilities"
+        ],
+        [
+          "Store stock tracking",
+          "Track all products"
+        ],
+        [
+          "Credit customer identity",
+          "Unique phone required"
+        ],
+        [
+          "Wholesale price",
+          "On"
+        ],
+        [
+          "Barcode (optional)",
+          "On"
+        ],
+        [
+          "Stock and expiry warnings",
+          "On"
+        ],
+        [
+          "Warranty",
+          "On"
+        ],
+        [
+          "Require purchase cost",
+          "On"
+        ],
+        [
+          "Require opening quantity",
+          "On"
+        ],
+        [
+          "Credit shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Returns shortcut in Checkout",
+          "On"
+        ],
+        [
+          "Detailed cash audit",
+          "On"
+        ]
+      ]
+    ]
+  }
+};

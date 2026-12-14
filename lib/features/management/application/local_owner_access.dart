@@ -164,4 +164,8 @@ extension LocalOwnerAccess on ManagementService {
   void discardLocalOwnerPin(LocalOwnerPinPreparation proof) {
     if (identical(_localPinPreparation, proof)) _localPinPreparation = null;
   }
+
+  /// A lock or a later preparation invalidates an uncommitted sheet.
+  bool hasLocalOwnerPinPreparation(LocalOwnerPinPreparation proof) =>
+      identical(_localPinPreparation, proof) && proof._session == _generation;
 }

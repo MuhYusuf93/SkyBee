@@ -63,7 +63,11 @@ final class OnboardingService {
     if (step < 1 || step > 7) throw const AppError('m53SetupDraftInvalid');
     final changedPattern = value.taskPattern != previous.draft.taskPattern;
     final ready = previous.pinsReady && !changedPattern;
-    if (step > 3 && !ready) throw const AppError('m53SetupPinsRequired');
+    final localReview =
+        step == 4 && previous.adaptiveSetup && value.deferOwnerPin;
+    if (step > 3 && !ready && !localReview) {
+      throw const AppError('m53SetupPinsRequired');
+    }
     if (step > 1) {
       value.addressParts?.validate();
       final region =
@@ -102,7 +106,8 @@ final class OnboardingService {
         final template = current.draft.profileTemplate;
         if (localOwner
             ? !current.adaptiveSetup ||
-                  current.step != 2 ||
+                  (current.step != 2 &&
+                      !(current.step == 4 && current.draft.deferOwnerPin)) ||
                   current.draft.taskPattern != 1 ||
                   template == null
             : !current.pinsReady || current.step != 7) {

@@ -1,11 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/presentation/screen_privacy.dart';
 import '../../../l10n/localization.dart';
 import '../application/management_service.dart';
 import 'management_gate.dart';
 import 'pin_boxes.dart';
+import 'owner_pin_recovery.dart';
 
 /// Prepares a verifier, then commits only after explicit recovery acknowledgement.
 /// Exiting or losing the management session discards the preparation.
@@ -22,7 +27,27 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
   final pinFocus = FocusNode(), confirmationFocus = FocusNode();
   LocalOwnerPinPreparation? proof;
   String? recovery, error;
+  String? _store;
+  DateTime? _created;
+  late final StreamSubscription<int> _session;
   bool busy = false, acknowledged = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _session = widget.service.sessionChanges.listen((_) {
+      if (!mounted) return;
+      if (proof case final prepared?
+          when !widget.service.hasLocalOwnerPinPreparation(prepared)) {
+        setState(() {
+          proof = null;
+          recovery = null;
+          acknowledged = false;
+          error = 'sessionLockedEnterPinAgain';
+        });
+      }
+    });
+  }
 
   Future<void> save() async {
     if (busy) return;
@@ -38,6 +63,8 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
         if (mounted) Navigator.pop(context);
         return;
       }
+      final store = await context.read<AppServices>().settings.storeName();
+      if (!mounted) return;
       final prepared = await widget.service.prepareLocalOwnerPin(
         pin.text,
         confirmation.text,
@@ -51,6 +78,8 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
       setState(() {
         proof = prepared.proof;
         recovery = prepared.recoveryCode;
+        _store = store;
+        _created = DateTime.now();
       });
     } on Object catch (failure) {
       if (mounted) setState(() => error = safeError(failure));
@@ -61,6 +90,7 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
 
   @override
   void dispose() {
+    unawaited(_session.cancel());
     if (proof case final prepared?) {
       widget.service.discardLocalOwnerPin(prepared);
     }
@@ -82,15 +112,35 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (recovery case final code?) ...[
-                Text(tr(context, 'recoveryCode')),
-                SelectableText(code),
-                CheckboxListTile(
-                  value: acknowledged,
-                  title: Text(tr(context, 'storeProfileRecoverySaved')),
-                  onChanged: busy
-                      ? null
-                      : (checked) =>
-                            setState(() => acknowledged = checked ?? false),
+                OwnerPinRecovery(
+                  code: code,
+                  store: _store ?? tr(context, 'storeName'),
+                  created: _created!,
+                  platform: context.read<AppServices>().backupPlatform,
+                  authorized: () =>
+                      widget.service.isUnlocked &&
+                      proof != null &&
+                      widget.service.hasLocalOwnerPinPreparation(proof!),
+                  acknowledgment: (revealed) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CheckboxListTile(
+                        value: acknowledged,
+                        title: Text(tr(context, 'storeProfileRecoverySaved')),
+                        onChanged: busy || !revealed
+                            ? null
+                            : (checked) => setState(
+                                () => acknowledged = checked ?? false,
+                              ),
+                      ),
+                      FilledButton(
+                        onPressed: busy || !revealed || !acknowledged
+                            ? null
+                            : save,
+                        child: Text(tr(context, 'save')),
+                      ),
+                    ],
+                  ),
                 ),
               ] else ...[
                 PinBoxes(
@@ -112,14 +162,11 @@ class _LocalOwnerPinScreenState extends State<LocalOwnerPinScreen> {
               ],
               if (error != null) Text(tr(context, error!)),
               if (busy) const LinearProgressIndicator(),
-              FilledButton(
-                onPressed: busy || (proof != null && !acknowledged)
-                    ? null
-                    : save,
-                child: Text(
-                  tr(context, proof == null ? 'continueAction' : 'save'),
+              if (proof == null)
+                FilledButton(
+                  onPressed: busy ? null : save,
+                  child: Text(tr(context, 'continueAction')),
                 ),
-              ),
             ],
           ),
         ),

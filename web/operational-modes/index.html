@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Bandingkan mode operasional · SkyBee Kasir</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 76rem; margin: auto; padding: 1.5rem; line-height: 1.5; }
+    header { border-bottom: .25rem solid #ad7700; padding-bottom: 1rem; }
+    nav { float: right; display: flex; gap: 1rem; }
+    h1 { line-height: 1.15; margin-bottom: .75rem; }
+    .scroll { overflow: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 52rem; font-size: .95rem; }
+    th, td { text-align: left; vertical-align: top; padding: .65rem; border-bottom: 1px solid #8888; }
+    tbody th { font-weight: 600; }
+    .examples { font-weight: normal; margin: .35rem 0 0; }
+  </style>
+  <script defer src="data.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Bahasa"><a href="?lang=id" lang="id">Indonesia</a><a href="?lang=en" lang="en">English</a></nav>
+    <strong>SkyBee Kasir</strong>
+  </header>
+  <main>
+    <h1 id="title">Bandingkan mode operasional</h1>
+    <p id="help"></p>
+    <div class="scroll" role="region" aria-labelledby="title" tabindex="0"><table id="features" aria-labelledby="title"></table></div>
+    <p id="pending"></p>
+  </main>
+</body>
+</html>

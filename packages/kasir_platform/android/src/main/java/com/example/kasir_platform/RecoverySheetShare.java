@@ -45,6 +45,10 @@ final class RecoverySheetShare {
     }
 
     void share(Activity owner, byte[] bytes, MethodChannel.Result result) {
+        share(owner, bytes, result, "SkyBee-Recovery-Sheet.pdf");
+    }
+
+    void share(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName) {
         if (owner == null || !owner.hasWindowFocus() || !RecoverySheetPdf.isPdf(bytes)) {
             if (bytes != null) Arrays.fill(bytes, (byte) 0);
             unavailable(result);
@@ -61,7 +65,7 @@ final class RecoverySheetShare {
                     output.write(bytes);
                 }
                 File owned = file;
-                main.post(() -> launch(owner, context, owned, result));
+                main.post(() -> launch(owner, context, owned, result, displayName));
             } catch (Exception failure) {
                 if (file != null) file.delete();
                 main.post(() -> unavailable(result));
@@ -71,14 +75,14 @@ final class RecoverySheetShare {
         });
     }
 
-    private void launch(Activity owner, Context context, File file, MethodChannel.Result result) {
+    private void launch(Activity owner, Context context, File file, MethodChannel.Result result, String displayName) {
         Uri uri = null;
         try {
             if (!owner.hasWindowFocus() || owner.isFinishing() || owner.isDestroyed()) {
                 throw new IllegalStateException();
             }
             uri = FileProvider.getUriForFile(context, context.getPackageName() + ".recovery",
-                    file, "SkyBee-Recovery-Sheet.pdf");
+                    file, displayName);
             Intent send = new Intent(Intent.ACTION_SEND)
                     .setType("application/pdf")
                     .putExtra(Intent.EXTRA_STREAM, uri)

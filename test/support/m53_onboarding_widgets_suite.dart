@@ -21,6 +21,8 @@ import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:kasir_app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:kasir_app/features/printer/presentation/printer_settings_screen.dart';
+import 'package:kasir_app/features/settings/presentation/store_mode_comparison.dart';
+import 'package:kasir_app/features/settings/presentation/store_profile_simulation.dart';
 import 'package:kasir_app/l10n/localization.dart';
 
 /// Native callbacks/test keyboard exercise the actual wizard and SQL services;
@@ -121,6 +123,98 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await directory.delete();
     });
   }
+
+  testWidgets('M572 C resumes the address and reviews single-owner choices', (
+    tester,
+  ) async {
+    tester.testTextInput.register();
+    try {
+      await tester.pumpWidget(KasirApp(services: app));
+      await ready(tester, 1);
+      final setup = tester.element(find.byType(OnboardingScreen));
+      Finder label(String key) => find.text(tr(setup, key));
+      expectSync(
+        tester
+            .widget<ListTile>(
+              find.widgetWithText(ListTile, tr(setup, 'm572SetupNew')),
+            )
+            .selected,
+        isTrue,
+      );
+      final name = find.byType(TextField).first;
+      await tester.enterText(name, 'PUBLIC REVIEW');
+      final postal = find.descendant(
+        of: find.byKey(const ValueKey('store-address-postal')),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(postal);
+      await tester.enterText(postal, '10');
+      await tester.pump(const Duration(milliseconds: 400));
+      await drain(tester, () => controller(tester).showSaved);
+      await tester.pump(const Duration(seconds: 4));
+      expectSync(label('m572SetupSaved'), findsNothing);
+      await tester.ensureVisible(label('m572SetupExisting'));
+      await tester.tap(label('m572SetupExisting'));
+      await tester.pump();
+      expectSync(find.byType(TextField), findsNothing);
+      expectSync(find.byKey(const ValueKey('setup-next')), findsNothing);
+      expectSync(label('m572SetupChooseMode'), findsNothing);
+      await tester.tap(label('m572SetupNew'));
+      await tester.pump();
+      expectSync(tester.widget<TextField>(postal).controller!.text, '10');
+      final clear = find.byTooltip(tr(setup, 'clear'));
+      await tester.ensureVisible(clear);
+      await tester.pump();
+      await tester.tap(clear);
+      await tester.pump();
+      expectSync(tester.widget<TextField>(postal).controller!.text, isEmpty);
+      final address = find.descendant(
+        of: find.byKey(const ValueKey('store-address-detail')),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(address);
+      await tester.enterText(address, 'PUBLIC ADDRESS');
+      await next(tester, 2);
+      final compare = find.byType(StoreModeComparisonButton);
+      await tester.ensureVisible(compare);
+      await tester.tap(compare);
+      await tester.pumpAndSettle();
+      expectSync(find.byType(StoreModeComparison), findsOneWidget);
+      Navigator.of(tester.element(find.byType(StoreModeComparison))).pop();
+      await tester.pumpAndSettle();
+      final simulation = label('storeProfileSimulation');
+      await tester.ensureVisible(simulation);
+      await tester.tap(simulation);
+      await tester.pumpAndSettle();
+      expectSync(find.byType(StoreProfileSimulation), findsOneWidget);
+      Navigator.of(tester.element(find.byType(StoreProfileSimulation))).pop();
+      await tester.pumpAndSettle();
+      final skip = label('storeProfileUseWithoutPin');
+      await tester.ensureVisible(skip);
+      await tester.tap(skip);
+      await ready(tester, 4);
+      expectSync(label('m53SetupSecurity'), findsOneWidget);
+      expectSync(label('m572SetupPinDeferred'), findsOneWidget);
+      expectSync(find.text('PUBLIC ADDRESS'), findsOneWidget);
+      expectSync(label('m53SetupPinsReady'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(KasirApp(services: app));
+      await ready(tester, 4);
+      expectSync(find.text('PUBLIC REVIEW'), findsOneWidget);
+      expectSync(find.text('PUBLIC ADDRESS'), findsOneWidget);
+      await tap(tester, 'setup-next');
+      await drain(
+        tester,
+        () => find.byType(CashierScreen).evaluate().isNotEmpty,
+      );
+      await io(tester, () async {
+        expectSync(await app.management.localOwnerMode, isTrue);
+        expectSync(await app.onboarding.needed, isFalse);
+      });
+    } finally {
+      await cleanup(tester);
+    }
+  });
 
   testWidgets(
     'M53 wizard six steps persist language and complete without printer or management grant',
@@ -314,6 +408,8 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       final skip = find.text(tr(wizard, 'storeProfileUseWithoutPin'));
       await tester.ensureVisible(skip);
       await tester.tap(skip);
+      await ready(tester, 4);
+      await tap(tester, 'setup-next');
       await drain(
         tester,
         () => find.byType(CashierScreen).evaluate().isNotEmpty,
@@ -359,7 +455,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await tester.pump();
       await tester.tap(acknowledge);
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, tr(settings, 'save')));
+      final save = find.widgetWithText(FilledButton, tr(settings, 'save'));
+      await tester.ensureVisible(save);
+      await tester.pump();
+      await tester.tap(save);
       final locked = find.text(tr(settings, 'enterPinAgain'));
       await drain(
         tester,
@@ -399,6 +498,8 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
         await tester.ensureVisible(finish);
         await tester.tap(finish);
         await tester.pump();
+        await ready(tester, 4);
+        await tap(tester, 'setup-next');
         await drain(
           tester,
           () =>

@@ -42,6 +42,99 @@ Future<void> playBrowserOperationalFeedback({
 
 void reloadBrowserWorkspace() => window.location.reload();
 
+void openBrowserPage(String path) {
+  final link = HTMLAnchorElement()
+    ..href = Uri.parse(document.baseURI).resolve(path).toString()
+    ..target = '_blank'
+    ..rel = 'noopener noreferrer';
+  document.body!.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+  }
+}
+
+void composeBrowserEmail(String subject, String body) {
+  final link = HTMLAnchorElement()
+    ..href =
+        'mailto:?subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}';
+  document.body!.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+  }
+}
+
+bool get browserCanShareRecoveryFile {
+  try {
+    return window.navigator.canShare(
+      ShareData(
+        files: [
+          File(
+            ['%PDF-1.4'.toJS].toJS,
+            'sample.pdf',
+            FilePropertyBag(type: 'application/pdf'),
+          ),
+        ].toJS,
+      ),
+    );
+  } on Object {
+    return false;
+  }
+}
+
+Future<void> shareBrowserRecoveryFile(String name, Uint8List bytes) async {
+  final file = File(
+    [bytes.toJS].toJS,
+    name,
+    FilePropertyBag(type: 'application/pdf'),
+  );
+  final data = ShareData(files: [file].toJS);
+  if (!window.navigator.canShare(data)) throw UnsupportedError('File sharing');
+  try {
+    await window.navigator.share(data).toDart;
+  } on Object catch (failure) {
+    if (!failure.toString().startsWith('AbortError:')) rethrow;
+  }
+}
+
+/// The print frame is ephemeral and has no URL, network resources or script.
+/// Insert store text through textContent so it cannot create markup.
+void printBrowserRecovery(String title, List<String> lines) {
+  final frame = HTMLIFrameElement()
+    ..sandbox.value = 'allow-same-origin allow-modals';
+  frame.style
+    ..position = 'fixed'
+    ..width = '1px'
+    ..height = '1px'
+    ..opacity = '0';
+  document.body!.appendChild(frame);
+  try {
+    final page = frame.contentDocument!;
+    final body = page.body!;
+    page.title = 'SkyBee PIN Recovery';
+    body.style
+      ..padding = '2rem'
+      ..fontFamily = 'sans-serif';
+    body.appendChild(HTMLHeadingElement.h1()..textContent = title);
+    for (final line in lines) {
+      final text = HTMLParagraphElement()..textContent = line;
+      text.style.whiteSpace = 'pre-wrap';
+      body.appendChild(text);
+    }
+    final preview = frame.contentWindow!;
+    preview.addEventListener('afterprint', ((Event _) => frame.remove()).toJS);
+    preview.print();
+    Timer(const Duration(minutes: 2), () => frame.remove());
+  } on Object {
+    frame.remove();
+    rethrow;
+  }
+}
+
 String? readBrowserPreference(String key) =>
     window.localStorage.getItem('skybee-m56-test:$key');
 

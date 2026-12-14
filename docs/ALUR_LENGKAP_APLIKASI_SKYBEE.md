@@ -99,7 +99,7 @@ berlaku untuk LAN-03–05.
 | PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Detail barang → Label QR barang | Transport fisik A; kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
 | BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W) | Pemilik; autentikasi tindakan sensitif; Drive opsional A | [Backup](#alur-backup) |
 | CFG-01–06 | Pengaturan toko → Toko & Identitas / Kasir & Pembayaran / Katalog, Stok & Fitur / Perangkat, Data & Keamanan / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
-| PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko → Simulasi / Tinjau perubahan / Kembalikan ke Default Preset | Pemilik; reset jika ada preset asal | [Profil](#alur-profil) |
+| PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
 | DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
 | LAN-01–05 | Pengaturan toko → Perangkat, Data & Keamanan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
 | WEB-01 | Buka origin lokal → ruang uji standar atau demo terpisah | W, identitas ruang/origin/profil browser | [Web](#alur-web) |
@@ -142,25 +142,29 @@ services, cursor dan otorisasi lama tidak berlaku. Startup mengunci sesi Kelola
 lama; PIN tidak dihapus. Pilihan tampilan lokal dimuat terpisah dan zona toko
 resmi digunakan untuk jadwal tema.
 
-Pada toko baru, **Penyiapan toko → Identitas toko** meminta nama; alamat dan
-WA/telepon opsional. **Selanjutnya** membuka **Profil kebutuhan toko**. Profil
-menentukan nilai awal dan merekomendasikan mode stok serta pola kerja (lihat
-[matriks](#alur-profil)); **Simulasi** membuka latihan visual tanpa menulis
-transaksi. **Sebelumnya** kembali ke layar awal dan mempertahankan draft
-nonrahasia. Draft disimpan lokal dengan revisi. Draft lama dapat memakai jalur
-kompatibilitas yang mencakup fitur dan **Siapkan printer** atau **Lewati**;
-jalur adaptif toko baru tidak memiliki jumlah halaman lama yang tetap.
+**Penyiapan toko** memilih **Buat Toko Baru** secara bawaan. Isi nama,
+alamat opsional dan WA/telepon opsional. **Selanjutnya** membuka
+**Pilih mode operasional**. Mode menentukan nilai awal dan rekomendasi
+stok/pola kerja. **Simulasi** berisi latihan visual dan **Bandingkan mode
+operasional** tersedia offline. **Lanjutkan Toko Lama** mengganti form
+identitas dengan sumber cadangan. Header penyiapan menyediakan pilihan
+bahasa. Pairing Gudang LAN tersedia melalui alur operasional.
+
+Langkah mengikuti jalur PIN yang dipilih. **Sebelumnya** dan tombol edit
+mempertahankan nilai draft nonrahasia. Footer **Kemajuan sudah disimpan**
+muncul sebentar setelah persistensi. Draft lama dapat memakai jalur
+kompatibilitas yang mencakup fitur dan **Siapkan printer** atau **Lewati**.
 
 | ID | Cabang dan aksi | Hasil |
 | --- | --- | --- |
-| SETUP-01 | Identitas toko → isi nama, kontak dan kartu Alamat opsional → Selanjutnya | Kode pos lima digit memberi saran wilayah hingga kecamatan. Desa/kelurahan dipilih pengguna. Detail alamat bebas tetap tersedia. |
-| SETUP-02 | Dari Identitas toko, pilih Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pilih arsip dahulu. Masukkan kode sesuai format, buka pratinjau, lalu konfirmasi. Batal menjaga isi workspace. |
+| SETUP-01 | Buat Toko Baru → isi nama, kontak dan kartu Alamat opsional → Selanjutnya | Kode pos lima digit memberi saran wilayah hingga kecamatan. Desa/kelurahan dipilih pengguna. Kode pos yang belum lengkap bisa dikosongkan dan detail alamat dipertahankan. |
+| SETUP-02 | Lanjutkan Toko Lama → Pulihkan dari file backup atau Pulihkan dari Google Drive (Android); Pulihkan cadangan web (Web) | Pilih arsip dahulu. Masukkan kode sesuai format, lihat pratinjau, lalu konfirmasi. Batal menjaga workspace. Berhasil membuka Kasir tanpa penyiapan baru. |
 | SETUP-03 | Lanjut ke pengaturan PIN → Pengamanan pengelolaan → Simpan pengamanan | Papan angka aplikasi untuk PIN Pemilik dan konfirmasi empat digit. Pola terpisah juga meminta PIN Gudang. |
-| SETUP-03R | Simpan kode pemulihan → tinjau bukti → Sudah saya simpan | Pengakuan pemulihan wajib pada jalur PIN; rahasia tidak tersimpan sebagai draft input |
-| SETUP-04 | Profil kebutuhan toko → Pelacakan stok toko / Bagaimana toko Anda dikelola? | Bisa pilih alternatif rekomendasi ketika diizinkan; pola Gudang terpisah memerlukan stok aktif |
-| SETUP-05 | Profil kebutuhan toko → Fitur dan pelacakan stok | Ubah nilai awal profil; Sesuaikan Sendiri membuka opsi dari awal |
+| SETUP-03R | Kode Pemulihan PIN → simpan dengan aman → Sudah saya simpan | Bisa Salin, Bagikan, Cetak, Email atau Unduh PDF sesuai platform. Pengakuan wajib dan rahasia tetap di luar draft. |
+| SETUP-04 | Pilih mode operasional → Pelacakan stok toko / Bagaimana toko Anda dikelola? | Bisa pilih alternatif rekomendasi ketika diizinkan. Pola Gudang terpisah memerlukan pelacakan semua barang. |
+| SETUP-05 | Pilih mode operasional → Fitur dan pelacakan stok | Ubah nilai awal mode. Custom membuka opsi dari awal. |
 | SETUP-06 | Siapkan printer atau Lewati pada jalur draft lama Android; pada alur adaptif dari Checklist penyiapan atau printer Kasir | Izin dan profil printer mengikuti PRINT-01 |
-| SETUP-07 | Tinjau penyiapan → Selesai dan buka Kasir; atau Mulai tanpa PIN pada pola satu Pemilik | Simpan konfigurasi toko dan buka Kasir hanya setelah service berhasil |
+| SETUP-07 | Tinjau penyiapan → Selesai dan buka Kasir | Tinjau/edit identitas, alamat, kontak, mode, pola kerja, stok, kebijakan dan status PIN. Pilihan **Mulai tanpa PIN** dari layar mode menuju tinjauan yang sama. |
 
 Urutan kartu Alamat adalah **Kode Pos**, **Provinsi**, **Kabupaten/Kota**,
 **Kecamatan**, **Desa/Kelurahan**, dan **Detail Alamat**. Setiap daftar wilayah
@@ -171,17 +175,20 @@ kode pos berasal dari referensi komunitas.
 
 ```mermaid
 flowchart TD
-  A[Identitas toko] --> B[Profil kebutuhan toko]
-  A --> R[Pilih file atau arsip Drive Android]
+  A[Pilihan awal] -->|Buat Toko Baru| I[Identitas toko]
+  I --> B[Pilih mode operasional]
+  A -->|Lanjutkan Toko Lama| R[Pilih file atau arsip Drive Android]
   R --> V[Identifikasi mode, autentikasi dan tinjau arsip Android]
   V -->|Batal| A
   V -->|Pemulihan berhasil| K[Kasir]
-  A --> W[Pilih arsip Web, isi frasa sandi, tinjau dan konfirmasi]
+  A -->|Lanjutkan Toko Lama| W[Pilih arsip Web, isi frasa sandi, tinjau dan konfirmasi]
   W -->|Validasi dan pemulihan berhasil| K
   W -->|Batal atau gagal| A
   B -->|Simulasi| S[Latihan tanpa mutasi]
   S --> B
-  B -->|Pola satu Pemilik dan memilih tanpa PIN| K
+  B -->|Bandingkan mode| C[Perbandingan offline]
+  C --> B
+  B -->|Pola satu Pemilik dan memilih tanpa PIN| T
   B -->|Lanjut dengan PIN| P[Pengamanan dan pengakuan pemulihan]
   P --> T[Tinjau penyiapan]
   T --> K
@@ -555,12 +562,14 @@ menampilkan error, penundaan/lockout sesuai kebijakan; jam perangkat mundur
 tidak memulihkan akses. Pemilik dapat membuka blokir Kasir/Gudang dari Keamanan
 dengan autentikasi baru. Batal/Back dari gate tidak memberi izin.
 
-**SEC-03.** Lupa PIN/recovery → input/scan bukti pemulihan yang sesuai → validasi
-kata/format → PIN baru dan konfirmasi. Kode salah/unknown word tetap ditolak.
-Recovery akses dan recovery arsip memiliki scope berbeda; jangan menganggap
-kata acak atau QR pairing dapat membuka backup. Bukti 24 kata kompatibel lama
-dipertahankan. Menampilkan/menyalin/mencetak rahasia memerlukan alur autentikasi
-dan peringatan yang ada; tidak pernah dimasukkan dalam dokumen ini.
+**SEC-03.** Lupa PIN → masukkan kode pemulihan PIN Pemilik → PIN baru dan
+konfirmasi. Kode salah tetap ditolak. Lembar dari penyiapan, pendaftaran dan
+rotasi menampilkan identitas toko, waktu, instruksi dan peringatan. Aksi
+ekspor meminta persetujuan. Email menyiapkan draf dan PDF dapat dilampirkan
+sendiri. Bukti 24 kata dan QR Backup Aman mengikuti alur pemulihan arsip
+tersendiri. Android melindungi layar sensitif. Pada Web jangan ambil
+tangkapan layar saat kode terlihat. Setelah pindah aplikasi, pengguna perlu
+menampilkan kode kembali sebelum melanjutkan dari layar yang masih sah.
 
 **SEC-04.** **Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
 (langsung/1/5/15 menit sesuai opsi), biometrik, rotasi PIN dan buka blokir akses.
@@ -910,10 +919,10 @@ Checkout memakai identitas yang sama dan pencarian awalan berhalaman.
 
 | Profil awal | Identitas pada buat/ubah member | Dampak untuk pilihan member lama |
 | --- | --- | --- |
-| Toko Sederhana | Nama unik setelah normalisasi. Telepon opsional; bila diisi harus valid dan unik | ID aktif tetap dapat dipilih setelah transisi profil |
-| Toko Berkembang | Nama wajib, telepon valid dan unik wajib | ID aktif tetap dapat dipilih |
+| Operasional Sederhana | Nama unik setelah normalisasi. Telepon opsional; bila diisi harus valid dan unik | ID aktif tetap dapat dipilih setelah transisi profil |
+| Operasional Berkembang | Nama wajib, telepon valid dan unik wajib | ID aktif tetap dapat dipilih |
 | Operasional Lanjutan | Nama wajib, telepon valid dan unik wajib | ID aktif tetap dapat dipilih |
-| Sesuaikan Sendiri | Default nama wajib dan telepon valid/unik wajib; pilihan identitas dapat disesuaikan | ID aktif tetap dapat dipilih |
+| Custom | Default nama wajib dan telepon valid/unik wajib; pilihan identitas dapat disesuaikan | ID aktif tetap dapat dipilih |
 | Toko migrasi tanpa preset asal | Kebijakan telepon sebelumnya: nama dan telepon valid/unik untuk penulisan baru; nilai lama tetap tersimpan dan dapat dicari | Kontrak lama memeriksa kelengkapan identitas pada kasbon; nomor lama yang kosong/tidak sah dapat meminta perbaikan Pemilik |
 
 Pilihan **Identitas pelanggan Kasbon** berada di **Pengaturan toko → Kasir &
@@ -1198,12 +1207,15 @@ bukan pengedit HPP historis.
 
 <a id="alur-profil"></a>
 
-### Profil kebutuhan toko: PROF-01–03
+### Mode operasional: PROF-01–03
 
-**PROF-01.** Saat penyiapan pilih **Toko Sederhana**, **Toko Berkembang**,
-**Operasional Lanjutan**, atau **Sesuaikan Sendiri**. Daftar juga tersedia
-melalui **Pengaturan toko → Katalog, Stok & Fitur → Profil kebutuhan toko →
-Pilih preset**. **Simulasi** menampilkan contoh Tambah barang, Kasir dan
+**PROF-01.** Saat penyiapan pilih **Operasional Sederhana**, **Operasional Berkembang**,
+**Operasional Lanjutan**, atau **Custom**. Daftar juga tersedia
+melalui **Pengaturan toko → Katalog, Stok & Fitur → Mode operasional →
+Pilih mode operasional**. **Bandingkan mode operasional** memuat contoh dan
+perbandingan yang dapat dibuka offline. Tautan website mengikuti ketersediaan
+deployment. Revisi bawaan pintasan Kasbon/Retur menunggu Paket D.
+**Simulasi** menampilkan contoh Tambah barang, Kasir dan
 Laporan sesuai proposal, dengan transaksi latihan tanpa mutasi. Back dari
 simulasi mempertahankan proposal dan Batal dari tinjauan mempertahankan
 profil tersimpan.
@@ -1238,7 +1250,7 @@ menjadwalkan audit. Rekomendasi stok dan peran diterapkan sebagai nilai
 awal penyiapan dan dapat diubah di alurnya; reset profil tidak menggantinya.
 Target field wajib dinilai terhadap mode produk dan konfigurasi aktif.
 
-**PROF-02.** Dari **Profil kebutuhan toko**, ubah **Fitur dan pelacakan
+**PROF-02.** Dari **Mode operasional**, ubah **Fitur dan pelacakan
 stok**, preferensi dan **Identitas pelanggan Kasbon**. Shortcut khusus
 identitas ada di **Kasir & Pembayaran → Identitas pelanggan Kasbon**.
 **Tinjau perubahan** memaparkan perubahan dan dampak (jumlah barang,
@@ -1248,9 +1260,9 @@ Revisi profil, generasi DB, dampak dan kewajiban kas dibandingkan ulang;
 proposal stale memerlukan **Muat ulang** dan tinjauan baru.
 
 **PROF-03.** Status **Disesuaikan** mempertahankan asal preset saat
-opsinya diubah. **Sesuaikan Sendiri** adalah preset tersendiri; memilihnya
+opsinya diubah. **Custom** adalah mode tersendiri; memilihnya
 secara eksplisit berbeda dari menyesuaikan preset Sederhana/Berkembang/
-Lanjutan. **Kembalikan ke Default Preset** meninjau lalu mengembalikan
+Lanjutan. **Kembalikan ke bawaan mode** meninjau lalu mengembalikan
 nilai asal yang tersimpan. Toko migrasi tanpa asal tampil sebagai
 **Pengaturan toko sebelumnya**, tidak memiliki tombol reset asal, dan
 mempertahankan aturan lama saat hanya pintasan checkout diubah. Memilih
@@ -1262,10 +1274,12 @@ pola kerja, kebijakan kas dan preferensi perangkat berumur sendiri.
 
 ~~~mermaid
 flowchart TD
-  A[Pilih preset atau edit profil berjalan] --> S[Simulasi opsional]
+  A[Pilih mode atau edit profil berjalan] --> S[Simulasi opsional]
   S --> A
+  A --> C1[Perbandingan mode offline]
+  C1 --> A
   A --> P[Tinjau perubahan dan dampak]
-  R[Kembalikan ke Default Preset bila ada asal] --> P
+  R[Kembalikan ke bawaan mode bila ada asal] --> P
   P -->|Batal| A
   P -->|Simpan| G{Izin revisi generasi dan dampak sah}
   G -->|Ya| C[Komit profil dan audit]
@@ -1594,6 +1608,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/management/presentation/operating_model_tour.dart`](../lib/features/management/presentation/operating_model_tour.dart) | [SETUP-07](#alur-startup) / [SEC-01](#alur-keamanan) | Komponen/helper induk: `OperatingModelCoachMark` |
 | [`lib/features/management/presentation/pin_boxes.dart`](../lib/features/management/presentation/pin_boxes.dart) | [SEC-02](#alur-keamanan) / [DISP-02](#alur-pengaturan) | Komponen/helper induk: `PinBoxes` |
 | [`lib/features/management/presentation/pin_screen.dart`](../lib/features/management/presentation/pin_screen.dart) | [SEC-02–03](#alur-keamanan) | `PinScreen` |
+| [`lib/features/management/presentation/owner_pin_recovery.dart`](../lib/features/management/presentation/owner_pin_recovery.dart) | [SEC-03](#alur-keamanan) / [SETUP-03R](#alur-startup) | `OwnerPinRecovery` dan persetujuan ekspor |
 | [`lib/features/management/presentation/protected_dialog.dart`](../lib/features/management/presentation/protected_dialog.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ProtectedDialog` |
 | [`lib/features/management/presentation/security_settings_screen.dart`](../lib/features/management/presentation/security_settings_screen.dart) | [SEC-04](#alur-keamanan) | `SecuritySettingsScreen`, `_SecuritySettingsBody` |
 | [`lib/features/management/presentation/setup_checklist_card.dart`](../lib/features/management/presentation/setup_checklist_card.dart) | [SETUP-07](#alur-startup) | Komponen/helper induk: `SetupChecklistCard` |
@@ -1603,6 +1618,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/members/presentation/members_screen.dart`](../lib/features/members/presentation/members_screen.dart) | [MEM-01–02](#alur-member) | `MembersScreen`, `_MembersList` |
 | [`lib/features/onboarding/presentation/onboarding_restore_screen.dart`](../lib/features/onboarding/presentation/onboarding_restore_screen.dart) | [SETUP-02](#alur-startup) / [BACK-02](#alur-backup) | `OnboardingRestoreScreen` |
 | [`lib/features/onboarding/presentation/onboarding_screen.dart`](../lib/features/onboarding/presentation/onboarding_screen.dart) | [SETUP-01–07](#alur-startup) / [SETUP-03R](#alur-startup) | `OnboardingScreen` |
+| [`lib/features/settings/presentation/store_mode_comparison.dart`](../lib/features/settings/presentation/store_mode_comparison.dart) | [PROF-01](#alur-profil) / [SETUP-05](#alur-startup) | `StoreModeComparison` dan tautan website |
 | [`lib/features/address/presentation/store_address_card.dart`](../lib/features/address/presentation/store_address_card.dart) | [SETUP-01](#alur-startup) / [CFG-01](#alur-pengaturan) | `StoreAddressCard` dan pilihan wilayah yang dapat dicari |
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
@@ -1680,7 +1696,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
-| SETUP-01–07 | Penyiapan adaptif, kartu alamat opsional dan pemilihan kecamatan ambigu, empat preset, simulasi, PIN sekarang atau nanti, pemilihan arsip, pratinjau, dan panduan barang pertama. Keamanan memakai contoh DISP-02. |
+| SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit kosong/terisi, quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
@@ -1705,7 +1721,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | PRINT-01–03 | Bluetooth/USB denied/empty/profil, kalibrasi/preview/logo DEMO, struk wajib, label/queue/error; jangan klaim kertas sukses dari layar |
 | BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
-| PROF-01–03 | Empat preset, Simulasi, Tinjau perubahan, Disesuaikan, dan Kembalikan ke Default Preset |
+| PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |
 | DISP-01–03 | Empat tema, jadwal/font, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |
 | LAN-01–05 | Status host dan feedback cabut akses tanpa QR nyata, saran atau aksi Cari, katalog/filternya, draft, dan status pending/retry/stale/confirmed |
 

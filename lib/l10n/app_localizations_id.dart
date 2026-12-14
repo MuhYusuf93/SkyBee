@@ -102,6 +102,182 @@ class AppLocalizationsId extends AppLocalizations {
   String get m572PreviewRestore => 'Tinjau pemulihan';
 
   @override
+  String get m572SetupNew => 'Buat Toko Baru';
+
+  @override
+  String get m572SetupNewHelp => 'Mulai pembukuan & kasir dari awal.';
+
+  @override
+  String get m572SetupExisting => 'Lanjutkan Toko Lama';
+
+  @override
+  String get m572SetupExistingHelp => 'Pulihkan data dari cadangan sebelumnya.';
+
+  @override
+  String get m572SetupRestoreSource => 'Pilih sumber cadangan';
+
+  @override
+  String get m572SetupRestoreUnavailable =>
+      'Pemulihan prapenyiapan tersedia di Android dan Web.';
+
+  @override
+  String get m572SetupChooseMode => 'Pilih mode operasional';
+
+  @override
+  String get m572SetupSaved => 'Kemajuan sudah disimpan';
+
+  @override
+  String get m572SetupUnset => 'Belum diisi';
+
+  @override
+  String get m572SetupOn => 'Aktif';
+
+  @override
+  String get m572SetupOff => 'Nonaktif';
+
+  @override
+  String get m572SetupPinReady => 'PIN Pemilik sudah disiapkan.';
+
+  @override
+  String get m572SetupBothPinsReady =>
+      'PIN Pemilik dan Gudang sudah disiapkan.';
+
+  @override
+  String get m572SetupPinDeferred =>
+      'Tanpa PIN Pemilik. PIN dapat disiapkan nanti di Pengelolaan.';
+
+  @override
+  String get m572SetupPrinterOpened => 'Pengaturan printer telah dibuka.';
+
+  @override
+  String get m572ModeCompare => 'Bandingkan mode operasional';
+
+  @override
+  String get m572ModeWebsite => 'Pelajari selengkapnya di website SkyBee';
+
+  @override
+  String get m572ModeWebsitePending =>
+      'Tautan website belum tersedia pada versi ini.';
+
+  @override
+  String get m572ModeSimpleExample =>
+      'Untuk toko yang ingin mulai dengan kasir dan pembukuan dasar.';
+
+  @override
+  String get m572ModeGrowingExample =>
+      'Untuk toko dengan katalog lebih beragam dan sebagian stok perlu dilacak.';
+
+  @override
+  String get m572ModeAdvancedExample =>
+      'Untuk toko yang melacak seluruh stok dan memisahkan tugas Gudang.';
+
+  @override
+  String get m572ModeCustomExample =>
+      'Untuk toko yang ingin mengatur sendiri fitur yang digunakan.';
+
+  @override
+  String get m572ModeChanging =>
+      'Ubah mode melalui Pengaturan toko → Katalog, Stok & Fitur → Mode operasional. Tinjau dampak sebelum menerapkan. Produk, saldo, dan riwayat transaksi tetap tersimpan.';
+
+  @override
+  String get m572ModePendingD =>
+      'Perbandingan ini memakai perilaku versi saat ini. Perubahan bawaan pintasan Kasbon dan Retur dijadwalkan untuk Paket D.';
+
+  @override
+  String get m572ModePolicies => 'Fitur dan kebijakan';
+
+  @override
+  String get m572ModeCreditShortcut => 'Pintasan Kasbon di Kasir';
+
+  @override
+  String get m572ModeReturnsShortcut => 'Pintasan Retur di Kasir';
+
+  @override
+  String get m572OwnerRecoveryTitle => 'Kode Pemulihan PIN';
+
+  @override
+  String get m572OwnerRecoveryDocument =>
+      'SkyBee Kasir — Informasi Pemulihan Akses';
+
+  @override
+  String get m572OwnerRecoveryDate => 'Tanggal pembuatan';
+
+  @override
+  String get m572OwnerRecoveryInstructions => 'Petunjuk pemulihan';
+
+  @override
+  String get m572OwnerRecoveryImportant => 'Penting';
+
+  @override
+  String get m572OwnerRecoveryPurpose =>
+      'Kode pemulihan ini digunakan untuk memulihkan akses Pemilik apabila Anda lupa PIN keamanan SkyBee Kasir.';
+
+  @override
+  String get m572OwnerRecoverySteps =>
+      '1. Buka aplikasi SkyBee Kasir.\n2. Pada halaman autentikasi PIN, pilih Lupa PIN.\n3. Masukkan kode pemulihan yang tersimpan.\n4. Buat PIN baru.';
+
+  @override
+  String get m572OwnerRecoverySafety =>
+      'Simpan lembar pemulihan di tempat yang aman.\nJangan meneruskan email ini kepada orang lain.\nKode pemulihan PIN berbeda dengan kode pemulihan Backup Aman.\nPengembang SkyBee tidak akan meminta kode pemulihan Anda.';
+
+  @override
+  String get m572OwnerRecoveryWarning =>
+      'Siapa pun yang memiliki kode ini dapat memulihkan akses Pemilik. Lanjutkan hanya ke tempat atau penerima yang Anda percayai.';
+
+  @override
+  String get m572OwnerRecoveryPrivate =>
+      'Rahasia · simpan lembar ini dengan aman.';
+
+  @override
+  String get m572OwnerRecoveryCopy => 'Salin';
+
+  @override
+  String get m572OwnerRecoveryShare => 'Bagikan';
+
+  @override
+  String get m572OwnerRecoveryPrint => 'Cetak';
+
+  @override
+  String get m572OwnerRecoveryEmail => 'Email';
+
+  @override
+  String get m572OwnerRecoveryDownload => 'Unduh PDF';
+
+  @override
+  String get m572OwnerRecoverySavePdf => 'Simpan PDF ke lokasi yang dipilih';
+
+  @override
+  String get m572OwnerRecoveryWebShare =>
+      'Jika fitur Bagikan tidak tersedia di browser ini, unduh PDF dan bagikan sendiri.';
+
+  @override
+  String get m572OwnerRecoveryCopied => 'Kode disalin ke papan klip.';
+
+  @override
+  String get m572OwnerRecoveryClipboardNotice =>
+      'Hapus salinan dari papan klip dan riwayatnya setelah digunakan.';
+
+  @override
+  String get m572OwnerRecoveryEmailNotice =>
+      'Aplikasi membuka draf email. Unduh PDF dan pilih sendiri file yang ingin dilampirkan. Periksa alamat tujuan sebelum mengirim.';
+
+  @override
+  String get m572OwnerRecoveryEmailAttachment =>
+      'Kode pemulihan tersedia dalam lembar pemulihan yang Anda pilih untuk dilampirkan.';
+
+  @override
+  String get m572OwnerRecoveryEmailClose =>
+      'Email ini disiapkan atas permintaan pengguna melalui aplikasi SkyBee Kasir.';
+
+  @override
+  String get m572OwnerRecoveryUnavailable =>
+      'Perangkat atau browser ini tidak bisa membuka tindakan tersebut. Gunakan Unduh PDF jika tersedia.';
+
+  @override
+  String get m572OwnerRecoveryFileWarning =>
+      'PDF dan pratinjau sistem berisi kode. Kendalikan akses dan hapus salinan setelah tidak diperlukan.';
+
+  @override
   String get m572DeferPinHelp =>
       'Anda bisa menyiapkan PIN sekarang atau nanti melalui Keamanan Pengelolaan.';
 
@@ -7162,25 +7338,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Barang tetap bisa dijual. Pengarsipan mempertahankan kait SKU dan riwayat.';
 
   @override
-  String get storeProfileTitle => 'Profil kebutuhan toko';
+  String get storeProfileTitle => 'Mode operasional';
 
   @override
-  String get storeProfileSimple => 'Toko Sederhana';
+  String get storeProfileSimple => 'Operasional Sederhana';
 
   @override
-  String get storeProfileGrowing => 'Toko Berkembang';
+  String get storeProfileGrowing => 'Operasional Berkembang';
 
   @override
   String get storeProfileAdvanced => 'Operasional Lanjutan';
 
   @override
-  String get storeProfileCustom => 'Sesuaikan Sendiri';
+  String get storeProfileCustom => 'Custom';
 
   @override
-  String get storeProfileTemplate => 'Pilih preset';
+  String get storeProfileTemplate => 'Pilih mode operasional';
 
   @override
-  String get storeProfileReset => 'Kembalikan ke Default Preset';
+  String get storeProfileReset => 'Kembalikan ke bawaan mode';
 
   @override
   String get storeProfileMigrated => 'Pengaturan toko sebelumnya';
@@ -7205,7 +7381,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Tampilkan field sebelum mewajibkannya.';
 
   @override
-  String get storeProfileChooseTemplate => 'Pilih preset terlebih dahulu.';
+  String get storeProfileChooseTemplate =>
+      'Pilih mode operasional terlebih dahulu.';
 
   @override
   String get storeProfileKeepRecords =>
@@ -7260,7 +7437,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeProfileOnboardingHelp =>
-      'Pilih cara toko mulai beroperasi. Profil dapat diubah kemudian.';
+      'Mode operasional menentukan cara aplikasi bekerja untuk toko Anda. Anda dapat mengubahnya setelah penyiapan.';
 
   @override
   String get storeProfileLocalOwnerHelp =>
@@ -7346,7 +7523,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeProfileFeatureDisabled =>
-      'Fitur ini dapat diaktifkan dari Profil kebutuhan toko.';
+      'Fitur ini dapat diaktifkan dari Mode operasional.';
 
   @override
   String get deepGroupAliases => 'Alias kelompok, satu per baris';

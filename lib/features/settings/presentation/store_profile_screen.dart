@@ -11,6 +11,7 @@ import '../../management/presentation/protected_dialog.dart';
 import '../application/settings_service.dart';
 import '../domain/store_profile.dart';
 import 'store_profile_simulation.dart';
+import 'store_mode_comparison.dart';
 
 String profileTitle(BuildContext context, StoreProfileTemplate template) =>
     tr(context, switch (template) {
@@ -411,6 +412,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                       ),
                 child: Text(tr(context, 'storeProfileSimulation')),
               ),
+              const StoreModeComparisonButton(),
               FilledButton(
                 onPressed: dirty && !busy ? apply : null,
                 child: Text(tr(context, 'm53PolicyPreview')),

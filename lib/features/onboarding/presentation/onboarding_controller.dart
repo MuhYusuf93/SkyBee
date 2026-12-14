@@ -16,7 +16,8 @@ final class OnboardingController extends ChangeNotifier {
   bool busy = false, _disposed = false;
   String? error;
   bool get saved => progress != null && _saved == _edit;
-  Timer? _debounce;
+  bool showSaved = false;
+  Timer? _debounce, _savedNotice;
   Future<void> _tail = Future.value();
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -34,12 +35,15 @@ final class OnboardingController extends ChangeNotifier {
   Future<void> load() => run(() async {
     progress = await service.load(forWizard: true);
     draft = progress!.draft;
-    step = progress!.step;
+    // A failed commit may leave the persisted finalization step (7). Resume
+    // the same review for adaptive drafts while retaining the retry contract.
+    step = progress!.adaptiveSetup && progress!.step >= 4 ? 4 : progress!.step;
   });
   void update(OnboardingDraft value) {
     if (busy || _disposed) return;
     draft = value;
     _edit++;
+    showSaved = false;
     error = null;
     _notify();
     _debounce?.cancel();
@@ -70,6 +74,14 @@ final class OnboardingController extends ChangeNotifier {
       revision: current.revision,
     );
     _saved = version;
+    if (!_disposed && version == _edit) {
+      showSaved = true;
+      _savedNotice?.cancel();
+      _savedNotice = Timer(const Duration(seconds: 3), () {
+        showSaved = false;
+        _notify();
+      });
+    }
     _notify();
   });
   Future<void> run(Future<void> Function() action) async {
@@ -125,7 +137,7 @@ final class OnboardingController extends ChangeNotifier {
 
   Future<void> finishWithoutPin() async {
     _debounce?.cancel();
-    await flush(targetStep: 2);
+    await flush();
     await service.finishWithoutPin(progress!.revision);
   }
 
@@ -133,6 +145,7 @@ final class OnboardingController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _debounce?.cancel();
+    _savedNotice?.cancel();
     super.dispose();
   }
 }

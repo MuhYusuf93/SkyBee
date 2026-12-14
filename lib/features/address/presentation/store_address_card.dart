@@ -203,6 +203,13 @@ class _StoreAddressCardState extends State<StoreAddressCard> {
               ],
               decoration: InputDecoration(
                 labelText: tr(context, 'm572PostalCode'),
+                suffixIcon: _editor.value.postalCode.isEmpty || !widget.enabled
+                    ? null
+                    : IconButton(
+                        tooltip: tr(context, 'clear'),
+                        onPressed: () => _editor.postalChanged(''),
+                        icon: const Icon(Icons.clear),
+                      ),
               ),
               onChanged: _editor.postalChanged,
             ),

@@ -22,6 +22,7 @@ final class OnboardingDraft {
     this.barcode = false,
     this.expiry = false,
     this.wantsPrinter = false,
+    this.deferOwnerPin = false,
     this.profileTemplate,
     this.profileValues,
   });
@@ -37,6 +38,7 @@ final class OnboardingDraft {
       barcode,
       expiry,
       wantsPrinter;
+  final bool deferOwnerPin;
   final StockMode stockMode;
   final StoreProfileTemplate? profileTemplate;
   final StoreProfileValues? profileValues;
@@ -55,6 +57,7 @@ final class OnboardingDraft {
     'barcode',
     'expiry',
     'wantsPrinter',
+    'deferOwnerPin',
     'profileTemplate',
     'profileValues',
   };
@@ -91,6 +94,7 @@ final class OnboardingDraft {
         barcode: flag('barcode'),
         expiry: flag('expiry'),
         wantsPrinter: flag('wantsPrinter'),
+        deferOwnerPin: flag('deferOwnerPin'),
         profileTemplate: value['profileTemplate'] == null
             ? null
             : StoreProfileTemplate.values.byName(
@@ -118,6 +122,7 @@ final class OnboardingDraft {
         contact.length > 64 ||
         ![1, 2, 3].contains(taskPattern) ||
         (selfManaged && taskPattern != 1) ||
+        (deferOwnerPin && (taskPattern != 1 || profileTemplate == null)) ||
         (taskPattern == 3 && stockMode != StockMode.all) ||
         (profileValues != null && profileTemplate == null)) {
       throw const AppError('m53SetupDraftInvalid');
@@ -143,6 +148,7 @@ final class OnboardingDraft {
       'barcode': barcode,
       'expiry': expiry,
       'wantsPrinter': wantsPrinter,
+      if (deferOwnerPin) 'deferOwnerPin': true,
       if (profileTemplate != null) 'profileTemplate': profileTemplate!.name,
       if (profileValues != null) 'profileValues': profileValues!.columns,
     });
@@ -177,6 +183,7 @@ final class OnboardingDraft {
     bool? barcode,
     bool? expiry,
     bool? wantsPrinter,
+    bool? deferOwnerPin,
     StoreProfileTemplate? profileTemplate,
     StoreProfileValues? profileValues,
   }) {
@@ -195,6 +202,7 @@ final class OnboardingDraft {
       barcode: barcode ?? this.barcode,
       expiry: expiry ?? this.expiry,
       wantsPrinter: wantsPrinter ?? this.wantsPrinter,
+      deferOwnerPin: pattern == 1 && (deferOwnerPin ?? this.deferOwnerPin),
       profileTemplate: profileTemplate ?? this.profileTemplate,
       profileValues:
           profileValues ??

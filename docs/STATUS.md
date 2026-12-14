@@ -1,5 +1,19 @@
 # Status proyek
 
+## M5.7.2-C · 14 Desember 2026
+
+Baseline Paket B telah diterima pada `a8d532f057707acf77a573e75c34be06691ee7e8`.
+Paket C menyediakan cabang toko baru/lama, mode operasional dan perbandingan
+offline, tinjauan yang bisa diedit, langkah penyiapan adaptif, serta lembar dan
+aksi pemulihan PIN Pemilik. Versi 0.5.8+34 memakai skema 63. Fixture Poco F6,
+Realme C11 dan DV8910 lulus dan mengembalikan APK awal yang identik. APK
+`.skybee` diperbarui in-place di Poco F6 Owner, 102 sidik jari berkas basis
+data dan kunci cocok sebelum startup, dan Kasir lama terbuka.
+
+D-07 dan D-08 telah dicatat untuk Paket D. Kerjakan perbaikan ekspansi
+D-07 sebelum D-08. M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
+[Checkpoint, bukti dan gerbang penerimaan](M572.md).
+
 ## M5.7.2-B · 14 Desember 2026
 
 Paket B selesai pada 0.5.8+33 skema 63. Aset SQLite Indonesia terpatok,

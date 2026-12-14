@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
-import '../../lan/presentation/lan_warehouse_screen.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -12,11 +11,13 @@ import '../../../app/app_services.dart';
 import '../../../l10n/localization.dart';
 import '../../management/application/management_service.dart';
 import '../../management/presentation/pin_boxes.dart';
+import '../../management/presentation/owner_pin_recovery.dart';
 import '../../printer/presentation/printer_settings_screen.dart';
 import '../../settings/domain/store_feature_policy.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../settings/presentation/store_profile_screen.dart';
 import '../../settings/presentation/store_profile_simulation.dart';
+import '../../settings/presentation/store_mode_comparison.dart';
 import '../../settings/presentation/locale_provider.dart';
 import 'onboarding_controller.dart';
 import 'onboarding_restore_screen.dart';
@@ -42,8 +43,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final _focus = List.generate(4, (_) => FocusNode());
   bool _active = true, _visible = false, _redo = false, _showRecovery = true;
   bool _addressLookupBusy = false;
+  bool _restoring = false;
   int? _lastEditedPin;
   String? _recoveryCode;
+  DateTime? _recoveryCreated;
   OnboardingPinProof? _proof;
   @override
   void initState() {
@@ -105,8 +108,23 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   );
   Future<void> _back() async {
     if (state.busy || _proof != null) return;
+    if (_restoring) {
+      setState(() => _restoring = false);
+      return;
+    }
     if (state.step > 1) {
-      await state.move(state.step == 3 && !adaptive ? 1 : state.step - 1);
+      if (state.step == 3) {
+        for (final pin in _pins) {
+          pin.clear();
+        }
+        _redo = false;
+        _visible = false;
+      }
+      await state.move(switch (state.step) {
+        3 when !adaptive => 1,
+        4 when adaptive && state.draft.deferOwnerPin => 2,
+        _ => state.step - 1,
+      });
     } else {
       await state.run(() async {
         await state.flush();
@@ -140,6 +158,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     if (!mounted) return;
     setState(() {
       _recoveryCode = result.recoveryCode;
+      _recoveryCreated = DateTime.now();
       _proof = result.proof;
       _showRecovery = _active;
       _visible = false;
@@ -151,6 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     setState(() {
       _proof = null;
       _recoveryCode = null;
+      _recoveryCreated = null;
       _redo = false;
     });
   });
@@ -167,21 +187,23 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  Future<void> _finishLocal() async {
+  Future<void> _reviewWithoutPin() async {
     if (state.draft.profileTemplate == null) {
       _chooseTemplate(StoreProfileTemplate.simple);
     }
-    await state.run(() async {
-      await state.finishWithoutPin();
-      if (mounted) widget.onCompleted();
-    });
+    state.update(state.draft.copyWith(deferOwnerPin: true));
+    await state.move(4);
   }
 
   Future<void> _next() async {
     FocusScope.of(context).unfocus();
     if (state.step == 7 || (adaptive && state.step == 4)) {
       await state.run(() async {
-        await state.finish();
+        if (adaptive && state.draft.deferOwnerPin) {
+          await state.finishWithoutPin();
+        } else {
+          await state.finish();
+        }
         if (mounted) widget.onCompleted();
       });
     } else if (state.step == 3 && !(state.progress?.pinsReady ?? false)) {
@@ -189,6 +211,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     } else {
       if (adaptive && state.step == 2 && state.draft.profileTemplate == null) {
         _chooseTemplate(StoreProfileTemplate.simple);
+      }
+      if (adaptive && state.step == 2 && state.draft.deferOwnerPin) {
+        state.update(state.draft.copyWith(deferOwnerPin: false));
       }
       await state.move(!adaptive && state.step == 1 ? 3 : state.step + 1);
     }
@@ -295,28 +320,26 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   List<Widget> _security() {
     if (_proof != null) {
       return [
-        Text(tr(context, 'saveRecoveryCode')),
-        Text(tr(context, 'writeThisCodeDownAndStoreIt')),
-        if (_showRecovery)
-          SelectableText(
-            _recoveryCode!,
-            key: const ValueKey('setup-recovery-code'),
-          )
-        else
-          TextButton(
-            onPressed: () => setState(() => _showRecovery = true),
-            child: Text(tr(context, 'm53SetupShowRecovery')),
+        OwnerPinRecovery(
+          code: _recoveryCode!,
+          store: state.draft.name,
+          created: _recoveryCreated!,
+          initiallyVisible: _showRecovery,
+          codeKey: const ValueKey('setup-recovery-code'),
+          platform: context.read<AppServices>().backupPlatform,
+          authorized: () =>
+              _proof?.databaseGeneration == state.service.database.generation,
+          acknowledgment: (revealed) => FilledButton(
+            key: const ValueKey('setup-recovery-ack'),
+            onPressed: state.busy || !revealed ? null : _acknowledge,
+            child: Text(tr(context, 'iHaveSavedIt')),
           ),
-        FilledButton(
-          key: const ValueKey('setup-recovery-ack'),
-          onPressed: state.busy || !_showRecovery ? null : _acknowledge,
-          child: Text(tr(context, 'iHaveSavedIt')),
         ),
       ];
     }
     if ((state.progress?.pinsReady ?? false) && !_redo) {
       return [
-        Text(tr(context, 'm53SetupPinsReady')),
+        Text(tr(context, 'm572SetupPinReady')),
         TextButton(
           onPressed: state.busy ? null : () => setState(() => _redo = true),
           child: Text(tr(context, 'm53SetupRedoPin')),
@@ -481,86 +504,206 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
         child: Text(tr(context, 'storeProfileSimulation')),
       ),
+      const StoreModeComparisonButton(),
       if (state.draft.taskPattern == 1) ...[
         Text(tr(context, 'm572DeferPinHelp')),
         Text(tr(context, 'storeProfileLocalOwnerHelp')),
         FilledButton.tonal(
-          onPressed: state.busy ? null : _finishLocal,
+          onPressed: state.busy ? null : _reviewWithoutPin,
           child: Text(tr(context, 'storeProfileUseWithoutPin')),
         ),
       ],
     ];
   }
 
-  List<Widget> _body() => switch (state.step) {
-    1 => [
-      _text(
-        _name,
-        'storeName',
-        (v) => state.update(state.draft.copyWith(name: v)),
-        maxLength: 120,
+  Widget _entryCard(bool restore, String title, String subtitle) => Card(
+    child: ListTile(
+      selected: _restoring == restore,
+      leading: Icon(
+        _restoring == restore
+            ? Icons.radio_button_checked
+            : Icons.radio_button_off,
       ),
-      if (StoreAddress.supports(state.service.database.schemaVersion))
-        StoreAddressCard(
-          initialValue: state.draft.storeAddress,
-          enabled: !state.busy,
-          onChanged: (value) => state.update(state.draft.withAddress(value)),
-          onLookupBusy: (busy) => setState(() => _addressLookupBusy = busy),
-        )
-      else
-        _text(
-          _address,
-          'm53SetupAddress',
-          (v) => state.update(state.draft.copyWith(address: v)),
-          lines: 3,
-          maxLength: StoreAddress.detailLimit,
-        ),
-      _text(
-        _contact,
-        'm53SetupContact',
-        (v) => state.update(state.draft.copyWith(contact: v)),
-        maxLength: 64,
-      ),
-      if (adaptive && !kIsWeb && Platform.isAndroid)
-        for (final fromDrive in [true, false])
-          OutlinedButton(
-            onPressed: state.busy
-                ? null
-                : () => Navigator.push<void>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => OnboardingRestoreScreen(
-                        onRestored: widget.onCompleted,
-                        fromDrive: fromDrive,
-                      ),
-                    ),
-                  ),
-            child: Text(
-              tr(
-                context,
-                fromDrive
-                    ? 'storeProfileRestoreDrive'
-                    : 'storeProfileRestoreFile',
-              ),
-            ),
-          ),
-      if (adaptive && kIsWeb)
+      title: Text(tr(context, title)),
+      subtitle: Text(tr(context, subtitle)),
+      onTap: state.busy
+          ? null
+          : () {
+              FocusScope.of(context).unfocus();
+              setState(() {
+                if (_restoring != restore) {
+                  _restoring = restore;
+                  _addressLookupBusy = false;
+                }
+              });
+            },
+    ),
+  );
+
+  List<Widget> _restoreSources() => [
+    if (!kIsWeb && Platform.isAndroid)
+      for (final fromDrive in [true, false])
         OutlinedButton(
           onPressed: state.busy
               ? null
               : () => Navigator.push<void>(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        const WorkspaceBackupScreen(beforeSetup: true),
+                    builder: (_) => OnboardingRestoreScreen(
+                      onRestored: widget.onCompleted,
+                      fromDrive: fromDrive,
+                    ),
                   ),
                 ),
-          child: Text(tr(context, 'm56WebBackupRestore')),
+          child: Text(
+            tr(
+              context,
+              fromDrive
+                  ? 'storeProfileRestoreDrive'
+                  : 'storeProfileRestoreFile',
+            ),
+          ),
         ),
+    if (kIsWeb)
+      OutlinedButton(
+        onPressed: state.busy
+            ? null
+            : () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const WorkspaceBackupScreen(beforeSetup: true),
+                ),
+              ),
+        child: Text(tr(context, 'm56WebBackupRestore')),
+      ),
+    if (!kIsWeb && !Platform.isAndroid)
+      Text(tr(context, 'm572SetupRestoreUnavailable')),
+  ];
+
+  Widget _reviewRow(String label, String value, {int? edit}) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(tr(context, label)),
+    subtitle: Text(
+      value.trim().isEmpty ? tr(context, 'm572SetupUnset') : value,
+    ),
+    trailing: edit == null
+        ? null
+        : IconButton(
+            tooltip: '${tr(context, 'edit')} · ${tr(context, label)}',
+            onPressed: state.busy ? null : () => state.move(edit),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+  );
+
+  List<Widget> _review() {
+    final draft = state.draft;
+    final template = draft.profileTemplate;
+    final values = template == null
+        ? null
+        : draft.profileValues ?? StoreProfileValues.defaults(template);
+    return [
+      _reviewRow('storeName', draft.name, edit: 1),
+      _reviewRow('m53SetupAddress', draft.address, edit: 1),
+      _reviewRow('m53SetupContact', draft.contact, edit: 1),
+      if (template != null)
+        _reviewRow(
+          'storeProfileTitle',
+          profileTitle(context, template),
+          edit: 2,
+        ),
+      _reviewRow(
+        'm53TaskPattern',
+        tr(context, 'm53Pattern${draft.taskPattern}'),
+        edit: adaptive ? 2 : null,
+      ),
+      _reviewRow(
+        'm53StockMode',
+        tr(context, 'm53Stock${draft.stockMode.name}'),
+        edit: adaptive ? 2 : 4,
+      ),
+      _reviewRow(
+        'm53SetupSecurity',
+        tr(
+          context,
+          draft.deferOwnerPin
+              ? 'm572SetupPinDeferred'
+              : draft.taskPattern == 3
+              ? 'm572SetupBothPinsReady'
+              : 'm572SetupPinReady',
+        ),
+        edit: draft.deferOwnerPin ? 2 : 3,
+      ),
+      if (values != null) ...[
+        _reviewRow(
+          'storeProfileIdentity',
+          identityTitle(context, values.identity),
+        ),
+        ExpansionTile(
+          title: Text(tr(context, 'm53Features')),
+          children: [
+            for (final (label, enabled, _) in profileControls(values))
+              _reviewRow(
+                label,
+                tr(context, enabled ? 'm572SetupOn' : 'm572SetupOff'),
+              ),
+          ],
+        ),
+      ] else ...[
+        ..._features(review: true),
+        if (!kIsWeb)
+          _reviewRow(
+            'm53SetupPrinter',
+            tr(
+              context,
+              draft.wantsPrinter ? 'm572SetupPrinterOpened' : 'm572SetupUnset',
+            ),
+            edit: 6,
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _body() => switch (state.step) {
+    1 => [
+      _entryCard(false, 'm572SetupNew', 'm572SetupNewHelp'),
+      _entryCard(true, 'm572SetupExisting', 'm572SetupExistingHelp'),
+      const SizedBox(height: 12),
+      if (_restoring)
+        ..._restoreSources()
+      else ...[
+        _text(
+          _name,
+          'storeName',
+          (v) => state.update(state.draft.copyWith(name: v)),
+          maxLength: 120,
+        ),
+        if (StoreAddress.supports(state.service.database.schemaVersion))
+          StoreAddressCard(
+            initialValue: state.draft.storeAddress,
+            enabled: !state.busy,
+            onChanged: (value) => state.update(state.draft.withAddress(value)),
+            onLookupBusy: (busy) => setState(() => _addressLookupBusy = busy),
+          )
+        else
+          _text(
+            _address,
+            'm53SetupAddress',
+            (v) => state.update(state.draft.copyWith(address: v)),
+            lines: 3,
+            maxLength: StoreAddress.detailLimit,
+          ),
+        _text(
+          _contact,
+          'm53SetupContact',
+          (v) => state.update(state.draft.copyWith(contact: v)),
+          maxLength: 64,
+        ),
+      ],
     ],
     2 => _adaptiveProfile(),
     3 => _security(),
-    4 when adaptive => [Text(tr(context, 'm53SetupPinsReady'))],
+    4 when adaptive => _review(),
     4 => [
       if (state.draft.taskPattern == 3)
         Text(tr(context, 'm53SetupStockRequired'))
@@ -600,37 +743,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           child: Text(tr(context, 'm53SetupOpenPrinter')),
         ),
     ],
-    _ => [
-      ListTile(
-        title: Text(tr(context, 'storeName')),
-        subtitle: Text(state.draft.name),
-      ),
-      if (state.draft.address.trim().isNotEmpty)
-        ListTile(
-          title: Text(tr(context, 'm53SetupAddress')),
-          subtitle: Text(state.draft.address),
-        ),
-      if (state.draft.contact.trim().isNotEmpty)
-        ListTile(
-          title: Text(tr(context, 'm53SetupContact')),
-          subtitle: Text(state.draft.contact),
-        ),
-      ListTile(
-        title: Text(tr(context, 'm53TaskPattern')),
-        subtitle: Text(tr(context, 'm53Pattern${state.draft.taskPattern}')),
-      ),
-      ListTile(
-        title: Text(tr(context, 'm53StockMode')),
-        subtitle: Text(tr(context, 'm53Stock${state.draft.stockMode.name}')),
-      ),
-      Text(tr(context, 'm53SetupPinsReady')),
-      ..._features(review: true),
-      Text(tr(context, 'm53SetupOffline')),
-    ],
+    _ => _review(),
   };
-  String get _title => switch (state.step) {
+  String _title(int step) => switch (step) {
     1 => 'm53SetupIdentity',
-    2 => 'storeProfileTitle',
+    2 => 'm572SetupChooseMode',
     3 => 'm53SetupSecurity',
     4 when adaptive => 'm53SetupReview',
     4 => 'm53StockMode',
@@ -638,6 +755,40 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     6 => 'm53SetupPrinter',
     _ => 'm53SetupReview',
   };
+
+  Widget _stepper() {
+    final steps = adaptive
+        ? [1, 2, if (!state.draft.deferOwnerPin) 3, 4]
+        : [1, 3, 4, 5, 6, 7];
+    final current = state.step;
+    final colors = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (index, step) in steps.indexed)
+          Semantics(
+            selected: step == current,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: step == current
+                    ? colors.primaryContainer
+                    : colors.surfaceContainer,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                child: Text(
+                  '${index + 1} · ${tr(context, _title(step))}',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: state,
@@ -653,9 +804,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           child: Scaffold(
             appBar: AppBar(
               title: Text(tr(context, 'm53SetupTitle')),
-              actions: [if (!kIsWeb) const LanWarehouseButton(), _languages()],
+              actions: [_languages()],
             ),
-            body: !_active
+            body: !_active && _proof == null
                 ? Center(child: Text(tr(context, 'm53SetupSecurityHidden')))
                 : state.progress == null
                 ? Center(
@@ -676,12 +827,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  if (!_restoring) ...[
+                                    _stepper(),
+                                    const SizedBox(height: 12),
+                                  ],
                                   Text(
-                                    '${tr(context, 'm53SetupStep')} ${adaptive ? state.step : (state.step == 1 ? 1 : state.step - 1)}/${adaptive ? (state.step < 3 ? 2 : 4) : 6}',
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    tr(context, _title),
+                                    tr(
+                                      context,
+                                      _restoring
+                                          ? 'm572SetupRestoreSource'
+                                          : _title(state.step),
+                                    ),
                                     style: Theme.of(
                                       context,
                                     ).textTheme.titleLarge,
@@ -701,8 +857,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                       ),
                                     ),
                                   const SizedBox(height: 16),
-                                  if (state.saved)
-                                    Text(tr(context, 'm53SetupSaved')),
                                 ],
                               ),
                             ),
@@ -712,39 +866,58 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     ],
                   ),
             bottomNavigationBar:
-                !_active || state.progress == null || _proof != null
+                !_active ||
+                    state.progress == null ||
+                    _proof != null ||
+                    _restoring
                 ? null
                 : BottomActionBar(
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (state.step > 1)
-                          TextButton(
-                            key: const ValueKey('setup-back'),
-                            onPressed: state.busy ? null : _back,
-                            child: Text(tr(context, 'm53SetupBack')),
-                          ),
-                        FilledButton(
-                          key: const ValueKey('setup-next'),
-                          onPressed:
-                              state.busy ||
-                                  _addressLookupBusy ||
-                                  (state.step == 3 && _redo)
-                              ? null
-                              : _next,
-                          child: Text(
-                            tr(
-                              context,
-                              state.step == 7 || (adaptive && state.step == 4)
-                                  ? 'm53SetupFinish'
-                                  : adaptive && state.step == 2
-                                  ? 'storeProfileContinueWithPin'
-                                  : state.step == 6 && !state.draft.wantsPrinter
-                                  ? 'm53SetupSkipPrinter'
-                                  : 'm53SetupNext',
+                        if (state.showSaved)
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              tr(context, 'm572SetupSaved'),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ),
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (state.step > 1)
+                              TextButton(
+                                key: const ValueKey('setup-back'),
+                                onPressed: state.busy ? null : _back,
+                                child: Text(tr(context, 'm53SetupBack')),
+                              ),
+                            FilledButton(
+                              key: const ValueKey('setup-next'),
+                              onPressed:
+                                  state.busy ||
+                                      _addressLookupBusy ||
+                                      (state.step == 3 && _redo)
+                                  ? null
+                                  : _next,
+                              child: Text(
+                                tr(
+                                  context,
+                                  state.step == 7 ||
+                                          (adaptive && state.step == 4)
+                                      ? 'm53SetupFinish'
+                                      : adaptive && state.step == 2
+                                      ? 'storeProfileContinueWithPin'
+                                      : state.step == 6 &&
+                                            !state.draft.wantsPrinter
+                                      ? 'm53SetupSkipPrinter'
+                                      : 'm53SetupNext',
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

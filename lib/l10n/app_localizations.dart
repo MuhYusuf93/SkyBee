@@ -266,6 +266,312 @@ abstract class AppLocalizations {
   /// **'Preview restore'**
   String get m572PreviewRestore;
 
+  /// No description provided for @m572SetupNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a New Store'**
+  String get m572SetupNew;
+
+  /// No description provided for @m572SetupNewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Start bookkeeping and checkout from scratch.'**
+  String get m572SetupNewHelp;
+
+  /// No description provided for @m572SetupExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue an Existing Store'**
+  String get m572SetupExisting;
+
+  /// No description provided for @m572SetupExistingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore data from a previous backup.'**
+  String get m572SetupExistingHelp;
+
+  /// No description provided for @m572SetupRestoreSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup source'**
+  String get m572SetupRestoreSource;
+
+  /// No description provided for @m572SetupRestoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore during setup is available on Android and Web.'**
+  String get m572SetupRestoreUnavailable;
+
+  /// No description provided for @m572SetupChooseMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an operating mode'**
+  String get m572SetupChooseMode;
+
+  /// No description provided for @m572SetupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress saved'**
+  String get m572SetupSaved;
+
+  /// No description provided for @m572SetupUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get m572SetupUnset;
+
+  /// No description provided for @m572SetupOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get m572SetupOn;
+
+  /// No description provided for @m572SetupOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get m572SetupOff;
+
+  /// No description provided for @m572SetupPinReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner PIN is set up.'**
+  String get m572SetupPinReady;
+
+  /// No description provided for @m572SetupBothPinsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner and Warehouse PINs are set up.'**
+  String get m572SetupBothPinsReady;
+
+  /// No description provided for @m572SetupPinDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'No Owner PIN. You can set one up later in Management.'**
+  String get m572SetupPinDeferred;
+
+  /// No description provided for @m572SetupPrinterOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer settings opened.'**
+  String get m572SetupPrinterOpened;
+
+  /// No description provided for @m572ModeCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare operating modes'**
+  String get m572ModeCompare;
+
+  /// No description provided for @m572ModeWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more on the SkyBee website'**
+  String get m572ModeWebsite;
+
+  /// No description provided for @m572ModeWebsitePending.
+  ///
+  /// In en, this message translates to:
+  /// **'The website link is unavailable in this version.'**
+  String get m572ModeWebsitePending;
+
+  /// No description provided for @m572ModeSimpleExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For stores getting started with checkout and basic bookkeeping.'**
+  String get m572ModeSimpleExample;
+
+  /// No description provided for @m572ModeGrowingExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For stores with a broader catalog that track selected stock.'**
+  String get m572ModeGrowingExample;
+
+  /// No description provided for @m572ModeAdvancedExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For stores that track all stock and separate warehouse duties.'**
+  String get m572ModeAdvancedExample;
+
+  /// No description provided for @m572ModeCustomExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For stores that want to choose which features to use.'**
+  String get m572ModeCustomExample;
+
+  /// No description provided for @m572ModeChanging.
+  ///
+  /// In en, this message translates to:
+  /// **'Change modes under Store settings → Catalog, Stock & Features → Operating modes. Review the impact before applying. Products, balances, and transaction history are retained.'**
+  String get m572ModeChanging;
+
+  /// No description provided for @m572ModePendingD.
+  ///
+  /// In en, this message translates to:
+  /// **'This compares the current version. Changes to default Credit and Returns shortcuts are scheduled for Package D.'**
+  String get m572ModePendingD;
+
+  /// No description provided for @m572ModePolicies.
+  ///
+  /// In en, this message translates to:
+  /// **'Features and policies'**
+  String get m572ModePolicies;
+
+  /// No description provided for @m572ModeCreditShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit shortcut in Checkout'**
+  String get m572ModeCreditShortcut;
+
+  /// No description provided for @m572ModeReturnsShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns shortcut in Checkout'**
+  String get m572ModeReturnsShortcut;
+
+  /// No description provided for @m572OwnerRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN Recovery Code'**
+  String get m572OwnerRecoveryTitle;
+
+  /// No description provided for @m572OwnerRecoveryDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBee POS — Access Recovery Information'**
+  String get m572OwnerRecoveryDocument;
+
+  /// No description provided for @m572OwnerRecoveryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get m572OwnerRecoveryDate;
+
+  /// No description provided for @m572OwnerRecoveryInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery instructions'**
+  String get m572OwnerRecoveryInstructions;
+
+  /// No description provided for @m572OwnerRecoveryImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get m572OwnerRecoveryImportant;
+
+  /// No description provided for @m572OwnerRecoveryPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this recovery code to regain Owner access if you forget your SkyBee POS security PIN.'**
+  String get m572OwnerRecoveryPurpose;
+
+  /// No description provided for @m572OwnerRecoverySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open SkyBee POS.\n2. On the PIN authentication screen, select Forgot PIN.\n3. Enter the saved recovery code.\n4. Create a new PIN.'**
+  String get m572OwnerRecoverySteps;
+
+  /// No description provided for @m572OwnerRecoverySafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the recovery sheet somewhere safe.\nDo not forward this email to anyone.\nThe PIN recovery code differs from the Secure Backup recovery code.\nSkyBee developers will never ask for your recovery code.'**
+  String get m572OwnerRecoverySafety;
+
+  /// No description provided for @m572OwnerRecoveryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this code can recover Owner access. Continue only to a location or recipient you trust.'**
+  String get m572OwnerRecoveryWarning;
+
+  /// No description provided for @m572OwnerRecoveryPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidential · keep this sheet somewhere safe.'**
+  String get m572OwnerRecoveryPrivate;
+
+  /// No description provided for @m572OwnerRecoveryCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get m572OwnerRecoveryCopy;
+
+  /// No description provided for @m572OwnerRecoveryShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get m572OwnerRecoveryShare;
+
+  /// No description provided for @m572OwnerRecoveryPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get m572OwnerRecoveryPrint;
+
+  /// No description provided for @m572OwnerRecoveryEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get m572OwnerRecoveryEmail;
+
+  /// No description provided for @m572OwnerRecoveryDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get m572OwnerRecoveryDownload;
+
+  /// No description provided for @m572OwnerRecoverySavePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PDF to the selected location'**
+  String get m572OwnerRecoverySavePdf;
+
+  /// No description provided for @m572OwnerRecoveryWebShare.
+  ///
+  /// In en, this message translates to:
+  /// **'When sharing is unavailable in this browser, download the PDF and share it yourself.'**
+  String get m572OwnerRecoveryWebShare;
+
+  /// No description provided for @m572OwnerRecoveryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to the clipboard.'**
+  String get m572OwnerRecoveryCopied;
+
+  /// No description provided for @m572OwnerRecoveryClipboardNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the clipboard copy and its history after use.'**
+  String get m572OwnerRecoveryClipboardNotice;
+
+  /// No description provided for @m572OwnerRecoveryEmailNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBee opens an email draft. Download the PDF and select the file to attach. Check the recipient before sending.'**
+  String get m572OwnerRecoveryEmailNotice;
+
+  /// No description provided for @m572OwnerRecoveryEmailAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'The recovery code is in the recovery sheet you choose to attach.'**
+  String get m572OwnerRecoveryEmailAttachment;
+
+  /// No description provided for @m572OwnerRecoveryEmailClose.
+  ///
+  /// In en, this message translates to:
+  /// **'This email was prepared at the user\'s request through SkyBee POS.'**
+  String get m572OwnerRecoveryEmailClose;
+
+  /// No description provided for @m572OwnerRecoveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device or browser could not open that action. Use Download PDF if available.'**
+  String get m572OwnerRecoveryUnavailable;
+
+  /// No description provided for @m572OwnerRecoveryFileWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF and system preview contain the code. Control access and delete copies when you no longer need them.'**
+  String get m572OwnerRecoveryFileWarning;
+
   /// No description provided for @m572DeferPinHelp.
   ///
   /// In en, this message translates to:
@@ -12821,19 +13127,19 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfileTitle.
   ///
   /// In en, this message translates to:
-  /// **'Store needs profile'**
+  /// **'Operating modes'**
   String get storeProfileTitle;
 
   /// No description provided for @storeProfileSimple.
   ///
   /// In en, this message translates to:
-  /// **'Simple Store'**
+  /// **'Simple Operations'**
   String get storeProfileSimple;
 
   /// No description provided for @storeProfileGrowing.
   ///
   /// In en, this message translates to:
-  /// **'Growing Store'**
+  /// **'Growing Operations'**
   String get storeProfileGrowing;
 
   /// No description provided for @storeProfileAdvanced.
@@ -12845,19 +13151,19 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfileCustom.
   ///
   /// In en, this message translates to:
-  /// **'Customize'**
+  /// **'Custom'**
   String get storeProfileCustom;
 
   /// No description provided for @storeProfileTemplate.
   ///
   /// In en, this message translates to:
-  /// **'Choose a preset'**
+  /// **'Choose an operating mode'**
   String get storeProfileTemplate;
 
   /// No description provided for @storeProfileReset.
   ///
   /// In en, this message translates to:
-  /// **'Reset to preset defaults'**
+  /// **'Restore mode defaults'**
   String get storeProfileReset;
 
   /// No description provided for @storeProfileMigrated.
@@ -12905,7 +13211,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfileChooseTemplate.
   ///
   /// In en, this message translates to:
-  /// **'Choose a preset first.'**
+  /// **'Choose an operating mode first.'**
   String get storeProfileChooseTemplate;
 
   /// No description provided for @storeProfileKeepRecords.
@@ -13001,7 +13307,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfileOnboardingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Choose how the store will start. You can change its profile later.'**
+  /// **'The operating mode shapes how the app works for your store. You can change it after setup.'**
   String get storeProfileOnboardingHelp;
 
   /// No description provided for @storeProfileLocalOwnerHelp.
@@ -13151,7 +13457,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfileFeatureDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Enable this feature in Store profile.'**
+  /// **'You can enable this feature under Operating modes.'**
   String get storeProfileFeatureDisabled;
 
   /// No description provided for @deepGroupAliases.
