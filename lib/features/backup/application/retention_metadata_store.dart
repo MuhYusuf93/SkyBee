@@ -38,6 +38,7 @@ final class RetentionProof {
     required this.bytes,
     required this.createdAt,
     required this.keyFingerprint,
+    this.format = 1,
     this.safety = false,
     this.pinned = false,
     this.candidates = const [],
@@ -46,7 +47,7 @@ final class RetentionProof {
   final RetentionScope scope;
   final String id, sha256, keyFingerprint;
   final String? remoteChecksum;
-  final int bytes, createdAt;
+  final int bytes, createdAt, format;
   final bool safety, pinned;
   final List<String> candidates;
   Map<String, Object?> get json => {
@@ -57,6 +58,7 @@ final class RetentionProof {
     'bytes': bytes,
     'createdAt': createdAt,
     'keyFingerprint': keyFingerprint,
+    'format': format,
     'safety': safety,
     'pinned': pinned,
     'candidates': candidates,
@@ -69,6 +71,7 @@ final class RetentionProof {
     bytes: bytes,
     createdAt: createdAt,
     keyFingerprint: keyFingerprint,
+    format: format,
     safety: safety,
     pinned: pin ?? pinned,
     candidates: List.unmodifiable(leases ?? candidates),
@@ -91,6 +94,7 @@ final class RetentionProof {
     pinned: pinned,
     safety: safety,
     candidate: candidates.isNotEmpty || activeSource,
+    historical: format < 2,
   );
 }
 
@@ -159,6 +163,8 @@ final class RetentionMetadataStore {
           data['id'] != id ||
           !_hash(data['sha256']) ||
           !_hash(data['keyFingerprint']) ||
+          (data.containsKey('format') &&
+              !const {1, 2}.contains(data['format'])) ||
           data['bytes'] is! int ||
           (data['bytes'] as int) < 1 ||
           data['createdAt'] is! int ||
@@ -184,6 +190,7 @@ final class RetentionMetadataStore {
         bytes: data['bytes'] as int,
         createdAt: data['createdAt'] as int,
         keyFingerprint: data['keyFingerprint'] as String,
+        format: data['format'] as int? ?? 1,
         safety: data['safety'] as bool,
         pinned: data['pinned'] as bool,
         candidates: List<String>.unmodifiable(data['candidates'] as List),
@@ -209,6 +216,7 @@ final class RetentionMetadataStore {
             old.bytes != value.bytes ||
             old.createdAt != value.createdAt ||
             old.keyFingerprint != value.keyFingerprint ||
+            old.format != value.format ||
             old.remoteChecksum != value.remoteChecksum)) {
       throw StateError('retentionProofChanged');
     }
@@ -219,6 +227,7 @@ final class RetentionMetadataStore {
       bytes: value.bytes,
       createdAt: value.createdAt,
       keyFingerprint: value.keyFingerprint,
+      format: value.format,
       safety: value.safety || (old?.safety ?? false),
       pinned: value.pinned || (old?.pinned ?? false),
       candidates: old?.candidates ?? value.candidates,

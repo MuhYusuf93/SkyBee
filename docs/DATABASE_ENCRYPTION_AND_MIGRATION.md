@@ -30,6 +30,18 @@ Fingerprint validasi memakai halaman100row pada snapshot beku; OFFSET internal i
 
 Restore menggunakan mekanisme promosi sama, menolak intent generasi DB lama, merevoke session dan membuat ulang scope/navigator. Safety archive dibuat di dalam lease maintenance yang sama sampai swap selesai, sehingga tidak ada commit finansial di antaranya. Kegagalan/akhir setelah committed harus dibaca dari keadaan durable; respons UI yang hilang bukan bukti rollback.
 
+## M5.7.2-E.1a · Kunci arsip dan kunci tujuan
+
+Schema tetap 64. Database dalam arsip Android V2 memakai kunci HKDF
+berdasarkan jenis amplop dan ID arsip. Pemulihan memigrasikan dan
+memvalidasi staging sebelum ekspor ulang dengan kunci SQLCipher dari
+instalasi tujuan. Kode-A, bahan portabel Sederhana, dan kunci database aktif
+memiliki siklus hidup terpisah. Jika penggantian toko memerlukan pengaman
+dan tidak ada Kode-A yang cocok, format `2/L` memakai kunci yang dibungkus
+Keystore pada alias khusus. Kunci pengaman tetap lokal. Format lama tetap
+memakai derivasi yang berlaku ketika arsip dibuat. Lihat
+[amplop backup Android](BACKUP_RESTORE.md).
+
 ## Batas bukti
 
 Pembaruan16Oktober: Realme C11 sesudah reboot menyelesaikan **88 PASS** regresi domain pada SQLCipher (PIN/persediaan/kasir/piutang/grosir/dus/laporan/pagination/localization). Manual DB schema7 tidak dibuka atau dimigrasikan; hash dan APK original dipulihkan sesuai ledger. DV rich schema7/WAL/metadata/sequence/trigger serta lima fault migrasi PASS; portable snapshot/restore writer barrier/safety/stale-intent PASS. Pengukuran profile1k/250 dengan dataset sama tersedia pada M5_TEST_REPORT. Lisensi native di assets/third_party dan LicenseRegistry; build universal/release/ARM64 masih diperiksa tersendiri pada checkpoint ini.

@@ -6,15 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import '../../../app/app_services.dart';
+import '../../../core/domain/app_error.dart';
 import '../application/backup_scheduler.dart';
 import '../application/backup_service.dart';
 import '../application/drive_authorization.dart';
 import '../application/drive_rest.dart';
 import '../domain/backup_export_name.dart';
 import '../../printer/application/recovery_print_service.dart';
+import '../../settings/application/operational_feedback.dart';
 import '../application/retention_metadata_store.dart';
 import '../domain/backup_retention.dart';
-import '../../../core/domain/app_error.dart';
 
 /// Only route state and pending external selections live here. Account consent,
 /// archive validation, SQL, encryption and uploads remain service-owned.
@@ -32,13 +33,19 @@ final class BackupSettingsProvider extends ChangeNotifier {
       remoteLoaded = false,
       recoveryConfigured = false,
       _disposed = false;
+  bool _initialModeObserved = false;
   String? message, generatedCode, lastManualKey;
   bool generatedUnsaved = false, recoveryPrinted = false;
   DrivePolicy? policy, pendingAccount;
   int? _pendingAccountDatabase;
   BackupMode mode = BackupMode.safe;
+  bool needsSimpleAcknowledgment = false;
+  BackupMode? get activeCreationMode =>
+      loaded && !needsSimpleAcknowledgment ? mode : null;
   BackupEnvelope? selectedEnvelope;
-  bool get canCreate => mode == BackupMode.simple || recoveryConfigured;
+  bool get canCreate =>
+      !needsSimpleAcknowledgment &&
+      (mode == BackupMode.simple || recoveryConfigured);
   File? selected;
   bool selectedTemporary = false;
   BackupInspection? inspection;
@@ -63,6 +70,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
     'driveForbiddenOrNotConfigured' => 'm5DriveForbidden',
     'driveOffline' || 'driveNetworkTimeout' => 'm5DriveOffline',
     'backupRecoveryRequired' => 'm5RecoveryRequired',
+    'm572PortableSimpleNotice' => 'm572PortableSimpleNotice',
     'driveSnapshotInvalid' => 'm53BackupResumeInvalid',
     _ => 'm5DriveFailed',
   };
@@ -84,6 +92,8 @@ final class BackupSettingsProvider extends ChangeNotifier {
           ? _driveFailureMessage(error.code)
           : error is DriveSelectionFailure
           ? error.message
+          : error is AppError && error.message == 'm572PortableSimpleNotice'
+          ? error.message
           : error is FormatException
           ? switch (error.message) {
               'm54RecoveryWordCount' => 'm54RecoveryWordCount',
@@ -104,7 +114,9 @@ final class BackupSettingsProvider extends ChangeNotifier {
 
   Future<void> load() => task(() async {
     policy = await app.drive.settings();
-    mode = await app.backups.selectedMode();
+    final preference = await app.backups.modePreference();
+    mode = preference.mode;
+    needsSimpleAcknowledgment = preference.needsAcknowledgment;
     recoveryConfigured = await app.backups.hasRecoveryCode();
     await app.backups.recoverLocalCatalog();
     local = await app.backups.localHistory();
@@ -112,13 +124,26 @@ final class BackupSettingsProvider extends ChangeNotifier {
     runs = await app.drive.history();
     overview = await app.backups.overview();
     loaded = true;
+    if (!_initialModeObserved) {
+      _initialModeObserved = true;
+      if (activeCreationMode == BackupMode.simple && !_disposed) {
+        app.feedback.emit(OperationFeedback.backupSimple);
+      }
+    }
   });
-  Future<void> selectMode(BackupMode value) => task(() async {
-    await app.backups.selectMode(value);
-    hideCode(notify: false);
-    mode = value;
-    message = 'm5SettingsSaved';
-  });
+  Future<void> selectMode(BackupMode value, {bool acknowledged = false}) =>
+      task(() async {
+        final enteringSimple =
+            value == BackupMode.simple && activeCreationMode != value;
+        await app.backups.selectMode(value, acknowledged: acknowledged);
+        hideCode(notify: false);
+        mode = value;
+        needsSimpleAcknowledgment = false;
+        message = 'm5SettingsSaved';
+        if (enteringSimple && !_disposed) {
+          app.feedback.emit(OperationFeedback.backupSimple);
+        }
+      });
   Future<void> generate() => task(() async {
     app.management.requireFresh('recovery');
     generatedCode = BackupService.newRecoveryCode();
@@ -305,7 +330,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
         rethrow;
       }
       throw FormatException(
-        selectedEnvelope?.mode == BackupMode.simple
+        selectedEnvelope?.isInstallationBound == true
             ? 'm57SimpleArchiveRejected'
             : 'archiveCannotBeValidated',
       );

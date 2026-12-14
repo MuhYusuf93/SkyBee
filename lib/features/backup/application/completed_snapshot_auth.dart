@@ -1,5 +1,4 @@
 import '../domain/backup_mode.dart';
-import 'dart:convert';
 import 'dart:io';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:path/path.dart' as p;
@@ -43,10 +42,12 @@ final class CompletedSnapshotAuthenticator {
     }
     try {
       await authorize();
-      final envelope = await BackupEnvelope.peek(source);
-      final code = envelope.mode == BackupMode.simple
-          ? await envelope.mode.key(platform)
-          : await (recoveryCode?.call() ?? envelope.mode.key(platform));
+      final (envelope, portableSeed) = await BackupEnvelope.read(source);
+      final code =
+          portableSeed ??
+          await (envelope.requiresCodeA
+              ? recoveryCode?.call() ?? envelope.localKey(platform)
+              : envelope.localKey(platform));
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) {
         throw const CompletedSnapshotInvalid();
       }
@@ -55,19 +56,13 @@ final class CompletedSnapshotAuthenticator {
       if (budget <= 0) {
         throw const CompletedSnapshotInvalid();
       }
-      await platform.call<bool>('unpackArchive', {
-        'input': source.path,
-        'output': dir.path,
-        'key': code,
-        'codeB': envelope.marker,
-        'budget': budget,
-      });
-      final manifestFile = File(p.join(dir.path, 'manifest.json'));
-      if (await manifestFile.length() > 65536) {
-        throw const CompletedSnapshotInvalid();
-      }
-      final actual = BackupManifest(
-        jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>,
+      final actual = await BackupService.authenticateEnvelope(
+        platform,
+        source,
+        dir,
+        envelope,
+        code,
+        budget,
       );
       if (!CompletedSnapshotSource.manifestMatches(
             actual.values,
@@ -76,9 +71,12 @@ final class CompletedSnapshotAuthenticator {
           actual.schema > Schema.version) {
         throw const CompletedSnapshotInvalid();
       }
-      await BackupService.validateMembers(dir, actual);
       final path = p.join(dir.path, 'database.db'),
-          key = await BackupService.portableDatabaseKey(code, actual.id);
+          key = await BackupService.portableDatabaseKey(
+            code,
+            actual.id,
+            envelope: envelope,
+          );
       final raw = await EncryptedDatabase.openFile(path, key, readOnly: true);
       try {
         if (await raw.getVersion() != actual.schema) {

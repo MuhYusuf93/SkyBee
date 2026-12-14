@@ -22,6 +22,7 @@ class BarcodeScannerScreen extends StatefulWidget {
     this.camera,
     this.onAccepted,
     this.recoveryOnly = false,
+    this.beforeSetupRecovery = false,
     this.playDefaultSound = true,
   });
   final Future<BarcodeFeedback> Function(
@@ -32,6 +33,7 @@ class BarcodeScannerScreen extends StatefulWidget {
   final Future<void> Function(String code)? registerUnknown;
   final bool inventory;
   final bool recoveryOnly;
+  final bool beforeSetupRecovery;
   final bool playDefaultSound;
   final BarcodeCamera? camera;
   final VoidCallback? onAccepted;
@@ -56,6 +58,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
       services.cashierLock,
       inventory: widget.inventory,
       recoveryOnly: widget.recoveryOnly,
+      beforeSetupRecovery: widget.beforeSetupRecovery,
     );
     controller = BarcodeScannerController(
       camera: widget.camera ?? services.barcodeCameraFactory(),
@@ -281,7 +284,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
         ),
       ),
     );
-    return widget.inventory || widget.recoveryOnly
+    return widget.inventory ||
+            (widget.recoveryOnly && !widget.beforeSetupRecovery)
         ? ManagementGate(
             capability: widget.recoveryOnly
                 ? ManagementCapability.owner

@@ -12,6 +12,7 @@ import '../../../l10n/localization.dart';
 import '../../backup/application/drive_rest.dart';
 import '../../backup/application/setup_drive_restore.dart';
 import '../../backup/domain/backup_mode.dart';
+import '../../backup/presentation/backup_recovery_scan.dart';
 
 /// Both sources stage the archive and use its header to choose the input UI.
 /// The service authenticates the header before exposing a preview.
@@ -39,7 +40,7 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
   Future<void>? _operation;
 
   bool get busy => _operation != null;
-  bool get needsCode => envelope?.mode == BackupMode.safe;
+  bool get needsCode => envelope?.requiresCodeA ?? false;
   String get title =>
       widget.fromDrive ? 'storeProfileRestoreDrive' : 'storeProfileRestoreFile';
 
@@ -146,12 +147,26 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
     });
   }
 
-  Future<void> _restore() {
+  Future<void> _scanRecovery() async {
+    final selected = archive;
+    final database = context.read<AppServices>().database;
+    final generation = database.generation;
+    final scanned = await scanBackupRecovery(context, beforeSetup: true);
+    if (!mounted ||
+        scanned == null ||
+        !identical(selected, archive) ||
+        database.generation != generation) {
+      return;
+    }
+    await _restore(scanned);
+  }
+
+  Future<void> _restore([String? scanned]) {
     final app = context.read<AppServices>();
     final candidate = archive;
     if (candidate == null) return Future.value();
     return _run(() async {
-      final code = needsCode ? recovery.text : '';
+      final code = needsCode ? scanned ?? recovery.text : '';
       recovery.clear();
       final inspection = await app.backups.inspectBeforeSetup(candidate, code);
       try {
@@ -274,7 +289,12 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
               Text(
                 tr(context, needsCode ? 'm57BackupSafe' : 'm57BackupSimple'),
               ),
-            if (needsCode)
+            if (needsCode) ...[
+              OutlinedButton.icon(
+                onPressed: busy ? null : _scanRecovery,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(tr(context, 'm57ScanQr')),
+              ),
               TextField(
                 controller: recovery,
                 enabled: !busy,
@@ -286,6 +306,8 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
                   labelText: tr(context, 'm572SafeBackupCode'),
                 ),
               ),
+            ] else if (envelope case final format?)
+              Text(tr(context, format.restoreHint)),
             if (busy) const LinearProgressIndicator(),
             if (error case final message?)
               Semantics(liveRegion: true, child: Text(tr(context, message))),

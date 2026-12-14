@@ -7,9 +7,13 @@ import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/presentation/screen_privacy.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/barcode/presentation/barcode_scanner_screen.dart';
 import 'package:kasir_app/features/onboarding/presentation/onboarding_restore_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
+
+import 'support/m53_barcode_controller_suite.dart' show SyntheticBarcodeCamera;
 
 void main() {
   sqfliteFfiInit();
@@ -23,7 +27,10 @@ void main() {
         factory: databaseFactoryFfi,
         databasePath: '${directory!.path}/fixture.db',
       );
-      final app = AppServices(database);
+      final app = AppServices(
+        database,
+        barcodeCameraFactory: SyntheticBarcodeCamera.new,
+      );
       final messenger = tester.binding.defaultBinaryMessenger;
       const platform = MethodChannel('kasir_app/platform');
       File? imported;
@@ -78,6 +85,7 @@ void main() {
           tr(screen, 'm572PreviewRestore'),
         );
         final input = find.byType(TextField);
+        final scan = find.text(tr(screen, 'm57ScanQr'));
 
         Future<void> select() async {
           await tester.tap(choose);
@@ -90,6 +98,7 @@ void main() {
         expect(input, findsNothing);
         await select();
         expect(input, findsOneWidget);
+        expect(scan, findsOneWidget);
         expect(
           tester.widget<TextField>(input).decoration!.labelText,
           'Kode pemulihan Backup Aman',
@@ -111,6 +120,34 @@ void main() {
         expect(input, findsNothing);
         expect(tester.widget<FilledButton>(preview).onPressed, isNotNull);
         expect(await tester.runAsync(first.exists), isFalse);
+
+        source = 'SKYBEE-KASIR/2/A\nsynthetic header only';
+        await select();
+        expect(input, findsOneWidget);
+        expect(scan, findsOneWidget);
+        expect(tester.widget<FilledButton>(preview).onPressed, isNull);
+        await tester.ensureVisible(scan);
+        await tester.tap(scan);
+        await tester.pumpAndSettle();
+        final scanner = find.byType(BarcodeScannerScreen);
+        expect(scanner, findsOneWidget);
+        expect(
+          find.descendant(of: scanner, matching: find.byType(ScreenPrivacy)),
+          findsOneWidget,
+        );
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+        expect(input, findsOneWidget);
+
+        source = 'SKYBEE-KASIR/2/B\n${'p' * 32}synthetic payload';
+        await select();
+        expect(input, findsNothing);
+        expect(scan, findsNothing);
+        expect(tester.widget<FilledButton>(preview).onPressed, isNotNull);
+
+        source = 'SKYBEE-KASIR/2/B\nshort';
+        await select();
+        expect(preview, findsNothing);
 
         source = 'unsupported archive';
         await select();

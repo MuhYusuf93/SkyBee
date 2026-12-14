@@ -2,6 +2,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
 import '../../management/application/management_service.dart';
+import '../../onboarding/data/onboarding_store.dart';
 import '../../settings/application/settings_service.dart';
 import '../domain/barcode_camera.dart';
 
@@ -14,19 +15,26 @@ final class BarcodeAccess {
     this.cashier, {
     required this.inventory,
     this.recoveryOnly = false,
-  }) : generation = database.generation;
+    this.beforeSetupRecovery = false,
+  }) : assert(!beforeSetupRecovery || recoveryOnly),
+       generation = database.generation;
   final DatabaseCoordinator database;
   final ManagementService management;
   final CashierLockService cashier;
   final bool inventory;
   final bool recoveryOnly;
+  final bool beforeSetupRecovery;
   final int generation;
   Future<void> authorize() => database.read((sql) async {
     if (generation != database.generation) {
       throw const AppError('m53CameraStoreChanged');
     }
     if (recoveryOnly) {
-      await management.authorize(sql);
+      if (beforeSetupRecovery) {
+        await OnboardingStore.requireFresh(sql);
+      } else {
+        await management.authorize(sql);
+      }
       return;
     }
     if (!(await SettingsService.policyOn(sql)).barcode) {
@@ -46,7 +54,7 @@ final class BarcodeAccess {
     Future<CameraAvailability> Function() action,
   ) async {
     await authorize();
-    final result = inventory || recoveryOnly
+    final result = inventory || (recoveryOnly && !beforeSetupRecovery)
         ? await management.systemInteraction(action)
         : await action();
     await authorize();

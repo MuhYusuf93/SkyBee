@@ -1,6 +1,68 @@
 # Backup portable dan restore M5
 
-## Dua mode backup · M5.7
+## Format arsip Android versi 2 · M5.7.2-E.1a
+
+Backup Aman tetap bawaan dan rekomendasi. Kode-A adalah rahasia pemulihan
+Backup Aman yang disimpan pengguna. Kode-B adalah metadata internal tentang
+kebutuhan Kode-A. Kode-B versi 2 ada di dalam manifest terenkripsi bersama
+`format` dan `envelope`. Ketiganya harus cocok dengan header luar setelah
+Tink mengautentikasi seluruh aliran.
+
+| Header ASCII, diakhiri LF | Material sebelum stream Tink | Manifest |
+| --- | --- | --- |
+| `SKYBEE-KASIR/2/A` | Kode-A diberikan pengguna atau dipindai dari QR. Header tidak membawanya. | `format=2`, `codeB=A`, `envelope=A2` |
+| `SKYBEE-KASIR/2/B` | Seed acak 32 byte untuk setiap arsip, langsung setelah LF. | `format=2`, `codeB=B`, `envelope=B2` |
+| `SKYBEE-KASIR/2/L` | Kunci dari alias privat tujuan `backup-local-safety-v2`. Header tidak membawanya. | `format=2`, `codeB=B`, `envelope=L2` |
+
+Header lengkap, termasuk seed `B2`, menjadi associated data Tink
+AES-256-GCM-HKDF streaming 64 KiB. Kunci input stream adalah Kode-A,
+seed atau kunci keselamatan lokal sesuai format. Kunci database arsip
+diturunkan dengan HKDF-SHA256, salt UUID arsip dan konteks
+`kasir-backup-database-v2/<envelope>`. Database operasional tetap memakai
+kunci SQLCipher instalasinya sendiri. Arsip tidak membawa kunci database
+operasional, Kode-A, PIN plaintext, token Google atau rahasia Keystore.
+Verifier PIN tetap bagian dari database toko.
+[Tink Streaming AEAD](https://developers.google.com/tink/streaming-aead/aes_gcm_hkdf_streaming) ·
+[RFC 5869](https://www.rfc-editor.org/rfc/rfc5869).
+
+Header hanya memilih alur kredensial. Mengganti A dengan B mengubah AAD
+dan tidak memberikan Kode-A. Ciphertext Aman tetap tidak dapat dibuka
+melalui jalur Sederhana. Pembaca menolak kegagalan AEAD, pemotongan,
+mismatch manifest, checksum atau skema, anggota yang tak sah, kegagalan
+FK dan integritas SQLCipher maupun data bisnis sebelum pratinjau.
+Pemegang file Sederhana portabel punya seed untuk membaca atau membuat
+ulang arsip. AEAD mode B tidak membuktikan identitas pembuat terhadap
+pemegang file. Kerahasiaan bergantung pada pengamanan file. Tidak ada
+kunci universal, jaringan wajib atau password tambahan.
+
+Format v1 A/B dan legacy Tink tanpa header tetap terbaca memakai AAD
+dan derivasi lama. B v1 membutuhkan kunci pemasangan asal, tanpa
+pembuatan kunci pengganti. Versi lama aplikasi tidak membaca format 2.
+Pembersihan otomatis lokal dan Drive mempertahankan arsip historis,
+termasuk arsip yang masih memiliki kunci valid. Bukti retensi yang disimpan
+sebelum E.1a diperlakukan sebagai format 1. Pemilik yang pernah memilih B v1
+harus menyetujui risiko baru sebelum pencadangan portabel. Pilihan dan
+persetujuan lokal tetap terpisah dari mode arsip dan proses restore.
+
+Selama mode pembuatan Sederhana aktif, bilah atas dan kartu mode di
+**Backup & Google Drive** memakai rona merah lembut sesuai tema. Kartu
+menampilkan **Backup Sederhana**, ikon privasi, dan **Pemulihan tanpa
+kode. Jaga kerahasiaan file cadangan Anda.** Mode Aman memakai tampilan
+normal dengan ikon perisai. Indikator mengikuti pilihan yang tersimpan,
+termasuk setelah membuka kembali aplikasi atau mengubah tema. Pemilik
+memberi persetujuan saat beralih ke Sederhana. Backup rutin, terjadwal dan Drive
+memakai persetujuan yang tersimpan tanpa meminta dialog yang sama.
+
+Pemulihan aktif wajib membuat salinan keselamatan sebelum promosi.
+Kunci Backup Aman tujuan diprioritaskan. Bila tidak tersedia, impor
+Aman dapat memakai Kode-A yang diberikan untuk salinan itu saja.
+Impor tanpa Kode-A memakai salinan keselamatan `L2` yang terikat
+pemasangan. Seed arsip masuk tidak digunakan untuk melindungi database
+aktif lama. Kegagalan membuat salinan keselamatan menghentikan restore.
+Workspace penyiapan kosong memakai berkas sebelumnya dalam jurnal promosi
+untuk rollback.
+
+## Histori dua mode backup · M5.7 sebelum E.1a
 
 Backup Aman menjadi pilihan awal. Simpan kode A sekali melalui pengelolaan
 kunci pemulihan. Arsip lokal, ekspor, dan salinan Drive tetap meminta kode A
@@ -42,7 +104,12 @@ Tombol **Salin ke papan klip** tersedia saat kode baru/tersimpan ditampilkan pad
 
 Pada Kelola→Pengaturan→Backup, buat kode recovery acak256bit dan simpan salinan pribadi di luar perangkat; konfirmasi kode yang disimpan. Kode ini berbeda dari PIN/recovery PIN. Kode baru hanya untuk backup berikutnya; arsip lama tetap memerlukan kode lamanya. Tidak ada master key pengembang, kata sandi Google, client secret atau key DB perangkat lama di arsip.
 
-Format1 adalah ZIP beranggotakan tetap manifest.json/database.db/logo.png opsional, langsung di dalam Tink AES256-GCM-HKDF streaming64KiB. AAD `kasir-portable-archive-v1`. Database dalam ZIP juga SQLCipher dengan key HKDF-SHA256 dari recovery code dan backup UUID (`kasir-backup-database-v1`), bukan raw key instalasi. Enkripsi streaming memakai [Tink](https://developers.google.com/tink/streaming-aead), bukan konstruksi enkripsi chunk buatan sendiri.
+Format 1 tanpa header adalah ZIP beranggotakan tetap `manifest.json`,
+`database.db`, dan `logo.png` opsional dalam stream Tink
+AES-256-GCM-HKDF 64 KiB dengan AAD `kasir-portable-archive-v1`.
+Format 1 dengan header memakai header sebagai AAD. Keduanya memakai
+SQLCipher dengan HKDF-SHA256 dari material pemulihan dan UUID arsip
+(`kasir-backup-database-v1`). [Tink Streaming AEAD](https://developers.google.com/tink/streaming-aead).
 
 Manifest mencatat format/schema/appversion/UUID/store/origin/UTC/currency/scale/zona toko dan SHA256/ukuran setiap anggota. Tidak memuat kode recovery/verifier/token. Verifier PIN berada hanya dalam DB terenkripsi sebagai bagian data penuh. Key dan consent Google tersimpan di Keystore/noBackup terpisah. Riwayat operasi dalam snapshot dapat memuat identitas akun pseudonim, tetapi tidak access/refresh token atau email consent lokal.
 
@@ -57,7 +124,7 @@ Backup privat di dalam app belum merupakan salinan di luar perangkat. Pilih Eksp
 1. Masuk melalui PIN dan pilih berkas/versi Drive. Android dialog boleh mengunci Kelola; masuk melalui PIN lagi untuk melanjutkan pilihan tertunda.
 2. Masukkan recovery code arsip, autentikasi/decrypt ke staging privat, tolak path/anggota ganda/ukuran tak aman/checksum/schema baru yang tidak dikenal. Migrasikan staging lama melalui jalur skema aplikasi dan verifikasi FK/integrity/rekonsiliasi.
 3. Periksa metadata asal/waktu/currency/zona dan setujui penggantian seluruh data, termasuk draft lokal. Draft dari backup mengikuti isi backup, bukan digabung dengan draft aktif.
-4. Safety backup terenkripsi dari data aktif WAJIB berhasil. Lease maintenance menahan writers dari snapshot safety hingga promosi; source lama tidak diganti bila validasi/safety gagal. Jika belum ada kode lokal, safety menggunakan kode arsip yang diberikan pada alur ini, tanpa mengaktifkan backup otomatis.
+4. Safety backup terenkripsi dari data aktif WAJIB berhasil. Lease maintenance menahan writers dari snapshot safety hingga promosi. Pemilihan kunci mengikuti kontrak E.1a di atas.
 5. Database staging diekspor ulang dengan key instalasi tujuan. Logo harus tersedia sebelum DB mengarah kepadanya. Durable journal/previous memungkinkan rollback sebelum commit atau penyelesaian sesudah commit. File lama tidak dibuang sebelum verifikasi.
 6. Scope/session/navigator direset. PIN setelah restore berasal dari backup; recovery archive tidak otomatis membuka Kelola. Audit lama/relasinya dipertahankan, identitas instalasi aktif baru ditunjuk eksplisit.
 

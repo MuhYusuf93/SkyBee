@@ -6,7 +6,7 @@ import 'package:kasir_platform/kasir_platform.dart';
 
 import '../../../core/platform/browser_tools.dart';
 
-enum OperationFeedback { added, rejected, checkout }
+enum OperationFeedback { added, rejected, checkout, backupSimple }
 
 /// Device preferences load once and stay out of SQL and transaction paths.
 final class OperationalFeedback extends ChangeNotifier {
@@ -63,7 +63,10 @@ final class OperationalFeedback extends ChangeNotifier {
     unawaited(
       Future<void>(() async {
         await load();
-        final audible = sound && event != OperationFeedback.added;
+        final audible =
+            sound &&
+            (event == OperationFeedback.rejected ||
+                event == OperationFeedback.checkout);
         if (audible || vibration) await _play(event, audible, vibration);
       }).catchError((Object _) {}),
     );
@@ -96,7 +99,7 @@ final class OperationalFeedback extends ChangeNotifier {
       await playBrowserOperationalFeedback(
         vibrationMs: vibration
             ? switch (event) {
-                OperationFeedback.added => 18,
+                OperationFeedback.added || OperationFeedback.backupSimple => 18,
                 OperationFeedback.rejected => 85,
                 OperationFeedback.checkout => 45,
               }
@@ -115,7 +118,8 @@ final class OperationalFeedback extends ChangeNotifier {
         }),
       if (vibration)
         switch (event) {
-          OperationFeedback.added => HapticFeedback.lightImpact(),
+          OperationFeedback.added ||
+          OperationFeedback.backupSimple => HapticFeedback.lightImpact(),
           OperationFeedback.rejected => HapticFeedback.heavyImpact(),
           OperationFeedback.checkout => HapticFeedback.mediumImpact(),
         },

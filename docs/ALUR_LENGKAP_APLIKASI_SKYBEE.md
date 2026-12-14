@@ -79,7 +79,7 @@ berlaku untuk LAN-03–05.
 | ID | Jalur utama dan tujuan | Akses dan kondisi | Rincian |
 | --- | --- | --- | --- |
 | BOOT-01, SETUP-01–07 | Buka aplikasi → Penyiapan toko / Kasir / Gudang LAN | Startup, setup hanya bila toko belum siap | [Startup](#alur-startup) |
-| SETUP-02, BACK-02 | Penyiapan toko → Pulihkan dari file backup / Pulihkan dari Google Drive / Pulihkan cadangan web | Backup Aman, Backup Sederhana dari pemasangan asal, atau arsip Web sesuai edisi | [Penyiapan](#alur-startup), [Pemulihan](#alur-backup) |
+| SETUP-02, BACK-02 | Penyiapan toko → Lanjutkan Toko Lama → Pulihkan dari file backup / Pulihkan dari Google Drive / Pulihkan cadangan web | Backup Aman dengan Kode-A/QR, Sederhana baru tanpa kode, Sederhana V1 dengan kunci asal, atau arsip Web sesuai edisi | [Penyiapan](#alur-startup), [Pemulihan](#alur-backup) |
 | SETUP-03R | Penyiapan toko → Pengamanan pengelolaan → Simpan kode pemulihan → Sudah saya simpan | Jalur PIN, bukti sensitif | [Penyiapan](#alur-startup) |
 | KAS-01–06 | Kasir → Nama, kode, atau barcode / Filter / Barang Favorit / Pindai dengan kamera → Daftar belanja | Kamera A, favorit sesuai pintasan | [Kasir](#alur-kasir) |
 | SRCH-01–03 | Kasir atau Gudang → Lihat semua hasil / Lihat semua varian → Pencarian katalog / Pencarian kelompok | Lokal, termasuk klien LAN dengan host mendukung | [Pencarian](#alur-pencarian) |
@@ -215,9 +215,10 @@ Pada penyiapan Android, **Pulihkan dari Google Drive → Pilih atau ganti akun
 Google** menampilkan daftar terbatas dengan **Muat arsip berikutnya**.
 Pilih versi dan tekan **Buka arsip terpilih**. Untuk file Android, buka
 **Pilih arsip dari berkas**. Pada kedua sumber, **Kode pemulihan Backup Aman**
-hanya muncul untuk Backup Aman dan format portabel kompatibel. Backup
-Sederhana membuka **Tinjau pemulihan** tanpa kode bila kunci pemasangan asal
-tersedia. Pratinjau menunjukkan identitas toko serta jumlah produk dan
+hanya muncul untuk Backup Aman dan format legacy kompatibel. Gunakan kode
+atau **Pindai QR dengan kamera**. Sederhana V2 membuka **Tinjau pemulihan**
+tanpa kode, termasuk pada perangkat atau pemasangan baru. Sederhana V1 masih
+membutuhkan kunci pemasangan asal. Pratinjau menunjukkan identitas toko serta jumlah produk dan
 penjualan sebelum konfirmasi. Web memakai alur terpisah dengan frasa sandi
 arsip Web setelah berkas dipilih.
 Setelah pemulihan, akses mengikuti PIN/peran dalam arsip, bila ada.
@@ -1135,21 +1136,35 @@ test host dan build APK.
 flowchart TD
   A[Backup toko konsisten] --> B[Arsip terenkripsi tervalidasi]
   B --> C[Ekspor lokal / upload Drive opsional]
-  C --> D[Pilih arsip restore + recovery + PIN baru-baru ini]
+  C --> D[Pilih arsip, berikan Kode-A/QR jika diminta]
   D --> E[Validasi manifest / kunci / bisnis / safety]
   E -->|Gagal| F[Data aktif tetap / pulihkan safety bila swap sudah dimulai]
   E -->|Lulus| P[Tinjau isi arsip dan identitas toko]
   P -->|Batal| F
-  P -->|Konfirmasi penggantian| G[Ganti data aktif dan generasi]
+  P -->|Konfirmasi penggantian| G[Autentikasi Pemilik dan ganti data aktif]
   G --> H[Kunci sesi / batalkan otoritas LAN lama / buka ulang layanan]
 ```
 
 **BACK-01.** **Pengaturan toko → Perangkat, Data & Keamanan →
 Backup & Google Drive** (Android). Gunakan
 pemilih mode dan ringkasan cadangan lokal serta Drive. **Backup Aman**
-memakai kode pemulihan yang dapat digunakan di perangkat lain.
-**Backup Sederhana** memakai kunci Android Keystore dari pemasangan yang
-membuat arsip. Pilihan berlaku untuk arsip baru, termasuk ekspor dan Drive.
+menjadi bawaan dan memakai kode pemulihan yang dapat digunakan di perangkat
+lain. **Backup Sederhana** dapat dipulihkan tanpa kode setelah pemasangan
+ulang atau pindah perangkat. Pada **Beralih ke Backup Sederhana?**, baca
+risiko akses bagi siapa pun yang memperoleh file, centang persetujuan, lalu
+konfirmasi. **Batal** mempertahankan pilihan sebelumnya. Pengguna Sederhana
+V1 mendapat pemberitahuan untuk meninjau dan membuat backup baru. Pilihan
+berlaku untuk arsip baru, termasuk ekspor, jadwal, dan Drive.
+Mode pembuatan yang aktif tampil pada kartu pertama dengan nama dan ikon.
+Saat Sederhana aktif, hanya bilah atas dan kartu mode memakai rona merah
+lembut sesuai tema. Kartu menampilkan **Pemulihan tanpa kode. Jaga
+kerahasiaan file cadangan Anda.** Mode Aman memakai tampilan normal dan
+ikon perisai. Memilih atau memulihkan arsip masuk tidak mengubah indikator
+ini. Backup berikutnya berjalan dengan pilihan tersimpan tanpa dialog
+pengakuan tambahan.
+Jika getaran diizinkan, satu pulsa ringan terasa saat membuka menu dengan
+Sederhana aktif atau setelah berhasil beralih ke Sederhana. Membuka arsip,
+memulihkan toko dan membuat backup rutin tidak memberi pulsa ini.
 Aksi tersedia di **Cadangan Lokal & Pemulihan**, **Google Drive**, dan
 **Kode Pemulihan Backup**. Arsip lokal dan Pemeliharaan ruang mulai terlipat.
 Buka **Cadangan Lokal & Pemulihan → Buat backup lokal sekarang** →
@@ -1184,16 +1199,18 @@ cadangan otomatis toko.
 
 **BACK-02.** Untuk toko aktif, gunakan **Pulihkan dari berkas** atau **Google Drive → Arsip Drive akun
 tujuan → Pilih untuk pemulihan**. Jika arsip meminta kode, isi **Kode recovery
-backup** atau **Pindai QR dengan kamera**, lalu **Validasi arsip**. Arsip
-Sederhana meminta kunci pemasangan asal: tersimpan di Drive pun hanya
-instalasi dengan kunci itu yang dapat membuka. Lanjut ke **Isi arsip dan
+backup** atau **Pindai QR dengan kamera**, lalu **Validasi arsip**.
+Sederhana V2 memakai **Validasi arsip** langsung. Sederhana V1 memerlukan
+kunci pemasangan asal, termasuk saat file disimpan di Drive. Lanjut ke **Isi arsip dan
 identitas toko**. Status autentikasi/validasi berarti pratinjau berhasil;
 **Batal** di pratinjau mempertahankan dataset. **Pulihkan** membuka konfirmasi
 penggantian penuh dan alur autentikasi yang berlaku. Format pemulihan Android
 menerima frasa 24 kata dengan checksum serta HEX64 lama;
 QR recovery memiliki namespace sendiri. Kata/format salah ditolak, bukan
 menghasilkan kode baru. Arsip/key/schema/business invalid ditolak sebelum aktivasi;
-safety archive dan recovery failure menjaga jalur pulih. Setelah dialog sistem
+salinan pengaman memakai Kode-A atau kunci privat pemasangan tujuan sebelum
+data aktif diganti. Mode cadangan tujuan tetap menjadi pilihan Pemilik.
+Setelah dialog sistem
 yang memerlukan masuk lagi, PIN diminta kembali; jangan menganggap system
 picker mempertahankan sesi tanpa batas. Restore sukses mengganti generasi DB,
 services/cursor/draft in-memory lama tidak dipakai. Otoritas/pairing LAN lama
@@ -1208,7 +1225,7 @@ Drive dan minimum cadangan valid terbaru → Tinjau kebijakan dan jumlah → Sim
 Pratinjau menunjukkan identitas toko/origin/akun, diperiksa/layak/dilindungi.
 Simpan kebijakan belum menghapus: pembersihan berlangsung setelah backup baru
 berhasil tervalidasi, maksimal 30 per siklus. Safety, arsip keep, arsip sedang
-upload/restore atau bukti/key belum terverifikasi dilindungi. Verifikasi gagal
+upload/restore, format historis serta bukti/key belum terverifikasi dilindungi. Verifikasi gagal
 menunda cleanup; tidak menghapus DB aktif atau transaksi. Drive retensi butuh
 akun yang sesuai. Batal preview tidak mengaktifkan kebijakan.
 
@@ -1536,7 +1553,7 @@ Sumber [startup Web](../lib/web/start_web.dart),
 | Stok, expiry, arsip, reservasi → jual | Label ketersediaan dan peringkat hasil | Validasi stok bebas dan batch di service; checkout atomik/idempotent |
 | Retur pelanggan → saldo dan fisik | Pilihan stok bebas/karantina serta refund tertunda | Retur, pengurangan kasbon dan pembayaran refund tercatat menurut kejadian tersendiri |
 | Retur supplier → reservasi/kredit | Alokasi fisik, status pengiriman dan klaim | Reservasi menahan stok bebas; penerimaan/otorisasi kredit dan pembayaran menjalankan ledger sendiri |
-| Mode backup → portabilitas | Opsi Aman, Sederhana, kode atau kunci pemasangan | Autentikasi arsip, validasi penuh, keputusan swap dan generasi DB |
+| Mode backup → portabilitas | Aman dengan Kode-A/QR, Sederhana V2 tanpa kode dengan persetujuan, pembacaan Sederhana V1 dengan kunci asal | Autentikasi arsip, validasi penuh, keputusan aktivasi dan generasi DB |
 | Pola kerja → Kelola | Pemilik, akses Gudang lokal atau Kasir terkunci | Sesi/recovery dan capability membatasi tindakan; tidak menggunakan identitas klien LAN |
 | Pairing LAN → Gudang remote | Katalog host, penanda offline, draft lokal | TLS, izin, generasi, stok/revisi dan UUID dijaga host |
 | Preferensi perangkat → presentasi dan umpan balik | Bahasa, tema/font, suara/getaran sesuai pilihan dan perangkat | Data lokal, tidak menentukan eligibility, pembayaran atau komit |
@@ -1584,6 +1601,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |
+| [`lib/features/backup/presentation/backup_recovery_scan.dart`](../lib/features/backup/presentation/backup_recovery_scan.dart) | [BACK-02, SETUP-02](#alur-backup) | Pemindai QR pemulihan dan pemeriksaan izin sesuai rute |
 | [`lib/features/backup/presentation/backup_settings_layout.dart`](../lib/features/backup/presentation/backup_settings_layout.dart) | [BACK-01–03](#alur-backup) | Komponen/helper induk: `_BackupActionPair` |
 | [`lib/features/backup/presentation/backup_settings_screen.dart`](../lib/features/backup/presentation/backup_settings_screen.dart) | [BACK-01–03](#alur-backup) | `BackupSettingsScreen` |
 | [`lib/features/barcode/presentation/barcode_scanner_screen.dart`](../lib/features/barcode/presentation/barcode_scanner_screen.dart) | [KAS-06](#alur-kasir) / [SEC-03](#alur-keamanan) | `BarcodeScannerScreen` |

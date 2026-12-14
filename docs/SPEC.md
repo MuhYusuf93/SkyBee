@@ -10,12 +10,14 @@ Setelah pendaftaran melalui Pengaturan, mode terbaca kembali dari data
 tersimpan saat sesi Pemilik pulih. Otorisasi peran dan pemulihan akses tetap
 mengikuti kebijakan yang berlaku.
 
-Pemulihan prapenyiapan memilih dan mengidentifikasi arsip dahulu. Backup Aman
-dan arsip portabel lama meminta kode pemulihan backup. Backup Sederhana
-memerlukan kunci pemasangan asal. Arsip Web yang didukung meminta frasa sandi
-Web. Validasi, pratinjau, konfirmasi dan pemeriksaan workspace segar dilakukan
-sebelum aktivasi. Kontrak operasional, paket B–E dan checklist lengkap dicatat
-pada [spesifikasi M5.7.2](M572.md).
+Pemulihan Android dari penyiapan atau pengaturan dimulai dengan memilih dan
+mengidentifikasi arsip lokal atau Drive. Backup Aman dan arsip portabel lama
+meminta Kode-A atau QR pemulihan. Backup Sederhana V2 dapat dipulihkan tanpa
+kode pada pemasangan baru atau perangkat lain. Ketergantungan pada kunci
+pemasangan asal tetap berlaku bagi Backup Sederhana V1. Arsip Web yang
+didukung meminta frasa sandi Web. Validasi, pratinjau, konfirmasi dan pemeriksaan
+izin dilakukan sebelum aktivasi. Rincian tercatat pada
+[spesifikasi M5.7.2](M572.md).
 
 Paket B memakai kartu alamat opsional yang sama pada penyiapan dan identitas
 toko. Kode pos lima digit memakai referensi wilayah Indonesia yang dipatok
@@ -229,7 +231,16 @@ pembayaran dan aturan pembulatan tetap berlaku.
 
 - Penyiapan awal memiliki enam langkah dan membuat toko dengan model satu orang. Draft lama dikonversi; PIN dan peran toko yang sudah berjalan dipertahankan. Tur pertama hanya tersedia untuk Pemilik dan mengikuti Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Bagaimana toko Anda dikelola?. Tur dapat dilewati dan statusnya tersimpan per pemasangan.
 - Perubahan aktual item, kuantitas, mode atau harga efektif mereset input tunai yang belum dikomit, termasuk hitungan pecahan diterima dan kembalian. Tampilan ulang, pembacaan tanpa perubahan dan pembatalan mempertahankan input. Bukti pembayaran yang sudah dicatat mengikuti rekonsiliasi yang berlaku.
-- Backup Aman menjadi default dengan kode A yang disimpan sekali. Backup Sederhana memakai kunci Android Keystore dari pemasangan yang membentuk arsip. Kode B dibaca untuk memilih tampilan dan diautentikasi oleh AEAD sebelum data dapat diganti. Pilihan mode berlaku untuk backup baru melalui lokal, ekspor dan Drive; arsip lama mengikuti formatnya.
+- Backup Aman menjadi bawaan dan rekomendasi. Kode-A atau QR pemulihan
+  membuka arsip Aman. Backup Sederhana V2 membawa bahan acak per arsip dan
+  dapat dipulihkan tanpa kode atau kunci pemasangan asal, termasuk secara
+  luring. Pemegang berkas dapat membaca atau membuat ulang data arsip
+  Sederhana. Peralihan ke Sederhana memerlukan persetujuan Pemilik atas risiko
+  tersebut. Penanda luar memilih alur kredensial. Kode-B dan jenis amplop di
+  manifest terenkripsi harus cocok setelah AEAD. Pilihan hanya berlaku untuk
+  backup baru melalui lokal, ekspor, terjadwal dan Drive. Arsip lama tetap
+  mengikuti formatnya. Backup pengaman lokal dan database aktif memakai
+  kunci terpisah. [Kontrak backup](BACKUP-CONTRACT.md).
 - Pulihkan backup menerima input manual atau QR lembar pemulihan yang sudah ada. Validasi menghasilkan ringkasan; persetujuan eksplisit dan otorisasi akhir tetap diperlukan.
 - Pemilih periode Laporan mengarsir seluruh rentang dan mendukung dua ketukan atau tahan-seret. Navigasi bulan, input tanggal dengan keyboard, Terapkan/Batal dan batas periode toko tetap tersedia.
 - Pengelolaan menutupi layar saat status sesi masih diperiksa. Kehilangan fokus karena panel notifikasi tidak mencabut sesi. Latar belakang aktual, kedaluwarsa, kunci layar dan autentikasi sensitif mengikuti kebijakan yang berlaku.

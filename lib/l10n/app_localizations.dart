@@ -9863,7 +9863,7 @@ abstract class AppLocalizations {
   /// Safety archives, pinned backups and archives still used for upload or restore remain protected. Legacy archives with unverified proof, age or recovery keys are also retained. Local and Drive status are separate.
   ///
   /// In en, this message translates to:
-  /// **'Safety archives, pinned backups and archives still used for upload or restore remain protected. Legacy archives with unverified proof, age or recovery keys are also retained. Local and Drive status are separate.'**
+  /// **'Cleanup retains historical archives, safety copies, pinned backups, archives in use and archives whose proof, age or recovery key cannot be verified. Local and Drive status are separate.'**
   String get m53RetentionProtectionHelp;
 
   /// Local backup succeeded; cleanup was deferred because it could not be verified.
@@ -12821,7 +12821,7 @@ abstract class AppLocalizations {
   /// No description provided for @m57BackupModesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Safe Backup uses a recovery code that works on another device. Save it once to create future backups. Simple Backup uses a protected key on this device. Your choice applies to new backups, including exported files and Google Drive copies.'**
+  /// **'Safe Backup is recommended. Its recovery code protects local backups, exports, and Google Drive copies. New Simple Backups can be restored on another Android device without a code. Anyone who obtains the file can access the store data. Your choice applies to future backups.'**
   String get m57BackupModesHelp;
 
   /// No description provided for @m57SimpleConfirmTitle.
@@ -12833,7 +12833,7 @@ abstract class AppLocalizations {
   /// No description provided for @m57SimpleConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'You do not need to save a recovery code. Your backup stays encrypted with a key stored on this phone. If the phone is lost or reset, or the app is removed, the backup may be impossible to restore even if the file is still in Google Drive. Choose Safe Backup if you want to restore on another phone using a recovery code.'**
+  /// **'New Simple Backups can be restored without a recovery code, including after reinstalling the app or switching Android devices. Anyone who obtains the backup file can access the store data. Store backup files securely and share them only with people you trust. This change applies to future backups. Existing backups keep their original protection. SkyBee recommends Safe Backup for stronger confidentiality.'**
   String get m57SimpleConfirmBody;
 
   /// No description provided for @m57KeepSafe.
@@ -12851,14 +12851,62 @@ abstract class AppLocalizations {
   /// No description provided for @m57SimpleKeyUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The original installation key is unavailable. This Simple Backup cannot be restored.'**
+  /// **'This archive needs the key from the original installation. That key is unavailable, so the archive cannot be restored here.'**
   String get m57SimpleKeyUnavailable;
 
   /// No description provided for @m57SimpleRestoreHint.
   ///
   /// In en, this message translates to:
-  /// **'This backup uses the key from the original installation. Select Validate archive to check whether it can be restored.'**
+  /// **'This older Simple Backup needs the key from the original installation. Select Validate archive to check whether the key can still open it.'**
   String get m57SimpleRestoreHint;
+
+  /// No description provided for @m572LocalSafetyRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'This safety backup is protected by the key from the installation that created it.'**
+  String get m572LocalSafetyRestore;
+
+  /// No description provided for @m572PortableSimpleRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Portable Simple Backup. No recovery code is required. Validate or preview the archive before restoring.'**
+  String get m572PortableSimpleRestore;
+
+  /// No description provided for @m572ReviewPortableSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Review portable Simple Backup'**
+  String get m572ReviewPortableSimple;
+
+  /// No description provided for @m572PortableSimpleNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Older Simple Backups still need their original installation key. Review and accept the new protection, then create a new backup to restore on another device without a code.'**
+  String get m572PortableSimpleNotice;
+
+  /// No description provided for @m572PortableSimpleAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand and accept the risks of using Simple Backup.'**
+  String get m572PortableSimpleAccept;
+
+  /// No description provided for @m572ActiveBackupMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Active backup mode'**
+  String get m572ActiveBackupMode;
+
+  /// No description provided for @m572ActiveSimpleBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore without a recovery code. Keep your backup files private.'**
+  String get m572ActiveSimpleBackup;
+
+  /// No description provided for @m572ActiveSafeBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'A recovery code or its QR is required to restore.'**
+  String get m572ActiveSafeBackup;
 
   /// No description provided for @m57ScanQr.
   ///

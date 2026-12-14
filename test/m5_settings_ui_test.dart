@@ -8,6 +8,7 @@ import 'package:kasir_app/features/management/presentation/pin_screen.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/features/backup/application/drive_authorization.dart';
@@ -32,7 +34,11 @@ import 'package:kasir_app/features/printer/presentation/printer_settings_provide
 import 'package:kasir_app/features/printer/presentation/receipt_print_actions.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
+import 'package:kasir_app/features/settings/domain/appearance_preferences.dart';
+import 'package:kasir_app/features/settings/presentation/appearance_controller.dart';
 import 'package:kasir_app/l10n/localization.dart';
+
+import 'appearance_test.dart' show AppearanceMemory;
 
 /// Exercises the real Google SDK exception boundary without opening Google UI,
 /// accessing an account/token, or issuing HTTP requests on host/native fixtures.
@@ -165,14 +171,25 @@ void m5SettingsUiSuite(
           throw PlatformException(code: 'unexpected_fixture_platform_call');
         });
   });
-  Widget shell(Widget child, double scale) => MultiProvider(
+  Widget shell(
+    Widget child,
+    double scale, {
+    AppearanceController? appearance,
+  }) => MultiProvider(
     providers: [
       Provider<AppServices>.value(value: app),
       ChangeNotifierProvider<ManagementSessionProvider>.value(value: session),
       ChangeNotifierProvider<LocaleProvider>.value(value: locale),
+      if (appearance != null)
+        ChangeNotifierProvider<AppearanceController>.value(value: appearance),
     ],
     child: Builder(
       builder: (context) => MaterialApp(
+        theme: appearance == null
+            ? null
+            : kasirTheme(brightness: Brightness.light),
+        darkTheme: appearance == null ? null : kasirTheme(),
+        themeMode: context.watch<AppearanceController?>()?.mode,
         locale: Locale(context.watch<LocaleProvider>().language!),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -219,6 +236,370 @@ void m5SettingsUiSuite(
   }
 
   testWidgets(
+    'legacy Simple mode requires acknowledgment and cancellation saves nothing',
+    (tester) async {
+      final saves = <Object?>[];
+      String? preference;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('kasir_app/platform'), (
+            call,
+          ) async {
+            if (call.method == 'protectedScreen') return null;
+            final name = call.arguments['name'];
+            if (call.method == 'key') {
+              if (name == 'backup-mode-v1') return 'B';
+              if (name == 'backup-mode-v2' && preference != null) {
+                return preference;
+              }
+              throw PlatformException(code: 'key_missing');
+            }
+            if (call.method == 'saveSecret' && name == 'backup-mode-v2') {
+              final value = call.arguments['secret'] as String;
+              saves.add(value);
+              preference = value;
+              return null;
+            }
+            throw PlatformException(code: 'unexpected_fixture_platform_call');
+          });
+      try {
+        await tester.pumpWidget(shell(const BackupSettingsScreen(), 1));
+        final context = tester.element(find.byType(BackupSettingsScreen));
+        final notice = find.text(tr(context, 'm572PortableSimpleNotice'));
+        final review = find.widgetWithText(
+          OutlinedButton,
+          tr(context, 'm572ReviewPortableSimple'),
+        );
+        await drain(tester, () => notice.evaluate().isNotEmpty);
+        expect(
+          tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
+          isNull,
+        );
+        expect(find.text(tr(context, 'm572ActiveSimpleBackup')), findsNothing);
+        await tester.ensureVisible(review);
+        final dialog = find.byType(AlertDialog);
+        final confirm = find.widgetWithText(
+          FilledButton,
+          tr(context, 'm57ChooseSimple'),
+        );
+        Future<void> openWarning() async {
+          await tester.tap(review);
+          await tester.pumpAndSettle();
+          expect(dialog, findsOneWidget);
+          expect(
+            find.text(tr(context, 'm57SimpleConfirmBody')),
+            findsOneWidget,
+          );
+          expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+        }
+
+        await openWarning();
+        await tester.tap(
+          find.widgetWithText(TextButton, tr(context, 'cancel')),
+        );
+        await tester.pumpAndSettle();
+        expect(dialog, findsNothing);
+        expect(saves, isEmpty);
+        expect(notice, findsOneWidget);
+        await openWarning();
+        final acknowledgment = find.widgetWithText(
+          CheckboxListTile,
+          tr(context, 'm572PortableSimpleAccept'),
+        );
+        await tester.ensureVisible(acknowledgment);
+        await tester.tap(acknowledgment);
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+        await tester.tap(confirm);
+        await drain(
+          tester,
+          () => saves.isNotEmpty && notice.evaluate().isEmpty,
+        );
+        expect(saves, ['B']);
+      } finally {
+        await cleanup(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'active backup indicator follows only committed mode across restart and themes',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final originalPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 820);
+      var instant = DateTime.utc(2026, 12, 15, 4);
+      final appearance = AppearanceController(
+        AppearanceMemory(),
+        now: () => instant,
+      );
+      String? saved;
+      var failSave = false, routineAttempts = 0;
+      var writes = 0, pulses = 0;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate' &&
+            call.arguments == 'HapticFeedbackType.lightImpact') {
+          pulses++;
+        }
+        return null;
+      });
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('kasir_app/platform'),
+        (call) async {
+          switch (call.method) {
+            case 'protectedScreen':
+              return null;
+            case 'operationFeedbackRead':
+              return 3;
+            case 'key':
+              final name = call.arguments['name'];
+              // The host fixture reaches the real writer before SQLCipher
+              // rejects SQLite FFI. Successful writes run on Android fixtures.
+              if (name == 'backup-origin-v1' &&
+                  call.arguments['create'] == true) {
+                routineAttempts++;
+              }
+              return switch (name) {
+                'backup-mode-v2' when saved != null => saved,
+                'backup-origin-v1' => 'ed' * 32,
+                _ => throw PlatformException(code: 'key_missing'),
+              };
+            case 'saveSecret':
+              if (call.arguments['name'] != 'backup-mode-v2') break;
+              writes++;
+              if (failSave) {
+                throw PlatformException(code: 'fixture_save_failed');
+              }
+              saved = call.arguments['secret'] as String;
+              return null;
+            case 'pickImport':
+              final file = File(call.arguments['path'] as String);
+              await file.writeAsString('SKYBEE-KASIR/2/B\n${'p' * 32}sample');
+              return file.path;
+          }
+          throw PlatformException(code: 'unexpected_fixture_platform_call');
+        },
+      );
+      try {
+        await appearance.load();
+        Future<void> mount(double scale) => tester.pumpWidget(
+          shell(const BackupSettingsScreen(), scale, appearance: appearance),
+        );
+        await mount(1);
+        BuildContext route() =>
+            tester.element(find.byType(BackupSettingsScreen));
+        String label(String key) => tr(route(), key);
+        final card = find.byKey(const ValueKey('backup-active-mode-card'));
+        final local = find.byKey(const ValueKey('backup-local-panel'));
+        final bar = find.byType(AppBar);
+        final dialog = find.byType(AlertDialog);
+        Finder status(bool simple) => find.text(
+          label(simple ? 'm572ActiveSimpleBackup' : 'm572ActiveSafeBackup'),
+        );
+        double contrast(Color a, Color b) {
+          final luminanceA = a.computeLuminance();
+          final luminanceB = b.computeLuminance();
+          final (light, dark) = luminanceA > luminanceB
+              ? (luminanceA, luminanceB)
+              : (luminanceB, luminanceA);
+          return (light + .05) / (dark + .05);
+        }
+
+        void checkStatus(bool simple, Brightness brightness) {
+          final theme = Theme.of(tester.element(card));
+          final colors = theme.colorScheme;
+          final icon = simple
+              ? Icons.privacy_tip_outlined
+              : Icons.shield_outlined;
+          expect(colors.brightness, brightness);
+          expect(
+            find.descendant(of: card, matching: find.byIcon(icon)),
+            findsOneWidget,
+          );
+          expect(status(simple), findsOneWidget);
+          expect(status(!simple), findsNothing);
+          expect(
+            find.bySemanticsLabel(RegExp(label('m572ActiveBackupMode'))),
+            findsOneWidget,
+          );
+          final header = tester.widget<AppBar>(bar).backgroundColor;
+          final cardColor = tester.widget<Material>(card).color!;
+          expect(
+            tester.widget<Material>(local).color,
+            colors.surfaceContainerLow,
+          );
+          if (simple) {
+            expect(header, isNotNull);
+            expect(cardColor, isNot(colors.surfaceContainerLow));
+            expect(cardColor.r, greaterThan(cardColor.g));
+            expect(
+              contrast(colors.onSurface, header!),
+              greaterThanOrEqualTo(4.5),
+            );
+            expect(
+              contrast(colors.onSurface, cardColor),
+              greaterThanOrEqualTo(4.5),
+            );
+          } else {
+            expect(header, isNull);
+            expect(cardColor, colors.surfaceContainerLow);
+          }
+        }
+
+        Future<void> theme(AppearanceTheme theme) async {
+          await appearance.save(appearance.preferences.copyWith(theme: theme));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> chooseSimple() async {
+          final option = find.widgetWithText(
+            ChoiceChip,
+            label('m57BackupSimple'),
+          );
+          await tester.ensureVisible(option);
+          await tester.tap(option);
+          await tester.pumpAndSettle();
+          expect(dialog, findsOneWidget);
+        }
+
+        Future<void> acknowledge() async {
+          final checkbox = find.byType(CheckboxListTile);
+          final acknowledgment = find.descendant(
+            of: dialog,
+            matching: checkbox,
+          );
+          await tester.ensureVisible(acknowledgment);
+          await tester.tap(acknowledgment);
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.widgetWithText(FilledButton, label('m57ChooseSimple')),
+          );
+        }
+
+        await drain(tester, () => status(false).evaluate().isNotEmpty);
+        await theme(AppearanceTheme.light);
+        checkStatus(false, Brightness.light);
+        expect(pulses, 0);
+        await chooseSimple();
+        await tester.tap(find.widgetWithText(TextButton, label('cancel')));
+        await tester.pumpAndSettle();
+        expect(writes, 0);
+        checkStatus(false, Brightness.light);
+
+        failSave = true;
+        await chooseSimple();
+        await acknowledge();
+        await drain(
+          tester,
+          () => find.text(label('m5OperationFailed')).evaluate().isNotEmpty,
+        );
+        expect(saved, isNull);
+        expect(writes, 1);
+        checkStatus(false, Brightness.light);
+
+        final pick = find.widgetWithText(
+          OutlinedButton,
+          label('m57BackupRestoreFile'),
+        );
+        await tester.ensureVisible(pick);
+        await tester.tap(pick);
+        await drain(
+          tester,
+          () => find
+              .text(label('m572PortableSimpleRestore'))
+              .evaluate()
+              .isNotEmpty,
+        );
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        checkStatus(false, Brightness.light);
+
+        failSave = false;
+        expect(pulses, 0);
+        await chooseSimple();
+        await acknowledge();
+        await drain(tester, () => status(true).evaluate().isNotEmpty);
+        await tester.pumpAndSettle();
+        expect(saved, 'B');
+        expect(writes, 2);
+        expect(pulses, 1);
+        checkStatus(true, Brightness.light);
+        await theme(AppearanceTheme.dark);
+        checkStatus(true, Brightness.dark);
+        tester.binding.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        await theme(AppearanceTheme.system);
+        checkStatus(true, Brightness.light);
+        await theme(AppearanceTheme.scheduled);
+        checkStatus(true, Brightness.light);
+        instant = DateTime.utc(2026, 12, 15, 14);
+        appearance.refreshClock();
+        await tester.pumpAndSettle();
+        checkStatus(true, Brightness.dark);
+        final provider = tester.element(card).read<BackupSettingsProvider>();
+        await drainWidgetDatabase(tester, provider.load);
+        await tester.pumpAndSettle();
+        expect(pulses, 1);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        session.dispose();
+        final path = db.databasePath;
+        await tester.runAsync(db.close);
+        db = DatabaseCoordinator(factory: factory, databasePath: path);
+        app = AppServices(db);
+        session = ManagementSessionProvider(app.management);
+        await tester.runAsync(() => session.unlock('0001'));
+        await mount(2);
+        await drain(tester, () => status(true).evaluate().isNotEmpty);
+        await tester.pumpAndSettle();
+        checkStatus(true, Brightness.dark);
+        expect(tester.takeException(), isNull);
+        expect(pulses, 2);
+
+        final create = find.widgetWithText(
+          FilledButton,
+          label('m57BackupCreateNow'),
+        );
+        for (var index = 1; index <= 2; index++) {
+          await tester.ensureVisible(create);
+          await tester.pumpAndSettle();
+          await tester.tap(create);
+          await tester.pump();
+          expect(dialog, findsNothing);
+          await drain(
+            tester,
+            () =>
+                routineAttempts == index &&
+                tester.widget<FilledButton>(create).onPressed != null,
+          );
+          expect(dialog, findsNothing);
+        }
+        expect(writes, 2);
+        expect(pulses, 2);
+        final safe = find.widgetWithText(ChoiceChip, label('m57BackupSafe'));
+        await tester.ensureVisible(safe);
+        await tester.pumpAndSettle();
+        await tester.tap(safe);
+        await drain(tester, () => status(false).evaluate().isNotEmpty);
+        expect(saved, 'A');
+        checkStatus(false, Brightness.dark);
+        expect(pulses, 2);
+      } finally {
+        await cleanup(tester);
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+        debugDefaultTargetPlatformOverride = originalPlatform;
+        appearance.dispose();
+        semantics.dispose();
+        tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      }
+    },
+  );
+
+  testWidgets(
     'Drive automatic schedule updates visible status without refresh',
     (tester) async {
       // Initialize the plugin singleton first, then replace its platform. No
@@ -253,7 +634,10 @@ void m5SettingsUiSuite(
               return true;
             }
             if (call.method == 'key' &&
-                call.arguments['name'] == 'backup-mode-v1') {
+                const {
+                  'backup-mode-v1',
+                  'backup-mode-v2',
+                }.contains(call.arguments['name'])) {
               throw PlatformException(code: 'key_missing');
             }
             throw PlatformException(code: 'unexpected_schedule_fixture_call');
@@ -490,7 +874,10 @@ void m5SettingsUiSuite(
                   return 'ab' * 32;
                 }
                 if (call.method == 'key' &&
-                    call.arguments['name'] == 'backup-mode-v1') {
+                    const {
+                      'backup-mode-v1',
+                      'backup-mode-v2',
+                    }.contains(call.arguments['name'])) {
                   throw PlatformException(code: 'key_missing');
                 }
                 throw PlatformException(
@@ -696,7 +1083,10 @@ void m5SettingsUiSuite(
                   return true;
                 }
                 if (call.method == 'key' &&
-                    call.arguments['name'] == 'backup-mode-v1') {
+                    const {
+                      'backup-mode-v1',
+                      'backup-mode-v2',
+                    }.contains(call.arguments['name'])) {
                   throw PlatformException(code: 'key_missing');
                 }
                 throw PlatformException(
@@ -841,7 +1231,10 @@ void m5SettingsUiSuite(
                       return 'ab' * 32;
                     }
                     if (call.method == 'key' &&
-                        call.arguments['name'] == 'backup-mode-v1') {
+                        const {
+                          'backup-mode-v1',
+                          'backup-mode-v2',
+                        }.contains(call.arguments['name'])) {
                       throw PlatformException(code: 'key_missing');
                     }
                     throw PlatformException(

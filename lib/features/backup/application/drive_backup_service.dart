@@ -286,7 +286,7 @@ final class DriveBackupService implements ScheduledDriveBackup {
     final old = await policies.read();
     if (value) {
       if (!old.connected) throw const DriveFailure('driveNotConnected');
-      if (await backups.selectedMode() == BackupMode.safe &&
+      if (await backups.creationMode() == BackupMode.safe &&
           !await backups.hasRecoveryCode()) {
         throw const DriveFailure('backupRecoveryRequired');
       }
@@ -578,7 +578,11 @@ final class DriveBackupService implements ScheduledDriveBackup {
           }
         }
         return runId;
-      } catch (error) {
+      } catch (error, stack) {
+        final failure =
+            error is AppError && error.message == 'm572PortableSimpleNotice'
+            ? DriveFailure(error.message)
+            : error;
         // A late callback may report only into the database which issued it.
         // In particular it must never touch an incoming restored/reset store.
         if (runId != null && database.generation == requestedGeneration) {
@@ -587,8 +591,8 @@ final class DriveBackupService implements ScheduledDriveBackup {
               'backup_runs',
               {
                 'status': 'failed',
-                'error_code': error is DriveFailure
-                    ? error.code
+                'error_code': failure is DriveFailure
+                    ? failure.code
                     : 'backupOperationFailed',
               },
               where: 'id=?',
@@ -596,7 +600,7 @@ final class DriveBackupService implements ScheduledDriveBackup {
             ),
           );
         }
-        rethrow;
+        Error.throwWithStackTrace(failure, stack);
       } finally {
         transport.close();
       }

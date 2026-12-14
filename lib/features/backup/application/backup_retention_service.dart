@@ -119,6 +119,7 @@ final class BackupRetentionService {
         bytes: source.bytes,
         createdAt: created.millisecondsSinceEpoch,
         keyFingerprint: source.keyFingerprint,
+        format: source.format,
         safety: source.safety,
         remoteChecksum: md5,
       ),
@@ -184,11 +185,17 @@ final class BackupRetentionService {
     );
   }
 
-  Future<String?> keyFingerprint() => _fingerprint(BackupMode.safe);
+  // This class marker belongs only to a hash of an archive authenticated at
+  // creation. It conveys availability of the embedded seed, never provenance.
+  static final _portableFingerprint = RetentionMetadataStore.fingerprint(
+    'skybee-portable-simple-v2',
+  );
 
-  Future<String?> _fingerprint(BackupMode mode) async {
+  Future<String?> keyFingerprint() => _fingerprint(BackupMode.safe.keyName);
+
+  Future<String?> _fingerprint(String alias) async {
     try {
-      final code = await platform.key(mode.keyName, allowCreate: false);
+      final code = await platform.key(alias, allowCreate: false);
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) return null;
       return RetentionMetadataStore.fingerprint(code);
     } on PlatformException catch (e) {
@@ -197,11 +204,17 @@ final class BackupRetentionService {
     }
   }
 
+  Future<Set<String?>> _availableFingerprints() async => {
+    _portableFingerprint,
+    for (final mode in BackupMode.values) await _fingerprint(mode.keyName),
+    await _fingerprint(BackupEnvelope.safetyKeyName),
+  };
+
   Future<String?> _availableFingerprint(String expected) async {
-    for (final mode in BackupMode.values) {
-      if (await _fingerprint(mode) == expected) return expected;
-    }
-    return null;
+    if (expected == _portableFingerprint) return expected;
+    return (await _availableFingerprints()).contains(expected)
+        ? expected
+        : null;
   }
 
   Future<RetentionScope> localScope() async {
@@ -263,9 +276,7 @@ final class BackupRetentionService {
     RetentionScope scope,
     Iterable<String> ids,
   ) async {
-    final keys = {
-      for (final mode in BackupMode.values) await _fingerprint(mode),
-    };
+    final keys = await _availableFingerprints();
     final result = <String, RetentionProtection>{};
     for (final id in ids) {
       final proof = await metadata.proof(scope, id);
@@ -454,6 +465,7 @@ final class BackupRetentionService {
     BackupManifest manifest,
     String code, {
     required bool safety,
+    bool portable = false,
     bool headless = false,
     Future<void> Function()? checkAuthorization,
   }) async {
@@ -481,7 +493,10 @@ final class BackupRetentionService {
         sha256: await DurablePromotion.digest(file),
         bytes: await file.length(),
         createdAt: manifest.values['createdAt'] as int,
-        keyFingerprint: RetentionMetadataStore.fingerprint(code),
+        keyFingerprint: portable
+            ? _portableFingerprint
+            : RetentionMetadataStore.fingerprint(code),
+        format: manifest.values['format'] as int,
         safety: safety,
       ),
     );

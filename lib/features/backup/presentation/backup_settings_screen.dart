@@ -13,13 +13,12 @@ import '../../management/presentation/management_session_provider.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/fresh_authentication.dart';
 import '../../management/presentation/protected_dialog.dart';
-import '../../barcode/domain/barcode_camera.dart';
-import '../../barcode/presentation/barcode_scanner_screen.dart';
 import '../application/recovery_sheet_service.dart';
 import 'backup_settings_provider.dart';
 import 'backup_export_name_dialog.dart';
 import '../domain/backup_export_name.dart';
 import 'backup_retention_screen.dart';
+import 'backup_recovery_scan.dart';
 import '../domain/backup_retention.dart';
 
 part 'backup_settings_layout.dart';
@@ -181,33 +180,49 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
   );
 
   Future<void> _setMode(BackupMode value) async {
-    if (value == state!.mode) return;
+    if (value == state!.mode && !state!.needsSimpleAcknowledgment) return;
     if (value == BackupMode.simple) {
+      var acknowledged = false;
       final accepted = await showManagedDialog<bool>(
         context: context,
         builder: (context) => ProtectedDialog(
-          child: AlertDialog(
-            title: Text(tr(context, 'm57SimpleConfirmTitle')),
-            content: SingleChildScrollView(
-              child: Text(tr(context, 'm57SimpleConfirmBody')),
+          child: StatefulBuilder(
+            builder: (context, update) => AlertDialog(
+              title: Text(tr(context, 'm57SimpleConfirmTitle')),
+              scrollable: true,
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tr(context, 'm57SimpleConfirmBody')),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr(context, 'm572PortableSimpleAccept')),
+                    value: acknowledged,
+                    onChanged: (value) =>
+                        update(() => acknowledged = value ?? false),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  autofocus: true,
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(tr(context, 'cancel')),
+                ),
+                FilledButton(
+                  onPressed: acknowledged
+                      ? () => Navigator.pop(context, true)
+                      : null,
+                  child: Text(tr(context, 'm57ChooseSimple')),
+                ),
+              ],
             ),
-            actions: [
-              FilledButton(
-                autofocus: true,
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(tr(context, 'm57KeepSafe')),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(tr(context, 'm57ChooseSimple')),
-              ),
-            ],
           ),
         ),
       );
       if (!mounted || accepted != true) return;
     }
-    await state!.selectMode(value);
+    await state!.selectMode(value, acknowledged: value == BackupMode.simple);
   }
 
   Future<void> _inspect(BackupSettingsProvider s, String value) async {
@@ -380,20 +395,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     final app = state!.app;
     final generation = app.database.generation;
     final selected = state!.selected;
-    String? scanned;
-    final result = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (scanner) => BarcodeScannerScreen(
-          recoveryOnly: true,
-          lookup: (value, requireIntent) async {
-            requireIntent();
-            scanned = value;
-            return const BarcodeFeedback('m54RecoveryQrReady', success: true);
-          },
-          onAccepted: () => Navigator.of(scanner).pop(scanned),
-        ),
-      ),
-    );
+    final result = await scanBackupRecovery(context);
     if (!mounted ||
         result == null ||
         app.database.generation != generation ||
@@ -439,7 +441,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
             child: PopScope(
               canPop: !s.restoring,
               child: Scaffold(
-                appBar: AppBar(title: Text(tr(context, 'm5Backup'))),
+                appBar: _backupHeader(context, s.activeCreationMode),
                 body: SafeArea(
                   child: LayoutBuilder(
                     builder: (context, bounds) => Column(
@@ -530,8 +532,68 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     );
   }
 
-  Widget _modeSelector(BuildContext context, BackupSettingsProvider s) =>
-      _backupPanel(context, [
+  AppBar _backupHeader(BuildContext context, BackupMode? mode) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return AppBar(
+      title: Text(tr(context, 'm5Backup')),
+      backgroundColor: mode == BackupMode.simple
+          ? _simpleBackupSurface(
+              colors,
+              theme.appBarTheme.backgroundColor ?? colors.surface,
+            )
+          : null,
+    );
+  }
+
+  Widget _activeModeStatus(BuildContext context, BackupMode mode) {
+    final simple = mode == BackupMode.simple;
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Semantics(
+        label: tr(context, 'm572ActiveBackupMode'),
+        liveRegion: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Icon(
+              simple ? Icons.privacy_tip_outlined : Icons.shield_outlined,
+              color: theme.colorScheme.onSurface,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text(
+                    tr(context, simple ? 'm57BackupSimple' : 'm57BackupSafe'),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    tr(
+                      context,
+                      simple
+                          ? 'm572ActiveSimpleBackup'
+                          : 'm572ActiveSafeBackup',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _modeSelector(BuildContext context, BackupSettingsProvider s) {
+    final colors = Theme.of(context).colorScheme;
+    final active = s.activeCreationMode;
+    return _backupPanel(
+      context,
+      [
+        if (active != null) _activeModeStatus(context, active),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -565,7 +627,22 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
             _info('m57BackupMode', ['m57BackupModesHelp', 'm5BackupHelp']),
           ],
         ),
-      ]);
+        if (s.needsSimpleAcknowledgment) ...[
+          Text(tr(context, 'm572PortableSimpleNotice')),
+          OutlinedButton(
+            onPressed: s.busy || !s.loaded
+                ? null
+                : () => _setMode(BackupMode.simple),
+            child: Text(tr(context, 'm572ReviewPortableSimple')),
+          ),
+        ],
+      ],
+      key: const ValueKey('backup-active-mode-card'),
+      background: active == BackupMode.simple
+          ? _simpleBackupSurface(colors, colors.surfaceContainerLow)
+          : null,
+    );
+  }
 
   Widget _statusSummary(BuildContext context, BackupSettingsProvider s) {
     final local = _latestLocal;
@@ -670,7 +747,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
           decoration: InputDecoration(labelText: tr(context, 'm5RecoveryCode')),
         ),
       ] else
-        Text(tr(context, 'm57SimpleRestoreHint')),
+        Text(tr(context, s.selectedEnvelope!.restoreHint)),
       OutlinedButton(
         onPressed: s.busy ? null : () => _inspect(s, code.text),
         child: Text(tr(context, 'm5ValidateArchive')),

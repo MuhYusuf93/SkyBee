@@ -1,3 +1,4 @@
+import 'support/legacy_backup_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -81,7 +82,8 @@ Future<void> main() async {
     stage = 'archives';
     await platform.saveSecret(BackupMode.safe.keyName, recovery);
     final safe = await source.backups.create(mode: BackupMode.safe);
-    final simple = await source.backups.create(mode: BackupMode.simple);
+    await source.backups.selectMode(BackupMode.simple, acknowledged: true);
+    final simple = await source.backups.create();
     final malformed = File('${root.path}/invalid.kasirbackup');
     await malformed.writeAsString('unsupported archive');
     final marked = await safe.file.readAsBytes();
@@ -89,27 +91,30 @@ Future<void> main() async {
     final tampered = await File(
       '${root.path}/tampered.kasirbackup',
     ).writeAsBytes(marked);
-    final raw = '${root.path}/legacy-source';
-    await platform.call<bool>('unpackArchive', {
-      'input': safe.file.path,
-      'output': raw,
-      'key': recovery,
-      'codeB': 'A',
-      'budget': 8 * 1024 * 1024,
-    });
-    final legacy = File('${root.path}/legacy.kasirbackup');
-    await platform.call<bool>('packArchive', {
-      'output': legacy.path,
-      'key': recovery,
-      'manifest': jsonEncode(safe.manifest.values),
-      'files': {'database.db': '$raw/database.db'},
-    });
+    final legacy = await legacyBackupFixture(
+      platform,
+      safe,
+      recovery,
+      BackupEnvelope.legacy,
+      recovery,
+      root,
+    );
+    final oldKey = 'bc' * 32;
+    await platform.saveSecret(BackupMode.simple.keyName, oldKey);
+    final bound = await legacyBackupFixture(
+      platform,
+      safe,
+      recovery,
+      BackupEnvelope.simple,
+      oldKey,
+      root,
+    );
 
     stage = 'wrong-code-and-tampering';
     final reject = workspace('reject');
     _require(
       await reject.backups.identifyBeforeSetup(safe.file) ==
-          BackupEnvelope.safe,
+          BackupEnvelope.safeV2,
     );
     await _reject(() => reject.backups.identifyBeforeSetup(malformed));
     await _reject(
@@ -122,12 +127,11 @@ Future<void> main() async {
     stage = 'foreign-simple';
     final other = workspace('foreign', keys: foreign);
     _require(
-      await other.backups.identifyBeforeSetup(simple.file) ==
-          BackupEnvelope.simple,
+      await other.backups.identifyBeforeSetup(bound) == BackupEnvelope.simple,
     );
     var missingOriginalKey = false;
     try {
-      await other.backups.inspectBeforeSetup(simple.file, '');
+      await other.backups.inspectBeforeSetup(bound, '');
     } on FormatException catch (error) {
       missingOriginalKey = error.message == 'm57SimpleKeyUnavailable';
     }
@@ -135,8 +139,9 @@ Future<void> main() async {
     checks.add(stage);
 
     for (final (name, file, marker, code) in [
-      ('safe', safe.file, BackupEnvelope.safe, recovery),
-      ('simple', simple.file, BackupEnvelope.simple, ''),
+      ('safe', safe.file, BackupEnvelope.safeV2, recovery),
+      ('simple', simple.file, BackupEnvelope.portableSimple, ''),
+      ('bound', bound, BackupEnvelope.simple, ''),
       ('legacy', legacy, BackupEnvelope.legacy, recovery),
     ]) {
       stage = name;

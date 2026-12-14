@@ -17,10 +17,13 @@ internal dalam milestone yang sama.
   dan Web. Pertahankan ambang kinerja M5.8 yang telah diterima.
 
 Paket D telah mencapai checkpoint implementasi D.3 dan diterima bersyarat.
-Paket E memiliki tiga sesi internal.
+Paket E memiliki tiga sesi internal dan satu checkpoint koreksi E.1a.
 
 - E.1 menerapkan E-01 dan memeriksa regresi lengkap Windows, SQLCipher
   Android, Web, kompatibilitas varian dan kinerja dalam mode profile.
+- E.1a mengganti kontrak A-05 untuk Backup Sederhana baru, mempertahankan
+  pembaca historis dan mengulang regresi terintegrasi untuk kandidat 0.5.8+40.
+  Selesaikan tinjauan E.1a sebelum membuka E.2.
 - E.2 menyelesaikan pemeriksaan perangkat fisik, aksesibilitas, pemilih
   berkas Android, tujuan keluaran pemulihan dan layanan langsung.
 - E.3 menyiapkan APK eksternal terpadu dan menilai penerimaan pengguna

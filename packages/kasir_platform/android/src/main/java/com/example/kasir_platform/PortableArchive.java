@@ -3,6 +3,7 @@ package com.example.kasir_platform;
 import com.google.crypto.tink.subtle.AesGcmHkdfStreaming;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.*;
 import java.util.zip.*;
 
@@ -14,19 +15,29 @@ import java.util.zip.*;
 final class PortableArchive {
     private static final byte[] AAD = "kasir-portable-archive-v1".getBytes(StandardCharsets.UTF_8);
     private static final Set<String> NAMES = Set.of("manifest.json","database.db","logo.png");
-    private static AesGcmHkdfStreaming primitive(String hex) throws Exception {
+    private static byte[] keyBytes(String hex) throws IOException {
         if (hex == null || !hex.matches("[0-9a-fA-F]{64}")) throw new IOException("Invalid recovery code");
         byte[] key = new byte[32];
         for (int i=0;i<32;i++) key[i]=(byte)Integer.parseInt(hex.substring(i*2,i*2+2),16);
+        return key;
+    }
+    private static AesGcmHkdfStreaming primitive(String hex) throws Exception {
+        byte[] key = keyBytes(hex);
         try { return new AesGcmHkdfStreaming(key,"HmacSha256",32,65536,0); }
         finally { Arrays.fill(key,(byte)0); }
     }
     private static byte[] header(String marker) throws IOException {
-        if (!"A".equals(marker) && !"B".equals(marker)) throw new IOException("Unknown archive mode");
-        return ("SKYBEE-KASIR/1/" + marker + "\n").getBytes(StandardCharsets.US_ASCII);
+        String route = switch (marker) {
+            case "A", "B" -> "1/" + marker;
+            case "A2" -> "2/A";
+            case "B2" -> "2/B";
+            case "L2" -> "2/L";
+            default -> throw new IOException("Unknown archive mode");
+        };
+        return ("SKYBEE-KASIR/" + route + "\n").getBytes(StandardCharsets.US_ASCII);
     }
 
-    private static byte[] readHeader(BufferedInputStream file, String expected) throws IOException {
+    private static byte[] readHeader(BufferedInputStream file, String expected, String key) throws IOException {
         file.mark(17);
         byte[] bytes = new byte[17];
         new DataInputStream(file).readFully(bytes);
@@ -34,12 +45,32 @@ final class PortableArchive {
             file.reset();
             return AAD;
         }
-        for (String marker : new String[]{"A", "B"}) {
+        for (String marker : new String[]{"A", "B", "A2", "B2", "L2"}) {
             if (Arrays.equals(bytes, header(marker)) && (expected == null || marker.equals(expected))) {
+                if ("B2".equals(marker)) {
+                    byte[] seed = new byte[32];
+                    byte[] supplied = keyBytes(key);
+                    try {
+                        new DataInputStream(file).readFully(seed);
+                        if (!MessageDigest.isEqual(seed, supplied)) {
+                            throw new IOException("Changed archive material");
+                        }
+                        return portableHeader(bytes, seed);
+                    } finally {
+                        Arrays.fill(seed, (byte) 0);
+                        Arrays.fill(supplied, (byte) 0);
+                    }
+                }
                 return bytes;
             }
         }
         throw new IOException("Unknown or changed archive mode");
+    }
+
+    private static byte[] portableHeader(byte[] marker, byte[] seed) {
+        byte[] result = Arrays.copyOf(marker, marker.length + seed.length);
+        System.arraycopy(seed, 0, result, marker.length, seed.length);
+        return result;
     }
 
     static void pack(File output, String key, String manifest, Map<String,File> files) throws Exception {
@@ -49,6 +80,11 @@ final class PortableArchive {
         if (output.exists() || manifest.getBytes(StandardCharsets.UTF_8).length>65536 ||
             !files.containsKey("database.db") || files.containsKey("manifest.json") || !NAMES.containsAll(files.keySet())) throw new IOException("Invalid archive members");
         byte[] header = marker == null ? AAD : header(marker);
+        if ("B2".equals(marker)) {
+            byte[] seed = keyBytes(key);
+            try { header = portableHeader(header, seed); }
+            finally { Arrays.fill(seed, (byte) 0); }
+        }
         try (FileOutputStream file=new FileOutputStream(output)) {
             if (marker != null) file.write(header);
             packPayload(file, key, manifest, files, header);
@@ -79,7 +115,7 @@ final class PortableArchive {
         if (output.exists() || budget<1 || !output.mkdirs()) throw new IOException("Extraction staging unavailable");
         Set<String> found=new HashSet<>();long total=0;
         try (BufferedInputStream file=new BufferedInputStream(new FileInputStream(input));
-             InputStream decrypted=primitive(key).newDecryptingStream(file,readHeader(file,marker));
+             InputStream decrypted=primitive(key).newDecryptingStream(file,readHeader(file,marker,key));
              ZipInputStream zip=new ZipInputStream(decrypted)) {
             byte[] buffer=new byte[65536];ZipEntry entry;
             while((entry=zip.getNextEntry())!=null) {

@@ -5486,7 +5486,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53RetentionProtectionHelp =>
-      'Safety archives, pinned backups and archives still used for upload or restore remain protected. Legacy archives with unverified proof, age or recovery keys are also retained. Local and Drive status are separate.';
+      'Cleanup retains historical archives, safety copies, pinned backups, archives in use and archives whose proof, age or recovery key cannot be verified. Local and Drive status are separate.';
 
   @override
   String get m53RetentionDeferred =>
@@ -7156,14 +7156,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m57BackupModesHelp =>
-      'Safe Backup uses a recovery code that works on another device. Save it once to create future backups. Simple Backup uses a protected key on this device. Your choice applies to new backups, including exported files and Google Drive copies.';
+      'Safe Backup is recommended. Its recovery code protects local backups, exports, and Google Drive copies. New Simple Backups can be restored on another Android device without a code. Anyone who obtains the file can access the store data. Your choice applies to future backups.';
 
   @override
   String get m57SimpleConfirmTitle => 'Switch to Simple Backup?';
 
   @override
   String get m57SimpleConfirmBody =>
-      'You do not need to save a recovery code. Your backup stays encrypted with a key stored on this phone. If the phone is lost or reset, or the app is removed, the backup may be impossible to restore even if the file is still in Google Drive. Choose Safe Backup if you want to restore on another phone using a recovery code.';
+      'New Simple Backups can be restored without a recovery code, including after reinstalling the app or switching Android devices. Anyone who obtains the backup file can access the store data. Store backup files securely and share them only with people you trust. This change applies to future backups. Existing backups keep their original protection. SkyBee recommends Safe Backup for stronger confidentiality.';
 
   @override
   String get m57KeepSafe => 'Keep Safe Backup';
@@ -7173,11 +7173,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m57SimpleKeyUnavailable =>
-      'The original installation key is unavailable. This Simple Backup cannot be restored.';
+      'This archive needs the key from the original installation. That key is unavailable, so the archive cannot be restored here.';
 
   @override
   String get m57SimpleRestoreHint =>
-      'This backup uses the key from the original installation. Select Validate archive to check whether it can be restored.';
+      'This older Simple Backup needs the key from the original installation. Select Validate archive to check whether the key can still open it.';
+
+  @override
+  String get m572LocalSafetyRestore =>
+      'This safety backup is protected by the key from the installation that created it.';
+
+  @override
+  String get m572PortableSimpleRestore =>
+      'Portable Simple Backup. No recovery code is required. Validate or preview the archive before restoring.';
+
+  @override
+  String get m572ReviewPortableSimple => 'Review portable Simple Backup';
+
+  @override
+  String get m572PortableSimpleNotice =>
+      'Older Simple Backups still need their original installation key. Review and accept the new protection, then create a new backup to restore on another device without a code.';
+
+  @override
+  String get m572PortableSimpleAccept =>
+      'I understand and accept the risks of using Simple Backup.';
+
+  @override
+  String get m572ActiveBackupMode => 'Active backup mode';
+
+  @override
+  String get m572ActiveSimpleBackup =>
+      'Restore without a recovery code. Keep your backup files private.';
+
+  @override
+  String get m572ActiveSafeBackup =>
+      'A recovery code or its QR is required to restore.';
 
   @override
   String get m57ScanQr => 'Scan QR with camera';

@@ -175,6 +175,7 @@ void main() {
                 await BackupService.portableDatabaseKey(
                   BackupService.normalizeCode(recovery),
                   id,
+                  envelope: inspection.envelope,
                 ),
                 readOnly: true,
               );

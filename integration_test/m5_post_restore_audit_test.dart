@@ -234,7 +234,11 @@ void main() {
             expect(inspection.summary['sale_transactions'], 2);
             final incoming = await EncryptedDatabase.openFile(
               p.join(stage.path, 'database.db'),
-              await BackupService.portableDatabaseKey(inspection.code, id),
+              await BackupService.portableDatabaseKey(
+                recovery,
+                id,
+                envelope: inspection.envelope,
+              ),
               readOnly: true,
             );
             try {

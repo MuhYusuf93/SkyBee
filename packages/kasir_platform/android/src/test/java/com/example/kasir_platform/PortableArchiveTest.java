@@ -85,4 +85,42 @@ public final class PortableArchiveTest {
         assertArrayEquals(new byte[]{1,2,3},Files.readAllBytes(new File(output,"logo.png").toPath()));
         assertEquals("{\"format\":1}",new String(Files.readAllBytes(new File(output,"manifest.json").toPath()),StandardCharsets.UTF_8));
     }
+
+    @Test public void portableSeedIsBoundToTheWholeEnvelope() throws Exception {
+        File database = root.resolve("portable-source.db").toFile();
+        byte[] contents = {4, 8, 15, 16, 23, 42};
+        Files.write(database.toPath(), contents);
+        File portable = root.resolve("portable.kasirbackup").toFile();
+        String manifest = "{\"format\":2,\"codeB\":\"B\",\"envelope\":\"B2\"}";
+        PortableArchive.pack(portable, CODE, manifest, Map.of("database.db", database), "B2");
+        byte[] original = Files.readAllBytes(portable.toPath());
+        int seedStart = "SKYBEE-KASIR/2/B\n".length();
+        assertArrayEquals("SKYBEE-KASIR/2/B\n".getBytes(StandardCharsets.US_ASCII),
+                Arrays.copyOf(original, seedStart));
+        byte[] seed = new byte[32];
+        Arrays.fill(seed, (byte) 0xab);
+        assertArrayEquals(seed, Arrays.copyOfRange(original, seedStart, seedStart + seed.length));
+        File output = root.resolve("portable-output").toFile();
+        PortableArchive.unpack(portable, output, CODE, 100000);
+        assertArrayEquals(contents, Files.readAllBytes(new File(output, "database.db").toPath()));
+        rejected(portable, "cd".repeat(32), 100000);
+
+        File changed = root.resolve("changed-portable.kasirbackup").toFile();
+        byte[] altered = original.clone();
+        altered[seedStart] = (byte) 0xcd;
+        Files.write(changed.toPath(), altered);
+        rejected(changed, "cd" + "ab".repeat(31), 100000);
+        Files.write(changed.toPath(), Arrays.copyOf(original, seedStart + 31));
+        rejected(changed, CODE, 100000);
+
+        File safe = root.resolve("safe-v2.kasirbackup").toFile();
+        PortableArchive.pack(safe, CODE, "{\"format\":2,\"codeB\":\"A\",\"envelope\":\"A2\"}",
+                Map.of("database.db", database), "A2");
+        byte[] originalSafe = Files.readAllBytes(safe.toPath());
+        try (OutputStream out = Files.newOutputStream(changed.toPath())) {
+            out.write(original, 0, seedStart + seed.length);
+            out.write(originalSafe, seedStart, originalSafe.length - seedStart);
+        }
+        rejected(changed, CODE, 100000);
+    }
 }

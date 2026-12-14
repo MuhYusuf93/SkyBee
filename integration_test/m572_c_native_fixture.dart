@@ -151,7 +151,7 @@ Future<void> main() async {
     initial = await target.onboarding.load(forWizard: true);
     _require(
       await target.backups.identifyBeforeSetup(backup.file) ==
-          BackupEnvelope.safe,
+          BackupEnvelope.safeV2,
     );
     final preview = await target.backups.inspectBeforeSetup(
       backup.file,

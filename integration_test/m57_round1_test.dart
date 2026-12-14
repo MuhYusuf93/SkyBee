@@ -1,3 +1,4 @@
+import 'support/legacy_backup_fixture.dart';
 import 'package:crypto/crypto.dart' as hashes;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -69,25 +70,21 @@ void main() {
         expect(await app.backups.selectedMode(), BackupMode.safe);
         await platform.saveSecret(BackupMode.safe.keyName, syntheticCode);
         final safe = await app.backups.create();
-        expect(await BackupEnvelope.peek(safe.file), BackupEnvelope.safe);
+        expect(await BackupEnvelope.peek(safe.file), BackupEnvelope.safeV2);
 
-        await app.backups.selectMode(BackupMode.simple);
+        await app.backups.selectMode(BackupMode.simple, acknowledged: true);
         final simple = await app.backups.create();
-        expect(await BackupEnvelope.peek(simple.file), BackupEnvelope.simple);
+        expect(
+          await BackupEnvelope.peek(simple.file),
+          BackupEnvelope.portableSimple,
+        );
         await expectLater(
           app.backups.inspect(safe.file, 'cd' * 32),
           throwsA(anything),
         );
-        await expectLater(
-          other.inspect(simple.file, ''),
-          throwsA(
-            isA<FormatException>().having(
-              (error) => error.message,
-              'reason',
-              'm57SimpleKeyUnavailable',
-            ),
-          ),
-        );
+        final portable = await other.inspect(simple.file, '');
+        expect(portable.envelope, BackupEnvelope.portableSimple);
+        await portable.dispose();
         final qr = RecoveryMnemonic.recoveryQr(
           storeId: safe.manifest.storeId,
           entropy: syntheticCode,
@@ -103,40 +100,36 @@ void main() {
         final altered = File('${root.path}/altered.kasirbackup');
         bytes[15] = 66;
         await altered.writeAsBytes(bytes);
-        expect(await BackupEnvelope.peek(altered), BackupEnvelope.simple);
+        expect(
+          await BackupEnvelope.peek(altered),
+          BackupEnvelope.portableSimple,
+        );
         await expectLater(
           platform.call<bool>('unpackArchive', {
             'input': altered.path,
             'output': '${root.path}/tampered',
             'key': syntheticCode,
-            'codeB': 'B',
+            'codeB': 'B2',
             'budget': 8 * 1024 * 1024,
           }),
           throwsA(anything),
         );
         expect(await Directory('${root.path}/tampered').exists(), isFalse);
-        bytes[13] = 50;
+        bytes[13] = 51;
         await altered.writeAsBytes(bytes);
         await expectLater(
           app.backups.inspect(altered, syntheticCode),
           throwsFormatException,
         );
 
-        final raw = '${root.path}/legacy-source';
-        await platform.call<bool>('unpackArchive', {
-          'input': safe.file.path,
-          'output': raw,
-          'key': syntheticCode,
-          'codeB': 'A',
-          'budget': 8 * 1024 * 1024,
-        });
-        final legacy = File('${root.path}/legacy.kasirbackup');
-        await platform.call<bool>('packArchive', {
-          'output': legacy.path,
-          'key': syntheticCode,
-          'manifest': jsonEncode(safe.manifest.values),
-          'files': {'database.db': '$raw/database.db'},
-        });
+        final legacy = await legacyBackupFixture(
+          platform,
+          safe,
+          syntheticCode,
+          BackupEnvelope.legacy,
+          syntheticCode,
+          root,
+        );
         expect(await BackupEnvelope.peek(legacy), BackupEnvelope.legacy);
         final previous = await app.backups.inspect(legacy, syntheticCode);
         expect(previous.manifest.id, safe.manifest.id);
@@ -225,6 +218,7 @@ void main() {
           'm57-sql',
           'backup-origin-v1',
           'backup-mode-v1',
+          'backup-mode-v2',
           BackupMode.safe.keyName,
           BackupMode.simple.keyName,
           'drive-policy-v1',

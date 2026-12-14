@@ -313,7 +313,7 @@ final class DriveRest {
       'storeId': manifest.storeId,
       'originId': manifest.originId,
       'backupId': manifest.id,
-      'format': '1',
+      'format': '${manifest.values['format']}',
       'schema': '${manifest.schema}',
       'createdAt': '${manifest.values['createdAt']}',
       'sha256': sha,

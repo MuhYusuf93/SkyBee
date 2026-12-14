@@ -1,5 +1,39 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-E.1a · Backup Sederhana portabel
+
+A-05 direvisi untuk arsip Android baru. Backup Aman tetap menjadi bawaan.
+Format V2 Aman (`2/A`) memerlukan Kode-A yang benar melalui frasa,
+HEX64 yang didukung atau QR pemulihan. Format V2 Sederhana (`2/B`) membawa
+bahan acak 256 bit per arsip. Pemulihan dapat berjalan luring tanpa
+Kode-A pada instalasi lain. Pemilik harus menyetujui risiko dan membuat
+arsip baru bila sebelumnya memilih Sederhana V1. Pemegang berkas Sederhana
+V2 dapat membaca isinya maupun membuat ulang arsip.
+
+Pengaturan menandai mode pembuatan aktif yang tersimpan dengan nama, ikon
+dan penjelasan singkat. Pada Sederhana, bilah atas dan kartu mode memakai
+rona merah lembut sesuai tema. Peringatan dan pengakuan risiko tetap
+diperlukan saat memilih Sederhana. Pencadangan berikutnya mengikuti pilihan
+tersimpan. Pemilihan arsip masuk berdiri terpisah dari indikator mode.
+
+Penanda luar menentukan alur input. Tink mengautentikasi seluruh header
+sebagai AAD. Setelah AEAD berhasil, manifest terenkripsi harus berisi
+Kode-B dan identitas amplop yang sesuai. Format, keanggotaan arsip, hash,
+skema, SQLCipher, dan data bisnis diperiksa sebelum pratinjau. Penyiapan
+memeriksa ulang workspace kosong. Pengaturan mempertahankan autentikasi
+Pemilik baru-baru ini dan konfirmasi penggantian. Database tujuan dikunci
+dengan kunci operasional tujuan. Cadangan pengaman dibuat dengan Kode-A
+yang sesuai atau dengan format khusus `2/L` dan kunci Keystore lokal
+terpisah. Bahan Sederhana V2 tidak ikut menentukan kunci pengaman.
+
+Lokal, ekspor, Drive, penjadwalan dan retry menggunakan format arsip yang
+dibuat. Arsip historis melewati jalur pembacaan semula dan dilindungi dari
+pembersihan otomatis lokal dan Drive. Arsip tanpa header dan Aman V1
+tetap meminta Kode-A. Sederhana V1 meminta kunci asal dan menampilkan pesan
+jika kunci hilang. Workspace Web mempertahankan format dan frasa sandi
+yang sudah didukung. Rincian byte dan model ancaman tercatat dalam
+[kontrak teknis pemulihan](BACKUP_RESTORE.md).
+
 ## M5.7.2-D.2 · Pintasan Kasir
 
 Arsip membawa pilihan pintasan langsung yang tersimpan pada
@@ -41,7 +75,7 @@ NULL melalui migrasi staging yang sama. SQLite referensi wilayah dan
 kode pos merupakan aset aplikasi terpisah. Snapshot dan Drive memuat data
 toko sesuai kontrak yang ada.
 
-## M5.7.2-A · Pemulihan sebelum penyiapan
+## M5.7.2-A · Kontrak historis pemulihan sebelum penyiapan
 
 Pilih dan identifikasi arsip terlebih dahulu. Marker A dan arsip portabel lama
 memerlukan kode Backup Aman. Marker B memakai kunci Backup Sederhana dari

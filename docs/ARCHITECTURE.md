@@ -1,5 +1,15 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## M5.7.2-E.1a · Kepemilikan state backup
+
+Mode pembuatan Android dan persetujuan Sederhana disimpan lokal oleh
+`BackupService`. `BackupSettingsProvider` membawa pilihan tersimpan ke
+indikator pada rute. Klasifikasi arsip terpilih menentukan input pemulihan
+secara terpisah. Penyiapan dan pengaturan menggunakan autentikasi amplop
+dan validasi staging dari layanan yang sama. Cadangan pengaman dan
+promosi SQLCipher berjalan di bawah eksklusi database yang sudah berlaku.
+[Kontrak format arsip](BACKUP-CONTRACT.md).
+
 ## Lanjutan M5.8 · Profil dan pencarian katalog
 
 Koordinator menjalankan migrasi profil serta metadata secara aditif.

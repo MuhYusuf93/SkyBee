@@ -37,6 +37,7 @@ final class StoreResetRecovery {
     await KeystoreDrivePolicy(platform).revoke();
     await platform.removeSecret('backup-origin-v1');
     await platform.removeSecret('backup-mode-v1');
+    await platform.removeSecret('backup-mode-v2');
     await platform.removeSecret('backup-retry-v1');
     await platform.clearResetUploadSessions();
     final scope = sha256.convert(utf8.encode(databasePath)).toString();

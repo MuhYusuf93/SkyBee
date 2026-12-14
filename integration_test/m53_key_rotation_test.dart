@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart' as hashes;
 import 'package:flutter_test/flutter_test.dart';
@@ -372,7 +373,11 @@ void main() {
         await BackupService.validateMembers(extracted, archive.manifest);
         final source = await EncryptedDatabase.openFile(
           '${extracted.path}/database.db',
-          await BackupService.portableDatabaseKey(code, archive.manifest.id),
+          await BackupService.portableDatabaseKey(
+            code,
+            archive.manifest.id,
+            envelope: await BackupEnvelope.peek(archive.file),
+          ),
           readOnly: true,
         );
         try {

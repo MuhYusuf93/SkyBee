@@ -89,7 +89,7 @@ void main() {
       final pin = await f.add(200),
           safety = await f.add(201, safety: true),
           candidate = await f.add(202),
-          legacy = await f.add(203, verified: false),
+          legacy = await f.add(203, historical: true),
           extra = await f.add(204),
           changed = await f.add(205);
       final scope = await f.retention.localScope();
@@ -102,6 +102,7 @@ void main() {
       await f.archive(changed).writeAsString('changed opaque bytes');
       final preview = await f.retention.previewLocal(RetentionMode.age90);
       expect(preview.plan.eligible, 0);
+      expect(preview.plan.reasons['historicalFormat'], 1);
       await f.retention.activateLocal(preview);
       expect(await f.retention.afterLocalBackup(recent.first), 0);
       for (final m in [pin, safety, candidate, legacy, extra, changed]) {

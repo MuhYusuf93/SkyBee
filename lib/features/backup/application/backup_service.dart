@@ -26,6 +26,7 @@ import '../../onboarding/data/onboarding_store.dart';
 import '../domain/backup_manifest.dart';
 import 'drive_authorization.dart';
 import 'backup_validation.dart';
+import 'completed_snapshot_source.dart';
 import 'space_maintenance_service.dart';
 import 'backup_retention_service.dart';
 import 'retention_metadata_store.dart';
@@ -98,22 +99,49 @@ final class BackupService {
     (_) => Random.secure().nextInt(256),
   ).map((e) => e.toRadixString(16).padLeft(2, '0')).join();
 
-  /// Future snapshots use the installation preference. A missing preference
-  /// preserves the portable default of all previous installations.
-  Future<BackupMode> selectedMode() async {
+  Future<String?> _savedModeMarker(String alias) async {
     try {
-      final marker = await platform.key('backup-mode-v1', allowCreate: false);
-      return BackupMode.values.singleWhere((mode) => mode.marker == marker);
+      return await platform.key(alias, allowCreate: false);
     } on PlatformException catch (error) {
       if (error.code != 'key_missing') rethrow;
-      return BackupMode.safe;
+      return null;
     }
   }
 
-  Future<void> selectMode(BackupMode mode) => workGate.run(() async {
-    await access.authorizeCurrent();
-    await platform.saveSecret('backup-mode-v1', mode.marker);
-  });
+  /// An older selection did not authorize exporting self-contained archives.
+  Future<({BackupMode mode, bool needsAcknowledgment})> modePreference() async {
+    final current = await _savedModeMarker('backup-mode-v2');
+    if (current != null) {
+      return (
+        mode: BackupMode.values.singleWhere((mode) => mode.marker == current),
+        needsAcknowledgment: false,
+      );
+    }
+    final legacySimple = await _savedModeMarker('backup-mode-v1') == 'B';
+    return (
+      mode: legacySimple ? BackupMode.simple : BackupMode.safe,
+      needsAcknowledgment: legacySimple,
+    );
+  }
+
+  Future<BackupMode> selectedMode() async => (await modePreference()).mode;
+
+  Future<BackupMode> creationMode() async {
+    final preference = await modePreference();
+    if (preference.needsAcknowledgment) {
+      throw const AppError('m572PortableSimpleNotice');
+    }
+    return preference.mode;
+  }
+
+  Future<void> selectMode(BackupMode mode, {bool acknowledged = false}) =>
+      workGate.run(() async {
+        await access.authorizeCurrent();
+        if (mode == BackupMode.simple && !acknowledged) {
+          throw const AppError('m572PortableSimpleNotice');
+        }
+        await platform.saveSecret('backup-mode-v2', mode.marker);
+      });
 
   /// Generated at the backup screen, saved only after the user confirms an exact
   /// saved copy. The backup code is independent of both PIN and PIN recovery.
@@ -228,7 +256,11 @@ final class BackupService {
 
   Future<String> origin() =>
       platform.key('backup-origin-v1', allowCreate: true);
-  static Future<String> portableDatabaseKey(String code, String id) async {
+  static Future<String> portableDatabaseKey(
+    String code,
+    String id, {
+    BackupEnvelope envelope = BackupEnvelope.legacy,
+  }) async {
     code = normalizeCode(code);
     final bytes = List.generate(
       32,
@@ -237,7 +269,11 @@ final class BackupService {
     final result = await Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
       secretKey: SecretKey(bytes),
       nonce: utf8.encode(id),
-      info: utf8.encode('kasir-backup-database-v1'),
+      info: utf8.encode(
+        envelope.format == 1
+            ? 'kasir-backup-database-v1'
+            : 'kasir-backup-database-v2/${envelope.marker}',
+      ),
     );
     return (await result.extractBytes())
         .map((e) => e.toRadixString(16).padLeft(2, '0'))
@@ -275,16 +311,33 @@ final class BackupService {
     BackupMode? mode,
     Database? frozen,
     Future<void> Function()? checkAuthorization,
+    BackupEnvelope? safetyEnvelope,
   }) async {
     Future<void> authorizeSource() =>
         frozen == null ? access.authorizeCurrent() : access.authorize(frozen);
     if (!headless) await authorizeSource();
+    if (mode == BackupMode.simple &&
+        safetyEnvelope == null &&
+        await creationMode() != BackupMode.simple) {
+      throw const AppError('m572PortableSimpleNotice');
+    }
     final archiveMode =
-        mode ?? (code == null ? await selectedMode() : BackupMode.safe);
-    final recovery = normalizeCode(
-      code ?? await archiveMode.key(platform, create: true),
-    );
+        mode ?? (code == null ? await creationMode() : BackupMode.safe);
+    final envelope =
+        safetyEnvelope ??
+        (archiveMode == BackupMode.safe
+            ? BackupEnvelope.safeV2
+            : BackupEnvelope.portableSimple);
+    final recovery = switch (envelope) {
+      BackupEnvelope.portableSimple => newRecoveryCode(),
+      _ => normalizeCode(code ?? await envelope.localKey(platform)),
+    };
     final id = ids.v4(), originId = await origin();
+    final archiveDatabaseKey = await portableDatabaseKey(
+      recovery,
+      id,
+      envelope: envelope,
+    );
     final directory = await Directory(
       p.join(p.dirname(database.databasePath), 'm5_backups', id),
     ).create(recursive: true);
@@ -308,14 +361,10 @@ final class BackupService {
             (await File(database.databasePath).length()) * 4 + 33554432) {
           throw StateError('backupInsufficientSpace');
         }
-        await EncryptedDatabase.export(
-          db,
-          exported.path,
-          await portableDatabaseKey(recovery, id),
-        );
+        await EncryptedDatabase.export(db, exported.path, archiveDatabaseKey);
         final snapshot = await EncryptedDatabase.openFile(
           exported.path,
-          await portableDatabaseKey(recovery, id),
+          archiveDatabaseKey,
           readOnly: true,
         );
         try {
@@ -354,7 +403,9 @@ final class BackupService {
         };
       }
       final manifest = BackupManifest({
-        'format': 1,
+        'format': envelope.format,
+        'codeB': envelope.mode.marker,
+        'envelope': envelope.marker,
         'schema': snapshotSchema,
         'appVersion': appVersion,
         'id': id,
@@ -372,23 +423,29 @@ final class BackupService {
       await platform.call<bool>('packArchive', {
         'output': partial,
         'key': recovery,
-        'codeB': archiveMode.marker,
+        'codeB': envelope.marker,
         'manifest': jsonEncode(manifest.values),
         'files': files,
       });
       // Read/authenticate our own output before returning a successful artifact.
       final check = p.join(directory.path, 'verify');
-      await platform.call<bool>('unpackArchive', {
-        'input': partial,
-        'output': check,
-        'key': recovery,
-        'codeB': archiveMode.marker,
-        'budget': entries.values.fold<int>(
+      final authenticated = await authenticateEnvelope(
+        platform,
+        File(partial),
+        Directory(check),
+        envelope,
+        recovery,
+        entries.values.fold<int>(
           65536,
           (n, e) => n + (e as Map)['bytes'] as int,
         ),
-      });
-      await validateMembers(Directory(check), manifest);
+      );
+      if (!CompletedSnapshotSource.manifestMatches(
+        authenticated.values,
+        manifest.values,
+      )) {
+        throw const FormatException('backupManifestInvalid');
+      }
       await Directory(check).delete(recursive: true);
       if (!headless) await authorizeSource();
       await checkAuthorization?.call();
@@ -424,6 +481,7 @@ final class BackupService {
           complete,
           manifest,
           recovery,
+          portable: envelope == BackupEnvelope.portableSimple,
           safety: frozen != null,
           headless: headless,
           checkAuthorization: checkAuthorization,
@@ -648,6 +706,36 @@ final class BackupService {
     }
   }
 
+  /// Shared by restore, completed snapshot retry, and the writer's readback.
+  static Future<BackupManifest> authenticateEnvelope(
+    KasirPlatform platform,
+    File archive,
+    Directory directory,
+    BackupEnvelope envelope,
+    String key,
+    int budget,
+  ) async {
+    if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(key)) {
+      throw const FormatException('backupCodeInvalid');
+    }
+    await platform.call<bool>('unpackArchive', {
+      'input': archive.path,
+      'output': directory.path,
+      'key': key,
+      'codeB': envelope.marker,
+      'budget': budget,
+    });
+    final manifest = BackupManifest(
+      jsonDecode(
+            await File(p.join(directory.path, 'manifest.json')).readAsString(),
+          )
+          as Map<String, dynamic>,
+    );
+    manifest.requireEnvelope(envelope);
+    await validateMembers(directory, manifest);
+    return manifest;
+  }
+
   /// Decryption is a separate inspect step. Callers must show this metadata and
   /// obtain explicit replacement/draft confirmation before invoking restore.
   Future<BackupInspection> inspect(File archive, String enteredCode) {
@@ -700,15 +788,16 @@ final class BackupService {
         ? database.read(OnboardingStore.requireFresh)
         : access.authorizeCurrent();
     await recheck();
-    final envelope = await BackupEnvelope.peek(archive);
+    final (envelope, portableSeed) = await BackupEnvelope.read(archive);
     final input = enteredCode.trim();
-    final qr =
-        envelope.mode == BackupMode.safe && RecoveryMnemonic.isRecoveryQr(input)
+    final qr = envelope.requiresCodeA && RecoveryMnemonic.isRecoveryQr(input)
         ? RecoveryMnemonic.parseRecoveryQr(input)
         : null;
-    final code = envelope.mode == BackupMode.simple
-        ? await envelope.mode.key(platform)
-        : qr?.entropy ?? normalizeCode(input);
+    final code =
+        portableSeed ??
+        (envelope.requiresCodeA
+            ? qr?.entropy ?? normalizeCode(input)
+            : await envelope.localKey(platform));
     if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(code)) {
       throw const FormatException('backupCodeInvalid');
     }
@@ -722,20 +811,13 @@ final class BackupService {
     try {
       final originalSha = await DurablePromotion.digest(archive);
       final free = await _free(p.dirname(database.databasePath));
-      await platform.call<bool>('unpackArchive', {
-        'input': archive.path,
-        'output': directory.path,
-        'key': code,
-        'codeB': envelope.marker,
-        'budget': free - 33554432,
-      });
-      final manifest = BackupManifest(
-        jsonDecode(
-              await File(
-                p.join(directory.path, 'manifest.json'),
-              ).readAsString(),
-            )
-            as Map<String, dynamic>,
+      final manifest = await authenticateEnvelope(
+        platform,
+        archive,
+        directory,
+        envelope,
+        code,
+        free - 33554432,
       );
       if (qr != null &&
           qr.storeId.toLowerCase() != manifest.storeId.toLowerCase()) {
@@ -744,10 +826,14 @@ final class BackupService {
       if (manifest.schema > Schema.version) {
         throw StateError('backupNewerSchema');
       }
-      await validateMembers(directory, manifest);
+      final archiveDatabaseKey = await portableDatabaseKey(
+        code,
+        manifest.id,
+        envelope: envelope,
+      );
       final db = await EncryptedDatabase.openFile(
         p.join(directory.path, 'database.db'),
-        await portableDatabaseKey(code, manifest.id),
+        archiveDatabaseKey,
       );
       try {
         if (await db.getVersion() != manifest.schema) {
@@ -761,11 +847,11 @@ final class BackupService {
       }
       await EncryptedDatabase.upgradeStaging(
         p.join(directory.path, 'database.db'),
-        await portableDatabaseKey(code, manifest.id),
+        archiveDatabaseKey,
       );
       final validated = await EncryptedDatabase.openFile(
         p.join(directory.path, 'database.db'),
-        await portableDatabaseKey(code, manifest.id),
+        archiveDatabaseKey,
         readOnly: true,
       );
       late Map<String, Object?> summary;
@@ -789,12 +875,13 @@ final class BackupService {
       return BackupInspection(
         directory,
         manifest,
-        code,
+        archiveDatabaseKey,
         await DurablePromotion.digest(
           File(p.join(directory.path, 'database.db')),
         ),
         summary,
-        mode: envelope.mode,
+        envelope: envelope,
+        recoveryCode: envelope.requiresCodeA ? code : null,
         candidate: candidate,
         disposeResources: () => workGate.run(() async {
           if (await directory.exists()) await directory.delete(recursive: true);
@@ -858,17 +945,24 @@ final class BackupService {
     await incoming.verify();
     await pausePeripherals?.call();
     try {
-      // A new installation may not yet have configured automatic backup recovery.
-      // Use the explicitly supplied portable code for this safety copy only; never
-      // silently persist it as an automatic-backup credential or reuse the PIN.
-      String safetyCode;
-      var safetyMode = BackupMode.safe;
-      try {
-        safetyCode = await platform.key('backup-master-v1', allowCreate: false);
-      } on PlatformException catch (error) {
-        if (error.code != 'key_missing') rethrow;
-        safetyCode = incoming.code;
-        safetyMode = incoming.mode;
+      String? safetyCode;
+      var safetyEnvelope = BackupEnvelope.safeV2;
+      if (!beforeSetup) {
+        try {
+          safetyCode = await BackupEnvelope.safeV2.localKey(platform);
+        } on PlatformException catch (error) {
+          if (error.code != 'key_missing') rethrow;
+          safetyCode = incoming._recoveryCode;
+          if (safetyCode == null) {
+            // A code-free import must never expose the destination's previous
+            // database. The local fallback lives under a distinct private alias.
+            safetyEnvelope = BackupEnvelope.localSafety;
+            safetyCode = await platform.key(
+              BackupEnvelope.safetyKeyName,
+              allowCreate: true,
+            );
+          }
+        }
       }
       PortableBackup? safety;
       await database.maintenance((path) async {
@@ -920,11 +1014,11 @@ final class BackupService {
             await OnboardingStore.requireFresh(frozen);
           } else {
             await testStage?.call('beforeSafetySnapshot');
-            safety = await create(
+            safety = await _create(
               code: safetyCode,
-              mode: safetyMode,
+              mode: safetyEnvelope.mode,
               frozen: frozen,
-              workLeaseHeld: true,
+              safetyEnvelope: safetyEnvelope,
             );
             await testStage?.call('safetyCreated');
           }
@@ -936,7 +1030,7 @@ final class BackupService {
         await KeystoreDrivePolicy(platform).revoke();
         final source = await EncryptedDatabase.openFile(
           p.join(incoming.directory.path, 'database.db'),
-          await portableDatabaseKey(incoming.code, incoming.manifest.id),
+          incoming._databaseKey,
         );
         try {
           await EncryptedDatabase.export(source, promotion.stagePath, liveKey);
@@ -1082,20 +1176,23 @@ final class BackupInspection {
   BackupInspection(
     this.directory,
     this.manifest,
-    this.code,
+    this._databaseKey,
     this.databaseSha256,
     this.summary, {
-    this.mode = BackupMode.safe,
+    required this.envelope,
+    this._recoveryCode,
     this.candidate,
     this.disposeResources,
   });
   final Directory directory;
   final BackupManifest manifest;
-  final String code;
+  final String _databaseKey;
+  final String? _recoveryCode;
   final String databaseSha256;
   final Map<String, Object?> summary;
   final RetentionCandidate? candidate;
-  final BackupMode mode;
+  final BackupEnvelope envelope;
+  BackupMode get mode => envelope.mode;
   final Future<void> Function()? disposeResources;
   Future<void> verify() async {
     if (await DurablePromotion.digest(

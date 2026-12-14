@@ -1,11 +1,18 @@
 import 'package:timezone/timezone.dart' as tz;
 import '../../../core/money/money.dart';
+import 'backup_mode.dart';
 
 /// Versioned portable metadata contains checksums and provenance, never device
 /// keys, recovery material, Google credentials or customer names.
 final class BackupManifest {
   BackupManifest(this.values) {
-    if (values['format'] != 1 ||
+    if (values['format'] is! int ||
+        !const {1, 2}.contains(values['format']) ||
+        (values['format'] == 1 &&
+            (values.containsKey('codeB') || values.containsKey('envelope'))) ||
+        (values['format'] == 2 &&
+            (!const {'A', 'B'}.contains(values['codeB']) ||
+                !const {'A2', 'B2', 'L2'}.contains(values['envelope']))) ||
         values['cipher'] != 'SQLCipher' ||
         values['archiveCipher'] != 'Tink-AES256-GCM-HKDF-64KiB' ||
         values['id'] is! String ||
@@ -63,6 +70,17 @@ final class BackupManifest {
   int get schema => values['schema'] as int;
   String get storeId => values['storeId'] as String;
   String get originId => values['originId'] as String;
+
+  /// Must run after native AEAD succeeds. A routing marker alone grants no trust.
+  void requireEnvelope(BackupEnvelope envelope) {
+    if (values['format'] != envelope.format ||
+        (envelope.format == 2 &&
+            (values['codeB'] != envelope.mode.marker ||
+                values['envelope'] != envelope.marker))) {
+      throw const FormatException('backupManifestInvalid');
+    }
+  }
+
   Map<String, dynamic> get files =>
       Map<String, dynamic>.from(values['files'] as Map);
 }

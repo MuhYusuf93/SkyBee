@@ -5506,7 +5506,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53RetentionProtectionHelp =>
-      'Arsip safety, yang ditandai simpan, serta cadangan yang masih dipakai untuk upload atau restore tetap dilindungi. Arsip lama dengan bukti, umur atau kunci yang belum dapat diverifikasi juga tidak dihapus. Status lokal dan Drive terpisah.';
+      'Pembersihan mempertahankan arsip historis, cadangan pengaman, cadangan yang ditandai simpan, arsip yang masih dipakai, serta arsip dengan bukti, umur atau kunci pemulihan yang belum terverifikasi. Status lokal dan Drive terpisah.';
 
   @override
   String get m53RetentionDeferred =>
@@ -7169,14 +7169,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m57BackupModesHelp =>
-      'Backup Aman memakai kode pemulihan yang bisa digunakan di perangkat lain. Simpan kode sekali untuk membuat backup berikutnya. Backup Sederhana memakai kunci yang dilindungi di perangkat ini. Pilihan berlaku untuk backup baru, termasuk file ekspor dan salinan Google Drive.';
+      'Backup Aman direkomendasikan dan memakai kode pemulihan untuk melindungi salinan lokal, ekspor, dan Google Drive. Backup Sederhana baru bisa dipulihkan di perangkat Android lain tanpa kode. Siapa pun yang mendapatkan berkasnya dapat mengakses data toko. Pilihan berlaku untuk backup berikutnya.';
 
   @override
   String get m57SimpleConfirmTitle => 'Beralih ke Backup Sederhana?';
 
   @override
   String get m57SimpleConfirmBody =>
-      'Kamu tidak perlu menyimpan kode pemulihan. Cadangan tetap terkunci dengan kunci yang tersimpan di HP ini. Jika HP hilang, direset, atau aplikasi dihapus, cadangan bisa tidak dapat dipulihkan meski filenya masih ada di Google Drive. Pilih Backup Aman jika kamu ingin bisa memulihkan data di HP lain dengan kode pemulihan.';
+      'Backup Sederhana baru dapat dipulihkan tanpa kode pemulihan, termasuk setelah memasang ulang aplikasi atau pindah perangkat Android. Siapa pun yang mendapatkan berkas backup dapat mengakses data toko. Simpan berkas di tempat yang aman dan bagikan hanya kepada pihak tepercaya. Perubahan berlaku untuk backup berikutnya. Cadangan lama tetap memakai perlindungan asalnya. SkyBee merekomendasikan Backup Aman untuk kerahasiaan yang lebih kuat.';
 
   @override
   String get m57KeepSafe => 'Tetap gunakan Backup Aman';
@@ -7186,11 +7186,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m57SimpleKeyUnavailable =>
-      'Kunci dari pemasangan asal tidak tersedia. Backup Sederhana ini tidak dapat dipulihkan.';
+      'Arsip ini membutuhkan kunci dari pemasangan asal. Kunci tersebut tidak tersedia sehingga arsip ini tidak dapat dipulihkan di sini.';
 
   @override
   String get m57SimpleRestoreHint =>
-      'Backup ini memakai kunci yang tersimpan pada pemasangan asal. Pilih Validasi arsip untuk memeriksa apakah backup dapat dipulihkan.';
+      'Backup Sederhana lama ini membutuhkan kunci dari pemasangan asal. Pilih Validasi arsip untuk memeriksa apakah kunci masih dapat membukanya.';
+
+  @override
+  String get m572LocalSafetyRestore =>
+      'Cadangan keselamatan ini dilindungi kunci dari pemasangan yang membuatnya.';
+
+  @override
+  String get m572PortableSimpleRestore =>
+      'Arsip Backup Sederhana portabel. Kode pemulihan tidak diperlukan. Pilih validasi atau tinjau untuk memeriksa arsip sebelum memulihkan.';
+
+  @override
+  String get m572ReviewPortableSimple => 'Tinjau Backup Sederhana portabel';
+
+  @override
+  String get m572PortableSimpleNotice =>
+      'Backup Sederhana lama tetap membutuhkan kunci pemasangan asal. Tinjau dan setujui perlindungan baru, lalu buat backup baru agar bisa dipulihkan tanpa kode di perangkat lain.';
+
+  @override
+  String get m572PortableSimpleAccept =>
+      'Saya memahami dan menerima risiko penggunaan Backup Sederhana.';
+
+  @override
+  String get m572ActiveBackupMode => 'Mode backup aktif';
+
+  @override
+  String get m572ActiveSimpleBackup =>
+      'Pemulihan tanpa kode. Jaga kerahasiaan file cadangan Anda.';
+
+  @override
+  String get m572ActiveSafeBackup =>
+      'Pemulihan memerlukan kode atau QR pemulihan.';
 
   @override
   String get m57ScanQr => 'Pindai QR dengan kamera';

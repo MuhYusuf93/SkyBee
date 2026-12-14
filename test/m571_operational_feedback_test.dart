@@ -29,16 +29,20 @@ void main() {
       initial.emit(OperationFeedback.added);
       await Future<void>.delayed(Duration.zero);
       expect(observed, [(OperationFeedback.added, false, true)]);
+      initial.emit(OperationFeedback.backupSimple);
+      await Future<void>.delayed(Duration.zero);
+      expect(observed.last, (OperationFeedback.backupSimple, false, true));
       await initial.save(vibration: false);
       final restarted = open();
       await restarted.load();
       expect(restarted.sound, isTrue);
       expect(restarted.vibration, isFalse);
       restarted.emit(OperationFeedback.rejected);
+      restarted.emit(OperationFeedback.backupSimple);
       restarted.checkout('receipt');
       restarted.checkout('receipt');
       await Future<void>.delayed(Duration.zero);
-      expect(observed.skip(1), [
+      expect(observed.skip(2), [
         (OperationFeedback.rejected, true, false),
         (OperationFeedback.checkout, true, false),
       ]);

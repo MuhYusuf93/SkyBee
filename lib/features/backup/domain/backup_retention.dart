@@ -68,11 +68,12 @@ final class RetentionArchive {
     this.pinned = false,
     this.safety = false,
     this.candidate = false,
+    this.historical = false,
   });
   final String id, checksum;
   final RetentionScope scope;
   final int createdAt, bytes;
-  final bool verified, keyAvailable, pinned, safety, candidate;
+  final bool verified, keyAvailable, pinned, safety, candidate, historical;
   List<Object?> get values => [
     id,
     scope.values,
@@ -84,6 +85,7 @@ final class RetentionArchive {
     pinned,
     safety,
     candidate,
+    historical,
   ];
   String? invalidReason(RetentionScope expected, int now) {
     if (scope.identity != expected.identity) return 'foreignScope';
@@ -105,6 +107,8 @@ final class RetentionArchive {
           ? 'pinned'
           : candidate
           ? 'restoreCandidate'
+          : historical
+          ? 'historicalFormat'
           : null);
 }
 

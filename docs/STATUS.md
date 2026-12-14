@@ -1,5 +1,29 @@
 # Status proyek
 
+## M5.7.2-E.1a · 15 Desember 2026
+
+Kandidat 0.5.8+40 dengan skema 64 mengoreksi A-05 untuk format Android V2.
+Backup Aman tetap menjadi bawaan dan memakai Kode-A atau QR pemulihan.
+Backup Sederhana baru dapat dipulihkan tanpa kode atau kunci pemasangan
+asal setelah Pemilik menyetujui risiko akses terhadap berkas. Arsip
+historis mengikuti kontrak pembacaan masing-masing. Cadangan pengaman
+penggantian toko memakai Kode-A atau kunci Keystore tujuan yang terpisah.
+Penyiapan dan pengaturan memakai validasi serta promosi SQLCipher yang
+sama. Ruang kerja Web tetap memakai format dan frasa sandi Web.
+Kartu mode dan bilah atas Backup & Google Drive memberi penanda visual
+untuk pilihan Sederhana yang sudah tersimpan. Informasi mode tetap terbaca
+dari nama, ikon dan teks pada tema terang maupun gelap. Pulsa ringan
+memakai preferensi getaran aplikasi saat masuk dengan Sederhana aktif atau
+setelah pilihan Sederhana baru berhasil disimpan.
+
+Regresi Windows mencatat 1.158 lulus, 0 gagal, 6 dilewati dan 0 timeout.
+Android JVM, pemulihan lintas perangkat Poco F6 → Realme C11, migrasi
+SQLCipher di DV8910 dan Chromium lulus. APK mandiri +40 sudah terpasang
+in-place dan startup Kasir terlihat pada Poco F6. Verifikasi dan gerbang
+berikutnya dicatat di
+[checkpoint E.1a](M572.md#checkpoint-e1a--backup-sederhana-portabel).
+E.2 dan E.3 belum dimulai. M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
+
 ## M5.7.2-E.1 · 14 Desember 2026
 
 Versi 0.5.8+38 memakai skema 64. Android mengizinkan tangkapan layar

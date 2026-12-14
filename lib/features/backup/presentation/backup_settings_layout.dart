@@ -1,7 +1,17 @@
 part of 'backup_settings_screen.dart';
 
-Widget _backupPanel(BuildContext context, List<Widget> children, {Key? key}) =>
-    _backupFrame(context, children, key: key, inset: false);
+Widget _backupPanel(
+  BuildContext context,
+  List<Widget> children, {
+  Key? key,
+  Color? background,
+}) => _backupFrame(
+  context,
+  children,
+  key: key,
+  inset: false,
+  background: background,
+);
 
 Widget _backupItem(BuildContext context, List<Widget> children, {Key? key}) =>
     _backupFrame(context, children, key: key, inset: true);
@@ -11,11 +21,12 @@ Widget _backupFrame(
   List<Widget> children, {
   required Key? key,
   required bool inset,
+  Color? background,
 }) {
   final colors = Theme.of(context).colorScheme;
   return Material(
     key: key,
-    color: inset ? colors.surface : colors.surfaceContainerLow,
+    color: background ?? (inset ? colors.surface : colors.surfaceContainerLow),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(inset ? 14 : 16),
       side: BorderSide(color: colors.outlineVariant),
@@ -30,6 +41,15 @@ Widget _backupFrame(
     ),
   );
 }
+
+/// Tint only the backup-mode surfaces while using normal theme foregrounds.
+Color _simpleBackupSurface(ColorScheme colors, Color background) =>
+    Color.alphaBlend(
+      colors.error.withValues(
+        alpha: colors.brightness == Brightness.dark ? .14 : .10,
+      ),
+      background,
+    );
 
 Widget _sectionHeading(
   BuildContext context,

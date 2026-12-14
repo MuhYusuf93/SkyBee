@@ -61,6 +61,7 @@ void main() {
                   item['createdTime'] as String,
                 ).millisecondsSinceEpoch,
                 keyFingerprint: proof.keyFingerprint,
+                format: item['id'] == 'remote-8' ? 1 : proof.format,
                 remoteChecksum: md5,
               ),
             );

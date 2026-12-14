@@ -73,13 +73,16 @@ final class RetentionHostFixture {
     bool verified = true,
     bool safety = false,
     bool framed = false,
+    bool historical = false,
   }) async {
     final id = const Uuid().v4(),
         dir = await Directory(
           p.join(retention.root.path, id),
         ).create(recursive: true);
     final manifest = BackupManifest({
-      'format': 1,
+      'format': historical ? 1 : 2,
+      if (!historical) 'codeB': 'A',
+      if (!historical) 'envelope': 'A2',
       'schema': Schema.version,
       'appVersion': appVersion,
       'id': id,
@@ -96,7 +99,7 @@ final class RetentionHostFixture {
       },
     });
     final file = archive(manifest);
-    final header = framed ? 'SKYBEE-KASIR/1/A\n' : '';
+    final header = framed ? 'SKYBEE-KASIR/${historical ? 1 : 2}/A\n' : '';
     await file.writeAsString('${header}SYNTHETIC OPAQUE $id', flush: true);
     final sha = await DurablePromotion.digest(file);
     await File(p.join(dir.path, 'completed.json')).writeAsString(
