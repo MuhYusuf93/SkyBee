@@ -12,7 +12,9 @@ import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/repositories/sqlite_reports_repository.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/printer/domain/receipt_content.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
@@ -45,6 +47,7 @@ Future<void> main() async {
     'drive',
     'replacement',
     'demo-retry',
+    'scoped',
   ];
   if (!roles.contains(role)) throw StateError('Unknown E.2 workspace');
   final stage = Directory('${databases.path}/m572-e2-$nonce/$role')
@@ -117,6 +120,36 @@ Future<void> main() async {
   }
   if (role == 'replacement' && await app.onboarding.needed) {
     await app.management.configure('Toko tujuan sintetis E2', '8391', '8391');
+  }
+  if (role == 'scoped' && await app.onboarding.needed) {
+    // Keep group metadata and test scans separate from the restore fixture.
+    await app.management.configure('Toko Kelompok Sintetis E2', '0001', '0001');
+    await app.management.unlock('0001');
+    final profile = await app.settings.previewStoreProfile(
+      template: StoreProfileTemplate.custom,
+    );
+    await app.settings.applyStoreProfile(profile);
+    await app.inventory.createProductGroup(
+      draftId: const IdGenerator().next(),
+      name: 'Teh Kelompok E2',
+      products: [
+        for (final (name, variant, barcode) in [
+          ('Teh Uji E2', 'Asli', '8991002100001'),
+          ('Teh Uji E2 Mirip', 'Mirip', '8991002100002'),
+        ])
+          GroupedProductInput(
+            ProductInput(
+              name: name,
+              barcode: barcode,
+              sellingPrice: Money(12000, 'IDR', 0),
+            ),
+            choice: ProductGroupChoice(variant: variant),
+            initialQuantity: 8,
+            unitCost: CostAmount.fromMoney(Money(5000, 'IDR', 0)),
+          ),
+      ],
+    );
+    app.management.lock();
   }
   final keyboard = <String, int>{};
   // Record counts only. Individual characters and credentials never leave RAM.

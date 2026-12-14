@@ -6,15 +6,16 @@ Penerimaan fisik, aksesibilitas dan layanan nyata memakai kandidat
 0.5.8+40 skema 64. Arsip demo asli ditemukan dan teridentifikasi sebagai
 Backup Aman V1 dengan hash yang cocok. Koreksi scanner Quick Search
 mempertahankan editor aktif antar-scan pada kandidat 0.5.8+41 skema 64.
-Uji fisik Quick Search dan isolasi PIN di Poco telah lulus. Android
+Uji fisik Quick Search, Global, Scoped dan isolasi PIN di Poco telah lulus. Android
 DocumentsUI pada emulator juga telah membuktikan pemulihan demo, A2 dan
 B2. Google Drive nyata pada Poco berhasil mengunggah, menampilkan,
 mengunduh dan memulihkan A2 serta B2 pada workspace terisolasi. Pesan
 penolakan QR A2 diperbaiki di kandidat +41. Picker OEM Poco berhasil
 memulihkan demo asli dan B2 lokal. MP-581RL mencetak lembar uji 58 mm
-hingga selesai beserta dua salinan struk. Pengujian dijeda atas permintaan
-pengguna. Regresi Windows dihentikan dengan hasil parsial dan pemasangan
-mandiri +41 di Poco masih tertunda. Hasil serta urutan melanjutkan uji
+hingga selesai beserta dua salinan struk. Cetak uji kembali berhasil
+setelah printer dimatikan dan dinyalakan. Pengujian dilanjutkan atas
+permintaan pengguna. Regresi Windows dimulai ulang dan pemasangan
+mandiri +41 di Poco masih tertunda. Hasil dan gerbang yang tersisa
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
 E.2 dan M5.7.2 tetap terbuka. E.3 belum dimulai.
 
