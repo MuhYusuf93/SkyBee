@@ -336,7 +336,7 @@ void m5SettingsUiSuite(
       );
       String? saved;
       var failSave = false, routineAttempts = 0;
-      var writes = 0, pulses = 0;
+      var writes = 0, pulses = 0, nativePulseRequests = 0;
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
         if (call.method == 'HapticFeedback.vibrate' &&
@@ -353,6 +353,12 @@ void m5SettingsUiSuite(
               return null;
             case 'operationFeedbackRead':
               return 3;
+            case 'operationFeedbackBackupPulse':
+              nativePulseRequests++;
+              // Exercise the platform fallback once, then native handling.
+              if (nativePulseRequests == 1) return false;
+              pulses++;
+              return true;
             case 'key':
               final name = call.arguments['name'];
               // The host fixture reaches the real writer before SQLCipher

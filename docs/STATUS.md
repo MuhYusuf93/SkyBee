@@ -14,8 +14,11 @@ penolakan QR A2 diperbaiki di kandidat +41. Picker OEM Poco berhasil
 memulihkan demo asli dan B2 lokal. MP-581RL mencetak lembar uji 58 mm
 hingga selesai beserta dua salinan struk. Cetak uji kembali berhasil
 setelah printer dimatikan dan dinyalakan. Pengujian dilanjutkan atas
-permintaan pengguna. Regresi Windows dimulai ulang dan pemasangan
-mandiri +41 di Poco masih tertunda. Hasil dan gerbang yang tersisa
+permintaan pengguna. Pulsa Backup Sederhana diperpanjang sesuai umpan balik
+dan pengguna menyetujui hasil fisik pada Poco. Cadangan lokal rutin
+terverifikasi tanpa dialog pengakuan risiko berulang. Regresi Windows
+kandidat akhir dimulai ulang dan pemasangan mandiri +41 di Poco masih
+tertunda. Hasil dan gerbang yang tersisa
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
 E.2 dan M5.7.2 tetap terbuka. E.3 belum dimulai.
 

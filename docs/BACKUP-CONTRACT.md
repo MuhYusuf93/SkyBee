@@ -15,6 +15,12 @@ dan penjelasan singkat. Pada Sederhana, bilah atas dan kartu mode memakai
 rona merah lembut sesuai tema. Peringatan dan pengakuan risiko tetap
 diperlukan saat memilih Sederhana. Pencadangan berikutnya mengikuti pilihan
 tersimpan. Pemilihan arsip masuk berdiri terpisah dari indikator mode.
+Saat memasuki menu dengan Sederhana aktif atau setelah peralihan berhasil
+ke Sederhana, preferensi getaran mengizinkan satu pulsa pendek. Android 13
+ke atas dengan kontrol amplitudo meminta pulsa 72 ms berintensitas rendah
+sebagai getaran sentuh. Android lain memakai pulsa ringan bawaan. Web
+meminta pulsa 24 ms bila browser mendukung. Pulsa mengikuti preferensi
+perangkat dan aplikasi serta tidak terhubung ke pencadangan rutin.
 
 Penanda luar menentukan alur input. Tink mengautentikasi seluruh header
 sebagai AAD. Setelah AEAD berhasil, manifest terenkripsi harus berisi

@@ -12,6 +12,10 @@ import android.os.Looper;
 import android.os.PersistableBundle;
 import android.os.ResultReceiver;
 import android.os.Bundle;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.VibratorManager;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyInfo;
 import android.security.keystore.KeyProperties;
@@ -137,6 +141,10 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                     main.post(() -> result.success(false));
                 }
             });
+            return;
+        }
+        if (call.method.equals("operationFeedbackBackupPulse")) {
+            result.success(playBackupPulse());
             return;
         }
         if (call.method.startsWith("wifiDirect")) {
@@ -453,6 +461,26 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         });
     }
     /** An invalidation event contains neither device identities nor receipts. */
+    /** True when handled, including when the device preference suppresses output. */
+    private boolean playBackupPulse() {
+        if (activity == null || !activity.getActivity().hasWindowFocus()) return true;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false;
+        try {
+            if (Settings.System.getInt(context.getContentResolver(),
+                    Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return true;
+            VibratorManager manager = context.getSystemService(VibratorManager.class);
+            if (manager == null) return false;
+            var vibrator = manager.getDefaultVibrator();
+            if (!vibrator.hasVibrator() || !vibrator.hasAmplitudeControl()) return false;
+            // Slightly extend the cue at low amplitude as one touch effect.
+            vibrator.vibrate(VibrationEffect.createOneShot(72, 96),
+                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));
+            return true;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     private void printerChanged() {
         main.post(() -> { if (printerEventSink!=null) printerEventSink.success(true); });
     }

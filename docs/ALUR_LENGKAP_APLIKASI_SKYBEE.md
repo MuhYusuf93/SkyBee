@@ -1168,8 +1168,9 @@ ikon perisai. Memilih atau memulihkan arsip masuk tidak mengubah indikator
 ini. Backup berikutnya berjalan dengan pilihan tersimpan tanpa dialog
 pengakuan tambahan.
 Jika getaran diizinkan, satu pulsa ringan terasa saat membuka menu dengan
-Sederhana aktif atau setelah berhasil beralih ke Sederhana. Membuka arsip,
-memulihkan toko dan membuat backup rutin tidak memberi pulsa ini.
+Sederhana aktif atau setelah berhasil beralih ke Sederhana. Perangkat
+Android yang mendukung kontrol amplitudo memberi pulsa 72 ms. Membuka
+arsip, memulihkan toko dan membuat backup rutin tidak memberi pulsa ini.
 Aksi tersedia di **Cadangan Lokal & Pemulihan**, **Google Drive**, dan
 **Kode Pemulihan Backup**. Arsip lokal dan Pemeliharaan ruang mulai terlipat.
 Buka **Cadangan Lokal & Pemulihan → Buat backup lokal sekarang** →

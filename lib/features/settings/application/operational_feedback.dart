@@ -99,7 +99,8 @@ final class OperationalFeedback extends ChangeNotifier {
       await playBrowserOperationalFeedback(
         vibrationMs: vibration
             ? switch (event) {
-                OperationFeedback.added || OperationFeedback.backupSimple => 18,
+                OperationFeedback.added => 18,
+                OperationFeedback.backupSimple => 24,
                 OperationFeedback.rejected => 85,
                 OperationFeedback.checkout => 45,
               }
@@ -118,11 +119,25 @@ final class OperationalFeedback extends ChangeNotifier {
         }),
       if (vibration)
         switch (event) {
-          OperationFeedback.added ||
-          OperationFeedback.backupSimple => HapticFeedback.lightImpact(),
+          OperationFeedback.added => HapticFeedback.lightImpact(),
+          OperationFeedback.backupSimple => _playBackupPulse(),
           OperationFeedback.rejected => HapticFeedback.heavyImpact(),
           OperationFeedback.checkout => HapticFeedback.mediumImpact(),
         },
     ]);
+  }
+
+  static Future<void> _playBackupPulse() async {
+    try {
+      if (await const KasirPlatform().callNullable<bool>(
+            'operationFeedbackBackupPulse',
+          ) ==
+          true) {
+        return;
+      }
+    } on MissingPluginException {
+      // Older hosts can still provide the standard platform cue.
+    }
+    await HapticFeedback.lightImpact();
   }
 }
