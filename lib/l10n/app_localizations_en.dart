@@ -97,6 +97,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a valid Safe Backup recovery code.';
 
   @override
+  String get archiveCannotBeValidated =>
+      'Could not restore the archive. Check the backup file or recovery code and try again.';
+
+  @override
   String get m572LoadSelectedArchive => 'Open selected archive';
 
   @override

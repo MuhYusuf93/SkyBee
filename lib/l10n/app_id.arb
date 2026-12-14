@@ -36,6 +36,7 @@
   "m572PinDeleteDigit": "Hapus satu digit",
   "m572SafeBackupCode": "Kode pemulihan Backup Aman",
   "m572BackupCodeInvalid": "Masukkan kode pemulihan Backup Aman yang valid.",
+  "archiveCannotBeValidated": "Arsip tidak dapat dipulihkan. Periksa berkas cadangan atau kode pemulihan, lalu coba lagi.",
   "m572LoadSelectedArchive": "Buka arsip terpilih",
   "m572PreviewRestore": "Tinjau pemulihan",
   "m572SetupNew": "Buat Toko Baru",

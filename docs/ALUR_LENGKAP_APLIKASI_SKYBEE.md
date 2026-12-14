@@ -338,6 +338,11 @@ dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
 | SRCH-02 · Global | Panel saran → **Lihat semua hasil** → **Pencarian katalog** di Kasir atau hasil katalog penuh di Gudang/LAN | Kueri dan filter awal Kasir disalin ke rute. Perubahan dalam rute tetap lokal. Tambah barang mempertahankan rute dan mengubah keranjang yang sama. **Kembali** atau **Lihat keranjang** memulihkan Quick Search dari kueri dan filter pemanggil. |
 | SRCH-03 · Scoped | Saran yang berkelompok → **Lihat semua varian** → **Pencarian kelompok** atau pemilih katalog Gudang/LAN | Scope memakai ID kelompok, dengan peringkat awal berdasarkan kueri pemanggil dan tanpa filter Kasir yang tidak terkait. **Seluruh kelompok**, **Pencarian awal**, dan **Kembali ke kelompok** mengatur konteks rute. Filter yang ditetapkan di kelompok berlaku di rute itu. |
 
+Pada Quick Search, kolom yang difokuskan menerima scan berikutnya setelah
+penambahan. Kode yang ditolak tetap terlihat dan terseleksi agar scan baru
+dapat menggantikannya. Enter tambahan tanpa edit tidak mengulang
+penambahan atau penolakan. Aksi membuka Global atau Scoped tetap eksplisit.
+
 ~~~mermaid
 flowchart TD
   A[Ketik di Kasir atau Gudang] --> Q[Quick dan saran]

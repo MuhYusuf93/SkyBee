@@ -276,6 +276,78 @@ void m572SearchSuite(
     expectSync(tester.takeException(), isNull);
   });
 
+  scenario('E.2 Quick Search accepts repeated submissions without refocusing', (
+    tester,
+    app,
+    navigator,
+  ) async {
+    await drainWidgetDatabase(tester, () => seed(app));
+    final field = tester.widget<TextField>(input);
+    final cart = tester.element(input).read<CartProvider>();
+    final editor = tester.state<EditableTextState>(find.byType(EditableText));
+    int units() => cart.snapshot!.lines.singleOrNull?.quantity ?? 0;
+    Future<void> scan(String code) async {
+      expectSync(field.focusNode!.hasFocus, isTrue);
+      expectSync(
+        tester.state<EditableTextState>(find.byType(EditableText)),
+        same(editor),
+      );
+      final start = tester.testTextInput.log.length;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: code,
+          selection: TextSelection.collapsed(offset: code.length),
+        ),
+      );
+      await tester.pump();
+      expectSync(
+        field.controller!.text,
+        code,
+        reason: tester.testTextInput.log
+            .skip(start)
+            .map((call) => call.method)
+            .join(', '),
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    }
+
+    await scan('000009001');
+    await wait(
+      tester,
+      () => units() == 1 && !cart.busy,
+      'First scan adds once',
+    );
+    expectSync(field.controller!.text, isEmpty);
+    await scan('000009001');
+    await wait(
+      tester,
+      () => units() == 2 && !cart.busy,
+      'Repeat scan adds once',
+    );
+    const unknown = '000009009';
+    await scan(unknown);
+    await wait(
+      tester,
+      () => find.text('Barang tidak ditemukan.').evaluate().isNotEmpty,
+      'Unknown code is explicitly rejected',
+    );
+    expectSync(
+      field.controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 9),
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    expectSync(units(), 2);
+    await scan('000009001');
+    await wait(
+      tester,
+      () => units() == 3 && !cart.busy,
+      'Scan after rejection',
+    );
+    expectSync(deep, findsNothing);
+  });
+
   scenario(
     'D-04 Global and Scoped edits stay private while the cart is shared',
     (tester, app, navigator) async {

@@ -1,5 +1,19 @@
 # Status proyek
 
+## M5.7.2-E.2 · 15 Desember 2026
+
+Penerimaan fisik, aksesibilitas dan layanan nyata memakai kandidat
+0.5.8+40 skema 64. Arsip demo asli ditemukan dan teridentifikasi sebagai
+Backup Aman V1 dengan hash yang cocok. Koreksi scanner Quick Search
+mempertahankan editor aktif antar-scan pada kandidat 0.5.8+41 skema 64.
+Uji fisik Quick Search dan isolasi PIN di Poco telah lulus. Android
+DocumentsUI pada emulator juga telah membuktikan pemulihan demo, A2 dan
+B2. Google Drive nyata pada Poco berhasil mengunggah, menampilkan,
+mengunduh dan memulihkan A2 serta B2 pada workspace terisolasi. Pesan
+penolakan QR A2 diperbaiki di kandidat +41. Hasil dan ketergantungan per gerbang
+dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
+M5.7.2 tetap terbuka. E.3 belum dimulai.
+
 ## M5.7.2-E.1a · 15 Desember 2026
 
 Kandidat 0.5.8+40 dengan skema 64 mengoreksi A-05 untuk format Android V2.

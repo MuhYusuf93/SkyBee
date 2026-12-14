@@ -34,8 +34,14 @@ void main() {
       final messenger = tester.binding.defaultBinaryMessenger;
       const platform = MethodChannel('kasir_app/platform');
       File? imported;
+      var authenticationAttempts = 0;
       String? source = 'SKYBEE-KASIR/1/A\nsynthetic header only';
       messenger.setMockMethodCallHandler(platform, (call) async {
+        if (call.method == 'freeBytes') return 1024 * 1024 * 1024;
+        if (call.method == 'unpackArchive') {
+          authenticationAttempts++;
+          throw PlatformException(code: 'authentication_failed');
+        }
         if (call.method != 'pickImport') {
           throw PlatformException(code: 'unexpected_fixture_call');
         }
@@ -138,6 +144,17 @@ void main() {
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
         expect(input, findsOneWidget);
+        final validationMessage = find.text(
+          'Arsip tidak dapat dipulihkan. Periksa berkas cadangan atau kode '
+          'pemulihan, lalu coba lagi.',
+        );
+        await tester.enterText(input, 'ac' * 32);
+        await tester.pump();
+        await tester.ensureVisible(preview);
+        await tester.tap(preview);
+        await settleUntil(() => validationMessage.evaluate().isNotEmpty);
+        expect(authenticationAttempts, 1);
+        expect(find.text('archiveCannotBeValidated'), findsNothing);
 
         source = 'SKYBEE-KASIR/2/B\n${'p' * 32}synthetic payload';
         await select();
@@ -153,10 +170,7 @@ void main() {
         await select();
         expect(input, findsNothing);
         expect(preview, findsNothing);
-        expect(
-          find.text(tr(screen, 'archiveCannotBeValidated')),
-          findsOneWidget,
-        );
+        expect(validationMessage, findsOneWidget);
         expect(await tester.runAsync(() => app.onboarding.needed), isTrue);
       } finally {
         await tester.pumpWidget(const SizedBox());

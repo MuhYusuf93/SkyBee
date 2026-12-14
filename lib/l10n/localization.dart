@@ -2230,6 +2230,7 @@ String? _lookupFollowUp(AppLocalizations l, String key) => switch (key) {
   'm572PinDeleteDigit' => l.m572PinDeleteDigit,
   'm572SafeBackupCode' => l.m572SafeBackupCode,
   'm572BackupCodeInvalid' => l.m572BackupCodeInvalid,
+  'archiveCannotBeValidated' => l.archiveCannotBeValidated,
   'm572LoadSelectedArchive' => l.m572LoadSelectedArchive,
   'm572PreviewRestore' => l.m572PreviewRestore,
   'm572DeferPinHelp' => l.m572DeferPinHelp,

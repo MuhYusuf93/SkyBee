@@ -34,6 +34,12 @@ jika kunci hilang. Workspace Web mempertahankan format dan frasa sandi
 yang sudah didukung. Rincian byte dan model ancaman tercatat dalam
 [kontrak teknis pemulihan](BACKUP_RESTORE.md).
 
+Penerimaan E.2 membuktikan pemulihan melalui Android DocumentsUI pada
+emulator 16 KiB untuk demo Aman V1 asli, Aman V2 dan Sederhana V2.
+Pemulihan Pengaturan dengan Sederhana V2 pada toko aktif menghasilkan
+salinan pengaman L2. Bukti picker perangkat fisik dan OAuth nyata
+dilacak pada [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
+
 ## M5.7.2-D.2 · Pintasan Kasir
 
 Arsip membawa pilihan pintasan langsung yang tersimpan pada

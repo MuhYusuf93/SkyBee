@@ -96,6 +96,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan kode pemulihan Backup Aman yang valid.';
 
   @override
+  String get archiveCannotBeValidated =>
+      'Arsip tidak dapat dipulihkan. Periksa berkas cadangan atau kode pemulihan, lalu coba lagi.';
+
+  @override
   String get m572LoadSelectedArchive => 'Buka arsip terpilih';
 
   @override

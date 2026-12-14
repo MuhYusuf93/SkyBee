@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// **'Enter a valid Safe Backup recovery code.'**
   String get m572BackupCodeInvalid;
 
+  /// No description provided for @archiveCannotBeValidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore the archive. Check the backup file or recovery code and try again.'**
+  String get archiveCannotBeValidated;
+
   /// No description provided for @m572LoadSelectedArchive.
   ///
   /// In en, this message translates to:

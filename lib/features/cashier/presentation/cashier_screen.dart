@@ -719,9 +719,11 @@ class _SearchPane extends StatefulWidget {
 
 class _SearchPaneState extends State<_SearchPane> {
   final inputScope = RouteInputScope();
+  final _textClient = GlobalKey();
   late final TextEditingController input;
   late final ProductSearchProvider _search;
   int _inputRevision = 0;
+  int? _submittedRevision;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -774,12 +776,19 @@ class _SearchPaneState extends State<_SearchPane> {
   }
 
   Future<void> submit(String value) async {
-    if (value.trim().isEmpty || value != input.text || !inputScope.canReceive) {
+    if (value.trim().isEmpty ||
+        value != input.text ||
+        _submittedRevision == _inputRevision ||
+        !inputScope.canReceive) {
       return;
     }
     final guard = inputScope.capture();
     final search = context.read<ProductSearchProvider>();
     final revision = ++_inputRevision;
+    _submittedRevision = revision;
+    final codeLike = RegExp(
+      r'^(?=.*[0-9])[A-Za-z0-9._/-]+$',
+    ).hasMatch(value.trim());
     // Consume the text before lookup, so a second suffix cannot resubmit it.
     // A fresh barcode can still arrive while the first lookup is running.
     input.clear();
@@ -790,8 +799,7 @@ class _SearchPaneState extends State<_SearchPane> {
     if (product != null) {
       await add(product, version: version, requireIntent: guard);
     } else if (_inputRevision == revision &&
-        (search.error != null ||
-            RegExp(r'^(?=.*[0-9])[A-Za-z0-9._/-]+$').hasMatch(value.trim()))) {
+        (search.error != null || codeLike)) {
       cartRejection(search.error ?? 'productNotFound');
     }
     // Keep name searches and failed attempts editable if no newer text arrived.
@@ -802,7 +810,11 @@ class _SearchPaneState extends State<_SearchPane> {
         (product == null || addError != null)) {
       input.value = TextEditingValue(
         text: value,
-        selection: TextSelection.collapsed(offset: value.length),
+        // A new scan replaces a rejected code. Free-text queries stay editable
+        // at the end as before.
+        selection: codeLike
+            ? TextSelection(baseOffset: 0, extentOffset: value.length)
+            : TextSelection.collapsed(offset: value.length),
       );
     }
   }
@@ -1151,43 +1163,48 @@ class _SearchPaneState extends State<_SearchPane> {
               loading: search.loading,
               session: _searchInteraction,
               panel: _resultPanel(context, search, cart),
-              anchor: ManagedTextField(
-                key: const ValueKey('cashier-product-search'),
-                controller: input,
-                focusNode: focus,
-                onTapOutside: (_) => focus.unfocus(),
-                autocorrect: false,
-                textInputAction: TextInputAction.search,
-                retainFocusOnSubmit: true,
-                onChanged: (value) {
-                  _inputRevision++;
-                  _searchInteraction = Object();
-                  addError = null;
-                  if (!_startedTyping && value.trim().isNotEmpty) {
-                    setState(() => _startedTyping = true);
-                  }
-                  search.change(value);
-                },
-                onSubmitted: submit,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'nameCodeOrBarcode'),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
+              // Keep the native editable client when the overlay moves its
+              // child. Web keeps its browser-managed input lifecycle.
+              anchor: KeyedSubtree(
+                key: kIsWeb ? null : _textClient,
+                child: ManagedTextField(
+                  key: const ValueKey('cashier-product-search'),
+                  controller: input,
+                  focusNode: focus,
+                  onTapOutside: (_) => focus.unfocus(),
+                  autocorrect: false,
+                  textInputAction: TextInputAction.search,
+                  retainFocusOnSubmit: true,
+                  onChanged: (value) {
+                    _inputRevision++;
+                    _searchInteraction = Object();
+                    addError = null;
+                    if (!_startedTyping && value.trim().isNotEmpty) {
+                      setState(() => _startedTyping = true);
+                    }
+                    search.change(value);
+                  },
+                  onSubmitted: submit,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'nameCodeOrBarcode'),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
+                    ),
+                    suffixIcon: search.query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: tr(context, 'm3ClearSearch'),
+                            onPressed: () {
+                              _inputRevision++;
+                              input.clear();
+                              search.change('');
+                              setState(() => addError = null);
+                              focus.requestFocus();
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
                   ),
-                  suffixIcon: search.query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: tr(context, 'm3ClearSearch'),
-                          onPressed: () {
-                            _inputRevision++;
-                            input.clear();
-                            search.change('');
-                            setState(() => addError = null);
-                            focus.requestFocus();
-                          },
-                          icon: const Icon(Icons.close),
-                        ),
                 ),
               ),
             ),

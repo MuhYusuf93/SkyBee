@@ -25,6 +25,7 @@
   "m572PinDeleteDigit": "Delete one digit",
   "m572SafeBackupCode": "Safe Backup recovery code",
   "m572BackupCodeInvalid": "Enter a valid Safe Backup recovery code.",
+  "archiveCannotBeValidated": "Could not restore the archive. Check the backup file or recovery code and try again.",
   "m572LoadSelectedArchive": "Open selected archive",
   "m572PreviewRestore": "Preview restore",
   "m572SetupNew": "Create a New Store",
