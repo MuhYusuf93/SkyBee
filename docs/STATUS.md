@@ -10,7 +10,9 @@ Uji fisik Quick Search dan isolasi PIN di Poco telah lulus. Android
 DocumentsUI pada emulator juga telah membuktikan pemulihan demo, A2 dan
 B2. Google Drive nyata pada Poco berhasil mengunggah, menampilkan,
 mengunduh dan memulihkan A2 serta B2 pada workspace terisolasi. Pesan
-penolakan QR A2 diperbaiki di kandidat +41. Hasil dan ketergantungan per gerbang
+penolakan QR A2 diperbaiki di kandidat +41. Picker OEM Poco berhasil
+memulihkan demo asli dan B2 lokal. MP-581RL mencetak lembar uji 58 mm
+hingga selesai. Hasil dan ketergantungan per gerbang
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
 M5.7.2 tetap terbuka. E.3 belum dimulai.
 
