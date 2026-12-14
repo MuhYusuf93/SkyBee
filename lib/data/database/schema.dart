@@ -37,7 +37,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 63;
+  static const version = 64;
 
   // Scoped to the current installation. Restored rows remain historical and
   // cannot authenticate or answer retries for the restored host generation.
@@ -170,6 +170,12 @@ final class Schema {
         // Keep legacy address text for all consumers and restored stores.
         63 => const [
           'ALTER TABLE store_settings ADD COLUMN address_structure TEXT',
+        ],
+        // All four fields retain the existing appearance on upgraded stores.
+        64 => const [
+          '''ALTER TABLE store_settings ADD COLUMN receipt_content_flags
+            INTEGER NOT NULL DEFAULT 15
+            CHECK(typeof(receipt_content_flags)='integer' AND receipt_content_flags BETWEEN 0 AND 15)''',
         ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {

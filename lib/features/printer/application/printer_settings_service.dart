@@ -34,6 +34,22 @@ final class PrinterSettingsService {
   final DatabaseCoordinator database;
   final ManagementService access;
   final KasirPlatform platform;
+
+  /// Exact selected layout, shared by both sample and transaction previews.
+  static Future<PrinterProfile> selectedOn(DatabaseExecutor db) async {
+    final rows = await db.query(
+      'printer_profiles',
+      columns: ['settings_json'],
+      where: 'selected=1',
+      limit: 1,
+    );
+    if (rows.isEmpty) return const PrinterProfile();
+    return PrinterProfile.fromJson(
+      jsonDecode(rows.single['settings_json'] as String)
+          as Map<String, dynamic>,
+    );
+  }
+
   final PrinterOutputGate? outputGate;
   Future<bool> permission() async {
     await _authorizeCurrent();

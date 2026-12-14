@@ -278,6 +278,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'The PDF and system preview contain the code. Control access and delete copies when you no longer need them.';
 
   @override
+  String get m572ReceiptContent => 'Receipt content';
+
+  @override
+  String get m572ReceiptShowAddress => 'Show store address';
+
+  @override
+  String get m572ReceiptShowPostal => 'Include postal code';
+
+  @override
+  String get m572ReceiptShowContact => 'Show store phone number';
+
+  @override
+  String get m572ReceiptShowFooter => 'Show receipt footer';
+
+  @override
+  String get m572ReceiptLivePreview => 'Live receipt content preview';
+
+  @override
+  String get m572ReceiptLegacyAddress =>
+      'This address was saved as free text. Any postal code in that text stays on the receipt to preserve the original address.';
+
+  @override
+  String get m572ReceiptExampleNumber => 'SAMPLE RECEIPT';
+
+  @override
+  String get m572ReceiptExampleItem => 'Sample item';
+
+  @override
+  String get m572ReceiptContentChanged =>
+      'Receipt content settings have changed. Reopen this page to load the latest settings.';
+
+  @override
+  String get m572ReceiptContentUnavailable =>
+      'Receipt content settings are unavailable for this store schema.';
+
+  @override
   String get m572DeferPinHelp =>
       'You can set up your PIN now or later in Management Security.';
 

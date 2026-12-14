@@ -9,6 +9,7 @@ import '../../../data/database/database_coordinator.dart';
 import '../../cashier/application/checkout_service.dart';
 import '../../management/application/management_service.dart';
 import '../domain/printer_profile.dart';
+import 'printer_settings_service.dart';
 import 'printer_transport.dart';
 import 'receipt_layout.dart';
 import 'receipt_snapshots.dart';
@@ -82,17 +83,7 @@ final class PrintQueueService {
     final receipt = await checkout.receipt(saleId);
     return database.transaction((dbTxn) async {
       if (management) await access.authorize(dbTxn);
-      final selected = await dbTxn.query(
-        'printer_profiles',
-        where: 'selected=1',
-        limit: 1,
-      );
-      final profile = selected.isEmpty
-          ? const PrinterProfile()
-          : PrinterProfile.fromJson(
-              jsonDecode(selected.single['settings_json'] as String)
-                  as Map<String, dynamic>,
-            );
+      final profile = await PrinterSettingsService.selectedOn(dbTxn);
       final snapshot = await ReceiptSnapshots.record(
         dbTxn,
         receipt,

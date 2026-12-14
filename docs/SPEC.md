@@ -39,6 +39,14 @@ dan berhenti ketika rute atau otorisasi tidak berlaku. Isi draf email hanya
 memuat metadata dan petunjuk, dengan lampiran dipilih pengguna. Kode dan
 lembar ini terpisah dari format pemulihan Backup Aman.
 
+Paket D.1 memperbaiki siklus ekspansi Kasir & Pembayaran. Pemilik mengatur
+isi struk tingkat toko dengan visibilitas alamat, kode pos, telepon toko,
+dan catatan kaki. Pratinjau langsung memakai komposisi dan tata letak yang
+sama dengan struk tanpa membuat penjualan atau pekerjaan cetak. Kode pos
+hanya dipisah jika metadata alamat tersedia. Simpan pengaturan menerapkan
+pilihan pada snapshot transaksi berikutnya. Preferensi tersimpan di skema
+64 dan ikut backup/restore. Kebijakan struk dan profil printer terpisah.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan

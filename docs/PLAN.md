@@ -2,13 +2,19 @@
 
 ## M5.7.2 · Penyempurnaan penerimaan
 
-Paket A dan Paket B telah mencapai checkpoint. Paket C memakai pemulihan dan
-PIN dari A serta kartu alamat dari B. Paket D menuntaskan pintasan, printer,
-pencarian dan pengaturan pembayaran. Selesaikan D-07 sebelum D-08 dan
-rekonsiliasi matriks mode setelah D-01. Paket E menyatukan regresi lintas
-varian, kebijakan tangkapan layar dan kandidat eksternal. M5.7.2 tetap
-terbuka. M5.8 dan M5.7.1 tetap ditutup. Simpan bukti aktual per ID di
-[spesifikasi M5.7.2](M572.md).
+Paket A, B dan C telah mencapai checkpoint. Paket D memiliki tiga sesi
+internal dalam milestone yang sama.
+
+- D.1 mencakup perbaikan ekspansi Kasir & Pembayaran (D-07), lalu isi struk
+  dan pratinjau (D-08).
+- D.2 mencakup pintasan Kasir, status printer dan kartu favorit (D-01–D-03).
+  Rekonsiliasi matriks mode setelah D-01.
+- D.3 mencakup interaksi pencarian Kasir dan state Deep Search yang
+  independen (D-04–D-06).
+
+Paket E menyatukan regresi lintas varian, kebijakan tangkapan layar dan
+kandidat eksternal. M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
+Simpan bukti aktual per ID di [spesifikasi M5.7.2](M572.md).
 
 ## M5.7.1 · Penyempurnaan berdasarkan uji toko
 

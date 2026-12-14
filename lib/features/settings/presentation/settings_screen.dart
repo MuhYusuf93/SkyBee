@@ -30,6 +30,8 @@ import 'settings_provider.dart';
 import 'currency_selector.dart';
 import '../../printer/presentation/printer_settings_screen.dart';
 import '../../printer/presentation/receipt_policy_screen.dart';
+import '../../printer/presentation/receipt_content_screen.dart';
+import '../../printer/domain/receipt_content.dart';
 import '../../backup/presentation/backup_settings_screen.dart';
 import '../../alerts/presentation/alerts_screen.dart';
 import '../../cash_drawer/presentation/cash_drawer_policy_screen.dart';
@@ -87,6 +89,8 @@ class _SettingsFormState extends State<_SettingsForm> {
   ];
   bool _loaded = false;
   bool _identityExpanded = true;
+  bool _checkoutExpanded = false;
+  final _footerFocus = FocusNode();
   late bool _tour;
   final _tourAnchor = GlobalKey();
   StoreUiPreferences? _storeUi;
@@ -182,6 +186,7 @@ class _SettingsFormState extends State<_SettingsForm> {
     for (final c in [_name, _zone, _address, _contact, _footer, _phoneRegion]) {
       c.dispose();
     }
+    _footerFocus.dispose();
     super.dispose();
   }
 
@@ -323,6 +328,10 @@ class _SettingsFormState extends State<_SettingsForm> {
                                 .schemaVersion >=
                             43)
                           (const QrisSettingsScreen(), 'm54QrisImageTitle'),
+                        if (ReceiptContentPreferences.supports(
+                          state.service.database.schemaVersion,
+                        ))
+                          (const ReceiptContentScreen(), 'm572ReceiptContent'),
                         (
                           kIsWeb
                               ? const NativeFeatureNotice('m53ReceiptPolicy')
@@ -380,13 +389,25 @@ class _SettingsFormState extends State<_SettingsForm> {
                     ),
                   ])
                     ExpansionTile(
-                      key: PageStorageKey(
-                        widget.completeOperatingModelTour != null
-                            ? '${group.$1}-tour'
-                            : group.$1,
-                      ),
-                      initiallyExpanded:
-                          _tour && group.$1 == 'm56DeviceSettings',
+                      // Expansible stores a bool in PageStorage. The footer's
+                      // nested Scrollable would restore that same entry as a
+                      // double. Keep checkout expansion owned by this form.
+                      key: group.$1 == 'm56CheckoutSettings'
+                          ? const ValueKey('store-settings-checkout')
+                          : PageStorageKey(
+                              widget.completeOperatingModelTour != null
+                                  ? '${group.$1}-tour'
+                                  : group.$1,
+                            ),
+                      initiallyExpanded: group.$1 == 'm56CheckoutSettings'
+                          ? _checkoutExpanded
+                          : _tour && group.$1 == 'm56DeviceSettings',
+                      onExpansionChanged: group.$1 == 'm56CheckoutSettings'
+                          ? (expanded) {
+                              _checkoutExpanded = expanded;
+                              if (!expanded) _footerFocus.unfocus();
+                            }
+                          : null,
                       title: Text(
                         tr(context, group.$1),
                         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -401,6 +422,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                             padding: const EdgeInsets.only(bottom: 16),
                             child: ManagedTextField(
                               controller: _footer,
+                              focusNode: _footerFocus,
                               enabled: !state.busy,
                               decoration: InputDecoration(
                                 labelText: tr(context, 'receiptFooterOptional'),

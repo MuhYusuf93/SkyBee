@@ -1,5 +1,15 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 64 · Visibilitas isi struk per toko
+
+Migrasi V63→V64 menambah `store_settings.receipt_content_flags`.
+Nilai awal 15 mengaktifkan alamat, kode pos, nomor telepon toko dan
+catatan kaki. Keempat bit mengikuti urutan tersebut, dari bit terendah.
+Kolom menerima bilangan bulat 0–15. Menyembunyikan alamat tidak
+mengubah bit kode pos. Kolom identitas, metadata alamat, profil printer,
+kebijakan wajib struk dan snapshot historis tidak ditulis ulang.
+Lihat [checkpoint M5.7.2](M572.md).
+
 ## Skema 63 · Alamat toko terstruktur
 
 Migrasi V62→V63 menambah `store_settings.address_structure` sebagai TEXT

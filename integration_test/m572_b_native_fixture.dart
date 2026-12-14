@@ -132,7 +132,7 @@ Future<void> main() async {
     await close(old);
 
     stage = 'migrate-62-to-63';
-    final app = workspace('store');
+    final app = workspace('store', schema: 63);
     await app.management.unlock(pin);
     final legacy = await app.settings.load();
     _require(

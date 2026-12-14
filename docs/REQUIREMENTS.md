@@ -17,8 +17,8 @@
 | C-04, C-07, C-08 | Jalur satu Pemilik boleh menunda PIN. Tinjauan dapat diedit dan dilanjutkan dari draft, hanya berisi pilihan nonrahasia. Langkah mengikuti jalur dan footer muncul setelah penulisan sukses. | Diimplementasikan |
 | C-06 | Lembar kredensial PIN Pemilik dengan konfirmasi terpisah. Ekspor mengikuti dukungan platform, draf email tanpa kode, penutup saat background dan perlindungan native. | Diimplementasikan, batas uji platform di checkpoint |
 | D-01–D-06, E-01–E-02 | Urutan dependensi, kontrak dan checklist tersedia di [spesifikasi M5.7.2](M572.md). | Antre |
-| D-07 | Perbaiki assertion ekspansi Kasir & Pembayaran dan luluskan regresi pengeditan, fokus, navigasi serta Android terisolasi. | Disetujui, antre sebelum D-08 |
-| D-08 | Isi struk tingkat toko, empat pilihan bawaan aktif, pratinjau langsung dan komposisi bersama, dengan perlindungan snapshot historis dan otorisasi Pemilik. | Disetujui, antre setelah D-07 |
+| D-07 | Exception pertama `bool` pada offset `double?` terkonfirmasi. Ekspansi lokal dan kepemilikan fokus mengatasi benturan PageStorage. Pengeditan, refresh, navigasi, perubahan draft dan simpan lulus Windows, lalu fixture Poco F6. | Diverifikasi pada D.1 |
+| D-08 | Skema 64 menyimpan empat pilihan bawaan aktif di tingkat toko. Pratinjau langsung dan snapshot memakai komposisi yang sama serta metadata kode pos bila tersedia. Snapshot lama, reprint dan otorisasi Pemilik dipertahankan. | Fixture SQLCipher dan Web lulus pada D.1 |
 
 ## Verifikasi paket uji eksternal · 12 Desember 2026
 

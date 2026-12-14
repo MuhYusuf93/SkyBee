@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../management/application/management_service.dart';
@@ -127,10 +128,14 @@ final class StoreLogoService {
     await access.authorizeCurrent();
     return database.read((db) async {
       await access.authorize(db);
-      final rows = await db.rawQuery(
-        'SELECT a.bytes FROM m5_store s JOIN receipt_assets a ON a.hash=s.logo_asset WHERE s.id=1',
-      );
-      return rows.isEmpty ? null : rows.single['bytes'] as Uint8List;
+      return currentOn(db);
     });
+  }
+
+  static Future<Uint8List?> currentOn(DatabaseExecutor db) async {
+    final rows = await db.rawQuery(
+      'SELECT a.bytes FROM m5_store s JOIN receipt_assets a ON a.hash=s.logo_asset WHERE s.id=1',
+    );
+    return rows.isEmpty ? null : rows.single['bytes'] as Uint8List;
   }
 }

@@ -278,6 +278,42 @@ class AppLocalizationsId extends AppLocalizations {
       'PDF dan pratinjau sistem berisi kode. Kendalikan akses dan hapus salinan setelah tidak diperlukan.';
 
   @override
+  String get m572ReceiptContent => 'Isi struk';
+
+  @override
+  String get m572ReceiptShowAddress => 'Tampilkan alamat toko';
+
+  @override
+  String get m572ReceiptShowPostal => 'Sertakan kode pos';
+
+  @override
+  String get m572ReceiptShowContact => 'Tampilkan nomor telepon toko';
+
+  @override
+  String get m572ReceiptShowFooter => 'Tampilkan catatan kaki struk';
+
+  @override
+  String get m572ReceiptLivePreview => 'Pratinjau perubahan isi struk';
+
+  @override
+  String get m572ReceiptLegacyAddress =>
+      'Alamat ini tersimpan sebagai teks bebas. Untuk mempertahankan alamat lama, kode pos di dalam teks tetap ikut tercetak.';
+
+  @override
+  String get m572ReceiptExampleNumber => 'CONTOH STRUK';
+
+  @override
+  String get m572ReceiptExampleItem => 'Barang contoh';
+
+  @override
+  String get m572ReceiptContentChanged =>
+      'Pengaturan isi struk sudah berubah. Buka kembali halaman untuk memuat pengaturan terbaru.';
+
+  @override
+  String get m572ReceiptContentUnavailable =>
+      'Pengaturan isi struk belum tersedia untuk skema toko ini.';
+
+  @override
   String get m572DeferPinHelp =>
       'Anda bisa menyiapkan PIN sekarang atau nanti melalui Keamanan Pengelolaan.';
 

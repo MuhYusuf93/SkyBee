@@ -96,7 +96,7 @@ berlaku untuk LAN-03–05.
 | CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
 | REP-01–03 | Pengelolaan → Laporan → Pilih periode / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik; tujuan ekspor sistem A, unduhan yang didukung W | [Laporan](#alur-laporan) |
-| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Detail barang → Label QR barang | Transport fisik A; kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
+| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Kasir & Pembayaran → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
 | BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W) | Pemilik; autentikasi tindakan sensitif; Drive opsional A | [Backup](#alur-backup) |
 | CFG-01–06 | Pengaturan toko → Toko & Identitas / Kasir & Pembayaran / Katalog, Stok & Fitur / Perangkat, Data & Keamanan / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
 | PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
@@ -1078,6 +1078,17 @@ berlaku transaksi berikutnya, tidak membebaskan kewajiban lama. Jalur pengecuali
 PAY-04 tersedia untuk satu transaksi. Preview/output terpisah dari ukuran font
 UI dan tema; dark mode tidak mencetak kertas hitam.
 
+**Isi struk** tersedia dari **Pengelolaan → Pengaturan toko → Kasir &
+Pembayaran** untuk Pemilik di Android dan Web. Keempat pilihan alamat,
+kode pos, nomor telepon toko dan catatan kaki aktif secara bawaan. Saat
+alamat disembunyikan, pilihan kode pos ikut disembunyikan dan nilainya
+tetap tersimpan. Kode pos terstruktur dapat dikeluarkan dari format struk.
+Untuk alamat bebas lama, teks tetap utuh dan aplikasi menjelaskan batasnya.
+**Pratinjau perubahan isi struk** langsung mengikuti pilihan yang belum
+disimpan dengan profil dan logo yang berlaku. Pratinjau tidak membuat
+penjualan atau mengirim pekerjaan ke printer. Penyimpanan hanya mengubah
+snapshot untuk transaksi berikutnya. Cetak ulang memakai snapshot historis.
+
 **PRINT-03.** Detail barang → **Label QR barang** → pilih format QR/barcode/teks, quantity,
 profil/output yang didukung, ukuran/layout → preview/kalibrasi → cetak.
 Job besar diproses bertahap; hentikan/retry menurut status queue. Label
@@ -1196,7 +1207,8 @@ tersedia pada toolbar; perubahan label tidak mengubah nominal canonical.
 Kartu **Alamat (opsional)** memakai kontrol yang sama dengan SETUP-01.
 Alamat bebas lama muncul pada **Detail Alamat** dan tidak otomatis dipecah.
 Perubahan mengikuti tampilan alamat toko baru pada struk berikutnya. Struk
-yang sudah tercatat memakai snapshot alamat saat transaksi.
+yang sudah tercatat memakai snapshot alamat saat transaksi. Preferensi
+visibilitas struk di PRINT-02 tidak mengubah identitas yang tersimpan.
 
 **CFG-02.** Fitur: mode stok nonaktif/parsial/semua; grosir, kemasan, biaya,
 barcode, expiry, garansi sesuai opsi. Tinjau dampak seluruh katalog sebelum
@@ -1623,6 +1635,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
 | [`lib/features/printer/presentation/receipt_policy_screen.dart`](../lib/features/printer/presentation/receipt_policy_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptPolicyScreen` |
+| [`lib/features/printer/presentation/receipt_content_screen.dart`](../lib/features/printer/presentation/receipt_content_screen.dart) | [PRINT-02](#alur-printer) | `ReceiptContentScreen` dan pratinjau perubahan |
 | [`lib/features/printer/presentation/receipt_preview.dart`](../lib/features/printer/presentation/receipt_preview.dart) | [PRINT-02](#alur-printer) | Komponen/helper induk: `ReceiptPreview` |
 | [`lib/features/printer/presentation/receipt_print_actions.dart`](../lib/features/printer/presentation/receipt_print_actions.dart) | [PRINT-02](#alur-printer) | Komponen/helper induk: `ReceiptPrintActions` |
 | [`lib/features/receivables/presentation/receivables_screen.dart`](../lib/features/receivables/presentation/receivables_screen.dart) | [DEBT-01–02](#alur-member) | `ReceivablesScreen`, `_DebtList`, `_DebtAmount`, `_DebtDetail` |
@@ -1718,7 +1731,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan, grafik+tabel beberapa periode, unknown HPP, seluruh bagian operasional, filter master, export options/Android picker tanpa path pribadi |
-| PRINT-01–03 | Bluetooth/USB denied/empty/profil, kalibrasi/preview/logo DEMO, struk wajib, label/queue/error; jangan klaim kertas sukses dari layar |
+| PRINT-01–03 | Bluetooth/USB denied/empty/profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan dependensi kode pos, struk wajib, label/queue/error; jangan klaim kertas sukses dari layar |
 | BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |

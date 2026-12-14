@@ -36,6 +36,7 @@ import '../features/corrections/application/correction_service.dart';
 import '../features/cash_drawer/application/cash_drawer_history_service.dart';
 import '../features/printer/application/print_queue_service.dart';
 import '../features/printer/application/receipt_policy_service.dart';
+import '../features/printer/application/receipt_content_service.dart';
 import '../features/printer/application/printer_settings_service.dart';
 import '../features/printer/application/printer_transport.dart';
 import '../features/printer/application/printer_output_gate.dart';
@@ -115,6 +116,7 @@ final class AppServices {
   onboardingCompletion;
   late final ManagementService management;
   late final suppliers = SupplierService(database, management);
+  late final receiptContent = ReceiptContentService(database, management);
   late final receiptPolicy = ReceiptPolicyService(
     database,
     management,

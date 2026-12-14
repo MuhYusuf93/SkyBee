@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../../cashier/domain/cashier_models.dart';
+import '../domain/receipt_content.dart';
 
 /// A receipt is an immutable public snapshot taken in the sale commit. This
 /// operation only writes local SQL; layout, Bluetooth and images run afterwards.
@@ -81,9 +82,15 @@ final class ReceiptSnapshots {
       'customer': receipt.customerName,
       'phone': receipt.customerPhone,
       'name': settings['name'],
-      'address': settings['address'],
-      'contact': settings['contact_number'],
-      'footer': settings['receipt_footer'],
+      // A pre-snapshot sale uses the existing first-print fallback. Only new
+      // sales with the content-policy column apply its current choices.
+      if (legacy ||
+          !settings.containsKey(ReceiptContentPreferences.column)) ...{
+        'address': settings['address'],
+        'contact': settings['contact_number'],
+        'footer': settings['receipt_footer'],
+      } else
+        ...ReceiptContentPreferences.fromSettings(settings).compose(settings),
       'timeZone': settings['time_zone'],
       'language': settings['ui_language'] ?? 'id',
       'legacyHeader': legacy,

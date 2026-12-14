@@ -572,6 +572,72 @@ abstract class AppLocalizations {
   /// **'The PDF and system preview contain the code. Control access and delete copies when you no longer need them.'**
   String get m572OwnerRecoveryFileWarning;
 
+  /// No description provided for @m572ReceiptContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt content'**
+  String get m572ReceiptContent;
+
+  /// No description provided for @m572ReceiptShowAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Show store address'**
+  String get m572ReceiptShowAddress;
+
+  /// No description provided for @m572ReceiptShowPostal.
+  ///
+  /// In en, this message translates to:
+  /// **'Include postal code'**
+  String get m572ReceiptShowPostal;
+
+  /// No description provided for @m572ReceiptShowContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Show store phone number'**
+  String get m572ReceiptShowContact;
+
+  /// No description provided for @m572ReceiptShowFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show receipt footer'**
+  String get m572ReceiptShowFooter;
+
+  /// No description provided for @m572ReceiptLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live receipt content preview'**
+  String get m572ReceiptLivePreview;
+
+  /// No description provided for @m572ReceiptLegacyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This address was saved as free text. Any postal code in that text stays on the receipt to preserve the original address.'**
+  String get m572ReceiptLegacyAddress;
+
+  /// No description provided for @m572ReceiptExampleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'SAMPLE RECEIPT'**
+  String get m572ReceiptExampleNumber;
+
+  /// No description provided for @m572ReceiptExampleItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample item'**
+  String get m572ReceiptExampleItem;
+
+  /// No description provided for @m572ReceiptContentChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt content settings have changed. Reopen this page to load the latest settings.'**
+  String get m572ReceiptContentChanged;
+
+  /// No description provided for @m572ReceiptContentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt content settings are unavailable for this store schema.'**
+  String get m572ReceiptContentUnavailable;
+
   /// No description provided for @m572DeferPinHelp.
   ///
   /// In en, this message translates to:

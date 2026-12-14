@@ -7,6 +7,7 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/address/domain/store_address.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/management/application/management_service.dart';
@@ -169,9 +170,7 @@ Future<void> main() async {
     await target.database.read((db) async {
       await EncryptedDatabase.requireCipher(db);
       await DatabaseValidation.integrity(db);
-      _require(
-        (await db.rawQuery('PRAGMA user_version')).single.values.single == 63,
-      );
+      _require(await db.getVersion() == Schema.version);
     });
     checks.add(stage);
 
@@ -197,7 +196,7 @@ Future<void> main() async {
       'result': 'PASS',
       'stage': stage,
       'checks': checks,
-      'schema': 63,
+      'schema': Schema.version,
       'pdfBytes': length,
     };
   } on Object catch (failure) {

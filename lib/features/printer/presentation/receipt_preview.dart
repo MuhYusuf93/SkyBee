@@ -28,7 +28,7 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
   @override
   void didUpdateWidget(ReceiptPreview old) {
     super.didUpdateWidget(old);
-    if (old.logo != widget.logo || old.layout != layout) load();
+    if (old.logo != widget.logo || old.layout.profile != layout.profile) load();
   }
 
   Future<void> load() async {
@@ -79,9 +79,12 @@ class _ReceiptPreviewState extends State<ReceiptPreview> {
           text.dispose();
           return Align(
             alignment: Alignment.topCenter,
-            child: CustomPaint(
-              size: Size(layout.profile.dots * scale, height * scale),
-              painter: _PreviewPainter(layout, line, scale),
+            child: Semantics(
+              label: line.text,
+              child: CustomPaint(
+                size: Size(layout.profile.dots * scale, height * scale),
+                painter: _PreviewPainter(layout, line, scale),
+              ),
             ),
           );
         },

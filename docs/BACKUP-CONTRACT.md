@@ -1,5 +1,15 @@
 # Kontrak backup/restore untuk M5
 
+## M5.7.2-D.1 · Preferensi isi struk
+
+Arsip V64 membawa `store_settings.receipt_content_flags` dan hasil
+komposisi yang sudah tersimpan di `print_receipts.snapshot_json`.
+Migrasi staging dari V63 atau versi lebih lama memberi nilai awal 15.
+Validasi native menolak nilai di luar kontrak bilangan bulat 0–15.
+Pemulihan tetap memakai jalur SQLCipher dan workspace Web yang sudah
+ada. Snapshot transaksi lama dipertahankan saat arsip dan cetak ulang
+dengan preferensi baru.
+
 ## M5.7.2-C · Pemulihan toko dan lembar akses Pemilik
 
 Pada penyiapan, **Lanjutkan Toko Lama** membuka sumber pemulihan yang

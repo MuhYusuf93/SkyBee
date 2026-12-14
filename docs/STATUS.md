@@ -1,5 +1,19 @@
 # Status proyek
 
+## M5.7.2-D.1 · 14 Desember 2026
+
+D-07 mereproduksi assertion ekspansi dan mengonfirmasi benturan
+PageStorage antara status tile dan offset gulir editor. Status ekspansi
+sekarang dimiliki form. D-08 menambah isi struk tingkat toko dengan
+pratinjau langsung. Snapshot transaksi lama tetap utuh dan pilihan
+baru diambil saat penjualan berikutnya.
+
+Versi 0.5.8+35 memakai skema 64. Fixture SQLCipher lulus pada Poco F6,
+Realme C11 dan DV8910. APK `.skybee` dipasang in-place pada Poco F6 Owner
+dan Kasir terbuka. Audit migrasi mencocokkan data lama pada 132 tabel.
+Langkah berikutnya D.2. Paket D dan M5.7.2 tetap terbuka.
+[Checkpoint dan gerbang penerimaan](M572.md).
+
 ## M5.7.2-C · 14 Desember 2026
 
 Baseline Paket B telah diterima pada `a8d532f057707acf77a573e75c34be06691ee7e8`.
