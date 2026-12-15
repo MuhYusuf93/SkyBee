@@ -1,4 +1,45 @@
-# SkyBee Uji Eksternal · 0.5.8+31
+# SkyBee Uji Eksternal
+
+## Kandidat akhir M5.7.2 · 0.5.8+41
+
+Paket `com.example.kasir_app.external` memakai Flutter release AOT melalui
+`lib/main.dart`, skema 64, nama **SkyBee Uji Eksternal**, dan sertifikat uji
+yang sama dengan +31. APK mendukung Android API 24 ke atas dan ABI ARM32,
+ARM64 serta x86-64. Pemeriksaan APK memvalidasi sertifikat, komponen native
+SQLCipher dan alignment ELF serta ZIP 16 KiB. Manifest bersifat
+non-debuggable. Arsip demo, entri debug dan Activity fixture berada di
+luar paket ini. APK terpasang dengan hash yang cocok pada emulator Android
+x86-64 dengan halaman 16 KiB.
+
+| Artefak | Ukuran (byte) | SHA-256 |
+| --- | ---: | --- |
+| `build/m572-e3/SkyBee-Uji-Eksternal-0.5.8+41.apk` | 104.603.176 | `2ef9e63854fc82900cd1eeaa1c0616f5c8c49d9229e7042403a7f25bbc506017` |
+| `build/skybee-external-v31/SkyBee-Pasar-Nusantara-DEMO.kasirbackup` | 37.204.585 | `700c6e5b0bb89cac3e66a4fa020eb91727340aea915f87dc1f47f46ab42d1727` |
+
+SHA-256 sertifikat adalah
+`749dee1f8cede57ad1cd9299e43504c43aec0e2416062e4a3a32a7e88b5c6071`.
+Verifikasi mesin dan catatan runtime tersedia pada `build/m572-e3/`.
+Pembuatan cadangan lokal kedua mode mencapai status tervalidasi. Pemulihan
+Backup Aman A2 setelah pengosongan data dan Backup Sederhana B2 setelah
+pemasangan ulang lulus, termasuk pembukaan dingin. Demo Aman V1 asli juga
+lulus lewat penyiapan dengan 1.500 barang dan 5.000 penjualan. Otomasi
+belum mengonfirmasi penulisan arsip baru melalui pemilih ekspor eksternal.
+
+Untuk penyiapan kosong, pilih **Buat Toko Baru**. Untuk memuat arsip,
+pilih **Lanjutkan Toko Lama → Pulihkan dari file backup**, pilih berkas
+melalui pemilih Android, lalu **Tinjau pemulihan** dan konfirmasikan.
+Backup Aman A2 dan arsip demo Aman V1 memakai Kode-A atau QR yang sesuai.
+Backup Sederhana B2 portabel dapat dipulihkan tanpa kode pada pemasangan
+bersih. Sederhana V1 memerlukan kunci pemasangan asal. PIN DEMO tersedia
+pada petunjuk arsip sintetis di bagian historis. Untuk toko yang aktif,
+gunakan **Backup & Google Drive → Pulihkan dari berkas** dan ikuti
+autentikasi serta konfirmasi penggantian.
+
+Google Drive pada `.external` belum diverifikasi dengan OAuth nyata bagi
+kombinasi identitas paket dan sertifikat ini. Bukti Drive nyata E.2 berasal
+dari workspace pengujian terisolasi. Lihat [laporan M5.7.2](M572.md).
+
+## Riwayat paket +31 · 12 Desember 2026
 
 APK memakai Flutter release AOT, entrypoint `lib/main.dart` dan skema 62 dari
 baseline aktif `533b3c1f434d9677f9b1ee809fdde0ca3f631da9`. Nama launcher

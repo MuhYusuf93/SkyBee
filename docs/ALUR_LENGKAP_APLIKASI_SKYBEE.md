@@ -2,26 +2,29 @@
 
 ## Paket Uji Eksternal
 
-SkyBee Uji Eksternal 0.5.8+31 menggunakan alur produksi pada sandbox
-tersendiri. Untuk memuat data DEMO, selesaikan **Penyiapan toko**, lalu
-gunakan **Kelola → Pengaturan toko → Backup & Google Drive → Pulihkan
-dari berkas**. Gunakan petunjuk paket untuk kode pemulihan dan PIN DEMO.
+SkyBee Uji Eksternal 0.5.8+41 menggunakan alur produksi pada sandbox
+tersendiri. Untuk memuat data DEMO pada pemasangan kosong, pilih
+**Lanjutkan Toko Lama → Pulihkan dari file backup**, pilih arsip di pemilih
+berkas Android, masukkan Kode-A demo, lalu tinjau dan konfirmasikan.
+Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
+dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi dengan pembaruan paket A dan B pada **14 Desember 2026**.
+Referensi perilaku, navigasi, izin dan batas operasi M5.7.2 pada **16 Desember 2026**.
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. Paket pengujian mandiri di Poco F6 memakai
-**0.5.8+33**, skema **63**. Paket eksternal tetap pada **0.5.8+31**.
-[Checkpoint paket A dan B](M572.md). M5.8 dan M5.7.1
+**0.5.8+41**, skema **64**. Paket eksternal memakai versi dan skema yang sama.
+[Laporan M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog menunggu
 M5.9. Ekspor laporan dan cadangan sudah tersedia.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +33 terverifikasi melalui pemasangan in-place pada profil Android Owner Poco F6 dengan migrasi V62→V63. Android Owner adalah pengguna OS; Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +41 terverifikasi melalui pemasangan in-place dan startup skema 64 pada profil Android Owner Poco F6. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
-| Web lokal standar | `http://127.0.0.1:8765/`; data menurut origin dan profil browser. Kandidat +33 telah diuji pada origin sementara. Lihat WEB-01. |
+| Web lokal standar | `http://127.0.0.1:8765/`; data menurut origin dan profil browser. Kandidat +41 telah diuji pada origin sementara. Lihat WEB-01. |
 | Demo | Ruang dan fixture terpisah, mencakup Web `?demo=github` dan varian eksplorasi/transfer Android. Demo menggunakan data sintetis dan tidak menentukan status toko aktif. |
 | Klien Gudang LAN | Workspace Android terpasang ke satu host; otoritas katalog dan mutasi tetap di host. Lihat LAN-01–05. |
 
@@ -29,9 +32,9 @@ Kode dan lokalisasi Indonesia menjadi acuan perilaku dan label. Kontrak data
 ada pada [skema](SCHEMA.md), kebutuhan akhir pada [spesifikasi](SPEC.md), dan
 status pada [checkpoint](STATUS.md). [Penerimaan M5.8](M58_FINAL_ACCEPTANCE.md)
 dan [handoff M5.7.1](M571_HANDOFF.md) membedakan bukti perangkat dan host.
-Windows +31 mencatat 1.105 lulus, 0 gagal, 6 skip beralasan. Rollout Android
-Owner dan Web standar lulus; angka benchmark M5.8 tetap bukti baseline
-pengukuran masing-masing.
+Regresi Windows terintegrasi +41 mencatat 1.159 lulus, 0 gagal, dan 6 skip
+beralasan. Rollout Android Owner dan smoke Chromium lulus. Laporan milestone
+memuat hasil terarah E.3 serta batas bukti perangkat dan layanan nyata.
 
 ## 1. Cara membaca, istilah dan batas bukti
 
@@ -1751,7 +1754,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist paket B adalah 0.5.8+33 skema 63. Gunakan hanya fixture terisolasi
+Acuan checklist adalah 0.5.8+41 skema 64. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -1789,7 +1792,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan, grafik+tabel beberapa periode, unknown HPP, seluruh bagian operasional, filter master, export options/Android picker tanpa path pribadi |
 | PRINT-01–03 | Ikon tambah/terputus/progres/tersambung/tidak pasti, Bluetooth/USB izin ditolak serta lepas dan hubung ulang, profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan kode pos, struk wajib, label dan antrean/error; verifikasi hasil kertas secara fisik |
-| BACK-01–03 / WEB-01 | Backup Aman/Sederhana, nama ekspor bertimestamp Android dan Web, retensi, pratinjau autentikasi dengan arsip sintetis dan batal sebelum aktivasi |
+| BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel tanpa kode, indikator mode aktif, ekspor bertimestamp, retensi, pratinjau dan pembatalan sebelum aktivasi. Arsip Web memakai frasa sandi. |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |
 | DISP-01–03 | Empat tema, jadwal/font, tangkapan layar biasa Android, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |

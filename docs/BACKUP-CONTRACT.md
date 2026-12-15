@@ -46,6 +46,13 @@ Pemulihan Pengaturan dengan Sederhana V2 pada toko aktif menghasilkan
 salinan pengaman L2. Bukti picker perangkat fisik dan OAuth nyata
 dilacak pada [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
 
+Pada E.3, APK eksternal AOT +41 memverifikasi penolakan Kode-A salah,
+restore A2 dan B2 pada instalasi bersih serta demo Aman V1 asli setelah
+pengosongan data pada emulator terisolasi. Retry jadwal diuji melalui
+`BackupScheduler`, termasuk keberhasilan pada identitas target yang sama
+dan penjadwalan hari berikutnya. Jadwal dan retry dengan akun Drive nyata
+tetap tercatat sebagai pengecualian penerimaan.
+
 ## M5.7.2-D.2 · Pintasan Kasir
 
 Arsip membawa pilihan pintasan langsung yang tersimpan pada

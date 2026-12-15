@@ -95,6 +95,13 @@ mempertahankan rute. Kembali memulihkan Quick Search dengan pembacaan baru.
 Enter tetap memanggil resolver kode persis. Nama biasa memakai Quick
 Search dan rute Global dibuka dari tindakan eksplisit M5.8.
 
+Pada 16 Desember 2026, Pemilik proyek membebaskan UAT manual terpisah
+sebagai syarat penutupan M5.7.2. Penutupan mensyaratkan verifikasi final
+APK eksternal, pemeriksaan regresi dan penyelesaian temuan kritis pada
+data, keamanan, autentikasi, transaksi serta perhitungan. Keterbatasan
+penerimaan dicatat dengan status pengujian sebenarnya. Pemilik akan
+melaporkan temuan dari penggunaan nyata setelah penutupan.
+
 ## M5.7.1 · Checkout dan kasbon
 
 Pemilik mengatur visibilitas QRIS, Kasbon semua, Hubungkan member, dan

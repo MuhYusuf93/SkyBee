@@ -1,5 +1,28 @@
 # Status proyek
 
+## M5.7.2 · CLOSED · 16 Desember 2026
+
+E.2 dan E.3 selesai pada kandidat 0.5.8+41 skema 64. APK uji eksternal AOT
+memakai identitas dan sertifikat yang telah ditetapkan. Pada emulator
+Android 16 KiB, pemasangan, penyiapan kosong, pembuatan backup lokal kedua
+mode, penolakan Kode-A salah, pemulihan A2/B2/demo, dan pembukaan dingin
+terverifikasi. Pemasangan ulang dan pengosongan data dibatasi pada APK
+eksternal di emulator terisolasi.
+
+Regresi terintegrasi runtime mencatat 1.159 lulus, enam skip beralasan,
+tanpa kegagalan atau timeout. Finalisasi mencatat 64 pengujian terarah
+lulus untuk jadwal, retry, otorisasi, pemulihan dan transaksi. Worker
+Android menghasilkan backup tervalidasi setelah proses berganti. Drive
+nyata A2/B2 lulus pada E.2. Jadwal/retry dengan akun nyata dan OAuth
+paket eksternal tercatat sebagai pengecualian.
+
+Pemilik membebaskan UAT manual terpisah sebagai gerbang penutupan. UAT
+manual terpisah tidak dijalankan. TalkBack, Realme C11 yang belum tersedia,
+serta cakupan perangkat atau layanan yang belum terverifikasi tercatat
+sebagai pengecualian. Tidak ada temuan kritis terbuka yang teridentifikasi
+dalam cakupan pemeriksaan. [Finalisasi dan bukti](M572.md#finalisasi-e2-dan-e3--16-desember-2026)
+· [APK, sertifikat dan SHA-256](SKYBEE_EXTERNAL_RELEASE.md).
+
 ## M5.7.2-E.2 · 15 Desember 2026
 
 Penerimaan fisik, aksesibilitas dan layanan nyata memakai kandidat
@@ -24,7 +47,7 @@ TalkBack ditunda atas permintaan pengguna. Regresi Windows kandidat akhir
 mencatat 1.159 lulus, 0 gagal, 6 dilewati dan 0 timeout. Android JVM
 mencatat 30 lulus dan smoke Chromium lulus. Hasil dan gerbang yang tersisa
 dicatat di [checkpoint E.2](M572.md#checkpoint-e2--penerimaan-perangkat-dan-layanan-nyata).
-E.2 dan M5.7.2 tetap terbuka. E.3 belum dimulai.
+E.3 dan keputusan penutupan tercatat pada entri terkini di atas.
 
 ## M5.7.2-E.1a · 15 Desember 2026
 

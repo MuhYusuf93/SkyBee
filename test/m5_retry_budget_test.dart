@@ -28,11 +28,12 @@ class RetryPolicy implements DrivePolicyStore {
   }
 }
 
-class FailingBackup implements ScheduledDriveBackup {
+class ScheduledBackupStub implements ScheduledDriveBackup {
   @override
   final policies = RetryPolicy();
-  int calls = 0;
-  DriveFailure failure = const DriveFailure(
+  final attempts = <(String, bool, int?)>[];
+  int get calls => attempts.length;
+  DriveFailure? failure = const DriveFailure(
     'driveNetworkUnavailable',
     retryable: true,
   );
@@ -42,8 +43,9 @@ class FailingBackup implements ScheduledDriveBackup {
     bool headless = false,
     int? notBeforeTarget,
   }) async {
-    calls++;
-    throw failure;
+    attempts.add((operationKey, headless, notBeforeTarget));
+    if (failure case final error?) throw error;
+    return 'synthetic-verified-backup';
   }
 }
 
@@ -122,7 +124,7 @@ void main() {
         await AppServices(
           database,
         ).management.configure('Synthetic auth status', '0001', '0001');
-        final drive = FailingBackup()
+        final drive = ScheduledBackupStub()
           ..failure = const DriveFailure('driveNeedsAuthorization');
         final clock = StoreClock(now: () => DateTime.utc(2026, 10, 16, 14, 5));
         for (var call = 0; call < 3; call++) {
@@ -153,6 +155,54 @@ void main() {
     },
   );
   test(
+    'successful automatic retry completes the same target exactly once',
+    () async {
+      final folder = await Directory.systemTemp.createTemp('kasir_retry_ok_');
+      final database = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${folder.path}/fixture.db',
+      );
+      try {
+        await AppServices(
+          database,
+        ).management.configure('Synthetic scheduled retry', '0001', '0001');
+        final drive = ScheduledBackupStub();
+        final currentTime = DateTime.utc(2026, 10, 16, 14, 5);
+        final due = DateTime.utc(2026, 10, 16, 14).millisecondsSinceEpoch;
+        BackupScheduler scheduler() => BackupScheduler(
+          database,
+          drive,
+          workmanager: QuietWorkmanager(),
+          clock: StoreClock(now: () => currentTime),
+        );
+        Future<Map<String, Object?>> scheduleRow() async =>
+            (await database.read((db) => db.query('backup_schedule'))).single;
+
+        expect(await scheduler().executeDue(), isFalse);
+        final failed = await scheduleRow();
+        expect(failed['last_success'], isNull);
+        expect(failed['next_target'], due);
+        expect(failed['error_code'], 'driveNetworkUnavailable');
+
+        drive.failure = null;
+        expect(await scheduler().executeDue(), isTrue);
+        final completed = await scheduleRow();
+        expect(completed['last_success'], currentTime.millisecondsSinceEpoch);
+        expect(
+          completed['next_target'],
+          DateTime.utc(2026, 10, 17, 14).millisecondsSinceEpoch,
+        );
+        expect(completed['error_code'], isNull);
+        expect(await scheduler().executeDue(), isTrue);
+        final expectedAttempt = ('auto:$due:synthetic-generation', true, due);
+        expect(drive.attempts, [expectedAttempt, expectedAttempt]);
+      } finally {
+        await database.close();
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+  test(
     'automatic daily retries stop after three failures across scheduler restarts',
     () async {
       final folder = await Directory.systemTemp.createTemp('kasir_retry_');
@@ -164,7 +214,7 @@ void main() {
         await AppServices(
           database,
         ).management.configure('Synthetic retry budget', '0001', '0001');
-        final drive = FailingBackup();
+        final drive = ScheduledBackupStub();
         final clock = StoreClock(now: () => DateTime.utc(2026, 10, 16, 14, 5));
         for (var attempt = 0; attempt < 5; attempt++) {
           await BackupScheduler(

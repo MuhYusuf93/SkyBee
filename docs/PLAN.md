@@ -24,13 +24,16 @@ Paket E memiliki tiga sesi internal dan satu checkpoint koreksi E.1a.
 - E.1a mengganti kontrak A-05 untuk Backup Sederhana baru, mempertahankan
   pembaca historis dan mengulang regresi terintegrasi untuk kandidat 0.5.8+40.
   Selesaikan tinjauan E.1a sebelum membuka E.2.
-- E.2 menyelesaikan pemeriksaan perangkat fisik, aksesibilitas, pemilih
-  berkas Android, tujuan keluaran pemulihan dan layanan langsung.
-- E.3 menyiapkan APK eksternal terpadu dan menilai penerimaan pengguna
-  serta kesiapan penutupan setelah gerbang E.1–E.2 ditinjau.
+- E.2 mencakup pemeriksaan perangkat fisik, aksesibilitas, pemilih berkas
+  Android, tujuan keluaran pemulihan dan layanan langsung. Pemeriksaan
+  yang belum dapat dilakukan dicatat sebagai pengecualian penutupan.
+- E.3 memverifikasi APK eksternal terpadu, penyiapan baru, pemulihan
+  kedua mode backup setelah pemasangan bersih dan kompatibilitas demo.
+  Pemilik membebaskan UAT manual terpisah pada 16 Desember 2026.
 
-Paket E dan M5.7.2 tetap terbuka. M5.8 dan M5.7.1 tetap ditutup.
-Bukti dan gerbang tersisa dicatat di [spesifikasi M5.7.2](M572.md).
+Paket E dan M5.7.2 berstatus **CLOSED** pada 16 Desember 2026. Bukti serta
+pengecualian penerimaan tercatat pada [laporan M5.7.2](M572.md). M5.8 dan
+M5.7.1 telah ditutup.
 
 ## M5.7.1 · Penyempurnaan berdasarkan uji toko
 
