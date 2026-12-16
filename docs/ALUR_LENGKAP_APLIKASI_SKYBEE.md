@@ -11,7 +11,8 @@ dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
 Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.10
-**0.5.10+49 / skema 66**. M5.10 masih OPEN. Bukti versi per perangkat
+**0.5.10+50 / skema 66**. M5.10 masih OPEN. Paket mandiri Poco F6 memakai
++49 dari pemasangan sebelumnya. Bukti versi per perangkat
 tersedia pada [laporan M5.10](M510_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1

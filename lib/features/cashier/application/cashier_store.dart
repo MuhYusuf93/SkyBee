@@ -132,27 +132,36 @@ final class CashierStore {
     if (ids.length > 200) throw RangeError.range(ids.length, 1, 200);
     final values = ids.map((id) => id.value).toList(),
         marks = List.filled(ids.length, '?').join(',');
-    final rows = await db.query(
-      'products',
-      columns: _publicColumns(schema),
-      where: 'id IN($marks)',
-      whereArgs: values,
-    );
+    // These reads depend only on the requested IDs and the store date. Send
+    // them together to keep native round trips out of the cashier lease.
+    final batch = db.batch()
+      ..query(
+        'products',
+        columns: _publicColumns(schema),
+        where: 'id IN($marks)',
+        whereArgs: values,
+      )
+      ..query(
+        'quantity_promotions',
+        where:
+            'product_id IN($marks) AND active=1 AND is_deleted=0${_legacyPromoPolicy(schema)}',
+        whereArgs: values,
+      )
+      ..rawQuery(_availabilitySql(marks, schema), [today, today, ...values]);
+    final result = await batch.apply();
+    final rows = (result[0] as List).cast<Map<String, Object?>>();
     final labels = await productGroupLabels(db, rows);
     final alternatives = includeGroupChoices
         ? await activeGroupAlternativesOn(db, rows)
         : const <Object?>{};
-    final promotions = await db.query(
-      'quantity_promotions',
-      where:
-          'product_id IN($marks) AND active=1 AND is_deleted=0${_legacyPromoPolicy(schema)}',
-      whereArgs: values,
-    );
+    final promotions = (result[1] as List).cast<Map<String, Object?>>();
     final promoByProduct = {
       for (final row in promotions)
         row['product_id'] as String: QuantityPromotion.fromRow(row).snapshot,
     };
-    final availability = await _availabilityOn(db, values, today, schema);
+    final availability = _availabilityById(
+      (result[2] as List).cast<Map<String, Object?>>(),
+    );
     final byId = <String, CashierProduct>{};
     for (final source in rows) {
       final row = Map<String, Object?>.of(source), id = source['id'] as String;
@@ -198,9 +207,18 @@ final class CashierStore {
     int schema,
   ) async {
     final marks = List.filled(ids.length, '?').join(',');
+    return _availabilityById(
+      await db.rawQuery(_availabilitySql(marks, schema), [
+        today,
+        today,
+        ...ids,
+      ]),
+    );
+  }
+
+  static String _availabilitySql(String marks, int schema) {
     final reserved = schema >= 47 ? 'COALESCE(r.quantity,0)' : '0';
-    final rows = await db.rawQuery(
-      '''SELECT b.product_id,
+    return '''SELECT b.product_id,
       SUM(CASE WHEN b.expiry_date IS NULL OR b.expiry_date>?
         THEN b.remaining_quantity-$reserved ELSE 0 END) AS eligible,
       SUM(CASE WHEN b.expiry_date<=? THEN b.remaining_quantity ELSE 0 END)
@@ -208,18 +226,18 @@ final class CashierStore {
       SUM($reserved) AS reserved
       FROM stock_batches b
       ${schema >= 47 ? 'LEFT JOIN supplier_stock_reserved_batches r ON r.batch_id=b.id' : ''}
-      WHERE b.product_id IN($marks) GROUP BY b.product_id''',
-      [today, today, ...ids],
-    );
-    return {
-      for (final row in rows)
-        row['product_id'] as String: (
-          eligible: row['eligible'] as int,
-          expired: row['expired'] as int,
-          reserved: row['reserved'] as int,
-        ),
-    };
+      WHERE b.product_id IN($marks) GROUP BY b.product_id''';
   }
+
+  static Map<String, ({int eligible, int expired, int reserved})>
+  _availabilityById(List<Map<String, Object?>> rows) => {
+    for (final row in rows)
+      row['product_id'] as String: (
+        eligible: row['eligible'] as int,
+        expired: row['expired'] as int,
+        reserved: row['reserved'] as int,
+      ),
+  };
 
   int _saleableQuantity(
     Map<String, Object?> product,
@@ -301,23 +319,37 @@ final class CashierStore {
     EntityId id, {
     int? at,
     bool acceptAdaptive = false,
+    int? expectedActiveRevision,
+    Map<String, Object?>? storeSettings,
   }) async {
-    final row = await draft(db, id, active: false);
+    final batch = db.batch()
+      ..query('cart_drafts', where: 'id=?', whereArgs: [id.value])
+      ..query(
+        'cart_draft_items',
+        where: 'draft_id=?',
+        whereArgs: [id.value],
+        orderBy: 'product_id COLLATE BINARY',
+      )
+      ..rawQuery('PRAGMA user_version');
+    final result = await batch.apply();
+    final drafts = (result[0] as List).cast<Map<String, Object?>>();
+    if (drafts.isEmpty) throw const AppError('m3DraftUnavailable');
+    final row = drafts.single;
+    if (expectedActiveRevision != null) {
+      if (row['state'] != 'active') throw const AppError('m3DraftUnavailable');
+      if (row['revision'] != expectedActiveRevision) {
+        throw const AppError('m3DraftChanged');
+      }
+    }
     final currency = policy(row);
-    final items = await db.query(
-      'cart_draft_items',
-      where: 'draft_id=?',
-      whereArgs: [id.value],
-      orderBy: 'product_id COLLATE BINARY',
-    );
-    final schema =
-        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final items = (result[1] as List).cast<Map<String, Object?>>();
+    final schema = ((result[2] as List).single as Map).values.single as int;
     final instant = at ?? clock.milliseconds;
     final products = <String, CashierProduct>{};
+    String? timeZone;
     if (items.isNotEmpty && schema >= 66) {
-      final today = clock
-          .dateAt(instant, (await settings(db))['time_zone'] as String)
-          .iso;
+      timeZone = (storeSettings ?? await settings(db))['time_zone'] as String;
+      final today = clock.dateAt(instant, timeZone).iso;
       for (var offset = 0; offset < items.length; offset += 150) {
         final batch = items.skip(offset).take(150);
         for (final current in await publicProductPage(
@@ -358,14 +390,13 @@ final class CashierStore {
             lines,
             customerId,
             at: instant,
+            timeZone: timeZone,
           )
         : null;
     final gifts = <({String sku, int units, String label, String product})>[];
     if (liveQuote != null && liveQuote.suggestions.isNotEmpty) {
       final ids = liveQuote.suggestions.map((s) => s.sku).toSet();
-      final today = clock
-          .dateAt(instant, (await settings(db))['time_zone'] as String)
-          .iso;
+      final today = clock.dateAt(instant, timeZone!).iso;
       final products = <String, CashierProduct>{};
       final idList = ids.toList();
       for (var offset = 0; offset < idList.length; offset += 150) {
@@ -588,18 +619,15 @@ final class CashierStore {
     // Recovered checkout retries and protected history must still read a
     // cancelled original. It never becomes a new sale or an active debt.
     final base = _balancesSql(schema);
-    final rows = await db.rawQuery('$base WHERE s.id=?', [id.value]);
-    if (rows.isEmpty) throw const AppError('m3SaleUnavailable');
-    final row = rows.single;
-    final currency = policy(row);
-    final reversed = (await db.query(
+    final batch = db.batch()..rawQuery('$base WHERE s.id=?', [id.value]);
+    batch.query(
       'sale_transaction_reversals',
       columns: ['id'],
       where: 'sale_transaction_id=?',
       whereArgs: [id.value],
       limit: 1,
-    )).isNotEmpty;
-    final items = await db.query(
+    );
+    batch.query(
       'sale_transaction_items',
       columns: [
         'product_name_snapshot',
@@ -633,28 +661,39 @@ final class CashierStore {
       whereArgs: [id.value],
       orderBy: 'id COLLATE BINARY',
     );
-    final tenderRows = schema < 12
-        ? <Map<String, Object?>>[]
-        : await db.query(
-            'checkout_tenders',
-            where: 'sale_transaction_id=?',
-            whereArgs: [id.value],
-          );
-    final manual = schema < 44
-        ? null
-        : (await db.query(
-            'checkout_manual_payments',
-            where: 'sale_transaction_id=?',
-            whereArgs: [id.value],
-          )).firstOrNull;
-    final rounding = schema < 44
-        ? null
-        : (await db.query(
-            'checkout_rounding',
-            columns: ['discount_minor'],
-            where: 'sale_transaction_id=?',
-            whereArgs: [id.value],
-          )).firstOrNull;
+    if (schema >= 12) {
+      batch.query(
+        'checkout_tenders',
+        where: 'sale_transaction_id=?',
+        whereArgs: [id.value],
+      );
+    }
+    if (schema >= 44) {
+      batch
+        ..query(
+          'checkout_manual_payments',
+          where: 'sale_transaction_id=?',
+          whereArgs: [id.value],
+        )
+        ..query(
+          'checkout_rounding',
+          columns: ['discount_minor'],
+          where: 'sale_transaction_id=?',
+          whereArgs: [id.value],
+        );
+    }
+    final results = await batch.apply();
+    List<Map<String, Object?>> rows(int index) =>
+        (results[index] as List).cast<Map<String, Object?>>();
+    final sales = rows(0);
+    if (sales.isEmpty) throw const AppError('m3SaleUnavailable');
+    final row = sales.single;
+    final currency = policy(row);
+    final reversed = rows(1).isNotEmpty;
+    final items = rows(2);
+    final tenderRows = schema >= 12 ? rows(3) : const <Map<String, Object?>>[];
+    final manual = schema >= 44 ? rows(4).firstOrNull : null;
+    final rounding = schema >= 44 ? rows(5).firstOrNull : null;
     final totalMinor = row['total_rupiah'] as int;
     final externalMinor = manual?['amount_minor'] as int? ?? 0;
     return SaleReceipt(

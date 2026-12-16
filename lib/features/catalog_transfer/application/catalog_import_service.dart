@@ -471,15 +471,16 @@ extension CatalogImport on InventoryService {
   }
 
   Future<_CatalogContext> _catalogContext(DatabaseExecutor db) async {
-    final settings = (await db.query('store_settings', where: 'id=1')).single;
-    final policy = (await db.query(
-      'store_feature_policy',
-      where: 'id=1',
-    )).single;
+    final batch = db.batch()
+      ..query('store_settings', where: 'id=1')
+      ..query('store_feature_policy', where: 'id=1');
+    final rows = await batch.apply();
+    final settings = (rows[0] as List).single as Map<String, Object?>;
+    final policy = (rows[1] as List).single as Map<String, Object?>;
     return (
       currency: CurrencyPolicy.forCode(settings['currency_code'] as String),
       phoneRegion: settings['phone_region'] as String,
-      policy: await SettingsService.policyOn(db),
+      policy: StoreFeaturePolicy.fromRow(policy),
       profile: StoreProfileValues.fromRow({
         ...policy,
         'store_ui_flags':

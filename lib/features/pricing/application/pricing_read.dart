@@ -41,6 +41,7 @@ final class PricingRead {
     AdaptivePromotion? preview,
     String? simulateCategory,
     int? at,
+    String? timeZone,
   }) async {
     final policy = (await db.query(
       'store_feature_policy',
@@ -61,14 +62,17 @@ final class PricingRead {
     final productPromo =
         legacyPromo && AdaptivePricingFeature.productPromotions.enabled(flags);
     final now = at ?? clock.milliseconds;
-    final store = (await db.query(
-      'store_settings',
-      columns: ['time_zone'],
-      where: 'id=1',
-    )).single;
+    final zone =
+        timeZone ??
+        (await db.query(
+              'store_settings',
+              columns: ['time_zone'],
+              where: 'id=1',
+            )).single['time_zone']
+            as String;
     final localTime = tz.TZDateTime.from(
       DateTime.fromMillisecondsSinceEpoch(now, isUtc: true),
-      tz.getLocation(store['time_zone'] as String),
+      tz.getLocation(zone),
     );
     final ids = lines.map((line) => line.product.id.value).toList();
     final marks = _marks(ids);

@@ -45,15 +45,15 @@ def verify_device(role, args, tools, activity, candidate_abis):
         return set(adb("shell", "pm", "list", "packages", "--user", 0,
                        "com.example.kasir_app").decode().splitlines())
 
-    def apk_path():
-        output = adb("shell", "pm", "path", "--user", 0, FIXTURE).strip()
+    def apk_path(package=FIXTURE):
+        output = adb("shell", "pm", "path", "--user", 0, package).strip()
         return re.fullmatch(rb"package:(/data/app/\S+/base\.apk)", output)[1].decode()
 
     def apk_hash():
         return adb("shell", "sha256sum", apk_path()).split()[0].decode()
 
-    def uid():
-        state = adb("shell", "dumpsys", "package", FIXTURE)
+    def uid(package=FIXTURE):
+        state = adb("shell", "dumpsys", "package", package)
         return re.search(rb"\b(?:appId|userId)=(\d+)", state)[1]
 
     def fingerprints(package):
@@ -61,13 +61,44 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     .decode().splitlines())
         directories = sorted(names & {"databases", "no_backup", "files", "shared_prefs"})
         if not directories:
-            return set()
+            return {}
         output = adb("shell", "run-as", package, "--user", 0, "find", *directories,
                      "-type", "f", "-exec", "sha256sum", "{}", "+").decode()
-        return {line for line in output.splitlines() if not re.search(
-            r"androidx\.work\.workdb(?:-wal|-shm|-journal)?$|"
-            r"/(?:database|backup-work|printer-output)\.gate$|"
-            r" files/profileInstalled$| files/profileinstaller_profileWrittenFor_lastUpdateTime\.dat$", line)}
+        hashes = {}
+        for line in output.splitlines():
+            checksum, path = re.fullmatch(r"([a-f0-9]{64})  (.+)", line).groups()
+            if not re.search(
+                r"androidx\.work\.workdb(?:-wal|-shm|-journal)?$|"
+                r"/(?:database|backup-work|printer-output)\.gate$|"
+                r"^files/(?:profileInstalled|profileinstaller_profileWrittenFor_lastUpdateTime\.dat)$",
+                path,
+            ):
+                hashes[path] = checksum
+        return hashes
+
+    def protected_state(package):
+        processes = adb("shell", "ps", "-A", "-o", "PID,NAME").decode().splitlines()
+        return [int(pid) for pid, name in (row.split(maxsplit=1) for row in processes[1:])
+                if name == package or name.startswith(f"{package}:")]
+
+    def compare_protected(package, before, pids):
+        after = fingerprints(package)
+        purged = before.keys() - after.keys()
+        added = after.keys() - before.keys()
+        modified = {name for name in before.keys() & after.keys()
+                    if before[name] != after[name]}
+        grouped = {}
+        for status, paths in (("removed", purged), ("added", added), ("modified", modified)):
+            for path in paths:
+                category = path.split("/", 1)[0]
+                if category == "databases":
+                    category += ":" + ("sidecar" if path.endswith(("-wal", "-shm", "-journal"))
+                                       else "main")
+                counts = grouped.setdefault(category, {})
+                counts[status] = counts.get(status, 0) + 1
+        after_pids = protected_state(package)
+        return {"files": len(before), "match": not grouped, "changes": grouped,
+                "pidsBefore": pids, "pidsAfter": after_pids}
 
     report = {"device": role, "pass": False}
     captured = {}
@@ -91,23 +122,32 @@ def verify_device(role, args, tools, activity, candidate_abis):
         adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
         before_uid = uid()
         before = fingerprints(FIXTURE)
-        protected = {name: fingerprints(name) for name in PROTECTED if f"package:{name}" in listed}
+        protected_pids = {name: protected_state(name) for name in PROTECTED
+                          if f"package:{name}" in listed}
+        if args.require_inactive_protected and any(protected_pids.values()):
+            report["protectedPidsBefore"] = protected_pids
+            raise RuntimeError("Protected app is active; no fixture installed")
+        protected = {name: fingerprints(name) for name in protected_pids}
+        identities = {name: (uid(name), apk_path(name)) for name in protected_pids}
+        assert all(identity[0] != before_uid for identity in identities.values())
         report["beforeFileCount"] = len(before)
         report["candidateSha256"] = digest(args.apk)
         report["priorApkSha256"] = before_apk
+        candidate_pid = None
         try:
             result = adb("install", "-r", "--user", 0, "--no-incremental", args.apk, timeout=300)
             assert b"Success" in result
             assert apk_hash() == report["candidateSha256"]
             assert uid() == before_uid and before == fingerprints(FIXTURE)
             adb("shell", "am", "start", "--user", 0, "-n", f"{FIXTURE}/{activity}")
-            deadline = time.monotonic() + 180
+            deadline = time.monotonic() + args.deadline_seconds
             while time.monotonic() < deadline:
                 state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
                                        capture_output=True, timeout=10)
                 pids = state.stdout.split()
                 if len(pids) == 1 and pids[0].isdigit():
-                    log = adb("logcat", "-d", "--pid", pids[0].decode(), "-s", "flutter:I",
+                    candidate_pid = pids[0].decode()
+                    log = adb("logcat", "-d", "--pid", candidate_pid, "-s", "flutter:I",
                               timeout=20).decode(errors="replace")
                     for line in log.splitlines():
                         if "listening on http" not in line:
@@ -118,26 +158,59 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     if "All tests passed!" in transcript:
                         facts = re.search(r"M510_PRICING_RESULT (\{[^\n]+\})", transcript)
                         assert facts, "Missing fixture facts"
-                        report["facts"] = json.loads(facts[1])
+                        cases = re.findall(r"M510_BACKUP_CASE (\w+) (\{[^\n]+\})", transcript)
+                        if cases and '"cases":{' in facts[1]:
+                            # Older backup fixture APK repeats all cases on a
+                            # line that Flutter can wrap after 1,024 characters.
+                            assert len(cases) == 4
+                            report["facts"] = {"profile": '"profile":true' in facts[1]}
+                        else:
+                            report["facts"] = json.loads(facts[1])
+                        if cases:
+                            assert len(cases) == report["facts"].get("caseCount", 4)
+                            report["facts"]["cases"] = {
+                                label: json.loads(data) for label, data in cases
+                            }
+                        samples = re.findall(r"M510_SAMPLE (\{[^\n]+\})", transcript)
+                        if samples:
+                            report["samples"] = list(map(json.loads, samples))
+                            assert len(samples) == report["facts"]["samples"]
                         break
                 time.sleep(2)
             else:
                 raise TimeoutError("No terminal Android fixture result")
         finally:
+            if candidate_pid is not None:
+                # Match the tested PID only. The package's older runs can
+                # contain unrelated exits and their diagnostics are private.
+                try:
+                    history = adb("shell", "dumpsys", "activity", "exit-info", FIXTURE)
+                    reasons = re.findall(
+                        rb"\bpid=" + candidate_pid.encode() + rb"\b[^\n]*\breason=(\d+)",
+                        history,
+                    )
+                    report["candidateExitReasonsBeforeCleanup"] = [int(reason) for reason in reasons]
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    report["candidateExitReasonsBeforeCleanup"] = None
             adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
             if apk_hash() != before_apk:
                 result = adb("install", "-r", "-d", "--user", 0, "--no-incremental", original,
                              timeout=300)
                 assert b"Success" in result
             report["priorApkRestored"] = apk_hash() == before_apk
-            report["priorFixtureFilesMatch"] = before <= fingerprints(FIXTURE)
+            report["priorFixtureFilesMatch"] = before.items() <= fingerprints(FIXTURE).items()
             report["uidUnchanged"] = uid() == before_uid
             report["protected"] = {
-                name: {"files": len(hashes), "match": hashes <= fingerprints(name)}
+                name: compare_protected(name, hashes, protected_pids[name])
                 for name, hashes in protected.items()
             }
+            report["protectedIdentitiesUnchanged"] = all(
+                identity == (uid(name), apk_path(name))
+                for name, identity in identities.items()
+            )
             assert report["priorApkRestored"] and report["priorFixtureFilesMatch"]
             assert report["uidUnchanged"] and packages() == listed
+            assert report["protectedIdentitiesUnchanged"]
             assert all(entry["match"] for entry in report["protected"].values())
         report["pass"] = True
     except Exception as exc:
@@ -156,6 +229,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adb", type=Path, required=True)
     parser.add_argument("--version-code", type=int, default=49)
+    parser.add_argument("--deadline-seconds", type=int, default=180)
+    parser.add_argument("--require-inactive-protected", action="store_true")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

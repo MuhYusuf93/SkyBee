@@ -4,12 +4,12 @@
 
 | ID | Cakupan | Status |
 | --- | --- | --- |
-| P01, P06, P07 | Mesin murni, pemilihan deterministik dan konflik paket | Mesin produksi dan oracle paket sintetis tersedia. |
-| P02, P03, P04 | Kategori, pengecualian dan grosir bertingkat | Skema, service Pemilik dan jalur pengelolaan tersedia. |
-| P05, P08, P09 | Enam tipe, jadwal dan aksi hadiah | Kandidat produksi tersedia. Periksa batas bukti pada laporan. |
-| P10, P11, P12 | Guard, retur alokasi dan member satu draf | Fixture checkout/retur dan kontrak harga tersimpan tersedia. |
-| P13, P14, P15 | Simulasi, preset dan fakta analitik | Simulasi read-only, preset dan snapshot dasar tersedia. |
-| P16 | Performa dan kesetaraan lintas platform | Fixture 10.003 SKU dan 503 promo menghasilkan nominal yang sama. Checkout profile Realme p95 999,374 ms dari 20. Gerbang penerimaan final **OPEN**. |
+| P01, P06, P07 | Mesin murni, pemilihan deterministik dan konflik paket | Oracle 80 keranjang, alternatif transaksi/produk dan tie urutan terbalik. |
+| P02, P03, P04 | Kategori, pengecualian dan grosir bertingkat | Arsip/reaktivasi dan penolakan Gudang, tier melalui Kasir, kompatibilitas CSV/XLSX M5.9. |
+| P05, P08, P09 | Enam tipe, jadwal dan aksi hadiah | Tes jadwal dan konflik, editor ID/EN, CTA Kasir hanya untuk hadiah dengan stok layak. |
+| P10, P11, P12 | Guard, retur alokasi dan member satu draf | HPP unknown/nol dan token berubah, split QRIS/tunai, retur nominal dan stok, serta draf member/kasbon. |
+| P13, P14, P15 | Simulasi, preset dan fakta analitik | Laba dan 160 keranjang setara, upgrade/downgrade/reaktivasi serta alokasi snapshot/restore. |
+| P16 | Performa dan kesetaraan lintas platform | Nominal perangkat cocok. Evaluasi p95 membedakan lookup, scan→keranjang dan submit saat impor. Performa dan distribusi kandidat direkonsiliasi pada laporan. **OPEN**. |
 
 [Matriks P01–P16 dan bukti M5.10](M510_FINAL_REPORT.md).
 

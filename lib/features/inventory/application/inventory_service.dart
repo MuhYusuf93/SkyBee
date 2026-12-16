@@ -462,15 +462,14 @@ final class InventoryService {
       await _requireWarrantyOn(dbTxn, input.warrantyMonths);
     }
     var startingQuantity = initialInput?.quantityBase ?? initialQuantity ?? 0;
-    final policy = await SettingsService.policyOn(dbTxn);
-    final flags = database.schemaVersion < 59
+    // Stock and form rules come from the same row in this write transaction.
+    final policyRow = database.schemaVersion < 15
         ? null
-        : (await dbTxn.query(
-                'store_feature_policy',
-                columns: ['store_ui_flags'],
-                where: 'id=1',
-              )).single['store_ui_flags']
-              as int?;
+        : (await dbTxn.query('store_feature_policy', where: 'id=1')).single;
+    final policy = policyRow == null
+        ? const StoreFeaturePolicy()
+        : StoreFeaturePolicy.fromRow(policyRow);
+    final flags = policyRow?['store_ui_flags'] as int?;
     final form = flags == null
         ? const StoreUiPreferences()
         : StoreUiPreferences.fromFlags(flags);

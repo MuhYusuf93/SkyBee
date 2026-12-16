@@ -23,7 +23,12 @@ snapshot adaptif jika tersedia dan aturan historis untuk baris sebelumnya.
 Salinan penuh SQLite memuat struktur baru. Validator memeriksa definisi
 versi dan rekonsiliasi jumlah, nominal serta retur. File katalog M5.9 tetap
 membawa harga eceran dan grosir lama. Tingkatan tambahan, kategori harga
-dan kampanye ikut cadangan penuh.
+dan kampanye ikut cadangan penuh. Snapshot menyimpan nominal sebelum dan
+sesudah pembulatan tiap alokasi. Penanda kelengkapan HPP membedakan nol
+terkonfirmasi dan biaya belum diketahui. Tahap rekonsiliasi mempertahankan
+skema 66 dan format arsip. SQLCipher menyalin dan mem-fingerprint sumber
+dalam satu lease untuk jalur verifikasi di luar lease. Salinan privat
+kemudian diverifikasi dan keluaran arsip diautentikasi sebelum berhasil.
 
 ## M5.9 · Katalog dan struk digital pada skema 65
 

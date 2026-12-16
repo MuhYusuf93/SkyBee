@@ -243,12 +243,15 @@ final class CheckoutService {
         if (database.schemaVersion >= 36) {
           await ReceiptPolicyService.requireNoPendingOn(dbTxn);
         }
-        final draft = await store.draft(dbTxn, draftId);
-        if (draft['revision'] != revision) {
-          throw const AppError('m3DraftChanged');
-        }
         final pricedAt = store.clock.milliseconds;
-        final cart = await store.cart(dbTxn, draftId, at: pricedAt);
+        final settings = await store.settings(dbTxn);
+        final cart = await store.cart(
+          dbTxn,
+          draftId,
+          at: pricedAt,
+          expectedActiveRevision: revision,
+          storeSettings: settings,
+        );
         if (cart.lines.isEmpty) throw const AppError('m3EmptyCart');
         final currency = cart.currency;
         if (input.tenderDetails != null &&
@@ -261,7 +264,6 @@ final class CheckoutService {
           throw const AppError('m3InvalidPayment');
         }
 
-        final settings = await store.settings(dbTxn);
         final current = store.policy(settings);
         if (current.code != currency.code || current.scale != currency.scale) {
           throw const AppError('currencyMismatch');
@@ -678,27 +680,29 @@ final class CheckoutService {
         EntityId? paymentId;
         if (paid.amountMinor > 0) {
           paymentId = CashierStore.ids.next();
-          await dbTxn.insert('payments', {
-            'id': paymentId.value,
-            'operation_key': 'checkout:${draftId.value}',
-            'customer_id': customerId?.value,
-            'kind': 'receipt',
-            'amount_rupiah': paid.amountMinor,
-            'created_at': now,
-            'payload_hash': hash,
-            if (database.schemaVersion >= 24) 'cash_provenance_version': 1,
-            ...store.metadata(currency),
-          });
-          await dbTxn.insert('payment_allocations', {
+          final batch = dbTxn.batch()
+            ..insert('payments', {
+              'id': paymentId.value,
+              'operation_key': 'checkout:${draftId.value}',
+              'customer_id': customerId?.value,
+              'kind': 'receipt',
+              'amount_rupiah': paid.amountMinor,
+              'created_at': now,
+              'payload_hash': hash,
+              if (database.schemaVersion >= 24) 'cash_provenance_version': 1,
+              ...store.metadata(currency),
+            });
+          batch.insert('payment_allocations', {
             'id': CashierStore.ids.next().value,
             'payment_id': paymentId.value,
             'sale_transaction_id': saleId.value,
             'amount_rupiah': paid.amountMinor,
           });
-          await dbTxn.insert('checkout_payment_links', {
+          batch.insert('checkout_payment_links', {
             'payment_id': paymentId.value,
             'sale_transaction_id': saleId.value,
           });
+          await batch.apply(noResult: true);
         }
         if (database.schemaVersion >= 24) {
           await CashPaymentPosting.checkoutOn(

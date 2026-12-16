@@ -804,3 +804,18 @@ pemulihan ADB yang terputus punya pembanding independen. Jika pembanding
 awal hilang, catat kecocokan selama proses pemulihan saja. HyperOS dapat
 menolak injeksi tombol dari ADB walaupun pemasangan APK in-place berfungsi.
 Hilangkan injeksi opsional ketika prasyarat fokus sudah terpenuhi.
+
+### Rekonsiliasi harga adaptif M5.10
+
+Ukur submit sebelum ia masuk antrean database. Memulai submit setelah
+lookup sudah menunggu satu lease dapat menyembunyikan biaya jika kasir
+menekan Bayar saat commit impor sedang berlangsung. Simpan identitas fase,
+antrean, lease dan hasil bisnis setiap sampel agar ambang diterapkan pada
+operasi yang tepat. Gunakan penanda JSON per kondisi karena Flutter dapat
+memecah baris agregat panjang sebelum logcat menyimpannya.
+
+Saat membandingkan sidik jari paket terlindung, catat status proses serta
+jumlah penambahan, penghapusan dan perubahan menurut jenis berkas. Jangan
+menyimpan nama, payload atau digest per berkas pada laporan. Selisih yang
+tidak menyimpan klasifikasi dan status proses tidak dapat didiagnosis
+secara retroaktif dari boolean saja.

@@ -1,8 +1,10 @@
 # Penerimaan M5.10 · Harga adaptif dan promosi
 
-**Status OPEN.** Kandidat 0.5.10+49, skema 66. Baseline M5.9 pada `4515842`
-dengan versi 0.5.9+46 dan skema 65. Implementasi dan bukti akhir mengecualikan
-metode pembayaran kustom M5.11 serta dasbor efektivitas M5.12.
+**Status OPEN.** Baseline rekonsiliasi `86d43768015b061706e0ab05e9b0d4e33693353d`,
+versi 0.5.10+49, skema 66. Kandidat rekonsiliasi 0.5.10+50 tetap memakai
+skema 66. Baseline M5.9 `4515842` memakai versi
+0.5.9+46 dan skema 65. Pembayaran kustom masuk M5.11 dan dasbor
+efektivitas masuk M5.12.
 
 ## Kebijakan harga
 
@@ -61,24 +63,24 @@ struktur harga adaptif.
 
 ## Matriks P01–P16
 
-| ID | Bukti kandidat dan pemeriksaan tersisa |
+| ID | Penerimaan bisnis dan bukti |
 | --- | --- |
-| P01 | `AdaptivePricingEngine` mengevaluasi tanpa I/O. `PricingRead` membaca cakupan SKU, grup dan kategori yang relevan. |
-| P02 | ID kategori stabil dan FK tunggal di member. Jalur pengelolaan menggunakan otorisasi Pemilik. Uji arsip, reaktivasi dan izin fisik masih diperlukan. |
-| P03 | Pengecualian SKU menggantikan persentase umum. Harga kategori Rp8.000 diverifikasi pada tes mesin. |
-| P04 | Tier multi-minimum dan sisa paket diuji. Uji round-trip impor/ekspor final mengikuti regresi M5.9. |
-| P05 | Enam tipe tersedia di form. Fixture menguji persen, nominal, tetap, paket, minimum dan BOGO pada cakupan yang dicatat. |
-| P06 | Oracle exhaustive pada 80 contoh kecil dan perbandingan harga transaksi serta produk. |
-| P07 | Cache lokal hasil per kuantitas dan pemecahan kelompok paket. Uji tie dengan urutan input dibalik. |
-| P08 | Uji jadwal lintas tengah malam dan perubahan batas jadwal pada checkout. |
-| P09 | Saran hadiah dicocokkan dengan persediaan layak jual dan memerlukan tindakan kasir. Uji widget khusus masih diperlukan. |
-| P10 | Fixture persetujuan harga di bawah modal. Uji matriks unknown, nol, split dan biaya berubah masih diperlukan. |
-| P11 | Fixture retur sebagian dan lanjut yang merekonsiliasi refund, stok dan validasi arsip. |
-| P12 | Draf dan lookup member dipakai dari Kasir dan Bayar. Checkout menolak identitas berbeda dari kutipan. |
-| P13 | Fixture simulasi tanpa posting dan hasil nominal. Penerimaan UI margin/volume masih diperlukan. |
-| P14 | Tes nilai bawaan empat preset dan upgrade legacy. Uji downgrade/reactivate lengkap masih diperlukan. |
-| P15 | Snapshot baseline, aplikasi, kuantitas, kategori, waktu serta pembulatan. Retur/reversal memakai jalur historis. Ekspor analitik P15 terperinci masih memerlukan penerimaan. |
-| P16 | Batas deterministik, kueri produk per batch dan indeks cakupan. Pengukuran representatif cold/warm, p95, RSS dan overlap masih diperlukan. |
+| P01 | `AdaptivePricingEngine` murni dan offline. `PricingRead` memakai indeks cakupan SKU, grup dan kategori. Oracle dan fixture perangkat menjalankan mesin produksi. |
+| P02 | FK tunggal pada member dan otorisasi Pemilik di `PricingAdmin`. `category archive reprices the same draft and warehouse cannot edit` memeriksa arsip, perubahan harga draf, reaktivasi kategori yang sama dan penolakan Gudang. Tes role dijalankan pada host. |
+| P03 | `normal and transaction alternatives use eligible normal subtotal` memeriksa diskon kategori, penggantian per SKU dan pembanding grosir. Arsip SQLCipher membawa tabel pengecualian. |
+| P04 | Tes residual BOGO mengevaluasi ulang tier atas sisa unit. Realme UI melewati dua tingkat. Tes M5.9 XLSX lintas toko dan CSV Sederhana berjalan pada kode skema 66. Berkas katalog membawa harga grosir lama dan cadangan workspace membawa tier tambahan. |
+| P05 | Enam tipe dipakai oleh mesin dan editor. Bukti tersedia dari oracle paket, alternatif transaksi, split BOGO, uji formulir ID/EN dan checkout promo persen pada Web. |
+| P06 | Oracle exhaustive mencakup 80 contoh kecil. Keranjang baseline Rp100.000, produk Rp85.000, transaksi Rp80.000 memilih Rp80.000. |
+| P07 | Oracle memakai alokasi unit. Tes konflik membalik urutan input dan memeriksa tie. Alternatif transaksi dan produk dibandingkan sebagai solusi tersendiri. |
+| P08 | Tes jadwal meliputi lintas tengah malam dan jam akhir eksklusif. Fixture perubahan harga mengharuskan kutipan baru ketika jadwal bergeser. |
+| P09 | Widget Kasir memeriksa CTA, hadiah tidak otomatis berada di draf, produk stok kosong disembunyikan dan diminta ulang melalui service tetap ditolak. Stok hadiah eligible tetap satu sebelum commit. |
+| P10 | Fixture HPP membedakan unknown dan nol sah pada fakta checkout dan simulasi. Perubahan HPP Rp8.000→Rp9.000 menggugurkan token lama meski promonya tetap Rp6.000. Uji split tunai+QRIS dan pembulatan memeriksa revisi dan stok. |
+| P11 | Retur split menyelesaikan Rp6.667 + Rp6.667 + Rp6.666. Retur keempat ditolak, persediaan kembali dan arsip tervalidasi. |
+| P12 | Tes kompatibilitas Kasir/Bayar dan member umum menguji satu draf, penguncian dan kasbon. Checkout mengikat kategori yang memengaruhi harga dengan identitas member saat kutipan. |
+| P13 | Tes perhitungan memeriksa laba normal Rp4.000, laba promo Rp2.500 dan 160 keranjang setara. Simulasi Web berjalan sebelum posting. HPP campuran memakai cakupan biaya dan mengosongkan estimasi volume. |
+| P14 | Empat nilai bawaan dan migrasi V65 menuju V66 diuji. Tes mengecek perilaku manual legacy, penerapan, penurunan preset dan reaktivasi promo/tier tanpa menghapus definisi. |
+| P15 | `pricingSaleFacts` menyimpan baseline, sumber/versi, unit, harga sebelum dan sesudah pembulatan, waktu, kategori dan mata uang. Tes split, retur dan restore memeriksa penjualan serta alokasi historis. Fondasi analitik membaca snapshot ini. |
+| P16 | Poco, Realme dan DV sama-sama membayar Rp49.004 dan mengalokasikan Rp35.670 pada fixture harga. Katalog 10.003 SKU/503 promo merekonsiliasi Rp86.006. Lihat pengukuran ketepatan waktu per operasi dan kondisi pada bagian berikut. |
 
 ## Bukti perangkat dan Web
 
@@ -132,9 +134,8 @@ dan satu timeout 30 detik pada skenario M53 pergantian peran/PIN antarmesin.
 Skenario yang sama lulus saat dijalankan terarah pada +49. Kontrol M5.9
 lulus dua skenario terkait. Bukti membedakan hasil run terintegrasi dari
 retest, tanpa mengurangi batas waktu atau assertion. Flutter analyzer
-dan pemeriksaan Dart fixture tambahan bersih. M5.10 tetap OPEN karena
-regresi terintegrasi belum bersih dan sampel overlap Realme melampaui
-pembanding saat lookup dan checkout dihitung sebagai satu rangkaian.
+dan pemeriksaan Dart fixture tambahan bersih. Hasil terintegrasi tersebut
+tetap dicatat sebagai timeout, dengan diagnosis terpisah di bawah.
 [Ringkasan host](evidence/m510/acceptance.json).
 
 ## Gerbang perangkat dan distribusi
@@ -225,16 +226,149 @@ mengembalikan APK serta sidik jari fixture awal.
 | DV8910 | 271,550 ms | 172,132 ms | 149,068 ms | 3.556,602 ms |
 | Realme C11 | 1.547,897 ms | 948,853 ms | 948,906 ms | 6.680,114 ms |
 
-Masing-masing angka berasal dari satu sampel, bukan p95. Rangkaian
-lookup dan checkout pada Realme melampaui pembanding 1.200 ms M5.8.
-Rangkaian memuat waktu menunggu impor dan pencarian persis. Retest Realme
+Masing-masing angka berasal dari satu sampel. Rangkaian memuat waktu
+menunggu impor, pencarian persis dan submit. Retest Realme
 memisahkan lookup menjadi 566,740 ms dan submit menjadi 965,997 ms.
 Gabungan tetap 1.532,737 ms. Checkout setelah lease backup dilepas
 966,771 ms, dengan lease backup maksimum 6.463,821 ms terukur terpisah.
-Kedua retest nominal lulus dan 182 sidik jari fixture cocok. Data ini
-belum memenuhi gerbang latensi rangkaian dalam laporan M5.10. Toleransi 3,85 detik M5.9 berlaku pada
-fixture backup pembaruan atribut yang disetujui saat itu. Bukti M5.10
-tidak mengubah ambang lama. [Hasil overlap](evidence/m510/acceptance.json).
+Kedua retest nominal lulus dan 182 sidik jari fixture cocok. Toleransi
+3,85 detik M5.9 berlaku pada fixture backup pembaruan atribut yang
+disetujui saat itu. [Hasil overlap awal](evidence/m510/acceptance.json).
+
+#### Definisi dan baseline distribusi Realme C11
+
+M5.8 memakai p95 ARM32 1.000 ms untuk barcode sampai masuk keranjang,
+Quick dan Scoped normal berbeban, 1.200 ms untuk submit checkout atau
+penerimaan, serta 200 ms untuk umpan balik awal UI. Toleransi 1.100 ms
+khusus barcode/Quick selama Global typo berat berlaku pada beban itu.
+Submit diukur sejak pemanggilan `checkout.submit()` hingga hasil, termasuk
+antrean koordinator/gate. Lookup berakhir saat `search.scan()` memberi
+SKU persis. Scan→keranjang berakhir setelah `cart.add()` memberi draf
+berharga dan berkuantitas benar. UI menambah biaya rute serta frame dan
+memakai bukti terpisah. Rangkaian lookup→submit belum memiliki ambang
+tersendiri. [Kontrak M5.8](M58_FINAL_ACCEPTANCE.md).
+
+Satu fixture Realme profile ARM32 skema 66 memuat 10.001 SKU, CSV 10.000
+baris dan promosi 20%. Masing-masing dari 20 percobaan per kondisi dimulai
+oleh callback setelah penulisan pertama dalam commit impor. Operasi kedua
+masih dimulai saat impor tertunda pada seluruh 40 percobaan. Impor menolak
+revisi lama, mengenali receipt yang sudah tercatat, lalu menyelesaikan dua
+halaman tanpa duplikasi. Semua 41 penjualan termasuk pemanasan membayar
+Rp8.000. Rekonsiliasi, FK, quick_check dan 187 sidik jari fixture lulus.
+
+| Baseline +49, satuan ms | n | Median | p95 | Maks. | Antre median / p95 / maks. | Lease terpanjang p95 / maks. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lookup sebelum submit | 20 | 582,502 | 583,555 | 583,887 | 432,701 / 433,881 / 434,031 | 134,231 / 134,621 |
+| Submit setelah lookup | 20 | 965,821 | 966,544 | 967,214 | 16,523 / 16,997 / 17,108 | 933,124 / 933,489 |
+| Lookup dan submit | 20 | 1.532,747 | 1.549,833 | 1.550,549 | — | — |
+| Lookup sebelum tambah | 20 | 582,893 | 584,151 | 599,875 | 432,987 / 433,568 / 449,681 | 134,052 / 134,480 |
+| Tambah setelah lookup | 20 | 558,074 | 567,391 | 567,870 | 16,555 / 16,991 / 17,005 | 533,304 / 533,952 |
+| Scan→keranjang melalui service | 20 | 1.133,157 | 1.151,542 | 1.165,697 | — | — |
+| Lease terpanjang impor saat lookup→submit | 20 | 948,819 | 950,031 | 950,694 | 997,803 / 998,650 / 998,686 | — |
+| Lease terpanjang impor saat scan→keranjang | 20 | 949,091 | 965,849 | 967,185 | 590,143 / 599,482 / 600,393 | — |
+
+Antrean satu operasi menjumlahkan tunggu lease yang diambil operasi itu.
+P95 memakai nearest rank. Submit setelah lookup memenuhi batas, sedangkan
+scan→keranjang melalui service melewati 1.000 ms. Bukti +49 ini memulai
+lookup di tengah penulisan, sehingga antre submit rendah sesudah lookup.
+Sampel submit langsung saat impor memegang lease diperlukan untuk menguji
+waktu tunggu checkout itu sendiri. Riwayat UI Realme memuat satu masukan
+Flutter SKU→baris 436,367 ms dan 20 penambahan→harga terlihat p95 265,539 ms.
+Keduanya berjalan tanpa impor dan tidak mengukur scanner fisik atau p95
+respons awal UI di tengah impor. [Sampel dan bukti](evidence/m510/acceptance.json).
+
+#### Investigasi sidik jari Poco F6
+
+Run lama menyimpan jumlah berkas dan satu boolean. Nama, digest berbeda
+dan status proses pada interval tersebut tidak tercatat, sehingga penyebab
+selisih historis tidak dapat ditentukan. Ulang Backup Sederhana pada APK
+fixture yang identik menghasilkan Rp49.004 dan Rp35.670 serta restore lulus.
+Runner memeriksa package, UID fixture, lokasi APK, fase proses dan perbedaan
+digest menurut jenis direktori tanpa menyimpan nama berkas atau muatan.
+Seluruh enam sidik jari operasional, 118 sidik jari `.skybee` dan 1.967
+sidik jari fixture awal cocok. Proses `.skybee` sama sebelum dan sesudah.
+APK awal fixture kembali dan UID serta identitas paket terlindung cocok.
+Audit +49 yang terpisah membuktikan startup dan preservasi saat pemasangan.
+[Bukti isolasi](evidence/m510/acceptance.json).
+
+#### Diagnosis timeout Windows
+
+Log suite +49 mencatat timeout 30 detik pada skenario M53 role/PIN,
+kemudian galat koordinator tertutup saat pekerjaan tertunda berlanjut.
+Hasil historis tetap 1.193 lulus, 11 dilewati dan satu timeout.
+Retest +49 dan kontrol M5.9 berbeda dari hasil tersebut. Reporter +49
+terarah mencatat 32.341 ms dari `testStart` termasuk setup; kontrol M5.9
+25.891 ms. Riwayat M5.8 mencatat timeout skenario yang sama dan suite
+akhir lulus dalam 21.679 ms untuk kasus ini. Timeout telah muncul sebelum
+M5.10. [Riwayat Windows M5.8](M58_WINDOWS_REGRESSION.md).
+
+Pada kegagalan +49, suite berjalan bersama kasus yang mengulang KDF
+Owner/Gudang serta widget QRIS/Kasbon. Retest berfase terbaru memakai
+KDF asli dan batas 30 detik. Setelah setup, badan tes berlangsung sekitar
+17,6–18,0 detik. Enrolment, pemasangan PIN Gudang (termasuk dua pemeriksaan
+Owner), unlock Gudang dan autentikasi ulang memakan mayoritas waktu.
+Perubahan pola peran selesai dalam 8–9 ms. Akses Gudang lama ditolak,
+Owner dapat masuk lagi dan binding biometrik tetap berlaku. Implementasi
+KDF dan keamanan tidak berubah. Profil fase mendukung diagnosis kontensi
+pekerjaan autentikasi. Log historis tidak menyimpan metrik CPU, memori dan
+tahap per langkah saat timeout, sehingga penyebab penjadwalan spesifik
+tidak dapat dipastikan dari run itu. Satu suite akhir memakai dua worker,
+mempertahankan batas waktu, KDF dan seluruh asersi keamanan.
+
+#### Lease snapshot cadangan
+
+Kontrol A/B menjalankan jalur produksi `BackupService.create` dengan
+verifikasi salinan setelah lease pada fixture SQLCipher yang sama format.
+Kontrol dua produk memakai 134 tabel V65 dan 140 tabel V66. Varian V66
+menambahkan satu versi dan cakupan promo, lalu memakai katalog lebih
+besar 10.001 produk. Pengukuran tahap terpisah memeriksa quick_check/FK,
+ekspor SQLCipher dan fingerprint logis. Pengukuran lease sumber berasal
+dari satu callback eksklusif. Durasi pengecekan salinan privat di luar
+lease, autentikasi arsip dan penulisan indeks diukur terpisah.
+
+| Baseline pembanding | Baris katalog | Bita snapshot | Lease sumber | Integritas / ekspor / fingerprint |
+| --- | ---: | ---: | ---: | ---: |
+| DV8910 V65 | 2 | 2.187.264 | 3,342 dtk | 0,169 / 2,516 / 0,526 dtk |
+| DV8910 V66 tanpa aturan | 2 | 2.240.512 | 3,221 dtk | 0,175 / 2,623 / 0,478 dtk |
+| DV8910 V66 satu aturan | 2 | 2.240.512 | 3,191 dtk | 0,175 / 2,583 / 0,426 dtk |
+| DV8910 V66 satu aturan | 10.001 | 11.595.776 | 11,759 dtk | 1,790 / 4,588 / 5,153 dtk |
+| Realme V65 | 2 | 2.187.264 | 6,047 dtk | 0,283 / 3,332 / 2,599 dtk |
+| Realme V66 tanpa aturan | 2 | 2.240.512 | 8,245 dtk | 0,400 / 4,681 / 2,647 dtk |
+| Realme V66 satu aturan | 2 | 2.240.512 | 8,028 dtk | 0,434 / 5,279 / 2,648 dtk |
+
+Ukuran snapshot dua produk bertambah 53.248 bita dari V65 ke V66, sama
+dengan 13 halaman 4 KiB. Di DV8910 lease kontrol kecil stabil sekitar
+3,2–3,3 detik. Pada Realme, selisih kontrol kecil terutama muncul pada
+ekspor SQLCipher dan variasi perangkat. Fingerprint kecil tetap 2,60–2,65
+detik meski satu aturan ditambahkan. Peningkatan terbesar pada workspace
+besar mencakup lebih banyak halaman ekspor dan baris fingerprint. Angka
+ini berasal dari satu run per kondisi, serta mencakup konfigurasi yang
+berbeda dari backup pengaman perubahan satu atribut M5.9. Dengan demikian,
+3,849 detik tetap berlaku dalam persetujuan M5.9 yang spesifik.
+
+Run Realme baseline selesai untuk tiga kontrol kecil dan mencapai timeout
+fixture enam menit sebelum kasus besar menulis hasil akhir. Angka kecil
+diambil dari penanda per kasus; hasil Realme besar baseline tetap parsial.
+APK asal, UID dan 188 sidik jari fixture kembali cocok. Run lanjutan
+fokus pada dua kondisi checkout dan kesetaraan hash. Kontrol V65/V66
+yang selesai dipakai kembali.
+
+Pada DV8910 katalog 10.001, submit di tengah lease menunggu 11,580 detik
+dan selesai dalam 14,021 detik. Submit yang datang tepat setelah lease
+menunggu 3,720 ms dan selesai dalam 2,455 detik ketika arsip masih
+diproses. Arsip yang dibuka dengan kunci hasil turunan merekonsiliasi isi
+sebelum commit, dan DB hidup berisi commit berikutnya pada kedua kondisi.
+Keduanya lulus SQLCipher, FK dan quick_check. Durasi checkout selama lease
+mencerminkan penguncian sumber yang saat ini menjamin salinan dan fingerprint
+berasal dari satu keadaan. Pada penggunaan, dampak hanya terjadi saat
+checkout bertemu snapshot lokal termasuk snapshot pengaman pembaruan
+atribut. Frekuensi aktual bergantung jadwal backup dan tindakan Pemilik.
+
+Kandidat membundel metadata dan probe keberadaan baris. Tabel kosong
+mempertahankan hash kosong yang sama. Tabel berisi tetap di-hash dengan
+urutan, batas halaman, dan algoritme yang sama. Kunci, integritas sumber
+dan salinan, verifikasi arsip dan proteksi revisi tetap berlaku.
+[Bukti snapshot](evidence/m510/acceptance.json).
 
 ### APK operasional
 
@@ -256,6 +390,13 @@ dan alignment ZIP 16 KiB. SHA-256 APK
 `6fa7d404185932abf1b0ee2c839649057aa743daab5a446341dc92b1a39a4106`.
 Bukti lokal `build/m510/skybee-rollout-apk.json` dan
 `build/m510/poco-rollout-47.json`.
+
+Poco F6 kini memakai +49 dari sebelum penundaan. SHA-256 APK mandiri
+`83a5f252dc7aa1210cacfaa84067d7ca4f2ac3739d4973deae270caf88423e32`.
+UID, sertifikat, 106 berkas sebelum startup dan Kasir tampil terverifikasi.
+Migrasi aditif sudah dilakukan pada +47. Selama rekonsiliasi hanya paket
+integrasi yang dipasang. Pembaruan mandiri menunggu kandidat final atau
+penutupan sesuai arahan pengguna. [Audit pemasangan](evidence/m510/acceptance.json).
 
 - [Cakupan dan ambang M5.8](M58_FINAL_ACCEPTANCE.md)
 - [HPP dan cakupan biaya M5.7.3](M573.md)

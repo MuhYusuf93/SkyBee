@@ -25,6 +25,11 @@
 - Simulasi Pemilik mengevaluasi keranjang contoh tanpa menulis transaksi.
   Estimasi volume memakai laba setara dengan biaya lengkap dan laba positif.
   Paket Gudang LAN tetap beroperasi pada katalog dan stok terotorisasi host.
+- Penerimaan ARM32 memakai definisi M5.8. Scan→keranjang berakhir saat
+  barang masuk ke draf, submit checkout mencakup waktu menunggu database,
+  dan respons awal UI diukur tersendiri. Lookup dan checkout gabungan
+  dilaporkan tanpa ambang baru. Toleransi snapshot M5.9 hanya berlaku untuk
+  workload pembaruan atribut yang disetujui.
   [Penerimaan P01–P16](M510_FINAL_REPORT.md).
 
 ## M5.9 · Katalog dan struk digital

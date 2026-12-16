@@ -475,21 +475,36 @@ void m53FoundationSuite(DatabaseFactory factory, {String? only}) {
   scenario(
     'M53 role/PIN changes revoke other-engine capabilities and preserve owner biometric binding',
     () async {
+      final duration = Stopwatch()..start();
+      void checkpoint(String step) {
+        if (const bool.fromEnvironment('M510_ROLE_TIMINGS')) {
+          Zone.current.print(
+            'M53_ROLE_PHASE $step ${duration.elapsedMilliseconds}',
+          );
+        }
+      }
+
+      checkpoint('start');
       await enroll();
+      checkpoint('ownerBiometricEnrolled');
       final binding = bio.boundEpoch;
       await separated();
+      checkpoint('warehousePinConfigured');
       final warehouse = AppServices(
         db,
         clock: app.management.clock,
         biometrics: bio,
       );
       await warehouse.management.unlock('1234', role: ManagementRole.warehouse);
+      checkpoint('warehouseUnlocked');
       // Fresh authentication reopens the owner's session through the same PIN
       // check and issues the proof required for the next role change.
       await app.management.reauthenticate('0001', 'security');
+      checkpoint('ownerReauthenticated');
       expect((await app.management.biometricState()).enabled, true);
       expect(bio.boundEpoch, binding);
       await app.management.setTaskPattern(2);
+      checkpoint('rolesChanged');
       await expectLater(
         warehouse.inventory.saveMaster(
           MasterKind.category,
@@ -503,6 +518,7 @@ void m53FoundationSuite(DatabaseFactory factory, {String? only}) {
         throwsA(isA<AppError>()),
       );
       await app.management.unlock('0001');
+      checkpoint('ownerUnlocked');
       expect((await app.settings.featurePolicy()).taskPattern, 2);
       expect((await app.management.biometricState()).enabled, true);
     },

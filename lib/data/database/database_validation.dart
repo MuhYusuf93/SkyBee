@@ -36,20 +36,25 @@ final class DatabaseValidation {
     ];
     String tableInfo(String name) => 'PRAGMA table_info(${identifier(name)})';
     final metadata = <String, List<Map<String, Object?>>>{};
+    final emptyTables = <String>{};
     if (batchMetadata) {
-      // Only schema rows travel in the batch. The logical data hashes still
-      // hold one bounded page, including for very large catalogs.
+      // Probe existence with metadata in the frozen snapshot. Empty tables
+      // share the empty digest, and nonempty tables still hash one page at a
+      // time in exactly the same order, including very large catalogs.
       for (var start = 0; start < tables.length; start += 24) {
         final names = tables.skip(start).take(24).toList();
         final batch = db.batch();
         for (final name in names) {
           batch.rawQuery(tableInfo(name));
+          batch.rawQuery('SELECT 1 FROM ${identifier(name)} LIMIT 1');
         }
         final results = await batch.apply();
         for (var index = 0; index < names.length; index++) {
-          metadata[names[index]] = (results[index] as List)
+          final name = names[index];
+          metadata[name] = (results[index * 2] as List)
               .map((row) => Map<String, Object?>.from(row as Map))
               .toList();
+          if ((results[index * 2 + 1] as List).isEmpty) emptyTables.add(name);
         }
       }
     }
@@ -66,7 +71,7 @@ final class DatabaseValidation {
           .join(',');
       final sink = Sha256().newHashSink();
       var offset = 0;
-      while (true) {
+      while (!emptyTables.contains(table)) {
         final rows = await db.rawQuery(
           'SELECT * FROM ${identifier(table)} ORDER BY $order LIMIT 100 OFFSET ?',
           [offset],

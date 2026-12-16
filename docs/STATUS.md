@@ -2,7 +2,7 @@
 
 ## M5.10 · OPEN · Harga adaptif dan promosi
 
-Kandidat 0.5.10+49 memakai skema 66. Transaksi lama dan pilihan harga
+Kandidat rekonsiliasi 0.5.10+50 memakai skema 66. Transaksi lama dan pilihan harga
 toko hasil migrasi dipertahankan. Versi +48 lulus fixture harga, retur
 dan Backup Aman pada Poco F6, Realme C11 dan DV8910. +47 memigrasikan
 133 tabel lama. +48 kembali terpasang in-place dan Kasir tampil.
@@ -12,11 +12,14 @@ aturan menghasilkan nominal sama di Windows, DV8910 dan Realme, termasuk
 build profile ARM32. Restore Backup Sederhana lulus pada DV8910.
 Pemasangan mandiri berikutnya menunggu status final atau CLOSED sesuai
 arahan pengguna. Windows +49 mencatat 1.193 lulus, 11 dilewati dan satu
-timeout. Tes yang timeout lulus saat dijalankan terarah. Kasir Realme
-profile lulus SKU persis dan perubahan harga grosir pada UI. Overlap
-impor/backup merekonsiliasi nominal. Rangkaian lookup dan checkout
-Realme pada impor mencapai 1.533 ms pada retest, dengan submit saja 966 ms.
-Gerbang latensi rangkaian tetap OPEN. Rincian penerimaan terdapat pada [matriks M5.10](M510_FINAL_REPORT.md).
+timeout. Tes yang timeout lulus terarah dengan fase autentikasi terukur.
+Kasir Realme profile lulus SKU persis dan perubahan harga grosir pada UI.
+Baseline impor +49 mengukur p95 submit setelah lookup 966,544 ms dan
+scan→keranjang 1.151,542 ms, masing-masing 20 sampel. Gabungan
+lookup→submit dilaporkan tersendiri. Replay Backup Sederhana Poco
+mencocokkan seluruh 118 sidik jari `.skybee` dan 6 sidik jari operasional.
+Rekonsiliasi performa berbeban dan regresi kandidat masih berjalan.
+[Matriks dan penerimaan M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026
 

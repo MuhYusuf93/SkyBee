@@ -13,7 +13,11 @@
 4. Uji migrasi, izin, checkout, retur, pemulihan dan kinerja pada fixture
    host, Web, Poco F6, Realme C11 dan DV8910. Verifikasi artefak dan rollout
    paket mandiri sesuai prosedur yang berlaku.
-5. Pertahankan status **OPEN** sampai cakupan bisnis, keamanan, kinerja,
+5. Rekonsiliasi durasi submit, scan→keranjang dan respons UI dengan kontrak
+   M5.8. Ukur antrean saat impor dan waktu lease saat backup. Gunakan bukti
+   lintas perangkat yang masih mewakili jalur runtime serta retest terarah
+   untuk perubahan dan celah.
+6. Pertahankan status **OPEN** sampai cakupan bisnis, keamanan, kinerja,
    perangkat, distribusi dan integrasi sumber final dibuktikan.
    [Laporan dan matriks](M510_FINAL_REPORT.md).
 
