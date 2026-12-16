@@ -116,6 +116,17 @@ final class ReportDocumentExport {
                 ()->Arrays.fill(bytes,(byte)0));
     }
 
+    void writeCatalog(MethodChannel.Result result, String token, byte[] bytes) {
+        if (bytes == null || bytes.length == 0 || bytes.length > 8 * 1024 * 1024) {
+            if (bytes != null) Arrays.fill(bytes, (byte) 0);
+            cancel(token);
+            result.error("catalog_size_invalid", "Catalog exceeds the size limit.", null);
+            return;
+        }
+        write(result, token, bytes.length, false, () -> new ByteArrayInputStream(bytes),
+                () -> Arrays.fill(bytes, (byte) 0));
+    }
+
     private void write(MethodChannel.Result result,String token,long size,boolean recovery,
                        Source source,Runnable cleanup){
         Target target=targets.get(token);

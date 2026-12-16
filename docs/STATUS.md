@@ -1,5 +1,17 @@
 # Status proyek
 
+## M5.9 · OPEN · 16 Desember 2026
+
+Kandidat 0.5.9+44 memakai skema 65. Jalur Pemilik mencakup pemilihan
+XLSX/CSV/TSV, pemetaan dua bahasa, pratinjau dan posting katalog per halaman,
+serta template/ekspor lokal. Kasir dan riwayat menyediakan hasil digital
+teks/PDF. Windows terarah, Chromium dan fixture SQLCipher pada tiga perangkat
+lulus pada +43. DV8910 juga memverifikasi pemilih berbagi PDF sintetis.
+Paket mandiri +43 terpasang in-place pada Poco F6 dan Kasir tampil pada
+skema 65. Kandidat +44 memperbaiki round-trip mode Sederhana dan dekode
+angka XLSX eksak. Pemeriksaan khusus kandidat baru dicatat di laporan.
+[Bukti dan pekerjaan tersisa](M59_FINAL_REPORT.md).
+
 ## M5.7.3 · CLOSED · 16 Desember 2026
 
 Harga beli saat stok awal kosong tersimpan sebagai saran penerimaan dengan

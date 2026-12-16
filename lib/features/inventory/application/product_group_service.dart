@@ -714,11 +714,7 @@ extension ProductGroupInventory on InventoryService {
       )).isNotEmpty) {
         throw const AppError('m581GroupAlreadySaved');
       }
-      await dbTxn.insert('product_groups', {
-        'id': draftId.value,
-        'name': ProductGroup.label(name, limit: 200, required: true),
-        'attribute_label': ProductGroup.label(attributeLabel),
-      });
+      await _insertGroupOn(dbTxn, draftId, name, attributeLabel);
       for (final row in selected) {
         await _createOn(
           dbTxn,
@@ -745,6 +741,17 @@ extension ProductGroupInventory on InventoryService {
       return draftId;
     });
   }
+
+  Future<void> _insertGroupOn(
+    Transaction dbTxn,
+    EntityId id,
+    String name,
+    String? attributeLabel,
+  ) => dbTxn.insert('product_groups', {
+    'id': id.value,
+    'name': ProductGroup.label(name, limit: 200, required: true),
+    'attribute_label': ProductGroup.label(attributeLabel),
+  });
 
   /// Label changes keep variant IDs. An archived group retains SKU references;
   /// archive does not archive or otherwise change the saleability of its SKUs.

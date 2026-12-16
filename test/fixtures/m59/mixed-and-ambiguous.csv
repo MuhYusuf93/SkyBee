@@ -1,0 +1,5 @@
+Synthesized inventory sample
+Name;SKU;Code;Price;Stok;Expiry date;Notes
+Kopi;00021;90;12.000;8;03/04/2027;Tinjau pemetaan dan format
+Teh;00021;91;13000;2;;SKU berulang
+Gelas;00023;92;unknown;;31/02/2027;Nilai tidak valid

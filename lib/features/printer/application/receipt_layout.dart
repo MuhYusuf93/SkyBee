@@ -9,6 +9,7 @@ import '../../../core/money/money.dart';
 import '../domain/printer_profile.dart';
 import 'printer_raster_source.dart';
 import 'receipt_code_layout.dart';
+import '../../cashier/domain/quantity_promotion.dart';
 
 final class ReceiptLine {
   const ReceiptLine(
@@ -147,6 +148,7 @@ final class ReceiptLayout implements PrinterRasterSource {
     Map<String, dynamic> receipt,
     PrinterProfile profile, {
     bool copy = false,
+    bool digital = false,
   }) {
     profile.validate();
     final language = receipt['language'] as String;
@@ -179,7 +181,11 @@ final class ReceiptLayout implements PrinterRasterSource {
           );
     final lines = <ReceiptLine>[
       if (copy)
-        const ReceiptLine('SALINAN', bold: true, align: TextAlign.center),
+        ReceiptLine(
+          !digital || id ? 'SALINAN' : 'COPY',
+          bold: true,
+          align: TextAlign.center,
+        ),
       if (receipt['cancelled'] == true)
         ReceiptLine(
           id ? 'DIBATALKAN' : 'CANCELLED',
@@ -210,6 +216,16 @@ final class ReceiptLayout implements PrinterRasterSource {
         if (raw['wholesale'] == true) ReceiptLine(id ? 'Grosir' : 'Wholesale'),
         ReceiptLine('${raw['quantity']} × ${amount(raw['price'])}'),
         ReceiptLine(amount(raw['total']), align: TextAlign.right),
+        if ((digital && raw['promo'] is String
+                ? QuantityPromotion.parse(raw['promo'] as String)
+                : null)
+            case final promotion?) ...[
+          ReceiptLine(promotion.name),
+          ReceiptLine('${id ? 'Bruto' : 'Gross'}: ${amount(raw['gross'])}'),
+          ReceiptLine(
+            '${id ? 'Diskon' : 'Discount'}: ${amount(raw['discount'])}',
+          ),
+        ],
         if (raw['warrantyUntil'] case final String until)
           ReceiptLine(
             id
@@ -227,6 +243,12 @@ final class ReceiptLayout implements PrinterRasterSource {
         ),
       ],
       ReceiptLine('Total: ${amount(receipt['total'])}', bold: true),
+      if (digital && receipt['manualPaymentMethod'] == null) ...[
+        if (receipt['tender'] != null)
+          ReceiptLine(id ? 'Pembayaran tunai' : 'Cash payment'),
+        if (receipt['paid'] == 0 && (receipt['debt'] as int? ?? 0) > 0)
+          ReceiptLine(id ? 'Pembayaran kasbon' : 'Credit sale'),
+      ],
       if (receipt['manualPaymentMethod'] case final String method) ...[
         ReceiptLine(
           '${id ? 'Tunai bersih' : 'Net cash'} ${amount(receipt['cashAppliedMinor'])}',
@@ -257,9 +279,10 @@ final class ReceiptLayout implements PrinterRasterSource {
       ReceiptLine(
         '${id ? 'Sisa kasbon' : 'Remaining debt'}: ${amount(receipt['debt'])}',
       ),
-      if (receipt['customer'] != null)
+      if (!digital && receipt['customer'] != null)
         ReceiptLine(receipt['customer'] as String),
-      if (receipt['phone'] != null) ReceiptLine(receipt['phone'] as String),
+      if (!digital && receipt['phone'] != null)
+        ReceiptLine(receipt['phone'] as String),
       if (receipt['footer'] != null)
         ReceiptLine(
           receipt['footer'] as String,

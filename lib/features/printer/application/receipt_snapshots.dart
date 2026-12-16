@@ -11,15 +11,45 @@ final class ReceiptSnapshots {
     SaleReceipt receipt, {
     bool legacy = false,
   }) async {
+    final existing = await _existing(db, receipt);
+    if (existing != null) return existing;
+    final snapshot = await _project(db, receipt, legacy: legacy);
+    await db.insert('print_receipts', {
+      'sale_transaction_id': receipt.id.value,
+      'snapshot_json': jsonEncode(snapshot),
+    });
+    return snapshot;
+  }
+
+  /// Reads an existing snapshot or projects a legacy receipt without changing
+  /// the sale, creating a print job, or materializing a new snapshot.
+  static Future<Map<String, dynamic>> read(
+    DatabaseExecutor db,
+    SaleReceipt receipt, {
+    required bool legacy,
+  }) async =>
+      await _existing(db, receipt) ??
+      await _project(db, receipt, legacy: legacy);
+
+  static Future<Map<String, dynamic>?> _existing(
+    DatabaseExecutor db,
+    SaleReceipt receipt,
+  ) async {
     final prior = await db.query(
       'print_receipts',
       where: 'sale_transaction_id=?',
       whereArgs: [receipt.id.value],
     );
-    if (prior.isNotEmpty) {
-      return jsonDecode(prior.single['snapshot_json'] as String)
-          as Map<String, dynamic>;
-    }
+    if (prior.isEmpty) return null;
+    return jsonDecode(prior.single['snapshot_json'] as String)
+        as Map<String, dynamic>;
+  }
+
+  static Future<Map<String, dynamic>> _project(
+    DatabaseExecutor db,
+    SaleReceipt receipt, {
+    required bool legacy,
+  }) async {
     final settings = (await db.query('store_settings')).single;
     final options = await db.query(
       'm5_store',
@@ -112,10 +142,6 @@ final class ReceiptSnapshots {
           )
           .toList(),
     };
-    await db.insert('print_receipts', {
-      'sale_transaction_id': receipt.id.value,
-      'snapshot_json': jsonEncode(snapshot),
-    });
     return snapshot;
   }
 }

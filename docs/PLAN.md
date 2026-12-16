@@ -1,5 +1,18 @@
 # Rencana milestone
 
+## M5.9 · Katalog dan struk digital
+
+1. Gunakan penulis inventaris, member, backup dan snapshot struk pada
+   baseline `1a8e745`. Pisahkan dekode, pemetaan, validasi dan penulisan.
+2. Uji XLSX/CSV generik, template, relasi katalog dan mode toko dengan
+   fixture terisolasi. Periksa transaksi satu halaman, duplikasi, revisi,
+   audit serta pembuatan struk ID/EN.
+3. Jalankan regresi Windows, build Web dan kandidat Android. Uji APK
+   integrasi in-place pada Poco F6, Realme C11 dan DV8910 dengan audit
+   data. Pasang paket mandiri setelah gerbang verifikasi lulus.
+4. Catat dukungan nyata, pengukuran dan keterbatasan sebelum penutupan.
+   [Penerimaan M5.9](M59_FINAL_REPORT.md).
+
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 
 1. Cocokkan baseline, README, label penyiapan Android dan sumber lokalisasi.

@@ -13843,6 +13843,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group search'**
   String get m573GroupSearch;
+
+  /// Share receipt
+  ///
+  /// In en, this message translates to:
+  /// **'Share receipt'**
+  String get m59ShareReceipt;
+
+  /// Download receipt
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt'**
+  String get m59DownloadReceipt;
+
+  /// Receipt text
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt text'**
+  String get m59ReceiptText;
+
+  /// Receipt PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt PDF'**
+  String get m59ReceiptPdf;
+
+  /// Could not prepare or open the digital receipt. Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare or open the digital receipt. Try again.'**
+  String get m59ShareFailed;
+
+  /// Invalid file. Use XLSX or UTF-8 CSV/TSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file. Use XLSX or UTF-8 CSV/TSV.'**
+  String get m59InvalidFile;
+
+  /// The file or selection exceeds the limit. Split the data into smaller files.
+  ///
+  /// In en, this message translates to:
+  /// **'The file or selection exceeds the limit. Split the data into smaller files.'**
+  String get m59FileLimit;
+
+  /// Save a copy as UTF-8 CSV and try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy as UTF-8 CSV and try again.'**
+  String get m59Encoding;
+
+  /// The data or access changed. Open and review again.
+  ///
+  /// In en, this message translates to:
+  /// **'The data or access changed. Open and review again.'**
+  String get m59ReviewAgain;
+
+  /// Catalog import and export
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog import and export'**
+  String get m59CatalogTransfer;
+
+  /// Choose XLSX, CSV, or TSV
+  ///
+  /// In en, this message translates to:
+  /// **'Choose XLSX, CSV, or TSV'**
+  String get m59PickFile;
+
+  /// Worksheet
+  ///
+  /// In en, this message translates to:
+  /// **'Worksheet'**
+  String get m59Worksheet;
+
+  /// Header row
+  ///
+  /// In en, this message translates to:
+  /// **'Header row'**
+  String get m59Header;
+
+  /// Column mapping
+  ///
+  /// In en, this message translates to:
+  /// **'Column mapping'**
+  String get m59Mapping;
+
+  /// Ignore column
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore column'**
+  String get m59Ignore;
+
+  /// Suggested from the header and samples
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from the header and samples'**
+  String get m59Suggested;
+
+  /// Confirm mapping and preview
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm mapping and preview'**
+  String get m59ReviewMapping;
+
+  /// Number format in the file
+  ///
+  /// In en, this message translates to:
+  /// **'Number format in the file'**
+  String get m59NumberFormat;
+
+  /// Check for ambiguity
+  ///
+  /// In en, this message translates to:
+  /// **'Check for ambiguity'**
+  String get m59Neutral;
+
+  /// Indonesian · 12.500,00
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian · 12.500,00'**
+  String get m59Indonesian;
+
+  /// English · 12,500.00
+  ///
+  /// In en, this message translates to:
+  /// **'English · 12,500.00'**
+  String get m59English;
+
+  /// Date order in the file
+  ///
+  /// In en, this message translates to:
+  /// **'Date order in the file'**
+  String get m59DateOrder;
+
+  /// Day / month / year
+  ///
+  /// In en, this message translates to:
+  /// **'Day / month / year'**
+  String get m59DayFirst;
+
+  /// Month / day / year
+  ///
+  /// In en, this message translates to:
+  /// **'Month / day / year'**
+  String get m59MonthFirst;
+
+  /// Post opening stock from the file for new products in base units
+  ///
+  /// In en, this message translates to:
+  /// **'Post opening stock from the file for new products in base units'**
+  String get m59OpeningStock;
+
+  /// I reviewed the rows with a confirmed zero purchase cost
+  ///
+  /// In en, this message translates to:
+  /// **'I reviewed the rows with a confirmed zero purchase cost'**
+  String get m59ConfirmZero;
+
+  /// Use reviewed cached formula values
+  ///
+  /// In en, this message translates to:
+  /// **'Use reviewed cached formula values'**
+  String get m59CacheFormula;
+
+  /// The file contains formulas. Preview uses their cached values only with your approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains formulas. Preview uses their cached values only with your approval.'**
+  String get m59CacheWarning;
+
+  /// Import preview
+  ///
+  /// In en, this message translates to:
+  /// **'Import preview'**
+  String get m59Preview;
+
+  /// New
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get m59NewRow;
+
+  /// Existing, will skip
+  ///
+  /// In en, this message translates to:
+  /// **'Existing, will skip'**
+  String get m59Existing;
+
+  /// Needs correction
+  ///
+  /// In en, this message translates to:
+  /// **'Needs correction'**
+  String get m59Problem;
+
+  /// Ready to post
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to post'**
+  String get m59Ready;
+
+  /// Post import
+  ///
+  /// In en, this message translates to:
+  /// **'Post import'**
+  String get m59Commit;
+
+  /// Rows posted
+  ///
+  /// In en, this message translates to:
+  /// **'Rows posted'**
+  String get m59Added;
+
+  /// Row
+  ///
+  /// In en, this message translates to:
+  /// **'Row'**
+  String get m59Row;
+
+  /// Show problems
+  ///
+  /// In en, this message translates to:
+  /// **'Show problems'**
+  String get m59ShowProblems;
+
+  /// Download empty template
+  ///
+  /// In en, this message translates to:
+  /// **'Download empty template'**
+  String get m59Template;
+
+  /// Export active catalog
+  ///
+  /// In en, this message translates to:
+  /// **'Export active catalog'**
+  String get m59Export;
+
+  /// File format
+  ///
+  /// In en, this message translates to:
+  /// **'File format'**
+  String get m59FileFormat;
+
+  /// Data type
+  ///
+  /// In en, this message translates to:
+  /// **'Data type'**
+  String get m59DataType;
+
+  /// Invalid or ambiguous value
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or ambiguous value'**
+  String get m59Value;
+
+  /// Excel may have lost leading zeros or digits. Correct the source as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel may have lost leading zeros or digits. Correct the source as text.'**
+  String get m59NumericIdentifier;
+
+  /// Repeated identity in file
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated identity in file'**
+  String get m59FileDuplicate;
+
+  /// Identity points to different or archived records
+  ///
+  /// In en, this message translates to:
+  /// **'Identity points to different or archived records'**
+  String get m59Conflict;
+
+  /// Required field is missing or unmapped
+  ///
+  /// In en, this message translates to:
+  /// **'Required field is missing or unmapped'**
+  String get m59Missing;
+
+  /// The current store configuration cannot represent this field or value
+  ///
+  /// In en, this message translates to:
+  /// **'The current store configuration cannot represent this field or value'**
+  String get m59Unsupported;
+
+  /// Provide a SKU or barcode to match a later import
+  ///
+  /// In en, this message translates to:
+  /// **'Provide a SKU or barcode to match a later import'**
+  String get m59IdentityRequired;
+
+  /// A related record has multiple matches
+  ///
+  /// In en, this message translates to:
+  /// **'A related record has multiple matches'**
+  String get m59MasterAmbiguous;
+
+  /// Confirm stock quantities use the displayed base unit
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm stock quantities use the displayed base unit'**
+  String get m59ExplicitUnit;
+
+  /// Download issue report
+  ///
+  /// In en, this message translates to:
+  /// **'Download issue report'**
+  String get m59ReportIssues;
+
+  /// Check the worksheet, prices, units and quantities shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the worksheet, prices, units and quantities shown.'**
+  String get m59ConfirmImport;
+
+  /// Save local mapping
+  ///
+  /// In en, this message translates to:
+  /// **'Save local mapping'**
+  String get m59ProfileSave;
+
+  /// Load local mapping
+  ///
+  /// In en, this message translates to:
+  /// **'Load local mapping'**
+  String get m59ProfileLoad;
+
+  /// There is no saved mapping for this header pattern.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved mapping for this header pattern.'**
+  String get m59ProfileMissing;
+
+  /// XLSX, CSV and TSV files are read locally. Convert other formats to one of these before importing.
+  ///
+  /// In en, this message translates to:
+  /// **'XLSX, CSV and TSV files are read locally. Convert other formats to one of these before importing.'**
+  String get m59Formats;
+
+  /// There are no rows to process.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no rows to process.'**
+  String get m59NoRows;
+
+  /// Catalog exports include active records.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog exports include active records.'**
+  String get m59Archived;
+
+  /// Catalog base units
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog base units'**
+  String get m59BasicUnits;
+
+  /// Update matched product attributes
+  ///
+  /// In en, this message translates to:
+  /// **'Update matched product attributes'**
+  String get m59UpdateExisting;
+
+  /// Active products and master records. History, financial balances and batches are excluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Active products and master records. History, financial balances and batches are excluded.'**
+  String get m59ExportScope;
+
+  /// Create and verify a local backup before updating existing products.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and verify a local backup before updating existing products.'**
+  String get m59ConfirmBackup;
+
+  /// Posting failed. This group of rows rolled back.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting failed. This group of rows rolled back.'**
+  String get m59FailedRow;
+
+  /// Will update
+  ///
+  /// In en, this message translates to:
+  /// **'Will update'**
+  String get m59Updated;
+
+  /// Stop import
+  ///
+  /// In en, this message translates to:
+  /// **'Stop import'**
+  String get m59CancelJob;
+
+  /// Stock is posted only when you select opening stock for new products.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is posted only when you select opening stock for new products.'**
+  String get m59CatalogOnly;
+
+  /// Indonesian headers
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian headers'**
+  String get m59IdHeader;
+
+  /// English headers
+  ///
+  /// In en, this message translates to:
+  /// **'English headers'**
+  String get m59EnHeader;
+
+  /// Products
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get m59TypeProducts;
+
+  /// Categories
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get m59TypeCategories;
+
+  /// Suppliers
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get m59TypeSuppliers;
+
+  /// Shelves
+  ///
+  /// In en, this message translates to:
+  /// **'Shelves'**
+  String get m59TypeShelves;
+
+  /// Members
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get m59TypeMembers;
+
+  /// Product groups
+  ///
+  /// In en, this message translates to:
+  /// **'Product groups'**
+  String get m59TypeGroups;
+
+  /// Review or choose the mapping manually
+  ///
+  /// In en, this message translates to:
+  /// **'Review or choose the mapping manually'**
+  String get m59ManualMapping;
+
+  /// I verified that blank opening stock means zero for new tracked products
+  ///
+  /// In en, this message translates to:
+  /// **'I verified that blank opening stock means zero for new tracked products'**
+  String get m59EmptyStock;
+
+  /// Review next rows
+  ///
+  /// In en, this message translates to:
+  /// **'Review next rows'**
+  String get m59NextRows;
+
+  /// Use this header row
+  ///
+  /// In en, this message translates to:
+  /// **'Use this header row'**
+  String get m59ApplyHeader;
+
+  /// CSV delimiter
+  ///
+  /// In en, this message translates to:
+  /// **'CSV delimiter'**
+  String get m59Delimiter;
+
+  /// Detect automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Detect automatically'**
+  String get m59AutoDelimiter;
+
+  /// Comma
+  ///
+  /// In en, this message translates to:
+  /// **'Comma'**
+  String get m59Comma;
+
+  /// Semicolon
+  ///
+  /// In en, this message translates to:
+  /// **'Semicolon'**
+  String get m59Semicolon;
+
+  /// Tab
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get m59Tab;
+
+  /// Posted during this import session
+  ///
+  /// In en, this message translates to:
+  /// **'Posted during this import session'**
+  String get m59PostedRows;
+
+  /// This page has no issues.
+  ///
+  /// In en, this message translates to:
+  /// **'This page has no issues.'**
+  String get m59NoImportIssues;
+
+  /// Previous columns
+  ///
+  /// In en, this message translates to:
+  /// **'Previous columns'**
+  String get m59PagePrevious;
+
+  /// Next columns
+  ///
+  /// In en, this message translates to:
+  /// **'Next columns'**
+  String get m59PageNext;
+
+  /// Before
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get m59Before;
+
+  /// Reviewed data
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed data'**
+  String get m59After;
+
+  /// Up to 100 rows per posting. Review each page before continuing.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 100 rows per posting. Review each page before continuing.'**
+  String get m59SelectedPage;
+
+  /// Could not open the file. Check its permissions, size and format.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the file. Check its permissions, size and format.'**
+  String get m59FileReadFailed;
 }
 
 class _AppLocalizationsDelegate

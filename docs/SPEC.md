@@ -1,5 +1,25 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.9 · Katalog dan struk digital
+
+- Pemilik dapat membaca XLSX, CSV dan TSV lokal, menetapkan tipe data,
+  lembar, header, locale dan pemetaan. Format SkyBee berversi dan file
+  generik memakai peninjauan serta penulis domain yang sama. Pemetaan
+  tersimpan lokal berisi pilihan kolom untuk sidik jari header.
+- SKU/barcode cocok persis dan konflik lintas identitas diblokir. Master
+  memakai ID sumber yang diperiksa atau nama persis yang unik. Konfirmasi
+  berlaku untuk satu halaman atomik. Pembaruan atribut membutuhkan backup
+  lokal terverifikasi di Android. Stok pembukaan hanya untuk produk baru
+  melalui jalur penerimaan. Histori dan saldo keuangan tetap memakai
+  alur bisnis masing-masing.
+- Ekspor katalog dan master memakai format impor yang sama. Template
+  tersedia dengan header ID/EN. Saldo stok berjalan dan batch historis
+  dikecualikan. Restore tetap memakai format backup.
+- Kasir dapat membagikan struk setelah transaksi tersimpan. Pemilik dapat
+  membagikan salinan dari riwayat. Teks/PDF memakai snapshot, mengecualikan
+  kontak member, dan tidak menyelesaikan kewajiban struk fisik. Web mengunduh
+  berkas secara lokal. [Penerimaan M5.9](M59_FINAL_REPORT.md).
+
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 
 - Saat stok awal barang terlacak kosong atau nol, simpan Harga beli yang

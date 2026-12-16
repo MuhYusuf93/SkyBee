@@ -1,12 +1,13 @@
 # SkyBee Kasir
 
-Source **0.5.8+42** memakai **skema 65**. M5.7.3 mencakup harga beli
-referensi saat stok awal kosong dan laba kotor parsial pada laporan Pemilik
-serta ekspor. Hasil pemeriksaan dan status perangkat tercatat pada
-[status proyek](docs/STATUS.md) dan [laporan M5.7.3](docs/M573.md).
+Kandidat **0.5.9+44** memakai **skema 65**. Pemilik dapat membuka
+**Pengelolaan → Gudang → Barang → Lainnya → Impor dan ekspor katalog**.
+Hasil transaksi dan riwayat penjualan menyediakan struk digital teks dan PDF.
+Lihat [panduan dan hasil penerimaan M5.9](docs/M59_FINAL_REPORT.md)
+serta [status proyek](docs/STATUS.md).
 
 M5.3, M5.7.1, M5.7.2, M5.7.3 dan M5.8 telah ditutup. Soak M5.5 dijeda.
-M5.9 dan publikasi Play Store belum dimulai.
+M5.9 masih dalam penerimaan. Publikasi Play Store belum dijadwalkan.
 
 ## Riwayat checkpoint M5
 

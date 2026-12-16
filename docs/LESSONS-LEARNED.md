@@ -790,3 +790,17 @@ Pada Windows, dua runner Flutter dapat berebut berkas native asset
 `sqlite3.dll`. Jalankan benchmark dan regresi host berurutan dalam satu
 workspace. Gunakan checkout terisolasi untuk mengonfirmasi kegagalan
 baseline tanpa mengubah source atau fixture kerja.
+
+### Penerimaan transfer katalog M5.9
+
+Pisahkan setup SQLCipher dari tes parser dalam grup terpisah. Setup pada
+tingkat berkas turut berjalan sebelum tes parser dan membuat timeout 30
+detik tampak seperti kegagalan dekode. Gunakan batas waktu sesuai biaya
+fixture pembukaan, KDF, backup, dan tambahan toko. Simpan hasil awal sebelum
+mengulang dengan cakupan asersi yang sama.
+
+Catat hash APK awal dan sidik jari file sebelum pemasangan sehingga
+pemulihan ADB yang terputus punya pembanding independen. Jika pembanding
+awal hilang, catat kecocokan selama proses pemulihan saja. HyperOS dapat
+menolak injeksi tombol dari ADB walaupun pemasangan APK in-place berfungsi.
+Hilangkan injeksi opsional ketika prasyarat fokus sudah terpenuhi.

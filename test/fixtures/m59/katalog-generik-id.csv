@@ -1,0 +1,4 @@
+Contoh inventaris sintetis
+Nama barang;SKU;Kode batang;Harga jual;Stok;Harga modal;Catatan
+Teh Melati;00047;0008112345678;Rp 12.500;5;Rp 8.500;Sampel tanpa relasi
+"Cangkir ""Biru""";00048;;Rp 35.000;;;Barang baru tanpa data stok

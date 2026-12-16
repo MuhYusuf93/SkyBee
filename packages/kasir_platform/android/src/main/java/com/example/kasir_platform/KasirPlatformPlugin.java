@@ -334,6 +334,28 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             catch(Exception error){result.error("document_path_invalid","Invalid private staging path.",null);}return;
         }
         if(call.method.equals("pauseReportExports")){reportPicker.pause(result);return;}
+        if(call.method.equals("pickCatalogFile")){picker.pickCatalog(result);return;}
+        if(call.method.equals("writeCatalogFile")){
+            reportPicker.writeCatalog(result,call.argument("token"),call.argument("bytes"));
+            return;
+        }
+        if(call.method.equals("catalogMappingLoad")||call.method.equals("catalogMappingSave")){
+            String key=call.argument("key");
+            String mapping=call.argument("mapping");
+            if(key==null||!key.matches("[0-9a-f]{64}")||(mapping!=null&&mapping.length()>8192)){
+                result.error("catalog_mapping_invalid","Invalid mapping configuration.",null);return;
+            }
+            var preferences=context.getSharedPreferences("skybee_catalog_mapping",Context.MODE_PRIVATE);
+            if(call.method.equals("catalogMappingSave")){
+                if(mapping==null){result.error("catalog_mapping_invalid",null,null);return;}
+                var saved=preferences.edit();
+                if(!preferences.contains(key)&&preferences.getAll().size()>=32){
+                    saved.remove(new java.util.TreeSet<>(preferences.getAll().keySet()).first());
+                }
+                saved.putString(key,mapping).apply();result.success(true);
+            }else result.success(preferences.getString(key,null));
+            return;
+        }
         if(call.method.equals("resumeReportExports")){
             try{reportPicker.resume(call.argument("token"));result.success(true);}
             catch(Exception error){result.error("report_reset_lease_invalid","Invalid report reset lease.",null);}return;
@@ -356,6 +378,15 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         if(call.method.equals("shareOwnerPinRecovery")){
             recoveryShare.share(activity==null?null:activity.getActivity(),
                     call.argument("bytes"),result,"SkyBee-PIN-Recovery.pdf");
+            return;
+        }
+        if(call.method.equals("shareReceiptPdf")){
+            recoveryShare.shareReceipt(activity==null?null:activity.getActivity(),
+                    call.argument("bytes"),result,call.argument("name"));
+            return;
+        }
+        if(call.method.equals("shareReceiptText")){
+            recoveryShare.shareText(activity==null?null:activity.getActivity(),call.argument("text"),result);
             return;
         }
         if(call.method.equals("btDiscover")){

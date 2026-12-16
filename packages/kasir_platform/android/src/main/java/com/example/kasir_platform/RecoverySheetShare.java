@@ -49,7 +49,24 @@ final class RecoverySheetShare {
     }
 
     void share(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName) {
-        if (owner == null || !owner.hasWindowFocus() || !RecoverySheetPdf.isPdf(bytes)) {
+        share(owner, bytes, result, displayName, false);
+    }
+
+    void shareReceipt(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName) {
+        if (displayName == null || !displayName.matches("struk-skybee-[A-Za-z0-9_-]{1,55}-[0-9]{8}-[0-9]{6}\\.pdf")) {
+            if (bytes != null) Arrays.fill(bytes, (byte) 0);
+            unavailable(result);
+            return;
+        }
+        share(owner, bytes, result, displayName, true);
+    }
+
+    private void share(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName, boolean receipt) {
+        boolean valid = receipt
+                ? bytes != null && bytes.length > 5 && bytes.length <= 8 * 1024 * 1024
+                    && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F' && bytes[4] == '-'
+                : RecoverySheetPdf.isPdf(bytes);
+        if (owner == null || !owner.hasWindowFocus() || !valid) {
             if (bytes != null) Arrays.fill(bytes, (byte) 0);
             unavailable(result);
             return;
@@ -87,13 +104,26 @@ final class RecoverySheetShare {
                     .setType("application/pdf")
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(READ);
-            send.setClipData(ClipData.newRawUri("Recovery sheet", uri));
+            send.setClipData(ClipData.newRawUri(displayName, uri));
             owner.startActivity(Intent.createChooser(send, null));
             Uri granted = uri;
             main.postDelayed(() -> remove(context, file, granted), LIFETIME_MS);
             result.success(true);
         } catch (Exception failure) {
             remove(context, file, uri);
+            unavailable(result);
+        }
+    }
+
+    void shareText(Activity owner, String text, MethodChannel.Result result) {
+        try {
+            if (owner == null || !owner.hasWindowFocus() || text == null ||
+                    text.isEmpty() || text.length() > 55000) throw new IllegalArgumentException();
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, text);
+            owner.startActivity(Intent.createChooser(send, null));
+            result.success(true);
+        } catch (Exception error) {
             unavailable(result);
         }
     }

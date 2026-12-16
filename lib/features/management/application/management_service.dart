@@ -1152,13 +1152,14 @@ final class ManagementService {
     String action, {
     String? entityId,
     ManagementRole? asRole,
+    EntityId? eventId,
   }) async {
     final installation = await InstallationIdentity.current(
       dbTxn,
       clock.milliseconds,
     );
     await dbTxn.insert('audit_log', {
-      'id': const IdGenerator().next().value,
+      'id': (eventId ?? const IdGenerator().next()).value,
       'installation_id': installation,
       'mode': 'management',
       'action': action,

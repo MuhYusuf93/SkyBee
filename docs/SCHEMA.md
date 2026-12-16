@@ -1,5 +1,13 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## M5.9 · Katalog dan struk digital pada skema 65
+
+M5.9 menggunakan tabel produk, master, member, stok pembukaan dan snapshot
+struk yang ada. Transfer tidak memerlukan migrasi. Pemetaan kolom berada di
+preferensi privat Android atau penyimpanan browser per origin. Berkas sumber
+dan pratinjau diproses dalam memori aplikasi. Setiap posting menghasilkan
+commit inventaris biasa dan bukti audit yang sama dengan editor domain.
+
 ## Skema 65 · Referensi harga beli barang terlacak
 
 Migrasi V64→V65 membuat `product_purchase_references` dengan satu baris

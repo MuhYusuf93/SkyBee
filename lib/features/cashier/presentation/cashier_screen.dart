@@ -442,6 +442,7 @@ class _CashierBodyState extends State<_CashierBody>
                         ),
                 )
               : ReceiptView(
+                  digitalOutput: true,
                   operationalCurrency: true,
                   receipt: receipt!,
                   nextError: cart.error,

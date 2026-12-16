@@ -7735,4 +7735,300 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m573GroupSearch => 'Pencarian kelompok';
+
+  @override
+  String get m59ShareReceipt => 'Bagikan struk';
+
+  @override
+  String get m59DownloadReceipt => 'Unduh struk';
+
+  @override
+  String get m59ReceiptText => 'Teks struk';
+
+  @override
+  String get m59ReceiptPdf => 'Struk PDF';
+
+  @override
+  String get m59ShareFailed =>
+      'Struk digital gagal disiapkan atau dibuka. Coba lagi.';
+
+  @override
+  String get m59InvalidFile =>
+      'Berkas tidak valid. Gunakan XLSX atau CSV/TSV UTF-8.';
+
+  @override
+  String get m59FileLimit =>
+      'Berkas atau cakupan melebihi batas. Bagi data menjadi beberapa berkas.';
+
+  @override
+  String get m59Encoding =>
+      'Simpan salinan berkas sebagai CSV UTF-8, lalu coba lagi.';
+
+  @override
+  String get m59ReviewAgain =>
+      'Data atau akses berubah. Buka dan tinjau kembali.';
+
+  @override
+  String get m59CatalogTransfer => 'Impor dan ekspor katalog';
+
+  @override
+  String get m59PickFile => 'Pilih XLSX, CSV, atau TSV';
+
+  @override
+  String get m59Worksheet => 'Lembar data';
+
+  @override
+  String get m59Header => 'Baris judul kolom';
+
+  @override
+  String get m59Mapping => 'Pemetaan kolom';
+
+  @override
+  String get m59Ignore => 'Abaikan kolom';
+
+  @override
+  String get m59Suggested => 'Saran berdasarkan judul dan contoh';
+
+  @override
+  String get m59ReviewMapping => 'Konfirmasi pemetaan dan tinjau data';
+
+  @override
+  String get m59NumberFormat => 'Format angka dalam berkas';
+
+  @override
+  String get m59Neutral => 'Periksa ambiguitas';
+
+  @override
+  String get m59Indonesian => 'Indonesia · 12.500,00';
+
+  @override
+  String get m59English => 'Inggris · 12,500.00';
+
+  @override
+  String get m59DateOrder => 'Urutan tanggal dalam berkas';
+
+  @override
+  String get m59DayFirst => 'Hari / bulan / tahun';
+
+  @override
+  String get m59MonthFirst => 'Bulan / hari / tahun';
+
+  @override
+  String get m59OpeningStock =>
+      'Catat stok awal barang baru dari berkas dalam unit dasar';
+
+  @override
+  String get m59ConfirmZero =>
+      'Saya telah memeriksa harga beli Rp0 atau biaya nol yang sah';
+
+  @override
+  String get m59CacheFormula =>
+      'Gunakan nilai tersimpan formula yang telah diperiksa';
+
+  @override
+  String get m59CacheWarning =>
+      'Ada formula. Pratinjau hanya memakai hasil yang tersimpan apabila Anda mengizinkannya.';
+
+  @override
+  String get m59Preview => 'Pratinjau impor';
+
+  @override
+  String get m59NewRow => 'Baru';
+
+  @override
+  String get m59Existing => 'Sudah ada, akan dilewati';
+
+  @override
+  String get m59Problem => 'Perlu diperbaiki';
+
+  @override
+  String get m59Ready => 'Siap dicatat';
+
+  @override
+  String get m59Commit => 'Catat impor';
+
+  @override
+  String get m59Added => 'Baris dicatat';
+
+  @override
+  String get m59Row => 'Baris';
+
+  @override
+  String get m59ShowProblems => 'Tampilkan masalah';
+
+  @override
+  String get m59Template => 'Unduh template kosong';
+
+  @override
+  String get m59Export => 'Ekspor katalog aktif';
+
+  @override
+  String get m59FileFormat => 'Format berkas';
+
+  @override
+  String get m59DataType => 'Jenis data';
+
+  @override
+  String get m59Value => 'Nilai tidak valid atau ambigu';
+
+  @override
+  String get m59NumericIdentifier =>
+      'Kode numerik Excel mungkin kehilangan nol awal atau digit. Perbaiki sumber sebagai teks.';
+
+  @override
+  String get m59FileDuplicate => 'Identitas berulang dalam berkas';
+
+  @override
+  String get m59Conflict => 'Identitas mengarah ke data berbeda atau arsip';
+
+  @override
+  String get m59Missing => 'Field wajib belum terisi atau belum dipetakan';
+
+  @override
+  String get m59Unsupported =>
+      'Field atau nilai tidak dapat ditampung oleh konfigurasi toko aktif';
+
+  @override
+  String get m59IdentityRequired =>
+      'Masukkan SKU atau barcode agar impor ulang dapat dicocokkan';
+
+  @override
+  String get m59MasterAmbiguous =>
+      'Master terkait memiliki lebih dari satu kecocokan';
+
+  @override
+  String get m59ExplicitUnit =>
+      'Pastikan jumlah stok memakai unit dasar yang ditampilkan';
+
+  @override
+  String get m59ReportIssues => 'Unduh laporan masalah';
+
+  @override
+  String get m59ConfirmImport =>
+      'Pastikan lembar, harga, satuan dan jumlah yang ditampilkan sudah benar.';
+
+  @override
+  String get m59ProfileSave => 'Simpan pemetaan lokal';
+
+  @override
+  String get m59ProfileLoad => 'Muat pemetaan lokal';
+
+  @override
+  String get m59ProfileMissing =>
+      'Pemetaan tersimpan untuk pola judul ini belum ada.';
+
+  @override
+  String get m59Formats =>
+      'Berkas XLSX, CSV atau TSV dibaca secara lokal. Konversi format lain ke salah satu format ini.';
+
+  @override
+  String get m59NoRows => 'Tidak ada baris untuk diproses.';
+
+  @override
+  String get m59Archived => 'Gunakan daftar aktif pada ekspor katalog.';
+
+  @override
+  String get m59BasicUnits => 'Unit dasar katalog';
+
+  @override
+  String get m59UpdateExisting => 'Perbarui atribut produk yang cocok';
+
+  @override
+  String get m59ExportScope =>
+      'Barang dan master aktif. Histori, saldo keuangan dan batch tidak disertakan.';
+
+  @override
+  String get m59ConfirmBackup =>
+      'Buat dan verifikasi cadangan lokal sebelum memperbarui produk yang sudah ada.';
+
+  @override
+  String get m59FailedRow => 'Pencatatan gagal. Kelompok baris ini dibatalkan.';
+
+  @override
+  String get m59Updated => 'Akan diperbarui';
+
+  @override
+  String get m59CancelJob => 'Hentikan impor';
+
+  @override
+  String get m59CatalogOnly =>
+      'Stok hanya dicatat jika Anda memilih stok awal untuk produk baru.';
+
+  @override
+  String get m59IdHeader => 'Judul kolom Indonesia';
+
+  @override
+  String get m59EnHeader => 'Judul kolom Inggris';
+
+  @override
+  String get m59TypeProducts => 'Barang';
+
+  @override
+  String get m59TypeCategories => 'Kategori';
+
+  @override
+  String get m59TypeSuppliers => 'Supplier';
+
+  @override
+  String get m59TypeShelves => 'Rak';
+
+  @override
+  String get m59TypeMembers => 'Member';
+
+  @override
+  String get m59TypeGroups => 'Kelompok barang';
+
+  @override
+  String get m59ManualMapping => 'Tinjau atau pilih pemetaan secara manual';
+
+  @override
+  String get m59EmptyStock =>
+      'Saya telah memastikan stok awal kosong berarti jumlah nol untuk barang terlacak baru';
+
+  @override
+  String get m59NextRows => 'Tinjau baris berikutnya';
+
+  @override
+  String get m59ApplyHeader => 'Gunakan baris judul ini';
+
+  @override
+  String get m59Delimiter => 'Pemisah data CSV';
+
+  @override
+  String get m59AutoDelimiter => 'Deteksi otomatis';
+
+  @override
+  String get m59Comma => 'Koma';
+
+  @override
+  String get m59Semicolon => 'Titik koma';
+
+  @override
+  String get m59Tab => 'Tab';
+
+  @override
+  String get m59PostedRows => 'Tercatat pada sesi impor ini';
+
+  @override
+  String get m59NoImportIssues => 'Tidak ada masalah pada halaman ini.';
+
+  @override
+  String get m59PagePrevious => 'Kolom sebelumnya';
+
+  @override
+  String get m59PageNext => 'Kolom berikutnya';
+
+  @override
+  String get m59Before => 'Sebelum';
+
+  @override
+  String get m59After => 'Data yang ditinjau';
+
+  @override
+  String get m59SelectedPage =>
+      'Maksimal 100 baris per pencatatan. Periksa setiap halaman sebelum melanjutkan.';
+
+  @override
+  String get m59FileReadFailed =>
+      'Berkas tidak dapat dibuka. Periksa izin, ukuran dan formatnya.';
 }

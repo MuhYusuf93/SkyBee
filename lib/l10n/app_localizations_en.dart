@@ -7714,4 +7714,296 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m573GroupSearch => 'Group search';
+
+  @override
+  String get m59ShareReceipt => 'Share receipt';
+
+  @override
+  String get m59DownloadReceipt => 'Download receipt';
+
+  @override
+  String get m59ReceiptText => 'Receipt text';
+
+  @override
+  String get m59ReceiptPdf => 'Receipt PDF';
+
+  @override
+  String get m59ShareFailed =>
+      'Could not prepare or open the digital receipt. Try again.';
+
+  @override
+  String get m59InvalidFile => 'Invalid file. Use XLSX or UTF-8 CSV/TSV.';
+
+  @override
+  String get m59FileLimit =>
+      'The file or selection exceeds the limit. Split the data into smaller files.';
+
+  @override
+  String get m59Encoding => 'Save a copy as UTF-8 CSV and try again.';
+
+  @override
+  String get m59ReviewAgain =>
+      'The data or access changed. Open and review again.';
+
+  @override
+  String get m59CatalogTransfer => 'Catalog import and export';
+
+  @override
+  String get m59PickFile => 'Choose XLSX, CSV, or TSV';
+
+  @override
+  String get m59Worksheet => 'Worksheet';
+
+  @override
+  String get m59Header => 'Header row';
+
+  @override
+  String get m59Mapping => 'Column mapping';
+
+  @override
+  String get m59Ignore => 'Ignore column';
+
+  @override
+  String get m59Suggested => 'Suggested from the header and samples';
+
+  @override
+  String get m59ReviewMapping => 'Confirm mapping and preview';
+
+  @override
+  String get m59NumberFormat => 'Number format in the file';
+
+  @override
+  String get m59Neutral => 'Check for ambiguity';
+
+  @override
+  String get m59Indonesian => 'Indonesian · 12.500,00';
+
+  @override
+  String get m59English => 'English · 12,500.00';
+
+  @override
+  String get m59DateOrder => 'Date order in the file';
+
+  @override
+  String get m59DayFirst => 'Day / month / year';
+
+  @override
+  String get m59MonthFirst => 'Month / day / year';
+
+  @override
+  String get m59OpeningStock =>
+      'Post opening stock from the file for new products in base units';
+
+  @override
+  String get m59ConfirmZero =>
+      'I reviewed the rows with a confirmed zero purchase cost';
+
+  @override
+  String get m59CacheFormula => 'Use reviewed cached formula values';
+
+  @override
+  String get m59CacheWarning =>
+      'The file contains formulas. Preview uses their cached values only with your approval.';
+
+  @override
+  String get m59Preview => 'Import preview';
+
+  @override
+  String get m59NewRow => 'New';
+
+  @override
+  String get m59Existing => 'Existing, will skip';
+
+  @override
+  String get m59Problem => 'Needs correction';
+
+  @override
+  String get m59Ready => 'Ready to post';
+
+  @override
+  String get m59Commit => 'Post import';
+
+  @override
+  String get m59Added => 'Rows posted';
+
+  @override
+  String get m59Row => 'Row';
+
+  @override
+  String get m59ShowProblems => 'Show problems';
+
+  @override
+  String get m59Template => 'Download empty template';
+
+  @override
+  String get m59Export => 'Export active catalog';
+
+  @override
+  String get m59FileFormat => 'File format';
+
+  @override
+  String get m59DataType => 'Data type';
+
+  @override
+  String get m59Value => 'Invalid or ambiguous value';
+
+  @override
+  String get m59NumericIdentifier =>
+      'Excel may have lost leading zeros or digits. Correct the source as text.';
+
+  @override
+  String get m59FileDuplicate => 'Repeated identity in file';
+
+  @override
+  String get m59Conflict => 'Identity points to different or archived records';
+
+  @override
+  String get m59Missing => 'Required field is missing or unmapped';
+
+  @override
+  String get m59Unsupported =>
+      'The current store configuration cannot represent this field or value';
+
+  @override
+  String get m59IdentityRequired =>
+      'Provide a SKU or barcode to match a later import';
+
+  @override
+  String get m59MasterAmbiguous => 'A related record has multiple matches';
+
+  @override
+  String get m59ExplicitUnit =>
+      'Confirm stock quantities use the displayed base unit';
+
+  @override
+  String get m59ReportIssues => 'Download issue report';
+
+  @override
+  String get m59ConfirmImport =>
+      'Check the worksheet, prices, units and quantities shown.';
+
+  @override
+  String get m59ProfileSave => 'Save local mapping';
+
+  @override
+  String get m59ProfileLoad => 'Load local mapping';
+
+  @override
+  String get m59ProfileMissing =>
+      'There is no saved mapping for this header pattern.';
+
+  @override
+  String get m59Formats =>
+      'XLSX, CSV and TSV files are read locally. Convert other formats to one of these before importing.';
+
+  @override
+  String get m59NoRows => 'There are no rows to process.';
+
+  @override
+  String get m59Archived => 'Catalog exports include active records.';
+
+  @override
+  String get m59BasicUnits => 'Catalog base units';
+
+  @override
+  String get m59UpdateExisting => 'Update matched product attributes';
+
+  @override
+  String get m59ExportScope =>
+      'Active products and master records. History, financial balances and batches are excluded.';
+
+  @override
+  String get m59ConfirmBackup =>
+      'Create and verify a local backup before updating existing products.';
+
+  @override
+  String get m59FailedRow => 'Posting failed. This group of rows rolled back.';
+
+  @override
+  String get m59Updated => 'Will update';
+
+  @override
+  String get m59CancelJob => 'Stop import';
+
+  @override
+  String get m59CatalogOnly =>
+      'Stock is posted only when you select opening stock for new products.';
+
+  @override
+  String get m59IdHeader => 'Indonesian headers';
+
+  @override
+  String get m59EnHeader => 'English headers';
+
+  @override
+  String get m59TypeProducts => 'Products';
+
+  @override
+  String get m59TypeCategories => 'Categories';
+
+  @override
+  String get m59TypeSuppliers => 'Suppliers';
+
+  @override
+  String get m59TypeShelves => 'Shelves';
+
+  @override
+  String get m59TypeMembers => 'Members';
+
+  @override
+  String get m59TypeGroups => 'Product groups';
+
+  @override
+  String get m59ManualMapping => 'Review or choose the mapping manually';
+
+  @override
+  String get m59EmptyStock =>
+      'I verified that blank opening stock means zero for new tracked products';
+
+  @override
+  String get m59NextRows => 'Review next rows';
+
+  @override
+  String get m59ApplyHeader => 'Use this header row';
+
+  @override
+  String get m59Delimiter => 'CSV delimiter';
+
+  @override
+  String get m59AutoDelimiter => 'Detect automatically';
+
+  @override
+  String get m59Comma => 'Comma';
+
+  @override
+  String get m59Semicolon => 'Semicolon';
+
+  @override
+  String get m59Tab => 'Tab';
+
+  @override
+  String get m59PostedRows => 'Posted during this import session';
+
+  @override
+  String get m59NoImportIssues => 'This page has no issues.';
+
+  @override
+  String get m59PagePrevious => 'Previous columns';
+
+  @override
+  String get m59PageNext => 'Next columns';
+
+  @override
+  String get m59Before => 'Before';
+
+  @override
+  String get m59After => 'Reviewed data';
+
+  @override
+  String get m59SelectedPage =>
+      'Up to 100 rows per posting. Review each page before continuing.';
+
+  @override
+  String get m59FileReadFailed =>
+      'Could not open the file. Check its permissions, size and format.';
 }

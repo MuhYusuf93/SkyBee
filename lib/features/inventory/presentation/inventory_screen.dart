@@ -33,6 +33,7 @@ import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/domain/deep_search.dart';
 import '../../catalog/presentation/warehouse_catalog_picker.dart';
 import '../application/warehouse_deep_search.dart';
+import '../../catalog_transfer/presentation/catalog_transfer_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -115,12 +116,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
             tooltip: tr(context, 'm56More'),
             onSelected: (value) => Navigator.of(context).push<void>(
               MaterialPageRoute(
-                builder: (_) => value == 'stocktakes'
-                    ? const StocktakesScreen()
-                    : const ReceiptDraftsScreen(),
+                builder: (_) => switch (value) {
+                  'stocktakes' => const StocktakesScreen(),
+                  'catalogTransfer' => const CatalogTransferScreen(),
+                  _ => const ReceiptDraftsScreen(),
+                },
               ),
             ),
             itemBuilder: (context) => [
+              if (tab == 0 &&
+                  context.read<AppServices>().management.lastRole ==
+                      ManagementRole.owner &&
+                  context.read<AppServices>().database.schemaVersion >= 65)
+                PopupMenuItem(
+                  key: const ValueKey('inventory-catalog-transfer'),
+                  value: 'catalogTransfer',
+                  child: Text(tr(context, 'm59CatalogTransfer')),
+                ),
               if (_allows(StoreProfileFeature.advancedStocktake))
                 PopupMenuItem(
                   key: const ValueKey('inventory-stocktakes'),

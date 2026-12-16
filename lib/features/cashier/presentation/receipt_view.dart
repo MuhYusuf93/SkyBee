@@ -8,6 +8,7 @@ import '../../../l10n/localization.dart';
 import '../domain/cashier_models.dart';
 import '../domain/quantity_promotion.dart';
 import '../../printer/presentation/receipt_print_actions.dart';
+import '../../printer/presentation/digital_receipt_action.dart';
 
 /// Read-only post-commit receipt. No printing transport or stock writes here.
 class ReceiptView extends StatelessWidget {
@@ -18,6 +19,7 @@ class ReceiptView extends StatelessWidget {
     this.onNext,
     this.recovered = false,
     this.embedded = false,
+    this.digitalOutput = false,
     this.operationalCurrency = false,
     this.nextError,
     this.guidance,
@@ -27,6 +29,7 @@ class ReceiptView extends StatelessWidget {
   final VoidCallback? onNext;
   final bool recovered;
   final bool embedded, operationalCurrency;
+  final bool digitalOutput;
   final String? nextError;
   final Widget? guidance;
   @override
@@ -145,6 +148,8 @@ class ReceiptView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ReceiptPrintActions(saleId: receipt.id, history: embedded),
+        if (digitalOutput)
+          DigitalReceiptAction(sale: receipt.id, history: embedded),
         if (nextError != null)
           Text(
             tr(context, nextError!),

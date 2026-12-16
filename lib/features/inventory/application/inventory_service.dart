@@ -8,7 +8,8 @@ import '../../suppliers/domain/supplier_invoice.dart';
 import '../../../core/domain/contact_validation.dart';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:crypto/crypto.dart' as hashes;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -44,6 +45,11 @@ import '../../suppliers/domain/supplier_return_preparation.dart';
 
 import '../../settings/domain/store_profile.dart';
 import '../../settings/domain/store_ui_preferences.dart';
+import '../../catalog_transfer/application/catalog_document.dart';
+import '../../catalog_transfer/application/catalog_mapping.dart';
+import '../../members/application/member_rules.dart';
+import '../../members/domain/member_models.dart';
+import '../../backup/application/backup_service.dart';
 
 part 'receipt_draft_service.dart';
 part 'product_group_service.dart';
@@ -54,6 +60,7 @@ part 'stocktake_posting.dart';
 part 'supplier_returns.dart';
 part 'supplier_return_posting.dart';
 part 'supplier_return_preparation_service.dart';
+part '../../catalog_transfer/application/catalog_import_service.dart';
 
 /// Protected master/stock use cases. Every write runs in one dbTxn and checks
 /// access at execution AND before commit. Screen state has no SQL/valuation.
@@ -616,7 +623,33 @@ final class InventoryService {
     CalendarDate? referenceExpiry,
     bool updateReferenceExpiry = false,
     bool clearWarranty = false,
-  }) => _write((dbTxn) async {
+  }) => _write(
+    (dbTxn) => _editOn(
+      dbTxn,
+      id,
+      input,
+      expectedRevision,
+      referenceCost: referenceCost,
+      confirmedFree: confirmedFree,
+      suppressLowPriceWarning: suppressLowPriceWarning,
+      referenceExpiry: referenceExpiry,
+      updateReferenceExpiry: updateReferenceExpiry,
+      clearWarranty: clearWarranty,
+    ),
+  );
+
+  Future<UndoToken?> _editOn(
+    Transaction dbTxn,
+    EntityId id,
+    ProductInput input,
+    int expectedRevision, {
+    CostAmount? referenceCost,
+    bool confirmedFree = false,
+    bool suppressLowPriceWarning = false,
+    CalendarDate? referenceExpiry,
+    bool updateReferenceExpiry = false,
+    bool clearWarranty = false,
+  }) async {
     final old = await _product(dbTxn, id);
     if (old['expiry_enabled'] == 1 &&
         !input.expiryEnabled &&
@@ -745,7 +778,7 @@ final class InventoryService {
       await _suppressLowPrice(dbTxn, input.sellingPrice.currencyCode);
     }
     return undo;
-  });
+  }
 
   /// Remember only inside the successful product transaction: a cancelled
   /// dialog or failed product write can never suppress later warnings.
@@ -2206,9 +2239,30 @@ final class InventoryService {
     EntityId? id,
     String? email,
     String? website,
-  }) => _write((dbTxn) async {
+  }) => _write(
+    (dbTxn) => _saveMasterOn(
+      dbTxn,
+      kind,
+      name,
+      contact: contact,
+      id: id,
+      email: email,
+      website: website,
+    ),
+  );
+
+  Future<EntityId> _saveMasterOn(
+    Transaction dbTxn,
+    MasterKind kind,
+    String name, {
+    String? contact,
+    EntityId? id,
+    EntityId? creationId,
+    String? email,
+    String? website,
+  }) async {
     if (name.trim().isEmpty) throw const AppError('nameIsRequired');
-    final target = id ?? _ids.next();
+    final target = id ?? creationId ?? _ids.next();
     String? normalizedContact, normalizedEmail, normalizedWebsite;
     if (kind == MasterKind.supplier) {
       final region = database.schemaVersion >= 14
@@ -2268,7 +2322,8 @@ final class InventoryService {
     }
     await access.audit(dbTxn, 'master_saved', entityId: target.value);
     return target;
-  });
+  }
+
   Future<void> archiveMaster(
     MasterKind kind,
     EntityId id, {

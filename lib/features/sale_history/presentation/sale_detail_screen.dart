@@ -109,6 +109,7 @@ class _DetailBody extends StatelessWidget {
                         ),
                       ],
                       ReceiptView(
+                        digitalOutput: true,
                         embedded: true,
                         receipt: receipt,
                         time: state.service.access.clock.displayTime(

@@ -17,6 +17,8 @@ import '../data/database/database_gate.dart';
 import '../features/reports/application/report_work_gate.dart';
 import '../features/store_reset/application/store_reset_service.dart';
 import '../features/inventory/application/inventory_service.dart';
+import '../features/catalog_transfer/application/catalog_export.dart';
+import '../features/catalog_transfer/application/catalog_transfer_io.dart';
 import '../features/management/application/management_service.dart';
 import '../features/management/application/strong_biometrics.dart';
 import '../features/settings/application/settings_service.dart';
@@ -37,6 +39,7 @@ import '../features/cash_drawer/application/cash_drawer_history_service.dart';
 import '../features/printer/application/print_queue_service.dart';
 import '../features/printer/application/receipt_policy_service.dart';
 import '../features/printer/application/receipt_content_service.dart';
+import '../features/printer/application/digital_receipt_service.dart';
 import '../features/printer/application/printer_settings_service.dart';
 import '../features/printer/application/printer_transport.dart';
 import '../features/printer/application/printer_output_gate.dart';
@@ -84,6 +87,12 @@ final class AppServices {
     cashDrawer = CashDrawerService(database, management, cashierStore);
     cashDrawerHistory = CashDrawerHistoryService(cashDrawer);
     checkout = CheckoutService(database, cashierStore);
+    digitalReceipts = DigitalReceiptService(
+      database,
+      cashierStore,
+      management,
+      backupPlatform,
+    );
     cashRounding = CashRoundingService(database, cashierStore, management);
     saleReturns = SaleReturnsService(database, cashierStore, management);
     saleRefunds = SaleRefundService(database, cashierStore);
@@ -137,6 +146,12 @@ final class AppServices {
   );
   late final cashierLock = CashierLockService(database, management);
   late final InventoryService inventory;
+  late final catalogExport = CatalogExportService(database, management);
+  late final catalogTransferIo = CatalogTransferIo(
+    database,
+    management,
+    backupPlatform,
+  );
   late final lanHost = LanHost(
     inventory,
     management,
@@ -147,6 +162,7 @@ final class AppServices {
   late final CashDrawerService cashDrawer;
   late final CashDrawerHistoryService cashDrawerHistory;
   late final CheckoutService checkout;
+  late final DigitalReceiptService digitalReceipts;
   late final CashRoundingService cashRounding;
   late final SaleReturnsService saleReturns;
   late final SaleRefundService saleRefunds;
