@@ -12,7 +12,11 @@ lulus pada +44. DV8910 juga memverifikasi pemilih berbagi PDF sintetis.
 kembali. Windows +44 lulus 1.181 kasus dengan 11 dilewati. Regresi terarah
 +45 lulus 52 kasus. Paket mandiri +45 terpasang in-place pada Poco F6 dan
 Kasir tampil pada skema 65. M5.9 tetap **OPEN** sampai uji penerimaan
-Realme C11 pada kandidat akhir terverifikasi.
+Realme C11 pada kandidat akhir terverifikasi. Pemilih berkas Android +45
+lulus di emulator 16 KiB. Pemilih fisik Realme melewati batas waktu dan
+fixture SQLCipher Realme menampilkan ANR saat kasus terakhir. APK fixture
+sebelumnya dipulihkan dan 119 sidik jari awal cocok. Uji lanjutan Realme
+ditunda setelah perangkat dikembalikan untuk penggunaan pribadi.
 [Bukti dan pekerjaan tersisa](M59_FINAL_REPORT.md).
 
 ## M5.7.3 · CLOSED · 16 Desember 2026
