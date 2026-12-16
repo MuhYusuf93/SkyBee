@@ -3448,6 +3448,31 @@
         "verifiedTransactionIntegrity"
       ],
       "scope": "Lease sumber pada dua skenario tercatat. Ambang operasi transaksi, pencarian dan harga tidak berubah."
+    },
+    "closure": {
+      "status": "CLOSED",
+      "date": "2026-12-17",
+      "runtimeVersion": "0.5.10+50",
+      "schema": 66,
+      "publishedFinalCommit": "1365c0499709e57d532a12337579ecc8cd324070",
+      "pocoRollout": {
+        "device": "Poco F6",
+        "package": "com.example.kasir_app.skybee",
+        "installed": true,
+        "startup": "PASS",
+        "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+        "apkSha256": "2d13b252e3c6e581523e21fe983e09caeadb693ecd7322ddb93d1d0252d71ddd",
+        "uidUnchanged": true,
+        "unchangedFilesBeforeStartup": 106,
+        "schema": 66,
+        "migrationRequired": false,
+        "priorMigrationProofVerified": true,
+        "migrationTableCount": 133,
+        "versionCode": 50
+      },
+      "operationalApkInstalled": false,
+      "windowsExitCode": 0,
+      "windowsPowerRequestReleased": true
     }
   }
 }

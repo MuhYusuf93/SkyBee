@@ -1,6 +1,6 @@
 # Status proyek
 
-## M5.10 · FINAL · Harga adaptif dan promosi
+## M5.10 · CLOSED · 17 Desember 2026
 
 Kandidat rekonsiliasi 0.5.10+50 memakai skema 66. Transaksi lama dan pilihan harga
 toko hasil migrasi dipertahankan. Versi +48 lulus fixture harga, retur
@@ -10,8 +10,10 @@ Versi +49 menegakkan nonaktif promo setelah penerapan preset eksplisit
 dan lulus startup mandiri in-place pada Poco. Stres 10.003 SKU dan 503
 aturan menghasilkan nominal sama di Windows, DV8910 dan Realme, termasuk
 build profile ARM32. Restore Backup Sederhana lulus pada DV8910.
-Kandidat +50 siap dipasang mandiri pada Poco F6. Windows +49 mencatat
-1.193 lulus, 11 dilewati dan satu
+Versi +50 terpasang in-place pada Poco F6 setelah kandidat dinyatakan
+final. UID, sertifikat dan 106 sidik jari sebelum startup cocok. Kasir
+tampil dan bukti migrasi skema 66 untuk 133 tabel tetap cocok. Windows
++49 mencatat 1.193 lulus, 11 dilewati dan satu
 timeout. Tes yang timeout lulus terarah dengan fase autentikasi terukur.
 Kasir Realme profile lulus SKU persis dan perubahan harga grosir pada UI.
 Baseline impor +49 mengukur p95 submit setelah lookup 966,544 ms dan
@@ -26,8 +28,7 @@ masing. Snapshot workspace 101 produk pada Realme menahan lease maksimum
 UI paling lambat 174,320 ms. Pengguna menerima batas snapshot 7 detik
 untuk fixture 101 produk dan 20 detik untuk stress 10.001 produk pada
 Realme. Regresi Windows akhir lulus 1.199 kasus, 0 gagal dan 11 skip
-dengan analyzer bersih. Rollout mandiri menunggu verifikasi pemasangan
-dan startup pada Poco.
+dengan analyzer bersih. Artefak APK operasional diverifikasi secara lokal.
 [Matriks dan penerimaan M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026

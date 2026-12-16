@@ -17,8 +17,8 @@
    M5.8. Ukur antrean saat impor dan waktu lease saat backup. Gunakan bukti
    lintas perangkat yang masih mewakili jalur runtime serta retest terarah
    untuk perubahan dan celah.
-6. Pertahankan status **OPEN** sampai cakupan bisnis, keamanan, kinerja,
-   perangkat, distribusi dan integrasi sumber final dibuktikan.
+6. Cakupan bisnis, keamanan, kinerja, perangkat, distribusi dan integrasi
+   sumber final terverifikasi. M5.10 **CLOSED** pada 17 Desember 2026.
    [Laporan dan matriks](M510_FINAL_REPORT.md).
 
 ## M5.9 · Katalog dan struk digital

@@ -1,6 +1,6 @@
 # Penerimaan M5.10 · Harga adaptif dan promosi
 
-**Kandidat FINAL.** Baseline rekonsiliasi `86d43768015b061706e0ab05e9b0d4e33693353d`,
+**CLOSED · 17 Desember 2026.** Baseline rekonsiliasi `86d43768015b061706e0ab05e9b0d4e33693353d`,
 versi 0.5.10+49, skema 66. Kandidat rekonsiliasi 0.5.10+50 tetap memakai
 skema 66. Baseline M5.9 `4515842` memakai versi
 0.5.9+46 dan skema 65. Pembayaran kustom masuk M5.11 dan dasbor
@@ -553,8 +553,9 @@ belum dipasang. SHA-256
 Kandidat +50 menghasilkan APK operasional AOT dan APK mandiri debug
 sesuai jalur startup masing-masing. Keduanya lulus pemeriksaan package,
 versi, peluncur, sertifikat, minSdk 24, ABI lengkap dan alignment 16 KiB.
-Sertifikat cocok dengan paket mandiri +49. Artefak ini dibuat lokal dan
-belum dipasang. [Metadata +50](evidence/m510/acceptance.json).
+Sertifikat cocok dengan paket mandiri +49. APK operasional diperiksa
+secara lokal. Rollout mandiri tercatat di bawah.
+[Metadata +50](evidence/m510/acceptance.json).
 
 | Artefak `76043e6` pada `build/m510/reconcile-artifacts-final-candidate/` | SHA-256 |
 | --- | --- |
@@ -573,13 +574,17 @@ dan alignment ZIP 16 KiB. SHA-256 APK
 Bukti lokal `build/m510/skybee-rollout-apk.json` dan
 `build/m510/poco-rollout-47.json`.
 
-Poco F6 kini memakai +49 dari sebelum penundaan. SHA-256 APK mandiri
+Poco F6 memakai +49 selama penundaan. SHA-256 APK mandiri +49
 `83a5f252dc7aa1210cacfaa84067d7ca4f2ac3739d4973deae270caf88423e32`.
 UID, sertifikat, 106 berkas sebelum startup dan Kasir tampil terverifikasi.
 Migrasi aditif sudah dilakukan pada +47. Selama rekonsiliasi hanya paket
-integrasi yang dipasang. Kandidat +50 telah final dan siap untuk
-verifikasi pemasangan mandiri sesuai arahan pengguna.
-[Audit pemasangan](evidence/m510/acceptance.json).
+integrasi yang dipasang. Kandidat +50 ditetapkan final pada `1365c04`
+dan diverifikasi di GitHub `main` sebelum pemasangan mandiri dimulai.
+Poco F6 menerima pembaruan in-place +50. Identitas paket, UID, sertifikat
+dan SHA-256 APK terpasang cocok. Sebanyak 106 sidik jari berkas database
+dan penyimpanan privat terpilih cocok sebelum startup. Kasir tampil.
+Skema tetap 66 dan bukti migrasi lama untuk 133 tabel, FK dan quick_check
+cocok sesudah startup. [Audit pemasangan](evidence/m510/acceptance.json).
 
 - [Cakupan dan ambang M5.8](M58_FINAL_ACCEPTANCE.md)
 - [HPP dan cakupan biaya M5.7.3](M573.md)
