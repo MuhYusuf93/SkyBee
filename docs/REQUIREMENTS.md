@@ -4,11 +4,11 @@
 
 | ID | Persyaratan | Bukti dan status |
 | --- | --- | --- |
-| M59-A | XLSX/CSV/TSV lokal, header fleksibel, pemetaan ID/EN, profil lokal dan format generik | Parser, kamus dan wizard tersedia. Kompatibilitas ekspor Kasir Pintar belum diverifikasi. |
+| M59-A | XLSX/CSV/TSV lokal, header fleksibel, pemetaan ID/EN, profil lokal dan format generik | Parser, kamus dan wizard tersedia. Pemilih Android menyimpan pilihan sementara sampai Pemilik masuk kembali. Kompatibilitas ekspor Kasir Pintar belum diverifikasi. |
 | M59-B | Identitas, validasi preset, relasi, stok/HPP, konflik dan transaksi aman | Pratinjau per halaman dan penulis inventaris/member terintegrasi. Lihat bukti pada laporan. |
-| M59-C | Template, ekspor round-trip, proteksi formula dan nama file | Ekspor CSV/XLSX serta fixture lintas toko. Data historis dan saldo di luar kontrak. |
+| M59-C | Template, ekspor round-trip, proteksi formula dan nama file | Ekspor CSV/XLSX serta fixture lintas toko. Android memeriksa izin lagi sebelum penulisan dan membaca kembali hasilnya. Data historis dan saldo di luar kontrak. |
 | M59-D | Struk teks/PDF offline dari checkout dan histori. Akses dan kewajiban kertas tetap berlaku. | Jalur snapshot dan PDF terintegrasi. Lihat batas bukti platform pada laporan. |
-| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **OPEN.** [Matriks penerimaan](M59_FINAL_REPORT.md). |
+| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **OPEN.** Uji penerimaan kandidat akhir pada Realme C11 masih diperlukan. [Matriks penerimaan](M59_FINAL_REPORT.md). |
 
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 

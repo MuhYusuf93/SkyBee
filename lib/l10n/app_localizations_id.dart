@@ -8031,4 +8031,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m59FileReadFailed =>
       'Berkas tidak dapat dibuka. Periksa izin, ukuran dan formatnya.';
+
+  @override
+  String get m59SelectedInput =>
+      'Berkas sudah dipilih. Buka untuk meninjau katalog.';
+
+  @override
+  String get m59OpenSelection => 'Buka berkas terpilih';
+
+  @override
+  String get m59FileWriteFailed =>
+      'Berkas tersimpan tidak dapat diverifikasi. Pilih lokasi lagi.';
+
+  @override
+  String get m59FileVerified => 'Berkas ditulis dan diverifikasi kembali.';
 }

@@ -8006,4 +8006,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m59FileReadFailed =>
       'Could not open the file. Check its permissions, size and format.';
+
+  @override
+  String get m59SelectedInput =>
+      'File selected. Open it to review the catalog.';
+
+  @override
+  String get m59OpenSelection => 'Open selected file';
+
+  @override
+  String get m59FileWriteFailed =>
+      'Could not verify the saved file. Choose the destination again.';
+
+  @override
+  String get m59FileVerified => 'File written and verified by reading it back.';
 }

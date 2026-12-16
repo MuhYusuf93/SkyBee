@@ -21,6 +21,7 @@ import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/l10n/localization.dart';
+import 'package:kasir_platform/kasir_platform.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -593,6 +594,85 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
   );
 
   if (widgets) {
+    test(
+      'M59 Android picker suspends the owner before catalog I/O',
+      () async {
+        final management = app.management;
+        final io = app.catalogTransferIo;
+        final input = _csv('Name,SKU\nSynthetic,000912\n');
+        final artifact = CatalogArtifact(
+          'SkyBee-Katalog-fixture.csv',
+          CatalogFileFormat.csv,
+          input,
+        );
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        var nextToken = 0;
+        var writes = 0;
+        String? pending;
+        messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
+          switch (call.method) {
+            case 'screenSecurityState':
+              return null;
+            case 'pickCatalogFile':
+              management.backgrounded();
+              expect(management.isUnlocked, isFalse);
+              return input;
+            case 'chooseReportExport':
+              management.backgrounded();
+              expect(management.isUnlocked, isFalse);
+              return pending = 'destination-${++nextToken}';
+            case 'writeCatalogFile':
+              expect(management.isUnlocked, isTrue);
+              expect(call.arguments['token'], pending);
+              expect(call.arguments['bytes'], input);
+              pending = null;
+              writes++;
+              return true;
+            case 'cancelReportExport':
+              if (call.arguments['token'] == pending) pending = null;
+              return null;
+            default:
+              return null;
+          }
+        });
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
+        });
+
+        expect(await io.pick(stillOpen: () => true), input);
+        await expectLater(management.authorizeCurrent(), _failure);
+        await management.unlock('0001');
+        final denied = (await io.chooseDestination(
+          artifact,
+          stillOpen: () => true,
+        ))!;
+        await expectLater(io.write(denied, stillOpen: () => true), _failure);
+        expect(pending, isNull);
+        expect(writes, 0);
+
+        await management.unlock('0001');
+        final selected = (await io.chooseDestination(
+          artifact,
+          stillOpen: () => true,
+        ))!;
+        await management.unlock('0001');
+        await io.write(selected, stillOpen: () => true);
+        expect(writes, 1);
+
+        final stale = (await io.chooseDestination(
+          artifact,
+          stillOpen: () => true,
+        ))!;
+        management.lock();
+        await management.unlock('0001');
+        await expectLater(io.write(stale, stillOpen: () => true), _failure);
+        expect(writes, 1);
+        expect(pending, isNull);
+      },
+      timeout: fixtureTimeout,
+    );
+
     for (final language in ['id', 'en']) {
       testWidgets(
         'M59 $language wizard at 320px and 2x exposes import and templates',

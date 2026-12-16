@@ -12,6 +12,19 @@ import 'catalog_document.dart';
 import 'catalog_export.dart';
 import 'catalog_mapping.dart';
 
+/// The native provider has only created an empty document at this point.
+final class CatalogExportTarget {
+  const CatalogExportTarget._(
+    this._file,
+    this._token,
+    this._databaseGeneration,
+    this._accessGeneration,
+  );
+  final CatalogArtifact _file;
+  final String _token;
+  final int _databaseGeneration, _accessGeneration;
+}
+
 /// Gates local document choices and output. No picker, staging data, mapping
 /// values or exported catalog uses a synchronization endpoint.
 final class CatalogTransferIo {
@@ -28,58 +41,80 @@ final class CatalogTransferIo {
         : await access.systemInteraction(
             () => platform.callNullable<Uint8List>('pickCatalogFile'),
           );
-    await access.authorizeCurrent();
-    if (!stillOpen() ||
-        generation != database.generation ||
-        grant != access.generation) {
-      throw const AppError('m59ReviewAgain');
-    }
+    // A system picker may have suspended the owner session. Its bounded input
+    // may cross that suspension, with authorization required again before use.
+    _checkCurrent(generation, grant, stillOpen);
     return bytes;
   }
 
-  Future<bool> save(
+  Future<void> download(
+    CatalogArtifact file, {
+    required bool Function() stillOpen,
+  }) async {
+    final generation = database.generation, grant = access.generation;
+    await access.authorizeCurrent();
+    _checkCurrent(generation, grant, stillOpen);
+    downloadBrowserFile(file.name, file.format.mime, file.bytes);
+  }
+
+  Future<CatalogExportTarget?> chooseDestination(
     CatalogArtifact file, {
     required bool Function() stillOpen,
   }) async {
     await access.authorizeCurrent();
     final generation = database.generation, grant = access.generation;
-    void check() {
-      access.requireAccess();
-      if (!stillOpen() ||
-          generation != database.generation ||
-          grant != access.generation) {
-        throw const AppError('m59ReviewAgain');
-      }
-    }
-
-    check();
-    if (kIsWeb) {
-      downloadBrowserFile(file.name, file.format.mime, file.bytes);
-      return true;
-    }
-    Future<void> cancel(String? token) async {
-      if (token != null) {
-        await platform.channelCall('cancelReportExport', {'token': token});
-      }
-    }
-
+    _checkCurrent(generation, grant, stillOpen);
     final target = await access.systemInteraction(
       () => platform.callNullable<String>('chooseReportExport', {
         'displayName': file.name,
         'mime': file.format.mime,
       }),
-      discard: cancel,
+      discard: _cancel,
     );
-    if (target == null) return false;
+    if (target == null) return null;
+    try {
+      _checkCurrent(generation, grant, stillOpen);
+    } catch (_) {
+      await _cancel(target);
+      rethrow;
+    }
+    return CatalogExportTarget._(file, target, generation, grant);
+  }
+
+  Future<void> write(
+    CatalogExportTarget target, {
+    required bool Function() stillOpen,
+  }) async {
     try {
       await access.authorizeCurrent();
-      check();
-      return await platform.call<bool>('writeCatalogFile', {
-        'token': target,
-        'bytes': file.bytes,
+      _checkCurrent(
+        target._databaseGeneration,
+        target._accessGeneration,
+        stillOpen,
+      );
+      final verified = await platform.call<bool>('writeCatalogFile', {
+        'token': target._token,
+        'bytes': target._file.bytes,
       });
+      if (!verified) throw const AppError('m59FileWriteFailed');
     } finally {
       await cancel(target);
+    }
+  }
+
+  Future<void> cancel(CatalogExportTarget target) => _cancel(target._token);
+
+  Future<void> _cancel(String? token) async {
+    if (token != null) {
+      await platform.channelCall('cancelReportExport', {'token': token});
+    }
+  }
+
+  void _checkCurrent(int generation, int grant, bool Function() stillOpen) {
+    if (!stillOpen() ||
+        generation != database.generation ||
+        grant != access.generation) {
+      throw const AppError('m59ReviewAgain');
     }
   }
 

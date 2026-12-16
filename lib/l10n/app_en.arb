@@ -8606,5 +8606,13 @@
   "m59SelectedPage": "Up to 100 rows per posting. Review each page before continuing.",
   "@m59SelectedPage": {"description": "Up to 100 rows per posting. Review each page before continuing."},
   "m59FileReadFailed": "Could not open the file. Check its permissions, size and format.",
-  "@m59FileReadFailed": {"description": "Could not open the file. Check its permissions, size and format."}
+  "@m59FileReadFailed": {"description": "Could not open the file. Check its permissions, size and format."},
+  "m59SelectedInput": "File selected. Open it to review the catalog.",
+  "@m59SelectedInput": {"description": "Pending catalog input after choosing a local file."},
+  "m59OpenSelection": "Open selected file",
+  "@m59OpenSelection": {"description": "Open a catalog input after owner authorization."},
+  "m59FileWriteFailed": "Could not verify the saved file. Choose the destination again.",
+  "@m59FileWriteFailed": {"description": "Catalog export write or readback failure."},
+  "m59FileVerified": "File written and verified by reading it back.",
+  "@m59FileVerified": {"description": "Success after the Android document provider readback."}
 }

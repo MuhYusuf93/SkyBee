@@ -10,7 +10,8 @@
 3. Jalankan regresi Windows, build Web dan kandidat Android. Uji APK
    integrasi in-place pada Poco F6, Realme C11 dan DV8910 dengan audit
    data. Pasang paket mandiri setelah gerbang verifikasi lulus.
-4. Catat dukungan nyata, pengukuran dan keterbatasan sebelum penutupan.
+4. Catat dukungan nyata, pengukuran dan keterbatasan. Uji penerimaan
+   Realme C11 pada kandidat akhir menjadi syarat penutupan.
    [Penerimaan M5.9](M59_FINAL_REPORT.md).
 
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial

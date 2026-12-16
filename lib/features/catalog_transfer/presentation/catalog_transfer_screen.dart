@@ -13,6 +13,7 @@ import '../../settings/presentation/language_button.dart';
 import '../application/catalog_document.dart';
 import '../application/catalog_export.dart';
 import '../application/catalog_mapping.dart';
+import '../application/catalog_transfer_io.dart';
 
 class CatalogTransferScreen extends StatefulWidget {
   const CatalogTransferScreen({super.key});
@@ -26,6 +27,10 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   final _scroll = ScrollController();
   StreamSubscription<int>? _session;
   StreamSubscription<Object?>? _replacement;
+  late final AppServices _app;
+  Timer? _selectionExpiry;
+  Uint8List? _picked;
+  CatalogExportTarget? _target;
   CatalogWorkbook? _book;
   Uint8List? _bytes;
   CatalogRow? _header;
@@ -41,6 +46,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   var _sheetIndex = 0, _columnPage = 0, _posted = 0;
   int? _workingRow;
   bool _busy = false, _cancel = false, _problems = false, _pagePosted = false;
+  bool _pickerActive = false, _exportVerified = false;
   bool _opening = false,
       _zero = false,
       _free = false,
@@ -48,7 +54,6 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       _updates = false;
   String? _error;
 
-  AppServices get _app => context.read<AppServices>();
   CatalogSheet? get _sheet => _book?.sheets[_sheetIndex];
   bool get _open =>
       mounted && !_cancel && ModalRoute.of(context)?.isCurrent != false;
@@ -56,22 +61,50 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   @override
   void initState() {
     super.initState();
-    final app = _app;
-    _session = app.management.sessionChanges.listen((_) {
-      if (!app.management.isUnlocked) _clearStage();
+    _app = context.read<AppServices>();
+    _session = _app.management.sessionChanges.listen((_) {
+      if (!_app.management.isUnlocked) {
+        _clearStage(
+          pickerSuspended:
+              _pickerActive && _app.management.hasSystemInteraction,
+        );
+      }
     });
-    _replacement = app.database.replacements.listen((_) => _clearStage());
+    _replacement = _app.database.replacements.listen((_) => _clearStage());
   }
 
-  void _clearStage() {
+  void _clearStage({bool pickerSuspended = false}) {
     if (!mounted) return;
     setState(() {
-      _cancel = true;
+      if (!pickerSuspended) _cancel = true;
+      _discardSelection();
       _bytes = null;
       _book = null;
       _selectHeader(null);
       _posted = 0;
       _error = null;
+      _exportVerified = false;
+    });
+  }
+
+  void _discardSelection() {
+    _selectionExpiry?.cancel();
+    _selectionExpiry = null;
+    _picked = null;
+    final target = _target;
+    _target = null;
+    if (target != null) {
+      unawaited(
+        _app.catalogTransferIo
+            .cancel(target)
+            .onError<PlatformException>((_, _) {}),
+      );
+    }
+  }
+
+  void _expireSelection() {
+    _selectionExpiry = Timer(const Duration(minutes: 2), () {
+      if (mounted) setState(_discardSelection);
     });
   }
 
@@ -83,6 +116,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
 
   @override
   void dispose() {
+    _discardSelection();
     unawaited(_session?.cancel());
     unawaited(_replacement?.cancel());
     _headerNumber.dispose();
@@ -100,6 +134,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       _cancel = false;
       _error = null;
       _workingRow = null;
+      _exportVerified = false;
     });
     try {
       await action();
@@ -117,10 +152,37 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   }
 
   Future<void> _pick() => _run(() async {
-    final app = _app;
-    final bytes = await app.catalogTransferIo.pick(stillOpen: () => _open);
-    if (bytes == null || !_open) return;
+    final bytes = await _selectWithPicker(
+      () => _app.catalogTransferIo.pick(stillOpen: _acceptPicker),
+    );
+    if (bytes == null || !_acceptPicker()) return;
+    if (_app.management.isUnlocked && _open) {
+      await _decodePicked(bytes);
+    } else {
+      setState(() {
+        _picked = bytes;
+        _expireSelection();
+      });
+    }
+  });
+
+  bool _acceptPicker() => mounted && !_cancel;
+
+  Future<T> _selectWithPicker<T>(Future<T> Function() select) async {
+    _pickerActive = true;
+    try {
+      return await select();
+    } finally {
+      _pickerActive = false;
+    }
+  }
+
+  Future<void> _decodePicked(Uint8List bytes) async {
+    await _app.management.authorizeCurrent();
+    if (!_open) return;
     final book = await compute(_decode, (bytes, ''));
+    if (!_open) return;
+    await _app.management.authorizeCurrent();
     if (!_open) return;
     setState(() {
       _bytes = book.delimiter == null ? null : bytes;
@@ -130,6 +192,12 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       _sheetIndex = _suggestSheet(book);
       _resetHeader();
     });
+  }
+
+  Future<void> _openSelection() => _run(() async {
+    final bytes = _picked!;
+    setState(_discardSelection);
+    await _decodePicked(bytes);
   });
 
   static CatalogWorkbook _decode((Uint8List, String) args) =>
@@ -298,9 +366,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       template: template,
       stillOpen: () => _open,
     );
-    if (_open) {
-      await app.catalogTransferIo.save(artifact, stillOpen: () => _open);
-    }
+    if (_open) await _save(artifact);
   });
 
   Future<void> _issues(CatalogImportPlan plan) => _run(() async {
@@ -319,15 +385,44 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
     final bytes = CatalogFileEncoder.encode([
       (name: 'Issues', rows: rows),
     ], CatalogFileFormat.csv);
-    await _app.catalogTransferIo.save(
+    await _save(
       CatalogArtifact(
         'SkyBee-Impor-Masalah-$day.csv',
         CatalogFileFormat.csv,
         bytes,
       ),
-      stillOpen: () => _open,
     );
   });
+
+  Future<void> _save(CatalogArtifact artifact) async {
+    final io = _app.catalogTransferIo;
+    if (kIsWeb) {
+      await io.download(artifact, stillOpen: () => _open);
+      return;
+    }
+    final target = await _selectWithPicker(
+      () => io.chooseDestination(artifact, stillOpen: _acceptPicker),
+    );
+    if (target == null) return;
+    if (!_acceptPicker()) {
+      await io.cancel(target);
+      return;
+    }
+    setState(() {
+      _target = target;
+      _expireSelection();
+    });
+  }
+
+  Future<void> _writeSelection() => _run(() async {
+    final target = _target!;
+    try {
+      await _app.catalogTransferIo.write(target, stillOpen: () => _open);
+      if (_open) setState(() => _exportVerified = true);
+    } finally {
+      if (mounted) setState(_discardSelection);
+    }
+  }, platformError: 'm59FileWriteFailed');
 
   String _status(CatalogDisposition status) => switch (status) {
     CatalogDisposition.add => 'm59NewRow',
@@ -715,7 +810,32 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
                 tr(context, message),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            if (_plan case final plan?)
+            if (_exportVerified) Text(tr(context, 'm59FileVerified')),
+            if (_picked != null || _target != null) ...[
+              Text(
+                tr(
+                  context,
+                  _picked != null ? 'm59SelectedInput' : 'm51ExportSelected',
+                ),
+              ),
+              FilledButton(
+                onPressed: _busy
+                    ? null
+                    : _picked != null
+                    ? _openSelection
+                    : _writeSelection,
+                child: Text(
+                  tr(
+                    context,
+                    _picked != null ? 'm59OpenSelection' : 'm51ExportWrite',
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: _busy ? null : () => setState(_discardSelection),
+                child: Text(tr(context, 'cancel')),
+              ),
+            ] else if (_plan case final plan?)
               ..._previewControls(plan)
             else
               ..._sourceControls(),

@@ -15,6 +15,10 @@
 - Ekspor katalog dan master memakai format impor yang sama. Template
   tersedia dengan header ID/EN. Saldo stok berjalan dan batch historis
   dikecualikan. Restore tetap memakai format backup.
+- Jika pemilih Android memicu kunci Pengelolaan, pilihan berkas atau
+  lokasi disimpan sementara dalam alur terkait. Buka katalog dan tulis
+  ekspor hanya dengan izin Pemilik yang berlaku. Penulisan diverifikasi
+  melalui pembacaan kembali dari penyedia dokumen.
 - Kasir dapat membagikan struk setelah transaksi tersimpan. Pemilik dapat
   membagikan salinan dari riwayat. Teks/PDF memakai snapshot, mengecualikan
   kontak member, dan tidak menyelesaikan kewajiban struk fisik. Web mengunduh

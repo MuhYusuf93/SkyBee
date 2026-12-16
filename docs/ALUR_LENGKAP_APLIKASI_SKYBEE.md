@@ -11,7 +11,7 @@ dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
 Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.9, source
-**0.5.9+44 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
+**0.5.9+45 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
 [laporan M5.9](M59_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
@@ -20,7 +20,7 @@ digital masuk kandidat M5.9 yang masih dalam penerimaan.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +43 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +44 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -745,10 +745,14 @@ memerlukan konfirmasi satu halaman dan menunjukkan hasil yang dicatat.
 Jumlah stok awal hanya dipakai pada barang baru ketika dipilih. Template
 dan ekspor mengikuti format serta bahasa header yang dipilih. Lembar
 master diproses sebelum barang jika memakai relasi lintas toko.
+Jika pemilih Android mengunci Pengelolaan, masuk kembali sebagai Pemilik
+untuk membuka berkas terpilih. Untuk ekspor, pilih lokasi dan tekan
+**Tulis berkas** setelah kembali. Lokasi Android berlaku dua menit.
 
 ~~~mermaid
 flowchart LR
-  A[Pilih berkas dan jenis data] --> B[Tinjau kolom dan contoh]
+  A[Pilih berkas dan jenis data] --> AA[Masuk kembali jika dikunci Android]
+  AA --> B[Tinjau kolom dan contoh]
   B --> C[Pratinjau satu halaman]
   C --> D{Validasi dan izin sesuai}
   D -->|Ya| E[Konfirmasi dan posting atomik]
@@ -1687,7 +1691,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/catalog/presentation/product_selection_dialog.dart`](../lib/features/catalog/presentation/product_selection_dialog.dart) | [KAS-02](#alur-kasir) / [LAN-03](#alur-lan) | `ProductSelectionDialog`, `_MasterPicker` |
 | [`lib/features/catalog/presentation/warehouse_catalog_picker.dart`](../lib/features/catalog/presentation/warehouse_catalog_picker.dart) | [SRCH-02–03](#alur-pencarian) / [LAN-03](#alur-lan) | Dialog/editor part dari route induk |
 | [`lib/features/corrections/presentation/correction_dialog.dart`](../lib/features/corrections/presentation/correction_dialog.dart) | [HIST-02](#alur-laporan) / [REP-01](#alur-laporan) | `_CorrectionBody` |
-| [`lib/features/catalog_transfer/presentation/catalog_transfer_screen.dart`](../lib/features/catalog_transfer/presentation/catalog_transfer_screen.dart) | [INV-11](#alur-gudang) | `CatalogTransferScreen` |
+| [`lib/features/catalog_transfer/presentation/catalog_transfer_screen.dart`](../lib/features/catalog_transfer/presentation/catalog_transfer_screen.dart) | [INV-11](#alur-gudang) | `CatalogTransferScreen` memegang pilihan pemilih Android, pemetaan, tinjauan halaman dan konfirmasi tulis. |
 | [`lib/features/foundation/presentation/cashier_shell.dart`](../lib/features/foundation/presentation/cashier_shell.dart) | [BOOT-01](#alur-startup) (historis) | Shell fondasi historis; tidak dirutekan oleh startup aktif |
 | [`lib/features/inventory/presentation/confirm_free_cost.dart`](../lib/features/inventory/presentation/confirm_free_cost.dart) | [REC-02](#alur-penerimaan) / [INV-03](#alur-gudang) | Komponen/helper induk |
 | [`lib/features/inventory/presentation/expiry_date_field.dart`](../lib/features/inventory/presentation/expiry_date_field.dart) | [REC-02](#alur-penerimaan) | Komponen/helper induk: `ExpiryDateField` |

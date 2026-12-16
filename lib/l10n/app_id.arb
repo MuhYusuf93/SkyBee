@@ -8606,5 +8606,13 @@
   "m59SelectedPage": "Maksimal 100 baris per pencatatan. Periksa setiap halaman sebelum melanjutkan.",
   "@m59SelectedPage": {"description": "Up to 100 rows per posting. Review each page before continuing."},
   "m59FileReadFailed": "Berkas tidak dapat dibuka. Periksa izin, ukuran dan formatnya.",
-  "@m59FileReadFailed": {"description": "Could not open the file. Check its permissions, size and format."}
+  "@m59FileReadFailed": {"description": "Could not open the file. Check its permissions, size and format."},
+  "m59SelectedInput": "Berkas sudah dipilih. Buka untuk meninjau katalog.",
+  "@m59SelectedInput": {"description": "Pending catalog input after choosing a local file."},
+  "m59OpenSelection": "Buka berkas terpilih",
+  "@m59OpenSelection": {"description": "Open a catalog input after owner authorization."},
+  "m59FileWriteFailed": "Berkas tersimpan tidak dapat diverifikasi. Pilih lokasi lagi.",
+  "@m59FileWriteFailed": {"description": "Catalog export write or readback failure."},
+  "m59FileVerified": "Berkas ditulis dan diverifikasi kembali.",
+  "@m59FileVerified": {"description": "Success after the Android document provider readback."}
 }

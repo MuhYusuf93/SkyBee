@@ -14389,6 +14389,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the file. Check its permissions, size and format.'**
   String get m59FileReadFailed;
+
+  /// Pending catalog input after choosing a local file.
+  ///
+  /// In en, this message translates to:
+  /// **'File selected. Open it to review the catalog.'**
+  String get m59SelectedInput;
+
+  /// Open a catalog input after owner authorization.
+  ///
+  /// In en, this message translates to:
+  /// **'Open selected file'**
+  String get m59OpenSelection;
+
+  /// Catalog export write or readback failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the saved file. Choose the destination again.'**
+  String get m59FileWriteFailed;
+
+  /// Success after the Android document provider readback.
+  ///
+  /// In en, this message translates to:
+  /// **'File written and verified by reading it back.'**
+  String get m59FileVerified;
 }
 
 class _AppLocalizationsDelegate
