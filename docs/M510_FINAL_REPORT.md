@@ -461,10 +461,12 @@ dan sidik jari fixture lulus. Riwayat Android untuk PID uji tidak merekam
 keluar karena ANR atau crash sebelum cleanup. Cakupan uji stres ini
 berbeda dari workspace kecil +49 yang sebelumnya terukur 6,464 detik.
 
-Pengguna menyetujui batas hingga 7 detik untuk skenario snapshot M5.10
-yang diuji pada Realme C11, selama integritas terjaga, UI responsif,
-dan tidak terjadi ANR atau deadlock. Checkout, harga, dan pencarian
-normal tetap mengikuti kontrak masing-masing. Uji terarah memakai
+Pada 17 Desember 2026, pengguna menyetujui lease sumber hingga 7 detik
+untuk workspace 101 produk dan hingga 20 detik untuk uji stres 10.001
+produk pada Realme C11. Persetujuan didasarkan pada respons UI, nol ANR,
+backup terenkripsi yang selesai dan integritas transaksi yang terverifikasi.
+Ambang checkout, harga, dan pencarian biasa tetap berlaku. Otorisasi,
+enkripsi, integritas, dan fingerprint arsip tetap diperiksa. Uji terarah memakai
 input CSV 10.000 baris dengan satu halaman 100 produk diposting dan
 satu SKU target pada workspace, setara dengan overlap awal M5.10.
 Pada dua percobaan workspace 101 produk, lease 4,541 detik ketika
@@ -475,7 +477,6 @@ menunggu selesai dalam 4,698 detik, sedangkan checkout sesudah lease
 selesai dalam 161,450 ms ketika arsip masih berjalan. Autentikasi arsip,
 snapshot sebelum commit, transaksi hidup, FK dan quick_check lulus.
 APK awal, UID dan 246 sidik jari fixture cocok.
-Perlu penetapan cakupan untuk stress terpisah 10.001 produk.
 [Bukti snapshot](evidence/m510/acceptance.json).
 
 ##### Rincian lease sumber Realme dengan 10.001 produk
@@ -508,6 +509,12 @@ konsisten selesai. Nol kejadian ANR atau keluar untuk PID sebelum cleanup.
 Kedua kondisi selesai tanpa deadlock, dengan arsip autentik, fakta sebelum
 commit di arsip, commit di database hidup, FK, `quick_check` dan 251 sidik
 jari fixture awal cocok. [Penanda per fase](evidence/m510/acceptance.json).
+
+Gerbang snapshot lulus pada dua skenario Realme yang disetujui. Lease
+terbesar pada stress adalah 17,540 detik dalam run pembanding, dan
+16,822 detik dalam run berfase dengan probe UI. Checkout yang tiba saat
+source dipegang tetap menunggu. Persetujuan tidak menetapkan SLA untuk
+ukuran lain atau untuk seluruh durasi pembuatan arsip.
 
 Uji kompatibilitas backup sebelum pembaruan satu atribut pada DV8910
 meluluskan pembukaan arsip terverifikasi, pembaruan atomik dan pengenalan

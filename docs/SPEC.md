@@ -30,6 +30,11 @@
   dan respons awal UI diukur tersendiri. Lookup dan checkout gabungan
   dilaporkan tanpa ambang baru. Toleransi snapshot M5.9 hanya berlaku untuk
   workload pembaruan atribut yang disetujui.
+- Toleransi lease snapshot M5.10 pada Realme C11 berlaku selama integritas
+  terjaga, UI responsif, dan hasil uji bebas ANR atau deadlock. Batasnya
+  7 detik untuk fixture 101 produk dan 20 detik untuk fixture stress
+  10.001 produk. Operasi checkout, harga, dan pencarian memakai ambang
+  normal masing-masing.
   [Penerimaan P01–P16](M510_FINAL_REPORT.md).
 
 ## M5.9 · Katalog dan struk digital

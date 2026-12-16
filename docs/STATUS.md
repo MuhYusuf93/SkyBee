@@ -23,8 +23,9 @@ submit yang tiba di tengah commit impor. Keduanya memenuhi batas masing-
 masing. Snapshot workspace 101 produk pada Realme menahan lease maksimum
 4,541 detik dengan UI terukur responsif dan nol ANR. Uji stres terpisah
 10.001 produk terukur 16,822 detik saat checkout menunggu, dengan 14 probe
-UI paling lambat 174,320 ms. Cakupan toleransi untuk stres masih menunggu
-keputusan pengguna. Regresi Windows akhir berjalan dari snapshot sumber.
+UI paling lambat 174,320 ms. Pengguna menerima batas snapshot 7 detik
+untuk fixture 101 produk dan 20 detik untuk stress 10.001 produk pada
+Realme. Regresi Windows akhir berjalan dari snapshot sumber.
 [Matriks dan penerimaan M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026

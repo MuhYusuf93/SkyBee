@@ -3389,6 +3389,28 @@
       ],
       "isolatedLocalOrigin": true
     },
-    "analyzer": "pass"
+    "analyzer": "pass",
+    "backupLeaseAcceptance": {
+      "approvedDate": "2026-12-17",
+      "device": "Realme C11",
+      "profileArm32": true,
+      "fixtures": {
+        "original101Products": {
+          "limitSeconds": 7,
+          "maxSourceUs": 4541403
+        },
+        "stress10001Products": {
+          "limitSeconds": 20,
+          "maxSourceUs": 17540491
+        }
+      },
+      "conditions": [
+        "responsiveCashierUi",
+        "noAnrOrDeadlock",
+        "authenticatedEncryptedBackup",
+        "verifiedTransactionIntegrity"
+      ],
+      "scope": "Lease sumber pada dua skenario tercatat. Ambang operasi transaksi, pencarian dan harga tidak berubah."
+    }
   }
 }
