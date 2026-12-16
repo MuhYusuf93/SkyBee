@@ -58,6 +58,8 @@ void m54ArchivePurgeSuite(DatabaseFactory factory) {
             sellingPrice: Money(10000, 'IDR', 0),
             masterSupplierId: supplier,
           ),
+          initialQuantity: 0,
+          unitCost: CostAmount.fromMoney(Money(5000, 'IDR', 0)),
         );
         final sold = await app.inventory.create(
           ProductInput(
@@ -121,6 +123,10 @@ void m54ArchivePurgeSuite(DatabaseFactory factory) {
         );
         expect((await app.inventory.detail(empty)).isDeleted, isTrue);
         expect(
+          await db.read((sql) => sql.query('product_purchase_references')),
+          hasLength(1),
+        );
+        expect(
           await db.read((sql) => sql.query('product_aliases')),
           hasLength(1),
         );
@@ -131,6 +137,10 @@ void m54ArchivePurgeSuite(DatabaseFactory factory) {
           throwsA(isA<AppError>()),
         );
         expect(await db.read((sql) => sql.query('product_aliases')), isEmpty);
+        expect(
+          await db.read((sql) => sql.query('product_purchase_references')),
+          isEmpty,
+        );
         expect(await db.read((sql) => sql.query('product_suppliers')), isEmpty);
         expect((await app.checkout.receipt(sale.id)).id, sale.id);
         expect(

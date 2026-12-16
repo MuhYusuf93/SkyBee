@@ -162,6 +162,11 @@ void m54ProductFormSuite(DatabaseFactory factory) {
           await tester.enterText(price, '10000');
           FocusManager.instance.primaryFocus?.unfocus();
           await tester.pump();
+          final purchase = field('purchasePricePerUnit');
+          await reveal(purchase);
+          await tester.enterText(purchase, '2500');
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump();
           final attributes = find.text(tr(context, 'm56Placement'));
           await reveal(attributes);
           final tile = find.ancestor(
@@ -203,6 +208,14 @@ void m54ProductFormSuite(DatabaseFactory factory) {
             expectSync(products.single['shelf_id'], isNotNull);
             expectSync(products.single['stock_quantity'], 0);
             expectSync(products.single['reference_expiry_date'], isNull);
+            final reference = await db.read(
+              (sql) => sql.query('product_purchase_references'),
+            );
+            expectSync(reference.single['cost_micros'], 2500000000);
+            expectSync(
+              await db.read((sql) => sql.query('stock_receipts')),
+              isEmpty,
+            );
           });
           expectSync(tester.takeException(), isNull);
         } finally {

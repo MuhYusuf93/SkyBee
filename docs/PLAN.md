@@ -1,5 +1,16 @@
 # Rencana milestone
 
+## M5.7.3 · Harga beli referensi dan laba kotor parsial
+
+1. Cocokkan baseline, README, label penyiapan Android dan sumber lokalisasi.
+2. Simpan basis harga beli yang diisi saat stok awal nol melalui migrasi
+   aditif. Hubungkan saran penerimaan dan pemeriksaan cadangan.
+3. Hitung cakupan dari snapshot baris bertanda, lalu pakai hasil yang sama
+   pada ringkasan, tren, laporan kelompok dan ekspor.
+4. Verifikasi data dan migrasi pada fixture host dan Android, ukur agregasi,
+   uji kedua mode restore, bangun APK, dan pasang paket mandiri secara
+   in-place. Rekam bukti serta integrasikan perubahan terverifikasi ke `main`.
+
 ## M5.7.2 · Penyempurnaan penerimaan
 
 Paket A, B dan C telah mencapai checkpoint. Paket D memiliki tiga sesi

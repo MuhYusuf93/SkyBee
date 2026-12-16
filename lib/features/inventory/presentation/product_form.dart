@@ -844,18 +844,15 @@ class _ProductFormState extends State<ProductForm> {
       final product = widget.product;
       if (_policyLoading) return;
       final entered = product == null && !untracked
-          ? (stockInput.quantity.text.isEmpty
+          ? stockInput.quantity.text.isEmpty &&
+                    (!_showCost || cost.text.isEmpty)
                 ? StockInput(0)
-                : stockInput.parse())
+                : stockInput.parse(allowBlank: true)
           : null;
       if (widget.forReceiptDraft && (entered?.quantityBase ?? 0) != 0) {
         throw const AppError('m53ReceiptNewProductZero');
       }
-      final purchase =
-          entered != null &&
-              entered.quantityBase > 0 &&
-              _showCost &&
-              cost.text.isNotEmpty
+      final purchase = entered != null && _showCost && cost.text.isNotEmpty
           ? StockPurchase(
               entered,
               CostAmount.fromMoney(cost.parseMoney(finish: true)),
@@ -886,14 +883,7 @@ class _ProductFormState extends State<ProductForm> {
               )
             : CostAmount.fromMoney(cost.parseMoney(finish: true));
       }
-      final zeroQuantityCost =
-          entered?.quantityBase == 0 &&
-              _form.requirePurchaseCost &&
-              cost.text.isNotEmpty
-          ? CostAmount.fromMoney(cost.parseMoney(finish: true))
-          : null;
-      final newCost =
-          purchase?.costPerInput ?? (untracked ? reference : zeroQuantityCost);
+      final newCost = purchase?.costPerInput ?? reference;
       final warnings = wholesaleWarnings(
         input.sellingPrice,
         input.wholesalePrice,
@@ -1004,9 +994,10 @@ class _ProductFormState extends State<ProductForm> {
           context,
           GroupedProductInput(
             input,
-            initialQuantity: entered?.quantityBase == 0 ? 0 : null,
+            initialQuantity: purchase == null && entered?.quantityBase == 0
+                ? 0
+                : null,
             initialPurchase: purchase,
-            unitCost: zeroQuantityCost,
             initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
                 ? entered
                 : null,
@@ -1021,9 +1012,10 @@ class _ProductFormState extends State<ProductForm> {
       if (product == null) {
         await service.create(
           input,
-          initialQuantity: entered?.quantityBase == 0 ? 0 : null,
+          initialQuantity: purchase == null && entered?.quantityBase == 0
+              ? 0
+              : null,
           initialPurchase: purchase,
-          unitCost: zeroQuantityCost,
           initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
               ? entered
               : null,

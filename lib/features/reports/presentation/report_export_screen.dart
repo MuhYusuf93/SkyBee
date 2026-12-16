@@ -8,6 +8,7 @@ import '../../../app/app_services.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/report_models.dart';
+import '../domain/grouped_profit.dart';
 import '../domain/report_profit.dart';
 import '../domain/operational_report.dart';
 import '../application/report_export_service.dart';
@@ -20,10 +21,12 @@ class ReportExportScreen extends StatefulWidget {
     this.filter,
     this.operational,
     this.profitPeriod,
+    this.grouped,
   }) : assert((filter == null) != (operational == null));
   final ReportFilter? filter;
   final OperationalScope? operational;
   final ReportProfitPeriod? profitPeriod;
+  final GroupProfitScope? grouped;
   @override
   State<ReportExportScreen> createState() => _ReportExportState();
 }
@@ -68,6 +71,7 @@ class _ReportExportState extends State<ReportExportScreen> {
               xlsx: xlsx,
               language: language,
               profitPeriod: widget.profitPeriod,
+              grouped: widget.grouped,
               control: control,
               progress: progress,
             );

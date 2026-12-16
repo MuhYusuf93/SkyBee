@@ -37,7 +37,15 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 64;
+  static const version = 65;
+
+  /// A price for one input unit. It may outlive changes to stock tracking or
+  /// master packaging without becoming an inventory or checkout cost.
+  static const purchaseReferenceInvalid = '''
+    typeof(cost_micros)<>'integer' OR cost_micros<0 OR
+    (pack_size IS NULL AND pack_label IS NOT NULL) OR
+    (pack_size IS NOT NULL AND (typeof(pack_size)<>'integer' OR pack_size<=0 OR
+      pack_label IS NULL OR typeof(pack_label)<>'text' OR length(trim(pack_label))=0))''';
 
   // Scoped to the current installation. Restored rows remain historical and
   // cannot authenticate or answer retries for the restored host generation.
@@ -176,6 +184,14 @@ final class Schema {
           '''ALTER TABLE store_settings ADD COLUMN receipt_content_flags
             INTEGER NOT NULL DEFAULT 15
             CHECK(typeof(receipt_content_flags)='integer' AND receipt_content_flags BETWEEN 0 AND 15)''',
+        ],
+        65 => const [
+          '''CREATE TABLE product_purchase_references(
+            product_id TEXT PRIMARY KEY NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+            cost_micros INTEGER NOT NULL,
+            pack_size INTEGER,
+            pack_label TEXT,
+            CHECK(NOT ($purchaseReferenceInvalid))) WITHOUT ROWID''',
         ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {

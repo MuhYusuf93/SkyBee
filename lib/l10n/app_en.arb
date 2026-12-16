@@ -7230,7 +7230,7 @@
   "@m54ProfitCalendarPolicy": {
     "description": "M54: Weeks start Monday. Buckets follow the selected date range."
   },
-  "m54ProfitChartLegend": "Bars show gross profit per period. × marks incomplete cost.",
+  "m54ProfitChartLegend": "Bars show gross profit. A dot marks a partial bar, × marks unknown profit, and a gap means no transactions. A short mark on the axis means zero profit.",
   "@m54ProfitChartLegend": {
     "description": "M54: Bars show gross profit per period. × marks incomplete cost."
   },
@@ -8355,5 +8355,74 @@
   "deepCart": "View cart",
   "storeProfileRestoreDrive": "Restore from Google Drive",
   "storeProfileMoreArchives": "Load more archives",
-  "storeProfileRestoreFile": "Restore from a backup file"
+  "storeProfileRestoreFile": "Restore from a backup file",
+  "m573PartialProfit": "Partial gross profit",
+  "@m573PartialProfit": {
+    "description": "Partial gross profit"
+  },
+  "m573UnknownProfit": "Profit is unknown",
+  "@m573UnknownProfit": {
+    "description": "Profit is unknown"
+  },
+  "m573NoActivity": "No transactions yet",
+  "@m573NoActivity": {
+    "description": "No transactions yet"
+  },
+  "m573IncompleteCogs": "Incomplete",
+  "@m573IncompleteCogs": {
+    "description": "Incomplete"
+  },
+  "m573KnownCoverage": "COGS known for {percent}%",
+  "@m573KnownCoverage": {
+    "description": "COGS known for {percent}%",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "m573KnownSales": "Net sales with known COGS",
+  "@m573KnownSales": {
+    "description": "Net sales with known COGS"
+  },
+  "m573UnknownSales": "Net sales with unknown COGS",
+  "@m573UnknownSales": {
+    "description": "Net sales with unknown COGS"
+  },
+  "m573KnownCogs": "Known COGS",
+  "@m573KnownCogs": {
+    "description": "Known COGS"
+  },
+  "m573KnownActivity": "Sales activity with known COGS",
+  "@m573KnownActivity": {
+    "description": "Sales activity with known COGS"
+  },
+  "m573SalesActivity": "Sales activity including returns",
+  "@m573SalesActivity": {
+    "description": "Sales activity including returns"
+  },
+  "m573PartialExplanation": "Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation.",
+  "@m573PartialExplanation": {
+    "description": "Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation."
+  },
+  "m573ProfitDetails": "COGS details",
+  "@m573ProfitDetails": {
+    "description": "COGS details"
+  },
+  "m573ProfitResult": "Period gross profit",
+  "@m573ProfitResult": {
+    "description": "Period gross profit"
+  },
+  "m573CoveragePercent": "COGS coverage (%)",
+  "@m573CoveragePercent": {
+    "description": "COGS coverage (%)"
+  },
+  "m573ProfitStatus": "Gross profit status",
+  "@m573ProfitStatus": {
+    "description": "Gross profit status"
+  },
+  "m573GroupSearch": "Group search",
+  "@m573GroupSearch": {
+    "description": "Group search"
+  }
 }

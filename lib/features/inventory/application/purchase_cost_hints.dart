@@ -92,6 +92,24 @@ final class PurchaseCostHints {
     if (initial.isNotEmpty) {
       return from(initial.single, PurchaseHintSource.reference);
     }
+    if (schema >= 65 && product['stock_tracking_enabled'] != 0) {
+      final manual = (await db.query(
+        'product_purchase_references',
+        where: 'product_id=?',
+        whereArgs: [product['id']],
+      )).singleOrNull;
+      if (manual != null) {
+        final packSize = manual['pack_size'] as int?;
+        return PurchaseCostHint(
+          source: PurchaseHintSource.reference,
+          currency: currency,
+          quantityBase: packSize ?? 1,
+          totalCostMicros: manual['cost_micros'] as int,
+          originalPackSize: packSize,
+          originalPackLabel: manual['pack_label'] as String?,
+        );
+      }
+    }
     // A physical count/reconciliation can establish a known pool without a
     // purchase receipt. It is only a labelled reference, never an actual last
     // purchase or a rounded per-piece guess. An empty pool cannot suggest0.

@@ -509,11 +509,21 @@ final class InventoryService {
       }
       await _purchaseCost(dbTxn, referenceCost, confirmedFree: confirmedFree);
     }
+    // With no physical stock, keep one explicitly priced input as a hint.
+    // A zero-count StockPurchase has no carrying value but retains its basis.
+    final purchaseReference = stockTracking && startingQuantity == 0
+        ? initialPurchase?.costPerInput ?? unitCost
+        : null;
     final effectiveCost = stockTracking ? unitCost : referenceCost;
     final priceErrors = masterPriceErrors(
       retail: input.sellingPrice,
-      costMicros: initialPurchase?.totalMicros ?? effectiveCost?.micros,
-      costQuantity: initialPurchase?.input.quantityBase ?? 1,
+      costMicros:
+          purchaseReference?.micros ??
+          initialPurchase?.totalMicros ??
+          effectiveCost?.micros,
+      costQuantity: purchaseReference != null
+          ? initialPurchase?.input.packSize ?? 1
+          : initialPurchase?.input.quantityBase ?? 1,
     );
     if (priceErrors.isNotEmpty) throw AppError(priceErrors.first);
     if (stockTracking && (startingQuantity > 0 || unitCost != null)) {
@@ -545,6 +555,14 @@ final class InventoryService {
     });
     await _syncProductSuppliers(dbTxn, id, input);
     await _aliases(dbTxn, id, input.aliases);
+    if (purchaseReference != null && database.schemaVersion >= 65) {
+      await dbTxn.insert('product_purchase_references', {
+        'product_id': id.value,
+        'cost_micros': purchaseReference.micros,
+        'pack_size': initialPurchase?.input.packSize,
+        'pack_label': initialPurchase?.input.packLabel,
+      });
+    }
     if (!stockTracking) {
       await dbTxn.insert('reference_cost_history', {
         'id': _ids.next().value,

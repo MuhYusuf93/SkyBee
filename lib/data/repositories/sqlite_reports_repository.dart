@@ -16,14 +16,13 @@ const _unknownWriteDown = '''CASE WHEN r.cost_complete=0 THEN EXISTS(
   WHERE i.sale_return_id=r.id AND i.condition='quarantine' AND i.cost_complete=0
 ) ELSE 0 END''';
 
-/// Summary and trends use the same event definition and indexed UTC ranges.
-/// A bounded set of calendar buckets is the outer side of each range scan.
-SqlQuery reportSalesTotalsQuery(
-  ReportFilter filter,
-  CurrencyPolicy currency, {
-  bool costKnowledge = false,
-  bool saleReturns = false,
+/// Indexed posting ranges shared by summary, trends and grouped profit.
+SqlQuery _reportProfitEvents(
+  ReportFilter filter, {
+  required bool costKnowledge,
+  required bool saleReturns,
   List<ReportProfitRange>? buckets,
+  bool includeProducts = false,
 }) {
   final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
   final ranges = [
@@ -34,35 +33,120 @@ SqlQuery reportSalesTotalsQuery(
         (bucket.start.milliseconds, bucket.end.milliseconds),
   ];
   final complete = costKnowledge ? 's.cost_complete' : '1';
+  final lineComplete = costKnowledge ? 'i.cost_complete' : '1';
   return SqlQuery(
     '''WITH buckets(bucket,start_at,end_at) AS (
       VALUES ${[for (var i = 0; i < ranges.length; i++) '($i,?,?)'].join(',')}
-    ), events AS (
-      SELECT b.bucket,s.total_rupiah AS revenue,s.cost_micros AS cost,0 AS kind,$complete AS cost_complete,
+    ), events AS NOT MATERIALIZED (
+      SELECT b.bucket,s.id AS document_id,s.total_rupiah AS revenue,s.cost_micros AS cost,0 AS kind,$complete AS cost_complete,
         0 AS write_down,0 AS unknown_write_down,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_transactions s WHERE s.created_at>=b.start_at AND s.created_at<b.end_at $customer
-      UNION ALL SELECT b.bucket,-s.total_rupiah,-s.cost_micros,1,$complete,0,0,s.currency_code,s.currency_scale
+      UNION ALL SELECT b.bucket,s.id,-s.total_rupiah,-s.cost_micros,1,$complete,0,0,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_transaction_reversals r JOIN sale_transactions s ON s.id=r.sale_transaction_id
         WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer
-      ${saleReturns ? '''UNION ALL SELECT b.bucket,-r.net_minor,-r.cost_micros,2,r.cost_complete,
+      ${saleReturns ? '''UNION ALL SELECT b.bucket,r.id,-r.net_minor,-r.cost_micros,2,r.cost_complete,
         r.write_down_micros,$_unknownWriteDown,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
-        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer''' : ''})
-      SELECT COALESCE(SUM(revenue),0) AS revenue,CASE WHEN SUM(cost_complete=0)>0 THEN NULL ELSE COALESCE(SUM(cost),0) END AS cost,
-        CASE WHEN SUM(unknown_write_down)>0 THEN NULL ELSE COALESCE(SUM(write_down),0) END AS write_down,
-        COALESCE(SUM(cost_complete=0),0) AS incomplete,
-        COALESCE(SUM(kind=0),0) AS sales,COALESCE(SUM(kind<>0),0) AS returns,
-        COALESCE(SUM(currency_code<>? OR currency_scale<>?),0) AS mismatch
-        ${buckets == null ? 'FROM events' : '''
-        FROM buckets b LEFT JOIN events e ON e.bucket=b.bucket
-        GROUP BY b.bucket ORDER BY b.bucket'''}''',
+        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer''' : ''}
+    ), line_events AS (
+      SELECT e.bucket,i.id,CASE e.kind WHEN 0 THEN i.total_rupiah ELSE -i.total_rupiah END AS revenue,
+        CASE e.kind WHEN 0 THEN i.cost_micros ELSE -i.cost_micros END AS cost,
+        $lineComplete AS complete,e.currency_code,e.currency_scale
+        ${includeProducts ? ',i.product_id,i.quantity AS sold_quantity' : ''}
+      FROM events e CROSS JOIN sale_transaction_items i ON i.sale_transaction_id=e.document_id
+      WHERE e.kind IN (0,1)
+      ${saleReturns ? '''UNION ALL
+      SELECT e.bucket,i.sale_transaction_item_id,-i.net_minor,-i.cost_micros,
+        i.cost_complete,e.currency_code,e.currency_scale
+        ${includeProducts ? ',sold.product_id,sold.quantity' : ''}
+      FROM events e CROSS JOIN sale_return_items i ON i.sale_return_id=e.document_id
+      ${includeProducts ? 'JOIN sale_transaction_items sold ON sold.id=i.sale_transaction_item_id' : ''}
+      WHERE e.kind=2''' : ''}
+    )''',
     [
       for (final (start, end) in ranges) ...[start, end],
       if (filter.customerId case final id?)
         for (var branch = 0; branch < (saleReturns ? 3 : 2); branch++) id.value,
-      currency.code,
-      currency.scale,
     ],
+  );
+}
+
+// Split positive activity before summing so a long period of offsetting
+// events can exceed a signed 64-bit total without SQLite REAL arithmetic.
+const _activityRadix = 1000000000;
+const _lineCoverage =
+    '''
+  SUM(e.complete=1) AS known_lines,SUM(e.complete=0) AS unknown_lines,
+  SUM(CASE WHEN e.complete=1 THEN e.revenue ELSE 0 END) AS known_revenue,
+  SUM(CASE WHEN e.complete=0 THEN e.revenue ELSE 0 END) AS unknown_revenue,
+  SUM(CASE WHEN e.complete=1 THEN e.cost END) AS known_cost,
+  SUM(ABS(e.revenue)/$_activityRadix) AS activity_high,
+  SUM(ABS(e.revenue)%$_activityRadix) AS activity_low,
+  SUM(CASE WHEN e.complete=1 THEN ABS(e.revenue)/$_activityRadix ELSE 0 END) AS known_activity_high,
+  SUM(CASE WHEN e.complete=1 THEN ABS(e.revenue)%$_activityRadix ELSE 0 END) AS known_activity_low''';
+
+ReportCostCoverage _costCoverage(
+  Map<String, Object?> row, {
+  required bool hasActivity,
+}) {
+  int number(String key) => row[key] as int? ?? 0;
+  BigInt activity(String key) =>
+      BigInt.from(number('${key}_high')) * BigInt.from(_activityRadix) +
+      BigInt.from(number('${key}_low'));
+  return ReportCostCoverage(
+    hasActivity: hasActivity,
+    knownLines: number('known_lines'),
+    unknownLines: number('unknown_lines'),
+    knownSalesMinor: number('known_revenue'),
+    unknownSalesMinor: number('unknown_revenue'),
+    knownCostMicros: row['known_cost'] as int?,
+    knownActivityMinor: activity('known_activity'),
+    activityMinor: activity('activity'),
+  );
+}
+
+bool _hasSalesActivity(Map<String, Object?> row) =>
+    row['sales'] != 0 || row['returns'] != 0;
+
+/// Summary and trends use the same signed headers and immutable line events.
+SqlQuery reportSalesTotalsQuery(
+  ReportFilter filter,
+  CurrencyPolicy currency, {
+  bool costKnowledge = false,
+  bool saleReturns = false,
+  List<ReportProfitRange>? buckets,
+}) {
+  final events = _reportProfitEvents(
+    filter,
+    costKnowledge: costKnowledge,
+    saleReturns: saleReturns,
+    buckets: buckets,
+  );
+  // Summary and single-bucket trends need no temporary GROUP BY sort. Empty
+  // aggregates still return one row with the ordinary zero activity counts.
+  final singleBucket = buckets == null || buckets.length == 1;
+  final headerBucket = singleBucket ? '0' : 'b.bucket';
+  final lineBucket = singleBucket ? '0' : 'e.bucket';
+  final headerSource = singleBucket
+      ? 'events e'
+      : 'buckets b LEFT JOIN events e ON e.bucket=b.bucket GROUP BY b.bucket';
+  final lineGrouping = singleBucket ? '' : 'GROUP BY e.bucket';
+  return SqlQuery(
+    '''${events.sql}, headers AS (
+      SELECT $headerBucket AS bucket, COALESCE(SUM(revenue),0) AS revenue,
+        CASE WHEN SUM(cost_complete=0)>0 THEN NULL
+          ELSE COALESCE(SUM(CASE WHEN cost_complete=1 THEN cost END),0) END AS header_cost,
+        CASE WHEN SUM(unknown_write_down)>0 THEN NULL ELSE COALESCE(SUM(write_down),0) END AS write_down,
+        COALESCE(SUM(cost_complete=0),0) AS incomplete,
+        COALESCE(SUM(kind=0),0) AS sales,COALESCE(SUM(kind<>0),0) AS returns,
+        COALESCE(SUM(currency_code<>? OR currency_scale<>?),0) AS mismatch
+        FROM $headerSource
+    ), lines AS (
+      SELECT $lineBucket AS bucket,$_lineCoverage FROM line_events e $lineGrouping
+    ) SELECT h.*, l.*,
+      CASE WHEN COALESCE(l.unknown_lines,0)=0 THEN h.header_cost END AS cost
+      FROM headers h LEFT JOIN lines l ON l.bucket=h.bucket ORDER BY h.bucket''',
+    [...events.arguments, currency.code, currency.scale],
   );
 }
 
@@ -195,10 +279,20 @@ final class SqliteReportsRepository {
     required int schema,
     required int revision,
     GroupProfitCursor? after,
-  }) async {
-    if (after != null && (after.scope != scope || after.revision != revision)) {
-      throw const AppError('m4DatasetChanged');
-    }
+  }) => _groupedProfitPage(
+    db,
+    scope,
+    currency,
+    revision,
+    after,
+    source: _groupedProfitQuery(scope, currency, schema),
+  );
+
+  static SqlQuery _groupedProfitQuery(
+    GroupProfitScope scope,
+    CurrencyPolicy currency,
+    int schema,
+  ) {
     final filter = scope.filter;
     if (filter.start.milliseconds >= filter.end.milliseconds) {
       throw const AppError('m4InvalidPeriod');
@@ -217,59 +311,85 @@ final class SqliteReportsRepository {
         'sup.normalized_name',
         '''LEFT JOIN suppliers sup ON sup.id=(
           SELECT CASE WHEN COUNT(DISTINCT sr.supplier_id)=1
-            AND COUNT(*)=COUNT(sr.supplier_id) AND SUM(a.quantity)=i.quantity
+            AND COUNT(*)=COUNT(sr.supplier_id) AND SUM(a.quantity)=e.sold_quantity
             THEN MIN(sr.supplier_id) END
           FROM sale_batch_allocations a
           JOIN stock_batches b ON b.id=a.stock_batch_id
           LEFT JOIN stock_receipt_items ri ON ri.id=b.stock_receipt_item_id
           LEFT JOIN stock_receipts sr ON sr.id=ri.stock_receipt_id
-          WHERE a.sale_transaction_item_id=i.id
+          WHERE a.sale_transaction_item_id=e.id
         )''',
       ),
     };
-    final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
-    String within(String date) => '$date>=? AND $date<? $customer';
-    final dates = [
-      filter.start.milliseconds,
-      filter.end.milliseconds,
-      if (filter.customerId case final customer?) customer.value,
-    ];
-    final complete = schema >= 17 ? 'i.cost_complete' : '1';
+    final events = _reportProfitEvents(
+      filter,
+      costKnowledge: schema >= 17,
+      saleReturns: schema >= 41,
+      includeProducts: true,
+    );
+    return SqlQuery(
+      '''${events.sql}
+      SELECT COALESCE($id,'') AS group_id,$name AS name,
+        COALESCE($normalized,'') AS sort_name,SUM(e.revenue) AS revenue,
+        MAX(e.currency_code<>? OR e.currency_scale<>?) AS mismatch,
+        $_lineCoverage
+      FROM line_events e JOIN products p ON p.id=e.product_id $join
+      GROUP BY $id,$name,$normalized''',
+      [...events.arguments, currency.code, currency.scale],
+    );
+  }
+
+  static const _exportGroups = 'temp.report_profit_export_groups';
+
+  /// Freeze one aggregate per worksheet in SQLite. Export pages seek over the
+  /// grouped totals without repeating the posting-range scan on every page.
+  static Future<void> exportGroupedProfitDatabase(
+    DatabaseExecutor db,
+    GroupProfitScope scope,
+    CurrencyPolicy currency, {
+    required int schema,
+    required Future<void> Function(List<GroupProfitRow> rows) writePage,
+  }) async {
+    final query = _groupedProfitQuery(scope, currency, schema);
+    await db.execute(
+      'CREATE TABLE $_exportGroups AS ${query.sql}',
+      query.arguments,
+    );
+    try {
+      await db.execute(
+        '''CREATE UNIQUE INDEX temp.report_profit_export_order
+        ON report_profit_export_groups(sort_name COLLATE BINARY,group_id COLLATE BINARY)''',
+      );
+      GroupProfitCursor? cursor;
+      do {
+        final page = await _groupedProfitPage(db, scope, currency, 0, cursor);
+        await writePage(page.items);
+        cursor = page.next;
+      } while (cursor != null);
+    } finally {
+      await db.execute('DROP TABLE $_exportGroups');
+    }
+  }
+
+  static Future<GroupProfitPage> _groupedProfitPage(
+    DatabaseExecutor db,
+    GroupProfitScope scope,
+    CurrencyPolicy currency,
+    int revision,
+    GroupProfitCursor? after, {
+    SqlQuery? source,
+  }) async {
+    if (after != null && (after.scope != scope || after.revision != revision)) {
+      throw const AppError('m4DatasetChanged');
+    }
     const pageSize = 24;
     final rows = await db.rawQuery(
-      '''WITH line_events AS (
-        SELECT i.id,i.total_rupiah AS revenue,i.cost_micros AS cost,
-          $complete AS complete,s.currency_code,s.currency_scale
-        FROM sale_transactions s JOIN sale_transaction_items i ON i.sale_transaction_id=s.id
-        WHERE ${within('s.created_at')}
-        UNION ALL
-        SELECT i.id,-i.total_rupiah,-i.cost_micros,$complete,s.currency_code,s.currency_scale
-        FROM sale_transaction_reversals r JOIN sale_transactions s ON s.id=r.sale_transaction_id
-        JOIN sale_transaction_items i ON i.sale_transaction_id=s.id
-        WHERE ${within('r.created_at')}
-        ${schema >= 41 ? '''UNION ALL
-        SELECT ri.sale_transaction_item_id,-ri.net_minor,-ri.cost_micros,
-          ri.cost_complete,s.currency_code,s.currency_scale
-        FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
-        JOIN sale_return_items ri ON ri.sale_return_id=r.id WHERE ${within('r.created_at')}''' : ''}
-      ), grouped AS (
-        SELECT COALESCE($id,'') AS group_id,$name AS name,
-          COALESCE($normalized,'') AS sort_name,SUM(e.revenue) AS revenue,
-          CASE WHEN MIN(e.complete)=1 THEN SUM(e.cost) END AS cost,
-          MAX(e.currency_code<>? OR e.currency_scale<>?) AS mismatch
-        FROM line_events e JOIN sale_transaction_items i ON i.id=e.id
-        JOIN products p ON p.id=i.product_id $join
-        GROUP BY $id,$name,$normalized
-      )
-      SELECT * FROM grouped WHERE (?='' OR instr(sort_name,?)>0)
+      '''SELECT * FROM ${source == null ? _exportGroups : '(${source.sql})'}
+      WHERE (?='' OR instr(sort_name,?)>0)
       ${after == null ? '' : 'AND (sort_name COLLATE BINARY,group_id COLLATE BINARY)>(?,?)'}
       ORDER BY sort_name COLLATE BINARY,group_id COLLATE BINARY LIMIT ?''',
       [
-        ...dates,
-        ...dates,
-        if (schema >= 41) ...dates,
-        currency.code,
-        currency.scale,
+        ...?source?.arguments,
         scope.search,
         scope.search,
         if (after != null) ...[after.sortName, after.id],
@@ -288,7 +408,8 @@ final class SqliteReportsRepository {
             row['group_id'] as String,
             row['name'] as String?,
             row['revenue'] as int,
-            row['cost'] as int?,
+            row['unknown_lines'] == 0 ? row['known_cost'] as int? : null,
+            _costCoverage(row, hasActivity: true),
           ),
         ),
       ),
@@ -387,6 +508,10 @@ final class SqliteReportsRepository {
             salesMinor: rows[i]['revenue'] as int,
             costMicros: rows[i]['cost'] as int?,
             writeDownMicros: rows[i]['write_down'] as int?,
+            coverage: _costCoverage(
+              rows[i],
+              hasActivity: _hasSalesActivity(rows[i]),
+            ),
           ),
       ]),
     );
@@ -486,6 +611,7 @@ final class SqliteReportsRepository {
       currency: currency,
       salesMinor: sales['revenue'] as int,
       costMicros: sales['cost'] as int?,
+      coverage: _costCoverage(sales, hasActivity: _hasSalesActivity(sales)),
       writeDownMicros: sales['write_down'] as int?,
       incompleteSaleEvents: sales['incomplete'] as int,
       saleCount: sales['sales'] as int,

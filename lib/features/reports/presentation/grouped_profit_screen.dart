@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
 import '../../../core/domain/value_types.dart';
-import '../../../core/money/money_field.dart';
 import '../../../core/pagination/page.dart';
 import '../../../core/pagination/paged_controller.dart';
 import '../../../l10n/localization.dart';
@@ -14,6 +13,8 @@ import '../../management/presentation/management_gate.dart';
 import '../domain/grouped_profit.dart';
 import '../domain/report_models.dart';
 import 'financial_filters.dart';
+import 'report_export_screen.dart';
+import 'report_profit_value.dart';
 
 class GroupedProfitScreen extends StatefulWidget {
   const GroupedProfitScreen({
@@ -155,6 +156,23 @@ class _GroupedProfitScreenState extends State<GroupedProfitScreen> {
                   ),
                 ),
                 Text(tr(context, 'm56OpeningCapitalUnavailable')),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ReportExportScreen(
+                        filter: scope.filter,
+                        grouped: (
+                          filter: scope.filter,
+                          grouping: scope.grouping,
+                          search: normalizeName(_search),
+                        ),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.file_download_outlined),
+                  label: Text(tr(context, 'm51Export')),
+                ),
                 if (_pager.isLoading) const LinearProgressIndicator(),
                 if (_pager.error != null)
                   TextButton(
@@ -162,23 +180,37 @@ class _GroupedProfitScreenState extends State<GroupedProfitScreen> {
                     child: Text(tr(context, 'tryAgain')),
                   )
                 else if (!_pager.isLoading && _pager.items.isEmpty)
-                  Text(tr(context, 'noHistoryYet')),
+                  Text(
+                    tr(
+                      context,
+                      scope.search.isEmpty ? 'm573NoActivity' : 'noHistoryYet',
+                    ),
+                  ),
                 for (final (row, currency) in _pager.items)
                   Card(
-                    child: ListTile(
-                      title: Text(
-                        row.name ??
-                            tr(
-                              context,
-                              scope.grouping == ProfitGrouping.supplier
-                                  ? 'm56UnattributedSupplier'
-                                  : 'm56NoCategory',
-                            ),
-                      ),
-                      subtitle: Text(
-                        '${tr(context, 'm4GrossProfit')} · '
-                        '${row.grossProfitMicros == null ? tr(context, 'm53CostIncomplete') : moneyCodec(context, currency: currency).formatSignedCost(row.grossProfitMicros!)}\n'
-                        '${tr(context, 'm56OpeningCapital')} · —',
+                    key: ValueKey((scope.grouping, row.id)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            row.name ??
+                                tr(
+                                  context,
+                                  scope.grouping == ProfitGrouping.supplier
+                                      ? 'm56UnattributedSupplier'
+                                      : 'm56NoCategory',
+                                ),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          ReportProfitValue(
+                            coverage: row.coverage,
+                            totalProfitMicros: row.grossProfitMicros,
+                            currency: currency,
+                          ),
+                          Text('${tr(context, 'm56OpeningCapital')} · —'),
+                        ],
                       ),
                     ),
                   ),

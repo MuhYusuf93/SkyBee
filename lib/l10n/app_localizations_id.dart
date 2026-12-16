@@ -6325,7 +6325,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m54ProfitChartLegend =>
-      'Batang menunjukkan laba kotor per periode. Tanda × berarti biaya belum lengkap.';
+      'Batang menunjukkan laba kotor. Titik menandai batang parsial, × berarti laba belum diketahui, dan ruang kosong berarti belum ada transaksi. Garis pendek pada sumbu berarti laba nol.';
 
   @override
   String get m54ProfitPrevious => 'Periode sebelumnya';
@@ -7684,4 +7684,55 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storeProfileRestoreFile => 'Pulihkan dari file backup';
+
+  @override
+  String get m573PartialProfit => 'Laba kotor parsial';
+
+  @override
+  String get m573UnknownProfit => 'Laba belum diketahui';
+
+  @override
+  String get m573NoActivity => 'Belum ada transaksi';
+
+  @override
+  String get m573IncompleteCogs => 'Belum lengkap';
+
+  @override
+  String m573KnownCoverage(String percent) {
+    return 'HPP diketahui $percent%';
+  }
+
+  @override
+  String get m573KnownSales => 'Penjualan bersih dengan HPP diketahui';
+
+  @override
+  String get m573UnknownSales => 'Penjualan bersih dengan HPP belum diketahui';
+
+  @override
+  String get m573KnownCogs => 'HPP yang diketahui';
+
+  @override
+  String get m573KnownActivity => 'Aktivitas penjualan dengan HPP diketahui';
+
+  @override
+  String get m573SalesActivity => 'Aktivitas penjualan termasuk retur';
+
+  @override
+  String get m573PartialExplanation =>
+      'Laba dihitung dari penjualan dan retur yang HPP-nya diketahui. Harga modal yang belum diketahui tidak dianggap Rp0.';
+
+  @override
+  String get m573ProfitDetails => 'Rincian HPP';
+
+  @override
+  String get m573ProfitResult => 'Laba kotor per periode';
+
+  @override
+  String get m573CoveragePercent => 'Cakupan HPP (%)';
+
+  @override
+  String get m573ProfitStatus => 'Status laba kotor';
+
+  @override
+  String get m573GroupSearch => 'Pencarian kelompok';
 }

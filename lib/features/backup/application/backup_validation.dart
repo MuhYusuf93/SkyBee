@@ -7,6 +7,7 @@ import '../../../core/domain/contact_validation.dart';
 import '../../../core/domain/value_types.dart' show CalendarDate, normalizeName;
 import '../../../core/money/money.dart';
 import '../../../core/time/store_clock.dart';
+import '../../../data/database/schema.dart';
 import '../../management/application/pin_hasher.dart';
 import '../domain/backup_manifest.dart';
 import '../../inventory/domain/product_attributes.dart';
@@ -55,6 +56,12 @@ final class BackupValidation {
   ) async {
     final schema =
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    if (schema >= 65 &&
+        (await db.rawQuery('''SELECT 1 FROM product_purchase_references ref
+          WHERE NOT EXISTS(SELECT 1 FROM products p WHERE p.id=ref.product_id)
+          OR ${Schema.purchaseReferenceInvalid} LIMIT 1''')).isNotEmpty) {
+      throw const FormatException('backupProductMetadataInvalid');
+    }
     // Backups require an operational owner credential. Setup staging must never
     // travel in a finished-store archive or resurrect a second setup workflow.
     if (schema >= 19 &&

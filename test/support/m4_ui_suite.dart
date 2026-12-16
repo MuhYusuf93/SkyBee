@@ -227,13 +227,14 @@ void m4UiSuite(DatabaseFactory factory, Future<String> Function() newPath) {
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(app(scale: 2));
         await wait(tester, find.text('Net sales'));
-        await show(tester, find.text('Gross profit'));
-        expect(find.text('Gross profit'), findsWidgets);
+        final grossProfit = find.textContaining(RegExp(r'^Gross profit · '));
+        await show(tester, grossProfit);
+        expect(grossProfit, findsOneWidget);
         expect(tester.takeException(), isNull);
         session.lock();
         await drain(tester);
         await tester.pumpAndSettle();
-        expect(find.text('Gross profit'), findsNothing);
+        expect(grossProfit, findsNothing);
         expect(find.text('IDR 9,000'), findsNothing);
         expect(tester.takeException(), isNull);
       } finally {

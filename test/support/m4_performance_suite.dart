@@ -11,6 +11,7 @@ import 'package:kasir_app/data/repositories/sqlite_sale_transaction_repository.d
 import 'package:kasir_app/data/repositories/sqlite_reports_repository.dart';
 import 'package:kasir_app/features/catalog/domain/product_repository.dart';
 import 'package:kasir_app/features/cashier/application/product_search_service.dart';
+import 'package:kasir_app/features/reports/domain/grouped_profit.dart';
 import 'package:kasir_app/features/reports/domain/report_models.dart';
 import 'package:kasir_app/features/reports/domain/report_profit.dart';
 import 'package:kasir_app/features/sale_history/domain/sale_transaction_repository.dart';
@@ -297,6 +298,15 @@ void m4PerformanceSuite(
           () => services.search.suggest('benchmark goods'),
         );
         await measure('monthly_summary', () => services.reports.summary(rf));
+        final productScope = (
+          filter: rf,
+          grouping: ProfitGrouping.product,
+          search: '',
+        );
+        await measure(
+          'profit_product_page',
+          () => services.reports.groupedProfit(productScope),
+        );
         for (final period in ReportProfitPeriod.values) {
           await measure(
             'profit_${period.name}_page',
@@ -308,6 +318,15 @@ void m4PerformanceSuite(
         expect(summary.salesMinor, sales * 12);
         expect(summary.costMicros, sales * 9000000);
         expect(summary.grossProfitMicros, BigInt.from(sales * 3000000));
+        expect(summary.coverage.status, ReportProfitStatus.complete);
+        expect(summary.coverage.coverageTenths, 1000);
+        final groupPage = await services.reports.groupedProfit(productScope);
+        expect(groupPage.items, hasLength(24));
+        expect(groupPage.next, isNotNull);
+        expect(
+          groupPage.items.every((row) => row.coverage.coverageTenths == 1000),
+          isTrue,
+        );
         final month = await services.reports.profit(
           rf,
           ReportProfitPeriod.month,
@@ -335,6 +354,8 @@ void m4PerformanceSuite(
           'monthly_sales': reportSalesTotalsQuery(
             rf,
             CurrencyPolicy.forCode('IDR'),
+            costKnowledge: true,
+            saleReturns: true,
           ),
         };
         for (final q in planQueries.entries) {

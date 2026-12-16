@@ -7230,7 +7230,7 @@
   "@m54ProfitCalendarPolicy": {
     "description": "M54: Weeks start Monday. Buckets follow the selected date range."
   },
-  "m54ProfitChartLegend": "Batang menunjukkan laba kotor per periode. Tanda × berarti biaya belum lengkap.",
+  "m54ProfitChartLegend": "Batang menunjukkan laba kotor. Titik menandai batang parsial, × berarti laba belum diketahui, dan ruang kosong berarti belum ada transaksi. Garis pendek pada sumbu berarti laba nol.",
   "@m54ProfitChartLegend": {
     "description": "M54: Bars show gross profit per period. × marks incomplete cost."
   },
@@ -8355,5 +8355,74 @@
   "deepCart": "Lihat keranjang",
   "storeProfileRestoreDrive": "Pulihkan dari Google Drive",
   "storeProfileMoreArchives": "Muat arsip berikutnya",
-  "storeProfileRestoreFile": "Pulihkan dari file backup"
+  "storeProfileRestoreFile": "Pulihkan dari file backup",
+  "m573PartialProfit": "Laba kotor parsial",
+  "@m573PartialProfit": {
+    "description": "Partial gross profit"
+  },
+  "m573UnknownProfit": "Laba belum diketahui",
+  "@m573UnknownProfit": {
+    "description": "Profit is unknown"
+  },
+  "m573NoActivity": "Belum ada transaksi",
+  "@m573NoActivity": {
+    "description": "No transactions yet"
+  },
+  "m573IncompleteCogs": "Belum lengkap",
+  "@m573IncompleteCogs": {
+    "description": "Incomplete"
+  },
+  "m573KnownCoverage": "HPP diketahui {percent}%",
+  "@m573KnownCoverage": {
+    "description": "COGS known for {percent}%",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "m573KnownSales": "Penjualan bersih dengan HPP diketahui",
+  "@m573KnownSales": {
+    "description": "Net sales with known COGS"
+  },
+  "m573UnknownSales": "Penjualan bersih dengan HPP belum diketahui",
+  "@m573UnknownSales": {
+    "description": "Net sales with unknown COGS"
+  },
+  "m573KnownCogs": "HPP yang diketahui",
+  "@m573KnownCogs": {
+    "description": "Known COGS"
+  },
+  "m573KnownActivity": "Aktivitas penjualan dengan HPP diketahui",
+  "@m573KnownActivity": {
+    "description": "Sales activity with known COGS"
+  },
+  "m573SalesActivity": "Aktivitas penjualan termasuk retur",
+  "@m573SalesActivity": {
+    "description": "Sales activity including returns"
+  },
+  "m573PartialExplanation": "Laba dihitung dari penjualan dan retur yang HPP-nya diketahui. Harga modal yang belum diketahui tidak dianggap Rp0.",
+  "@m573PartialExplanation": {
+    "description": "Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation."
+  },
+  "m573ProfitDetails": "Rincian HPP",
+  "@m573ProfitDetails": {
+    "description": "COGS details"
+  },
+  "m573ProfitResult": "Laba kotor per periode",
+  "@m573ProfitResult": {
+    "description": "Period gross profit"
+  },
+  "m573CoveragePercent": "Cakupan HPP (%)",
+  "@m573CoveragePercent": {
+    "description": "COGS coverage (%)"
+  },
+  "m573ProfitStatus": "Status laba kotor",
+  "@m573ProfitStatus": {
+    "description": "Gross profit status"
+  },
+  "m573GroupSearch": "Pencarian kelompok",
+  "@m573GroupSearch": {
+    "description": "Group search"
+  }
 }

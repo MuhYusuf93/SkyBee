@@ -9,7 +9,9 @@ import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
 import '../../management/domain/management_role.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_feature_policy.dart';
+import '../../settings/domain/store_profile.dart';
 import '../../settings/presentation/language_button.dart';
 import '../domain/inventory_models.dart';
 import '../domain/product_entry_rules.dart';
@@ -72,9 +74,11 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
   String? baseline, error;
   final errors = <String, String>{};
   bool loading = true, busy = false, started = false, hintPending = false;
+  bool optionalCostEnabled = false;
   bool get fieldsEnabled => !loading && (!busy || errors.isNotEmpty);
-  bool get showCost =>
+  bool get requireCost =>
       widget.forceCost || policy.cost || widget.initialLine?.cost != null;
+  bool get showCost => requireCost || optionalCostEnabled;
   int generation = 0, hintRequest = 0;
   @override
   void initState() {
@@ -112,8 +116,10 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
             initial.cost!.roundToMoney(price.input.codec!.policy),
             label: false,
           );
-          price.userChanged();
         }
+        // A reopened draft already records the operator's choice, including
+        // a blank cost. Refreshing provenance must not replace that choice.
+        price.userChanged();
       }
       load();
     }
@@ -121,7 +127,15 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
 
   Future<void> load() async {
     try {
-      policy = await context.read<AppServices>().settings.featurePolicy();
+      final services = context.read<AppServices>();
+      policy = await services.settings.featurePolicy();
+      if (services.database.schemaVersion >= 59) {
+        final profile = await services.settings.storeProfile();
+        optionalCostEnabled =
+            profile.templateVersion > 0 &&
+            profile.values.allows(StoreProfileFeature.purchaseCost);
+      }
+      if (!mounted) return;
       if (showCost) await loadHint();
       if (!mounted) return;
       setState(() {
@@ -259,15 +273,13 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
         }
       }
       CostAmount? cost;
-      if (showCost) {
-        if (price.input.text.isEmpty) {
-          errors['cost'] = 'm53ReceiptCostRequired';
-        } else {
-          try {
-            cost = CostAmount.fromMoney(price.input.parseMoney(finish: true));
-          } catch (_) {
-            errors['cost'] = 'm53ReceiptCostInvalid';
-          }
+      if (requireCost && price.input.text.isEmpty) {
+        errors['cost'] = 'm53ReceiptCostRequired';
+      } else if (showCost && price.input.text.isNotEmpty) {
+        try {
+          cost = CostAmount.fromMoney(price.input.parseMoney(finish: true));
+        } catch (_) {
+          errors['cost'] = 'm53ReceiptCostInvalid';
         }
       }
       CalendarDate? date;
@@ -409,7 +421,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                     ),
                   ),
                   if (showCost) ...[
-                    if (!policy.cost)
+                    if (!policy.cost && requireCost)
                       Text(tr(context, 'm53ReceiptDraftExistingCost')),
                     Container(
                       key: costKey,
@@ -478,7 +490,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                         setState(() {
                           supplier = v;
                         });
-                        if (policy.cost) {
+                        if (showCost) {
                           try {
                             await loadHint();
                           } catch (e) {

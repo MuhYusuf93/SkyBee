@@ -9,6 +9,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
+import '../domain/grouped_profit.dart';
 import '../domain/report_models.dart';
 import '../domain/report_profit.dart';
 import 'report_file_writer.dart';
@@ -80,10 +81,26 @@ final class ReportExportService {
     return '${minor < 0 ? '-' : ''}${scale == 0 ? digits : '${digits.substring(0, digits.length - scale)}.${digits.substring(digits.length - scale)}'}';
   }
 
+  static String _profitStatus(ReportCostCoverage coverage) =>
+      coverage.status == ReportProfitStatus.noActivity
+      ? 'no_activity'
+      : coverage.status.name;
+
+  static Map<String, Object?> _coverageValues(ReportCostCoverage coverage) => {
+    'known_sales_minor': coverage.knownSalesMinor,
+    'unknown_sales_minor': coverage.unknownSalesMinor,
+    'known_cost_micros': coverage.knownCostMicros,
+    'partial_profit_micros': coverage.partialProfitMicros,
+    'coverage_percent': coverage.coverageTenths,
+    'known_activity_minor': coverage.knownActivityMinor,
+    'sales_activity_minor': coverage.activityMinor,
+  };
+
   Future<ReportArtifact> create(
     ReportFilter filter, {
     required bool xlsx,
     ReportProfitPeriod? profitPeriod,
+    GroupProfitScope? grouped,
     String language = 'en',
     required ReportExportControl control,
     void Function(int rows)? progress,
@@ -99,6 +116,7 @@ final class ReportExportService {
         filter,
         xlsx: xlsx,
         profitPeriod: profitPeriod,
+        grouped: grouped,
         language: language,
         control: control,
         progress: progress,
@@ -111,11 +129,15 @@ final class ReportExportService {
     ReportFilter filter, {
     required bool xlsx,
     required ReportProfitPeriod? profitPeriod,
+    required GroupProfitScope? grouped,
     required String language,
     required ReportExportControl control,
     void Function(int rows)? progress,
     Future<void> Function()? testPage,
   }) async {
+    if (grouped != null && grouped.filter != filter) {
+      throw ArgumentError('Grouped profit filter mismatch');
+    }
     await access.authorizeCurrent();
     final grant = access.generation, generation = database.generation;
     if (kIsWeb && xlsx) throw UnsupportedError('browserCsvOnly');
@@ -162,7 +184,13 @@ final class ReportExportService {
             control.check();
             writer.add(
               book == null
-                  ? {...common, 'section': section, ...row}
+                  ? {
+                      ...common,
+                      'section': section,
+                      ...row,
+                      if (row['coverage_percent'] case final int tenths)
+                        'coverage_percent': decimal(tenths, 1),
+                    }
                   : book.periodRow(
                       {'currency': currency.code, ...row},
                       zone,
@@ -188,11 +216,46 @@ final class ReportExportService {
             await testPage?.call();
           }
 
-          final summary = await SqliteReportsRepository.summaryDatabase(
-            sql,
-            filter,
-            access.clock.dateAt(now.millisecondsSinceEpoch, zone).iso,
-          );
+          Future<void> groupedSheet(GroupProfitScope scope) async {
+            control.check();
+            final sheet = switch (scope.grouping) {
+              ProfitGrouping.product => 'Profit by product',
+              ProfitGrouping.category => 'Profit by category',
+              ProfitGrouping.supplier => 'Profit by supplier',
+            };
+            final section = 'profit_by_${scope.grouping.name}';
+            await start(sheet);
+            await SqliteReportsRepository.exportGroupedProfitDatabase(
+              sql,
+              scope,
+              currency,
+              schema: database.schemaVersion,
+              writePage: (rows) async {
+                for (final row in rows) {
+                  final unassigned = scope.grouping == ProfitGrouping.supplier;
+                  add(section, {
+                    'group_id': row.id,
+                    'name':
+                        row.name ??
+                        book?.t(
+                          unassigned
+                              ? 'm56UnattributedSupplier'
+                              : 'm56NoCategory',
+                        ),
+                    'amount_minor': row.revenueMinor,
+                    'amount_decimal': decimal(row.revenueMinor, currency.scale),
+                    'cost_micros': row.costMicros,
+                    'gross_profit_micros': row.grossProfitMicros,
+                    'cost_status': _profitStatus(row.coverage),
+                    ..._coverageValues(row.coverage),
+                  });
+                }
+                if (rows.isEmpty) add(section, {'cost_status': 'no_activity'});
+                await page();
+              },
+            );
+          }
+
           if (book == null) {
             await writer.start('Summary');
           } else {
@@ -255,7 +318,29 @@ final class ReportExportService {
               ),
             );
           }
-          final metrics = <String, (Object, String)>{
+          if (grouped != null) {
+            if (book == null) {
+              add('summary', {
+                'metric': 'customer_filter',
+                'value': filter.customerId?.value ?? 'ALL',
+              });
+              add('summary', {
+                'metric': 'group_search',
+                'value': grouped.search,
+              });
+            } else if (grouped.search.isNotEmpty) {
+              book.fact(book.t('m573GroupSearch'), grouped.search);
+            }
+            await page();
+            await groupedSheet(grouped);
+            return;
+          }
+          final summary = await SqliteReportsRepository.summaryDatabase(
+            sql,
+            filter,
+            access.clock.dateAt(now.millisecondsSinceEpoch, zone).iso,
+          );
+          final metrics = <String, (Object?, String)>{
             'net_sales': (summary.salesMinor.toString(), 'minor'),
             'cost': (summary.costMicros?.toString() ?? '', 'millionth_minor'),
             'gross_profit': (
@@ -296,6 +381,16 @@ final class ReportExportService {
             'current_stock': (summary.inventoryQuantity, 'pcs'),
             'current_expired': (summary.expiredQuantity, 'pcs'),
             'customer_filter': (filter.customerId?.value ?? 'ALL', 'id'),
+            'profit_status': (_profitStatus(summary.coverage), 'status'),
+            for (final entry in _coverageValues(summary.coverage).entries)
+              entry.key: (
+                entry.value,
+                switch (entry.key) {
+                  'coverage_percent' => 'percent',
+                  _ when entry.key.endsWith('_minor') => 'minor',
+                  _ => 'millionth_minor',
+                },
+              ),
           };
           const labels = {
             'net_sales': 'm4NetSales',
@@ -315,27 +410,36 @@ final class ReportExportService {
             'current_inventory_value': 'm4InventoryValue',
             'current_stock': 'm4PhysicalStock',
             'current_expired': 'm4ExpiredStock',
+            'profit_status': 'm573ProfitStatus',
+            ...profitCoverageLabels,
           };
           for (final e in metrics.entries) {
             if (book == null) {
               add('summary', {
                 'metric': e.key,
-                'value': e.value.$1,
+                'value': e.value.$2 == 'percent' && e.value.$1 != null
+                    ? decimal(e.value.$1 as int, 1)
+                    : e.value.$1,
                 'unit': e.value.$2,
               });
             } else if (labels[e.key] case final key?) {
               final fraction = switch (e.value.$2) {
                 'minor' => currency.scale,
                 'millionth_minor' => currency.scale + 6,
+                'percent' => 1,
                 _ => 0,
               };
               book.fact(
                 book.t(key),
-                ReportWorkbook.number(
-                  e.value.$1,
-                  decimals: fraction,
-                  currency: e.value.$2.endsWith('minor') ? currency.code : null,
-                ),
+                e.value.$2 == 'status'
+                    ? book.profitStatus(e.value.$1 as String)
+                    : ReportWorkbook.number(
+                        e.value.$1,
+                        decimals: fraction,
+                        currency: e.value.$2.endsWith('minor')
+                            ? currency.code
+                            : null,
+                      ),
                 currency: e.value.$2.endsWith('minor') ? currency.code : null,
               );
               control.rows++;
@@ -375,9 +479,8 @@ final class ReportExportService {
                   'cost_micros': bucket.costMicros?.toString(),
                   'gross_profit_micros': bucket.grossProfitMicros,
                   'write_down_micros': bucket.writeDownMicros?.toString(),
-                  'cost_status': bucket.costMicros == null
-                      ? 'incomplete'
-                      : 'complete',
+                  'cost_status': _profitStatus(bucket.coverage),
+                  ..._coverageValues(bucket.coverage),
                 });
               }
               await page();
@@ -552,6 +655,13 @@ final class ReportExportService {
             }
             productCursor = rows.last['id'] as String;
             await page();
+          }
+          for (final grouping in ProfitGrouping.values) {
+            await groupedSheet((
+              filter: filter,
+              grouping: grouping,
+              search: '',
+            ));
           }
           await access.authorize(sql);
           control.check();

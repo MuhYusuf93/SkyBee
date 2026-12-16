@@ -1,5 +1,15 @@
 # Matriks persyaratan
 
+## M5.7.3 · Harga beli referensi dan laba kotor parsial
+
+| ID | Persyaratan | Bukti dan status |
+| --- | --- | --- |
+| M573-A | Versi aktif dan histori README selaras. Sumber restore Android memakai judul Drive/file dalam ID dan EN. | Audit sumber, regresi picker dan label bilingual. |
+| M573-B | Harga yang diisi saat stok nol persisten dengan basis tepat, tanpa mutasi stok. | Fixture opsi/wajib, unit/kemasan, varian, buka ulang, preset dan harga penerimaan aktual. |
+| M573-C | Laba parsial dan cakupan memakai snapshot baris bertanda dan nilai aktivitas absolut. | Fixture checkout campuran, retur dan reversal. Metrik total tetap nullable. |
+| M573-D | Ringkasan, grafik/tabel, kelompok dan CSV/XLSX memakai definisi/scope yang sama. | Regresi nilai dan status, lokal ID/EN, layar sempit, serialisasi ekspor dan pembatasan akses. |
+| M573-E | Migrasi aditif, restore aman, kinerja, APK dan integrasi GitHub terverifikasi. | Status aktual dan batas bukti di [laporan M5.7.3](M573.md). |
+
 ## M5.7.2 · Penyempurnaan penerimaan
 
 | ID | Implementasi dan bukti | Status |

@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.7.3 · Pemeriksaan kandidat 0.5.8+42, skema 65
+
+Harga beli saat stok awal kosong tersimpan sebagai saran penerimaan dengan
+basis unit atau kemasan. Laporan dan ekspor menampilkan laba kotor dari
+bagian dengan HPP diketahui dan cakupan aktivitas yang sama. Jalur restore
+Android sudah memakai label Drive dan file khusus Android sejak baseline.
+Poco F6 sudah memakai +42 setelah pemasangan in-place dan startup skema 65.
+Audit migrasi mencocokkan 132 tabel lama, foreign key valid dan `quick_check`
+bernilai `ok`. Regresi dan bukti perangkat ada di [laporan M5.7.3](M573.md).
+M5.3, M5.7.2 dan M5.8 tetap ditutup.
+
 ## M5.7.2 · CLOSED · 16 Desember 2026
 
 E.2 dan E.3 selesai pada kandidat 0.5.8+41 skema 64. APK uji eksternal AOT

@@ -2431,6 +2431,21 @@ String? _lookupFollowUp(AppLocalizations l, String key) => switch (key) {
 };
 
 String? _lookupM57(AppLocalizations l, String key) => switch (key) {
+  'm573PartialProfit' => l.m573PartialProfit,
+  'm573UnknownProfit' => l.m573UnknownProfit,
+  'm573NoActivity' => l.m573NoActivity,
+  'm573IncompleteCogs' => l.m573IncompleteCogs,
+  'm573KnownSales' => l.m573KnownSales,
+  'm573UnknownSales' => l.m573UnknownSales,
+  'm573KnownCogs' => l.m573KnownCogs,
+  'm573KnownActivity' => l.m573KnownActivity,
+  'm573SalesActivity' => l.m573SalesActivity,
+  'm573PartialExplanation' => l.m573PartialExplanation,
+  'm573ProfitDetails' => l.m573ProfitDetails,
+  'm573ProfitResult' => l.m573ProfitResult,
+  'm573CoveragePercent' => l.m573CoveragePercent,
+  'm573ProfitStatus' => l.m573ProfitStatus,
+  'm573GroupSearch' => l.m573GroupSearch,
   'm57CashSessionOpen' => l.m57CashSessionOpen,
   'm57BackupLocalSummary' => l.m57BackupLocalSummary,
   'm57BackupDriveSummary' => l.m57BackupDriveSummary,

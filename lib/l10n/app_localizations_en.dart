@@ -6300,7 +6300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m54ProfitChartLegend =>
-      'Bars show gross profit per period. × marks incomplete cost.';
+      'Bars show gross profit. A dot marks a partial bar, × marks unknown profit, and a gap means no transactions. A short mark on the axis means zero profit.';
 
   @override
   String get m54ProfitPrevious => 'Previous periods';
@@ -7663,4 +7663,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeProfileRestoreFile => 'Restore from a backup file';
+
+  @override
+  String get m573PartialProfit => 'Partial gross profit';
+
+  @override
+  String get m573UnknownProfit => 'Profit is unknown';
+
+  @override
+  String get m573NoActivity => 'No transactions yet';
+
+  @override
+  String get m573IncompleteCogs => 'Incomplete';
+
+  @override
+  String m573KnownCoverage(String percent) {
+    return 'COGS known for $percent%';
+  }
+
+  @override
+  String get m573KnownSales => 'Net sales with known COGS';
+
+  @override
+  String get m573UnknownSales => 'Net sales with unknown COGS';
+
+  @override
+  String get m573KnownCogs => 'Known COGS';
+
+  @override
+  String get m573KnownActivity => 'Sales activity with known COGS';
+
+  @override
+  String get m573SalesActivity => 'Sales activity including returns';
+
+  @override
+  String get m573PartialExplanation =>
+      'Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation.';
+
+  @override
+  String get m573ProfitDetails => 'COGS details';
+
+  @override
+  String get m573ProfitResult => 'Period gross profit';
+
+  @override
+  String get m573CoveragePercent => 'COGS coverage (%)';
+
+  @override
+  String get m573ProfitStatus => 'Gross profit status';
+
+  @override
+  String get m573GroupSearch => 'Group search';
 }

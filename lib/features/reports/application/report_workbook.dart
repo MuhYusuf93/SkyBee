@@ -7,6 +7,16 @@ import '../domain/operational_report.dart';
 import '../presentation/operational_report_labels.dart';
 import 'report_file_writer.dart';
 
+const profitCoverageLabels = {
+  'known_sales_minor': 'm573KnownSales',
+  'unknown_sales_minor': 'm573UnknownSales',
+  'known_cost_micros': 'm573KnownCogs',
+  'partial_profit_micros': 'm573PartialProfit',
+  'coverage_percent': 'm573CoveragePercent',
+  'known_activity_minor': 'm573KnownActivity',
+  'sales_activity_minor': 'm573SalesActivity',
+};
+
 /// Business labels and typed values for the spreadsheet. CSV keeps its
 /// existing machine-readable interchange contract in the export services.
 final class ReportWorkbook {
@@ -148,6 +158,10 @@ final class ReportWorkbook {
     final reversed = c('reversed', 'Dibatalkan', 'Reversed');
     final tracking = c('stock_tracking', 'Pelacakan stok', 'Stock tracking');
     final basis = c('cost_basis', 'Dasar biaya', 'Cost basis');
+    final coverage = [
+      for (final entry in profitCoverageLabels.entries)
+        (key: entry.key, label: t(entry.value), width: null),
+    ];
     return switch (sheet) {
       'Gross profit' => [
         c('bucket_first_local', 'Mulai', 'From'),
@@ -159,6 +173,17 @@ final class ReportWorkbook {
         c('write_down_micros', 'Penurunan nilai retur', 'Return write-down'),
         status,
         currency,
+        ...coverage,
+      ],
+      'Profit by product' || 'Profit by category' || 'Profit by supplier' => [
+        c('name', 'Nama', 'Name', 32),
+        c('amount_minor', 'Penjualan bersih', 'Net sales'),
+        cost,
+        c('gross_profit_micros', 'Laba kotor', 'Gross profit'),
+        status,
+        currency,
+        ...coverage,
+        c('group_id', 'Referensi kelompok', 'Group reference', 38),
       ],
       'Sales' => [
         created,
@@ -235,11 +260,22 @@ final class ReportWorkbook {
 
   String periodSheet(String sheet) => switch (sheet) {
     'Gross profit' => label('Tren laba kotor', 'Gross profit trend'),
+    'Profit by product' => label('Laba per barang', 'Profit by product'),
+    'Profit by category' => label('Laba per kategori', 'Profit by category'),
+    'Profit by supplier' => label('Laba per supplier', 'Profit by supplier'),
     'Sales' => label('Penjualan', 'Sales'),
     'Payments' => label('Pembayaran', 'Payments'),
     'Items' => label('Rincian barang', 'Sale items'),
     'Current inventory' => label('Stok saat ekspor', 'Stock at export'),
     _ => sheet,
+  };
+
+  String profitStatus(String name) => switch (name) {
+    'complete' => label('Lengkap', 'Complete'),
+    'partial' => t('m573PartialProfit'),
+    'unknown' => t('m573UnknownProfit'),
+    'no_activity' => t('m573NoActivity'),
+    _ => throw ArgumentError.value(name),
   };
 
   String? periodValue(Object? raw) => switch (raw) {
@@ -283,10 +319,21 @@ final class ReportWorkbook {
         'bucket_last_local' => date(entry.value as String?, zone),
         'kind' ||
         'origin' ||
-        'cost_status' ||
         'stock_tracking' ||
         'cost_basis' ||
         'pricing_mode' => periodValue(entry.value),
+        'cost_status' => switch (entry.value) {
+          final String value
+              when const {
+                'complete',
+                'partial',
+                'unknown',
+                'no_activity',
+              }.contains(value) =>
+            profitStatus(value),
+          _ => periodValue(entry.value),
+        },
+        'coverage_percent' => number(entry.value, decimals: 1),
         'size_milli' => number(entry.value, decimals: 3),
         'reversed' || 'archived' =>
           entry.value == null

@@ -7,6 +7,49 @@ BigInt? grossProfitOf(int salesMinor, int? costMicros) => costMicros == null
     : BigInt.from(salesMinor) * BigInt.from(CostAmount.scale) -
           BigInt.from(costMicros);
 
+enum ReportProfitStatus { complete, partial, unknown, noActivity }
+
+/// Coverage counts signed sale, reversal and return snapshots. Monetary
+/// coverage uses absolute activity per line so opposing events cannot cancel.
+final class ReportCostCoverage {
+  ReportCostCoverage({
+    required bool hasActivity,
+    required int knownLines,
+    required int unknownLines,
+    required this.knownSalesMinor,
+    required this.unknownSalesMinor,
+    required this.knownCostMicros,
+    required this.knownActivityMinor,
+    required this.activityMinor,
+  }) : status = !hasActivity
+           ? ReportProfitStatus.noActivity
+           : knownLines == 0
+           ? ReportProfitStatus.unknown
+           : unknownLines == 0
+           ? ReportProfitStatus.complete
+           : ReportProfitStatus.partial;
+
+  final ReportProfitStatus status;
+  final int knownSalesMinor, unknownSalesMinor;
+  final int? knownCostMicros;
+  final BigInt knownActivityMinor, activityMinor;
+
+  BigInt? get partialProfitMicros => status == ReportProfitStatus.partial
+      ? grossProfitOf(knownSalesMinor, knownCostMicros)
+      : null;
+
+  /// Rounded to a tenth of a percent. Reserve 100% for full monetary coverage.
+  int? get coverageTenths {
+    if (activityMinor == BigInt.zero) return null;
+    if (knownActivityMinor == activityMinor) return 1000;
+    final rounded =
+        (knownActivityMinor * BigInt.from(1000) +
+            (activityMinor ~/ BigInt.two)) ~/
+        activityMinor;
+    return rounded.toInt().clamp(0, 999);
+  }
+}
+
 /// Calendar selection is inclusive in the UI; SQL always uses UTC [start,end).
 final class ReportFilter {
   const ReportFilter({
@@ -69,6 +112,7 @@ final class ReportSummary {
     required this.inventoryMicros,
     required this.expiredQuantity,
     required this.productCount,
+    required this.coverage,
     this.untrackedProductCount = 0,
     this.incompleteSaleEvents = 0,
     this.incompleteInventoryProducts = 0,
@@ -80,6 +124,7 @@ final class ReportSummary {
       incompleteInventoryProducts;
   final int? costMicros, inventoryMicros, writeDownMicros;
   final CurrencyPolicy currency;
+  final ReportCostCoverage coverage;
   final int salesMinor,
       saleCount,
       returnCount,

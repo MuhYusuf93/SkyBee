@@ -16,6 +16,7 @@ import 'financial_filters.dart';
 import 'reports_provider.dart';
 import 'report_export_screen.dart';
 import 'report_profit_section.dart';
+import 'report_profit_value.dart';
 import 'operational_reports_screen.dart';
 
 class ReportsScreen extends StatelessWidget {
@@ -52,14 +53,8 @@ class _ReportsBodyState extends State<_ReportsBody> {
         (
           'm3CostSnapshot',
           summary.costMicros == null
-              ? tr(context, 'm53CostIncomplete')
+              ? tr(context, 'm573IncompleteCogs')
               : codec.formatSignedCost(BigInt.from(summary.costMicros!)),
-        ),
-        (
-          'm4GrossProfit',
-          summary.grossProfitMicros == null
-              ? tr(context, 'm53CostIncomplete')
-              : codec.formatSignedCost(summary.grossProfitMicros!),
         ),
         if (summary.writeDownMicros != 0)
           (
@@ -92,7 +87,6 @@ class _ReportsBodyState extends State<_ReportsBody> {
           ),
         ('m4SalesCount', '${summary.saleCount}'),
         ('m4ReturnsCount', '${summary.returnCount}'),
-        ('m53IncompleteSaleEvents', '${summary.incompleteSaleEvents}'),
       ]);
       balances.addAll([
         (
@@ -211,10 +205,13 @@ class _ReportsBodyState extends State<_ReportsBody> {
                         if (state.error != null)
                           Text(tr(context, state.error!)),
                         if (summary != null) ...[
-                          _PeriodHero(rows: rows.take(3).toList()),
+                          _PeriodHero(
+                            rows: rows.take(2).toList(),
+                            summary: summary,
+                          ),
                           _MetricGrid(
                             title: 'm56PeriodTotals',
-                            rows: rows.skip(3).toList(),
+                            rows: rows.skip(2).toList(),
                           ),
                           _MetricGrid(
                             title: 'm56CurrentBalances',
@@ -231,6 +228,11 @@ class _ReportsBodyState extends State<_ReportsBody> {
                           ),
                           children: [
                             Text(tr(context, 'm4PeriodPolicy')),
+                            if (summary != null &&
+                                summary.incompleteSaleEvents > 0)
+                              Text(
+                                '${tr(context, 'm53IncompleteSaleEvents')} · ${summary.incompleteSaleEvents}',
+                              ),
                             Text(tr(context, 'm4CurrentSnapshot')),
                           ],
                         ),
@@ -384,8 +386,9 @@ class _ReportsBodyState extends State<_ReportsBody> {
 const _numeric = [FontFeature.tabularFigures()];
 
 class _PeriodHero extends StatelessWidget {
-  const _PeriodHero({required this.rows});
+  const _PeriodHero({required this.rows, required this.summary});
   final List<(String, String)> rows;
+  final ReportSummary summary;
 
   @override
   Widget build(BuildContext context) {
@@ -414,6 +417,11 @@ class _PeriodHero extends StatelessWidget {
                   style: const TextStyle(fontFeatures: _numeric),
                 ),
               ),
+            ReportProfitValue(
+              coverage: summary.coverage,
+              totalProfitMicros: summary.grossProfitMicros,
+              currency: summary.currency,
+            ),
           ],
         ),
       ),

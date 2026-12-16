@@ -1,13 +1,22 @@
-# Kasir Flutter — M5.3
+# SkyBee Kasir
 
-Source aktif **0.5.3+13 / schema37**. A–H selesai; .skybee Poco diperbarui in-place dan
-siap pada wizard pertama. Data contoh100/50 aktif saat Finish pilihan pengguna. [Status](docs/STATUS.md),
-[laporan H](docs/M53_EXPLORATION_HANDOFF_REPORT.md),
-[panduan ID/EN dan Android Studio](docs/M53_HANDOFF_GUIDE.md).
-M6/publikasi belum dimulai.
+Source **0.5.8+42** memakai **skema 65**. M5.7.3 mencakup harga beli
+referensi saat stok awal kosong dan laba kotor parsial pada laporan Pemilik
+serta ekspor. Hasil pemeriksaan dan status perangkat tercatat pada
+[status proyek](docs/STATUS.md) dan [laporan M5.7.3](docs/M573.md).
+
+M5.3, M5.7.1, M5.7.2 dan M5.8 telah ditutup. Soak M5.5 dijeda.
+M5.9 dan publikasi Play Store belum dimulai.
 
 ## Riwayat checkpoint M5
 
+M5.7.2 ditutup pada **0.5.8+41 / skema 64**. Lihat [laporan penerimaan](docs/M572.md)
+dan [arsip artefak uji eksternal](docs/SKYBEE_EXTERNAL_RELEASE.md).
+
+Checkpoint **M5.3 A–H, 0.5.3+13 / skema 37** mencatat pembaruan paket
+mandiri di Poco sampai penyiapan pertama dan fixture pilihan 100 barang/50
+transaksi. Lihat [laporan H](docs/M53_EXPLORATION_HANDOFF_REPORT.md) dan
+[panduan ID/EN](docs/M53_HANDOFF_GUIDE.md).
 
 Source checkpoint M5 historis **0.5.0+7 / schema8**: database Android SQLCipher wajib dengan key instalasi Keystore; printer Bluetooth Classic SPP/ESC-POS, preview/raster/queue; peringatan stok/batch; backup portable terenkripsi, SAF, safety restore; Google Drive opsional appDataFolder dan WorkManager best effort. Kasir tetap offline tanpa akun Google. Tidak ada rename applicationId/signing produksi atau sinkronisasi multi-device. **M6 belum dimulai.**
 
@@ -19,7 +28,11 @@ Native integration wajib `tools/test_android.ps1 -DeviceId <confirmed-id> -Andro
 
 Checkpoint berikut dipertahankan sebagai histori tahap sebelum M5.
 
-Tahap aktif M4, source **0.4.0+6 / schema7**: laporan seluruh periode (penjualan/HPP/laba kotor/pembayaran), filter riwayat lengkap, detail transaksi, koreksi penjualan/pembayaran terproteksi dan rekonsiliasi. State laporan/detail/form scoped; keuangan append-only dengan idempotency, batch asli dan snapshot HPP. [Keputusan M4](docs/M4-NOTES.md), [bukti aktual](docs/VALIDATION-M4.md), [status](docs/STATUS.md) serta [matriks persyaratan](docs/REQUIREMENTS.md) adalah acuan terkini. Paragraf checkpoint M1–M3.1 di bawah adalah histori, bukan status aktif. Pemeriksaan M4:165Windows+1benchmark terpisah,120functionalHP+1benchmark, format/analyze/doctor/l10n/debug+release build lulus. Actual ordinaryV6→V7/reopen/hash isolasi lulus tanpa reset; aplikasi0.4.0+6 terbuka pada HP. Release masih development signing; OEM/TalkBack/full release/restore unverified. M5 printer/Drive/backup/restore dan M6 rilis belum diimplementasikan.
+Checkpoint M4 **0.4.0+6 / skema 7** meliputi laporan seluruh periode,
+riwayat, koreksi dengan otorisasi dan rekonsiliasi. Pemeriksaan mencatat
+165 uji Windows dan 120 uji Android serta benchmark terpisah pada keduanya.
+Pembaruan V6→V7 lulus dengan pemeriksaan buka ulang dan isolasi.
+[Keputusan M4](docs/M4-NOTES.md) dan [bukti historis](docs/VALIDATION-M4.md).
 
 
 Proyek Flutter Android dibuat langsung pada folder utama ini. M1–M2 dipertahankan. **M3 menambahkan kasir/search/scanner keyboard, keranjang persisten, checkout atomik, snapshot harga/HPP, FEFO, piutang/pelunasan, riwayat dasar dan recovery hasil commit.** Development0.3.1+5/schema6. Laporan penuh/pembatalan, printer, backup/Drive, legal/rilis tetap M4–M6. AGENTS.md, START-HERE.md dan SPEC dipertahankan. [Keputusan/file M3](docs/M3-NOTES.md), [hasil aktual/batas pengujian](docs/VALIDATION-M3.md), [status](docs/STATUS.md).
@@ -38,7 +51,9 @@ Pemeriksaan ulang data dummy selesai pada lingkup otomatis tersedia:128Windows/8
 4. `flutter pub get`. Commit pubspec.lock untuk versi dependency aplikasi yang dapat direproduksi.
 5. Jalankan emulator dari Device Manager atau `flutter emulators --launch Pixel_7` bila AVD tersebut tersedia; sambungkan HP Android jika diperlukan. `flutter devices`, lalu `flutter run -d <device-id>`.
 
-Mode utama offline/lokal. Tidak ada akun/server yang harus disiapkan. M1 tidak mendukung run web; keberadaan Chrome pada doctor bukan bukti plugin sqflite Android berjalan di web. FFI Windows hanya dependency test, bukan distribusi desktop aplikasi.
+Mode utama offline/lokal. Google Drive opsional untuk cadangan. Ruang kerja
+Web dan Gudang LAN memiliki alur sendiri. FFI Windows dipakai oleh pengujian.
+[Alur lengkap](docs/ALUR_LENGKAP_APLIKASI_SKYBEE.md).
 
 ## Dependency yang dipilih
 
@@ -63,7 +78,7 @@ Versi tersebut diterima resolver dan diperiksa pada toolchain saat ini. Paket/SD
 lib/app/                       composition root dan tema
 lib/core/domain/               uang, biaya, quantity, ID, waktu/tanggal
 lib/core/pagination/           Page dan helper state paging terbatas
-lib/data/database/             koneksi/koordinator, migration v1→v7
+lib/data/database/             koneksi/koordinator, migrasi berurutan dan validasi
 lib/data/repositories/         implementasi SQLite dan query parameterized
 lib/features/catalog/domain/  Product + repository/filter/cursor
 lib/features/sale_history/domain/ SaleTransaction/Item + kontrak riwayat
@@ -98,10 +113,10 @@ Gunakan **Kelola** untuk membuat nama toko/PIN jika belum ada, catat recovery co
 - [Skema, presisi dan migration](docs/SCHEMA.md). Kolom baru lewat migration versi, fixture upgrade dengan relasi, dan pemeriksaan non-destructive.
 - Warna/font di lib/app/theme.dart; format rupiah dan skala biaya di lib/core/domain/value_types.dart. Jangan mengubah skala database yang sudah dipakai tanpa migration.
 - Ambang stok default 5, dapat diubah/dinonaktifkan di form barang; warning memakai stok layak jual. Ledger tidak ditimpa ketika master/harga diubah.
-- Integrasi printer/Drive akan dipisahkan dari format struk/backup coordinator pada M5. Konfigurasi credential, Bluetooth, dan hardware belum tersedia; jangan memasang token dalam widget.
+- Konfigurasi printer dan Drive dijelaskan pada panduan pemeliharaan di atas. Simpan kredensial melalui mekanisme platform yang berlaku.
 - Isi/legal offline, identitas pengembang/kontak/URL, signing release, OAuth/Play Store guide dan regresi rilis masih M6. Opt-out Auto Backup/extraction minimal dipasang M2 sebelum menyimpan verifier PIN; uji transfer OEM/rilis masih pending. Package ID `com.example.kasir_app` dan signing debug adalah development. Belum ada artifact rilis/publikasi ataupun panduan legal final.
 
-Mulai review dari [STATUS](docs/STATUS.md) dan [REQUIREMENTS](docs/REQUIREMENTS.md). Setelah review M4, tahap berikutnya M5 hanya atas instruksi pengguna; jangan melanjutkannya otomatis.
+Mulai review dari [STATUS](docs/STATUS.md) dan [REQUIREMENTS](docs/REQUIREMENTS.md).
 
 
 ## Pengujian HP yang memisahkan data pengguna

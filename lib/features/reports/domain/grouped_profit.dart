@@ -17,11 +17,18 @@ typedef GroupProfitCursor = ({
 });
 
 final class GroupProfitRow {
-  const GroupProfitRow(this.id, this.name, this.revenueMinor, this.costMicros);
+  const GroupProfitRow(
+    this.id,
+    this.name,
+    this.revenueMinor,
+    this.costMicros,
+    this.coverage,
+  );
   final String id;
   final String? name;
   final int revenueMinor;
   final int? costMicros;
+  final ReportCostCoverage coverage;
   BigInt? get grossProfitMicros => grossProfitOf(revenueMinor, costMicros);
 }
 

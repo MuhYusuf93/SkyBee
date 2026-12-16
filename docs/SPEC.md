@@ -1,5 +1,25 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.7.3 · Harga beli referensi dan laba kotor parsial
+
+- Saat stok awal barang terlacak kosong atau nol, simpan Harga beli yang
+  diisi beserta basis unit atau kemasan untuk saran penerimaan. Kebijakan
+  wajib hanya menentukan validasi. Biaya kosong tetap tidak diketahui.
+  Biaya Rp0 memerlukan pengakuan. Nilai stok awal nol dan rata-rata belum
+  tersedia. Pembelian aktual tetap memakai biaya yang dikonfirmasi pada nota.
+- Laba kotor parsial memakai penjualan bersih bertanda dan HPP snapshot
+  dari baris yang sama dan berstatus diketahui. Total HPP/laba tetap kosong
+  apabila ada HPP tidak diketahui. Cakupan memakai jumlah nilai absolut
+  tiap baris penjualan, reversal, atau retur, setelah diskon dan pembulatan.
+  Jumlah nilai absolut nol menghasilkan persentase kosong.
+- Ringkasan, grafik/tabel harian, mingguan dan bulanan, pengelompokan barang,
+  kategori dan supplier, serta CSV/XLSX membedakan lengkap, parsial, belum
+  diketahui dan tanpa transaksi. Pengelompokan supplier mengikuti alokasi
+  yang dapat dibuktikan. Refund penyelesaian, pelunasan dan penurunan nilai
+  karantina tetap terpisah. Pemilik membuka rincian biaya bila diperlukan.
+- Penyiapan Android menampilkan jalur Drive dan berkas Android. Label
+  pemulihan Web mengikuti rute ruang kerja Web. Kontrak arsip tetap berlaku.
+
 ## M5.7.2 · Penyempurnaan penerimaan
 
 Paket A mengatur input PIN melalui papan angka aplikasi dengan empat digit
@@ -1289,7 +1309,8 @@ Laporan yang tersedia: penjualan, HPP, laba kotor bulan ini, pembayaran yang dic
 
 Grafik dan tabel pemilik mengikuti filter laporan dengan pilihan harian,
 mingguan mulai Senin, atau bulanan dalam zona waktu toko. Periode kosong
-bernilai nol. HPP yang belum diketahui tetap ditandai belum lengkap.
+memakai status Belum ada transaksi. HPP yang belum diketahui ditandai sesuai
+kelengkapan baris dan sisa cakupan laba kotor parsial.
 Retur masuk pada tanggal posting dan kerugian karantina dipisahkan dari HPP.
 Ekspor CSV/XLSX menyertakan seluruh periode sesuai pengelompokan terpilih.
 

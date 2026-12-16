@@ -76,6 +76,14 @@ final class ReportFileWriter {
     'bucket_last_local',
     'gross_profit_micros',
     'write_down_micros',
+    'known_sales_minor',
+    'unknown_sales_minor',
+    'known_cost_micros',
+    'partial_profit_micros',
+    'coverage_percent',
+    'known_activity_minor',
+    'sales_activity_minor',
+    'group_id',
   ];
   static String csv(Object? value) {
     var text = value?.toString() ?? '';

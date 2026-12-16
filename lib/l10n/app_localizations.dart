@@ -11303,7 +11303,7 @@ abstract class AppLocalizations {
   /// M54: Bars show gross profit per period. × marks incomplete cost.
   ///
   /// In en, this message translates to:
-  /// **'Bars show gross profit per period. × marks incomplete cost.'**
+  /// **'Bars show gross profit. A dot marks a partial bar, × marks unknown profit, and a gap means no transactions. A short mark on the axis means zero profit.'**
   String get m54ProfitChartLegend;
 
   /// M54: Previous periods
@@ -13747,6 +13747,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore from a backup file'**
   String get storeProfileRestoreFile;
+
+  /// Partial gross profit
+  ///
+  /// In en, this message translates to:
+  /// **'Partial gross profit'**
+  String get m573PartialProfit;
+
+  /// Profit is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Profit is unknown'**
+  String get m573UnknownProfit;
+
+  /// No transactions yet
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get m573NoActivity;
+
+  /// Incomplete
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get m573IncompleteCogs;
+
+  /// COGS known for {percent}%
+  ///
+  /// In en, this message translates to:
+  /// **'COGS known for {percent}%'**
+  String m573KnownCoverage(String percent);
+
+  /// Net sales with known COGS
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales with known COGS'**
+  String get m573KnownSales;
+
+  /// Net sales with unknown COGS
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales with unknown COGS'**
+  String get m573UnknownSales;
+
+  /// Known COGS
+  ///
+  /// In en, this message translates to:
+  /// **'Known COGS'**
+  String get m573KnownCogs;
+
+  /// Sales activity with known COGS
+  ///
+  /// In en, this message translates to:
+  /// **'Sales activity with known COGS'**
+  String get m573KnownActivity;
+
+  /// Sales activity including returns
+  ///
+  /// In en, this message translates to:
+  /// **'Sales activity including returns'**
+  String get m573SalesActivity;
+
+  /// Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit uses sales and returns with known COGS. Unknown costs are excluded from the calculation.'**
+  String get m573PartialExplanation;
+
+  /// COGS details
+  ///
+  /// In en, this message translates to:
+  /// **'COGS details'**
+  String get m573ProfitDetails;
+
+  /// Period gross profit
+  ///
+  /// In en, this message translates to:
+  /// **'Period gross profit'**
+  String get m573ProfitResult;
+
+  /// COGS coverage (%)
+  ///
+  /// In en, this message translates to:
+  /// **'COGS coverage (%)'**
+  String get m573CoveragePercent;
+
+  /// Gross profit status
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit status'**
+  String get m573ProfitStatus;
+
+  /// Group search
+  ///
+  /// In en, this message translates to:
+  /// **'Group search'**
+  String get m573GroupSearch;
 }
 
 class _AppLocalizationsDelegate

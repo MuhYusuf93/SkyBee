@@ -54,6 +54,7 @@ final class ArchivePurgeService {
     'cashier_search_terms',
     'cashier_search_dirty',
     'cashier_product_popularity',
+    'product_purchase_references',
   };
   final DatabaseCoordinator database;
   final ManagementService access;
@@ -106,7 +107,7 @@ final class ArchivePurgeService {
         final marks = List.filled(values.length, '?').join(',');
         if (plan.kind == ArchivePurgeKind.product) {
           // Only metadata owned by the removed product may be detached.
-          // Search terms/dirty rows use their existing FK cascade.
+          // Search terms, dirty rows and purchase references use FK cascade.
           for (final table in [
             'product_aliases',
             if (database.schemaVersion >= 46) 'product_suppliers',

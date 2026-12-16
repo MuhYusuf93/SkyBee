@@ -15,14 +15,20 @@ final class StockInputController {
   final TextEditingController size;
   String packLabel;
   StockInputUnit unit = StockInputUnit.base;
-  StockInput parse({bool positive = false}) => StockInput(
-    parseWholeQuantity(quantity.text, positive: positive),
-    unit: unit,
-    packSize: unit == StockInputUnit.pack
-        ? parseWholeQuantity(size.text, positive: true)
-        : null,
-    packLabel: unit == StockInputUnit.pack ? packLabel : null,
-  );
+
+  /// Optional starting stock may be blank while retaining its input basis.
+  StockInput parse({bool positive = false, bool allowBlank = false}) =>
+      StockInput(
+        allowBlank && !positive && quantity.text.isEmpty
+            ? 0
+            : parseWholeQuantity(quantity.text, positive: positive),
+        unit: unit,
+        packSize: unit == StockInputUnit.pack
+            ? parseWholeQuantity(size.text, positive: true)
+            : null,
+        packLabel: unit == StockInputUnit.pack ? packLabel : null,
+      );
+
   void dispose() {
     quantity.dispose();
     size.dispose();

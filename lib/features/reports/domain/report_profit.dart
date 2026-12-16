@@ -91,11 +91,13 @@ final class ReportProfitBucket {
     required this.salesMinor,
     required this.costMicros,
     required this.writeDownMicros,
+    required this.coverage,
   });
 
   final ReportProfitRange range;
   final int salesMinor;
   final int? costMicros, writeDownMicros;
+  final ReportCostCoverage coverage;
 
   BigInt? get grossProfitMicros => grossProfitOf(salesMinor, costMicros);
 }

@@ -1,5 +1,21 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 65 · Referensi harga beli barang terlacak
+
+Migrasi V64→V65 membuat `product_purchase_references` dengan satu baris
+opsional per `product_id` yang merujuk `products`. `cost_micros` menyimpan
+harga per satu unit input pada presisi HPP dan mata uang barang. Pasangan
+`pack_size` dan `pack_label` menyimpan basis kemasan saat harga dimasukkan.
+Basis unit memakai NULL pada kedua kolom. Baris absen berarti referensi
+belum disimpan, sedangkan nilai nol adalah harga gratis yang dikonfirmasi.
+Hapus permanen yang sah untuk barang arsip juga menghapus metadata miliknya.
+
+Migrasi tidak mengisi harga lama dan tidak menulis ulang tabel bisnis.
+Snapshot checkout, saldo persediaan, dan `products.reference_cost_micros`
+untuk barang tanpa pelacakan mempunyai sumber masing-masing. Validator
+impor memeriksa tipe, basis kemasan, dan relasi produk. Salinan skema lama
+memakai jalur migrasi baku untuk membuat tabel referensi kosong.
+
 ## Skema 64 · Visibilitas isi struk per toko
 
 Migrasi V63→V64 menambah `store_settings.receipt_content_flags`.

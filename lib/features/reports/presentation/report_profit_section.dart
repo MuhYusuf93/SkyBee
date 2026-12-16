@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../domain/report_profit.dart';
+import '../domain/report_models.dart';
+import 'report_profit_value.dart';
 import 'reports_provider.dart';
 
 String profitPeriodLabel(ReportProfitPeriod period) => switch (period) {
@@ -48,7 +50,11 @@ class ReportProfitSection extends StatelessWidget {
               width: double.infinity,
               height: 112,
               child: CustomPaint(
-                painter: _ProfitBars(page.buckets, theme.colorScheme),
+                painter: _ProfitBars(
+                  page.buckets,
+                  theme.colorScheme,
+                  incompleteProfitColor(context),
+                ),
               ),
             ),
           ),
@@ -106,6 +112,7 @@ class _ProfitTable extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
+        dataRowMaxHeight: double.infinity,
         dataTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -114,7 +121,7 @@ class _ProfitTable extends StatelessWidget {
             'm4SelectPeriod',
             'm4NetSales',
             'm3CostSnapshot',
-            'm4GrossProfit',
+            'm573ProfitResult',
             'm54ProfitWriteDown',
           ])
             DataColumn(label: Text(tr(context, key))),
@@ -142,7 +149,14 @@ class _ProfitTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                DataCell(Text(cost(bucket.grossProfitMicros))),
+                DataCell(
+                  ReportProfitValue(
+                    coverage: bucket.coverage,
+                    totalProfitMicros: bucket.grossProfitMicros,
+                    currency: page.currency,
+                    disclosure: false,
+                  ),
+                ),
                 DataCell(
                   Text(
                     cost(
@@ -161,14 +175,22 @@ class _ProfitTable extends StatelessWidget {
 }
 
 class _ProfitBars extends CustomPainter {
-  const _ProfitBars(this.buckets, this.colors);
+  const _ProfitBars(this.buckets, this.colors, this.partialColor);
   final List<ReportProfitBucket> buckets;
   final ColorScheme colors;
+  final Color partialColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final values = buckets
-        .map((bucket) => bucket.grossProfitMicros?.toDouble())
+        .map(
+          (bucket) => switch (bucket.coverage.status) {
+            ReportProfitStatus.complete => bucket.grossProfitMicros?.toDouble(),
+            ReportProfitStatus.partial =>
+              bucket.coverage.partialProfitMicros?.toDouble(),
+            ReportProfitStatus.unknown || ReportProfitStatus.noActivity => null,
+          },
+        )
         .toList();
     var high = 0.0, low = 0.0;
     for (final value in values.nonNulls) {
@@ -185,6 +207,8 @@ class _ProfitBars extends CustomPainter {
     for (var index = 0; index < values.length; index++) {
       final x = (index + .5) * width;
       final value = values[index];
+      final status = buckets[index].coverage.status;
+      if (status == ReportProfitStatus.noActivity) continue;
       if (value == null) {
         final arm = math.min(3.0, width / 4);
         paint.color = colors.outline;
@@ -200,7 +224,11 @@ class _ProfitBars extends CustomPainter {
         );
       } else {
         final y = span == 0 ? zero : zero - value / span * (size.height - 8);
-        paint.color = value < 0 ? colors.error : colors.primary;
+        paint.color = status == ReportProfitStatus.partial
+            ? partialColor
+            : value < 0
+            ? colors.error
+            : colors.primary;
         canvas.drawRect(
           Rect.fromLTRB(
             x - width * .34,
@@ -210,11 +238,21 @@ class _ProfitBars extends CustomPainter {
           ),
           paint,
         );
+        if (status == ReportProfitStatus.partial) {
+          paint.color = partialColor;
+          canvas.drawCircle(
+            Offset(x, (y - 4).clamp(2.0, size.height - 2)),
+            2,
+            paint,
+          );
+        }
       }
     }
   }
 
   @override
   bool shouldRepaint(_ProfitBars oldDelegate) =>
-      !identical(oldDelegate.buckets, buckets) || oldDelegate.colors != colors;
+      !identical(oldDelegate.buckets, buckets) ||
+      oldDelegate.colors != colors ||
+      oldDelegate.partialColor != partialColor;
 }

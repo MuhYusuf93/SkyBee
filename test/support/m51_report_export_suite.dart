@@ -131,8 +131,8 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           expect(pages, greaterThanOrEqualTo(5));
           expect(
             control.rows,
-            xlsx ? greaterThan(132) : 132,
-          ); //17 summary +3 sales +4 payments +2 items +106 inventory.
+            xlsx ? greaterThan(143) : 143,
+          ); // 25 summary + 3 sales + 4 payments + 2 items + 106 inventory + 3 groups.
           if (Platform.isWindows) {
             final root = await Directory(
               'build/m56-dec03/samples',
@@ -307,7 +307,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           final text = utf8.decode(sheet.content);
           expect(RegExp(r'<row r=').allMatches(text), hasLength(27));
           expect(text, contains('s="3" t="n"'));
-          expect(text, contains('<autoFilter ref="A1:I27"'));
+          expect(text, contains('<autoFilter ref="A1:P27"'));
           expect(text, contains('state="frozen"'));
         } else {
           final rows = const LineSplitter()
@@ -316,7 +316,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
               .toList();
           expect(rows, hasLength(26));
           expect(rows.first, contains('"0","0","0"'));
-          expect(rows.last, contains('"12000","12000","","incomplete"'));
+          expect(rows.last, contains('"12000","12000","","unknown"'));
         }
       } finally {
         await result.dispose();

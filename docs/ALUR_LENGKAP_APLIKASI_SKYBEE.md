@@ -10,17 +10,17 @@ Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
 dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi M5.7.2 pada **16 Desember 2026**.
+Referensi perilaku, navigasi, izin dan batas operasi M5.7.3, source
+**0.5.8+42 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
+[laporan M5.7.3](M573.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
-belum ditetapkan di baseline ini. Paket pengujian mandiri di Poco F6 memakai
-**0.5.8+41**, skema **64**. Paket eksternal memakai versi dan skema yang sama.
-[Laporan M5.7.2](M572.md). M5.8 dan M5.7.1
+belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog menunggu
 M5.9. Ekspor laporan dan cadangan sudah tersedia.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +41 terverifikasi melalui pemasangan in-place dan startup skema 64 pada profil Android Owner Poco F6. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee`; +42 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -658,9 +658,13 @@ Kemasan memerlukan isi unit dasar yang sah; grosir tidak mengubah harga eceran
 yang dipakai filter. Harga di bawah biaya mengikuti kebijakan peringatan/
 penolakan/otorisasi, tidak memalsukan biaya.
 
-Pada produk baru yang dilacak, stok awal/biaya dan pengakuan biaya nol harus
-valid; Simpan yang berhasil dapat mencatat saldo awal dalam transaksi yang
-sama dengan produk. Edit atribut biasa tidak mengubah stok/penjualan historis.
+Pada barang terlacak, stok awal positif yang valid dapat dicatat dalam
+transaksi yang sama dengan pembuatan barang. Saat stok awal kosong atau nol,
+harga beli yang diisi disimpan sebagai **harga beli referensi** menurut satuan
+input. Saldo dan nilai persediaan nol, rata-rata belum tersedia. Kolom biaya
+kosong berarti harga belum diketahui. Harga gratis Rp0 membutuhkan konfirmasi.
+Mengganti preset, menyembunyikan kolom biaya atau mengedit atribut
+mempertahankan referensi yang tersimpan.
 Form dirty → Back menanyakan tetap mengedit/buang; membuang tidak mencatat
 mutasi. Konflik revisi harus muat ulang, bukan menimpa data terbaru.
 
@@ -810,7 +814,7 @@ Sumber [editor kelompok](../lib/features/inventory/presentation/product_groups_s
 ```mermaid
 flowchart TD
   A[Draft penerimaan baru / tersimpan] --> B[Supplier opsional + cari/scan]
-  B --> C[Editor quantity / kemasan / biaya / expiry]
+  B --> C[Editor quantity, kemasan, saran harga beli dan expiry]
   C --> D[Simpan baris draft: stok belum berubah]
   D --> E{Nota / pembayaran awal?}
   E -->|Ya| F[Tinjau tagihan / sumber uang / pecahan]
@@ -835,8 +839,11 @@ batalkan draft dibedakan dari membalik dokumen yang sudah tercatat.
 **REC-02.** Editor baris: jumlah positif, unit dasar/kemasan dan isi kemasan,
 biaya per unit input sesuai mata uang, supplier opsional yang dapat terkunci
 oleh dokumen, expiry opsional atau wajib menurut kebijakan. Saran biaya
-pembelian hanya bantuan; perubahan basis pcs/kemasan harus ditinjau agar tidak
-mengalikan biaya keliru. Biaya kosong tidak sama dengan gratis; biaya nol
+pembelian terbaru mempertahankan sumber dan status diketahui. Bila belum
+ada pembelian aktual yang cocok, harga beli referensi dapat diusulkan dengan
+label referensi. Pengguna dapat mengganti saran sebelum posting. Harga yang
+tidak bisa dikonversi tepat ke unit atau isi kemasan baru dibiarkan kosong.
+Biaya kosong tidak sama dengan gratis; biaya nol
 memerlukan konfirmasi eksplisit. Error ditampilkan pada field; fokus/scroll
 ke field salah. **Simpan draft** hanya baris pada REC-01. Editor yang dibuka
 dari **Barang masuk** langsung INV-05 mempunyai callback commit langsung.
@@ -1054,9 +1061,16 @@ baru. Return dari detail mempertahankan konteks daftar selama route hidup.
 **REP-01.** **Pengelolaan → Laporan → Pilih periode**, default **Bulan ini** dalam zona toko.
 Pilih periode/custom date dan pelanggan → ringkasan omzet bersih, pembayaran
 checkout/pelunasan, refund, HPP, laba, nilai/expiry dan hitungan yang tersedia.
-HPP/nilai tidak lengkap ditandai, bukan nol. Grafik laba harian/mingguan/bulanan
-dan tabel menggunakan periode/snapshot yang sama; chart memiliki padanan tabel
-untuk aksesibilitas. Pagination grafik berbeda dari pagination detail.
+HPP yang belum lengkap dapat menampilkan **Laba kotor parsial** beserta
+**HPP diketahui …%**. Ketuk untuk melihat penjualan dengan HPP diketahui,
+penjualan dengan HPP belum diketahui dan HPP yang diketahui. Ketika seluruh
+HPP belum diketahui tampil **Laba belum diketahui**. Rentang kosong memakai
+**Belum ada transaksi**. Grafik harian/mingguan/bulanan dan tabel memakai
+snapshot yang sama. Titik menandai batang parsial, × menandai laba belum
+diketahui, dan ruang kosong menandai periode tanpa transaksi.
+**Laba & modal** menampilkan hasil per barang, kategori atau supplier.
+Pilih kelompok, periode dan pencarian. Ketuk cakupan pada baris parsial
+atau baris dengan laba belum diketahui untuk melihat rincian.
 **Alat pemulihan & audit data → Cocokkan catatan** memeriksa kesesuaian.
 **Koreksi transaksi** memakai dialog alasan dan izin. Harga produk terbaru
 tidak digunakan untuk menghitung ulang laporan lama.
@@ -1079,6 +1093,10 @@ mengisi data di balik gate yang terkunci.
 pilih tujuan/share Android atau **Unduh laporan CSV** di Web. Filter periode/zone/currency dibawa ke export,
 termasuk seluruh hasil yang lolos filter. XLSX memakai Ringkasan dan tabel
 sesuai jenis laporan dengan tanggal lokal, mata uang dan pengenal teks.
+Ekspor reguler memuat tren laba dan lembar per barang, kategori, supplier.
+Ekspor dari **Laba & modal** mengikuti kelompok dan pencarian pada layar.
+Kolom total HPP/laba, subtotal diketahui, laba parsial, cakupan dan status
+dapat dibaca tersendiri. Nilai laba total yang belum diketahui dibiarkan kosong.
 Snapshot stok mencatat waktu pengambilan. Nama berkas mengikuti jenis,
 tanggal dan filter efektif. CSV mempertahankan kontrak teknis lama.
 Batal file picker tidak
@@ -1700,12 +1718,13 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/features/printer/presentation/receipt_print_actions.dart`](../lib/features/printer/presentation/receipt_print_actions.dart) | [PRINT-02](#alur-printer) | Komponen/helper induk: `ReceiptPrintActions` |
 | [`lib/features/receivables/presentation/receivables_screen.dart`](../lib/features/receivables/presentation/receivables_screen.dart) | [DEBT-01–02](#alur-member) | `ReceivablesScreen`, `_DebtList`, `_DebtAmount`, `_DebtDetail` |
 | [`lib/features/reports/presentation/financial_filters.dart`](../lib/features/reports/presentation/financial_filters.dart) | [HIST-01](#alur-laporan) / [REP-01](#alur-laporan) | `_CustomerPicker` |
-| [`lib/features/reports/presentation/grouped_profit_screen.dart`](../lib/features/reports/presentation/grouped_profit_screen.dart) | [REP-01](#alur-laporan) | `GroupedProfitScreen` |
+| [`lib/features/reports/presentation/grouped_profit_screen.dart`](../lib/features/reports/presentation/grouped_profit_screen.dart) | [REP-01](#alur-laporan) / [REP-03](#alur-laporan) | `GroupedProfitScreen` dan ekspor scope aktif |
 | [`lib/features/reports/presentation/operational_reports_screen.dart`](../lib/features/reports/presentation/operational_reports_screen.dart) | [REP-02](#alur-laporan) | `OperationalReportsScreen` |
 | [`lib/features/reports/presentation/report_date_range_picker.dart`](../lib/features/reports/presentation/report_date_range_picker.dart) | [REP-01](#alur-laporan) / [HIST-01](#alur-laporan) | `ReportDateRangePicker` |
 | [`lib/features/reports/presentation/report_export_screen.dart`](../lib/features/reports/presentation/report_export_screen.dart) | [REP-03](#alur-laporan) | `ReportExportScreen` |
 | [`lib/features/reports/presentation/report_master_picker.dart`](../lib/features/reports/presentation/report_master_picker.dart) | [REP-02](#alur-laporan) | `ReportMasterPicker` |
 | [`lib/features/reports/presentation/report_profit_section.dart`](../lib/features/reports/presentation/report_profit_section.dart) | [REP-01](#alur-laporan) | `ReportProfitSection`, `_ProfitTable` |
+| [`lib/features/reports/presentation/report_profit_value.dart`](../lib/features/reports/presentation/report_profit_value.dart) | [REP-01](#alur-laporan) | `ReportProfitValue` dan rincian cakupan HPP |
 | [`lib/features/reports/presentation/reports_screen.dart`](../lib/features/reports/presentation/reports_screen.dart) | [REP-01–03](#alur-laporan) | `ReportsScreen`, `_ReportsBody`, `_PeriodHero`, `_MetricGrid` |
 | [`lib/features/sale_history/presentation/sale_detail_screen.dart`](../lib/features/sale_history/presentation/sale_detail_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleDetailScreen`, `_DetailBody` |
 | [`lib/features/sale_history/presentation/sale_history_screen.dart`](../lib/features/sale_history/presentation/sale_history_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleHistoryScreen`, `_HistoryBody` |
@@ -1754,7 +1773,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah 0.5.8+41 skema 64. Gunakan hanya fixture terisolasi
+Acuan checklist adalah 0.5.8+42 skema 65. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -1790,7 +1809,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | MEM-01–02 / DEBT-01–02 | Member DEMO, identitas nama unik vs telepon wajib, riwayat dan saldo berjalan, Bayar kasbon, koreksi dan muat berikutnya |
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
-| REP-01–03 | Ringkasan, grafik+tabel beberapa periode, unknown HPP, seluruh bagian operasional, filter master, export options/Android picker tanpa path pribadi |
+| REP-01–03 | Ringkasan lengkap/parsial/belum diketahui/tanpa transaksi, grafik dan tabel termasuk laba nol dan negatif, rincian cakupan, kelompok, bagian operasional, ekspor/Android picker |
 | PRINT-01–03 | Ikon tambah/terputus/progres/tersambung/tidak pasti, Bluetooth/USB izin ditolak serta lepas dan hubung ulang, profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan kode pos, struk wajib, label dan antrean/error; verifikasi hasil kertas secara fisik |
 | BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel tanpa kode, indikator mode aktif, ekspor bertimestamp, retensi, pratinjau dan pembatalan sebelum aktivasi. Arsip Web memakai frasa sandi. |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
@@ -1809,11 +1828,11 @@ invariant yang dijelaskan di sini.
 
 ## 20. Catatan audit dokumentasi
 
-Rekonsiliasi meninjau startup/otorisasi, Kasir/retur, inventaris/varian,
+Audit awal +31 meninjau startup/otorisasi, Kasir/retur, inventaris/varian,
 penerimaan dan supplier, member/kasbon, laci kas, laporan/koreksi, cetak,
 cadangan/pemulihan, pengaturan/profil, LAN dan Web. Ringkasan kandidat lama
 kembali menjadi referensi historis di handoff masing-masing; panduan aktif
-memakai +31/skema 62 dan ID alur lama tetap berada pada domain semula.
+memakai versi pada pembuka dokumen dan ID alur lama tetap berada pada domain semula.
 Indeks jalur dibandingkan dengan entrypoint Flutter dan string Indonesia.
 Matriks memakai factory preset dan default flags. Inventaris dipindai ulang
 serta diberi pemetaan manual untuk route dan komponen Web.
@@ -1833,10 +1852,10 @@ menyimpan kronologi pengguna dan membedakannya dari hash fixture serta hasil
 migrasi. Audit ini memakai sumber dan bukti terdahulu, tanpa pemeriksaan
 perangkat baru.
 
-**Temuan UI dari source.** Konfirmasi pemulihan Android sebelum penyiapan
-memakai resource `m56WebBackupRestore` untuk judul dan tombol, sehingga
-menampilkan **Pulihkan cadangan web** pada pemulihan Backup Aman Android.
-Jalur meneruskan arsip ke service Android. Temuan ini menyangkut teks UI;
-audit tidak menjalankan pemulihan atau mengubah implementasi.
+**Pemeriksaan M5.7.3.** Tombol sumber, judul layar dan judul konfirmasi
+Android memakai **Pulihkan dari Google Drive** atau **Pulihkan dari file backup**.
+Layar berkas menawarkan pemilih arsip. Layar Drive meminta akun dan arsip
+terpilih. Tombol tinjauan serta dialog konfirmasi dilokalkan dalam ID/EN.
+**Pulihkan cadangan web** digunakan pada rute ruang kerja Web.
 [Pemanggilan dialog](../lib/features/onboarding/presentation/onboarding_restore_screen.dart)
 dan [lokalisasi](../lib/l10n/app_id.arb).
