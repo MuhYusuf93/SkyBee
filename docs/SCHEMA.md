@@ -5,8 +5,10 @@
 M5.9 menggunakan tabel produk, master, member, stok pembukaan dan snapshot
 struk yang ada. Transfer tidak memerlukan migrasi. Pemetaan kolom berada di
 preferensi privat Android atau penyimpanan browser per origin. Berkas sumber
-dan pratinjau diproses dalam memori aplikasi. Setiap posting menghasilkan
-commit inventaris biasa dan bukti audit yang sama dengan editor domain.
+dan pratinjau diproses dalam memori aplikasi. Tiap kelompok pencatatan
+maksimal dua baris memakai commit domain yang biasa. Entri audit kelompok
+tersimpan dalam transaksi yang sama, dan pembaca masih mengenali bukti
+halaman atomik yang ditulis kandidat terdahulu.
 
 ## Skema 65 · Referensi harga beli barang terlacak
 

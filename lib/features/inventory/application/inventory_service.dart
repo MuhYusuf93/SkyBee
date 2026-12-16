@@ -65,9 +65,12 @@ part '../../catalog_transfer/application/catalog_import_service.dart';
 /// Protected master/stock use cases. Every write runs in one dbTxn and checks
 /// access at execution AND before commit. Screen state has no SQL/valuation.
 final class InventoryService {
-  InventoryService(this.database, this.access);
+  InventoryService(this.database, this.access, {this.catalogCommitRows});
   final DatabaseCoordinator database;
   final ManagementService access;
+
+  /// Optional fixture override for exercising native commit sizes on the host.
+  final int? catalogCommitRows;
   Future<Map<String, Object?>> _currency(DatabaseExecutor db) async {
     final row = (await db.query(
       'store_settings',

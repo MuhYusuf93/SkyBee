@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
@@ -22,82 +24,131 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('Isolated retained fixture required');
   }
-  m59CatalogDecoders();
-  group(
-    'M59 SQLCipher',
-    () => m59CatalogDatabaseSuite(EncryptedFixtureFactory()),
-  );
-  test(
+  if (!const bool.fromEnvironment('KASIR_M59_FOCUSED_BACKUP')) {
+    m59CatalogDecoders();
+    group(
+      'M59 SQLCipher',
+      () => m59CatalogDatabaseSuite(EncryptedFixtureFactory()),
+    );
+  }
+  testWidgets(
     'M59 verified local backup gates an atomic update on SQLCipher',
-    () async {
-      final factory = EncryptedFixtureFactory();
-      final nonce = DateTime.now().microsecondsSinceEpoch;
-      final location = await Directory(
-        await factory.getDatabasesPath(),
-      ).createTemp('m59_update_');
-      final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
-      final app = AppServices(
-        DatabaseCoordinator(
-          factory: factory,
-          databasePath: '${location.path}/m5_regression_590.db',
-        ),
-        backupPlatform: platform,
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('M59 synthetic backup'))),
       );
-      try {
-        await app.management.configure('SYNTHETIC UPDATE M59', '0001', '0001');
-        await app.management.unlock('0001');
-        await app.settings.saveFeaturePolicy(
-          const StoreFeaturePolicy(
-            enforced: true,
-            stockMode: StockMode.partial,
-            cost: false,
-          ),
-        );
-        await platform.saveSecret(
-          BackupMode.safe.keyName,
-          BackupService.newRecoveryCode(),
-        );
-        Future<CatalogImportPlan> preview(int price, {bool update = false}) {
-          final sheet = CatalogMapping.decode(
-            Uint8List.fromList(
-              utf8.encode(
-                'Product name,SKU,Selling Price\nSynthetic,0015,$price',
-              ),
-            ),
-          ).sheets.single;
-          final header = sheet.rows.first;
-          return app.inventory.previewCatalog(
-            data: CatalogData.products,
-            sheet: sheet,
-            header: header,
-            delimited: true,
-            mapping: CatalogMapping.suggest(
-              CatalogData.products,
-              header,
-              sheet.rows.skip(1),
-            ),
-            options: CatalogImportOptions(updateExisting: update),
-          );
+      await tester.runAsync(() async {
+        final watch = Stopwatch()..start();
+        void stage(String name) =>
+            debugPrint('M59 backup step $name ${watch.elapsedMilliseconds} ms');
+        const historicalPid = int.fromEnvironment('KASIR_M59_ANR_PID');
+        if (historicalPid > 0) {
+          final frames = await const MethodChannel(
+            'kasir_app/fixture_anr_probe',
+          ).invokeListMethod<String>('mainStack', {'pid': historicalPid});
+          for (final frame in frames ?? const <String>[]) {
+            debugPrint('M59 previous ANR $frame');
+          }
+          stage('historical frames ${frames?.length ?? 0}');
         }
-
-        expect(await app.inventory.postCatalog(await preview(5000)), 1);
-        final update = await preview(8000, update: true);
-        expect(update.count(CatalogDisposition.update), 1);
-        final backup = await app.inventory.backupCatalogUpdate(
-          update,
-          app.backups,
+        final factory = EncryptedFixtureFactory();
+        final nonce = DateTime.now().microsecondsSinceEpoch;
+        final location = await Directory(
+          await factory.getDatabasesPath(),
+        ).createTemp('m59_update_');
+        final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
+        final held = <int>[];
+        final app = AppServices(
+          DatabaseCoordinator(
+            factory: factory,
+            databasePath: '${location.path}/m5_regression_590.db',
+            onLeaseTiming: (_, lease) => held.add(lease.inMilliseconds),
+          ),
+          backupPlatform: platform,
         );
-        expect(await app.inventory.postCatalog(update, backup: backup), 1);
-        expect((await app.inventory.lookupCode('0015'))!.priceMinor, 8000);
-        final posted = await preview(8000, update: true);
-        expect(posted.alreadyPosted, 1);
-        expect(posted.count(CatalogDisposition.skip), 1);
-      } finally {
-        await app.database.close();
-        await factory.deleteDatabase(app.database.databasePath);
-        await platform.removeSecret(BackupMode.safe.keyName);
-        await location.delete(recursive: true);
-      }
+        final backups = BackupService(
+          app.database,
+          app.management,
+          platform: platform,
+          testStage: (name) async => stage(name),
+        );
+        try {
+          await app.management.configure(
+            'SYNTHETIC UPDATE M59',
+            '0001',
+            '0001',
+          );
+          stage('configured');
+          await app.management.unlock('0001');
+          await app.settings.saveFeaturePolicy(
+            const StoreFeaturePolicy(
+              enforced: true,
+              stockMode: StockMode.partial,
+              cost: false,
+            ),
+          );
+          await platform.saveSecret(
+            BackupMode.safe.keyName,
+            BackupService.newRecoveryCode(),
+          );
+          Future<CatalogImportPlan> preview(int price, {bool update = false}) {
+            final sheet = CatalogMapping.decode(
+              Uint8List.fromList(
+                utf8.encode(
+                  'Product name,SKU,Selling Price\nSynthetic,0015,$price',
+                ),
+              ),
+            ).sheets.single;
+            final header = sheet.rows.first;
+            return app.inventory.previewCatalog(
+              data: CatalogData.products,
+              sheet: sheet,
+              header: header,
+              delimited: true,
+              mapping: CatalogMapping.suggest(
+                CatalogData.products,
+                header,
+                sheet.rows.skip(1),
+              ),
+              options: CatalogImportOptions(updateExisting: update),
+            );
+          }
+
+          expect(await app.inventory.postCatalog(await preview(5000)), 1);
+          stage('seeded');
+          if (const bool.fromEnvironment('KASIR_M59_BACKUP_LEASE_DIFF')) {
+            held.clear();
+            final baseline = await backups.create();
+            await backups.localFile(baseline.manifest.id);
+            stage(
+              'baseline backup max lease ${held.reduce((a, b) => a > b ? a : b)}',
+            );
+          }
+          final update = await preview(8000, update: true);
+          expect(update.count(CatalogDisposition.update), 1);
+          stage('reviewed');
+          held.clear();
+          final backup = await app.inventory.backupCatalogUpdate(
+            update,
+            backups,
+          );
+          stage(
+            'catalog backup max lease ${held.reduce((a, b) => a > b ? a : b)}',
+          );
+          stage('verified');
+          expect(await app.inventory.postCatalog(update, backup: backup), 1);
+          stage('updated');
+          expect((await app.inventory.lookupCode('0015'))!.priceMinor, 8000);
+          final posted = await preview(8000, update: true);
+          expect(posted.alreadyPosted, 1);
+          expect(posted.count(CatalogDisposition.skip), 1);
+        } finally {
+          await app.database.close();
+          await factory.deleteDatabase(app.database.databasePath);
+          await platform.removeSecret(BackupMode.safe.keyName);
+          await location.delete(recursive: true);
+        }
+      });
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );

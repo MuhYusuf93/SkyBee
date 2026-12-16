@@ -9,6 +9,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_document.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_export.dart';
@@ -318,6 +319,20 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
   }
 
   test(
+    'M59 batched snapshot metadata preserves the logical fingerprint',
+    () async {
+      await app.database.read((db) async {
+        final expected = await DatabaseValidation.fingerprint(db);
+        expect(
+          await DatabaseValidation.fingerprint(db, batchMetadata: true),
+          expected,
+        );
+      });
+    },
+    timeout: fixtureTimeout,
+  );
+
+  test(
     'M59 preview is read-only, opening stock is posted once, and stale plans fail',
     () async {
       const source =
@@ -391,6 +406,46 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
         _failure,
       );
       expect((await app.inventory.lookupCode('A1'))!.priceMinor, 1000);
+    },
+    timeout: fixtureTimeout,
+  );
+
+  test(
+    'M59 committed groups survive checkout and resume without duplicating rows',
+    () async {
+      final setup = await preview('Name,SKU,Selling price\nExisting,SALE,5000');
+      await app.inventory.postCatalog(setup);
+      final product = (await app.inventory.lookupCode('SALE'))!;
+      var cart = await app.cart.open();
+      cart = await app.cart.add(cart.id, product.id);
+      const source =
+          'Name,SKU,Selling price\nA,ITEM-A,1000\nB,ITEM-B,2000\n'
+          'C,ITEM-C,3000\nD,ITEM-D,4000\nE,ITEM-E,5000';
+      final plan = await preview(source);
+      final receipts = <int>[];
+      Future<void>? checkout;
+      await expectLater(
+        app.inventory.postCatalog(
+          plan,
+          committed: (count) {
+            receipts.add(count);
+            checkout ??= app.checkout
+                .submit(cart.id, cart.revision, const CheckoutInput())
+                .then((sale) => expect(sale.total.amountMinor, 5000));
+          },
+        ),
+        _failure,
+      );
+      await checkout;
+      expect(receipts, [2]);
+      expect(await app.inventory.lookupCode('ITEM-A'), isNotNull);
+      expect(await app.inventory.lookupCode('ITEM-B'), isNotNull);
+      expect(await app.inventory.lookupCode('ITEM-C'), isNull);
+      final resumed = await preview(source);
+      expect(resumed.alreadyPosted, 2);
+      expect(resumed.count(CatalogDisposition.add), 3);
+      expect(await app.inventory.postCatalog(resumed), 3);
+      expect((await preview(source)).alreadyPosted, 5);
     },
     timeout: fixtureTimeout,
   );

@@ -5,10 +5,10 @@
 | ID | Persyaratan | Bukti dan status |
 | --- | --- | --- |
 | M59-A | XLSX/CSV/TSV lokal, header fleksibel, pemetaan ID/EN, profil lokal dan format generik | Parser, kamus dan wizard tersedia. Pemilih Android menyimpan pilihan sementara sampai Pemilik masuk kembali. Kompatibilitas ekspor Kasir Pintar belum diverifikasi. |
-| M59-B | Identitas, validasi preset, relasi, stok/HPP, konflik dan transaksi aman | Pratinjau per halaman dan penulis inventaris/member terintegrasi. Lihat bukti pada laporan. |
+| M59-B | Identitas, validasi preset, relasi, stok/HPP, konflik dan transaksi aman | Pratinjau sampai 100 baris, commit atomik paling banyak dua baris, audit tiap kelompok dan tinjauan ulang setelah operasi lain mengubah revisi. |
 | M59-C | Template, ekspor round-trip, proteksi formula dan nama file | Ekspor CSV/XLSX serta fixture lintas toko. Android memeriksa izin lagi sebelum penulisan dan membaca kembali hasilnya. Data historis dan saldo di luar kontrak. |
 | M59-D | Struk teks/PDF offline dari checkout dan histori. Akses dan kewajiban kertas tetap berlaku. | Jalur snapshot dan PDF terintegrasi. Lihat batas bukti platform pada laporan. |
-| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **OPEN.** Pemilih berkas +45 lulus di emulator. Pemilih fisik dan kasus SQLCipher terakhir pada Realme C11 masih belum lulus. [Matriks penerimaan](M59_FINAL_REPORT.md). |
+| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **OPEN.** Pemilih fisik +46 lulus di Realme. Pemeriksaan akhir mengikuti [matriks penerimaan](M59_FINAL_REPORT.md). |
 
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 

@@ -8001,7 +8001,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m59SelectedPage =>
-      'Up to 100 rows per posting. Review each page before continuing.';
+      'Review up to 100 rows on this page before posting.';
+
+  @override
+  String get m59CommitGroups =>
+      'Rows are saved in groups of up to two. Completed groups stay saved if posting stops. Review this page again to continue.';
 
   @override
   String get m59FileReadFailed =>

@@ -2,21 +2,19 @@
 
 ## M5.9 · OPEN · 16 Desember 2026
 
-Kandidat 0.5.9+45 memakai skema 65. Jalur Pemilik mencakup pemilihan
-XLSX/CSV/TSV, pemetaan dua bahasa, pratinjau dan posting katalog per halaman,
-serta template/ekspor lokal. Kasir dan riwayat menyediakan hasil digital
-teks/PDF. Windows terarah, Chromium dan 11 kasus SQLCipher per perangkat
-lulus pada +44. DV8910 juga memverifikasi pemilih berbagi PDF sintetis.
-+44 memperbaiki round-trip mode Sederhana dan dekode angka XLSX eksak.
-+45 mempertahankan pilihan berkas Android ketika Pemilik harus masuk
-kembali. Windows +44 lulus 1.181 kasus dengan 11 dilewati. Regresi terarah
-+45 lulus 52 kasus. Paket mandiri +45 terpasang in-place pada Poco F6 dan
-Kasir tampil pada skema 65. M5.9 tetap **OPEN** sampai uji penerimaan
-Realme C11 pada kandidat akhir terverifikasi. Pemilih berkas Android +45
-lulus di emulator 16 KiB. Pemilih fisik Realme melewati batas waktu dan
-fixture SQLCipher Realme menampilkan ANR saat kasus terakhir. APK fixture
-sebelumnya dipulihkan dan 119 sidik jari awal cocok. Uji lanjutan Realme
-ditunda setelah perangkat dikembalikan untuk penggunaan pribadi.
+Kandidat 0.5.9+46 memakai skema 65. Pemilik meninjau hingga 100 baris
+dan menyimpan katalog dalam kelompok atomik maksimal dua baris. Jika
+pencatatan terhenti, tinjauan ulang mengenali kelompok yang sudah
+tersimpan. Checkout serentak lulus pada sampel DV8910 dan Realme.
+Backup terverifikasi masih menjadi prasyarat pembaruan atribut. Pada satu
+sampel Realme, lease terlama di tahap backup turun dari 5,49 s menjadi 3,85 s.
+Pengguna menerima waktu tunggu khusus snapshot backup ini untuk M5.9.
+Pemilih fisik Realme, pembacaan dan pratinjau setelah masuk kembali, ekspor
+terverifikasi, serta kasus SQLCipher backup/pembaruan lulus. APK fixture
+Realme dipulihkan dan 142 sidik jari awal cocok pada uji terakhir.
+Paket mandiri +46 terpasang in-place pada Poco F6, 105 sidik jari cocok
+sebelum startup dan Kasir tampil pada skema 65.
+Penerimaan akhir dan integrasi `main` dilacak pada laporan.
 [Bukti dan pekerjaan tersisa](M59_FINAL_REPORT.md).
 
 ## M5.7.3 · CLOSED · 16 Desember 2026

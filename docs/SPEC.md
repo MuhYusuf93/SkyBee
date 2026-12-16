@@ -8,8 +8,10 @@
   tersimpan lokal berisi pilihan kolom untuk sidik jari header.
 - SKU/barcode cocok persis dan konflik lintas identitas diblokir. Master
   memakai ID sumber yang diperiksa atau nama persis yang unik. Konfirmasi
-  berlaku untuk satu halaman atomik. Pembaruan atribut membutuhkan backup
-  lokal terverifikasi di Android. Stok pembukaan hanya untuk produk baru
+  meninjau sampai 100 baris. Pencatatan memakai kelompok maksimal dua baris
+  yang masing-masing atomik sehingga operasi kasir dapat berjalan di antaranya.
+  Kelompok yang berhasil tercatat tetap tersimpan. Pembaruan atribut membutuhkan
+  backup lokal terverifikasi di Android. Stok pembukaan hanya untuk produk baru
   melalui jalur penerimaan. Histori dan saldo keuangan tetap memakai
   alur bisnis masing-masing.
 - Ekspor katalog dan master memakai format impor yang sama. Template

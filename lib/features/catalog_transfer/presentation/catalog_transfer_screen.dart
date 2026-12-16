@@ -46,7 +46,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   var _sheetIndex = 0, _columnPage = 0, _posted = 0;
   int? _workingRow;
   bool _busy = false, _cancel = false, _problems = false, _pagePosted = false;
-  bool _pickerActive = false, _exportVerified = false;
+  bool _pickerActive = false, _exportVerified = false, _pageNeedsReview = false;
   bool _opening = false,
       _zero = false,
       _free = false,
@@ -258,6 +258,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
     _mapping = Map.of(_suggestions);
     _plan = null;
     _pagePosted = false;
+    _pageNeedsReview = false;
   }
 
   Future<void> _mappingProfile(bool load) => _run(() async {
@@ -298,6 +299,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
     setState(() {
       _plan = plan;
       _pagePosted = false;
+      _pageNeedsReview = false;
       _problems = false;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -315,6 +317,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(tr(dialog, 'm59ConfirmImport')),
+            Text(tr(dialog, 'm59CommitGroups')),
             if (updates > 0) Text(tr(dialog, 'm59ConfirmBackup')),
             for (final state in CatalogDisposition.values)
               Text('${tr(dialog, _status(state))} · ${plan.count(state)}'),
@@ -339,20 +342,35 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       final app = _app;
       final backup = updates == 0
           ? null
-          : await app.inventory.backupCatalogUpdate(plan, app.backups);
-      final count = await app.inventory.postCatalog(
-        plan,
-        backup: backup,
-        stillOpen: () => _open,
-        progress: (row) {
-          if (mounted) setState(() => _workingRow = row);
-        },
-      );
-      if (mounted) {
-        setState(() {
-          _posted += count;
-          _pagePosted = true;
-        });
+          : await app.inventory.backupCatalogUpdate(
+              plan,
+              app.backups,
+              stillOpen: () => _open,
+            );
+      try {
+        await app.inventory.postCatalog(
+          plan,
+          backup: backup,
+          stillOpen: () => _open,
+          progress: (row) {
+            if (mounted && identical(_plan, plan)) {
+              setState(() => _workingRow = row);
+            }
+          },
+          committed: (count) {
+            if (mounted && identical(_plan, plan)) {
+              setState(() => _posted += count);
+            }
+          },
+        );
+        if (mounted && identical(_plan, plan)) {
+          setState(() => _pagePosted = true);
+        }
+      } catch (_) {
+        if (mounted && identical(_plan, plan)) {
+          setState(() => _pageNeedsReview = true);
+        }
+        rethrow;
       }
     }, platformError: 'm59FailedRow');
   }
@@ -713,7 +731,9 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       Text('${tr(context, 'm59PostedRows')} · $_posted'),
       if (_pagePosted || plan.alreadyPosted > 0)
         Text(
-          '${tr(context, 'm59Added')}${plan.alreadyPosted > 0 ? ' · ${plan.alreadyPosted}' : ''}',
+          _pagePosted
+              ? tr(context, 'm59Added')
+              : '${tr(context, 'm59PostedRows')} · ${plan.alreadyPosted}',
         ),
       Wrap(
         spacing: 8,
@@ -723,13 +743,20 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
             onPressed: _busy ? null : () => setState(() => _plan = null),
             child: Text(tr(context, 'm59Mapping')),
           ),
-          if (!_pagePosted && plan.alreadyPosted == 0 && writes > 0)
+          if (_pageNeedsReview)
+            FilledButton(
+              onPressed: _busy
+                  ? null
+                  : () => _preview(plan.nextOffset - plan.rows.length),
+              child: Text(tr(context, 'm59ReviewMapping')),
+            )
+          else if (!_pagePosted && writes > 0)
             FilledButton(
               key: const ValueKey('m59-post'),
               onPressed: _busy ? null : () => _post(plan),
               child: Text(tr(context, 'm59Commit')),
             ),
-          if (plan.nextOffset < plan.total)
+          if (!_pageNeedsReview && plan.nextOffset < plan.total)
             TextButton(
               onPressed: _busy ? null : () => _preview(plan.nextOffset),
               child: Text(tr(context, 'm59NextRows')),

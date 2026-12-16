@@ -48,6 +48,7 @@ String localizedMessage(AppLocalizations l, String key) {
           'm59Before' => l.m59Before,
           'm59After' => l.m59After,
           'm59SelectedPage' => l.m59SelectedPage,
+          'm59CommitGroups' => l.m59CommitGroups,
           'm59FileReadFailed' => l.m59FileReadFailed,
           'm59SelectedInput' => l.m59SelectedInput,
           'm59OpenSelection' => l.m59OpenSelection,

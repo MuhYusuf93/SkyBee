@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-Kandidat **0.5.9+45** memakai **skema 65**. Pemilik dapat membuka
+Kandidat **0.5.9+46** memakai **skema 65**. Pemilik dapat membuka
 **Pengelolaan → Gudang → Barang → Lainnya → Impor dan ekspor katalog**.
 Hasil transaksi dan riwayat penjualan menyediakan struk digital teks dan PDF.
 Lihat [panduan dan hasil penerimaan M5.9](docs/M59_FINAL_REPORT.md)

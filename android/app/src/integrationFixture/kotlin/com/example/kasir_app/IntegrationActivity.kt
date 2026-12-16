@@ -5,9 +5,14 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.app.NotificationManager
 import android.app.Notification
+import android.app.ActivityManager
+import android.os.Build
+import android.provider.DocumentsContract
+import android.util.Log
 import android.view.WindowManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 
 /** Keeps only the isolated test window awake; no system setting or wake lock.
  * This source directory is excluded from ordinary APKs by the isolation flag.
@@ -15,6 +20,18 @@ import io.flutter.plugin.common.MethodChannel
 class IntegrationActivity : MainActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "kasir_app/fixture_anr_probe",
+            StandardMethodCodec.INSTANCE, messenger.makeBackgroundTaskQueue()
+        ).setMethodCallHandler { call, result ->
+            val pid = call.argument<Int>("pid")
+            if (call.method != "mainStack") result.notImplemented()
+            else if (pid == null || pid <= 0 || packageName != "com.example.kasir_app.integration") {
+                result.error("probe_unavailable", "Isolated fixture PID required.", null)
+            } else {
+                result.success(runCatching { previousMainStack(pid) }.getOrNull())
+            }
+        }
         // Read-only fixture boundary: no screenshot, display configuration or
         // data access. Confirms production protectedScreen applies its OS flag.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
@@ -67,9 +84,52 @@ class IntegrationActivity : MainActivity() {
         }
     }
 
+    /** Reads only the requested, historical test package's main-thread frames. */
+    private fun previousMainStack(pid: Int): List<String>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val exit = manager.getHistoricalProcessExitReasons(packageName, pid, 1)
+            .singleOrNull { it.pid == pid && it.processName == packageName } ?: return null
+        return exit.traceInputStream?.bufferedReader()?.use { reader ->
+            val frames = mutableListOf<String>()
+            var main = false
+            for (line in reader.lineSequence().take(4000)) {
+                if (line.startsWith("\"main\" ")) main = true
+                else if (main && (line.isBlank() || line.startsWith("\""))) break
+                else if (main && (line.trimStart().startsWith("at ") ||
+                        line.trimStart().startsWith("native: "))) {
+                    frames += line.trim()
+                    if (frames.size == 35) break
+                }
+            }
+            frames
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+    }
+
+    /** The physical SAF fixture opens its synthetic file's actual folder. */
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (this.intent.getBooleanExtra("m59_fixture_downloads", false) &&
+            requestCode == 59305 && intent.action == Intent.ACTION_OPEN_DOCUMENT) {
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents", "primary:Download"))
+            Log.i("SkyBeeFixture", "M59 SAF requested Downloads")
+        }
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (intent.getBooleanExtra("m59_fixture_downloads", false) &&
+            (requestCode == 59305 || requestCode == 59306)) {
+            Log.i("SkyBeeFixture",
+                "M59 SAF result request=$requestCode selected=${resultCode == RESULT_OK} content=${data?.data?.scheme == "content"}")
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

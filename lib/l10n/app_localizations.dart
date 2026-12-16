@@ -14378,11 +14378,17 @@ abstract class AppLocalizations {
   /// **'Reviewed data'**
   String get m59After;
 
-  /// Up to 100 rows per posting. Review each page before continuing.
+  /// Maximum rows in a catalog preview page.
   ///
   /// In en, this message translates to:
-  /// **'Up to 100 rows per posting. Review each page before continuing.'**
+  /// **'Review up to 100 rows on this page before posting.'**
   String get m59SelectedPage;
+
+  /// Explains the catalog write boundaries and recovery before confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows are saved in groups of up to two. Completed groups stay saved if posting stops. Review this page again to continue.'**
+  String get m59CommitGroups;
 
   /// Could not open the file. Check its permissions, size and format.
   ///

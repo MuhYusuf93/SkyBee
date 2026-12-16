@@ -289,6 +289,7 @@ final class BackupService {
     Database? frozen,
     Future<void> Function()? checkAuthorization,
     bool workLeaseHeld = false,
+    bool verifyOutsideSourceLease = false,
   }) {
     // A warehouse session cannot repurpose a scheduled-worker entrypoint. Real
     // workers own a separate service and must verify local consent themselves.
@@ -301,6 +302,7 @@ final class BackupService {
       mode: mode,
       frozen: frozen,
       checkAuthorization: checkAuthorization,
+      verifyOutsideSourceLease: verifyOutsideSourceLease,
     );
     return workLeaseHeld ? action() : workGate.run(action);
   }
@@ -312,6 +314,7 @@ final class BackupService {
     Database? frozen,
     Future<void> Function()? checkAuthorization,
     BackupEnvelope? safetyEnvelope,
+    bool verifyOutsideSourceLease = false,
   }) async {
     Future<void> authorizeSource() =>
         frozen == null ? access.authorizeCurrent() : access.authorize(frozen);
@@ -348,6 +351,31 @@ final class BackupService {
       late String storeId;
       late int snapshotSchema;
       final files = <String, String>{'database.db': exported.path};
+      late Map<String, Object?> expected;
+      Future<void> verifySnapshot() async {
+        final snapshot = await EncryptedDatabase.openFile(
+          exported.path,
+          archiveDatabaseKey,
+          readOnly: true,
+        );
+        try {
+          await DatabaseValidation.integrity(snapshot);
+          await EncryptedDatabase.envelopeIntegrity(snapshot);
+          if (jsonEncode(expected) !=
+              jsonEncode(
+                await DatabaseValidation.fingerprint(
+                  snapshot,
+                  batchMetadata: verifyOutsideSourceLease,
+                ),
+              )) {
+            throw StateError('backupSnapshotMismatch');
+          }
+        } finally {
+          await snapshot.close();
+        }
+        await testStage?.call('snapshotExported');
+      }
+
       Future<void> snapshot(Database db) async {
         await checkAuthorization?.call();
         if (!headless) await access.authorize(db);
@@ -362,22 +390,11 @@ final class BackupService {
           throw StateError('backupInsufficientSpace');
         }
         await EncryptedDatabase.export(db, exported.path, archiveDatabaseKey);
-        final snapshot = await EncryptedDatabase.openFile(
-          exported.path,
-          archiveDatabaseKey,
-          readOnly: true,
+        expected = await DatabaseValidation.fingerprint(
+          db,
+          batchMetadata: verifyOutsideSourceLease,
         );
-        try {
-          await DatabaseValidation.integrity(snapshot);
-          await EncryptedDatabase.envelopeIntegrity(snapshot);
-          if (jsonEncode(await DatabaseValidation.fingerprint(db)) !=
-              jsonEncode(await DatabaseValidation.fingerprint(snapshot))) {
-            throw StateError('backupSnapshotMismatch');
-          }
-        } finally {
-          await snapshot.close();
-        }
-        await testStage?.call('snapshotExported');
+        if (!verifyOutsideSourceLease) await verifySnapshot();
         final logo = settings['logo_path'] as String?;
         if (logo != null) {
           final original = File(logo);
@@ -394,6 +411,9 @@ final class BackupService {
       } else {
         await snapshot(frozen);
       }
+      // The export and its expected fingerprint describe the same source
+      // revision. Reading the private export needs no live DB lease.
+      if (verifyOutsideSourceLease) await verifySnapshot();
       final entries = <String, Object?>{};
       for (final entry in files.entries) {
         final file = File(entry.value);

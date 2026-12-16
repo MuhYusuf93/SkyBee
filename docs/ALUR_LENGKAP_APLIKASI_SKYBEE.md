@@ -11,7 +11,7 @@ dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
 Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.9, source
-**0.5.9+45 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
+**0.5.9+46 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
 [laporan M5.9](M59_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
@@ -20,7 +20,7 @@ digital masuk kandidat M5.9 yang masih dalam penerimaan.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +44 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +46 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -741,7 +741,10 @@ data secara diam-diam. Reset toko berbeda, lihat CFG-06.
 **INV-11. Impor dan ekspor katalog.** Pemilik memilih jenis data, berkas,
 lembar serta baris judul. Tinjau sampel, atur pemetaan dan locale, lalu
 buka pratinjau. Baris bermasalah dapat diunduh sebagai laporan CSV. Posting
-memerlukan konfirmasi satu halaman dan menunjukkan hasil yang dicatat.
+memerlukan konfirmasi satu halaman hingga 100 baris. Aplikasi menyimpan
+dalam kelompok atomik hingga dua baris dan memperbarui jumlah yang sudah
+tercatat. Jika pencatatan berhenti, kelompok yang sudah tercatat tetap
+tersimpan. Tinjau ulang halaman yang sama untuk melanjutkan.
 Jumlah stok awal hanya dipakai pada barang baru ketika dipilih. Template
 dan ekspor mengikuti format serta bahasa header yang dipilih. Lembar
 master diproses sebelum barang jika memakai relasi lintas toko.
@@ -755,7 +758,10 @@ flowchart LR
   AA --> B[Tinjau kolom dan contoh]
   B --> C[Pratinjau satu halaman]
   C --> D{Validasi dan izin sesuai}
-  D -->|Ya| E[Konfirmasi dan posting atomik]
+  D -->|Ya| E[Simpan kelompok hingga dua baris secara atomik]
+  E --> G{Pencatatan berlanjut}
+  G -->|Ya| E
+  G -->|Terhenti| C
   D -->|Perlu pengayaan| F[Laporan masalah atau koreksi pemetaan]
   F --> B
 ~~~

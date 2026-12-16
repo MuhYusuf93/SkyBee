@@ -44,14 +44,14 @@ final class CatalogImportPlan {
     this._generation,
     this._grant,
     this._revision,
-    this._event,
+    this._commits,
     this.alreadyPosted,
   );
   final InventoryService _service;
   final _CatalogRequest _request;
   final List<CatalogPreviewRow> _preview;
   final int _generation, _grant, _revision;
-  final EntityId _event;
+  final List<_CatalogCommit> _commits;
   final int alreadyPosted;
   bool _posted = false;
 
@@ -84,6 +84,8 @@ typedef _CatalogRequest = ({
   int total,
 });
 
+typedef _CatalogCommit = ({int start, int end, EntityId event});
+
 typedef _CatalogContext = ({
   CurrencyPolicy currency,
   StoreFeaturePolicy policy,
@@ -98,8 +100,8 @@ final class _CatalogChange {
 }
 
 /// Owner-only catalog I/O reuses the same SQL transaction, validation and
-/// opening receipt paths as the editors. Each confirmed page is independently
-/// atomic. A plan cannot silently continue after another operation changes it.
+/// opening receipt paths as the editors. Each published group is atomic and
+/// independently recorded. A plan stops when another writer changes its revision.
 extension CatalogImport on InventoryService {
   static const pageSize = 100;
 
@@ -204,19 +206,67 @@ extension CatalogImport on InventoryService {
       ),
     );
     final preview = <CatalogPreviewRow>[];
-    final event = _catalogEvent(request);
+    final legacyEvent = _catalogEvent(request);
+    // The ARM32 measurements put 100 writes at about 36 seconds. Bound each
+    // lease and keep the same receipt boundaries across platforms and backups.
+    final commitRows = (catalogCommitRows ?? 2).clamp(1, pageSize);
+    final commits = <_CatalogCommit>[];
+    for (var start = 0; start < sources.length; start += commitRows) {
+      final end = (start + commitRows).clamp(0, sources.length);
+      final slice = (
+        data: request.data,
+        invariant: request.invariant,
+        options: request.options,
+        sources: request.sources.sublist(start, end),
+        offset: request.offset + start,
+        total: request.total,
+      );
+      commits.add((start: start, end: end, event: _catalogEvent(slice)));
+    }
+    final savedRows = <int>{};
     var posted = 0;
     for (var start = 0; start < sources.length; start += 20) {
       await database.allowQueuedContinuations();
       final page = await database.read((db) async {
         await access.authorize(db);
         _catalogCurrent(generation, grant, revision, stillOpen);
-        if (start == 0) posted = await _catalogPosted(db, event);
+        if (start == 0) {
+          final receipts = await _catalogReceipts(db, {
+            legacyEvent.value,
+            for (final commit in commits) commit.event.value,
+          });
+          final legacy = receipts[legacyEvent.value];
+          if (legacy != null) {
+            posted = legacy;
+            savedRows.addAll(List.generate(sources.length, (index) => index));
+          } else {
+            for (final commit in commits) {
+              final count = receipts[commit.event.value];
+              if (count == null) continue;
+              posted += count;
+              for (var index = commit.start; index < commit.end; index++) {
+                savedRows.add(index);
+              }
+            }
+          }
+        }
         final setup = await _catalogContext(db);
-        final rows = [
-          for (final source in request.sources.skip(start).take(20))
-            (await _catalogPlanRow(db, request, source, setup)).preview,
-        ];
+        final rows = <CatalogPreviewRow>[];
+        final end = (start + 20).clamp(0, sources.length);
+        for (var index = start; index < end; index++) {
+          final row = (await _catalogPlanRow(
+            db,
+            request,
+            request.sources[index],
+            setup,
+          )).preview;
+          rows.add(
+            savedRows.contains(index) &&
+                    row.disposition != CatalogDisposition.problem
+                ? CatalogPreviewRow(row.row, row.name, CatalogDisposition.skip)
+                : row,
+          );
+        }
         await access.authorize(db);
         _catalogCurrent(generation, grant, revision, stillOpen);
         return rows;
@@ -230,7 +280,7 @@ extension CatalogImport on InventoryService {
       generation,
       grant,
       revision,
-      event,
+      List.unmodifiable(commits),
       posted,
     );
   }
@@ -272,33 +322,48 @@ extension CatalogImport on InventoryService {
     );
   }
 
-  Future<int> _catalogPosted(DatabaseExecutor db, EntityId event) async {
-    final result = await db.query(
+  Future<Map<String, int>> _catalogReceipts(
+    DatabaseExecutor db,
+    Set<String> events,
+  ) async {
+    final keys = List.filled(events.length, '?').join(',');
+    final rows = await db.query(
       'audit_log',
-      columns: ['entity_id'],
-      where: 'id=? AND action=?',
-      whereArgs: [event.value, 'catalog_import_posted'],
+      columns: ['id', 'entity_id'],
+      where: 'id IN ($keys) AND action=?',
+      whereArgs: [...events, 'catalog_import_posted'],
     );
-    return int.tryParse(result.singleOrNull?['entity_id'] as String? ?? '') ??
-        0;
+    return {
+      for (final row in rows)
+        if (int.tryParse(row['entity_id'] as String? ?? '') case final count?)
+          if (count > 0) row['id'] as String: count,
+    };
   }
 
   /// The native archive must exist, match the recorded digest and cover the
   /// reviewed DB revision. A concurrent business commit requires fresh review.
   Future<CatalogUpdateBackup> backupCatalogUpdate(
     CatalogImportPlan plan,
-    BackupService backup,
-  ) async {
+    BackupService backup, {
+    bool Function()? stillOpen,
+  }) async {
     if (!identical(plan._service, this) ||
         !identical(backup.database, database) ||
         !identical(backup.access, access)) {
       throw const AppError('m59ReviewAgain');
     }
-    _catalogCurrent(plan._generation, plan._grant, plan._revision, null);
+    void requireIntent() => _catalogCurrent(
+      plan._generation,
+      plan._grant,
+      plan._revision,
+      stillOpen,
+    );
+    requireIntent();
     await access.authorizeCurrent();
     final archive = await backup.create(
+      verifyOutsideSourceLease: true,
       checkAuthorization: () async {
-        _catalogCurrent(plan._generation, plan._grant, plan._revision, null);
+        requireIntent();
       },
     );
     await backup.localFile(archive.manifest.id);
@@ -306,7 +371,7 @@ extension CatalogImport on InventoryService {
     // The asynchronous archive index runs in maintenance leases. A business
     // transaction during creation invalidates the reviewed revision.
     if (current != plan._revision) throw const AppError('m59ReviewAgain');
-    _catalogCurrent(plan._generation, plan._grant, current, null);
+    requireIntent();
     return CatalogUpdateBackup._(plan, current);
   }
 
@@ -315,63 +380,79 @@ extension CatalogImport on InventoryService {
     CatalogUpdateBackup? backup,
     bool Function()? stillOpen,
     void Function(int row)? progress,
-  }) {
-    if (!identical(plan._service, this) ||
-        plan._posted ||
-        plan.alreadyPosted > 0) {
+    void Function(int count)? committed,
+  }) async {
+    if (!identical(plan._service, this) || plan._posted) {
       throw const AppError('m59ReviewAgain');
     }
     final updates = plan.count(CatalogDisposition.update);
     if (updates > 0 && !identical(backup?._plan, plan)) {
       throw const AppError('m59ConfirmBackup');
     }
-    final revision = backup?._revision ?? plan._revision;
+    var revision = backup?._revision ?? plan._revision;
+    var posted = 0;
     void requireIntent() =>
         _catalogCurrent(plan._generation, plan._grant, revision, stillOpen);
-    return _write(
-      (dbTxn) async {
-        if (await _catalogPosted(dbTxn, plan._event) > 0) {
-          throw const AppError('m59ReviewAgain');
-        }
-        final setup = await _catalogContext(dbTxn);
-        final changes = <_CatalogChange>[];
-        for (var i = 0; i < plan.rows.length; i++) {
-          final reviewed = plan.rows[i];
-          if (reviewed.disposition == CatalogDisposition.problem) continue;
-          final change = await _catalogPlanRow(
-            dbTxn,
-            plan._request,
-            plan._request.sources[i],
-            setup,
-          );
-          if (change.preview.disposition != reviewed.disposition ||
-              !mapEquals(change.preview.before, reviewed.before) ||
-              !mapEquals(change.preview.after, reviewed.after)) {
+    for (final batch in plan._commits) {
+      final actionable = [
+        for (var index = batch.start; index < batch.end; index++)
+          if (plan.rows[index].disposition == CatalogDisposition.add ||
+              plan.rows[index].disposition == CatalogDisposition.update)
+            index,
+      ];
+      if (actionable.isEmpty) continue;
+      await database.allowQueuedContinuations();
+      final count = await _write(
+        (dbTxn) async {
+          if ((await _catalogReceipts(dbTxn, {batch.event.value})).isNotEmpty) {
             throw const AppError('m59ReviewAgain');
           }
-          if (change.write != null) changes.add(change);
-        }
-        if (changes.isEmpty) throw const AppError('m59NoRows');
-        for (final change in changes) {
-          requireIntent();
-          await change.write!(dbTxn);
-          progress?.call(change.preview.row);
-        }
-        await access.audit(
-          dbTxn,
-          'catalog_import_posted',
-          eventId: plan._event,
-          entityId: changes.length.toString(),
-        );
-        return changes.length;
-      },
-      capability: ManagementCapability.owner,
-      requireIntent: requireIntent,
-      inventoryChanged: plan._request.data != CatalogData.members,
-    ).then((count) {
-      plan._posted = true;
-      return count;
-    });
+          final setup = await _catalogContext(dbTxn);
+          final changes = <_CatalogChange>[];
+          for (final index in actionable) {
+            final reviewed = plan.rows[index];
+            final change = await _catalogPlanRow(
+              dbTxn,
+              plan._request,
+              plan._request.sources[index],
+              setup,
+            );
+            if (change.preview.disposition != reviewed.disposition ||
+                !mapEquals(change.preview.before, reviewed.before) ||
+                !mapEquals(change.preview.after, reviewed.after) ||
+                change.write == null) {
+              throw const AppError('m59ReviewAgain');
+            }
+            changes.add(change);
+          }
+          for (final change in changes) {
+            requireIntent();
+            await change.write!(dbTxn);
+            progress?.call(change.preview.row);
+          }
+          await access.audit(
+            dbTxn,
+            'catalog_import_posted',
+            eventId: batch.event,
+            entityId: changes.length.toString(),
+          );
+          return changes.length;
+        },
+        capability: ManagementCapability.owner,
+        requireIntent: requireIntent,
+        inventoryChanged: plan._request.data != CatalogData.members,
+      );
+      // This transaction advances exactly one revision. Reading the current
+      // counter here could accidentally accept a concurrent checkout revision.
+      revision++;
+      posted += count;
+      committed?.call(count);
+    }
+    if (posted == 0) {
+      throw AppError(plan.alreadyPosted > 0 ? 'm59ReviewAgain' : 'm59NoRows');
+    }
+    plan._posted = true;
+    return posted;
   }
 
   void _catalogCurrent(

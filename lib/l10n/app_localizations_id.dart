@@ -8026,7 +8026,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m59SelectedPage =>
-      'Maksimal 100 baris per pencatatan. Periksa setiap halaman sebelum melanjutkan.';
+      'Tinjau maksimal 100 baris pada halaman ini sebelum mencatat.';
+
+  @override
+  String get m59CommitGroups =>
+      'Baris dicatat dalam kelompok maksimal dua baris. Kelompok yang selesai tetap tersimpan jika pencatatan terhenti. Tinjau ulang halaman ini untuk melanjutkan.';
 
   @override
   String get m59FileReadFailed =>

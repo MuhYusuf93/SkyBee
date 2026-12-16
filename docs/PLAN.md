@@ -13,6 +13,10 @@
 4. Catat dukungan nyata, pengukuran dan keterbatasan. Uji penerimaan
    Realme C11 pada kandidat akhir menjadi syarat penutupan.
    [Penerimaan M5.9](M59_FINAL_REPORT.md).
+5. Untuk stabilisasi, periksa kronologi ANR dan ulangi jalur backup serta
+   pembaruan atribut secara terarah. Ukur operasi kasir bersamaan dengan
+   pencatatan katalog pada perangkat ARM32. Verifikasi pemilih serta baca
+   ulang hasil ekspor di Realme, lalu jalankan regresi untuk jalur yang berubah.
 
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 

@@ -20,20 +20,42 @@ final class DatabaseValidation {
 
   static String identifier(String value) => '"${value.replaceAll('"', '""')}"';
 
-  static Future<Map<String, Object?>> fingerprint(Database db) async {
+  static Future<Map<String, Object?>> fingerprint(
+    Database db, {
+    bool batchMetadata = false,
+  }) async {
     final schema = await db.rawQuery(
       '''SELECT type,name,tbl_name,sql FROM sqlite_master
       WHERE sql IS NOT NULL ORDER BY type COLLATE BINARY,name COLLATE BINARY''',
     );
-    final tables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name COLLATE BINARY",
-    );
+    final tables = [
+      for (final row in await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name COLLATE BINARY",
+      ))
+        row['name'] as String,
+    ];
+    String tableInfo(String name) => 'PRAGMA table_info(${identifier(name)})';
+    final metadata = <String, List<Map<String, Object?>>>{};
+    if (batchMetadata) {
+      // Only schema rows travel in the batch. The logical data hashes still
+      // hold one bounded page, including for very large catalogs.
+      for (var start = 0; start < tables.length; start += 24) {
+        final names = tables.skip(start).take(24).toList();
+        final batch = db.batch();
+        for (final name in names) {
+          batch.rawQuery(tableInfo(name));
+        }
+        final results = await batch.apply();
+        for (var index = 0; index < names.length; index++) {
+          metadata[names[index]] = (results[index] as List)
+              .map((row) => Map<String, Object?>.from(row as Map))
+              .toList();
+        }
+      }
+    }
     final hashes = <String, String>{};
-    for (final row in tables) {
-      final table = row['name'] as String;
-      final columns = await db.rawQuery(
-        'PRAGMA table_info(${identifier(table)})',
-      );
+    for (final table in tables) {
+      final columns = metadata[table] ?? await db.rawQuery(tableInfo(table));
       // All app tables have primary keys. Sort the complete key, including ties,
       // using BINARY. Offset here is validation under an exclusive frozen snapshot,
       // never UI pagination; the accumulator holds only one 100-row page.
@@ -49,10 +71,10 @@ final class DatabaseValidation {
           'SELECT * FROM ${identifier(table)} ORDER BY $order LIMIT 100 OFFSET ?',
           [offset],
         );
-        if (rows.isEmpty) break;
         for (final record in rows) {
           sink.add(utf8.encode('${jsonEncode(record)}\n'));
         }
+        if (rows.length < 100) break;
         offset += rows.length;
       }
       sink.close();
