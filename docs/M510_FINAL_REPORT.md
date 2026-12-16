@@ -127,14 +127,28 @@ diterapkan eksplisit. Uji migrasi schema 65, downgrade dan reaktivasi lulus.
 Widget editor aturan lulus pada 320 px dan skala 2× dalam Bahasa Indonesia
 terang dan Inggris gelap. Build dan smoke harga Web +48 lulus. Regresi
 Windows pada kandidat awal mencatat 1.178 lulus, 11 dilewati, 12 error dan
-1 failure. Perbaikan serta pengulangan kandidat akhir tercatat terpisah.
+1 failure. Regresi Windows +49 mencapai terminal dengan 1.193 lulus, 11 dilewati
+dan satu timeout 30 detik pada skenario M53 pergantian peran/PIN antarmesin.
+Skenario yang sama lulus saat dijalankan terarah pada +49. Kontrol M5.9
+lulus dua skenario terkait. Bukti membedakan hasil run terintegrasi dari
+retest, tanpa mengurangi batas waktu atau assertion. Flutter analyzer
+dan pemeriksaan Dart fixture tambahan bersih. M5.10 tetap OPEN karena
+regresi terintegrasi belum bersih. Tolok ukur impor/backup serentak dengan
+UI harga adaptif juga belum mencakup beban representatif. [Ringkasan host](evidence/m510/acceptance.json).
 
 ## Gerbang perangkat dan distribusi
 
 Fixture native hanya memakai paket integrasi dengan APK terverifikasi.
 Runner meninjau signer dan UID, membandingkan hash, lalu memulihkan fixture
-awal. Bukti build dan run tersedia pada `build/m510/`. Backup Aman sintetis terverifikasi. UI Android dan tolok ukur katalog
-representatif tetap menjadi gerbang terpisah. Bukti M5.8, M5.7.3 dan M5.9 tetap menjadi acuan batas
+awal. Bukti build dan run tersedia pada `build/m510/`. Backup Aman dan Sederhana sintetis terverifikasi. Realme C11 +49 profile
+ARM32 lulus penambahan SKU persis melalui kolom pencarian (436,367 ms,
+satu sampel), lalu mencapai 22 unit dengan total Rp165.000. Dua batas
+grosir terlewati. P95 aksi penambahan sampai harga tampil 265,539 ms
+dari 20 sampel. Pengukuran memakai masukan dan sentuhan Flutter sintetis.
+APK fixture sebelumnya dipulihkan, UID dan 176 sidik jari cocok. Percobaan
+awal salah menyiapkan input uji dan pembacaan tipe widget. Retest memakai
+`EditableText`, observer rute dan fokus yang diperiksa, dengan assertion
+harga dan kuantitas yang sama. [Bukti UI](evidence/m510/acceptance.json). Bukti M5.8, M5.7.3 dan M5.9 tetap menjadi acuan batas
 kinerja dan cakupan regresi historis.
 
 ### Pemeriksaan kompatibilitas +49

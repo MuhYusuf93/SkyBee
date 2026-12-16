@@ -1,0 +1,158 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/app/theme.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
+import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
+import 'package:kasir_app/l10n/localization.dart';
+import 'package:provider/provider.dart';
+
+import 'support/encrypted_fixture_factory.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
+      !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
+    throw StateError('Isolated retained fixture required');
+  }
+  testWidgets(
+    'M510 cashier renders resolved tiers after exact entry and rapid repeats',
+    (tester) async {
+      tester.testTextInput.register();
+      final factory = EncryptedFixtureFactory();
+      final root = await Directory(
+        await factory.getDatabasesPath(),
+      ).createTemp('m510_cashier_ui_');
+      final path = '${root.path}/m5_regression_510_2.db';
+      final coordinator = DatabaseCoordinator(
+        factory: factory,
+        databasePath: path,
+      );
+      final app = AppServices(coordinator);
+      try {
+        await app.management.configure('SYNTHETIC PRICING UI', '0001', '0001');
+        await app.management.unlock('0001');
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.growing,
+          ),
+        );
+        final id = await app.inventory.create(
+          ProductInput(
+            name: 'Synthetic priced SKU',
+            sku: '51049',
+            sellingPrice: Rupiah(10000),
+          ),
+          initialQuantity: 60,
+          unitCost: CostAmount.fromRupiah(Rupiah(4000)),
+        );
+        await app.pricing.saveTiers(
+          id,
+          (await app.inventory.detail(id)).revision,
+          [const PricingTier(5, 8500), const PricingTier(10, 7500)],
+        );
+        final settings = await app.settings.preferences();
+        final observer = RouteObserver<ModalRoute<dynamic>>();
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<AppServices>.value(value: app),
+              Provider<RouteObserver<ModalRoute<dynamic>>>.value(
+                value: observer,
+              ),
+              ChangeNotifierProvider(
+                create: (_) => ManagementSessionProvider(app.management),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => LocaleProvider(app.settings, settings),
+              ),
+            ],
+            child: MaterialApp(
+              navigatorObservers: [observer],
+              locale: const Locale('en'),
+              theme: kasirTheme(),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const CashierScreen(),
+            ),
+          ),
+        );
+
+        Future<void> ready(bool Function() condition, String action) async {
+          final clock = Stopwatch()..start();
+          while (!condition() && clock.elapsed < const Duration(seconds: 12)) {
+            await Future<void>.delayed(const Duration(milliseconds: 12));
+            await tester.pump();
+          }
+          expect(condition(), isTrue, reason: action);
+        }
+
+        final search = find.descendant(
+          of: find.byKey(const ValueKey('cashier-product-search')),
+          matching: find.byType(EditableText),
+        );
+        final item = find.byKey(ValueKey('cart-row-${id.value}'));
+        await ready(
+          () =>
+              search.evaluate().isNotEmpty &&
+              tester.widget<EditableText>(search).focusNode.hasFocus,
+          'Load cashier and focus the exact search field',
+        );
+        await tester.enterText(search, '51049');
+        final exact = Stopwatch()..start();
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await ready(
+          () => item.evaluate().isNotEmpty,
+          'Render exact SKU in cart',
+        );
+        final exactUs = exact.elapsedMicroseconds;
+        final cart = tester.element(item).read<CartProvider>();
+        expect(cart.snapshot!.lines.single.quantity, 1);
+        expect(cart.snapshot!.total.amountMinor, 10000);
+        final samples = <int>[];
+        for (var units = 2; units <= 22; units++) {
+          final watch = Stopwatch()..start();
+          await tester.ensureVisible(item);
+          await tester.tap(item);
+          await ready(
+            () => !cart.busy && cart.snapshot!.lines.single.quantity == units,
+            'Resolve and render quantity $units',
+          );
+          if (units > 2) samples.add(watch.elapsedMicroseconds);
+          expect(
+            cart.snapshot!.total.amountMinor,
+            units *
+                (units >= 10
+                    ? 7500
+                    : units >= 5
+                    ? 8500
+                    : 10000),
+          );
+        }
+        samples.sort();
+        expect(tester.takeException(), isNull);
+        debugPrint(
+          'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP95us': samples[18], 'units': 22, 'total': cart.snapshot!.total.amountMinor})}',
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await coordinator.close();
+        await factory.deleteDatabase(path);
+        await root.delete(recursive: true);
+      }
+    },
+  );
+}

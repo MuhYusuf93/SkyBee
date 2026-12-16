@@ -294,5 +294,39 @@
       "armeabi-v7a",
       "x86_64"
     ]
+  },
+  "hostFinal": {
+    "analyzer": "pass",
+    "integratedWindows": {
+      "passed": 1193,
+      "skipped": 11,
+      "errors": 1,
+      "doneSuccess": false,
+      "error": "M53 role/PIN changes revoke other-engine capabilities and preserve owner biometric binding: 30-second timeout"
+    },
+    "compatibilityCasesPassed": 31,
+    "roleTargetedCasesPassed": 3,
+    "m59BaselineTimeoutControlPassed": 2,
+    "splitPaymentBogoAndRepeatedReturns": "pass",
+    "ruleEditor320pxText2xIdAndEn": "pass",
+    "webAdaptivePromoAndTextPdfReceipt": "pass"
+  },
+  "cashierUiRealmeProfileArm32": {
+    "device": "realme",
+    "pass": true,
+    "beforeFileCount": 176,
+    "candidateSha256": "a8ed248e2f06771512f1a4a3cb8807dd3462eae07e9c1d87288da581f197b777",
+    "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+    "facts": {
+      "exactSkuToCartUs": 436367,
+      "uiAddSamples": 20,
+      "uiAddRepriceP95us": 265539,
+      "units": 22,
+      "total": 165000
+    },
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {}
   }
 }
