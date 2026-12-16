@@ -150,12 +150,15 @@ def main():
     parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adb", type=Path, required=True)
+    parser.add_argument("--version-code", type=int, default=49)
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     tools = args.sdk / "build-tools" / "36.0.0"
     badging = run(tools / "aapt.exe", "dump", "badging", args.apk)
-    assert b"package: name='com.example.kasir_app.integration' versionCode='47' versionName='0.5.10'" in badging
+    identity = (f"package: name='{FIXTURE}' versionCode='{args.version_code}' "
+                "versionName='0.5.10'")
+    assert identity.encode() in badging
     activity = re.search(rb"launchable-activity: name='([^']+)'", badging)[1].decode()
     assert activity == "com.example.kasir_app.IntegrationActivity"
     with ThreadPoolExecutor(max_workers=len(args.devices)) as pool:

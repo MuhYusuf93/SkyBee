@@ -2,7 +2,7 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static const templateVersion = 2;
+  static int templateVersionFor(int schema) => schema >= 66 ? 3 : 2;
 
   Future<StoreProfile> storeProfile() async {
     await _importStoreUiPreferences();
@@ -77,7 +77,9 @@ extension StoreProfileSettings on SettingsService {
         before: current,
         origin: origin,
         status: status,
-        templateVersion: keepLegacy ? current.templateVersion : templateVersion,
+        templateVersion: keepLegacy
+            ? current.templateVersion
+            : templateVersionFor(database.schemaVersion),
         values: values,
         impact: await _profileImpactOn(db, values),
         generation: database.generation,

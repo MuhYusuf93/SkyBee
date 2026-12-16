@@ -10,6 +10,7 @@ import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/pricing/application/pricing_admin.dart';
 import 'package:kasir_app/features/pricing/domain/adaptive_pricing_engine.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -321,6 +322,26 @@ void main() {
         expect(reopened.total.amountMinor, 25500);
         expect(reopened.priceChanged, false);
         expect(reopened.adaptive, false);
+        await app.management.unlock('0001');
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.simple,
+          ),
+        );
+        final simplified = await app.cart.pricing(
+          reopened.id,
+          sku,
+          PricingMode.retail,
+        );
+        expect(simplified.total.amountMinor, 30000);
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.growing,
+          ),
+        );
+        final reactivated = await app.cart.read(simplified.id);
+        expect(reactivated.lines.single.product.promotion?.id, promo.value);
+        expect(reactivated.adaptiveQuote?.net, 25500);
         await database.read((sql) async {
           expect(
             (await sql.query('quantity_promotions')).single['id'],

@@ -1,4 +1,5 @@
 import '../domain/cash_tender.dart';
+import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -6,6 +7,7 @@ import '../../../data/database/database_coordinator.dart';
 import '../domain/cashier_models.dart';
 import 'cashier_store.dart';
 import '../../printer/application/receipt_policy_service.dart';
+import '../../pricing/application/pricing_read.dart';
 
 /// Durable cart mutations; no stock is reserved or removed by a draft.
 final class CartService {
@@ -65,7 +67,7 @@ final class CartService {
     return store.cart(dbTxn, id);
   }, expectedGeneration: _storeGeneration);
   Future<CartSnapshot> read(EntityId id) =>
-      store.read(database, (db) => store.cart(db, id));
+      database.read((db) => store.cart(db, id));
 
   /// Intended after acknowledgement only. Do not silently replace a live draft.
   Future<CartSnapshot> next(EntityId completedId) => store.write(database, (
@@ -368,10 +370,19 @@ final class CartService {
     if (draft['state'] == 'completed') return;
     if (draft['state'] != 'active') throw const AppError('m3DraftUnavailable');
 
-    if (database.schemaVersion >= 66 &&
-        draft['adaptive_quote_json'] != null &&
-        draft['customer_id'] != input.customer.id?.value) {
-      throw const AppError('m3PricesChanged');
+    final previousMember = draft['customer_id'] as String?;
+    final nextMember = input.customer.id?.value;
+    String? updatedQuote;
+    if (draft['adaptive_quote_json'] case final String saved
+        when previousMember != nextMember) {
+      if (await PricingRead.memberCategoryOn(dbTxn, previousMember) != null ||
+          await PricingRead.memberCategoryOn(dbTxn, nextMember) != null) {
+        throw const AppError('m3PricesChanged');
+      }
+      // A general member does not affect totals or allocation. Retain the
+      // accepted commercial facts for legacy callers that save payment input.
+      final facts = jsonDecode(saved) as Map<String, dynamic>;
+      updatedQuote = jsonEncode({...facts, 'customer': nextMember});
     }
     final policy = store.policy(draft);
     final external = input.nonCash;
@@ -437,6 +448,7 @@ final class CartService {
     await dbTxn.update(
       'cart_drafts',
       {
+        'adaptive_quote_json': ?updatedQuote,
         if (database.schemaVersion >= 44) ...{
           'noncash_method': external?.method.name,
           'noncash_minor': external?.amount.amountMinor,

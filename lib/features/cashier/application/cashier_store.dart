@@ -17,6 +17,7 @@ import '../domain/quantity_promotion.dart';
 import 'sale_receipt_codes.dart';
 import '../../pricing/application/pricing_read.dart';
 import '../../pricing/domain/pricing_models.dart';
+import '../../settings/domain/store_profile.dart';
 
 /// Shared SQL primitives, not screen state. All callers use their own dbTxn.
 final class CashierStore {
@@ -58,6 +59,14 @@ final class CashierStore {
     expectedGeneration: expectedGeneration,
   );
   static const ids = IdGenerator();
+
+  // Existing workspaces keep their previous promo behavior until the owner
+  // explicitly applies the adaptive preset contract.
+  static String _legacyPromoPolicy(int schema) => schema < 66
+      ? ''
+      : ''' AND EXISTS (SELECT 1 FROM store_feature_policy f WHERE f.id=1
+            AND (f.profile_template_version<3 OR
+              (f.profile_features & ${1 << StoreProfileFeature.promotions.index})<>0))''';
   Future<Map<String, Object?>> settings(DatabaseExecutor db) async =>
       (await db.query('store_settings', where: 'id=1')).single;
   CurrencyPolicy policy(Map<String, Object?> row) =>
@@ -135,7 +144,8 @@ final class CashierStore {
         : const <Object?>{};
     final promotions = await db.query(
       'quantity_promotions',
-      where: 'product_id IN($marks) AND active=1 AND is_deleted=0',
+      where:
+          'product_id IN($marks) AND active=1 AND is_deleted=0${_legacyPromoPolicy(schema)}',
       whereArgs: values,
     );
     final promoByProduct = {
@@ -241,7 +251,8 @@ final class CashierStore {
     if (schema >= 14) {
       final promo = await db.query(
         'quantity_promotions',
-        where: 'product_id=? AND active=1 AND is_deleted=0',
+        where:
+            'product_id=? AND active=1 AND is_deleted=0${_legacyPromoPolicy(schema)}',
         whereArgs: [id.value],
         limit: 1,
       );

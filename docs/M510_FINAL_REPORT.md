@@ -1,6 +1,6 @@
-# Penerimaan M5.10 Â· Harga adaptif dan promosi
+# Penerimaan M5.10 · Harga adaptif dan promosi
 
-**Status OPEN.** Kandidat 0.5.10+47, skema 66. Baseline M5.9 pada `4515842`
+**Status OPEN.** Kandidat 0.5.10+49, skema 66. Baseline M5.9 pada `4515842`
 dengan versi 0.5.9+46 dan skema 65. Implementasi dan bukti akhir mengecualikan
 metode pembayaran kustom M5.11 serta dasbor efektivitas M5.12.
 
@@ -33,12 +33,13 @@ metode pembayaran kustom M5.11 serta dasbor efektivitas M5.12.
 | Kemampuan | Sederhana | Berkembang | Lanjutan | Custom |
 | --- | --- | --- | --- | --- |
 | Eceran | Ya | Ya | Ya | Ya |
-| Grosir bertingkat | â€” | Ya | Ya | Ya |
-| Kategori harga dan pengecualian | â€” | â€” | Ya | Ya |
-| Promo produk adaptif dan jadwal | â€” | Ya | Ya | Ya |
-| Promo transaksi, hadiah dan bundel | â€” | â€” | Ya | Ya |
+| Grosir bertingkat | — | Ya | Ya | Ya |
+| Kategori harga dan pengecualian | — | — | Ya | Ya |
+| Promo produk adaptif dan jadwal | — | Ya | Ya | Ya |
+| Promo transaksi, hadiah dan bundel | — | — | Ya | Ya |
 
-Upgrade memulai flag baru pada nol. Promo dan grosir manual tetap
+Upgrade memulai flag baru pada nol. Penerapan preset versi 3 mengendalikan
+promo lama menurut toggle induk. Promo dan grosir manual tetap
 berlaku seperti sebelum upgrade. Pada penerapan mode adaptif, promo lama
 menjadi kandidat diskon produk dan harga grosir manual lama memiliki
 minimum satu unit jika belum ada daftar tier. Contoh toko lama dengan
@@ -58,7 +59,7 @@ baris per SKU dengan kuantitas unit dasar. Template katalog M5.9 tetap
 membawa atribut yang sudah didukung. Backup workspace penuh membawa
 struktur harga adaptif.
 
-## Matriks P01â€“P16
+## Matriks P01–P16
 
 | ID | Bukti kandidat dan pemeriksaan tersisa |
 | --- | --- |
@@ -98,7 +99,7 @@ selama uji fixture.
 Ukur dari jalur baca draf yang sama pada fixture dua SKU, satu aturan
 paket aktif dan satu kategori pelanggan. Satu bacaan pemanasan tidak masuk
 p95. Lease maksimum mencakup bacaan pemanasan. Angka ini tidak mencakup
-scan fisik, render, RSS, katalog 10â€“50 ribu SKU atau beban catat impor
+scan fisik, render, RSS, katalog 10–50 ribu SKU atau beban catat impor
 secara serentak. Fixture APK SHA-256
 `c2ca286e92d466d5f4a553a776fce764c316642e08be699e07ffd3ba6c2bf6dc`.
 Perubahan sesudahnya pada simulasi waktu awal dan pengecekan hapus
@@ -112,12 +113,21 @@ unduhan struk teks/PDF. Smoke tambahan pada mode Berkembang membuat promo
 unduhan struk teks dan PDF. Otomasi menyesuaikan locator tab Promo dan hasil
 pemilih setelah percobaan awal melewati batas waktu locator Chromium.
 
-Flutter analyzer bersih. Pemeriksaan host terbaru mencatat 16 lulus
+Flutter analyzer +47 bersih. Pemeriksaan host +47 mencatat 16 lulus
 mencakup harga, migrasi V65, checkout lintas preset, purge, pengaturan dan
 integrasi retur. Regresi historis migrasi V64→V65 lulus terpisah dengan
 versi target eksplisit. Putaran awal mendeteksi konfirmasi berlebih pada
 draf eceran yang tidak berubah saat preset diterapkan dan direktori
-sementara fixture host yang belum dibuat. Keduanya lulus pada uji ulang.
+sementara fixture host yang belum dibuat. Keduanya lulus pada uji ulang. Regresi lebih luas menemukan kontrak
+baca draf saat Kasir terkunci dan pembelian kasbon oleh member umum.
+Kandidat +48 mengoreksi kedua jalur sambil mempertahankan keharusan
+mengonfirmasi ulang kategori yang dapat mengubah harga. +49
+menonaktifkan penerapan promo lama setelah preset yang menonaktifkan promo
+diterapkan eksplisit. Uji migrasi schema 65, downgrade dan reaktivasi lulus.
+Widget editor aturan lulus pada 320 px dan skala 2× dalam Bahasa Indonesia
+terang dan Inggris gelap. Build dan smoke harga Web +48 lulus. Regresi
+Windows pada kandidat awal mencatat 1.178 lulus, 11 dilewati, 12 error dan
+1 failure. Perbaikan serta pengulangan kandidat akhir tercatat terpisah.
 
 ## Gerbang perangkat dan distribusi
 
@@ -126,6 +136,32 @@ Runner meninjau signer dan UID, membandingkan hash, lalu memulihkan fixture
 awal. Bukti build dan run tersedia pada `build/m510/`. Backup Aman sintetis terverifikasi. UI Android dan tolok ukur katalog
 representatif tetap menjadi gerbang terpisah. Bukti M5.8, M5.7.3 dan M5.9 tetap menjadi acuan batas
 kinerja dan cakupan regresi historis.
+
+### Beban katalog 10.003 SKU
+
+Fixture memakai 503 promo, termasuk 500 cakupan SKU yang tidak relevan,
+dan tiga bundel bertumpang tindih. Semua checkout menghasilkan Rp86.006
+dan rekonsiliasi lulus. Ambil 20 bacaan kutipan, 60 scan disertai tambah,
+20 scan yang antre bersamaan dengan kutipan, dan 20 checkout. Eksekusi
+awal dikeluarkan dari p95. Maksimum lease mencakup seluruh pengukuran.
+
+| Platform | Kutipan p95 | Scan + tambah p95 | Scan beririsan p95 | Checkout p95 | Lease maks. | RSS awal → akhir |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Windows FFI | 14,423 ms | 26,387 ms | 19,250 ms | 38,504 ms | 66,770 ms | 225 → 261 MiB |
+| DV8910 debug | 61,468 ms | 132,084 ms | 82,748 ms | 237,610 ms | 362,510 ms | 359 → 381 MiB |
+| Realme C11 debug | 251,004 ms | 667,201 ms | 383,944 ms | 999,519 ms | 1.073,366 ms | 343 → 157 MiB |
+| Realme C11 profile ARM32 | 186,152 ms | 666,642 ms | 317,211 ms | 999,374 ms | 1.012,811 ms | 155 → 148 MiB |
+
+RSS merupakan bacaan proses sesaat, termasuk Flutter dan runner. Angka
+bukan puncak RSS. P95 checkout Realme berada dekat satu detik. Pengukuran
+memakai API produksi, dengan stok dan kampanye sintetis. Pengujian ini
+belum mengukur render UI, pendinginan proses, impor/backup bersamaan dan
+katalog 50 ribu SKU. APK kedua perangkat pulih dan fingerprint awal cocok
+(DV8910 1.700 berkas, Realme 156). Bukti `build/m510/stress-native/`
+dan `build/m510/pricing-stress-host.log`. Uji ulang profile +48 pada Realme
+menyimpan bukti di `build/m510/v48-profile-realme/` dan memulihkan APK serta
+165 sidik jari awal. Koreksi +49 membatasi promo legacy pada mode yang
+menonaktifkan induknya. Skenario beban ini memakai induk aktif.
 
 ### Rollout mandiri Poco F6
 

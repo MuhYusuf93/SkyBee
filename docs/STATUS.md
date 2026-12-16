@@ -2,11 +2,14 @@
 
 ## M5.10 · OPEN · Harga adaptif dan promosi
 
-Kandidat 0.5.10+47 menambahkan skema 66 dan jalur harga adaptif di Kasir.
-Transaksi lama dan pilihan promo/grosir toko hasil migrasi dipertahankan.
-Jalur penerimaan mencakup ulang harga sebelum pembayaran, retur berdasarkan
-alokasi tersimpan, batas pencarian paket dan pelestarian data perangkat.
-Lihat [matriks M5.10](M510_FINAL_REPORT.md) untuk bukti serta gerbang yang masih terbuka.
+Kandidat 0.5.10+49 memakai skema 66. Transaksi lama dan pilihan harga
+toko hasil migrasi dipertahankan. Versi +48 lulus fixture harga, retur
+dan Backup Aman pada Poco F6, Realme C11 dan DV8910. +47 memigrasikan
+133 tabel lama. +48 kembali terpasang in-place dan Kasir tampil.
+Versi +49 menegakkan nonaktif promo setelah penerapan preset eksplisit
+dan lulus startup mandiri in-place pada Poco. Stres 10.003 SKU dan 503
+aturan menghasilkan nominal sama di Windows, DV8910 dan Realme, termasuk
+build profile ARM32. Regresi final mengikuti [matriks M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026
 

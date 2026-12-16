@@ -15,6 +15,24 @@ final class PricingRead {
   const PricingRead();
   static const engine = AdaptivePricingEngine();
 
+  /// A customer can alter price only with an active category and its parent
+  /// feature enabled. Cashier checkout and draft input share this eligibility.
+  static Future<Map<String, Object?>?> memberCategoryOn(
+    DatabaseExecutor db,
+    String? member,
+  ) async {
+    if (member == null) return null;
+    final rows = await db.rawQuery(
+      '''SELECT p.* FROM customers c
+         JOIN pricing_categories p ON p.id=c.pricing_category_id
+         JOIN store_feature_policy f ON f.id=1
+         WHERE c.id=? AND c.is_deleted=0 AND p.archived=0
+           AND (f.adaptive_pricing_flags & ?)<>0''',
+      [member, AdaptivePricingFeature.categories.bit],
+    );
+    return rows.firstOrNull;
+  }
+
   Future<PricingQuote?> quoteOn(
     DatabaseExecutor db,
     StoreClock clock,
@@ -79,15 +97,14 @@ final class PricingRead {
     PricingCategory? category;
     if (AdaptivePricingFeature.categories.enabled(flags) &&
         (customerId != null || simulateCategory != null)) {
-      final rows = await db.rawQuery(
-        simulateCategory == null
-            ? '''SELECT p.* FROM customers c JOIN pricing_categories p
-            ON p.id=c.pricing_category_id WHERE c.id=? AND c.is_deleted=0 AND p.archived=0'''
-            : 'SELECT * FROM pricing_categories WHERE id=? AND archived=0',
-        [simulateCategory ?? customerId],
-      );
-      if (rows.isNotEmpty) {
-        final row = rows.single;
+      final row = simulateCategory == null
+          ? await memberCategoryOn(db, customerId)
+          : (await db.query(
+              'pricing_categories',
+              where: 'id=? AND archived=0',
+              whereArgs: [simulateCategory],
+            )).firstOrNull;
+      if (row != null) {
         final catalogCategories = _scope(lines, 'category_id');
         final rules = AdaptivePricingFeature.specialPrices.enabled(flags)
             ? await db.rawQuery(

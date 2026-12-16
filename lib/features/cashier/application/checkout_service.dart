@@ -8,6 +8,7 @@ import '../../settings/domain/store_ui_preferences.dart';
 import '../../members/domain/member_models.dart';
 import '../domain/cash_tender.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
+import '../../pricing/application/pricing_read.dart';
 import '../domain/checkout_settlement.dart';
 import 'cash_rounding_service.dart';
 import 'package:sqflite/sqflite.dart';
@@ -273,9 +274,23 @@ final class CheckoutService {
         if (cart.missingWholesale) {
           throw const AppError('m31WholesaleUnavailable');
         }
-        if (cart.priceChanged ||
-            (cart.adaptive && cart.input.customer.id != input.customer.id)) {
+        if (cart.priceChanged) {
           throw const AppError('m3PricesChanged');
+        }
+        if (cart.adaptive &&
+            cart.input.customer.id != input.customer.id &&
+            (cart.adaptiveQuote?.category != null ||
+                await PricingRead.memberCategoryOn(
+                      dbTxn,
+                      input.customer.id?.value,
+                    ) !=
+                    null)) {
+          throw const AppError('m3PricesChanged');
+        }
+        if (cart.adaptiveQuote?.category != null &&
+            input.mode == PaymentMode.paid &&
+            !input.memberIntent) {
+          throw const AppError('m571SelectMember');
         }
         if (cart.unavailable) throw const AppError('insufficientSaleableStock');
         final subtotal = cart.total;
@@ -428,7 +443,7 @@ final class CheckoutService {
         if (database.schemaVersion >= 22 &&
             (paid.amountMinor < total.amountMinor ||
                 input.memberIntent ||
-                (cart.adaptive && input.customer.id != null) ||
+                cart.adaptiveQuote?.category != null ||
                 mandatoryMember)) {
           final choice = input.customer;
           final member = choice.id != null

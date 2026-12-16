@@ -11,7 +11,7 @@ dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
 Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.10
-**0.5.10+47 / skema 66**. M5.10 masih OPEN. Bukti versi per perangkat
+**0.5.10+49 / skema 66**. M5.10 masih OPEN. Bukti versi per perangkat
 tersedia pada [laporan M5.10](M510_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
@@ -20,7 +20,7 @@ digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +47 terpasang in-place di Poco F6 dan startup skema 66 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +49 terpasang in-place di Poco F6 dan startup skema 66 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -482,12 +482,15 @@ mewarisi member diam-diam. [Tes checkout](../test/m571_checkout_test.dart).
 
 ```mermaid
 flowchart TD
-  A[Keranjang siap] --> B[Bayar dan tinjau metode serta nominal]
+  A[Keranjang siap] --> O[Hubungkan member bila dipilih]
+  O --> B[Bayar dan tinjau metode serta nominal]
   B --> M{Kasbon atau kebijakan member wajib}
   M -->|Ya| P[Pilih member atau siapkan draft member baru]
   M -->|Tidak| C
   P --> C{Validasi otoritatif lulus}
-  C -->|Tidak| B
+  C -->|Harga berubah| R[Tinjau harga terbaru dan masukkan pembayaran lagi]
+  R --> B
+  C -->|Validasi lain perlu koreksi| B
   C -->|Ya| D[Commit atomik penjualan + stok + pembayaran + draft selesai]
   D --> E[Hasil transaksi]
   E --> X[Bagikan struk teks atau PDF]

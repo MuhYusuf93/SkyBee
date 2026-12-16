@@ -173,7 +173,9 @@ final class OnboardingService {
                         ? StoreProfileStatus.customTemplate
                         : StoreProfileStatus.preset)
                     .name,
-            'profile_template_version': StoreProfileSettings.templateVersion,
+            'profile_template_version': StoreProfileSettings.templateVersionFor(
+              database.schemaVersion,
+            ),
           },
           if (localOwner) 'management_mode': 'localOwner',
           'onboarding_completed': 1,

@@ -9,7 +9,7 @@
 | P05, P08, P09 | Enam tipe, jadwal dan aksi hadiah | Kandidat produksi tersedia. Periksa batas bukti pada laporan. |
 | P10, P11, P12 | Guard, retur alokasi dan member satu draf | Fixture checkout/retur dan kontrak harga tersimpan tersedia. |
 | P13, P14, P15 | Simulasi, preset dan fakta analitik | Simulasi read-only, preset dan snapshot dasar tersedia. |
-| P16 | Performa dan kesetaraan lintas platform | **OPEN.** Penerimaan akhir mengikuti matriks dan bukti perangkat. |
+| P16 | Performa dan kesetaraan lintas platform | Fixture 10.003 SKU dan 503 promo menghasilkan nominal yang sama. Checkout profile Realme p95 999,374 ms dari 20. Gerbang penerimaan final **OPEN**. |
 
 [Matriks P01–P16 dan bukti M5.10](M510_FINAL_REPORT.md).
 

@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-Kandidat **0.5.10+47** memakai **skema 66** untuk harga adaptif, kategori
+Kandidat **0.5.10+49** memakai **skema 66** untuk harga adaptif, kategori
 pelanggan, grosir bertingkat dan promosi. M5.10 masih **OPEN**.
 [Bukti penerimaan M5.10](docs/M510_FINAL_REPORT.md).
 

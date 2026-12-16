@@ -110,7 +110,10 @@ Future<Map<String, Object?>> m510SaleFixture(
     expect(draft.total.amountMinor, 49002);
     await app.pricing.savePromotion(promotion(2, 20002), active: true);
     const general = CheckoutInput();
-    final input = CheckoutInput(customer: CustomerChoice(id: member.id));
+    final input = CheckoutInput(
+      memberIntent: true,
+      customer: CustomerChoice(id: member.id),
+    );
     await expectLater(
       app.checkout.submit(draft.id, draft.revision, input),
       throwsA(
