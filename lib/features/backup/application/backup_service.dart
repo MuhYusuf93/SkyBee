@@ -377,10 +377,14 @@ final class BackupService {
       }
 
       Future<void> snapshot(Database db) async {
+        const profileSource =
+            bool.fromEnvironment('KASIR_INTEGRATION_TEST') &&
+            bool.fromEnvironment('KASIR_M510_PROFILE_SOURCE');
         await checkAuthorization?.call();
         if (!headless) await access.authorize(db);
         await EncryptedDatabase.requireCipher(db);
         await DatabaseValidation.integrity(db);
+        if (profileSource) await testStage?.call('snapshotSourceValidated');
         snapshotSchema = await db.getVersion();
         storeId = await _ensureStoreIdOn(db);
         settings = (await db.query('store_settings')).single;
@@ -389,11 +393,18 @@ final class BackupService {
             (await File(database.databasePath).length()) * 4 + 33554432) {
           throw StateError('backupInsufficientSpace');
         }
+        if (profileSource) await testStage?.call('snapshotSourceExportStart');
         await EncryptedDatabase.export(db, exported.path, archiveDatabaseKey);
+        if (profileSource) {
+          await testStage?.call('snapshotSourceFingerprintStart');
+        }
         expected = await DatabaseValidation.fingerprint(
           db,
           batchMetadata: verifyOutsideSourceLease,
         );
+        if (profileSource) {
+          await testStage?.call('snapshotSourceFingerprintDone');
+        }
         if (!verifyOutsideSourceLease) await verifySnapshot();
         final logo = settings['logo_path'] as String?;
         if (logo != null) {

@@ -9,7 +9,7 @@
 | P05, P08, P09 | Enam tipe, jadwal dan aksi hadiah | Tes jadwal dan konflik, editor ID/EN, CTA Kasir hanya untuk hadiah dengan stok layak. |
 | P10, P11, P12 | Guard, retur alokasi dan member satu draf | HPP unknown/nol dan token berubah, split QRIS/tunai, retur nominal dan stok, serta draf member/kasbon. |
 | P13, P14, P15 | Simulasi, preset dan fakta analitik | Laba dan 160 keranjang setara, upgrade/downgrade/reaktivasi serta alokasi snapshot/restore. |
-| P16 | Performa dan kesetaraan lintas platform | Nominal perangkat cocok. Evaluasi p95 membedakan lookup, scan→keranjang dan submit saat impor. Performa dan distribusi kandidat direkonsiliasi pada laporan. **OPEN**. |
+| P16 | Performa dan kesetaraan lintas platform | Nominal perangkat cocok. Realme ARM32 p95 scan→keranjang 865,571 ms dan submit yang tiba saat commit impor 1.133,338 ms. Durasi backup tercatat terpisah dalam gerbang akhir. |
 
 [Matriks P01–P16 dan bukti M5.10](M510_FINAL_REPORT.md).
 

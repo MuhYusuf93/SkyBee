@@ -192,6 +192,14 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     report["candidateExitReasonsBeforeCleanup"] = [int(reason) for reason in reasons]
                 except (RuntimeError, subprocess.TimeoutExpired):
                     report["candidateExitReasonsBeforeCleanup"] = None
+                try:
+                    events = adb("logcat", "-d", "-b", "events", "-s", "am_anr:I",
+                                 timeout=15)
+                    match_app = (rb"\[\d+," + candidate_pid.encode() + rb"," +
+                                 re.escape(FIXTURE.encode()) + rb",")
+                    report["candidateAnrEventsBeforeCleanup"] = len(re.findall(match_app, events))
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    report["candidateAnrEventsBeforeCleanup"] = None
             adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
             if apk_hash() != before_apk:
                 result = adb("install", "-r", "-d", "--user", 0, "--no-incremental", original,

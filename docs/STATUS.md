@@ -18,7 +18,13 @@ Baseline impor +49 mengukur p95 submit setelah lookup 966,544 ms dan
 scan→keranjang 1.151,542 ms, masing-masing 20 sampel. Gabungan
 lookup→submit dilaporkan tersendiri. Replay Backup Sederhana Poco
 mencocokkan seluruh 118 sidik jari `.skybee` dan 6 sidik jari operasional.
-Rekonsiliasi performa berbeban dan regresi kandidat masih berjalan.
+Kandidat mencatat p95 Realme 865,571 ms scan→keranjang dan 1.133,338 ms
+submit yang tiba di tengah commit impor. Keduanya memenuhi batas masing-
+masing. Snapshot workspace 101 produk pada Realme menahan lease maksimum
+4,541 detik dengan UI terukur responsif dan nol ANR. Uji stres terpisah
+10.001 produk terukur 16,822 detik saat checkout menunggu, dengan 14 probe
+UI paling lambat 174,320 ms. Cakupan toleransi untuk stres masih menunggu
+keputusan pengguna. Regresi Windows akhir berjalan dari snapshot sumber.
 [Matriks dan penerimaan M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026

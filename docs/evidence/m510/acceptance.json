@@ -1146,6 +1146,12 @@
       "doneSuccess": true,
       "passed": 4
     },
+    "hostFrozenMetadata": {
+      "doneSuccess": true,
+      "passed": 2
+    },
+    "cartCommit": "4e22aef55824e1d1e5a036345f2a03f14fd41775",
+    "candidateCommit": "76043e603ed02a1eac82836c08280aed3465899b",
     "backupDv": {
       "device": "dv",
       "fixtureAssertionsPassed": true,
@@ -1317,6 +1323,2072 @@
           }
         }
       }
-    }
+    },
+    "backupCandidateDv": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1754,
+      "candidateSha256": "c7c84e68ebc6573de58e4a73ec39ca09154ee583f87c90ed6faa452981e74ad7",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "profile": true,
+        "caseCount": 2,
+        "cases": {
+          "schema66Pricing": {
+            "products": 2,
+            "rules": 1,
+            "sourceFileBytes": 2240512,
+            "tables": 140,
+            "control": {
+              "sourceUs": 3202348,
+              "sourceWaitUs": 3252,
+              "verifyOutsideUs": 797218,
+              "backupUs": 6743077,
+              "snapshotBytes": 2240512
+            },
+            "stages": {
+              "integrityUs": 175633,
+              "exportUs": 2644433,
+              "fingerprintUs": 359342
+            }
+          },
+          "schema66Large": {
+            "products": 10001,
+            "rules": 1,
+            "sourceFileBytes": 14352384,
+            "tables": 140,
+            "during": {
+              "sourceUs": 11569984,
+              "sourceWaitUs": 2464,
+              "verifyOutsideUs": 7004870,
+              "backupUs": 30905144,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 14037334,
+              "checkoutWaitUs": 11573766,
+              "checkoutHeldUs": 2461342
+            },
+            "after": {
+              "sourceUs": 11642286,
+              "sourceWaitUs": 2770,
+              "verifyOutsideUs": 7024765,
+              "backupUs": 30781913,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 2481797,
+              "checkoutWaitUs": 3565,
+              "checkoutHeldUs": 2476397
+            }
+          }
+        }
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "schema66Pricing": {
+          "products": 2,
+          "rules": 1,
+          "sourceFileBytes": 2240512,
+          "tables": 140,
+          "control": {
+            "sourceUs": 3202348,
+            "sourceWaitUs": 3252,
+            "verifyOutsideUs": 797218,
+            "backupUs": 6743077,
+            "snapshotBytes": 2240512
+          },
+          "stages": {
+            "integrityUs": 175633,
+            "exportUs": 2644433,
+            "fingerprintUs": 359342
+          }
+        },
+        "schema66Large": {
+          "products": 10001,
+          "rules": 1,
+          "sourceFileBytes": 14352384,
+          "tables": 140,
+          "during": {
+            "sourceUs": 11569984,
+            "sourceWaitUs": 2464,
+            "verifyOutsideUs": 7004870,
+            "backupUs": 30905144,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 14037334,
+            "checkoutWaitUs": 11573766,
+            "checkoutHeldUs": 2461342
+          },
+          "after": {
+            "sourceUs": 11642286,
+            "sourceWaitUs": 2770,
+            "verifyOutsideUs": 7024765,
+            "backupUs": 30781913,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 2481797,
+            "checkoutWaitUs": 3565,
+            "checkoutHeldUs": 2476397
+          }
+        }
+      }
+    },
+    "backupCandidateRealme": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 226,
+      "candidateSha256": "c7c84e68ebc6573de58e4a73ec39ca09154ee583f87c90ed6faa452981e74ad7",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "caseCount": 2,
+        "cases": {
+          "schema66Pricing": {
+            "products": 2,
+            "rules": 1,
+            "sourceFileBytes": 2240512,
+            "tables": 140,
+            "control": {
+              "sourceUs": 4481296,
+              "sourceWaitUs": 12810,
+              "verifyOutsideUs": 1582145,
+              "backupUs": 9877451,
+              "snapshotBytes": 2240512
+            },
+            "stages": {
+              "integrityUs": 283415,
+              "exportUs": 4129884,
+              "fingerprintUs": 1032648
+            }
+          },
+          "schema66Large": {
+            "products": 10001,
+            "rules": 1,
+            "sourceFileBytes": 14352384,
+            "tables": 140,
+            "during": {
+              "sourceUs": 17190018,
+              "sourceWaitUs": 13433,
+              "verifyOutsideUs": 11586907,
+              "backupUs": 43874777,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 20720481,
+              "checkoutWaitUs": 17222444,
+              "checkoutHeldUs": 3480716
+            },
+            "after": {
+              "sourceUs": 17472979,
+              "sourceWaitUs": 15456,
+              "verifyOutsideUs": 11752348,
+              "backupUs": 44324308,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 3529908,
+              "checkoutWaitUs": 32918,
+              "checkoutHeldUs": 3480173
+            }
+          }
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "schema66Pricing": {
+          "products": 2,
+          "rules": 1,
+          "sourceFileBytes": 2240512,
+          "tables": 140,
+          "control": {
+            "sourceUs": 4481296,
+            "sourceWaitUs": 12810,
+            "verifyOutsideUs": 1582145,
+            "backupUs": 9877451,
+            "snapshotBytes": 2240512
+          },
+          "stages": {
+            "integrityUs": 283415,
+            "exportUs": 4129884,
+            "fingerprintUs": 1032648
+          }
+        },
+        "schema66Large": {
+          "products": 10001,
+          "rules": 1,
+          "sourceFileBytes": 14352384,
+          "tables": 140,
+          "during": {
+            "sourceUs": 17190018,
+            "sourceWaitUs": 13433,
+            "verifyOutsideUs": 11586907,
+            "backupUs": 43874777,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 20720481,
+            "checkoutWaitUs": 17222444,
+            "checkoutHeldUs": 3480716
+          },
+          "after": {
+            "sourceUs": 17472979,
+            "sourceWaitUs": 15456,
+            "verifyOutsideUs": 11752348,
+            "backupUs": 44324308,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 3529908,
+            "checkoutWaitUs": 32918,
+            "checkoutHeldUs": 3480173
+          }
+        }
+      }
+    },
+    "backupFairnessDv": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1763,
+      "candidateSha256": "467b8bf5c7ffd3c57762ad0741772a906e20ca3cd988c055b22ff7febb1f8e97",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "profile": true,
+        "caseCount": 2,
+        "cases": {
+          "schema66Pricing": {
+            "products": 2,
+            "rules": 1,
+            "sourceFileBytes": 2240512,
+            "tables": 140,
+            "control": {
+              "sourceUs": 3236831,
+              "sourceWaitUs": 3533,
+              "verifyOutsideUs": 802679,
+              "backupUs": 6806626,
+              "snapshotBytes": 2240512
+            },
+            "stages": {
+              "integrityUs": 177476,
+              "exportUs": 2642453,
+              "fingerprintUs": 368046
+            }
+          },
+          "schema66Large": {
+            "products": 10001,
+            "rules": 1,
+            "sourceFileBytes": 14352384,
+            "tables": 140,
+            "during": {
+              "sourceUs": 11509432,
+              "sourceWaitUs": 3797,
+              "verifyOutsideUs": 7147094,
+              "backupUs": 30906135,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 11687590,
+              "checkoutWaitUs": 11512117,
+              "checkoutHeldUs": 173620
+            },
+            "after": {
+              "sourceUs": 11577425,
+              "sourceWaitUs": 2790,
+              "verifyOutsideUs": 7063297,
+              "backupUs": 30816552,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 179560,
+              "checkoutWaitUs": 4045,
+              "checkoutHeldUs": 173676
+            }
+          }
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "schema66Pricing": {
+          "products": 2,
+          "rules": 1,
+          "sourceFileBytes": 2240512,
+          "tables": 140,
+          "control": {
+            "sourceUs": 3236831,
+            "sourceWaitUs": 3533,
+            "verifyOutsideUs": 802679,
+            "backupUs": 6806626,
+            "snapshotBytes": 2240512
+          },
+          "stages": {
+            "integrityUs": 177476,
+            "exportUs": 2642453,
+            "fingerprintUs": 368046
+          }
+        },
+        "schema66Large": {
+          "products": 10001,
+          "rules": 1,
+          "sourceFileBytes": 14352384,
+          "tables": 140,
+          "during": {
+            "sourceUs": 11509432,
+            "sourceWaitUs": 3797,
+            "verifyOutsideUs": 7147094,
+            "backupUs": 30906135,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 11687590,
+            "checkoutWaitUs": 11512117,
+            "checkoutHeldUs": 173620
+          },
+          "after": {
+            "sourceUs": 11577425,
+            "sourceWaitUs": 2790,
+            "verifyOutsideUs": 7063297,
+            "backupUs": 30816552,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 179560,
+            "checkoutWaitUs": 4045,
+            "checkoutHeldUs": 173676
+          }
+        }
+      }
+    },
+    "backupFairnessRealme": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 236,
+      "candidateSha256": "467b8bf5c7ffd3c57762ad0741772a906e20ca3cd988c055b22ff7febb1f8e97",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "caseCount": 2,
+        "cases": {
+          "schema66Pricing": {
+            "products": 2,
+            "rules": 1,
+            "sourceFileBytes": 2240512,
+            "tables": 140,
+            "control": {
+              "sourceUs": 4347975,
+              "sourceWaitUs": 12625,
+              "verifyOutsideUs": 1548771,
+              "backupUs": 9677605,
+              "snapshotBytes": 2240512
+            },
+            "stages": {
+              "integrityUs": 283747,
+              "exportUs": 2947599,
+              "fingerprintUs": 883525
+            }
+          },
+          "schema66Large": {
+            "products": 10001,
+            "rules": 1,
+            "sourceFileBytes": 14352384,
+            "tables": 140,
+            "during": {
+              "sourceUs": 16706981,
+              "sourceWaitUs": 13860,
+              "verifyOutsideUs": 12076597,
+              "backupUs": 43941481,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 17506290,
+              "checkoutWaitUs": 16739506,
+              "checkoutHeldUs": 749597
+            },
+            "after": {
+              "sourceUs": 17540491,
+              "sourceWaitUs": 14551,
+              "verifyOutsideUs": 12125570,
+              "backupUs": 44624885,
+              "snapshotBytes": 11595776,
+              "checkoutUs": 766052,
+              "checkoutWaitUs": 32868,
+              "checkoutHeldUs": 715762
+            }
+          }
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "schema66Pricing": {
+          "products": 2,
+          "rules": 1,
+          "sourceFileBytes": 2240512,
+          "tables": 140,
+          "control": {
+            "sourceUs": 4347975,
+            "sourceWaitUs": 12625,
+            "verifyOutsideUs": 1548771,
+            "backupUs": 9677605,
+            "snapshotBytes": 2240512
+          },
+          "stages": {
+            "integrityUs": 283747,
+            "exportUs": 2947599,
+            "fingerprintUs": 883525
+          }
+        },
+        "schema66Large": {
+          "products": 10001,
+          "rules": 1,
+          "sourceFileBytes": 14352384,
+          "tables": 140,
+          "during": {
+            "sourceUs": 16706981,
+            "sourceWaitUs": 13860,
+            "verifyOutsideUs": 12076597,
+            "backupUs": 43941481,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 17506290,
+            "checkoutWaitUs": 16739506,
+            "checkoutHeldUs": 749597
+          },
+          "after": {
+            "sourceUs": 17540491,
+            "sourceWaitUs": 14551,
+            "verifyOutsideUs": 12125570,
+            "backupUs": 44624885,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 766052,
+            "checkoutWaitUs": 32868,
+            "checkoutHeldUs": 715762
+          }
+        }
+      }
+    },
+    "backupApprovedRealme": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 246,
+      "candidateSha256": "1ed0924b64d6c6780668238d1c60d81b56108b12e7f72a06a1e3d8c050a9b0b0",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "caseCount": 1,
+        "cases": {
+          "approvedImport": {
+            "products": 101,
+            "rules": 1,
+            "sourceFileBytes": 2453504,
+            "tables": 140,
+            "during": {
+              "sourceUs": 4541403,
+              "sourceWaitUs": 3745,
+              "verifyOutsideUs": 1261961,
+              "backupUs": 9526962,
+              "snapshotBytes": 2453504,
+              "checkoutUs": 4698451,
+              "uiMenuResponseUs": 134900,
+              "checkoutWaitUs": 4533760,
+              "checkoutHeldUs": 150720
+            },
+            "after": {
+              "sourceUs": 3978904,
+              "sourceWaitUs": 2440,
+              "verifyOutsideUs": 1212421,
+              "backupUs": 8382894,
+              "snapshotBytes": 2453504,
+              "checkoutUs": 161450,
+              "checkoutWaitUs": 5075,
+              "checkoutHeldUs": 154719
+            }
+          }
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "approvedImport": {
+          "products": 101,
+          "rules": 1,
+          "sourceFileBytes": 2453504,
+          "tables": 140,
+          "during": {
+            "sourceUs": 4541403,
+            "sourceWaitUs": 3745,
+            "verifyOutsideUs": 1261961,
+            "backupUs": 9526962,
+            "snapshotBytes": 2453504,
+            "checkoutUs": 4698451,
+            "uiMenuResponseUs": 134900,
+            "checkoutWaitUs": 4533760,
+            "checkoutHeldUs": 150720
+          },
+          "after": {
+            "sourceUs": 3978904,
+            "sourceWaitUs": 2440,
+            "verifyOutsideUs": 1212421,
+            "backupUs": 8382894,
+            "snapshotBytes": 2453504,
+            "checkoutUs": 161450,
+            "checkoutWaitUs": 5075,
+            "checkoutHeldUs": 154719
+          }
+        }
+      }
+    },
+    "backupLargeBreakdownRealme": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 251,
+      "candidateSha256": "18223a2cf202fc6f9d1e1f237384c236e4fd8d6b8de1eb66c341a88f1cae30ea",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "caseCount": 3,
+        "cases": {
+          "workspace": {
+            "products": 10001,
+            "rules": 1,
+            "sourceFileBytes": 14352384,
+            "tables": 140
+          },
+          "during": {
+            "sourceUs": 16822378,
+            "sourceWaitUs": 4280,
+            "verifyOutsideUs": 9443339,
+            "backupUs": 41778958,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 17098952,
+            "ui": {
+              "menuResponses": 14,
+              "menuMaxUs": 174320,
+              "lastTapUs": 16086926,
+              "maxProbeGapUs": 1746015
+            },
+            "authorizeAndIntegrityUs": 2904847,
+            "settingsAndSpaceUs": 92570,
+            "exportUs": 6039343,
+            "sourceFingerprintUs": 7785563,
+            "remainingLeaseUs": 55,
+            "checkoutWaitUs": 16811086,
+            "checkoutHeldUs": 270560
+          },
+          "after": {
+            "sourceUs": 14412004,
+            "sourceWaitUs": 2517,
+            "verifyOutsideUs": 9019149,
+            "backupUs": 37586123,
+            "snapshotBytes": 11595776,
+            "checkoutUs": 211859,
+            "authorizeAndIntegrityUs": 2268253,
+            "settingsAndSpaceUs": 11870,
+            "exportUs": 5664269,
+            "sourceFingerprintUs": 6467569,
+            "remainingLeaseUs": 43,
+            "checkoutWaitUs": 4104,
+            "checkoutHeldUs": 206146
+          }
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "partialCases": {
+        "workspace": {
+          "products": 10001,
+          "rules": 1,
+          "sourceFileBytes": 14352384,
+          "tables": 140
+        },
+        "during": {
+          "sourceUs": 16822378,
+          "sourceWaitUs": 4280,
+          "verifyOutsideUs": 9443339,
+          "backupUs": 41778958,
+          "snapshotBytes": 11595776,
+          "checkoutUs": 17098952,
+          "ui": {
+            "menuResponses": 14,
+            "menuMaxUs": 174320,
+            "lastTapUs": 16086926,
+            "maxProbeGapUs": 1746015
+          },
+          "authorizeAndIntegrityUs": 2904847,
+          "settingsAndSpaceUs": 92570,
+          "exportUs": 6039343,
+          "sourceFingerprintUs": 7785563,
+          "remainingLeaseUs": 55,
+          "checkoutWaitUs": 16811086,
+          "checkoutHeldUs": 270560
+        },
+        "after": {
+          "sourceUs": 14412004,
+          "sourceWaitUs": 2517,
+          "verifyOutsideUs": 9019149,
+          "backupUs": 37586123,
+          "snapshotBytes": 11595776,
+          "checkoutUs": 211859,
+          "authorizeAndIntegrityUs": 2268253,
+          "settingsAndSpaceUs": 11870,
+          "exportUs": 5664269,
+          "sourceFingerprintUs": 6467569,
+          "remainingLeaseUs": 43,
+          "checkoutWaitUs": 4104,
+          "checkoutHeldUs": 206146
+        }
+      }
+    },
+    "importCandidate": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 225,
+      "candidateSha256": "c32946bf0b74b5dd78fb413a6d4a7499b4065329e072f176cee2add841a10c6d",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "inputRows": 10000,
+        "samples": 60,
+        "sales": 61,
+        "products": 10301,
+        "saleMinor": 8000,
+        "integrity": true
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 532601,
+          "secondWhileImport": 1,
+          "submitUs": 731423,
+          "totalUs": 1264024,
+          "importWaitUs": 763464,
+          "importMaxLeaseUs": 831526,
+          "lookupWaitUs": 382456,
+          "lookupMaxLeaseUs": 134177,
+          "submitWaitUs": 16155,
+          "submitMaxLeaseUs": 697548
+        },
+        {
+          "sample": 1,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 550198,
+          "secondWhileImport": 1,
+          "submitUs": 749811,
+          "totalUs": 1300009,
+          "importWaitUs": 781648,
+          "importMaxLeaseUs": 833092,
+          "lookupWaitUs": 399990,
+          "lookupMaxLeaseUs": 133979,
+          "submitWaitUs": 15956,
+          "submitMaxLeaseUs": 716357
+        },
+        {
+          "sample": 2,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 532882,
+          "secondWhileImport": 1,
+          "submitUs": 716982,
+          "totalUs": 1249864,
+          "importWaitUs": 748835,
+          "importMaxLeaseUs": 815331,
+          "lookupWaitUs": 383056,
+          "lookupMaxLeaseUs": 133485,
+          "submitWaitUs": 16468,
+          "submitMaxLeaseUs": 682763
+        },
+        {
+          "sample": 3,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 532834,
+          "secondWhileImport": 1,
+          "submitUs": 716204,
+          "totalUs": 1249038,
+          "importWaitUs": 748785,
+          "importMaxLeaseUs": 815422,
+          "lookupWaitUs": 382190,
+          "lookupMaxLeaseUs": 133802,
+          "submitWaitUs": 15762,
+          "submitMaxLeaseUs": 683109
+        },
+        {
+          "sample": 4,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 533099,
+          "secondWhileImport": 1,
+          "submitUs": 733666,
+          "totalUs": 1266765,
+          "importWaitUs": 765877,
+          "importMaxLeaseUs": 815589,
+          "lookupWaitUs": 384081,
+          "lookupMaxLeaseUs": 132959,
+          "submitWaitUs": 16280,
+          "submitMaxLeaseUs": 700129
+        },
+        {
+          "sample": 5,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 549580,
+          "secondWhileImport": 1,
+          "submitUs": 715940,
+          "totalUs": 1265520,
+          "importWaitUs": 749361,
+          "importMaxLeaseUs": 832483,
+          "lookupWaitUs": 399456,
+          "lookupMaxLeaseUs": 133549,
+          "submitWaitUs": 16414,
+          "submitMaxLeaseUs": 682424
+        },
+        {
+          "sample": 6,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 532777,
+          "secondWhileImport": 1,
+          "submitUs": 716110,
+          "totalUs": 1248887,
+          "importWaitUs": 748491,
+          "importMaxLeaseUs": 815359,
+          "lookupWaitUs": 383154,
+          "lookupMaxLeaseUs": 132745,
+          "submitWaitUs": 16159,
+          "submitMaxLeaseUs": 682183
+        },
+        {
+          "sample": 7,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 566373,
+          "secondWhileImport": 1,
+          "submitUs": 733055,
+          "totalUs": 1299428,
+          "importWaitUs": 765280,
+          "importMaxLeaseUs": 849616,
+          "lookupWaitUs": 416303,
+          "lookupMaxLeaseUs": 133392,
+          "submitWaitUs": 16310,
+          "submitMaxLeaseUs": 699791
+        },
+        {
+          "sample": 8,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 566831,
+          "secondWhileImport": 1,
+          "submitUs": 916332,
+          "totalUs": 1483163,
+          "importWaitUs": 947385,
+          "importMaxLeaseUs": 849002,
+          "lookupWaitUs": 416951,
+          "lookupMaxLeaseUs": 133210,
+          "submitWaitUs": 16118,
+          "submitMaxLeaseUs": 884033
+        },
+        {
+          "sample": 9,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 548420,
+          "secondWhileImport": 1,
+          "submitUs": 766185,
+          "totalUs": 1314605,
+          "importWaitUs": 798200,
+          "importMaxLeaseUs": 848300,
+          "lookupWaitUs": 398802,
+          "lookupMaxLeaseUs": 132981,
+          "submitWaitUs": 16362,
+          "submitMaxLeaseUs": 732323
+        },
+        {
+          "sample": 10,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 565645,
+          "secondWhileImport": 1,
+          "submitUs": 715798,
+          "totalUs": 1281443,
+          "importWaitUs": 747493,
+          "importMaxLeaseUs": 848937,
+          "lookupWaitUs": 416013,
+          "lookupMaxLeaseUs": 133677,
+          "submitWaitUs": 16784,
+          "submitMaxLeaseUs": 681550
+        },
+        {
+          "sample": 11,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 550139,
+          "secondWhileImport": 1,
+          "submitUs": 733293,
+          "totalUs": 1283432,
+          "importWaitUs": 766124,
+          "importMaxLeaseUs": 832639,
+          "lookupWaitUs": 399892,
+          "lookupMaxLeaseUs": 133748,
+          "submitWaitUs": 16157,
+          "submitMaxLeaseUs": 699470
+        },
+        {
+          "sample": 12,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 549695,
+          "secondWhileImport": 1,
+          "submitUs": 733395,
+          "totalUs": 1283090,
+          "importWaitUs": 764962,
+          "importMaxLeaseUs": 833238,
+          "lookupWaitUs": 399680,
+          "lookupMaxLeaseUs": 133529,
+          "submitWaitUs": 16418,
+          "submitMaxLeaseUs": 699244
+        },
+        {
+          "sample": 13,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 549851,
+          "secondWhileImport": 1,
+          "submitUs": 732490,
+          "totalUs": 1282341,
+          "importWaitUs": 763971,
+          "importMaxLeaseUs": 832357,
+          "lookupWaitUs": 399694,
+          "lookupMaxLeaseUs": 133708,
+          "submitWaitUs": 16140,
+          "submitMaxLeaseUs": 699195
+        },
+        {
+          "sample": 14,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 548958,
+          "secondWhileImport": 1,
+          "submitUs": 716878,
+          "totalUs": 1265836,
+          "importWaitUs": 749550,
+          "importMaxLeaseUs": 832240,
+          "lookupWaitUs": 399735,
+          "lookupMaxLeaseUs": 133172,
+          "submitWaitUs": 16981,
+          "submitMaxLeaseUs": 682777
+        },
+        {
+          "sample": 15,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 566795,
+          "secondWhileImport": 1,
+          "submitUs": 766004,
+          "totalUs": 1332799,
+          "importWaitUs": 798040,
+          "importMaxLeaseUs": 866784,
+          "lookupWaitUs": 416258,
+          "lookupMaxLeaseUs": 133892,
+          "submitWaitUs": 16314,
+          "submitMaxLeaseUs": 734241
+        },
+        {
+          "sample": 16,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 566611,
+          "secondWhileImport": 1,
+          "submitUs": 716919,
+          "totalUs": 1283530,
+          "importWaitUs": 749137,
+          "importMaxLeaseUs": 848116,
+          "lookupWaitUs": 416663,
+          "lookupMaxLeaseUs": 133410,
+          "submitWaitUs": 16352,
+          "submitMaxLeaseUs": 682904
+        },
+        {
+          "sample": 17,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 531925,
+          "secondWhileImport": 1,
+          "submitUs": 717274,
+          "totalUs": 1249199,
+          "importWaitUs": 750131,
+          "importMaxLeaseUs": 815590,
+          "lookupWaitUs": 382818,
+          "lookupMaxLeaseUs": 132997,
+          "submitWaitUs": 16699,
+          "submitMaxLeaseUs": 682670
+        },
+        {
+          "sample": 18,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 549309,
+          "secondWhileImport": 1,
+          "submitUs": 733314,
+          "totalUs": 1282623,
+          "importWaitUs": 764647,
+          "importMaxLeaseUs": 832532,
+          "lookupWaitUs": 399132,
+          "lookupMaxLeaseUs": 133009,
+          "submitWaitUs": 17026,
+          "submitMaxLeaseUs": 698770
+        },
+        {
+          "sample": 19,
+          "toCart": 0,
+          "direct": 0,
+          "lookupUs": 548789,
+          "secondWhileImport": 1,
+          "submitUs": 716568,
+          "totalUs": 1265357,
+          "importWaitUs": 748067,
+          "importMaxLeaseUs": 832607,
+          "lookupWaitUs": 399133,
+          "lookupMaxLeaseUs": 133388,
+          "submitWaitUs": 15729,
+          "submitMaxLeaseUs": 683466
+        },
+        {
+          "sample": 0,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 566868,
+          "secondWhileImport": 1,
+          "addUs": 482940,
+          "totalUs": 1049808,
+          "importWaitUs": 515924,
+          "importMaxLeaseUs": 833796,
+          "lookupWaitUs": 415856,
+          "lookupMaxLeaseUs": 134399,
+          "addWaitUs": 16264,
+          "addMaxLeaseUs": 449689
+        },
+        {
+          "sample": 1,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549707,
+          "secondWhileImport": 1,
+          "addUs": 482765,
+          "totalUs": 1032472,
+          "importWaitUs": 515467,
+          "importMaxLeaseUs": 832475,
+          "lookupWaitUs": 399908,
+          "lookupMaxLeaseUs": 133210,
+          "addWaitUs": 16240,
+          "addMaxLeaseUs": 449388
+        },
+        {
+          "sample": 2,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 583267,
+          "secondWhileImport": 1,
+          "addUs": 483237,
+          "totalUs": 1066504,
+          "importWaitUs": 515523,
+          "importMaxLeaseUs": 865248,
+          "lookupWaitUs": 433462,
+          "lookupMaxLeaseUs": 133418,
+          "addWaitUs": 16405,
+          "addMaxLeaseUs": 451213
+        },
+        {
+          "sample": 3,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549501,
+          "secondWhileImport": 1,
+          "addUs": 482360,
+          "totalUs": 1031861,
+          "importWaitUs": 515660,
+          "importMaxLeaseUs": 832084,
+          "lookupWaitUs": 399558,
+          "lookupMaxLeaseUs": 133412,
+          "addWaitUs": 16577,
+          "addMaxLeaseUs": 449293
+        },
+        {
+          "sample": 4,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549408,
+          "secondWhileImport": 1,
+          "addUs": 483069,
+          "totalUs": 1032477,
+          "importWaitUs": 514948,
+          "importMaxLeaseUs": 832814,
+          "lookupWaitUs": 399972,
+          "lookupMaxLeaseUs": 132534,
+          "addWaitUs": 16219,
+          "addMaxLeaseUs": 449520
+        },
+        {
+          "sample": 5,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549435,
+          "secondWhileImport": 1,
+          "addUs": 466403,
+          "totalUs": 1015838,
+          "importWaitUs": 499238,
+          "importMaxLeaseUs": 832141,
+          "lookupWaitUs": 399514,
+          "lookupMaxLeaseUs": 133600,
+          "addWaitUs": 17196,
+          "addMaxLeaseUs": 431247
+        },
+        {
+          "sample": 6,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549028,
+          "secondWhileImport": 1,
+          "addUs": 467089,
+          "totalUs": 1016117,
+          "importWaitUs": 499636,
+          "importMaxLeaseUs": 832176,
+          "lookupWaitUs": 399429,
+          "lookupMaxLeaseUs": 133184,
+          "addWaitUs": 16494,
+          "addMaxLeaseUs": 433775
+        },
+        {
+          "sample": 7,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549480,
+          "secondWhileImport": 1,
+          "addUs": 466358,
+          "totalUs": 1015838,
+          "importWaitUs": 499456,
+          "importMaxLeaseUs": 832332,
+          "lookupWaitUs": 399496,
+          "lookupMaxLeaseUs": 132953,
+          "addWaitUs": 17105,
+          "addMaxLeaseUs": 431773
+        },
+        {
+          "sample": 8,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 533603,
+          "secondWhileImport": 1,
+          "addUs": 482797,
+          "totalUs": 1016400,
+          "importWaitUs": 515623,
+          "importMaxLeaseUs": 815579,
+          "lookupWaitUs": 383901,
+          "lookupMaxLeaseUs": 133388,
+          "addWaitUs": 16875,
+          "addMaxLeaseUs": 449161
+        },
+        {
+          "sample": 9,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549199,
+          "secondWhileImport": 1,
+          "addUs": 482788,
+          "totalUs": 1031987,
+          "importWaitUs": 515060,
+          "importMaxLeaseUs": 832019,
+          "lookupWaitUs": 399102,
+          "lookupMaxLeaseUs": 133888,
+          "addWaitUs": 16840,
+          "addMaxLeaseUs": 448735
+        },
+        {
+          "sample": 10,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 532609,
+          "secondWhileImport": 1,
+          "addUs": 483294,
+          "totalUs": 1015903,
+          "importWaitUs": 516192,
+          "importMaxLeaseUs": 816149,
+          "lookupWaitUs": 382918,
+          "lookupMaxLeaseUs": 133703,
+          "addWaitUs": 16959,
+          "addMaxLeaseUs": 449365
+        },
+        {
+          "sample": 11,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549864,
+          "secondWhileImport": 1,
+          "addUs": 483256,
+          "totalUs": 1033120,
+          "importWaitUs": 515812,
+          "importMaxLeaseUs": 832885,
+          "lookupWaitUs": 399694,
+          "lookupMaxLeaseUs": 133657,
+          "addWaitUs": 16617,
+          "addMaxLeaseUs": 449350
+        },
+        {
+          "sample": 12,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 548884,
+          "secondWhileImport": 1,
+          "addUs": 466754,
+          "totalUs": 1015638,
+          "importWaitUs": 498394,
+          "importMaxLeaseUs": 833478,
+          "lookupWaitUs": 399821,
+          "lookupMaxLeaseUs": 133387,
+          "addWaitUs": 16723,
+          "addMaxLeaseUs": 433265
+        },
+        {
+          "sample": 13,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 550385,
+          "secondWhileImport": 1,
+          "addUs": 483026,
+          "totalUs": 1033411,
+          "importWaitUs": 515747,
+          "importMaxLeaseUs": 832006,
+          "lookupWaitUs": 400505,
+          "lookupMaxLeaseUs": 133458,
+          "addWaitUs": 16558,
+          "addMaxLeaseUs": 449301
+        },
+        {
+          "sample": 14,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 548602,
+          "secondWhileImport": 1,
+          "addUs": 482512,
+          "totalUs": 1031114,
+          "importWaitUs": 514952,
+          "importMaxLeaseUs": 830931,
+          "lookupWaitUs": 398420,
+          "lookupMaxLeaseUs": 133153,
+          "addWaitUs": 16514,
+          "addMaxLeaseUs": 449449
+        },
+        {
+          "sample": 15,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549838,
+          "secondWhileImport": 1,
+          "addUs": 483435,
+          "totalUs": 1033273,
+          "importWaitUs": 515701,
+          "importMaxLeaseUs": 832547,
+          "lookupWaitUs": 399984,
+          "lookupMaxLeaseUs": 134077,
+          "addWaitUs": 16686,
+          "addMaxLeaseUs": 449834
+        },
+        {
+          "sample": 16,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549863,
+          "secondWhileImport": 1,
+          "addUs": 466478,
+          "totalUs": 1016341,
+          "importWaitUs": 498796,
+          "importMaxLeaseUs": 848617,
+          "lookupWaitUs": 400228,
+          "lookupMaxLeaseUs": 133125,
+          "addWaitUs": 16638,
+          "addMaxLeaseUs": 432833
+        },
+        {
+          "sample": 17,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549650,
+          "secondWhileImport": 1,
+          "addUs": 466520,
+          "totalUs": 1016170,
+          "importWaitUs": 498849,
+          "importMaxLeaseUs": 832824,
+          "lookupWaitUs": 399722,
+          "lookupMaxLeaseUs": 133712,
+          "addWaitUs": 16670,
+          "addMaxLeaseUs": 432628
+        },
+        {
+          "sample": 18,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 566158,
+          "secondWhileImport": 1,
+          "addUs": 483254,
+          "totalUs": 1049412,
+          "importWaitUs": 516153,
+          "importMaxLeaseUs": 848562,
+          "lookupWaitUs": 416039,
+          "lookupMaxLeaseUs": 133614,
+          "addWaitUs": 16607,
+          "addMaxLeaseUs": 449824
+        },
+        {
+          "sample": 19,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 549887,
+          "secondWhileImport": 1,
+          "addUs": 482992,
+          "totalUs": 1032879,
+          "importWaitUs": 514399,
+          "importMaxLeaseUs": 832170,
+          "lookupWaitUs": 399926,
+          "lookupMaxLeaseUs": 132692,
+          "addWaitUs": 16744,
+          "addMaxLeaseUs": 448738
+        },
+        {
+          "sample": 0,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1082197,
+          "importWaitUs": 32999,
+          "importMaxLeaseUs": 816144,
+          "submitWaitUs": 382416,
+          "submitMaxLeaseUs": 682404
+        },
+        {
+          "sample": 1,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1116081,
+          "importWaitUs": 33040,
+          "importMaxLeaseUs": 832480,
+          "submitWaitUs": 399409,
+          "submitMaxLeaseUs": 699740
+        },
+        {
+          "sample": 2,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1098104,
+          "importWaitUs": 33293,
+          "importMaxLeaseUs": 832838,
+          "submitWaitUs": 399324,
+          "submitMaxLeaseUs": 681300
+        },
+        {
+          "sample": 3,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1116314,
+          "importWaitUs": 32590,
+          "importMaxLeaseUs": 832940,
+          "submitWaitUs": 399257,
+          "submitMaxLeaseUs": 700187
+        },
+        {
+          "sample": 4,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1131910,
+          "importWaitUs": 32356,
+          "importMaxLeaseUs": 848461,
+          "submitWaitUs": 415650,
+          "submitMaxLeaseUs": 698582
+        },
+        {
+          "sample": 5,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1118336,
+          "importWaitUs": 32676,
+          "importMaxLeaseUs": 834444,
+          "submitWaitUs": 399739,
+          "submitMaxLeaseUs": 701612
+        },
+        {
+          "sample": 6,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1099392,
+          "importWaitUs": 33256,
+          "importMaxLeaseUs": 832682,
+          "submitWaitUs": 399506,
+          "submitMaxLeaseUs": 682256
+        },
+        {
+          "sample": 7,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1115237,
+          "importWaitUs": 34369,
+          "importMaxLeaseUs": 832276,
+          "submitWaitUs": 399289,
+          "submitMaxLeaseUs": 699043
+        },
+        {
+          "sample": 8,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1115220,
+          "importWaitUs": 32936,
+          "importMaxLeaseUs": 831723,
+          "submitWaitUs": 398977,
+          "submitMaxLeaseUs": 699246
+        },
+        {
+          "sample": 9,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1116155,
+          "importWaitUs": 32564,
+          "importMaxLeaseUs": 832096,
+          "submitWaitUs": 399579,
+          "submitMaxLeaseUs": 699331
+        },
+        {
+          "sample": 10,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1100480,
+          "importWaitUs": 33275,
+          "importMaxLeaseUs": 815664,
+          "submitWaitUs": 383861,
+          "submitMaxLeaseUs": 699723
+        },
+        {
+          "sample": 11,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1099604,
+          "importWaitUs": 32784,
+          "importMaxLeaseUs": 833125,
+          "submitWaitUs": 399728,
+          "submitMaxLeaseUs": 682427
+        },
+        {
+          "sample": 12,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1116608,
+          "importWaitUs": 33225,
+          "importMaxLeaseUs": 833071,
+          "submitWaitUs": 399621,
+          "submitMaxLeaseUs": 699853
+        },
+        {
+          "sample": 13,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1133338,
+          "importWaitUs": 33032,
+          "importMaxLeaseUs": 848043,
+          "submitWaitUs": 416326,
+          "submitMaxLeaseUs": 699591
+        },
+        {
+          "sample": 14,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1133264,
+          "importWaitUs": 33021,
+          "importMaxLeaseUs": 848494,
+          "submitWaitUs": 416558,
+          "submitMaxLeaseUs": 699582
+        },
+        {
+          "sample": 15,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1118455,
+          "importWaitUs": 33264,
+          "importMaxLeaseUs": 849731,
+          "submitWaitUs": 417560,
+          "submitMaxLeaseUs": 683570
+        },
+        {
+          "sample": 16,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1149001,
+          "importWaitUs": 32907,
+          "importMaxLeaseUs": 865671,
+          "submitWaitUs": 432348,
+          "submitMaxLeaseUs": 699282
+        },
+        {
+          "sample": 17,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1116057,
+          "importWaitUs": 33645,
+          "importMaxLeaseUs": 832516,
+          "submitWaitUs": 399264,
+          "submitMaxLeaseUs": 699508
+        },
+        {
+          "sample": 18,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1117308,
+          "importWaitUs": 33217,
+          "importMaxLeaseUs": 833007,
+          "submitWaitUs": 399650,
+          "submitMaxLeaseUs": 699951
+        },
+        {
+          "sample": 19,
+          "toCart": 0,
+          "direct": 1,
+          "secondWhileImport": 1,
+          "submitUs": 1115709,
+          "importWaitUs": 33173,
+          "importMaxLeaseUs": 832540,
+          "submitWaitUs": 399371,
+          "submitMaxLeaseUs": 699515
+        }
+      ],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "distributions": {
+        "lookupThenSubmit": {
+          "count": 20,
+          "secondWhileImport": 20,
+          "metricsUs": {
+            "lookupUs": {
+              "median": 549444.5,
+              "p95": 566795,
+              "max": 566831
+            },
+            "submitUs": {
+              "median": 731956.5,
+              "p95": 766185,
+              "max": 916332
+            },
+            "totalUs": {
+              "median": 1281892.0,
+              "p95": 1332799,
+              "max": 1483163
+            },
+            "importWaitUs": {
+              "median": 763717.5,
+              "p95": 798200,
+              "max": 947385
+            },
+            "importMaxLeaseUs": {
+              "median": 832569.5,
+              "p95": 849616,
+              "max": 866784
+            },
+            "lookupWaitUs": {
+              "median": 399568.0,
+              "p95": 416663,
+              "max": 416951
+            },
+            "lookupMaxLeaseUs": {
+              "median": 133447.5,
+              "p95": 133979,
+              "max": 134177
+            },
+            "submitWaitUs": {
+              "median": 16312.0,
+              "p95": 16981,
+              "max": 17026
+            },
+            "submitMaxLeaseUs": {
+              "median": 698159.0,
+              "p95": 734241,
+              "max": 884033
+            }
+          }
+        },
+        "scanToCart": {
+          "count": 20,
+          "secondWhileImport": 20,
+          "metricsUs": {
+            "lookupUs": {
+              "median": 549575.5,
+              "p95": 566868,
+              "max": 583267
+            },
+            "addUs": {
+              "median": 482792.5,
+              "p95": 483294,
+              "max": 483435
+            },
+            "totalUs": {
+              "median": 1031924.0,
+              "p95": 1049808,
+              "max": 1066504
+            },
+            "importWaitUs": {
+              "median": 515263.5,
+              "p95": 516153,
+              "max": 516192
+            },
+            "importMaxLeaseUs": {
+              "median": 832403.5,
+              "p95": 848617,
+              "max": 865248
+            },
+            "lookupWaitUs": {
+              "median": 399771.5,
+              "p95": 416039,
+              "max": 433462
+            },
+            "lookupMaxLeaseUs": {
+              "median": 133415.0,
+              "p95": 134077,
+              "max": 134399
+            },
+            "addWaitUs": {
+              "median": 16627.5,
+              "p95": 17105,
+              "max": 17196
+            },
+            "addMaxLeaseUs": {
+              "median": 449297.0,
+              "p95": 449834,
+              "max": 451213
+            }
+          }
+        },
+        "directSubmit": {
+          "count": 20,
+          "secondWhileImport": 20,
+          "metricsUs": {
+            "submitUs": {
+              "median": 1116118.0,
+              "p95": 1133338,
+              "max": 1149001
+            },
+            "importWaitUs": {
+              "median": 33036.0,
+              "p95": 33645,
+              "max": 34369
+            },
+            "importMaxLeaseUs": {
+              "median": 832889.0,
+              "p95": 849731,
+              "max": 865671
+            },
+            "submitWaitUs": {
+              "median": 399542.5,
+              "p95": 417560,
+              "max": 432348
+            },
+            "submitMaxLeaseUs": {
+              "median": 699419.5,
+              "p95": 700187,
+              "max": 701612
+            }
+          }
+        }
+      }
+    },
+    "scanCandidate": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 235,
+      "candidateSha256": "f0c786d4a9d3320f911757f7625d0f201d4cf56c6f1a2d90b0fa0cfd87c3762f",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "profile": true,
+        "inputRows": 10000,
+        "samples": 20,
+        "sales": 21,
+        "products": 10101,
+        "saleMinor": 8000,
+        "integrity": true
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 500248,
+          "secondWhileImport": 1,
+          "addUs": 333398,
+          "totalUs": 833646,
+          "importWaitUs": 364679,
+          "importMaxLeaseUs": 833272,
+          "lookupWaitUs": 383497,
+          "lookupMaxLeaseUs": 100587,
+          "addWaitUs": 16485,
+          "addMaxLeaseUs": 299314
+        },
+        {
+          "sample": 1,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 517419,
+          "secondWhileImport": 1,
+          "addUs": 316554,
+          "totalUs": 833973,
+          "importWaitUs": 349085,
+          "importMaxLeaseUs": 833193,
+          "lookupWaitUs": 401357,
+          "lookupMaxLeaseUs": 99340,
+          "addWaitUs": 16575,
+          "addMaxLeaseUs": 282782
+        },
+        {
+          "sample": 2,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 500220,
+          "secondWhileImport": 1,
+          "addUs": 333072,
+          "totalUs": 833292,
+          "importWaitUs": 364948,
+          "importMaxLeaseUs": 816322,
+          "lookupWaitUs": 383326,
+          "lookupMaxLeaseUs": 100188,
+          "addWaitUs": 16483,
+          "addMaxLeaseUs": 299114
+        },
+        {
+          "sample": 3,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 499310,
+          "secondWhileImport": 1,
+          "addUs": 316765,
+          "totalUs": 816075,
+          "importWaitUs": 349391,
+          "importMaxLeaseUs": 815878,
+          "lookupWaitUs": 382962,
+          "lookupMaxLeaseUs": 99706,
+          "addWaitUs": 16299,
+          "addMaxLeaseUs": 283049
+        },
+        {
+          "sample": 4,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516539,
+          "secondWhileImport": 1,
+          "addUs": 333590,
+          "totalUs": 850129,
+          "importWaitUs": 365682,
+          "importMaxLeaseUs": 832817,
+          "lookupWaitUs": 400169,
+          "lookupMaxLeaseUs": 99525,
+          "addWaitUs": 16851,
+          "addMaxLeaseUs": 299609
+        },
+        {
+          "sample": 5,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516156,
+          "secondWhileImport": 1,
+          "addUs": 333167,
+          "totalUs": 849323,
+          "importWaitUs": 365973,
+          "importMaxLeaseUs": 832442,
+          "lookupWaitUs": 399952,
+          "lookupMaxLeaseUs": 100050,
+          "addWaitUs": 16657,
+          "addMaxLeaseUs": 299839
+        },
+        {
+          "sample": 6,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 499183,
+          "secondWhileImport": 1,
+          "addUs": 316973,
+          "totalUs": 816156,
+          "importWaitUs": 348754,
+          "importMaxLeaseUs": 816423,
+          "lookupWaitUs": 382325,
+          "lookupMaxLeaseUs": 100604,
+          "addWaitUs": 17025,
+          "addMaxLeaseUs": 282240
+        },
+        {
+          "sample": 7,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516253,
+          "secondWhileImport": 1,
+          "addUs": 333228,
+          "totalUs": 849481,
+          "importWaitUs": 364551,
+          "importMaxLeaseUs": 832380,
+          "lookupWaitUs": 399370,
+          "lookupMaxLeaseUs": 100496,
+          "addWaitUs": 16754,
+          "addMaxLeaseUs": 299249
+        },
+        {
+          "sample": 8,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516914,
+          "secondWhileImport": 1,
+          "addUs": 315635,
+          "totalUs": 832549,
+          "importWaitUs": 348172,
+          "importMaxLeaseUs": 832293,
+          "lookupWaitUs": 399277,
+          "lookupMaxLeaseUs": 100806,
+          "addWaitUs": 16120,
+          "addMaxLeaseUs": 282109
+        },
+        {
+          "sample": 9,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 532831,
+          "secondWhileImport": 1,
+          "addUs": 332740,
+          "totalUs": 865571,
+          "importWaitUs": 366234,
+          "importMaxLeaseUs": 848281,
+          "lookupWaitUs": 415375,
+          "lookupMaxLeaseUs": 100946,
+          "addWaitUs": 16429,
+          "addMaxLeaseUs": 299120
+        },
+        {
+          "sample": 10,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 532889,
+          "secondWhileImport": 1,
+          "addUs": 316104,
+          "totalUs": 848993,
+          "importWaitUs": 348240,
+          "importMaxLeaseUs": 849612,
+          "lookupWaitUs": 416247,
+          "lookupMaxLeaseUs": 100073,
+          "addWaitUs": 16579,
+          "addMaxLeaseUs": 282207
+        },
+        {
+          "sample": 11,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 499373,
+          "secondWhileImport": 1,
+          "addUs": 316849,
+          "totalUs": 816222,
+          "importWaitUs": 348533,
+          "importMaxLeaseUs": 815928,
+          "lookupWaitUs": 382732,
+          "lookupMaxLeaseUs": 101068,
+          "addWaitUs": 17432,
+          "addMaxLeaseUs": 281653
+        },
+        {
+          "sample": 12,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516146,
+          "secondWhileImport": 1,
+          "addUs": 333454,
+          "totalUs": 849600,
+          "importWaitUs": 366163,
+          "importMaxLeaseUs": 832853,
+          "lookupWaitUs": 399606,
+          "lookupMaxLeaseUs": 99846,
+          "addWaitUs": 16815,
+          "addMaxLeaseUs": 299633
+        },
+        {
+          "sample": 13,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516577,
+          "secondWhileImport": 1,
+          "addUs": 316615,
+          "totalUs": 833192,
+          "importWaitUs": 348699,
+          "importMaxLeaseUs": 832144,
+          "lookupWaitUs": 400454,
+          "lookupMaxLeaseUs": 99796,
+          "addWaitUs": 16486,
+          "addMaxLeaseUs": 282564
+        },
+        {
+          "sample": 14,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 533205,
+          "secondWhileImport": 1,
+          "addUs": 316091,
+          "totalUs": 849296,
+          "importWaitUs": 349481,
+          "importMaxLeaseUs": 848234,
+          "lookupWaitUs": 416850,
+          "lookupMaxLeaseUs": 99275,
+          "addWaitUs": 16987,
+          "addMaxLeaseUs": 281962
+        },
+        {
+          "sample": 15,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 533098,
+          "secondWhileImport": 1,
+          "addUs": 332999,
+          "totalUs": 866097,
+          "importWaitUs": 365914,
+          "importMaxLeaseUs": 849566,
+          "lookupWaitUs": 416550,
+          "lookupMaxLeaseUs": 100199,
+          "addWaitUs": 16475,
+          "addMaxLeaseUs": 299413
+        },
+        {
+          "sample": 16,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 515883,
+          "secondWhileImport": 1,
+          "addUs": 333755,
+          "totalUs": 849638,
+          "importWaitUs": 365646,
+          "importMaxLeaseUs": 835016,
+          "lookupWaitUs": 399471,
+          "lookupMaxLeaseUs": 100217,
+          "addWaitUs": 16929,
+          "addMaxLeaseUs": 299695
+        },
+        {
+          "sample": 17,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516471,
+          "secondWhileImport": 1,
+          "addUs": 333208,
+          "totalUs": 849679,
+          "importWaitUs": 365239,
+          "importMaxLeaseUs": 832713,
+          "lookupWaitUs": 399989,
+          "lookupMaxLeaseUs": 99789,
+          "addWaitUs": 16602,
+          "addMaxLeaseUs": 299590
+        },
+        {
+          "sample": 18,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516495,
+          "secondWhileImport": 1,
+          "addUs": 316277,
+          "totalUs": 832772,
+          "importWaitUs": 348832,
+          "importMaxLeaseUs": 832756,
+          "lookupWaitUs": 399736,
+          "lookupMaxLeaseUs": 99814,
+          "addWaitUs": 16280,
+          "addMaxLeaseUs": 282685
+        },
+        {
+          "sample": 19,
+          "toCart": 1,
+          "direct": 0,
+          "lookupUs": 516862,
+          "secondWhileImport": 1,
+          "addUs": 315570,
+          "totalUs": 832432,
+          "importWaitUs": 348173,
+          "importMaxLeaseUs": 831710,
+          "lookupWaitUs": 399528,
+          "lookupMaxLeaseUs": 100811,
+          "addWaitUs": 15865,
+          "addMaxLeaseUs": 282890
+        }
+      ],
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "distributions": {
+        "scanToCart": {
+          "count": 20,
+          "secondWhileImport": 20,
+          "metricsUs": {
+            "lookupUs": {
+              "median": 516483.0,
+              "p95": 533098,
+              "max": 533205
+            },
+            "addUs": {
+              "median": 324856.5,
+              "p95": 333590,
+              "max": 333755
+            },
+            "totalUs": {
+              "median": 841483.0,
+              "p95": 865571,
+              "max": 866097
+            },
+            "importWaitUs": {
+              "median": 357016.0,
+              "p95": 366163,
+              "max": 366234
+            },
+            "importMaxLeaseUs": {
+              "median": 832734.5,
+              "p95": 849566,
+              "max": 849612
+            },
+            "lookupWaitUs": {
+              "median": 399671.0,
+              "p95": 416550,
+              "max": 416850
+            },
+            "lookupMaxLeaseUs": {
+              "median": 100130.5,
+              "p95": 100946,
+              "max": 101068
+            },
+            "addWaitUs": {
+              "median": 16577.0,
+              "p95": 17025,
+              "max": 17432
+            },
+            "addMaxLeaseUs": {
+              "median": 291081.5,
+              "p95": 299695,
+              "max": 299839
+            }
+          }
+        }
+      }
+    },
+    "hostFrozenCart": {
+      "doneSuccess": true,
+      "passed": 70
+    },
+    "cashierCandidateUi": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 245,
+      "candidateSha256": "089429b5e913bbae846e48c25f200d938393f0b51186d69306476692145b9682",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "exactSkuToCartUs": 348629,
+        "uiAddSamples": 20,
+        "uiAddRepriceP95us": 218916,
+        "units": 22,
+        "total": 165000
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    "attributeBackupDv": {
+      "device": "dv",
+      "pass": false,
+      "beforeFileCount": 1772,
+      "candidateSha256": "b2707e4c47bd91f649aaa210977a83b3d1eb9671ef1c39ce7ab3778a7196ef10",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "candidateExitReasonsBeforeCleanup": [],
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "failure": "AssertionError()",
+      "facts": {
+        "backupMaxLeaseMs": 3255,
+        "fixtureAssertionsPassed": true,
+        "transportNote": "Parser uji awal salah membaca pemisah durasi. Log Flutter terminal dan sidik jari tetap sah."
+      }
+    },
+    "hostIntegratedBeforePause": {
+      "interruptedByUserPause": true,
+      "failedTests": [
+        "portable source version matches the declared Flutter release"
+      ],
+      "rolePhasesMs": {
+        "start": 0,
+        "ownerBiometricEnrolled": 2341,
+        "warehousePinConfigured": 11877,
+        "warehouseUnlocked": 14197,
+        "ownerReauthenticated": 16506,
+        "rolesChanged": 16513,
+        "ownerUnlocked": 18767
+      },
+      "passed": 455,
+      "skipped": 2,
+      "failed": 1
+    },
+    "candidateArtifacts": {
+      "ordinary": {
+        "apk": "build\\m510\\reconcile-artifacts-final-candidate\\SkyBee-Operasional-0.5.10+50.apk",
+        "sha256": "7344cfcd25e6fa4b8dd35ff736c0ac6bd1e4c82d5005fc5894ae834c808b9289",
+        "package": "com.example.kasir_app",
+        "version_code": 50,
+        "version_name": "0.5.10",
+        "launcher": "com.example.kasir_app.MainActivity",
+        "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+        "zipalign_16k_pass": true,
+        "installed_by_this_check": false
+      },
+      "skybee": {
+        "apk": "build\\m510\\reconcile-artifacts-final-candidate\\SkyBee-Pengujian-Mandiri-0.5.10+50.apk",
+        "sha256": "2d13b252e3c6e581523e21fe983e09caeadb693ecd7322ddb93d1d0252d71ddd",
+        "package": "com.example.kasir_app.skybee",
+        "version_code": 50,
+        "version_name": "0.5.10",
+        "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+        "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+        "zipalign_16k_pass": true,
+        "installed_by_this_check": false
+      }
+    },
+    "webCandidate": {
+      "source": "0.5.10+50",
+      "checks": [
+        "PASS: onboarding, browser file chooser, CSV import posting and XLSX catalog download.",
+        "PASS: adaptive rule simulation and checkout, with discounted text and PDF receipt downloads."
+      ],
+      "isolatedLocalOrigin": true
+    },
+    "analyzer": "pass"
   }
 }

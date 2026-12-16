@@ -77,7 +77,7 @@ struktur harga adaptif.
 | P10 | Fixture HPP membedakan unknown dan nol sah pada fakta checkout dan simulasi. Perubahan HPP Rp8.000→Rp9.000 menggugurkan token lama meski promonya tetap Rp6.000. Uji split tunai+QRIS dan pembulatan memeriksa revisi dan stok. |
 | P11 | Retur split menyelesaikan Rp6.667 + Rp6.667 + Rp6.666. Retur keempat ditolak, persediaan kembali dan arsip tervalidasi. |
 | P12 | Tes kompatibilitas Kasir/Bayar dan member umum menguji satu draf, penguncian dan kasbon. Checkout mengikat kategori yang memengaruhi harga dengan identitas member saat kutipan. |
-| P13 | Tes perhitungan memeriksa laba normal Rp4.000, laba promo Rp2.500 dan 160 keranjang setara. Simulasi Web berjalan sebelum posting. HPP campuran memakai cakupan biaya dan mengosongkan estimasi volume. |
+| P13 | Tes widget memeriksa laba normal Rp4.000 (40%), laba promo Rp2.500 (29%) dan 160 keranjang setara tanpa posting atau versi promo baru. Simulasi Web berjalan sebelum posting. HPP campuran memakai cakupan biaya dan mengosongkan estimasi volume. |
 | P14 | Empat nilai bawaan dan migrasi V65 menuju V66 diuji. Tes mengecek perilaku manual legacy, penerapan, penurunan preset dan reaktivasi promo/tier tanpa menghapus definisi. |
 | P15 | `pricingSaleFacts` menyimpan baseline, sumber/versi, unit, harga sebelum dan sesudah pembulatan, waktu, kategori dan mata uang. Tes split, retur dan restore memeriksa penjualan serta alokasi historis. Fondasi analitik membaca snapshot ini. |
 | P16 | Poco, Realme dan DV sama-sama membayar Rp49.004 dan mengalokasikan Rp35.670 pada fixture harga. Katalog 10.003 SKU/503 promo merekonsiliasi Rp86.006. Lihat pengukuran ketepatan waktu per operasi dan kondisi pada bagian berikut. |
@@ -277,6 +277,52 @@ Flutter SKU→baris 436,367 ms dan 20 penambahan→harga terlihat p95 265,539 ms
 Keduanya berjalan tanpa impor dan tidak mengukur scanner fisik atau p95
 respons awal UI di tengah impor. [Sampel dan bukti](evidence/m510/acceptance.json).
 
+Perbaikan pertama mengelompokkan pembacaan draf, produk dan struk serta
+penulisan hubungan pembayaran dalam transaksi yang sama. Katalog memakai
+satu pembacaan kebijakan, dan inventaris mengambil aturan stok serta form
+dari baris yang sama. Perbaikan berikutnya memakai ulang produk, kuantitas
+dan promo yang sudah divalidasi dalam commit penambahan keranjang, serta
+membaca zona waktu bersama draf. Tes legacy, intent scanner, ketepatan
+nominal dan aturan promo tetap menjadi pembanding.
+Snapshot source `4e22aef55824e1d1e5a036345f2a03f14fd41775` menjalankan 70
+tes Windows terarah dengan exit 0 dan hasil terminal. Cakupan mencakup
+checkout dan rollback, intent scanner, penguncian Kasir, harga lama dan
+adaptif, retur, metadata Backup Aman/Sederhana dan transfer katalog.
+
+| Realme sesudah perbaikan pertama, satuan ms | n | Median | p95 | Maks. | Antre median / p95 / maks. | Lease terpanjang p95 / maks. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lookup sebelum submit | 20 | 549,445 | 566,795 | 566,831 | 399,568 / 416,663 / 416,951 | 133,979 / 134,177 |
+| Submit setelah lookup | 20 | 731,957 | 766,185 | 916,332 | 16,312 / 16,981 / 17,026 | 734,241 / 884,033 |
+| Lookup dan submit | 20 | 1.281,892 | 1.332,799 | 1.483,163 | — | — |
+| Scan→keranjang | 20 | 1.031,924 | 1.049,808 | 1.066,504 | Lihat tahap di bukti | — |
+| Submit langsung saat impor memegang lease | 20 | 1.116,118 | 1.133,338 | 1.149,001 | 399,543 / 417,560 / 432,348 | 700,187 / 701,612 |
+
+Submit langsung memenuhi batas 1.200 ms dan menunggu impor pada semua
+percobaan. Lease impor pada kondisi itu p95 849,731 ms dengan maksimum
+865,671 ms. Semua 61 penjualan termasuk pemanasan membayar Rp8.000,
+rekonsiliasi/FK/quick_check bersih dan 225 sidik jari fixture awal cocok.
+Scan→keranjang masih melewati batas pada putaran ini. Retest perbaikan
+kedua mengukur jalur scan→keranjang yang terdampak.
+
+| Realme sesudah perbaikan penambahan, satuan ms | n | Median | p95 | Maks. | Antre median / p95 / maks. | Lease terpanjang p95 / maks. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lookup sebelum tambah | 20 | 516,483 | 533,098 | 533,205 | 399,671 / 416,550 / 416,850 | 100,946 / 101,068 |
+| Tambah setelah lookup | 20 | 324,857 | 333,590 | 333,755 | 16,577 / 17,025 / 17,432 | 299,695 / 299,839 |
+| Scan→keranjang | 20 | 841,483 | 865,571 | 866,097 | Lihat tahap di atas | — |
+| Lease terpanjang impor | 20 | 832,735 | 849,566 | 849,612 | 357,016 / 366,163 / 366,234 | — |
+
+Semua 20 penambahan bertumpang tindih dengan commit impor dan memenuhi
+batas 1.000 ms di jalur service. Nominal 21 penjualan Rp8.000,
+resume impor, rekonsiliasi, FK dan quick_check lulus. APK dan 235 sidik
+jari fixture awal cocok setelah pengujian. Durasi frame UI saat impor
+tidak termasuk pengukuran ini.
+
+Uji ulang UI Kasir pada kandidat +50 mengukur satu input Flutter SKU
+persis sampai baris terlihat dalam 348,629 ms. Dua puluh aksi tambah
+sampai harga grosir tampil mencapai p95 218,916 ms. Dua ambang kuantitas
+terlewati dan 22 unit menghasilkan Rp165.000. Kedua angka mengukur hasil
+rute UI pada kondisi normal. APK, UID dan 245 sidik jari fixture cocok.
+
 #### Investigasi sidik jari Poco F6
 
 Run lama menyimpan jumlah berkas dan satu boolean. Nama, digest berbeda
@@ -314,6 +360,21 @@ pekerjaan autentikasi. Log historis tidak menyimpan metrik CPU, memori dan
 tahap per langkah saat timeout, sehingga penyebab penjadwalan spesifik
 tidak dapat dipastikan dari run itu. Satu suite akhir memakai dua worker,
 mempertahankan batas waktu, KDF dan seluruh asersi keamanan.
+Pada suite dua worker, kasus role/PIN lulus dalam 21.462 ms sejak
+`testStart`. Badan tes berjalan 18.767 ms sampai Owner masuk kembali.
+Perubahan pola peran memerlukan 7 ms. Ini pengujian terintegrasi yang
+memisahkan fase KDF dari perubahan otorisasi, tanpa mengubah rutin
+produksi ataupun asersi.
+
+Suite tersebut mulai ketika metadata masih +49. Tes `portable source
+version matches the declared Flutter release` membaca `pubspec.yaml`
+setelah dinaikkan ke +50, sedangkan kernel uji yang sedang berjalan sudah
+memuat konstanta +49. Ini kegagalan run yang tercatat. Pemeriksaan versi
+diulang pada snapshot source +50 yang dibekukan dan kedua tes metadata
+lulus. Hasil suite awal tetap mencatat kegagalan pemeriksaan versi.
+Suite tersebut dihentikan saat pengguna meminta jeda setelah 455 lulus,
+dua dilewati dan satu kegagalan metadata. Satu suite lanjutan berjalan
+dari snapshot kandidat dengan source dan metadata yang konsisten.
 
 #### Lease snapshot cadangan
 
@@ -368,7 +429,104 @@ Kandidat membundel metadata dan probe keberadaan baris. Tabel kosong
 mempertahankan hash kosong yang sama. Tabel berisi tetap di-hash dengan
 urutan, batas halaman, dan algoritme yang sama. Kunci, integritas sumber
 dan salinan, verifikasi arsip dan proteksi revisi tetap berlaku.
+Pada DV8910, hash cepat sama dengan hash penuh pada kontrol kecil. Waktu
+fingerprint 359 ms, dibanding 426 ms sebelumnya. Lease 10.001 produk
+masih 11,570 detik saat submit bertumpang tindih dan 11,642 detik pada
+kasus submit sesudah lease. Tunggu checkout turun dari 11,574 detik
+menjadi 3,565 ms ketika waktu submit dipindah melewati pelepasan lease.
+Semua fakta transaksi dan 1.754 sidik jari fixture awal lulus.
+Pada kontrol kecil Realme, hasil hash juga sama. Fingerprint turun dari
+2,648 menjadi 1,033 detik dan lease dari 8,028 menjadi 4,481 detik.
+Verifikasi privat di luar lease turun dari 3,614 ke 1,582 detik.
+Ekspor terpisah tetap dipengaruhi variasi perangkat (5,279→4,130 detik).
+
+Pada katalog besar, checkout Realme setelah lease sempat menghabiskan
+3,530 detik walau menunggu gate hanya 33 ms. SQLCipher Android
+mengantrekan operasi koneksi sumber dan salinan pada satu handler native.
+Kandidat memberi satu giliran kepada checkout yang sudah antre sebelum
+verifikasi salinan. Proteksi tetap memakai lease sumber untuk ekspor dan
+fingerprint, sehingga checkout sesudah pelepasan hanya mengubah DB hidup.
+Di DV8910, setelah koreksi ini submit selesai dalam 180 ms sesudah lease,
+turun dari 2,482 detik dengan ukuran snapshot sama. Saat submit tiba di
+tengah lease, durasi turun dari 14,037 ke 11,688 detik dan hampir seluruh
+sisanya merupakan tunggu snapshot sumber. Uji mencakup jalur verifikasi
+di luar lease yang digunakan backup pengaman impor. Pengukuran ini belum
+mewakili semua mode pemicu backup di aplikasi.
+
+Pada Realme 10.001 produk, lease sumber akhir 16,707–17,540 detik.
+Checkout yang sudah antre menunggu 16,740 detik lalu selesai pada
+17,506 detik. Checkout setelah pelepasan menunggu 32,868 ms dan selesai
+dalam 766 ms, sebelum arsip selesai. Arsip SQLCipher, transaksi hidup,
+dan sidik jari fixture lulus. Riwayat Android untuk PID uji tidak merekam
+keluar karena ANR atau crash sebelum cleanup. Cakupan uji stres ini
+berbeda dari workspace kecil +49 yang sebelumnya terukur 6,464 detik.
+
+Pengguna menyetujui batas hingga 7 detik untuk skenario snapshot M5.10
+yang diuji pada Realme C11, selama integritas terjaga, UI responsif,
+dan tidak terjadi ANR atau deadlock. Checkout, harga, dan pencarian
+normal tetap mengikuti kontrak masing-masing. Uji terarah memakai
+input CSV 10.000 baris dengan satu halaman 100 produk diposting dan
+satu SKU target pada workspace, setara dengan overlap awal M5.10.
+Pada dua percobaan workspace 101 produk, lease 4,541 detik ketika
+checkout mengantre dan 3,979 detik ketika checkout dimulai sesudah lease.
+Menu Kasir tampil dalam 134,9 ms setelah sentuhan selama lease masih
+dipegang. Android mencatat nol ANR pada PID pengujian. Checkout yang
+menunggu selesai dalam 4,698 detik, sedangkan checkout sesudah lease
+selesai dalam 161,450 ms ketika arsip masih berjalan. Autentikasi arsip,
+snapshot sebelum commit, transaksi hidup, FK dan quick_check lulus.
+APK awal, UID dan 246 sidik jari fixture cocok.
+Perlu penetapan cakupan untuk stress terpisah 10.001 produk.
 [Bukti snapshot](evidence/m510/acceptance.json).
+
+##### Rincian lease sumber Realme dengan 10.001 produk
+
+Satu putaran profile ARM32 menambahkan penanda tepat di dalam
+`BackupService` pada workspace yang sama ukurannya dengan uji stres
+sebelumnya. Dua kondisi mempertahankan snapshot 11.595.776 bita dan
+seluruh pemeriksaan SQLCipher serta fakta transaksi.
+
+| Operasi selama lease sumber | Submit mengantre saat lease | Submit dimulai setelah lease |
+| --- | ---: | ---: |
+| Otorisasi, konfirmasi SQLCipher, `quick_check` dan FK | 2,905 dtk | 2,268 dtk |
+| Versi skema, ID toko, pengaturan dan ruang kosong | 0,093 dtk | 0,012 dtk |
+| Ekspor, termasuk `ATTACH`, `sqlcipher_export` dan `DETACH` | 6,039 dtk | 5,664 dtk |
+| Fingerprint logis sumber, metadata dan hash baris terurut | 7,786 dtk | 6,468 dtk |
+| Sisa pelepasan lease, tanpa logo pada fixture | 0,055 ms | 0,043 ms |
+| **Lease sumber total** | **16,822 dtk** | **14,412 dtk** |
+
+Waktu antre checkout saat sumber ditahan 16,811 detik dan total submit
+17,099 detik. Checkout sesudah lease selesai dalam 211,859 ms dan hanya
+menunggu 4,104 ms. Verifikasi salinan di luar lease menempati 9,443 dan
+9,019 detik. Waktu pembuatan arsip masing-masing 41,779 dan 37,586 detik.
+
+Selama lease 16,822 detik, 14 sentuhan pada menu **Lainnya** di Kasir
+menampilkan menu, dengan latensi maksimum 174,320 ms. Sentuhan terakhir
+dimulai pada detik 16,087 sejak awal probe dan jeda maksimum antarprobe
+1,746 detik. Ini bukti interaksi UI yang tidak membutuhkan data baru
+selama interval uji. Operasi tulis tetap mengantre sampai snapshot
+konsisten selesai. Nol kejadian ANR atau keluar untuk PID sebelum cleanup.
+Kedua kondisi selesai tanpa deadlock, dengan arsip autentik, fakta sebelum
+commit di arsip, commit di database hidup, FK, `quick_check` dan 251 sidik
+jari fixture awal cocok. [Penanda per fase](evidence/m510/acceptance.json).
+
+Uji kompatibilitas backup sebelum pembaruan satu atribut pada DV8910
+meluluskan pembukaan arsip terverifikasi, pembaruan atomik dan pengenalan
+baris yang sudah tercatat. Lease maksimum 3,255 detik. Penanda terminal
+Flutter lulus dan 1.772 sidik jari cocok. Parser pembungkus salah membaca
+pemisah pada penanda durasi tersebut. Bukti mempertahankan status runner
+dan hasil uji Flutter secara terpisah.
+
+#### Alasan pemakaian ulang dan retest
+
+Migrasi aditif, nominal lintas perangkat, pilihan preset, restore +48/+49,
+UI Realme dan kasus Windows yang sudah selesai tetap terikat ke versi
+asalnya. Retest P09/P10/P13 menutup celah CTA, biaya yang berubah dan
+hasil simulasi yang terlihat tanpa menulis transaksi. Smoke Web +50
+memeriksa katalog dan struk karena jalur baca Kasir dan checkout ikut
+berubah. Backup profil mengecek SQLCipher pada fixture aktif yang sama
+dengan produksi serta membuktikan checkout sebelum dan sesudah batas
+lease. Regresi luas Windows dilakukan karena pembacaan keranjang, struk
+dan pencatatan pembayaran dipakai lintas fitur.
 
 ### APK operasional
 
@@ -378,6 +536,17 @@ x86-64 dan alignment 16 KiB lulus pemeriksaan lokal. APK operasional
 belum dipasang. SHA-256
 `79183bdcfe79d8a4fb4674dcedeafb2fc54422bb3cc88aa934cdfef4b05f0da4`.
 [Bukti metadata APK](evidence/m510/acceptance.json).
+
+Kandidat +50 menghasilkan APK operasional AOT dan APK mandiri debug
+sesuai jalur startup masing-masing. Keduanya lulus pemeriksaan package,
+versi, peluncur, sertifikat, minSdk 24, ABI lengkap dan alignment 16 KiB.
+Sertifikat cocok dengan paket mandiri +49. Artefak ini dibuat lokal dan
+belum dipasang. [Metadata +50](evidence/m510/acceptance.json).
+
+| Artefak `76043e6` pada `build/m510/reconcile-artifacts-final-candidate/` | SHA-256 |
+| --- | --- |
+| `SkyBee-Operasional-0.5.10+50.apk` | `7344cfcd25e6fa4b8dd35ff736c0ac6bd1e4c82d5005fc5894ae834c808b9289` |
+| `SkyBee-Pengujian-Mandiri-0.5.10+50.apk` | `2d13b252e3c6e581523e21fe983e09caeadb693ecd7322ddb93d1d0252d71ddd` |
 
 ### Rollout mandiri Poco F6
 
