@@ -8,7 +8,7 @@
 | M59-B | Identitas, validasi preset, relasi, stok/HPP, konflik dan transaksi aman | Pratinjau sampai 100 baris, commit atomik paling banyak dua baris, audit tiap kelompok dan tinjauan ulang setelah operasi lain mengubah revisi. |
 | M59-C | Template, ekspor round-trip, proteksi formula dan nama file | Ekspor CSV/XLSX serta fixture lintas toko. Android memeriksa izin lagi sebelum penulisan dan membaca kembali hasilnya. Data historis dan saldo di luar kontrak. |
 | M59-D | Struk teks/PDF offline dari checkout dan histori. Akses dan kewajiban kertas tetap berlaku. | Jalur snapshot dan PDF terintegrasi. Lihat batas bukti platform pada laporan. |
-| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **OPEN.** Pemilih fisik +46 lulus di Realme. Pemeriksaan akhir mengikuti [matriks penerimaan](M59_FINAL_REPORT.md). |
+| M59-E | Penerimaan regresi, UI, perangkat, kinerja dan paket mandiri | **CLOSED.** Realme lulus pemilih fisik dan backup/pembaruan. Sampel checkout lulus, Windows 1.184 lulus, dan paket mandiri +46 terpasang. `c9a2317` terverifikasi pada `main`. [Matriks penerimaan](M59_FINAL_REPORT.md). |
 
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 

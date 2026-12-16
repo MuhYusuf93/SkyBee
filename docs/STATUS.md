@@ -1,8 +1,8 @@
 # Status proyek
 
-## M5.9 · OPEN · 16 Desember 2026
+## M5.9 · CLOSED · 16 Desember 2026
 
-Kandidat 0.5.9+46 memakai skema 65. Pemilik meninjau hingga 100 baris
+Versi 0.5.9+46 memakai skema 65. Pemilik meninjau hingga 100 baris
 dan menyimpan katalog dalam kelompok atomik maksimal dua baris. Jika
 pencatatan terhenti, tinjauan ulang mengenali kelompok yang sudah
 tersimpan. Checkout serentak lulus pada sampel DV8910 dan Realme.
@@ -14,7 +14,9 @@ terverifikasi, serta kasus SQLCipher backup/pembaruan lulus. APK fixture
 Realme dipulihkan dan 142 sidik jari awal cocok pada uji terakhir.
 Paket mandiri +46 terpasang in-place pada Poco F6, 105 sidik jari cocok
 sebelum startup dan Kasir tampil pada skema 65.
-Penerimaan akhir dan integrasi `main` dilacak pada laporan.
+Windows lulus 1.184 kasus dengan 11 dilewati dan tanpa kegagalan.
+Analisis dan Chromium lulus. Implementasi terverifikasi `c9a2317`
+sudah berada pada `main`.
 [Bukti dan pekerjaan tersisa](M59_FINAL_REPORT.md).
 
 ## M5.7.3 · CLOSED · 16 Desember 2026

@@ -18,6 +18,9 @@
    pencatatan katalog pada perangkat ARM32. Verifikasi pemilih serta baca
    ulang hasil ekspor di Realme, lalu jalankan regresi untuk jalur yang berubah.
 
+M5.9 berstatus **CLOSED** pada 16 Desember 2026. Sumber kandidat
+`c9a2317` terverifikasi pada `main`.
+
 ## M5.7.3 · Harga beli referensi dan laba kotor parsial
 
 1. Cocokkan baseline, README, label penyiapan Android dan sumber lokalisasi.

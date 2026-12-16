@@ -10,13 +10,13 @@ Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
 dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.9, source
+Referensi perilaku, navigasi, izin dan batas operasi M5.9, source
 **0.5.9+46 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
 [laporan M5.9](M59_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog dan struk
-digital masuk kandidat M5.9 yang masih dalam penerimaan.
+digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |

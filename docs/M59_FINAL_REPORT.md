@@ -1,15 +1,15 @@
 # M5.9 · Impor dan ekspor katalog serta struk digital
 
-**Status OPEN.** Baseline `1a8e745`, versi 0.5.8+42. Implementasi +44
+**Status CLOSED · 16 Desember 2026.** Baseline `1a8e745`, versi 0.5.8+42. Implementasi +44
 tercatat pada `a8ff4b3` dan kandidat +45 pada `a66cebc`.
-Kandidat stabilisasi 0.5.9+46 mempertahankan skema 65.
+Sumber stabilisasi 0.5.9+46 `c9a2317` terverifikasi pada `main`.
 Skema tetap 65. Endpoint kasir, printer, histori, backup dan LAN tetap
 memakai penulis domain masing-masing.
 
-Penutupan M5.9 mencakup uji penerimaan Realme C11 pada kandidat akhir.
-Pemilih fisik +46 lulus dengan satu sentuhan pengguna untuk memilih
-fixture. Uji backup, kinerja, regresi dan integrasi cabang dirinci
-di bawah.
+Gerbang akhir lulus. Pemilih fisik dan kasus backup/pembaruan lulus pada
+Realme, sampel checkout tumpang tindih lulus pada kedua perangkat ARM32,
+dan pengguna menerima waktu tunggu khusus tahap snapshot backup.
+Windows, analyzer, Web, identitas APK dan startup Poco lulus.
 
 ## Migrasi katalog
 
@@ -127,7 +127,7 @@ menggunakan alur printer.
 | Parser generik, encoding, formula, ZIP, duplikasi, nilai uang/tanggal | Lulus pada Windows. Fixture menguji XLSX beberapa lembar serta CSV/TSV dengan nilai sintetis. |
 | Round-trip master/barang, rollback, retry, perubahan revisi dan struk | Lulus pada Windows. Tes SQLCipher menyertakan backup terverifikasi sebelum pembaruan atribut. |
 | UI ID/EN 320 px, skala 2× | Jalur awal wizard dan tombol template lulus pada tema terang ID dan gelap EN. |
-| Web Chromium | Lulus pada +44 dan +45 di origin lokal terisolasi. Pemilih berkas, posting CSV, ekspor XLSX, pencarian SKU persis, checkout, serta unduhan teks dan PDF terverifikasi. Build Web meluluskan dry run Wasm. |
+| Web Chromium | Lulus pada +44, +45 dan build akhir +46 di origin lokal terisolasi. Pemilih berkas, posting CSV, ekspor XLSX, pencarian SKU persis, checkout, serta unduhan teks dan PDF terverifikasi. Build Web meluluskan dry run Wasm. |
 | APK | Build fixture dan paket mandiri lulus. Paket mandiri 0.5.9+46 berisi tiga ABI. Pemeriksaan sertifikat, identitas, ELF dan ZIP 16 KiB lulus. SHA-256 APK `a57769803d1d6dc738dd8019750fdf5630e42df644bd8e87a5c9b27c957dc8a2`. |
 | SQLCipher +43 pada Poco F6 dan DV8910 | Masing-masing 10 kasus lulus. APK fixture lama dipulihkan. Sebanyak 1.886 sidik jari fixture Poco dan 1.658 sidik jari fixture DV8910 cocok. Paket operasional dan mandiri pada Poco cocok masing-masing 6 dan 117 berkas selama pengujian. |
 | SQLCipher +43 pada Realme C11 | 10 kasus lulus dengan transkrip lengkap. APK fixture awal dipulihkan dan 89 sidik jari cocok. |
@@ -137,7 +137,7 @@ menggunakan alur printer.
 | SQLCipher +44 pada Poco F6 | 11 kasus lulus. APK fixture lama dan 1.916 sidik jari fixture cocok. Pada uji dengan paket mandiri berhenti, paket operasional dan mandiri masing-masing mencocokkan 6 dan 117 sidik jari. |
 | SQLCipher +44 pada DV8910 | 11 kasus lulus setelah pemilih berbagi sintetis ditutup. APK fixture awal dipulihkan dan 1.672 sidik jari cocok. |
 | Pemasangan mandiri Poco F6 | Paket `com.example.kasir_app.skybee` diperbarui in-place hingga +46. Pada langkah +45→+46 UID, sertifikat dan 105 sidik jari file cocok sebelum startup. Kasir tampil dan bukti skema 65 cocok. Migrasi tidak diperlukan. |
-| Analisis dan dokumentasi | Analyzer bersih. Inventaris memetakan seluruh 141 file UI. Sebanyak 95 pesan M5.9 memiliki pasangan metadata ID/EN. Audit lokalisasi penuh tetap menemukan 294 metadata lama yang kosong per locale, sesuai baseline. |
+| Analisis dan dokumentasi | Analyzer bersih. Inventaris memetakan seluruh 141 file UI. Sebanyak 96 pesan M5.9 memiliki pasangan metadata ID/EN. Audit lokalisasi penuh tetap menemukan 294 metadata lama yang kosong per locale, sesuai baseline. |
 | Android JVM | 30 kasus lulus untuk nama dokumen, barrier ekspor/reset, arsip portabel dan transport printer. |
 | Berbagi Android | Fixture DV8910 membuat PDF sintetis 90 baris dan membuka pemilih berbagi Android. APK fixture awal dan 1.672 sidik jari cocok. Tidak ada aplikasi tujuan atau penerima yang dipilih. |
 | Pemilih berkas Android +43/+44 | Pemilih terbuka pada Realme C11, tetapi putaran +43 melewati batas waktu. APK awal dan 103 sidik jari cocok. Profil emulator 16 KiB +44 sempat membaca CSV sintetis dengan SKU berawalan nol. Pemilih tulis mengembalikan galat `report_unavailable` dan OS beberapa kali menghentikan proses fixture akibat tekanan memori. |
@@ -145,6 +145,7 @@ menggunakan alur printer.
 | Pemilih berkas Android +45 pada emulator 16 KiB | Lulus dalam mode profile AOT. DocumentsUI membuka CSV sintetis dan mempertahankan SKU dengan nol di depan. Ekspor terpilih cocok byte per byte dengan fixture setelah penulisan dan pembacaan kembali. APK awal dipulihkan dan enam sidik jari paket biasa pada klon cocok. Klon ditutup. |
 | Pemilih berkas Android +46 pada Realme C11 | Lulus. Pemilih membuka Downloads, pengguna menyentuh satu CSV sintetis, dan Android mengembalikan URI `content`. SkyBee membaca CSV dan memvalidasi SKU `000912` setelah Pemilik masuk kembali. Ekspor Android lulus baca ulang dan cocok byte per byte. APK awal, 140 sidik jari fixture serta pembersihan dua berkas sintetis terverifikasi. |
 | Pengiriman ke tujuan nyata, kompatibilitas vendor, TalkBack dan struk kertas | Belum diverifikasi pada kandidat. |
+| Windows +46 | Regresi penuh lulus dengan 1.184 kasus lulus, 11 dilewati, dan tanpa kegagalan. Empat uji terarah juga lulus sebelum regresi penuh. |
 
 ### Pengukuran dekode CSV Windows
 
@@ -235,8 +236,10 @@ berada pada callback display VSync dan menunggu di ART/CheckJNI.
 Penyebab penundaan runtime Android yang lebih dalam tidak terekam.
 Log fixture terus berjalan setelah ANR, memulai kasus backup pada
 22:53:01 dan memberi hasil lulus terminal pada 22:53:48. Kasus backup
-yang sama juga lulus sendiri tanpa ANR. Fixture verifikasi +46
-merender layar dan mencatat fase backup secara terpisah.
+yang sama juga lulus sendiri tanpa ANR. Fixture +46 merender layar,
+mendapat hasil terminal tanpa ANR, dan membuktikan pembuatan backup,
+verifikasi arsip, pembaruan atomik dan idempotensi dengan alur layanan
+produksi pada data sintetis.
 
 Pada Realme, otomasi ADB dapat membuka pemilih dan menemukan fixture,
 tetapi sentuhan sintetis tidak menghasilkan callback pemilihan.
