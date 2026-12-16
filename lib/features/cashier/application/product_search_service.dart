@@ -108,6 +108,7 @@ final class ProductSearchService implements PagedProductSearch {
     final product = await store.product(
       db,
       EntityId(rows.single['id'] as String),
+      schemaVersion: database.schemaVersion,
     );
     if (product.archived) throw const AppError('productNotFound');
     await CashierLockService.endOn(db, proof);

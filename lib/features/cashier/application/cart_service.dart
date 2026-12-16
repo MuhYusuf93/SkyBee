@@ -126,7 +126,11 @@ final class CartService {
     int units = 1,
   }) => store.write(database, (dbTxn) async {
     final draft = await store.draft(dbTxn, draftId);
-    final product = await store.product(dbTxn, productId);
+    final product = await store.product(
+      dbTxn,
+      productId,
+      schemaVersion: database.schemaVersion,
+    );
     if (product.archived) {
       throw const AppError('productIsArchivedRestoreItFirst');
     }
@@ -143,23 +147,34 @@ final class CartService {
     if (!product.canSell(quantity)) {
       throw const AppError('insufficientSaleableStock');
     }
+    // The product and line are already known inside this transaction. Capture
+    // the legacy promotion in the same write as the updated quantity.
+    final changes = {
+      'quantity': quantity,
+      if (database.schemaVersion >= 14)
+        'accepted_promo_json': CashierStore.acceptedLegacyPromo(
+          product,
+          rows.firstOrNull?['pricing_mode'] as String? ??
+              PricingMode.retail.name,
+          quantity,
+        ),
+    };
     if (rows.isEmpty) {
       await dbTxn.insert('cart_draft_items', {
         'draft_id': draftId.value,
         'product_id': productId.value,
-        'quantity': quantity,
+        ...changes,
         'accepted_price_rupiah': product.price.amountMinor,
         'product_revision': product.revision,
       });
     } else {
       await dbTxn.update(
         'cart_draft_items',
-        {'quantity': quantity},
+        changes,
         where: 'draft_id=? AND product_id=?',
         whereArgs: [draftId.value, productId.value],
       );
     }
-    await store.acceptLinePromo(dbTxn, draftId, productId);
     await _changed(dbTxn, draftId, draft['revision'] as int, resetCash: true);
     final result = await store.cart(dbTxn, draftId, acceptAdaptive: true);
     result.total; // Validate cap/metadata before committing the mutation.

@@ -253,27 +253,38 @@ final class CashierStore {
     return expiry && eligible < unreserved ? eligible : unreserved;
   }
 
-  Future<CashierProduct> product(DatabaseExecutor db, EntityId id) async {
+  Future<CashierProduct> product(
+    DatabaseExecutor db,
+    EntityId id, {
+    int? schemaVersion,
+  }) async {
     final schema =
+        schemaVersion ??
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
-    final rows = await db.query(
-      'products',
-      columns: _publicColumns(schema),
-      where: 'id=?',
-      whereArgs: [id.value],
-    );
-    if (rows.isEmpty) throw const AppError('productNotFound');
-    final row = Map<String, Object?>.from(rows.single);
-    final labels = await productGroupLabels(db, rows);
-    if (labels[id.value] case final label?) row['group_display_name'] = label;
+    final batch = db.batch()
+      ..query(
+        'products',
+        columns: _publicColumns(schema),
+        where: 'id=?',
+        whereArgs: [id.value],
+      );
     if (schema >= 14) {
-      final promo = await db.query(
+      batch.query(
         'quantity_promotions',
         where:
             'product_id=? AND active=1 AND is_deleted=0${_legacyPromoPolicy(schema)}',
         whereArgs: [id.value],
         limit: 1,
       );
+    }
+    final result = await batch.apply();
+    final rows = (result[0] as List).cast<Map<String, Object?>>();
+    if (rows.isEmpty) throw const AppError('productNotFound');
+    final row = Map<String, Object?>.from(rows.single);
+    final labels = await productGroupLabels(db, rows);
+    if (labels[id.value] case final label?) row['group_display_name'] = label;
+    if (schema >= 14) {
+      final promo = (result[1] as List).cast<Map<String, Object?>>();
       row['promotion_json'] = promo.isEmpty
           ? null
           : QuantityPromotion.fromRow(promo.single).snapshot;
@@ -331,6 +342,9 @@ final class CashierStore {
         orderBy: 'product_id COLLATE BINARY',
       )
       ..rawQuery('PRAGMA user_version');
+    if (storeSettings == null) {
+      batch.query('store_settings', columns: ['time_zone'], where: 'id=1');
+    }
     final result = await batch.apply();
     final drafts = (result[0] as List).cast<Map<String, Object?>>();
     if (drafts.isEmpty) throw const AppError('m3DraftUnavailable');
@@ -348,7 +362,9 @@ final class CashierStore {
     final products = <String, CashierProduct>{};
     String? timeZone;
     if (items.isNotEmpty && schema >= 66) {
-      timeZone = (storeSettings ?? await settings(db))['time_zone'] as String;
+      final config =
+          storeSettings ?? (result[3] as List).single as Map<String, Object?>;
+      timeZone = config['time_zone'] as String;
       final today = clock.dateAt(instant, timeZone).iso;
       for (var offset = 0; offset < items.length; offset += 150) {
         final batch = items.skip(offset).take(150);
@@ -564,18 +580,31 @@ final class CashierStore {
     if (rows.isEmpty) return;
     final row = rows.single;
     final productNow = await product(db, productId);
-    final promo =
-        row['pricing_mode'] == 'retail' &&
-            productNow.promotion != null &&
-            (row['quantity'] as int) >= productNow.promotion!.minimum
-        ? productNow.promotion
-        : null;
     await db.update(
       'cart_draft_items',
-      {'accepted_promo_json': promo?.snapshot},
+      {
+        'accepted_promo_json': acceptedLegacyPromo(
+          productNow,
+          row['pricing_mode'] as String,
+          row['quantity'] as int,
+        ),
+      },
       where: 'draft_id=? AND product_id=?',
       whereArgs: [draftId.value, productId.value],
     );
+  }
+
+  static String? acceptedLegacyPromo(
+    CashierProduct product,
+    String pricingMode,
+    int quantity,
+  ) {
+    final promo = product.promotion;
+    return pricingMode == PricingMode.retail.name &&
+            promo != null &&
+            quantity >= promo.minimum
+        ? promo.snapshot
+        : null;
   }
 
   /// Cashier audit contains installation/action only, no PIN/customer payload.

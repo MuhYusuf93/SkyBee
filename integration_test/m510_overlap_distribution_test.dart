@@ -32,9 +32,11 @@ void main() {
     'M510 ARM32 overlap distribution on one retained synthetic catalog',
     () async {
       const directOnly = bool.fromEnvironment('KASIR_M510_DIRECT_SUBMIT');
+      const cartOnly = bool.fromEnvironment('KASIR_M510_CART_ONLY');
       const conditions = [
-        if (!directOnly) ...[(false, false), (true, false)],
-        (false, true),
+        if (!directOnly && !cartOnly) (false, false),
+        if (!directOnly) (true, false),
+        if (!cartOnly) (false, true),
       ];
       final expectedSales = 1 + conditions.length * 20;
       final expectedProducts = 10001 + conditions.length * 100;
