@@ -5,7 +5,7 @@ referensi saat stok awal kosong dan laba kotor parsial pada laporan Pemilik
 serta ekspor. Hasil pemeriksaan dan status perangkat tercatat pada
 [status proyek](docs/STATUS.md) dan [laporan M5.7.3](docs/M573.md).
 
-M5.3, M5.7.1, M5.7.2 dan M5.8 telah ditutup. Soak M5.5 dijeda.
+M5.3, M5.7.1, M5.7.2, M5.7.3 dan M5.8 telah ditutup. Soak M5.5 dijeda.
 M5.9 dan publikasi Play Store belum dimulai.
 
 ## Riwayat checkpoint M5

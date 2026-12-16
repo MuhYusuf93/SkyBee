@@ -11,6 +11,8 @@
    uji kedua mode restore, bangun APK, dan pasang paket mandiri secara
    in-place. Rekam bukti serta integrasikan perubahan terverifikasi ke `main`.
 
+M5.7.3 berstatus **CLOSED**. [Laporan penerimaan](M573.md).
+
 ## M5.7.2 · Penyempurnaan penerimaan
 
 Paket A, B dan C telah mencapai checkpoint. Paket D memiliki tiga sesi

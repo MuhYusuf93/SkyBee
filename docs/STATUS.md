@@ -1,6 +1,6 @@
 # Status proyek
 
-## M5.7.3 · Pemeriksaan kandidat 0.5.8+42, skema 65
+## M5.7.3 · CLOSED · 16 Desember 2026
 
 Harga beli saat stok awal kosong tersimpan sebagai saran penerimaan dengan
 basis unit atau kemasan. Laporan dan ekspor menampilkan laba kotor dari
@@ -8,7 +8,9 @@ bagian dengan HPP diketahui dan cakupan aktivitas yang sama. Jalur restore
 Android sudah memakai label Drive dan file khusus Android sejak baseline.
 Poco F6 sudah memakai +42 setelah pemasangan in-place dan startup skema 65.
 Audit migrasi mencocokkan 132 tabel lama, foreign key valid dan `quick_check`
-bernilai `ok`. Regresi dan bukti perangkat ada di [laporan M5.7.3](M573.md).
+bernilai `ok`. Poco F6, DV8910 dan Realme C11 menyelesaikan fixture native.
+Regresi, kinerja, APK, serta catatan audit dan sertifikat uji eksternal
+tercantum pada [laporan M5.7.3](M573.md).
 M5.3, M5.7.2 dan M5.8 tetap ditutup.
 
 ## M5.7.2 · CLOSED · 16 Desember 2026
