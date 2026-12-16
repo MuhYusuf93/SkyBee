@@ -1,3 +1,4 @@
+import '../../pricing/presentation/pricing_controls.dart';
 import '../../management/domain/management_role.dart';
 import 'whole_quantity_formatter.dart';
 import 'stocktake_screen.dart';
@@ -304,6 +305,23 @@ class _DetailBody extends StatelessWidget {
                       ? '${tr(context, 'm31BaseStock')}: ${product.quantity} ${product.baseUnit}'
                       : tr(context, 'm52Untracked'),
                 ),
+                if (context.read<AppServices>().database.schemaVersion >= 66 &&
+                    context.read<AppServices>().management.role?.name ==
+                        'owner')
+                  TextButton(
+                    onPressed: () async {
+                      final result = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => WholesaleTierScreen(product: product),
+                        ),
+                      );
+                      if (result == true && context.mounted) {
+                        await context.read<ProductDetailProvider>().load();
+                      }
+                    },
+                    child: Text(tr(context, 'm510TieredWholesale')),
+                  ),
                 if (product.wholesaleMinor != null)
                   Text(
                     '${tr(context, 'm31WholesalePrice')}: ${operationalMoneyLabel(context, product.wholesaleMinor!)}',

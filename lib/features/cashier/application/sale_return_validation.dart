@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../domain/sale_return_models.dart';
+import '../../pricing/domain/pricing_sale_facts.dart';
 
 /// Reconcile the projections from immutable source quantities and money. This
 /// runs before portable restore can replace the current store.
@@ -45,6 +46,8 @@ abstract final class SaleReturnValidation {
       if ((await db.rawQuery(query)).isNotEmpty) throw _invalid;
     }
 
+    final schema =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
     List<Object?>? after;
     String? activeItem;
     var returned = 0;
@@ -52,6 +55,7 @@ abstract final class SaleReturnValidation {
       final rows = await db.rawQuery(
         '''SELECT r.sale_transaction_item_id,r.returned_before,
         r.quantity,r.net_minor,r.cost_micros,i.quantity AS sold,i.total_rupiah,i.cost_micros AS sale_cost
+        ${schema >= 66 ? ',i.adaptive_price_json' : ''}
         FROM sale_return_items r JOIN sale_transaction_items i ON i.id=r.sale_transaction_item_id
         ${after == null ? '' : 'WHERE (r.sale_transaction_item_id COLLATE BINARY,r.returned_before)>(?,?)'}
         ORDER BY r.sale_transaction_item_id COLLATE BINARY,r.returned_before LIMIT 100''',
@@ -69,12 +73,19 @@ abstract final class SaleReturnValidation {
             quantity <= 0 ||
             quantity > sold - returned ||
             row['net_minor'] !=
-                returnShare(
-                  row['total_rupiah'] as int,
-                  sold,
-                  returned,
-                  quantity,
-                ) ||
+                (switch (row['adaptive_price_json']) {
+                  final String snapshot => adaptiveReturnShare(
+                    snapshot,
+                    returned,
+                    quantity,
+                  ),
+                  _ => returnShare(
+                    row['total_rupiah'] as int,
+                    sold,
+                    returned,
+                    quantity,
+                  ),
+                }) ||
             row['cost_micros'] !=
                 returnShare(
                   row['sale_cost'] as int,

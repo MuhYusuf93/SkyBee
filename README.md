@@ -1,6 +1,10 @@
 # SkyBee Kasir
 
-Versi **0.5.9+46** memakai **skema 65**. Pemilik dapat membuka
+Kandidat **0.5.10+47** memakai **skema 66** untuk harga adaptif, kategori
+pelanggan, grosir bertingkat dan promosi. M5.10 masih **OPEN**.
+[Bukti penerimaan M5.10](docs/M510_FINAL_REPORT.md).
+
+Pada M5.9, Pemilik dapat membuka
 **Pengelolaan → Gudang → Barang → Lainnya → Impor dan ekspor katalog**.
 Hasil transaksi dan riwayat penjualan menyediakan struk digital teks dan PDF.
 Lihat [panduan dan hasil penerimaan M5.9](docs/M59_FINAL_REPORT.md)

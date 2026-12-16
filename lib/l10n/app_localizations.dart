@@ -14419,6 +14419,456 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File written and verified by reading it back.'**
   String get m59FileVerified;
+
+  /// No description provided for @m510Adaptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive pricing'**
+  String get m510Adaptive;
+
+  /// No description provided for @m510TieredWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiered wholesale'**
+  String get m510TieredWholesale;
+
+  /// No description provided for @m510Categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer price categories'**
+  String get m510Categories;
+
+  /// No description provided for @m510SpecialPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Category-specific prices'**
+  String get m510SpecialPrices;
+
+  /// No description provided for @m510ProductPromos.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive product promotions'**
+  String get m510ProductPromos;
+
+  /// No description provided for @m510TransactionPromos.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum-spend promotions'**
+  String get m510TransactionPromos;
+
+  /// No description provided for @m510PackagePromos.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle and gift promotions'**
+  String get m510PackagePromos;
+
+  /// No description provided for @m510Scheduling.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion scheduling'**
+  String get m510Scheduling;
+
+  /// No description provided for @m510PricingRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount exceeds the supported pricing range.'**
+  String get m510PricingRange;
+
+  /// No description provided for @m510PricingTooComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'The promotion combination is too large. Reduce quantities or limit package uses per sale.'**
+  String get m510PricingTooComplex;
+
+  /// No description provided for @m510BelowCost.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected price is below cost. Review it before proceeding.'**
+  String get m510BelowCost;
+
+  /// No description provided for @m510CategoryConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This price category name is already in use.'**
+  String get m510CategoryConflict;
+
+  /// No description provided for @m510General.
+  ///
+  /// In en, this message translates to:
+  /// **'General customer'**
+  String get m510General;
+
+  /// No description provided for @m510CategoryDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Category discount (%)'**
+  String get m510CategoryDiscount;
+
+  /// No description provided for @m510Position.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort position'**
+  String get m510Position;
+
+  /// No description provided for @m510Overrides.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusions and SKU prices'**
+  String get m510Overrides;
+
+  /// No description provided for @m510Excluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get m510Excluded;
+
+  /// No description provided for @m510FixedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed price'**
+  String get m510FixedPrice;
+
+  /// No description provided for @m510Percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get m510Percent;
+
+  /// No description provided for @m510Amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed discount'**
+  String get m510Amount;
+
+  /// No description provided for @m510Gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy X get Y'**
+  String get m510Gift;
+
+  /// No description provided for @m510Bundle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle'**
+  String get m510Bundle;
+
+  /// No description provided for @m510Spend.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum spend'**
+  String get m510Spend;
+
+  /// No description provided for @m510AmountMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in currency minor units'**
+  String get m510AmountMinor;
+
+  /// No description provided for @m510Minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum units'**
+  String get m510Minimum;
+
+  /// No description provided for @m510MaximumDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum discount'**
+  String get m510MaximumDiscount;
+
+  /// No description provided for @m510MaximumUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum bundles per sale'**
+  String get m510MaximumUses;
+
+  /// No description provided for @m510Bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase item'**
+  String get m510Bought;
+
+  /// No description provided for @m510GiftItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift item'**
+  String get m510GiftItem;
+
+  /// No description provided for @m510Scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion scope'**
+  String get m510Scope;
+
+  /// No description provided for @m510AllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get m510AllProducts;
+
+  /// No description provided for @m510BySku.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected SKUs'**
+  String get m510BySku;
+
+  /// No description provided for @m510ByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Product groups'**
+  String get m510ByGroup;
+
+  /// No description provided for @m510ByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Product categories'**
+  String get m510ByCategory;
+
+  /// No description provided for @m510StartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date (YYYY-MM-DD)'**
+  String get m510StartDate;
+
+  /// No description provided for @m510EndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inclusive end date (YYYY-MM-DD)'**
+  String get m510EndDate;
+
+  /// No description provided for @m510StartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time (HH:MM)'**
+  String get m510StartTime;
+
+  /// No description provided for @m510EndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End time (HH:MM)'**
+  String get m510EndTime;
+
+  /// No description provided for @m510ScheduleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule uses the store time zone. The end time is exclusive.'**
+  String get m510ScheduleHelp;
+
+  /// No description provided for @m510Weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Start days (Monday–Sunday)'**
+  String get m510Weekdays;
+
+  /// No description provided for @m510Mon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get m510Mon;
+
+  /// No description provided for @m510Tue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get m510Tue;
+
+  /// No description provided for @m510Wed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get m510Wed;
+
+  /// No description provided for @m510Thu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get m510Thu;
+
+  /// No description provided for @m510Fri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get m510Fri;
+
+  /// No description provided for @m510Sat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get m510Sat;
+
+  /// No description provided for @m510Sun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get m510Sun;
+
+  /// No description provided for @m510Simulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate promotion'**
+  String get m510Simulate;
+
+  /// No description provided for @m510PreviewBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation basket'**
+  String get m510PreviewBasket;
+
+  /// No description provided for @m510Normal.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective normal price'**
+  String get m510Normal;
+
+  /// No description provided for @m510Retail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail price'**
+  String get m510Retail;
+
+  /// No description provided for @m510Selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected price'**
+  String get m510Selected;
+
+  /// No description provided for @m510Savings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get m510Savings;
+
+  /// No description provided for @m510PromoSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion savings'**
+  String get m510PromoSavings;
+
+  /// No description provided for @m510KnownCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of covered items'**
+  String get m510KnownCost;
+
+  /// No description provided for @m510UnknownCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Some or all costs are unknown.'**
+  String get m510UnknownCost;
+
+  /// No description provided for @m510NormalProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal gross profit'**
+  String get m510NormalProfit;
+
+  /// No description provided for @m510PromoProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotional gross profit'**
+  String get m510PromoProfit;
+
+  /// No description provided for @m510Volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent baskets for the profit of 100 normal baskets'**
+  String get m510Volume;
+
+  /// No description provided for @m510UnavailableVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume estimate unavailable.'**
+  String get m510UnavailableVolume;
+
+  /// No description provided for @m510SimAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate at scheduled start'**
+  String get m510SimAt;
+
+  /// No description provided for @m510Publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rule'**
+  String get m510Publish;
+
+  /// No description provided for @m510PublishHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This change can affect open drafts. Cashiers review updated prices before payment.'**
+  String get m510PublishHelp;
+
+  /// No description provided for @m510Duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate rule'**
+  String get m510Duplicate;
+
+  /// No description provided for @m510Archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get m510Archived;
+
+  /// No description provided for @m510Disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get m510Disabled;
+
+  /// No description provided for @m510Scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled or outside schedule'**
+  String get m510Scheduled;
+
+  /// No description provided for @m510RestoreRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore rule'**
+  String get m510RestoreRule;
+
+  /// No description provided for @m510ActivationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation can apply an existing wholesale price from one unit unless tiers are configured. Special prices depend on price categories. Scheduling, bundle and spend promotions depend on product promotions.'**
+  String get m510ActivationHelp;
+
+  /// No description provided for @m510LegacyTier.
+  ///
+  /// In en, this message translates to:
+  /// **'The existing wholesale price applies from one unit when tiered wholesale is enabled and the tier list is empty.'**
+  String get m510LegacyTier;
+
+  /// No description provided for @m510MemberChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Link member'**
+  String get m510MemberChoose;
+
+  /// No description provided for @m510AddGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item to qualify'**
+  String get m510AddGift;
+
+  /// No description provided for @m510Unqualified.
+  ///
+  /// In en, this message translates to:
+  /// **'The promotion was not selected. Check the schedule, minimum, scope and competing prices.'**
+  String get m510Unqualified;
+
+  /// No description provided for @m510UpdatePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Review updated prices'**
+  String get m510UpdatePrice;
+
+  /// No description provided for @m510Rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get m510Rule;
 }
 
 class _AppLocalizationsDelegate

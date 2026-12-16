@@ -1,5 +1,6 @@
 import '../../../core/domain/app_error.dart';
 import 'store_feature_policy.dart';
+import '../../pricing/domain/adaptive_pricing_features.dart';
 import 'store_ui_preferences.dart';
 
 enum StoreProfileTemplate { simple, growing, advanced, custom }
@@ -38,6 +39,7 @@ final class StoreProfileValues {
     required this.ui,
     required this.identity,
     required Iterable<StoreProfileFeature> features,
+    this.adaptivePricing = 0,
   }) : features = Set.unmodifiable(features);
 
   /// Applying a preset to an existing store preserves independent cashier
@@ -51,6 +53,11 @@ final class StoreProfileValues {
     final custom = template == StoreProfileTemplate.custom;
     final required = advanced || custom;
     return StoreProfileValues(
+      adaptivePricing: simple
+          ? AdaptivePricingFeature.simple
+          : required
+          ? AdaptivePricingFeature.advanced
+          : AdaptivePricingFeature.growing,
       wholesale: !simple,
       packaging: !simple,
       barcode: !simple,
@@ -90,6 +97,7 @@ final class StoreProfileValues {
     final legacy = StoreFeaturePolicy.fromRow(row);
     final flags = row['profile_features'] as int;
     return StoreProfileValues(
+      adaptivePricing: row['adaptive_pricing_flags'] as int? ?? 0,
       wholesale: legacy.wholesale,
       packaging: legacy.packaging,
       barcode: legacy.barcode,
@@ -111,6 +119,7 @@ final class StoreProfileValues {
     );
   }
 
+  final int adaptivePricing;
   final bool wholesale, packaging, barcode, expiry, warranty;
   final bool groups, variants, multipleSizes;
   final StoreUiPreferences ui;
@@ -118,6 +127,7 @@ final class StoreProfileValues {
   final Set<StoreProfileFeature> features;
 
   StoreProfileValues copyWith({
+    int? adaptivePricing,
     bool? wholesale,
     bool? packaging,
     bool? barcode,
@@ -130,6 +140,7 @@ final class StoreProfileValues {
     MemberIdentityMode? identity,
     Iterable<StoreProfileFeature>? features,
   }) => StoreProfileValues(
+    adaptivePricing: adaptivePricing ?? this.adaptivePricing,
     wholesale: wholesale ?? this.wholesale,
     packaging: packaging ?? this.packaging,
     barcode: barcode ?? this.barcode,
@@ -171,6 +182,7 @@ final class StoreProfileValues {
 
   Map<String, Object?> get comparison => {
     ...columns,
+    'adaptive_pricing_flags': adaptivePricing,
     'checkout_flags': ui.checkoutFlags,
   };
 }

@@ -8024,4 +8024,239 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m59FileVerified => 'File written and verified by reading it back.';
+
+  @override
+  String get m510Adaptive => 'Adaptive pricing';
+
+  @override
+  String get m510TieredWholesale => 'Tiered wholesale';
+
+  @override
+  String get m510Categories => 'Customer price categories';
+
+  @override
+  String get m510SpecialPrices => 'Category-specific prices';
+
+  @override
+  String get m510ProductPromos => 'Adaptive product promotions';
+
+  @override
+  String get m510TransactionPromos => 'Minimum-spend promotions';
+
+  @override
+  String get m510PackagePromos => 'Bundle and gift promotions';
+
+  @override
+  String get m510Scheduling => 'Promotion scheduling';
+
+  @override
+  String get m510PricingRange =>
+      'The amount exceeds the supported pricing range.';
+
+  @override
+  String get m510PricingTooComplex =>
+      'The promotion combination is too large. Reduce quantities or limit package uses per sale.';
+
+  @override
+  String get m510BelowCost =>
+      'The selected price is below cost. Review it before proceeding.';
+
+  @override
+  String get m510CategoryConflict =>
+      'This price category name is already in use.';
+
+  @override
+  String get m510General => 'General customer';
+
+  @override
+  String get m510CategoryDiscount => 'Category discount (%)';
+
+  @override
+  String get m510Position => 'Sort position';
+
+  @override
+  String get m510Overrides => 'Exclusions and SKU prices';
+
+  @override
+  String get m510Excluded => 'Excluded';
+
+  @override
+  String get m510FixedPrice => 'Fixed price';
+
+  @override
+  String get m510Percent => 'Percentage';
+
+  @override
+  String get m510Amount => 'Fixed discount';
+
+  @override
+  String get m510Gift => 'Buy X get Y';
+
+  @override
+  String get m510Bundle => 'Bundle';
+
+  @override
+  String get m510Spend => 'Minimum spend';
+
+  @override
+  String get m510AmountMinor => 'Amount in currency minor units';
+
+  @override
+  String get m510Minimum => 'Minimum units';
+
+  @override
+  String get m510MaximumDiscount => 'Maximum discount';
+
+  @override
+  String get m510MaximumUses => 'Maximum bundles per sale';
+
+  @override
+  String get m510Bought => 'Purchase item';
+
+  @override
+  String get m510GiftItem => 'Gift item';
+
+  @override
+  String get m510Scope => 'Promotion scope';
+
+  @override
+  String get m510AllProducts => 'All products';
+
+  @override
+  String get m510BySku => 'Selected SKUs';
+
+  @override
+  String get m510ByGroup => 'Product groups';
+
+  @override
+  String get m510ByCategory => 'Product categories';
+
+  @override
+  String get m510StartDate => 'Start date (YYYY-MM-DD)';
+
+  @override
+  String get m510EndDate => 'Inclusive end date (YYYY-MM-DD)';
+
+  @override
+  String get m510StartTime => 'Start time (HH:MM)';
+
+  @override
+  String get m510EndTime => 'End time (HH:MM)';
+
+  @override
+  String get m510ScheduleHelp =>
+      'The schedule uses the store time zone. The end time is exclusive.';
+
+  @override
+  String get m510Weekdays => 'Start days (Monday–Sunday)';
+
+  @override
+  String get m510Mon => 'Mon';
+
+  @override
+  String get m510Tue => 'Tue';
+
+  @override
+  String get m510Wed => 'Wed';
+
+  @override
+  String get m510Thu => 'Thu';
+
+  @override
+  String get m510Fri => 'Fri';
+
+  @override
+  String get m510Sat => 'Sat';
+
+  @override
+  String get m510Sun => 'Sun';
+
+  @override
+  String get m510Simulate => 'Simulate promotion';
+
+  @override
+  String get m510PreviewBasket => 'Simulation basket';
+
+  @override
+  String get m510Normal => 'Effective normal price';
+
+  @override
+  String get m510Retail => 'Retail price';
+
+  @override
+  String get m510Selected => 'Selected price';
+
+  @override
+  String get m510Savings => 'Savings';
+
+  @override
+  String get m510PromoSavings => 'Promotion savings';
+
+  @override
+  String get m510KnownCost => 'Cost of covered items';
+
+  @override
+  String get m510UnknownCost => 'Some or all costs are unknown.';
+
+  @override
+  String get m510NormalProfit => 'Normal gross profit';
+
+  @override
+  String get m510PromoProfit => 'Promotional gross profit';
+
+  @override
+  String get m510Volume =>
+      'Equivalent baskets for the profit of 100 normal baskets';
+
+  @override
+  String get m510UnavailableVolume => 'Volume estimate unavailable.';
+
+  @override
+  String get m510SimAt => 'Simulate at scheduled start';
+
+  @override
+  String get m510Publish => 'Save rule';
+
+  @override
+  String get m510PublishHelp =>
+      'This change can affect open drafts. Cashiers review updated prices before payment.';
+
+  @override
+  String get m510Duplicate => 'Duplicate rule';
+
+  @override
+  String get m510Archived => 'Archived';
+
+  @override
+  String get m510Disabled => 'Disabled';
+
+  @override
+  String get m510Scheduled => 'Scheduled or outside schedule';
+
+  @override
+  String get m510RestoreRule => 'Restore rule';
+
+  @override
+  String get m510ActivationHelp =>
+      'Activation can apply an existing wholesale price from one unit unless tiers are configured. Special prices depend on price categories. Scheduling, bundle and spend promotions depend on product promotions.';
+
+  @override
+  String get m510LegacyTier =>
+      'The existing wholesale price applies from one unit when tiered wholesale is enabled and the tier list is empty.';
+
+  @override
+  String get m510MemberChoose => 'Link member';
+
+  @override
+  String get m510AddGift => 'Add item to qualify';
+
+  @override
+  String get m510Unqualified =>
+      'The promotion was not selected. Check the schedule, minimum, scope and competing prices.';
+
+  @override
+  String get m510UpdatePrice => 'Review updated prices';
+
+  @override
+  String get m510Rule => 'Rule';
 }

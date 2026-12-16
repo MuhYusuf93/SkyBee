@@ -191,7 +191,26 @@ final class ArchivePurgeService {
     final stock = kind == ArchivePurgeKind.product
         ? 'OR (r.stock_tracking_enabled=1 AND r.stock_quantity>0) OR r.inventory_value_micros>0'
         : '';
+    final pricingScope = switch (kind) {
+      ArchivePurgeKind.product => 'sku',
+      ArchivePurgeKind.category => 'category',
+      _ => null,
+    };
+    final schema =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final jsonScope = pricingScope == 'sku' ? 'skus' : 'categories';
     final protection = [
+      // The scopes point into different masters, so their reference check
+      // belongs here alongside SQLite's declared foreign-key references.
+      if (schema >= 66 && pricingScope != null) ...[
+        "EXISTS(SELECT 1 FROM pricing_category_rules x WHERE x.scope='$pricingScope' AND x.scope_id=r.id)",
+        '''EXISTS(SELECT 1 FROM pricing_promotion_versions v,
+          json_each(v.definition, '\$.$jsonScope') s WHERE s.value=r.id)''',
+        if (pricingScope == 'sku')
+          r'''EXISTS(SELECT 1 FROM pricing_promotion_versions v
+            WHERE json_extract(v.definition,'$.giftSku')=r.id OR
+              EXISTS(SELECT 1 FROM json_each(v.definition,'$.components') s WHERE s.key=r.id))''',
+      ],
       for (final entry in references.entries)
         'EXISTS(SELECT 1 FROM ${_identifier(entry.key.$1)} x WHERE ${entry.value.join(' AND ')})',
       '''EXISTS(SELECT 1 FROM audit_log a WHERE a.entity_id=r.id AND

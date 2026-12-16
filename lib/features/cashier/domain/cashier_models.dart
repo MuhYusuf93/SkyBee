@@ -1,4 +1,5 @@
 import 'tender_draft.dart';
+import '../../pricing/domain/pricing_models.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/domain/sale_receipt_code.dart';
@@ -66,18 +67,39 @@ final class CartLine {
     this.acceptedPrice, {
     this.pricingMode = PricingMode.retail,
     this.acceptedPromoJson,
+    this.adaptive = false,
+    this.adaptiveFacts,
   });
   final CashierProduct product;
   final int quantity;
   final Money acceptedPrice;
   final PricingMode pricingMode;
   final String? acceptedPromoJson;
+  final bool adaptive;
+  final Map<String, dynamic>? adaptiveFacts;
   Money? get currentPrice => pricingMode == PricingMode.wholesale
       ? product.wholesalePrice
       : product.price;
   bool get missingWholesale =>
-      pricingMode == PricingMode.wholesale && product.wholesalePrice == null;
-  Money get gross => acceptedPrice.times(Quantity.positive(quantity));
+      !adaptive &&
+      pricingMode == PricingMode.wholesale &&
+      product.wholesalePrice == null;
+  Money get gross => adaptiveFacts == null
+      ? acceptedPrice.times(Quantity.positive(quantity))
+      : Money(
+          adaptiveFacts!['gross'] as int,
+          acceptedPrice.currencyCode,
+          acceptedPrice.scale,
+        );
+  int? get adaptiveNet => adaptiveFacts?['net'] as int?;
+  Set<AdaptivePriceSource> get adaptiveSources => {
+    for (final part in (adaptiveFacts?['allocations'] as List? ?? const []))
+      AdaptivePriceSource.values.byName(part['source'] as String),
+  };
+  List<String> get adaptiveLabels => {
+    for (final part in (adaptiveFacts?['allocations'] as List? ?? const []))
+      if (part['label'] case final String label) label,
+  }.toList();
   QuantityPromotion? get currentPromotion =>
       pricingMode == PricingMode.retail &&
           product.promotion != null &&
@@ -87,13 +109,16 @@ final class CartLine {
   QuantityPromotion? get acceptedPromotion => pricingMode == PricingMode.retail
       ? QuantityPromotion.parse(acceptedPromoJson)
       : null;
-  int get discountMinor => acceptedPromotion?.discount(gross.amountMinor) ?? 0;
+  int get discountMinor => adaptiveNet == null
+      ? acceptedPromotion?.discount(gross.amountMinor) ?? 0
+      : gross.amountMinor - adaptiveNet!;
   Money get total =>
       Money(gross.amountMinor - discountMinor, gross.currencyCode, gross.scale);
   bool get priceChanged =>
-      currentPrice == null ||
-      acceptedPrice.amountMinor != currentPrice!.amountMinor ||
-      currentPromotion?.snapshot != acceptedPromoJson;
+      !adaptive &&
+      (currentPrice == null ||
+          acceptedPrice.amountMinor != currentPrice!.amountMinor ||
+          currentPromotion?.snapshot != acceptedPromoJson);
   bool get unavailable => !product.canSell(quantity);
 }
 
@@ -129,6 +154,7 @@ final class CheckoutInput {
     this.nonCash,
     this.roundingRevision,
     this.roundingMinor,
+    this.adaptiveWarning,
     this.customer = const CustomerChoice(),
   });
   final PaymentMode mode;
@@ -143,6 +169,7 @@ final class CheckoutInput {
   final CashPieces? changePieces;
   final NonCashTender? nonCash;
   final int? roundingRevision, roundingMinor;
+  final String? adaptiveWarning;
   final Money? tender;
   final String tenderRaw;
   final TenderSnapshot? tenderDetails;
@@ -157,6 +184,11 @@ final class CartSnapshot {
     required this.currency,
     required this.input,
     this.completedId,
+    this.adaptiveQuote,
+    this.acceptedQuoteJson,
+    this.currentQuoteJson,
+    this.giftSuggestions = const [],
+    this.adaptiveUpgradeEquivalent = false,
   });
   final EntityId id;
   final int revision;
@@ -164,10 +196,20 @@ final class CartSnapshot {
   final CurrencyPolicy currency;
   final CheckoutInput input;
   final EntityId? completedId;
+  final PricingQuote? adaptiveQuote;
+  final bool adaptiveUpgradeEquivalent;
+  final List<({String sku, int units, String label, String product})>
+  giftSuggestions;
+  final String? acceptedQuoteJson, currentQuoteJson;
+  bool get adaptive => adaptiveQuote != null || acceptedQuoteJson != null;
 
   /// Compare accepted commercial facts, excluding background product refreshes.
   bool hasSameBasket(CartSnapshot other) {
-    if (id != other.id || lines.length != other.lines.length) return false;
+    if (id != other.id ||
+        lines.length != other.lines.length ||
+        acceptedQuoteJson != other.acceptedQuoteJson) {
+      return false;
+    }
     final previous = {for (final line in lines) line.product.id: line};
     for (final line in other.lines) {
       final old = previous[line.product.id];
@@ -186,7 +228,12 @@ final class CartSnapshot {
     Money(0, currency.code, currency.scale),
     (value, line) => value + line.total,
   );
-  bool get priceChanged => lines.any((line) => line.priceChanged);
+  bool get priceChanged =>
+      completedId == null &&
+      lines.isNotEmpty &&
+      (adaptive
+          ? acceptedQuoteJson != currentQuoteJson && !adaptiveUpgradeEquivalent
+          : lines.any((line) => line.priceChanged));
   bool get missingWholesale => lines.any((line) => line.missingWholesale);
   bool get unavailable => lines.any((line) => line.unavailable);
   bool get hasArchivedProducts => lines.any((line) => line.product.archived);

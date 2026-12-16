@@ -65,7 +65,7 @@ final class CartService {
     return store.cart(dbTxn, id);
   }, expectedGeneration: _storeGeneration);
   Future<CartSnapshot> read(EntityId id) =>
-      database.read((db) => store.cart(db, id));
+      store.read(database, (db) => store.cart(db, id));
 
   /// Intended after acknowledgement only. Do not silently replace a live draft.
   Future<CartSnapshot> next(EntityId completedId) => store.write(database, (
@@ -111,7 +111,8 @@ final class CartService {
 
   Future<void> _afterEdit(DatabaseExecutor db, CartSnapshot before) async {
     final after = await store.cart(db, before.id);
-    if (!before.hasSameBasket(after)) {
+    if (!before.hasSameBasket(after) ||
+        before.currentQuoteJson != after.currentQuoteJson) {
       await _changed(db, before.id, before.revision, resetCash: true);
     }
   }
@@ -120,6 +121,7 @@ final class CartService {
     EntityId draftId,
     EntityId productId, {
     void Function()? requireIntent,
+    int units = 1,
   }) => store.write(database, (dbTxn) async {
     final draft = await store.draft(dbTxn, draftId);
     final product = await store.product(dbTxn, productId);
@@ -131,7 +133,11 @@ final class CartService {
       where: 'draft_id=? AND product_id=?',
       whereArgs: [draftId.value, productId.value],
     );
-    final quantity = (rows.firstOrNull?['quantity'] as int? ?? 0) + 1;
+    Quantity.positive(units);
+    final quantity = checkedNonNegative(
+      BigInt.from(rows.firstOrNull?['quantity'] as int? ?? 0) +
+          BigInt.from(units),
+    );
     if (!product.canSell(quantity)) {
       throw const AppError('insufficientSaleableStock');
     }
@@ -153,7 +159,7 @@ final class CartService {
     }
     await store.acceptLinePromo(dbTxn, draftId, productId);
     await _changed(dbTxn, draftId, draft['revision'] as int, resetCash: true);
-    final result = await store.cart(dbTxn, draftId);
+    final result = await store.cart(dbTxn, draftId, acceptAdaptive: true);
     result.total; // Validate cap/metadata before committing the mutation.
     return result;
   }, requireIntent: requireIntent);
@@ -178,7 +184,7 @@ final class CartService {
     if (changed != 1) throw const AppError('m3DraftChanged');
     await store.acceptLinePromo(dbTxn, draftId, productId);
     await _afterEdit(dbTxn, before);
-    final result = await store.cart(dbTxn, draftId);
+    final result = await store.cart(dbTxn, draftId, acceptAdaptive: true);
     result.total;
     return result;
   });
@@ -193,6 +199,7 @@ final class CartService {
     await store.draft(dbTxn, draftId);
     final before = await store.cart(dbTxn, draftId);
     final product = await store.product(dbTxn, productId);
+    if (before.adaptive) throw const AppError('m3PricesChanged');
     final price = mode == PricingMode.wholesale
         ? product.wholesalePrice
         : product.price;
@@ -235,7 +242,7 @@ final class CartService {
       await _changed(dbTxn, draftId, revision, resetCash: true);
     }
     return (
-      await store.cart(dbTxn, draftId),
+      await store.cart(dbTxn, draftId, acceptAdaptive: true),
       CartUndo(
         draftId,
         removed > 0 ? revision + 1 : -1,
@@ -269,36 +276,85 @@ final class CartService {
         // accompany the draft, and checkout always revalidates independently.
         return store.cart(dbTxn, token.draftId);
       });
-  Future<CartSnapshot> acceptPrices(EntityId id, int expectedRevision) =>
+  Future<CartSnapshot> acceptPrices(
+    EntityId id,
+    int expectedRevision, {
+    String? expectedQuote,
+  }) => store.write(database, (dbTxn) async {
+    final draft = await store.draft(dbTxn, id);
+    if (draft['revision'] != expectedRevision) {
+      throw const AppError('m3DraftChanged');
+    }
+    final current = await store.cart(dbTxn, id);
+    if (expectedQuote != null && expectedQuote != current.currentQuoteJson) {
+      throw const AppError('m3PricesChanged');
+    }
+    for (final line in current.lines) {
+      if (line.product.archived) {
+        throw const AppError('productIsArchivedRestoreItFirst');
+      }
+      await dbTxn.update(
+        'cart_draft_items',
+        {
+          'accepted_price_rupiah':
+              (line.currentPrice ??
+                      (current.adaptive
+                          ? line.product.price
+                          : throw const AppError('m31WholesaleUnavailable')))
+                  .amountMinor,
+          'product_revision': line.product.revision,
+        },
+        where: 'draft_id=? AND product_id=?',
+        whereArgs: [id.value, line.product.id.value],
+      );
+      await store.acceptLinePromo(dbTxn, id, line.product.id);
+    }
+
+    if (current.adaptive && current.priceChanged) {
+      await _changed(dbTxn, id, current.revision, resetCash: true);
+    } else {
+      await _afterEdit(dbTxn, current);
+    }
+    final result = await store.cart(dbTxn, id, acceptAdaptive: true);
+    result.total;
+    return result;
+  });
+
+  /// Preserve the identity on the existing draft and reprice before payment.
+  Future<CartSnapshot> selectMember(EntityId id, CustomerChoice choice) =>
       store.write(database, (dbTxn) async {
-        final draft = await store.draft(dbTxn, id);
-        if (draft['revision'] != expectedRevision) {
-          throw const AppError('m3DraftChanged');
+        final row = await store.draft(dbTxn, id);
+        if (row['customer_id'] == choice.id?.value &&
+            row['member_intent'] == (choice.id != null ? 1 : 0)) {
+          return store.cart(dbTxn, id);
         }
-        final current = await store.cart(dbTxn, id);
-        for (final line in current.lines) {
-          if (line.product.archived) {
-            throw const AppError('productIsArchivedRestoreItFirst');
-          }
-          await dbTxn.update(
-            'cart_draft_items',
-            {
-              'accepted_price_rupiah':
-                  (line.currentPrice ??
-                          (throw const AppError('m31WholesaleUnavailable')))
-                      .amountMinor,
-              'product_revision': line.product.revision,
-            },
-            where: 'draft_id=? AND product_id=?',
-            whereArgs: [id.value, line.product.id.value],
-          );
-          await store.acceptLinePromo(dbTxn, id, line.product.id);
+        final member = choice.id == null
+            ? null
+            : (await dbTxn.query(
+                'customers',
+                where: 'id=? AND is_deleted=0',
+                whereArgs: [choice.id!.value],
+              )).firstOrNull;
+        if (choice.id != null && member == null) {
+          throw const AppError('m571SelectMember');
         }
-        await _afterEdit(dbTxn, current);
-        final result = await store.cart(dbTxn, id);
-        result.total;
-        return result;
-      });
+        await dbTxn.update(
+          'cart_drafts',
+          {
+            'customer_id': choice.id?.value,
+            'customer_name': member?['name'] ?? '',
+            'customer_phone': member?['phone_number'] ?? '',
+            'customer_address': member?['address'] ?? '',
+            'member_intent': member == null ? 0 : 1,
+            'member_opt_in': member == null ? 0 : 1,
+            'member_prepared': 0,
+          },
+          where: 'id=?',
+          whereArgs: [id.value],
+        );
+        await _changed(dbTxn, id, row['revision'] as int, resetCash: true);
+        return store.cart(dbTxn, id, acceptAdaptive: true);
+      }, expectedGeneration: _storeGeneration);
 
   /// Persist canonical payment input BEFORE checkout. Invalid text remains in
   /// the form controller; a failed SQL checkout cannot discard its valid input.
@@ -311,6 +367,12 @@ final class CartService {
     if (draft['revision'] != revision) throw const AppError('m3DraftChanged');
     if (draft['state'] == 'completed') return;
     if (draft['state'] != 'active') throw const AppError('m3DraftUnavailable');
+
+    if (database.schemaVersion >= 66 &&
+        draft['adaptive_quote_json'] != null &&
+        draft['customer_id'] != input.customer.id?.value) {
+      throw const AppError('m3PricesChanged');
+    }
     final policy = store.policy(draft);
     final external = input.nonCash;
     if (external != null &&

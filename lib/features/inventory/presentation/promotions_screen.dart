@@ -1,5 +1,6 @@
 import '../../management/domain/management_role.dart';
 import 'dart:convert';
+import '../../pricing/presentation/adaptive_promotions_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -75,6 +76,19 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
               icon: const Icon(Icons.add),
               label: Text(tr(context, 'add')),
             ),
+            if (context.read<AppServices>().database.schemaVersion >= 66 &&
+                context.read<AppServices>().management.role ==
+                    ManagementRole.owner)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.sell_outlined),
+                label: Text(tr(context, 'm510Adaptive')),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AdaptivePromotionsScreen(),
+                  ),
+                ),
+              ),
             if (paging!.isLoading) const LinearProgressIndicator(),
             if (paging!.error != null) Text(message(context, paging!.error!)),
             for (final row in paging!.items)

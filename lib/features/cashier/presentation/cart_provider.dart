@@ -81,6 +81,10 @@ final class CartProvider extends ChangeNotifier {
     () => service.add(snapshot!.id, id, requireIntent: requireIntent),
     addition: () => true,
   );
+  Future<bool> gift(EntityId id, int units) => _run(
+    () => service.add(snapshot!.id, id, units: units),
+    addition: () => true,
+  );
   Future<bool> quantity(EntityId id, int quantity) => _run(
     () => service.quantity(snapshot!.id, id, quantity),
     addition: () =>
@@ -116,8 +120,21 @@ final class CartProvider extends ChangeNotifier {
     if (identical(selected, undoToken)) undoToken = null;
     return result;
   });
-  Future<bool> acceptPrices() =>
-      _run(() => service.acceptPrices(snapshot!.id, snapshot!.revision));
+  Future<bool> acceptPrices() async {
+    final current = snapshot!;
+    final accepted = await _run(
+      () => service.acceptPrices(
+        current.id,
+        current.revision,
+        expectedQuote: current.currentQuoteJson,
+      ),
+    );
+    if (!accepted && error == 'm3PricesChanged') await refresh();
+    return accepted;
+  }
+
+  Future<bool> selectMember(CustomerChoice choice) =>
+      _run(() => service.selectMember(snapshot!.id, choice));
   Future<bool> next() => _run(() => service.next(snapshot!.id));
   @override
   void dispose() {

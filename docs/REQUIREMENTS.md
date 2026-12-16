@@ -1,5 +1,18 @@
 # Matriks persyaratan
 
+## M5.10 · Harga adaptif dan promosi
+
+| ID | Cakupan | Status |
+| --- | --- | --- |
+| P01, P06, P07 | Mesin murni, pemilihan deterministik dan konflik paket | Mesin produksi dan oracle paket sintetis tersedia. |
+| P02, P03, P04 | Kategori, pengecualian dan grosir bertingkat | Skema, service Pemilik dan jalur pengelolaan tersedia. |
+| P05, P08, P09 | Enam tipe, jadwal dan aksi hadiah | Kandidat produksi tersedia. Periksa batas bukti pada laporan. |
+| P10, P11, P12 | Guard, retur alokasi dan member satu draf | Fixture checkout/retur dan kontrak harga tersimpan tersedia. |
+| P13, P14, P15 | Simulasi, preset dan fakta analitik | Simulasi read-only, preset dan snapshot dasar tersedia. |
+| P16 | Performa dan kesetaraan lintas platform | **OPEN.** Penerimaan akhir mengikuti matriks dan bukti perangkat. |
+
+[Matriks P01–P16 dan bukti M5.10](M510_FINAL_REPORT.md).
+
 ## M5.9 · Katalog dan struk digital
 
 | ID | Persyaratan | Bukti dan status |

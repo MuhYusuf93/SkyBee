@@ -1,5 +1,30 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 66 · Harga adaptif
+
+Migrasi V65→V66 menambah `adaptive_pricing_flags` bernilai awal nol,
+`customers.pricing_category_id`, `cart_drafts.adaptive_quote_json` dan
+`sale_transaction_items.adaptive_price_json`. Data harga lama berada
+pada kolom grosir produk dan `quantity_promotions` sebagaimana semula.
+Fallback grosir adaptif menafsirkan harga lama dengan minimum satu unit.
+Promo lama menjadi kandidat persentase di mode adaptif. Baris penjualan
+lama tetap memakai snapshot historis yang tersedia.
+
+Master kategori, pengecualian dan tier bertingkat memakai
+`pricing_categories`, `pricing_category_rules` dan
+`pricing_wholesale_tiers`. `pricing_promotions` menunjukkan versi aktif
+di `pricing_promotion_versions`. Definisi versi disimpan append-only.
+`pricing_promotion_scopes` mengindeks SKU, grup, kategori dan cakupan umum
+untuk versi terkini. Snapshot penjualan menyimpan baseline dan penerapan,
+jumlah unit, nominal setelah pembulatan tunai, kategori, mata uang dan
+waktu. HPP tetap memakai kolom snapshot yang berlaku. Retur memakai
+snapshot adaptif jika tersedia dan aturan historis untuk baris sebelumnya.
+
+Salinan penuh SQLite memuat struktur baru. Validator memeriksa definisi
+versi dan rekonsiliasi jumlah, nominal serta retur. File katalog M5.9 tetap
+membawa harga eceran dan grosir lama. Tingkatan tambahan, kategori harga
+dan kampanye ikut cadangan penuh.
+
 ## M5.9 · Katalog dan struk digital pada skema 65
 
 M5.9 menggunakan tabel produk, master, member, stok pembukaan dan snapshot

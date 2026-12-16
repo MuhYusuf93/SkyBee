@@ -1,3 +1,4 @@
+import '../../pricing/domain/pricing_sale_facts.dart';
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../../cashier/domain/cashier_models.dart';
@@ -134,6 +135,8 @@ final class ReceiptSnapshots {
               'total': e['total_rupiah'],
               'wholesale': e['pricing_mode'] == 'wholesale',
               'promo': e['promo_snapshot_json'],
+              if (e['adaptive_price_json'] case final String facts)
+                'pricingLabels': adaptiveReceiptLabels(facts).toList(),
               'gross': e['gross_minor'],
               'discount': e['discount_minor'],
               if (e['warranty_until'] != null)

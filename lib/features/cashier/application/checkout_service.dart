@@ -7,6 +7,7 @@ import '../../settings/domain/store_profile.dart';
 import '../../settings/domain/store_ui_preferences.dart';
 import '../../members/domain/member_models.dart';
 import '../domain/cash_tender.dart';
+import '../../pricing/domain/pricing_sale_facts.dart';
 import '../domain/checkout_settlement.dart';
 import 'cash_rounding_service.dart';
 import 'package:sqflite/sqflite.dart';
@@ -90,8 +91,14 @@ final class CheckoutService {
         return store.receipt(db, id);
       });
 
+  ({String proof, String token})? _pricingWarning;
+
   Future<String> _hash(EntityId draftId, int revision, CheckoutInput input) =>
       store.fingerprint([
+        if (input.adaptiveWarning != null) ...[
+          'pricing-warning-v1',
+          input.adaptiveWarning,
+        ],
         if (input.nonCash case final external?) ...[
           'manual-payment-v1',
           external.method.name,
@@ -239,7 +246,8 @@ final class CheckoutService {
         if (draft['revision'] != revision) {
           throw const AppError('m3DraftChanged');
         }
-        final cart = await store.cart(dbTxn, draftId);
+        final pricedAt = store.clock.milliseconds;
+        final cart = await store.cart(dbTxn, draftId, at: pricedAt);
         if (cart.lines.isEmpty) throw const AppError('m3EmptyCart');
         final currency = cart.currency;
         if (input.tenderDetails != null &&
@@ -265,7 +273,10 @@ final class CheckoutService {
         if (cart.missingWholesale) {
           throw const AppError('m31WholesaleUnavailable');
         }
-        if (cart.priceChanged) throw const AppError('m3PricesChanged');
+        if (cart.priceChanged ||
+            (cart.adaptive && cart.input.customer.id != input.customer.id)) {
+          throw const AppError('m3PricesChanged');
+        }
         if (cart.unavailable) throw const AppError('insufficientSaleableStock');
         final subtotal = cart.total;
         var total = subtotal;
@@ -377,6 +388,29 @@ final class CheckoutService {
           costs.add(cost);
         }
         final cost = checkedNonNegative(totalCost);
+        var reviewedPricing = false;
+        if (cart.adaptiveQuote != null &&
+            adaptiveBelowCost(cart.lines, [
+              for (var i = 0; i < products.length; i++)
+                products[i]['cost_complete'] == 0 ? null : costs[i],
+            ])) {
+          final proof = await store.fingerprint([
+            generation,
+            draftId.value,
+            revision,
+            cart.acceptedQuoteJson,
+            costs,
+            [for (final product in products) product['cost_complete']],
+            settlement?.rounding.amountMinor,
+          ]);
+          if (_pricingWarning?.proof != proof ||
+              _pricingWarning!.token != input.adaptiveWarning) {
+            final token = CashierStore.ids.next().value;
+            _pricingWarning = (proof: proof, token: token);
+            throw AppError('m510BelowCost', arguments: {'challenge': token});
+          }
+          reviewedPricing = true;
+        }
         await _stage('validated');
         EntityId? customerId;
         String? customerName, customerPhone;
@@ -394,6 +428,7 @@ final class CheckoutService {
         if (database.schemaVersion >= 22 &&
             (paid.amountMinor < total.amountMinor ||
                 input.memberIntent ||
+                (cart.adaptive && input.customer.id != null) ||
                 mandatoryMember)) {
           final choice = input.customer;
           final member = choice.id != null
@@ -450,7 +485,7 @@ final class CheckoutService {
         }
         await _stage('customer');
         final saleId = CashierStore.ids.next();
-        final now = store.clock.milliseconds;
+        final now = pricedAt;
         final warrantyEnabled =
             database.schemaVersion >= 39 &&
             (await SettingsService.policyOn(dbTxn)).warranty;
@@ -565,8 +600,22 @@ final class CheckoutService {
                 extended: database.schemaVersion >= 25,
               ),
             'quantity': line.quantity,
-            'unit_price_rupiah': line.acceptedPrice.amountMinor,
-            'pricing_mode': line.pricingMode.name,
+            'unit_price_rupiah': line.adaptiveNet == null
+                ? line.acceptedPrice.amountMinor
+                : line.product.price.amountMinor,
+            'pricing_mode': line.adaptiveNet == null
+                ? line.pricingMode.name
+                : 'retail',
+            if (line.adaptiveFacts case final facts?)
+              'adaptive_price_json': pricingSaleFacts(
+                facts,
+                cart.adaptiveQuote?.category,
+                pricedAt,
+                currency.code,
+                currency.scale,
+                lineRounding,
+                reviewedPricing,
+              ),
             'total_rupiah': line.total.amountMinor - lineRounding,
             if (database.schemaVersion >= 44) 'rounding_minor': lineRounding,
             'cost_micros': costs[index],

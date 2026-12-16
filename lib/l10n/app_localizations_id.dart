@@ -8049,4 +8049,236 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m59FileVerified => 'Berkas ditulis dan diverifikasi kembali.';
+
+  @override
+  String get m510Adaptive => 'Harga adaptif';
+
+  @override
+  String get m510TieredWholesale => 'Grosir bertingkat';
+
+  @override
+  String get m510Categories => 'Kategori harga pelanggan';
+
+  @override
+  String get m510SpecialPrices => 'Harga khusus kategori';
+
+  @override
+  String get m510ProductPromos => 'Promo produk adaptif';
+
+  @override
+  String get m510TransactionPromos => 'Promo minimum transaksi';
+
+  @override
+  String get m510PackagePromos => 'Promo paket dan hadiah';
+
+  @override
+  String get m510Scheduling => 'Jadwal promo';
+
+  @override
+  String get m510PricingRange => 'Nilai harga melebihi batas yang didukung.';
+
+  @override
+  String get m510PricingTooComplex =>
+      'Kombinasi promo terlalu besar. Kurangi unit atau batasi penggunaan paket per transaksi.';
+
+  @override
+  String get m510BelowCost =>
+      'Harga terpilih berada di bawah modal. Tinjau sebelum melanjutkan transaksi.';
+
+  @override
+  String get m510CategoryConflict => 'Nama kategori harga sudah digunakan.';
+
+  @override
+  String get m510General => 'Pelanggan umum';
+
+  @override
+  String get m510CategoryDiscount => 'Diskon kategori (%)';
+
+  @override
+  String get m510Position => 'Urutan';
+
+  @override
+  String get m510Overrides => 'Pengecualian dan harga SKU';
+
+  @override
+  String get m510Excluded => 'Dikecualikan';
+
+  @override
+  String get m510FixedPrice => 'Harga tetap';
+
+  @override
+  String get m510Percent => 'Persentase';
+
+  @override
+  String get m510Amount => 'Potongan nominal';
+
+  @override
+  String get m510Gift => 'Beli X gratis Y';
+
+  @override
+  String get m510Bundle => 'Bundel';
+
+  @override
+  String get m510Spend => 'Minimum transaksi';
+
+  @override
+  String get m510AmountMinor => 'Nominal dalam unit minor mata uang';
+
+  @override
+  String get m510Minimum => 'Minimum unit';
+
+  @override
+  String get m510MaximumDiscount => 'Maksimum potongan';
+
+  @override
+  String get m510MaximumUses => 'Maksimum paket per transaksi';
+
+  @override
+  String get m510Bought => 'Barang yang dibeli';
+
+  @override
+  String get m510GiftItem => 'Barang hadiah';
+
+  @override
+  String get m510Scope => 'Cakupan promo';
+
+  @override
+  String get m510AllProducts => 'Semua barang';
+
+  @override
+  String get m510BySku => 'SKU terpilih';
+
+  @override
+  String get m510ByGroup => 'Grup barang';
+
+  @override
+  String get m510ByCategory => 'Kategori barang';
+
+  @override
+  String get m510StartDate => 'Tanggal mulai (YYYY-MM-DD)';
+
+  @override
+  String get m510EndDate => 'Tanggal akhir inklusif (YYYY-MM-DD)';
+
+  @override
+  String get m510StartTime => 'Jam mulai (HH:MM)';
+
+  @override
+  String get m510EndTime => 'Jam akhir (HH:MM)';
+
+  @override
+  String get m510ScheduleHelp =>
+      'Jadwal memakai zona waktu toko. Waktu akhir tidak termasuk.';
+
+  @override
+  String get m510Weekdays => 'Hari mulai (Senin–Minggu)';
+
+  @override
+  String get m510Mon => 'Sen';
+
+  @override
+  String get m510Tue => 'Sel';
+
+  @override
+  String get m510Wed => 'Rab';
+
+  @override
+  String get m510Thu => 'Kam';
+
+  @override
+  String get m510Fri => 'Jum';
+
+  @override
+  String get m510Sat => 'Sab';
+
+  @override
+  String get m510Sun => 'Min';
+
+  @override
+  String get m510Simulate => 'Simulasi promo';
+
+  @override
+  String get m510PreviewBasket => 'Keranjang simulasi';
+
+  @override
+  String get m510Normal => 'Harga normal efektif';
+
+  @override
+  String get m510Retail => 'Harga eceran';
+
+  @override
+  String get m510Selected => 'Harga terpilih';
+
+  @override
+  String get m510Savings => 'Penghematan';
+
+  @override
+  String get m510PromoSavings => 'Penghematan dari promo';
+
+  @override
+  String get m510KnownCost => 'HPP bagian diketahui';
+
+  @override
+  String get m510UnknownCost => 'Sebagian atau seluruh HPP belum diketahui.';
+
+  @override
+  String get m510NormalProfit => 'Laba kotor normal';
+
+  @override
+  String get m510PromoProfit => 'Laba kotor dengan promo';
+
+  @override
+  String get m510Volume => 'Keranjang setara untuk laba 100 keranjang normal';
+
+  @override
+  String get m510UnavailableVolume => 'Perkiraan volume tidak tersedia.';
+
+  @override
+  String get m510SimAt => 'Simulasikan pada tanggal dan jam mulai';
+
+  @override
+  String get m510Publish => 'Simpan aturan';
+
+  @override
+  String get m510PublishHelp =>
+      'Perubahan dapat mengubah harga draf aktif. Kasir meninjau ulang sebelum bayar.';
+
+  @override
+  String get m510Duplicate => 'Duplikat aturan';
+
+  @override
+  String get m510Archived => 'Diarsipkan';
+
+  @override
+  String get m510Disabled => 'Nonaktif';
+
+  @override
+  String get m510Scheduled => 'Terjadwal atau di luar jadwal';
+
+  @override
+  String get m510RestoreRule => 'Pulihkan aturan';
+
+  @override
+  String get m510ActivationHelp =>
+      'Aktivasi dapat menerapkan harga grosir lama mulai satu unit bila belum ada tingkatan. Pengaturan harga khusus bergantung pada kategori harga. Jadwal dan promo paket atau transaksi bergantung pada promo produk.';
+
+  @override
+  String get m510LegacyTier =>
+      'Harga grosir lama berlaku mulai satu unit saat grosir bertingkat aktif dan daftar tingkatan kosong.';
+
+  @override
+  String get m510MemberChoose => 'Hubungkan member';
+
+  @override
+  String get m510AddGift => 'Tambah barang agar promo berlaku';
+
+  @override
+  String get m510Unqualified =>
+      'Promo belum terpilih. Periksa jadwal, minimum, cakupan dan harga lain.';
+
+  @override
+  String get m510UpdatePrice => 'Tinjau harga terbaru';
+
+  @override
+  String get m510Rule => 'Aturan';
 }

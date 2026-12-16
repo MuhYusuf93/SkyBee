@@ -1,3 +1,5 @@
+import 'cashier_member_picker.dart';
+import '../../pricing/domain/pricing_models.dart';
 import '../../management/application/management_service.dart'
     show LocalOwnerAccess;
 import '../../management/presentation/management_session_provider.dart';
@@ -112,8 +114,11 @@ class _CashierBodyState extends State<_CashierBody>
     });
   }
 
+  Timer? _priceRefresh;
+
   @override
   void dispose() {
+    _priceRefresh?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     searchFocus.dispose();
     super.dispose();
@@ -123,6 +128,10 @@ class _CashierBodyState extends State<_CashierBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _priceRefresh = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _refreshPricing(),
+    );
     unawaited(_preferences());
   }
 
@@ -130,6 +139,17 @@ class _CashierBodyState extends State<_CashierBody>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<ProductSearchProvider>().refresh();
+      _refreshPricing();
+    }
+  }
+
+  void _refreshPricing() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final cart = context.read<CartProvider>();
+    if (!cart.busy &&
+        cart.snapshot?.adaptive == true &&
+        cart.snapshot?.completedId == null) {
+      unawaited(cart.refresh());
     }
   }
 
@@ -1378,6 +1398,50 @@ class _Basket extends StatelessWidget {
               ),
           ],
         ),
+        if (cart.adaptive) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              icon: const Icon(Icons.person_outline),
+              label: Text(
+                [
+                  cart.input.customer.id == null
+                      ? tr(context, 'm510MemberChoose')
+                      : cart.input.customer.name,
+                  ?cart.adaptiveQuote?.category?.name,
+                ].join(' · '),
+              ),
+              onPressed: provider.busy
+                  ? null
+                  : () async {
+                      final choice = await pickCashierMember(context, cart);
+                      if (choice != null && context.mounted) {
+                        await provider.selectMember(choice);
+                      }
+                    },
+            ),
+          ),
+          if (cart.adaptiveQuote case final quote? when cart.priceChanged)
+            Text(
+              '${tr(context, 'm510UpdatePrice')} · ${operationalMoneyLabel(context, quote.net, currency: cart.currency)}',
+            ),
+          for (final suggestion in cart.giftSuggestions)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.card_giftcard),
+                label: Text(
+                  '${tr(context, 'm510AddGift')} · ${suggestion.units} × ${suggestion.product} · ${suggestion.label}',
+                ),
+                onPressed: provider.busy
+                    ? null
+                    : () => provider.gift(
+                        EntityId(suggestion.sku),
+                        suggestion.units,
+                      ),
+              ),
+            ),
+        ],
         if (cart.lines.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1426,13 +1490,27 @@ class _Basket extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${line.quantity} × ${operationalMoneyLabel(context, line.acceptedPrice.amountMinor, currency: cart.currency)}',
+                            line.adaptive
+                                ? '${line.quantity} · ${tr(context, 'm510Retail')} ${operationalMoneyLabel(context, line.product.price.amountMinor, currency: cart.currency)}'
+                                : '${line.quantity} × ${operationalMoneyLabel(context, line.acceptedPrice.amountMinor, currency: cart.currency)}',
                             style: detailStyle,
                           ),
                         ),
                         _RackInfo(line.product),
                       ],
                     ),
+                    if (line.adaptive && line.discountMinor > 0)
+                      Text(
+                        [
+                          ...line.adaptiveLabels,
+                          if (line.adaptiveSources.contains(
+                            AdaptivePriceSource.wholesale,
+                          ))
+                            tr(context, 'm510TieredWholesale'),
+                          '${tr(context, 'm510Savings')} ${operationalMoneyLabel(context, line.discountMinor, currency: cart.currency)}',
+                        ].join(' · '),
+                        style: detailStyle?.copyWith(color: colors.primary),
+                      ),
                     if (line.acceptedPromotion case final promotion?)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
@@ -1467,7 +1545,8 @@ class _Basket extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (line.product.wholesalePrice != null)
+                        if (!line.adaptive &&
+                            line.product.wholesalePrice != null)
                           Tooltip(
                             message: tr(context, 'm31WholesalePerBase'),
                             child: FilterChip(

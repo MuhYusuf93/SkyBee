@@ -216,6 +216,15 @@ final class ReceiptLayout implements PrinterRasterSource {
         if (raw['wholesale'] == true) ReceiptLine(id ? 'Grosir' : 'Wholesale'),
         ReceiptLine('${raw['quantity']} × ${amount(raw['price'])}'),
         ReceiptLine(amount(raw['total']), align: TextAlign.right),
+        if (raw['pricingLabels'] case final List<dynamic> labels
+            when labels.isNotEmpty)
+          for (final label in labels) ReceiptLine(label as String),
+        if (raw['pricingLabels'] != null &&
+            raw['discount'] is int &&
+            (raw['discount'] as int) > 0)
+          ReceiptLine(
+            '${id ? 'Diskon' : 'Discount'}: ${amount(raw['discount'])}',
+          ),
         if ((digital && raw['promo'] is String
                 ? QuantityPromotion.parse(raw['promo'] as String)
                 : null)

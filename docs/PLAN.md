@@ -1,5 +1,22 @@
 # Rencana milestone
 
+## M5.10 · Harga adaptif dan promosi
+
+1. Pertahankan fakta M5.9 pada migrasi aditif. Aktifkan kemampuan baru
+   melalui mode toko baru, penerapan preset, atau pengaturan Pemilik.
+2. Pakai mesin harga deterministik untuk kategori harga, grosir, promo
+   produk, promo transaksi, hadiah dan paket. Bandingkan konflik paket
+   berdasarkan kuantitas SKU. Simulasi memakai mesin dan waktu toko yang sama.
+3. Ikat kutipan harga dengan draf dan member. Verifikasi lagi dalam commit
+   checkout. Simpan alokasi, identitas versi dan pembulatan untuk retur,
+   struk dan analitik lanjutan.
+4. Uji migrasi, izin, checkout, retur, pemulihan dan kinerja pada fixture
+   host, Web, Poco F6, Realme C11 dan DV8910. Verifikasi artefak dan rollout
+   paket mandiri sesuai prosedur yang berlaku.
+5. Pertahankan status **OPEN** sampai cakupan bisnis, keamanan, kinerja,
+   perangkat, distribusi dan integrasi sumber final dibuktikan.
+   [Laporan dan matriks](M510_FINAL_REPORT.md).
+
 ## M5.9 · Katalog dan struk digital
 
 1. Gunakan penulis inventaris, member, backup dan snapshot struk pada

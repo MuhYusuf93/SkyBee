@@ -162,6 +162,8 @@ final class OnboardingService {
           ...current.draft.policy(policyRevision).values,
           if (profile != null) ...{
             ...profile.columns,
+            if (database.schemaVersion >= 66)
+              'adaptive_pricing_flags': profile.adaptivePricing,
             'cost_visible': profile.ui.requirePurchaseCost ? 1 : 0,
             'profile_origin': template!.name,
             'profile_status':

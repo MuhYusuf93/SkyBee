@@ -1,3 +1,4 @@
+import 'cashier_member_picker.dart';
 import '../../../core/domain/value_types.dart' show Money;
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../members/domain/member_models.dart';
@@ -574,7 +575,23 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     message: 'storeProfileDebtTip',
                   ),
                 if (form.needsMember) ...[
-                  if (!form.hasMemberChoice)
+                  if (cart.adaptive && !form.hasMemberChoice)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.person_search),
+                      label: Text(tr(context, 'm510MemberChoose')),
+                      onPressed: form.submitting || form.linkingMember
+                          ? null
+                          : () async {
+                              final choice = await pickCashierMember(
+                                context,
+                                cart,
+                              );
+                              if (choice != null && context.mounted) {
+                                await form.linkChoice(choice);
+                              }
+                            },
+                    ),
+                  if (!cart.adaptive && !form.hasMemberChoice)
                     ManagedTextField(
                       key: const ValueKey('checkout-member-search'),
                       controller: memberQuery,
@@ -663,10 +680,20 @@ class _CheckoutFormState extends State<_CheckoutForm>
             children: [
               if (saleError != null && !form.submitting)
                 BottomActionMessage(tr(context, saleError)),
+              if (cart.priceChanged && cart.adaptive)
+                OutlinedButton(
+                  onPressed: form.submitting
+                      ? null
+                      : () async {
+                          await form.cart.acceptPrices();
+                        },
+                  child: Text(tr(context, 'm510UpdatePrice')),
+                ),
               FilledButton(
                 key: const ValueKey('checkout-confirm'),
                 onPressed:
                     form.submitting ||
+                        form.linkingMember ||
                         cart.priceChanged ||
                         cart.unavailable ||
                         blocker != null
@@ -674,7 +701,30 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     : () async {
                         FocusScope.of(context).unfocus();
                         final route = ModalRoute.of(context);
-                        final result = await form.submit();
+                        var result = await form.submit();
+                        if (form.pricingWarning != null && context.mounted) {
+                          final approved = await showDialog<bool>(
+                            context: context,
+                            builder: (dialog) => AlertDialog(
+                              content: Text(tr(dialog, 'm510BelowCost')),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog, false),
+                                  child: Text(tr(dialog, 'cancel')),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dialog, true),
+                                  child: Text(tr(dialog, 'continueAction')),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (approved == true && context.mounted) {
+                            result = await form.submit(
+                              acknowledgePricingWarning: true,
+                            );
+                          }
+                        }
                         if (result != null &&
                             context.mounted &&
                             route != null &&

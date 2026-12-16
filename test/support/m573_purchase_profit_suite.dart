@@ -878,6 +878,7 @@ void m573PurchaseProfitSuite(DatabaseFactory factory) {
       final upgraded = DatabaseCoordinator(
         factory: factory,
         databasePath: path,
+        schemaVersion: 65,
       );
       try {
         final old = services(legacy);

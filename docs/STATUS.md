@@ -1,5 +1,13 @@
 # Status proyek
 
+## M5.10 · OPEN · Harga adaptif dan promosi
+
+Kandidat 0.5.10+47 menambahkan skema 66 dan jalur harga adaptif di Kasir.
+Transaksi lama dan pilihan promo/grosir toko hasil migrasi dipertahankan.
+Jalur penerimaan mencakup ulang harga sebelum pembayaran, retur berdasarkan
+alokasi tersimpan, batas pencarian paket dan pelestarian data perangkat.
+Lihat [matriks M5.10](M510_FINAL_REPORT.md) untuk bukti serta gerbang yang masih terbuka.
+
 ## M5.9 · CLOSED · 16 Desember 2026
 
 Versi 0.5.9+46 memakai skema 65. Pemilik meninjau hingga 100 baris

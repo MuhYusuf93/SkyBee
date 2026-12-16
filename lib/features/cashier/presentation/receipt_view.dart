@@ -1,3 +1,4 @@
+import '../../pricing/domain/pricing_sale_facts.dart';
 import 'package:flutter/material.dart';
 import '../../inventory/presentation/product_attributes_view.dart';
 import '../../inventory/domain/product_attributes.dart';
@@ -97,6 +98,13 @@ class ReceiptView extends StatelessWidget {
                   '${item['quantity']} × ${amount(item['unit_price_rupiah'] as int)}',
                 ),
                 Text(amount(item['total_rupiah'] as int)),
+                if (item['adaptive_price_json'] case final String facts) ...[
+                  for (final label in adaptiveReceiptLabels(facts)) Text(label),
+                  if ((item['discount_minor'] as int? ?? 0) > 0)
+                    Text(
+                      '${tr(context, 'm52Discount')}: ${amount(item['discount_minor'] as int)}',
+                    ),
+                ],
                 if (item['promo_snapshot_json'] != null) ...[
                   Text(
                     QuantityPromotion.parse(

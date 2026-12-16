@@ -39,7 +39,8 @@ extension StoreProfileSettings on SettingsService {
   ) =>
       origin == null &&
       current.origin == null &&
-      mapEquals(current.values.columns, values.columns);
+      mapEquals(current.values.columns, values.columns) &&
+      current.values.adaptivePricing == values.adaptivePricing;
 
   Future<StoreProfilePreview> previewStoreProfile({
     StoreProfileTemplate? template,
@@ -109,6 +110,8 @@ extension StoreProfileSettings on SettingsService {
           'store_feature_policy',
           {
             ...preview.values.columns,
+            if (database.schemaVersion >= 66)
+              'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)
               'checkout_flags': preview.values.ui.checkoutFlags,
             if (!keepLegacy)

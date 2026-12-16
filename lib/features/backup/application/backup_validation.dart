@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../pricing/application/pricing_restore_validation.dart';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:sqflite/sqflite.dart';
@@ -62,6 +63,7 @@ final class BackupValidation {
           OR ${Schema.purchaseReferenceInvalid} LIMIT 1''')).isNotEmpty) {
       throw const FormatException('backupProductMetadataInvalid');
     }
+    if (schema >= 66) await PricingRestoreValidation.validateRules(db);
     // Backups require an operational owner credential. Setup staging must never
     // travel in a finished-store archive or resurrect a second setup workflow.
     if (schema >= 19 &&
@@ -945,9 +947,13 @@ final class BackupValidation {
       final key = table == 'sale_transaction_items'
           ? 'id'
           : 'draft_id,product_id';
+      final extra = table == 'sale_transaction_items'
+          ? ',(SELECT s.currency_code FROM sale_transactions s WHERE s.id=sale_transaction_id) AS pricing_currency'
+                ',(SELECT s.currency_scale FROM sale_transactions s WHERE s.id=sale_transaction_id) AS pricing_scale'
+          : '';
       while (true) {
         final rows = await db.rawQuery(
-          '''SELECT * FROM $table
+          '''SELECT *$extra FROM $table
           ${cursor == null ? '' : 'WHERE ($key)>(${List.filled(cursor.length, '?').join(',')})'}
           ORDER BY $key LIMIT 100''',
           [...?cursor],
@@ -981,7 +987,8 @@ final class BackupValidation {
                 if (BigInt.from(row['unit_price_rupiah'] as int) *
                             BigInt.from(quantity) !=
                         BigInt.from(gross) ||
-                    discount != (promo?.discount(gross) ?? 0) ||
+                    (!PricingRestoreValidation.validatePosted(row) &&
+                        discount != (promo?.discount(gross) ?? 0)) ||
                     gross - discount - (row['rounding_minor'] as int? ?? 0) !=
                         row['total_rupiah']) {
                   throw const FormatException('lineArithmetic');

@@ -10,9 +10,9 @@ Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
 dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi M5.9, source
-**0.5.9+46 / skema 65**. Bukti kandidat dan versi per perangkat tersedia pada
-[laporan M5.9](M59_FINAL_REPORT.md).
+Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.10
+**0.5.10+47 / skema 66**. M5.10 masih OPEN. Bukti versi per perangkat
+tersedia pada [laporan M5.10](M510_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog dan struk
@@ -20,7 +20,7 @@ digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +46 terpasang in-place di Poco F6 dan startup skema 65 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +47 terpasang in-place di Poco F6 dan startup skema 66 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -1651,6 +1651,22 @@ Tabel pemetaan di bawah diisi dari source aktual. Semua file hasil scan harus
 muncul pada tabel; review manual menghubungkannya ke alur, bukan sekadar
 menganggap nama file sudah membuktikan jalur runtime.
 
+### Harga adaptif M5.10
+
+| Alur terkait | Rute atau tindakan pada kandidat |
+| --- | --- |
+| Member | Kelola → Member → ikon **Kategori harga pelanggan**. Atur nama, urutan, diskon dan pengecualian. Pada form ubah member, tombol **Kategori harga pelanggan** menautkan kategori aktif. |
+| Barang | Kelola → Gudang → pilih barang → **Grosir bertingkat**. Pemilik mengubah daftar minimum jumlah dan harga per unit dasar. |
+| Promo | Kelola → Gudang → Promo → **Harga adaptif**. Pemilik membuat atau menggandakan aturan, memilih cakupan dan jadwal, menjalankan **Simulasi promo**, lalu menyimpan. Daftar lama memuat promo persentase sederhana. |
+| Mode toko | Pengaturan toko → **Mode operasional**. Kelompok Harga adaptif mengikuti pratinjau dan penerapan preset. Nonaktif menyimpan data. |
+| Kasir | **Hubungkan member** tersedia di keranjang adaptif dan saat Bayar. Pilihan memakai draf yang sama. Baris menunjukkan harga terpilih dan penghematan. Anjuran hadiah memakai tombol eksplisit. |
+| Checkout, retur dan struk | Tinjau harga terbaru bila draf berubah. Struk membaca label dan nilai yang tersimpan. Retur komponen dan refund memakai alokasi asli. |
+
+Android dan Web menghitung harga di workspace lokal dengan mesin yang sama.
+Jalur Gudang LAN tetap mengikuti izin dan otoritas host. Pengaturan harga
+adaptif ada pada sesi Pemilik di host. Status penerimaan dan batas uji
+tercatat pada [laporan M5.10](M510_FINAL_REPORT.md).
+
 <!-- UI_SOURCE_MAP_START -->
 | Source aktual | Alur/ID | Rute, surface atau komponen |
 | --- | --- | --- |
@@ -1801,6 +1817,11 @@ menganggap nama file sudah membuktikan jalur runtime.
 | [`lib/web/workspace_backup.dart`](../lib/web/workspace_backup.dart) | [BACK-01–02](#alur-backup) / [WEB-01](#alur-web) | Service arsip dan pemilihan dataset; tanpa route sendiri |
 | [`lib/web/workspace_backup_screen.dart`](../lib/web/workspace_backup_screen.dart) | [BACK-01–02](#alur-backup) / [WEB-01](#alur-web) | Layar pengaturan atau sebelum penyiapan: `WorkspaceBackupScreen` |
 | [`lib/web/workspace_lock.dart`](../lib/web/workspace_lock.dart) | [BOOT-01](#alur-startup) / [WEB-01](#alur-web) | Helper lock antartab; tanpa route sendiri |
+| [`lib/features/pricing/presentation/adaptive_promotions_screen.dart`](../lib/features/pricing/presentation/adaptive_promotions_screen.dart) | [INV](#alur-gudang) | `AdaptivePromotionsScreen`, editor, simulasi |
+| [`lib/features/pricing/presentation/pricing_categories_screen.dart`](../lib/features/pricing/presentation/pricing_categories_screen.dart) | [Harga adaptif](#harga-adaptif-m510) | `PricingCategoriesScreen`, `MemberPricingCategory` |
+| [`lib/features/pricing/presentation/pricing_controls.dart`](../lib/features/pricing/presentation/pricing_controls.dart) | [INV](#alur-gudang) | `WholesaleTierScreen`, pemilih barang/kategori untuk aturan |
+| [`lib/features/cashier/presentation/cashier_member_picker.dart`](../lib/features/cashier/presentation/cashier_member_picker.dart) | [KAS-05](#alur-kasir) / [PAY-05](#alur-bayar) | `pickCashierMember` |
+
 <!-- UI_SOURCE_MAP_END -->
 
 Inventaris menghubungkan setiap file ke alur pemiliknya. Kelas privat, sheet,

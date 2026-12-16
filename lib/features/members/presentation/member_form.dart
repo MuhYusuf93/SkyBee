@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../pricing/presentation/pricing_categories_screen.dart';
 import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -108,6 +109,27 @@ class _MemberFormState extends State<MemberForm> {
       dirty: current != baseline,
       dirtyCheck: () => current != baseline,
       child: Scaffold(
+        persistentFooterButtons: [
+          if (widget.member != null &&
+              context.read<AppServices>().database.schemaVersion >= 66)
+            TextButton(
+              onPressed: busy || current != baseline
+                  ? null
+                  : () async {
+                      final changed = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              MemberPricingCategory(member: widget.member!.id),
+                        ),
+                      );
+                      if (changed == true && context.mounted) {
+                        Navigator.pop(context, true);
+                      }
+                    },
+              child: Text(tr(context, 'm510Categories')),
+            ),
+        ],
         appBar: AppBar(
           title: Text(
             tr(

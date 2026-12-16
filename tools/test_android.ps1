@@ -58,9 +58,9 @@ try {
     }
     if ($TestFiles.Count -eq 0) { throw 'At least one integration suite is required.' }
     Assert-FlutterFixtureIsDisposable
-    if (@($TestFiles | Where-Object { (Split-Path -Leaf $_) -match '^m5[3456789]_' }).Count -gt 0 -and
+    if (@($TestFiles | Where-Object { (Split-Path -Leaf $_) -match '^m5(?:[3456789]|10)_' }).Count -gt 0 -and
         'KASIR_FIXTURE_BACKGROUND_PAUSED=true' -notin $AdditionalDartDefines) {
-        throw 'M5.3-M5.9 retained-package tests require KASIR_FIXTURE_BACKGROUND_PAUSED=true before build/install.'
+        throw 'M5.3-M5.10 retained-package tests require KASIR_FIXTURE_BACKGROUND_PAUSED=true before build/install.'
     }
     if($BuildMode -ne 'debug' -and -not $PrepareOnly){throw 'Profile/release fixtures use PrepareOnly; Flutter integration runner remains debug.'}
     if($PrepareOnly -and $TestFiles.Count -ne 1){throw 'PrepareOnly requires exactly one isolated entrypoint.'}

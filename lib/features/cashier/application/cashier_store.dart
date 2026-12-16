@@ -15,6 +15,8 @@ import '../domain/cash_tender.dart';
 import '../domain/checkout_settlement.dart';
 import '../domain/quantity_promotion.dart';
 import 'sale_receipt_codes.dart';
+import '../../pricing/application/pricing_read.dart';
+import '../../pricing/domain/pricing_models.dart';
 
 /// Shared SQL primitives, not screen state. All callers use their own dbTxn.
 final class CashierStore {
@@ -83,6 +85,7 @@ final class CashierStore {
 
   static List<String> _publicColumns(int schema) => [
     'id',
+    'category_id',
     'name',
     'sku',
     'barcode',
@@ -282,7 +285,12 @@ final class CashierStore {
     );
   }
 
-  Future<CartSnapshot> cart(DatabaseExecutor db, EntityId id) async {
+  Future<CartSnapshot> cart(
+    DatabaseExecutor db,
+    EntityId id, {
+    int? at,
+    bool acceptAdaptive = false,
+  }) async {
     final row = await draft(db, id, active: false);
     final currency = policy(row);
     final items = await db.query(
@@ -291,11 +299,32 @@ final class CashierStore {
       whereArgs: [id.value],
       orderBy: 'product_id COLLATE BINARY',
     );
+    final schema =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final instant = at ?? clock.milliseconds;
+    final products = <String, CashierProduct>{};
+    if (items.isNotEmpty && schema >= 66) {
+      final today = clock
+          .dateAt(instant, (await settings(db))['time_zone'] as String)
+          .iso;
+      for (var offset = 0; offset < items.length; offset += 150) {
+        final batch = items.skip(offset).take(150);
+        for (final current in await publicProductPage(
+          db,
+          [for (final item in batch) EntityId(item['product_id'] as String)],
+          today: today,
+          schema: schema,
+        )) {
+          products[current.id.value] = current;
+        }
+      }
+    }
     final lines = <CartLine>[];
     for (final item in items) {
       lines.add(
         CartLine(
-          await product(db, EntityId(item['product_id'] as String)),
+          products[item['product_id']] ??
+              await product(db, EntityId(item['product_id'] as String)),
           item['quantity'] as int,
           Money.fromStoredMinor(
             item['accepted_price_rupiah'] as int,
@@ -309,10 +338,110 @@ final class CashierStore {
         ),
       );
     }
+    final priorQuote = row['adaptive_quote_json'] as String?;
+    final customerId = row['customer_id'] as String?;
+    final liveQuote = schema >= 66 && row['state'] == 'active'
+        ? await const PricingRead().quoteOn(
+            db,
+            clock,
+            lines,
+            customerId,
+            at: instant,
+          )
+        : null;
+    final gifts = <({String sku, int units, String label, String product})>[];
+    if (liveQuote != null && liveQuote.suggestions.isNotEmpty) {
+      final ids = liveQuote.suggestions.map((s) => s.sku).toSet();
+      final today = clock
+          .dateAt(instant, (await settings(db))['time_zone'] as String)
+          .iso;
+      final products = <String, CashierProduct>{};
+      final idList = ids.toList();
+      for (var offset = 0; offset < idList.length; offset += 150) {
+        final page = await publicProductPage(
+          db,
+          idList.skip(offset).take(150).map(EntityId.new).toList(),
+          today: today,
+          schema: schema,
+        );
+        products.addEntries(page.map((item) => MapEntry(item.id.value, item)));
+      }
+      for (final suggestion in liveQuote.suggestions) {
+        final product = products[suggestion.sku];
+        final quantity = liveQuote.lines[suggestion.sku]?.item.units ?? 0;
+        if (product != null && product.canSell(quantity + suggestion.units)) {
+          gifts.add((
+            sku: suggestion.sku,
+            units: suggestion.units,
+            label: suggestion.label,
+            product: product.displayName,
+          ));
+        }
+      }
+    }
+    final live = liveQuote == null
+        ? null
+        : jsonEncode(quoteFacts(liveQuote, customerId));
+    if (acceptAdaptive && (priorQuote != null || live != null)) {
+      await db.update(
+        'cart_drafts',
+        {'adaptive_quote_json': live},
+        where: 'id=?',
+        whereArgs: [id.value],
+      );
+    }
+    final accepted = acceptAdaptive ? live : priorQuote;
+    // A previously accepted retail-only basket can enter adaptive mode with
+    // identical commercial facts. Any member, legacy mode, or changed price
+    // still requires the normal review and payment invalidation.
+    final equivalent =
+        priorQuote == null &&
+        liveQuote != null &&
+        liveQuote.category == null &&
+        lines.every(
+          (line) =>
+              line.pricingMode == PricingMode.retail &&
+              line.acceptedPrice.amountMinor ==
+                  line.product.price.amountMinor &&
+              line.acceptedPromoJson == null &&
+              liveQuote.lines[line.product.id.value]!.allocations.every(
+                (part) => part.source == AdaptivePriceSource.retail,
+              ),
+        );
+    final acceptedFacts = accepted == null
+        ? equivalent
+              ? quoteFacts(liveQuote, customerId)
+              : null
+        : jsonDecode(accepted) as Map<String, dynamic>;
+    final acceptedLines = acceptedFacts?['lines'] as Map<String, Object?>?;
+    final adaptive = accepted != null || live != null;
     return CartSnapshot(
+      adaptiveQuote: liveQuote,
+      adaptiveUpgradeEquivalent: equivalent,
+      giftSuggestions: List.unmodifiable(gifts),
+      acceptedQuoteJson: accepted,
+      currentQuoteJson: live,
       id: id,
       revision: row['revision'] as int,
-      lines: List.unmodifiable(lines),
+      lines: List.unmodifiable([
+        for (final line in lines)
+          if (adaptive)
+            CartLine(
+              line.product,
+              line.quantity,
+              line.acceptedPrice,
+              pricingMode: line.pricingMode,
+              acceptedPromoJson: accepted == null
+                  ? line.acceptedPromoJson
+                  : null,
+              adaptive: true,
+              adaptiveFacts:
+                  acceptedLines?[line.product.id.value]
+                      as Map<String, dynamic>?,
+            )
+          else
+            line,
+      ]),
       currency: currency,
       completedId: row['completed_sale_transaction_id'] == null
           ? null
@@ -467,6 +596,7 @@ final class CashierStore {
         'quantity',
         'unit_price_rupiah',
         'total_rupiah',
+        if (schema >= 66) 'adaptive_price_json',
         if (schema >= 9) ...[
           'size_milli_snapshot',
           'size_unit_snapshot',

@@ -1,3 +1,4 @@
+import '../../pricing/domain/adaptive_pricing_features.dart';
 import '../domain/store_profile.dart';
 
 /// Projects the same defaults used to create or apply an operating mode.
@@ -25,6 +26,18 @@ Map<String, String> storeModeComparisonValues(StoreProfileTemplate mode) {
       MemberIdentityMode.requiredPhone => 'storeProfileRequiredPhone',
     },
     'storeProfileWholesale': state(values.wholesale),
+    for (final (index, feature) in AdaptivePricingFeature.values.indexed)
+      [
+        'm510TieredWholesale',
+        'm510Categories',
+        'm510SpecialPrices',
+        'm510ProductPromos',
+        'm510TransactionPromos',
+        'm510PackagePromos',
+        'm510Scheduling',
+      ][index]: state(
+        feature.enabled(values.adaptivePricing),
+      ),
     'barcodeOptional': state(values.barcode),
     'stockAndExpiryWarnings': state(values.expiry),
     'storeProfileWarranty': state(values.warranty),

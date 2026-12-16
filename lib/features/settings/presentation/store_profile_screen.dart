@@ -10,6 +10,7 @@ import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/protected_dialog.dart';
 import '../application/settings_service.dart';
 import '../domain/store_profile.dart';
+import '../../pricing/domain/adaptive_pricing_features.dart';
 import 'store_profile_simulation.dart';
 import 'store_mode_comparison.dart';
 
@@ -195,6 +196,43 @@ class StoreProfileOptions extends StatelessWidget {
               ? null
               : (value) => onChanged!(change(value)),
         ),
+      if (context.read<AppServices>().database.schemaVersion >= 66) ...[
+        const Divider(),
+        Text(
+          tr(context, 'm510Adaptive'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        Text(tr(context, 'm510ActivationHelp')),
+        for (final (index, feature) in AdaptivePricingFeature.values.indexed)
+          SwitchListTile(
+            title: Text(
+              tr(
+                context,
+                [
+                  'm510TieredWholesale',
+                  'm510Categories',
+                  'm510SpecialPrices',
+                  'm510ProductPromos',
+                  'm510TransactionPromos',
+                  'm510PackagePromos',
+                  'm510Scheduling',
+                ][index],
+              ),
+            ),
+            value: feature.enabled(values.adaptivePricing),
+            onChanged: onChanged == null
+                ? null
+                : (enabled) {
+                    onChanged!(
+                      values.copyWith(
+                        adaptivePricing: enabled
+                            ? values.adaptivePricing | feature.bit
+                            : values.adaptivePricing & ~feature.bit,
+                      ),
+                    );
+                  },
+          ),
+      ],
     ],
   );
 }

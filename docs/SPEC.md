@@ -1,5 +1,32 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.10 · Harga adaptif dan promosi
+
+- Pemilik mengelola kategori harga pelanggan dan maksimal satu kategori
+  eksplisit per member. Pengecualian SKU menggantikan diskon umum kategori.
+  Kategori dinonaktifkan dengan arsip dan transaksi historis tetap utuh.
+- Mesin membandingkan eceran, tier grosir dan kategori untuk harga normal.
+  Promo produk memakai eceran. Skenario promo transaksi memakai subtotal
+  normal eligible. Skenario promo barang mengalokasikan unit pembelian,
+  hadiah dan paket yang benar-benar tersedia. Satu unit hanya menerima satu
+  penerapan. Harga yang sama dengan baseline mengutamakan baseline.
+- Paket virtual mengeluarkan stok SKU asli. Pencarian kombinasi paket
+  terhubung dibatasi agar latensi tetap dapat dikendalikan pada ARM32 dan
+  Web. Pelanggaran batas memerlukan koreksi keranjang atau konfigurasi.
+  Kasir menambahkan barang hadiah secara eksplisit.
+- Jadwal memakai zona waktu toko dan satu waktu evaluasi. Awal tanggal/jam
+  inklusif, tanggal akhir inklusif, jam akhir eksklusif. Ekor jadwal lintas
+  tengah malam memakai hari mulai selama tanggalnya masih sah.
+- Draf menyimpan fakta harga yang disetujui. Checkout memvalidasi ulang
+  harga, member, waktu, aturan, stok, pembayaran dan HPP dalam satu commit.
+  Peringatan harga rendah memakai bukti untuk biaya dan harga yang sama.
+  HPP belum diketahui tetap terpisah dari nol sah. Retur memotong alokasi
+  historis secara berurutan dan menjaga total refund dalam nilai settlement.
+- Simulasi Pemilik mengevaluasi keranjang contoh tanpa menulis transaksi.
+  Estimasi volume memakai laba setara dengan biaya lengkap dan laba positif.
+  Paket Gudang LAN tetap beroperasi pada katalog dan stok terotorisasi host.
+  [Penerimaan P01–P16](M510_FINAL_REPORT.md).
+
 ## M5.9 · Katalog dan struk digital
 
 - Pemilik dapat membaca XLSX, CSV dan TSV lokal, menetapkan tipe data,

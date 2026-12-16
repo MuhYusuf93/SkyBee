@@ -69,6 +69,7 @@ final class CheckoutProvider extends ChangeNotifier {
     _basket = next;
     if (!changed || next.completedId != null) return;
     digits.clear();
+    pricingWarning = null;
     changePieces = null;
     allowExternalDebt = false;
     cashEditGeneration++;
@@ -229,6 +230,8 @@ final class CheckoutProvider extends ChangeNotifier {
   bool get needsCustomer =>
       settlement != null && settlement!.debt.amountMinor > 0;
   StoreUiPreferences shortcuts = const StoreUiPreferences();
+  String? pricingWarning;
+  bool linkingMember = false;
   bool useMember = false, selectedNeedsReview = false, memberPrepared = false;
   bool get explicitMemberFlow => service.database.schemaVersion >= 62;
   bool get memberRequired => needsCustomer || shortcuts.mandatoryMember;
@@ -285,6 +288,7 @@ final class CheckoutProvider extends ChangeNotifier {
     roundingMinor: (rounding?.step ?? 0) > 0
         ? calculation?.rounding.amountMinor
         : null,
+    adaptiveWarning: pricingWarning,
     customer: CustomerChoice(
       id: selected,
       name: name.text,
@@ -489,7 +493,7 @@ final class CheckoutProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
     return _saveTail = _saveTail
         .then((_) async {
-          if (edit != cashEditGeneration) return;
+          if (edit != cashEditGeneration || linkingMember) return;
           if (generation != service.database.generation) {
             throw const AppError('m3OperationFailed');
           }
@@ -661,7 +665,11 @@ final class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void customer(MemberProfile value) {
+  Future<void> customer(MemberProfile value) async {
+    if (cart.snapshot!.adaptive) {
+      await _link(CustomerChoice(id: value.id));
+      if (cart.snapshot!.input.customer.id != value.id || _disposed) return;
+    }
     _settingCustomer = true;
     memberPrepared = false;
     selected = value.id;
@@ -677,12 +685,19 @@ final class CheckoutProvider extends ChangeNotifier {
 
   void setUseMember(bool value) {
     if (submitting || (!value && memberRequired)) return;
+    if (!value && cart.snapshot!.adaptive && selected != null) {
+      unawaited(newCustomer(clearFields: true));
+    }
     useMember = value;
     persist();
   }
 
-  void newCustomer({bool clearFields = false}) {
+  Future<void> newCustomer({bool clearFields = false}) async {
     if (selected == null && !clearFields) return;
+    if (selected != null && cart.snapshot!.adaptive) {
+      await _link(const CustomerChoice());
+      if (cart.snapshot!.input.customer.id != null || _disposed) return;
+    }
     selected = null;
     memberPrepared = false;
     selectedNeedsReview = false;
@@ -695,6 +710,33 @@ final class CheckoutProvider extends ChangeNotifier {
     }
     persist();
     notifyListeners();
+  }
+
+  Future<void> linkChoice(CustomerChoice choice) async {
+    await _link(choice);
+    if (_disposed || cart.snapshot!.input.customer.id != choice.id) return;
+    final linked = cart.snapshot!.input.customer;
+    _settingCustomer = true;
+    selected = linked.id;
+    selectedNeedsReview = false;
+    memberPrepared = false;
+    useMember = linked.id != null;
+    name.text = linked.name;
+    phone.text = linked.phone;
+    address.text = linked.address;
+    _settingCustomer = false;
+    await persist();
+  }
+
+  Future<void> _link(CustomerChoice choice) async {
+    if (linkingMember || submitting || _disposed) return;
+    linkingMember = true;
+    pricingWarning = null;
+    notifyListeners();
+    await _saveTail;
+    if (!await cart.selectMember(choice)) error = cart.error;
+    linkingMember = false;
+    if (!_disposed) notifyListeners();
   }
 
   void preparedMember(MemberInput value) {
@@ -711,8 +753,9 @@ final class CheckoutProvider extends ChangeNotifier {
     unawaited(persist());
   }
 
-  Future<SaleReceipt?> submit() async {
-    if (submitting || _disposed) return null;
+  Future<SaleReceipt?> submit({bool acknowledgePricingWarning = false}) async {
+    if (submitting || linkingMember || _disposed) return null;
+    if (!acknowledgePricingWarning) pricingWarning = null;
     submitting = true;
     final generation = service.database.generation;
     error = null;
@@ -753,6 +796,7 @@ final class CheckoutProvider extends ChangeNotifier {
       return result;
     } on AppError catch (e) {
       error = e.message;
+      pricingWarning = e.arguments['challenge'] as String?;
       if (e.message == 'm571SelectMember') {
         try {
           await _loadMemberOptions();

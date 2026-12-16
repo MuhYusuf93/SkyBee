@@ -28,6 +28,34 @@ const modeComparison = {
           "Nonaktif"
         ],
         [
+          "Grosir bertingkat",
+          "Nonaktif"
+        ],
+        [
+          "Kategori harga pelanggan",
+          "Nonaktif"
+        ],
+        [
+          "Harga khusus kategori",
+          "Nonaktif"
+        ],
+        [
+          "Promo produk adaptif",
+          "Nonaktif"
+        ],
+        [
+          "Promo minimum transaksi",
+          "Nonaktif"
+        ],
+        [
+          "Promo paket dan hadiah",
+          "Nonaktif"
+        ],
+        [
+          "Jadwal promo",
+          "Nonaktif"
+        ],
+        [
           "Barcode (opsional)",
           "Nonaktif"
         ],
@@ -79,6 +107,34 @@ const modeComparison = {
         ],
         [
           "Harga grosir",
+          "Aktif"
+        ],
+        [
+          "Grosir bertingkat",
+          "Aktif"
+        ],
+        [
+          "Kategori harga pelanggan",
+          "Nonaktif"
+        ],
+        [
+          "Harga khusus kategori",
+          "Nonaktif"
+        ],
+        [
+          "Promo produk adaptif",
+          "Aktif"
+        ],
+        [
+          "Promo minimum transaksi",
+          "Nonaktif"
+        ],
+        [
+          "Promo paket dan hadiah",
+          "Nonaktif"
+        ],
+        [
+          "Jadwal promo",
           "Aktif"
         ],
         [
@@ -136,6 +192,34 @@ const modeComparison = {
           "Aktif"
         ],
         [
+          "Grosir bertingkat",
+          "Aktif"
+        ],
+        [
+          "Kategori harga pelanggan",
+          "Aktif"
+        ],
+        [
+          "Harga khusus kategori",
+          "Aktif"
+        ],
+        [
+          "Promo produk adaptif",
+          "Aktif"
+        ],
+        [
+          "Promo minimum transaksi",
+          "Aktif"
+        ],
+        [
+          "Promo paket dan hadiah",
+          "Aktif"
+        ],
+        [
+          "Jadwal promo",
+          "Aktif"
+        ],
+        [
           "Barcode (opsional)",
           "Aktif"
         ],
@@ -187,6 +271,34 @@ const modeComparison = {
         ],
         [
           "Harga grosir",
+          "Aktif"
+        ],
+        [
+          "Grosir bertingkat",
+          "Aktif"
+        ],
+        [
+          "Kategori harga pelanggan",
+          "Aktif"
+        ],
+        [
+          "Harga khusus kategori",
+          "Aktif"
+        ],
+        [
+          "Promo produk adaptif",
+          "Aktif"
+        ],
+        [
+          "Promo minimum transaksi",
+          "Aktif"
+        ],
+        [
+          "Promo paket dan hadiah",
+          "Aktif"
+        ],
+        [
+          "Jadwal promo",
           "Aktif"
         ],
         [
@@ -252,6 +364,34 @@ const modeComparison = {
           "Off"
         ],
         [
+          "Tiered wholesale",
+          "Off"
+        ],
+        [
+          "Customer price categories",
+          "Off"
+        ],
+        [
+          "Category-specific prices",
+          "Off"
+        ],
+        [
+          "Adaptive product promotions",
+          "Off"
+        ],
+        [
+          "Minimum-spend promotions",
+          "Off"
+        ],
+        [
+          "Bundle and gift promotions",
+          "Off"
+        ],
+        [
+          "Promotion scheduling",
+          "Off"
+        ],
+        [
           "Barcode (optional)",
           "Off"
         ],
@@ -303,6 +443,34 @@ const modeComparison = {
         ],
         [
           "Wholesale price",
+          "On"
+        ],
+        [
+          "Tiered wholesale",
+          "On"
+        ],
+        [
+          "Customer price categories",
+          "Off"
+        ],
+        [
+          "Category-specific prices",
+          "Off"
+        ],
+        [
+          "Adaptive product promotions",
+          "On"
+        ],
+        [
+          "Minimum-spend promotions",
+          "Off"
+        ],
+        [
+          "Bundle and gift promotions",
+          "Off"
+        ],
+        [
+          "Promotion scheduling",
           "On"
         ],
         [
@@ -360,6 +528,34 @@ const modeComparison = {
           "On"
         ],
         [
+          "Tiered wholesale",
+          "On"
+        ],
+        [
+          "Customer price categories",
+          "On"
+        ],
+        [
+          "Category-specific prices",
+          "On"
+        ],
+        [
+          "Adaptive product promotions",
+          "On"
+        ],
+        [
+          "Minimum-spend promotions",
+          "On"
+        ],
+        [
+          "Bundle and gift promotions",
+          "On"
+        ],
+        [
+          "Promotion scheduling",
+          "On"
+        ],
+        [
           "Barcode (optional)",
           "On"
         ],
@@ -411,6 +607,34 @@ const modeComparison = {
         ],
         [
           "Wholesale price",
+          "On"
+        ],
+        [
+          "Tiered wholesale",
+          "On"
+        ],
+        [
+          "Customer price categories",
+          "On"
+        ],
+        [
+          "Category-specific prices",
+          "On"
+        ],
+        [
+          "Adaptive product promotions",
+          "On"
+        ],
+        [
+          "Minimum-spend promotions",
+          "On"
+        ],
+        [
+          "Bundle and gift promotions",
+          "On"
+        ],
+        [
+          "Promotion scheduling",
           "On"
         ],
         [

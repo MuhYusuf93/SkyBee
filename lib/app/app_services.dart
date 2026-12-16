@@ -1,3 +1,4 @@
+import '../features/pricing/application/pricing_admin.dart';
 import '../features/lan/application/lan_host.dart';
 import '../features/lan/application/lan_transport.dart';
 import '../features/cashier_lock/application/cashier_lock_service.dart';
@@ -84,6 +85,7 @@ final class AppServices {
       cashierAccess: cashierLock,
     );
     cart = CartService(database, cashierStore);
+    pricing = PricingAdmin(database, management, cashierStore);
     cashDrawer = CashDrawerService(database, management, cashierStore);
     cashDrawerHistory = CashDrawerHistoryService(cashDrawer);
     checkout = CheckoutService(database, cashierStore);
@@ -186,6 +188,7 @@ final class AppServices {
     cashierAccess: cashierLock,
   );
   late final promotions = QuantityPromotionService(database, management);
+  late final PricingAdmin pricing;
   late final reportExport = ReportExportService(
     database,
     management,

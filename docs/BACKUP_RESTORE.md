@@ -173,3 +173,14 @@ Ledger: C:\Users\ACER\Documents\Proyek\kasir_app\codex-kasir-kit\docs\evidence\m
 **C27 hasil klarifikasi dan penutupan probe publik, 18 Oktober 2026:** Salin/Tempel canonical PASS manual reported. Pengguna menjelaskan kode yang terlihat adalah teks64hex di halaman setelah Tampilkan kode tersimpan; penetapan FAIL preview sebelumnya dikoreksi, histori disimpan. Redaksi panel Android tetap UNVERIFIED, bukan bug aplikasi/OEM terbukti. Probe memakai handler native produksi dan contoh publik; tiga flag ownLabel/sensitive/plainTextMime true pada laporan pengguna dan log PID sendiri. Tidak membaca payload clipboard/kode recovery atau membuka SQL. APK C27 kembali dengan SHA persis;12hash DB/sidecar ordinary+defaultfixture+campaign sama pada interval probe. Kontrol otomatis Off. Berikut D-MAN07R pilih ulang arsip Drive, Salin/Tempel dengan tombol baru lalu Validasi metadata; belum restore. OriginalAPK6/closing kampanye pending; M5 belum selesai/M6 tidak dimulai. [Bukti klarifikasi/probe](evidence/m5-20261018/c27-public-preview-user-report.json).**
 
 **Restore Drive: audit native PASS, 18 Oktober 2026:** Poco1kasus unik PASS25s; kelima arsip terautentikasi,23tabel bisnis/struk/integrity/FK/SQLCipher/envelope/rekonsiliasi dan logo sesuai; snapshot unggahan berstatus running/katalog3, safety terbaru memuat run sukses/katalog4 sebelum swap, live run/Drive/jadwal/default device bersih. Seluruh fingerprint live tetap selama inspeksi setelah autentikasi fixture yang didokumentasikan. First1FAIL16s dipertahankan: pembanding memakai checkpoint C27 untuk3arsip lama; log membuktikan hanya dua tabel draft berbeda dan semua23tabel cocok checkpoint historisnya. Ini kesalahan tes diperbaiki, bukan bug/repair database aplikasi. Analyzer final No issues8,7s; ordinary/sidecar dan2ekspor publik sama, APK C27 kembali hash persis; legacy baseline dicek pada awal audit. Kontrol otomatis Off; M5 belum selesai/M6 tidak dimulai. Berikut sambungkan ulang akun uji untuk consent/jadwal otomatis, jangan unggah/aktifkan sebelum instruksi. OriginalAPK6/closing pending. [Laporan](M5_DRIVE_RESTORE_VALIDATION_20261018.md), [hasil](evidence/m5-20261018/drive-restore-audit-results.json).**
+
+
+## Fakta harga M5.10
+
+Cadangan workspace skema 66 memuat kategori harga pelanggan, penautan
+member, tier grosir, versi dan cakupan promo, kutipan draf dan snapshot
+alokasi jual. Pemulihan memeriksa rekonsiliasi nominal dan retur sebelum
+promosi workspace. Workspace asal skema 65 bermigrasi secara aditif dan
+mempertahankan promo persentase serta grosir lama. Ekspor katalog M5.9
+tetap memakai field yang didukung. Gunakan backup workspace untuk
+memindahkan aturan dan alokasi historis.

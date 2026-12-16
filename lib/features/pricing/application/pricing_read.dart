@@ -1,0 +1,218 @@
+import 'dart:convert';
+
+import 'package:sqflite/sqflite.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../../core/time/store_clock.dart';
+import '../../cashier/domain/cashier_models.dart';
+import '../../settings/domain/store_profile.dart';
+import '../domain/adaptive_pricing_engine.dart';
+import '../domain/adaptive_pricing_features.dart';
+import '../domain/pricing_models.dart';
+
+/// Reads only scopes present in the basket, within the caller's DB snapshot.
+final class PricingRead {
+  const PricingRead();
+  static const engine = AdaptivePricingEngine();
+
+  Future<PricingQuote?> quoteOn(
+    DatabaseExecutor db,
+    StoreClock clock,
+    List<CartLine> lines,
+    String? customerId, {
+    AdaptivePromotion? preview,
+    String? simulateCategory,
+    int? at,
+  }) async {
+    final policy = (await db.query(
+      'store_feature_policy',
+      columns: [
+        'adaptive_pricing_flags',
+        'wholesale_visible',
+        'profile_features',
+      ],
+      where: 'id=1',
+    )).single;
+    final flags = policy['adaptive_pricing_flags'] as int;
+    if (flags == 0 && preview == null) return null;
+    if (lines.isEmpty) return const PricingQuote({}, null, []);
+    final legacyPromo =
+        (policy['profile_features'] as int) &
+            (1 << StoreProfileFeature.promotions.index) !=
+        0;
+    final productPromo =
+        legacyPromo && AdaptivePricingFeature.productPromotions.enabled(flags);
+    final now = at ?? clock.milliseconds;
+    final store = (await db.query(
+      'store_settings',
+      columns: ['time_zone'],
+      where: 'id=1',
+    )).single;
+    final localTime = tz.TZDateTime.from(
+      DateTime.fromMillisecondsSinceEpoch(now, isUtc: true),
+      tz.getLocation(store['time_zone'] as String),
+    );
+    final ids = lines.map((line) => line.product.id.value).toList();
+    final marks = _marks(ids);
+    final tiers = <String, List<PricingTier>>{};
+    if (policy['wholesale_visible'] == 1 &&
+        AdaptivePricingFeature.wholesale.enabled(flags)) {
+      for (final row in await db.query(
+        'pricing_wholesale_tiers',
+        where: 'product_id IN ($marks)',
+        whereArgs: ids,
+        orderBy: 'product_id,minimum',
+      )) {
+        tiers
+            .putIfAbsent(row['product_id'] as String, () => [])
+            .add(PricingTier(row['minimum'] as int, row['price'] as int));
+      }
+      for (final line in lines) {
+        final id = line.product.id.value;
+        final price = line.product.wholesalePrice;
+        if (!tiers.containsKey(id) && price != null) {
+          tiers[id] = [PricingTier(1, price.amountMinor)];
+        }
+      }
+    }
+
+    PricingCategory? category;
+    if (AdaptivePricingFeature.categories.enabled(flags) &&
+        (customerId != null || simulateCategory != null)) {
+      final rows = await db.rawQuery(
+        simulateCategory == null
+            ? '''SELECT p.* FROM customers c JOIN pricing_categories p
+            ON p.id=c.pricing_category_id WHERE c.id=? AND c.is_deleted=0 AND p.archived=0'''
+            : 'SELECT * FROM pricing_categories WHERE id=? AND archived=0',
+        [simulateCategory ?? customerId],
+      );
+      if (rows.isNotEmpty) {
+        final row = rows.single;
+        final catalogCategories = _scope(lines, 'category_id');
+        final rules = AdaptivePricingFeature.specialPrices.enabled(flags)
+            ? await db.rawQuery(
+                '''SELECT * FROM pricing_category_rules
+              WHERE pricing_category_id=? AND ((scope='sku' AND scope_id IN ($marks))
+              OR (scope='category' AND scope_id IN (${_marks(catalogCategories)})))''',
+                [row['id'], ...ids, ...catalogCategories],
+              )
+            : const <Map<String, Object?>>[];
+        category = PricingCategory(
+          row['id'] as String,
+          row['revision'] as int,
+          row['name'] as String,
+          row['basis_points'] as int,
+          sku: {
+            for (final rule in rules.where((r) => r['scope'] == 'sku'))
+              rule['scope_id'] as String: CategoryPrice(
+                CategoryPriceKind.values.byName(rule['kind'] as String),
+                rule['value'] as int,
+              ),
+          },
+          excludedCategories: {
+            for (final rule in rules.where((r) => r['scope'] == 'category'))
+              rule['scope_id'] as String,
+          },
+        );
+      }
+    }
+
+    final promotions = <AdaptivePromotion>[
+      if (legacyPromo)
+        for (final line in lines)
+          if (line.product.promotion case final promo?)
+            AdaptivePromotion(
+              promo.id,
+              promo.revision,
+              promo.name,
+              AdaptivePromoKind.percent,
+              value: promo.basisPoints,
+              minimum: promo.minimum,
+              skus: {line.product.id.value},
+            ),
+    ];
+    if (productPromo || preview != null) {
+      final groups = _scope(lines, 'product_group_id');
+      final categories = _scope(lines, 'category_id');
+      final rows = await db.rawQuery(
+        '''
+        SELECT DISTINCT v.definition FROM pricing_promotion_scopes s
+        JOIN pricing_promotions p ON p.id=s.promotion_id AND p.active=1 AND p.archived=0
+        JOIN pricing_promotion_versions v ON v.id=p.id AND v.version=p.version
+        WHERE (s.scope='sku' AND s.scope_id IN ($marks))
+          OR (s.scope='group' AND s.scope_id IN (${_marks(groups)}))
+          OR (s.scope='category' AND s.scope_id IN (${_marks(categories)}))
+          OR (s.scope='all' AND s.scope_id='')
+      ''',
+        [...ids, ...groups, ...categories],
+      );
+      for (final row in rows) {
+        final rule = AdaptivePromotion.fromJson(
+          jsonDecode(row['definition'] as String) as Map<String, dynamic>,
+        );
+        if (rule.id == preview?.id || !productPromo) continue;
+        if (rule.package &&
+            !AdaptivePricingFeature.packagePromotions.enabled(flags)) {
+          continue;
+        }
+        if (rule.kind == AdaptivePromoKind.minimum &&
+            !AdaptivePricingFeature.transactionPromotions.enabled(flags)) {
+          continue;
+        }
+        if (!AdaptivePricingFeature.scheduling.enabled(flags) &&
+            jsonEncode(rule.schedule.toJson()) !=
+                jsonEncode(const PricingSchedule().toJson())) {
+          continue;
+        }
+        promotions.add(rule);
+      }
+    }
+    final items = [
+      for (final line in lines)
+        PricingItem(
+          line.product.id.value,
+          line.quantity,
+          line.product.price.amountMinor,
+          group: line.product.row['product_group_id'] as String?,
+          category: line.product.row['category_id'] as String?,
+          saleable: !line.unavailable,
+          tiers: tiers[line.product.id.value] ?? const [],
+        ),
+    ];
+    return engine.quote(
+      items,
+      [...promotions, ?preview],
+      localTime: localTime,
+      category: category,
+    );
+  }
+
+  static List<String> _scope(List<CartLine> lines, String column) => lines
+      .map((line) => line.product.row[column] as String?)
+      .nonNulls
+      .toSet()
+      .toList();
+  static String _marks(List<String> ids) =>
+      ids.isEmpty ? 'NULL' : List.filled(ids.length, '?').join(',');
+}
+
+/// Stable commercial facts used as a checkout comparison. A wall-clock tick
+/// does not invalidate payments unless it changes the commercial facts.
+Map<String, Object?> quoteFacts(PricingQuote quote, String? customerId) => {
+  'customer': customerId,
+  'category': quote.category?.id,
+  'categoryLabel': quote.category?.name,
+  'categoryVersion': quote.category?.revision,
+  'lines': {
+    for (final entry in quote.lines.entries)
+      entry.key: {
+        'gross': entry.value.gross,
+        'net': entry.value.net,
+        'normal': entry.value.normal,
+        'baseline': entry.value.baseline.toJson(),
+        'allocations': entry.value.allocations
+            .map((part) => part.toJson())
+            .toList(),
+      },
+  },
+};

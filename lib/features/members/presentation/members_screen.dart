@@ -1,3 +1,4 @@
+import '../../pricing/presentation/pricing_categories_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -176,7 +177,20 @@ class _MembersListState extends State<_MembersList> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(tr(context, 'm53Members')),
-      actions: const [LanguageButton()],
+      actions: [
+        if (context.read<AppServices>().database.schemaVersion >= 66)
+          IconButton(
+            icon: const Icon(Icons.loyalty_outlined),
+            tooltip: tr(context, 'm510Categories'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const PricingCategoriesScreen(),
+              ),
+            ),
+          ),
+        const LanguageButton(),
+      ],
     ),
     floatingActionButton: FloatingActionButton(
       onPressed: busy ? null : edit,

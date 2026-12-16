@@ -150,7 +150,11 @@ final class OnboardingDraft {
       'wantsPrinter': wantsPrinter,
       if (deferOwnerPin) 'deferOwnerPin': true,
       if (profileTemplate != null) 'profileTemplate': profileTemplate!.name,
-      if (profileValues != null) 'profileValues': profileValues!.columns,
+      if (profileValues != null)
+        'profileValues': {
+          ...profileValues!.columns,
+          'adaptive_pricing_flags': profileValues!.adaptivePricing,
+        },
     });
   }
 

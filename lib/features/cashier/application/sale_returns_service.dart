@@ -1,3 +1,4 @@
+import '../../pricing/domain/pricing_sale_facts.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -182,12 +183,15 @@ final class SaleReturnsService {
       if (selection.quantity > sold - returned) {
         throw const AppError('m54ReturnQuantity');
       }
-      final price = returnShare(
-        row['total_rupiah'] as int,
-        sold,
-        returned,
-        selection.quantity,
-      );
+      final adaptivePrice = row['adaptive_price_json'] as String?;
+      final price = adaptivePrice == null
+          ? returnShare(
+              row['total_rupiah'] as int,
+              sold,
+              returned,
+              selection.quantity,
+            )
+          : adaptiveReturnShare(adaptivePrice, returned, selection.quantity);
       final cost = returnShare(
         row['cost_micros'] as int,
         sold,
