@@ -137,6 +137,28 @@ awal. Bukti build dan run tersedia pada `build/m510/`. Backup Aman sintetis terv
 representatif tetap menjadi gerbang terpisah. Bukti M5.8, M5.7.3 dan M5.9 tetap menjadi acuan batas
 kinerja dan cakupan regresi historis.
 
+### Pemeriksaan kompatibilitas +49
+
+31 uji host lulus untuk keputusan harga, draf, member umum, kasbon,
+penguncian Kasir dan penerapan preset. Tes BOGO dengan pembayaran tunai +
+QRIS menolak konfirmasi lama tanpa mengurangi stok, lalu mencatat
+Rp20.000 setelah pembulatan. Tiga retur berurutan merekonsiliasi Rp6.667,
+Rp6.667, dan Rp6.666. Retur keempat ditolak dan stok kembali tepat.
+Fixture Android +49 lulus Backup Aman pada Realme C11 dan DV8910
+dengan nominal penjualan serta retur yang sama. Bukti Web +49 lulus
+pada origin sementara. Bukti lokal memakai `v49-compatibility.jsonl`,
+`v49-split-payment.log`, `v49-realme/`, `v49-native/` dan
+`web-v49-pricing-smoke.log` di bawah `build/m510/`.
+
+Pada percobaan Backup Sederhana Poco, pengujian pemulihan dan pemeriksaan
+fakta fixture lulus. APK, UID, dan berkas fixture awal dipulihkan. Audit
+sidik jari paket mandiri yang sedang aktif melaporkan selisih, sehingga
+putaran tersebut gagal membuktikan isolasi paket mandiri. Penyebab selisih
+belum diketahui. Bukti pemasangan dan migrasi +49 berasal dari audit
+terpisah sebelum percobaan tersebut. Pengulangan pada DV8910 lulus
+dengan Backup Sederhana tanpa kode, 1.717 sidik jari awal fixture cocok
+dan APK asal kembali terpasang. [Ringkasan bukti perangkat](evidence/m510/acceptance.json).
+
 ### Beban katalog 10.003 SKU
 
 Fixture memakai 503 promo, termasuk 500 cakupan SKU yang tidak relevan,
@@ -155,13 +177,31 @@ awal dikeluarkan dari p95. Maksimum lease mencakup seluruh pengukuran.
 RSS merupakan bacaan proses sesaat, termasuk Flutter dan runner. Angka
 bukan puncak RSS. P95 checkout Realme berada dekat satu detik. Pengukuran
 memakai API produksi, dengan stok dan kampanye sintetis. Pengujian ini
-belum mengukur render UI, pendinginan proses, impor/backup bersamaan dan
-katalog 50 ribu SKU. APK kedua perangkat pulih dan fingerprint awal cocok
+belum mengukur render UI dan impor/backup bersamaan. APK kedua perangkat pulih dan fingerprint awal cocok
 (DV8910 1.700 berkas, Realme 156). Bukti `build/m510/stress-native/`
 dan `build/m510/pricing-stress-host.log`. Uji ulang profile +48 pada Realme
 menyimpan bukti di `build/m510/v48-profile-realme/` dan memulihkan APK serta
 165 sidik jari awal. Koreksi +49 membatasi promo legacy pada mode yang
 menonaktifkan induknya. Skenario beban ini memakai induk aktif.
+
+DV8910 +49 mode profile ARM32 juga lulus pada 50.003 SKU dan 503 promo.
+Kutipan pertama 35,766 ms, kutipan p95 32,888 ms, scan dan tambah p95
+95,867 ms, scan beririsan p95 46,945 ms, checkout p95 173,996 ms.
+Lease maksimum 201,838 ms dan RSS tertinggi dari sampel checkout
+193 MiB. SKU terakhir tetap ditemukan secara persis. Percobaan awal
+menggunakan APK ARM64, sedangkan firmware DV8910 melaporkan ABI ARM32.
+Percobaan tersebut berhenti tanpa mengubah fixture. Untuk pengulangan
+runner memeriksa irisan ABI sebelum mencoba pemasangan.
+[Bukti profile DV8910](evidence/m510/acceptance.json).
+
+### APK operasional
+
+APK release AOT `com.example.kasir_app` +49 dibangun dan diverifikasi
+terpisah dari paket uji. Paket, peluncur, sertifikat, ARM32, ARM64,
+x86-64 dan alignment 16 KiB lulus pemeriksaan lokal. APK operasional
+belum dipasang. SHA-256
+`79183bdcfe79d8a4fb4674dcedeafb2fc54422bb3cc88aa934cdfef4b05f0da4`.
+[Bukti metadata APK](evidence/m510/acceptance.json).
 
 ### Rollout mandiri Poco F6
 

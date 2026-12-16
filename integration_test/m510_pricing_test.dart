@@ -16,6 +16,8 @@ import 'package:sqflite/sqflite.dart';
 
 import '../test/support/m510_pricing_fixture.dart';
 
+const _simpleArchive = bool.fromEnvironment('KASIR_M510_SIMPLE_ARCHIVE');
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
@@ -51,12 +53,14 @@ void main() {
           (path) => coordinator(path, 'm510-target'),
         ),
       );
-      debugPrint('M510_PRICING_RESULT ${jsonEncode(facts)}');
+      debugPrint(
+        'M510_PRICING_RESULT ${jsonEncode({...facts, 'archiveMode': _simpleArchive ? 'simple' : 'safe'})}',
+      );
     });
   });
 }
 
-/// Restore a real Safe archive onto a different synthetic SQLCipher workspace.
+/// Restore the requested archive mode onto a distinct SQLCipher workspace.
 Future<void> _roundTrip(
   AppServices source,
   EntityId sale,
@@ -71,11 +75,21 @@ Future<void> _roundTrip(
   try {
     final recoveryCode = BackupService.newRecoveryCode();
     await platform.saveSecret(BackupMode.safe.keyName, recoveryCode);
+    if (_simpleArchive) {
+      await source.backups.selectMode(BackupMode.simple, acknowledged: true);
+    }
     final archive = await source.backups.create();
+    expect(
+      await BackupEnvelope.peek(archive.file),
+      _simpleArchive ? BackupEnvelope.portableSimple : BackupEnvelope.safeV2,
+    );
     final app = AppServices(target, backupPlatform: platform);
     await app.management.configure('SYNTHETIC RESTORE M510', '0009', '0009');
     await app.management.unlock('0009');
-    inspection = await app.backups.inspect(archive.file, recoveryCode);
+    inspection = await app.backups.inspect(
+      archive.file,
+      _simpleArchive ? '' : recoveryCode,
+    );
     await app.management.reauthenticate('0009', 'restore');
     await app.backups.restore(inspection, confirmReplaceAndDrafts: true);
     expect(app.management.isUnlocked, isFalse);

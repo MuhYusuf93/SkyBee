@@ -1,0 +1,298 @@
+{
+  "runtimeVersion": "0.5.10+49",
+  "schema": 66,
+  "safeFixtures": {
+    "pocoF6LastSafe": "0.5.10+48",
+    "pocoF6": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 1941,
+      "candidateSha256": "d962ecfac67175f4cadd212a1533f48e7dd407952e920cfef50a06787a09451d",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "quoteWarmCount": 20,
+        "quoteP95us": 266866,
+        "quoteMaxLeaseUs": 240796,
+        "archiveRestored": true,
+        "paid": 49004,
+        "refund": 35670,
+        "schema": 66,
+        "elapsedMs": 109587
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 118,
+          "match": true
+        }
+      }
+    },
+    "realmeC11": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 166,
+      "candidateSha256": "1a8814d33c79f700e9d89a816664ea4127927892cb5b7e5f2012097207c55471",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "quoteWarmCount": 20,
+        "quoteP95us": 250032,
+        "quoteMaxLeaseUs": 227693,
+        "archiveRestored": true,
+        "paid": 49004,
+        "refund": 35670,
+        "schema": 66,
+        "elapsedMs": 146952
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "dv8910": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1709,
+      "candidateSha256": "1a8814d33c79f700e9d89a816664ea4127927892cb5b7e5f2012097207c55471",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "quoteWarmCount": 20,
+        "quoteP95us": 57650,
+        "quoteMaxLeaseUs": 52623,
+        "archiveRestored": true,
+        "paid": 49004,
+        "refund": 35670,
+        "schema": 66,
+        "elapsedMs": 67972
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    }
+  },
+  "simpleFixtures": {
+    "pocoF6IsolationUnverified": {
+      "device": "poco",
+      "pass": false,
+      "beforeFileCount": 1949,
+      "candidateSha256": "05dd09ab00f5049e26dad6187d85e3bb6043741b2d5f5d0198e9af82b151c6d1",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "quoteWarmCount": 20,
+        "quoteP95us": 261890,
+        "quoteMaxLeaseUs": 236316,
+        "archiveRestored": true,
+        "paid": 49004,
+        "refund": 35670,
+        "schema": 66,
+        "elapsedMs": 109899,
+        "archiveMode": "simple"
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 118,
+          "match": false
+        }
+      },
+      "failure": "AssertionError()"
+    },
+    "dv8910": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1717,
+      "candidateSha256": "05dd09ab00f5049e26dad6187d85e3bb6043741b2d5f5d0198e9af82b151c6d1",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "quoteWarmCount": 20,
+        "quoteP95us": 57482,
+        "quoteMaxLeaseUs": 53855,
+        "archiveRestored": true,
+        "paid": 49004,
+        "refund": 35670,
+        "schema": 66,
+        "elapsedMs": 68191,
+        "archiveMode": "simple"
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    }
+  },
+  "stress": {
+    "realmeC11ProfileArm32": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 165,
+      "candidateSha256": "b68bdc3fe0605107fe746ec2cd64b740a6abebc3bbd8ecd9497aeb7175c69e14",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "sku": 10003,
+        "rules": 503,
+        "quoteCount": 20,
+        "scanCount": 60,
+        "quoteP95us": 186152,
+        "scanAndAddP95us": 666642,
+        "overlapScanP95us": 317211,
+        "checkoutP95us": 999374,
+        "maxLeaseUs": 1012811,
+        "currentRssBeforeMiB": 155,
+        "currentRssAfterMiB": 148,
+        "elapsedMs": 79241,
+        "sale": 86006
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "realmeC11Debug": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 156,
+      "candidateSha256": "a0f1d0990d2c5fa7d5efc560eac5f8e2f6bb23e135f7e93fac0a130284127152",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "sku": 10003,
+        "rules": 503,
+        "quoteCount": 20,
+        "scanCount": 60,
+        "quoteP95us": 251004,
+        "scanAndAddP95us": 667201,
+        "overlapScanP95us": 383944,
+        "checkoutP95us": 999519,
+        "maxLeaseUs": 1073366,
+        "currentRssBeforeMiB": 343,
+        "currentRssAfterMiB": 157,
+        "elapsedMs": 81358,
+        "sale": 86006
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "dv8910Debug": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1700,
+      "candidateSha256": "a0f1d0990d2c5fa7d5efc560eac5f8e2f6bb23e135f7e93fac0a130284127152",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "sku": 10003,
+        "rules": 503,
+        "quoteCount": 20,
+        "scanCount": 60,
+        "quoteP95us": 61468,
+        "scanAndAddP95us": 132084,
+        "overlapScanP95us": 82748,
+        "checkoutP95us": 237610,
+        "maxLeaseUs": 362510,
+        "currentRssBeforeMiB": 359,
+        "currentRssAfterMiB": 381,
+        "elapsedMs": 15466,
+        "sale": 86006
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "dv8910ProfileArm32_50k": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1726,
+      "candidateSha256": "a29cb8426aa4c5258f9a5a1dfdc827b5ea6ff19e35df53868353f6ba19fa9f7b",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "sku": 50003,
+        "rules": 503,
+        "quoteCount": 20,
+        "scanCount": 60,
+        "quoteP95us": 32888,
+        "firstQuoteUs": 35766,
+        "scanAndAddP95us": 95867,
+        "overlapScanP95us": 46945,
+        "checkoutP95us": 173996,
+        "maxLeaseUs": 201838,
+        "currentRssBeforeMiB": 181,
+        "currentRssAfterMiB": 193,
+        "sampledPeakRssMiB": 193,
+        "elapsedMs": 14513,
+        "sale": 86006
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "dv8910Arm64Unsupported": {
+      "device": "dv",
+      "pass": false,
+      "beforeFileCount": 1726,
+      "candidateSha256": "8742523515fcec60ace0b83c6841b77a405f7514b69cbaeae7fe50f9c963a9b4",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "failure": "RuntimeError('adb.exe exited 1')"
+    }
+  },
+  "pocoRolloutBeforeNewInstruction": {
+    "device": "Poco F6",
+    "package": "com.example.kasir_app.skybee",
+    "installed": true,
+    "startup": "PASS",
+    "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "apkSha256": "83a5f252dc7aa1210cacfaa84067d7ca4f2ac3739d4973deae270caf88423e32",
+    "uidUnchanged": true,
+    "unchangedFilesBeforeStartup": 106,
+    "schema": 66,
+    "migrationRequired": false,
+    "priorMigrationProofVerified": true,
+    "migrationTableCount": 133,
+    "versionCode": 49
+  },
+  "ordinaryCandidate": {
+    "sha256": "79183bdcfe79d8a4fb4674dcedeafb2fc54422bb3cc88aa934cdfef4b05f0da4",
+    "package": "com.example.kasir_app",
+    "version_code": 49,
+    "version_name": "0.5.10",
+    "launcher": "com.example.kasir_app.MainActivity",
+    "min_sdk": 24,
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "standaloneCandidate": {
+    "sha256": "83a5f252dc7aa1210cacfaa84067d7ca4f2ac3739d4973deae270caf88423e32",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 49,
+    "version_name": "0.5.10",
+    "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+    "min_sdk": 24,
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  }
+}

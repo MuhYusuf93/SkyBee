@@ -35,7 +35,7 @@ def signer(tools, apk):
     return re.search(rb"certificate SHA-256 digest: ([a-f0-9]{64})", output)[1]
 
 
-def verify_device(role, args, tools, activity):
+def verify_device(role, args, tools, activity, candidate_abis):
     serial, model = TARGETS[role]
 
     def adb(*command, timeout=180):
@@ -75,6 +75,11 @@ def verify_device(role, args, tools, activity):
         assert adb("get-state").strip() == b"device"
         assert adb("shell", "getprop", "ro.product.device").strip().decode() == model
         assert adb("shell", "am", "get-current-user").strip() == b"0"
+        supported_abis = set(
+            adb("shell", "getprop", "ro.product.cpu.abilist").decode().strip().split(",")
+        )
+        if not supported_abis & candidate_abis:
+            raise RuntimeError("Fixture APK ABI is unsupported by this device")
         listed = packages()
         assert f"package:{FIXTURE}" in listed
         original = args.output / f"{role}-prior.apk"
@@ -161,8 +166,14 @@ def main():
     assert identity.encode() in badging
     activity = re.search(rb"launchable-activity: name='([^']+)'", badging)[1].decode()
     assert activity == "com.example.kasir_app.IntegrationActivity"
+    native_code = re.search(rb"^native-code: (.+)$", badging, re.MULTILINE)
+    assert native_code is not None, "Missing fixture APK native code"
+    candidate_abis = set(re.findall(r"'([^']+)'", native_code[1].decode()))
     with ThreadPoolExecutor(max_workers=len(args.devices)) as pool:
-        results = list(pool.map(lambda role: verify_device(role, args, tools, activity), args.devices))
+        results = list(pool.map(
+            lambda role: verify_device(role, args, tools, activity, candidate_abis),
+            args.devices,
+        ))
     raise SystemExit(0 if all(results) else 1)
 
 

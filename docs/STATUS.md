@@ -9,7 +9,9 @@ dan Backup Aman pada Poco F6, Realme C11 dan DV8910. +47 memigrasikan
 Versi +49 menegakkan nonaktif promo setelah penerapan preset eksplisit
 dan lulus startup mandiri in-place pada Poco. Stres 10.003 SKU dan 503
 aturan menghasilkan nominal sama di Windows, DV8910 dan Realme, termasuk
-build profile ARM32. Regresi final mengikuti [matriks M5.10](M510_FINAL_REPORT.md).
+build profile ARM32. Restore Backup Sederhana lulus pada DV8910.
+Pemasangan mandiri berikutnya menunggu status final atau CLOSED sesuai
+arahan pengguna. Regresi final mengikuti [matriks M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026
 

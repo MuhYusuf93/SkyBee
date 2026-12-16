@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
@@ -30,7 +31,16 @@ Future<Map<String, Object?>> m510PricingStress(
     onLeaseTiming: (_, held) => leases.add(held.inMicroseconds),
   );
   final app = AppServices(db);
-  const catalogSize = 10000;
+  const catalogSize = int.fromEnvironment(
+    'KASIR_M510_CATALOG_COUNT',
+    defaultValue: 10000,
+  );
+  if (catalogSize != 10000 && catalogSize != 50000) {
+    throw ArgumentError.value(catalogSize, 'catalog count');
+  }
+  final otherSku = 'OTHER-${catalogSize.toString().padLeft(6, '0')}';
+  final otherId =
+      '51000000-0000-4000-8000-${catalogSize.toString().padLeft(12, '0')}';
   const ruleCount = 500;
   const samples = 20;
   final rssBefore = ProcessInfo.currentRss;
@@ -147,6 +157,8 @@ Future<Map<String, Object?>> m510PricingStress(
     }
     final price = <int>[], scan = <int>[], checkout = <int>[];
     final overlapping = <int>[];
+    var firstQuoteUs = 0;
+    var sampledPeakRss = ProcessInfo.currentRss;
     leases.clear();
     final elapsed = Stopwatch()..start();
     for (var run = 0; run <= samples; run++) {
@@ -162,13 +174,17 @@ Future<Map<String, Object?>> m510PricingStress(
       final time = Stopwatch()..start();
       final read = app.cart.read(draft.id);
       final independent = Stopwatch()..start();
-      final lookup = app.search.scan('OTHER-010000').then((item) {
+      final lookup = app.search.scan(otherSku).then((item) {
         if (run > 0) overlapping.add(independent.elapsedMicroseconds);
         return item;
       });
       expect((await read).total.amountMinor, 86006);
-      if (run > 0) price.add(time.elapsedMicroseconds);
-      expect((await lookup).id.value, '51000000-0000-4000-8000-000000010000');
+      if (run > 0) {
+        price.add(time.elapsedMicroseconds);
+      } else {
+        firstQuoteUs = time.elapsedMicroseconds;
+      }
+      expect((await lookup).id.value, otherId);
       final post = Stopwatch()..start();
       final sale = await app.checkout.submit(
         draft.id,
@@ -177,6 +193,7 @@ Future<Map<String, Object?>> m510PricingStress(
       );
       if (run > 0) checkout.add(post.elapsedMicroseconds);
       expect(sale.total.amountMinor, 86006);
+      sampledPeakRss = math.max(sampledPeakRss, ProcessInfo.currentRss);
       await app.cart.next(draft.id);
     }
     int p95(List<int> values) {
@@ -192,12 +209,14 @@ Future<Map<String, Object?>> m510PricingStress(
       'quoteCount': price.length,
       'scanCount': scan.length,
       'quoteP95us': p95(price),
+      'firstQuoteUs': firstQuoteUs,
       'scanAndAddP95us': p95(scan),
       'overlapScanP95us': p95(overlapping),
       'checkoutP95us': p95(checkout),
       'maxLeaseUs': maxLease,
       'currentRssBeforeMiB': rssBefore ~/ (1024 * 1024),
       'currentRssAfterMiB': ProcessInfo.currentRss ~/ (1024 * 1024),
+      'sampledPeakRssMiB': sampledPeakRss ~/ (1024 * 1024),
       'elapsedMs': elapsed.elapsedMilliseconds,
       'sale': 86006,
     };

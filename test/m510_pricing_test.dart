@@ -4,9 +4,15 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
+import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/management/domain/management_role.dart';
+import 'package:kasir_app/features/members/domain/member_models.dart';
 import 'package:kasir_app/features/pricing/application/pricing_admin.dart';
 import 'package:kasir_app/features/pricing/domain/adaptive_pricing_engine.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
@@ -364,5 +370,243 @@ void main() {
   test(
     'live price, payment checks, immutable returns and restore validation',
     () async => m510SaleFixture(databaseFactoryFfi),
+  );
+
+  test(
+    'category archive reprices the same draft and warehouse cannot edit',
+    () async {
+      final folder = await Directory.systemTemp.createTemp('kasir_price_role_');
+      final path = '${folder.path}/m5_regression_510.db';
+      final database = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: path,
+      );
+      try {
+        final app = AppServices(database);
+        await app.management.configure(
+          'SYNTHETIC PRICING ROLE',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.advanced,
+          ),
+        );
+        final a = await app.inventory.create(
+          ProductInput(name: 'Fixture override', sellingPrice: Rupiah(10000)),
+          initialQuantity: 5,
+          unitCost: CostAmount.fromRupiah(Rupiah(5000)),
+        );
+        await app.pricing.saveCategory('Synthetic tier', 1000, 5);
+        final category = (await app.pricing.categories()).items.single;
+        await app.pricing.saveOverride(
+          category,
+          'sku',
+          a.value,
+          const CategoryPrice(CategoryPriceKind.price, 8000),
+        );
+        final member = await app.members.create(
+          const MemberInput(name: 'Synthetic customer', phone: '081230000020'),
+        );
+        await app.pricing.assignCategory(member.id, null, category.id);
+        var basket = await app.cart.open();
+        basket = await app.cart.selectMember(
+          basket.id,
+          CustomerChoice(id: member.id),
+        );
+        basket = await app.cart.add(basket.id, a);
+        expect(basket.total.amountMinor, 8000);
+        final liveCategory = (await app.pricing.categories()).items.single;
+        await app.pricing.saveCategory(
+          liveCategory.name,
+          liveCategory.basisPoints,
+          liveCategory.position,
+          existing: liveCategory,
+          archived: true,
+        );
+        final changed = await app.cart.read(basket.id);
+        expect(changed.priceChanged, isTrue);
+        expect(changed.adaptiveQuote?.net, 10000);
+        expect(changed.input.customer.id, member.id);
+        final reconfirmed = await app.cart.acceptPrices(
+          basket.id,
+          basket.revision,
+          expectedQuote: changed.currentQuoteJson,
+        );
+        expect(reconfirmed.total.amountMinor, 10000);
+        expect(reconfirmed.revision, greaterThan(basket.revision));
+        final archived = (await app.pricing.categories(
+          archived: true,
+        )).items.single;
+        await app.pricing.saveCategory(
+          archived.name,
+          archived.basisPoints,
+          archived.position,
+          existing: archived,
+        );
+        expect((await app.cart.read(basket.id)).adaptiveQuote?.net, 8000);
+        await app.management.reauthenticate('0001', 'security');
+        await app.management.setTaskPattern(
+          3,
+          warehousePin: '1234',
+          confirmation: '1234',
+        );
+        await app.management.unlock('1234', role: ManagementRole.warehouse);
+        final denied = isA<AppError>().having(
+          (e) => e.message,
+          'code',
+          'm53OwnerRequired',
+        );
+        await expectLater(app.pricing.categories(), throwsA(denied));
+        await expectLater(
+          app.pricing.saveCategory('Unauthorized', 0, 0),
+          throwsA(denied),
+        );
+      } finally {
+        await database.close();
+        await databaseFactoryFfi.deleteDatabase(path);
+        await folder.delete();
+      }
+    },
+  );
+
+  test(
+    'BOGO split payment and cash rounding reconcile across partial returns',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'kasir_pricing_split_',
+      );
+      final path = '${folder.path}/m5_regression_510.db';
+      final database = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: path,
+      );
+      try {
+        final app = AppServices(database);
+        await app.management.configure(
+          'SYNTHETIC ADAPTIVE SPLIT',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        final stock = await app.inventory.create(
+          ProductInput(name: 'BOGO split fixture', sellingPrice: Rupiah(10001)),
+          initialQuantity: 12,
+          unitCost: CostAmount.fromRupiah(Rupiah(4000)),
+        );
+        await app.settings.applyStoreProfile(
+          await app.settings.previewStoreProfile(
+            template: StoreProfileTemplate.advanced,
+          ),
+        );
+        final policy = await app.cashRounding.save(
+          await app.cashRounding.forOwner(),
+          500,
+        );
+        await app.pricing.savePromotion(
+          AdaptivePromotion(
+            const IdGenerator().next().value,
+            1,
+            'Two plus one',
+            AdaptivePromoKind.buyGet,
+            components: {stock.value: 2},
+            giftSku: stock.value,
+            giftUnits: 1,
+          ),
+          active: true,
+        );
+        var basket = await app.cart.open();
+        basket = await app.cart.add(basket.id, stock, units: 3);
+        expect(basket.total.amountMinor, 20002);
+        final method = NonCashTender(NonCashMethod.qris, Rupiah(10000));
+        CheckoutInput save(NonCashTender external) => CheckoutInput(
+          cash: true,
+          tender: Rupiah(12000),
+          tenderRaw: '12000',
+          nonCash: external,
+          roundingRevision: policy.revision,
+          roundingMinor: 2,
+        );
+        final stale = method.confirm(
+          basket.id,
+          basket.revision,
+          20002,
+          20000,
+          policy.revision,
+        );
+        basket = await app.cart.quantity(basket.id, stock, 4);
+        await expectLater(
+          app.checkout.submit(basket.id, basket.revision, save(stale)),
+          throwsA(
+            isA<AppError>().having(
+              (e) => e.message,
+              'code',
+              'm54NonCashUnconfirmed',
+            ),
+          ),
+        );
+        expect((await app.inventory.detail(stock)).quantity, 12);
+        basket = await app.cart.quantity(basket.id, stock, 3);
+        final confirmed = save(
+          method.confirm(
+            basket.id,
+            basket.revision,
+            20002,
+            20000,
+            policy.revision,
+          ),
+        );
+        final receipt = await app.checkout.submit(
+          basket.id,
+          basket.revision,
+          confirmed,
+        );
+        expect(receipt.total.amountMinor, 20000);
+        expect(receipt.cashTender!.change.amountMinor, 2000);
+        expect(receipt.nonCash!.amount.amountMinor, 10000);
+        expect(
+          (await app.checkout.submit(basket.id, basket.revision, confirmed)).id,
+          receipt.id,
+        );
+        expect((await app.inventory.detail(stock)).quantity, 9);
+        final source = await app.saleReturns.lookup(receipt.number);
+        final selection = [
+          SaleReturnSelection(
+            source.items.single.id,
+            1,
+            SaleReturnCondition.good,
+          ),
+        ];
+        final allocation = <int>[];
+        for (var i = 0; i < 3; i++) {
+          final quote = await app.saleReturns.preview(receipt.id, selection);
+          allocation.add(quote.net.amountMinor);
+          await app.saleReturns.post(
+            quote,
+            operationKey: const IdGenerator().next().value,
+            reason: 'Synthetic refund allocation',
+          );
+        }
+        expect(allocation, [6667, 6667, 6666]);
+        expect((await app.inventory.detail(stock)).quantity, 12);
+        await expectLater(
+          app.saleReturns.preview(receipt.id, selection),
+          throwsA(
+            isA<AppError>().having(
+              (e) => e.message,
+              'code',
+              'm54ReturnQuantity',
+            ),
+          ),
+        );
+        await database.read(BackupValidation.validateWeb);
+      } finally {
+        await database.close();
+        await databaseFactoryFfi.deleteDatabase(path);
+        await folder.delete();
+      }
+    },
   );
 }
