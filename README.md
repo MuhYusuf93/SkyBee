@@ -1,9 +1,9 @@
 # SkyBee Kasir
 
 Kandidat **0.5.10+50** memakai **skema 66** untuk harga adaptif, kategori
-pelanggan, grosir bertingkat dan promosi. M5.10 masih **OPEN** selama
-rekonsiliasi latensi impor, lease backup dan regresi akhir. Paket mandiri
-Poco F6 masih +49 dari pemasangan sebelum penundaan.
+pelanggan, grosir bertingkat dan promosi. Kandidat M5.10 **FINAL**.
+Latensi impor, gerbang backup dan regresi akhir lulus. Verifikasi
+pemasangan mandiri pada Poco F6 masih berjalan.
 [Bukti penerimaan M5.10](docs/M510_FINAL_REPORT.md).
 
 Pada M5.9, Pemilik dapat membuka

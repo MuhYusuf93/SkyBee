@@ -1143,6 +1143,8 @@
         "rolesChanged": 15477,
         "ownerUnlocked": 17588
       },
+      "roleElapsedWithSetupMs": 20213,
+      "roleResult": "passed",
       "doneSuccess": true,
       "passed": 4
     },
@@ -3341,6 +3343,10 @@
     },
     "hostIntegratedBeforePause": {
       "interruptedByUserPause": true,
+      "skippedTests": [
+        "M4 benchmark 1000 products / 2000 sales with items, batches and ledger",
+        "M4 benchmark 10000 products / 100000 sales with items, batches and ledger"
+      ],
       "failedTests": [
         "portable source version matches the declared Flutter release"
       ],
@@ -3353,9 +3359,40 @@
         "rolesChanged": 16513,
         "ownerUnlocked": 18767
       },
+      "roleElapsedWithSetupMs": 21462,
+      "roleResult": "passed",
       "passed": 455,
       "skipped": 2,
       "failed": 1
+    },
+    "hostIntegratedFrozen": {
+      "skippedTests": [
+        "M4 benchmark 1000 products / 2000 sales with items, batches and ledger",
+        "M4 benchmark 10000 products / 100000 sales with items, batches and ledger",
+        "M58 synthetic catalogue benchmark",
+        "M57 locked currency and direct danger keep store data intact",
+        "M57 owner coach mark reaches expanded setting and remembers completion",
+        "M56 product form M56 reverting product tracking leaves the form pristine",
+        "M59 decode 1000 synthetic CSV rows",
+        "M59 decode 10000 synthetic CSV rows",
+        "M59 decode 50000 synthetic CSV rows",
+        "M59 write and read both downloadable template formats in ID and EN",
+        "M59 measure preview, posting and lease for a confirmed page"
+      ],
+      "rolePhasesMs": {
+        "start": 0,
+        "ownerBiometricEnrolled": 2323,
+        "warehousePinConfigured": 11838,
+        "warehouseUnlocked": 14307,
+        "ownerReauthenticated": 16650,
+        "rolesChanged": 16657,
+        "ownerUnlocked": 19016
+      },
+      "roleElapsedWithSetupMs": 21715,
+      "roleResult": "passed",
+      "doneSuccess": true,
+      "passed": 1199,
+      "skipped": 11
     },
     "candidateArtifacts": {
       "ordinary": {

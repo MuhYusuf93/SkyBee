@@ -1,6 +1,6 @@
 # Penerimaan M5.10 · Harga adaptif dan promosi
 
-**Status OPEN.** Baseline rekonsiliasi `86d43768015b061706e0ab05e9b0d4e33693353d`,
+**Kandidat FINAL.** Baseline rekonsiliasi `86d43768015b061706e0ab05e9b0d4e33693353d`,
 versi 0.5.10+49, skema 66. Kandidat rekonsiliasi 0.5.10+50 tetap memakai
 skema 66. Baseline M5.9 `4515842` memakai versi
 0.5.9+46 dan skema 65. Pembayaran kustom masuk M5.11 dan dasbor
@@ -373,8 +373,14 @@ memuat konstanta +49. Ini kegagalan run yang tercatat. Pemeriksaan versi
 diulang pada snapshot source +50 yang dibekukan dan kedua tes metadata
 lulus. Hasil suite awal tetap mencatat kegagalan pemeriksaan versi.
 Suite tersebut dihentikan saat pengguna meminta jeda setelah 455 lulus,
-dua dilewati dan satu kegagalan metadata. Satu suite lanjutan berjalan
-dari snapshot kandidat dengan source dan metadata yang konsisten.
+dua dilewati dan satu kegagalan metadata. Suite akhir dari snapshot
+`76043e6` memakai tiga worker dan menyelesaikan 189 berkas dengan 1.199
+lulus, 0 gagal, 11 skip yang sama, exit 0 dan `done.success=true`.
+Tidak ada kasus tertinggal. Role/PIN lulus dalam 21,715 detik termasuk
+setup, dengan badan 19,016 detik dan tahap perubahan peran 7 ms.
+Prasyarat versi +50 lulus. Analyzer kandidat dan analyzer terarah untuk
+instrumen tambahan bersih. Permintaan daya sementara dilepas.
+[Bukti regresi](evidence/m510/acceptance.json).
 
 #### Lease snapshot cadangan
 
@@ -571,8 +577,9 @@ Poco F6 kini memakai +49 dari sebelum penundaan. SHA-256 APK mandiri
 `83a5f252dc7aa1210cacfaa84067d7ca4f2ac3739d4973deae270caf88423e32`.
 UID, sertifikat, 106 berkas sebelum startup dan Kasir tampil terverifikasi.
 Migrasi aditif sudah dilakukan pada +47. Selama rekonsiliasi hanya paket
-integrasi yang dipasang. Pembaruan mandiri menunggu kandidat final atau
-penutupan sesuai arahan pengguna. [Audit pemasangan](evidence/m510/acceptance.json).
+integrasi yang dipasang. Kandidat +50 telah final dan siap untuk
+verifikasi pemasangan mandiri sesuai arahan pengguna.
+[Audit pemasangan](evidence/m510/acceptance.json).
 
 - [Cakupan dan ambang M5.8](M58_FINAL_ACCEPTANCE.md)
 - [HPP dan cakupan biaya M5.7.3](M573.md)
