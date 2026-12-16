@@ -413,7 +413,12 @@ final class BackupService {
       }
       // The export and its expected fingerprint describe the same source
       // revision. Reading the private export needs no live DB lease.
-      if (verifyOutsideSourceLease) await verifySnapshot();
+      if (verifyOutsideSourceLease) {
+        // Android SQLCipher serializes native work across connections. Give
+        // checkout already queued on the source a turn before verifying its copy.
+        if (frozen == null) await database.allowQueuedContinuations();
+        await verifySnapshot();
+      }
       final entries = <String, Object?>{};
       for (final entry in files.entries) {
         final file = File(entry.value);
