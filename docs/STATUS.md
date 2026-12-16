@@ -13,8 +13,10 @@ build profile ARM32. Restore Backup Sederhana lulus pada DV8910.
 Pemasangan mandiri berikutnya menunggu status final atau CLOSED sesuai
 arahan pengguna. Windows +49 mencatat 1.193 lulus, 11 dilewati dan satu
 timeout. Tes yang timeout lulus saat dijalankan terarah. Kasir Realme
-profile lulus SKU persis dan perubahan harga grosir pada UI. Rincian
-penerimaan terdapat pada [matriks M5.10](M510_FINAL_REPORT.md).
+profile lulus SKU persis dan perubahan harga grosir pada UI. Overlap
+impor/backup merekonsiliasi nominal. Rangkaian lookup dan checkout
+Realme pada impor mencapai 1.533 ms pada retest, dengan submit saja 966 ms.
+Gerbang latensi rangkaian tetap OPEN. Rincian penerimaan terdapat pada [matriks M5.10](M510_FINAL_REPORT.md).
 
 ## M5.9 · CLOSED · 16 Desember 2026
 

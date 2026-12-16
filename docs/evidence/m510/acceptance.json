@@ -328,5 +328,69 @@
     "priorFixtureFilesMatch": true,
     "uidUnchanged": true,
     "protected": {}
+  },
+  "catalogAndBackupOverlap": {
+    "dv8910": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1727,
+      "candidateSha256": "7be1d0e7ccd3dc8b360a12a5e2e952d5c7db04bb1a68cfd436d68715f867521c",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "inputRows": 10000,
+        "committedBeforeRecheck": 2,
+        "importCheckoutUs": 271550,
+        "importMaxLeaseUs": 172132,
+        "backupCheckoutUs": 149068,
+        "backupMaxLeaseUs": 3556602,
+        "saleMinor": 8000
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "realmeC11": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 177,
+      "candidateSha256": "7be1d0e7ccd3dc8b360a12a5e2e952d5c7db04bb1a68cfd436d68715f867521c",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "inputRows": 10000,
+        "committedBeforeRecheck": 2,
+        "importCheckoutUs": 1547897,
+        "importMaxLeaseUs": 948853,
+        "backupCheckoutUs": 948906,
+        "backupMaxLeaseUs": 6680114,
+        "saleMinor": 8000
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    },
+    "realmeC11TimedSeparately": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 182,
+      "candidateSha256": "ff481ea8d48147685ebe41b5402dab0d79d70ad9f93f0197f7bfad33d93a8498",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "inputRows": 10000,
+        "committedBeforeRecheck": 2,
+        "importCheckoutUs": 1532737,
+        "importLookupUs": 566740,
+        "importSubmitUs": 965997,
+        "importMaxLeaseUs": 932491,
+        "backupCheckoutUs": 966771,
+        "backupMaxLeaseUs": 6463821,
+        "saleMinor": 8000
+      },
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {}
+    }
   }
 }

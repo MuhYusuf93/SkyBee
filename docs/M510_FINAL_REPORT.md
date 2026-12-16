@@ -133,8 +133,9 @@ Skenario yang sama lulus saat dijalankan terarah pada +49. Kontrol M5.9
 lulus dua skenario terkait. Bukti membedakan hasil run terintegrasi dari
 retest, tanpa mengurangi batas waktu atau assertion. Flutter analyzer
 dan pemeriksaan Dart fixture tambahan bersih. M5.10 tetap OPEN karena
-regresi terintegrasi belum bersih. Tolok ukur impor/backup serentak dengan
-UI harga adaptif juga belum mencakup beban representatif. [Ringkasan host](evidence/m510/acceptance.json).
+regresi terintegrasi belum bersih dan sampel overlap Realme melampaui
+pembanding saat lookup dan checkout dihitung sebagai satu rangkaian.
+[Ringkasan host](evidence/m510/acceptance.json).
 
 ## Gerbang perangkat dan distribusi
 
@@ -207,6 +208,33 @@ menggunakan APK ARM64, sedangkan firmware DV8910 melaporkan ABI ARM32.
 Percobaan tersebut berhenti tanpa mengubah fixture. Untuk pengulangan
 runner memeriksa irisan ABI sebelum mencoba pemasangan.
 [Bukti profile DV8910](evidence/m510/acceptance.json).
+
+### Penjualan serentak dengan impor dan backup
+
+Fixture profile ARM32 +49 memakai sumber CSV 10.000 baris dan pencatatan
+berkelompok dua baris. Checkout adaptif selama pencatatan membayar Rp8.000
+dari eceran Rp10.000. Dua baris sudah tercatat saat revisi berubah. Tinjauan
+ulang mengenali kedua baris, lalu menyelesaikan halaman tanpa duplikasi.
+Pada backup, fixture memulai checkout setelah snapshot privat diverifikasi
+dan lease sumber dilepas. Checkout selesai sebelum berkas arsip selesai
+ditulis. Kedua perangkat lulus rekonsiliasi, mempertahankan UID dan
+mengembalikan APK serta sidik jari fixture awal.
+
+| Perangkat | Lookup + checkout saat impor | Lease impor maksimum | Checkout sesudah lease backup dilepas | Lease backup maksimum |
+| --- | ---: | ---: | ---: | ---: |
+| DV8910 | 271,550 ms | 172,132 ms | 149,068 ms | 3.556,602 ms |
+| Realme C11 | 1.547,897 ms | 948,853 ms | 948,906 ms | 6.680,114 ms |
+
+Masing-masing angka berasal dari satu sampel, bukan p95. Rangkaian
+lookup dan checkout pada Realme melampaui pembanding 1.200 ms M5.8.
+Rangkaian memuat waktu menunggu impor dan pencarian persis. Retest Realme
+memisahkan lookup menjadi 566,740 ms dan submit menjadi 965,997 ms.
+Gabungan tetap 1.532,737 ms. Checkout setelah lease backup dilepas
+966,771 ms, dengan lease backup maksimum 6.463,821 ms terukur terpisah.
+Kedua retest nominal lulus dan 182 sidik jari fixture cocok. Data ini
+belum memenuhi gerbang latensi rangkaian dalam laporan M5.10. Toleransi 3,85 detik M5.9 berlaku pada
+fixture backup pembaruan atribut yang disetujui saat itu. Bukti M5.10
+tidak mengubah ambang lama. [Hasil overlap](evidence/m510/acceptance.json).
 
 ### APK operasional
 
