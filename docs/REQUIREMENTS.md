@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.11 · Multisatuan adaptif
+
+| Persyaratan | Cakupan | Status |
+| --- | --- | --- |
+| MU01–MU05, MU15–MU16 | Identitas, revisi, konfigurasi, migrasi dan preset | OPEN. Model V68, konfigurasi SKU dan migrasi terarah tersedia. |
+| MU06–MU08 | Penerimaan, opname, stok awal, HPP dan kandidat kelompok | OPEN. Penerimaan campuran dan audit opname tersedia. |
+| MU09–MU14 | Pencarian, barcode, harga, keranjang, struk, retur dan laporan | OPEN. Scan persis, pilihan eksplisit dan checkout campuran tersedia. |
+| MU17–MU20 | Transfer, LAN, backup, kinerja dan lintas perangkat | OPEN. Verifikasi dan integrasi tercatat per kasus. |
+
+[Matriks MU01–MU20 dan T01–T17](M511_FINAL_REPORT.md).
+
 ## M5.10.1 · Penjadwalan cadangan otomatis
 
 | ID | Implementasi | Penerimaan |

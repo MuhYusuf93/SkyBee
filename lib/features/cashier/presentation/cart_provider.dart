@@ -3,6 +3,8 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../application/cart_service.dart';
 import '../domain/cashier_models.dart';
+import '../domain/sale_unit_selection.dart';
+import '../../inventory/domain/product_unit.dart';
 import '../../settings/application/operational_feedback.dart';
 
 /// Sole owner of the cashier basket. Mutations serialize while scanner input
@@ -77,8 +79,17 @@ final class CartProvider extends ChangeNotifier {
   Future<bool> open() => _run(service.open);
   Future<bool> refresh() =>
       _run(() => service.read(snapshot!.id), readOnly: true);
-  Future<bool> add(EntityId id, {void Function()? requireIntent}) => _run(
-    () => service.add(snapshot!.id, id, requireIntent: requireIntent),
+  Future<bool> add(
+    EntityId id, {
+    void Function()? requireIntent,
+    ProductUnit? unit,
+  }) => _run(
+    () => service.add(
+      snapshot!.id,
+      id,
+      requireIntent: requireIntent,
+      selectedUnit: unit,
+    ),
     addition: () => true,
   );
   Future<bool> gift(EntityId id, int units) => _run(
@@ -95,6 +106,15 @@ final class CartProvider extends ChangeNotifier {
   );
   Future<bool> pricing(EntityId id, PricingMode mode) =>
       _run(() => service.pricing(snapshot!.id, id, mode));
+  Future<bool> setComposition(
+    EntityId id,
+    int expectedRevision,
+    int base,
+    List<SaleUnitSelection> units,
+  ) => _run(
+    () =>
+        service.setComposition(snapshot!.id, id, expectedRevision, base, units),
+  );
   CartUndo? undoToken;
   Duration undoRemaining(CartUndo token) => Duration(
     milliseconds: token.expiresAt - service.store.clock.elapsedMilliseconds,

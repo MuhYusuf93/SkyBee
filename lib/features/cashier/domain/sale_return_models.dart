@@ -17,10 +17,16 @@ typedef SaleReturnReference = ({
 });
 
 final class SaleReturnSelection {
-  const SaleReturnSelection(this.saleItemId, this.quantity, this.condition);
+  const SaleReturnSelection(
+    this.saleItemId,
+    this.quantity,
+    this.condition, {
+    this.unitId,
+  });
   final EntityId saleItemId;
   final int quantity;
   final SaleReturnCondition condition;
+  final EntityId? unitId;
 }
 
 /// Sale detail for the cashier. Historical prices come from the original sale;
@@ -33,12 +39,16 @@ final class SaleReturnItem {
     required this.returned,
     required this.net,
     required this.warrantyUntil,
+    this.unitSummary = const [],
+    this.unitChoices = const [],
   });
   final EntityId id;
   final String name;
   final int sold, returned;
   final Money net;
   final CalendarDate? warrantyUntil;
+  final List<String> unitSummary;
+  final List<({EntityId id, String label, int factor})> unitChoices;
   int get available => sold - returned;
 }
 

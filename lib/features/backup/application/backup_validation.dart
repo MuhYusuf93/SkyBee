@@ -64,6 +64,9 @@ final class BackupValidation {
       throw const FormatException('backupProductMetadataInvalid');
     }
     if (schema >= 66) await PricingRestoreValidation.validateRules(db);
+    if (schema >= 68) {
+      await _productUnits(db);
+    }
     // Backups require an operational owner credential. Setup staging must never
     // travel in a finished-store archive or resurrect a second setup workflow.
     if (schema >= 19 &&
@@ -422,6 +425,26 @@ final class BackupValidation {
       )).single['n'];
     }
     return result;
+  }
+
+  static Future<void> _productUnits(DatabaseExecutor db) async {
+    for (final check in [
+      '''SELECT 1 FROM product_units u JOIN products p ON p.id=u.product_id
+        WHERE u.legacy=1 AND (u.active<>(p.pack_size IS NOT NULL) OR
+          (u.active=1 AND (u.factor IS NOT p.pack_size OR u.label IS NOT p.pack_label))) LIMIT 1''',
+      '''SELECT 1 FROM products p WHERE p.pack_size IS NOT NULL AND
+        NOT EXISTS(SELECT 1 FROM product_units u WHERE u.id=p.id AND u.legacy=1) LIMIT 1''',
+      '''SELECT 1 FROM product_units u WHERE u.barcode IS NOT NULL AND EXISTS(
+        SELECT 1 FROM products p WHERE p.sku=u.barcode OR p.barcode=u.barcode) LIMIT 1''',
+      for (final table in ['receipt_draft_lines', 'stock_receipt_items'])
+        '''SELECT 1 FROM $table r WHERE (r.product_unit_id IS NULL)<>(r.product_unit_revision IS NULL)
+          OR (r.product_unit_id IS NOT NULL AND (r.input_unit<>'pack' OR NOT EXISTS(
+              SELECT 1 FROM product_units u WHERE u.id=r.product_unit_id AND u.product_id=r.product_id))) LIMIT 1''',
+    ]) {
+      if ((await db.rawQuery(check)).isNotEmpty) {
+        throw const FormatException('backupProductMetadataInvalid');
+      }
+    }
   }
 
   /// Derived member data never invalidates a supported legacy identity merely

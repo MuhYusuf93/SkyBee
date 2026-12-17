@@ -34,13 +34,28 @@ final class AdaptivePricingEngine {
             return id == 0 ? a.version.compareTo(b.version) : id;
           });
 
-    final baseline = {
-      for (final item in items) item.sku: _normal(item, item.units, category),
+    final normalParts = {
+      for (final item in items)
+        item.sku: item.choices.isEmpty
+            ? [_normal(item, item.units, category)]
+            : _mixed(item, item.units, category),
     };
+    final baseline = normalParts.map(
+      (sku, parts) => MapEntry(
+        sku,
+        parts.length == 1
+            ? parts.single
+            : PriceAllocation(
+                bySku[sku]!.units,
+                _partsTotal(parts),
+                AdaptivePriceSource.retail,
+              ),
+      ),
+    );
     final baseTotal = priceSum(baseline.values.map((part) => part.net));
     var bestTotal = baseTotal;
-    var best = baseline.map((sku, part) => MapEntry(sku, [part]));
-    final leaves = <String, PriceAllocation Function(int)>{};
+    var best = normalParts;
+    final leaves = <String, List<PriceAllocation> Function(int)>{};
     for (final item in items) {
       final productRules = rules
           .where(
@@ -51,8 +66,19 @@ final class AdaptivePricingEngine {
                 rule.covers(item),
           )
           .toList();
-      final cached = <int, PriceAllocation>{};
+      final cached = <int, List<PriceAllocation>>{};
       leaves[item.sku] = (units) => cached.putIfAbsent(units, () {
+        if (item.choices.isNotEmpty) {
+          var parts = units == item.units
+              ? normalParts[item.sku]!
+              : _mixed(item, units, category);
+          for (final rule in productRules) {
+            if (units < rule.minimum) continue;
+            final next = _mixed(item, units, category, promotion: rule);
+            if (_partsTotal(next) < _partsTotal(parts)) parts = next;
+          }
+          return parts;
+        }
         var best = _normal(item, units, category);
         for (final rule in productRules) {
           if (units < rule.minimum) continue;
@@ -74,7 +100,7 @@ final class AdaptivePricingEngine {
             best = _part(units, value, AdaptivePriceSource.product, rule);
           }
         }
-        return best;
+        return [best];
       });
     }
     final packages = <_Package>[];
@@ -114,7 +140,7 @@ final class AdaptivePricingEngine {
     }
 
     final productScenario = {
-      for (final item in items) item.sku: [leaves[item.sku]!(item.units)],
+      for (final item in items) item.sku: leaves[item.sku]!(item.units),
     };
     var remainingWork = 20000;
     // Solve each connected component independently. Disjoint sets never
@@ -150,7 +176,7 @@ final class AdaptivePricingEngine {
           return (
             net: priceSum([
               for (var j = 0; j < skus.length; j++)
-                leaves[skus[j]]!(qty[j]).net,
+                _partsTotal(leaves[skus[j]]!(qty[j])),
             ]),
             uses: const <int>[],
           );
@@ -199,8 +225,13 @@ final class AdaptivePricingEngine {
             ),
           );
         }
-        if (units > 0) parts.add(leaves[sku]!(units));
-        productScenario[sku] = parts;
+        final leftovers = units > 0
+            ? leaves[sku]!(units)
+            : const <PriceAllocation>[];
+        productScenario[sku] = [
+          ..._assignPromotedUnits(bySku[sku]!, parts, leftovers),
+          ...leftovers,
+        ];
       }
     }
     final productTotal = priceSum(
@@ -214,10 +245,17 @@ final class AdaptivePricingEngine {
     for (final rule in rules.where(
       (rule) => rule.kind == AdaptivePromoKind.minimum,
     )) {
+      final transactionBase = {
+        for (final item in items)
+          item.sku:
+              item.saleable && rule.covers(item) && item.choices.isNotEmpty
+              ? _mixed(item, item.units, category, specialPrices: false)
+              : normalParts[item.sku]!,
+      };
       final scope = {
         for (final item in items)
           if (item.saleable && rule.covers(item))
-            item.sku: baseline[item.sku]!.net,
+            item.sku: _partsTotal(transactionBase[item.sku]!),
       };
       final eligible = priceSum(scope.values);
       if (eligible < rule.minimum) continue;
@@ -228,23 +266,26 @@ final class AdaptivePricingEngine {
           rule.percent ? percentDiscount(eligible, rule.value) : rule.value,
         ),
       );
-      if (baseTotal - discount >= bestTotal) continue;
+      final totalBeforeDiscount = priceSum(
+        transactionBase.values.map(_partsTotal),
+      );
+      if (totalBeforeDiscount - discount >= bestTotal) continue;
       final split = allocatePrice(discount, scope);
-      bestTotal = baseTotal - discount;
+      bestTotal = totalBeforeDiscount - discount;
       best = {
         for (final item in items)
-          item.sku: [
-            if ((split[item.sku] ?? 0) == 0)
-              baseline[item.sku]!
-            else
-              _part(
-                item.units,
-                baseline[item.sku]!.net - split[item.sku]!,
-                AdaptivePriceSource.transaction,
-                rule,
-              ),
-          ],
+          item.sku: (split[item.sku] ?? 0) == 0
+              ? normalParts[item.sku]!
+              : _assignPromotedUnits(item, [
+                  _part(
+                    item.units,
+                    scope[item.sku]! - split[item.sku]!,
+                    AdaptivePriceSource.transaction,
+                    rule,
+                  ),
+                ], const []),
       };
+      bestTotal = priceSum(best.values.map(_partsTotal));
     }
     return PricingQuote(
       {
@@ -263,13 +304,15 @@ final class AdaptivePricingEngine {
   PriceAllocation _normal(
     PricingItem item,
     int qty,
-    PricingCategory? category,
-  ) {
+    PricingCategory? category, {
+    int? wholesaleBasis,
+    bool priceFractionalTies = false,
+  }) {
     final retail = priceMultiply(item.retail, qty);
     var best = PriceAllocation(qty, retail, AdaptivePriceSource.retail);
     if (!item.saleable) return best;
     for (final tier in item.tiers) {
-      if (qty >= tier.minimum) {
+      if ((wholesaleBasis ?? qty) >= tier.minimum) {
         final net = priceMultiply(math.min(item.retail, tier.price), qty);
         if (net < best.net) {
           best = PriceAllocation(
@@ -297,7 +340,13 @@ final class AdaptivePricingEngine {
             ? retail
             : retail - percentDiscount(retail, category.basisPoints),
     };
-    return net >= best.net
+    final percent = _categoryPercent(item, category);
+    final fractionalImprovement =
+        priceFractionalTies &&
+        percent != null &&
+        _percentNumerator(retail, percent) <
+            BigInt.from(best.net) * BigInt.from(10000);
+    return net >= best.net && !fractionalImprovement
         ? best
         : PriceAllocation(
             qty,
@@ -307,6 +356,217 @@ final class AdaptivePricingEngine {
             version: category.revision,
             label: category.name,
           );
+  }
+
+  int? _categoryPercent(PricingItem item, PricingCategory? category) {
+    if (category == null) return null;
+    final rule = category.sku[item.sku];
+    return switch (rule?.kind) {
+      CategoryPriceKind.percent => rule!.value,
+      null when !category.excludedCategories.contains(item.category) =>
+        category.basisPoints,
+      _ => null,
+    };
+  }
+
+  BigInt _percentNumerator(int gross, int percent) =>
+      BigInt.from(gross) * BigInt.from(10000 - percent);
+
+  static int _partsTotal(List<PriceAllocation> parts) =>
+      priceSum(parts.map((part) => part.net));
+
+  Map<String, int> _composition(PricingItem item) {
+    final counts = <String, int>{};
+    var base = BigInt.from(item.units);
+    for (final choice in item.choices) {
+      if (choice.factor <= 0 ||
+          choice.count <= 0 ||
+          counts.containsKey(choice.id)) {
+        throw ArgumentError('Invalid selling unit composition');
+      }
+      final converted = BigInt.from(choice.count) * BigInt.from(choice.factor);
+      base -= converted;
+      if (base < BigInt.zero) {
+        throw ArgumentError('Selling units exceed SKU quantity');
+      }
+      counts[choice.id] = converted.toInt();
+    }
+    if (base > BigInt.zero) counts[''] = base.toInt();
+    return counts;
+  }
+
+  /// Evaluate equivalent base pieces, with compact runs for the minor-unit
+  /// remainders. In package scenarios the least expensive remainder is kept,
+  /// so package uses can cover any of the physical pieces without double pricing.
+  List<PriceAllocation> _mixed(
+    PricingItem item,
+    int qty,
+    PricingCategory? category, {
+    AdaptivePromotion? promotion,
+    bool specialPrices = true,
+  }) {
+    if (qty == 0) return const [];
+    final counts = _composition(item);
+    final choices = {for (final choice in item.choices) choice.id: choice};
+    final categoryPercent = _categoryPercent(item, category);
+    final runs =
+        <({int price, int units, String key, PriceAllocation offer})>[];
+    for (final entry in counts.entries) {
+      final units = entry.value;
+      final key = entry.key;
+      final selection = choices[key];
+      final unitKey = key.isEmpty ? null : key;
+      final gross = priceMultiply(item.retail, units);
+      var offer = _normal(
+        item,
+        units,
+        category,
+        wholesaleBasis: item.units,
+        priceFractionalTies: true,
+      );
+      final startingPercent = offer.source == AdaptivePriceSource.category
+          ? categoryPercent
+          : null;
+      var score = startingPercent == null
+          ? BigInt.from(offer.net) * BigInt.from(10000)
+          : _percentNumerator(gross, startingPercent);
+      if (item.saleable && specialPrices && selection?.priceMinor != null) {
+        final price = priceMultiply(selection!.priceMinor!, selection.count);
+        final unitScore = BigInt.from(price) * BigInt.from(10000);
+        if (unitScore < score) {
+          score = unitScore;
+          offer = PriceAllocation(
+            units,
+            price,
+            AdaptivePriceSource.unit,
+            id: key,
+          );
+        }
+      }
+      if (promotion != null) {
+        final price = switch (promotion.kind) {
+          AdaptivePromoKind.percent =>
+            gross - percentDiscount(gross, promotion.value),
+          AdaptivePromoKind.amount => priceMultiply(
+            math.max(0, item.retail - promotion.value),
+            units,
+          ),
+          AdaptivePromoKind.price => priceMultiply(
+            math.min(item.retail, promotion.value),
+            units,
+          ),
+          _ => throw StateError('Product price kind'),
+        };
+        final promotionScore = promotion.kind == AdaptivePromoKind.percent
+            ? _percentNumerator(gross, promotion.value)
+            : BigInt.from(price) * BigInt.from(10000);
+        if (promotionScore < score) {
+          offer = _part(units, price, AdaptivePriceSource.product, promotion);
+        }
+      }
+      offer = offer.withAmount(units, offer.net, unit: unitKey);
+      final average = offer.net ~/ units;
+      final remainder = offer.net % units;
+      runs.add((
+        price: average,
+        units: units - remainder,
+        key: key,
+        offer: offer,
+      ));
+      if (remainder > 0) {
+        runs.add((
+          price: average + 1,
+          units: remainder,
+          key: key,
+          offer: offer,
+        ));
+      }
+    }
+    runs.sort((a, b) {
+      final price = a.price.compareTo(b.price);
+      return price == 0 ? a.key.compareTo(b.key) : price;
+    });
+    final best = <String, PriceAllocation>{};
+    var needed = qty;
+    for (final run in runs) {
+      if (needed == 0) break;
+      final used = math.min(needed, run.units);
+      needed -= used;
+      final previous = best[run.key];
+      best[run.key] = run.offer.withAmount(
+        (previous?.units ?? 0) + used,
+        priceSum([previous?.net ?? 0, priceMultiply(used, run.price)]),
+      );
+    }
+    // Round each percentage over the covered SKU quantity once, including
+    // promoted base pieces inside packs. Distribute the exact discount back
+    // to unit facts for checkout, receipts and partial refunds.
+    void reconcile(AdaptivePriceSource source, int percent) {
+      final gross = {
+        for (final entry in best.entries)
+          if (entry.value.source == source)
+            entry.key: priceMultiply(item.retail, entry.value.units),
+      };
+      if (gross.isEmpty) return;
+      final discounts = allocatePrice(
+        percentDiscount(priceSum(gross.values), percent),
+        gross,
+      );
+      for (final key in gross.keys) {
+        final part = best[key]!;
+        best[key] = part.withAmount(part.units, gross[key]! - discounts[key]!);
+      }
+    }
+
+    if (categoryPercent != null)
+      reconcile(AdaptivePriceSource.category, categoryPercent);
+    if (promotion?.kind == AdaptivePromoKind.percent)
+      reconcile(AdaptivePriceSource.product, promotion!.value);
+    final keys = best.keys.toList()..sort();
+    return [for (final key in keys) best[key]!];
+  }
+
+  List<PriceAllocation> _assignPromotedUnits(
+    PricingItem item,
+    List<PriceAllocation> parts,
+    List<PriceAllocation> remaining,
+  ) {
+    if (item.choices.isEmpty || parts.isEmpty) return parts;
+    final available = _composition(item);
+    for (final part in remaining) {
+      available.update(part.unit ?? '', (quantity) => quantity - part.units);
+    }
+    final keys = available.keys.toList()..sort();
+    return [
+      for (final part in parts) ..._splitPromotedUnits(part, keys, available),
+    ];
+  }
+
+  List<PriceAllocation> _splitPromotedUnits(
+    PriceAllocation part,
+    List<String> keys,
+    Map<String, int> available,
+  ) {
+    var left = part.units;
+    final used = <String, int>{};
+    for (final key in keys) {
+      if (left == 0) break;
+      final units = math.min(left, available[key]!);
+      if (units == 0) continue;
+      used[key] = units;
+      available[key] = available[key]! - units;
+      left -= units;
+    }
+    if (left != 0) throw StateError('Promotion allocation exceeds basket');
+    final amounts = allocatePrice(part.net, used);
+    return [
+      for (final key in used.keys)
+        part.withAmount(
+          used[key]!,
+          amounts[key]!,
+          unit: key.isEmpty ? null : key,
+        ),
+    ];
   }
 
   PriceAllocation _part(

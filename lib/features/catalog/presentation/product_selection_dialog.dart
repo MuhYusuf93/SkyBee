@@ -22,12 +22,14 @@ Future<ProductSelectionFilter?> showProductSelectionDialog(
   required ProductSelectionFilter current,
   required CurrencyPolicy currency,
   SelectionMasterLoader? loadMasters,
+  UnitSelectionUse? unitUse,
 }) => showDialog<ProductSelectionFilter>(
   context: context,
   builder: (_) => ProductSelectionDialog(
     current: current,
     currency: currency,
     loadMasters: loadMasters,
+    unitUse: unitUse,
   ),
 );
 
@@ -38,16 +40,22 @@ class ProductSelectionDialog extends StatefulWidget {
     required this.current,
     required this.currency,
     this.loadMasters,
+    this.unitUse,
   });
   final ProductSelectionFilter current;
   final CurrencyPolicy currency;
   final SelectionMasterLoader? loadMasters;
+  final UnitSelectionUse? unitUse;
   @override
   State<ProductSelectionDialog> createState() => _ProductSelectionDialogState();
 }
 
 class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
   final form = GlobalKey<FormState>();
+  late final unitLabel = TextEditingController(
+    text: widget.current.packagingName,
+  );
+  late bool unitPrice = widget.current.pricePerPackaging;
   final minimumSize = TextEditingController(),
       maximumSize = TextEditingController(),
       minimumPrice = TextEditingController(),
@@ -223,6 +231,12 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
         minimumPriceMinor: minPrice,
         maximumPriceMinor: maxPrice,
         currencyCode: widget.currency.code,
+        packagingName: widget.unitUse == null ? null : unitLabel.text,
+        packagingUse: widget.unitUse,
+        pricePerPackaging:
+            widget.unitUse == UnitSelectionUse.sale &&
+            unitPrice &&
+            unitLabel.text.trim().isNotEmpty,
       );
       Navigator.pop(context, value);
     } on AppError catch (e) {
@@ -241,6 +255,8 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
       unit = null;
       error = null;
       reenter.clear();
+      unitLabel.clear();
+      unitPrice = false;
       for (final c in [minimumSize, maximumSize, minimumPrice, maximumPrice]) {
         c.clear();
       }
@@ -249,6 +265,7 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
 
   @override
   void dispose() {
+    unitLabel.dispose();
     for (final c in [minimumSize, maximumSize, minimumPrice, maximumPrice]) {
       c.dispose();
     }
@@ -357,7 +374,27 @@ class _ProductSelectionDialogState extends State<ProductSelectionDialog> {
                 ),
             ],
             const SizedBox(height: 16),
-            Text(tr(context, 'selectionPriceHelp')),
+            if (widget.unitUse != null) ...[
+              TextFormField(
+                controller: unitLabel,
+                maxLength: 80,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'm511UnitFilter'),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              if (widget.unitUse == UnitSelectionUse.sale &&
+                  unitLabel.text.trim().isNotEmpty)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: unitPrice,
+                  onChanged: (value) =>
+                      setState(() => unitPrice = value ?? false),
+                  title: Text(tr(context, 'm511PriceFilter')),
+                ),
+            ],
+            if (!unitPrice || unitLabel.text.trim().isEmpty)
+              Text(tr(context, 'selectionPriceHelp')),
             for (final field in [
               (minimumPrice, 'selectionMinimumPrice'),
               (maximumPrice, 'selectionMaximumPrice'),

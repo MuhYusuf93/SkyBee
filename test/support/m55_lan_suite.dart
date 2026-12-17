@@ -165,6 +165,84 @@ void m55LanSuite({
       isA<AppError>().having((e) => e.message, 'code', message);
 
   test(
+    'M511 LAN negotiates purchase units and rejects a stale factor',
+    () async {
+      const barcode = '00030199';
+      ProductInput master({EntityId? unit, int factor = 24}) => ProductInput(
+        name: 'Fixture Rice',
+        sellingPrice: Money(20000, 'IDR', 0),
+        units: [
+          ProductUnitInput(
+            id: unit,
+            label: 'Case',
+            factor: factor,
+            barcode: barcode,
+            sale: false,
+          ),
+        ],
+      );
+      await app.inventory.edit(
+        product,
+        master(),
+        (await app.inventory.detail(product)).revision,
+      );
+      final page = await warehouse.catalog('Fixture');
+      expect(warehouse.supportsUnits, true);
+      final result = (await warehouse.exactProduct(barcode))!;
+      final unit = (result['units'] as List).single as LanJson;
+      expect(result['matchedUnit'], unit['id']);
+      expect(unit['factor'], 24);
+      expect(unit.containsKey('costMicros'), false);
+      final line = <String, dynamic>{
+        for (final key in ['id', 'name', 'revision', 'stockRevision'])
+          key: result[key],
+        'unitId': unit['id'],
+        'unitRevision': unit['revision'],
+        'packLabel': unit['label'],
+        'packSize': unit['factor'],
+        'count': 1,
+        'costMicros': 48000 * CostAmount.scale,
+        'confirmedFree': false,
+      };
+      final payload = jsonEncode({
+        'currency': page['currency'],
+        'zone': page['zone'],
+        'unitsVersion': 1,
+        'lines': [line],
+      });
+      final old = await host.endpoint!
+          .call('catalog-deep', {
+            'version': 1,
+            'request': DeepSearchRequest().toJson(),
+            'exactCode': barcode,
+            'token': await token(),
+          }, allowLoopbackForTest: true)
+          .then<Object?>((value) => value, onError: (Object error) => error);
+      expect(old, failure('m511UnitsDisabled'));
+      final committed = await send(
+        const IdGenerator().next().value,
+        payload,
+        await token(),
+      );
+      expect(committed['receipt'], isNotNull);
+      final received = await app.inventory.detail(product);
+      expect(received.quantity, 25);
+      await app.inventory.edit(
+        product,
+        master(unit: EntityId(unit['id'] as String), factor: 20),
+        received.revision,
+      );
+      final stale = await send(
+        const IdGenerator().next().value,
+        payload,
+        await token(),
+      );
+      expect(stale['rejection'], isNotNull);
+      expect((await app.inventory.detail(product)).quantity, 25);
+    },
+  );
+
+  test(
     'M583 LAN negotiates deep search and counts only scoped public SKUs',
     () async {
       final group = const IdGenerator().next();

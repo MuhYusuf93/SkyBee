@@ -187,10 +187,12 @@ final class CatalogExportService {
     var cells = 0;
     var characters = 0;
     for (final type in types) {
-      final fields = type.fields;
+      final includeUnits =
+          type == CatalogData.products && database.schemaVersion >= 68;
+      final fields = includeUnits ? type.mappingFields : type.fields;
       final rows = <List<String?>>[
         [
-          CatalogMapping.marker,
+          includeUnits ? CatalogMapping.unitsMarker : CatalogMapping.marker,
           for (final field in fields) field.label(language),
         ],
       ];
@@ -201,7 +203,9 @@ final class CatalogExportService {
           final next = await database.read((db) async {
             await access.authorize(db);
             requireCurrent();
-            return db.rawQuery(_query(type), [last]);
+            return db.rawQuery(_query(type, includeUnits: includeUnits), [
+              last,
+            ]);
           });
           for (final row in next) {
             final formatted = [
@@ -255,12 +259,18 @@ final class CatalogExportService {
     CatalogData.groups => language == 'id' ? 'Kelompok' : 'Product groups',
   };
 
-  static String _query(CatalogData type) {
+  static String _query(CatalogData type, {required bool includeUnits}) {
     if (type == CatalogData.products) {
       return '''SELECT p.*,settings.currency_code,settings.currency_scale,
           c.name AS category_name,s.name AS supplier_name,h.name AS shelf_name,
           g.name AS group_name,v.label AS variant_name,ref.cost_micros AS purchase_reference,
           ref.pack_size AS reference_pack_size,ref.pack_label AS reference_pack_label
+          ${includeUnits ? ''', (SELECT json_group_array(json_object(
+            'id', u.id, 'label', u.label, 'alias', u.alias, 'factor', u.factor,
+            'priceMinor', u.price_minor, 'barcode', u.barcode, 'active', u.active,
+            'purchase', u.purchase_enabled, 'sale', u.sale_enabled)) FROM (
+              SELECT * FROM product_units WHERE product_id=p.id AND legacy=0 ORDER BY id COLLATE BINARY
+            ) u) AS unit_definitions''' : ''}
         FROM products p
         JOIN store_settings settings ON settings.id=1
         LEFT JOIN categories c ON c.id=p.category_id
@@ -345,6 +355,8 @@ final class CatalogExportService {
       CatalogField.unit => row['base_unit_label'] ?? 'pcs',
       CatalogField.packLabel => row['pack_label'],
       CatalogField.packSize => row['pack_size'],
+      CatalogField.multipleUnits =>
+        row['unit_definitions'] == '[]' ? null : row['unit_definitions'],
       CatalogField.wholesale => _decimal(
         row['wholesale_price_minor'] as int?,
         scale,

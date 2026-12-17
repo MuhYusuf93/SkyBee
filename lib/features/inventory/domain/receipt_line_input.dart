@@ -14,6 +14,7 @@ final class ReceiptLineInput {
     required this.confirmedFree,
     this.supplierId,
     this.expiry,
+    this.additionalParts = const [],
   });
   final EntityId productId;
   final int expectedRevision, expectedStockRevision;
@@ -23,4 +24,5 @@ final class ReceiptLineInput {
   final bool confirmedFree;
   final EntityId? supplierId;
   final CalendarDate? expiry;
+  final List<StockAcquisitionPart> additionalParts;
 }

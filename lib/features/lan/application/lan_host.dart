@@ -21,6 +21,7 @@ import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/application/live_search_schedule.dart';
 import '../../../data/repositories/product_selection_queries.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
+import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/product_code_resolver.dart';
 import '../../../data/repositories/query_support.dart';
 import '../../catalog/domain/deep_search.dart';
@@ -544,6 +545,9 @@ final class LanHost {
       suggestions: suggestions,
       typoLimit: suggestions ? _searchPerformance.typoLimit : null,
     );
+    final unitsCapability =
+        inventory.database.schemaVersion >= 68 && body['unitsVersion'] == 1;
+    final products = await _catalogProducts(db, page.items, unitsCapability);
     await _authorize(db, tokenHash, binding, generation);
     return {
       'currency': settings['currency_code'],
@@ -553,10 +557,11 @@ final class LanHost {
       'searchVersion': 1,
       'deepSearchVersion': inventory.database.schemaVersion >= 60 ? 1 : 0,
       'exactCatalogCodeVersion': inventory.database.schemaVersion >= 60 ? 1 : 0,
+      'unitsVersion': unitsCapability ? 1 : 0,
       'after': page.nextCursor == null
           ? null
           : [page.nextCursor!.normalizedName, page.nextCursor!.id.value],
-      'products': [for (final product in page.items) _catalogProduct(product)],
+      'products': products,
     };
   });
 
@@ -574,6 +579,46 @@ final class LanHost {
     'packSize': product.packSize,
     'packLabel': product.packLabel,
   };
+
+  Future<List<LanJson>> _catalogProducts(
+    DatabaseExecutor db,
+    List<InventoryProduct> items,
+    bool includeUnits, {
+    String? matchedUnit,
+  }) async {
+    if (!includeUnits || items.isEmpty) {
+      return items.map(_catalogProduct).toList();
+    }
+    final marks = List.filled(items.length, '?').join(',');
+    final rows = await db.rawQuery(
+      '''SELECT u.id,u.product_id,u.label,u.factor,u.revision
+       FROM product_units u JOIN store_feature_policy f ON f.id=1 AND f.packaging_visible=1
+       WHERE u.product_id IN($marks) AND u.active=1 AND u.purchase_enabled=1 AND u.legacy=0
+       ORDER BY u.label COLLATE BINARY,u.id COLLATE BINARY''',
+      [for (final product in items) product.id.value],
+    );
+    if (matchedUnit != null && !rows.any((row) => row['id'] == matchedUnit)) {
+      throw const AppError('m511UnitUnavailable');
+    }
+    final byProduct = <Object?, List<LanJson>>{};
+    for (final row in rows) {
+      byProduct.putIfAbsent(row['product_id'], () => []).add({
+        'id': row['id'],
+        'label': row['label'],
+        'factor': row['factor'],
+        'revision': row['revision'],
+      });
+    }
+    return [
+      for (final product in items)
+        {
+          ..._catalogProduct(product),
+          'baseUnit': product.baseUnit,
+          'units': byProduct[product.id.value] ?? const <LanJson>[],
+          if (matchedUnit != null) 'matchedUnit': matchedUnit,
+        },
+    ];
+  }
 
   Future<LanJson> _deepCatalog(
     LanJson body,
@@ -614,6 +659,7 @@ final class LanHost {
                 as String;
         final day = access.clock.today(zone).iso;
         final schema = inventory.database.schemaVersion;
+        final unitsCapability = schema >= 68 && body['unitsVersion'] == 1;
         final catalogue = (await db.query(
           'cashier_search_versions',
           columns: ['catalogue_epoch'],
@@ -652,8 +698,16 @@ final class LanHost {
               code.length > 200) {
             throw const AppError('selectionInvalid');
           }
-          final matches = await ProductCodeResolver.lookup(db, code);
+          final matches = await ProductCodeResolver.lookup(
+            db,
+            code,
+            includeUnits: schema >= 68,
+          );
           if (matches.length > 1) throw const AppError('m3AmbiguousCode');
+          final matchedUnit = matches.firstOrNull?['unit_id'] as String?;
+          if (matchedUnit != null && !unitsCapability) {
+            throw const AppError('m511UnitsDisabled');
+          }
           final items = matches.isEmpty
               ? const <InventoryProduct>[]
               : (await deepWarehouseOn(
@@ -667,7 +721,12 @@ final class LanHost {
                 )).items;
           result = {
             'exactCatalogCodeVersion': 1,
-            'products': items.map(_catalogProduct).toList(),
+            'products': await _catalogProducts(
+              db,
+              items,
+              unitsCapability,
+              matchedUnit: matchedUnit,
+            ),
           };
         } else if (body['exactCode'] != null) {
           throw const AppError('selectionInvalid');
@@ -678,8 +737,14 @@ final class LanHost {
           }
           final prefix = body['prefix'] as String? ?? '';
           final facet = CatalogFacet.values.byName(name);
-          final page = await DeepCatalogQuery(request, groupAliases: true)
-              .readFacet(
+          final page =
+              await DeepCatalogQuery(
+                request,
+                groupAliases: true,
+                unitContext: unitsCapability
+                    ? UnitSearchContext.purchase
+                    : null,
+              ).readFacet(
                 db,
                 facet,
                 prefix: prefix,
@@ -703,21 +768,32 @@ final class LanHost {
           if (facetAfter != null || body['facet'] != null) {
             throw const AppError('selectionInvalid');
           }
-          final page = await deepWarehouseOn(db, request, day, after: after);
+          final page = await deepWarehouseOn(
+            db,
+            request,
+            day,
+            after: after,
+            includeUnits: unitsCapability,
+          );
           final currency = (await db.query(
             'store_settings',
             columns: ['currency_code'],
             where: 'id=1',
           )).single['currency_code'];
           result = {
-            'products': page.items.map(_catalogProduct).toList(),
+            'products': await _catalogProducts(db, page.items, unitsCapability),
             'after': page.nextCursor?.toJson(),
             'currency': currency,
             'zone': zone,
           };
         }
         await _authorize(db, tokenHash, binding, generation);
-        return {'version': 1, 'revision': revision, ...result};
+        return {
+          'version': 1,
+          'revision': revision,
+          'unitsVersion': unitsCapability ? 1 : 0,
+          ...result,
+        };
       });
     } finally {
       _suggestionActive = false;
@@ -812,6 +888,11 @@ final class LanHost {
               final lines = command['lines'] as List<dynamic>;
               if (lines.isEmpty || lines.length > 100) {
                 throw const FormatException();
+              }
+              if (lines.any((line) => (line as LanJson)['unitId'] != null) &&
+                  (command['unitsVersion'] != 1 ||
+                      inventory.database.schemaVersion < 68)) {
+                throw const AppError('m511UnitsDisabled');
               }
 
               receipt = await inventory.postLanReceiptOn(
@@ -918,6 +999,10 @@ final class LanHost {
         unit: packSize == null ? StockInputUnit.base : StockInputUnit.pack,
         packSize: packSize,
         packLabel: value['packLabel'] as String?,
+        productUnitId: value['unitId'] == null
+            ? null
+            : EntityId(value['unitId'] as String),
+        productUnitRevision: value['unitRevision'] as int?,
       ),
       cost: cost == null
           ? null

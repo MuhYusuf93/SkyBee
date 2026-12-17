@@ -7,6 +7,7 @@ import '../../../core/pagination/page.dart';
 import '../../management/application/management_service.dart';
 import '../domain/cashier_models.dart';
 import '../domain/sale_return_models.dart';
+import '../domain/sale_unit_returns.dart';
 import 'cashier_store.dart';
 import 'sale_receipt_codes.dart';
 
@@ -16,6 +17,7 @@ typedef _PlanLine = ({
   int returned,
   int net,
   int cost,
+  List<SaleUnitRange>? ranges,
 });
 
 /// A return creates a separate document, stock effects, and a refund liability
@@ -118,6 +120,7 @@ final class SaleReturnsService {
         final zone = (await store.settings(db))['time_zone'] as String;
         final rows = await db.rawQuery(
           '''SELECT i.id,i.product_name_snapshot,i.quantity,
+      ${database.schemaVersion >= 66 ? 'i.adaptive_price_json,' : ''}
       i.total_rupiah,i.warranty_until,$_returned AS returned FROM sale_transaction_items i
       WHERE i.sale_transaction_id=? ORDER BY i.id COLLATE BINARY''',
           [id.value],
@@ -136,6 +139,21 @@ final class SaleReturnsService {
                 sold: r['quantity'] as int,
                 returned: r['returned'] as int,
                 net: _money(currency, r['total_rupiah'] as int),
+                unitSummary: adaptiveReceiptUnits(
+                  r['adaptive_price_json'] as String?,
+                ),
+                unitChoices: [
+                  for (final part
+                      in SaleUnitReturns.read(
+                            r['adaptive_price_json'] as String?,
+                          )?.selections ??
+                          const [])
+                    (
+                      id: part.unit.id,
+                      label: part.unit.label,
+                      factor: part.unit.factor,
+                    ),
+                ],
                 warrantyUntil: r['warranty_until'] == null
                     ? null
                     : CalendarDate(r['warranty_until'] as String),
@@ -184,7 +202,29 @@ final class SaleReturnsService {
         throw const AppError('m54ReturnQuantity');
       }
       final adaptivePrice = row['adaptive_price_json'] as String?;
-      final price = adaptivePrice == null
+      final mix = SaleUnitReturns.read(adaptivePrice);
+      if (selection.unitId != null && mix == null) {
+        throw const AppError('m54ReturnQuantity');
+      }
+      final ranges = mix == null
+          ? null
+          : mix.plan(
+              selection.quantity,
+              selection.unitId?.value,
+              await _returnedRanges(db, selection.saleItemId),
+            );
+      final price = ranges != null
+          ? ranges.fold<int>(
+              0,
+              (sum, range) =>
+                  sum +
+                  adaptiveReturnShare(
+                    adaptivePrice!,
+                    range.start,
+                    range.end - range.start,
+                  ),
+            )
+          : adaptivePrice == null
           ? returnShare(
               row['total_rupiah'] as int,
               sold,
@@ -192,12 +232,24 @@ final class SaleReturnsService {
               selection.quantity,
             )
           : adaptiveReturnShare(adaptivePrice, returned, selection.quantity);
-      final cost = returnShare(
-        row['cost_micros'] as int,
-        sold,
-        returned,
-        selection.quantity,
-      );
+      final cost = ranges != null
+          ? ranges.fold<int>(
+              0,
+              (sum, range) =>
+                  sum +
+                  returnShare(
+                    row['cost_micros'] as int,
+                    sold,
+                    range.start,
+                    range.end - range.start,
+                  ),
+            )
+          : returnShare(
+              row['cost_micros'] as int,
+              sold,
+              returned,
+              selection.quantity,
+            );
       final until = row['warranty_until'] as String?;
       if (until != null &&
           store.clock
@@ -213,6 +265,7 @@ final class SaleReturnsService {
         returned: returned,
         net: price,
         cost: cost,
+        ranges: ranges,
       ));
       net += BigInt.from(price);
     }
@@ -249,6 +302,10 @@ final class SaleReturnsService {
           line.returned,
           line.net,
           line.cost,
+          if (line.ranges != null) ...[
+            line.selection.unitId?.value,
+            SaleUnitReturns.encode(line.ranges!),
+          ],
         ],
     ]);
     return (
@@ -263,6 +320,31 @@ final class SaleReturnsService {
         fingerprint: hash,
       ),
     );
+  }
+
+  Future<List<SaleUnitRange>> _returnedRanges(
+    DatabaseExecutor db,
+    EntityId item,
+  ) async {
+    var consumed = const <SaleUnitRange>[];
+    var after = -1;
+    while (true) {
+      final rows = await db.query(
+        'sale_return_items',
+        columns: ['returned_before', 'unit_ranges_json'],
+        where: 'sale_transaction_item_id=? AND returned_before>?',
+        whereArgs: [item.value, after],
+        orderBy: 'returned_before',
+        limit: 100,
+      );
+      consumed = SaleUnitReturns.merge([
+        ...consumed,
+        for (final row in rows)
+          ...SaleUnitReturns.decode(row['unit_ranges_json'] as String),
+      ]);
+      if (rows.length < 100) return consumed;
+      after = rows.last['returned_before'] as int;
+    }
   }
 
   /// Retries read the same committed document before checking a changed quote.
@@ -291,7 +373,12 @@ final class SaleReturnsService {
         quote.fingerprint,
         explanation,
         for (final line in ordered)
-          [line.saleItemId.value, line.quantity, line.condition.name],
+          [
+            line.saleItemId.value,
+            line.quantity,
+            line.condition.name,
+            if (line.unitId != null) line.unitId!.value,
+          ],
       ]);
       return await store.write(
         database,
@@ -427,6 +514,10 @@ final class SaleReturnsService {
       'net_minor': line.net,
       'cost_micros': line.cost,
       'cost_complete': item['cost_complete'],
+      if (line.ranges != null) ...{
+        'product_unit_id': selection.unitId?.value,
+        'unit_ranges_json': SaleUnitReturns.encode(line.ranges!),
+      },
     });
     if (tracked) {
       await _allocateBatches(db, id, line, product, day);

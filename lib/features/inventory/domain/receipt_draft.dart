@@ -16,6 +16,10 @@ final class ReceiptDraftLine {
     unit: StockInputUnit.values.byName(row['input_unit'] as String),
     packSize: row['pack_size'] as int?,
     packLabel: row['pack_label'] as String?,
+    productUnitId: row['product_unit_id'] == null
+        ? null
+        : EntityId(row['product_unit_id'] as String),
+    productUnitRevision: row['product_unit_revision'] as int?,
   );
   CostAmount? get cost => row['cost_micros'] == null
       ? null

@@ -386,6 +386,9 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
     if (!mounted) return;
     final chosen = await showProductSelectionDialog(
       context,
+      unitUse: state.service.database.schemaVersion >= 68
+          ? UnitSelectionUse.purchase
+          : null,
       current: state.paging.filter.selection,
       currency: currency,
     );

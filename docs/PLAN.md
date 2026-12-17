@@ -1,5 +1,21 @@
 # Rencana milestone
 
+## M5.11 · Multisatuan adaptif · OPEN
+
+1. Migrasi V67 ke V68, kelola satuan per SKU dan pertahankan alur kemasan
+   pembelian lama. Tinjau konfigurasi satuan pada kelompok dan preset.
+2. Pakai konversi dasar pada stok awal, penerimaan, opname, dan Gudang LAN.
+   Pertahankan biaya, batch, revisi, audit dan pemulihan draf.
+3. Sambungkan resolusi barcode dan pemilih satuan ke pencarian M5.8, keranjang,
+   harga M5.10, snapshot checkout, struk dan retur.
+4. Perluas transfer katalog dan validasi backup. Uji migrasi, fungsi, izin,
+   kinerja dan kesetaraan di Windows, Web, DV8910, Realme C11 dan Poco F6.
+5. Verifikasi APK serta pasang `.skybee` in-place pada Poco setelah kandidat
+   final. Tutup tahap berdasarkan [matriks penerimaan](M511_FINAL_REPORT.md).
+
+Payment & Loyalty ditunda. Nomor tahapnya menunggu keputusan pengguna.
+Advanced Reporting & Analytics tetap di rencana dengan fondasi M5.10.
+
 ## M5.10.1 · Penjadwalan cadangan otomatis
 
 1. Tambahkan status jadwal bersama serta migrasi V66→V67. Pertahankan

@@ -18,6 +18,33 @@ String tr(BuildContext context, String key) {
 /// a single control-flow graph containing every localized message.
 String localizedMessage(AppLocalizations l, String key) {
   if (key.length < 2) return key;
+  if (key.startsWith('m511')) {
+    return switch (key) {
+      'm511Units' => l.m511Units,
+      'm511UnitsHelp' => l.m511UnitsHelp,
+      'm511UnitFilter' => l.m511UnitFilter,
+      'm511PriceFilter' => l.m511PriceFilter,
+      'm511UnitsDisabled' => l.m511UnitsDisabled,
+      'm511UnitInvalid' => l.m511UnitInvalid,
+      'm511UnitDuplicate' => l.m511UnitDuplicate,
+      'm511BaseUnit' => l.m511BaseUnit,
+      'm511AddUnit' => l.m511AddUnit,
+      'm511AddCount' => l.m511AddCount,
+      'm511ApplyUnits' => l.m511ApplyUnits,
+      'm511EditUnit' => l.m511EditUnit,
+      'm511UnitName' => l.m511UnitName,
+      'm511UnitAlias' => l.m511UnitAlias,
+      'm511Factor' => l.m511Factor,
+      'm511UnitPrice' => l.m511UnitPrice,
+      'm511PurchaseUnit' => l.m511PurchaseUnit,
+      'm511SaleUnit' => l.m511SaleUnit,
+      'm511ActiveUnit' => l.m511ActiveUnit,
+      'm511InactiveUnit' => l.m511InactiveUnit,
+      'm511UnitUnavailable' => l.m511UnitUnavailable,
+      'm511UnitChanged' => l.m511UnitChanged,
+      _ => key,
+    };
+  }
   if (key.startsWith('m510')) return _lookupM510(l, key) ?? key;
   final group = key.startsWith('m5') && key.length > 2
       ? key.substring(0, 3)

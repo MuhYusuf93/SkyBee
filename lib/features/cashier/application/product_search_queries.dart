@@ -49,6 +49,7 @@ SqlQuery pagedProductSearchQuery(
   bool structuredSize = true,
   bool groupMetadata = false,
   bool groupAliases = false,
+  bool includeUnits = false,
   bool indexedFirst = false,
   int typoLimit = 240,
 }) {
@@ -64,6 +65,7 @@ SqlQuery pagedProductSearchQuery(
           raw,
           groupMetadata: groupMetadata,
           groupAliases: groupAliases,
+          unitContext: includeUnits ? UnitSearchContext.sale : null,
         )
       : null;
   final indexed = indexedFirst
@@ -105,7 +107,9 @@ SqlQuery pagedProductSearchQuery(
       WHERE term COLLATE BINARY>=? ${end == null ? '' : 'AND term COLLATE BINARY<?'}'''}),
     matched AS(SELECT product_id,MIN(priority) AS relevance FROM candidates GROUP BY product_id)'''},
     scored AS(SELECT p.id,p.normalized_name,m.relevance,
-      CASE WHEN p.barcode=? OR p.sku=? ${labelId == null ? '' : 'OR p.id=?'} THEN 0 ELSE 1 END AS code_tier,
+      CASE WHEN p.barcode=? OR p.sku=? ${labelId == null ? '' : 'OR p.id=?'}
+        ${includeUnits ? 'OR p.id=(SELECT product_id FROM product_units WHERE barcode=?)' : ''}
+        THEN 0 ELSE 1 END AS code_tier,
       CASE WHEN ${saleableProductPredicate(reserveStock)} THEN 0 ELSE 1 END AS eligibility,
       ${frequent ? 'COALESCE(stats.receipts,0)' : '0'} AS receipts,
       ${frequent ? 'COALESCE(stats.net_quantity,0)' : '0'} AS net_quantity
@@ -134,6 +138,7 @@ SqlQuery pagedProductSearchQuery(
       raw,
       raw,
       if (labelId != null) labelId.value,
+      if (includeUnits) raw,
       today,
       today,
       if (score == null) ...selection.arguments,

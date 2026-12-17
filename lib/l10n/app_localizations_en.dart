@@ -9,6 +9,78 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get m511Units => 'Multiple units';
+
+  @override
+  String get m511UnitsHelp =>
+      'Set purchase and sale units per product. Stock is counted in the base unit.';
+
+  @override
+  String get m511UnitFilter => 'Unit name or alias';
+
+  @override
+  String get m511PriceFilter => 'Filter by normal price of this unit';
+
+  @override
+  String get m511UnitsDisabled =>
+      'Multiple units are disabled in store settings.';
+
+  @override
+  String get m511UnitInvalid =>
+      'Enter a unit name, a positive whole conversion factor and at least one use.';
+
+  @override
+  String get m511UnitDuplicate =>
+      'Give active units distinct names, such as Case 20 and Case 24.';
+
+  @override
+  String get m511BaseUnit => 'Base unit';
+
+  @override
+  String get m511AddUnit => 'Add unit';
+
+  @override
+  String get m511AddCount => 'Add counting unit';
+
+  @override
+  String get m511ApplyUnits => 'Apply units to selected candidates';
+
+  @override
+  String get m511EditUnit => 'Edit unit';
+
+  @override
+  String get m511UnitName => 'Unit name';
+
+  @override
+  String get m511UnitAlias => 'Unit alias';
+
+  @override
+  String get m511Factor => 'Base units per unit';
+
+  @override
+  String get m511UnitPrice => 'Special selling price per unit';
+
+  @override
+  String get m511PurchaseUnit => 'Use for purchases';
+
+  @override
+  String get m511SaleUnit => 'Use for sales';
+
+  @override
+  String get m511ActiveUnit => 'Active';
+
+  @override
+  String get m511InactiveUnit => 'Inactive';
+
+  @override
+  String get m511UnitUnavailable =>
+      'This unit is inactive or unavailable for this operation.';
+
+  @override
+  String get m511UnitChanged =>
+      'The unit changed. Review the current unit, quantity and price before saving.';
+
+  @override
   String get m572Province => 'Province';
 
   @override
@@ -7492,7 +7564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeProfileWholesale => 'Wholesale price';
 
   @override
-  String get storeProfilePackaging => 'Box packaging';
+  String get storeProfilePackaging => 'Multiple units';
 
   @override
   String get storeProfileWarranty => 'Warranty';

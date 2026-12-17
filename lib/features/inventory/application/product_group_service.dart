@@ -167,6 +167,17 @@ extension ProductGroupInventory on InventoryService {
         whereArgs: [line.product.value, line.revision, line.stockRevision],
       );
       if (count != 1) throw const AppError('productChangedReloadBeforeSaving');
+      if (edit?.field == GroupSkuField.units) {
+        await _writeUnits(
+          dbTxn,
+          line.product,
+          ProductInput(
+            name: line.name,
+            sellingPrice: line.retail,
+            units: await _groupUnitEdits(dbTxn, line.product, edit!.units),
+          ),
+        );
+      }
       if (edit?.field == GroupSkuField.supplier) {
         await _syncProductSuppliers(
           dbTxn,
@@ -372,6 +383,50 @@ extension ProductGroupInventory on InventoryService {
         ),
       );
     }
+    if (field == GroupSkuField.units) {
+      final edits = await _groupUnitEdits(
+        db,
+        EntityId(row['id'] as String),
+        edit.units,
+      );
+      for (final unit in edits) {
+        if (unit.price case final price?) {
+          await _money(db, price);
+          if (unit.active && unit.sale) {
+            _requireUnitMargin(price, unit.factor, row);
+          }
+        }
+      }
+      final original = await db.query(
+        'product_units',
+        where: 'product_id=? AND legacy=0',
+        whereArgs: [row['id']],
+        orderBy: 'label COLLATE BINARY,id',
+      );
+      String display(String label, int factor, int? price) =>
+          '$label × $factor${price == null ? '' : ' · $price'}';
+      return (
+        values: <String, Object?>{},
+        impact: (
+          oldValue: original
+              .map(
+                (unit) => display(
+                  unit['label'] as String,
+                  unit['factor'] as int,
+                  unit['price_minor'] as int?,
+                ),
+              )
+              .join(', '),
+          newValue: edits
+              .map(
+                (unit) =>
+                    display(unit.label, unit.factor, unit.price?.amountMinor),
+              )
+              .join(', '),
+          changed: edits.isNotEmpty,
+        ),
+      );
+    }
     final label = _optional(edit.packageLabel);
     final units = edit.number;
     if ((label == null) != (units == null)) {
@@ -393,6 +448,59 @@ extension ProductGroupInventory on InventoryService {
         changed: row['pack_label'] != label || row['pack_size'] != units,
       ),
     );
+  }
+
+  Future<List<ProductUnitInput>> _groupUnitEdits(
+    DatabaseExecutor db,
+    EntityId id,
+    List<ProductUnitInput> templates,
+  ) async {
+    if (database.schemaVersion < 68 ||
+        !(await SettingsService.policyOn(db)).packaging) {
+      throw const AppError('m511UnitsDisabled');
+    }
+    if (templates.isEmpty) throw const AppError('m511UnitInvalid');
+    final old = await db.query(
+      'product_units',
+      where: 'product_id=?',
+      whereArgs: [id.value],
+    );
+    final found = <String>{};
+    final edits = <ProductUnitInput>[];
+    for (final unit in templates) {
+      final label = ProductUnit.validateLabel(unit.label);
+      final key = normalizeName(label);
+      Quantity.positive(unit.factor);
+      if (unit.id != null ||
+          unit.barcode != null ||
+          (!unit.purchase && !unit.sale)) {
+        throw const AppError('m511UnitInvalid');
+      }
+      final candidates = old
+          .where((row) => normalizeName(row['label'] as String) == key)
+          .toList();
+      if (!found.add(key) ||
+          candidates.length > 1 ||
+          candidates.firstOrNull?['legacy'] == 1) {
+        throw const AppError('m511UnitDuplicate');
+      }
+      final previous = candidates.firstOrNull;
+      final id = previous?['id'] as String?;
+      edits.add(
+        ProductUnitInput(
+          id: id == null ? null : EntityId(id),
+          label: label,
+          factor: unit.factor,
+          alias: unit.alias,
+          price: unit.price,
+          barcode: previous?['barcode'] as String?,
+          active: unit.active,
+          purchase: unit.purchase,
+          sale: unit.sale,
+        ),
+      );
+    }
+    return edits;
   }
 
   /// Group rows expose SKU counts, never stock totals. Ungrouped SKUs and SKUs
@@ -722,6 +830,7 @@ extension ProductGroupInventory on InventoryService {
           initialQuantity: row.initialQuantity,
           initialPurchase: row.initialPurchase,
           initialInput: row.initialInput,
+          initialParts: row.initialParts,
           confirmedFree: row.confirmedFree,
           unitCost: row.unitCost,
           expiry: row.expiry,

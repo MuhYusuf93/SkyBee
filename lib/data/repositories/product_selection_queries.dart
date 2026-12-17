@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/value_types.dart';
+import '../../core/domain/unit_search_terms.dart';
 import '../../features/catalog/domain/product_selection_filter.dart';
 import '../database/product_selection_schema.dart';
 import 'query_support.dart';
@@ -32,11 +33,40 @@ SqlQuery selectionWhere(ProductSelectionFilter filter, {String alias = 'p'}) {
     clauses.add('${selectionSizeSql(prefix)}<=?');
     args.add(filter.maximumBaseMilli);
   }
-  if (filter.minimumPriceMinor != null) {
+  if (filter.packagingName case final name?) {
+    final options = unitSearchAlternatives(name);
+    final marks = List.filled(options.length, '?').join(',');
+    final use = filter.packagingUse == UnitSelectionUse.sale
+        ? 'sale_enabled'
+        : 'purchase_enabled';
+    final price = '${prefix}selling_price_rupiah';
+    const bound = Money.maxAmountMinor;
+    final shelfPrice =
+        '''CASE WHEN $price>$bound/u.factor THEN min(coalesce(u.price_minor,${bound + 1}),${bound + 1})
+        ELSE min(coalesce(u.price_minor,$price*u.factor),$price*u.factor) END''';
+    clauses.add(
+      '''EXISTS(SELECT 1 FROM product_units u JOIN store_feature_policy f ON f.id=1 AND f.packaging_visible=1
+      WHERE u.product_id=${alias.isEmpty ? 'products.' : prefix}id AND u.active=1 AND u.$use=1
+      AND (lower(trim(u.label)) IN($marks) OR lower(trim(u.alias)) IN($marks)
+        OR (lower(trim(u.label)) GLOB '* [0-9]*' AND rtrim(rtrim(lower(trim(u.label)),'0123456789')) IN($marks)))
+      ${filter.pricePerPackaging && filter.minimumPriceMinor != null ? 'AND ($shelfPrice)>=?' : ''}
+      ${filter.pricePerPackaging && filter.maximumPriceMinor != null ? 'AND ($shelfPrice)<=?' : ''})''',
+    );
+    args.addAll([
+      ...options,
+      ...options,
+      ...options,
+      if (filter.pricePerPackaging) ...[
+        ?filter.minimumPriceMinor,
+        ?filter.maximumPriceMinor,
+      ],
+    ]);
+  }
+  if (!filter.pricePerPackaging && filter.minimumPriceMinor != null) {
     clauses.add('${prefix}selling_price_rupiah>=?');
     args.add(filter.minimumPriceMinor);
   }
-  if (filter.maximumPriceMinor != null) {
+  if (!filter.pricePerPackaging && filter.maximumPriceMinor != null) {
     clauses.add('${prefix}selling_price_rupiah<=?');
     args.add(filter.maximumPriceMinor);
   }
@@ -61,6 +91,9 @@ Future<void> validateSelectionOn(
 ) async {
   if (!filter.active) return;
   if (schema < 56) throw const AppError('selectionUnavailable');
+  if (filter.packagingName != null && schema < 68) {
+    throw const AppError('m511UnitsDisabled');
+  }
   for (final choice in [
     ('suppliers', filter.supplierId),
     ('categories', filter.categoryId),

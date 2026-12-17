@@ -98,6 +98,138 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @m511Units.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple units'**
+  String get m511Units;
+
+  /// No description provided for @m511UnitsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set purchase and sale units per product. Stock is counted in the base unit.'**
+  String get m511UnitsHelp;
+
+  /// No description provided for @m511UnitFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name or alias'**
+  String get m511UnitFilter;
+
+  /// No description provided for @m511PriceFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by normal price of this unit'**
+  String get m511PriceFilter;
+
+  /// No description provided for @m511UnitsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple units are disabled in store settings.'**
+  String get m511UnitsDisabled;
+
+  /// No description provided for @m511UnitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a unit name, a positive whole conversion factor and at least one use.'**
+  String get m511UnitInvalid;
+
+  /// No description provided for @m511UnitDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Give active units distinct names, such as Case 20 and Case 24.'**
+  String get m511UnitDuplicate;
+
+  /// No description provided for @m511BaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Base unit'**
+  String get m511BaseUnit;
+
+  /// No description provided for @m511AddUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unit'**
+  String get m511AddUnit;
+
+  /// No description provided for @m511AddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add counting unit'**
+  String get m511AddCount;
+
+  /// No description provided for @m511ApplyUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply units to selected candidates'**
+  String get m511ApplyUnits;
+
+  /// No description provided for @m511EditUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit unit'**
+  String get m511EditUnit;
+
+  /// No description provided for @m511UnitName.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name'**
+  String get m511UnitName;
+
+  /// No description provided for @m511UnitAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit alias'**
+  String get m511UnitAlias;
+
+  /// No description provided for @m511Factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Base units per unit'**
+  String get m511Factor;
+
+  /// No description provided for @m511UnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Special selling price per unit'**
+  String get m511UnitPrice;
+
+  /// No description provided for @m511PurchaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for purchases'**
+  String get m511PurchaseUnit;
+
+  /// No description provided for @m511SaleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for sales'**
+  String get m511SaleUnit;
+
+  /// No description provided for @m511ActiveUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get m511ActiveUnit;
+
+  /// No description provided for @m511InactiveUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get m511InactiveUnit;
+
+  /// No description provided for @m511UnitUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit is inactive or unavailable for this operation.'**
+  String get m511UnitUnavailable;
+
+  /// No description provided for @m511UnitChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit changed. Review the current unit, quantity and price before saving.'**
+  String get m511UnitChanged;
+
   /// No description provided for @m572Province.
   ///
   /// In en, this message translates to:
@@ -13433,7 +13565,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeProfilePackaging.
   ///
   /// In en, this message translates to:
-  /// **'Box packaging'**
+  /// **'Multiple units'**
   String get storeProfilePackaging;
 
   /// No description provided for @storeProfileWarranty.

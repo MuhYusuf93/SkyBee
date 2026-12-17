@@ -1,0 +1,169 @@
+[
+  {
+    "device": "dv",
+    "pass": true,
+    "fixtureFiles": 1794,
+    "apkRestored": true,
+    "fixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protectedIdentitiesUnchanged": true,
+    "candidateAnrEvents": 0,
+    "sha256": "05aa5ed1bbd92575d65a8ab10f5789ba4dc4b0c78c64b126c632fbb09ee14881",
+    "protected": [],
+    "facts": {
+      "schema": 68,
+      "legacyQuantity": 24,
+      "receivedBase": 257,
+      "receiptMinor": 517500,
+      "endingBase": 402,
+      "saleBase": 39,
+      "saleMinor": 101000,
+      "countedBase": 140,
+      "serviceScanMicros": {
+        "v67Base": [
+          20,
+          103738,
+          119570,
+          123249
+        ],
+        "v68LegacyBase": [
+          20,
+          88504,
+          97542,
+          104474
+        ],
+        "v68Base": [
+          20,
+          82168,
+          90355,
+          99455
+        ],
+        "v68Pack": [
+          20,
+          94009,
+          99047,
+          101082
+        ]
+      },
+      "archiveModes": {
+        "safe": true,
+        "simple": true
+      }
+    }
+  },
+  {
+    "device": "poco",
+    "pass": true,
+    "fixtureFiles": 1977,
+    "apkRestored": true,
+    "fixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protectedIdentitiesUnchanged": true,
+    "candidateAnrEvents": 0,
+    "sha256": "05aa5ed1bbd92575d65a8ab10f5789ba4dc4b0c78c64b126c632fbb09ee14881",
+    "protected": [
+      {
+        "package": "com.example.kasir_app",
+        "files": 6,
+        "match": true
+      },
+      {
+        "package": "com.example.kasir_app.skybee",
+        "files": 122,
+        "match": true
+      }
+    ],
+    "facts": {
+      "schema": 68,
+      "legacyQuantity": 24,
+      "receivedBase": 257,
+      "receiptMinor": 517500,
+      "endingBase": 402,
+      "saleBase": 39,
+      "saleMinor": 101000,
+      "countedBase": 140,
+      "serviceScanMicros": {
+        "v67Base": [
+          20,
+          473303,
+          499196,
+          500549
+        ],
+        "v68LegacyBase": [
+          20,
+          482204,
+          498458,
+          515034
+        ],
+        "v68Base": [
+          20,
+          481825,
+          484114,
+          485190
+        ],
+        "v68Pack": [
+          20,
+          548603,
+          565392,
+          566362
+        ]
+      },
+      "archiveModes": {
+        "safe": true,
+        "simple": true
+      }
+    }
+  },
+  {
+    "device": "realme",
+    "pass": true,
+    "fixtureFiles": 278,
+    "apkRestored": true,
+    "fixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protectedIdentitiesUnchanged": true,
+    "candidateAnrEvents": 0,
+    "sha256": "05aa5ed1bbd92575d65a8ab10f5789ba4dc4b0c78c64b126c632fbb09ee14881",
+    "protected": [],
+    "facts": {
+      "schema": 68,
+      "legacyQuantity": 24,
+      "receivedBase": 257,
+      "receiptMinor": 517500,
+      "endingBase": 402,
+      "saleBase": 39,
+      "saleMinor": 101000,
+      "countedBase": 140,
+      "serviceScanMicros": {
+        "v67Base": [
+          20,
+          482574,
+          515434,
+          516625
+        ],
+        "v68LegacyBase": [
+          20,
+          466313,
+          482939,
+          482963
+        ],
+        "v68Base": [
+          20,
+          482779,
+          566633,
+          615972
+        ],
+        "v68Pack": [
+          20,
+          549425,
+          570202,
+          583015
+        ]
+      },
+      "archiveModes": {
+        "safe": true,
+        "simple": true
+      }
+    }
+  }
+]

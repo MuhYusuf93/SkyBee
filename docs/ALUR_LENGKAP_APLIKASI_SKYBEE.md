@@ -1,5 +1,14 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
+M5.11 terbuka pada checkpoint skema 68. Pada kandidat pengembangan,
+**Gudang → Barang → Tambah barang/Ubah barang → Multisatuan** menyediakan
+label dasar, satuan tambahan, faktor dan pilihan pembelian/penjualan.
+**Draft barang masuk** menerima barcode satuan pembelian. Kasir memakai
+pilihan unit ringkas di hasil Quick/Deep Search, dan barcode persis dapat
+menambah satuan terdaftar langsung. Draf menyimpan jumlah per satuan; struk
+memakai pilihan yang dicatat pada transaksi.
+[Matriks dan status pemeriksaan](M511_FINAL_REPORT.md).
+
 ## Paket Uji Eksternal
 
 SkyBee Uji Eksternal 0.5.8+41 menggunakan alur produksi pada sandbox

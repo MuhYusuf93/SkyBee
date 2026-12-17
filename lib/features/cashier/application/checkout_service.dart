@@ -294,6 +294,9 @@ final class CheckoutService {
             !input.memberIntent) {
           throw const AppError('m571SelectMember');
         }
+        if (cart.lines.any((line) => line.unitsChanged)) {
+          throw const AppError('m511UnitChanged');
+        }
         if (cart.unavailable) throw const AppError('insufficientSaleableStock');
         final subtotal = cart.total;
         var total = subtotal;
@@ -611,6 +614,8 @@ final class CheckoutService {
             'product_name_snapshot': line.product.displayName,
             'sku_snapshot': product['sku'],
             'barcode_snapshot': product['barcode'],
+            if (database.schemaVersion >= 68)
+              'base_unit_snapshot': line.product.baseUnit,
             if (database.schemaVersion >= 9)
               ...line.product.attributes.toRow(
                 suffix: '_snapshot',
@@ -625,7 +630,16 @@ final class CheckoutService {
                 : 'retail',
             if (line.adaptiveFacts case final facts?)
               'adaptive_price_json': pricingSaleFacts(
-                facts,
+                {
+                  ...facts,
+                  if (line.unitSelections.isNotEmpty) ...{
+                    'baseLabel': line.product.baseUnit,
+                    'baseCount': line.baseCount,
+                    'units': line.unitSelections
+                        .map((part) => part.toJson())
+                        .toList(),
+                  },
+                },
                 cart.adaptiveQuote?.category,
                 pricedAt,
                 currency.code,

@@ -8,6 +8,8 @@ import 'cash_tender.dart';
 import 'quantity_promotion.dart';
 import '../../../core/domain/pricing_mode.dart';
 import '../../inventory/domain/product_attributes.dart';
+import '../../inventory/domain/product_unit.dart';
+import 'sale_unit_selection.dart';
 export '../../../core/domain/pricing_mode.dart';
 
 typedef CashierFavoriteSelection = ({
@@ -22,10 +24,23 @@ final class CashierProduct {
     this.saleable, {
     this.expiredStock = 0,
     this.reservedStock = 0,
+    this.scannedUnit,
+    this.saleUnits = const [],
   }) : row = Map.unmodifiable(row);
   final Map<String, Object?> row;
   final int saleable;
   final int expiredStock, reservedStock;
+  final ProductUnit? scannedUnit;
+  final List<ProductUnit> saleUnits;
+  String get baseUnit => row['base_unit_label'] as String? ?? 'pcs';
+  CashierProduct withSelectedUnit(ProductUnit unit) => CashierProduct(
+    row,
+    saleable,
+    expiredStock: expiredStock,
+    reservedStock: reservedStock,
+    scannedUnit: unit,
+    saleUnits: saleUnits,
+  );
   int? get physicalStock => stockTracked ? row['stock_quantity'] as int? : null;
 
   /// Evaluates the requested total in base units using the current snapshot.
@@ -69,6 +84,8 @@ final class CartLine {
     this.acceptedPromoJson,
     this.adaptive = false,
     this.adaptiveFacts,
+    this.unitSelections = const [],
+    this.unitsChanged = false,
   });
   final CashierProduct product;
   final int quantity;
@@ -77,6 +94,15 @@ final class CartLine {
   final String? acceptedPromoJson;
   final bool adaptive;
   final Map<String, dynamic>? adaptiveFacts;
+  final List<SaleUnitSelection> unitSelections;
+  final bool unitsChanged;
+  int get baseCount =>
+      quantity - unitSelections.fold(0, (sum, part) => sum + part.baseQuantity);
+  String get unitSummary => [
+    if (baseCount > 0) '$baseCount ${product.baseUnit}',
+    for (final part in unitSelections)
+      '${part.count} ${part.unit.label} × ${part.unit.factor}',
+  ].join(' + ');
   Money? get currentPrice => pricingMode == PricingMode.wholesale
       ? product.wholesalePrice
       : product.price;
@@ -119,7 +145,7 @@ final class CartLine {
       (currentPrice == null ||
           acceptedPrice.amountMinor != currentPrice!.amountMinor ||
           currentPromotion?.snapshot != acceptedPromoJson);
-  bool get unavailable => !product.canSell(quantity);
+  bool get unavailable => unitsChanged || !product.canSell(quantity);
 }
 
 enum PaymentMode { paid, partial, debt }

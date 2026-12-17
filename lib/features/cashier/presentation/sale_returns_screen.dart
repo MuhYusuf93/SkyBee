@@ -30,6 +30,7 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
   final reference = TextEditingController(), reason = TextEditingController();
   final quantities = <EntityId, TextEditingController>{};
   final conditions = <EntityId, SaleReturnCondition>{};
+  final units = <EntityId, EntityId>{};
   final pending = <PendingSaleRefund>[];
   SaleReturnSource? source;
   SaleReturnQuote? quote;
@@ -72,6 +73,7 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
       }
     }
     conditions.clear();
+    units.clear();
     reason.clear();
     quote = null;
     operation = const IdGenerator().next().value;
@@ -196,7 +198,15 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
       for (final item in sale.items) {
         final raw = quantities[item.id]?.text ?? '';
         if (raw.isEmpty) continue;
-        final amount = int.tryParse(raw);
+        final entered = int.tryParse(raw);
+        final unit = item.unitChoices
+            .where((choice) => choice.id == units[item.id])
+            .firstOrNull;
+        final amount = entered == null || entered < 0
+            ? null
+            : checkedNonNegative(
+                BigInt.from(entered) * BigInt.from(unit?.factor ?? 1),
+              );
         if (amount == null || amount < 0 || amount > item.available) {
           throw const AppError('m54ReturnQuantity');
         }
@@ -205,7 +215,9 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
         if (condition == null) {
           throw const AppError('m54ReturnConditionRequired');
         }
-        choices.add(SaleReturnSelection(item.id, amount, condition));
+        choices.add(
+          SaleReturnSelection(item.id, amount, condition, unitId: unit?.id),
+        );
       }
       final result = await app.saleReturns.preview(sale.id, choices);
       if (mounted) setState(() => quote = result);
@@ -288,6 +300,7 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(item.name, style: Theme.of(context).textTheme.titleMedium),
+          if (item.unitSummary.isNotEmpty) Text(item.unitSummary.join(' + ')),
           Text(
             '${money(item.net)} · ${tr(context, 'm54ReturnSold')} ${item.sold} · ${tr(context, 'm54ReturnRemaining')} ${item.available}',
           ),
@@ -296,6 +309,37 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
               '${tr(context, 'm54WarrantyUntil')} ${item.warrantyUntil!.iso}',
             ),
           if (item.available > 0) ...[
+            if (item.unitChoices.isNotEmpty)
+              DropdownButtonFormField<EntityId>(
+                key: ValueKey('return-unit-$draft-${item.id.value}'),
+                initialValue: units[item.id],
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'm31InputUnit'),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(tr(context, 'm511BaseUnit')),
+                  ),
+                  for (final unit in item.unitChoices)
+                    DropdownMenuItem(
+                      value: unit.id,
+                      child: Text('${unit.label} × ${unit.factor}'),
+                    ),
+                ],
+                onChanged: busy
+                    ? null
+                    : (value) => setState(() {
+                        if (value == null) {
+                          units.remove(item.id);
+                        } else {
+                          units[item.id] = value;
+                        }
+                        quantities[item.id]?.clear();
+                        quote = null;
+                      }),
+              ),
             ManagedTextField(
               key: ValueKey('return-quantity-$draft-${item.id.value}'),
               controller: quantities.putIfAbsent(

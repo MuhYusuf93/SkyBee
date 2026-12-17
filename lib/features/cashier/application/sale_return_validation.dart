@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../domain/sale_return_models.dart';
+import '../domain/sale_unit_returns.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 
 /// Reconcile the projections from immutable source quantities and money. This
@@ -51,11 +52,13 @@ abstract final class SaleReturnValidation {
     List<Object?>? after;
     String? activeItem;
     var returned = 0;
+    var consumed = const <SaleUnitRange>[];
     while (true) {
       final rows = await db.rawQuery(
         '''SELECT r.sale_transaction_item_id,r.returned_before,
         r.quantity,r.net_minor,r.cost_micros,i.quantity AS sold,i.total_rupiah,i.cost_micros AS sale_cost
         ${schema >= 66 ? ',i.adaptive_price_json' : ''}
+        ${schema >= 68 ? ',r.product_unit_id,r.unit_ranges_json' : ''}
         FROM sale_return_items r JOIN sale_transaction_items i ON i.id=r.sale_transaction_item_id
         ${after == null ? '' : 'WHERE (r.sale_transaction_item_id COLLATE BINARY,r.returned_before)>(?,?)'}
         ORDER BY r.sale_transaction_item_id COLLATE BINARY,r.returned_before LIMIT 100''',
@@ -67,32 +70,68 @@ abstract final class SaleReturnValidation {
         if (id != activeItem) {
           activeItem = id;
           returned = 0;
+          consumed = const [];
         }
         final sold = row['sold'] as int, quantity = row['quantity'] as int;
         if (row['returned_before'] != returned ||
             quantity <= 0 ||
-            quantity > sold - returned ||
-            row['net_minor'] !=
-                (switch (row['adaptive_price_json']) {
-                  final String snapshot => adaptiveReturnShare(
-                    snapshot,
-                    returned,
-                    quantity,
+            quantity > sold - returned) {
+          throw _invalid;
+        }
+        final snapshot = row['adaptive_price_json'] as String?;
+        final split = SaleUnitReturns.read(snapshot);
+        int net, cost;
+        if (split != null) {
+          try {
+            final parts = split.plan(
+              quantity,
+              row['product_unit_id'] as String?,
+              consumed,
+            );
+            if (row['unit_ranges_json'] != SaleUnitReturns.encode(parts)) {
+              throw _invalid;
+            }
+            consumed = SaleUnitReturns.merge([...consumed, ...parts]);
+            net = parts.fold<int>(
+              0,
+              (sum, part) =>
+                  sum +
+                  adaptiveReturnShare(
+                    snapshot!,
+                    part.start,
+                    part.end - part.start,
                   ),
-                  _ => returnShare(
-                    row['total_rupiah'] as int,
+            );
+            cost = parts.fold<int>(
+              0,
+              (sum, part) =>
+                  sum +
+                  returnShare(
+                    row['sale_cost'] as int,
                     sold,
-                    returned,
-                    quantity,
+                    part.start,
+                    part.end - part.start,
                   ),
-                }) ||
-            row['cost_micros'] !=
-                returnShare(
-                  row['sale_cost'] as int,
+            );
+          } on Object {
+            throw _invalid;
+          }
+        } else {
+          if (row['product_unit_id'] != null ||
+              row['unit_ranges_json'] != null) {
+            throw _invalid;
+          }
+          net = snapshot == null
+              ? returnShare(
+                  row['total_rupiah'] as int,
                   sold,
                   returned,
                   quantity,
-                )) {
+                )
+              : adaptiveReturnShare(snapshot, returned, quantity);
+          cost = returnShare(row['sale_cost'] as int, sold, returned, quantity);
+        }
+        if (row['net_minor'] != net || row['cost_micros'] != cost) {
           throw _invalid;
         }
         returned += quantity;

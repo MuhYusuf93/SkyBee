@@ -604,7 +604,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
           _select(
             'm59Mapping',
             _mapping[col]?.index ?? -1,
-            [-1, ..._data.fields.map((field) => field.index)],
+            [-1, ..._data.mappingFields.map((field) => field.index)],
             (value) => value < 0
                 ? tr(context, 'm59Ignore')
                 : CatalogField.values[value].label(lang),

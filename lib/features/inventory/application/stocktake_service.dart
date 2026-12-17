@@ -8,6 +8,7 @@ const _stocktakeCountFields = [
   'pack_label',
   'observed_expiry',
 ];
+const _stocktakeUnitsField = 'unit_counts_json';
 
 /// A scoped stocktake owns immutable per-product/batch baselines and draft-only
 /// observations. NULL remains uncounted; scan/undo never write physical stock.
@@ -335,6 +336,8 @@ extension StocktakeDraftOperations on InventoryService {
       });
   Map<String, Object?> _countProjection(Map<String, Object?> row) => {
     for (final key in _stocktakeCountFields) key: row[key],
+    if (row[_stocktakeUnitsField] != null)
+      _stocktakeUnitsField: row[_stocktakeUnitsField],
   };
   Future<void> _setStocktakeCountOn(
     Transaction db,
@@ -343,6 +346,7 @@ extension StocktakeDraftOperations on InventoryService {
     StockInput? input, {
     CalendarDate? expiry,
     bool clearExpiry = false,
+    List<StockInput> components = const [],
   }) async {
     final rows = await db.rawQuery(
       '''SELECT o.*,l.draft_id FROM stocktake_observations o
@@ -352,6 +356,20 @@ extension StocktakeDraftOperations on InventoryService {
     if (rows.length != 1) throw const AppError('m53StocktakeChanged');
     final row = rows.single,
         line = doc.lines.singleWhere((l) => l.id.value == row['line_id']);
+    if (components.isNotEmpty) {
+      if (database.schemaVersion < 68 || components.length > 32) {
+        throw const AppError('m511UnitInvalid');
+      }
+      for (final component in components) {
+        if ((component.packLabel?.length ?? 0) > 80) {
+          throw const AppError('m511UnitInvalid');
+        }
+        await _requirePurchaseUnitOn(db, line.productId, component);
+      }
+      input = StockInput(StockInput.totalBase(components));
+    } else if (input?.productUnitId != null) {
+      throw const AppError('m511UnitInvalid');
+    }
     if ((expiry != null || clearExpiry) && row['baseline_batch_id'] != null) {
       throw const AppError('m53StocktakeFrozenBatch');
     }
@@ -373,6 +391,10 @@ extension StocktakeDraftOperations on InventoryService {
       'observed_expiry': clearExpiry
           ? null
           : expiry?.iso ?? row['observed_expiry'],
+      if (database.schemaVersion >= 68)
+        _stocktakeUnitsField: components.isEmpty
+            ? null
+            : StockInput.encodeComponents(components),
     };
     await db.update(
       'stocktake_observations',
@@ -386,7 +408,7 @@ extension StocktakeDraftOperations on InventoryService {
       'observation_id': observation.value,
       'created_revision': doc.revision + 1,
       'before_json': jsonEncode(_countProjection(row)),
-      'after_json': jsonEncode(after),
+      'after_json': jsonEncode(_countProjection(after)),
     });
     final excess = await db.query(
       'stocktake_draft_events',
@@ -412,6 +434,7 @@ extension StocktakeDraftOperations on InventoryService {
     StockInput? input, {
     CalendarDate? expiry,
     bool clearExpiry = false,
+    List<StockInput> components = const [],
   }) => _draftWrite((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     await _setStocktakeCountOn(
@@ -421,6 +444,7 @@ extension StocktakeDraftOperations on InventoryService {
       input,
       expiry: expiry,
       clearExpiry: clearExpiry,
+      components: components,
     );
     await _bumpStocktakeOn(db, doc);
     return _stocktakeOn(db, id);
@@ -440,14 +464,19 @@ extension StocktakeDraftOperations on InventoryService {
     if (code.isEmpty || code.length > 256) {
       throw const AppError('m53CameraInvalidCode');
     }
-    final products = await ProductCodeResolver.lookup(db, code);
+    final products = await ProductCodeResolver.lookup(
+      db,
+      code,
+      includeUnits: database.schemaVersion >= 68,
+    );
     if (products.isEmpty) throw const AppError('productNotFound');
     if (products.length != 1) throw const AppError('m3AmbiguousCode');
-    final line = await _includeStocktakeProductOn(
-      db,
-      doc,
-      EntityId(products.single['id'] as String),
-    );
+    final product = EntityId(products.single['id'] as String);
+    final unitId = products.single['unit_id'] as String?;
+    final suggested = unitId == null
+        ? null
+        : await _purchaseUnitOn(db, product, EntityId(unitId));
+    final line = await _includeStocktakeProductOn(db, doc, product);
     final rows = await db.query(
       'stocktake_observations',
       where: 'line_id=? ${observationId == null ? '' : 'AND id=?'}',
@@ -459,20 +488,39 @@ extension StocktakeDraftOperations on InventoryService {
     if (observationId != null && choose) {
       throw const AppError('m53StocktakeChanged');
     }
-    if (!choose) {
+    if (!choose && suggested == null) {
       final current = rows.single['counted_quantity'] as int? ?? 0;
+      final existing = StocktakeObservation(rows.single).components;
+      final base = existing.indexWhere(
+        (line) => line.unit == StockInputUnit.base,
+      );
+      final updated = existing.isEmpty
+          ? const <StockInput>[]
+          : [
+              for (final (index, line) in existing.indexed)
+                index == base
+                    ? line.withCount(
+                        checkedNonNegative(
+                          BigInt.from(line.count) + BigInt.one,
+                        ),
+                      )
+                    : line,
+              if (base == -1) StockInput(1),
+            ];
       await _setStocktakeCountOn(
         db,
         await _stocktakeOn(db, id),
         EntityId(rows.single['id'] as String),
         StockInput(checkedNonNegative(BigInt.from(current) + BigInt.one)),
+        components: updated,
       );
     }
     await _bumpStocktakeOn(db, doc);
     return StocktakeScanResult(
       await _stocktakeOn(db, id),
       line,
-      needsBatchChoice: choose,
+      needsBatchChoice: choose || suggested != null,
+      suggestedUnit: suggested,
     );
   }, requireIntent: requireIntent);
 
@@ -546,68 +594,73 @@ extension StocktakeDraftOperations on InventoryService {
     return _stocktakeOn(db, id);
   });
 
-  Future<StocktakeDraft> undoStocktake(
-    EntityId id,
-    int revision,
-  ) => _draftWrite((db) async {
-    final doc = await _editableStocktakeOn(db, id, revision);
-    final events = await db.query(
-      'stocktake_draft_events',
-      where: 'draft_id=? AND undone_revision IS NULL',
-      whereArgs: [id.value],
-      orderBy: 'created_revision DESC,id COLLATE BINARY DESC',
-      limit: 1,
-    );
-    if (events.isEmpty) throw const AppError('m53StocktakeNothingUndo');
-    final event = events.single;
-    final rows = await db.query(
-      'stocktake_observations',
-      where: 'id=?',
-      whereArgs: [event['observation_id']],
-    );
-    if (rows.length != 1) throw const AppError('m53StocktakeChanged');
-    final after =
-        jsonDecode(event['after_json'] as String) as Map<String, dynamic>;
-    if (_stocktakeCountFields.any((key) => rows.single[key] != after[key])) {
-      throw const AppError('m53StocktakeChanged');
-    }
-    final before =
-        jsonDecode(event['before_json'] as String) as Map<String, dynamic>;
-    final values = {for (final key in _stocktakeCountFields) key: before[key]};
-    final line = doc.lines.singleWhere(
-      (l) => l.id.value == rows.single['line_id'],
-    );
-    checkedNonNegative(
-      BigInt.from(line.partialCount) -
-          BigInt.from(rows.single['counted_quantity'] as int? ?? 0) +
-          BigInt.from(values['counted_quantity'] as int? ?? 0),
-    );
-    if (values['counted_quantity'] != null) {
-      final check = StockInput(
-        values['input_count'] as int,
-        unit: StockInputUnit.values.byName(values['input_unit'] as String),
-        packSize: values['pack_size'] as int?,
-        packLabel: values['pack_label'] as String?,
-      );
-      if (check.quantityBase != values['counted_quantity']) {
-        throw const AppError('m53StocktakeChanged');
-      }
-    }
-    await db.update(
-      'stocktake_observations',
-      values,
-      where: 'id=?',
-      whereArgs: [event['observation_id']],
-    );
-    await db.update(
-      'stocktake_draft_events',
-      {'undone_revision': doc.revision + 1},
-      where: 'id=?',
-      whereArgs: [event['id']],
-    );
-    await _bumpStocktakeOn(db, doc);
-    return _stocktakeOn(db, id);
-  });
+  Future<StocktakeDraft> undoStocktake(EntityId id, int revision) =>
+      _draftWrite((db) async {
+        final doc = await _editableStocktakeOn(db, id, revision);
+        final events = await db.query(
+          'stocktake_draft_events',
+          where: 'draft_id=? AND undone_revision IS NULL',
+          whereArgs: [id.value],
+          orderBy: 'created_revision DESC,id COLLATE BINARY DESC',
+          limit: 1,
+        );
+        if (events.isEmpty) throw const AppError('m53StocktakeNothingUndo');
+        final event = events.single;
+        final rows = await db.query(
+          'stocktake_observations',
+          where: 'id=?',
+          whereArgs: [event['observation_id']],
+        );
+        if (rows.length != 1) throw const AppError('m53StocktakeChanged');
+        final after =
+            jsonDecode(event['after_json'] as String) as Map<String, dynamic>;
+        if (_stocktakeCountFields.any(
+              (key) => rows.single[key] != after[key],
+            ) ||
+            rows.single[_stocktakeUnitsField] != after[_stocktakeUnitsField]) {
+          throw const AppError('m53StocktakeChanged');
+        }
+        final before =
+            jsonDecode(event['before_json'] as String) as Map<String, dynamic>;
+        final values = {
+          for (final key in _stocktakeCountFields) key: before[key],
+          if (database.schemaVersion >= 68)
+            _stocktakeUnitsField: before[_stocktakeUnitsField],
+        };
+        final line = doc.lines.singleWhere(
+          (l) => l.id.value == rows.single['line_id'],
+        );
+        checkedNonNegative(
+          BigInt.from(line.partialCount) -
+              BigInt.from(rows.single['counted_quantity'] as int? ?? 0) +
+              BigInt.from(values['counted_quantity'] as int? ?? 0),
+        );
+        if (values['counted_quantity'] != null) {
+          final check = StockInput(
+            values['input_count'] as int,
+            unit: StockInputUnit.values.byName(values['input_unit'] as String),
+            packSize: values['pack_size'] as int?,
+            packLabel: values['pack_label'] as String?,
+          );
+          if (check.quantityBase != values['counted_quantity']) {
+            throw const AppError('m53StocktakeChanged');
+          }
+        }
+        await db.update(
+          'stocktake_observations',
+          values,
+          where: 'id=?',
+          whereArgs: [event['observation_id']],
+        );
+        await db.update(
+          'stocktake_draft_events',
+          {'undone_revision': doc.revision + 1},
+          where: 'id=?',
+          whereArgs: [event['id']],
+        );
+        await _bumpStocktakeOn(db, doc);
+        return _stocktakeOn(db, id);
+      });
 
   /// Refresh deliberately clears observations and Undo for this line. It must
   /// never relabel an old physical count as a count against the new baseline.

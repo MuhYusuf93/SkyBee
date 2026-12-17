@@ -31,6 +31,7 @@ import 'product_selection_schema.dart';
 import 'product_group_schema.dart';
 import 'store_profile_schema.dart';
 import 'deep_search_schema.dart';
+import 'product_units_schema.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/contact_validation.dart';
@@ -38,7 +39,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 67;
+  static const version = 68;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -207,6 +208,7 @@ final class Schema {
           'ALTER TABLE backup_schedule ADD COLUMN anchor_elapsed INTEGER',
           'ALTER TABLE backup_schedule ADD COLUMN anchor_boot INTEGER',
         ],
+        68 => productUnitsSchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

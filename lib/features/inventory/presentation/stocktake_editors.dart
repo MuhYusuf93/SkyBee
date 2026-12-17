@@ -23,10 +23,19 @@ class StocktakeCountEditor extends StatefulWidget {
     required this.product,
     required this.observation,
     required this.onSave,
+    this.unitsEnabled = false,
+    this.suggestedUnit,
   });
   final InventoryProduct product;
   final StocktakeObservation observation;
-  final Future<void> Function(StockInput input, CalendarDate? expiry) onSave;
+  final Future<void> Function(
+    StockInput input,
+    CalendarDate? expiry,
+    List<StockInput> components,
+  )
+  onSave;
+  final bool unitsEnabled;
+  final ProductUnit? suggestedUnit;
   @override
   State<StocktakeCountEditor> createState() => _StocktakeCountEditorState();
 }
@@ -40,7 +49,12 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
   late final expiry = TextEditingController(
     text: widget.observation.expiry?.iso ?? '',
   );
-  late final inputs = Listenable.merge([stock.quantity, stock.size, expiry]);
+  final additional = <StockInputController>[];
+  List<ProductUnit> get units => widget.unitsEnabled
+      ? widget.product.units
+            .where((unit) => unit.active && unit.purchase && !unit.legacy)
+            .toList()
+      : const [];
   final quantityFocus = FocusNode(), packFocus = FocusNode();
   final quantityKey = GlobalKey(), packKey = GlobalKey();
   late final String baseline;
@@ -49,14 +63,30 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
   String signature() => jsonEncode([
     stock.quantity.text,
     stock.size.text,
-    stock.unit.name,
+    stock.unitKey,
     stock.packLabel,
     expiry.text,
+    for (final line in additional)
+      [line.quantity.text, line.size.text, line.packLabel, line.unitKey],
   ]);
   @override
   void initState() {
     super.initState();
-    stock.unit = widget.observation.input?.unit ?? StockInputUnit.base;
+    final components = widget.observation.components;
+    if (components.isEmpty) {
+      stock.unit = widget.observation.input?.unit ?? StockInputUnit.base;
+    } else {
+      stock.restore(components.first);
+      for (final component in components.skip(1)) {
+        additional.add(StockInputController()..restore(component));
+      }
+    }
+    if (widget.suggestedUnit case final suggested? when widget.unitsEnabled) {
+      if (widget.observation.counted == null) {
+        stock.restore(StockInput.configured(0, suggested));
+        stock.quantity.clear();
+      }
+    }
     baseline = signature();
   }
 
@@ -109,9 +139,13 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
       return;
     }
     try {
+      final components = additional.isNotEmpty || input!.productUnitId != null
+          ? [input!, for (final line in additional) line.parse()]
+          : const <StockInput>[];
       await widget.onSave(
-        input!,
+        input,
         expiry.text.isEmpty ? null : CalendarDate(expiry.text),
+        components,
       );
       if (mounted) {
         setState(() => busy = false);
@@ -131,17 +165,38 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
   @override
   void dispose() {
     stock.dispose();
+    for (final line in additional) {
+      line.dispose();
+    }
     expiry.dispose();
     quantityFocus.dispose();
     packFocus.dispose();
     super.dispose();
   }
 
+  String? _total() {
+    if (additional.isEmpty) return null;
+    try {
+      final total = StockInput.totalBase([
+        stock.parse(),
+        for (final line in additional) line.parse(),
+      ]);
+      return '$total ${widget.product.baseUnit}';
+    } on Object {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ManagementGate(
     capability: ManagementCapability.inventory,
     child: ListenableBuilder(
-      listenable: inputs,
+      listenable: Listenable.merge([
+        stock.quantity,
+        stock.size,
+        expiry,
+        for (final line in additional) ...[line.quantity, line.size],
+      ]),
       builder: (context, _) => FormExitGuard(
         capability: ManagementCapability.inventory,
         dirty: signature() != baseline,
@@ -172,6 +227,10 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
                     controller: stock,
                     onUnitChanged: () => setState(() {}),
                     quantityLabel: tr(context, 'm53StocktakePhysical'),
+                    units: units,
+                    baseLabel: units.isEmpty ? null : widget.product.baseUnit,
+                    manualPackLabel: widget.product.packLabel,
+                    manualPackSize: widget.product.packSize,
                     enabled: !busy,
                     quantityFocus: quantityFocus,
                     packFocus: packFocus,
@@ -184,6 +243,43 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
                         : tr(context, packError!),
                   ),
                 ),
+                for (final line in additional) ...[
+                  const SizedBox(height: 12),
+                  StockInputFields(
+                    controller: line,
+                    quantityLabel: tr(context, 'm53StocktakePhysical'),
+                    enabled: !busy,
+                    onUnitChanged: () => setState(() {}),
+                    units: units,
+                    baseLabel: widget.product.baseUnit,
+                    manualPackLabel: widget.product.packLabel,
+                    manualPackSize: widget.product.packSize,
+                  ),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () {
+                            setState(() => additional.remove(line));
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) => line.dispose(),
+                            );
+                          },
+                    child: Text(tr(context, 'delete')),
+                  ),
+                ],
+                if (units.isNotEmpty && additional.length < 31)
+                  TextButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => setState(
+                            () =>
+                                additional.add(StockInputController(count: '')),
+                          ),
+                    icon: const Icon(Icons.add),
+                    label: Text(tr(context, 'm511AddCount')),
+                  ),
+                if (_total() case final total?)
+                  Text('${tr(context, 'total')} · $total'),
                 const SizedBox(height: 12),
                 if (widget.observation.newBatch)
                   ExpiryDateField(

@@ -91,6 +91,19 @@ List<GroupedProductInput> groupCandidateMatrix({
             wholesalePrice: initial.wholesalePrice,
             packLabel: initial.packLabel,
             packSize: initial.packSize,
+            baseUnit: initial.baseUnit,
+            units: [
+              for (final unit in initial.units)
+                ProductUnitInput(
+                  label: unit.label,
+                  alias: unit.alias,
+                  factor: unit.factor,
+                  price: unit.price,
+                  active: unit.active,
+                  purchase: unit.purchase,
+                  sale: unit.sale,
+                ),
+            ],
             categoryId: initial.categoryId,
             minStock: initial.minStock,
             lowStockEnabled: initial.lowStockEnabled,
@@ -135,7 +148,7 @@ typedef GroupBrowseCursor = ({
   List<Object> sortValues,
 });
 
-enum GroupSkuField { category, supplier, shelf, packaging, warranty }
+enum GroupSkuField { category, supplier, shelf, packaging, warranty, units }
 
 /// A null value clears the selected optional field; a null edit preserves it.
 final class GroupSkuEdit {
@@ -146,19 +159,29 @@ final class GroupSkuEdit {
             field == GroupSkuField.shelf,
       ),
       packageLabel = null,
+      units = const [],
       number = null;
   const GroupSkuEdit.packaging(this.packageLabel, this.number)
     : field = GroupSkuField.packaging,
+      units = const [],
       master = null;
   const GroupSkuEdit.warranty(this.number)
     : field = GroupSkuField.warranty,
       master = null,
+      units = const [],
       packageLabel = null;
+  GroupSkuEdit.units(List<ProductUnitInput> values)
+    : field = GroupSkuField.units,
+      master = null,
+      packageLabel = null,
+      number = null,
+      units = List.unmodifiable(values);
 
   final GroupSkuField field;
   final EntityId? master;
   final String? packageLabel;
   final int? number;
+  final List<ProductUnitInput> units;
 }
 
 typedef GroupSkuImpact = ({String? oldValue, String? newValue, bool changed});
@@ -204,6 +227,7 @@ final class GroupedProductInput {
     this.initialQuantity,
     this.initialPurchase,
     this.initialInput,
+    this.initialParts = const [],
     this.confirmedFree = false,
     this.unitCost,
     this.expiry,
@@ -216,6 +240,7 @@ final class GroupedProductInput {
   final int? initialQuantity;
   final StockPurchase? initialPurchase;
   final StockInput? initialInput;
+  final List<StockAcquisitionPart> initialParts;
   final bool confirmedFree;
   final CostAmount? unitCost;
   final CalendarDate? expiry;
@@ -223,16 +248,25 @@ final class GroupedProductInput {
   final CostAmount? referenceCost;
 
   GroupedProductInput withChoice(ProductGroupChoice selection) =>
-      GroupedProductInput(
-        product,
-        choice: selection,
-        initialQuantity: initialQuantity,
-        initialPurchase: initialPurchase,
-        initialInput: initialInput,
-        confirmedFree: confirmedFree,
-        unitCost: unitCost,
-        expiry: expiry,
-        stockTracking: stockTracking,
-        referenceCost: referenceCost,
-      );
+      _copy(product, selection);
+
+  GroupedProductInput withUnitDefaults(ProductInput defaults) =>
+      _copy(product.withUnitDefaults(defaults), choice);
+
+  GroupedProductInput _copy(
+    ProductInput replacement,
+    ProductGroupChoice selection,
+  ) => GroupedProductInput(
+    replacement,
+    choice: selection,
+    initialQuantity: initialQuantity,
+    initialPurchase: initialPurchase,
+    initialInput: initialInput,
+    initialParts: initialParts,
+    confirmedFree: confirmedFree,
+    unitCost: unitCost,
+    expiry: expiry,
+    stockTracking: stockTracking,
+    referenceCost: referenceCost,
+  );
 }

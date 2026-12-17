@@ -52,6 +52,7 @@ extension DeepCashierSearch on ProductSearchService {
     final query = DeepCatalogQuery(
       request,
       groupAliases: database.schemaVersion >= 60,
+      unitContext: database.schemaVersion >= 68 ? UnitSearchContext.sale : null,
     );
     final canUseIndexedPage = query.indexedStrongMatches() != null;
     // Two-word Global replacement can occupy one lease for several seconds
@@ -139,6 +140,9 @@ extension DeepCashierSearch on ProductSearchService {
         final shortlisted = DeepCatalogQuery(
           request,
           groupAliases: true,
+          unitContext: database.schemaVersion >= 68
+              ? UnitSearchContext.sale
+              : null,
           allowedProducts: SqlQuery('SELECT value AS id FROM json_each(?)', [
             jsonEncode(batch),
           ]),
@@ -229,7 +233,13 @@ extension DeepCashierSearch on ProductSearchService {
     }
     return DeepCatalogStages(
       database,
-      DeepCatalogQuery(request, groupAliases: true),
+      DeepCatalogQuery(
+        request,
+        groupAliases: true,
+        unitContext: database.schemaVersion >= 68
+            ? UnitSearchContext.sale
+            : null,
+      ),
       (db) async {
         await _validateDeep(db, request);
         return _stageGuard(
@@ -293,6 +303,7 @@ extension DeepCashierSearch on ProductSearchService {
     final query = DeepCatalogQuery(
       request,
       groupAliases: database.schemaVersion >= 60,
+      unitContext: database.schemaVersion >= 68 ? UnitSearchContext.sale : null,
     );
     const order =
         'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
@@ -348,6 +359,7 @@ extension DeepCashierSearch on ProductSearchService {
       [for (final row in selected) EntityId(row['id'] as String)],
       today: day,
       schema: database.schemaVersion,
+      includeSaleUnits: true,
     );
     if (store.clock.today(zone).iso != day) {
       throw const AppError('m3DraftChanged');
@@ -390,7 +402,13 @@ extension DeepCashierSearch on ProductSearchService {
       final pages =
           await DeepCatalogStages(
             database,
-            DeepCatalogQuery(request, groupAliases: true),
+            DeepCatalogQuery(
+              request,
+              groupAliases: true,
+              unitContext: database.schemaVersion >= 68
+                  ? UnitSearchContext.sale
+                  : null,
+            ),
             (db) async {
               await _validateDeep(db, request);
               return _stageGuard(
@@ -425,6 +443,9 @@ extension DeepCashierSearch on ProductSearchService {
           await DeepCatalogQuery(
             request,
             groupAliases: database.schemaVersion >= 60,
+            unitContext: database.schemaVersion >= 68
+                ? UnitSearchContext.sale
+                : null,
           ).readFacet(
             db,
             facet,

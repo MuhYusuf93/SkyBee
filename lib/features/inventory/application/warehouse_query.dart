@@ -29,6 +29,7 @@ SqlQuery warehouseQuery(
   bool structuredSize = true,
   bool groupMetadata = false,
   bool groupAliases = false,
+  bool includeUnits = false,
   int typoLimit = 600,
   bool selectionOnly = false,
 }) {
@@ -47,6 +48,7 @@ SqlQuery warehouseQuery(
           filter.rawQuery,
           groupMetadata: groupMetadata,
           groupAliases: groupAliases,
+          unitContext: includeUnits ? UnitSearchContext.purchase : null,
         )
       : null;
   final shortlist = search?.typoCandidates('eligible', typoLimit);

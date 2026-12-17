@@ -462,6 +462,8 @@ class _CheckoutFormState extends State<_CheckoutForm>
     final blocker = form.paymentBlocker;
     final saleError = cart.hasArchivedProducts
         ? 'productIsArchivedRestoreItFirst'
+        : cart.lines.any((line) => line.unitsChanged)
+        ? 'm511UnitChanged'
         : cart.unavailable
         ? 'insufficientSaleableStock'
         : cart.priceChanged

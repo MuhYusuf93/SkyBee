@@ -7,6 +7,7 @@ enum AdaptivePriceSource {
   retail,
   wholesale,
   category,
+  unit,
   product,
   package,
   transaction,
@@ -40,8 +41,8 @@ final class PricingCategory {
   final Set<String> excludedCategories;
 }
 
-/// The current cashier cart stores one row per base SKU. Receiving packs do
-/// not create a second retail SKU or a separate cart line.
+/// One pricing input per base SKU. Explicit selling units partition the base
+/// quantity while SKU-level eligibility continues to see the whole row.
 final class PricingItem {
   const PricingItem(
     this.sku,
@@ -51,12 +52,21 @@ final class PricingItem {
     this.category,
     this.saleable = true,
     this.tiers = const [],
+    this.choices = const [],
   });
   final String sku;
   final String? group, category;
   final int units, retail;
   final bool saleable;
   final List<PricingTier> tiers;
+  final List<PricingUnitChoice> choices;
+}
+
+final class PricingUnitChoice {
+  const PricingUnitChoice(this.id, this.count, this.factor, this.priceMinor);
+  final String id;
+  final int count, factor;
+  final int? priceMinor;
 }
 
 final class PricingSchedule {
@@ -285,11 +295,13 @@ final class PriceAllocation {
     this.version,
     this.label,
     this.uses,
+    this.unit,
   });
   final int units, net;
   final AdaptivePriceSource source;
   final String? id, label;
   final int? version, uses;
+  final String? unit;
 
   Map<String, Object?> toJson() => {
     'units': units,
@@ -299,7 +311,20 @@ final class PriceAllocation {
     'version': version,
     'label': label,
     'uses': uses,
+    if (unit != null) 'unit': unit,
   };
+
+  PriceAllocation withAmount(int units, int net, {String? unit}) =>
+      PriceAllocation(
+        units,
+        net,
+        source,
+        id: id,
+        version: version,
+        label: label,
+        uses: uses,
+        unit: unit ?? this.unit,
+      );
 }
 
 final class PricedItem {

@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/domain/value_types.dart';
+import '../../cashier/domain/sale_unit_selection.dart';
+import '../../inventory/domain/product_unit.dart';
 import '../domain/pricing_models.dart';
 
 /// Restore checks commercial facts before the staged workspace can be promoted.
@@ -53,8 +56,9 @@ abstract final class PricingRestoreValidation {
     final net = facts['net'] as int;
     final gross = facts['gross'] as int;
     final normal = facts['normal'] as int;
+    final units = (facts['units'] as List?)?.cast<Map<String, dynamic>>();
     if (parts.isEmpty ||
-        parts.length > 25 ||
+        parts.length > (units == null ? 25 : 1024) ||
         gross != row['gross_minor'] ||
         gross - net != row['discount_minor'] ||
         normal < 0 ||
@@ -74,6 +78,32 @@ abstract final class PricingRestoreValidation {
         throw invalid;
       }
       AdaptivePriceSource.values.byName(part['source'] as String);
+    }
+    if (units != null) {
+      final remaining = <String?, BigInt>{
+        null: BigInt.from(Quantity(facts['baseCount'] as int).value),
+      };
+      ProductUnit.validateLabel(facts['baseLabel'] as String);
+      for (final raw in units) {
+        final unit = SaleUnitSelection.fromJson(raw);
+        final id = unit.unit.id.value;
+        if (remaining.containsKey(id) ||
+            unit.unit.revision < 0 ||
+            (unit.unit.priceMinor ?? 0) < 0) {
+          throw invalid;
+        }
+        ProductUnit.validateLabel(unit.unit.label);
+        remaining[id] = BigInt.from(unit.baseQuantity);
+      }
+      for (final part in parts) {
+        final id = part['unit'] as String?;
+        if (!remaining.containsKey(id)) throw invalid;
+        remaining.update(
+          id,
+          (count) => count - BigInt.from(part['units'] as int),
+        );
+      }
+      if (remaining.values.any((count) => count != BigInt.zero)) throw invalid;
     }
     if (priceSum(parts.map((part) => part['units'] as int)) !=
             row['quantity'] ||

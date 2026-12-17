@@ -122,7 +122,7 @@ extension CatalogImport on InventoryService {
     if (!sheet.rows.contains(header) ||
         offset < 0 ||
         mapping.values.toSet().length != mapping.length ||
-        !mapping.values.every(data.fields.contains) ||
+        !mapping.values.every(data.mappingFields.contains) ||
         !mapping.containsValue(CatalogField.name) ||
         mapping.keys.any((key) => key < 0 || key >= CatalogLimits.columns)) {
       throw const AppError('m59Missing');
@@ -157,8 +157,20 @@ extension CatalogImport on InventoryService {
         }
       }
       if (values.isEmpty && error == null) continue;
+      List<ProductUnitInput> fileUnits = const [];
+      if (values[CatalogField.multipleUnits] case final encoded?) {
+        try {
+          fileUnits = _decodeCatalogUnits(encoded, 'IDR', 0);
+        } on Object {
+          error ??= 'm511UnitInvalid';
+        }
+      }
       final keyValues = data == CatalogData.products
-          ? [values[CatalogField.sku], values[CatalogField.barcode]]
+          ? [
+              values[CatalogField.sku],
+              values[CatalogField.barcode],
+              ...fileUnits.map((unit) => unit.barcode),
+            ]
           : [
               values[CatalogField.recordId],
               if (data != CatalogData.members ||
@@ -744,6 +756,7 @@ extension CatalogImport on InventoryService {
       CatalogField.packLabel,
       CatalogField.packSize,
       CatalogField.packCost,
+      CatalogField.multipleUnits,
     ]);
     final expiryFlag = get(CatalogField.expiryEnabled);
     final explicitExpiry = expiryFlag == null
@@ -865,6 +878,17 @@ extension CatalogImport on InventoryService {
                   source.numericCells.contains(CatalogField.size),
             ),
           );
+    final unitEdits = get(CatalogField.multipleUnits) == null
+        ? const <ProductUnitInput>[]
+        : await _catalogUnitsOn(
+            db,
+            get(CatalogField.multipleUnits)!,
+            existingId,
+            setup.currency,
+            sku ?? old?['sku'] as String?,
+            barcode ?? old?['barcode'] as String?,
+          );
+    final fileBase = get(CatalogField.unit);
     final input = ProductInput(
       name: name,
       sellingPrice: retail,
@@ -899,6 +923,13 @@ extension CatalogImport on InventoryService {
                 )),
       packLabel: packLabel,
       packSize: packSize,
+      units: unitEdits,
+      baseUnit:
+          database.schemaVersion >= 68 &&
+              profile.packaging &&
+              fileBase != (old?['base_unit_label'] ?? 'pcs')
+          ? fileBase
+          : null,
       minStock:
           _catalogQuantity(get(CatalogField.minStock)) ??
           old?['min_stock'] as int? ??
@@ -1002,6 +1033,7 @@ extension CatalogImport on InventoryService {
       throw const AppError('m59Unsupported');
     }
     if (old != null &&
+        unitEdits.isEmpty &&
         newColumns.entries.every((entry) => old[entry.key] == entry.value) &&
         (input.warrantyMonths == null ||
             input.warrantyMonths == old['warranty_months']) &&
@@ -1093,6 +1125,151 @@ extension CatalogImport on InventoryService {
         );
       },
     );
+  }
+
+  List<ProductUnitInput> _decodeCatalogUnits(
+    String text,
+    String currency,
+    int scale,
+  ) {
+    final rows = (jsonDecode(text) as List).cast<Map<String, dynamic>>();
+    const allowed = {
+      'id',
+      'label',
+      'alias',
+      'factor',
+      'priceMinor',
+      'barcode',
+      'active',
+      'purchase',
+      'sale',
+    };
+    final submitted = <String>{};
+    bool flag(Map<String, dynamic> row, String key, {bool fallback = true}) =>
+        switch (row[key]) {
+          null => fallback,
+          true || 1 => true,
+          false || 0 => false,
+          _ => throw const AppError('m511UnitInvalid'),
+        };
+    return [
+      for (final row in rows)
+        (() {
+          if (row.keys.any((key) => !allowed.contains(key))) {
+            throw const AppError('m511UnitInvalid');
+          }
+          final label = ProductUnit.validateLabel(row['label'] as String);
+          final factor = Quantity.positive(row['factor'] as int).value;
+          final alias = _optional(row['alias'] as String?);
+          final code = _optional(row['barcode'] as String?);
+          if ((alias?.length ?? 0) > 80 || (code?.length ?? 0) > 256) {
+            throw const AppError('m511UnitInvalid');
+          }
+          if (code != null && !submitted.add(code)) {
+            throw const AppError('m59FileDuplicate');
+          }
+          final price = row['priceMinor'] as int?;
+          final purchase = flag(row, 'purchase'), sale = flag(row, 'sale');
+          if (!purchase && !sale) throw const AppError('m511UnitInvalid');
+          return ProductUnitInput(
+            id: row['id'] == null ? null : EntityId(row['id'] as String),
+            label: label,
+            factor: factor,
+            alias: alias,
+            barcode: code,
+            price: price == null
+                ? null
+                : Money.fromStoredMinor(price, currency, scale),
+            active: flag(row, 'active'),
+            purchase: purchase,
+            sale: sale,
+          );
+        })(),
+    ];
+  }
+
+  Future<List<ProductUnitInput>> _catalogUnitsOn(
+    DatabaseExecutor db,
+    String encoded,
+    String? skuId,
+    CurrencyPolicy currency,
+    String? sku,
+    String? baseCode,
+  ) async {
+    if (database.schemaVersion < 68) throw const AppError('m59Unsupported');
+    final contents = _decodeCatalogUnits(
+      encoded,
+      currency.code,
+      currency.scale,
+    );
+    final old = skuId == null
+        ? const <Map<String, Object?>>[]
+        : await db.query(
+            'product_units',
+            where: 'product_id=? AND legacy=0',
+            whereArgs: [skuId],
+          );
+    final edits = <ProductUnitInput>[];
+    final claimed = <String>{};
+    for (final unit in contents) {
+      final requestedId = unit.id?.value;
+      final barcode = unit.barcode;
+      final matches = old
+          .where(
+            (row) =>
+                row['id'] == requestedId ||
+                (barcode != null && row['barcode'] == barcode) ||
+                normalizeName(row['label'] as String) ==
+                    normalizeName(unit.label),
+          )
+          .toList();
+      if (matches.length > 1) throw const AppError('m59Conflict');
+      final match = matches.firstOrNull;
+      final id = match?['id'] as String?;
+      if (id != null && !claimed.add(id)) {
+        throw const AppError('m59FileDuplicate');
+      }
+      if (barcode != null) {
+        if (barcode == sku ||
+            barcode == baseCode ||
+            RecoveryMnemonic.isRecoveryQr(barcode) ||
+            SaleReceiptCode.isSaleQr(barcode) ||
+            ProductLabelCode.productId(barcode) != null) {
+          throw const AppError('m59Conflict');
+        }
+        final collision = await db.rawQuery(
+          '''SELECT 1 FROM products WHERE sku=? OR barcode=?
+          UNION ALL SELECT 1 FROM product_units WHERE barcode=? AND id<>? LIMIT 1''',
+          [barcode, barcode, barcode, id ?? ''],
+        );
+        if (collision.isNotEmpty) throw const AppError('m59Conflict');
+      }
+      if (match != null &&
+          match['label'] == unit.label &&
+          match['alias'] == unit.alias &&
+          match['factor'] == unit.factor &&
+          match['barcode'] == barcode &&
+          match['price_minor'] == unit.price?.amountMinor &&
+          match['active'] == (unit.active ? 1 : 0) &&
+          match['purchase_enabled'] == (unit.purchase ? 1 : 0) &&
+          match['sale_enabled'] == (unit.sale ? 1 : 0)) {
+        continue;
+      }
+      edits.add(
+        ProductUnitInput(
+          id: id == null ? null : EntityId(id),
+          label: unit.label,
+          alias: unit.alias,
+          factor: unit.factor,
+          barcode: barcode,
+          price: unit.price,
+          active: unit.active,
+          purchase: unit.purchase,
+          sale: unit.sale,
+        ),
+      );
+    }
+    return edits;
   }
 
   int? _catalogQuantity(String? value) =>

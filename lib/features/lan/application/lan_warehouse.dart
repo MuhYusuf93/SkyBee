@@ -31,6 +31,8 @@ final class LanWarehouse {
   bool get directSelected => _directSelected;
   bool get directLinkSelected => _selectedPath != null;
   bool get supportsSelection => _supportsSelection;
+  bool _supportsUnits = false;
+  bool get supportsUnits => _supportsUnits;
   bool _supportsAdaptiveSearch = false;
   bool _supportsDeepSearch = false;
   bool _supportsExactCatalogCode = false;
@@ -183,10 +185,14 @@ final class LanWarehouse {
     if (suggestions && !_supportsAdaptiveSearch) {
       throw const AppError('m58SearchVersion');
     }
+    if (filter.packagingName != null && !_supportsUnits) {
+      throw const AppError('m511UnitsDisabled');
+    }
     final adaptive =
         _supportsAdaptiveSearch &&
         (after == null || (revision?.startsWith('m58:') ?? false));
     final result = await _call('catalog', {
+      'unitsVersion': 1,
       'query': query,
       'after': after,
       'revision': revision,
@@ -195,6 +201,10 @@ final class LanWarehouse {
         'search': suggestions ? 'suggestion1' : 'catalogue1',
     });
     _supportsSelection = result['selectionVersion'] == 1;
+    _supportsUnits = result['unitsVersion'] == 1;
+    if (filter.packagingName != null && !_supportsUnits) {
+      throw const AppError('m511UnitsDisabled');
+    }
     _supportsAdaptiveSearch = result['searchVersion'] == 1;
     _supportsDeepSearch = result['deepSearchVersion'] == 1;
     _supportsExactCatalogCode = result['exactCatalogCodeVersion'] == 1;
@@ -217,8 +227,12 @@ final class LanWarehouse {
     String? exactCode,
   }) async {
     if (!_supportsDeepSearch) throw const AppError('m58SearchVersion');
+    if (request.selection.packagingName != null && !_supportsUnits) {
+      throw const AppError('m511UnitsDisabled');
+    }
     final result = await _call('catalog-deep', {
       'version': 1,
+      'unitsVersion': 1,
       'request': request.toJson(),
       'after': after,
       'revision': revision,
@@ -229,6 +243,10 @@ final class LanWarehouse {
       'exactCode': ?exactCode,
     });
     if (result['version'] != 1) throw const AppError('m58SearchVersion');
+    _supportsUnits = result['unitsVersion'] == 1;
+    if (request.selection.packagingName != null && !_supportsUnits) {
+      throw const AppError('m511UnitsDisabled');
+    }
     return result;
   }
 
@@ -289,12 +307,22 @@ final class LanWarehouse {
   Future<void> _submit() async {
     if (!paired) throw const AppError('m55Access');
     final checking = operation != null;
+    final stored = checking
+        ? jsonDecode(_state['payload'] as String) as LanJson
+        : null;
+    final sendingUnits = stored != null
+        ? stored['unitsVersion'] == 1
+        : lines.any((line) => line['unitId'] != null);
+    if (sendingUnits && (await catalog(''))['unitsVersion'] != 1) {
+      throw const AppError('m511UnitsDisabled');
+    }
     if (!checking) {
       if (lines.isEmpty) throw const AppError('m53ReceiptDraftEmpty');
       final payload = jsonEncode({
         'currency': currency,
         'zone': zone,
         'lines': lines,
+        if (sendingUnits) 'unitsVersion': 1,
       });
       if (utf8.encode(payload).length > lanRequestLimit ~/ 2) {
         throw const AppError('m53ReceiptDraftLimit');

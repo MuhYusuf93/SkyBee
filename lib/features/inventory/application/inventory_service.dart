@@ -3,6 +3,7 @@ import '../../../data/repositories/product_code_resolver.dart';
 import '../../../data/repositories/product_group_labels.dart';
 import '../../../core/security/recovery_mnemonic.dart';
 import '../../../core/domain/sale_receipt_code.dart';
+import '../../../core/domain/product_label_code.dart';
 import '../../suppliers/application/supplier_service.dart';
 import '../../suppliers/domain/supplier_invoice.dart';
 import '../../../core/domain/contact_validation.dart';
@@ -53,6 +54,7 @@ import '../../backup/application/backup_service.dart';
 
 part 'receipt_draft_service.dart';
 part 'product_group_service.dart';
+part 'product_unit_configuration.dart';
 part 'receipt_photo_service.dart';
 part 'purchase_history_service.dart';
 part 'stocktake_service.dart';
@@ -346,6 +348,12 @@ final class InventoryService {
             : 'codeOrBarcodeIsAlreadyUsedBy',
       );
     }
+    if (database.schemaVersion >= 68) {
+      await _requireUnusedUnitCode(db, sku);
+      if (barcode != null && barcode != sku) {
+        await _requireUnusedUnitCode(db, barcode);
+      }
+    }
     return {
       'name': input.name.trim(),
       'normalized_name': normalizeName(input.name),
@@ -359,6 +367,8 @@ final class InventoryService {
       'wholesale_price_minor': input.wholesalePrice?.amountMinor,
       'pack_label': packLabel,
       'pack_size': input.packSize,
+      if (database.schemaVersion >= 68 && input.baseUnit != null)
+        'base_unit_label': ProductUnit.validateLabel(input.baseUnit!),
       if (database.schemaVersion >= 9)
         ...(input.attributes ?? ProductAttributes()).toRow(
           extended: database.schemaVersion >= 25,
@@ -416,6 +426,7 @@ final class InventoryService {
     int? initialQuantity,
     StockPurchase? initialPurchase,
     StockInput? initialInput,
+    List<StockAcquisitionPart> initialParts = const [],
     bool confirmedFree = false,
     CostAmount? unitCost,
     CalendarDate? expiry,
@@ -429,6 +440,7 @@ final class InventoryService {
       initialQuantity: initialQuantity,
       initialPurchase: initialPurchase,
       initialInput: initialInput,
+      initialParts: initialParts,
       confirmedFree: confirmedFree,
       unitCost: unitCost,
       expiry: expiry,
@@ -444,6 +456,7 @@ final class InventoryService {
     int? initialQuantity,
     StockPurchase? initialPurchase,
     StockInput? initialInput,
+    List<StockAcquisitionPart> initialParts = const [],
     bool confirmedFree = false,
     CostAmount? unitCost,
     CalendarDate? expiry,
@@ -473,6 +486,29 @@ final class InventoryService {
     final form = flags == null
         ? const StoreUiPreferences()
         : StoreUiPreferences.fromFlags(flags);
+    final mixed = initialParts.isNotEmpty;
+    if (mixed) {
+      if (database.schemaVersion < 68 ||
+          !policy.packaging ||
+          !stockTracking ||
+          initialParts.length > 32 ||
+          initialInput != null ||
+          initialPurchase != null ||
+          initialQuantity != null ||
+          unitCost != null ||
+          referenceCost != null) {
+        throw const AppError('m31ConflictingInput');
+      }
+      startingQuantity = StockInput.totalBase(
+        initialParts.map((part) => part.input),
+      );
+      for (final part in initialParts) {
+        Quantity.positive(part.input.quantityBase);
+        if (form.requirePurchaseCost && part.cost == null) {
+          throw const AppError('purchasePriceIsRequiredForInitialStock');
+        }
+      }
+    }
     if (policy.enforced &&
         ((policy.stockMode == StockMode.all && !stockTracking) ||
             (policy.stockMode == StockMode.off && stockTracking))) {
@@ -482,12 +518,13 @@ final class InventoryService {
         stockTracking &&
         initialQuantity == null &&
         initialPurchase == null &&
-        initialInput == null) {
+        initialInput == null &&
+        !mixed) {
       throw const AppError('m53InitialQuantityRequired');
     }
     if (form.requirePurchaseCost &&
         (stockTracking
-            ? (initialPurchase == null && unitCost == null)
+            ? (!mixed && initialPurchase == null && unitCost == null)
             : referenceCost == null)) {
       throw AppError(
         stockTracking
@@ -535,7 +572,7 @@ final class InventoryService {
           : initialPurchase?.input.quantityBase ?? 1,
     );
     if (priceErrors.isNotEmpty) throw AppError(priceErrors.first);
-    if (stockTracking && (startingQuantity > 0 || unitCost != null)) {
+    if (!mixed && stockTracking && (startingQuantity > 0 || unitCost != null)) {
       // A positive pack price may round to zero per base unit at micro precision;
       // zero consent concerns the actual input price, not that rounded display.
       await _purchaseCost(
@@ -583,7 +620,7 @@ final class InventoryService {
         'created_at': now,
       });
     }
-    if (stockTracking && startingQuantity > 0) {
+    if (!mixed && stockTracking && startingQuantity > 0) {
       await _receive(
         dbTxn,
         id,
@@ -596,6 +633,51 @@ final class InventoryService {
         initial: true,
         purchase: initialPurchase,
       );
+    }
+    await _writeUnits(dbTxn, id, input);
+    if (mixed) {
+      final configured = (await dbTxn.query(
+        'product_units',
+        where: 'product_id=? AND active=1 AND purchase_enabled=1',
+        whereArgs: [id.value],
+      )).map(ProductUnit.fromRow).toList();
+      for (final (index, part) in initialParts.indexed) {
+        final entered = part.input;
+        final matched = entered.packLabel == null
+            ? null
+            : configured
+                  .where(
+                    (unit) =>
+                        normalizeName(unit.label) ==
+                            normalizeName(entered.packLabel!) &&
+                        unit.factor == entered.packSize,
+                  )
+                  .singleOrNull;
+        if (part.requireConfigured && matched == null) {
+          throw const AppError('m511UnitChanged');
+        }
+        final evaluated = matched == null
+            ? entered
+            : StockInput.configured(entered.count, matched);
+        await _receivePart(
+          dbTxn,
+          id,
+          StockAcquisitionPart(
+            evaluated,
+            part.cost,
+            confirmedFree: part.confirmedFree,
+            expiry: part.expiry ?? expiry,
+          ),
+          operationKey: 'initial-${id.value}/$index',
+          initial: true,
+        );
+      }
+      final created = await _product(dbTxn, id);
+      for (final unit in input.units.where(
+        (unit) => unit.active && unit.sale && unit.price != null,
+      )) {
+        _requireUnitMargin(unit.price!, unit.factor, created);
+      }
     }
     if (input.wholesalePrice != null) {
       await _priceHistory(
@@ -732,6 +814,7 @@ final class InventoryService {
       where: 'id=? AND revision=?',
       whereArgs: [id.value, expectedRevision],
     );
+    await _writeUnits(dbTxn, id, input);
     await _syncProductSuppliers(
       dbTxn,
       id,
@@ -1167,6 +1250,99 @@ final class InventoryService {
       expiry: expiry,
     ),
   );
+
+  /// Uses the same receipt writer for each independent cost and batch. The
+  /// operation's ordered inputs and initial stock revision are bound together.
+  Future<List<EntityId>> receiveParts(
+    EntityId id,
+    List<StockAcquisitionPart> parts, {
+    required String operationKey,
+    required int expectedRevision,
+    required int expectedStockRevision,
+    EntityId? supplierId,
+  }) => _write((db) async {
+    if (database.schemaVersion < 68 ||
+        parts.isEmpty ||
+        parts.length > 32 ||
+        operationKey.trim().isEmpty) {
+      throw const AppError('m511UnitInvalid');
+    }
+    final hash = await _hash([
+      'receipt-mix',
+      id.value,
+      expectedRevision,
+      expectedStockRevision,
+      supplierId?.value,
+      for (final part in parts)
+        [
+          StockInput.encodeComponents([part.input]),
+          part.cost?.micros,
+          part.cost?.currencyCode,
+          part.cost?.currencyScale,
+          part.expiry?.iso,
+          part.confirmedFree,
+        ],
+    ]);
+    final product = await _product(db, id, active: false);
+    final replay = (await db.query(
+      'stock_receipt_groups',
+      where: 'operation_key=?',
+      whereArgs: [operationKey],
+    )).firstOrNull;
+    if (replay != null && replay['payload_hash'] != hash) {
+      throw const AppError('operationIdentifierAlreadyUsedForDifferentData');
+    }
+    if (replay == null &&
+        (product['is_deleted'] == 1 ||
+            product['revision'] != expectedRevision ||
+            product['stock_revision'] != expectedStockRevision)) {
+      throw const AppError('productChangedReloadFirst');
+    }
+    final receipts = <EntityId>[];
+    for (final (index, part) in parts.indexed) {
+      receipts.add(
+        await _receivePart(
+          db,
+          id,
+          part,
+          operationKey: '$operationKey/$hash/$index',
+          supplierId: supplierId,
+        ),
+      );
+    }
+    if (replay == null) {
+      await db.insert('stock_receipt_groups', {
+        'operation_key': operationKey,
+        'payload_hash': hash,
+      });
+    }
+    return List.unmodifiable(receipts);
+  });
+
+  Future<EntityId> _receivePart(
+    DatabaseExecutor db,
+    EntityId id,
+    StockAcquisitionPart part, {
+    required String operationKey,
+    EntityId? supplierId,
+    bool initial = false,
+  }) {
+    final purchase = part.purchase;
+    return _receive(
+      db,
+      id,
+      part.input.quantityBase,
+      purchase?.unitCost,
+      operationKey: operationKey,
+      confirmedFree: part.confirmedFree,
+      expiry: part.expiry,
+      supplierId: supplierId,
+      initial: initial,
+      purchase: purchase,
+      unknownInput: purchase == null ? part.input : null,
+    );
+  }
+
   Future<String> _hash(List<Object?> payload) async => (await Sha256().hash(
     utf8.encode(jsonEncode(payload)),
   )).bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
@@ -1209,6 +1385,7 @@ final class InventoryService {
     ManagementRole? auditRole,
   }) async {
     Quantity.positive(quantity);
+    final inputSnapshot = purchase?.input ?? unknownInput;
     final hash = await _hash([
       initial ? 'initial' : 'receipt',
       id.value,
@@ -1243,6 +1420,10 @@ final class InventoryService {
         purchase.input.packLabel,
         purchase.costPerInput.micros,
       ],
+      if (inputSnapshot?.productUnitId != null) ...[
+        inputSnapshot!.productUnitId!.value,
+        inputSnapshot.productUnitRevision,
+      ],
     ]);
     final retry = await _retry(dbTxn, operationKey, hash);
     if (retry != null) return EntityId(retry['stock_receipt_id'] as String);
@@ -1253,6 +1434,9 @@ final class InventoryService {
     );
 
     final old = await _product(dbTxn, id);
+    if (inputSnapshot != null) {
+      await _requirePurchaseUnitOn(dbTxn, id, inputSnapshot);
+    }
     if ((expectedRevision != null && old['revision'] != expectedRevision) ||
         (expectedStockRevision != null &&
             old['stock_revision'] != expectedStockRevision)) {
@@ -1332,6 +1516,10 @@ final class InventoryService {
       'pack_label_snapshot':
           purchase?.input.packLabel ?? unknownInput?.packLabel,
       'base_unit_snapshot': old['base_unit_label'],
+      if (inputSnapshot?.productUnitId != null) ...{
+        'product_unit_id': inputSnapshot!.productUnitId!.value,
+        'product_unit_revision': inputSnapshot.productUnitRevision,
+      },
       'input_unit_cost_micros':
           purchase?.costPerInput.micros ?? unitCost?.micros ?? 0,
       ...await _currency(dbTxn),
@@ -2040,6 +2228,7 @@ final class InventoryService {
         structuredSize: database.schemaVersion >= 56,
         groupMetadata: database.schemaVersion >= 58,
         groupAliases: database.schemaVersion >= 60,
+        includeUnits: database.schemaVersion >= 68,
         typoLimit: typoLimit ?? (suggestions ? 160 : 600),
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
@@ -2111,7 +2300,11 @@ final class InventoryService {
     if (code.isEmpty || code.length > 256) {
       throw const AppError('m53CameraInvalidCode');
     }
-    final rows = await ProductCodeResolver.lookup(db, code);
+    final rows = await ProductCodeResolver.lookup(
+      db,
+      code,
+      includeUnits: database.schemaVersion >= 68,
+    );
     if (rows.isEmpty) return null;
     if (rows.length != 1) throw const AppError('m3AmbiguousCode');
     return _detail(db, EntityId(rows.single['id'] as String));
@@ -2127,6 +2320,16 @@ final class InventoryService {
             as String;
     final today = access.clock.today(zone).iso;
     final details = Map<String, Object?>.of(row);
+    if (database.schemaVersion >= 68) {
+      details['units'] = List<ProductUnit>.unmodifiable(
+        (await db.query(
+          'product_units',
+          where: 'product_id=?',
+          whereArgs: [id.value],
+          orderBy: 'legacy DESC, active DESC, label COLLATE BINARY, id',
+        )).map(ProductUnit.fromRow),
+      );
+    }
     details['aliases'] = (await db.query(
       'product_aliases',
       columns: ['normalized_alias'],

@@ -24,6 +24,7 @@ import 'expiry_date_field.dart';
 import 'receipt_price_state.dart';
 import 'relation_field.dart';
 import 'stock_input_fields.dart';
+import 'stock_acquisition_editor.dart';
 
 /// The same guarded editor can save a receiving operation or a document draft
 /// line through its callback. Widgets never post SQL or duplicate valuation.
@@ -36,6 +37,7 @@ class ReceiptLineEditor extends StatefulWidget {
     this.draftSupplier,
     this.supplierLocked = false,
     this.forceCost = false,
+    this.allowAdditionalParts = false,
   });
   final InventoryProduct product;
   final Future<void> Function(ReceiptLineInput input) onSave;
@@ -43,6 +45,7 @@ class ReceiptLineEditor extends StatefulWidget {
   final MasterRecord? draftSupplier;
   final bool supplierLocked;
   final bool forceCost;
+  final bool allowAdditionalParts;
   @override
   State<ReceiptLineEditor> createState() => _ReceiptLineEditorState();
 }
@@ -62,6 +65,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
       costKey = GlobalKey(),
       expiryKey = GlobalKey();
   final operationKey = const IdGenerator().next().value;
+  final additional = <StockAcquisitionPart>[];
   late final inputs = Listenable.merge([
     stock.quantity,
     stock.size,
@@ -86,11 +90,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
     supplier = widget.draftSupplier;
     final initial = widget.initialLine;
     if (initial != null) {
-      stock.quantity.text = initial.input.count.toString();
-      stock.unit = initial.input.unit;
-      stock.size.text =
-          (initial.input.packSize ?? widget.product.packSize)?.toString() ?? '';
-      stock.packLabel = initial.input.packLabel ?? stock.packLabel;
+      stock.restore(initial.input);
       expiry.text = initial.expiry?.iso ?? '';
     }
     stock.size.addListener(basisChanged);
@@ -199,12 +199,18 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
   String snapshot() => jsonEncode([
     stock.quantity.text,
     stock.size.text,
-    stock.unit.name,
+    stock.unitKey,
     price.input.text.isEmpty
         ? ''
         : price.input.canonicalMoney?.amountMinor ?? price.input.text,
     expiry.text,
     supplier?.id.value,
+    for (final part in additional)
+      [
+        StockInput.encodeComponents([part.input]),
+        part.cost?.micros,
+        part.expiry?.iso,
+      ],
   ]);
   void basisChanged() {
     try {
@@ -267,6 +273,8 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
             packLabel: stock.unit == StockInputUnit.pack
                 ? stock.packLabel
                 : null,
+            productUnitId: stock.productUnitId,
+            productUnitRevision: stock.productUnitRevision,
           );
         } catch (_) {
           errors['quantity'] = 'm53ReceiptQuantityInvalid';
@@ -342,6 +350,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
           confirmedFree: free,
           supplierId: supplier?.id,
           expiry: date,
+          additionalParts: List.unmodifiable(additional),
         ),
       );
       if (!mounted) return;
@@ -362,6 +371,25 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
         });
       }
     }
+  }
+
+  Future<void> _addAcquisitionPart() async {
+    final result = await showDialog<StockAcquisitionPart>(
+      context: context,
+      builder: (_) => StockAcquisitionEditor(
+        options: [
+          for (final unit in widget.product.units.where(
+            (unit) => unit.active && unit.purchase,
+          ))
+            (label: unit.label, factor: unit.factor, configured: unit),
+        ],
+        baseLabel: widget.product.baseUnit,
+        showCost: showCost,
+        requireCost: requireCost,
+        allowExpiry: policy.expiry && widget.product.expiryEnabled,
+      ),
+    );
+    if (mounted && result != null) setState(() => additional.add(result));
   }
 
   @override
@@ -410,6 +438,21 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                       quantityLabel: tr(context, 'unitQuantity'),
                       onUnitChanged: basisChanged,
                       quantityFocus: quantityFocus,
+                      units: policy.packaging
+                          ? widget.product.units
+                                .where(
+                                  (unit) =>
+                                      unit.active &&
+                                      unit.purchase &&
+                                      !unit.legacy,
+                                )
+                                .toList()
+                          : const [],
+                      baseLabel: widget.product.baseUnit == 'pcs'
+                          ? null
+                          : widget.product.baseUnit,
+                      manualPackLabel: widget.product.packLabel,
+                      manualPackSize: widget.product.packSize,
                       packFieldKey: packKey,
                       packFocus: packFocus,
                       errorText: errors['quantity'] == null
@@ -420,6 +463,34 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                           : tr(context, errors['pack']!),
                     ),
                   ),
+                  for (final (index, part) in additional.indexed)
+                    ListTile(
+                      title: Text(
+                        '${part.input.count} ${part.input.packLabel ?? widget.product.baseUnit}',
+                      ),
+                      subtitle: Text(
+                        '${part.input.quantityBase} ${widget.product.baseUnit}'
+                        '${part.expiry == null ? '' : ' · ${part.expiry!.iso}'}',
+                      ),
+                      trailing: IconButton(
+                        tooltip: tr(context, 'delete'),
+                        icon: const Icon(Icons.close),
+                        onPressed: fieldsEnabled
+                            ? () => setState(() => additional.removeAt(index))
+                            : null,
+                      ),
+                    ),
+                  if (widget.allowAdditionalParts &&
+                      policy.packaging &&
+                      additional.length < 31 &&
+                      widget.product.units.any(
+                        (unit) => unit.active && unit.purchase,
+                      ))
+                    TextButton.icon(
+                      icon: const Icon(Icons.add),
+                      label: Text(tr(context, 'm511AddCount')),
+                      onPressed: fieldsEnabled ? _addAcquisitionPart : null,
+                    ),
                   if (showCost) ...[
                     if (!policy.cost && requireCost)
                       Text(tr(context, 'm53ReceiptDraftExistingCost')),
@@ -432,12 +503,14 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                         currency: CurrencyPolicy.forCode(
                           widget.product.row['currency_code'] as String,
                         ),
-                        label: tr(
-                          context,
-                          stock.unit == StockInputUnit.pack
-                              ? 'm31PurchasePerPack'
-                              : 'purchasePricePerUnit',
-                        ),
+                        label: stock.productUnitId != null
+                            ? '${tr(context, 'purchasePricePerUnit')} (${stock.packLabel})'
+                            : tr(
+                                context,
+                                stock.unit == StockInputUnit.pack
+                                    ? 'm31PurchasePerPack'
+                                    : 'purchasePricePerUnit',
+                              ),
                         errorText: errors['cost'] == null
                             ? null
                             : tr(context, errors['cost']!),

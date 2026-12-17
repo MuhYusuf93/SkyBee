@@ -21,6 +21,7 @@ import '../../catalog/presentation/live_product_overlay.dart';
 import '../application/deep_cashier_search.dart';
 import '../domain/cashier_models.dart';
 import 'cart_provider.dart';
+import 'cashier_unit_picker.dart';
 import 'cashier_availability_label.dart';
 
 /// This route uses the active cashier cart and a private search request.
@@ -277,6 +278,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   Future<void> _advanced() async {
     final selected = await showProductSelectionDialog(
       context,
+      unitUse: app.database.schemaVersion >= 68 ? UnitSelectionUse.sale : null,
       current: selection,
       currency: widget.cart.snapshot!.currency,
       loadMasters: app.search.filterMasters,
@@ -296,7 +298,11 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
     final guard = requireIntent ?? route.capture();
     if (!scanned) setState(() => applying = true);
     try {
-      final added = await widget.cart.add(item.id, requireIntent: guard);
+      final added = await widget.cart.add(
+        item.id,
+        requireIntent: guard,
+        unit: item.scannedUnit,
+      );
       if (!mounted || !route.canReceive) return;
       final status = tr(
         context,
@@ -327,6 +333,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
               final added = await widget.cart.add(
                 item.id,
                 requireIntent: requireIntent,
+                unit: item.scannedUnit,
               );
               return BarcodeFeedback(
                 added
@@ -591,6 +598,9 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                     );
             }
             final item = results[index - 1];
+            final unitMatches = searchedUnits(item, input.text, selection);
+            final unit = unitMatches.singleOrNull;
+            final wanted = unit?.factor ?? 1;
             final inCart =
                 cart?.lines
                     .where((line) => line.product.id == item.id)
@@ -602,18 +612,54 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
               title: Text(item.displayName),
               subtitle: Text(
                 [
-                  operationalMoneyLabel(context, item.price.amountMinor),
+                  unit == null
+                      ? operationalMoneyLabel(context, item.price.amountMinor)
+                      : '${unit.label} × ${unit.factor} · ${normalCashierUnitPrice(context, item, unit)}',
                   cashierAvailabilityLabel(
                     context,
                     item,
-                    requested: inCart + 1,
+                    requested: inCart + wanted,
                   ),
                   if (inCart > 0) '${tr(context, 'deepCart')}: $inCart',
                 ].join(' · '),
               ),
-              onTap: item.canSell(1) && !applying && !widget.cart.busy
-                  ? () => _select(item)
+              onTap: item.canSell(wanted) && !applying && !widget.cart.busy
+                  ? () async {
+                      final picked = unitMatches.length > 1
+                          ? await chooseCashierUnit(
+                              context,
+                              item,
+                              inCart,
+                              options: unitMatches,
+                            )
+                          : unit;
+                      if (!mounted ||
+                          (unitMatches.length > 1 && picked == null)) {
+                        return;
+                      }
+                      await _select(
+                        picked == null ? item : item.withSelectedUnit(picked),
+                      );
+                    }
                   : null,
+              trailing: item.saleUnits.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: tr(context, 'm511SaleUnit'),
+                      icon: const Icon(Icons.expand_more),
+                      onPressed: applying || widget.cart.busy
+                          ? null
+                          : () async {
+                              final unit = await chooseCashierUnit(
+                                context,
+                                item,
+                                inCart,
+                              );
+                              if (unit != null && mounted) {
+                                await _select(item.withSelectedUnit(unit));
+                              }
+                            },
+                    ),
             );
           },
         ),

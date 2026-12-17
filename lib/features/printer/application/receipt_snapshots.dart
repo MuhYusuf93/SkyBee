@@ -131,12 +131,18 @@ final class ReceiptSnapshots {
             (e) => <String, Object?>{
               'name': e['product_name_snapshot'],
               'quantity': e['quantity'],
+              if (e['base_unit_snapshot'] case final String base
+                  when base != 'pcs')
+                'baseUnit': base,
               'price': e['unit_price_rupiah'],
               'total': e['total_rupiah'],
               'wholesale': e['pricing_mode'] == 'wholesale',
               'promo': e['promo_snapshot_json'],
               if (e['adaptive_price_json'] case final String facts)
                 'pricingLabels': adaptiveReceiptLabels(facts).toList(),
+              if (adaptiveReceiptUnits(e['adaptive_price_json'] as String?)
+                  case final units when units.isNotEmpty)
+                'units': units,
               'gross': e['gross_minor'],
               'discount': e['discount_minor'],
               if (e['warranty_until'] != null)

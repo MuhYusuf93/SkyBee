@@ -6,6 +6,8 @@ import '../../inventory/domain/product_attributes.dart';
 
 enum SelectionDimension { weight, volume }
 
+enum UnitSelectionUse { sale, purchase }
+
 /// Transient catalogue selection only. It never describes stock quantities or
 /// checkout prices. Metadata is normalized to thousandths of g/ml using ints.
 final class ProductSelectionFilter {
@@ -19,6 +21,9 @@ final class ProductSelectionFilter {
     this.minimumPriceMinor,
     this.maximumPriceMinor,
     this.currencyCode,
+    this.packagingName,
+    this.packagingUse,
+    this.pricePerPackaging = false,
   });
   static const none = ProductSelectionFilter._();
   factory ProductSelectionFilter({
@@ -31,7 +36,17 @@ final class ProductSelectionFilter {
     int? minimumPriceMinor,
     int? maximumPriceMinor,
     String? currencyCode,
+    String? packagingName,
+    UnitSelectionUse? packagingUse,
+    bool pricePerPackaging = false,
   }) {
+    final label = normalizeName(packagingName ?? '');
+    if (label.length > 80 ||
+        label.isNotEmpty && packagingUse == null ||
+        pricePerPackaging &&
+            (label.isEmpty || packagingUse != UnitSelectionUse.sale)) {
+      throw const AppError('selectionInvalid');
+    }
     final units = dimension == null ? const <String>[] : unitsFor(dimension);
     if ((dimension == null) != (unit == null) ||
         unit != null && !units.contains(unit) ||
@@ -74,11 +89,17 @@ final class ProductSelectionFilter {
       minimumPriceMinor: minimumPriceMinor,
       maximumPriceMinor: maximumPriceMinor,
       currencyCode: currencyCode,
+      packagingName: label.isEmpty ? null : label,
+      packagingUse: label.isEmpty ? null : packagingUse,
+      pricePerPackaging: pricePerPackaging,
     );
   }
   final EntityId? supplierId, categoryId;
   final SelectionDimension? dimension;
   final String? unit, currencyCode;
+  final String? packagingName;
+  final UnitSelectionUse? packagingUse;
+  final bool pricePerPackaging;
   final int? minimumSizeMilli,
       maximumSizeMilli,
       minimumPriceMinor,
@@ -87,6 +108,7 @@ final class ProductSelectionFilter {
       supplierId != null ||
       categoryId != null ||
       dimension != null ||
+      packagingName != null ||
       minimumPriceMinor != null ||
       maximumPriceMinor != null;
   static List<String> unitsFor(SelectionDimension dimension) =>
@@ -112,6 +134,11 @@ final class ProductSelectionFilter {
     'minPrice': minimumPriceMinor,
     'maxPrice': maximumPriceMinor,
     'currency': currencyCode,
+    if (packagingName != null) ...{
+      'packagingName': packagingName,
+      'packagingUse': packagingUse?.name,
+      'pricePerPackaging': pricePerPackaging,
+    },
   };
   factory ProductSelectionFilter.fromJson(Map<String, dynamic>? value) {
     if (value == null) return none;
@@ -135,6 +162,11 @@ final class ProductSelectionFilter {
       minimumPriceMinor: value['minPrice'] as int?,
       maximumPriceMinor: value['maxPrice'] as int?,
       currencyCode: value['currency'] as String?,
+      packagingName: value['packagingName'] as String?,
+      packagingUse: value['packagingUse'] == null
+          ? null
+          : UnitSelectionUse.values.byName(value['packagingUse'] as String),
+      pricePerPackaging: value['pricePerPackaging'] == true,
     );
   }
   String get fingerprint => jsonEncode(toJson());

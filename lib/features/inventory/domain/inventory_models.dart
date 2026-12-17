@@ -1,6 +1,8 @@
 import '../../../core/domain/value_types.dart';
 import 'product_attributes.dart';
+import 'product_unit.dart';
 export 'product_attributes.dart';
+export 'product_unit.dart';
 
 /// Immutable inventory screen snapshot, physical stock distinct from saleable.
 final class InventoryProduct {
@@ -45,6 +47,7 @@ final class InventoryProduct {
   String? get packLabel => row['pack_label'] as String?;
   int? get packSize => row['pack_size'] as int?;
   String get baseUnit => row['base_unit_label'] as String? ?? 'pcs';
+  List<ProductUnit> get units => row['units'] as List<ProductUnit>? ?? const [];
   bool get isDeleted => row['is_deleted'] == 1;
   bool get referenceExpired => row['reference_expired'] == 1;
   bool get stockTracked => row['stock_tracking_enabled'] != 0;
@@ -77,6 +80,8 @@ final class ProductInput {
     this.shelfId,
     this.masterSupplierId,
     this.supplierIds,
+    this.baseUnit,
+    this.units = const [],
   });
   final String name;
   final Money sellingPrice;
@@ -94,10 +99,54 @@ final class ProductInput {
   final ProductAttributes? attributes;
   final EntityId? shelfId;
   final EntityId? masterSupplierId;
+  final String? baseUnit;
+  final List<ProductUnitInput> units;
 
   /// Null keeps the legacy single-primary edit contract. An explicit list
   /// replaces master associations while leaving receipt suppliers untouched.
   final List<EntityId>? supplierIds;
+
+  /// Applies shared unit defaults to a candidate without copying another
+  /// candidate's barcode or rewriting the independently chosen attributes.
+  ProductInput withUnitDefaults(ProductInput defaults) {
+    final merged = {for (final unit in units) normalizeName(unit.label): unit};
+    for (final unit in defaults.units) {
+      final key = normalizeName(unit.label);
+      final own = merged[key];
+      merged[key] = ProductUnitInput(
+        id: own?.id,
+        label: unit.label,
+        alias: unit.alias,
+        factor: unit.factor,
+        price: unit.price,
+        barcode: own?.barcode,
+        active: unit.active,
+        purchase: unit.purchase,
+        sale: unit.sale,
+      );
+    }
+    return ProductInput(
+      name: name,
+      sellingPrice: sellingPrice,
+      wholesalePrice: wholesalePrice,
+      packLabel: packLabel,
+      packSize: packSize,
+      sku: sku,
+      barcode: barcode,
+      categoryId: categoryId,
+      aliases: aliases,
+      minStock: minStock,
+      lowStockEnabled: lowStockEnabled,
+      expiryEnabled: expiryEnabled,
+      warrantyMonths: warrantyMonths,
+      attributes: attributes,
+      shelfId: shelfId,
+      masterSupplierId: masterSupplierId,
+      supplierIds: supplierIds,
+      baseUnit: defaults.baseUnit ?? baseUnit,
+      units: List.unmodifiable(merged.values),
+    );
+  }
 }
 
 enum MasterKind { category, supplier, shelf }

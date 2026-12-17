@@ -40,6 +40,8 @@ enum CatalogData {
   };
 
   String get label => 'm59Type${name[0].toUpperCase()}${name.substring(1)}';
+  List<CatalogField> get mappingFields =>
+      this == products ? [...fields, CatalogField.multipleUnits] : fields;
 }
 
 enum CatalogField {
@@ -162,7 +164,11 @@ enum CatalogField {
   address('Alamat', 'Address', []),
   email('Email', 'Email', []),
   website('Situs web', 'Website', []),
-  attribute('Label atribut', 'Attribute label', []);
+  attribute('Label atribut', 'Attribute label', []),
+  multipleUnits('Multisatuan (JSON)', 'Multiple units (JSON)', [
+    'unit definitions',
+    'uom definitions',
+  ]);
 
   const CatalogField(this.id, this.en, this.aliases);
   final String id, en;
@@ -201,6 +207,7 @@ enum CatalogDateOrder { review, dayFirst, monthFirst }
 /// Third-party headings receive editable suggestions regardless of brand.
 abstract final class CatalogMapping {
   static const marker = 'skybee_catalog_v1';
+  static const unitsMarker = 'skybee_catalog_v2';
   static final _separator = RegExp(r'[^a-z0-9]+');
   static String normalize(String value) =>
       value.toLowerCase().replaceAll(_separator, ' ').trim();
@@ -217,28 +224,33 @@ abstract final class CatalogMapping {
     return CatalogDelimited.read(bytes, delimiter: delimiter);
   }
 
-  static bool official(CatalogData data, CatalogRow row) {
-    if (row.at(0)?.value != marker ||
-        row.cells.length != data.fields.length + 1) {
-      return false;
-    }
+  static List<CatalogField>? _officialFields(CatalogData data, CatalogRow row) {
+    final fields = switch (row.at(0)?.value) {
+      marker => data.fields,
+      unitsMarker when data == CatalogData.products => data.mappingFields,
+      _ => null,
+    };
+    if (fields == null || row.cells.length != fields.length + 1) return null;
     return ['id', 'en'].any(
-      (lang) => [
-        for (var i = 0; i < data.fields.length; i++)
-          row.at(i + 1)?.value == data.fields[i].label(lang),
-      ].every((match) => match),
-    );
+          (lang) => [
+            for (var i = 0; i < fields.length; i++)
+              row.at(i + 1)?.value == fields[i].label(lang),
+          ].every((match) => match),
+        )
+        ? fields
+        : null;
   }
+
+  static bool official(CatalogData data, CatalogRow row) =>
+      _officialFields(data, row) != null;
 
   static Map<int, CatalogField> suggest(
     CatalogData data,
     CatalogRow header,
     Iterable<CatalogRow> sample,
   ) {
-    if (official(data, header)) {
-      return {
-        for (var i = 0; i < data.fields.length; i++) i + 1: data.fields[i],
-      };
+    if (_officialFields(data, header) case final fields?) {
+      return {for (var i = 0; i < fields.length; i++) i + 1: fields[i]};
     }
     final claims = <int, CatalogField>{};
     final headers = header.cells
@@ -250,7 +262,7 @@ abstract final class CatalogMapping {
           headers.indexOf(value) != headers.lastIndexOf(value)) {
         continue;
       }
-      final fields = data.fields.where(
+      final fields = data.mappingFields.where(
         (field) => [
           normalize(field.en),
           normalize(field.id),

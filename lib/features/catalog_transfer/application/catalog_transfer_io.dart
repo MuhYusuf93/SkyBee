@@ -173,7 +173,7 @@ final class CatalogTransferIo {
       );
       if (mapping.keys.any((i) => i < 0 || i >= CatalogLimits.columns) ||
           mapping.values.toSet().length != mapping.length ||
-          !mapping.values.every(type.fields.contains)) {
+          !mapping.values.every(type.mappingFields.contains)) {
         return null;
       }
       return mapping;

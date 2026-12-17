@@ -10,7 +10,11 @@ import '../../core/domain/app_error.dart';
 /// remains ambiguous. Internal identities also consider archived targets so an
 /// old label cannot silently resolve to another product's coincident code.
 abstract final class ProductCodeResolver {
-  static SqlQuery query(String input, {bool includeArchived = true}) {
+  static SqlQuery query(
+    String input, {
+    bool includeArchived = true,
+    bool includeUnits = false,
+  }) {
     final code = input.trim();
     if (RecoveryMnemonic.isRecoveryQr(code)) {
       throw const AppError('m54RecoveryOnly');
@@ -20,11 +24,13 @@ abstract final class ProductCodeResolver {
     }
     final id = ProductLabelCode.productId(code);
     final filter = includeArchived || id != null ? '' : 'AND is_deleted=0';
+    final unitColumn = includeUnits ? ',NULL AS unit_id' : '';
     return SqlQuery(
-      '''SELECT id FROM products WHERE (barcode=? OR sku=?) $filter
-      ${id == null ? '' : 'UNION SELECT id FROM products WHERE id=?'}
+      '''SELECT id$unitColumn FROM products WHERE (barcode=? OR sku=?) $filter
+      ${id == null ? '' : 'UNION SELECT id$unitColumn FROM products WHERE id=?'}
+      ${includeUnits ? '''UNION SELECT product_id,id FROM product_units WHERE barcode=?''' : ''}
       ORDER BY id COLLATE BINARY LIMIT 2''',
-      [code, code, if (id != null) id.value],
+      [code, code, if (id != null) id.value, if (includeUnits) code],
     );
   }
 
@@ -32,8 +38,13 @@ abstract final class ProductCodeResolver {
     DatabaseExecutor db,
     String input, {
     bool includeArchived = true,
+    bool includeUnits = false,
   }) {
-    final statement = query(input, includeArchived: includeArchived);
+    final statement = query(
+      input,
+      includeArchived: includeArchived,
+      includeUnits: includeUnits,
+    );
     return db.rawQuery(statement.sql, statement.arguments);
   }
 }

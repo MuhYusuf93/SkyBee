@@ -17,6 +17,7 @@ import '../../settings/presentation/language_button.dart';
 import '../application/inventory_service.dart';
 import '../domain/stock_input.dart';
 import '../domain/stocktake_draft.dart';
+import '../domain/product_unit.dart';
 import 'product_form.dart';
 import 'stocktake_editors.dart';
 
@@ -351,7 +352,10 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
       if (result?.needsBatchChoice == true) {
         setState(() => error = 'm53StocktakeBatchChoice');
         if (allowDialogs) {
-          await line(doc!.lines.singleWhere((l) => l.id == result!.lineId));
+          await line(
+            doc!.lines.singleWhere((l) => l.id == result!.lineId),
+            suggestedUnit: result!.suggestedUnit,
+          );
         }
       }
     } else if (allowDialogs &&
@@ -403,11 +407,14 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
     );
   }
 
-  Future<void> line(StocktakeLine line) async {
+  Future<void> line(StocktakeLine line, {ProductUnit? suggestedUnit}) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) =>
-            StocktakeLineScreen(draftId: widget.id, lineId: line.id),
+        builder: (_) => StocktakeLineScreen(
+          draftId: widget.id,
+          lineId: line.id,
+          suggestedUnit: suggestedUnit,
+        ),
       ),
     );
     if (mounted) await load();
@@ -670,8 +677,10 @@ class StocktakeLineScreen extends StatefulWidget {
     super.key,
     required this.draftId,
     required this.lineId,
+    this.suggestedUnit,
   });
   final EntityId draftId, lineId;
+  final ProductUnit? suggestedUnit;
   @override
   State<StocktakeLineScreen> createState() => _StocktakeLineScreenState();
 }
@@ -741,13 +750,16 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
     try {
       check();
       final p = await app.inventory.detail(line!.productId);
+      final policy = await app.settings.featurePolicy();
       if (!mounted) return;
       await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => StocktakeCountEditor(
             product: p,
             observation: observation,
-            onSave: (input, expiry) async {
+            unitsEnabled: policy.packaging,
+            suggestedUnit: widget.suggestedUnit,
+            onSave: (input, expiry, components) async {
               check();
               await app.inventory.setStocktakeCount(
                 widget.draftId,
@@ -756,6 +768,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                 input,
                 expiry: observation.newBatch ? expiry : null,
                 clearExpiry: observation.newBatch && expiry == null,
+                components: components,
               );
             },
           ),
@@ -865,6 +878,12 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                         Text(
                           '${row.input!.count} × ${row.input!.packSize} ${row.input!.packLabel}',
                         ),
+                      for (final part in row.components)
+                        Text(
+                          part.packLabel == null
+                              ? '${part.count} ${line?.baseUnit ?? ''}'
+                              : '${part.count} ${part.packLabel} × ${part.packSize}',
+                        ),
                       if (doc?.status == 'draft')
                         Wrap(
                           spacing: 8,
@@ -876,7 +895,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                             ),
                             TextButton(
                               key: ValueKey('stocktake-plus-${row.id.value}'),
-                              onPressed: busy
+                              onPressed: busy || row.components.isNotEmpty
                                   ? null
                                   : () => load(
                                       write: () => context
@@ -899,6 +918,7 @@ class _StocktakeLineScreenState extends State<StocktakeLineScreen> {
                             TextButton(
                               onPressed:
                                   busy ||
+                                      row.components.isNotEmpty ||
                                       row.counted == null ||
                                       row.counted == 0
                                   ? null

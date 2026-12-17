@@ -231,8 +231,8 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
                   (v) => wholesale = v,
                 ),
                 _feature(
-                  'm31PackOptional',
-                  'm31PackConfigHelp',
+                  'm511Units',
+                  'm511UnitsHelp',
                   packaging,
                   (v) => packaging = v,
                 ),

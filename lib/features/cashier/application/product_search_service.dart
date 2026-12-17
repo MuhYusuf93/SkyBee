@@ -98,7 +98,12 @@ final class ProductSearchService implements PagedProductSearch {
     }
   });
   Future<List<Map<String, Object?>>> _exact(DatabaseExecutor db, String code) =>
-      ProductCodeResolver.lookup(db, code, includeArchived: false);
+      ProductCodeResolver.lookup(
+        db,
+        code,
+        includeArchived: false,
+        includeUnits: database.schemaVersion >= 68,
+      );
   @override
   Future<CashierProduct> scan(String code) => database.read((db) async {
     final proof = await CashierLockService.beginOn(db, store.cashierAccess);
@@ -111,8 +116,19 @@ final class ProductSearchService implements PagedProductSearch {
       schemaVersion: database.schemaVersion,
     );
     if (product.archived) throw const AppError('productNotFound');
+    final unitId = rows.single['unit_id'] as String?;
+    final unit = unitId == null
+        ? null
+        : (await CashierStore.saleUnitsOn(
+            db,
+            product.id,
+            unit: EntityId(unitId),
+          )).firstOrNull;
+    if (unitId != null && unit == null) {
+      throw const AppError('m511UnitUnavailable');
+    }
     await CashierLockService.endOn(db, proof);
-    return product;
+    return unit == null ? product : product.withSelectedUnit(unit);
   });
   Set<String> _terms(String text) {
     final normalized = normalizeName(text);
@@ -386,6 +402,7 @@ final class ProductSearchService implements PagedProductSearch {
         structuredSize: database.schemaVersion >= 56,
         groupMetadata: database.schemaVersion >= 58,
         groupAliases: database.schemaVersion >= 60,
+        includeUnits: database.schemaVersion >= 68,
       );
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
       final results = await store.publicProductPage(
@@ -397,6 +414,7 @@ final class ProductSearchService implements PagedProductSearch {
         today: day,
         schema: database.schemaVersion,
         includeGroupChoices: database.schemaVersion >= 58,
+        includeSaleUnits: true,
       );
       if (store.clock.today(zone).iso != day) {
         throw const AppError('m3DraftChanged');

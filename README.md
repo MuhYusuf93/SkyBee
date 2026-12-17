@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+M5.11 **OPEN**, checkpoint pengembangan **0.5.11+52 / skema 68**.
+Pemilik mengelola satuan di **Pengelolaan → Gudang → Barang → Ubah barang**.
+Kasir memakai barcode dasar atau barcode satuan sesuai konfigurasi SKU.
+[Cakupan dan bukti M5.11](docs/M511_FINAL_REPORT.md).
+
 Kandidat M5.10.1 **0.5.10+51** memakai **skema 67** untuk penjadwalan
 cadangan otomatis. Pemilik dan Kasir dapat menunda atau menjalankan jadwal
 Drive yang sudah disetujui Pemilik. Pengaturan jadwal tetap di menu Pemilik.

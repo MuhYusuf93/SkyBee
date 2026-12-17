@@ -39,6 +39,7 @@ import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
 import 'cart_provider.dart';
+import 'cashier_unit_picker.dart';
 import 'cashier_availability_label.dart';
 import 'cashier_favorites_sheet.dart';
 import 'product_search_provider.dart';
@@ -886,6 +887,7 @@ class _SearchPaneState extends State<_SearchPane> {
             final changed = await cart.add(
               product.id,
               requireIntent: requireIntent,
+              unit: product.scannedUnit,
             );
             if (changed &&
                 mounted &&
@@ -897,7 +899,10 @@ class _SearchPaneState extends State<_SearchPane> {
             return BarcodeFeedback(
               changed ? 'm53CameraAdded' : cart.error ?? 'm3OperationFailed',
               success: changed,
-              detail: changed ? '${product.displayName} ×1' : null,
+              detail: changed
+                  ? '${product.displayName} ×1 ${product.scannedUnit?.label ?? ''}'
+                        .trimRight()
+                  : null,
             );
           },
         ),
@@ -925,7 +930,11 @@ class _SearchPaneState extends State<_SearchPane> {
     final learn = suggestion && search.similarIds.contains(product.id);
     final acceptsAlias =
         learn && app.search.aliasLearning.suggested(query, product);
-    if (await cart.add(product.id, requireIntent: guard)) {
+    if (await cart.add(
+      product.id,
+      requireIntent: guard,
+      unit: product.scannedUnit,
+    )) {
       if (learn) {
         unawaited(
           app.search.aliasLearning
@@ -1061,6 +1070,13 @@ class _SearchPaneState extends State<_SearchPane> {
             );
           }
           final product = search.results[index];
+          final unitMatches = searchedUnits(
+            product,
+            search.query,
+            search.filter,
+          );
+          final unit = unitMatches.singleOrNull;
+          final wanted = unit?.factor ?? 1;
           final inCart =
               cart.snapshot?.lines
                   .where((line) => line.product.id == product.id)
@@ -1098,16 +1114,53 @@ class _SearchPaneState extends State<_SearchPane> {
             subtitle: Text(
               ''
               '${search.similarIds.contains(product.id) && !learned ? '${tr(context, 'm58SimilarWords')} · ' : ''}'
-              '${operationalMoneyLabel(context, product.price.amountMinor)} · ${cashierAvailabilityLabel(context, product, requested: inCart + 1)}',
+              '${unit == null ? operationalMoneyLabel(context, product.price.amountMinor) : '${unit.label} × ${unit.factor} · ${normalCashierUnitPrice(context, product, unit)}'} · ${cashierAvailabilityLabel(context, product, requested: inCart + wanted)}',
             ),
             enabled:
                 product.canSell(1) || product.groupWithAlternatives != null,
-            onTap: product.canSell(1) && !cart.busy
-                ? () => _chooseSuggestion(product)
+            onTap: product.canSell(wanted) && !cart.busy
+                ? () async {
+                    final picked = unitMatches.length > 1
+                        ? await chooseCashierUnit(
+                            context,
+                            product,
+                            inCart,
+                            options: unitMatches,
+                          )
+                        : unit;
+                    if (!mounted ||
+                        (unitMatches.length > 1 && picked == null)) {
+                      return;
+                    }
+                    await _chooseSuggestion(
+                      picked == null
+                          ? product
+                          : product.withSelectedUnit(picked),
+                    );
+                  }
                 : null,
             trailing: Wrap(
               children: [
                 _RackInfo(product),
+                if (product.saleUnits.isNotEmpty)
+                  IconButton(
+                    tooltip: tr(context, 'm511SaleUnit'),
+                    icon: const Icon(Icons.expand_more),
+                    onPressed: cart.busy
+                        ? null
+                        : () async {
+                            final unit = await chooseCashierUnit(
+                              context,
+                              product,
+                              inCart,
+                            );
+                            if (unit != null && mounted) {
+                              await _chooseSuggestion(
+                                product.withSelectedUnit(unit),
+                              );
+                            }
+                          },
+                  ),
                 if (product.groupWithAlternatives case final group?)
                   IconButton(
                     tooltip: tr(context, 'deepLayers'),
@@ -1176,6 +1229,14 @@ class _SearchPaneState extends State<_SearchPane> {
                           final app = context.read<AppServices>();
                           final selected = await showProductSelectionDialog(
                             context,
+                            unitUse:
+                                context
+                                        .read<AppServices>()
+                                        .database
+                                        .schemaVersion >=
+                                    68
+                                ? UnitSelectionUse.sale
+                                : null,
                             current: search.filter,
                             currency: cart.snapshot!.currency,
                             loadMasters: app.search.filterMasters,
@@ -1503,7 +1564,9 @@ class _Basket extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            line.adaptive
+                            line.unitSelections.isNotEmpty
+                                ? line.unitSummary
+                                : line.adaptive
                                 ? '${line.quantity} · ${tr(context, 'm510Retail')} ${operationalMoneyLabel(context, line.product.price.amountMinor, currency: cart.currency)}'
                                 : '${line.quantity} × ${operationalMoneyLabel(context, line.acceptedPrice.amountMinor, currency: cart.currency)}',
                             style: detailStyle,
@@ -1552,6 +1615,8 @@ class _Basket extends StatelessWidget {
                       ),
                     if (line.product.archived)
                       Text(tr(context, 'productIsArchivedRestoreItFirst'))
+                    else if (line.unitsChanged)
+                      Text(tr(context, 'm511UnitChanged'))
                     else if (line.unavailable)
                       Text(tr(context, 'insufficientSaleableStock')),
                     Wrap(
@@ -1579,26 +1644,51 @@ class _Basket extends StatelessWidget {
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            IconButton(
-                              tooltip: tr(context, 'm3Decrease'),
-                              onPressed: provider.busy
-                                  ? null
-                                  : () {
-                                      if (line.quantity == 1) {
-                                        remove(line: line);
-                                      } else {
-                                        provider.quantity(
-                                          line.product.id,
-                                          line.quantity - 1,
-                                        );
-                                      }
-                                    },
-                              icon: const Icon(Icons.remove),
-                            ),
+                            if (line.unitSelections.isEmpty)
+                              IconButton(
+                                tooltip: tr(context, 'm3Decrease'),
+                                onPressed: provider.busy
+                                    ? null
+                                    : () {
+                                        if (line.quantity == 1) {
+                                          remove(line: line);
+                                        } else {
+                                          provider.quantity(
+                                            line.product.id,
+                                            line.quantity - 1,
+                                          );
+                                        }
+                                      },
+                                icon: const Icon(Icons.remove),
+                              ),
                             TextButton(
                               onPressed: provider.busy
                                   ? null
                                   : () async {
+                                      final units = await provider.service
+                                          .saleUnits(line.product.id);
+                                      if (!context.mounted) return;
+                                      if (units.isNotEmpty ||
+                                          line.unitSelections.isNotEmpty) {
+                                        final mix =
+                                            await showDialog<CashierUnitMix>(
+                                              context: context,
+                                              builder: (_) =>
+                                                  CashierUnitMixEditor(
+                                                    line: line,
+                                                    units: units,
+                                                  ),
+                                            );
+                                        if (mix != null) {
+                                          await provider.setComposition(
+                                            line.product.id,
+                                            cart.revision,
+                                            mix.base,
+                                            mix.selections,
+                                          );
+                                        }
+                                        return;
+                                      }
                                       final value = await showDialog<int>(
                                         context: context,
                                         builder: (_) =>
@@ -1611,18 +1701,23 @@ class _Basket extends StatelessWidget {
                                         );
                                       }
                                     },
-                              child: Text(line.quantity.toString()),
+                              child: Text(
+                                line.unitSelections.isEmpty
+                                    ? line.quantity.toString()
+                                    : tr(context, 'm511EditUnit'),
+                              ),
                             ),
-                            IconButton(
-                              tooltip: tr(context, 'm3Increase'),
-                              onPressed: provider.busy
-                                  ? null
-                                  : () => provider.quantity(
-                                      line.product.id,
-                                      line.quantity + 1,
-                                    ),
-                              icon: const Icon(Icons.add),
-                            ),
+                            if (line.unitSelections.isEmpty)
+                              IconButton(
+                                tooltip: tr(context, 'm3Increase'),
+                                onPressed: provider.busy
+                                    ? null
+                                    : () => provider.quantity(
+                                        line.product.id,
+                                        line.quantity + 1,
+                                      ),
+                                icon: const Icon(Icons.add),
+                              ),
                             TextButton(
                               onPressed: provider.busy
                                   ? null

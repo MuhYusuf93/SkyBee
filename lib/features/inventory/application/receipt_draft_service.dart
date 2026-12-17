@@ -163,6 +163,7 @@ extension ReceiptDocuments on InventoryService {
     int quantity = 1,
     bool separateLine = false,
     EntityId? targetLine,
+    ProductUnit? pack,
   }) async {
     Quantity.positive(quantity);
     final master = await _product(db, product);
@@ -170,7 +171,9 @@ extension ReceiptDocuments on InventoryService {
         .where(
           (l) =>
               l.productId == product &&
-              l.input.unit == StockInputUnit.base &&
+              (pack == null
+                  ? l.input.unit == StockInputUnit.base
+                  : l.input.productUnitId == pack.id) &&
               (targetLine == null ? l.expiry == null : l.id == targetLine),
         )
         .toList();
@@ -180,12 +183,12 @@ extension ReceiptDocuments on InventoryService {
     }
     if (!separateLine && candidates.isNotEmpty) {
       final line = candidates.single;
+      if (pack != null) await _requirePurchaseUnitOn(db, product, line.input);
       final next = checkedNonNegative(
         BigInt.from(line.input.count) + BigInt.from(quantity),
       );
-      if (line.cost != null) {
-        StockPurchase(StockInput(next), line.cost!).totalMicros;
-      }
+      final increased = line.input.withCount(next);
+      if (line.cost != null) StockPurchase(increased, line.cost!).totalMicros;
       // A stale baseline is never silently replaced by scanning the same code.
       await db.update(
         'receipt_draft_lines',
@@ -209,8 +212,14 @@ extension ReceiptDocuments on InventoryService {
           'stock_revision': master['stock_revision'],
         'product_name': await productGroupLabel(db, master),
         'position': position,
-        'input_unit': 'base',
+        'input_unit': pack == null ? 'base' : 'pack',
         'input_count': quantity,
+        if (pack != null) ...{
+          'pack_label': pack.label,
+          'pack_size': pack.factor,
+          'product_unit_id': pack.id.value,
+          'product_unit_revision': pack.revision,
+        },
       });
     }
     await _bumpReceiptOn(db, doc);
@@ -237,27 +246,38 @@ extension ReceiptDocuments on InventoryService {
     requireIntent: requireIntent,
   );
 
-  /// Camera re-arm and external HID both call this literal lookup. Every accepted
-  /// scan adds exactly one BASE piece; a pack line is never incremented as a box.
+  /// One scoped receipt scan adds one base piece or one explicitly registered
+  /// purchase package. Sale-only and disabled unit codes are rejected.
   Future<ReceiptDraft> scanReceiptDraft(
     EntityId id,
     int revision,
     String input, {
     EntityId? targetLine,
+    bool separateLine = false,
     void Function()? requireIntent,
   }) => _draftWrite((db) async {
     final doc = await _editableReceiptOn(db, id, revision), code = input.trim();
     if (code.isEmpty || code.length > 256) {
       throw const AppError('m53CameraInvalidCode');
     }
-    final rows = await ProductCodeResolver.lookup(db, code);
+    final rows = await ProductCodeResolver.lookup(
+      db,
+      code,
+      includeUnits: database.schemaVersion >= 68,
+    );
     if (rows.isEmpty) throw const AppError('productNotFound');
     if (rows.length != 1) throw const AppError('m3AmbiguousCode');
+    final product = EntityId(rows.single['id'] as String);
+    final unitId = rows.single['unit_id'] as String?;
     return _addReceiptProductOn(
       db,
       doc,
-      EntityId(rows.single['id'] as String),
+      product,
       targetLine: targetLine,
+      separateLine: separateLine,
+      pack: unitId == null
+          ? null
+          : await _purchaseUnitOn(db, product, EntityId(unitId)),
     );
   }, requireIntent: requireIntent);
 
@@ -271,9 +291,11 @@ extension ReceiptDocuments on InventoryService {
     CalendarDate? expiry,
   }) => _write((db) async {
     final doc = await _editableReceiptOn(db, id, revision);
-    if (!doc.lines.any((l) => l.id == lineId)) {
+    final line = doc.lines.where((line) => line.id == lineId).firstOrNull;
+    if (line == null) {
       throw const AppError('m53ReceiptDraftChanged');
     }
+    await _requirePurchaseUnitOn(db, line.productId, input);
     await _validateReceiptLineOn(
       db,
       doc.currency,
@@ -289,6 +311,10 @@ extension ReceiptDocuments on InventoryService {
         'input_count': input.count,
         'pack_size': input.packSize,
         'pack_label': input.packLabel,
+        if (database.schemaVersion >= 68) ...{
+          'product_unit_id': input.productUnitId?.value,
+          'product_unit_revision': input.productUnitRevision,
+        },
         'cost_micros': cost?.micros,
         'confirmed_free': confirmedFree ? 1 : 0,
         'expiry_date': expiry?.iso,
@@ -340,12 +366,7 @@ extension ReceiptDocuments on InventoryService {
       BigInt.from(line.input.count) + BigInt.from(undoDecrease ? 1 : -1),
     );
     Quantity.positive(count);
-    final updated = StockInput(
-      count,
-      unit: line.input.unit,
-      packSize: line.input.packSize,
-      packLabel: line.input.packLabel,
-    );
+    final updated = line.input.withCount(count);
     if (line.cost case final cost?) {
       StockPurchase(updated, cost).totalMicros;
     }
@@ -609,6 +630,7 @@ extension ReceiptDocuments on InventoryService {
     }
     for (final (position, line) in lines.indexed) {
       final product = await _product(db, line.productId);
+      await _requirePurchaseUnitOn(db, line.productId, line.stock);
       await _validateReceiptLineOn(
         db,
         doc.currency,
@@ -629,6 +651,10 @@ extension ReceiptDocuments on InventoryService {
         'input_count': line.stock.count,
         'pack_size': line.stock.packSize,
         'pack_label': line.stock.packLabel,
+        if (database.schemaVersion >= 68) ...{
+          'product_unit_id': line.stock.productUnitId?.value,
+          'product_unit_revision': line.stock.productUnitRevision,
+        },
         'cost_micros': line.cost?.micros,
         'confirmed_free': line.confirmedFree ? 1 : 0,
         'expiry_date': line.expiry?.iso,

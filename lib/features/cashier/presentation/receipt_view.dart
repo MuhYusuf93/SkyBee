@@ -94,9 +94,13 @@ class ReceiptView extends StatelessWidget {
                 ),
                 if (item['pricing_mode'] == 'wholesale')
                   Text(tr(context, 'm31Wholesale')),
-                Text(
-                  '${item['quantity']} × ${amount(item['unit_price_rupiah'] as int)}',
-                ),
+                if (adaptiveReceiptUnits(item['adaptive_price_json'] as String?)
+                    case final units when units.isNotEmpty)
+                  for (final unit in units) Text(unit)
+                else
+                  Text(
+                    '${item['quantity']} × ${amount(item['unit_price_rupiah'] as int)}',
+                  ),
                 Text(amount(item['total_rupiah'] as int)),
                 if (item['adaptive_price_json'] case final String facts) ...[
                   for (final label in adaptiveReceiptLabels(facts)) Text(label),

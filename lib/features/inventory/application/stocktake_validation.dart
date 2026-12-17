@@ -21,6 +21,7 @@ final class StocktakeValidation {
         'input_count',
         'pack_size',
         'pack_label',
+        'unit_counts_json',
       ].any((key) => row[key] != null)) {
         _invalid();
       }
@@ -41,6 +42,16 @@ final class StocktakeValidation {
       );
       if (input.quantityBase != quantity ||
           (input.packLabel?.length ?? 0) > 80) {
+        _invalid();
+      }
+      if (row['unit_counts_json'] case final String encoded) {
+        final components = StockInput.decodeComponents(encoded);
+        if (unit != StockInputUnit.base ||
+            StockInput.totalBase(components) != quantity ||
+            components.any((line) => (line.packLabel?.length ?? 0) > 80)) {
+          _invalid();
+        }
+      } else if (row['unit_counts_json'] != null) {
         _invalid();
       }
     }
@@ -113,7 +124,7 @@ final class StocktakeValidation {
         typeof(e.created_revision)<>'integer' OR e.created_revision<1 OR e.created_revision>d.revision OR
         (e.undone_revision IS NOT NULL AND (typeof(e.undone_revision)<>'integer' OR
           e.undone_revision<=e.created_revision OR e.undone_revision>d.revision)) OR
-        length(e.before_json)>2048 OR length(e.after_json)>2048 LIMIT 1''',
+        length(e.before_json)>16384 OR length(e.after_json)>16384 LIMIT 1''',
       'SELECT 1 FROM stocktake_draft_events GROUP BY draft_id HAVING COUNT(*)>50 LIMIT 1',
     ]) {
       if ((await db.rawQuery(sql)).isNotEmpty) _invalid();
@@ -205,8 +216,10 @@ final class StocktakeValidation {
         for (final key in ['before_json', 'after_json']) {
           final value = jsonDecode(row[key] as String);
           if (value is! Map<String, dynamic> ||
-              value.length != keys.length ||
-              !value.keys.every(keys.contains)) {
+              !keys.every(value.containsKey) ||
+              value.keys.any(
+                (key) => key != 'unit_counts_json' && !keys.contains(key),
+              )) {
             _invalid();
           }
           _input(value);

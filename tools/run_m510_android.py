@@ -156,7 +156,7 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     if "Some tests failed." in transcript:
                         raise AssertionError("Android fixture assertion failed")
                     if "All tests passed!" in transcript:
-                        facts = re.search(r"M510_PRICING_RESULT (\{[^\n]+\})", transcript)
+                        facts = re.search(re.escape(args.result_marker) + r" (\{[^\n]+\})", transcript)
                         assert facts, "Missing fixture facts"
                         cases = re.findall(r"M510_BACKUP_CASE (\w+) (\{[^\n]+\})", transcript)
                         if cases and '"cases":{' in facts[1]:
@@ -237,6 +237,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adb", type=Path, required=True)
     parser.add_argument("--version-code", type=int, default=49)
+    parser.add_argument("--version-name", default="0.5.10")
+    parser.add_argument("--result-marker", default="M510_PRICING_RESULT")
     parser.add_argument("--deadline-seconds", type=int, default=180)
     parser.add_argument("--require-inactive-protected", action="store_true")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
@@ -245,7 +247,7 @@ def main():
     tools = args.sdk / "build-tools" / "36.0.0"
     badging = run(tools / "aapt.exe", "dump", "badging", args.apk)
     identity = (f"package: name='{FIXTURE}' versionCode='{args.version_code}' "
-                "versionName='0.5.10'")
+                f"versionName='{args.version_name}'")
     assert identity.encode() in badging
     activity = re.search(rb"launchable-activity: name='([^']+)'", badging)[1].decode()
     assert activity == "com.example.kasir_app.IntegrationActivity"

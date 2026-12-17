@@ -112,3 +112,18 @@ Set<String> adaptiveReceiptLabels(String snapshot) {
         label,
   };
 }
+
+/// Order quantities from the posted sale snapshot. The original item total
+/// remains the settled amount and the receipt never looks up the live SKU.
+List<String> adaptiveReceiptUnits(String? snapshot) {
+  if (snapshot == null) return const [];
+  final facts = jsonDecode(snapshot) as Map<String, dynamic>;
+  final units = facts['units'] as List?;
+  if (units == null) return const [];
+  return [
+    if ((facts['baseCount'] as int) > 0)
+      '${facts['baseCount']} ${facts['baseLabel']}',
+    for (final unit in units)
+      '${unit['count']} ${unit['label']} × ${unit['factor']}',
+  ];
+}

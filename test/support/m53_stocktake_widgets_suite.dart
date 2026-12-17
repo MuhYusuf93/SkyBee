@@ -205,7 +205,7 @@ void m53StocktakeWidgetsSuite(DatabaseFactory factory) {
                 builder: (_) => StocktakeCountEditor(
                   product: product,
                   observation: found,
-                  onSave: (input, expiry) async {
+                  onSave: (input, expiry, components) async {
                     draft = await app.inventory.setStocktakeCount(
                       draft.id,
                       draft.revision,
@@ -213,6 +213,7 @@ void m53StocktakeWidgetsSuite(DatabaseFactory factory) {
                       input,
                       expiry: expiry,
                       clearExpiry: expiry == null,
+                      components: components,
                     );
                   },
                 ),

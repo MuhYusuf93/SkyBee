@@ -364,6 +364,7 @@ class _LanWarehouseScreenState extends State<LanWarehouseScreen>
       current: selection,
       currency: CurrencyPolicy.forCode(loadedCurrency!),
       loadMasters: warehouse.filterMasters,
+      unitUse: warehouse.supportsUnits ? UnitSelectionUse.purchase : null,
     );
     if (!mounted || value == null || value == selection) return;
     setState(() {
@@ -913,6 +914,19 @@ class _LineEditorState extends State<_LineEditor> {
   final cost = TextEditingController();
   late bool free = widget.previous?['confirmedFree'] == true;
   late bool pack = widget.previous?['packSize'] != null;
+  late LanJson? unit = widget.previous?['unitId'] != null
+      ? {
+          'id': widget.previous!['unitId'],
+          'label': widget.previous!['packLabel'],
+          'factor': widget.previous!['packSize'],
+          'revision': widget.previous!['unitRevision'],
+        }
+      : units
+            .where((item) => item['id'] == widget.product?['matchedUnit'])
+            .firstOrNull;
+  List<LanJson> get units =>
+      (widget.product?['units'] as List?)?.cast<LanJson>() ?? const [];
+  String keyOf(LanJson unit) => '${unit['id']}:${unit['revision']}';
   late final MoneyCodec codec;
   bool initialized = false;
   String? error;
@@ -957,9 +971,15 @@ class _LineEditorState extends State<_LineEditor> {
       if (amount?.micros == 0 && !free) throw const AppError('m55ConfirmFree');
       final stock = StockInput(
         quantity,
-        unit: pack ? StockInputUnit.pack : StockInputUnit.base,
-        packSize: pack ? source['packSize'] as int? : null,
-        packLabel: pack ? source['packLabel'] as String? : null,
+        unit: pack || unit != null ? StockInputUnit.pack : StockInputUnit.base,
+        packSize:
+            unit?['factor'] as int? ??
+            (pack ? source['packSize'] as int? : null),
+        packLabel:
+            unit?['label'] as String? ??
+            (pack ? source['packLabel'] as String? : null),
+        productUnitId: unit == null ? null : EntityId(unit!['id'] as String),
+        productUnitRevision: unit?['revision'] as int?,
       );
       if (amount != null) StockPurchase(stock, amount).totalMicros;
       final baseline = widget.product ?? source;
@@ -972,6 +992,10 @@ class _LineEditorState extends State<_LineEditor> {
         'confirmedFree': free && amount?.micros == 0,
         'packSize': stock.packSize,
         'packLabel': stock.packLabel,
+        if (stock.productUnitId != null) ...{
+          'unitId': stock.productUnitId!.value,
+          'unitRevision': stock.productUnitRevision,
+        },
       });
     } catch (e) {
       setState(() => error = safeError(e));
@@ -981,12 +1005,65 @@ class _LineEditorState extends State<_LineEditor> {
   @override
   Widget build(BuildContext context) {
     final source = widget.previous ?? widget.product!;
+    final current = unit;
+    final legacy = widget.product ?? source;
+    final hasLegacy =
+        legacy['packSize'] != null &&
+        legacy['packLabel'] != null &&
+        legacy['unitId'] == null;
+    final currentKey = current == null
+        ? (pack ? 'legacy' : 'base')
+        : keyOf(current);
     return Scaffold(
       appBar: AppBar(title: Text(source['name'] as String)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (source['packSize'] != null && source['packLabel'] != null)
+          if (units.isNotEmpty || current != null)
+            DropdownButtonFormField<String>(
+              initialValue: currentKey,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: tr(context, 'm31InputUnit'),
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'base',
+                  child: Text(
+                    widget.product?['baseUnit'] as String? ??
+                        tr(context, 'm31BaseUnit'),
+                  ),
+                ),
+                if (hasLegacy)
+                  DropdownMenuItem(
+                    value: 'legacy',
+                    child: Text(
+                      '${legacy['packLabel']} × ${legacy['packSize']}',
+                    ),
+                  ),
+                for (final option in units)
+                  DropdownMenuItem(
+                    value: keyOf(option),
+                    child: Text('${option['label']} × ${option['factor']}'),
+                  ),
+                if (current != null &&
+                    !units.any((option) => keyOf(option) == currentKey))
+                  DropdownMenuItem(
+                    value: currentKey,
+                    enabled: false,
+                    child: Text('${current['label']} × ${current['factor']}'),
+                  ),
+              ],
+              onChanged: (value) => setState(() {
+                unit = units
+                    .where((option) => keyOf(option) == value)
+                    .firstOrNull;
+                pack = value == 'legacy';
+                cost.clear();
+                free = false;
+              }),
+            )
+          else if (hasLegacy)
             CheckboxListTile(
               value: pack,
               title: Text(
@@ -1007,7 +1084,8 @@ class _LineEditorState extends State<_LineEditor> {
             controller: cost,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: '${tr(context, 'm55Cost')} (${widget.currency})',
+              labelText:
+                  '${tr(context, 'm55Cost')} (${current?['label'] ?? widget.currency})',
             ),
           ),
           CheckboxListTile(

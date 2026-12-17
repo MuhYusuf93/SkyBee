@@ -1,5 +1,28 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 68 · Multisatuan SKU
+
+`products.base_unit_label` tetap menyimpan label dasar dan `products`
+menyimpan saldo serta nilai persediaan. `product_units` menyimpan ID milik
+SKU, label, alias, faktor langsung, harga khusus nullable, barcode teks,
+status, penggunaan dan revisi. Barcode satuan unik, termasuk untuk unit
+nonaktif. Trigger turut memeriksa benturan terhadap SKU dan barcode dasar.
+
+Migrasi V67→V68 menyalin kemasan lama dengan ID stabil dari SKU, tanpa
+harga khusus atau barcode baru. Slot lama memiliki penanda `legacy=1` dan
+dipakai untuk pembelian. Penulis lama masih mengubah `products.pack_label`
+dan `pack_size`. Trigger meneruskan perubahan slot itu ke `product_units`;
+penulis unit tambahan menulis baris `legacy=0` saja. Pasangan lama yang
+invalid menggagalkan migrasi sebelum perubahan dapat digunakan.
+
+Draft dan penerimaan menyimpan identitas/revisi pilihan satuan bersama label
+dan faktor yang sudah ada. `stocktake_observations.unit_counts_json`
+menyimpan rincian komponen, sedangkan pengaruh stok memakai total dasar.
+`cart_draft_items.unit_selections_json` menyimpan pilihan satuan di bawah satu
+baris SKU. `sale_transaction_items.adaptive_price_json` memuat pilihan,
+jumlah, faktor, nominal teralokasi dan penyelesaian sesuai snapshot penjualan.
+Baris lama memakai nilai `NULL` atau snapshot lama sesuai versi asal.
+
 ## Skema 67 · Penjadwalan cadangan otomatis
 
 Migrasi V66→V67 menambah kolom di baris tunggal `backup_schedule`.

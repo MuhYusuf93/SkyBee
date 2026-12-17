@@ -2,6 +2,8 @@ import 'whole_quantity_formatter.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/localization.dart';
 import '../domain/stock_input.dart';
+import '../domain/product_unit.dart';
+import '../../../core/domain/value_types.dart';
 import '../../management/presentation/managed_text_field.dart';
 
 /// Form-local ownership, shared by initial stock, receipts and physical count.
@@ -15,6 +17,21 @@ final class StockInputController {
   final TextEditingController size;
   String packLabel;
   StockInputUnit unit = StockInputUnit.base;
+  EntityId? productUnitId;
+  int? productUnitRevision;
+
+  String get unitKey => productUnitId == null
+      ? unit.name
+      : '${productUnitId!.value}:$productUnitRevision';
+
+  void restore(StockInput input) {
+    quantity.text = input.count.toString();
+    unit = input.unit;
+    productUnitId = input.productUnitId;
+    productUnitRevision = input.productUnitRevision;
+    packLabel = input.packLabel ?? packLabel;
+    if (input.packSize != null) size.text = input.packSize.toString();
+  }
 
   /// Optional starting stock may be blank while retaining its input basis.
   StockInput parse({bool positive = false, bool allowBlank = false}) =>
@@ -27,6 +44,8 @@ final class StockInputController {
             ? parseWholeQuantity(size.text, positive: true)
             : null,
         packLabel: unit == StockInputUnit.pack ? packLabel : null,
+        productUnitId: productUnitId,
+        productUnitRevision: productUnitRevision,
       );
 
   void dispose() {
@@ -52,6 +71,10 @@ class StockInputFields extends StatelessWidget {
     this.quantityFocus,
     this.packFocus,
     this.packFieldKey,
+    this.units = const [],
+    this.baseLabel,
+    this.manualPackSize,
+    this.manualPackLabel,
   });
   final StockInputController controller;
   final VoidCallback onUnitChanged;
@@ -62,8 +85,16 @@ class StockInputFields extends StatelessWidget {
   final String? packErrorText;
   final FocusNode? quantityFocus, packFocus;
   final Key? packFieldKey;
+  final List<ProductUnit> units;
+  final String? baseLabel, manualPackLabel;
+  final int? manualPackSize;
+
+  String _key(ProductUnit unit) => '${unit.id.value}:${unit.revision}';
   @override
   Widget build(BuildContext context) {
+    final configured = controller.productUnitId != null;
+    final current = controller.unitKey;
+    final stale = configured && !units.any((unit) => _key(unit) == current);
     final quantity = ManagedTextField(
       controller: controller.quantity,
       focusNode: quantityFocus,
@@ -71,7 +102,9 @@ class StockInputFields extends StatelessWidget {
       keyboardType: TextInputType.number,
       inputFormatters: const [WholeQuantityFormatter()],
       decoration: InputDecoration(
-        labelText: controller.unit == StockInputUnit.base
+        labelText: configured
+            ? '$quantityLabel (${controller.packLabel})'
+            : controller.unit == StockInputUnit.base
             ? quantityLabel
             : tr(context, 'm31PackCount'),
         helperText:
@@ -84,46 +117,84 @@ class StockInputFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (quantityFirst) ...[quantity, const SizedBox(height: 8)],
-        DropdownButtonFormField<StockInputUnit>(
-          initialValue: controller.unit,
+        DropdownButtonFormField<String>(
+          key: ValueKey(current),
+          initialValue: current,
           isExpanded: true,
           decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
           items: [
             for (final unit in StockInputUnit.values)
               DropdownMenuItem(
-                value: unit,
+                value: unit.name,
                 child: Text(
-                  tr(
-                    context,
-                    unit == StockInputUnit.base ? 'm31BaseUnit' : 'm31PackUnit',
-                  ),
+                  (unit == StockInputUnit.base ? baseLabel : null) ??
+                      tr(
+                        context,
+                        unit == StockInputUnit.base
+                            ? 'm31BaseUnit'
+                            : 'm31PackUnit',
+                      ),
+                ),
+              ),
+            for (final unit in units)
+              DropdownMenuItem(
+                value: _key(unit),
+                child: Text(
+                  '${unit.label} × ${unit.factor}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            if (stale)
+              DropdownMenuItem(
+                value: current,
+                enabled: false,
+                child: Text(
+                  '${controller.packLabel} × ${controller.size.text}',
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
           ],
           onChanged: !enabled
               ? null
               : (value) {
-                  if (value != null) {
-                    controller.unit = value;
-                    onUnitChanged();
+                  if (value == null) return;
+                  final selected = units
+                      .where((unit) => _key(unit) == value)
+                      .firstOrNull;
+                  if (selected != null) {
+                    controller.unit = StockInputUnit.pack;
+                    controller.productUnitId = selected.id;
+                    controller.productUnitRevision = selected.revision;
+                    controller.packLabel = selected.label;
+                    controller.size.text = selected.factor.toString();
+                  } else {
+                    controller.unit = StockInputUnit.values.byName(value);
+                    controller.productUnitId = null;
+                    controller.productUnitRevision = null;
+                    if (configured) {
+                      controller.packLabel = manualPackLabel ?? 'box';
+                      controller.size.text = manualPackSize?.toString() ?? '';
+                    }
                   }
+                  onUnitChanged();
                 },
         ),
         if (!quantityFirst) quantity,
         if (controller.unit == StockInputUnit.pack) ...[
-          ManagedTextField(
-            controller: controller.size,
-            key: packFieldKey,
-            focusNode: packFocus,
-            enabled: enabled,
-            keyboardType: TextInputType.number,
-            inputFormatters: const [WholeQuantityFormatter()],
-            decoration: InputDecoration(
-              labelText: tr(context, 'm31PackSize'),
-              helperText: tr(context, 'm31ReceiptOverride'),
-              errorText: packErrorText,
+          if (!configured)
+            ManagedTextField(
+              controller: controller.size,
+              key: packFieldKey,
+              focusNode: packFocus,
+              enabled: enabled,
+              keyboardType: TextInputType.number,
+              inputFormatters: const [WholeQuantityFormatter()],
+              decoration: InputDecoration(
+                labelText: tr(context, 'm31PackSize'),
+                helperText: tr(context, 'm31ReceiptOverride'),
+                errorText: packErrorText,
+              ),
             ),
-          ),
           ListenableBuilder(
             listenable: Listenable.merge([
               controller.quantity,
@@ -133,11 +204,13 @@ class StockInputFields extends StatelessWidget {
               String preview;
               try {
                 final input = controller.parse();
-                preview = AppLocalizations.of(context)!.m31ConversionPreview(
-                  input.count.toString(),
-                  input.packSize.toString(),
-                  input.quantityBase.toString(),
-                );
+                preview = configured && baseLabel != null
+                    ? '${input.count} × ${input.packSize} = ${input.quantityBase} $baseLabel'
+                    : AppLocalizations.of(context)!.m31ConversionPreview(
+                        input.count.toString(),
+                        input.packSize.toString(),
+                        input.quantityBase.toString(),
+                      );
               } on Object {
                 preview = tr(context, 'm31PreviewInvalid');
               }
@@ -147,6 +220,7 @@ class StockInputFields extends StatelessWidget {
               );
             },
           ),
+          if (stale) Text(tr(context, 'm511UnitChanged')),
         ],
       ],
     );

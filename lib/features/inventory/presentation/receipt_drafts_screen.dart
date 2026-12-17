@@ -433,10 +433,10 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
           inputScope.canReceive) {
         final nextIntent = inputScope.capture();
         await run(
-          () => app.inventory.addReceiptDraftProduct(
+          () => app.inventory.scanReceiptDraft(
             doc!.id,
             doc!.revision,
-            product.id,
+            text,
             separateLine: true,
             requireIntent: nextIntent,
           ),

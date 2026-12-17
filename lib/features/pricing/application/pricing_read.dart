@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/time/store_clock.dart';
+import '../../../core/domain/app_error.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../settings/domain/store_profile.dart';
 import '../domain/adaptive_pricing_engine.dart';
@@ -53,7 +54,12 @@ final class PricingRead {
       where: 'id=1',
     )).single;
     final flags = policy['adaptive_pricing_flags'] as int;
-    if (flags == 0 && preview == null) return null;
+    final legacyMixed = flags == 0 && preview == null;
+    if (flags == 0 &&
+        preview == null &&
+        !lines.any((line) => line.unitSelections.isNotEmpty)) {
+      return null;
+    }
     if (lines.isEmpty) return const PricingQuote({}, null, []);
     final legacyPromo =
         (policy['profile_features'] as int) &
@@ -77,6 +83,15 @@ final class PricingRead {
     final ids = lines.map((line) => line.product.id.value).toList();
     final marks = _marks(ids);
     final tiers = <String, List<PricingTier>>{};
+    if (legacyMixed) {
+      for (final line in lines.where(
+        (line) => line.pricingMode == PricingMode.wholesale,
+      )) {
+        final price = line.product.wholesalePrice;
+        if (price == null) throw const AppError('m31WholesaleUnavailable');
+        tiers[line.product.id.value] = [PricingTier(1, price.amountMinor)];
+      }
+    }
     if (policy['wholesale_visible'] == 1 &&
         AdaptivePricingFeature.wholesale.enabled(flags)) {
       for (final row in await db.query(
@@ -139,9 +154,10 @@ final class PricingRead {
     }
 
     final promotions = <AdaptivePromotion>[
-      if (legacyPromo)
+      if (legacyPromo || legacyMixed)
         for (final line in lines)
-          if (line.product.promotion case final promo?)
+          if (line.product.promotion case final promo?
+              when !legacyMixed || line.pricingMode == PricingMode.retail)
             AdaptivePromotion(
               promo.id,
               promo.revision,
@@ -198,6 +214,15 @@ final class PricingRead {
           category: line.product.row['category_id'] as String?,
           saleable: !line.unavailable,
           tiers: tiers[line.product.id.value] ?? const [],
+          choices: [
+            for (final part in line.unitSelections)
+              PricingUnitChoice(
+                part.unit.id.value,
+                part.count,
+                part.unit.factor,
+                part.unit.priceMinor,
+              ),
+          ],
         ),
     ];
     return engine.quote(

@@ -8,6 +8,8 @@ import '../domain/cashier_models.dart';
 import 'cashier_store.dart';
 import '../../printer/application/receipt_policy_service.dart';
 import '../../pricing/application/pricing_read.dart';
+import '../domain/sale_unit_selection.dart';
+import '../../inventory/domain/product_unit.dart';
 
 /// Durable cart mutations; no stock is reserved or removed by a draft.
 final class CartService {
@@ -69,6 +71,11 @@ final class CartService {
   Future<CartSnapshot> read(EntityId id) =>
       database.read((db) => store.cart(db, id));
 
+  Future<List<ProductUnit>> saleUnits(EntityId productId) =>
+      database.schemaVersion < 68
+      ? Future.value(const [])
+      : store.read(database, (db) => CashierStore.saleUnitsOn(db, productId));
+
   /// Intended after acknowledgement only. Do not silently replace a live draft.
   Future<CartSnapshot> next(EntityId completedId) => store.write(database, (
     dbTxn,
@@ -124,6 +131,7 @@ final class CartService {
     EntityId productId, {
     void Function()? requireIntent,
     int units = 1,
+    ProductUnit? selectedUnit,
   }) => store.write(database, (dbTxn) async {
     final draft = await store.draft(dbTxn, draftId);
     final product = await store.product(
@@ -140,6 +148,46 @@ final class CartService {
       whereArgs: [draftId.value, productId.value],
     );
     Quantity.positive(units);
+    final old = rows.firstOrNull;
+    final parts = CashierStore.decodeUnitSelections(
+      old?['unit_selections_json'],
+    );
+    if (selectedUnit != null || parts.isNotEmpty) {
+      if (database.schemaVersion < 68) {
+        throw const AppError('m511UnitsDisabled');
+      }
+      final currentUnits = await CashierStore.saleUnitsOn(dbTxn, productId);
+      if (!parts.every((part) => currentUnits.any(part.matches))) {
+        throw const AppError('m511UnitChanged');
+      }
+      if (selectedUnit != null) {
+        final current = currentUnits
+            .where((unit) => unit.id == selectedUnit.id)
+            .firstOrNull;
+        if (current == null) throw const AppError('m511UnitUnavailable');
+        if (!SaleUnitSelection(selectedUnit, units).matches(current)) {
+          throw const AppError('m511UnitChanged');
+        }
+        final next = {for (final part in parts) part.unit.id.value: part};
+        final previous = next[current.id.value]?.count ?? 0;
+        next[current.id.value] = SaleUnitSelection(
+          current,
+          checkedNonNegative(BigInt.from(previous) + BigInt.from(units)),
+        );
+        final base =
+            (old?['quantity'] as int? ?? 0) -
+            parts.fold<int>(0, (sum, part) => sum + part.baseQuantity);
+        return _updateComposition(
+          dbTxn,
+          draftId,
+          draft,
+          product,
+          old,
+          base,
+          next.values,
+        );
+      }
+    }
     final quantity = checkedNonNegative(
       BigInt.from(rows.firstOrNull?['quantity'] as int? ?? 0) +
           BigInt.from(units),
@@ -188,6 +236,11 @@ final class CartService {
     Quantity.positive(quantity);
     await store.draft(dbTxn, draftId);
     final before = await store.cart(dbTxn, draftId);
+    if (before.lines.any(
+      (line) => line.product.id == productId && line.unitSelections.isNotEmpty,
+    )) {
+      throw const AppError('m511UnitChanged');
+    }
     final product = await store.product(dbTxn, productId);
     if (!product.canSell(quantity)) {
       throw const AppError('insufficientSaleableStock');
@@ -205,6 +258,107 @@ final class CartService {
     result.total;
     return result;
   });
+
+  /// Replaces one SKU's unit mix explicitly. Resolve all identities and guard
+  /// the basket revision before changing aggregate stock or payment inputs.
+  Future<CartSnapshot> setComposition(
+    EntityId draftId,
+    EntityId productId,
+    int expectedRevision,
+    int base,
+    List<SaleUnitSelection> parts,
+  ) => store.write(database, (dbTxn) async {
+    if (database.schemaVersion < 68) throw const AppError('m511UnitsDisabled');
+    final draft = await store.draft(dbTxn, draftId);
+    if (draft['revision'] != expectedRevision) {
+      throw const AppError('m3DraftChanged');
+    }
+    final product = await store.product(
+      dbTxn,
+      productId,
+      schemaVersion: database.schemaVersion,
+    );
+    final rows = await dbTxn.query(
+      'cart_draft_items',
+      where: 'draft_id=? AND product_id=?',
+      whereArgs: [draftId.value, productId.value],
+    );
+    final current = await CashierStore.saleUnitsOn(dbTxn, productId);
+    final matched = <SaleUnitSelection>[];
+    final seen = <EntityId>{};
+    for (final part in parts) {
+      Quantity.positive(part.count);
+      final live = current.where(part.matches).firstOrNull;
+      if (live == null || !seen.add(live.id)) {
+        throw const AppError('m511UnitChanged');
+      }
+      matched.add(SaleUnitSelection(live, part.count));
+    }
+    return _updateComposition(
+      dbTxn,
+      draftId,
+      draft,
+      product,
+      rows.firstOrNull,
+      base,
+      matched,
+    );
+  });
+
+  Future<CartSnapshot> _updateComposition(
+    Transaction db,
+    EntityId draftId,
+    Map<String, Object?> draft,
+    CashierProduct product,
+    Map<String, Object?>? previous,
+    int base,
+    Iterable<SaleUnitSelection> selections,
+  ) async {
+    final parts = selections.toList()
+      ..sort((a, b) => a.unit.id.value.compareTo(b.unit.id.value));
+    final total = checkedNonNegative(
+      parts.fold(
+        BigInt.from(Quantity(base).value),
+        (sum, part) => sum + BigInt.from(part.baseQuantity),
+      ),
+    );
+    Quantity.positive(total);
+    if (!product.canSell(total)) {
+      throw const AppError('insufficientSaleableStock');
+    }
+    final changes = {
+      'quantity': total,
+      'unit_selections_json': parts.isEmpty
+          ? null
+          : jsonEncode(parts.map((part) => part.toJson()).toList()),
+      'pricing_mode': PricingMode.retail.name,
+      'accepted_promo_json': CashierStore.acceptedLegacyPromo(
+        product,
+        PricingMode.retail.name,
+        total,
+      ),
+      'accepted_price_rupiah': product.price.amountMinor,
+      'product_revision': product.revision,
+    };
+    if (previous == null) {
+      await db.insert('cart_draft_items', {
+        'draft_id': draftId.value,
+        'product_id': product.id.value,
+        ...changes,
+      });
+    } else {
+      await db.update(
+        'cart_draft_items',
+        changes,
+        where: 'draft_id=? AND product_id=?',
+        whereArgs: [draftId.value, product.id.value],
+      );
+    }
+    await _changed(db, draftId, draft['revision'] as int, resetCash: true);
+    final result = await store.cart(db, draftId, acceptAdaptive: true);
+    result.total;
+    return result;
+  }
 
   /// Explicit manual mode selection applies to the whole product line. Never
   /// fall back from a removed wholesale price; cashier must choose retail/remove.
@@ -307,6 +461,7 @@ final class CartService {
       throw const AppError('m3PricesChanged');
     }
     for (final line in current.lines) {
+      if (line.unitsChanged) throw const AppError('m511UnitChanged');
       if (line.product.archived) {
         throw const AppError('productIsArchivedRestoreItFirst');
       }

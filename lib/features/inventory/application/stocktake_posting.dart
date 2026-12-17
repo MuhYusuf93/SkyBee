@@ -78,6 +78,26 @@ extension StocktakePosting on InventoryService {
         throw const AppError('currencyMismatch');
       }
       await _validateStocktakeVectorOn(db, line);
+      if (database.schemaVersion >= 68) {
+        final observations = await db.query(
+          'stocktake_observations',
+          columns: ['unit_counts_json', 'counted_quantity'],
+          where: 'line_id=? AND unit_counts_json IS NOT NULL',
+          whereArgs: [line.id.value],
+        );
+        for (final observation in observations) {
+          final components = StockInput.decodeComponents(
+            observation['unit_counts_json'],
+          );
+          if (StockInput.totalBase(components) !=
+              observation['counted_quantity']) {
+            throw const AppError('m53StocktakeConflict');
+          }
+          for (final component in components) {
+            await _requirePurchaseUnitOn(db, line.productId, component);
+          }
+        }
+      }
       final counted = line.counted!,
           beforeValue = product['inventory_value_micros'] as int,
           delta = counted - line.baselineQuantity;

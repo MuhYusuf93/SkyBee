@@ -1,5 +1,6 @@
 import '../../core/domain/product_label_code.dart';
 import '../../core/domain/value_types.dart';
+import '../../core/domain/unit_search_terms.dart';
 import '../database/product_selection_schema.dart';
 import 'query_support.dart';
 
@@ -28,11 +29,17 @@ final class AdaptiveProductQuery {
     String text, {
     this.groupMetadata = false,
     this.groupAliases = false,
+    this.unitContext,
   }) : raw = text.trim(),
        phrase = normalizeName(text);
 
   final String raw, phrase;
   final bool groupMetadata, groupAliases;
+  final UnitSearchContext? unitContext;
+  String get _unitCode => '''SELECT u.product_id FROM product_units u
+    JOIN store_feature_policy f ON f.id=1 AND f.packaging_visible=1
+    WHERE u.barcode=? AND u.active=1 AND
+    u.${unitContext == UnitSearchContext.sale ? 'sale_enabled' : 'purchase_enabled'}=1''';
 
   RegExpMatch? get _measure => _numberUnit.firstMatch(phrase);
 
@@ -94,6 +101,7 @@ final class AdaptiveProductQuery {
       '''SELECT product_id,MIN(relevance) AS relevance FROM (
         SELECT id AS product_id,0 AS relevance FROM products WHERE barcode=?
         UNION ALL SELECT id,0 FROM products WHERE sku=?
+        ${unitContext == null ? '' : 'UNION ALL SELECT product_id,0 FROM ($_unitCode)'}
         ${label == null ? '' : 'UNION ALL SELECT id,0 FROM products WHERE id=?'}
         ${includeNames ? '''UNION ALL SELECT id,1 FROM products WHERE is_deleted=0 AND normalized_name=?
         UNION ALL SELECT product_id,2 FROM product_aliases WHERE normalized_alias=?''' : ''}
@@ -103,6 +111,7 @@ final class AdaptiveProductQuery {
       [
         raw,
         raw,
+        if (unitContext != null) raw,
         if (label != null) label.value,
         if (includeNames) ...[phrase, phrase],
         if (prefix) ...[phrase, end],
@@ -121,8 +130,9 @@ final class AdaptiveProductQuery {
     if (raw.length > 200) return const SqlQuery('NULL', []);
     final label = ProductLabelCode.productId(raw);
     final code = SqlQuery(
-      '(p.barcode=? OR p.sku=?${label == null ? '' : ' OR p.id=?'})',
-      [raw, raw, if (label != null) label.value],
+      '(p.barcode=? OR p.sku=?${label == null ? '' : ' OR p.id=?'}'
+      '${unitContext == null ? '' : ' OR p.id=($_unitCode)'})',
+      [raw, raw, if (label != null) label.value, if (unitContext != null) raw],
     );
     final measure = _measure;
     final terms = _tokens;
@@ -166,6 +176,10 @@ final class AdaptiveProductQuery {
       ),
       4,
     ));
+    if (unitContext case final context?) {
+      final expanded = _unitMatch(context, structuredSize: structuredSize);
+      if (expanded != null) tiers.add((expanded, 5));
+    }
     if (typo && terms.length <= 3 && terms.any(_mayCorrect)) {
       tiers.add((
         _combine('AND', [
@@ -185,6 +199,47 @@ final class AdaptiveProductQuery {
     return SqlQuery(
       'CASE ${tiers.map((tier) => 'WHEN ${tier.$1.sql} THEN ${tier.$2}').join(' ')} END',
       [for (final tier in tiers) ...tier.$1.arguments],
+    );
+  }
+
+  SqlQuery? _unitMatch(
+    UnitSearchContext context, {
+    required bool structuredSize,
+  }) {
+    final choices = <SqlQuery>[];
+    final usage = context == UnitSearchContext.sale
+        ? 'sale_enabled'
+        : 'purchase_enabled';
+    for (final split in unitSearchSplits(phrase)) {
+      final variants = unitSearchAlternatives(split.unit);
+      final marks = List.filled(variants.length, '?').join(',');
+      final selector =
+          '''SELECT product_id FROM product_units WHERE active=1 AND $usage=1
+        AND lower(trim(label)) IN($marks) UNION
+        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND alias IS NOT NULL
+        AND lower(trim(alias)) IN($marks) UNION
+        SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND lower(trim(label)) GLOB '* [0-9]*'
+        AND rtrim(rtrim(lower(trim(label)),'0123456789')) IN($marks)''';
+      final prefix = split.prefix.isEmpty
+          ? null
+          : AdaptiveProductQuery(
+              split.prefix,
+              groupMetadata: groupMetadata,
+              groupAliases: groupAliases,
+            ).score(typo: false, structuredSize: structuredSize);
+      choices.add(
+        SqlQuery(
+          '''p.id IN($selector) ${prefix == null ? '' : 'AND (${prefix.sql}) IS NOT NULL'}''',
+          [...variants, ...variants, ...variants, ...?prefix?.arguments],
+        ),
+      );
+    }
+    if (choices.isEmpty) return null;
+    final filter = _combine('OR', choices);
+    return SqlQuery(
+      '''EXISTS(SELECT 1 FROM store_feature_policy f WHERE f.id=1 AND f.packaging_visible=1)
+      AND ${filter.sql}''',
+      filter.arguments,
     );
   }
 
@@ -289,7 +344,10 @@ final class AdaptiveProductQuery {
     final measure = _measure;
     if (measure == null || ProductLabelCode.productId(raw) != null) return null;
     return _combine('OR', [
-      SqlQuery('(p.barcode=? OR p.sku=?)', [raw, raw]),
+      SqlQuery(
+        '(p.barcode=? OR p.sku=?${unitContext == null ? '' : ' OR p.id=($_unitCode)'})',
+        [raw, raw, if (unitContext != null) raw],
+      ),
       _measureFilter(measure, true),
     ]);
   }
@@ -342,6 +400,8 @@ final class AdaptiveProductQuery {
     return constrained;
   }
 }
+
+enum UnitSearchContext { sale, purchase }
 
 int? _magnitude(String input, int scale) {
   final parts = input.replaceAll(',', '.').split('.');

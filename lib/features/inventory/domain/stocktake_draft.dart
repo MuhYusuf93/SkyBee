@@ -1,5 +1,6 @@
 import '../../../core/domain/value_types.dart';
 import 'stock_input.dart';
+import 'product_unit.dart';
 import 'stock_rules.dart';
 
 final class StocktakeLine {
@@ -87,6 +88,8 @@ final class StocktakeObservation {
           packSize: row['pack_size'] as int?,
           packLabel: row['pack_label'] as String?,
         );
+  List<StockInput> get components =>
+      StockInput.decodeComponents(row['unit_counts_json']);
 }
 
 final class StocktakeScanResult {
@@ -94,10 +97,12 @@ final class StocktakeScanResult {
     this.draft,
     this.lineId, {
     required this.needsBatchChoice,
+    this.suggestedUnit,
   });
   final StocktakeDraft draft;
   final EntityId lineId;
   final bool needsBatchChoice;
+  final ProductUnit? suggestedUnit;
 }
 
 final class StocktakeCursor {

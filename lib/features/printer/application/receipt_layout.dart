@@ -214,7 +214,12 @@ final class ReceiptLayout implements PrinterRasterSource {
       for (final raw in receipt['items'] as List) ...[
         ReceiptLine((raw as Map)['name'] as String, bold: true),
         if (raw['wholesale'] == true) ReceiptLine(id ? 'Grosir' : 'Wholesale'),
-        ReceiptLine('${raw['quantity']} × ${amount(raw['price'])}'),
+        if (raw['units'] case final List<dynamic> units)
+          for (final unit in units) ReceiptLine(unit as String)
+        else
+          ReceiptLine(
+            '${raw['quantity']}${raw['baseUnit'] == null ? '' : ' ${raw['baseUnit']}'} × ${amount(raw['price'])}',
+          ),
         ReceiptLine(amount(raw['total']), align: TextAlign.right),
         if (raw['pricingLabels'] case final List<dynamic> labels
             when labels.isNotEmpty)

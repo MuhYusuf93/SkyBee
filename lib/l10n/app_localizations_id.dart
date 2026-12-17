@@ -9,6 +9,78 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get m511Units => 'Multisatuan';
+
+  @override
+  String get m511UnitsHelp =>
+      'Atur satuan pembelian dan penjualan per barang. Stok dihitung dalam satuan dasar.';
+
+  @override
+  String get m511UnitFilter => 'Nama atau alias satuan';
+
+  @override
+  String get m511PriceFilter => 'Saring menurut harga normal satuan ini';
+
+  @override
+  String get m511UnitsDisabled =>
+      'Multisatuan dinonaktifkan di pengaturan toko.';
+
+  @override
+  String get m511UnitInvalid =>
+      'Isi nama satuan, faktor konversi bulat positif, dan minimal satu penggunaan.';
+
+  @override
+  String get m511UnitDuplicate =>
+      'Bedakan nama satuan aktif, misalnya Dus 20 dan Dus 24.';
+
+  @override
+  String get m511BaseUnit => 'Satuan dasar';
+
+  @override
+  String get m511AddUnit => 'Tambah satuan';
+
+  @override
+  String get m511AddCount => 'Tambah satuan hitung';
+
+  @override
+  String get m511ApplyUnits => 'Terapkan satuan ke kandidat terpilih';
+
+  @override
+  String get m511EditUnit => 'Ubah satuan';
+
+  @override
+  String get m511UnitName => 'Nama satuan';
+
+  @override
+  String get m511UnitAlias => 'Alias satuan';
+
+  @override
+  String get m511Factor => 'Isi dalam satuan dasar';
+
+  @override
+  String get m511UnitPrice => 'Harga jual khusus per satuan';
+
+  @override
+  String get m511PurchaseUnit => 'Untuk pembelian';
+
+  @override
+  String get m511SaleUnit => 'Untuk penjualan';
+
+  @override
+  String get m511ActiveUnit => 'Aktif';
+
+  @override
+  String get m511InactiveUnit => 'Nonaktif';
+
+  @override
+  String get m511UnitUnavailable =>
+      'Satuan ini nonaktif atau tidak tersedia untuk operasi ini.';
+
+  @override
+  String get m511UnitChanged =>
+      'Satuan berubah. Tinjau satuan, jumlah, dan harga terkini sebelum menyimpan.';
+
+  @override
   String get m572Province => 'Provinsi';
 
   @override
@@ -7513,7 +7585,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get storeProfileWholesale => 'Harga grosir';
 
   @override
-  String get storeProfilePackaging => 'Kemasan dus';
+  String get storeProfilePackaging => 'Multisatuan';
 
   @override
   String get storeProfileWarranty => 'Garansi';

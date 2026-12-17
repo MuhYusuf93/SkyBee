@@ -21,6 +21,8 @@ import '../domain/product_entry_rules.dart';
 import '../../../core/domain/warranty_term.dart';
 import '../domain/stock_input.dart';
 import 'stock_input_fields.dart';
+import 'product_unit_editor.dart';
+import 'stock_acquisition_editor.dart';
 import 'confirm_free_cost.dart';
 import 'relation_field.dart';
 import 'size_input_formatter.dart';
@@ -64,6 +66,7 @@ class _ProductFormState extends State<ProductForm> {
       wholesale = MoneyEditingController(),
       packLabel = TextEditingController(),
       packSize = TextEditingController(),
+      baseUnit = TextEditingController(text: 'pcs'),
       size = TextEditingController(),
       shelf = TextEditingController(),
       note = TextEditingController(),
@@ -71,6 +74,12 @@ class _ProductFormState extends State<ProductForm> {
       cost = MoneyEditingController(),
       expiry = TextEditingController();
   final stockInput = StockInputController(count: '');
+  final units = <ProductUnitInput>[];
+  final openingParts = <StockAcquisitionPart>[];
+  bool _baseUnitEdited = false;
+  bool get _showUnits =>
+      _policy.packaging &&
+      context.read<AppServices>().database.schemaVersion >= 68;
   final costFocus = FocusNode(),
       wholesaleFocus = FocusNode(),
       retailFocus = FocusNode();
@@ -181,7 +190,8 @@ class _ProductFormState extends State<ProductForm> {
     }
     if (widget.product == null &&
         !untracked &&
-        (_form.requireInitialStock || stockInput.quantity.text.isNotEmpty)) {
+        ((openingParts.isEmpty && _form.requireInitialStock) ||
+            stockInput.quantity.text.isNotEmpty)) {
       if (stockInput.quantity.text.isEmpty) {
         return fail(stockInput.quantity, 'm53InitialQuantityRequired');
       }
@@ -194,7 +204,9 @@ class _ProductFormState extends State<ProductForm> {
     }
     if (_showCost && (widget.product == null || untracked)) {
       final required =
-          (widget.product == null && _form.requirePurchaseCost) ||
+          (widget.product == null &&
+              openingParts.isEmpty &&
+              _form.requirePurchaseCost) ||
           (_policy.cost &&
               (untracked || (int.tryParse(stockInput.quantity.text) ?? 0) > 0));
       if (required &&
@@ -399,6 +411,10 @@ class _ProductFormState extends State<ProductForm> {
       aliases.text = defaults.aliases.join(', ');
       packLabel.text = defaults.packLabel ?? '';
       packSize.text = defaults.packSize?.toString() ?? '';
+      baseUnit.text = defaults.baseUnit ?? 'pcs';
+      _baseUnitEdited = defaults.baseUnit != null;
+      units.addAll(defaults.units);
+      openingParts.addAll(candidate.initialParts);
       sizeUnit = defaults.attributes?.unit;
       shelf.text = defaults.attributes?.shelf ?? '';
       note.text = defaults.attributes?.note ?? '';
@@ -422,6 +438,29 @@ class _ProductFormState extends State<ProductForm> {
       name.text = product.name;
       packLabel.text = product.packLabel ?? '';
       packSize.text = product.packSize?.toString() ?? '';
+      baseUnit.text = product.baseUnit;
+      units.addAll(
+        product.units.where((unit) => !unit.legacy).map((unit) {
+          final minor = unit.priceMinor;
+          return ProductUnitInput(
+            id: unit.id,
+            label: unit.label,
+            alias: unit.alias,
+            factor: unit.factor,
+            barcode: unit.barcode,
+            price: minor == null
+                ? null
+                : Money.fromStoredMinor(
+                    minor,
+                    product.row['currency_code'] as String,
+                    product.row['currency_scale'] as int,
+                  ),
+            active: unit.active,
+            purchase: unit.purchase,
+            sale: unit.sale,
+          );
+        }),
+      );
       sizeUnit = product.attributes.unit;
       shelf.text = product.attributes.shelf ?? '';
       if (!product.stockTracked) {
@@ -588,6 +627,25 @@ class _ProductFormState extends State<ProductForm> {
       money(wholesale),
       packLabel.text,
       packSize.text,
+      baseUnit.text,
+      for (final unit in units)
+        [
+          unit.id?.value,
+          unit.label,
+          unit.alias,
+          unit.factor,
+          unit.barcode,
+          unit.price?.amountMinor,
+          unit.active,
+          unit.purchase,
+          unit.sale,
+        ],
+      for (final part in openingParts)
+        [
+          StockInput.encodeComponents([part.input]),
+          part.cost?.micros,
+          part.confirmedFree,
+        ],
       physicalSize(),
       sizeUnit,
       selectedShelf?.id.value,
@@ -677,6 +735,7 @@ class _ProductFormState extends State<ProductForm> {
       wholesale,
       packLabel,
       packSize,
+      baseUnit,
       size,
       shelf,
       note,
@@ -818,6 +877,8 @@ class _ProductFormState extends State<ProductForm> {
         packSize: packSize.text.isEmpty
             ? null
             : parseWholeQuantity(packSize.text, positive: true),
+        baseUnit: _showUnits && _baseUnitEdited ? baseUnit.text : null,
+        units: _showUnits ? List.unmodifiable(units) : const [],
         sku: sku.text,
         barcode: barcode.text,
         categoryId: category?.id,
@@ -923,6 +984,21 @@ class _ProductFormState extends State<ProductForm> {
         confirmedFree = await confirmFreeCost(context, 0);
         if (!confirmedFree || !mounted) return;
       }
+      final mixed = !untracked && openingParts.isNotEmpty;
+      if (mixed && entered?.quantityBase == 0 && purchase != null) {
+        throw const AppError('m31ConflictingInput');
+      }
+      final combined = mixed
+          ? <StockAcquisitionPart>[
+              if (entered != null && entered.quantityBase > 0)
+                StockAcquisitionPart(
+                  entered,
+                  purchase?.costPerInput,
+                  confirmedFree: confirmedFree,
+                ),
+              ...openingParts,
+            ]
+          : const <StockAcquisitionPart>[];
       final date = expiry.text.isEmpty ? null : CalendarDate(expiry.text);
       if (product == null) {
         validateNewExpiry(
@@ -994,11 +1070,14 @@ class _ProductFormState extends State<ProductForm> {
           context,
           GroupedProductInput(
             input,
-            initialQuantity: purchase == null && entered?.quantityBase == 0
+            initialParts: combined,
+            initialQuantity:
+                !mixed && purchase == null && entered?.quantityBase == 0
                 ? 0
                 : null,
-            initialPurchase: purchase,
-            initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
+            initialPurchase: mixed ? null : purchase,
+            initialInput:
+                !mixed && purchase == null && (entered?.quantityBase ?? 0) > 0
                 ? entered
                 : null,
             confirmedFree: confirmedFree,
@@ -1012,11 +1091,14 @@ class _ProductFormState extends State<ProductForm> {
       if (product == null) {
         await service.create(
           input,
-          initialQuantity: purchase == null && entered?.quantityBase == 0
+          initialParts: combined,
+          initialQuantity:
+              !mixed && purchase == null && entered?.quantityBase == 0
               ? 0
               : null,
-          initialPurchase: purchase,
-          initialInput: purchase == null && (entered?.quantityBase ?? 0) > 0
+          initialPurchase: mixed ? null : purchase,
+          initialInput:
+              !mixed && purchase == null && (entered?.quantityBase ?? 0) > 0
               ? entered
               : null,
           confirmedFree: confirmedFree,
@@ -1295,6 +1377,38 @@ class _ProductFormState extends State<ProductForm> {
                             ),
                           if (widget.forReceiptDraft)
                             Text(tr(context, 'm53ReceiptNewProductZero')),
+                          if (widget.product == null &&
+                              !untracked &&
+                              !widget.forReceiptDraft) ...[
+                            for (final (index, part) in openingParts.indexed)
+                              ListTile(
+                                title: Text(
+                                  '${part.input.count} ${part.input.packLabel ?? baseUnit.text}',
+                                ),
+                                subtitle: Text(
+                                  '${part.input.quantityBase} ${baseUnit.text}',
+                                ),
+                                trailing: IconButton(
+                                  tooltip: tr(context, 'delete'),
+                                  icon: const Icon(Icons.close),
+                                  onPressed: busy
+                                      ? null
+                                      : () => setState(
+                                          () => openingParts.removeAt(index),
+                                        ),
+                                ),
+                              ),
+                            if (_showUnits &&
+                                openingParts.length < 31 &&
+                                units.any(
+                                  (unit) => unit.active && unit.purchase,
+                                ))
+                              TextButton.icon(
+                                icon: const Icon(Icons.add),
+                                label: Text(tr(context, 'm511AddCount')),
+                                onPressed: busy ? null : _addOpeningPart,
+                              ),
+                          ],
                           if (widget.product == null && untracked)
                             InputDecorator(
                               decoration: InputDecoration(
@@ -1507,6 +1621,41 @@ class _ProductFormState extends State<ProductForm> {
                               : (value) => setState(() => sizeUnit = value),
                         ),
                       ],
+                      if (_showUnits) ...[
+                        const SizedBox(height: 16),
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(tr(context, 'm511Units')),
+                          children: [
+                            ManagedTextField(
+                              controller: baseUnit,
+                              enabled: !busy,
+                              maxLength: 80,
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'm511BaseUnit'),
+                              ),
+                              onChanged: (_) => _baseUnitEdited = true,
+                            ),
+                            for (var i = 0; i < units.length; i++)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(units[i].label),
+                                subtitle: Text(
+                                  '1 ${units[i].label} = ${units[i].factor} ${baseUnit.text}',
+                                ),
+                                trailing: units[i].active
+                                    ? const Icon(Icons.edit_outlined)
+                                    : Text(tr(context, 'm511InactiveUnit')),
+                                onTap: busy ? null : () => _editUnit(i),
+                              ),
+                            TextButton.icon(
+                              onPressed: busy ? null : () => _editUnit(null),
+                              icon: const Icon(Icons.add),
+                              label: Text(tr(context, 'm511AddUnit')),
+                            ),
+                          ],
+                        ),
+                      ],
                       if (_policy.packaging) ...[
                         const SizedBox(height: 16),
                         field(packLabel, tr(context, 'm31PackLabel')),
@@ -1655,4 +1804,40 @@ class _ProductFormState extends State<ProductForm> {
       ),
     ),
   );
+
+  Future<void> _editUnit(int? index) async {
+    final result = await showDialog<ProductUnitInput>(
+      context: context,
+      builder: (_) => ProductUnitEditor(
+        unit: index == null ? null : units[index],
+        baseLabel: baseUnit.text,
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(() {
+      if (index == null) {
+        units.add(result);
+      } else {
+        units[index] = result;
+      }
+    });
+  }
+
+  Future<void> _addOpeningPart() async {
+    final result = await showDialog<StockAcquisitionPart>(
+      context: context,
+      builder: (_) => StockAcquisitionEditor(
+        options: [
+          for (final unit in units.where(
+            (unit) => unit.active && unit.purchase,
+          ))
+            (label: unit.label, factor: unit.factor, configured: null),
+        ],
+        baseLabel: baseUnit.text,
+        showCost: _showCost,
+        requireCost: _policy.cost || _form.requirePurchaseCost,
+      ),
+    );
+    if (mounted && result != null) setState(() => openingParts.add(result));
+  }
 }

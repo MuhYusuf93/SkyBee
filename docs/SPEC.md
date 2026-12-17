@@ -1,5 +1,34 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.11 · Adaptive Multi-Unit Inventory & Sales
+
+Satu SKU memakai satu saldo dan HPP dengan satuan dasar tetap diskret.
+Satuan tambahan berlaku langsung terhadap dasar melalui faktor bulat positif.
+Satuan hanya berlaku untuk pembelian, penjualan, atau keduanya sesuai pilihan.
+Satuan nonaktif dan perubahan faktor tetap mempertahankan identitas dan
+snapshot sebelumnya. Berat dan volume tetap atribut ukuran varian.
+
+Pencarian tetap menghasilkan satu SKU. Kasir menambah dasar lewat satu
+ketukan atau barcode dasar. Barcode satuan yang terdaftar menentukan satu
+target secara persis. Nama atau alias yang ambigu perlu pilihan kasir.
+Gudang memakai satuan pembelian yang sesuai untuk input stok awal, penerimaan
+dan opname. Jumlah gabungan dan nilai disimpan dalam basis dasar. Perubahan
+revisi material perlu tinjauan sebelum posting.
+
+Mesin M5.10 membandingkan harga eceran, grosir, kategori, harga satuan dan
+promo sesuai eligibility. Ambang SKU memakai jumlah dasar. Harga satuan
+berlaku untuk satuan yang dipilih secara eksplisit. Alokasi minor, HPP, batch,
+struk, retur dan laporan memakai fakta transaksi. Checkout dan posting
+mempertahankan atomisitas, idempotensi, izin dan arsitektur transaksi yang ada.
+
+Kemasan lama dipindahkan secara ekuivalen dengan akses pembelian historis.
+Preset Sederhana baru mematikan kemampuan multisatuan. Berkembang dan Lanjutan
+mengaktifkannya sebagai opsi per SKU. Salin konfigurasi kandidat tanpa ID dan
+barcode antar-SKU. Impor/ekspor, Gudang LAN, backup, restore, Web dan jalur
+perangkat lemah mengikuti penerimaan yang sama. Payment & Loyalty ditunda
+tanpa nomor baru. Advanced Reporting & Analytics tetap direncanakan dengan
+fondasi M5.10. [Cakupan dan bukti](M511_FINAL_REPORT.md).
+
 ## M5.10 · Harga adaptif dan promosi
 
 - Pemilik mengelola kategori harga pelanggan dan maksimal satu kategori

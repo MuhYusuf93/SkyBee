@@ -24,10 +24,12 @@ final class DeepCatalogQuery {
     this.archived = false,
     this.groupAliases = false,
     this.allowedProducts,
+    this.unitContext,
   });
   final DeepSearchRequest request;
   final bool archived, groupAliases;
   final SqlQuery? allowedProducts;
+  final UnitSearchContext? unitContext;
 
   bool get _unfilteredActiveCatalogue =>
       !archived &&
@@ -45,6 +47,7 @@ final class DeepCatalogQuery {
     }
     final candidates = AdaptiveProductQuery(
       request.query,
+      unitContext: unitContext,
     ).indexedActiveCandidates();
     return SqlQuery('''
       WITH deep_matches AS (
@@ -112,6 +115,7 @@ final class DeepCatalogQuery {
       request.query,
       groupMetadata: true,
       groupAliases: groupAliases,
+      unitContext: unitContext,
     );
     final measurement = engine.measurementScope;
     if (measurement case final size?) {

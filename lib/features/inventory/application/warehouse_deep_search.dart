@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
+import '../../../data/repositories/adaptive_product_query.dart';
 import '../../../data/repositories/deep_catalog_query.dart';
 import '../../../data/repositories/deep_catalog_stages.dart';
 import '../../../data/repositories/product_selection_queries.dart';
@@ -75,6 +76,7 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
   bool archived = false,
   SqlQuery? allowedProducts,
   int limit = 24,
+  bool includeUnits = false,
 }) async {
   validatePageSize(limit);
   final query = DeepCatalogQuery(
@@ -82,6 +84,7 @@ Future<Page<InventoryProduct, DeepWarehousePosition>> deepWarehouseOn(
     archived: archived,
     groupAliases: true,
     allowedProducts: allowedProducts,
+    unitContext: includeUnits ? UnitSearchContext.purchase : null,
   ).matches();
   const order =
       'deep_relevance,rank_hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
@@ -145,6 +148,7 @@ extension LocalWarehouseDeepSearch on InventoryService {
       after: after?.position,
       archived: scope.isDeleted,
       allowedProducts: _warehouseScope(scope, day),
+      includeUnits: database.schemaVersion >= 68,
     );
     await access.authorize(db, capability: ManagementCapability.inventory);
     final cursor = page.nextCursor;
@@ -184,6 +188,9 @@ extension LocalWarehouseDeepSearch on InventoryService {
             request,
             archived: scope.isDeleted,
             groupAliases: true,
+            unitContext: database.schemaVersion >= 68
+                ? UnitSearchContext.purchase
+                : null,
             allowedProducts: _warehouseScope(scope, day),
           ).readFacet(
             db,
@@ -241,7 +248,13 @@ extension LocalWarehouseDeepSearch on InventoryService {
     void Function()? requireCurrent,
   ) => DeepCatalogStages(
     database,
-    DeepCatalogQuery(request, groupAliases: true),
+    DeepCatalogQuery(
+      request,
+      groupAliases: true,
+      unitContext: database.schemaVersion >= 68
+          ? UnitSearchContext.purchase
+          : null,
+    ),
     (db) async {
       requireCurrent?.call();
       await access.authorize(db, capability: ManagementCapability.inventory);

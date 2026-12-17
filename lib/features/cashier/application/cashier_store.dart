@@ -14,6 +14,8 @@ import '../domain/cashier_models.dart';
 import '../domain/cash_tender.dart';
 import '../domain/checkout_settlement.dart';
 import '../domain/quantity_promotion.dart';
+import '../domain/sale_unit_selection.dart';
+import '../../inventory/domain/product_unit.dart';
 import 'sale_receipt_codes.dart';
 import '../../pricing/application/pricing_read.dart';
 import '../../pricing/domain/pricing_models.dart';
@@ -106,6 +108,7 @@ final class CashierStore {
     'currency_code',
     'currency_scale',
     'is_deleted',
+    if (schema >= 68) 'base_unit_label',
     'expiry_enabled',
     if (schema >= 9) ...[
       'size_milli',
@@ -118,6 +121,31 @@ final class CashierStore {
     if (schema >= 58) 'product_group_id',
   ];
 
+  /// Reads only the requested SKU's units, with the store's feature gate in
+  /// the same snapshot. Direct barcode and draft writes recheck eligibility.
+  static Future<List<ProductUnit>> saleUnitsOn(
+    DatabaseExecutor db,
+    EntityId product, {
+    EntityId? unit,
+  }) async => List.unmodifiable(
+    (await db.rawQuery(
+      '''SELECT u.* FROM product_units u
+        JOIN store_feature_policy f ON f.id=1 AND f.packaging_visible=1
+        WHERE u.product_id=? AND u.active=1 AND u.sale_enabled=1 ${unit == null ? '' : 'AND u.id=?'}
+        ORDER BY u.label COLLATE BINARY,u.id COLLATE BINARY''',
+      [product.value, if (unit != null) unit.value],
+    )).map(ProductUnit.fromRow),
+  );
+
+  static List<SaleUnitSelection> decodeUnitSelections(Object? value) =>
+      value == null
+      ? const []
+      : List.unmodifiable(
+          (jsonDecode(value as String) as List)
+              .cast<Map<String, dynamic>>()
+              .map(SaleUnitSelection.fromJson),
+        );
+
   /// Ranked pages fetch at most 200 public products in a few platform calls.
   /// The exact same whitelist is used by single-product reads; costs never enter
   /// a public search DTO. The caller owns one transaction and store-date proof.
@@ -127,6 +155,7 @@ final class CashierStore {
     required String today,
     required int schema,
     bool includeGroupChoices = false,
+    bool includeSaleUnits = false,
   }) async {
     if (ids.isEmpty) return const [];
     if (ids.length > 200) throw RangeError.range(ids.length, 1, 200);
@@ -148,7 +177,23 @@ final class CashierStore {
         whereArgs: values,
       )
       ..rawQuery(_availabilitySql(marks, schema), [today, today, ...values]);
+    if (includeSaleUnits && schema >= 68) {
+      batch.rawQuery(
+        '''SELECT u.* FROM product_units u JOIN store_feature_policy f
+        ON f.id=1 AND f.packaging_visible=1 WHERE u.product_id IN($marks)
+        AND u.active=1 AND u.sale_enabled=1 ORDER BY u.label COLLATE BINARY,u.id COLLATE BINARY''',
+        values,
+      );
+    }
     final result = await batch.apply();
+    final unitsByProduct = <String, List<ProductUnit>>{};
+    if (result.length > 3) {
+      for (final unit in (result[3] as List).cast<Map<String, Object?>>()) {
+        unitsByProduct
+            .putIfAbsent(unit['product_id'] as String, () => [])
+            .add(ProductUnit.fromRow(unit));
+      }
+    }
     final rows = (result[0] as List).cast<Map<String, Object?>>();
     final labels = await productGroupLabels(db, rows);
     final alternatives = includeGroupChoices
@@ -190,6 +235,7 @@ final class CashierStore {
         expired ? 0 : saleable,
         expiredStock: tracked && expiry ? availability[id]?.expired ?? 0 : 0,
         reservedStock: tracked ? availability[id]?.reserved ?? 0 : 0,
+        saleUnits: List.unmodifiable(unitsByProduct[id] ?? const []),
       );
     }
     return List.unmodifiable(
@@ -380,10 +426,16 @@ final class CashierStore {
     }
     final lines = <CartLine>[];
     for (final item in items) {
+      final product =
+          products[item['product_id']] ??
+          await this.product(db, EntityId(item['product_id'] as String));
+      final selections = decodeUnitSelections(item['unit_selections_json']);
+      final currentUnits = selections.isEmpty || row['state'] != 'active'
+          ? const <ProductUnit>[]
+          : await saleUnitsOn(db, product.id);
       lines.add(
         CartLine(
-          products[item['product_id']] ??
-              await product(db, EntityId(item['product_id'] as String)),
+          product,
           item['quantity'] as int,
           Money.fromStoredMinor(
             item['accepted_price_rupiah'] as int,
@@ -394,6 +446,10 @@ final class CashierStore {
             item['pricing_mode'] as String,
           ),
           acceptedPromoJson: item['accepted_promo_json'] as String?,
+          unitSelections: selections,
+          unitsChanged:
+              row['state'] == 'active' &&
+              !selections.every((part) => currentUnits.any(part.matches)),
         ),
       );
     }
@@ -439,7 +495,20 @@ final class CashierStore {
     }
     final live = liveQuote == null
         ? null
-        : jsonEncode(quoteFacts(liveQuote, customerId));
+        : jsonEncode({
+            ...quoteFacts(liveQuote, customerId),
+            if (lines.any((line) => line.unitSelections.isNotEmpty))
+              'units': {
+                for (final line in lines.where(
+                  (line) => line.unitSelections.isNotEmpty,
+                ))
+                  line.product.id.value: [
+                    line.product.baseUnit,
+                    line.baseCount,
+                    ...line.unitSelections.map((part) => part.toJson()),
+                  ],
+              },
+          });
     if (acceptAdaptive && (priorQuote != null || live != null)) {
       await db.update(
         'cart_drafts',
@@ -493,6 +562,8 @@ final class CashierStore {
                   ? line.acceptedPromoJson
                   : null,
               adaptive: true,
+              unitSelections: line.unitSelections,
+              unitsChanged: line.unitsChanged,
               adaptiveFacts:
                   acceptedLines?[line.product.id.value]
                       as Map<String, dynamic>?,
@@ -665,6 +736,7 @@ final class CashierStore {
         'unit_price_rupiah',
         'total_rupiah',
         if (schema >= 66) 'adaptive_price_json',
+        if (schema >= 68) 'base_unit_snapshot',
         if (schema >= 9) ...[
           'size_milli_snapshot',
           'size_unit_snapshot',

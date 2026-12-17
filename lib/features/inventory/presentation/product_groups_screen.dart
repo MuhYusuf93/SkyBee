@@ -19,6 +19,7 @@ import '../domain/product_group.dart';
 import '../domain/warehouse_filter.dart';
 import 'product_detail_screen.dart';
 import 'product_form.dart';
+import 'product_unit_editor.dart';
 import 'relation_field.dart';
 
 class ProductGroupsScreen extends StatelessWidget {
@@ -447,6 +448,7 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
   final selected = <EntityId>{};
   final packageLabel = TextEditingController();
   final attributeNumber = TextEditingController();
+  final units = <ProductUnitInput>[];
   GroupSkuField? field;
   MasterRecord? master;
   bool clearAttribute = false, clearWholesale = false;
@@ -457,6 +459,7 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
     GroupSkuField.shelf => 'm52Shelf',
     GroupSkuField.packaging => 'm31PackLabel',
     GroupSkuField.warranty => 'm54WarrantyMonths',
+    GroupSkuField.units => 'm511Units',
   };
 
   MasterKind? get _masterKind => switch (field) {
@@ -469,6 +472,7 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
   GroupSkuEdit? _attribute() {
     final chosen = field;
     if (chosen == null) return null;
+    if (chosen == GroupSkuField.units) return GroupSkuEdit.units(units);
     if (_masterKind != null) {
       if (master == null && !clearAttribute) {
         throw const AppError('selectionInvalid');
@@ -581,10 +585,12 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                         child: Text(tr(context, 'm581KeepAttributes')),
                       ),
                       for (final option in GroupSkuField.values)
-                        DropdownMenuItem(
-                          value: option,
-                          child: Text(tr(context, _fieldLabel(option))),
-                        ),
+                        if (option != GroupSkuField.units ||
+                            widget.service.database.schemaVersion >= 68)
+                          DropdownMenuItem(
+                            value: option,
+                            child: Text(tr(context, _fieldLabel(option))),
+                          ),
                     ],
                     onChanged: busy
                         ? null
@@ -596,7 +602,7 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                             attributeNumber.clear();
                           }),
                   ),
-                  if (field != null)
+                  if (field != null && field != GroupSkuField.units)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(tr(context, 'm581ClearAttribute')),
@@ -614,6 +620,37 @@ class _GroupPriceEditorState extends State<_GroupPriceEditor> {
                       enabled: !busy,
                       onChanged: (value) => setState(() => master = value),
                     ),
+                  if (field == GroupSkuField.units) ...[
+                    for (final (index, unit) in units.indexed)
+                      ListTile(
+                        title: Text('${unit.label} × ${unit.factor}'),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: tr(context, 'delete'),
+                          onPressed: busy
+                              ? null
+                              : () => setState(() => units.removeAt(index)),
+                        ),
+                      ),
+                    TextButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              final result = await showDialog<ProductUnitInput>(
+                                context: context,
+                                builder: (_) => ProductUnitEditor(
+                                  baseLabel: tr(context, 'm511BaseUnit'),
+                                  allowBarcode: false,
+                                ),
+                              );
+                              if (mounted && result != null) {
+                                setState(() => units.add(result));
+                              }
+                            },
+                      icon: const Icon(Icons.add),
+                      label: Text(tr(context, 'm511AddUnit')),
+                    ),
+                  ],
                   if (!clearAttribute && field == GroupSkuField.packaging)
                     ManagedTextField(
                       controller: packageLabel,
@@ -801,6 +838,21 @@ class _GroupEditorState extends State<_GroupEditor> {
     if (mounted && defaults != null) setState(() => sharedDefaults = defaults);
   }
 
+  void applySelectedUnits() {
+    final defaults = sharedDefaults!.product;
+    setState(() {
+      for (var i = 0; i < candidates.length; i++) {
+        final previous = candidates[i];
+        if (!selected.remove(previous)) continue;
+        final replacement = previous.withUnitDefaults(defaults);
+        candidates[i] = replacement;
+        selected.add(replacement);
+        generated.remove(previous);
+        generated.add(replacement);
+      }
+    });
+  }
+
   Future<void> generate() async {
     final policy = await context.read<AppServices>().settings.featurePolicy();
     if (!mounted) return;
@@ -937,6 +989,12 @@ class _GroupEditorState extends State<_GroupEditor> {
               onPressed: busy ? null : editDefaults,
               child: Text(tr(context, 'm581SharedDefaults')),
             ),
+            if (sharedDefaults?.product.units.isNotEmpty == true &&
+                selected.isNotEmpty)
+              TextButton(
+                onPressed: busy ? null : applySelectedUnits,
+                child: Text(tr(context, 'm511ApplyUnits')),
+              ),
             TextButton(
               onPressed: busy || candidates.length >= 50 ? null : generate,
               child: Text(tr(context, 'm581GenerateCandidates')),

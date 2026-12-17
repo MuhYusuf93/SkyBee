@@ -70,7 +70,27 @@ class _DetailBody extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => ReceiptLineEditor(
             product: state.product!,
+            allowAdditionalParts: true,
             onSave: (line) async {
+              if (line.additionalParts.isNotEmpty) {
+                await services.inventory.receiveParts(
+                  line.productId,
+                  [
+                    StockAcquisitionPart(
+                      line.stock,
+                      line.cost,
+                      confirmedFree: line.confirmedFree,
+                      expiry: line.expiry,
+                    ),
+                    ...line.additionalParts,
+                  ],
+                  expectedRevision: line.expectedRevision,
+                  expectedStockRevision: line.expectedStockRevision,
+                  operationKey: line.operationKey,
+                  supplierId: line.supplierId,
+                );
+                return;
+              }
               await services.inventory.receiveInput(
                 line.productId,
                 line.stock,
