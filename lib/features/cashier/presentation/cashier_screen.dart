@@ -1700,9 +1700,10 @@ class _Basket extends StatelessWidget {
                                       }
                                     },
                               child: Text(
-                                line.unitSelections.isEmpty
-                                    ? line.quantity.toString()
-                                    : tr(context, 'm511EditUnit'),
+                                line.product.saleUnits.isNotEmpty ||
+                                        line.unitSelections.isNotEmpty
+                                    ? tr(context, 'm511EditUnit')
+                                    : line.quantity.toString(),
                               ),
                             ),
                             if (line.unitSelections.isEmpty)

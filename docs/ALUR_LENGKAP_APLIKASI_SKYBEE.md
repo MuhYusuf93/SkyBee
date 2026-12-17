@@ -1,14 +1,14 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-M5.11 terbuka pada checkpoint skema 68. Pada kandidat pengembangan,
-**Gudang → Barang → Tambah barang/Ubah barang → Multisatuan** menyediakan
+Pada M5.11 dengan skema 68, **Gudang → Barang → Tambah barang/Ubah barang →
+Ukuran & kemasan → Multisatuan** menyediakan
 label dasar, satuan tambahan, faktor dan pilihan pembelian/penjualan. Pada
 SKU baru, stok awal dapat memilih satuan di baris pertama dan merangkum
 baris tambahan dalam jumlah dasar.
 **Draft barang masuk** menerima barcode satuan pembelian. Kasir memakai
-pilihan unit ringkas di hasil Quick/Deep Search, dan barcode persis dapat
-menambah satuan terdaftar langsung. Draf menyimpan jumlah per satuan; struk
-memakai pilihan yang dicatat pada transaksi.
+pilihan satuan di hasil Quick/Deep Search atau **Ubah satuan** di keranjang.
+Barcode persis menambah satuan terdaftar langsung. Draf menyimpan jumlah per
+satuan dan struk memakai pilihan yang dicatat pada transaksi.
 [Matriks dan status pemeriksaan](M511_FINAL_REPORT.md).
 
 ## Paket Uji Eksternal
@@ -323,8 +323,11 @@ kelayakan dibaca. Hasil kosong dari filter katalog tetap di panel pencarian.
 Setelah pola typo berulang, aplikasi dapat menampilkan **Apakah maksud Anda**
 diikuti nama barang. Dua pemilihan berhasil atas saran khusus dalam interaksi
 terpisah dapat menambahkan satu alias. Pemilik dapat mengelola alias tersimpan
-melalui editor produk. Ketuk quantity untuk mengubah jumlah unit dasar
-atau kemasan jika tersedia. Quantity positif dan stok bebas
+melalui editor produk. Ketuk jumlah untuk mengubah eceran. Jika tersedia
+satuan jual, **Ubah satuan** membuka hitungan eceran dan dus pada baris SKU
+yang sama. Kasir dapat mengganti atau mencampur satuan dan meninjau
+konversi serta total tanpa harus memindai barcode dus. Barang biasa dan
+mode dengan multisatuan nonaktif memakai editor jumlah dasar. Quantity positif dan stok bebas
 berlaku pada barang dilacak. Hapus baris/mengubah quantity memperbarui draft
 keranjang, belum mengurangi stok atau menambah penjualan. Harga grosir/promo
 ditentukan service berdasarkan quantity dan konfigurasi. Draft/revisi
@@ -342,6 +345,9 @@ lain. Kamera membutuhkan izin; ditolak → pesan/fallback input manual. Kamera
 Gudang dapat membuka detail atau menawarkan registrasi kode tidak dikenal;
 kamera recovery memakai mode terpisah yang sensitif. Kamera fisik, fokus optik
 dan scanner OEM tidak dianggap terbukti hanya oleh widget test.
+
+Barcode dasar menambah satu eceran. Barcode satuan aktif yang memenuhi
+eligibility jual menambah satu kemasan sesuai faktor dan pilihan harga.
 
 <a id="alur-pencarian"></a>
 
@@ -764,6 +770,10 @@ tersimpan. Tinjau ulang halaman yang sama untuk melanjutkan.
 Jumlah stok awal hanya dipakai pada barang baru ketika dipilih. Template
 dan ekspor mengikuti format serta bahasa header yang dipilih. Lembar
 master diproses sebelum barang jika memakai relasi lintas toko.
+CSV/XLSX eksternal dapat memetakan **Satuan tambahan** dan **Faktor konversi**,
+disertai harga, barcode teks dan flag jual/beli. Header Inggris juga tersedia.
+Ekspor resmi V2 mempertahankan semua satuan dalam `Multisatuan (JSON)`.
+Impor file lama tetap membaca pasangan label dan isi kemasan pembelian.
 Jika pemilih Android mengunci Pengelolaan, masuk kembali sebagai Pemilik
 untuk membuka berkas terpilih. Untuk ekspor, pilih lokasi dan tekan
 **Tulis berkas** setelah kembali. Lokasi Android berlaku dua menit.
@@ -1152,7 +1162,9 @@ Ekspor dari **Laba & modal** mengikuti kelompok dan pencarian pada layar.
 Kolom total HPP/laba, subtotal diketahui, laba parsial, cakupan dan status
 dapat dibaca tersendiri. Nilai laba total yang belum diketahui dibiarkan kosong.
 Snapshot stok mencatat waktu pengambilan. Nama berkas mengikuti jenis,
-tanggal dan filter efektif. CSV mempertahankan kontrak teknis lama.
+tanggal dan filter efektif. Detail penjualan menampilkan satuan dasar saat
+transaksi. Snapshot persediaan memuat saldo dasar dan label dalam kolom
+`stock_base_quantity` dan `base_unit`.
 Batal file picker tidak
 menandai file telah disimpan. Akses berakhir/IO gagal → error/retry, tanpa
 mutasi stok/uang. Tidak ada upload otomatis laporan ke pihak ketiga.
@@ -1702,6 +1714,7 @@ menganggap nama file sudah membuktikan jalur runtime.
 | Mode toko | Pengaturan toko → **Mode operasional**. Kelompok Harga adaptif mengikuti pratinjau dan penerapan preset. Nonaktif menyimpan data. |
 | Kasir | **Hubungkan member** tersedia di keranjang adaptif dan saat Bayar. Pilihan memakai draf yang sama. Baris menunjukkan harga terpilih dan penghematan. Anjuran hadiah memakai tombol eksplisit. |
 | Checkout, retur dan struk | Tinjau harga terbaru bila draf berubah. Struk membaca label dan nilai yang tersimpan. Retur komponen dan refund memakai alokasi asli. |
+| Satuan jual | Harga khusus per satuan ikut dibandingkan saat satuan dipilih. Tier grosir melihat jumlah dasar, dan struk/retur memakai faktor serta alokasi harga saat checkout. |
 
 Android dan Web menghitung harga di workspace lokal dengan mesin yang sama.
 Jalur Gudang LAN tetap mengikuti izin dan otoritas host. Pengaturan harga
@@ -1738,6 +1751,7 @@ tercatat pada [laporan M5.10](M510_FINAL_REPORT.md).
 | [`lib/features/cashier/presentation/cash_rounding_screen.dart`](../lib/features/cashier/presentation/cash_rounding_screen.dart) | [CFG-03](#alur-pengaturan) | `CashRoundingScreen` |
 | [`lib/features/cashier/presentation/cashier_favorites_sheet.dart`](../lib/features/cashier/presentation/cashier_favorites_sheet.dart) | [KAS-03](#alur-kasir) | `CashierFavoritesBar` |
 | [`lib/features/cashier/presentation/cashier_screen.dart`](../lib/features/cashier/presentation/cashier_screen.dart) | [KAS-01–06](#alur-kasir) / [SRCH-01–02](#alur-pencarian) / [PAY-03](#alur-bayar) / [DISP-03](#alur-pengaturan) | `CashierScreen`, `_CashierBody`, `_SearchPane`, `_RackInfo`, `_Basket`, `_QuantityDialog` |
+| [`lib/features/cashier/presentation/cashier_unit_picker.dart`](../lib/features/cashier/presentation/cashier_unit_picker.dart) | [KAS-04–06](#alur-kasir) / [SRCH-01–02](#alur-pencarian) | Pilihan satuan dari hasil dan editor eceran/dus dalam satu baris keranjang |
 | [`lib/features/cashier/presentation/checkout_member_form.dart`](../lib/features/cashier/presentation/checkout_member_form.dart) | [PAY-05](#alur-bayar) | `CheckoutMemberForm` |
 | [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–02](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm` |
 | [`lib/features/cashier/presentation/deep_cashier_search_screen.dart`](../lib/features/cashier/presentation/deep_cashier_search_screen.dart) | [SRCH-02–03](#alur-pencarian) | `DeepCashierSearchScreen` |
@@ -1764,6 +1778,7 @@ tercatat pada [laporan M5.10](M510_FINAL_REPORT.md).
 | [`lib/features/inventory/presentation/product_attributes_view.dart`](../lib/features/inventory/presentation/product_attributes_view.dart) | [INV-03–04](#alur-gudang) | Komponen/helper induk: `ProductAttributesView` |
 | [`lib/features/inventory/presentation/product_detail_screen.dart`](../lib/features/inventory/presentation/product_detail_screen.dart) | [INV-04–06](#alur-gudang) | `ProductDetailScreen`, `_DetailBody` |
 | [`lib/features/inventory/presentation/product_form.dart`](../lib/features/inventory/presentation/product_form.dart) | [INV-03](#alur-gudang) | `ProductForm` |
+| [`lib/features/inventory/presentation/product_unit_editor.dart`](../lib/features/inventory/presentation/product_unit_editor.dart) | [INV-03](#alur-gudang) / [INV-GRP-01–06](#alur-kelompok) | `ProductUnitEditor` untuk label, faktor, barcode opsional, harga dan eligibility |
 | [`lib/features/inventory/presentation/product_groups_screen.dart`](../lib/features/inventory/presentation/product_groups_screen.dart) | [INV-GRP-01–06](#alur-kelompok) | `ProductGroupsScreen`, `ProductGroupList`, `_GroupPriceEditor`, `_GroupEditor`, `_CandidateAxes`, `_GroupChoiceDialog` |
 | [`lib/features/inventory/presentation/promotions_screen.dart`](../lib/features/inventory/presentation/promotions_screen.dart) | [INV-08](#alur-gudang) | `PromotionsScreen`, `_PromotionForm` |
 | [`lib/features/inventory/presentation/purchase_history_screen.dart`](../lib/features/inventory/presentation/purchase_history_screen.dart) | [INV-07](#alur-gudang) | `PurchaseHistoryScreen`, `_PurchaseTile` |
@@ -1899,7 +1914,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong, empat kelompok terisi, master picker/search/next, negatif/rentang terbalik, chip aktif, hasil kosong+clear; atas/bawah dengan keyboard |
-| KAS-03–06 | Favorit memuat, riwayat kosong, kandidat tak layak jual, gagal/muat ulang dan terisi; tinggi serta harga sejajar, nama lengkap; quantity pcs/kemasan, promo/grosir, hasil scan di luar filter, kamera ditolak/unknown; data kamera tidak memuat rahasia |
+| KAS-03–06 | Favorit dan aksesibilitas, tambah eceran langsung, ubah eceran ke dus tanpa pindai, campurkan dus dan eceran, promo/grosir, scan persis di luar filter, fallback kamera, struk dan mutasi stok |
 | PAY-01–02, PAY-05 | Tunai/Uang pas, Campuran dengan Sisa kasbon, QRIS DEMO, member wajib, pemilih dan form Buat member baru terpisah, preferensi tersembunyi, Pencatatan kas terkunci saat audit |
 | PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | PAY-06 | Menu format struk, pemilih berbagi Android, PDF/teks ID/EN dan salinan historis sintetis |

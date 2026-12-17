@@ -14,6 +14,8 @@ dipakai untuk pembelian. Penulis lama masih mengubah `products.pack_label`
 dan `pack_size`. Trigger meneruskan perubahan slot itu ke `product_units`;
 penulis unit tambahan menulis baris `legacy=0` saja. Pasangan lama yang
 invalid menggagalkan migrasi sebelum perubahan dapat digunakan.
+Kasir lama menyimpan jumlah dasar, termasuk saat kasir menghitung isi kemasan
+secara manual. Jumlah dan harga transaksi lama dipertahankan.
 
 Draft dan penerimaan menyimpan identitas/revisi pilihan satuan bersama label
 dan faktor yang sudah ada. `stocktake_observations.unit_counts_json`
@@ -22,6 +24,9 @@ menyimpan rincian komponen, sedangkan pengaruh stok memakai total dasar.
 baris SKU. `sale_transaction_items.adaptive_price_json` memuat pilihan,
 jumlah, faktor, nominal teralokasi dan penyelesaian sesuai snapshot penjualan.
 Baris lama memakai nilai `NULL` atau snapshot lama sesuai versi asal.
+Ekspor laporan menampilkan `base_unit` dari snapshot item penjualan dan
+`stock_base_quantity` untuk saldo dasar barang dengan pelacakan aktif. Kolom
+`stock_pcs` lama tetap tersedia untuk konsumen laporan yang sudah ada.
 
 ## Skema 67 · Penjadwalan cadangan otomatis
 

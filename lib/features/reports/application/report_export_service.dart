@@ -575,6 +575,7 @@ final class ReportExportService {
                 'barcode': row['barcode_snapshot'],
                 'name': row['product_name_snapshot'],
                 'quantity': row['quantity'],
+                'base_unit': row['base_unit_snapshot'] ?? 'pcs',
                 'price_minor': '${row['unit_price_rupiah']}',
                 'amount_minor': '${row['total_rupiah']}',
                 'amount_decimal': decimal(
@@ -626,6 +627,9 @@ final class ReportExportService {
                 'name': row['name'],
                 'stock_pcs': row['stock_tracking_enabled'] == 0
                     ? '999 — Stok fiktif (tidak dilacak)'
+                    : row['stock_quantity'],
+                'stock_base_quantity': row['stock_tracking_enabled'] == 0
+                    ? null
                     : row['stock_quantity'],
                 'stock_tracking': row['stock_tracking_enabled'] == 0
                     ? 'untracked'

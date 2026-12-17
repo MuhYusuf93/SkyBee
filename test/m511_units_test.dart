@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
@@ -27,6 +29,114 @@ import 'support/m511_units_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+  test('external Indonesian and English columns import a unit without JSON', () async {
+    final folder = await Directory.systemTemp.createTemp('m511_flat_units_');
+    final db = DatabaseCoordinator(
+      factory: databaseFactoryFfi,
+      databasePath: '${folder.path}/fixture.db',
+    );
+    final app = AppServices(db);
+    try {
+      await app.management.configure('SYNTHETIC FLAT CATALOG', '0001', '0001');
+      await app.management.unlock('0001');
+      Future<CatalogImportPlan> preview(String csv, {bool update = false}) {
+        final sheet = CatalogMapping.decode(
+          Uint8List.fromList(utf8.encode(csv)),
+        ).sheets.single;
+        final header = sheet.rows.first;
+        return app.inventory.previewCatalog(
+          data: CatalogData.products,
+          sheet: sheet,
+          header: header,
+          mapping: CatalogMapping.suggest(
+            CatalogData.products,
+            header,
+            sheet.rows.skip(1),
+          ),
+          options: CatalogImportOptions(
+            confirmEmptyStock: true,
+            updateExisting: update,
+          ),
+          delimited: true,
+        );
+      }
+
+      const id =
+          'Nama barang,SKU,Barcode,Harga eceran,Stok terlacak,Satuan,Kemasan,Isi kemasan,Harga jual dus,Barcode dus';
+      final first = await preview(
+        '$id\nSusu 125 ml,000101,00000101,3000,1,Botol,Dus,24,60000,00000201',
+      );
+      expect(
+        first.rows.single.disposition,
+        CatalogDisposition.add,
+        reason: first.rows.single.message,
+      );
+      expect(await app.inventory.postCatalog(first), 1);
+      final milk = (await app.inventory.lookupCode('00000101'))!;
+      expect(milk.baseUnit, 'Botol');
+      expect(milk.quantity, 0);
+      final original = milk.units.single;
+      expect(
+        (
+          original.label,
+          original.factor,
+          original.priceMinor,
+          original.barcode,
+        ),
+        ('Dus', 24, 60000, '00000201'),
+      );
+      const en =
+          'Product name,SKU,GTIN,Retail price,Stock tracked,Base unit,Additional unit,Conversion factor,Pack price,Pack barcode';
+      final second = await preview(
+        '$en\nSpring Water,000102,00000102,3000,1,Bottle,Carton,12,32000,00000202',
+      );
+      expect(
+        second.rows.single.disposition,
+        CatalogDisposition.add,
+        reason: second.rows.single.message,
+      );
+      expect(await app.inventory.postCatalog(second), 1);
+      expect((await app.inventory.lookupCode('00000202'))!.quantity, 0);
+      expect(
+        (await app.search.scan('00000202')).scannedUnit?.priceMinor,
+        32000,
+      );
+      final edited = await preview(
+        '$en\nSusu 125 ml,000101,00000101,3000,1,Botol,Dus,20,,',
+        update: true,
+      );
+      expect(
+        edited.rows.single.disposition,
+        CatalogDisposition.update,
+        reason: edited.rows.single.message,
+      );
+      final duplicate = await preview(
+        '$en\nDuplicate,000103,00000103,3000,1,Bottle,Carton,12,32000,00000202',
+      );
+      expect(duplicate.rows.single.message, 'm59Conflict');
+      final invalid = await preview(
+        '$en\nInvalid,000104,00000104,3000,1,Bottle,Carton,0,32000,00000204',
+      );
+      expect(invalid.rows.single.message, 'm511UnitInvalid');
+      final legacy = await preview(
+        'Name,SKU,Selling price,Stock tracked,Pack label,Units per pack\nOld carton,000105,3000,1,Old Case,6',
+      );
+      expect(
+        legacy.rows.single.disposition,
+        CatalogDisposition.add,
+        reason: legacy.rows.single.message,
+      );
+      expect(await app.inventory.postCatalog(legacy), 1);
+      final old = (await app.inventory.lookupCode('000105'))!.units.single;
+      expect(
+        (old.legacy, old.purchase, old.sale, old.priceMinor),
+        (true, true, false, null),
+      );
+    } finally {
+      await db.close();
+      await folder.delete(recursive: true);
+    }
+  });
   test(
     'mixed opening stock distinguishes free and unknown cost and rolls back stale units',
     () async {

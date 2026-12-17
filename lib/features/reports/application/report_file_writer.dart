@@ -84,6 +84,7 @@ final class ReportFileWriter {
     'known_activity_minor',
     'sales_activity_minor',
     'group_id',
+    'stock_base_quantity',
   ];
   static String csv(Object? value) {
     var text = value?.toString() ?? '';

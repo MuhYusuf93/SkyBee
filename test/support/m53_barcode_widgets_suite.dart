@@ -13,8 +13,13 @@ import 'package:kasir_app/features/barcode/presentation/barcode_scanner_screen.d
 import 'package:kasir_app/features/barcode/domain/barcode_camera.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/cashier/presentation/cashier_unit_picker.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/receipt_view.dart';
+import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
+import 'package:kasir_app/features/inventory/presentation/product_unit_editor.dart';
 import 'package:kasir_app/features/inventory/presentation/stocktake_screen.dart';
 import 'package:kasir_app/features/inventory/presentation/stocktake_editors.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
@@ -188,6 +193,257 @@ void m53BarcodeWidgetsSuite(DatabaseFactory factory) {
       }
     });
   }
+
+  scenario('M511 product form configures a sellable carton and keeps stock', (
+    tester,
+  ) async {
+    late InventoryProduct product;
+    await io(tester, () async {
+      await app.management.unlock('0001');
+      await app.settings.setLanguage('en');
+      product = await app.inventory.detail(
+        (await app.search.scan('0000123456789')).id,
+      );
+    });
+    await mount(tester);
+    final nav = Navigator.of(tester.element(find.byType(CashierScreen)));
+    unawaited(
+      nav.push<bool>(
+        MaterialPageRoute(builder: (_) => ProductForm(product: product)),
+      ),
+    );
+    await tester.pump();
+    final form = find.byType(ProductForm);
+    await drain(
+      tester,
+      () =>
+          form.evaluate().isNotEmpty &&
+          find
+              .byKey(const ValueKey('product-policy-loading'))
+              .evaluate()
+              .isEmpty,
+    );
+    final context = tester.element(form);
+    await tap(tester, find.text(tr(context, 'm56SizePackaging')));
+    await tap(tester, find.text('Multiple units'));
+    await tap(tester, find.text('Add unit'));
+    final editor = find.byType(ProductUnitEditor);
+    await drain(tester, () => editor.evaluate().isNotEmpty);
+    Finder field(String label) => find.descendant(
+      of: editor,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      ),
+    );
+    await tester.enterText(field('Unit name'), 'Carton');
+    await tester.enterText(field('Base units per unit'), '24');
+    await tester.enterText(field('Barcode (optional)'), '000051124');
+    await tester.pump();
+    expectSync(find.text('1 Carton = 24 pcs'), findsOneWidget);
+    await tap(
+      tester,
+      find.descendant(
+        of: editor,
+        matching: find.widgetWithText(FilledButton, 'Save'),
+      ),
+    );
+    await drain(tester, () => editor.evaluate().isEmpty);
+    expectSync(find.text('1 Carton = 24 pcs'), findsOneWidget);
+    await tap(
+      tester,
+      find.descendant(
+        of: form,
+        matching: find.widgetWithText(FilledButton, tr(context, 'saveProduct')),
+      ),
+    );
+    await drain(tester, () => form.evaluate().isEmpty);
+    await io(tester, () async {
+      final after = await app.inventory.detail(product.id);
+      expectSync(after.quantity, product.quantity);
+      final scanned = await app.search.scan('000051124');
+      expectSync(scanned.id, product.id);
+      expectSync(scanned.scannedUnit?.factor, 24);
+    });
+  });
+
+  scenario(
+    'M511 Retail First converts and mixes cartons through the cashier UI',
+    (tester) async {
+      const retailCode = '000511001';
+      const cartonCode = '000511024';
+      late EntityId sku;
+      await io(tester, () async {
+        await app.management.unlock('0001');
+        await app.settings.setLanguage('en');
+        sku = await app.inventory.create(
+          ProductInput(
+            name: 'Fixture Warehouse Water',
+            barcode: retailCode,
+            baseUnit: 'Bottle',
+            sellingPrice: Rupiah(3000),
+            units: [
+              ProductUnitInput(
+                label: 'Carton',
+                factor: 24,
+                barcode: cartonCode,
+                price: Rupiah(60000),
+              ),
+            ],
+          ),
+          initialQuantity: 145,
+          unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+        );
+        await app.settings.saveFeaturePolicy(
+          const StoreFeaturePolicy(packaging: false),
+        );
+      });
+      final cart = await mount(tester);
+      final search = find.descendant(
+        of: find.byKey(const ValueKey('cashier-product-search')),
+        matching: find.byType(TextField),
+      );
+      final row = find.byKey(ValueKey('cart-row-${sku.value}'));
+      Future<void> scan(String code) async {
+        await tester.enterText(search, code);
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
+      }
+
+      await scan('0000123456789');
+      await drain(tester, () => cart.snapshot!.lines.length == 1 && !cart.busy);
+      expectSync(cart.snapshot!.lines.single.quantity, 1);
+      expectSync(find.byType(AlertDialog), findsNothing);
+      await io(tester, () async => cart.remove());
+
+      await scan(retailCode);
+      await drain(
+        tester,
+        () =>
+            cart.snapshot!.lines.singleOrNull?.product.id == sku && !cart.busy,
+      );
+      expectSync(cart.snapshot!.lines.single.quantity, 1);
+      expectSync(find.byType(AlertDialog), findsNothing);
+      final count = find.descendant(
+        of: row,
+        matching: find.widgetWithText(TextButton, '1'),
+      );
+      await tap(tester, count);
+      expectSync(find.byType(CashierUnitMixEditor), findsNothing);
+      expectSync(find.byType(AlertDialog), findsOneWidget);
+      await tap(tester, find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pump(const Duration(milliseconds: 350));
+      await io(tester, () async {
+        await cart.remove();
+        await app.settings.saveFeaturePolicy(
+          StoreFeaturePolicy(
+            revision: (await app.settings.featurePolicy()).revision,
+          ),
+        );
+      });
+
+      await scan(retailCode);
+      await drain(
+        tester,
+        () => cart.snapshot!.lines.singleOrNull?.quantity == 1 && !cart.busy,
+      );
+      expectSync(cart.snapshot!.total.amountMinor, 3000);
+      expectSync(find.byType(AlertDialog), findsNothing);
+      final editUnit = find.descendant(
+        of: row,
+        matching: find.widgetWithText(TextButton, 'Edit unit'),
+      );
+      await tap(tester, editUnit);
+      final editor = find.byType(CashierUnitMixEditor);
+      final fields = find.descendant(
+        of: editor,
+        matching: find.byType(TextField),
+      );
+      final base = fields.at(0);
+      final cartons = fields.at(1);
+      await tester.enterText(base, '0');
+      await tester.enterText(cartons, '1');
+      await tester.pump();
+      expectSync(find.text('1 → 24 Bottle'), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(of: editor, matching: find.byType(FilledButton)),
+      );
+      await drain(
+        tester,
+        () => cart.snapshot!.lines.singleOrNull?.quantity == 24 && !cart.busy,
+      );
+      expectSync(cart.snapshot!.total.amountMinor, 60000);
+
+      await tester.enterText(search, 'Fixture Warehouse Water');
+      final suggestion = find.byKey(ValueKey(sku));
+      await drain(tester, () => suggestion.hitTestable().evaluate().isNotEmpty);
+      await tester.tap(suggestion.hitTestable());
+      await drain(
+        tester,
+        () => cart.snapshot!.lines.singleOrNull?.quantity == 25 && !cart.busy,
+      );
+      expectSync(find.byType(AlertDialog), findsNothing);
+      await tap(
+        tester,
+        find.descendant(
+          of: row,
+          matching: find.widgetWithText(TextButton, 'Edit unit'),
+        ),
+      );
+      expectSync(tester.widget<TextField>(base).controller!.text, '1');
+      await tester.enterText(cartons, '2');
+      await tester.pump();
+      expectSync(find.text('25 → 49 Bottle'), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(of: editor, matching: find.byType(FilledButton)),
+      );
+      await drain(
+        tester,
+        () => cart.snapshot!.lines.singleOrNull?.quantity == 49 && !cart.busy,
+      );
+      expectSync(cart.snapshot!.total.amountMinor, 123000);
+      final pay = find.widgetWithText(FilledButton, 'Pay');
+      await drain(
+        tester,
+        () =>
+            pay.evaluate().isNotEmpty &&
+            tester.widget<FilledButton>(pay).onPressed != null,
+      );
+      await tap(tester, pay);
+      final checkout = find.byType(CheckoutScreen);
+      await drain(tester, () => checkout.evaluate().isNotEmpty);
+      final exact = find.text(tr(tester.element(checkout), 'm51ExactCash'));
+      await drain(tester, () => exact.evaluate().isNotEmpty);
+      await tap(tester, exact);
+      final confirm = find.byKey(const ValueKey('checkout-confirm'));
+      await drain(
+        tester,
+        () =>
+            confirm.evaluate().isNotEmpty &&
+            tester.widget<FilledButton>(confirm).onPressed != null,
+      );
+      await tap(tester, confirm);
+      await drain(tester, () => find.byType(ReceiptView).evaluate().isNotEmpty);
+      final receipt = tester
+          .widget<ReceiptView>(find.byType(ReceiptView))
+          .receipt;
+      expectSync(receipt.total.amountMinor, 123000);
+      expectSync(receipt.items.single['quantity'], 49);
+      expectSync(receipt.items.single['base_unit_snapshot'], 'Bottle');
+      expectSync(find.text('2 Carton × 24'), findsOneWidget);
+      expectSync(find.text('1 Bottle'), findsOneWidget);
+      await io(tester, () async {
+        expectSync((await app.inventory.detail(sku)).quantity, 96);
+        final saved = await app.checkout.receipt(receipt.id);
+        expectSync(
+          saved.items.single['adaptive_price_json'],
+          receipt.items.single['adaptive_price_json'],
+        );
+      });
+    },
+  );
 
   scenario('M511 camera hands a configured unit to the stocktake editor', (
     tester,

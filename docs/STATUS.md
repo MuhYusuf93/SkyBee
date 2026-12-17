@@ -10,24 +10,19 @@ fixture SKU, penerimaan, penjualan campuran, impor CSV dan restore dengan
 pembukaan ulang basis data hasil restore. Paket `.skybee` Poco masih +51.
 [Bukti dan gerbang penerimaan](M511_FINAL_REPORT.md).
 
-Revisi setelah diagnosis terarah lulus gerbang Quick dan Global Deep
-hangat pada Realme serta DV8910 dengan 10.002 SKU. Quick p95 678 dan
-634 ms dan Global Deep p95 1.115 dan 1.015 ms. Fixture barcode dan
-checkout +52 tetap berlaku. APK operasional, Web, dan APK mandiri sudah
-dibangun dari revisi pencarian. `.skybee` Poco masih +51. Regresi Windows
-mencatat 1.215 lulus, 11 skip, dan satu gagal pada pembandingan kolom
-riwayat penerimaan. Pengujian terarah kemudian lulus dengan pembandingan
-semua kolom lama dan asersi nilai null untuk dua kolom tambahan V68.
-Pengguna mempertahankan ambang kinerja, menerima selisih sekitar 10 ms
-untuk barcode dasar Realme pada beban terukur, dan mengotorisasi satu
-siklus diagnosis serta optimasi pencarian yang kini selesai. Milestone
-tetap OPEN. Pemasangan menunggu gerbang penerimaan lainnya.
+Pengguna menerima gerbang Quick dan Global Deep hangat pada 10.002 SKU.
+Pada Realme dan DV8910, Quick p95 mencapai 678 dan 634 ms, sedangkan
+Global Deep p95 mencapai 1.115 dan 1.015 ms. Pengguna juga menerima
+selisih sekitar 10 ms untuk barcode dasar Realme pada beban terukur.
+Regresi Windows mencatat 1.215 lulus, 11 skip, dan satu kegagalan asersi
+lama pada riwayat penerimaan. Rerun terarah lulus dengan membandingkan
+kolom lama dan memeriksa nilai null untuk dua kolom tambahan V68.
 
-Checkpoint pengembangan **0.5.11+52 / skema 68** menghubungkan konfigurasi
-satuan SKU, migrasi kemasan, barcode persis, draf penerimaan, keranjang
-campuran, harga dan snapshot struk. Bukti per tahap beserta area yang masih
-terbuka ada di [laporan M5.11](M511_FINAL_REPORT.md). Kandidat final dan
-pembaruan in-place `.skybee` menunggu gerbang penerimaan M5.11.
+Kandidat **0.5.11+52 / skema 68** menambah akses **Ubah satuan** di
+keranjang, pemetaan katalog eksternal ID/EN, dan label dasar pada ekspor
+laporan. Uji tambahan mencakup kompatibilitas V67, preset, Global/Scoped,
+retur pemasok, rekonsiliasi laporan dan izin ekspor. Gerbang build dan
+pembaruan in-place Poco dicatat terpisah dalam [laporan M5.11](M511_FINAL_REPORT.md).
 
 ## M5.10.1 · CLOSED · 17 Desember 2026
 

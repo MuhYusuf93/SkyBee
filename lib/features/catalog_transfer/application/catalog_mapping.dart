@@ -40,8 +40,10 @@ enum CatalogData {
   };
 
   String get label => 'm59Type${name[0].toUpperCase()}${name.substring(1)}';
-  List<CatalogField> get mappingFields =>
+  List<CatalogField> get exportFields =>
       this == products ? [...fields, CatalogField.multipleUnits] : fields;
+  List<CatalogField> get mappingFields =>
+      this == products ? [...exportFields, ...CatalogField.flatUnits] : fields;
 }
 
 enum CatalogField {
@@ -119,9 +121,14 @@ enum CatalogField {
   variant('Varian', 'Variant', ['nama varian', 'variation', 'option']),
   distinction('Pembeda varian', 'Variant distinction', []),
   unit('Unit dasar', 'Base unit', ['satuan', 'unit', 'uom']),
-  packLabel('Nama kemasan', 'Pack label', ['package label']),
+  packLabel('Nama kemasan', 'Pack label', [
+    'package label',
+    'kemasan',
+    'packaging',
+  ]),
   packSize('Isi kemasan (unit dasar)', 'Units per pack', [
     'isi dus',
+    'isi kemasan',
     'isi pack',
     'pack size',
     'case quantity',
@@ -168,6 +175,34 @@ enum CatalogField {
   multipleUnits('Multisatuan (JSON)', 'Multiple units (JSON)', [
     'unit definitions',
     'uom definitions',
+  ]),
+  unitLabel('Satuan tambahan', 'Additional unit', [
+    'nama satuan tambahan',
+    'sale unit',
+    'purchase unit',
+    'pack unit',
+  ]),
+  unitFactor('Faktor konversi', 'Conversion factor', [
+    'unit conversion factor',
+    'isi satuan tambahan',
+    'units per carton',
+  ]),
+  unitPrice('Harga jual kemasan', 'Pack selling price', [
+    'pack price',
+    'carton price',
+    'harga jual dus',
+    'harga satuan tambahan',
+  ]),
+  unitBarcode('Barcode kemasan', 'Pack barcode', [
+    'carton barcode',
+    'unit barcode',
+    'barcode dus',
+    'gtin kemasan',
+    'pack gtin',
+  ]),
+  unitSale('Satuan untuk penjualan', 'Sale unit enabled', ['sale enabled']),
+  unitPurchase('Satuan untuk pembelian', 'Purchase unit enabled', [
+    'purchase enabled',
   ]);
 
   const CatalogField(this.id, this.en, this.aliases);
@@ -175,10 +210,20 @@ enum CatalogField {
   final List<String> aliases;
   String label(String language) => language == 'id' ? id : en;
 
+  static const flatUnits = [
+    unitLabel,
+    unitFactor,
+    unitPrice,
+    unitBarcode,
+    unitSale,
+    unitPurchase,
+  ];
+
   bool get identifier => const {
     recordId,
     sku,
     barcode,
+    unitBarcode,
     phone,
     categoryId,
     supplierId,
@@ -192,6 +237,8 @@ enum CatalogField {
     packCost,
     stock,
     packSize,
+    unitFactor,
+    unitPrice,
     wholesale,
     size,
     minStock,
@@ -227,7 +274,7 @@ abstract final class CatalogMapping {
   static List<CatalogField>? _officialFields(CatalogData data, CatalogRow row) {
     final fields = switch (row.at(0)?.value) {
       marker => data.fields,
-      unitsMarker when data == CatalogData.products => data.mappingFields,
+      unitsMarker when data == CatalogData.products => data.exportFields,
       _ => null,
     };
     if (fields == null || row.cells.length != fields.length + 1) return null;

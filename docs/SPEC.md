@@ -8,9 +8,12 @@ Satuan hanya berlaku untuk pembelian, penjualan, atau keduanya sesuai pilihan.
 Satuan nonaktif dan perubahan faktor tetap mempertahankan identitas dan
 snapshot sebelumnya. Berat dan volume tetap atribut ukuran varian.
 
-Pencarian tetap menghasilkan satu SKU. Kasir menambah dasar lewat satu
-ketukan atau barcode dasar. Barcode satuan yang terdaftar menentukan satu
-target secara persis. Nama atau alias yang ambigu perlu pilihan kasir.
+Pencarian tetap menghasilkan satu SKU. Kasir menambah satu unit dasar lewat
+ketukan nama barang atau barcode dasar. Dari baris keranjang, **Ubah satuan**
+dapat mengganti jumlah eceran dengan dus atau menambah dus sambil menyisakan
+eceran. Barcode satuan bersifat opsional untuk perubahan ini. Jika dipindai,
+barcode satuan yang terdaftar menentukan satu target secara persis. Nama atau
+alias satuan yang ambigu perlu pilihan kasir.
 Gudang memakai satuan pembelian yang sesuai untuk input stok awal, penerimaan
 dan opname. Jumlah gabungan dan nilai disimpan dalam basis dasar. Perubahan
 revisi material perlu tinjauan sebelum posting. Barcode satuan pada opname
@@ -23,11 +26,16 @@ berlaku untuk satuan yang dipilih secara eksplisit. Alokasi minor, HPP, batch,
 struk, retur dan laporan memakai fakta transaksi. Checkout dan posting
 mempertahankan atomisitas, idempotensi, izin dan arsitektur transaksi yang ada.
 
-Kemasan lama dipindahkan secara ekuivalen dengan akses pembelian historis.
+Kemasan lama mempertahankan faktor dan akses pembelian historis. Kasir V67
+memasukkan jumlah dasar secara manual. Jalur ini tetap tersedia setelah
+migrasi, dengan kelayakan jual eksplisit untuk satuan yang baru dikonfigurasi.
 Preset Sederhana baru mematikan kemampuan multisatuan. Berkembang dan Lanjutan
 mengaktifkannya sebagai opsi per SKU. Salin konfigurasi kandidat tanpa ID dan
-barcode antar-SKU. Impor/ekspor, Gudang LAN, backup, restore, Web dan jalur
-perangkat lemah mengikuti penerimaan yang sama. Payment & Loyalty ditunda
+barcode antar-SKU. CSV/XLSX eksternal dapat memetakan satu satuan tambahan
+per baris produk melalui kolom Indonesia atau Inggris, dengan preview dan
+validasi katalog M5.9. Ekspor resmi V2 memakai JSON untuk semua konfigurasi
+satuan. Gudang LAN, backup, restore, Web dan jalur perangkat lemah mengikuti
+penerimaan yang sama. Payment & Loyalty ditunda
 tanpa nomor baru. Advanced Reporting & Analytics tetap direncanakan dengan
 fondasi M5.10. [Cakupan dan bukti](M511_FINAL_REPORT.md).
 

@@ -125,7 +125,9 @@ class _ProductUnitEditorState extends State<ProductUnitEditor> {
           if (widget.allowBarcode)
             ManagedTextField(
               controller: barcode,
-              decoration: InputDecoration(labelText: tr(context, 'barcode')),
+              decoration: InputDecoration(
+                labelText: tr(context, 'barcodeOptional'),
+              ),
               maxLength: 256,
             ),
           MoneyField(controller: price, label: tr(context, 'm511UnitPrice')),

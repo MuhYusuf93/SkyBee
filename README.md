@@ -1,8 +1,10 @@
 # SkyBee Kasir
 
 M5.11 **OPEN**, checkpoint pengembangan **0.5.11+52 / skema 68**.
-Pemilik mengelola satuan di **Pengelolaan → Gudang → Barang → Ubah barang**.
-Kasir memakai barcode dasar atau barcode satuan sesuai konfigurasi SKU.
+Pemilik mengelola satuan di **Pengelolaan → Gudang → Barang → Ubah barang →
+Ukuran & kemasan → Multisatuan**. Kasir menambah eceran lewat nama atau
+barcode dasar, lalu dapat menambah dus di keranjang melalui **Ubah satuan**.
+Impor CSV/XLSX eksternal mendukung pemetaan kolom satuan Indonesia dan Inggris.
 [Cakupan dan bukti M5.11](docs/M511_FINAL_REPORT.md).
 
 Kandidat M5.10.1 **0.5.10+51** memakai **skema 67** untuk penjadwalan

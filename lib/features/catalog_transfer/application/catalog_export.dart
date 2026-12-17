@@ -189,7 +189,7 @@ final class CatalogExportService {
     for (final type in types) {
       final includeUnits =
           type == CatalogData.products && database.schemaVersion >= 68;
-      final fields = includeUnits ? type.mappingFields : type.fields;
+      final fields = includeUnits ? type.exportFields : type.fields;
       final rows = <List<String?>>[
         [
           includeUnits ? CatalogMapping.unitsMarker : CatalogMapping.marker,

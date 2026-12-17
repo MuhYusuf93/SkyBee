@@ -170,6 +170,7 @@ extension CatalogImport on InventoryService {
           ? [
               values[CatalogField.sku],
               values[CatalogField.barcode],
+              values[CatalogField.unitBarcode],
               ...fileUnits.map((unit) => unit.barcode),
             ]
           : [
@@ -761,6 +762,7 @@ extension CatalogImport on InventoryService {
       CatalogField.packSize,
       CatalogField.packCost,
       CatalogField.multipleUnits,
+      ...CatalogField.flatUnits,
     ]);
     final expiryFlag = get(CatalogField.expiryEnabled);
     final explicitExpiry = expiryFlag == null
@@ -799,9 +801,17 @@ extension CatalogImport on InventoryService {
     final legacyBase =
         unit == null ||
         const {'pcs', 'pc', 'piece', 'pieces'}.contains(unit.toLowerCase());
+    final flatUnit = CatalogField.flatUnits.any(values.containsKey);
+    if (flatUnit &&
+        (database.schemaVersion < 68 ||
+            values.containsKey(CatalogField.multipleUnits))) {
+      throw const AppError('m59Unsupported');
+    }
     final explicitUnits =
         database.schemaVersion >= 68 &&
-        (request.unitLabels || get(CatalogField.multipleUnits) != null);
+        (request.unitLabels ||
+            flatUnit ||
+            get(CatalogField.multipleUnits) != null);
     if (!legacyBase && !explicitUnits) {
       throw const AppError('m59ExplicitUnit');
     }
@@ -832,11 +842,14 @@ extension CatalogImport on InventoryService {
                 setup.currency.scale,
               ));
     if (retail == null) throw const AppError('m59Missing');
-    final packSize =
-        _catalogQuantity(get(CatalogField.packSize)) ??
-        old?['pack_size'] as int?;
-    final packLabel =
-        get(CatalogField.packLabel) ?? old?['pack_label'] as String?;
+    final usesPackFields =
+        flatUnit &&
+        (get(CatalogField.unitLabel) == null ||
+            get(CatalogField.unitFactor) == null);
+    final suppliedPackSize = _catalogQuantity(get(CatalogField.packSize));
+    final suppliedPackLabel = get(CatalogField.packLabel);
+    final packSize = suppliedPackSize ?? old?['pack_size'] as int?;
+    final packLabel = suppliedPackLabel ?? old?['pack_label'] as String?;
     final group = await _catalogRelation(
       db,
       'product_groups',
@@ -890,16 +903,51 @@ extension CatalogImport on InventoryService {
                   source.numericCells.contains(CatalogField.size),
             ),
           );
-    final unitEdits = get(CatalogField.multipleUnits) == null
-        ? const <ProductUnitInput>[]
-        : await _catalogUnitsOn(
-            db,
-            get(CatalogField.multipleUnits)!,
-            existingId,
-            setup.currency,
-            sku ?? old?['sku'] as String?,
-            barcode ?? old?['barcode'] as String?,
-          );
+    final contents = <ProductUnitInput>[];
+    if (get(CatalogField.multipleUnits) case final encoded?) {
+      if (database.schemaVersion < 68) throw const AppError('m59Unsupported');
+      contents.addAll(
+        _decodeCatalogUnits(encoded, setup.currency.code, setup.currency.scale),
+      );
+    }
+    if (flatUnit) {
+      final label = get(CatalogField.unitLabel) ?? suppliedPackLabel;
+      final factor =
+          _catalogQuantity(get(CatalogField.unitFactor)) ?? suppliedPackSize;
+      if (label == null || factor == null || factor <= 0) {
+        throw const AppError('m511UnitInvalid');
+      }
+      contents.add(
+        ProductUnitInput(
+          label: ProductUnit.validateLabel(label),
+          factor: Quantity.positive(factor).value,
+          barcode: get(CatalogField.unitBarcode),
+          price: _catalogMoney(
+            get(CatalogField.unitPrice),
+            CatalogField.unitPrice,
+            request,
+            source,
+            setup,
+          ),
+          purchase:
+              get(CatalogField.unitPurchase) == null ||
+              CatalogValues.boolean(get(CatalogField.unitPurchase)!),
+          sale:
+              get(CatalogField.unitSale) == null ||
+              CatalogValues.boolean(get(CatalogField.unitSale)!),
+        ),
+      );
+    }
+    final unitEdits = await _catalogUnitsOn(
+      db,
+      contents,
+      existingId,
+      setup.currency,
+      sku ?? old?['sku'] as String?,
+      barcode ?? old?['barcode'] as String?,
+      flatFields: flatUnit ? values.keys.toSet() : null,
+      legacyLabel: usesPackFields ? (old?['pack_label'] as String?) : packLabel,
+    );
     final fileBase = explicitUnits ? unit : null;
     final input = ProductInput(
       name: name,
@@ -933,8 +981,8 @@ extension CatalogImport on InventoryService {
                   setup.currency.code,
                   setup.currency.scale,
                 )),
-      packLabel: packLabel,
-      packSize: packSize,
+      packLabel: usesPackFields ? (old?['pack_label'] as String?) : packLabel,
+      packSize: usesPackFields ? (old?['pack_size'] as int?) : packSize,
       units: unitEdits,
       baseUnit:
           database.schemaVersion >= 68 &&
@@ -1202,18 +1250,15 @@ extension CatalogImport on InventoryService {
 
   Future<List<ProductUnitInput>> _catalogUnitsOn(
     DatabaseExecutor db,
-    String encoded,
+    List<ProductUnitInput> contents,
     String? skuId,
     CurrencyPolicy currency,
     String? sku,
-    String? baseCode,
-  ) async {
-    if (database.schemaVersion < 68) throw const AppError('m59Unsupported');
-    final contents = _decodeCatalogUnits(
-      encoded,
-      currency.code,
-      currency.scale,
-    );
+    String? baseCode, {
+    Set<CatalogField>? flatFields,
+    String? legacyLabel,
+  }) async {
+    if (contents.isEmpty) return const [];
     final old = skuId == null
         ? const <Map<String, Object?>>[]
         : await db.query(
@@ -1223,7 +1268,7 @@ extension CatalogImport on InventoryService {
           );
     final edits = <ProductUnitInput>[];
     final claimed = <String>{};
-    for (final unit in contents) {
+    for (var unit in contents) {
       final requestedId = unit.id?.value;
       final barcode = unit.barcode;
       final matches = old
@@ -1237,6 +1282,38 @@ extension CatalogImport on InventoryService {
           .toList();
       if (matches.length > 1) throw const AppError('m59Conflict');
       final match = matches.firstOrNull;
+      if (flatFields != null && match != null) {
+        unit = ProductUnitInput(
+          label: unit.label,
+          factor: unit.factor,
+          alias: match['alias'] as String?,
+          active: match['active'] == 1,
+          barcode: barcode ?? match['barcode'] as String?,
+          price:
+              unit.price ??
+              (match['price_minor'] == null
+                  ? null
+                  : Money.fromStoredMinor(
+                      match['price_minor'] as int,
+                      currency.code,
+                      currency.scale,
+                    )),
+          purchase: flatFields.contains(CatalogField.unitPurchase)
+              ? unit.purchase
+              : match['purchase_enabled'] == 1,
+          sale: flatFields.contains(CatalogField.unitSale)
+              ? unit.sale
+              : match['sale_enabled'] == 1,
+        );
+      }
+      if (flatFields != null &&
+          ((!unit.purchase && !unit.sale) ||
+              (unit.barcode?.length ?? 0) > 256 ||
+              (legacyLabel != null &&
+                  normalizeName(legacyLabel) == normalizeName(unit.label)))) {
+        throw const AppError('m511UnitInvalid');
+      }
+      final assignedCode = unit.barcode;
       final id = match?['id'] as String?;
       if (id != null && !claimed.add(id)) {
         throw const AppError('m59FileDuplicate');
@@ -1260,7 +1337,7 @@ extension CatalogImport on InventoryService {
           match['label'] == unit.label &&
           match['alias'] == unit.alias &&
           match['factor'] == unit.factor &&
-          match['barcode'] == barcode &&
+          match['barcode'] == assignedCode &&
           match['price_minor'] == unit.price?.amountMinor &&
           match['active'] == (unit.active ? 1 : 0) &&
           match['purchase_enabled'] == (unit.purchase ? 1 : 0) &&
@@ -1273,7 +1350,7 @@ extension CatalogImport on InventoryService {
           label: unit.label,
           alias: unit.alias,
           factor: unit.factor,
-          barcode: barcode,
+          barcode: assignedCode,
           price: unit.price,
           active: unit.active,
           purchase: unit.purchase,

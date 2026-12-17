@@ -10,8 +10,9 @@
    batch, revisi, audit dan pemulihan draf.
 3. Sambungkan resolusi barcode dan pemilih satuan ke pencarian M5.8, keranjang,
    harga M5.10, snapshot checkout, struk dan retur.
-4. Perluas transfer katalog dan validasi backup. Uji migrasi, fungsi, izin,
-   kinerja dan kesetaraan di Windows, Web, DV8910, Realme C11 dan Poco F6.
+4. Transfer katalog memakai V2 dan pemetaan kolom unit eksternal ID/EN.
+   Bukti tersimpan mencakup migrasi, fungsi, izin, kinerja dan kesetaraan
+   Windows, Web, DV8910, Realme C11 dan Poco F6.
 5. Verifikasi APK serta pasang `.skybee` in-place pada Poco setelah kandidat
    final. Tutup tahap berdasarkan [matriks penerimaan](M511_FINAL_REPORT.md).
 
