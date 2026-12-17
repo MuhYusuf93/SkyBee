@@ -19,7 +19,7 @@ digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` di Poco F6. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. Bukti versi dan startup ada pada laporan penerimaan. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +51 terpasang in-place pada Poco F6. Startup dan migrasi V66→V67 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |

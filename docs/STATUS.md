@@ -6,7 +6,8 @@ Kandidat **0.5.10+51 / skema 67** menambah penundaan cadangan terjadwal
 Drive. Pemilik dan Kasir memakai jadwal serta deadline yang sama. Pengaturan
 jadwal, mode, consent dan switch otomatis tetap khusus Pemilik. Pemeriksaan
 host, fixture Android, analisis statis dan identitas APK lulus. Paket mandiri
-siap dipasang in-place pada Poco F6. [Laporan M5.10.1](M5101_FINAL_REPORT.md).
++51 terpasang in-place dan startup pada Poco F6 lulus. Audit V66→V67
+mencocokkan seluruh fakta lama pada 139 tabel. [Laporan M5.10.1](M5101_FINAL_REPORT.md).
 
 ## M5.10 · CLOSED · 17 Desember 2026
 

@@ -54,5 +54,15 @@ kampanye fitur M5.10 tidak diulang. [Penerimaan M5.10](M510_FINAL_REPORT.md).
   `com.example.kasir_app.skybee` terverifikasi sebagai `0.5.10+51`,
   dengan ABI arm64-v8a, armeabi-v7a dan x86_64 serta alignment 16 KiB.
 
-APK pengujian mandiri siap untuk rollout in-place ke Poco F6 setelah
-commit penutupan terverifikasi di `origin/main`.
+## Rollout Poco F6
+
+Commit penutupan `d224d9df966652a20708e80eb5c06baef1797349` terverifikasi
+di `origin/main` sebelum pemasangan. Paket
+`com.example.kasir_app.skybee` diperbarui in-place dari +50 ke +51.
+Sertifikat, UID, checksum APK terpasang dan sidik jari 106 berkas privat
+yang dilindungi cocok sebelum startup. Kasir tampil setelah startup.
+Audit migrasi V66→V67 mencocokkan seluruh fakta lama pada 139 tabel,
+foreign key valid dan `quick_check` menghasilkan `ok`.
+
+SHA-256 APK terpasang
+`c1d9a9c1394a1ee2317447e2d56932909d68ff9241c3467a1e6bb16fbfa62527`.
