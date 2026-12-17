@@ -151,5 +151,56 @@
       "deepToResultUs": 2067121,
       "serviceCheckoutUs": 217167
     }
+  },
+  {
+    "label": "Realme C11 setelah indeks Quick",
+    "candidateSha256": "8c2a83bbd2bf5230140e452b0c566ffa5c3715d19960d257b09ed18e05b3202d",
+    "runnerPass": true,
+    "priorApkVerified": true,
+    "initialFixtureFiles": 295,
+    "initialFixtureFilesMatched": true,
+    "candidateAnrEvents": 0,
+    "facts": {
+      "catalogSkus": 10002,
+      "configuredUnits": 20002,
+      "v67Base": {
+        "coldUs": 651056,
+        "samples": 20,
+        "medianUs": 255569,
+        "p95Us": 290556,
+        "maxUs": 303768
+      },
+      "v68Base": {
+        "coldUs": 553910,
+        "samples": 20,
+        "medianUs": 255853,
+        "p95Us": 300820,
+        "maxUs": 326235
+      },
+      "v68MultisatuanBase": {
+        "coldUs": 267068,
+        "samples": 20,
+        "medianUs": 284005,
+        "p95Us": 344269,
+        "maxUs": 358363
+      },
+      "v68Pack": {
+        "coldUs": 259512,
+        "samples": 20,
+        "medianUs": 281440,
+        "p95Us": 310357,
+        "maxUs": 310822
+      },
+      "v68Carton": {
+        "coldUs": 309889,
+        "samples": 20,
+        "medianUs": 283540,
+        "p95Us": 313378,
+        "maxUs": 332046
+      },
+      "quickToResultUs": 475133,
+      "deepToResultUs": 2548808,
+      "serviceCheckoutUs": 288046
+    }
   }
 ]

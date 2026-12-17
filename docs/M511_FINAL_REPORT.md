@@ -159,8 +159,9 @@ menampilkan konversi dan total jumlah dasar sebelum simpan. Editor opname
 meneruskan barcode satuan dari kamera dengan guard rute dan izin yang sama.
 
 Chrome pada profil sementara dan server loopback membuka aplikasi Web
-standar sampai layar penyiapan. JavaScript build standar SHA-256
-`2b177864def2e498989ae7d80afd0ab4930f30f02834d514ec0dbf68f3305dba`.
+standar sampai layar penyiapan. JavaScript build standar dengan indeks
+Quick Search memakai SHA-256
+`fd3520e04573780f55c94c91a12d77977a3e5903aeab47f5a7111d8704305429`.
 Smoke standar mencatat permintaan fallback
 Noto Sans Symbols lokal dengan respons 404. Uji alur layanan browser
 terpisah selesai tanpa error JavaScript, kegagalan permintaan lokal atau
@@ -188,6 +189,11 @@ untuk 15 pustaka native. SHA-256
 `beb28a56cc99a1b58322d9f380671dd4d81111907ed89abd6bc9260c10c0d4bd`.
 Artefak `build/m511/skybee-0.5.11+52-operational-indexed.apk` memuat perbaikan
 Quick Search dan belum dipasang.
+
+APK mandiri `build/m511/skybee-0.5.11+52-standalone.apk`, paket
+`com.example.kasir_app.skybee`, lulus verifikasi build dan identitas.
+SHA-256 `571ac1f27ff6fc145cd7c903575260892459f178e6134d31e091eda9d9f6d067`.
+Poco F6 masih memakai +51 sambil menunggu hasil gerbang penerimaan.
 
 ### A/B barcode dan stres katalog
 
@@ -230,5 +236,10 @@ Setelah ruang bebas menjadi 3,0 GB dan USB tersambung kembali, SHA-256 APK
 terpasang cocok dengan APK fixture awal
 `a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7`.
 Pembandingan seluruh sidik jari awal sesi tersebut belum tersedia karena
-runner berhenti saat rollback. Realme terputus sebelum APK retest Quick
-dipasang. [Data pengukuran](evidence/m511/ui-benchmark.json).
+runner berhenti saat rollback. Setelah USB stabil, retest Quick Realme
+lulus dan mengembalikan APK asli, UID serta seluruh 295 berkas fixture
+awal. Retest mencatat p95 dasar V67 290,556 ms, dasar V68 300,820 ms,
+dasar pada SKU multisatuan 344,269 ms, pack 310,357 ms, dan dus 313,378 ms.
+Quick turun ke 475,133 ms. Global Deep awal 2.548,808 ms, dan checkout
+layanan 288,046 ms. Kedua angka terakhir masing-masing satu sampel.
+[Data pengukuran](evidence/m511/ui-benchmark.json).
