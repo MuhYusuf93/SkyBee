@@ -246,24 +246,36 @@ final class AdaptiveProductQuery {
       final marks = List.filled(variants.length, '?').join(',');
       final selector =
           '''SELECT product_id FROM product_units WHERE active=1 AND $usage=1
-        AND lower(trim(label)) IN($marks) UNION
+        AND lower(trim(label)) IN($marks) UNION ALL
         SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND alias IS NOT NULL
-        AND lower(trim(alias)) IN($marks) UNION
+        AND lower(trim(alias)) IN($marks) UNION ALL
         SELECT product_id FROM product_units WHERE active=1 AND $usage=1 AND lower(trim(label)) GLOB '* [0-9]*'
         AND rtrim(rtrim(lower(trim(label)),'0123456789')) IN($marks)''';
-      final prefix = split.prefix.isEmpty
-          ? null
-          : AdaptiveProductQuery(
-              split.prefix,
-              groupMetadata: groupMetadata,
-              groupAliases: groupAliases,
-            ).score(typo: false, structuredSize: structuredSize);
-      choices.add(
-        SqlQuery(
-          '''p.id IN($selector) ${prefix == null ? '' : 'AND (${prefix.sql}) IS NOT NULL'}''',
-          [...variants, ...variants, ...variants, ...?prefix?.arguments],
-        ),
-      );
+      final arguments = [...variants, ...variants, ...variants];
+      if (split.prefix.isNotEmpty) {
+        final prefix = AdaptiveProductQuery(
+          split.prefix,
+          groupMetadata: groupMetadata,
+          groupAliases: groupAliases,
+        ).score(typo: false, structuredSize: structuredSize);
+        // An indexed existence test rejects absent suffixes once. Inspect a
+        // SKU's unit rows only when its product text matches the prefix.
+        choices.add(
+          SqlQuery(
+            '''CASE WHEN EXISTS($selector) THEN CASE
+              WHEN (${prefix.sql}) IS NOT NULL THEN EXISTS(
+              SELECT 1 FROM product_units u
+              WHERE u.product_id=p.id AND u.active=1 AND u.$usage=1
+                AND (lower(trim(u.label)) IN($marks) OR lower(trim(u.alias)) IN($marks)
+                  OR (lower(trim(u.label)) GLOB '* [0-9]*' AND
+                    rtrim(rtrim(lower(trim(u.label)),'0123456789')) IN($marks)))
+            ) ELSE 0 END ELSE 0 END''',
+            [...arguments, ...prefix.arguments, ...arguments],
+          ),
+        );
+        continue;
+      }
+      choices.add(SqlQuery('p.id IN($selector)', arguments));
     }
     if (choices.isEmpty) return null;
     final filter = _combine('OR', choices);

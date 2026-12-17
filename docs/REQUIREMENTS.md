@@ -5,9 +5,9 @@
 | Persyaratan | Cakupan | Status |
 | --- | --- | --- |
 | MU01–MU05, MU15–MU16 | Identitas, revisi, konfigurasi, migrasi dan preset | OPEN. Model V68, konfigurasi SKU dan migrasi terarah tersedia. |
-| MU06–MU08 | Penerimaan, opname, stok awal, HPP dan kandidat kelompok | OPEN. Fixture campuran mencapai 145, 257 dan 140 unit dasar. Windows menguji handoff kamera sintetis ke editor hitungan. |
+| MU06–MU08 | Penerimaan, opname, stok awal, HPP dan kandidat kelompok | OPEN. Fixture campuran mencapai 145, 257 dan 140 unit dasar. Windows lulus handoff kamera sintetis, rollback stok awal, dan perlindungan SKU pada edit kelompok. |
 | MU09–MU14 | Pencarian, barcode, harga, keranjang, struk, retur dan laporan | OPEN. Fixture memeriksa scan persis, checkout campuran, snapshot struk teks/PDF/thermal, dan retur dengan faktor asli. |
-| MU17–MU20 | Transfer, LAN, backup, kinerja dan lintas perangkat | OPEN. Restore Aman dan Sederhana lulus di tiga perangkat. Chrome lulus CSV dan restore Web. Gerbang kinerja dan rollout dirinci pada laporan. |
+| MU17–MU20 | Transfer, LAN, backup, kinerja dan lintas perangkat | OPEN. Restore Aman dan Sederhana lulus di tiga perangkat. Chrome lulus CSV dan restore Web. Retest Quick dan Global Deep pada 10.002 SKU lulus di Realme dan DV8910. Rollout belum dilakukan. |
 
 [Matriks MU01–MU20 dan T01–T17](M511_FINAL_REPORT.md).
 

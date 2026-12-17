@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../application/product_search_service.dart';
+import '../application/cashier_search_trace.dart';
 import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
 import '../../catalog/application/live_search_schedule.dart';
@@ -56,6 +57,7 @@ final class ProductSearchProvider extends ChangeNotifier {
   void setQuickSearchFocus(bool focused) {
     if (_disposed || focused == _quickSearchFocused) return;
     _quickSearchFocused = focused;
+    CashierSearchTrace.mark(focused ? 'quick.focus' : 'quick.blur');
     if (scanning) return;
     if (focused) {
       if (_canShowQuery && (query.trim().isNotEmpty || !schedule.busy)) {
@@ -122,33 +124,42 @@ final class ProductSearchProvider extends ChangeNotifier {
     final text = query;
     final activeFilter = filter, activeOrder = order;
     final typoLimit = expanded ? 600 : schedule.performance.typoLimit;
+    CashierSearchTrace.mark(
+      debounce == Duration.zero ? 'quick.refocus' : 'quick.request',
+    );
     schedule.request((isCurrent) async {
+      CashierSearchTrace.mark('quick.start');
       try {
         final paged = service;
         ProductSearchPage? page;
         if (paged is ProductSearchService &&
             activeOrder == ProductSearchOrder.adaptive) {
           if (text.trim().isNotEmpty) {
+            CashierSearchTrace.mark('quick.index.queue');
             final first = await paged.page(
               text,
               order: activeOrder,
               filter: activeFilter,
               indexedFirst: true,
             );
+            CashierSearchTrace.mark('quick.index.end');
             if (!isCurrent() || !current()) return;
             if (first.items.isNotEmpty &&
                 first.items.every((product) => product.canSell(1))) {
               results = first.items;
               loading = false;
+              CashierSearchTrace.mark('quick.index.publish');
               notifyListeners();
             }
           }
+          CashierSearchTrace.mark('quick.full.queue');
           page = await paged.page(
             text,
             order: activeOrder,
             filter: activeFilter,
             includeTypos: false,
           );
+          CashierSearchTrace.mark('quick.full.end');
           if (!isCurrent() || !current()) return;
           if (page.items.isEmpty && text.trim().isNotEmpty) {
             page = await paged.page(
@@ -180,6 +191,7 @@ final class ProductSearchProvider extends ChangeNotifier {
         _cursor = page?.nextCursor;
         windowThrough = page?.windowThrough;
         loading = false;
+        CashierSearchTrace.mark('quick.full.publish');
         notifyListeners();
       } on AppError catch (e) {
         if (!current()) return;

@@ -33,13 +33,13 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | ID | Implementasi dan batas penerimaan |
 | --- | --- |
 | MU01 | Satu saldo SKU dan relasi `product_units`. Fixture inti PASS. |
-| MU02 | Varian dan ukuran tetap metadata SKU M5.8.1. Verifikasi kombinasi baru masih terbuka. |
+| MU02 | Varian dan ukuran tetap metadata SKU M5.8.1. Fixture kelompok membedakan kombinasi 125 ml dan 250 ml. |
 | MU03 | Label, faktor bulat, harga nullable dan barcode teks. Fixture inti PASS untuk contoh faktor/harga dan konflik kode. |
 | MU04 | Flag pembelian, penjualan dan nonaktif. Fixture menunjukkan konfigurasi nonaktif dan snapshot historis tetap terbaca. |
 | MU05 | Form barang menambah panel Multisatuan. Uji penerimaan UI khusus masih terbuka. |
 | MU06 | Stok awal, penerimaan, draft dan opname memakai konversi gabungan. Bukti terarah tercantum di bawah. |
 | MU07 | Basis stok, HPP, batch, expiry dan ledger memakai jumlah dasar. Fixture penerimaan inti PASS. |
-| MU08 | Default kandidat dan penyuntingan terpilih memakai konfigurasi yang dapat diperbarui per SKU. Bukti matriks gabungan masih terbuka. |
+| MU08 | Fixture membuktikan default kandidat, preview massal, penjagaan revisi, dan preservasi barcode serta SKU yang tidak dipilih. |
 | MU09 | Hasil tetap satu SKU. Aksi dasar dan pemilih eksplisit tersedia. Uji satu ketukan fisik masih terbuka. |
 | MU10 | Resolver barcode persis, identitas unit dan guard unit aktif. Fixture layanan PASS. HID dan kamera fisik masih terbuka. |
 | MU11 | Pencocokan nama/alias dan filter satuan tersedia. Penerimaan paginasi dan ambiguitas katalog besar masih terbuka. |
@@ -49,8 +49,8 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | MU15 | V67→V68 memigrasikan kemasan lama sebagai slot pembelian. Fixture SQLCipher inti PASS. Audit seluruh tabel toko baru dilakukan pada rollout final. |
 | MU16 | Konfigurasi memakai sakelar kemasan preset yang sudah ada. Pemeriksaan semua transisi dengan data multisatuan masih terbuka. |
 | MU17 | Transfer CSV/XLSX, restore dua mode Android, restore Web dan negosiasi penerimaan LAN diuji. Toko LAN memakai editor opname di host. |
-| MU18 | Nominal dan kuantitas fixture inti identik pada tiga perangkat. Pengukuran kinerja pembanding masih terbuka. |
-| MU19 | Pembayaran, stok, backup dan aturan akses tetap lewat layanan asal. Regresi akhir masih terbuka. |
+| MU18 | Nominal dan kuantitas fixture inti identik pada tiga perangkat. Retest ARM32 10.002 SKU memenuhi ambang Quick dan Global Deep. |
+| MU19 | Pembayaran, stok, backup dan aturan akses tetap lewat layanan asal. Hasil regresi Windows dan rerun kegagalan tunggal tercatat. |
 | MU20 | Faktor diskret langsung ke unit dasar. Saldo kemasan tersegel dan berat pecahan di luar cakupan. |
 
 ## Matriks pengujian
@@ -59,20 +59,20 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | --- | --- |
 | T01 | PASS terarah. V67→V68 SQLCipher pada tiga perangkat memeriksa contoh kemasan, fakta lama dan integritas. Restore arsip Aman V67 ke V68 lulus di Poco F6. |
 | T02 | PASS terarah. ID, faktor, penonaktifan, nilai nullable, benturan dan snapshot. Siklus lengkap semua preset belum diuji. |
-| T03 | NOT RUN untuk matriks kandidat dan edit terpilih M5.11. |
-| T04 | PASS Windows dan fixture Android untuk stok awal 145 dasar dengan biaya per baris. Cakupan rollback dan modal unknown/gratis campuran masih terbuka. |
+| T03 | PASS Windows untuk perkalian kandidat, penerapan ukuran terpilih, ID satuan unik, barcode yang tetap, dan penolakan preview usang. |
+| T04 | PASS stok awal 145 dasar. Fixture Windows juga membuktikan rollback lini kedua ketika faktor usang, catatan gratis terkonfirmasi dan biaya belum diketahui dalam satu stok awal, serta histori tren pembelian yang tetap kosong. |
 | T05 | PASS fixture inti untuk 257 dasar senilai Rp517.500, nilai akhir dan retry. Verifikasi khusus koreksi dan retur pemasok masih terbuka. |
 | T06 | PASS fixture untuk 140 versus 145, penyesuaian -5, dan validator snapshot. Windows juga lulus handoff kamera sintetis, serta editor ID/EN pada lebar 320 px dan skala teks 2×. |
-| T07 | PASS layanan untuk barcode dasar dan kemasan. HID/kamera fisik serta jalur fitur global nonaktif masih terbuka. |
+| T07 | PASS layanan untuk barcode dasar dan kemasan, termasuk barcode satuan nonaktif atau khusus pembelian serta sakelar global nonaktif. Fixture UI memakai IME dan kamera sintetis. Pemindai fisik tidak dijalankan pada M5.11. |
 | T08 | PASS pencarian alias terarah pada Windows. Penerimaan interaksi cepat, ambiguitas dan aksesibilitas masih terbuka. |
 | T09 | Pemeriksaan Quick Search dan harga satuan terarah tersedia. Penerimaan Global/Scoped dengan konfigurasi besar masih terbuka. |
-| T10 | PASS fixture inti untuk 39 dasar, Rp101.000 dan baca kembali draf. Penerimaan UI tinjau perubahan faktor masih terbuka. |
+| T10 | PASS fixture inti untuk 39 dasar, Rp101.000 dan baca kembali draf. Uji layanan membuktikan faktor asal dan kuantitas 24 bertahan saat definisi berubah, serta checkout meminta tinjauan tanpa mengurangi stok. |
 | T11 | PASS Windows untuk 24 eceran Rp67.200, dus Rp60.000, gabungan Rp68.400 dan penolakan stacking harga satuan dengan promo transaksi yang lebih mahal. |
 | T12 | PASS fixture untuk commit/retry, jumlah, total dan faktor asli saat retur. Windows lulus teks, PDF, dan raster thermal 58 mm dari fakta penjualan yang sama. |
 | T13 | PASS CSV Indonesia dan XLSX Inggris pada Windows, dengan label dasar khusus, barcode bernol awal, satuan nonaktif dan saldo tujuan nol. CSV juga lulus di Chrome. Bukti konkurensi memakai regresi M5.9 yang relevan. |
 | T14 | PASS loopback TLS untuk barcode satuan, peer lama, revisi penerimaan, kegagalan koneksi dan retry. Opname pada toko LAN tetap di host sesuai M5.5. Transport fisik memakai penerimaan M5.5. |
 | T15 | PASS restore Aman dan Sederhana V68 pada tiga perangkat, serta restore Aman V67 ke V68 pada Poco F6. Chrome membuka kembali slot restore yang berisi dua definisi satuan, satu penerimaan dan fakta checkout. |
-| T16 | PASS untuk A/B barcode 10.002 SKU. FAIL gerbang pencarian hangat pada DV8910 dan Realme. Lihat distribusi dan batas di bawah. |
+| T16 | PASS A/B barcode 10.002 SKU dan retest Quick serta Global Deep hangat pada DV8910 dan Realme. Putaran sebelum perbaikan gagal pada ambang pencarian. |
 | T17 | Browser PASS untuk fixture inti Web dan startup aplikasi standar. UI ID/EN terarah lulus. Kandidat final dan rollout Poco masih terbuka. |
 
 ## Bukti Android inti
@@ -263,3 +263,110 @@ keputusan pengguna sebelum siklus optimasi lanjutan atau perubahan ambang.
 Langkah berikutnya ialah mengukur fase pencarian yang menunda hasil hangat
 dan membuktikan perbaikannya, atau menerima pengecualian eksplisit untuk
 beban ini. [Distribusi pencarian hangat](evidence/m511/warm-search.json).
+
+### Keputusan pengguna dan regresi Windows
+
+Pengguna menerima selisih p95 barcode dasar Realme sekitar 10 ms untuk
+fixture 10.002 SKU yang terukur, dari 290,556 ke 300,820 ms. Ambang
+Quick dan Global tetap berlaku. Pengguna mengotorisasi satu siklus
+diagnosis dan perbaikan pencarian dengan instrumentasi sebelum perubahan.
+
+Regresi Windows selesai dengan 1.215 lulus, 11 skip bawaan, dan satu
+kegagalan uji riwayat penerimaan M5.4. Asersi lama membandingkan proyeksi
+seluruh kolom pra/pascamigrasi, sehingga mendeteksi dua kolom V68 yang
+baru. Pengujian yang diperbaiki tetap mencocokkan semua kolom historis
+dan memverifikasi kedua referensi satuan baru bernilai null pada fakta
+legacy. Rerun terarah lulus tanpa mengubah perilaku produksi.
+
+### Diagnosis fase Quick dan Global Deep
+
+Fixture profil Android mengukur fase dari input, mulai scheduler, antrean
+koordinator, SQL terindeks, SQL kecocokan lengkap, proyeksi dan publikasi
+hasil. Pencatatan hanya hidup pada APK integrasi dengan flag fixture dan
+memuat nama fase serta waktu mikrodetik. Pencarian teks yang sama
+`synthetic spring water` diukur di V67 dan V68 pada katalog 10.002 SKU.
+Enam sampel hangat per skema dipakai sebagai kontrol deskriptif. Kueri
+`synthetic spring water carton` di V68 memakai 20 sampel setelah pemanasan.
+`carton` memang belum menjadi satuan SKU pada V67.
+
+| Perangkat | Kontrol V67 Quick / Global median | Kontrol V68 Quick / Global median | Kueri satuan V68 Quick median / p95 | Kueri satuan V68 Global median / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| DV8910 | 477 / 1.426 ms | 457 / 1.595 ms | 450 / 1.158 ms | 2.054 / 2.125 ms |
+| Realme C11 | 465 / 1.547 ms | 465 / 1.685 ms | 532 / 1.645 ms | 2.686 / 3.157 ms |
+
+Median SQL lengkap Quick untuk kueri satuan mencapai sekitar 1.020 ms pada
+DV8910 dan 1.330 ms pada Realme. Pembacaan terindeks menunggu median di
+bawah 1 ms setelah dijadwalkan. Pada sampel Quick paling lambat,
+jeda dari input sampai scheduler mulai mencapai 1.013 ms pada DV8910
+dan 1.423 ms pada Realme. SQL lengkap yang sudah mulai masih berjalan
+saat Quick ditutup untuk membuka Deep. Global menunggu median 972 ms
+atau 1.304 ms sejak ketukan sampai lease masuk, lalu SQL Global sendiri
+membutuhkan median 1.027 ms atau 1.310 ms. Saat kembali ke Quick,
+refocus dapat memulai pembacaan untuk isi lama sebelum input selanjutnya,
+sehingga scheduler masih menunggu kerja sebelumnya. Realme mengulang
+ekor lambat yang tercatat sebelumnya. Median hangat pada run instrumentasi
+lebih rendah dari run awal.
+
+Satu perubahan menargetkan predikat unit yang dipakai Quick dan Global.
+Untuk sufiks dengan nama SKU, pemeriksaan indeks menolak label/alias
+yang tidak tersedia. Kandidat yang cocok dengan teks SKU memakai indeks
+unit per SKU, sehingga kueri tidak perlu membentuk himpunan SKU dari
+seluruh kemasan populer. Pencarian unit saja tetap memakai seleksi
+berbasis indeks label dan alias. Urutan peringkat, status jual, kebijakan
+kemasan, pencarian berbasis grup, serta jalur barcode persis tetap
+menggunakan kontrak yang sama. Uji terarah mencocokkan judul persis,
+alias, ambiguitas dua kemasan, status nonaktif dan khusus pembelian,
+sakelar global, serta basis eceran tanpa pemilih wajib.
+
+### Retest fase setelah optimasi
+
+Fixture yang sama dipakai pada kedua perangkat. Ukuran, kueri, mode
+profil, pola pembukaan rute, dan jumlah sampel hangat sama. Tolok ukur
+Quick p95 tetap 1.000 ms dan Global Deep p95 tetap 2.000 ms pada katalog
+sekitar 10.000 SKU.
+
+| Perangkat | Quick p95 sebelum → sesudah | Global Deep p95 sebelum → sesudah | Median SQL Quick lengkap sebelum → sesudah | Median SQL Global sebelum → sesudah |
+| --- | ---: | ---: | ---: | ---: |
+| DV8910 | 1.158 → 634 ms | 2.125 → 1.015 ms | 1.017 → 448 ms | 1.027 → 474 ms |
+| Realme C11 | 1.645 → 678 ms | 3.157 → 1.115 ms | 1.331 → 515 ms | 1.310 → 519 ms |
+
+Median Quick pada DV8910 naik dari 450 ke 581 ms, sementara p95 turun
+dan maksimum retest 671 ms. Median Realme turun dari 532 ke 472 ms.
+Median waktu Global dari ketukan ke lease turun dari 972 ke 410 ms pada
+DV8910 dan dari 1.304 ke 466 ms pada Realme. Fungsi lulus, nol ANR
+tercatat, dan runner mengembalikan APK, UID, serta 1.815 dan 298 berkas
+fixture awal. Bukti A/B barcode menggunakan run terdahulu karena jalur
+resolver barcode persis tidak berubah.
+
+Pada katalog tambahan, DV8910 dengan 1.002 SKU mencatat Quick/Global
+Deep p95 450/379 ms. Realme dengan 5.002 SKU mencatat 490/559 ms.
+Masing-masing memakai 20 sampel hangat untuk kueri satuan yang sama.
+Runner mengembalikan APK dan mencocokkan 1.816 berkas fixture DV8910
+serta 299 berkas fixture Realme. Tidak ada ANR tercatat.
+
+Analyzer bersih. Sembilan belas tes terarah pada empat suite pencarian
+dan multisatuan lulus, termasuk urutan judul persis, label/alias,
+eligibility, pemilih unit ambigu, dan kontrol grup/ukuran M5.8. Pemeriksaan
+tambahan untuk draf usang setelah perubahan faktor dan stok awal
+campuran lulus. Status M5.11
+tetap OPEN sesuai arahan pengguna. APK `.skybee` Poco F6 masih +51,
+dan pemasangan kandidat baru belum dijalankan.
+[Bukti fase dan distribusi](evidence/m511/search-phase-diagnosis.json).
+
+Build hasil optimasi terverifikasi untuk paket operasional dan mandiri
+0.5.11+52 dengan tiga ABI dan alignment 16 KiB. SHA-256 APK operasional
+`04edf31d976fd609b0565fd303bf17d883f884166275f029681a7dbfed2ea9cd`,
+APK mandiri `2ea884307ab2e5230ed29946a83eb06565b1ada8e498b9d43a87428609db443b`.
+Keduanya berada di `build/m511` dengan akhiran `-search.apk`. JavaScript
+Web `d002df50f3d3e827b65c6f4ecfb8083131eb403451ca810a232e7847f2ff130d`
+lulus startup Chrome tanpa error runtime. Permintaan fallback fon lokal
+tetap tercatat seperti pada build sebelumnya.
+
+Fixture dapat disiapkan melalui `tools/test_android.ps1 -PrepareOnly`
+untuk `integration_test/m511_cashier_ui_test.dart`, mode profil ARM32.
+Gunakan `KASIR_FIXTURE_BACKGROUND_PAUSED=true`,
+`KASIR_M511_SEARCH_ONLY=true`, `KASIR_M511_SEARCH_TRACE=true` dan
+`KASIR_M511_CATALOG_SIZE` bernilai 10000, 1000 atau 5000. Runner
+memverifikasi marker akhir `M511_UI_RESULT`. Marker `M511_TRACE_SAMPLE`
+dan `M511_TRACE_PHASE` menyimpan durasi per percobaan. Kontrol skema lama
+dan baru menggunakan kueri teks yang sama dan enam sampel hangat.

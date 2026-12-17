@@ -9,6 +9,7 @@ import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
 import 'cashier_store.dart';
+import 'cashier_search_trace.dart';
 import 'product_popularity_store.dart';
 import 'product_search_queries.dart';
 import 'search_alias_learning.dart';
@@ -339,6 +340,10 @@ final class ProductSearchService implements PagedProductSearch {
       DatabaseExecutor dbTxn, {
       Transaction? legacyTxn,
     }) async {
+      final phase = indexedFirst
+          ? 'quick.index'
+          : (typo ? 'quick.typo' : 'quick.full');
+      if (CashierSearchTrace.enabled) CashierSearchTrace.mark('$phase.lease');
       final proof = await CashierLockService.beginOn(
         dbTxn,
         store.cashierAccess,
@@ -404,7 +409,11 @@ final class ProductSearchService implements PagedProductSearch {
         groupAliases: database.schemaVersion >= 60,
         includeUnits: database.schemaVersion >= 68,
       );
+      if (CashierSearchTrace.enabled) {
+        CashierSearchTrace.mark('$phase.sql.start');
+      }
       final rows = await dbTxn.rawQuery(query.sql, query.arguments);
+      if (CashierSearchTrace.enabled) CashierSearchTrace.mark('$phase.sql.end');
       final results = await store.publicProductPage(
         dbTxn,
         rows
@@ -416,6 +425,9 @@ final class ProductSearchService implements PagedProductSearch {
         includeGroupChoices: database.schemaVersion >= 58,
         includeSaleUnits: true,
       );
+      if (CashierSearchTrace.enabled) {
+        CashierSearchTrace.mark('$phase.project.end');
+      }
       if (store.clock.today(zone).iso != day) {
         throw const AppError('m3DraftChanged');
       }

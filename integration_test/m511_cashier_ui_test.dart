@@ -8,6 +8,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/application/cashier_search_trace.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
@@ -22,13 +23,17 @@ import 'package:provider/provider.dart';
 
 import 'support/encrypted_fixture_factory.dart';
 
-const _backgroundCatalogSize = 10000;
+const _backgroundCatalogSize = int.fromEnvironment(
+  'KASIR_M511_CATALOG_SIZE',
+  defaultValue: 10000,
+);
 const _plainCode = '000511001';
 const _baseCode = '000511002';
 const _packCode = '000511003';
 const _cartonCode = '000511004';
 const _samples = 20;
 const _searchOnly = bool.fromEnvironment('KASIR_M511_SEARCH_ONLY');
+const _trace = CashierSearchTrace.enabled;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -81,6 +86,17 @@ void main() {
       );
       await _seedCatalog(db, plain);
       debugPrint('M511_UI_STAGE V67 fixture ready');
+      if (_trace) {
+        await _measureSeries(
+          tester,
+          app,
+          plain,
+          mixed,
+          'v67',
+          'synthetic spring water',
+          count: 6,
+        );
+      }
       if (!_searchOnly) {
         await _showCashier(tester, app);
         numbers['v67Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
@@ -120,6 +136,28 @@ void main() {
       );
       await _seedUnits(db);
       debugPrint('M511_UI_STAGE V68 fixture ready');
+      if (_trace) {
+        await _measureSeries(
+          tester,
+          app,
+          plain,
+          mixed,
+          'v68Common',
+          'synthetic spring water',
+          count: 6,
+        );
+        await _measureSeries(
+          tester,
+          app,
+          plain,
+          mixed,
+          'v68Unit',
+          'synthetic spring water carton',
+          count: _samples,
+        );
+        _report({'phaseTrace': true});
+        return;
+      }
       if (_searchOnly) {
         final draft = await app.cart.open();
         await app.cart.add(draft.id, plain);
@@ -184,6 +222,54 @@ void main() {
   });
 }
 
+Future<void> _measureSeries(
+  WidgetTester tester,
+  AppServices app,
+  EntityId plain,
+  EntityId mixed,
+  String scenario,
+  String query, {
+  required int count,
+}) async {
+  final draft = await app.cart.open();
+  if (draft.lines.isEmpty) {
+    await app.cart.add(draft.id, plain);
+    await app.cart.add(draft.id, mixed);
+  }
+  await _showCashier(tester, app);
+  for (var attempt = 0; attempt <= count; attempt++) {
+    final phases = <(String, int)>[];
+    final watch = Stopwatch()..start();
+    CashierSearchTrace.onPhase = (phase) {
+      phases.add((phase, watch.elapsedMicroseconds));
+    };
+    try {
+      final sample = await _measureSearch(tester, mixed, query: query);
+      Navigator.of(tester.element(_deepQuery)).pop();
+      await _ready(tester, _hasSearchFocus, 'Return from Global search');
+      await tester.enterText(_search, '');
+      await tester.pump();
+      debugPrint(
+        'M511_TRACE_SAMPLE $scenario $attempt ${sample.quick} ${sample.deep}',
+      );
+      for (final (index, chunk) in Iterable.generate(
+        (phases.length + 7) ~/ 8,
+        (i) => phases.skip(i * 8).take(8),
+      ).indexed) {
+        debugPrint(
+          'M511_TRACE_PHASE $scenario $attempt $index ${jsonEncode([
+            for (final (phase, time) in chunk) [phase, time],
+          ])}',
+        );
+      }
+    } finally {
+      CashierSearchTrace.onPhase = null;
+    }
+  }
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+}
+
 void _report(Map<String, Object?> numbers) => debugPrint(
   'M511_UI_RESULT ${jsonEncode({'catalogSkus': _backgroundCatalogSize + 2, 'configuredUnits': _backgroundCatalogSize * 2 + 2, ...numbers})}',
 );
@@ -192,13 +278,15 @@ final _deepQuery = find.byKey(const ValueKey('cashier-deep-query'));
 
 Future<({int quick, int deep})> _measureSearch(
   WidgetTester tester,
-  EntityId product,
-) async {
+  EntityId product, {
+  String query = 'synthetic spring water carton',
+}) async {
   await _ready(tester, _hasSearchFocus, 'Focus search with active cart');
   final result = find.byKey(ValueKey(product));
   final seeAll = find.byKey(const ValueKey('cashier-deep-search'));
   final quick = Stopwatch()..start();
-  await tester.enterText(_search, 'synthetic spring water carton');
+  CashierSearchTrace.mark('ui.quick.input');
+  await tester.enterText(_search, query);
   await _ready(
     tester,
     () =>
@@ -207,7 +295,9 @@ Future<({int quick, int deep})> _measureSearch(
     'Quick result and Global search button',
   );
   quick.stop();
+  CashierSearchTrace.mark('ui.quick.result');
   await tester.tap(seeAll);
+  CashierSearchTrace.mark('ui.deep.tap');
   final deep = Stopwatch()..start();
   final deepResult = find.descendant(
     of: find.byType(DeepCashierSearchScreen),
@@ -218,6 +308,7 @@ Future<({int quick, int deep})> _measureSearch(
     () => _deepQuery.evaluate().isNotEmpty && deepResult.evaluate().isNotEmpty,
     'Deep result',
   );
+  CashierSearchTrace.mark('ui.deep.result');
   return (quick: quick.elapsedMicroseconds, deep: deep.elapsedMicroseconds);
 }
 
@@ -354,7 +445,7 @@ Future<void> _seedCatalog(DatabaseCoordinator db, EntityId template) async {
       ''',
         [
           offset + 1,
-          offset + 1000,
+          (offset + 1000).clamp(0, _backgroundCatalogSize),
           for (final name in columns)
             if (!replacements.containsKey(name)) seed[name],
         ],
@@ -375,7 +466,7 @@ Future<void> _seedUnits(DatabaseCoordinator db) async {
         printf('51100000-0000-4000-8000-%012d', n), label, factor, 1, 1
       FROM seq CROSS JOIN factors
       ''',
-        [offset + 1, offset + 1000],
+        [offset + 1, (offset + 1000).clamp(0, _backgroundCatalogSize)],
       ),
     );
   }

@@ -5,11 +5,18 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
+import 'package:kasir_app/features/cashier/presentation/cashier_unit_picker.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/catalog/domain/product_selection_filter.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_export.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_mapping.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
+import 'package:kasir_app/features/inventory/domain/stock_input.dart';
 import 'package:kasir_app/features/pricing/domain/adaptive_pricing_engine.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
@@ -20,6 +27,250 @@ import 'support/m511_units_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+  test(
+    'mixed opening stock distinguishes free and unknown cost and rolls back stale units',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'm511_opening_cost_',
+      );
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${folder.path}/fixture.db',
+      );
+      final app = AppServices(db);
+      try {
+        await app.management.configure(
+          'SYNTHETIC OPENING STOCK',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        await app.settings.saveFeaturePolicy(
+          const StoreFeaturePolicy(cost: false),
+        );
+        final input = ProductInput(
+          name: 'Synthetic Opening',
+          barcode: '000901',
+          sellingPrice: Rupiah(3000),
+          units: const [
+            ProductUnitInput(label: 'Case', factor: 12, barcode: '000902'),
+          ],
+        );
+        final free = StockAcquisitionPart(
+          StockInput(2),
+          CostAmount(0),
+          confirmedFree: true,
+        );
+        StockInput pack(int factor) => StockInput(
+          1,
+          unit: StockInputUnit.pack,
+          packSize: factor,
+          packLabel: 'Case',
+        );
+        await expectLater(
+          app.inventory.create(
+            input,
+            initialParts: [
+              free,
+              StockAcquisitionPart(pack(10), null, requireConfigured: true),
+            ],
+          ),
+          throwsA(
+            isA<AppError>().having(
+              (error) => error.message,
+              'reason',
+              'm511UnitChanged',
+            ),
+          ),
+        );
+        expect(await app.inventory.lookupCode('000901'), isNull);
+        expect(await app.inventory.lookupCode('000902'), isNull);
+        await db.read((sql) async {
+          expect(await sql.query('stock_receipt_items'), isEmpty);
+          expect(await sql.query('stock_history'), isEmpty);
+        });
+        final id = await app.inventory.create(
+          input,
+          initialParts: [
+            free,
+            StockAcquisitionPart(pack(12), null, requireConfigured: true),
+          ],
+        );
+        final result = await app.inventory.detail(id);
+        expect(
+          (result.quantity, result.costComplete, result.valueMicros),
+          (14, false, null),
+        );
+        final rows = await db.read(
+          (sql) => sql.query('stock_receipt_items', orderBy: 'quantity'),
+        );
+        expect(
+          rows.map(
+            (row) => (
+              row['quantity'],
+              row['cost_complete'],
+              row['input_unit_cost_micros'],
+            ),
+          ),
+          [(2, 1, 0), (12, 0, 0)],
+        );
+        expect((await app.inventory.purchaseHistory(id, null)).items, isEmpty);
+      } finally {
+        await db.close();
+        await folder.delete(recursive: true);
+      }
+    },
+  );
+  test(
+    'cashier preserves exact title ranking, retail default and unit eligibility',
+    () async {
+      final folder = await Directory.systemTemp.createTemp(
+        'm511_search_policy_',
+      );
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${folder.path}/fixture.db',
+      );
+      final app = AppServices(db);
+      try {
+        await app.management.configure('SYNTHETIC SEARCH', '0001', '0001');
+        await app.management.unlock('0001');
+        final milk = await app.inventory.create(
+          ProductInput(
+            name: 'Fixture Milk',
+            barcode: '000361',
+            aliases: ['Fixture Cream'],
+            sellingPrice: Rupiah(3000),
+            units: const [
+              ProductUnitInput(
+                label: 'Carton 24',
+                factor: 24,
+                barcode: '000362',
+              ),
+              ProductUnitInput(label: 'Case', factor: 12, barcode: '000363'),
+              ProductUnitInput(
+                label: 'Crate',
+                factor: 36,
+                barcode: '000364',
+                sale: false,
+              ),
+              ProductUnitInput(
+                label: 'Tray',
+                factor: 6,
+                barcode: '000365',
+                active: false,
+              ),
+            ],
+          ),
+          initialQuantity: 100,
+          unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+        );
+        final independent = await app.inventory.create(
+          ProductInput(name: 'Fixture Milk Carton', sellingPrice: Rupiah(3000)),
+          initialQuantity: 5,
+          unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+        );
+        Future<List<EntityId>> quick(
+          String text, {
+          bool indexed = false,
+        }) async => (await app.search.page(
+          text,
+          order: ProductSearchOrder.adaptive,
+          indexedFirst: indexed,
+          includeTypos: false,
+        )).items.map((item) => item.id).toList();
+        Future<List<EntityId>> deep(String text) async =>
+            (await app.search.deepPage(
+              DeepSearchRequest(query: text, typoBudget: 0),
+            )).items.map((item) => item.id).toList();
+        for (final indexed in [false, true]) {
+          expect(await quick('fixture milk carton', indexed: indexed), [
+            independent,
+            milk,
+          ]);
+          expect(await quick('fixture milk crate', indexed: indexed), isEmpty);
+          expect(await quick('fixture milk tray', indexed: indexed), isEmpty);
+        }
+        expect(await quick('fixture cream dus'), [milk]);
+        expect(await deep('fixture milk carton'), [independent, milk]);
+        final base = await app.search.scan('000361');
+        final carton = await app.search.scan('000362');
+        final result = (await app.search.page(
+          'fixture milk carton',
+          order: ProductSearchOrder.adaptive,
+          indexedFirst: true,
+        )).items.singleWhere((item) => item.id == milk);
+        expect(base.scannedUnit, isNull);
+        expect(carton.scannedUnit?.factor, 24);
+        expect(
+          searchedUnits(result, 'fixture milk', ProductSelectionFilter.none),
+          isEmpty,
+        );
+        expect(
+          searchedUnits(
+            result,
+            'fixture milk carton',
+            ProductSelectionFilter.none,
+          ).map((unit) => unit.factor),
+          unorderedEquals([12, 24]),
+        );
+        for (final code in ['000364', '000365']) {
+          await expectLater(app.search.scan(code), throwsA(isA<AppError>()));
+        }
+        final opened = await app.cart.open();
+        final draft = await app.cart.add(
+          opened.id,
+          milk,
+          selectedUnit: carton.scannedUnit,
+        );
+        await app.inventory.edit(
+          milk,
+          ProductInput(
+            name: 'Fixture Milk',
+            barcode: '000361',
+            sellingPrice: Rupiah(3000),
+            units: [
+              ProductUnitInput(
+                id: carton.scannedUnit!.id,
+                label: 'Carton 20',
+                factor: 20,
+                barcode: '000362',
+              ),
+            ],
+          ),
+          (await app.inventory.detail(milk)).revision,
+        );
+        final held = (await app.cart.read(draft.id)).lines.single;
+        expect(held.quantity, 24);
+        expect(held.unitSelections.single.unit.factor, 24);
+        expect(held.unitsChanged, isTrue);
+        await expectLater(
+          app.checkout.submit(draft.id, draft.revision, const CheckoutInput()),
+          throwsA(
+            isA<AppError>().having(
+              (error) => error.message,
+              'reason',
+              'm511UnitChanged',
+            ),
+          ),
+        );
+        expect((await app.inventory.detail(milk)).quantity, 100);
+        await app.settings.saveFeaturePolicy(
+          const StoreFeaturePolicy(packaging: false),
+        );
+        expect(await quick('fixture milk carton', indexed: true), [
+          independent,
+        ]);
+        expect(await deep('fixture milk carton'), [independent]);
+        expect((await app.search.scan('000361')).scannedUnit, isNull);
+        await expectLater(app.search.scan('000362'), throwsA(isA<AppError>()));
+        expect((await app.inventory.detail(milk)).units, hasLength(4));
+      } finally {
+        await db.close();
+        await folder.delete(recursive: true);
+      }
+    },
+  );
   test('shared units copy factors and prices without copying barcodes', () {
     final defaults = ProductInput(
       name: 'Beverage',

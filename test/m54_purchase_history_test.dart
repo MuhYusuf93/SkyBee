@@ -104,9 +104,23 @@ void m54PurchaseHistorySuite(DatabaseFactory factory) {
         await app.management.unlock('0001');
         expect(
           await db.read(
-            (sql) => sql.query('stock_receipt_items', orderBy: 'id'),
+            (sql) => sql.query(
+              'stock_receipt_items',
+              columns: facts.first.keys.toList(),
+              orderBy: 'id',
+            ),
           ),
           facts,
+        );
+        expect(
+          await db.read(
+            (sql) => sql.query(
+              'stock_receipt_items',
+              where:
+                  'product_unit_id IS NOT NULL OR product_unit_revision IS NOT NULL',
+            ),
+          ),
+          isEmpty,
         );
         expect(
           await db.read((sql) => sql.query('stock_receipt_item_dates')),

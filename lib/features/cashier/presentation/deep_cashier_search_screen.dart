@@ -19,6 +19,7 @@ import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/presentation/catalog_facet_picker.dart';
 import '../../catalog/presentation/live_product_overlay.dart';
 import '../application/deep_cashier_search.dart';
+import '../application/cashier_search_trace.dart';
 import '../domain/cashier_models.dart';
 import 'cart_provider.dart';
 import 'cashier_unit_picker.dart';
@@ -178,6 +179,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
         requireCurrent: () => _requireCurrent(version),
       );
       if (!_isCurrent(version)) return;
+      CashierSearchTrace.mark('deep.publish');
       setState(() {
         if (!append) results.clear();
         results.addAll(page.items);
@@ -210,6 +212,7 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
   }
 
   Future<void> _loadFacets(int version, DeepSearchRequest request) async {
+    CashierSearchTrace.mark('facet.request');
     try {
       final staged = await app.search.deepAutomaticFacets(
         request,

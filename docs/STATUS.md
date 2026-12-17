@@ -10,14 +10,18 @@ fixture SKU, penerimaan, penjualan campuran, impor CSV dan restore dengan
 pembukaan ulang basis data hasil restore. Paket `.skybee` Poco masih +51.
 [Bukti dan gerbang penerimaan](M511_FINAL_REPORT.md).
 
-Pada sekitar 04.49 WIB, kandidat operasional dan APK mandiri +52 telah
-diverifikasi. Realme dan DV8910 lulus fixture barcode serta checkout skema
-68 dengan 10.002 SKU. Retest pencarian hangat melampaui batas Quick dan
-Global pada kedua perangkat. `.skybee` Poco tetap +51. Regresi Windows
-mencatat lebih dari 760 lulus dan tiga skip saat checkpoint, tanpa
-kegagalan tercatat. Log tetap berjalan pada
-`build/m511/resume-full-regression.log`. Penerimaan M5.11 menunggu hasil
-regresi serta keputusan atas gerbang pencarian setelah retest.
+Revisi setelah diagnosis terarah lulus gerbang Quick dan Global Deep
+hangat pada Realme serta DV8910 dengan 10.002 SKU. Quick p95 678 dan
+634 ms dan Global Deep p95 1.115 dan 1.015 ms. Fixture barcode dan
+checkout +52 tetap berlaku. APK operasional, Web, dan APK mandiri sudah
+dibangun dari revisi pencarian. `.skybee` Poco masih +51. Regresi Windows
+mencatat 1.215 lulus, 11 skip, dan satu gagal pada pembandingan kolom
+riwayat penerimaan. Pengujian terarah kemudian lulus dengan pembandingan
+semua kolom lama dan asersi nilai null untuk dua kolom tambahan V68.
+Pengguna mempertahankan ambang kinerja, menerima selisih sekitar 10 ms
+untuk barcode dasar Realme pada beban terukur, dan mengotorisasi satu
+siklus diagnosis serta optimasi pencarian yang kini selesai. Milestone
+tetap OPEN. Pemasangan menunggu gerbang penerimaan lainnya.
 
 Checkpoint pengembangan **0.5.11+52 / skema 68** menghubungkan konfigurasi
 satuan SKU, migrasi kemasan, barcode persis, draf penerimaan, keranjang

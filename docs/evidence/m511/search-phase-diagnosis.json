@@ -1,0 +1,1910 @@
+[
+  {
+    "optimization": "before",
+    "catalogSkus": 10002,
+    "device": "dv",
+    "pass": true,
+    "beforeFileCount": 1814,
+    "candidateSha256": "3bf5c20d6c89ff8d880897cdc6f651dea92f4f48af8fc71ef2ec44a79e82483e",
+    "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 515058,
+          "deepUs": 1382757
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 477124,
+            "p95Us": 513157,
+            "maxUs": 513157
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1425850,
+            "p95Us": 1469685,
+            "maxUs": 1469685
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 322330,
+            "p95Us": 336921,
+            "maxUs": 336921
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 13786,
+            "p95Us": 33184,
+            "maxUs": 33184
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 67720,
+            "p95Us": 74763,
+            "maxUs": 74763
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 282125,
+            "p95Us": 300709,
+            "maxUs": 300709
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 235216,
+            "p95Us": 243459,
+            "maxUs": 243459
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1133451,
+            "p95Us": 1153502,
+            "maxUs": 1153502
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 5568,
+            "p95Us": 5898,
+            "maxUs": 5898
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 4,
+            "quickUi": 513157,
+            "deepUi": 1443568,
+            "quickInputToStart": 335715,
+            "quickIndexQueue": 27365,
+            "quickIndexSql": 71262,
+            "quickFullSql": 300709,
+            "deepTapToLease": 242503,
+            "deepSql": 1153502,
+            "deepProjection": 5861
+          },
+          {
+            "attempt": 3,
+            "quickUi": 506429,
+            "deepUi": 1406272,
+            "quickInputToStart": 315598,
+            "quickIndexQueue": 30925,
+            "quickIndexSql": 67135,
+            "quickFullSql": 286626,
+            "deepTapToLease": 228872,
+            "deepSql": 1128356,
+            "deepProjection": 5336
+          },
+          {
+            "attempt": 6,
+            "quickUi": 498676,
+            "deepUi": 1425587,
+            "quickInputToStart": 336921,
+            "quickIndexQueue": 151,
+            "quickIndexSql": 74763,
+            "quickFullSql": 276853,
+            "deepTapToLease": 241561,
+            "deepSql": 1128781,
+            "deepProjection": 5251
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 499867,
+          "deepUs": 1631748
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 456900,
+            "p95Us": 593603,
+            "maxUs": 593603
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1594838,
+            "p95Us": 1624433,
+            "maxUs": 1624433
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 335628,
+            "p95Us": 413406,
+            "maxUs": 413406
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 180,
+            "p95Us": 29273,
+            "maxUs": 29273
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 32659,
+            "p95Us": 84890,
+            "maxUs": 84890
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 365668,
+            "p95Us": 375967,
+            "maxUs": 375967
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 317058,
+            "p95Us": 327968,
+            "maxUs": 327968
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1205274,
+            "p95Us": 1231601,
+            "maxUs": 1231601
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 8508,
+            "p95Us": 14798,
+            "maxUs": 14798
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 3,
+            "quickUi": 593603,
+            "deepUi": 1624005,
+            "quickInputToStart": 413406,
+            "quickIndexQueue": 29273,
+            "quickIndexSql": 84890,
+            "quickFullSql": 375967,
+            "deepTapToLease": 327968,
+            "deepSql": 1231601,
+            "deepProjection": 12268
+          },
+          {
+            "attempt": 5,
+            "quickUi": 466264,
+            "deepUi": 1563536,
+            "quickInputToStart": 341893,
+            "quickIndexQueue": 175,
+            "quickIndexSql": 31568,
+            "quickFullSql": 352014,
+            "deepTapToLease": 313756,
+            "deepSql": 1196023,
+            "deepProjection": 8961
+          },
+          {
+            "attempt": 4,
+            "quickUi": 464285,
+            "deepUi": 1595000,
+            "quickInputToStart": 340082,
+            "quickIndexQueue": 199,
+            "quickIndexSql": 30013,
+            "quickFullSql": 370299,
+            "deepTapToLease": 320359,
+            "deepSql": 1205366,
+            "deepProjection": 8055
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 454586,
+          "deepUs": 2047856
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 449821,
+            "p95Us": 1157685,
+            "maxUs": 1174208
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 2053556,
+            "p95Us": 2124966,
+            "maxUs": 2141404
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 332641,
+            "p95Us": 1007958,
+            "maxUs": 1012649
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 217,
+            "p95Us": 31391,
+            "maxUs": 33910
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 36108,
+            "p95Us": 77038,
+            "maxUs": 77326
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 1017366,
+            "p95Us": 1034546,
+            "maxUs": 1060452
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 972263,
+            "p95Us": 1031884,
+            "maxUs": 1049428
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 1026725,
+            "p95Us": 1067347,
+            "maxUs": 1068148
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 8558,
+            "p95Us": 10210,
+            "maxUs": 12065
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 14,
+            "quickUi": 1174208,
+            "deepUi": 2096143,
+            "quickInputToStart": 1012649,
+            "quickIndexQueue": 27638,
+            "quickIndexSql": 77038,
+            "quickFullSql": 1012584,
+            "deepTapToLease": 987626,
+            "deepSql": 1067347,
+            "deepProjection": 6772
+          },
+          {
+            "attempt": 5,
+            "quickUi": 1157685,
+            "deepUi": 2080231,
+            "quickInputToStart": 1007958,
+            "quickIndexQueue": 33910,
+            "quickIndexSql": 72056,
+            "quickFullSql": 1006777,
+            "deepTapToLease": 1031884,
+            "deepSql": 1000213,
+            "deepProjection": 9104
+          },
+          {
+            "attempt": 9,
+            "quickUi": 1132707,
+            "deepUi": 2141404,
+            "quickInputToStart": 983471,
+            "quickIndexQueue": 30933,
+            "quickIndexSql": 77326,
+            "quickFullSql": 1021636,
+            "deepTapToLease": 1049428,
+            "deepSql": 1049553,
+            "deepProjection": 7316
+          }
+        ]
+      }
+    }
+  },
+  {
+    "optimization": "before",
+    "catalogSkus": 10002,
+    "device": "realme",
+    "pass": true,
+    "beforeFileCount": 297,
+    "candidateSha256": "3bf5c20d6c89ff8d880897cdc6f651dea92f4f48af8fc71ef2ec44a79e82483e",
+    "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 915679,
+          "deepUs": 1604716
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 464734,
+            "p95Us": 705375,
+            "maxUs": 705375
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1547202,
+            "p95Us": 1587684,
+            "maxUs": 1587684
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 341631,
+            "p95Us": 571186,
+            "maxUs": 571186
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 224,
+            "p95Us": 294,
+            "maxUs": 294
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 30742,
+            "p95Us": 41232,
+            "maxUs": 41232
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 359798,
+            "p95Us": 365057,
+            "maxUs": 365057
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 304426,
+            "p95Us": 337758,
+            "maxUs": 337758
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1139979,
+            "p95Us": 1186721,
+            "maxUs": 1186721
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 8487,
+            "p95Us": 8636,
+            "maxUs": 8636
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 6,
+            "quickUi": 705375,
+            "deepUi": 1584887,
+            "quickInputToStart": 571186,
+            "quickIndexQueue": 232,
+            "quickIndexSql": 30374,
+            "quickFullSql": 355837,
+            "deepTapToLease": 287382,
+            "deepSql": 1142185,
+            "deepProjection": 8636
+          },
+          {
+            "attempt": 2,
+            "quickUi": 488764,
+            "deepUi": 1485871,
+            "quickInputToStart": 351904,
+            "quickIndexQueue": 198,
+            "quickIndexSql": 32506,
+            "quickFullSql": 356821,
+            "deepTapToLease": 287699,
+            "deepSql": 1112828,
+            "deepProjection": 7898
+          },
+          {
+            "attempt": 4,
+            "quickUi": 465126,
+            "deepUi": 1547031,
+            "quickInputToStart": 340378,
+            "quickIndexQueue": 215,
+            "quickIndexSql": 29259,
+            "quickFullSql": 365057,
+            "deepTapToLease": 327617,
+            "deepSql": 1137773,
+            "deepProjection": 6936
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 688833,
+          "deepUs": 1834535
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 465402,
+            "p95Us": 487915,
+            "maxUs": 487915
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1685010,
+            "p95Us": 1714644,
+            "maxUs": 1714644
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 336498,
+            "p95Us": 354205,
+            "maxUs": 354205
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 224,
+            "p95Us": 336,
+            "maxUs": 336
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 33622,
+            "p95Us": 34886,
+            "maxUs": 34886
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 434410,
+            "p95Us": 436469,
+            "maxUs": 436469
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 405074,
+            "p95Us": 412924,
+            "maxUs": 412924
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1178428,
+            "p95Us": 1194306,
+            "maxUs": 1194306
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 10592,
+            "p95Us": 11409,
+            "maxUs": 11409
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 3,
+            "quickUi": 487915,
+            "deepUi": 1649308,
+            "quickInputToStart": 345038,
+            "quickIndexQueue": 240,
+            "quickIndexSql": 33512,
+            "quickFullSql": 435611,
+            "deepTapToLease": 360903,
+            "deepSql": 1184526,
+            "deepProjection": 10345
+          },
+          {
+            "attempt": 2,
+            "quickUi": 476907,
+            "deepUi": 1668782,
+            "quickInputToStart": 354205,
+            "quickIndexQueue": 332,
+            "quickIndexSql": 33732,
+            "quickFullSql": 428972,
+            "deepTapToLease": 399578,
+            "deepSql": 1172330,
+            "deepProjection": 10494
+          },
+          {
+            "attempt": 6,
+            "quickUi": 467396,
+            "deepUi": 1631446,
+            "quickInputToStart": 330438,
+            "quickIndexQueue": 336,
+            "quickIndexSql": 33257,
+            "quickFullSql": 436469,
+            "deepTapToLease": 379421,
+            "deepSql": 1167217,
+            "deepProjection": 10690
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 556079,
+          "deepUs": 2663972
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 532119,
+            "p95Us": 1644687,
+            "maxUs": 1656870
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 2685694,
+            "p95Us": 3156529,
+            "maxUs": 3529442
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 339551,
+            "p95Us": 1311265,
+            "maxUs": 1422858
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 274,
+            "p95Us": 47028,
+            "maxUs": 65470
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 55976,
+            "p95Us": 107106,
+            "maxUs": 164544
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 1330952,
+            "p95Us": 1624711,
+            "maxUs": 1656489
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 1304468,
+            "p95Us": 1634548,
+            "maxUs": 1852402
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 1309541,
+            "p95Us": 1582816,
+            "maxUs": 1604050
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 11784,
+            "p95Us": 16019,
+            "maxUs": 16106
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 7,
+            "quickUi": 1656870,
+            "deepUi": 3077568,
+            "quickInputToStart": 1422858,
+            "quickIndexQueue": 47028,
+            "quickIndexSql": 93678,
+            "quickFullSql": 1391142,
+            "deepTapToLease": 1428353,
+            "deepSql": 1552735,
+            "deepProjection": 14215
+          },
+          {
+            "attempt": 11,
+            "quickUi": 1644687,
+            "deepUi": 3156529,
+            "quickInputToStart": 1311265,
+            "quickIndexQueue": 65470,
+            "quickIndexSql": 164544,
+            "quickFullSql": 1499465,
+            "deepTapToLease": 1634548,
+            "deepSql": 1422779,
+            "deepProjection": 14388
+          },
+          {
+            "attempt": 18,
+            "quickUi": 1451448,
+            "deepUi": 2734766,
+            "quickInputToStart": 1235293,
+            "quickIndexQueue": 39319,
+            "quickIndexSql": 97272,
+            "quickFullSql": 1325811,
+            "deepTapToLease": 1358562,
+            "deepSql": 1293600,
+            "deepProjection": 10862
+          }
+        ]
+      }
+    }
+  },
+  {
+    "optimization": "after",
+    "catalogSkus": 10002,
+    "device": "dv",
+    "pass": true,
+    "beforeFileCount": 1815,
+    "candidateSha256": "58b471f7e75197cc317a2f9f8e278c366fdaa2b09f14b6dcc7d2d1eb9dcd06be",
+    "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 510036,
+          "deepUs": 1402682
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 477532,
+            "p95Us": 505693,
+            "maxUs": 505693
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1426130,
+            "p95Us": 1436441,
+            "maxUs": 1436441
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 320542,
+            "p95Us": 346120,
+            "maxUs": 346120
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 226,
+            "p95Us": 33852,
+            "maxUs": 33852
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 66793,
+            "p95Us": 70300,
+            "maxUs": 70300
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 284630,
+            "p95Us": 304157,
+            "maxUs": 304157
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 234760,
+            "p95Us": 250568,
+            "maxUs": 250568
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1119872,
+            "p95Us": 1132524,
+            "maxUs": 1132524
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 5672,
+            "p95Us": 7940,
+            "maxUs": 7940
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 6,
+            "quickUi": 505693,
+            "deepUi": 1408094,
+            "quickInputToStart": 346120,
+            "quickIndexQueue": 5932,
+            "quickIndexSql": 63031,
+            "quickFullSql": 287940,
+            "deepTapToLease": 219286,
+            "deepSql": 1127018,
+            "deepProjection": 5441
+          },
+          {
+            "attempt": 5,
+            "quickUi": 498366,
+            "deepUi": 1387295,
+            "quickInputToStart": 336459,
+            "quickIndexQueue": 212,
+            "quickIndexSql": 69045,
+            "quickFullSql": 281321,
+            "deepTapToLease": 219319,
+            "deepSql": 1089080,
+            "deepProjection": 7940
+          },
+          {
+            "attempt": 3,
+            "quickUi": 486803,
+            "deepUi": 1425802,
+            "quickInputToStart": 325143,
+            "quickIndexQueue": 217,
+            "quickIndexSql": 70300,
+            "quickFullSql": 275418,
+            "deepTapToLease": 225424,
+            "deepSql": 1132524,
+            "deepProjection": 5352
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 475721,
+          "deepUs": 1603355
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 531402,
+            "p95Us": 556850,
+            "maxUs": 556850
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1583094,
+            "p95Us": 1649139,
+            "maxUs": 1649139
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 337848,
+            "p95Us": 394757,
+            "maxUs": 394757
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 27298,
+            "p95Us": 31298,
+            "maxUs": 31298
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 67618,
+            "p95Us": 69893,
+            "maxUs": 69893
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 360520,
+            "p95Us": 375385,
+            "maxUs": 375385
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 329490,
+            "p95Us": 361399,
+            "maxUs": 361399
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1206853,
+            "p95Us": 1229894,
+            "maxUs": 1229894
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 8511,
+            "p95Us": 12419,
+            "maxUs": 12419
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 1,
+            "quickUi": 556850,
+            "deepUi": 1646190,
+            "quickInputToStart": 394757,
+            "quickIndexQueue": 31298,
+            "quickIndexSql": 68441,
+            "quickFullSql": 367892,
+            "deepTapToLease": 338043,
+            "deepSql": 1229894,
+            "deepProjection": 12419
+          },
+          {
+            "attempt": 3,
+            "quickUi": 553465,
+            "deepUi": 1649139,
+            "quickInputToStart": 393652,
+            "quickIndexQueue": 27678,
+            "quickIndexSql": 66794,
+            "quickFullSql": 345943,
+            "deepTapToLease": 361399,
+            "deepSql": 1217037,
+            "deepProjection": 8513
+          },
+          {
+            "attempt": 6,
+            "quickUi": 532708,
+            "deepUi": 1570543,
+            "quickInputToStart": 338855,
+            "quickIndexQueue": 27025,
+            "quickIndexSql": 69221,
+            "quickFullSql": 353147,
+            "deepTapToLease": 290227,
+            "deepSql": 1211484,
+            "deepProjection": 7768
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 444001,
+          "deepUs": 932315
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 580889,
+            "p95Us": 633626,
+            "maxUs": 671073
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 944744,
+            "p95Us": 1014614,
+            "maxUs": 1021361
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 403591,
+            "p95Us": 477119,
+            "maxUs": 514559
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 27646,
+            "p95Us": 30809,
+            "maxUs": 31050
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 70172,
+            "p95Us": 72794,
+            "maxUs": 77110
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 447753,
+            "p95Us": 465316,
+            "maxUs": 489436
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 409712,
+            "p95Us": 481609,
+            "maxUs": 481987
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 474301,
+            "p95Us": 493954,
+            "maxUs": 503822
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 6786,
+            "p95Us": 9839,
+            "maxUs": 11177
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 12,
+            "quickUi": 671073,
+            "deepUi": 1004936,
+            "quickInputToStart": 514559,
+            "quickIndexQueue": 27791,
+            "quickIndexSql": 70219,
+            "quickFullSql": 489436,
+            "deepTapToLease": 473443,
+            "deepSql": 479167,
+            "deepProjection": 6112
+          },
+          {
+            "attempt": 8,
+            "quickUi": 633626,
+            "deepUi": 955987,
+            "quickInputToStart": 473156,
+            "quickIndexQueue": 27317,
+            "quickIndexSql": 70126,
+            "quickFullSql": 449678,
+            "deepTapToLease": 405720,
+            "deepSql": 503822,
+            "deepProjection": 5972
+          },
+          {
+            "attempt": 18,
+            "quickUi": 624413,
+            "deepUi": 961262,
+            "quickInputToStart": 477119,
+            "quickIndexQueue": 29294,
+            "quickIndexSql": 71472,
+            "quickFullSql": 455541,
+            "deepTapToLease": 446960,
+            "deepSql": 463196,
+            "deepProjection": 11177
+          }
+        ]
+      }
+    }
+  },
+  {
+    "optimization": "after",
+    "catalogSkus": 10002,
+    "device": "realme",
+    "pass": true,
+    "beforeFileCount": 298,
+    "candidateSha256": "58b471f7e75197cc317a2f9f8e278c366fdaa2b09f14b6dcc7d2d1eb9dcd06be",
+    "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 662788,
+          "deepUs": 1551067
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 463348,
+            "p95Us": 476524,
+            "maxUs": 476524
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1501326,
+            "p95Us": 1531419,
+            "maxUs": 1531419
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 341560,
+            "p95Us": 355280,
+            "maxUs": 355280
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 210,
+            "p95Us": 296,
+            "maxUs": 296
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 31021,
+            "p95Us": 32322,
+            "maxUs": 32322
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 343010,
+            "p95Us": 373031,
+            "maxUs": 373031
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 305124,
+            "p95Us": 324218,
+            "maxUs": 324218
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1108194,
+            "p95Us": 1124756,
+            "maxUs": 1124756
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 7842,
+            "p95Us": 9099,
+            "maxUs": 9099
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 3,
+            "quickUi": 476524,
+            "deepUi": 1500993,
+            "quickInputToStart": 355280,
+            "quickIndexQueue": 208,
+            "quickIndexSql": 31192,
+            "quickFullSql": 343411,
+            "deepTapToLease": 312878,
+            "deepSql": 1100002,
+            "deepProjection": 7747
+          },
+          {
+            "attempt": 4,
+            "quickUi": 466287,
+            "deepUi": 1501660,
+            "quickInputToStart": 344336,
+            "quickIndexQueue": 211,
+            "quickIndexSql": 30850,
+            "quickFullSql": 336961,
+            "deepTapToLease": 290324,
+            "deepSql": 1107810,
+            "deepProjection": 7499
+          },
+          {
+            "attempt": 2,
+            "quickUi": 464328,
+            "deepUi": 1484608,
+            "quickInputToStart": 342292,
+            "quickIndexQueue": 205,
+            "quickIndexSql": 31244,
+            "quickFullSql": 342609,
+            "deepTapToLease": 305432,
+            "deepSql": 1105157,
+            "deepProjection": 7938
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 558890,
+          "deepUs": 1601853
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 470534,
+            "p95Us": 482048,
+            "maxUs": 482048
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 1668617,
+            "p95Us": 1736200,
+            "maxUs": 1736200
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 334216,
+            "p95Us": 344928,
+            "maxUs": 344928
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 254,
+            "p95Us": 360,
+            "maxUs": 360
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 34344,
+            "p95Us": 35348,
+            "maxUs": 35348
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 431106,
+            "p95Us": 462234,
+            "maxUs": 462234
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 401986,
+            "p95Us": 428474,
+            "maxUs": 428474
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 1174068,
+            "p95Us": 1193277,
+            "maxUs": 1193277
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 11032,
+            "p95Us": 16855,
+            "maxUs": 16855
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 4,
+            "quickUi": 482048,
+            "deepUi": 1716731,
+            "quickInputToStart": 333063,
+            "quickIndexQueue": 297,
+            "quickIndexSql": 35348,
+            "quickFullSql": 462234,
+            "deepTapToLease": 428474,
+            "deepSql": 1183489,
+            "deepProjection": 16261
+          },
+          {
+            "attempt": 6,
+            "quickUi": 478386,
+            "deepUi": 1652496,
+            "quickInputToStart": 330244,
+            "quickIndexQueue": 236,
+            "quickIndexSql": 34583,
+            "quickFullSql": 428079,
+            "deepTapToLease": 412267,
+            "deepSql": 1163871,
+            "deepProjection": 11076
+          },
+          {
+            "attempt": 5,
+            "quickUi": 471494,
+            "deepUi": 1649736,
+            "quickInputToStart": 335368,
+            "quickIndexQueue": 360,
+            "quickIndexSql": 34104,
+            "quickFullSql": 434133,
+            "deepTapToLease": 385138,
+            "deepSql": 1164183,
+            "deepProjection": 16855
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 543897,
+          "deepUs": 1067126
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 471814,
+            "p95Us": 677832,
+            "maxUs": 684143
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 1070868,
+            "p95Us": 1114553,
+            "maxUs": 1129231
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 342065,
+            "p95Us": 470521,
+            "maxUs": 479512
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 300,
+            "p95Us": 38033,
+            "maxUs": 44596
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 36172,
+            "p95Us": 99856,
+            "maxUs": 104406
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 515306,
+            "p95Us": 522731,
+            "maxUs": 529333
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 466095,
+            "p95Us": 529085,
+            "maxUs": 539470
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 518959,
+            "p95Us": 523125,
+            "maxUs": 525093
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 9322,
+            "p95Us": 12818,
+            "maxUs": 13642
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 10,
+            "quickUi": 684143,
+            "deepUi": 1060464,
+            "quickInputToStart": 457969,
+            "quickIndexQueue": 38033,
+            "quickIndexSql": 104406,
+            "quickFullSql": 501118,
+            "deepTapToLease": 450716,
+            "deepSql": 520709,
+            "deepProjection": 8687
+          },
+          {
+            "attempt": 13,
+            "quickUi": 677832,
+            "deepUi": 1075175,
+            "quickInputToStart": 467194,
+            "quickIndexQueue": 35304,
+            "quickIndexSql": 91048,
+            "quickFullSql": 510722,
+            "deepTapToLease": 471707,
+            "deepSql": 508594,
+            "deepProjection": 9496
+          },
+          {
+            "attempt": 16,
+            "quickUi": 669477,
+            "deepUi": 1077636,
+            "quickInputToStart": 470521,
+            "quickIndexQueue": 44596,
+            "quickIndexSql": 92109,
+            "quickFullSql": 511197,
+            "deepTapToLease": 488336,
+            "deepSql": 525093,
+            "deepProjection": 9212
+          }
+        ]
+      }
+    }
+  },
+  {
+    "optimization": "after",
+    "catalogSkus": 1002,
+    "device": "dv",
+    "pass": true,
+    "beforeFileCount": 1816,
+    "candidateSha256": "ec66d1390c1ddff79a5098f194ece8a8675716e0f5f226e6bcac80967821ee8f",
+    "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 392503,
+          "deepUs": 741348
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 355754,
+            "p95Us": 375001,
+            "maxUs": 375001
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 724678,
+            "p95Us": 740560,
+            "maxUs": 740560
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 244222,
+            "p95Us": 253612,
+            "maxUs": 253612
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 226,
+            "p95Us": 398,
+            "maxUs": 398
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 13428,
+            "p95Us": 14281,
+            "maxUs": 14281
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 36801,
+            "p95Us": 60222,
+            "maxUs": 60222
+          },
+          "deepTapToLease": {
+            "n": 5,
+            "medianUs": 63676,
+            "p95Us": 71437,
+            "maxUs": 71437
+          },
+          "deepSql": {
+            "n": 5,
+            "medianUs": 609319,
+            "p95Us": 613842,
+            "maxUs": 613842
+          },
+          "deepProjection": {
+            "n": 5,
+            "medianUs": 4434,
+            "p95Us": 7742,
+            "maxUs": 7742
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 1,
+            "quickUi": 375001,
+            "deepUi": 717269,
+            "quickInputToStart": 253612,
+            "quickIndexQueue": 398,
+            "quickIndexSql": 14137,
+            "quickFullSql": 32624,
+            "deepTapToLease": 63676,
+            "deepSql": 588898,
+            "deepProjection": 4333
+          },
+          {
+            "attempt": 6,
+            "quickUi": 371573,
+            "deepUi": 740560,
+            "quickInputToStart": 251009,
+            "quickIndexQueue": 223,
+            "quickIndexSql": 14281,
+            "quickFullSql": 36201,
+            "deepTapToLease": 63646,
+            "deepSql": 613357,
+            "deepProjection": 7742
+          },
+          {
+            "attempt": 5,
+            "quickUi": 356501,
+            "deepUi": 737685,
+            "quickInputToStart": 235725,
+            "quickIndexQueue": 228,
+            "quickIndexSql": 13114,
+            "quickFullSql": 39261,
+            "deepTapToLease": 71437,
+            "deepSql": 609319,
+            "deepProjection": 4434
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 388216,
+          "deepUs": 830736
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 450206,
+            "p95Us": 465901,
+            "maxUs": 465901
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 821118,
+            "p95Us": 869770,
+            "maxUs": 869770
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 342556,
+            "p95Us": 344980,
+            "maxUs": 344980
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 198,
+            "p95Us": 244,
+            "maxUs": 244
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 18589,
+            "p95Us": 19190,
+            "maxUs": 19190
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 133104,
+            "p95Us": 155068,
+            "maxUs": 155068
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 89150,
+            "p95Us": 100261,
+            "maxUs": 100261
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 650346,
+            "p95Us": 688601,
+            "maxUs": 688601
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 5050,
+            "p95Us": 9742,
+            "maxUs": 9742
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 2,
+            "quickUi": 465901,
+            "deepUi": 863062,
+            "quickInputToStart": 342579,
+            "quickIndexQueue": 187,
+            "quickIndexSql": 18723,
+            "quickFullSql": 155068,
+            "deepTapToLease": 100261,
+            "deepSql": 657412,
+            "deepProjection": 5293
+          },
+          {
+            "attempt": 3,
+            "quickUi": 451647,
+            "deepUi": 831749,
+            "quickInputToStart": 344980,
+            "quickIndexQueue": 228,
+            "quickIndexSql": 16632,
+            "quickFullSql": 131953,
+            "deepTapToLease": 97698,
+            "deepSql": 645467,
+            "deepProjection": 9742
+          },
+          {
+            "attempt": 4,
+            "quickUi": 450385,
+            "deepUi": 804073,
+            "quickInputToStart": 342532,
+            "quickIndexQueue": 244,
+            "quickIndexSql": 18455,
+            "quickFullSql": 134255,
+            "deepTapToLease": 95501,
+            "deepSql": 635576,
+            "deepProjection": 4705
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 378248,
+          "deepUs": 400491
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 433252,
+            "p95Us": 450044,
+            "maxUs": 450515
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 341670,
+            "p95Us": 379135,
+            "maxUs": 392832
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 317098,
+            "p95Us": 334894,
+            "maxUs": 336653
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 226,
+            "p95Us": 301,
+            "maxUs": 438
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 21378,
+            "p95Us": 24355,
+            "maxUs": 24818
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 139168,
+            "p95Us": 174157,
+            "maxUs": 184579
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 94086,
+            "p95Us": 111836,
+            "maxUs": 129092
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 164830,
+            "p95Us": 184687,
+            "maxUs": 194023
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 4542,
+            "p95Us": 14836,
+            "maxUs": 15710
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 8,
+            "quickUi": 450515,
+            "deepUi": 317208,
+            "quickInputToStart": 336653,
+            "quickIndexQueue": 196,
+            "quickIndexSql": 21870,
+            "quickFullSql": 139103,
+            "deepTapToLease": 105805,
+            "deepSql": 156942,
+            "deepProjection": 5201
+          },
+          {
+            "attempt": 16,
+            "quickUi": 450044,
+            "deepUi": 337146,
+            "quickInputToStart": 333424,
+            "quickIndexQueue": 210,
+            "quickIndexSql": 21504,
+            "quickFullSql": 136478,
+            "deepTapToLease": 89845,
+            "deepSql": 167045,
+            "deepProjection": 12232
+          },
+          {
+            "attempt": 7,
+            "quickUi": 450036,
+            "deepUi": 368091,
+            "quickInputToStart": 334894,
+            "quickIndexQueue": 229,
+            "quickIndexSql": 22763,
+            "quickFullSql": 174157,
+            "deepTapToLease": 111836,
+            "deepSql": 160825,
+            "deepProjection": 5136
+          }
+        ]
+      }
+    }
+  },
+  {
+    "optimization": "after",
+    "catalogSkus": 5002,
+    "device": "realme",
+    "pass": true,
+    "beforeFileCount": 299,
+    "candidateSha256": "09db2fec11c9b847efb24fd8a9886a1fefd5fc82a3451bc678b43e9118d2bd02",
+    "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "scenarios": {
+      "v67": {
+        "first": {
+          "quickUs": 693027,
+          "deepUs": 866056
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 462074,
+            "p95Us": 470881,
+            "maxUs": 470881
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 827486,
+            "p95Us": 917769,
+            "maxUs": 917769
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 339889,
+            "p95Us": 351392,
+            "maxUs": 351392
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 208,
+            "p95Us": 231,
+            "maxUs": 231
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 22928,
+            "p95Us": 31500,
+            "maxUs": 31500
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 80592,
+            "p95Us": 123384,
+            "maxUs": 123384
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 105034,
+            "p95Us": 170635,
+            "maxUs": 170635
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 585058,
+            "p95Us": 671663,
+            "maxUs": 671663
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 6528,
+            "p95Us": 10671,
+            "maxUs": 10671
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 3,
+            "quickUi": 470881,
+            "deepUi": 785174,
+            "quickInputToStart": 351392,
+            "quickIndexQueue": 194,
+            "quickIndexSql": 21371,
+            "quickFullSql": 81241,
+            "deepTapToLease": 75836,
+            "deepSql": 590188,
+            "deepProjection": 6402
+          },
+          {
+            "attempt": 5,
+            "quickUi": 464299,
+            "deepUi": 797067,
+            "quickInputToStart": 340972,
+            "quickIndexQueue": 167,
+            "quickIndexSql": 23596,
+            "quickFullSql": 83900,
+            "deepTapToLease": 114960,
+            "deepSql": 575559,
+            "deepProjection": 5935
+          },
+          {
+            "attempt": 2,
+            "quickUi": 462980,
+            "deepUi": 849244,
+            "quickInputToStart": 341599,
+            "quickIndexQueue": 210,
+            "quickIndexSql": 24750,
+            "quickFullSql": 70009,
+            "deepTapToLease": 87751,
+            "deepSql": 579927,
+            "deepProjection": 6624
+          }
+        ]
+      },
+      "v68Common": {
+        "first": {
+          "quickUs": 459701,
+          "deepUs": 918819
+        },
+        "warm": {
+          "quickUi": {
+            "n": 6,
+            "medianUs": 447034,
+            "p95Us": 456014,
+            "maxUs": 456014
+          },
+          "deepUi": {
+            "n": 6,
+            "medianUs": 902215,
+            "p95Us": 933881,
+            "maxUs": 933881
+          },
+          "quickInputToStart": {
+            "n": 6,
+            "medianUs": 331316,
+            "p95Us": 345679,
+            "maxUs": 345679
+          },
+          "quickIndexQueue": {
+            "n": 6,
+            "medianUs": 224,
+            "p95Us": 407,
+            "maxUs": 407
+          },
+          "quickIndexSql": {
+            "n": 6,
+            "medianUs": 26160,
+            "p95Us": 27570,
+            "maxUs": 27570
+          },
+          "quickFullSql": {
+            "n": 6,
+            "medianUs": 242174,
+            "p95Us": 277359,
+            "maxUs": 277359
+          },
+          "deepTapToLease": {
+            "n": 6,
+            "medianUs": 191093,
+            "p95Us": 220909,
+            "maxUs": 220909
+          },
+          "deepSql": {
+            "n": 6,
+            "medianUs": 635106,
+            "p95Us": 655350,
+            "maxUs": 655350
+          },
+          "deepProjection": {
+            "n": 6,
+            "medianUs": 7718,
+            "p95Us": 12749,
+            "maxUs": 12749
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 2,
+            "quickUi": 456014,
+            "deepUi": 884257,
+            "quickInputToStart": 331632,
+            "quickIndexQueue": 190,
+            "quickIndexSql": 26115,
+            "quickFullSql": 254117,
+            "deepTapToLease": 185302,
+            "deepSql": 616558,
+            "deepProjection": 10186
+          },
+          {
+            "attempt": 3,
+            "quickUi": 454230,
+            "deepUi": 888421,
+            "quickInputToStart": 333190,
+            "quickIndexQueue": 197,
+            "quickIndexSql": 25427,
+            "quickFullSql": 240602,
+            "deepTapToLease": 173119,
+            "deepSql": 634098,
+            "deepProjection": 7436
+          },
+          {
+            "attempt": 5,
+            "quickUi": 453774,
+            "deepUi": 933881,
+            "quickInputToStart": 345679,
+            "quickIndexQueue": 407,
+            "quickIndexSql": 26206,
+            "quickFullSql": 236881,
+            "deepTapToLease": 196884,
+            "deepSql": 655350,
+            "deepProjection": 12749
+          }
+        ]
+      },
+      "v68Unit": {
+        "first": {
+          "quickUs": 466641,
+          "deepUs": 491367
+        },
+        "warm": {
+          "quickUi": {
+            "n": 20,
+            "medianUs": 468738,
+            "p95Us": 489793,
+            "maxUs": 490295
+          },
+          "deepUi": {
+            "n": 20,
+            "medianUs": 515632,
+            "p95Us": 558973,
+            "maxUs": 560723
+          },
+          "quickInputToStart": {
+            "n": 20,
+            "medianUs": 334624,
+            "p95Us": 347519,
+            "maxUs": 354678
+          },
+          "quickIndexQueue": {
+            "n": 20,
+            "medianUs": 198,
+            "p95Us": 316,
+            "maxUs": 322
+          },
+          "quickIndexSql": {
+            "n": 20,
+            "medianUs": 48696,
+            "p95Us": 54446,
+            "maxUs": 55817
+          },
+          "quickFullSql": {
+            "n": 20,
+            "medianUs": 241057,
+            "p95Us": 306838,
+            "maxUs": 313001
+          },
+          "deepTapToLease": {
+            "n": 20,
+            "medianUs": 226934,
+            "p95Us": 263268,
+            "maxUs": 265940
+          },
+          "deepSql": {
+            "n": 20,
+            "medianUs": 217298,
+            "p95Us": 230881,
+            "maxUs": 239838
+          },
+          "deepProjection": {
+            "n": 20,
+            "medianUs": 5884,
+            "p95Us": 18438,
+            "maxUs": 21504
+          }
+        },
+        "slowestQuickSamples": [
+          {
+            "attempt": 13,
+            "quickUi": 490295,
+            "deepUi": 517843,
+            "quickInputToStart": 332716,
+            "quickIndexQueue": 192,
+            "quickIndexSql": 52480,
+            "quickFullSql": 313001,
+            "deepTapToLease": 241796,
+            "deepSql": 213017,
+            "deepProjection": 4995
+          },
+          {
+            "attempt": 4,
+            "quickUi": 489793,
+            "deepUi": 530111,
+            "quickInputToStart": 333225,
+            "quickIndexQueue": 218,
+            "quickIndexSql": 52993,
+            "quickFullSql": 298061,
+            "deepTapToLease": 253692,
+            "deepSql": 219118,
+            "deepProjection": 5768
+          },
+          {
+            "attempt": 7,
+            "quickUi": 489666,
+            "deepUi": 528508,
+            "quickInputToStart": 331423,
+            "quickIndexQueue": 155,
+            "quickIndexSql": 52833,
+            "quickFullSql": 197038,
+            "deepTapToLease": 244132,
+            "deepSql": 230881,
+            "deepProjection": 5321
+          }
+        ]
+      }
+    }
+  }
+]

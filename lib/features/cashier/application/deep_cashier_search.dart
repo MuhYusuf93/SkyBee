@@ -16,6 +16,7 @@ import '../domain/cashier_models.dart';
 import 'product_popularity_store.dart';
 import 'product_search_queries.dart';
 import 'product_search_service.dart';
+import 'cashier_search_trace.dart';
 
 typedef DeepCashierCursor = ({
   String request,
@@ -280,6 +281,7 @@ extension DeepCashierSearch on ProductSearchService {
   }) async {
     validatePageSize(pageSize);
     requireCurrent?.call();
+    CashierSearchTrace.mark('deep.lease');
     final proof = await CashierLockService.beginOn(db, store.cashierAccess);
     await _validateDeep(db, request);
     final versions = await ProductPopularityStore.versions(db);
@@ -307,9 +309,10 @@ extension DeepCashierSearch on ProductSearchService {
     );
     const order =
         'eligible,deep_relevance,hint,normalized_name COLLATE BINARY,id COLLATE BINARY';
-    Future<List<Map<String, Object?>>> readPage(SqlQuery matches) {
+    Future<List<Map<String, Object?>>> readPage(SqlQuery matches) async {
       requireCurrent?.call();
-      return db.rawQuery(
+      CashierSearchTrace.mark('deep.sql.start');
+      final rows = await db.rawQuery(
         '''
         ${matches.sql}, deep_ordered AS (
           SELECT p.id,p.normalized_name,p.deep_relevance,
@@ -336,6 +339,8 @@ extension DeepCashierSearch on ProductSearchService {
           pageSize + 1,
         ],
       );
+      CashierSearchTrace.mark('deep.sql.end');
+      return rows;
     }
 
     final indexed = query.indexedStrongMatches();
@@ -361,6 +366,7 @@ extension DeepCashierSearch on ProductSearchService {
       schema: database.schemaVersion,
       includeSaleUnits: true,
     );
+    CashierSearchTrace.mark('deep.project.end');
     if (store.clock.today(zone).iso != day) {
       throw const AppError('m3DraftChanged');
     }
@@ -429,6 +435,7 @@ extension DeepCashierSearch on ProductSearchService {
     }
     return database.read((db) async {
       requireCurrent?.call();
+      CashierSearchTrace.mark('facet.lease');
       final proof = await CashierLockService.beginOn(db, store.cashierAccess);
       await _validateDeep(db, request);
       final versions = await ProductPopularityStore.versions(db);
@@ -439,6 +446,7 @@ extension DeepCashierSearch on ProductSearchService {
       final day = store.clock.today(zone).iso;
       requireCurrent?.call();
       onSearchSql?.call();
+      CashierSearchTrace.mark('facet.sql.start');
       final page =
           await DeepCatalogQuery(
             request,
@@ -455,6 +463,7 @@ extension DeepCashierSearch on ProductSearchService {
             scope:
                 '${database.generation}:${proof.generation}:$zone:$day:$catalogue:$filter',
           );
+      CashierSearchTrace.mark('facet.sql.end');
       await CashierLockService.endOn(db, proof);
       return page;
     });
