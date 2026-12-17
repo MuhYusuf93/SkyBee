@@ -15,6 +15,10 @@ import 'package:kasir_app/features/catalog_transfer/application/catalog_mapping.
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/pricing/application/pricing_restore_validation.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_sale_facts.dart';
+import 'package:kasir_app/features/printer/application/receipt_layout.dart';
+import 'package:kasir_app/features/printer/application/receipt_pdf.dart';
+import 'package:kasir_app/features/printer/application/receipt_snapshots.dart';
+import 'package:kasir_app/features/printer/domain/printer_profile.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
@@ -27,7 +31,12 @@ Future<Map<String, Object?>> m511UnitsFixture(
   DatabaseCoordinator Function(String path, int version) coordinator, {
   KasirPlatform platform = const KasirPlatform(),
   bool measureScans = false,
-  Future<Map<String, Object?>> Function(AppServices source, EntityId product)?
+  bool verifyReceiptRendering = false,
+  Future<Map<String, Object?>> Function(
+    AppServices source,
+    EntityId product, {
+    required bool legacy,
+  })?
   verifyBackup,
 }) async {
   final fixture = await root.createTemp('m511_units_');
@@ -102,6 +111,7 @@ Future<Map<String, Object?>> m511UnitsFixture(
       product_id,quantity,total_cost_micros,pack_size_snapshot,pack_label_snapshot
       FROM stock_receipt_items'''),
     );
+    final legacyBackup = await verifyBackup?.call(app, legacy, legacy: true);
     await sample(app, 'v67Base', '00123', 1);
     await database.close();
     database = coordinator(path, 68);
@@ -469,6 +479,33 @@ Future<Map<String, Object?>> m511UnitsFixture(
       );
       expect(adaptiveReturnShare(facts, 0, 39), 101000);
     });
+    if (verifyReceiptRendering) {
+      const counts = ['1 Carton × 24', '2 Pack × 6', '3 Bottle'];
+      final digital = await app.digitalReceipts.document(
+        sale.id,
+        history: true,
+        language: 'en',
+      );
+      expect(digital.text.split('\n'), containsAll(counts));
+      final pdf = await renderReceiptPdf(digital.layout);
+      expect(String.fromCharCodes(pdf.take(8)), '%PDF-1.4');
+      final receipt = await database.read(
+        (db) => ReceiptSnapshots.read(db, sale, legacy: false),
+      );
+      final thermal = ReceiptLayout.sale(receipt, const PrinterProfile());
+      expect(thermal.lines.map((line) => line.text), containsAll(counts));
+      var printedTiles = 0;
+      await for (final tile in thermal.tiles()) {
+        try {
+          expect(tile.width, 384);
+          expect(tile.height, lessThanOrEqualTo(ReceiptLayout.rasterRows));
+          printedTiles++;
+        } finally {
+          tile.dispose();
+        }
+      }
+      expect(printedTiles, greaterThan(0));
+    }
     final export = await app.catalogExport.create(
       CatalogData.products,
       CatalogFileFormat.csv,
@@ -487,7 +524,7 @@ Future<Map<String, Object?>> m511UnitsFixture(
         .where((row) => row.at(index)?.value.contains(cartonCode) ?? false)
         .single;
     expect(transferred.at(index)!.value, contains(packCode));
-    final backup = await verifyBackup?.call(app, waterId);
+    final backup = await verifyBackup?.call(app, waterId, legacy: false);
     return {
       'schema': 68,
       'legacyQuantity': migrated.quantity,
@@ -498,7 +535,8 @@ Future<Map<String, Object?>> m511UnitsFixture(
       'saleMinor': 101000,
       'countedBase': 140,
       if (scanTimes.isNotEmpty) 'serviceScanMicros': scanTimes,
-      if (backup != null) 'archiveModes': backup,
+      'archiveModes': ?backup,
+      'v67ArchiveModes': ?legacyBackup,
     };
   } finally {
     await database.close();

@@ -4,8 +4,10 @@
 
 1. Migrasi V67 ke V68, kelola satuan per SKU dan pertahankan alur kemasan
    pembelian lama. Tinjau konfigurasi satuan pada kelompok dan preset.
-2. Pakai konversi dasar pada stok awal, penerimaan, opname, dan Gudang LAN.
-   Pertahankan biaya, batch, revisi, audit dan pemulihan draf.
+2. Pakai konversi dasar pada stok awal, penerimaan dan opname. Perluas
+   kewenangan host pada validasi satuan penerimaan Gudang LAN. Opname pada
+   toko LAN dijalankan di host sesuai matriks M5.5. Pertahankan biaya,
+   batch, revisi, audit dan pemulihan draf.
 3. Sambungkan resolusi barcode dan pemilih satuan ke pencarian M5.8, keranjang,
    harga M5.10, snapshot checkout, struk dan retur.
 4. Perluas transfer katalog dan validasi backup. Uji migrasi, fungsi, izin,

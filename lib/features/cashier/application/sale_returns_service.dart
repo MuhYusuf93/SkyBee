@@ -206,13 +206,11 @@ final class SaleReturnsService {
       if (selection.unitId != null && mix == null) {
         throw const AppError('m54ReturnQuantity');
       }
-      final ranges = mix == null
-          ? null
-          : mix.plan(
-              selection.quantity,
-              selection.unitId?.value,
-              await _returnedRanges(db, selection.saleItemId),
-            );
+      final ranges = mix?.plan(
+        selection.quantity,
+        selection.unitId?.value,
+        await _returnedRanges(db, selection.saleItemId),
+      );
       final price = ranges != null
           ? ranges.fold<int>(
               0,

@@ -183,6 +183,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
   String today, {
   bool reserveStock = false,
   bool groupChoices = false,
+  Map<String, List<ProductUnit>> unitsByProduct = const {},
 }) async {
   if (rows.isEmpty) return const [];
   if (rows.length > 200) throw RangeError.range(rows.length, 1, 200);
@@ -241,6 +242,7 @@ Future<List<InventoryProduct>> warehouseProductsOn(
         undated: tracked && expiry ? ((b?['undated'] as int?) ?? 0) : 0,
         nearExpiry: tracked && expiry ? ((b?['upcoming'] as int?) ?? 0) : 0,
         held: held,
+        units: unitsByProduct[row['id']] ?? const [],
       );
     }),
   );

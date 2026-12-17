@@ -1,0 +1,13 @@
+{
+  "browser": "Chrome headless, profil sementara dan origin loopback",
+  "fixture": "integration_test/m511_web_flow.dart",
+  "schema": 68,
+  "javascriptSha256": "9ac2e9d2406d9d9a59a43cac517f856a5acffcd9f1234dc37d261e43f413d892",
+  "receipt": {"baseQuantity": 24},
+  "checkout": {"baseQuantity": 33, "totalMinor": 85000, "currency": "IDR"},
+  "csvRoundTrip": true,
+  "restore": {"baseStock": 115, "unitDefinitions": 2, "receiptBaseQuantity": 24, "saleBaseQuantity": 33},
+  "runtimeErrors": [],
+  "failedLocalRequests": [],
+  "externalRequests": []
+}

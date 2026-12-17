@@ -43,7 +43,7 @@ List<ProductUnit> searchedUnits(
       .singleOrNull;
   if (exact != null) return [exact];
   final names = normalizeName(
-    '${product.displayName} ${product.name} ${product.attributes.sizeText('en') ?? ''}',
+    '${product.displayName} ${product.name} ${product.attributes.sizeText('en')}',
   );
   final found = <EntityId, ProductUnit>{};
   for (final split in unitSearchSplits(query)) {

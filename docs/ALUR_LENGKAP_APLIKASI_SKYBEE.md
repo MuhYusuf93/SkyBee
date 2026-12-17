@@ -2,7 +2,9 @@
 
 M5.11 terbuka pada checkpoint skema 68. Pada kandidat pengembangan,
 **Gudang → Barang → Tambah barang/Ubah barang → Multisatuan** menyediakan
-label dasar, satuan tambahan, faktor dan pilihan pembelian/penjualan.
+label dasar, satuan tambahan, faktor dan pilihan pembelian/penjualan. Pada
+SKU baru, stok awal dapat memilih satuan di baris pertama dan merangkum
+baris tambahan dalam jumlah dasar.
 **Draft barang masuk** menerima barcode satuan pembelian. Kasir memakai
 pilihan unit ringkas di hasil Quick/Deep Search, dan barcode persis dapat
 menambah satuan terdaftar langsung. Draf menyimpan jumlah per satuan; struk
@@ -734,7 +736,10 @@ eceran filter. Screenshot daftar kosong, form valid/error, dan harga promo di
 keranjang penting untuk rancangan.
 
 **INV-09. Opname.** Gudang → **Sesi stok opname** → buat/pilih draft → cari/scan barang →
-editor jumlah fisik per unit/kemasan → Simpan hitungan. Simpan baris belum
+pilih observasi batch → editor jumlah fisik → Simpan hitungan. Barcode
+satuan membawa satuan terdaftar ke editor. **Tambah satuan hitung** mencatat
+komposisi dan menampilkan total dalam unit dasar. Gudang pada toko LAN
+menjalankan opname di host. Simpan baris belum
 menyesuaikan saldo. Tinjau selisih/nilai → konfirmasi dokumen atomik. Stok yang
 berubah sejak snapshot memerlukan tinjau ulang; gagal satu baris membatalkan
 seluruh posting. Baris/detail memisahkan hitungan quantity dan penyesuaian nilai.
@@ -1769,7 +1774,7 @@ tercatat pada [laporan M5.10](M510_FINAL_REPORT.md).
 | [`lib/features/inventory/presentation/receipt_product_picker.dart`](../lib/features/inventory/presentation/receipt_product_picker.dart) | [REC-01](#alur-penerimaan) | `ReceiptProductPicker` |
 | [`lib/features/inventory/presentation/relation_field.dart`](../lib/features/inventory/presentation/relation_field.dart) | [INV-02–03](#alur-gudang) / [REC-02](#alur-penerimaan) | Komponen/helper induk: `RelationField` |
 | [`lib/features/inventory/presentation/shelves_screen.dart`](../lib/features/inventory/presentation/shelves_screen.dart) | [INV-02](#alur-gudang) | `ShelvesScreen` |
-| [`lib/features/inventory/presentation/stock_input_fields.dart`](../lib/features/inventory/presentation/stock_input_fields.dart) | [INV-01–10](#alur-gudang) / [REC-01–05](#alur-penerimaan) | Komponen/helper induk: `StockInputFields` |
+| [`lib/features/inventory/presentation/stock_input_fields.dart`](../lib/features/inventory/presentation/stock_input_fields.dart) | [INV-01–10](#alur-gudang) / [REC-01–05](#alur-penerimaan) | Pemilih basis dasar, kemasan dan satuan pembelian, input jumlah, serta pratinjau konversi |
 | [`lib/features/inventory/presentation/stock_tracking_screen.dart`](../lib/features/inventory/presentation/stock_tracking_screen.dart) | [INV-06](#alur-gudang) | `StockTrackingScreen` |
 | [`lib/features/inventory/presentation/stocktake_editors.dart`](../lib/features/inventory/presentation/stocktake_editors.dart) | [INV-09](#alur-gudang) | `StocktakeCountEditor`, `StocktakeValueEditor` |
 | [`lib/features/inventory/presentation/stocktake_screen.dart`](../lib/features/inventory/presentation/stocktake_screen.dart) | [INV-09](#alur-gudang) | `StocktakesScreen`, `StocktakeScreen`, `StocktakeLineScreen` |

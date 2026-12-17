@@ -13,7 +13,9 @@ final class InventoryProduct {
     required this.undated,
     this.nearExpiry = 0,
     this.held = 0,
-  }) : row = Map.unmodifiable(row);
+    List<ProductUnit> units = const [],
+  }) : row = Map.unmodifiable(row),
+       units = List.unmodifiable(units);
   final Map<String, Object?> row;
   final int saleable;
   final int expired;
@@ -47,7 +49,7 @@ final class InventoryProduct {
   String? get packLabel => row['pack_label'] as String?;
   int? get packSize => row['pack_size'] as int?;
   String get baseUnit => row['base_unit_label'] as String? ?? 'pcs';
-  List<ProductUnit> get units => row['units'] as List<ProductUnit>? ?? const [];
+  final List<ProductUnit> units;
   bool get isDeleted => row['is_deleted'] == 1;
   bool get referenceExpired => row['reference_expired'] == 1;
   bool get stockTracked => row['stock_tracking_enabled'] != 0;

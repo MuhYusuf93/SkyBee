@@ -82,9 +82,18 @@ class _StocktakeCountEditorState extends State<StocktakeCountEditor> {
       }
     }
     if (widget.suggestedUnit case final suggested? when widget.unitsEnabled) {
+      final found = components.any(
+        (part) => part.productUnitId == suggested.id,
+      );
       if (widget.observation.counted == null) {
         stock.restore(StockInput.configured(0, suggested));
         stock.quantity.clear();
+      } else if (!found && additional.length < 31) {
+        additional.add(
+          StockInputController()
+            ..restore(StockInput.configured(0, suggested))
+            ..quantity.clear(),
+        );
       }
     }
     baseline = signature();

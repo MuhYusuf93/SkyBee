@@ -71,11 +71,6 @@ final class CartService {
   Future<CartSnapshot> read(EntityId id) =>
       database.read((db) => store.cart(db, id));
 
-  Future<List<ProductUnit>> saleUnits(EntityId productId) =>
-      database.schemaVersion < 68
-      ? Future.value(const [])
-      : store.read(database, (db) => CashierStore.saleUnitsOn(db, productId));
-
   /// Intended after acknowledgement only. Do not silently replace a live draft.
   Future<CartSnapshot> next(EntityId completedId) => store.write(database, (
     dbTxn,

@@ -660,7 +660,7 @@ class _ProductFormState extends State<ProductForm> {
           stockInput.size.text,
           stockInput.packLabel,
         ],
-        stockInput.unit.name,
+        stockInput.unitKey,
       ],
       category?.id.value,
       masterSupplier?.id.value,
@@ -682,6 +682,22 @@ class _ProductFormState extends State<ProductForm> {
       return safeError(e);
     }
     return null;
+  }
+
+  List<ProductUnitInput> get _openingUnits => _showUnits
+      ? units.where((unit) => unit.active && unit.purchase).toList()
+      : const [];
+
+  int? get _mixedOpeningQuantity {
+    if (openingParts.isEmpty) return null;
+    try {
+      return StockInput.totalBase([
+        stockInput.parse(allowBlank: true),
+        for (final part in openingParts) part.input,
+      ]);
+    } on AppError {
+      return null;
+    }
   }
 
   List<String> get priceErrors {
@@ -984,7 +1000,19 @@ class _ProductFormState extends State<ProductForm> {
         confirmedFree = await confirmFreeCost(context, 0);
         if (!confirmedFree || !mounted) return;
       }
-      final mixed = !untracked && openingParts.isNotEmpty;
+      final configuredOpening = stockInput.pendingUnit && entered != null;
+      if (configuredOpening &&
+          !_openingUnits.any(
+            (unit) =>
+                unit.label == stockInput.packLabel &&
+                unit.factor.toString() == stockInput.size.text,
+          )) {
+        throw const AppError('m511UnitChanged');
+      }
+      final mixed =
+          !untracked &&
+          (openingParts.isNotEmpty ||
+              (configuredOpening && entered.quantityBase > 0));
       if (mixed && entered?.quantityBase == 0 && purchase != null) {
         throw const AppError('m31ConflictingInput');
       }
@@ -995,6 +1023,7 @@ class _ProductFormState extends State<ProductForm> {
                   entered,
                   purchase?.costPerInput,
                   confirmedFree: confirmedFree,
+                  requireConfigured: configuredOpening,
                 ),
               ...openingParts,
             ]
@@ -1243,14 +1272,17 @@ class _ProductFormState extends State<ProductForm> {
                               ),
                               child: MoneyField(
                                 controller: cost,
-                                label: tr(
-                                  context,
-                                  untracked
-                                      ? 'm52ReferenceCost'
-                                      : stockInput.unit == StockInputUnit.pack
-                                      ? 'm31PurchasePerPack'
-                                      : 'purchasePricePerUnit',
-                                ),
+                                label: stockInput.pendingUnit && !untracked
+                                    ? '${tr(context, 'purchasePricePerUnit')} (${stockInput.packLabel})'
+                                    : tr(
+                                        context,
+                                        untracked
+                                            ? 'm52ReferenceCost'
+                                            : stockInput.unit ==
+                                                  StockInputUnit.pack
+                                            ? 'm31PurchasePerPack'
+                                            : 'purchasePricePerUnit',
+                                      ),
                                 enabled: !busy,
                                 focusNode: costFocus,
                                 helperText: tr(
@@ -1344,36 +1376,58 @@ class _ProductFormState extends State<ProductForm> {
                           if (widget.product == null &&
                               !untracked &&
                               _showInitialStock)
-                            StockInputFields(
-                              key: _anchor(stockInput.quantity),
-                              quantityFocus: _focus(stockInput.quantity),
-                              quantityFirst: true,
-                              showQuantityHelp: false,
-                              quantityHelper: tr(
-                                context,
-                                _form.requireInitialStock
-                                    ? 'm56RequiredField'
-                                    : 'm56Optional',
-                              ),
-                              controller: stockInput,
-                              enabled: !busy && !widget.forReceiptDraft,
-                              quantityLabel: tr(context, 'initialQuantity'),
-                              errorText:
-                                  _fieldError(stockInput.quantity) ??
-                                  (initialError == null
+                            Builder(
+                              builder: (context) {
+                                final wasPending = stockInput.pendingUnit;
+                                final oldKey = stockInput.unitKey;
+                                final available = _openingUnits;
+                                return StockInputFields(
+                                  key: _anchor(stockInput.quantity),
+                                  quantityFocus: _focus(stockInput.quantity),
+                                  quantityFirst: true,
+                                  showQuantityHelp: false,
+                                  quantityHelper: tr(
+                                    context,
+                                    _form.requireInitialStock
+                                        ? 'm56RequiredField'
+                                        : 'm56Optional',
+                                  ),
+                                  controller: stockInput,
+                                  enabled: !busy && !widget.forReceiptDraft,
+                                  quantityLabel: tr(context, 'initialQuantity'),
+                                  pendingUnits: available,
+                                  baseLabel: available.isEmpty
                                       ? null
-                                      : message(context, initialError!)),
-                              onUnitChanged: () => setState(() {
-                                if (stockInput.unit == StockInputUnit.pack) {
-                                  if (stockInput.size.text.isEmpty) {
-                                    stockInput.size.text = packSize.text;
-                                  }
-                                  stockInput.packLabel =
-                                      packLabel.text.trim().isEmpty
-                                      ? 'box'
-                                      : packLabel.text.trim();
-                                }
-                              }),
+                                      : baseUnit.text,
+                                  manualPackLabel: packLabel.text.trim().isEmpty
+                                      ? null
+                                      : packLabel.text.trim(),
+                                  manualPackSize: int.tryParse(packSize.text),
+                                  errorText:
+                                      _fieldError(stockInput.quantity) ??
+                                      (initialError == null
+                                          ? null
+                                          : message(context, initialError!)),
+                                  onUnitChanged: () => setState(() {
+                                    if ((wasPending ||
+                                            stockInput.pendingUnit) &&
+                                        oldKey != stockInput.unitKey) {
+                                      cost.clear();
+                                    }
+                                    if (stockInput.unit ==
+                                            StockInputUnit.pack &&
+                                        !stockInput.pendingUnit) {
+                                      if (stockInput.size.text.isEmpty) {
+                                        stockInput.size.text = packSize.text;
+                                      }
+                                      stockInput.packLabel =
+                                          packLabel.text.trim().isEmpty
+                                          ? 'box'
+                                          : packLabel.text.trim();
+                                    }
+                                  }),
+                                );
+                              },
                             ),
                           if (widget.forReceiptDraft)
                             Text(tr(context, 'm53ReceiptNewProductZero')),
@@ -1398,11 +1452,12 @@ class _ProductFormState extends State<ProductForm> {
                                         ),
                                 ),
                               ),
-                            if (_showUnits &&
-                                openingParts.length < 31 &&
-                                units.any(
-                                  (unit) => unit.active && unit.purchase,
-                                ))
+                            if (_mixedOpeningQuantity case final total?)
+                              Text(
+                                '${tr(context, 'total')} · $total ${baseUnit.text}',
+                              ),
+                            if (openingParts.length < 31 &&
+                                _openingUnits.isNotEmpty)
                               TextButton.icon(
                                 icon: const Icon(Icons.add),
                                 label: Text(tr(context, 'm511AddCount')),
@@ -1824,18 +1879,19 @@ class _ProductFormState extends State<ProductForm> {
   }
 
   Future<void> _addOpeningPart() async {
-    final result = await showDialog<StockAcquisitionPart>(
+    final result = await showManagedDialog<StockAcquisitionPart>(
       context: context,
-      builder: (_) => StockAcquisitionEditor(
-        options: [
-          for (final unit in units.where(
-            (unit) => unit.active && unit.purchase,
-          ))
-            (label: unit.label, factor: unit.factor, configured: null),
-        ],
-        baseLabel: baseUnit.text,
-        showCost: _showCost,
-        requireCost: _policy.cost || _form.requirePurchaseCost,
+      builder: (_) => ProtectedDialog(
+        capability: ManagementCapability.inventory,
+        child: StockAcquisitionEditor(
+          options: [
+            for (final unit in _openingUnits)
+              (label: unit.label, factor: unit.factor, configured: null),
+          ],
+          baseLabel: baseUnit.text,
+          showCost: _showCost,
+          requireCost: _policy.cost || _form.requirePurchaseCost,
+        ),
       ),
     );
     if (mounted && result != null) setState(() => openingParts.add(result));

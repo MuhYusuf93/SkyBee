@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_export.dart';
@@ -11,6 +12,7 @@ import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/product_group.dart';
 import 'package:kasir_app/features/pricing/domain/adaptive_pricing_engine.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
+import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m511_units_fixture.dart';
@@ -68,6 +70,101 @@ void main() {
       ('000090', '000555', 24),
     );
   });
+  test(
+    'group unit approval protects unselected SKUs and rejects stale revisions',
+    () async {
+      final folder = await Directory.systemTemp.createTemp('m511_group_');
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${folder.path}/fixture.db',
+      );
+      try {
+        final app = AppServices(db);
+        await app.management.configure('SYNTHETIC GROUP', '0001', '0001');
+        await app.management.unlock('0001');
+        await app.settings.saveFeaturePolicy(
+          const StoreFeaturePolicy(productGroups: true),
+        );
+        ProductInput input(
+          String name,
+          String code,
+          String unitCode,
+          int size,
+        ) => ProductInput(
+          name: name,
+          barcode: code,
+          sellingPrice: Rupiah(3000),
+          attributes: ProductAttributes(sizeMilli: size * 1000, unit: 'ml'),
+          units: [
+            ProductUnitInput(label: 'Carton', factor: 24, barcode: unitCode),
+          ],
+        );
+        final group = await app.inventory.createProductGroup(
+          draftId: const IdGenerator().next(),
+          name: 'Synthetic milk',
+          products: [
+            for (final (flavor, baseCode, cartonCode, size) in [
+              ('Chocolate', '000101', '000201', 125),
+              ('Vanilla', '000102', '000202', 125),
+              ('Vanilla', '000103', '000203', 250),
+            ])
+              GroupedProductInput(
+                input(flavor, baseCode, cartonCode, size),
+                choice: ProductGroupChoice(variant: flavor),
+                initialQuantity: 0,
+              ),
+          ],
+        );
+        final first = (await app.inventory.lookupCode('000101'))!;
+        final second = (await app.inventory.lookupCode('000102'))!;
+        Future<GroupPricePreview> preview(int factor, Set<EntityId> selected) =>
+            app.inventory.previewGroupPrices(
+              group,
+              selected,
+              attribute: GroupSkuEdit.units([
+                ProductUnitInput(
+                  label: 'Carton',
+                  factor: factor,
+                  price: Rupiah(60000),
+                ),
+                const ProductUnitInput(label: 'Pack', factor: 6),
+              ]),
+            );
+        final selected = {first.id, second.id};
+        final approved = await preview(40, selected);
+        expect(
+          approved.lines.map((line) => line.attribute?.oldValue),
+          everyElement('Carton × 24'),
+        );
+        await app.inventory.applyGroupPrices(approved);
+        final stale = await preview(35, selected);
+        await app.inventory.applyGroupPrices(await preview(36, {second.id}));
+        await expectLater(
+          app.inventory.applyGroupPrices(stale),
+          throwsA(isA<AppError>()),
+        );
+        final left = (await app.inventory.lookupCode('000201'))!;
+        final right = (await app.inventory.lookupCode('000202'))!;
+        final ignored = (await app.inventory.lookupCode('000203'))!;
+        ProductUnit carton(InventoryProduct product) =>
+            product.units.singleWhere((unit) => unit.label == 'Carton');
+        ProductUnit pack(InventoryProduct product) =>
+            product.units.singleWhere((unit) => unit.label == 'Pack');
+        expect(carton(left).id, carton(first).id);
+        expect(carton(right).id, carton(second).id);
+        expect(
+          [carton(left).factor, carton(right).factor, carton(ignored).factor],
+          [40, 36, 24],
+        );
+        expect(ignored.units, hasLength(1));
+        expect(pack(left).id, isNot(pack(right).id));
+        expect([pack(left).barcode, pack(right).barcode], [null, null]);
+      } finally {
+        await db.close();
+        await folder.delete(recursive: true);
+      }
+    },
+  );
   test(
     'V2 CSV and XLSX transfer unit definitions without transferring stock',
     () async {
@@ -258,6 +355,7 @@ void main() {
         databasePath: path,
         schemaVersion: version,
       ),
+      verifyReceiptRendering: true,
     );
   });
 }

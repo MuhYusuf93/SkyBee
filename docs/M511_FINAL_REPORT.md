@@ -45,10 +45,10 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | MU11 | Pencocokan nama/alias dan filter satuan tersedia. Penerimaan paginasi dan ambiguitas katalog besar masih terbuka. |
 | MU12 | Harga khusus masuk mesin M5.10. Contoh transaksi dan pembulatan terarah PASS. Penerimaan seluruh kombinasi baru masih terbuka. |
 | MU13 | Jumlah dasar agregat dan draf campuran tersedia. Fixture 39 dasar dan Rp101.000 PASS. |
-| MU14 | Checkout dan struk membaca snapshot. Retur menyimpan rentang alokasi. Penerimaan ekspor laporan dan format thermal/PDF masih terbuka. |
+| MU14 | Checkout dan struk membaca snapshot. Retur menyimpan rentang alokasi. Teks, PDF dan raster thermal 58 mm lulus fixture Windows. Ekspor laporan terarah masih terbuka. |
 | MU15 | V67→V68 memigrasikan kemasan lama sebagai slot pembelian. Fixture SQLCipher inti PASS. Audit seluruh tabel toko baru dilakukan pada rollout final. |
 | MU16 | Konfigurasi memakai sakelar kemasan preset yang sudah ada. Pemeriksaan semua transisi dengan data multisatuan masih terbuka. |
-| MU17 | Muatan transfer, snapshot backup dan negosiasi penerimaan LAN diperluas. Restore dua mode dan opname LAN masih terbuka. |
+| MU17 | Transfer CSV/XLSX, restore dua mode Android, restore Web dan negosiasi penerimaan LAN diuji. Toko LAN memakai editor opname di host. |
 | MU18 | Nominal dan kuantitas fixture inti identik pada tiga perangkat. Pengukuran kinerja pembanding masih terbuka. |
 | MU19 | Pembayaran, stok, backup dan aturan akses tetap lewat layanan asal. Regresi akhir masih terbuka. |
 | MU20 | Faktor diskret langsung ke unit dasar. Saldo kemasan tersegel dan berat pecahan di luar cakupan. |
@@ -60,20 +60,20 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | T01 | PASS terarah. V67→V68 SQLCipher pada tiga perangkat memeriksa contoh kemasan, fakta lama dan integritas. Audit semua jalur restore lama masih terbuka. |
 | T02 | PASS terarah. ID, faktor, penonaktifan, nilai nullable, benturan dan snapshot. Siklus lengkap semua preset belum diuji. |
 | T03 | NOT RUN untuk matriks kandidat dan edit terpilih M5.11. |
-| T04 | PASS Windows untuk stok awal 145 dasar dengan biaya per baris. Cakupan rollback dan modal unknown/gratis campuran masih terbuka. |
+| T04 | PASS Windows dan fixture Android untuk stok awal 145 dasar dengan biaya per baris. Cakupan rollback dan modal unknown/gratis campuran masih terbuka. |
 | T05 | PASS fixture inti untuk 257 dasar senilai Rp517.500, nilai akhir dan retry. Verifikasi khusus koreksi dan retur pemasok masih terbuka. |
-| T06 | PASS Windows untuk 140 versus 145, penyesuaian -5, dan validator snapshot. Tabrakan revisi khusus multisatuan masih terbuka. |
+| T06 | PASS fixture untuk 140 versus 145, penyesuaian -5, dan validator snapshot. Windows juga lulus handoff kamera sintetis, serta editor ID/EN pada lebar 320 px dan skala teks 2×. |
 | T07 | PASS layanan untuk barcode dasar dan kemasan. HID/kamera fisik serta jalur fitur global nonaktif masih terbuka. |
 | T08 | PASS pencarian alias terarah pada Windows. Penerimaan interaksi cepat, ambiguitas dan aksesibilitas masih terbuka. |
 | T09 | Pemeriksaan Quick Search dan harga satuan terarah tersedia. Penerimaan Global/Scoped dengan konfigurasi besar masih terbuka. |
 | T10 | PASS fixture inti untuk 39 dasar, Rp101.000 dan baca kembali draf. Penerimaan UI tinjau perubahan faktor masih terbuka. |
 | T11 | PASS Windows untuk 24 eceran Rp67.200, dus Rp60.000, gabungan Rp68.400 dan penolakan stacking harga satuan dengan promo transaksi yang lebih mahal. |
-| T12 | PASS fixture inti untuk commit dan retry, snapshot jumlah dan total. Kelengkapan penerimaan struk, retur dan pembayaran tetap terbuka. |
-| T13 | PASS terarah untuk ekspor CSV berisi barcode satuan dan header V2. Round-trip multisatuan lintas toko serta batas impor serentak masih terbuka. |
-| T14 | Loopback TLS menguji barcode satuan, peer lama dan revisi penerimaan. Penerimaan host/klien fisik dan opname remote masih terbuka. |
-| T15 | Validator metadata V68 diuji di Windows. Restore Backup Aman dan Sederhana V68 serta bukti lintas perangkat masih terbuka. |
+| T12 | PASS fixture untuk commit/retry, jumlah, total dan faktor asli saat retur. Windows lulus teks, PDF, dan raster thermal 58 mm dari fakta penjualan yang sama. |
+| T13 | PASS CSV Indonesia dan XLSX Inggris pada Windows, dengan label dasar khusus, barcode bernol awal, satuan nonaktif dan saldo tujuan nol. CSV juga lulus di Chrome. Bukti konkurensi memakai regresi M5.9 yang relevan. |
+| T14 | PASS loopback TLS untuk barcode satuan, peer lama, revisi penerimaan, kegagalan koneksi dan retry. Opname pada toko LAN tetap di host sesuai M5.5. Putaran multisatuan dengan dua perangkat fisik masih terbuka. |
+| T15 | PASS restore Backup Aman dan Sederhana V68 pada tiga perangkat. Chrome membuka kembali slot restore yang berisi dua definisi satuan, satu penerimaan dan fakta checkout. |
 | T16 | NOT RUN untuk A/B UI scan→keranjang, checkout dan stress sekitar 10.000 SKU. Bukti M5.10 menjadi baseline, bukan hasil M5.11. |
-| T17 | Kandidat integrasi terverifikasi. Pemeriksaan UI menyeluruh, browser dan rollout Poco masih terbuka. |
+| T17 | Browser PASS untuk fixture inti Web dan startup aplikasi standar. UI ID/EN terarah lulus. Kandidat final dan rollout Poco masih terbuka. |
 
 ## Bukti Android inti
 
@@ -98,8 +98,8 @@ Setelah namespace diperbaiki, hasil inti lulus seluruh perangkat. Paket
 
 ## Gerbang penutupan
 
-Selesaikan penerimaan lintas alur multisatuan, restore dua mode, Web,
-uji perangkat dan ambang kinerja M5.11, lalu verifikasi APK serta startup
+Selesaikan penerimaan lintas alur multisatuan, uji perangkat dan ambang
+kinerja M5.11, lalu verifikasi APK serta startup
 dan preservasi data pada pemasangan in-place Poco. Penerimaan perangkat
 printer, SAF, biometrik dan akun Drive lama tetap dirujuk dari milestone
 asal apabila jalurnya tidak berubah. Belum ada pengecualian penerimaan baru.
@@ -147,3 +147,33 @@ secara terarah tanpa beban build paralel. Analyzer awal mencatat delapan
 temuan lint, termasuk fallback null pada label ukuran. Build Web dijeda dan
 smoke browser belum dijalankan. Jalankan pemeriksaan perubahan terakhir dan
 build kandidat baru sebelum meneruskan gerbang perangkat dan rollout.
+
+## Penerimaan setelah sesi dilanjutkan
+
+Perbaikan Windows memasukkan pilihan satuan dalam pembacaan keranjang
+terbatas yang sudah ada dan menjaga daftar satuan bertipe di luar peta
+metadata produk. Label unit dasar bebas ikut round-trip pada header resmi
+V2. Parser legacy tetap meminta interpretasi eksplisit untuk nilai ambigu.
+Editor stok awal menangani satuan konfigurasi pada baris pertama, serta
+menampilkan konversi dan total jumlah dasar sebelum simpan. Editor opname
+meneruskan barcode satuan dari kamera dengan guard rute dan izin yang sama.
+
+Chrome pada profil sementara dan server loopback membuka aplikasi Web
+standar sampai layar penyiapan. Smoke standar mencatat permintaan fallback
+Noto Sans Symbols lokal dengan respons 404. Uji alur layanan browser
+terpisah selesai tanpa error JavaScript, kegagalan permintaan lokal atau
+permintaan eksternal. Fixture membuat SKU dua satuan, menerima 24 dasar,
+menjual 33 dasar seharga Rp85.000, menyalin katalog CSV ke saldo tujuan nol,
+lalu membuka kembali hasil restore dengan saldo 115 dasar dan integritas
+SQL lulus. [Bukti Web](evidence/m511/web-flow.json).
+
+Windows mencatat 25 tes lulus pada pemeriksaan form, kamera dan multisatuan.
+Putaran terarah terpisah mencatat 22 tes lulus pada stok opname, kamera dan
+LAN. Perender peramban diuji dari `integration_test/m511_web_flow.dart`
+dengan `--dart-define=KASIR_M511_WEB_FIXTURE=true` pada origin sementara.
+
+APK release operasional +52 `com.example.kasir_app` lolos verifikasi
+sertifikat, launcher `MainActivity`, tiga ABI dan alignment ELF/ZIP 16 KiB
+untuk 15 pustaka native. SHA-256
+`782617bd22b71f2876707f96f42207080ceb825425f2dbe13b4c55ed01e25764`.
+Artefak `build/m511/skybee-0.5.11+52-operational-resume.apk` belum dipasang.

@@ -6,13 +6,19 @@ import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/kasir_app.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/barcode/presentation/barcode_scanner_screen.dart';
 import 'package:kasir_app/features/barcode/domain/barcode_camera.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/presentation/product_form.dart';
+import 'package:kasir_app/features/inventory/presentation/stocktake_screen.dart';
+import 'package:kasir_app/features/inventory/presentation/stocktake_editors.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/stocktake_draft.dart';
 import 'package:kasir_app/features/management/presentation/management_navigation.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'database_contract_suite.dart' show fixtureId, productRow;
@@ -182,6 +188,81 @@ void m53BarcodeWidgetsSuite(DatabaseFactory factory) {
       }
     });
   }
+
+  scenario('M511 camera hands a configured unit to the stocktake editor', (
+    tester,
+  ) async {
+    const code = '00051124';
+    late StocktakeDraft draft;
+    await io(tester, () async {
+      await app.management.unlock('0001');
+      await app.inventory.create(
+        ProductInput(
+          name: 'SYNTHETIC STOCKTAKE CARTON',
+          sellingPrice: Rupiah(3000),
+          units: const [
+            ProductUnitInput(label: 'Carton', factor: 24, barcode: code),
+          ],
+        ),
+        initialQuantity: 24,
+        unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+      );
+      draft = await app.inventory.createStocktake();
+    });
+    await mount(tester);
+    final nav = Navigator.of(tester.element(find.byType(CashierScreen)));
+    unawaited(
+      nav.push<void>(
+        MaterialPageRoute(builder: (_) => StocktakeScreen(id: draft.id)),
+      ),
+    );
+    final cameraButton = find.descendant(
+      of: find.byType(StocktakeScreen),
+      matching: find.byIcon(Icons.qr_code_scanner),
+    );
+    await drain(tester, () => cameraButton.evaluate().isNotEmpty);
+    await tap(tester, cameraButton);
+    await drain(
+      tester,
+      () => find.byType(BarcodeScannerScreen).evaluate().isNotEmpty,
+    );
+    await tap(tester, find.byKey(const ValueKey('barcode-camera-arm')));
+    await drain(tester, () => camera.arms == 1);
+    camera.frame(code);
+    await tester.pump();
+    await tap(tester, find.byKey(const ValueKey('barcode-camera-accept')));
+    await drain(
+      tester,
+      () =>
+          camera.disposed &&
+          find.byType(StocktakeLineScreen).evaluate().isNotEmpty,
+    );
+    expectSync(find.byType(BarcodeScannerScreen), findsNothing);
+    final screen = tester.widget<StocktakeLineScreen>(
+      find.byType(StocktakeLineScreen),
+    );
+    expectSync(screen.suggestedUnit?.factor, 24);
+
+    late StocktakeObservation observation;
+    await io(tester, () async {
+      observation = (await app.inventory.stocktakeObservations(
+        screen.lineId,
+      )).items.single;
+      expectSync(observation.counted, isNull);
+    });
+    final edit = find.byKey(ValueKey('stocktake-edit-${observation.id.value}'));
+    await drain(tester, () => edit.evaluate().isNotEmpty);
+    await tap(tester, edit);
+    await drain(
+      tester,
+      () => find.byType(StocktakeCountEditor).evaluate().isNotEmpty,
+    );
+    final picker = find.byType(DropdownButtonFormField<String>);
+    expectSync(
+      tester.widget<DropdownButtonFormField<String>>(picker).initialValue,
+      '${screen.suggestedUnit!.id.value}:${screen.suggestedUnit!.revision}',
+    );
+  });
 
   for (final language in ['id', 'en']) {
     scenario(

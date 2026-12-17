@@ -419,6 +419,7 @@ final class CashierStore {
           [for (final item in batch) EntityId(item['product_id'] as String)],
           today: today,
           schema: schema,
+          includeSaleUnits: row['state'] == 'active',
         )) {
           products[current.id.value] = current;
         }
@@ -430,9 +431,6 @@ final class CashierStore {
           products[item['product_id']] ??
           await this.product(db, EntityId(item['product_id'] as String));
       final selections = decodeUnitSelections(item['unit_selections_json']);
-      final currentUnits = selections.isEmpty || row['state'] != 'active'
-          ? const <ProductUnit>[]
-          : await saleUnitsOn(db, product.id);
       lines.add(
         CartLine(
           product,
@@ -449,7 +447,7 @@ final class CashierStore {
           unitSelections: selections,
           unitsChanged:
               row['state'] == 'active' &&
-              !selections.every((part) => currentUnits.any(part.matches)),
+              !selections.every((part) => product.saleUnits.any(part.matches)),
         ),
       );
     }

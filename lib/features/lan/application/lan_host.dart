@@ -615,7 +615,7 @@ final class LanHost {
           ..._catalogProduct(product),
           'baseUnit': product.baseUnit,
           'units': byProduct[product.id.value] ?? const <LanJson>[],
-          if (matchedUnit != null) 'matchedUnit': matchedUnit,
+          'matchedUnit': ?matchedUnit,
         },
     ];
   }

@@ -1665,9 +1665,7 @@ class _Basket extends StatelessWidget {
                               onPressed: provider.busy
                                   ? null
                                   : () async {
-                                      final units = await provider.service
-                                          .saleUnits(line.product.id);
-                                      if (!context.mounted) return;
+                                      final units = line.product.saleUnits;
                                       if (units.isNotEmpty ||
                                           line.unitSelections.isNotEmpty) {
                                         final mix =

@@ -13,7 +13,9 @@ ketukan atau barcode dasar. Barcode satuan yang terdaftar menentukan satu
 target secara persis. Nama atau alias yang ambigu perlu pilihan kasir.
 Gudang memakai satuan pembelian yang sesuai untuk input stok awal, penerimaan
 dan opname. Jumlah gabungan dan nilai disimpan dalam basis dasar. Perubahan
-revisi material perlu tinjauan sebelum posting.
+revisi material perlu tinjauan sebelum posting. Barcode satuan pada opname
+membawa pilihan satuan ke editor hitungan. Pada toko LAN, opname tetap
+dijalankan di host sesuai [matriks aksi Gudang LAN](M55_LAN.md#matriks-aksi).
 
 Mesin M5.10 membandingkan harga eceran, grosir, kategori, harga satuan dan
 promo sesuai eligibility. Ambang SKU memakai jumlah dasar. Harga satuan

@@ -303,19 +303,19 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
         ),
       ) ??
       false;
-  Future<void> scan({
+  Future<StocktakeScanResult?> scan({
     String? literal,
     bool includeOnly = false,
     bool allowDialogs = true,
     void Function()? requireIntent,
   }) async {
-    if (busy || doc == null) return;
-    if (requireIntent == null && !inputScope.canReceive) return;
+    if (busy || doc == null) return null;
+    if (requireIntent == null && !inputScope.canReceive) return null;
     final guard = requireIntent ?? inputScope.capture();
     try {
       guard();
     } on AppError {
-      return;
+      return null;
     }
     final text = literal ?? code.text;
     final service = context.read<AppServices>().inventory;
@@ -340,17 +340,19 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
       );
       return result!.draft;
     });
-    if (!mounted) return;
+    if (!mounted) return null;
     try {
       guard();
     } on AppError {
       if (code.text == text) code.clear();
-      return;
+      return null;
     }
     if (ok) {
       code.clear();
       if (result?.needsBatchChoice == true) {
-        setState(() => error = 'm53StocktakeBatchChoice');
+        if (result!.suggestedUnit == null) {
+          setState(() => error = 'm53StocktakeBatchChoice');
+        }
         if (allowDialogs) {
           await line(
             doc!.lines.singleWhere((l) => l.id == result!.lineId),
@@ -365,6 +367,7 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
         inputScope.canReceive) {
       await register(text);
     }
+    return ok ? result : null;
   }
 
   Future<void> register(String literal) async {
@@ -378,11 +381,13 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
   }
 
   Future<void> camera() async {
-    await Navigator.of(context).push<void>(
+    StocktakeScanResult? handoff;
+    final selected = await Navigator.of(context).push<StocktakeScanResult>(
       MaterialPageRoute(
-        builder: (_) => BarcodeScannerScreen(
+        builder: (scannerContext) => BarcodeScannerScreen(
           inventory: true,
           lookup: (literal, requireIntent) async {
+            handoff = null;
             final product = await context
                 .read<AppServices>()
                 .inventory
@@ -391,20 +396,40 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
               return const BarcodeFeedback('productNotFound', unknown: true);
             }
             requireIntent();
-            await scan(
+            final result = await scan(
               literal: literal,
               requireIntent: requireIntent,
               allowDialogs: false,
             );
+            if (result?.needsBatchChoice == true) {
+              handoff = result;
+              return BarcodeFeedback(
+                result!.suggestedUnit == null
+                    ? 'm53StocktakeBatchChoice'
+                    : 'm53StocktakeEdit',
+                success: true,
+              );
+            }
             return BarcodeFeedback(
               error ?? 'm53StocktakeScanAdded',
               success: error == null,
             );
           },
+          onAccepted: () {
+            if (handoff case final result?) {
+              Navigator.pop(scannerContext, result);
+            }
+          },
           registerUnknown: register,
         ),
       ),
     );
+    if (mounted && selected != null) {
+      await line(
+        selected.draft.lines.singleWhere((line) => line.id == selected.lineId),
+        suggestedUnit: selected.suggestedUnit,
+      );
+    }
   }
 
   Future<void> line(StocktakeLine line, {ProductUnit? suggestedUnit}) async {

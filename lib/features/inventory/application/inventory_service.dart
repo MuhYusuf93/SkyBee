@@ -2320,16 +2320,16 @@ final class InventoryService {
             as String;
     final today = access.clock.today(zone).iso;
     final details = Map<String, Object?>.of(row);
-    if (database.schemaVersion >= 68) {
-      details['units'] = List<ProductUnit>.unmodifiable(
-        (await db.query(
-          'product_units',
-          where: 'product_id=?',
-          whereArgs: [id.value],
-          orderBy: 'legacy DESC, active DESC, label COLLATE BINARY, id',
-        )).map(ProductUnit.fromRow),
-      );
-    }
+    final units = database.schemaVersion >= 68
+        ? List<ProductUnit>.of(
+            (await db.query(
+              'product_units',
+              where: 'product_id=?',
+              whereArgs: [id.value],
+              orderBy: 'legacy DESC, active DESC, label COLLATE BINARY, id',
+            )).map(ProductUnit.fromRow),
+          )
+        : const <ProductUnit>[];
     details['aliases'] = (await db.query(
       'product_aliases',
       columns: ['normalized_alias'],
@@ -2374,6 +2374,7 @@ final class InventoryService {
       [details],
       today,
       reserveStock: database.schemaVersion >= 47,
+      unitsByProduct: {id.value: units},
     )).single;
   }
 

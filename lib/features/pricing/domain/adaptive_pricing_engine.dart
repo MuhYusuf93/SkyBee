@@ -518,10 +518,12 @@ final class AdaptivePricingEngine {
       }
     }
 
-    if (categoryPercent != null)
+    if (categoryPercent != null) {
       reconcile(AdaptivePriceSource.category, categoryPercent);
-    if (promotion?.kind == AdaptivePromoKind.percent)
+    }
+    if (promotion?.kind == AdaptivePromoKind.percent) {
       reconcile(AdaptivePriceSource.product, promotion!.value);
+    }
     final keys = best.keys.toList()..sort();
     return [for (final key in keys) best[key]!];
   }

@@ -1,0 +1,334 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/app/theme.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
+import 'package:kasir_app/features/settings/presentation/locale_provider.dart';
+import 'package:kasir_app/l10n/localization.dart';
+import 'package:provider/provider.dart';
+
+import 'support/encrypted_fixture_factory.dart';
+
+const _backgroundCatalogSize = 10000;
+const _plainCode = '000511001';
+const _baseCode = '000511002';
+const _packCode = '000511003';
+const _cartonCode = '000511004';
+const _samples = 20;
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
+      !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
+    throw StateError('Isolated retained fixture required');
+  }
+  testWidgets('M511 scan to rendered cart on SQLCipher at 10,002 SKUs', (
+    tester,
+  ) async {
+    tester.testTextInput.register();
+    final factory = EncryptedFixtureFactory();
+    final root = await Directory(
+      await factory.getDatabasesPath(),
+    ).createTemp('m511_cashier_ui_');
+    final path = '${root.path}/m5_regression_511_10000.db';
+    DatabaseCoordinator open(int schemaVersion) => DatabaseCoordinator(
+      factory: factory,
+      databasePath: path,
+      schemaVersion: schemaVersion,
+    );
+    var db = open(67);
+    var app = AppServices(db);
+    final numbers = <String, Object?>{};
+    try {
+      await app.management.configure('SYNTHETIC M511 UI', '0001', '0001');
+      await app.management.unlock('0001');
+      await app.settings.applyStoreProfile(
+        await app.settings.previewStoreProfile(
+          template: StoreProfileTemplate.growing,
+        ),
+      );
+      final plain = await app.inventory.create(
+        ProductInput(
+          name: 'Synthetic Plain',
+          barcode: _plainCode,
+          sellingPrice: Rupiah(3000),
+        ),
+        initialQuantity: 1000,
+        unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+      );
+      final mixed = await app.inventory.create(
+        ProductInput(
+          name: 'Synthetic Spring Water',
+          barcode: _baseCode,
+          sellingPrice: Rupiah(3000),
+        ),
+        initialQuantity: 1000,
+        unitCost: CostAmount.fromRupiah(Rupiah(1000)),
+      );
+      await _seedCatalog(db, plain);
+      debugPrint('M511_UI_STAGE V67 fixture ready');
+      await _showCashier(tester, app);
+      numbers['v67Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
+      debugPrint('M511_UI_STAGE V67 base ${jsonEncode(numbers['v67Base'])}');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await app.cart.remove((await app.cart.open()).id);
+      await db.close();
+
+      db = open(68);
+      app = AppServices(db);
+      await app.management.unlock('0001');
+      await app.inventory.edit(
+        mixed,
+        ProductInput(
+          name: 'Synthetic Spring Water',
+          barcode: _baseCode,
+          baseUnit: 'Bottle',
+          sellingPrice: Rupiah(3000),
+          units: [
+            ProductUnitInput(
+              label: 'Pack',
+              factor: 6,
+              barcode: _packCode,
+              price: Rupiah(16000),
+            ),
+            ProductUnitInput(
+              label: 'Carton',
+              factor: 24,
+              barcode: _cartonCode,
+              price: Rupiah(60000),
+            ),
+          ],
+        ),
+        (await app.inventory.detail(mixed)).revision,
+      );
+      await _seedUnits(db);
+      debugPrint('M511_UI_STAGE V68 fixture ready');
+      await _showCashier(tester, app);
+      numbers['v68Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
+      numbers['v68MultisatuanBase'] = await _scans(
+        tester,
+        mixed,
+        _baseCode,
+        1,
+        3000,
+      );
+      numbers['v68Pack'] = await _scans(tester, mixed, _packCode, 6, 16000);
+      numbers['v68Carton'] = await _scans(
+        tester,
+        mixed,
+        _cartonCode,
+        24,
+        60000,
+      );
+
+      final cart = await app.cart.open();
+      final submit = Stopwatch()..start();
+      final sale = await app.checkout.submit(
+        cart.id,
+        cart.revision,
+        const CheckoutInput(),
+      );
+      numbers['serviceCheckoutUs'] = submit.elapsedMicroseconds;
+      expect(sale.total.amountMinor, cart.total.amountMinor);
+      expect((await app.inventory.detail(mixed)).quantity, 349);
+
+      await _showCashier(tester, app);
+      await _ready(tester, _hasSearchFocus, 'Open search after checkout');
+      final result = find.byKey(ValueKey(mixed));
+      final quick = Stopwatch()..start();
+      await tester.enterText(_search, 'synthetic spring water carton');
+      await _ready(tester, () => result.evaluate().isNotEmpty, 'Quick result');
+      numbers['quickToResultUs'] = quick.elapsedMicroseconds;
+      await tester.tap(find.byKey(const ValueKey('cashier-deep-search')));
+      final deep = Stopwatch()..start();
+      final query = find.byKey(const ValueKey('cashier-deep-query'));
+      await _ready(
+        tester,
+        () => query.evaluate().isNotEmpty && result.evaluate().isNotEmpty,
+        'Deep result',
+      );
+      numbers['deepToResultUs'] = deep.elapsedMicroseconds;
+      final target = find.text('Synthetic Spring Water');
+      expect(target, findsWidgets);
+      expect(tester.takeException(), isNull);
+      debugPrint(
+        'M511_UI_RESULT ${jsonEncode({'catalogSkus': _backgroundCatalogSize + 2, 'configuredUnits': _backgroundCatalogSize * 2 + 2, ...numbers})}',
+      );
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
+      await factory.deleteDatabase(path);
+      await root.delete(recursive: true);
+    }
+  });
+}
+
+Future<void> _showCashier(WidgetTester tester, AppServices app) async {
+  final settings = await app.settings.preferences();
+  final observer = RouteObserver<ModalRoute<dynamic>>();
+  await tester.pumpWidget(
+    MultiProvider(
+      key: UniqueKey(),
+      providers: [
+        Provider<AppServices>.value(value: app),
+        Provider<RouteObserver<ModalRoute<dynamic>>>.value(value: observer),
+        ChangeNotifierProvider(
+          create: (_) => ManagementSessionProvider(app.management),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => LocaleProvider(app.settings, settings),
+        ),
+      ],
+      child: MaterialApp(
+        navigatorObservers: [observer],
+        locale: const Locale('en'),
+        theme: kasirTheme(),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const CashierScreen(),
+      ),
+    ),
+  );
+}
+
+final _search = find.descendant(
+  of: find.byKey(const ValueKey('cashier-product-search')),
+  matching: find.byType(EditableText),
+);
+
+bool _hasSearchFocus() =>
+    _search.evaluate().singleOrNull?.widget is EditableText &&
+    (_search.evaluate().single.widget as EditableText).focusNode.hasFocus;
+
+Future<void> _ready(
+  WidgetTester tester,
+  bool Function() condition,
+  String action,
+) async {
+  final clock = Stopwatch()..start();
+  while (!condition() && clock.elapsed < const Duration(seconds: 15)) {
+    await Future<void>.delayed(const Duration(milliseconds: 12));
+    await tester.pump();
+  }
+  expect(condition(), isTrue, reason: action);
+}
+
+/// The stopwatch starts at the same IME search action on both schema versions
+/// and stops when the priced quantity is present after a Flutter frame.
+Future<Map<String, int>> _scans(
+  WidgetTester tester,
+  EntityId product,
+  String code,
+  int factor,
+  int price,
+) async {
+  final item = find.byKey(ValueKey('cart-row-${product.value}'));
+  CartLine? line() => item
+      .evaluate()
+      .singleOrNull
+      ?.read<CartProvider>()
+      .snapshot
+      ?.lines
+      .where((line) => line.product.id == product)
+      .singleOrNull;
+  await _ready(tester, _hasSearchFocus, 'Focus barcode field');
+  var quantity = line()?.quantity ?? 0;
+  var lineTotal = line()?.total.amountMinor ?? 0;
+  final times = <int>[];
+  for (var sample = 0; sample <= _samples; sample++) {
+    await _ready(tester, _hasSearchFocus, 'Focus barcode field');
+    await tester.enterText(_search, code);
+    final clock = Stopwatch()..start();
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    quantity += factor;
+    lineTotal += price;
+    await _ready(tester, () => line()?.quantity == quantity, 'Add $code');
+    times.add(clock.elapsedMicroseconds);
+    expect(line()!.total.amountMinor, lineTotal);
+    expect(find.byType(AlertDialog), findsNothing);
+  }
+  final first = times.removeAt(0);
+  times.sort();
+  return {
+    'coldUs': first,
+    'samples': times.length,
+    'medianUs': (times[9] + times[10]) ~/ 2,
+    'p95Us': times[18],
+    'maxUs': times.last,
+  };
+}
+
+/// Fixtures use bounded set-based inserts and the real SKU projection so all
+/// standard search triggers and indexes are exercised during setup.
+Future<void> _seedCatalog(DatabaseCoordinator db, EntityId template) async {
+  final seed = await db.read(
+    (sql) async => (await sql.query(
+      'products',
+      where: 'id=?',
+      whereArgs: [template.value],
+    )).single,
+  );
+  final columns = seed.keys.toList();
+  const replacements = {
+    'id': "'51100000-0000-4000-8000-' || printf('%012d', n)",
+    'name': "'Background catalog ' || n",
+    'normalized_name': "'background catalog ' || n",
+    'compact_name': "'backgroundcatalog' || n",
+    'sku': "'M511-BACKGROUND-' || printf('%06d', n)",
+    'barcode': 'NULL',
+    'stock_quantity': '0',
+    'inventory_value_micros': '0',
+  };
+  final fields = columns.map((name) => '"$name"').join(',');
+  final expressions = columns
+      .map((name) => replacements[name] ?? '?')
+      .join(',');
+  for (var offset = 0; offset < _backgroundCatalogSize; offset += 1000) {
+    await db.transaction(
+      (sql) => sql.rawInsert(
+        '''
+      WITH RECURSIVE seq(n) AS (VALUES(?) UNION ALL SELECT n+1 FROM seq WHERE n<?)
+      INSERT INTO products($fields) SELECT $expressions FROM seq
+      ''',
+        [
+          offset + 1,
+          offset + 1000,
+          for (final name in columns)
+            if (!replacements.containsKey(name)) seed[name],
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _seedUnits(DatabaseCoordinator db) async {
+  for (var offset = 0; offset < _backgroundCatalogSize; offset += 1000) {
+    await db.transaction(
+      (sql) => sql.rawInsert(
+        '''
+      WITH RECURSIVE seq(n) AS (VALUES(?) UNION ALL SELECT n+1 FROM seq WHERE n<?),
+      factors(factor, label) AS (VALUES(6, 'Pack'), (24, 'Carton'))
+      INSERT INTO product_units(id,product_id,label,factor,purchase_enabled,sale_enabled)
+      SELECT printf('51100%03d-0000-4000-8000-%012d', factor, n),
+        printf('51100000-0000-4000-8000-%012d', n), label, factor, 1, 1
+      FROM seq CROSS JOIN factors
+      ''',
+        [offset + 1, offset + 1000],
+      ),
+    );
+  }
+}

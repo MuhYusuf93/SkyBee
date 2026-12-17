@@ -19,8 +19,11 @@ final class StockInputController {
   StockInputUnit unit = StockInputUnit.base;
   EntityId? productUnitId;
   int? productUnitRevision;
+  bool pendingUnit = false;
 
-  String get unitKey => productUnitId == null
+  String get unitKey => pendingUnit
+      ? _pendingKey(packLabel, size.text)
+      : productUnitId == null
       ? unit.name
       : '${productUnitId!.value}:$productUnitRevision';
 
@@ -29,6 +32,7 @@ final class StockInputController {
     unit = input.unit;
     productUnitId = input.productUnitId;
     productUnitRevision = input.productUnitRevision;
+    pendingUnit = false;
     packLabel = input.packLabel ?? packLabel;
     if (input.packSize != null) size.text = input.packSize.toString();
   }
@@ -54,6 +58,8 @@ final class StockInputController {
   }
 }
 
+String _pendingKey(String label, Object factor) => 'pending:$factor:$label';
+
 /// ValueListenableBuilder rebuilds previews, without rebuilding siblings during
 /// locale/IME updates. Invalid edits are rejected whole, never digit-stripped.
 class StockInputFields extends StatelessWidget {
@@ -72,6 +78,7 @@ class StockInputFields extends StatelessWidget {
     this.packFocus,
     this.packFieldKey,
     this.units = const [],
+    this.pendingUnits = const [],
     this.baseLabel,
     this.manualPackSize,
     this.manualPackLabel,
@@ -86,15 +93,28 @@ class StockInputFields extends StatelessWidget {
   final FocusNode? quantityFocus, packFocus;
   final Key? packFieldKey;
   final List<ProductUnit> units;
+  final List<ProductUnitInput> pendingUnits;
   final String? baseLabel, manualPackLabel;
   final int? manualPackSize;
 
   String _key(ProductUnit unit) => '${unit.id.value}:${unit.revision}';
+  String _label(BuildContext context, StockInputUnit unit) =>
+      (unit == StockInputUnit.base ? baseLabel : null) ??
+      tr(context, unit == StockInputUnit.base ? 'm31BaseUnit' : 'm31PackUnit');
+
   @override
   Widget build(BuildContext context) {
-    final configured = controller.productUnitId != null;
+    final configured =
+        controller.productUnitId != null || controller.pendingUnit;
     final current = controller.unitKey;
-    final stale = configured && !units.any((unit) => _key(unit) == current);
+    final pending = {
+      for (final unit in pendingUnits)
+        _pendingKey(unit.label, unit.factor): unit,
+    };
+    final stale =
+        configured &&
+        !pending.containsKey(current) &&
+        !units.any((unit) => _key(unit) == current);
     final quantity = ManagedTextField(
       controller: controller.quantity,
       focusNode: quantityFocus,
@@ -117,68 +137,91 @@ class StockInputFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (quantityFirst) ...[quantity, const SizedBox(height: 8)],
-        DropdownButtonFormField<String>(
-          key: ValueKey(current),
-          initialValue: current,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
-          items: [
-            for (final unit in StockInputUnit.values)
-              DropdownMenuItem(
-                value: unit.name,
-                child: Text(
-                  (unit == StockInputUnit.base ? baseLabel : null) ??
-                      tr(
-                        context,
-                        unit == StockInputUnit.base
-                            ? 'm31BaseUnit'
-                            : 'm31PackUnit',
-                      ),
+        if (units.isEmpty && pending.isEmpty && !configured)
+          DropdownButtonFormField<StockInputUnit>(
+            initialValue: controller.unit,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
+            items: [
+              for (final unit in StockInputUnit.values)
+                DropdownMenuItem(
+                  value: unit,
+                  child: Text(_label(context, unit)),
                 ),
-              ),
-            for (final unit in units)
-              DropdownMenuItem(
-                value: _key(unit),
-                child: Text(
-                  '${unit.label} × ${unit.factor}',
-                  overflow: TextOverflow.ellipsis,
+            ],
+            onChanged: !enabled
+                ? null
+                : (unit) {
+                    if (unit == null) return;
+                    controller.unit = unit;
+                    onUnitChanged();
+                  },
+          )
+        else
+          DropdownButtonFormField<String>(
+            key: ValueKey(current),
+            initialValue: current,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: tr(context, 'm31InputUnit')),
+            items: [
+              for (final unit in StockInputUnit.values)
+                DropdownMenuItem(
+                  value: unit.name,
+                  child: Text(_label(context, unit)),
                 ),
-              ),
-            if (stale)
-              DropdownMenuItem(
-                value: current,
-                enabled: false,
-                child: Text(
-                  '${controller.packLabel} × ${controller.size.text}',
-                  overflow: TextOverflow.ellipsis,
+              for (final unit in units)
+                DropdownMenuItem(
+                  value: _key(unit),
+                  child: Text(
+                    '${unit.label} × ${unit.factor}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-          ],
-          onChanged: !enabled
-              ? null
-              : (value) {
-                  if (value == null) return;
-                  final selected = units
-                      .where((unit) => _key(unit) == value)
-                      .firstOrNull;
-                  if (selected != null) {
-                    controller.unit = StockInputUnit.pack;
-                    controller.productUnitId = selected.id;
-                    controller.productUnitRevision = selected.revision;
-                    controller.packLabel = selected.label;
-                    controller.size.text = selected.factor.toString();
-                  } else {
-                    controller.unit = StockInputUnit.values.byName(value);
-                    controller.productUnitId = null;
-                    controller.productUnitRevision = null;
-                    if (configured) {
-                      controller.packLabel = manualPackLabel ?? 'box';
-                      controller.size.text = manualPackSize?.toString() ?? '';
+              for (final entry in pending.entries)
+                DropdownMenuItem(
+                  value: entry.key,
+                  child: Text(
+                    '${entry.value.label} × ${entry.value.factor}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              if (stale)
+                DropdownMenuItem(
+                  value: current,
+                  enabled: false,
+                  child: Text(
+                    '${controller.packLabel} × ${controller.size.text}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: !enabled
+                ? null
+                : (value) {
+                    if (value == null) return;
+                    final selected = units
+                        .where((unit) => _key(unit) == value)
+                        .firstOrNull;
+                    final unsaved = pending[value];
+                    final label = selected?.label ?? unsaved?.label;
+                    final factor = selected?.factor ?? unsaved?.factor;
+                    controller.pendingUnit = unsaved != null;
+                    controller.productUnitId = selected?.id;
+                    controller.productUnitRevision = selected?.revision;
+                    if (label != null && factor != null) {
+                      controller.unit = StockInputUnit.pack;
+                      controller.packLabel = label;
+                      controller.size.text = factor.toString();
+                    } else {
+                      controller.unit = StockInputUnit.values.byName(value);
+                      if (configured) {
+                        controller.packLabel = manualPackLabel ?? 'box';
+                        controller.size.text = manualPackSize?.toString() ?? '';
+                      }
                     }
-                  }
-                  onUnitChanged();
-                },
-        ),
+                    onUnitChanged();
+                  },
+          ),
         if (!quantityFirst) quantity,
         if (controller.unit == StockInputUnit.pack) ...[
           if (!configured)

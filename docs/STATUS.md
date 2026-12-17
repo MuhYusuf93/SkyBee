@@ -2,12 +2,13 @@
 
 ## M5.11 · OPEN · 18 Desember 2026
 
-**DIJEDA atas permintaan pengguna sekitar 04.00 WIB.** Source checkpoint ada
-pada cabang lokal `codex/m511-multi-unit`. APK fixture kedua lulus pada
-DV8910, Realme C11 dan Poco F6, termasuk restore Backup Aman dan Sederhana.
-APK fixture semula kembali dan berkas terlindungi cocok. Paket `.skybee`
-masih +51. Regresi Windows dan build Web dihentikan untuk penutupan PC.
-Lanjutkan dari [catatan jeda](M511_FINAL_REPORT.md#checkpoint-jeda--18-desember-2026).
+Pekerjaan dilanjutkan atas arahan pengguna pada cabang
+`codex/m511-multi-unit`. APK fixture inti lulus pada DV8910, Realme C11
+dan Poco F6, termasuk restore Backup Aman dan Sederhana. Runner
+memulihkan APK fixture dan mencocokkan berkas terlindungi. Chrome lulus
+fixture SKU, penerimaan, penjualan campuran, impor CSV dan restore dengan
+pembukaan ulang basis data hasil restore. Paket `.skybee` Poco masih +51.
+[Bukti dan gerbang penerimaan](M511_FINAL_REPORT.md).
 
 Checkpoint pengembangan **0.5.11+52 / skema 68** menghubungkan konfigurasi
 satuan SKU, migrasi kemasan, barcode persis, draf penerimaan, keranjang

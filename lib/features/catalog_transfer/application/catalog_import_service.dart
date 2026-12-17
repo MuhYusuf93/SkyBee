@@ -78,6 +78,7 @@ typedef _CatalogSource = ({
 typedef _CatalogRequest = ({
   CatalogData data,
   bool invariant,
+  bool unitLabels,
   CatalogImportOptions options,
   List<_CatalogSource> sources,
   int offset,
@@ -201,6 +202,7 @@ extension CatalogImport on InventoryService {
     final request = (
       data: data,
       invariant: official,
+      unitLabels: official && header.at(0)?.value == CatalogMapping.unitsMarker,
       options: options,
       offset: offset,
       total: total,
@@ -228,6 +230,7 @@ extension CatalogImport on InventoryService {
       final slice = (
         data: request.data,
         invariant: request.invariant,
+        unitLabels: request.unitLabels,
         options: request.options,
         sources: request.sources.sublist(start, end),
         offset: request.offset + start,
@@ -307,6 +310,7 @@ extension CatalogImport on InventoryService {
       request.data.name,
       request.offset,
       request.invariant,
+      if (request.unitLabels) CatalogMapping.unitsMarker,
       options.numbers.name,
       options.dates.name,
       options.openingStock,
@@ -791,10 +795,18 @@ extension CatalogImport on InventoryService {
       CatalogField.cost,
       CatalogField.packCost,
     ]);
-    final unit = get(CatalogField.unit)?.toLowerCase();
-    if (unit != null &&
-        !const {'pcs', 'pc', 'piece', 'pieces'}.contains(unit)) {
+    final unit = get(CatalogField.unit);
+    final legacyBase =
+        unit == null ||
+        const {'pcs', 'pc', 'piece', 'pieces'}.contains(unit.toLowerCase());
+    final explicitUnits =
+        database.schemaVersion >= 68 &&
+        (request.unitLabels || get(CatalogField.multipleUnits) != null);
+    if (!legacyBase && !explicitUnits) {
       throw const AppError('m59ExplicitUnit');
+    }
+    if (!legacyBase && !profile.packaging && unit != old?['base_unit_label']) {
+      throw const AppError('m59Unsupported');
     }
     final price = _catalogMoney(
       get(CatalogField.price),
@@ -888,7 +900,7 @@ extension CatalogImport on InventoryService {
             sku ?? old?['sku'] as String?,
             barcode ?? old?['barcode'] as String?,
           );
-    final fileBase = get(CatalogField.unit);
+    final fileBase = explicitUnits ? unit : null;
     final input = ProductInput(
       name: name,
       sellingPrice: retail,
