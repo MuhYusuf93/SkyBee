@@ -3611,7 +3611,7 @@ abstract class AppLocalizations {
   /// M5 printer, alerts or backup interface: m5AutomaticBackupHelp.
   ///
   /// In en, this message translates to:
-  /// **'Targets 21:00 in the shop timezone, best effort. Network, Doze, and device restrictions can delay it; execution after force-stop is not guaranteed.'**
+  /// **'Uses the configured time in the store timezone. Network, Doze and device restrictions can delay background runs.'**
   String get m5AutomaticBackupHelp;
 
   /// M5 printer, alerts or backup interface: m5AutomaticConsent.
@@ -5024,10 +5024,10 @@ abstract class AppLocalizations {
   /// **'Enter the number of lines or use −/+. 0 adds no extra blank space. Press Save for this printer. Line length varies by printer; the printhead-to-tear distance remains.'**
   String get m52FeedHelp;
 
-  /// M5.2 operational form or validation. English meaning: 21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop.
+  /// Explains Android restrictions that can delay a backup scheduled in the store timezone.
   ///
   /// In en, this message translates to:
-  /// **'21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop.'**
+  /// **'Automatic backup follows the store schedule and Android availability. Battery or background restrictions can delay a backup. On HyperOS, No restrictions (if available) may help. After a force stop, Android can defer the schedule until the app opens again.'**
   String get m52BatteryHelp;
 
   /// M5.2 operational form or validation. English meaning: Open App info / battery settings
@@ -14869,6 +14869,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rule'**
   String get m510Rule;
+
+  /// No description provided for @scheduledBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled automatic backup'**
+  String get scheduledBackupTitle;
+
+  /// No description provided for @scheduledBackupDue.
+  ///
+  /// In en, this message translates to:
+  /// **'The store backup was scheduled for {time}.'**
+  String scheduledBackupDue(String time);
+
+  /// No description provided for @scheduledBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions may wait briefly during the snapshot. Back up when the store is quiet.'**
+  String get scheduledBackupHint;
+
+  /// No description provided for @scheduledBackupDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze deadline: {time}.'**
+  String scheduledBackupDeadline(String time);
+
+  /// No description provided for @scheduledBackupSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 1 hour'**
+  String get scheduledBackupSnooze;
+
+  /// No description provided for @scheduledBackupSnoozeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze until {time}'**
+  String scheduledBackupSnoozeUntil(String time);
+
+  /// No description provided for @scheduledBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get scheduledBackupNow;
+
+  /// No description provided for @scheduledBackupPostponed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup snoozed until {time}.'**
+  String scheduledBackupPostponed(String time);
+
+  /// No description provided for @scheduledBackupDecisionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup schedule changed. Your choice was not saved.'**
+  String get scheduledBackupDecisionChanged;
+
+  /// No description provided for @scheduledBackupRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup in progress'**
+  String get scheduledBackupRunning;
+
+  /// No description provided for @scheduledBackupSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'The store data snapshot is in progress. Transactions may wait briefly.'**
+  String get scheduledBackupSnapshot;
+
+  /// No description provided for @scheduledBackupFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying or uploading the encrypted backup.'**
+  String get scheduledBackupFinishing;
+
+  /// No description provided for @scheduledBackupCheckoutWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the backup snapshot. Your transaction will continue when the database is available.'**
+  String get scheduledBackupCheckoutWaiting;
+
+  /// No description provided for @scheduledBackupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup schedule'**
+  String get scheduledBackupSettings;
+
+  /// No description provided for @scheduledBackupDailyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily time in the store timezone'**
+  String get scheduledBackupDailyTime;
+
+  /// No description provided for @scheduledBackupHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum snooze'**
+  String get scheduledBackupHours;
+
+  /// No description provided for @scheduledBackupHourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String scheduledBackupHourCount(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -12,7 +12,7 @@ final class M5Runtime with WidgetsBindingObserver {
     this.onNotification, {
     BackupScheduler? scheduler,
     this.onSupplierNotification,
-  }) : scheduler = scheduler ?? BackupScheduler(app.database, app.drive);
+  }) : scheduler = scheduler ?? app.backupScheduler;
   final AppServices app;
   final void Function() onNotification;
   final void Function()? onSupplierNotification;

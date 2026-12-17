@@ -10,10 +10,8 @@ Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
 dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi kandidat M5.10
-**0.5.10+50 / skema 66**. M5.10 CLOSED. Paket mandiri +50 terpasang di
-Poco F6 dan Kasir tampil. Bukti versi per perangkat
-tersedia pada [laporan M5.10](M510_FINAL_REPORT.md).
+Referensi perilaku, navigasi, izin dan batas operasi M5.10.1
+**0.5.10+51 / skema 67**. [Penerimaan M5.10.1](M5101_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog dan struk
@@ -21,7 +19,7 @@ digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +49 terpasang in-place di Poco F6 dan startup skema 66 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` di Poco F6. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. Bukti versi dan startup ada pada laporan penerimaan. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
@@ -103,7 +101,7 @@ berlaku untuk LAN-03–05.
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
 | REP-01–03 | Pengelolaan → Laporan → Pilih periode / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik; tujuan ekspor sistem A, unduhan yang didukung W | [Laporan](#alur-laporan) |
 | PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Kasir & Pembayaran → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
-| BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W) | Pemilik; autentikasi tindakan sensitif; Drive opsional A | [Backup](#alur-backup) |
+| BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
 | CFG-01–06 | Pengaturan toko → Toko & Identitas / Kasir & Pembayaran / Katalog, Stok & Fitur / Perangkat, Data & Keamanan / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
 | PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
 | DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
@@ -1252,8 +1250,33 @@ didukung, terenkripsi; bukan preferensi tampilan per perangkat. Kode pemulihan
 ditinjau/konfirmasi dan disimpan terpisah. Reveal/copy/print/lembar pemulihan
 memerlukan autentikasi yang ditentukan dan peringatan rahasia; printer tidak
 dijamin menyimpan data secara privat. Batal share/export bukan bukti salinan
-eksternal sudah ada. Backup terjadwal 21.00 bersifat best effort; pengaturan
-baterai/notifikasi memengaruhi waktu aktual.
+eksternal sudah ada.
+
+Di **Google Drive → Jadwal backup otomatis**, Pemilik mengatur pukul harian
+zona toko (bawaan 21.00) dan batas tunda 1–3 jam (bawaan 3 jam). Pada
+beranda Kasir atau Pengelolaan yang aman, dialog jatuh tempo menawarkan
+**Cadangkan sekarang** dan **Tunda 1 jam** kepada Pemilik dan Kasir tanpa PIN.
+Back atau menutup dialog menunda dengan pesan status. Waktu tunda dipotong
+ke deadline apabila sisanya kurang dari satu jam. Setelah deadline, pilihan
+tunda berakhir dan jadwal berjalan pada kesempatan aman. Aksi ini tidak
+membuka menu atau arsip Pemilik.
+
+```mermaid
+flowchart TD
+  A[Jadwal Drive berizin jatuh tempo] --> B{Aplikasi aktif sebelum deadline?}
+  B -->|Ya| C[Dialog Pemilik atau Kasir]
+  C -->|Tunda atau Back| D[Simpan tunda hingga batas akhir]
+  D --> A
+  C -->|Cadangkan sekarang| E[Antre setelah checkout aktif]
+  B -->|Tidak| E
+  E --> F[Snapshot dengan lease database]
+  F --> G[Lepas lease dan lanjutkan checkout]
+  G --> H[Verifikasi arsip dan unggah]
+```
+
+Banner menunjukkan snapshot atau penyelesaian backup. Checkout yang
+mengantre menampilkan pesan sampai akses tersedia. WorkManager berbagi
+status jadwal dengan UI dan mengikuti ketersediaan Android serta jaringan.
 
 Drive: hubungkan akun melalui pemilih resmi → tampilkan status → upload/list
 arsip → retry/disconnect sesuai menu. Batal login, akun berubah, offline,
@@ -1830,6 +1853,12 @@ tercatat pada [laporan M5.10](M510_FINAL_REPORT.md).
 
 Inventaris menghubungkan setiap file ke alur pemiliknya. Kelas privat, sheet,
 picker, editor inline dan overlay autentikasi dibuka melalui induknya.
+
+`AutomaticBackupPrompt`, `AutomaticBackupBanner` dan
+`BackupStartupNotice` dalam
+[`automatic_backup_status.dart`](../lib/features/backup/presentation/automatic_backup_status.dart)
+terhubung ke BACK-01 dan alur checkout. Penjadwal dan gate lintas engine
+berada di `BackupScheduler` dan `ScheduledBackupSignals`.
 `CashierShell` adalah shell fondasi historis; startup normal memakai
 `KasirApp` dan `CashierScreen`. Entri Web ditambahkan manual karena pemindai
 terbatas pada direktori presentasi dan app. Galeri dokumentasi hanya ada pada
@@ -1838,7 +1867,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah 0.5.8+42 skema 65. Gunakan hanya fixture terisolasi
+Acuan checklist adalah 0.5.10+51 skema 67. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -1878,7 +1907,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | HIST-01–02 | Riwayat periode/empty, detail item/payment/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan lengkap/parsial/belum diketahui/tanpa transaksi, grafik dan tabel termasuk laba nol dan negatif, rincian cakupan, kelompok, bagian operasional, ekspor/Android picker |
 | PRINT-01–03 | Ikon tambah/terputus/progres/tersambung/tidak pasti, Bluetooth/USB izin ditolak serta lepas dan hubung ulang, profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan kode pos, struk wajib, label dan antrean/error; verifikasi hasil kertas secara fisik |
-| BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel tanpa kode, indikator mode aktif, ekspor bertimestamp, retensi, pratinjau dan pembatalan sebelum aktivasi. Arsip Web memakai frasa sandi. |
+| BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel, indikator mode, ekspor bertimestamp, retensi, pratinjau dan pembatalan. Arsip Web memakai frasa sandi. Pada Android, ambil dialog jatuh tempo untuk Pemilik dan Kasir, tunda yang dibatasi deadline, banner snapshot/penyelesaian dan status tunggu checkout. |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |
 | DISP-01–03 | Empat tema, jadwal/font, tangkapan layar biasa Android, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |

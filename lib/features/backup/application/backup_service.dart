@@ -290,6 +290,7 @@ final class BackupService {
     Future<void> Function()? checkAuthorization,
     bool workLeaseHeld = false,
     bool verifyOutsideSourceLease = false,
+    DatabaseGate? sourceActivity,
   }) {
     // A warehouse session cannot repurpose a scheduled-worker entrypoint. Real
     // workers own a separate service and must verify local consent themselves.
@@ -303,6 +304,7 @@ final class BackupService {
       frozen: frozen,
       checkAuthorization: checkAuthorization,
       verifyOutsideSourceLease: verifyOutsideSourceLease,
+      sourceActivity: sourceActivity,
     );
     return workLeaseHeld ? action() : workGate.run(action);
   }
@@ -315,6 +317,7 @@ final class BackupService {
     Future<void> Function()? checkAuthorization,
     BackupEnvelope? safetyEnvelope,
     bool verifyOutsideSourceLease = false,
+    DatabaseGate? sourceActivity,
   }) async {
     Future<void> authorizeSource() =>
         frozen == null ? access.authorizeCurrent() : access.authorize(frozen);
@@ -418,7 +421,9 @@ final class BackupService {
       }
 
       if (frozen == null) {
-        await database.exclusive(snapshot);
+        await database.exclusive(
+          (db) => sourceActivity?.run(() => snapshot(db)) ?? snapshot(db),
+        );
       } else {
         await snapshot(frozen);
       }
@@ -1139,6 +1144,16 @@ final class BackupService {
               'last_success': null,
               'error_code': null,
               'zone': null,
+              'daily_minute': 1260,
+              'snooze_hours': 3,
+              'occurrence_scope': null,
+              'occurrence_deadline': null,
+              'snoozed_until': null,
+              'run_requested': 0,
+              'retry_at': null,
+              'anchor_wall': null,
+              'anchor_elapsed': null,
+              'anchor_boot': null,
             });
             await dbTxn.delete('legal_acceptances');
             await dbTxn.update('m5_store', {'notifications_enabled': 0});

@@ -23,6 +23,7 @@ import '../domain/checkout_settlement.dart';
 import '../domain/cashier_models.dart';
 import '../domain/tender_draft.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
+import '../../backup/presentation/automatic_backup_status.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key, required this.cart});
@@ -40,6 +41,11 @@ class CheckoutScreen extends StatelessWidget {
           phoneRegion: context.read<AppServices>().settings.phoneRegion,
           drawer: context.read<AppServices>().cashDrawer,
           roundingService: context.read<AppServices>().cashRounding,
+          paymentActivity: context
+              .read<AutomaticBackupStatus?>()
+              ?.scheduler
+              .signals
+              .payment,
         )..loadAmounts(),
       ),
     ],
@@ -477,6 +483,12 @@ class _CheckoutFormState extends State<_CheckoutForm>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (form.submitting &&
+                    context.watch<AutomaticBackupStatus?>()?.snapshot == true)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(tr(context, 'scheduledBackupCheckoutWaiting')),
+                  ),
                 if (form.calculation case final calculation?
                     when calculation.rounding.amountMinor > 0) ...[
                   Text(

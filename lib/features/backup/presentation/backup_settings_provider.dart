@@ -20,8 +20,7 @@ import '../domain/backup_retention.dart';
 /// Only route state and pending external selections live here. Account consent,
 /// archive validation, SQL, encryption and uploads remain service-owned.
 final class BackupSettingsProvider extends ChangeNotifier {
-  BackupSettingsProvider(this.app)
-    : scheduler = BackupScheduler(app.database, app.drive);
+  BackupSettingsProvider(this.app) : scheduler = app.backupScheduler;
   final AppServices app;
   final BackupScheduler scheduler;
   static const bundledTransferAvailable = bool.fromEnvironment(
@@ -52,6 +51,15 @@ final class BackupSettingsProvider extends ChangeNotifier {
   RetentionCandidate? selectedCandidate;
   List<Map<String, Object?>> local = [], runs = [];
   Map<String, Object?> overview = {};
+  Future<void> configureSchedule(int minute, int hours) => task(() async {
+    await scheduler.configure(
+      app.management,
+      dailyMinute: minute,
+      snoozeHours: hours,
+    );
+    overview = await app.backups.overview();
+    message = 'm5SettingsSaved';
+  });
   Map<String, RetentionProtection> localProtection = {}, remoteProtection = {};
 
   /// Scheduler failures may precede creation of a backup_runs row. Keep this

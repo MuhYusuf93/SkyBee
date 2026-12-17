@@ -1,5 +1,13 @@
 # Status proyek
 
+## M5.10.1 · CLOSED · 17 Desember 2026
+
+Kandidat **0.5.10+51 / skema 67** menambah penundaan cadangan terjadwal
+Drive. Pemilik dan Kasir memakai jadwal serta deadline yang sama. Pengaturan
+jadwal, mode, consent dan switch otomatis tetap khusus Pemilik. Pemeriksaan
+host, fixture Android, analisis statis dan identitas APK lulus. Paket mandiri
+siap dipasang in-place pada Poco F6. [Laporan M5.10.1](M5101_FINAL_REPORT.md).
+
 ## M5.10 · CLOSED · 17 Desember 2026
 
 Kandidat rekonsiliasi 0.5.10+50 memakai skema 66. Transaksi lama dan pilihan harga

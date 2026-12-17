@@ -1826,7 +1826,7 @@
   "m5PendingAccount": "Account choice not yet saved",
   "m5UseAccount": "Use this account",
   "m5AutomaticBackup": "Automatic Drive backup",
-  "m5AutomaticBackupHelp": "Targets 21:00 in the shop timezone, best effort. Network, Doze, and device restrictions can delay it; execution after force-stop is not guaranteed.",
+  "m5AutomaticBackupHelp": "Uses the configured time in the store timezone. Network, Doze and device restrictions can delay background runs.",
   "m5AutomaticConsent": "Allow automatic upload of encrypted shop archives to the displayed target account?",
   "m5UploadNow": "Back up to Drive now",
   "m5DriveVersions": "Drive backup versions",
@@ -2602,7 +2602,7 @@
   "m52PaperWidth": "Paper width",
   "m52IwareFeed": "Try Iware 58: 3 feed lines (this profile only)",
   "m52FeedHelp": "Enter the number of lines or use −/+. 0 adds no extra blank space. Press Save for this printer. Line length varies by printer; the printhead-to-tear distance remains.",
-  "m52BatteryHelp": "21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop.",
+  "m52BatteryHelp": "Automatic backup follows the store schedule and Android availability. Battery or background restrictions can delay a backup. On HyperOS, No restrictions (if available) may help. After a force stop, Android can defer the schedule until the app opens again.",
   "m52AppSettings": "Open App info / battery settings",
   "m52UntrackedCount": "Products without stock tracking",
   "m52TrackingChange": "Change stock tracking mode",
@@ -3023,7 +3023,7 @@
     "description": "M5.2 operational form or validation. English meaning: Adjust feed after the footer. Inspect paper before saving calibration; old profiles retain their values."
   },
   "@m52BatteryHelp": {
-    "description": "M5.2 operational form or validation. English meaning: 21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop."
+    "description": "Explains Android restrictions that can delay a backup scheduled in the store timezone."
   },
   "@m52AppSettings": {
     "description": "M5.2 operational form or validation. English meaning: Open App info / battery settings"
@@ -8691,5 +8691,57 @@
   "m510AddGift": "Add item to qualify",
   "m510Unqualified": "The promotion was not selected. Check the schedule, minimum, scope and competing prices.",
   "m510UpdatePrice": "Review updated prices",
-  "m510Rule": "Rule"
+  "m510Rule": "Rule",
+  "scheduledBackupTitle": "Scheduled automatic backup",
+  "scheduledBackupDue": "The store backup was scheduled for {time}.",
+  "@scheduledBackupDue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupHint": "Transactions may wait briefly during the snapshot. Back up when the store is quiet.",
+  "scheduledBackupDeadline": "Snooze deadline: {time}.",
+  "@scheduledBackupDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupSnooze": "Snooze 1 hour",
+  "scheduledBackupSnoozeUntil": "Snooze until {time}",
+  "@scheduledBackupSnoozeUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupNow": "Back up now",
+  "scheduledBackupPostponed": "Backup snoozed until {time}.",
+  "@scheduledBackupPostponed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupDecisionChanged": "The backup schedule changed. Your choice was not saved.",
+  "scheduledBackupRunning": "Automatic backup in progress",
+  "scheduledBackupSnapshot": "The store data snapshot is in progress. Transactions may wait briefly.",
+  "scheduledBackupFinishing": "Verifying or uploading the encrypted backup.",
+  "scheduledBackupCheckoutWaiting": "Waiting for the backup snapshot. Your transaction will continue when the database is available.",
+  "scheduledBackupSettings": "Automatic backup schedule",
+  "scheduledBackupDailyTime": "Daily time in the store timezone",
+  "scheduledBackupHours": "Maximum snooze",
+  "scheduledBackupHourCount": "{count} hours",
+  "@scheduledBackupHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

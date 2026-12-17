@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/features/backup/application/backup_scheduler.dart';
 import 'package:kasir_app/features/backup/application/drive_backup_service.dart';
 import 'package:kasir_app/features/backup/application/drive_authorization.dart';
@@ -42,6 +43,8 @@ class ScheduledBackupStub implements ScheduledDriveBackup {
     required String operationKey,
     bool headless = false,
     int? notBeforeTarget,
+    String? expectedConsentGeneration,
+    DatabaseGate? sourceActivity,
   }) async {
     attempts.add((operationKey, headless, notBeforeTarget));
     if (failure case final error?) throw error;
@@ -167,7 +170,7 @@ void main() {
           database,
         ).management.configure('Synthetic scheduled retry', '0001', '0001');
         final drive = ScheduledBackupStub();
-        final currentTime = DateTime.utc(2026, 10, 16, 14, 5);
+        var currentTime = DateTime.utc(2026, 10, 16, 14, 5);
         final due = DateTime.utc(2026, 10, 16, 14).millisecondsSinceEpoch;
         BackupScheduler scheduler() => BackupScheduler(
           database,
@@ -185,6 +188,9 @@ void main() {
         expect(failed['error_code'], 'driveNetworkUnavailable');
 
         drive.failure = null;
+        expect(await scheduler().executeDue(), isTrue);
+        expect(drive.calls, 1);
+        currentTime = currentTime.add(const Duration(minutes: 15));
         expect(await scheduler().executeDue(), isTrue);
         final completed = await scheduleRow();
         expect(completed['last_success'], currentTime.millisecondsSinceEpoch);
@@ -215,7 +221,8 @@ void main() {
           database,
         ).management.configure('Synthetic retry budget', '0001', '0001');
         final drive = ScheduledBackupStub();
-        final clock = StoreClock(now: () => DateTime.utc(2026, 10, 16, 14, 5));
+        var time = DateTime.utc(2026, 10, 16, 14, 5);
+        final clock = StoreClock(now: () => time);
         for (var attempt = 0; attempt < 5; attempt++) {
           await BackupScheduler(
             database,
@@ -223,6 +230,7 @@ void main() {
             workmanager: QuietWorkmanager(),
             clock: clock,
           ).executeDue();
+          time = time.add(const Duration(minutes: 15));
         }
         expect(drive.calls, 3);
         final row = (await database.read(

@@ -46,6 +46,7 @@ import '../features/printer/application/printer_transport.dart';
 import '../features/printer/application/printer_output_gate.dart';
 import '../features/printer/application/recovery_print_service.dart';
 import '../features/backup/application/backup_service.dart';
+import '../features/backup/application/backup_scheduler.dart';
 import '../features/backup/application/recovery_sheet_service.dart';
 import '../features/backup/application/drive_backup_service.dart';
 import '../features/alerts/application/alert_service.dart';
@@ -219,6 +220,26 @@ final class AppServices {
   );
   late final recoverySheets = RecoverySheetService(backups);
   late final drive = DriveBackupService(database, management, backups);
+  late final backupScheduler = _scheduledBackups();
+
+  BackupScheduler _scheduledBackups() {
+    // Use worker authority for the already-authorized job. Operational taps
+    // never reuse an open Owner grant or confer it on the cashier.
+    final worker = ManagementService(database, management.clock);
+    final automatic = DriveBackupService(
+      database,
+      worker,
+      BackupService(
+        database,
+        worker,
+        platform: backupPlatform,
+        workGate: backups.workGate,
+      ),
+      policies: drive.policies,
+    );
+    return BackupScheduler(database, automatic, clock: management.clock);
+  }
+
   late final storeReset = StoreResetService(
     database,
     management,

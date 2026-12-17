@@ -26,6 +26,7 @@ import 'native_licenses.dart';
 import 'appearance_scope.dart';
 import '../features/settings/presentation/appearance_controller.dart';
 import '../features/suppliers/presentation/supplier_schedules_screen.dart';
+import '../features/backup/presentation/automatic_backup_status.dart';
 
 /// Composition root: shared services are dependencies, never shared feature
 /// state. Production owns the M3 cashier flow; injected readiness retains the
@@ -355,8 +356,11 @@ class _ManagementAppState extends State<_ManagementApp> {
                             ),
                           ],
                         )
-                      : CircularProgressIndicator(
-                          semanticsLabel: tr(context, 'loading'),
+                      : BackupStartupNotice(
+                          native:
+                              widget.services == null &&
+                              !kIsWeb &&
+                              defaultTargetPlatform == TargetPlatform.android,
                         ),
                 ),
               ),
@@ -397,6 +401,12 @@ class _ManagementAppState extends State<_ManagementApp> {
         key: ObjectKey(services),
         providers: [
           Provider<AppServices>.value(value: services),
+          if (_nativeWanted && !_onboardingNeeded)
+            ChangeNotifierProvider(
+              create: (_) =>
+                  AutomaticBackupStatus(services.backupScheduler)..start(),
+              lazy: false,
+            ),
           Provider<RouteObserver<ModalRoute<dynamic>>>(
             create: (_) => RouteObserver<ModalRoute<dynamic>>(),
           ),
@@ -441,7 +451,7 @@ class _ManagementAppState extends State<_ManagementApp> {
             themeMode: appearanceMode(context),
             builder: (context, child) {
               final content = appearanceBuilder(context, child);
-              if (!kIsWeb) return content;
+              if (!kIsWeb) return AutomaticBackupBanner(child: content);
               return Column(
                 children: [
                   Material(

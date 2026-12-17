@@ -409,6 +409,10 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                     case "securityInfo" -> { synchronized (SECRETS) { yield securityInfo(); } }
                     case "acquire" -> acquire(call.argument("name"));
                     case "tryAcquire" -> tryAcquire(call.argument("name"));
+                    case "backupClock" -> Map.of(
+                        "elapsed", android.os.SystemClock.elapsedRealtime(),
+                        "boot", android.provider.Settings.Global.getInt(
+                            context.getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, -1));
                     case "maintenanceConditions" -> {
                         android.os.PowerManager power=(android.os.PowerManager)context.getSystemService(Context.POWER_SERVICE);
                         android.os.BatteryManager battery=(android.os.BatteryManager)context.getSystemService(Context.BATTERY_SERVICE);

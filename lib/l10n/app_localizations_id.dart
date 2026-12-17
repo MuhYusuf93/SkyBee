@@ -1969,7 +1969,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m5AutomaticBackupHelp =>
-      'Target 21.00 menurut zona waktu toko, best effort. Dapat tertunda karena jaringan, Doze, atau batas perangkat; tidak dijamin berjalan setelah force-stop.';
+      'Mengikuti waktu yang diatur menurut zona waktu toko. Jaringan, Doze, dan batas perangkat dapat menunda pekerjaan latar belakang.';
 
   @override
   String get m5AutomaticConsent =>
@@ -2785,7 +2785,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m52BatteryHelp =>
-      'Backup pukul 21.00 adalah target best effort. Pembatasan baterai/background dapat menundanya. Di HyperOS, pilihan Tidak ada pembatasan (jika tersedia) dapat membantu, tanpa menjamin waktu. Aplikasi yang di-force-stop tidak bisa diandalkan menjalankan jadwal.';
+      'Waktu backup otomatis mengikuti jadwal toko dan ketersediaan Android. Pembatasan baterai atau aktivitas latar belakang dapat menunda backup. Di HyperOS, pilihan Tidak ada pembatasan (jika tersedia) dapat membantu. Setelah aplikasi dihentikan paksa, Android dapat menunda jadwal sampai aplikasi dibuka kembali.';
 
   @override
   String get m52AppSettings => 'Buka Info aplikasi / pengaturan baterai';
@@ -8281,4 +8281,70 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m510Rule => 'Aturan';
+
+  @override
+  String get scheduledBackupTitle => 'Backup otomatis terjadwal';
+
+  @override
+  String scheduledBackupDue(String time) {
+    return 'Cadangan data toko dijadwalkan pukul $time.';
+  }
+
+  @override
+  String get scheduledBackupHint =>
+      'Transaksi dapat tertunda sementara selama snapshot. Lakukan backup saat aktivitas toko sedang sepi.';
+
+  @override
+  String scheduledBackupDeadline(String time) {
+    return 'Batas penundaan: $time.';
+  }
+
+  @override
+  String get scheduledBackupSnooze => 'Tunda 1 jam';
+
+  @override
+  String scheduledBackupSnoozeUntil(String time) {
+    return 'Tunda hingga $time';
+  }
+
+  @override
+  String get scheduledBackupNow => 'Cadangkan sekarang';
+
+  @override
+  String scheduledBackupPostponed(String time) {
+    return 'Backup ditunda hingga $time.';
+  }
+
+  @override
+  String get scheduledBackupDecisionChanged =>
+      'Jadwal backup berubah. Pilihan Anda belum tersimpan.';
+
+  @override
+  String get scheduledBackupRunning => 'Backup otomatis berlangsung';
+
+  @override
+  String get scheduledBackupSnapshot =>
+      'Snapshot data toko sedang dibuat. Transaksi mungkin tertunda sementara.';
+
+  @override
+  String get scheduledBackupFinishing =>
+      'Backup terenkripsi sedang diperiksa atau diunggah.';
+
+  @override
+  String get scheduledBackupCheckoutWaiting =>
+      'Menunggu snapshot backup. Transaksi akan dilanjutkan saat database tersedia.';
+
+  @override
+  String get scheduledBackupSettings => 'Jadwal backup otomatis';
+
+  @override
+  String get scheduledBackupDailyTime => 'Waktu harian menurut zona waktu toko';
+
+  @override
+  String get scheduledBackupHours => 'Batas penundaan';
+
+  @override
+  String scheduledBackupHourCount(int count) {
+    return '$count jam';
+  }
 }

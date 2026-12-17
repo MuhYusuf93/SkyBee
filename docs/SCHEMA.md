@@ -1,5 +1,18 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 67 · Penjadwalan cadangan otomatis
+
+Migrasi V66→V67 menambah kolom di baris tunggal `backup_schedule`.
+`daily_minute` menyimpan menit sejak tengah malam zona toko (bawaan
+1260), dan `snooze_hours` menyimpan batas 1–3 jam (bawaan 3).
+`occurrence_scope` mengikat target ke generasi consent, zona dan pengaturan.
+`occurrence_deadline`, `snoozed_until`, `run_requested` dan `retry_at`
+menyimpan keputusan bersama. `anchor_wall`, `anchor_elapsed` dan
+`anchor_boot` menjaga batas ketika jam perangkat mundur. Waktu absolut
+menggunakan milidetik sejak epoch UTC. Riwayat dan format arsip tetap
+kompatibel. Restore mengembalikan konfigurasi jadwal ke bawaan dan
+membersihkan status serta consent lama.
+
 ## Skema 66 · Harga adaptif
 
 Migrasi V65→V66 menambah `adaptive_pricing_flags` bernilai awal nol,

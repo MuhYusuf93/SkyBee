@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../data/database/database_gate.dart';
 import '../../settings/domain/store_ui_preferences.dart';
 import '../domain/tender_draft.dart';
 import '../../cash_drawer/application/cash_drawer_service.dart';
@@ -30,6 +31,7 @@ final class CheckoutProvider extends ChangeNotifier {
     this.phoneRegion,
     this.drawer,
     this.roundingService,
+    this.paymentActivity,
   }) {
     _basket = cart.snapshot!;
     final input = _basket.input;
@@ -87,6 +89,7 @@ final class CheckoutProvider extends ChangeNotifier {
   final Future<String> Function()? phoneRegion;
   final CashDrawerService? drawer;
   final CashRoundingService? roundingService;
+  final DatabaseGate? paymentActivity;
   CashRoundingPolicy? rounding;
   NonCashTender? nonCash;
   NonCashMethod? nonCashMethod;
@@ -760,7 +763,7 @@ final class CheckoutProvider extends ChangeNotifier {
     final generation = service.database.generation;
     error = null;
     notifyListeners();
-    try {
+    Future<SaleReceipt> commit() async {
       if (!drawerReady) throw const AppError('m3OperationFailed');
       if (!roundingReady) throw const AppError('m54RoundingChanged');
       if (!nonCashReady) throw const AppError('m54NonCashUnconfirmed');
@@ -794,6 +797,10 @@ final class CheckoutProvider extends ChangeNotifier {
       cart.feedback?.checkout(result.id.value);
       await cart.refresh();
       return result;
+    }
+
+    try {
+      return await (paymentActivity?.run(commit) ?? commit());
     } on AppError catch (e) {
       error = e.message;
       pricingWarning = e.arguments['challenge'] as String?;

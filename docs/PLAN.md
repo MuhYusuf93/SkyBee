@@ -1,5 +1,17 @@
 # Rencana milestone
 
+## M5.10.1 · Penjadwalan cadangan otomatis
+
+1. Tambahkan status jadwal bersama serta migrasi V66→V67. Pertahankan
+   format arsip, consent Drive, retry dan pengamanan backup.
+2. Tampilkan pilihan Pemilik dan Kasir pada layar aman, gunakan deadline
+   bersama, dan pisahkan izin aksi jadwal dari pengaturan khusus Pemilik.
+3. Verifikasi waktu simulasi, kondisi worker/UI, lease database, checkout,
+   arsip terenkripsi dan APK. Pasang paket pengujian mandiri sesudah
+   kandidat final terintegrasi ke `main`.
+
+[Penerimaan B01–B10 dan batas pengujian](M5101_FINAL_REPORT.md).
+
 ## M5.10 · Harga adaptif dan promosi
 
 1. Pertahankan fakta M5.9 pada migrasi aditif. Aktifkan kemampuan baru

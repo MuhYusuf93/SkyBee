@@ -1826,7 +1826,7 @@
   "m5PendingAccount": "Pilihan akun belum disimpan",
   "m5UseAccount": "Gunakan akun ini",
   "m5AutomaticBackup": "Backup Drive otomatis",
-  "m5AutomaticBackupHelp": "Target 21.00 menurut zona waktu toko, best effort. Dapat tertunda karena jaringan, Doze, atau batas perangkat; tidak dijamin berjalan setelah force-stop.",
+  "m5AutomaticBackupHelp": "Mengikuti waktu yang diatur menurut zona waktu toko. Jaringan, Doze, dan batas perangkat dapat menunda pekerjaan latar belakang.",
   "m5AutomaticConsent": "Izinkan pengiriman arsip toko terenkripsi secara otomatis ke akun tujuan yang ditampilkan?",
   "m5UploadNow": "Backup ke Drive sekarang",
   "m5DriveVersions": "Versi backup Drive",
@@ -2602,7 +2602,7 @@
   "m52PaperWidth": "Lebar kertas",
   "m52IwareFeed": "Coba Iware 58: feed 3 baris (profil ini saja)",
   "m52FeedHelp": "Ketik jumlah baris atau gunakan −/+. 0 berarti tanpa tambahan ruang kosong. Tekan Simpan untuk printer ini. Panjang tiap baris bergantung pada printer; jarak kepala cetak ke sobekan tetap ada.",
-  "m52BatteryHelp": "Backup pukul 21.00 adalah target best effort. Pembatasan baterai/background dapat menundanya. Di HyperOS, pilihan Tidak ada pembatasan (jika tersedia) dapat membantu, tanpa menjamin waktu. Aplikasi yang di-force-stop tidak bisa diandalkan menjalankan jadwal.",
+  "m52BatteryHelp": "Waktu backup otomatis mengikuti jadwal toko dan ketersediaan Android. Pembatasan baterai atau aktivitas latar belakang dapat menunda backup. Di HyperOS, pilihan Tidak ada pembatasan (jika tersedia) dapat membantu. Setelah aplikasi dihentikan paksa, Android dapat menunda jadwal sampai aplikasi dibuka kembali.",
   "m52AppSettings": "Buka Info aplikasi / pengaturan baterai",
   "m52UntrackedCount": "Jumlah produk tanpa pelacakan stok",
   "m52TrackingChange": "Ubah mode pelacakan stok",
@@ -3023,7 +3023,7 @@
     "description": "M5.2 operational form or validation. English meaning: Adjust feed after the footer. Inspect paper before saving calibration; old profiles retain their values."
   },
   "@m52BatteryHelp": {
-    "description": "M5.2 operational form or validation. English meaning: 21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop."
+    "description": "Explains Android restrictions that can delay a backup scheduled in the store timezone."
   },
   "@m52AppSettings": {
     "description": "M5.2 operational form or validation. English meaning: Open App info / battery settings"
@@ -8691,5 +8691,57 @@
   "m510AddGift": "Tambah barang agar promo berlaku",
   "m510Unqualified": "Promo belum terpilih. Periksa jadwal, minimum, cakupan dan harga lain.",
   "m510UpdatePrice": "Tinjau harga terbaru",
-  "m510Rule": "Aturan"
+  "m510Rule": "Aturan",
+  "scheduledBackupTitle": "Backup otomatis terjadwal",
+  "scheduledBackupDue": "Cadangan data toko dijadwalkan pukul {time}.",
+  "@scheduledBackupDue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupHint": "Transaksi dapat tertunda sementara selama snapshot. Lakukan backup saat aktivitas toko sedang sepi.",
+  "scheduledBackupDeadline": "Batas penundaan: {time}.",
+  "@scheduledBackupDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupSnooze": "Tunda 1 jam",
+  "scheduledBackupSnoozeUntil": "Tunda hingga {time}",
+  "@scheduledBackupSnoozeUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupNow": "Cadangkan sekarang",
+  "scheduledBackupPostponed": "Backup ditunda hingga {time}.",
+  "@scheduledBackupPostponed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBackupDecisionChanged": "Jadwal backup berubah. Pilihan Anda belum tersimpan.",
+  "scheduledBackupRunning": "Backup otomatis berlangsung",
+  "scheduledBackupSnapshot": "Snapshot data toko sedang dibuat. Transaksi mungkin tertunda sementara.",
+  "scheduledBackupFinishing": "Backup terenkripsi sedang diperiksa atau diunggah.",
+  "scheduledBackupCheckoutWaiting": "Menunggu snapshot backup. Transaksi akan dilanjutkan saat database tersedia.",
+  "scheduledBackupSettings": "Jadwal backup otomatis",
+  "scheduledBackupDailyTime": "Waktu harian menurut zona waktu toko",
+  "scheduledBackupHours": "Batas penundaan",
+  "scheduledBackupHourCount": "{count} jam",
+  "@scheduledBackupHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

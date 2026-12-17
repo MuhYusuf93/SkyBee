@@ -49,6 +49,7 @@ import '../../catalog/presentation/product_selection_dialog.dart';
 import '../../catalog/domain/product_selection_filter.dart';
 import '../../catalog/domain/deep_search.dart';
 import 'deep_cashier_search_screen.dart';
+import '../../backup/presentation/automatic_backup_status.dart';
 
 /// Cashier flow owns Cart and Search for its lifetime. Payment/history/debts
 /// create their own scoped state; public cashier never displays purchase cost.
@@ -71,7 +72,19 @@ class CashierScreen extends StatelessWidget {
         )..setQuickSearchFocus(false),
       ),
     ],
-    child: const _CashierBody(),
+    child: Builder(
+      builder: (context) {
+        final cart = context.watch<CartProvider>();
+        return AutomaticBackupPrompt(
+          available:
+              cart.snapshot != null &&
+              cart.snapshot!.completedId == null &&
+              !cart.busy &&
+              !context.read<AppServices>().cashierLock.locked,
+          child: const _CashierBody(),
+        );
+      },
+    ),
   );
 }
 

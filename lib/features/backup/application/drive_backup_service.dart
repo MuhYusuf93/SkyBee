@@ -32,6 +32,8 @@ abstract interface class ScheduledDriveBackup {
     required String operationKey,
     bool headless = false,
     int? notBeforeTarget,
+    String? expectedConsentGeneration,
+    DatabaseGate? sourceActivity,
   });
 }
 
@@ -341,6 +343,8 @@ final class DriveBackupService implements ScheduledDriveBackup {
     required String operationKey,
     bool headless = false,
     int? notBeforeTarget,
+    String? expectedConsentGeneration,
+    DatabaseGate? sourceActivity,
   }) async {
     if (headless && access.lastRole == ManagementRole.warehouse) {
       throw const AppError('m53OwnerRequired');
@@ -349,6 +353,10 @@ final class DriveBackupService implements ScheduledDriveBackup {
         requestedGeneration = database.generation;
     if (!headless) await access.authorizeCurrent();
     final requestedPolicy = await policies.read();
+    if (expectedConsentGeneration != null &&
+        requestedPolicy.generation != expectedConsentGeneration) {
+      throw const DriveFailure('driveConsentChanged');
+    }
     return workGate.run(() async {
       void requireOriginalStore() {
         if (database.generation != requestedGeneration ||
@@ -377,8 +385,13 @@ final class DriveBackupService implements ScheduledDriveBackup {
             (db) => db.query(
               'backup_runs',
               columns: ['id'],
-              where: "status='success' AND account_id=? AND completed_at>=?",
-              whereArgs: [policy.permissionId, notBeforeTarget],
+              where:
+                  "status='success' AND account_id=? AND completed_at BETWEEN ? AND ?",
+              whereArgs: [
+                policy.permissionId,
+                notBeforeTarget,
+                DateTime.now().millisecondsSinceEpoch,
+              ],
               orderBy: 'completed_at DESC,id COLLATE BINARY DESC',
               limit: 1,
             ),
@@ -482,6 +495,8 @@ final class DriveBackupService implements ScheduledDriveBackup {
         archive ??= await backups.create(
           workLeaseHeld: true,
           headless: headless,
+          verifyOutsideSourceLease: sourceActivity != null,
+          sourceActivity: sourceActivity,
           checkAuthorization: () async {
             // Snapshot creation already checks the owner on its leased DB.
             // This callback also runs inside that lease, so it must not queue

@@ -30,6 +30,38 @@ class BackupSettingsScreen extends StatefulWidget {
 }
 
 class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
+  Future<void> _editSchedule(BackupSettingsProvider settings) async {
+    final minute = settings.overview['daily_minute'] as int? ?? 1260;
+    final hours = settings.overview['snooze_hours'] as int? ?? 3;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
+      helpText: tr(context, 'scheduledBackupDailyTime'),
+    );
+    if (picked == null || !mounted) return;
+    final limit = await showDialog<int>(
+      context: context,
+      builder: (dialog) {
+        final l = AppLocalizations.of(dialog)!;
+        return SimpleDialog(
+          title: Text(l.scheduledBackupHours),
+          children: [
+            for (final amount in [1, 2, 3])
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(dialog, amount),
+                child: Text(
+                  '${l.scheduledBackupHourCount(amount)}${amount == hours ? ' ✓' : ''}',
+                ),
+              ),
+          ],
+        );
+      },
+    );
+    if (limit != null && mounted) {
+      await settings.configureSchedule(picked.hour * 60 + picked.minute, limit);
+    }
+  }
+
   String _numberedRecovery(String value) {
     try {
       final words = RecoveryMnemonic.entropyToMnemonic(
@@ -863,6 +895,19 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                   await s.automatic(value);
                 }
               },
+      ),
+    if (s.policy?.connected == true && s.loaded)
+      ListTile(
+        title: Text(tr(context, 'scheduledBackupSettings')),
+        subtitle: Text(
+          MaterialLocalizations.of(context).formatTimeOfDay(
+            TimeOfDay(
+              hour: (s.overview['daily_minute'] as int? ?? 1260) ~/ 60,
+              minute: (s.overview['daily_minute'] as int? ?? 1260) % 60,
+            ),
+          ),
+        ),
+        onTap: s.busy ? null : () => _editSchedule(s),
       ),
     _sectionHeading(
       context,

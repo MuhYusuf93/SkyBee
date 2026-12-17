@@ -6,6 +6,7 @@ import 'setup_checklist_card.dart';
 import 'package:kasir_app/features/settings/presentation/language_button.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
+import '../../backup/presentation/automatic_backup_status.dart';
 import 'package:provider/provider.dart';
 import '../../inventory/presentation/inventory_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -99,103 +100,110 @@ class _ManagementScreenState extends State<ManagementScreen> {
             ],
           ),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                if (owner && _tour == true)
-                  OperatingModelCoachMark(
-                    heading: 'storeSettings',
-                    body: 'm57TourManagement',
-                    onDismiss: _completeTour,
-                    onNext: () => _openSettings(tour: true),
-                  ),
-                if (owner) const SetupChecklistCard(),
-                Text(
-                  tr(context, 'm56Operations'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                ListTile(
-                  title: Text(
-                    tr(context, 'inventory'),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(tr(context, 'm56ManageWarehouseHelp')),
-                  leading: const Icon(Icons.inventory_2_outlined),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const InventoryScreen(),
+            child: AutomaticBackupPrompt(
+              available:
+                  owner &&
+                  !session.busy &&
+                  !session.obscured &&
+                  !session.service.hasSystemInteraction,
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (owner && _tour == true)
+                    OperatingModelCoachMark(
+                      heading: 'storeSettings',
+                      body: 'm57TourManagement',
+                      onDismiss: _completeTour,
+                      onNext: () => _openSettings(tour: true),
                     ),
+                  if (owner) const SetupChecklistCard(),
+                  Text(
+                    tr(context, 'm56Operations'),
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-                if (owner) ...[
                   ListTile(
                     title: Text(
-                      tr(context, 'm53Members'),
+                      tr(context, 'inventory'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text(tr(context, 'm56ManageMembersHelp')),
-                    leading: const Icon(Icons.people_outline),
+                    subtitle: Text(tr(context, 'm56ManageWarehouseHelp')),
+                    leading: const Icon(Icons.inventory_2_outlined),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) => const MembersScreen(),
+                        builder: (_) => const InventoryScreen(),
                       ),
                     ),
                   ),
-                  const Divider(),
-                  Text(
-                    tr(context, 'm56Owner'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  for (final entry in [
-                    (
-                      'm4Reports',
-                      Icons.bar_chart,
-                      const ReportsScreen(),
-                      'm56ManageReportsHelp',
-                    ),
-                    (
-                      'm3SaleHistory',
-                      Icons.receipt_long_outlined,
-                      const SaleHistoryScreen(),
-                      'm56ManageSalesHelp',
-                    ),
-                    (
-                      'm53CashHistory',
-                      Icons.point_of_sale,
-                      const CashDrawerHistoryScreen(owner: true),
-                      'm56ManageSessionsHelp',
-                    ),
-                  ])
+                  if (owner) ...[
                     ListTile(
                       title: Text(
-                        tr(context, entry.$1),
+                        tr(context, 'm53Members'),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: Text(tr(context, entry.$4)),
-                      leading: Icon(entry.$2),
+                      subtitle: Text(tr(context, 'm56ManageMembersHelp')),
+                      leading: const Icon(Icons.people_outline),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.push(
                         context,
-                        MaterialPageRoute<void>(builder: (_) => entry.$3),
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MembersScreen(),
+                        ),
                       ),
                     ),
-                  ListTile(
-                    selected: _tour == true,
-                    title: Text(
-                      tr(context, 'storeSettings'),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    const Divider(),
+                    Text(
+                      tr(context, 'm56Owner'),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    subtitle: Text(tr(context, 'm56ManageSettingsHelp')),
-                    leading: const Icon(Icons.settings_outlined),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _openSettings(tour: _tour == true),
-                  ),
+                    for (final entry in [
+                      (
+                        'm4Reports',
+                        Icons.bar_chart,
+                        const ReportsScreen(),
+                        'm56ManageReportsHelp',
+                      ),
+                      (
+                        'm3SaleHistory',
+                        Icons.receipt_long_outlined,
+                        const SaleHistoryScreen(),
+                        'm56ManageSalesHelp',
+                      ),
+                      (
+                        'm53CashHistory',
+                        Icons.point_of_sale,
+                        const CashDrawerHistoryScreen(owner: true),
+                        'm56ManageSessionsHelp',
+                      ),
+                    ])
+                      ListTile(
+                        title: Text(
+                          tr(context, entry.$1),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(tr(context, entry.$4)),
+                        leading: Icon(entry.$2),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(builder: (_) => entry.$3),
+                        ),
+                      ),
+                    ListTile(
+                      selected: _tour == true,
+                      title: Text(
+                        tr(context, 'storeSettings'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(tr(context, 'm56ManageSettingsHelp')),
+                      leading: const Icon(Icons.settings_outlined),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _openSettings(tour: _tour == true),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

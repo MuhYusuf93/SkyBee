@@ -1961,7 +1961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m5AutomaticBackupHelp =>
-      'Targets 21:00 in the shop timezone, best effort. Network, Doze, and device restrictions can delay it; execution after force-stop is not guaranteed.';
+      'Uses the configured time in the store timezone. Network, Doze and device restrictions can delay background runs.';
 
   @override
   String get m5AutomaticConsent =>
@@ -2773,7 +2773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m52BatteryHelp =>
-      '21:00 backup is a best-effort target. Battery/background restrictions can delay it. On HyperOS, No restrictions (if available) may help without guaranteeing timing. Scheduling cannot be relied on after force-stop.';
+      'Automatic backup follows the store schedule and Android availability. Battery or background restrictions can delay a backup. On HyperOS, No restrictions (if available) may help. After a force stop, Android can defer the schedule until the app opens again.';
 
   @override
   String get m52AppSettings => 'Open App info / battery settings';
@@ -8259,4 +8259,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m510Rule => 'Rule';
+
+  @override
+  String get scheduledBackupTitle => 'Scheduled automatic backup';
+
+  @override
+  String scheduledBackupDue(String time) {
+    return 'The store backup was scheduled for $time.';
+  }
+
+  @override
+  String get scheduledBackupHint =>
+      'Transactions may wait briefly during the snapshot. Back up when the store is quiet.';
+
+  @override
+  String scheduledBackupDeadline(String time) {
+    return 'Snooze deadline: $time.';
+  }
+
+  @override
+  String get scheduledBackupSnooze => 'Snooze 1 hour';
+
+  @override
+  String scheduledBackupSnoozeUntil(String time) {
+    return 'Snooze until $time';
+  }
+
+  @override
+  String get scheduledBackupNow => 'Back up now';
+
+  @override
+  String scheduledBackupPostponed(String time) {
+    return 'Backup snoozed until $time.';
+  }
+
+  @override
+  String get scheduledBackupDecisionChanged =>
+      'The backup schedule changed. Your choice was not saved.';
+
+  @override
+  String get scheduledBackupRunning => 'Automatic backup in progress';
+
+  @override
+  String get scheduledBackupSnapshot =>
+      'The store data snapshot is in progress. Transactions may wait briefly.';
+
+  @override
+  String get scheduledBackupFinishing =>
+      'Verifying or uploading the encrypted backup.';
+
+  @override
+  String get scheduledBackupCheckoutWaiting =>
+      'Waiting for the backup snapshot. Your transaction will continue when the database is available.';
+
+  @override
+  String get scheduledBackupSettings => 'Automatic backup schedule';
+
+  @override
+  String get scheduledBackupDailyTime => 'Daily time in the store timezone';
+
+  @override
+  String get scheduledBackupHours => 'Maximum snooze';
+
+  @override
+  String scheduledBackupHourCount(int count) {
+    return '$count hours';
+  }
 }

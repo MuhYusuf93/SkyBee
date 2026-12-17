@@ -41,7 +41,13 @@ SkyBee dan lihat riwayat backup di perangkat.
 
 Retensi7 hanya complete dari store+origin+namespace yang sama, setelah upload baru diverifikasi. Tidak menyapu backup instalasi lain. Restore dapat memilih versi milik akun/namespace yang sesuai dan tetap memerlukan recovery code serta prosedur safety lokal.
 
-Target21:00 zona toko best effort WorkManager, network constraint, backoff dan catch-up coalesced. Jangan mengklaim exactalarm, pelaksanaan setelahforce-stop, atau waktu yang sama pada semuaOEM. Status attempt/success/error/nexttarget harus dibaca dari catatan aktual. Testing consent dapat membutuhkan otorisasi ulang sekitar7hari.
+Target harian bawaan 21.00 zona toko dapat diubah oleh Pemilik. WorkManager
+mematuhi syarat jaringan, backoff, catch-up dan penundaan yang tersimpan.
+Saat aplikasi aktif, Pemilik dan Kasir dapat menunda atau memulai jadwal
+yang sudah berizin. Waktu aktual mengikuti Android dan kebijakan OEM.
+Status percobaan, hasil dan target dibaca dari catatan aktual. Consent
+dengan akun pengujian dapat memerlukan otorisasi ulang sekitar tujuh hari.
+[Panduan jadwal](BACKUP_RESTORE.md#jadwal-adaptif-m5101).
 
 Budget otomatis maksimal3 percobaan per target/generation, persisten di Keystore-wrapped storage. Backoff transient minimum15menit; exhausted mencatat error dan menjadwalkan target hari berikutnya, bukan sukses. Auth/permanent failure tidak diberi retry tanpa batas. Reopen foreground tidak menghidupkan kembali target yang exhausted; manual retry tetap merupakan pilihan pengguna.
 

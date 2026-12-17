@@ -38,7 +38,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 66;
+  static const version = 67;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -195,6 +195,18 @@ final class Schema {
             CHECK(NOT ($purchaseReferenceInvalid))) WITHOUT ROWID''',
         ],
         66 => adaptivePricingSchema,
+        67 => const [
+          'ALTER TABLE backup_schedule ADD COLUMN daily_minute INTEGER NOT NULL DEFAULT 1260 CHECK(daily_minute BETWEEN 0 AND 1439)',
+          'ALTER TABLE backup_schedule ADD COLUMN snooze_hours INTEGER NOT NULL DEFAULT 3 CHECK(snooze_hours BETWEEN 1 AND 3)',
+          'ALTER TABLE backup_schedule ADD COLUMN occurrence_scope TEXT',
+          'ALTER TABLE backup_schedule ADD COLUMN occurrence_deadline INTEGER',
+          'ALTER TABLE backup_schedule ADD COLUMN snoozed_until INTEGER',
+          'ALTER TABLE backup_schedule ADD COLUMN run_requested INTEGER NOT NULL DEFAULT 0 CHECK(run_requested IN (0,1))',
+          'ALTER TABLE backup_schedule ADD COLUMN retry_at INTEGER',
+          'ALTER TABLE backup_schedule ADD COLUMN anchor_wall INTEGER',
+          'ALTER TABLE backup_schedule ADD COLUMN anchor_elapsed INTEGER',
+          'ALTER TABLE backup_schedule ADD COLUMN anchor_boot INTEGER',
+        ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

@@ -156,7 +156,35 @@ melalui saluran terpisah.
 
 ## Batas dan recovery gagal
 
-Backup Drive otomatis memakai budget maksimal tiga percobaan per target harian dan generasi consent, disimpan wrapped Keystore agar membuka ulang aplikasi/proses tidak mengulang budget. Transient failure mendapat backoff minimum15menit. Setelah percobaan ketiga gagal, status mencatat batas retry dan target berpindah ke hari berikutnya, tanpa mengubah last_success. Kegagalan otorisasi memerlukan tindakan pengguna; worker tidak membuka dialog. Backup manual tetap tersedia. Ini batas percobaan aplikasi, bukan janji eksekusi21:00 atau bukti Doze/reboot/OEM.
+### Jadwal adaptif M5.10.1
+
+Di **Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive → Google Drive**,
+Pemilik menetapkan waktu harian zona toko dan batas penundaan 1–3 jam.
+Bawaan 21.00 dengan batas 3 jam berarti deadline 00.00 hari berikutnya.
+Pemilik mengelola mode, persetujuan Drive dan switch otomatis.
+
+Di layar aman, Pemilik dan Kasir dapat menekan **Cadangkan sekarang**
+atau **Tunda 1 jam** tanpa PIN untuk jadwal yang telah disetujui Pemilik.
+Menutup dialog juga menunda dengan pemberitahuan. Tunda pada pukul 23.30
+berakhir pukul 00.00 untuk jadwal contoh. Status bersama tetap berlaku
+saat berpindah peran, keluar aplikasi, atau perangkat dinyalakan ulang.
+
+Pada deadline atau setelah memilih mulai, backup menunggu checkout aktif
+mencapai batas aman. Checkout baru memakai antrean lease database yang
+sama, termasuk perubahan stok dari klien LAN. Banner membedakan
+snapshot dan penyelesaian arsip. Checkout yang mengantre menampilkan
+status tunggu, lalu dapat diteruskan saat lease sumber selesai.
+
+WorkManager menjalankan jadwal saat aplikasi di latar belakang dan
+syarat eksekusi terpenuhi. Waktu aktual ditentukan Android dan konektivitas.
+Unggahan manual yang terverifikasi ke akun tujuan yang sama dapat
+memenuhi jadwal. Cadangan lokal dicatat pada riwayat lokal.
+
+Backup Drive otomatis memakai budget maksimal tiga percobaan per target
+dan generasi consent dalam Keystore. Kegagalan sementara mendapat backoff
+minimum 15 menit. Batas percobaan tercatat tanpa mengubah keberhasilan
+terakhir. Kegagalan otorisasi memerlukan tindakan Pemilik dan worker
+berjalan tanpa dialog. [Penerimaan M5.10.1](M5101_FINAL_REPORT.md).
 
 Keystore hilang bukan kasus yang dapat diselesaikan dengan mengganti PIN. Error storage mempertahankan DB. Safety/promotion error tidak boleh dipresentasikan sebagai sukses atau sebagai rollback tanpa memeriksa jurnal. Restore lintas key pada satu sandbox bukan uji lintas perangkat; native roundtrip awal DV membuktikan subset berisi data, sedangkan fault terbaru/perangkat lain/Drive nyata masih tercatat terpisah.
 

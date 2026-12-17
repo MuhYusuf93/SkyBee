@@ -1,9 +1,11 @@
 # SkyBee Kasir
 
-Kandidat **0.5.10+50** memakai **skema 66** untuk harga adaptif, kategori
-pelanggan, grosir bertingkat dan promosi. M5.10 **CLOSED**.
-Paket pengujian mandiri +50 terpasang dan lulus startup pada Poco F6.
-[Bukti penerimaan M5.10](docs/M510_FINAL_REPORT.md).
+Kandidat M5.10.1 **0.5.10+51** memakai **skema 67** untuk penjadwalan
+cadangan otomatis. Pemilik dan Kasir dapat menunda atau menjalankan jadwal
+Drive yang sudah disetujui Pemilik. Pengaturan jadwal tetap di menu Pemilik.
+[Panduan backup](docs/BACKUP_RESTORE.md) · [Penerimaan M5.10.1](docs/M5101_FINAL_REPORT.md).
+
+M5.10 harga adaptif tetap **CLOSED**. [Bukti penerimaan M5.10](docs/M510_FINAL_REPORT.md).
 
 Pada M5.9, Pemilik dapat membuka
 **Pengelolaan → Gudang → Barang → Lainnya → Impor dan ekspor katalog**.
