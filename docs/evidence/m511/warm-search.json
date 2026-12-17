@@ -1,0 +1,72 @@
+{
+  "limitsMs": {
+    "quick": 1000,
+    "global": 2000
+  },
+  "devices": [
+    {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 1813,
+      "candidateSha256": "135064113b1dadd141454aa17f861fa36ea1047d9253eaeb92977b07cb4c4531",
+      "priorApkSha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "facts": {
+        "catalogSkus": 10002,
+        "configuredUnits": 20002,
+        "quick": {
+          "coldUs": 567638,
+          "samples": 20,
+          "medianUs": 459250,
+          "p95Us": 1236096,
+          "maxUs": 1236960
+        },
+        "deep": {
+          "coldUs": 2037224,
+          "samples": 20,
+          "medianUs": 2086355,
+          "p95Us": 2176930,
+          "maxUs": 2185767
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 296,
+      "candidateSha256": "135064113b1dadd141454aa17f861fa36ea1047d9253eaeb92977b07cb4c4531",
+      "priorApkSha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "facts": {
+        "catalogSkus": 10002,
+        "configuredUnits": 20002,
+        "quick": {
+          "coldUs": 779821,
+          "samples": 20,
+          "medianUs": 1406538,
+          "p95Us": 1445580,
+          "maxUs": 1448012
+        },
+        "deep": {
+          "coldUs": 2566615,
+          "samples": 20,
+          "medianUs": 2563110,
+          "p95Us": 2676994,
+          "maxUs": 2716068
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    }
+  ]
+}

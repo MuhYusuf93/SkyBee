@@ -72,7 +72,7 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | T13 | PASS CSV Indonesia dan XLSX Inggris pada Windows, dengan label dasar khusus, barcode bernol awal, satuan nonaktif dan saldo tujuan nol. CSV juga lulus di Chrome. Bukti konkurensi memakai regresi M5.9 yang relevan. |
 | T14 | PASS loopback TLS untuk barcode satuan, peer lama, revisi penerimaan, kegagalan koneksi dan retry. Opname pada toko LAN tetap di host sesuai M5.5. Transport fisik memakai penerimaan M5.5. |
 | T15 | PASS restore Aman dan Sederhana V68 pada tiga perangkat, serta restore Aman V67 ke V68 pada Poco F6. Chrome membuka kembali slot restore yang berisi dua definisi satuan, satu penerimaan dan fakta checkout. |
-| T16 | A/B scan→keranjang 10.002 SKU memenuhi ambang ARM32. Quick pada kueri nama SKU dan satuan melewati 1.000 ms dalam sampel awal. Retest kandidat terindeks dicatat di bawah. |
+| T16 | PASS untuk A/B barcode 10.002 SKU. FAIL gerbang pencarian hangat pada DV8910 dan Realme. Lihat distribusi dan batas di bawah. |
 | T17 | Browser PASS untuk fixture inti Web dan startup aplikasi standar. UI ID/EN terarah lulus. Kandidat final dan rollout Poco masih terbuka. |
 
 ## Bukti Android inti
@@ -243,3 +243,23 @@ dasar pada SKU multisatuan 344,269 ms, pack 310,357 ms, dan dus 313,378 ms.
 Quick turun ke 475,133 ms. Global Deep awal 2.548,808 ms, dan checkout
 layanan 288,046 ms. Kedua angka terakhir masing-masing satu sampel.
 [Data pengukuran](evidence/m511/ui-benchmark.json).
+
+### Gerbang pencarian hangat
+
+Retest profil ARM32 memakai 10.002 SKU dan 20.002 satuan, satu pemanasan
+dan 20 pembukaan berulang Quick → Global Deep untuk kueri yang sama.
+Pencarian Quick diukur sampai hasil dan tombol Global dapat diketuk.
+Global diukur sampai hasil pada rute Deep. Pada DV8910, Quick median/p95/
+maksimum 459,250/1.236,096/1.236,960 ms. Global Deep median/p95/maksimum
+2.086,355/2.176,930/2.185,767 ms. P95 Quick melampaui batas ARM32 1.000 ms
+dan Global melampaui batas 2.000 ms untuk katalog sekitar 10.000 SKU.
+Seluruh asersi fungsi lulus, tidak tercatat ANR, dan APK serta 1.813
+sidik jari fixture awal kembali. Realme mencatat Quick median/p95/maksimum
+1.406,538/1.445,580/1.448,012 ms dan Global Deep median/p95/maksimum
+2.563,110/2.676,994/2.716,068 ms. Seluruh asersi fungsi Realme lulus,
+nol ANR tercatat, dan APK serta 296 sidik jari fixture awal kembali.
+Rollout tetap tertahan. Kontrak menerima satu retest terarah, lalu meminta
+keputusan pengguna sebelum siklus optimasi lanjutan atau perubahan ambang.
+Langkah berikutnya ialah mengukur fase pencarian yang menunda hasil hangat
+dan membuktikan perbaikannya, atau menerima pengecualian eksplisit untuk
+beban ini. [Distribusi pencarian hangat](evidence/m511/warm-search.json).
