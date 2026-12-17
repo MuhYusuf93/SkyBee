@@ -1,7 +1,7 @@
 # M5.11 · Multisatuan adaptif
 
-**Status FINAL.** Kandidat 0.5.11+52 memakai skema 68. Penutupan menunggu
-startup dan audit migrasi in-place pada Poco F6.
+**Status CLOSED.** Versi 0.5.11+52 memakai skema 68. APK final terverifikasi
+dan paket `.skybee` lulus pembaruan in-place pada Poco F6.
 Baseline GitHub `ed7af12` memakai 0.5.10+51 dan skema 67. M5.10 dan
 M5.10.1 tetap CLOSED. Payment & Loyalty ditunda tanpa nomor baru. Fondasi
 Advanced Reporting & Analytics tetap pada M5.10.
@@ -47,7 +47,7 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | MU12 | PASS harga adaptif. Eceran, tier, dus dan gabungan diperiksa. Kandidat promo, kategori dan hak menimpa menggunakan regresi M5.10 yang sudah diterima. |
 | MU13 | PASS fixture. Draf campuran 39 dasar Rp101.000 dan proteksi faktor usang. |
 | MU14 | PASS fixture. Struk teks/PDF/thermal dan retur memakai snapshot. Ekspor mencocokkan jumlah dasar, biaya, label historis dan rekonsiliasi. |
-| MU15 | PASS fixture V67→V68. Faktor pembelian, draf dan jumlah dasar manual V67 dipertahankan. Audit data toko menunggu rollout. |
+| MU15 | PASS fixture dan rollout V67→V68. Faktor pembelian, draf dan jumlah dasar manual V67 dipertahankan. Seluruh fakta pada 139 tabel lama cocok. |
 | MU16 | PASS layanan. Keempat preset menjaga identitas, harga, faktor dan saldo, dengan eligibility mengikuti sakelar. |
 | MU17 | PASS CSV/XLSX V2 dan kolom eksternal ID/EN terarah, restore Android/Web dan negosiasi penerimaan LAN. Opname LAN tetap di host. |
 | MU18 | PASS diterima pengguna. Retest ARM32 10.002 SKU memenuhi ambang Quick/Global, fixture inti tiga perangkat. |
@@ -74,7 +74,7 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | T14 | PASS bukti dipakai ulang. Loopback TLS, unit barcode, host lama, revision, putus sambung dan retry. |
 | T15 | PASS bukti dipakai ulang. Restore Aman/Sederhana V68 pada tiga perangkat, Aman V67→V68 dan restore Web dengan pembukaan ulang. |
 | T16 | PASS diterima pengguna setelah retest. Putaran sebelum optimasi **FAIL** pada ambang pencarian hangat. |
-| T17 | PASS bukti sebelumnya untuk alur inti Chrome dan UI ID/EN. Build final dan rollout diverifikasi terpisah. |
+| T17 | PASS alur inti Chrome terdahulu dan UI ID/EN, startup build final Chrome, validasi APK, dan rollout Poco beserta audit migrasi. |
 
 ## Bukti Android inti
 
@@ -411,3 +411,20 @@ masih menghasilkan 404, sama dengan baseline Web.
 | APK operasional | `78cd8133f3970435411e7dcce460f521207595ce85d4b16e627de551f36f4ae7` |
 | APK `.skybee` | `9a3b60e871efb7119375b5b2f1bccddf564bb3846eb604d3dcaf32b21d034b45` |
 | `build/web/main.dart.js` | `edc4e6c8263036710d9761d8d07b49b24e60f04f7f1f346e7794145a24ac1f71` |
+
+## Rollout final Poco F6
+
+Pada 18 Desember 2026, kandidat pada `31b6377` diverifikasi di GitHub
+`main`, lalu APK `.skybee` +52 dipasang in-place di Poco F6 Owner dari
+versi +51. Sertifikat, identitas paket dan UID tetap cocok. SHA-256 APK
+terpasang cocok dengan kandidat. Sebelum startup, 123 berkas yang dicakup
+dalam folder database, data aplikasi, preferensi dan `no_backup` cocok.
+Cache sementara, basis data WorkManager dan berkas gate runtime berada
+di luar perbandingan berkas.
+
+Startup normal mencapai layar dengan navigasi Kasir dan Kelola. Audit
+SQLCipher memverifikasi V67→V68, jumlah baris serta sidik jari semua
+kolom historis pada 139 tabel, foreign key, dan `PRAGMA quick_check`.
+Bukti V67 tetap cocok setelah startup. Smoke memakai startup dan
+pembacaan layar tanpa penjualan atau perubahan data toko.
+[Bukti rollout](evidence/m511/poco-rollout-52.json).

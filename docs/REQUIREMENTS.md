@@ -4,10 +4,10 @@
 
 | Persyaratan | Cakupan | Status |
 | --- | --- | --- |
-| MU01–MU05, MU15–MU16 | Identitas, revisi, konfigurasi, migrasi dan preset | PASS fixture V68, empat preset, form barang dan kompatibilitas kemasan V67. Verifikasi data toko dicatat bersama rollout. |
+| MU01–MU05, MU15–MU16 | Identitas, revisi, konfigurasi, migrasi dan preset | PASS fixture V68, empat preset, form barang dan kompatibilitas kemasan V67. Audit data toko Poco mencocokkan fakta pada 139 tabel lama. |
 | MU06–MU08 | Penerimaan, opname, stok awal, HPP dan kandidat kelompok | PASS fixture 145, 257 dan 140 dasar, rollback stok awal, koreksi/retur pemasok, dan perlindungan edit kelompok. |
-| MU09–MU14 | Pencarian, barcode, harga, keranjang, struk, retur dan laporan | PASS resolver, Global/Scoped, harga campuran, struk, retur historis dan ekspor laporan dengan akses Pemilik. |
-| MU17–MU20 | Transfer, LAN, backup, kinerja dan lintas perangkat | PASS transfer resmi V2 dan kolom eksternal ID/EN. Bukti restore, LAN, Web inti dan kinerja Android dipakai ulang. Kandidat final dan rollout dicatat pada T17. |
+| MU09–MU14 | Pencarian, barcode, harga, keranjang, struk, retur dan laporan | PASS resolver, Global/Scoped, Retail First dengan dus tanpa pindai, harga campuran, struk, retur historis dan ekspor dengan akses Pemilik. |
+| MU17–MU20 | Transfer, LAN, backup, kinerja dan lintas perangkat | PASS transfer V2, kolom eksternal ID/EN dan rollout +52. Bukti restore, LAN, Web inti dan kinerja Android dipakai ulang. |
 
 [Matriks MU01–MU20 dan T01–T17](M511_FINAL_REPORT.md).
 

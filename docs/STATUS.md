@@ -1,13 +1,13 @@
 # Status proyek
 
-## M5.11 · FINAL · 18 Desember 2026
+## M5.11 · CLOSED · 18 Desember 2026
 
 Pekerjaan dilanjutkan atas arahan pengguna pada cabang
 `codex/m511-multi-unit`. APK fixture inti lulus pada DV8910, Realme C11
 dan Poco F6, termasuk restore Backup Aman dan Sederhana. Runner
 memulihkan APK fixture dan mencocokkan berkas terlindungi. Chrome lulus
 fixture SKU, penerimaan, penjualan campuran, impor CSV dan restore dengan
-pembukaan ulang basis data hasil restore. Paket `.skybee` Poco masih +51.
+pembukaan ulang basis data hasil restore.
 [Bukti dan gerbang penerimaan](M511_FINAL_REPORT.md).
 
 Pengguna menerima gerbang Quick dan Global Deep hangat pada 10.002 SKU.
@@ -21,8 +21,11 @@ kolom lama dan memeriksa nilai null untuk dua kolom tambahan V68.
 Kandidat **0.5.11+52 / skema 68** menambah akses **Ubah satuan** di
 keranjang, pemetaan katalog eksternal ID/EN, dan label dasar pada ekspor
 laporan. Uji tambahan mencakup kompatibilitas V67, preset, Global/Scoped,
-retur pemasok, rekonsiliasi laporan dan izin ekspor. Gerbang teknis kandidat
-lulus. Status penutupan menunggu pembaruan in-place dan audit database Poco.
+retur pemasok, rekonsiliasi laporan dan izin ekspor. APK final dan Web
+terverifikasi. Cabang milestone diintegrasikan ke `main` melalui fast-forward.
+`.skybee` diperbarui in-place dari +51 ke +52 pada Poco F6. Startup,
+SQLCipher V67→V68, semua fakta pada 139 tabel lama, foreign key, dan
+`quick_check` lulus. UID dan 123 sidik jari berkas cocok sebelum startup.
 [Laporan M5.11](M511_FINAL_REPORT.md).
 
 ## M5.10.1 · CLOSED · 17 Desember 2026

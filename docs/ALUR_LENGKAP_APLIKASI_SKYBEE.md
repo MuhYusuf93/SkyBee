@@ -21,8 +21,8 @@ Toko yang sudah aktif dapat memakai **Backup & Google Drive → Pulihkan
 dari berkas** dengan autentikasi Pemilik dan konfirmasi penggantian.
 [Petunjuk dan batas pengujian](SKYBEE_EXTERNAL_RELEASE.md).
 
-Referensi perilaku, navigasi, izin dan batas operasi M5.10.1
-**0.5.10+51 / skema 67**. [Penerimaan M5.10.1](M5101_FINAL_REPORT.md).
+Referensi perilaku, navigasi, izin dan batas operasi M5.11
+**0.5.11+52 / skema 68**. [Penerimaan M5.11](M511_FINAL_REPORT.md).
 **SkyBee Kasir** adalah nama kerja produk. Nama final dan publikasi Play Store
 belum ditetapkan di baseline ini. [Laporan historis M5.7.2](M572.md). M5.8 dan M5.7.1
 ditutup, uji toko fisik siap, soak M5.5 dijeda. Impor/ekspor katalog dan struk
@@ -30,11 +30,11 @@ digital diterima pada M5.9 dan terintegrasi ke `main`.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +51 terpasang in-place pada Poco F6. Startup dan migrasi V66→V67 lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
+| Android pengujian mandiri / Owner | `com.example.kasir_app.skybee` versi +52 terpasang in-place pada Poco F6. Startup, migrasi V67→V68 dan audit fakta historis lulus. Android Owner adalah pengguna OS. Pemilik adalah peran SkyBee. |
 | Android uji eksternal | `com.example.kasir_app.external`, Flutter release AOT dengan sertifikat uji khusus. Penyiapan dimulai kosong. Arsip DEMO dipilih dari penyimpanan pengguna. |
 | APK Android operasional | `com.example.kasir_app`; identitas paket berbeda. Publikasi produksi/Play Store belum termasuk penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration`; fixture, data dan pengaman pemasangan sendiri. Bukti fixture tidak dianggap pengujian data toko pengguna. |
-| Web lokal standar | `http://127.0.0.1:8765/`; data menurut origin dan profil browser. Kandidat +41 telah diuji pada origin sementara. Lihat WEB-01. |
+| Web lokal standar | `http://127.0.0.1:8765/`. Data mengikuti origin dan profil browser. Kandidat +52 lulus startup Chrome pada origin sementara. Lihat WEB-01. |
 | Demo | Ruang dan fixture terpisah, mencakup Web `?demo=github` dan varian eksplorasi/transfer Android. Demo menggunakan data sintetis dan tidak menentukan status toko aktif. |
 | Klien Gudang LAN | Workspace Android terpasang ke satu host; otoritas katalog dan mutasi tetap di host. Lihat LAN-01–05. |
 
@@ -848,6 +848,10 @@ ulang izin, harga terhadap biaya, dan revisi. Data berubah antarpratinjau
 dan commit memerlukan peninjauan ulang. Edit atribut tidak mengubah valuasi
 lama.
 
+Pada kandidat kelompok, satuan dapat disiapkan sebagai nilai awal bersama
+untuk SKU terpilih, kemudian ditinjau per SKU. Barcode tetap diatur per SKU.
+Edit banyak SKU meminta pratinjau ulang ketika revisi berubah.
+
 **INV-GRP-05. Arsip dan pulihkan kelompok.** **Edit kelompok → Arsipkan
 kelompok ini → Simpan** mengarsipkan metadata. Pada **Tampilkan kelompok
 arsip**, buka detail → **Edit kelompok**, kosongkan centang arsip, lalu
@@ -903,7 +907,11 @@ batalkan draft dibedakan dari membalik dokumen yang sudah tercatat.
 **REC-02.** Editor baris: jumlah positif, unit dasar/kemasan dan isi kemasan,
 biaya per unit input sesuai mata uang, supplier opsional yang dapat terkunci
 oleh dokumen, expiry opsional atau wajib menurut kebijakan. Saran biaya
-pembelian terbaru mempertahankan sumber dan status diketahui. Bila belum
+pembelian terbaru mempertahankan sumber dan status diketahui. Barcode satuan
+pembelian membuka pilihan satuan yang cocok dalam draft, dan layar meninjau
+total dasar untuk beberapa komponen. Koreksi dan retur pemasok mengikuti
+jumlah dasar dari penerimaan yang dicatat.
+Bila belum
 ada pembelian aktual yang cocok, harga beli referensi dapat diusulkan dengan
 label referensi. Pengguna dapat mengganti saran sebelum posting. Harga yang
 tidak bisa dikonversi tepat ke unit atau isi kemasan baru dibiarkan kosong.

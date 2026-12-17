@@ -1,6 +1,7 @@
 # SkyBee Kasir
 
-M5.11 **OPEN**, checkpoint pengembangan **0.5.11+52 / skema 68**.
+M5.11 **CLOSED**, versi **0.5.11+52 / skema 68**. Paket pengujian mandiri
+`.skybee` diperbarui in-place pada Poco F6 dan lulus audit migrasi V67→V68.
 Pemilik mengelola satuan di **Pengelolaan → Gudang → Barang → Ubah barang →
 Ukuran & kemasan → Multisatuan**. Kasir menambah eceran lewat nama atau
 barcode dasar, lalu dapat menambah dus di keranjang melalui **Ubah satuan**.

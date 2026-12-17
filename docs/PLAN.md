@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.11 · Multisatuan adaptif · OPEN
+## M5.11 · Multisatuan adaptif · CLOSED
 
 1. Migrasi V67 ke V68, kelola satuan per SKU dan pertahankan alur kemasan
    pembelian lama. Tinjau konfigurasi satuan pada kelompok dan preset.
@@ -13,8 +13,9 @@
 4. Transfer katalog memakai V2 dan pemetaan kolom unit eksternal ID/EN.
    Bukti tersimpan mencakup migrasi, fungsi, izin, kinerja dan kesetaraan
    Windows, Web, DV8910, Realme C11 dan Poco F6.
-5. Verifikasi APK serta pasang `.skybee` in-place pada Poco setelah kandidat
-   final. Tutup tahap berdasarkan [matriks penerimaan](M511_FINAL_REPORT.md).
+5. APK final terverifikasi. `.skybee` +52 lulus pemasangan in-place,
+   startup dan audit V67→V68 pada Poco. Tahap ditutup berdasarkan
+   [matriks penerimaan](M511_FINAL_REPORT.md).
 
 Payment & Loyalty ditunda. Nomor tahapnya menunggu keputusan pengguna.
 Advanced Reporting & Analytics tetap di rencana dengan fondasi M5.10.
