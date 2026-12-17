@@ -1,0 +1,14 @@
+{
+  "device": "Poco F6",
+  "candidateSha256": "b7d0fdb41b239609d3c2a330ecfdbe7789e244083f0097d0f7197c31a97a7c66",
+  "sourceSchema": 67,
+  "restoredSchema": 68,
+  "archiveMode": "Aman",
+  "stockBase": 24,
+  "migratedUnitFactor": 12,
+  "priorFixtureApkRestored": true,
+  "priorFixtureFilesMatched": 2013,
+  "operationalFilesMatched": 6,
+  "skybeeFilesMatched": 122,
+  "candidateAnrEvents": 0
+}

@@ -97,6 +97,10 @@ final class AdaptiveProductQuery {
         end != null &&
         _words.firstMatch(phrase)?.group(0) == phrase &&
         !_digits.hasMatch(phrase);
+    final context = unitContext;
+    final unitNames = context != null && includeNames && _tokens.length <= 8
+        ? _indexedUnitNames(context).toList()
+        : const <SqlQuery>[];
     return SqlQuery(
       '''SELECT product_id,MIN(relevance) AS relevance FROM (
         SELECT id AS product_id,0 AS relevance FROM products WHERE barcode=?
@@ -107,6 +111,7 @@ final class AdaptiveProductQuery {
         UNION ALL SELECT product_id,2 FROM product_aliases WHERE normalized_alias=?''' : ''}
         ${prefix ? '''UNION ALL SELECT id,3 FROM products WHERE is_deleted=0
           AND normalized_name COLLATE BINARY>=? AND normalized_name COLLATE BINARY<?''' : ''}
+        ${unitNames.map((query) => 'UNION ALL ${query.sql}').join('\n')}
       ) GROUP BY product_id''',
       [
         raw,
@@ -115,8 +120,34 @@ final class AdaptiveProductQuery {
         if (label != null) label.value,
         if (includeNames) ...[phrase, phrase],
         if (prefix) ...[phrase, end],
+        for (final query in unitNames) ...query.arguments,
       ],
     );
+  }
+
+  /// A named SKU with an exact unit suffix can appear in the first paint.
+  /// The name index limits the unit lookup to matching SKU IDs.
+  Iterable<SqlQuery> _indexedUnitNames(UnitSearchContext context) sync* {
+    final usage = context == UnitSearchContext.sale
+        ? 'sale_enabled'
+        : 'purchase_enabled';
+    for (final split in unitSearchSplits(phrase)) {
+      if (split.prefix.isEmpty) continue;
+      final variants = unitSearchAlternatives(split.unit);
+      final marks = List.filled(variants.length, '?').join(',');
+      yield SqlQuery(
+        '''SELECT p.id,5 FROM products p
+      WHERE p.is_deleted=0 AND p.normalized_name=? AND EXISTS(
+        SELECT 1 FROM product_units u JOIN store_feature_policy f ON f.id=1 AND f.packaging_visible=1
+        WHERE u.product_id=p.id AND u.active=1 AND u.$usage=1 AND (
+          lower(trim(u.label)) IN($marks) OR lower(trim(u.alias)) IN($marks) OR
+          (lower(trim(u.label)) GLOB '* [0-9]*' AND
+           rtrim(rtrim(lower(trim(u.label)),'0123456789')) IN($marks))
+        )
+      )''',
+        [split.prefix, ...variants, ...variants, ...variants],
+      );
+    }
   }
 
   /// Lower tiers win. A single predicate is shared by all catalogue adapters;

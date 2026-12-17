@@ -23,33 +23,38 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('Isolated retained fixture required');
   }
-  testWidgets('M511 SQLCipher V67 migration and mixed-unit receipt', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      final nonce = DateTime.now().microsecondsSinceEpoch;
-      final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
-      final facts = await m511UnitsFixture(
-        Directory(await databaseFactory.getDatabasesPath()),
-        (path, version) => DatabaseCoordinator(
-          factory: databaseFactory,
-          databasePath: path,
-          schemaVersion: version,
-          gate: const AndroidDatabaseGate(),
-          encryption: EncryptedDatabase(
-            path,
-            keyName: 'test-m511-source',
-            platform: platform,
+  const legacyOnly = bool.fromEnvironment('KASIR_M511_LEGACY_ONLY');
+  testWidgets(
+    legacyOnly
+        ? 'M511 restores a V67 archive into V68'
+        : 'M511 SQLCipher V67 migration and mixed-unit receipt',
+    (tester) async {
+      await tester.runAsync(() async {
+        final nonce = DateTime.now().microsecondsSinceEpoch;
+        final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
+        final facts = await m511UnitsFixture(
+          Directory(await databaseFactory.getDatabasesPath()),
+          (path, version) => DatabaseCoordinator(
+            factory: databaseFactory,
+            databasePath: path,
+            schemaVersion: version,
+            gate: const AndroidDatabaseGate(),
+            encryption: EncryptedDatabase(
+              path,
+              keyName: 'test-m511-source',
+              platform: platform,
+            ),
           ),
-        ),
-        platform: platform,
-        measureScans: true,
-        verifyBackup: (source, product, {required legacy}) =>
-            _verifyBackups(source, product, platform, legacy: legacy),
-      );
-      debugPrint('M511_UNITS_RESULT ${jsonEncode(facts)}');
-    });
-  });
+          platform: platform,
+          measureScans: true,
+          legacyArchiveOnly: legacyOnly,
+          verifyBackup: (source, product, {required legacy}) =>
+              _verifyBackups(source, product, platform, legacy: legacy),
+        );
+        debugPrint('M511_UNITS_RESULT ${jsonEncode(facts)}');
+      });
+    },
+  );
 }
 
 Future<Map<String, Object?>> _verifyBackups(
@@ -98,6 +103,7 @@ Future<Map<String, Object?>> _verifyBackups(
       File? archive;
       try {
         archive = (await source.backups.create()).file;
+        if (legacy) debugPrint('M511_ARCHIVE_STAGE V67 archive created');
         expect(
           await BackupEnvelope.peek(archive),
           mode == BackupMode.safe
@@ -115,8 +121,10 @@ Future<Map<String, Object?>> _verifyBackups(
           archive,
           mode == BackupMode.safe ? recovery : '',
         );
+        if (legacy) debugPrint('M511_ARCHIVE_STAGE V67 archive inspected');
         await app.management.reauthenticate('0009', 'restore');
         await app.backups.restore(inspection, confirmReplaceAndDrafts: true);
+        if (legacy) debugPrint('M511_ARCHIVE_STAGE V68 restore committed');
         final restored = AppServices(target, backupPlatform: platform);
         await restored.management.unlock('0001');
         final restoredProduct = await restored.inventory.detail(product);

@@ -11,6 +11,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/deep_cashier_search_screen.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
@@ -27,6 +28,7 @@ const _baseCode = '000511002';
 const _packCode = '000511003';
 const _cartonCode = '000511004';
 const _samples = 20;
+const _searchOnly = bool.fromEnvironment('KASIR_M511_SEARCH_ONLY');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -79,12 +81,14 @@ void main() {
       );
       await _seedCatalog(db, plain);
       debugPrint('M511_UI_STAGE V67 fixture ready');
-      await _showCashier(tester, app);
-      numbers['v67Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
-      debugPrint('M511_UI_STAGE V67 base ${jsonEncode(numbers['v67Base'])}');
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      await app.cart.remove((await app.cart.open()).id);
+      if (!_searchOnly) {
+        await _showCashier(tester, app);
+        numbers['v67Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
+        debugPrint('M511_UI_STAGE V67 base ${jsonEncode(numbers['v67Base'])}');
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await app.cart.remove((await app.cart.open()).id);
+      }
       await db.close();
 
       db = open(68);
@@ -116,7 +120,27 @@ void main() {
       );
       await _seedUnits(db);
       debugPrint('M511_UI_STAGE V68 fixture ready');
+      if (_searchOnly) {
+        final draft = await app.cart.open();
+        await app.cart.add(draft.id, plain);
+        await app.cart.add(draft.id, mixed);
+      }
       await _showCashier(tester, app);
+      if (_searchOnly) {
+        final quick = <int>[], deep = <int>[];
+        for (var attempt = 0; attempt <= _samples; attempt++) {
+          final sample = await _measureSearch(tester, mixed);
+          quick.add(sample.quick);
+          deep.add(sample.deep);
+          Navigator.of(tester.element(_deepQuery)).pop();
+          await _ready(tester, _hasSearchFocus, 'Return from Global search');
+          await tester.enterText(_search, '');
+          await tester.pump();
+        }
+        expect(tester.takeException(), isNull);
+        _report({'quick': _summary(quick), 'deep': _summary(deep)});
+        return;
+      }
       numbers['v68Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
       numbers['v68MultisatuanBase'] = await _scans(
         tester,
@@ -133,7 +157,11 @@ void main() {
         24,
         60000,
       );
+      debugPrint('M511_UI_STAGE exact scan results ${jsonEncode(numbers)}');
 
+      final search = await _measureSearch(tester, mixed);
+      numbers['quickToResultUs'] = search.quick;
+      numbers['deepToResultUs'] = search.deep;
       final cart = await app.cart.open();
       final submit = Stopwatch()..start();
       final sale = await app.checkout.submit(
@@ -144,29 +172,8 @@ void main() {
       numbers['serviceCheckoutUs'] = submit.elapsedMicroseconds;
       expect(sale.total.amountMinor, cart.total.amountMinor);
       expect((await app.inventory.detail(mixed)).quantity, 349);
-
-      await _showCashier(tester, app);
-      await _ready(tester, _hasSearchFocus, 'Open search after checkout');
-      final result = find.byKey(ValueKey(mixed));
-      final quick = Stopwatch()..start();
-      await tester.enterText(_search, 'synthetic spring water carton');
-      await _ready(tester, () => result.evaluate().isNotEmpty, 'Quick result');
-      numbers['quickToResultUs'] = quick.elapsedMicroseconds;
-      await tester.tap(find.byKey(const ValueKey('cashier-deep-search')));
-      final deep = Stopwatch()..start();
-      final query = find.byKey(const ValueKey('cashier-deep-query'));
-      await _ready(
-        tester,
-        () => query.evaluate().isNotEmpty && result.evaluate().isNotEmpty,
-        'Deep result',
-      );
-      numbers['deepToResultUs'] = deep.elapsedMicroseconds;
-      final target = find.text('Synthetic Spring Water');
-      expect(target, findsWidgets);
       expect(tester.takeException(), isNull);
-      debugPrint(
-        'M511_UI_RESULT ${jsonEncode({'catalogSkus': _backgroundCatalogSize + 2, 'configuredUnits': _backgroundCatalogSize * 2 + 2, ...numbers})}',
-      );
+      _report(numbers);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
@@ -175,6 +182,43 @@ void main() {
       await root.delete(recursive: true);
     }
   });
+}
+
+void _report(Map<String, Object?> numbers) => debugPrint(
+  'M511_UI_RESULT ${jsonEncode({'catalogSkus': _backgroundCatalogSize + 2, 'configuredUnits': _backgroundCatalogSize * 2 + 2, ...numbers})}',
+);
+
+final _deepQuery = find.byKey(const ValueKey('cashier-deep-query'));
+
+Future<({int quick, int deep})> _measureSearch(
+  WidgetTester tester,
+  EntityId product,
+) async {
+  await _ready(tester, _hasSearchFocus, 'Focus search with active cart');
+  final result = find.byKey(ValueKey(product));
+  final seeAll = find.byKey(const ValueKey('cashier-deep-search'));
+  final quick = Stopwatch()..start();
+  await tester.enterText(_search, 'synthetic spring water carton');
+  await _ready(
+    tester,
+    () =>
+        seeAll.hitTestable().evaluate().isNotEmpty &&
+        result.hitTestable().evaluate().isNotEmpty,
+    'Quick result and Global search button',
+  );
+  quick.stop();
+  await tester.tap(seeAll);
+  final deep = Stopwatch()..start();
+  final deepResult = find.descendant(
+    of: find.byType(DeepCashierSearchScreen),
+    matching: result,
+  );
+  await _ready(
+    tester,
+    () => _deepQuery.evaluate().isNotEmpty && deepResult.evaluate().isNotEmpty,
+    'Deep result',
+  );
+  return (quick: quick.elapsedMicroseconds, deep: deep.elapsedMicroseconds);
 }
 
 Future<void> _showCashier(WidgetTester tester, AppServices app) async {
@@ -261,6 +305,10 @@ Future<Map<String, int>> _scans(
     expect(line()!.total.amountMinor, lineTotal);
     expect(find.byType(AlertDialog), findsNothing);
   }
+  return _summary(times);
+}
+
+Map<String, int> _summary(List<int> times) {
   final first = times.removeAt(0);
   times.sort();
   return {

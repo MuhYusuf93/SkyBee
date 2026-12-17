@@ -32,6 +32,7 @@ Future<Map<String, Object?>> m511UnitsFixture(
   KasirPlatform platform = const KasirPlatform(),
   bool measureScans = false,
   bool verifyReceiptRendering = false,
+  bool legacyArchiveOnly = false,
   Future<Map<String, Object?>> Function(
     AppServices source,
     EntityId product, {
@@ -112,6 +113,10 @@ Future<Map<String, Object?>> m511UnitsFixture(
       FROM stock_receipt_items'''),
     );
     final legacyBackup = await verifyBackup?.call(app, legacy, legacy: true);
+    if (legacyArchiveOnly) {
+      expect(legacyBackup, isNotNull);
+      return {'schema': 68, 'v67ArchiveModes': legacyBackup};
+    }
     await sample(app, 'v67Base', '00123', 1);
     await database.close();
     database = coordinator(path, 68);
@@ -202,6 +207,12 @@ Future<Map<String, Object?>> m511UnitsFixture(
       order: ProductSearchOrder.adaptive,
     );
     expect(query.items.single.id, waterId);
+    final firstPaint = await app.search.page(
+      'fixture water dus',
+      order: ProductSearchOrder.adaptive,
+      indexedFirst: true,
+    );
+    expect(firstPaint.items.single.id, waterId);
     final filtered = await app.search.page(
       '',
       order: ProductSearchOrder.adaptive,

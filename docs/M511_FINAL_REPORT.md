@@ -57,7 +57,7 @@ Advanced Reporting & Analytics tetap pada M5.10.
 
 | ID | Status dan batas bukti |
 | --- | --- |
-| T01 | PASS terarah. V67→V68 SQLCipher pada tiga perangkat memeriksa contoh kemasan, fakta lama dan integritas. Audit semua jalur restore lama masih terbuka. |
+| T01 | PASS terarah. V67→V68 SQLCipher pada tiga perangkat memeriksa contoh kemasan, fakta lama dan integritas. Restore arsip Aman V67 ke V68 lulus di Poco F6. |
 | T02 | PASS terarah. ID, faktor, penonaktifan, nilai nullable, benturan dan snapshot. Siklus lengkap semua preset belum diuji. |
 | T03 | NOT RUN untuk matriks kandidat dan edit terpilih M5.11. |
 | T04 | PASS Windows dan fixture Android untuk stok awal 145 dasar dengan biaya per baris. Cakupan rollback dan modal unknown/gratis campuran masih terbuka. |
@@ -70,9 +70,9 @@ Advanced Reporting & Analytics tetap pada M5.10.
 | T11 | PASS Windows untuk 24 eceran Rp67.200, dus Rp60.000, gabungan Rp68.400 dan penolakan stacking harga satuan dengan promo transaksi yang lebih mahal. |
 | T12 | PASS fixture untuk commit/retry, jumlah, total dan faktor asli saat retur. Windows lulus teks, PDF, dan raster thermal 58 mm dari fakta penjualan yang sama. |
 | T13 | PASS CSV Indonesia dan XLSX Inggris pada Windows, dengan label dasar khusus, barcode bernol awal, satuan nonaktif dan saldo tujuan nol. CSV juga lulus di Chrome. Bukti konkurensi memakai regresi M5.9 yang relevan. |
-| T14 | PASS loopback TLS untuk barcode satuan, peer lama, revisi penerimaan, kegagalan koneksi dan retry. Opname pada toko LAN tetap di host sesuai M5.5. Putaran multisatuan dengan dua perangkat fisik masih terbuka. |
-| T15 | PASS restore Backup Aman dan Sederhana V68 pada tiga perangkat. Chrome membuka kembali slot restore yang berisi dua definisi satuan, satu penerimaan dan fakta checkout. |
-| T16 | NOT RUN untuk A/B UI scan→keranjang, checkout dan stress sekitar 10.000 SKU. Bukti M5.10 menjadi baseline, bukan hasil M5.11. |
+| T14 | PASS loopback TLS untuk barcode satuan, peer lama, revisi penerimaan, kegagalan koneksi dan retry. Opname pada toko LAN tetap di host sesuai M5.5. Transport fisik memakai penerimaan M5.5. |
+| T15 | PASS restore Aman dan Sederhana V68 pada tiga perangkat, serta restore Aman V67 ke V68 pada Poco F6. Chrome membuka kembali slot restore yang berisi dua definisi satuan, satu penerimaan dan fakta checkout. |
+| T16 | A/B scan→keranjang 10.002 SKU memenuhi ambang ARM32. Quick pada kueri nama SKU dan satuan melewati 1.000 ms dalam sampel awal. Retest kandidat terindeks dicatat di bawah. |
 | T17 | Browser PASS untuk fixture inti Web dan startup aplikasi standar. UI ID/EN terarah lulus. Kandidat final dan rollout Poco masih terbuka. |
 
 ## Bukti Android inti
@@ -159,13 +159,23 @@ menampilkan konversi dan total jumlah dasar sebelum simpan. Editor opname
 meneruskan barcode satuan dari kamera dengan guard rute dan izin yang sama.
 
 Chrome pada profil sementara dan server loopback membuka aplikasi Web
-standar sampai layar penyiapan. Smoke standar mencatat permintaan fallback
+standar sampai layar penyiapan. JavaScript build standar SHA-256
+`2b177864def2e498989ae7d80afd0ab4930f30f02834d514ec0dbf68f3305dba`.
+Smoke standar mencatat permintaan fallback
 Noto Sans Symbols lokal dengan respons 404. Uji alur layanan browser
 terpisah selesai tanpa error JavaScript, kegagalan permintaan lokal atau
 permintaan eksternal. Fixture membuat SKU dua satuan, menerima 24 dasar,
 menjual 33 dasar seharga Rp85.000, menyalin katalog CSV ke saldo tujuan nol,
 lalu membuka kembali hasil restore dengan saldo 115 dasar dan integritas
 SQL lulus. [Bukti Web](evidence/m511/web-flow.json).
+
+Fixture profil ARM64 terpisah memulihkan arsip Backup Aman yang dibuat
+oleh koordinator V67 ke target V68 pada Poco F6. Saldo 24 dasar, satuan
+kemasan 12, riwayat stok dan penerimaan lama serta pemeriksaan integritas
+cocok. APK awal fixture, UID dan 2.013 berkas fixture awal cocok. Enam
+berkas operasional dan 122 berkas `.skybee` cocok. Putaran debug gabungan
+sebelumnya mencapai batas tunggu. Putaran profil hanya menjalankan kasus
+restore legacy yang tertunda. [Bukti restore V67](evidence/m511/legacy-restore.json).
 
 Windows mencatat 25 tes lulus pada pemeriksaan form, kamera dan multisatuan.
 Putaran terarah terpisah mencatat 22 tes lulus pada stok opname, kamera dan
@@ -175,5 +185,50 @@ dengan `--dart-define=KASIR_M511_WEB_FIXTURE=true` pada origin sementara.
 APK release operasional +52 `com.example.kasir_app` lolos verifikasi
 sertifikat, launcher `MainActivity`, tiga ABI dan alignment ELF/ZIP 16 KiB
 untuk 15 pustaka native. SHA-256
-`782617bd22b71f2876707f96f42207080ceb825425f2dbe13b4c55ed01e25764`.
-Artefak `build/m511/skybee-0.5.11+52-operational-resume.apk` belum dipasang.
+`beb28a56cc99a1b58322d9f380671dd4d81111907ed89abd6bc9260c10c0d4bd`.
+Artefak `build/m511/skybee-0.5.11+52-operational-indexed.apk` memuat perbaikan
+Quick Search dan belum dipasang.
+
+### A/B barcode dan stres katalog
+
+Fixture profil ARM32 memakai basis data SQLCipher dengan 10.002 SKU,
+tanpa aturan promosi tambahan. Kontrol V67 dan V68 memakai SKU serta
+barcode yang sama. V68 menambahkan 20.002 definisi satuan, termasuk dua
+satuan SKU uji. Setiap sel memuat p95 20 sampel hangat setelah satu
+pemanasan. Waktu berjalan dari aksi pencarian IME hingga frame dengan
+baris dan jumlah berharga benar. Semua penambahan persis selesai tanpa
+dialog. Tes menggunakan input IME sintetis pada perangkat fisik.
+
+| Perangkat | V67 dasar | V68 dasar SKU polos | V68 dasar SKU multisatuan | V68 pack | V68 dus |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DV8910 | 214,556 ms | 207,534 ms | 203,690 ms | 204,060 ms | 203,222 ms |
+| Realme C11 | 238,362 ms | 230,355 ms | 269,209 ms | 251,618 ms | 252,182 ms |
+
+Checkout layanan tercatat 209,035 ms pada DV8910 dan 249,433 ms pada
+Realme untuk satu transaksi setelah pencarian. Quick dan Global Deep
+masing-masing 1.391,846 dan 1.176,462 ms pada DV8910 serta 1.629,937 dan
+1.460,489 ms pada Realme. Setiap angka pencarian merupakan satu sampel
+UI untuk kueri yang menyebut nama barang dan satuan. Quick menunggu
+hasil pencocokan lengkap karena tahap terindeks saat itu hanya
+memuat kode atau nama persis. Retest memakai tahap pertama terindeks
+untuk nama persis dengan sufiks satuan. Pencocokan lengkap dan paging
+tetap memakai jalur yang sama.
+
+Retest setara DV8910 lulus. Quick turun dari 1.391,846 ke 427,208 ms.
+P95 kontrol V67 201,647 ms lalu V68 193,432 ms. P95 dasar multisatuan,
+pack dan dus berturut-turut 213,271, 203,733 dan 215,037 ms. Checkout
+layanan membutuhkan 217,167 ms pada satu sampel. Global Deep pertama
+tercatat 2.067,121 ms dengan finder yang dibatasi ke rute Deep. Satu sampel
+belum menetapkan p95. Runner mengembalikan APK semula, memvalidasi 1.811
+berkas fixture awal, dan mencatat nol ANR.
+
+Runner DV8910 memulihkan APK asli dan 1.810 sidik jari awal pada A/B sebelum
+perbaikan Quick. Realme
+menyelesaikan seluruh asersi fixture dan mencatat nol ANR. Android
+menolak pengembalian APK fixture awal dengan `INSTALL_FAILED_INSUFFICIENT_STORAGE`.
+Setelah ruang bebas menjadi 3,0 GB dan USB tersambung kembali, SHA-256 APK
+terpasang cocok dengan APK fixture awal
+`a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7`.
+Pembandingan seluruh sidik jari awal sesi tersebut belum tersedia karena
+runner berhenti saat rollback. Realme terputus sebelum APK retest Quick
+dipasang. [Data pengukuran](evidence/m511/ui-benchmark.json).

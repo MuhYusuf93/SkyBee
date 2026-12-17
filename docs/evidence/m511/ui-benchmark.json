@@ -1,0 +1,155 @@
+[
+  {
+    "label": "DV8910 sebelum indeks Quick",
+    "candidateSha256": "8ace5d619bfdb4ff77e95ea3682cfad6273b8a7516ef36268a1f82e5d1a31d2a",
+    "runnerPass": true,
+    "priorApkVerified": true,
+    "initialFixtureFiles": 1810,
+    "initialFixtureFilesMatched": true,
+    "candidateAnrEvents": 0,
+    "facts": {
+      "catalogSkus": 10002,
+      "configuredUnits": 20002,
+      "v67Base": {
+        "coldUs": 526440,
+        "samples": 20,
+        "medianUs": 175256,
+        "p95Us": 214556,
+        "maxUs": 215528
+      },
+      "v68Base": {
+        "coldUs": 483840,
+        "samples": 20,
+        "medianUs": 164134,
+        "p95Us": 207534,
+        "maxUs": 253956
+      },
+      "v68MultisatuanBase": {
+        "coldUs": 173620,
+        "samples": 20,
+        "medianUs": 194937,
+        "p95Us": 203690,
+        "maxUs": 215051
+      },
+      "v68Pack": {
+        "coldUs": 174419,
+        "samples": 20,
+        "medianUs": 199615,
+        "p95Us": 204060,
+        "maxUs": 217623
+      },
+      "v68Carton": {
+        "coldUs": 177178,
+        "samples": 20,
+        "medianUs": 200638,
+        "p95Us": 203222,
+        "maxUs": 241239
+      },
+      "quickToResultUs": 1391846,
+      "deepToResultUs": 1176462,
+      "serviceCheckoutUs": 209035
+    }
+  },
+  {
+    "label": "Realme C11 sebelum indeks Quick",
+    "candidateSha256": "8ace5d619bfdb4ff77e95ea3682cfad6273b8a7516ef36268a1f82e5d1a31d2a",
+    "runnerPass": false,
+    "priorApkVerified": true,
+    "initialFixtureFiles": 294,
+    "initialFixtureFilesMatched": null,
+    "candidateAnrEvents": 0,
+    "facts": {
+      "catalogSkus": 10002,
+      "configuredUnits": 20002,
+      "v67Base": {
+        "coldUs": 603322,
+        "samples": 20,
+        "medianUs": 216520,
+        "p95Us": 238362,
+        "maxUs": 238473
+      },
+      "v68Base": {
+        "coldUs": 545994,
+        "samples": 20,
+        "medianUs": 212092,
+        "p95Us": 230355,
+        "maxUs": 251915
+      },
+      "v68MultisatuanBase": {
+        "coldUs": 207925,
+        "samples": 20,
+        "medianUs": 233463,
+        "p95Us": 269209,
+        "maxUs": 285406
+      },
+      "v68Pack": {
+        "coldUs": 224052,
+        "samples": 20,
+        "medianUs": 241646,
+        "p95Us": 251618,
+        "maxUs": 282177
+      },
+      "v68Carton": {
+        "coldUs": 240117,
+        "samples": 20,
+        "medianUs": 234350,
+        "p95Us": 252182,
+        "maxUs": 268787
+      },
+      "quickToResultUs": 1629937,
+      "deepToResultUs": 1460489,
+      "serviceCheckoutUs": 249433
+    }
+  },
+  {
+    "label": "DV8910 setelah indeks Quick",
+    "candidateSha256": "8c2a83bbd2bf5230140e452b0c566ffa5c3715d19960d257b09ed18e05b3202d",
+    "runnerPass": true,
+    "priorApkVerified": true,
+    "initialFixtureFiles": 1811,
+    "initialFixtureFilesMatched": true,
+    "candidateAnrEvents": 0,
+    "facts": {
+      "catalogSkus": 10002,
+      "configuredUnits": 20002,
+      "v67Base": {
+        "coldUs": 529363,
+        "samples": 20,
+        "medianUs": 164747,
+        "p95Us": 201647,
+        "maxUs": 213246
+      },
+      "v68Base": {
+        "coldUs": 459035,
+        "samples": 20,
+        "medianUs": 154975,
+        "p95Us": 193432,
+        "maxUs": 252733
+      },
+      "v68MultisatuanBase": {
+        "coldUs": 204812,
+        "samples": 20,
+        "medianUs": 190621,
+        "p95Us": 213271,
+        "maxUs": 213804
+      },
+      "v68Pack": {
+        "coldUs": 215492,
+        "samples": 20,
+        "medianUs": 199639,
+        "p95Us": 203733,
+        "maxUs": 243423
+      },
+      "v68Carton": {
+        "coldUs": 216389,
+        "samples": 20,
+        "medianUs": 199922,
+        "p95Us": 215037,
+        "maxUs": 241743
+      },
+      "quickToResultUs": 427208,
+      "deepToResultUs": 2067121,
+      "serviceCheckoutUs": 217167
+    }
+  }
+]
