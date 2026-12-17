@@ -1,6 +1,6 @@
 # Status proyek
 
-## M5.11 · OPEN · 18 Desember 2026
+## M5.11 · FINAL · 18 Desember 2026
 
 Pekerjaan dilanjutkan atas arahan pengguna pada cabang
 `codex/m511-multi-unit`. APK fixture inti lulus pada DV8910, Realme C11
@@ -21,8 +21,9 @@ kolom lama dan memeriksa nilai null untuk dua kolom tambahan V68.
 Kandidat **0.5.11+52 / skema 68** menambah akses **Ubah satuan** di
 keranjang, pemetaan katalog eksternal ID/EN, dan label dasar pada ekspor
 laporan. Uji tambahan mencakup kompatibilitas V67, preset, Global/Scoped,
-retur pemasok, rekonsiliasi laporan dan izin ekspor. Gerbang build dan
-pembaruan in-place Poco dicatat terpisah dalam [laporan M5.11](M511_FINAL_REPORT.md).
+retur pemasok, rekonsiliasi laporan dan izin ekspor. Gerbang teknis kandidat
+lulus. Status penutupan menunggu pembaruan in-place dan audit database Poco.
+[Laporan M5.11](M511_FINAL_REPORT.md).
 
 ## M5.10.1 · CLOSED · 17 Desember 2026
 

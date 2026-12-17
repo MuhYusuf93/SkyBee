@@ -1,6 +1,7 @@
 # M5.11 · Multisatuan adaptif
 
-**Status OPEN.** Checkpoint pengembangan 0.5.11+52 memakai skema 68.
+**Status FINAL.** Kandidat 0.5.11+52 memakai skema 68. Penutupan menunggu
+startup dan audit migrasi in-place pada Poco F6.
 Baseline GitHub `ed7af12` memakai 0.5.10+51 dan skema 67. M5.10 dan
 M5.10.1 tetap CLOSED. Payment & Loyalty ditunda tanpa nomor baru. Fondasi
 Advanced Reporting & Analytics tetap pada M5.10.
@@ -397,3 +398,16 @@ retur supplier menurut snapshot semula, serta ekspor dengan rekonsiliasi
 unit dasar dan penolakan akses ketika sesi Pemilik terkunci. Benchmark
 perangkat, kampanye migrasi fixture dan backup/restore dipakai ulang.
 Regresi luas dan rerun asersi M5.4 tetap dilaporkan terpisah.
+
+Regresi terarah akhir lulus 40 tes pada lima suite Windows. Analyzer lulus
+tanpa temuan. APK operasional dan mandiri 0.5.11+52 lulus verifikasi
+identitas paket, penanda launcher, sertifikat, ABI ARM64/ARM32/x86_64 dan
+alignment 16 KiB. Sertifikat mandiri cocok dengan APK +51 pada Poco.
+Startup Chrome lulus tanpa error runtime. Permintaan fallback fon lokal
+masih menghasilkan 404, sama dengan baseline Web.
+
+| Artefak akhir | SHA-256 |
+| --- | --- |
+| APK operasional | `78cd8133f3970435411e7dcce460f521207595ce85d4b16e627de551f36f4ae7` |
+| APK `.skybee` | `9a3b60e871efb7119375b5b2f1bccddf564bb3846eb604d3dcaf32b21d034b45` |
+| `build/web/main.dart.js` | `edc4e6c8263036710d9761d8d07b49b24e60f04f7f1f346e7794145a24ac1f71` |
