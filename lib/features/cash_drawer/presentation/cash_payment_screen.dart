@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import '../../payments/domain/payment_rules.dart';
+import '../../payments/presentation/payment_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -21,9 +24,10 @@ class CashPaymentScreen extends StatefulWidget {
     this.refund = false,
     this.managementProtected = false,
     this.initial,
+    this.chooseInstrument = false,
   });
   final Money amount;
-  final bool refund, managementProtected;
+  final bool refund, managementProtected, chooseInstrument;
   final CashPaymentIntent? initial;
   @override
   State<CashPaymentScreen> createState() => _CashPaymentScreenState();
@@ -31,6 +35,17 @@ class CashPaymentScreen extends StatefulWidget {
 
 class _CashPaymentScreenState extends State<CashPaymentScreen> {
   CashDrawerContext? drawer;
+  List<PaymentInstrument> methods = const [];
+  PaymentInstrument? instrument;
+  Future<Uint8List?>? qrImage;
+  bool confirmedExternal = false;
+  bool get recordsInstrument =>
+      widget.chooseInstrument &&
+      context.read<AppServices>().database.schemaVersion >= 70;
+  bool get externalReady =>
+      !recordsInstrument ||
+      source != CashPaymentSource.external ||
+      instrument != null && confirmedExternal;
   CashPaymentSource? source;
   CashPieces? incoming, outgoing;
   bool busy = false, reviewed = false;
@@ -56,6 +71,9 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
         await services.management.authorizeCurrent();
       }
       final value = await services.cashDrawer.context();
+      final available = recordsInstrument
+          ? await services.checkout.paymentMethods(forRepayment: true)
+          : const <PaymentInstrument>[];
       widget.amount.compatible(
         Money(0, value.currency.code, value.currency.scale),
       );
@@ -65,6 +83,16 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
       if (mounted) {
         setState(() {
           drawer = value;
+          methods = available;
+          instrument = available
+              .where(
+                (m) => m.id == (instrument?.id ?? widget.initial?.instrumentId),
+              )
+              .firstOrNull;
+          confirmedExternal = false;
+          qrImage = instrument?.kind == PaymentKind.qris
+              ? services.qrisAssets.checkoutImage(methodId: instrument!.id)
+              : null;
           reviewed = true;
         });
       }
@@ -112,7 +140,7 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
   }
 
   Future<void> save() async {
-    if (busy || drawer == null || source == null) return;
+    if (busy || drawer == null || source == null || !externalReady) return;
     setState(() {
       busy = true;
       error = null;
@@ -154,6 +182,8 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
       }
       final result = CashPaymentIntent(
         source: source!,
+        instrumentId: external ? instrument?.id : null,
+        instrumentRevision: external ? instrument?.revision : null,
         sessionId: !external && current.policy.active
             ? current.session?.id
             : null,
@@ -207,7 +237,12 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
               ),
               RadioGroup<CashPaymentSource>(
                 groupValue: source,
-                onChanged: busy ? (_) {} : (v) => setState(() => source = v),
+                onChanged: busy
+                    ? (_) {}
+                    : (v) => setState(() {
+                        source = v;
+                        confirmedExternal = false;
+                      }),
                 child: Column(
                   children: [
                     for (final value in CashPaymentSource.values)
@@ -226,6 +261,60 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
                   ],
                 ),
               ),
+              if (recordsInstrument &&
+                  source == CashPaymentSource.external) ...[
+                DropdownButtonFormField<PaymentInstrument>(
+                  initialValue: instrument,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm513Methods'),
+                  ),
+                  items: [
+                    for (final choice in methods)
+                      DropdownMenuItem(
+                        value: choice,
+                        child: Text(
+                          paymentLabel(context, choice),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() {
+                          instrument = value;
+                          confirmedExternal = false;
+                          qrImage = value?.kind == PaymentKind.qris
+                              ? context
+                                    .read<AppServices>()
+                                    .qrisAssets
+                                    .checkoutImage(methodId: value!.id)
+                              : null;
+                        }),
+                ),
+                if (qrImage != null)
+                  FutureBuilder(
+                    future: qrImage,
+                    builder: (context, image) => image.data == null
+                        ? Text(tr(context, 'm54QrisImageMissing'))
+                        : SizedBox(
+                            height: 180,
+                            child: Image.memory(
+                              image.data!,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                  ),
+                Text(tr(context, 'm54ManualPaymentNotice')),
+                CheckboxListTile(
+                  value: confirmedExternal,
+                  title: Text(tr(context, 'm513Confirmed')),
+                  onChanged: busy || instrument == null
+                      ? null
+                      : (value) =>
+                            setState(() => confirmedExternal = value == true),
+                ),
+              ],
               if (source == CashPaymentSource.drawer &&
                   drawer!.policy.active) ...[
                 Text('${drawer!.day} · ${drawer!.timeZone}'),
@@ -285,7 +374,10 @@ class _CashPaymentScreenState extends State<CashPaymentScreen> {
             ),
             FilledButton(
               key: const ValueKey('payment-declaration-save'),
-              onPressed: busy || drawer == null || source == null ? null : save,
+              onPressed:
+                  busy || drawer == null || source == null || !externalReady
+                  ? null
+                  : save,
               child: Text(tr(context, 'save')),
             ),
           ],

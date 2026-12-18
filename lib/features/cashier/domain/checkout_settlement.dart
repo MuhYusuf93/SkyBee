@@ -1,13 +1,67 @@
+import 'dart:convert';
+import '../../payments/domain/payment_rules.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import 'cash_tender.dart';
 
-enum NonCashMethod { qris, transfer }
+enum NonCashMethod {
+  qris,
+  transfer,
+  debitCard,
+  creditCard,
+  wallet,
+  other;
+
+  static NonCashMethod forKind(PaymentKind kind) => values.byName(kind.name);
+}
 
 /// The amount may be restored as a draft. Only an explicit manual check of a
 /// particular method, amount and checkout snapshot marks it as received.
 final class NonCashTender {
-  const NonCashTender(this.method, this.amount, {this.reviewed});
+  const NonCashTender(
+    this.method,
+    this.amount, {
+    this.reviewed,
+    this.instrumentId,
+    this.instrumentRevision,
+  });
+  final String? instrumentId;
+  final int? instrumentRevision;
+  String get id => instrumentId ?? method.name;
+  NonCashTender get unconfirmed => NonCashTender(
+    method,
+    amount,
+    instrumentId: instrumentId,
+    instrumentRevision: instrumentRevision,
+  );
+
+  static String? encode(List<NonCashTender> parts) => parts.isEmpty
+      ? null
+      : jsonEncode([
+          for (final part in parts)
+            [
+              part.id,
+              part.method.name,
+              part.instrumentRevision,
+              part.amount.amountMinor,
+            ],
+        ]);
+
+  static List<NonCashTender> decode(Object? value, CurrencyPolicy currency) {
+    if (value == null) return const [];
+    final rows = jsonDecode(value as String) as List;
+    if (rows.isEmpty || rows.length > 8) throw invalidPaymentRule;
+    return List.unmodifiable([
+      for (final row in rows)
+        NonCashTender(
+          NonCashMethod.values.byName(row[1] as String),
+          Money(row[3] as int, currency.code, currency.scale),
+          instrumentId: row[0] as String,
+          instrumentRevision: row[2] as int?,
+        ),
+    ]);
+  }
+
   final NonCashMethod method;
   final Money amount;
   final ({
@@ -28,6 +82,8 @@ final class NonCashTender {
   ) => NonCashTender(
     method,
     amount,
+    instrumentId: instrumentId,
+    instrumentRevision: instrumentRevision,
     reviewed: (
       draftId: draft.value,
       revision: revision,

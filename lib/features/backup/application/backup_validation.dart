@@ -1,3 +1,4 @@
+import '../../payments/application/payment_restore_validation.dart';
 import 'dart:convert';
 import '../../loyalty/application/loyalty_restore_validation.dart';
 import '../../pricing/application/pricing_restore_validation.dart';
@@ -98,6 +99,7 @@ final class BackupValidation {
     if (schema >= 41) await SaleReturnValidation.validate(db);
     if (schema >= 42) await SaleRefundService.validate(db);
     if (schema >= 69) await LoyaltyRestoreValidation.validate(db);
+    if (schema >= 70) await PaymentRestoreValidation.validate(db);
     if (schema >= 43) await QrisAssetService.validate(db);
     if (schema >= 44) await CheckoutSettlementValidation.validate(db);
     if (schema >= 48) await SupplierReturnPreparationValidation.validate(db);

@@ -118,6 +118,7 @@ final class ReportSummary {
     this.incompleteInventoryProducts = 0,
     this.refundsMinor = 0,
     this.writeDownMicros = 0,
+    this.paymentFees,
   });
   final int untrackedProductCount,
       incompleteSaleEvents,
@@ -137,7 +138,53 @@ final class ReportSummary {
       inventoryQuantity,
       expiredQuantity,
       productCount;
+  final PaymentFeeSummary? paymentFees;
   BigInt? get grossProfitMicros => grossProfitOf(salesMinor, costMicros);
+  BigInt? get profitAfterFeesMicros {
+    final fees = paymentFees;
+    final gross = grossProfitMicros;
+    return gross == null || fees == null || fees.unknownGross != 0
+        ? null
+        : gross -
+              BigInt.from(fees.estimatedFee) * BigInt.from(CostAmount.scale);
+  }
+}
+
+final class PaymentFeeSummary {
+  const PaymentFeeSummary(this.adminCharged, this.adminReduced, this.methods);
+  final int adminCharged, adminReduced;
+  final List<PaymentMethodTotal> methods;
+  int get adminNet => adminCharged - adminReduced;
+  bool get hasItemizedFees =>
+      adminCharged != 0 ||
+      adminReduced != 0 ||
+      methods.any((method) => method.id != null && method.id != 'cash');
+  int get estimatedFee =>
+      methods.fold(0, (total, method) => total + method.estimatedFee);
+  int get unknownGross =>
+      methods.fold(0, (total, method) => total + method.unknownGross);
+  int? get estimatedNet => unknownGross > 0
+      ? null
+      : methods.fold<int>(
+          0,
+          (total, method) => total + method.gross - method.estimatedFee,
+        );
+}
+
+final class PaymentMethodTotal {
+  const PaymentMethodTotal({
+    this.id,
+    required this.name,
+    required this.gross,
+    required this.estimatedFee,
+    required this.unknownGross,
+    required this.refunds,
+    required this.reversals,
+  });
+  final String? id;
+  final String name;
+  final int gross, estimatedFee, unknownGross, refunds, reversals;
+  int? get estimatedNet => unknownGross > 0 ? null : gross - estimatedFee;
 }
 
 final class ReportEntry {

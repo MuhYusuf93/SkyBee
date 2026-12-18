@@ -8624,4 +8624,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m512PointsPerUnit => 'Redemption value per point';
+
+  @override
+  String get m513Methods => 'Payment methods';
+
+  @override
+  String get m513Admin => 'Administration fee';
+
+  @override
+  String get m513Custom => 'Custom payment methods';
+
+  @override
+  String get m513Fees => 'Processing fee estimates';
+
+  @override
+  String get m513New => 'Add payment method';
+
+  @override
+  String get m513Kind => 'Payment type';
+
+  @override
+  String get m513Order => 'Display order';
+
+  @override
+  String get m513Icon => 'Icon';
+
+  @override
+  String get m513Destination => 'Destination label';
+
+  @override
+  String get m513Notes => 'Internal notes';
+
+  @override
+  String get m513Active => 'Active';
+
+  @override
+  String get m513Inactive => 'Inactive';
+
+  @override
+  String get m513Invalid => 'Check the payment rule name, scope, and values.';
+
+  @override
+  String get m513Changed =>
+      'The payment method or total changed. Review the amount and payment selection.';
+
+  @override
+  String get m513UnavailableMethod => 'Method unavailable';
+
+  @override
+  String get m513AddPayment => 'Add noncash payment';
+
+  @override
+  String get m513RemovePayment => 'Remove noncash payment';
+
+  @override
+  String get m513debitCard => 'Debit card';
+
+  @override
+  String get m513creditCard => 'Credit card';
+
+  @override
+  String get m513wallet => 'Digital wallet';
+
+  @override
+  String get m513other => 'Other noncash';
+
+  @override
+  String get m513qris => 'QRIS';
+
+  @override
+  String get m513transfer => 'Bank transfer';
+
+  @override
+  String get m513cash => 'Cash';
+
+  @override
+  String get m513Mdr => 'Processing fee (MDR)';
+
+  @override
+  String get m513MerchantHelp =>
+      'The merchant bears processing fees. Estimates follow provider rates and do not change the customer’s bill.';
+
+  @override
+  String get m513Unknown => 'Unknown';
+
+  @override
+  String get m513Fixed => 'Fixed amount';
+
+  @override
+  String get m513Percent => 'Percentage';
+
+  @override
+  String get m513Rate => 'Rate (%)';
+
+  @override
+  String get m513Bands => 'Add inclusive amount limit';
+
+  @override
+  String get m513Through => 'Up to and including';
+
+  @override
+  String get m513FinalBand => 'Above the final limit';
+
+  @override
+  String get m513NoFee => 'No fee';
+
+  @override
+  String get m513TemplateMicro => 'BI · Micro merchant (UMI)';
+
+  @override
+  String get m513TemplateRegular => 'BI · Small, medium, or large merchant';
+
+  @override
+  String get m513Templates =>
+      'BI templates effective 1 October 2026 (release 28/159/DKom). Select the classification confirmed by your provider.';
+
+  @override
+  String get m513Simulate => 'Simulate payment amount';
+
+  @override
+  String get m513Net => 'Estimated net receipts';
+
+  @override
+  String get m513AdminHelp =>
+      'Use a disclosed charge for a service the store provides. The charge applies equally across payment methods.';
+
+  @override
+  String get m513AdminLabel => 'Name on receipt';
+
+  @override
+  String get m513All => 'All qualifying service sales';
+
+  @override
+  String get m513Selected => 'Selected products or categories';
+
+  @override
+  String get m513Minimum => 'Minimum eligible subtotal';
+
+  @override
+  String get m513Maximum => 'Maximum charge';
+
+  @override
+  String get m513Basis => 'Eligible subtotal';
+
+  @override
+  String get m513ChooseProduct => 'Select product or service';
+
+  @override
+  String get m513FeeReports => 'Payments and fees summary';
+
+  @override
+  String get m513Gross => 'Gross collections';
+
+  @override
+  String get m513AdminReturned => 'Administration fee reductions';
+
+  @override
+  String get m513Confirmed => 'Confirm noncash receipt';
+
+  @override
+  String get m513RefundOriginal => 'Noncash refund method';
+
+  @override
+  String get m513FeeCoverage => 'Payments with unknown fees';
+
+  @override
+  String get m513AfterFees => 'Profit after payment fees';
+
+  @override
+  String get m513NonCashRefund => 'Noncash refunds';
+
+  @override
+  String get m513Correction => 'Payment corrections';
+
+  @override
+  String get m513Image => 'QRIS image';
+
+  @override
+  String get m513ConfirmEach =>
+      'I checked receipt and amount for each separate noncash payment';
 }

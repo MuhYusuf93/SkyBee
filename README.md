@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+M5.13 **CLOSED**, versi **0.5.13+54 / skema 70**. Metode pembayaran custom,
+Campuran multi-instrumen, estimasi biaya transaksi dan biaya admin layanan
+telah diverifikasi. Biaya admin diaktifkan terpisah oleh Pemilik.
+[Kontrak dan penerimaan M5.13](docs/M513_ACCEPTANCE.md).
+
 M5.12 **CLOSED**, versi **0.5.12+53 / skema 69**. Pemilik meninjau dan
 mengaktifkan **Poin belanja** dan **Tingkatan loyalitas otomatis** secara
 independen melalui **Pengaturan toko → Kasir & Pembayaran → Loyalitas

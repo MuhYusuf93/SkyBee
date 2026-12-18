@@ -1,5 +1,15 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 70
+
+Snapshot skema 70 membawa master dan arsip metode, aturan/revisi dan audit
+Pemilik, pilihan draft, gambar QRIS, kejadian pembayaran, biaya admin serta
+tautan pengembalian. Validasi staging mencocokkan nominal dan snapshot
+dengan dokumen sumber sebelum swap. Restore dari skema 69 mempertahankan
+gambar bawaan serta riwayat asli, dan Biaya admin berawal nonaktif.
+[Kontrak dan hasil M5.13](M513_ACCEPTANCE.md).
+
+
 ## M5.7.2-E.1a · Backup Sederhana portabel
 
 A-05 direvisi untuk arsip Android baru. Backup Aman tetap menjadi bawaan.

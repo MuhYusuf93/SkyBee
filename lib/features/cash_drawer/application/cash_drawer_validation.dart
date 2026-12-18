@@ -571,7 +571,10 @@ abstract final class CashDrawerValidation {
       WHERE p.id IS NULL OR p.cash_provenance_version<>1 LIMIT 1''',
     );
     String? cursor;
-    final externalAmount = schema < 44
+    final externalAmount = schema >= 70
+        ? '''COALESCE((SELECT t.noncash_minor FROM checkout_payment_links l
+        JOIN checkout_tenders t ON t.sale_transaction_id=l.sale_transaction_id WHERE l.payment_id=p.id),0)'''
+        : schema < 44
         ? '0'
         : '''COALESCE((SELECT m.amount_minor
       FROM checkout_payment_links l JOIN checkout_manual_payments m ON m.sale_transaction_id=l.sale_transaction_id

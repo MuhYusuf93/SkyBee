@@ -18,7 +18,12 @@ typedef ReceiptProductSelection = ({EntityId product, int quantity});
 /// Manual entry chooses a stable product and base quantity before the draft is
 /// touched. Cancelling the picker leaves all persisted lines as they were.
 class ReceiptProductPicker extends StatefulWidget {
-  const ReceiptProductPicker({super.key, this.product});
+  const ReceiptProductPicker({
+    super.key,
+    this.product,
+    this.chooseOnly = false,
+  });
+  final bool chooseOnly;
   final InventoryProduct? product;
 
   @override
@@ -89,17 +94,18 @@ class _ReceiptProductPickerState extends State<ReceiptProductPicker> {
         ),
       if (selected case final product?) ...[
         Text(product.displayName),
-        ManagedTextField(
-          key: const ValueKey('receipt-picker-quantity'),
-          controller: quantity,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [WholeQuantityFormatter()],
-          decoration: InputDecoration(
-            labelText: '${tr(context, 'unitQuantity')} (${product.baseUnit})',
-            errorText: error == null ? null : tr(context, error!),
+        if (!widget.chooseOnly)
+          ManagedTextField(
+            key: const ValueKey('receipt-picker-quantity'),
+            controller: quantity,
+            keyboardType: TextInputType.number,
+            inputFormatters: const [WholeQuantityFormatter()],
+            decoration: InputDecoration(
+              labelText: '${tr(context, 'unitQuantity')} (${product.baseUnit})',
+              errorText: error == null ? null : tr(context, error!),
+            ),
+            onChanged: (_) => setState(() => error = null),
           ),
-          onChanged: (_) => setState(() => error = null),
-        ),
         FilledButton(
           key: const ValueKey('receipt-picker-add'),
           onPressed: accept,

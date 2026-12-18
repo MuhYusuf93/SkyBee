@@ -382,7 +382,10 @@ class _DebtDetailState extends State<_DebtDetail> {
           context.read<AppServices>().database.schemaVersion >= 24) {
         cash = await Navigator.of(context).push<CashPaymentIntent>(
           MaterialPageRoute(
-            builder: (_) => CashPaymentScreen(amount: savedPlan.amount),
+            builder: (_) => CashPaymentScreen(
+              amount: savedPlan.amount,
+              chooseInstrument: true,
+            ),
           ),
         );
         if (cash == null || !mounted) return;
@@ -450,6 +453,7 @@ class _DebtDetailState extends State<_DebtDetail> {
         setState(() => error = null);
       } else if (mounted && confirm == true) {
         if (state.error == 'm3PaymentPlanChanged') plan = null;
+        if (state.error == 'm513Changed') cash = null;
         setState(() => error = state.error);
       }
     } on AppError catch (e) {
@@ -547,6 +551,7 @@ class _DebtDetailState extends State<_DebtDetail> {
                               .push<CashPaymentIntent>(
                                 MaterialPageRoute(
                                   builder: (_) => CashPaymentScreen(
+                                    chooseInstrument: true,
                                     amount: plan!.amount,
                                     initial: cash,
                                   ),

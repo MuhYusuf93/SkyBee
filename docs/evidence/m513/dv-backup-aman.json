@@ -1,0 +1,26 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 1854,
+  "candidateSha256": "70dc73d82aae8c70cdb9be60c345cee994187d6adfbb54284c8741653d695d2a",
+  "priorApkSha256": "ae45c495ad4ad685e971331149e3b21c020f62f0a05c56ff85d949386b6fca04",
+  "facts": {
+    "schema": 70,
+    "legacySchema": 69,
+    "feeMinor": 1806,
+    "estimatedNetMinor": 600194,
+    "splitExternal": 2,
+    "repaymentAllocations": 2,
+    "paymentFeeOnce": 10,
+    "adminRefundMinor": 2000,
+    "submitUs": 228130
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

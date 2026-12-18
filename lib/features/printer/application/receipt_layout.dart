@@ -252,6 +252,8 @@ final class ReceiptLayout implements PrinterRasterSource {
         ReceiptLine(
           '${id ? 'Potongan poin' : 'Points discount'} (${receipt['loyaltyRedeemed']}) ${amount(receipt['loyaltyDiscount'])}',
         ),
+      if (receipt['adminLabel'] case final String name)
+        ReceiptLine('$name ${amount(receipt['adminAmount'])}'),
       if (receipt['roundingDiscount'] != null) ...[
         ReceiptLine(
           '${id ? 'Sebelum pembulatan' : 'Before rounding'} ${amount(receipt['subtotalBeforeRounding'])}',
@@ -267,7 +269,20 @@ final class ReceiptLayout implements PrinterRasterSource {
               ? '${id ? 'Poin setelah lunas' : 'Points when paid'} ${receipt['loyaltyEarned']}'
               : '${id ? 'Poin diperoleh' : 'Points earned'} ${receipt['loyaltyEarned']}',
         ),
-      if (digital && receipt['manualPaymentMethod'] == null) ...[
+      if (receipt['paymentNames'] case final List payments) ...[
+        for (final part in payments)
+          ReceiptLine(
+            "${part[0] == 'transfer' && !id ? 'Bank transfer' : part[1]} ${amount(part[2])}",
+          ),
+        ReceiptLine(
+          id
+              ? 'Dikonfirmasi manual oleh kasir'
+              : 'Manually confirmed by cashier',
+        ),
+      ],
+      if (digital &&
+          receipt['manualPaymentMethod'] == null &&
+          receipt['paymentNames'] == null) ...[
         if (receipt['tender'] != null)
           ReceiptLine(id ? 'Pembayaran tunai' : 'Cash payment'),
         if (receipt['paid'] == 0 && (receipt['debt'] as int? ?? 0) > 0)

@@ -85,7 +85,7 @@ abstract final class LoyaltyRestoreValidation {
     String? after;
     while (true) {
       final rows = await db.rawQuery(
-        '''SELECT l.*,s.total_rupiah,v.definition,
+        '''SELECT l.*,(SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id) AS total_rupiah,v.definition,
         s.outstanding,EXISTS(SELECT 1 FROM sale_transaction_reversals r
           WHERE r.sale_transaction_id=s.id) AS cancelled,p.awarded,p.restored
         FROM loyalty_sales l JOIN (${CashierStore.saleBalancesSqlFor(69)}) s
@@ -156,15 +156,15 @@ abstract final class LoyaltyRestoreValidation {
     var returned = 0;
     final pointRanges = <LoyaltyPointRange>[];
     for (final doc in returns) {
-      returned += doc['net_minor'] as int;
       final actual = <LoyaltyPointRange>[];
       final items = await db.rawQuery(
-        '''SELECT i.adaptive_price_json,r.returned_before,r.quantity,r.unit_ranges_json
+        '''SELECT i.adaptive_price_json,r.returned_before,r.quantity,r.unit_ranges_json,r.net_minor
         FROM sale_return_items r JOIN sale_transaction_items i ON i.id=r.sale_transaction_item_id
         WHERE r.sale_return_id=? ORDER BY r.sale_transaction_item_id''',
         [doc['id']],
       );
       for (final item in items) {
+        returned += item['net_minor'] as int;
         final start = item['returned_before'] as int;
         final savedRanges = item['unit_ranges_json'] as String?;
         final ranges = savedRanges == null

@@ -1,3 +1,4 @@
+import '../../payments/domain/payment_rules.dart';
 import 'dart:async';
 import '../../../data/database/database_gate.dart';
 import '../../settings/domain/store_ui_preferences.dart';
@@ -33,6 +34,10 @@ final class CheckoutProvider extends ChangeNotifier {
     this.roundingService,
     this.paymentActivity,
   }) {
+    if (service.database.schemaVersion < 70) {
+      methods = const [PaymentInstrument.qris, PaymentInstrument.transfer];
+      methodsReady = true;
+    }
     _basket = cart.snapshot!;
     final input = _basket.input;
     digits = input.tenderDetails == null
@@ -54,6 +59,8 @@ final class CheckoutProvider extends ChangeNotifier {
     changePieces = input.changePieces;
     nonCash = input.nonCash;
     nonCashMethod = nonCash?.method;
+    methodId = nonCash?.id;
+    additionalPayments = input.additionalPayments;
     drawerReady = drawer == null || service.database.schemaVersion < 24;
     _updateMode();
     _savedInputKey = _inputKey(this.input);
@@ -73,6 +80,10 @@ final class CheckoutProvider extends ChangeNotifier {
     digits.clear();
     pricingWarning = null;
     changePieces = null;
+    nonCash = nonCash?.unconfirmed;
+    additionalPayments = additionalPayments
+        .map((part) => part.unconfirmed)
+        .toList(growable: false);
     allowExternalDebt = false;
     cashEditGeneration++;
     _updateMode();
@@ -93,10 +104,44 @@ final class CheckoutProvider extends ChangeNotifier {
   CashRoundingPolicy? rounding;
   NonCashTender? nonCash;
   NonCashMethod? nonCashMethod;
+  String? methodId;
+  List<PaymentInstrument> methods = const [];
+  bool methodsReady = false;
+  List<NonCashTender> additionalPayments = const [];
+  List<NonCashTender> get externalPayments => [?nonCash, ...additionalPayments];
+  int get externalMinor =>
+      externalPayments.fold(0, (sum, part) => sum + part.amount.amountMinor);
+  Money? get externalAmount {
+    final first = nonCash;
+    if (first == null) return null;
+    if (externalMinor > cart.snapshot!.total.amountMinor) {
+      throw const AppError('m54NonCashTooLarge');
+    }
+    return Money(externalMinor, first.amount.currencyCode, first.amount.scale);
+  }
+
+  void replaceAdditional(List<NonCashTender> parts) {
+    if (submitting || lockedQris) return;
+    additionalPayments = List.unmodifiable(
+      parts.map((part) => part.unconfirmed),
+    );
+    nonCash = nonCash?.unconfirmed;
+    allowExternalDebt = false;
+    _updateMode();
+    persist();
+  }
+
+  Future<void> loadPaymentMethods() async {
+    final result = await service.paymentMethods();
+    if (_disposed) return;
+    methods = result;
+    methodsReady = true;
+    notifyListeners();
+  }
+
   bool get roundingReady => roundingService == null || rounding != null;
   bool get externalOnly => nonCash != null && tender?.amountMinor == 0;
-  bool get retainedQris =>
-      nonCashMethod == NonCashMethod.qris && !shortcuts.qris;
+  bool get retainedQris => methodId == 'qris' && !shortcuts.qris;
   bool get lockedQris => retainedQris && nonCash?.reviewed != null;
   bool allowExternalDebt = false;
   bool get externalShortfall =>
@@ -137,14 +182,16 @@ final class CheckoutProvider extends ChangeNotifier {
 
   bool get nonCashReady =>
       nonCashMethod == null ||
-      (nonCash?.matches(
-                cart.snapshot!.id,
-                cart.snapshot!.revision,
-                cart.snapshot!.total.amountMinor,
-                calculation?.total.amountMinor ?? -1,
-                rounding?.revision ?? 0,
-              ) ??
-              false) &&
+      (nonCash != null &&
+              externalPayments.every(
+                (part) => part.matches(
+                  cart.snapshot!.id,
+                  cart.snapshot!.revision,
+                  cart.snapshot!.total.amountMinor,
+                  calculation?.total.amountMinor ?? -1,
+                  rounding?.revision ?? 0,
+                ),
+              )) &&
           calculation != null;
   CashDrawerContext? drawerContext;
   bool drawerReady = true;
@@ -222,7 +269,7 @@ final class CheckoutProvider extends ChangeNotifier {
       return CheckoutSettlement.calculate(
         cart.snapshot!.total,
         received,
-        nonCash: nonCash?.amount,
+        nonCash: externalAmount,
         step: rounding?.step ?? 0,
       );
     } on AppError {
@@ -269,6 +316,7 @@ final class CheckoutProvider extends ChangeNotifier {
     value.changePieces?.encode(),
     value.nonCash?.method.name,
     value.nonCash?.amount.amountMinor,
+    NonCashTender.encode(value.externalPayments),
     value.customer.id?.value,
     value.customer.name.trim(),
     value.customer.phone.trim(),
@@ -290,6 +338,8 @@ final class CheckoutProvider extends ChangeNotifier {
     drawerSessionId: externalOnly ? null : drawerSessionId,
     changePieces: externalOnly ? null : changePieces,
     nonCash: nonCash,
+    additionalPayments: additionalPayments,
+    adminReview: _basket.adminCharge?.review,
     roundingRevision: (rounding?.step ?? 0) > 0 ? rounding!.revision : null,
     roundingMinor: (rounding?.step ?? 0) > 0
         ? calculation?.rounding.amountMinor
@@ -308,6 +358,7 @@ final class CheckoutProvider extends ChangeNotifier {
     try {
       region = await phoneRegion?.call() ?? 'ID';
       await _loadMemberOptions();
+      await loadPaymentMethods();
       next = await quickCash?.read(code) ?? QuickCashService.defaults(code);
     } on Object {
       next = QuickCashService.defaults(code);
@@ -352,19 +403,41 @@ final class CheckoutProvider extends ChangeNotifier {
   void selectCash() {
     if (submitting || lockedQris) return;
     if (tender?.amountMinor == 0) digits.clear();
+    additionalPayments = const [];
     editNonCash(null, null);
   }
 
-  void editNonCash(NonCashMethod? method, Money? amount) {
+  void editNonCash(
+    NonCashMethod? method,
+    Money? amount, {
+    String? id,
+    bool switchMethod = false,
+  }) {
+    final nextId = method == null
+        ? null
+        : id ?? (method == nonCashMethod ? methodId : null) ?? method.name;
+    final instrument = methods.where((entry) => entry.id == nextId).firstOrNull;
     if (submitting ||
         lockedQris ||
         (method == NonCashMethod.qris && !shortcuts.qris && !retainedQris)) {
       return;
     }
     nonCashMethod = method;
+    methodId = nextId;
+    final previous = nonCash;
+    additionalPayments = additionalPayments
+        .map((part) => part.unconfirmed)
+        .toList(growable: false);
     nonCash = method == null || amount == null || amount.amountMinor == 0
         ? null
-        : NonCashTender(method, amount);
+        : NonCashTender(
+            method,
+            amount,
+            instrumentId: service.database.schemaVersion >= 70 ? nextId : null,
+            instrumentRevision: switchMethod || previous?.id != nextId
+                ? instrument?.revision
+                : previous?.instrumentRevision ?? instrument?.revision,
+          );
     if (nonCash != null && tender == null) {
       final currency = cart.snapshot!.currency;
       digits.amount(Money(0, currency.code, currency.scale));
@@ -401,7 +474,20 @@ final class CheckoutProvider extends ChangeNotifier {
             calculation!.total.amountMinor,
             rounding?.revision ?? 0,
           )
-        : NonCashTender(value.method, value.amount);
+        : value.unconfirmed;
+    additionalPayments = [
+      for (final part in additionalPayments)
+        if (confirmed)
+          part.confirm(
+            snapshot.id,
+            snapshot.revision,
+            snapshot.total.amountMinor,
+            calculation!.total.amountMinor,
+            rounding?.revision ?? 0,
+          )
+        else
+          part.unconfirmed,
+    ];
     notifyListeners();
   }
 
@@ -547,19 +633,19 @@ final class CheckoutProvider extends ChangeNotifier {
     final external = nonCash;
     final review = (
       tender?.amountMinor,
-      external?.amount.amountMinor,
+      externalMinor,
       calculation?.debt.amountMinor,
       external?.method,
     );
     if (review != _debtReview) {
       allowExternalDebt = false;
       if (external?.reviewed != null && _debtReview?.$1 != review.$1) {
-        nonCash = NonCashTender(external!.method, external.amount);
+        nonCash = external!.unconfirmed;
       }
     }
     _debtReview = review;
     if (roundingReady && external?.reviewed != null && !nonCashReady) {
-      nonCash = NonCashTender(external!.method, external.amount);
+      nonCash = external!.unconfirmed;
     }
     mode = tender == null || !needsCustomer
         ? PaymentMode.paid
@@ -591,7 +677,7 @@ final class CheckoutProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if ((nonCash?.amount.amountMinor ?? 0) > cart.snapshot!.total.amountMinor) {
+    if (externalMinor > cart.snapshot!.total.amountMinor) {
       error = 'm54NonCashTooLarge';
       notifyListeners();
       return;
@@ -600,7 +686,7 @@ final class CheckoutProvider extends ChangeNotifier {
     final target = CheckoutSettlement.calculate(
       subtotal,
       subtotal,
-      nonCash: nonCash?.amount,
+      nonCash: externalAmount,
       step: rounding?.step ?? 0,
     ).cash.applied;
     digits.exact(target);
@@ -662,6 +748,8 @@ final class CheckoutProvider extends ChangeNotifier {
     mode = value;
     if (value == PaymentMode.debt) {
       nonCashMethod = null;
+      methodId = null;
+      additionalPayments = const [];
       nonCash = null;
       receive(
         Money(0, cart.snapshot!.currency.code, cart.snapshot!.currency.scale),
@@ -783,11 +871,13 @@ final class CheckoutProvider extends ChangeNotifier {
           allowExternalDebt ? 'm56ChooseDebtMember' : 'm56SaveShortfall',
         );
       }
+      final reviewed = _basket;
       await cart.beginCheckout();
       if (generation != service.database.generation) {
         throw const AppError('m3OperationFailed');
       }
       final snapshot = cart.snapshot!;
+      if (!reviewed.hasSameBasket(snapshot)) throw paymentChanged;
       await _saveTail;
       if (tender == null) throw const AppError('m51TenderRequired');
       if (memberError case final message?) throw AppError(message);
@@ -814,6 +904,17 @@ final class CheckoutProvider extends ChangeNotifier {
     } on AppError catch (e) {
       error = e.message;
       pricingWarning = e.arguments['challenge'] as String?;
+      if (e.message == 'm513Changed') {
+        nonCash = nonCash?.unconfirmed;
+        additionalPayments = additionalPayments
+            .map((part) => part.unconfirmed)
+            .toList(growable: false);
+        try {
+          await loadPaymentMethods();
+        } on Object {
+          // Keep the authoritative rejection visible.
+        }
+      }
       if (e.message == 'm571SelectMember') {
         try {
           await _loadMemberOptions();

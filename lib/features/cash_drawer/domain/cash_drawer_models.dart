@@ -94,8 +94,12 @@ final class CashPaymentIntent {
     this.sessionId,
     this.incoming,
     this.outgoing,
+    this.instrumentId,
+    this.instrumentRevision,
   });
   final CashPaymentSource source;
+  final String? instrumentId;
+  final int? instrumentRevision;
   final EntityId? sessionId;
   final CashPieces? incoming, outgoing;
   List<Object?> get financialValues => [
@@ -103,5 +107,6 @@ final class CashPaymentIntent {
     sessionId?.value,
     incoming?.encode(),
     outgoing?.encode(),
+    if (instrumentId != null) ...[instrumentId, instrumentRevision],
   ];
 }

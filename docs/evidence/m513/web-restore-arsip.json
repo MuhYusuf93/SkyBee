@@ -1,0 +1,17 @@
+{
+  "origin": "http://127.0.0.1:62091",
+  "version": {
+    "app_name": "kasir_app",
+    "version": "0.5.13",
+    "build_number": "54",
+    "package_name": "kasir_app"
+  },
+  "restored": true,
+  "schema": 70,
+  "fee": 1806,
+  "payable": 602000,
+  "administration": 2000,
+  "archivedMethod": true,
+  "failedFiles": [],
+  "errors": []
+}

@@ -660,9 +660,10 @@ abstract final class LoyaltyService {
     )).firstOrNull;
     if (snapshot == null && !program.tiers.enabled) return;
     final saleRow = (await db.rawQuery(
-      '''SELECT s.customer_id,s.total_rupiah,s.outstanding,
+      '''SELECT s.customer_id,s.outstanding,
+      (SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id) AS total_rupiah,
       EXISTS (SELECT 1 FROM sale_transaction_reversals v WHERE v.sale_transaction_id=s.id) AS cancelled,
-      COALESCE((SELECT SUM(r.net_minor) FROM sale_returns r WHERE r.sale_transaction_id=s.id),0) AS returned,
+      COALESCE((SELECT SUM(i.net_minor) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id WHERE r.sale_transaction_id=s.id),0) AS returned,
       COALESCE((SELECT SUM(r.loyalty_points) FROM sale_returns r WHERE r.sale_transaction_id=s.id),0) AS points
       FROM (${CashierStore.saleBalancesSqlFor(69)}) s WHERE s.id=?''',
       [sale],

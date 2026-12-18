@@ -1,3 +1,4 @@
+import '../../payments/domain/payment_rules.dart';
 import 'tender_draft.dart';
 import '../../loyalty/application/loyalty_service.dart';
 import '../../pricing/domain/pricing_models.dart';
@@ -183,6 +184,8 @@ final class CheckoutInput {
     this.drawerSessionId,
     this.changePieces,
     this.nonCash,
+    this.additionalPayments = const [],
+    this.adminReview,
     this.roundingRevision,
     this.roundingMinor,
     this.adaptiveWarning,
@@ -199,6 +202,9 @@ final class CheckoutInput {
   final EntityId? drawerSessionId;
   final CashPieces? changePieces;
   final NonCashTender? nonCash;
+  final List<NonCashTender> additionalPayments;
+  final String? adminReview;
+  List<NonCashTender> get externalPayments => [?nonCash, ...additionalPayments];
   final int? roundingRevision, roundingMinor;
   final String? adaptiveWarning;
   final Money? tender;
@@ -224,6 +230,7 @@ final class CartSnapshot {
     this.showMemberPicker = false,
     this.legacyWholesale = true,
     this.supportsPriceChoice = false,
+    this.adminCharge,
   });
   final EntityId id;
   final int revision;
@@ -234,6 +241,7 @@ final class CartSnapshot {
   final PricingQuote? adaptiveQuote;
   final bool adaptiveUpgradeEquivalent;
   final LoyaltyQuote? loyalty;
+  final AdminCharge? adminCharge;
   final bool showMemberPicker, legacyWholesale, supportsPriceChoice;
   final List<({String sku, int units, String label, String product})>
   giftSuggestions;
@@ -248,6 +256,7 @@ final class CartSnapshot {
         (input.memberPrepared &&
             input.customer.name != other.input.customer.name) ||
         lines.length != other.lines.length ||
+        adminCharge?.review != other.adminCharge?.review ||
         acceptedQuoteJson != other.acceptedQuoteJson) {
       return false;
     }
@@ -266,7 +275,15 @@ final class CartSnapshot {
     return true;
   }
 
-  Money get total => lines.fold(
+  Money get total {
+    final merchandise = merchandiseTotal;
+    final fee = adminCharge?.amount ?? 0;
+    return fee == 0
+        ? merchandise
+        : merchandise + Money(fee, currency.code, currency.scale);
+  }
+
+  Money get merchandiseTotal => lines.fold(
     Money(0, currency.code, currency.scale),
     (value, line) => value + line.total,
   );
@@ -310,6 +327,9 @@ final class SaleReceipt {
     this.debtReductionMinor = 0,
     this.nonCash,
     this.roundingMinor = 0,
+    this.paymentNames = const [],
+    this.adminLabel,
+    this.adminAmount = 0,
     this.loyaltyDiscount = 0,
     this.loyaltyRedeemed = 0,
     this.loyaltyEarned = 0,
@@ -328,6 +348,9 @@ final class SaleReceipt {
   final int debtReductionMinor;
   final NonCashTender? nonCash;
   final int roundingMinor;
+  final List<({String id, String name, int amount})> paymentNames;
+  final String? adminLabel;
+  final int adminAmount;
   final int loyaltyDiscount, loyaltyRedeemed, loyaltyEarned;
   final bool loyaltyPending;
   int get outstanding =>

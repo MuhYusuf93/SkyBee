@@ -1,6 +1,7 @@
+import '../../payments/domain/payment_rules.dart';
 import 'cashier_member_picker.dart';
 import '../../loyalty/presentation/cashier_redemption.dart';
-import '../../../core/domain/value_types.dart' show Money;
+import '../../../core/domain/value_types.dart' show CurrencyPolicy, Money;
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../members/domain/member_models.dart';
 import '../../../core/presentation/form_exit_guard.dart';
@@ -172,7 +173,10 @@ class _CheckoutFormState extends State<_CheckoutForm>
     final existing = form.nonCash?.amount;
     if (existing != null) {
       _externalDigits.manualAmount(existing);
-      _split = (form.tender?.amountMinor ?? 0) > 0 || form.externalShortfall;
+      _split =
+          (form.tender?.amountMinor ?? 0) > 0 ||
+          form.externalShortfall ||
+          form.additionalPayments.isNotEmpty;
     }
     _allDebt = form.mode == PaymentMode.debt;
   }
@@ -277,7 +281,24 @@ class _CheckoutFormState extends State<_CheckoutForm>
         externalAmount.text = codec.format(selected.amount, label: false);
       }
     }
-    final over = (selected?.amount.amountMinor ?? 0) > cart.total.amountMinor;
+    final over = form.externalMinor > cart.total.amountMinor;
+    final choices = <PaymentInstrument>[
+      for (final choice in form.methods)
+        if (choice.kind != PaymentKind.qris ||
+            form.shortcuts.qris ||
+            form.retainedQris && choice.id == 'qris')
+          choice,
+      if (form.methodId case final id?
+          when !form.methods.any((m) => m.id == id))
+        id == 'qris'
+            ? PaymentInstrument.qris
+            : PaymentInstrument(
+                id: id,
+                name: tr(context, 'm513UnavailableMethod'),
+                kind: PaymentKind.values.byName(method!.name),
+                active: false,
+              ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -287,13 +308,13 @@ class _CheckoutFormState extends State<_CheckoutForm>
                 ? 'checkout-method-split'
                 : _allDebt
                 ? 'checkout-method-debt'
-                : 'checkout-method-${method?.name}',
+                : 'checkout-method-${form.methodId}',
           ),
           initialValue: _allDebt
               ? 'debt'
               : _split
               ? 'split'
-              : method?.name ?? 'cash',
+              : form.methodId ?? 'cash',
           isExpanded: true,
           itemHeight: null,
           decoration: InputDecoration(
@@ -304,15 +325,15 @@ class _CheckoutFormState extends State<_CheckoutForm>
               value: 'cash',
               child: Text(tr(context, 'm56CashOnly')),
             ),
-            if (form.shortcuts.qris || form.retainedQris)
+            for (final choice in choices)
               DropdownMenuItem(
-                value: 'qris',
-                child: Text(tr(context, 'm54PayQris')),
+                value: choice.id,
+                enabled: choice.active,
+                child: Text(
+                  _methodName(context, choice),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            DropdownMenuItem(
-              value: 'transfer',
-              child: Text(tr(context, 'm54PayTransfer')),
-            ),
             DropdownMenuItem(
               value: 'split',
               child: Text(tr(context, 'm56Split')),
@@ -323,7 +344,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
                 child: Text(tr(context, 'm571CreditOption')),
               ),
           ],
-          onChanged: form.submitting || form.lockedQris
+          onChanged: form.submitting || form.lockedQris || !form.methodsReady
               ? null
               : (value) {
                   setState(() {
@@ -342,50 +363,62 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     form.selectCash();
                     return;
                   }
-                  final externalMethod = _split
-                      ? method ?? NonCashMethod.transfer
-                      : NonCashMethod.values.byName(value!);
+                  final chosen = _split
+                      ? choices
+                                .where(
+                                  (item) =>
+                                      item.id == form.methodId && item.active,
+                                )
+                                .firstOrNull ??
+                            PaymentInstrument.transfer
+                      : choices.singleWhere((item) => item.id == value);
                   if (!_split) {
+                    form.replaceAdditional(const []);
                     final currency = cart.currency;
                     form.receive(Money(0, currency.code, currency.scale));
                   }
                   form.editNonCash(
-                    externalMethod,
+                    NonCashMethod.forKind(chosen.kind),
                     externalAmount.canonicalMoney,
+                    id: chosen.id,
+                    switchMethod: true,
                   );
                 },
         ),
         if (method != null) ...[
           if (_split)
-            DropdownButtonFormField<NonCashMethod>(
-              key: ValueKey('checkout-split-${method.name}'),
-              initialValue: method,
+            DropdownButtonFormField<String>(
+              key: ValueKey('checkout-split-${form.methodId}'),
+              initialValue: form.methodId,
               decoration: InputDecoration(
                 labelText: tr(context, 'm56ExternalMethod'),
               ),
               isExpanded: true,
               items: [
-                for (final choice in NonCashMethod.values)
-                  if (choice != NonCashMethod.qris ||
-                      form.shortcuts.qris ||
-                      form.retainedQris)
-                    DropdownMenuItem(
-                      value: choice,
-                      child: Text(
-                        tr(
-                          context,
-                          choice == NonCashMethod.qris
-                              ? 'm54PayQris'
-                              : 'm54PayTransfer',
-                        ),
-                      ),
+                for (final choice in choices)
+                  DropdownMenuItem(
+                    value: choice.id,
+                    enabled: choice.active,
+                    child: Text(
+                      _methodName(context, choice),
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  ),
               ],
-              onChanged: form.submitting || form.lockedQris
+              onChanged:
+                  form.submitting || form.lockedQris || !form.methodsReady
                   ? null
-                  : (choice) {
+                  : (id) {
+                      final chosen = choices.singleWhere(
+                        (item) => item.id == id,
+                      );
                       qrImage = null;
-                      form.editNonCash(choice, externalAmount.canonicalMoney);
+                      form.editNonCash(
+                        NonCashMethod.forKind(chosen.kind),
+                        externalAmount.canonicalMoney,
+                        id: chosen.id,
+                        switchMethod: true,
+                      );
                     },
             ),
           Text(
@@ -432,7 +465,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
               future: qrImage ??= context
                   .read<AppServices>()
                   .qrisAssets
-                  .checkoutImage(),
+                  .checkoutImage(methodId: form.methodId ?? 'qris'),
               builder: (context, image) =>
                   image.connectionState != ConnectionState.done
                   ? const LinearProgressIndicator()
@@ -447,6 +480,57 @@ class _CheckoutFormState extends State<_CheckoutForm>
                       ),
                     ),
             ),
+          if (_split && form.service.database.schemaVersion >= 70) ...[
+            for (final (index, part) in form.additionalPayments.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  choices
+                          .where((method) => method.id == part.id)
+                          .map((method) => _methodName(context, method))
+                          .firstOrNull ??
+                      tr(context, 'm513UnavailableMethod'),
+                ),
+                subtitle: Text(
+                  moneyCodec(
+                    context,
+                    currency: cart.currency,
+                  ).format(part.amount),
+                ),
+                trailing: IconButton(
+                  tooltip: tr(context, 'm513RemovePayment'),
+                  onPressed: form.submitting
+                      ? null
+                      : () => form.replaceAdditional([
+                          ...form.additionalPayments.take(index),
+                          ...form.additionalPayments.skip(index + 1),
+                        ]),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+              ),
+            if (form.additionalPayments.length < 7)
+              OutlinedButton(
+                onPressed:
+                    form.submitting || selected == null || form.lockedQris
+                    ? null
+                    : () async {
+                        final extra = await showDialog<NonCashTender>(
+                          context: context,
+                          builder: (_) => _AdditionalPaymentDialog(
+                            cart.currency,
+                            choices.where((method) => method.active).toList(),
+                          ),
+                        );
+                        if (mounted && extra != null) {
+                          form.replaceAdditional([
+                            ...form.additionalPayments,
+                            extra,
+                          ]);
+                        }
+                      },
+                child: Text(tr(context, 'm513AddPayment')),
+              ),
+          ],
           CheckboxListTile(
             key: const ValueKey('checkout-manual-confirmation'),
             value: form.nonCashReady,
@@ -457,7 +541,14 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     !form.roundingReady
                 ? null
                 : (value) => form.confirmNonCash(value == true),
-            title: Text(tr(context, 'm54ManualPaymentConfirm')),
+            title: Text(
+              tr(
+                context,
+                form.additionalPayments.isEmpty
+                    ? 'm54ManualPaymentConfirm'
+                    : 'm513ConfirmEach',
+              ),
+            ),
           ),
         ],
       ],
@@ -512,6 +603,10 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     '${tr(context, 'm54CashRounding')} ${operationalMoneyLabel(context, calculation.rounding.amountMinor)}',
                   ),
                 ],
+                if (cart.adminCharge case final charge?)
+                  Text(
+                    '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
+                  ),
                 Card(
                   color: Theme.of(context).colorScheme.primaryContainer,
                   child: Padding(
@@ -776,4 +871,105 @@ class _CheckoutFormState extends State<_CheckoutForm>
       ),
     );
   }
+}
+
+String _methodName(BuildContext context, PaymentInstrument method) =>
+    method.labelKey == null ? method.name : tr(context, method.labelKey!);
+
+class _AdditionalPaymentDialog extends StatefulWidget {
+  const _AdditionalPaymentDialog(this.currency, this.methods);
+  final CurrencyPolicy currency;
+  final List<PaymentInstrument> methods;
+
+  @override
+  State<_AdditionalPaymentDialog> createState() =>
+      _AdditionalPaymentDialogState();
+}
+
+class _AdditionalPaymentDialogState extends State<_AdditionalPaymentDialog> {
+  final amount = MoneyEditingController();
+  PaymentInstrument? method;
+  Future<Uint8List?>? qrImage;
+
+  @override
+  void dispose() {
+    amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(tr(context, 'm513AddPayment')),
+    scrollable: true,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DropdownButtonFormField<PaymentInstrument>(
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: tr(context, 'm56ExternalMethod'),
+          ),
+          items: [
+            for (final choice in widget.methods)
+              DropdownMenuItem(
+                value: choice,
+                child: Text(
+                  _methodName(context, choice),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (choice) => setState(() {
+            method = choice;
+            qrImage = choice?.kind == PaymentKind.qris
+                ? context.read<AppServices>().qrisAssets.checkoutImage(
+                    methodId: choice!.id,
+                  )
+                : null;
+          }),
+        ),
+        MoneyField(
+          controller: amount,
+          currency: widget.currency,
+          label: tr(context, 'm54NonCashAmount'),
+          onChanged: (_) => setState(() {}),
+        ),
+        if (qrImage != null)
+          FutureBuilder(
+            future: qrImage,
+            builder: (context, result) => result.data == null
+                ? Text(tr(context, 'm54QrisImageMissing'))
+                : SizedBox(
+                    height: 160,
+                    child: Image.memory(result.data!, fit: BoxFit.contain),
+                  ),
+          ),
+        Text(tr(context, 'm54ManualPaymentNotice')),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(tr(context, 'cancel')),
+      ),
+      FilledButton(
+        onPressed:
+            method == null || (amount.canonicalMoney?.amountMinor ?? 0) <= 0
+            ? null
+            : () {
+                final selected = method!;
+                Navigator.pop(
+                  context,
+                  NonCashTender(
+                    NonCashMethod.forKind(selected.kind),
+                    amount.canonicalMoney!,
+                    instrumentId: selected.id,
+                    instrumentRevision: selected.revision,
+                  ),
+                );
+              },
+        child: Text(tr(context, 'm513AddPayment')),
+      ),
+    ],
+  );
 }

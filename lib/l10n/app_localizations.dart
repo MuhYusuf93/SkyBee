@@ -15547,6 +15547,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redemption value per point'**
   String get m512PointsPerUnit;
+
+  /// Judul dan menu pengaturan metode pembayaran.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get m513Methods;
+
+  /// Judul pengaturan biaya administrasi layanan.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration fee'**
+  String get m513Admin;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom payment methods'**
+  String get m513Custom;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Fees.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing fee estimates'**
+  String get m513Fees;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk New.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment method'**
+  String get m513New;
+
+  /// Jenis perilaku instrumen pembayaran.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment type'**
+  String get m513Kind;
+
+  /// Urutan metode pada dropdown kasir.
+  ///
+  /// In en, this message translates to:
+  /// **'Display order'**
+  String get m513Order;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get m513Icon;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination label'**
+  String get m513Destination;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal notes'**
+  String get m513Notes;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get m513Active;
+
+  /// Status konfigurasi yang tidak aktif.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get m513Inactive;
+
+  /// Pesan penolakan konfigurasi pembayaran.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the payment rule name, scope, and values.'**
+  String get m513Invalid;
+
+  /// Pesan ketika aturan, metode, atau tagihan memerlukan pemeriksaan ulang.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment method or total changed. Review the amount and payment selection.'**
+  String get m513Changed;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk UnavailableMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method unavailable'**
+  String get m513UnavailableMethod;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AddPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add noncash payment'**
+  String get m513AddPayment;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk RemovePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove noncash payment'**
+  String get m513RemovePayment;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk debitCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit card'**
+  String get m513debitCard;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk creditCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card'**
+  String get m513creditCard;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital wallet'**
+  String get m513wallet;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other noncash'**
+  String get m513other;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk qris.
+  ///
+  /// In en, this message translates to:
+  /// **'QRIS'**
+  String get m513qris;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get m513transfer;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get m513cash;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Mdr.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing fee (MDR)'**
+  String get m513Mdr;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk MerchantHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The merchant bears processing fees. Estimates follow provider rates and do not change the customer’s bill.'**
+  String get m513MerchantHelp;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get m513Unknown;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get m513Fixed;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get m513Percent;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate (%)'**
+  String get m513Rate;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Bands.
+  ///
+  /// In en, this message translates to:
+  /// **'Add inclusive amount limit'**
+  String get m513Bands;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Through.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to and including'**
+  String get m513Through;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk FinalBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the final limit'**
+  String get m513FinalBand;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk NoFee.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee'**
+  String get m513NoFee;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk TemplateMicro.
+  ///
+  /// In en, this message translates to:
+  /// **'BI · Micro merchant (UMI)'**
+  String get m513TemplateMicro;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk TemplateRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'BI · Small, medium, or large merchant'**
+  String get m513TemplateRegular;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Templates.
+  ///
+  /// In en, this message translates to:
+  /// **'BI templates effective 1 October 2026 (release 28/159/DKom). Select the classification confirmed by your provider.'**
+  String get m513Templates;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Simulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate payment amount'**
+  String get m513Simulate;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Net.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net receipts'**
+  String get m513Net;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AdminHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a disclosed charge for a service the store provides. The charge applies equally across payment methods.'**
+  String get m513AdminHelp;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AdminLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on receipt'**
+  String get m513AdminLabel;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk All.
+  ///
+  /// In en, this message translates to:
+  /// **'All qualifying service sales'**
+  String get m513All;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected products or categories'**
+  String get m513Selected;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum eligible subtotal'**
+  String get m513Minimum;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Maximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum charge'**
+  String get m513Maximum;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Basis.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible subtotal'**
+  String get m513Basis;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk ChooseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Select product or service'**
+  String get m513ChooseProduct;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk FeeReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and fees summary'**
+  String get m513FeeReports;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Gross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross collections'**
+  String get m513Gross;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AdminReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration fee reductions'**
+  String get m513AdminReturned;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm noncash receipt'**
+  String get m513Confirmed;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk RefundOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Noncash refund method'**
+  String get m513RefundOriginal;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk FeeCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments with unknown fees'**
+  String get m513FeeCoverage;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AfterFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit after payment fees'**
+  String get m513AfterFees;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk NonCashRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Noncash refunds'**
+  String get m513NonCashRefund;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment corrections'**
+  String get m513Correction;
+
+  /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk Image.
+  ///
+  /// In en, this message translates to:
+  /// **'QRIS image'**
+  String get m513Image;
+
+  /// Konfirmasi manual setiap pembayaran nontunai dalam Campuran.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked receipt and amount for each separate noncash payment'**
+  String get m513ConfirmEach;
 }
 
 class _AppLocalizationsDelegate

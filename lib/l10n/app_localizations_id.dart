@@ -8648,4 +8648,184 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m512PointsPerUnit => 'Nilai tukar per poin';
+
+  @override
+  String get m513Methods => 'Metode pembayaran';
+
+  @override
+  String get m513Admin => 'Biaya admin';
+
+  @override
+  String get m513Custom => 'Metode pembayaran custom';
+
+  @override
+  String get m513Fees => 'Estimasi biaya transaksi';
+
+  @override
+  String get m513New => 'Tambah metode pembayaran';
+
+  @override
+  String get m513Kind => 'Jenis pembayaran';
+
+  @override
+  String get m513Order => 'Urutan tampilan';
+
+  @override
+  String get m513Icon => 'Ikon';
+
+  @override
+  String get m513Destination => 'Tujuan penerimaan';
+
+  @override
+  String get m513Notes => 'Catatan internal';
+
+  @override
+  String get m513Active => 'Aktif';
+
+  @override
+  String get m513Inactive => 'Nonaktif';
+
+  @override
+  String get m513Invalid =>
+      'Periksa nama, cakupan, dan nilai aturan pembayaran.';
+
+  @override
+  String get m513Changed =>
+      'Metode pembayaran atau total berubah. Periksa ulang nominal dan pilihan pembayaran.';
+
+  @override
+  String get m513UnavailableMethod => 'Metode tidak tersedia';
+
+  @override
+  String get m513AddPayment => 'Tambah pembayaran nontunai';
+
+  @override
+  String get m513RemovePayment => 'Hapus pembayaran nontunai';
+
+  @override
+  String get m513debitCard => 'Kartu debit';
+
+  @override
+  String get m513creditCard => 'Kartu kredit';
+
+  @override
+  String get m513wallet => 'Dompet digital';
+
+  @override
+  String get m513other => 'Nontunai lainnya';
+
+  @override
+  String get m513qris => 'QRIS';
+
+  @override
+  String get m513transfer => 'Transfer';
+
+  @override
+  String get m513cash => 'Tunai';
+
+  @override
+  String get m513Mdr => 'Biaya transaksi (MDR)';
+
+  @override
+  String get m513MerchantHelp =>
+      'Biaya transaksi ditanggung toko. Estimasi mengikuti tarif penyedia dan tidak mengubah tagihan pelanggan.';
+
+  @override
+  String get m513Unknown => 'Belum diketahui';
+
+  @override
+  String get m513Fixed => 'Nominal tetap';
+
+  @override
+  String get m513Percent => 'Persentase';
+
+  @override
+  String get m513Rate => 'Tarif (%)';
+
+  @override
+  String get m513Bands => 'Tambah batas nominal inklusif';
+
+  @override
+  String get m513Through => 'Sampai dengan';
+
+  @override
+  String get m513FinalBand => 'Di atas batas terakhir';
+
+  @override
+  String get m513NoFee => 'Tanpa biaya';
+
+  @override
+  String get m513TemplateMicro => 'BI · Usaha Mikro (UMI)';
+
+  @override
+  String get m513TemplateRegular => 'BI · UKE/UME/UBE';
+
+  @override
+  String get m513Templates =>
+      'Templat BI berlaku 1 Oktober 2026 (Siaran Pers 28/159/DKom). Pilih sesuai kategori yang dikonfirmasi penyedia.';
+
+  @override
+  String get m513Simulate => 'Simulasi nominal pembayaran';
+
+  @override
+  String get m513Net => 'Estimasi dana bersih';
+
+  @override
+  String get m513AdminHelp =>
+      'Tetapkan biaya untuk layanan yang benar-benar diberikan dan ungkapkan kepada pelanggan sebelum bayar. Biaya berlaku sama untuk semua metode pembayaran.';
+
+  @override
+  String get m513AdminLabel => 'Nama pada struk';
+
+  @override
+  String get m513All => 'Semua penjualan layanan yang berlaku';
+
+  @override
+  String get m513Selected => 'Produk atau kategori terpilih';
+
+  @override
+  String get m513Minimum => 'Minimum subtotal yang memenuhi syarat';
+
+  @override
+  String get m513Maximum => 'Batas maksimum biaya';
+
+  @override
+  String get m513Basis => 'Subtotal yang memenuhi syarat';
+
+  @override
+  String get m513ChooseProduct => 'Pilih produk atau layanan';
+
+  @override
+  String get m513FeeReports => 'Ringkasan pembayaran dan biaya';
+
+  @override
+  String get m513Gross => 'Penerimaan kotor';
+
+  @override
+  String get m513AdminReturned => 'Pengurangan biaya admin';
+
+  @override
+  String get m513Confirmed => 'Konfirmasi penerimaan nontunai';
+
+  @override
+  String get m513RefundOriginal => 'Metode pengembalian nontunai';
+
+  @override
+  String get m513FeeCoverage => 'Pembayaran dengan biaya belum diketahui';
+
+  @override
+  String get m513AfterFees => 'Laba setelah biaya transaksi';
+
+  @override
+  String get m513NonCashRefund => 'Pengembalian nontunai';
+
+  @override
+  String get m513Correction => 'Koreksi pembayaran';
+
+  @override
+  String get m513Image => 'Gambar QRIS';
+
+  @override
+  String get m513ConfirmEach =>
+      'Saya sudah memeriksa penerimaan dan nominal setiap pembayaran nontunai';
 }

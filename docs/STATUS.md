@@ -1,5 +1,22 @@
 # Status proyek
 
+## M5.13 · CLOSED · 18 Desember 2026
+
+Versi **0.5.13+54 / skema 70** mencakup metode custom, Campuran dengan
+beberapa instrumen, estimasi MDR per kejadian dan biaya admin layanan
+yang diaktifkan Pemilik. Checkout, kasbon, retur, struk dan laporan memakai
+snapshot dan transaksi yang sama.
+
+Analyzer lulus. Regresi 40 suite mencatat 232 lulus dan satu temuan navigasi
+yang diperbaiki serta lulus retest. Enam tes pembayaran dan 19 tes startup
+serta audit upgrade lulus. Backup Aman, Backup Sederhana dan restore Web
+lulus pada fixture. Realme C11 mencatat p95 scan→keranjang 483,525 ms dan
+submit 916,502 ms saat Campuran dan biaya admin aktif. APK operasional
+dan mandiri lulus pemeriksaan paket, sertifikat, ABI dan alignment 16 KiB.
+
+Pembaruan `.skybee` in-place di Poco F6 dijalankan setelah penutupan
+ini. [Kontrak, hasil dan bukti](M513_ACCEPTANCE.md).
+
 ## M5.12 · CLOSED · 18 Desember 2026
 
 Versi **0.5.12+53 / skema 69** terintegrasi di `main` dan lulus

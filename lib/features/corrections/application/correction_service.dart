@@ -126,8 +126,8 @@ final class CorrectionService {
       if (database.schemaVersion >= 44 &&
           (await dbTxn.rawQuery(
             '''SELECT 1
-        FROM checkout_payment_links l JOIN checkout_manual_payments m ON m.sale_transaction_id=l.sale_transaction_id
-        WHERE l.payment_id=? LIMIT 1''',
+        FROM checkout_payment_links l JOIN checkout_tenders t ON t.sale_transaction_id=l.sale_transaction_id
+        WHERE l.payment_id=? AND t.noncash_minor>0 LIMIT 1''',
             [paymentId.value],
           )).isNotEmpty) {
         throw const AppError('m54UseSaleReturn');
@@ -303,9 +303,9 @@ final class CorrectionService {
       final sale = sales.single;
       if (database.schemaVersion >= 44 &&
           (await dbTxn.query(
-            'checkout_manual_payments',
+            'checkout_tenders',
             columns: ['sale_transaction_id'],
-            where: 'sale_transaction_id=?',
+            where: 'sale_transaction_id=? AND noncash_minor>0',
             whereArgs: [saleId.value],
           )).isNotEmpty) {
         throw const AppError('m54UseSaleReturn');
@@ -478,6 +478,19 @@ final class CorrectionService {
           await testStage?.call('history');
         }
         cursor = items.last['id'] as String;
+      }
+      if (database.schemaVersion >= 70) {
+        final fee = (await dbTxn.query(
+          'administration_charges',
+          columns: ['amount_minor', 'rounding_minor'],
+          where: 'sale_transaction_id=?',
+          whereArgs: [saleId.value],
+        )).firstOrNull;
+        if (fee != null) {
+          total += BigInt.from(
+            (fee['amount_minor'] as int) - (fee['rounding_minor'] as int),
+          );
+        }
       }
       if (itemCount == 0 ||
           total != BigInt.from(sale['total_rupiah'] as int) ||

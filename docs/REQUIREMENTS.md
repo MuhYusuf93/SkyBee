@@ -1,5 +1,18 @@
 # Matriks persyaratan
 
+## M5.13 · Metode pembayaran, MDR dan biaya admin
+
+| ID | Kebutuhan | Bukti penerimaan |
+| --- | --- | --- |
+| PAY-01 | Master Pemilik, metode stabil, gambar QRIS per instrumen, arsip dan pilihan profil terpisah. | Lulus host dan Android untuk identitas, gambar, arsip, pengaturan dan otorisasi. Default profil dibuktikan di host. |
+| PAY-02 | Dropdown kasir, beberapa instrumen dalam Campuran, QRIS sesuai pintasan, konfirmasi manual, total dan audit tunai. | Widget ID/EN lulus pada 320 px. Fixture memverifikasi alokasi tunai/nontunai, rehidrasi draf serta pengujian aturan kas. |
+| PAY-03 | MDR per kejadian, presisi minor, tarif bertingkat dan status estimasi, belum diketahui atau nol. | Lulus batas templat, pembulatan, skenario nominal dan satu biaya tetap per pelunasan lintas penjualan. |
+| PAY-04 | Biaya admin independen, opt-in Pemilik, total resmi, snapshot, cakupan, retur dan pendapatan terpisah. | Lulus default setiap profil dan upgrade, penolakan modifikasi tanpa izin, kutipan usang, rollback, retur tetap dan persentase. |
+| PAY-05 | Piutang, loyalitas, koreksi, retur dan struk menjaga fakta dan riwayat. | Lulus regresi domain, pelunasan, retry, retur metode arsip, basis poin, salinan struk dan ekspor CSV/XLSX. |
+| PAY-06 | Migrasi, backup, validasi Web, APK dan kinerja perangkat. | V69→V70, fixture SQLCipher, Backup Aman/Sederhana, restore Chrome, identitas APK dan profil Realme lulus. Bukti dan batas penerimaan dicatat dalam laporan. |
+
+[Bukti dan batas verifikasi](M513_ACCEPTANCE.md).
+
 ## M5.12 · Loyalitas dan harga pelanggan
 
 | ID | Cakupan | Bukti penerimaan |

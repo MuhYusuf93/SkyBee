@@ -88,6 +88,16 @@ class _ReportsBodyState extends State<_ReportsBody> {
         ('m4SalesCount', '${summary.saleCount}'),
         ('m4ReturnsCount', '${summary.returnCount}'),
       ]);
+      if (summary.paymentFees case final fees?
+          when fees.adminCharged != 0 || fees.adminReduced != 0) {
+        rows.addAll([
+          ('m513Admin', codec.formatSignedMinor(BigInt.from(fees.adminNet))),
+          (
+            'm513AdminReturned',
+            codec.formatSignedMinor(BigInt.from(fees.adminReduced)),
+          ),
+        ]);
+      }
       balances.addAll([
         (
           'm4CurrentReceivables',
@@ -127,6 +137,9 @@ class _ReportsBodyState extends State<_ReportsBody> {
                           hint: SetupHint.reports,
                           message: 'storeProfileReportTip',
                         ),
+                        if (summary?.paymentFees case final fees?
+                            when fees.methods.isNotEmpty)
+                          _PaymentFeesPanel(summary!, fees),
                         if (filter != null)
                           ListTile(
                             key: const ValueKey('reports-grouped-profit'),
@@ -480,4 +493,69 @@ class _MetricGrid extends StatelessWidget {
       );
     },
   );
+}
+
+class _PaymentFeesPanel extends StatelessWidget {
+  const _PaymentFeesPanel(this.summary, this.fees);
+  final ReportSummary summary;
+  final PaymentFeeSummary fees;
+
+  @override
+  Widget build(BuildContext context) {
+    final codec = moneyCodec(context, currency: summary.currency);
+    String display(int? amount) => amount == null
+        ? tr(context, 'm513Unknown')
+        : codec.formatSignedMinor(BigInt.from(amount));
+    Widget metric(String key, int? amount) =>
+        Text('${tr(context, key)}  ${display(amount)}');
+    final profit = summary.profitAfterFeesMicros;
+    return ExpansionTile(
+      title: Text(tr(context, 'm513FeeReports')),
+      childrenPadding: const EdgeInsets.all(12),
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              metric('m513Fees', fees.estimatedFee),
+              metric('m513FeeCoverage', fees.unknownGross),
+              metric('m513Net', fees.estimatedNet),
+              Text(
+                "${tr(context, 'm513AfterFees')}  ${profit == null ? tr(context, 'm513Unknown') : codec.formatSignedCost(profit)}",
+              ),
+              if (fees.adminCharged != 0 || fees.adminReduced != 0) ...[
+                metric('m513Admin', fees.adminNet),
+                metric('m513AdminReturned', fees.adminReduced),
+              ],
+            ],
+          ),
+        ),
+        for (final method in fees.methods)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(switch (method.id) {
+              null => tr(context, 'm513Unknown'),
+              'cash' => tr(context, 'm513cash'),
+              'transfer' => tr(context, 'm513transfer'),
+              _ => method.name,
+            }),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                metric('m513Gross', method.gross),
+                metric('m513Fees', method.estimatedFee),
+                if (method.unknownGross > 0)
+                  metric('m513FeeCoverage', method.unknownGross),
+                metric('m513Net', method.estimatedNet),
+                if (method.refunds > 0)
+                  metric('m54RefundSettled', method.refunds),
+                if (method.reversals > 0)
+                  metric('m513Correction', method.reversals),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }

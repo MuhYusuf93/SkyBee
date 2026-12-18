@@ -80,7 +80,12 @@ String pricingSaleFacts(
   });
 }
 
-int adaptiveReturnShare(String snapshot, int returned, int quantity) {
+int adaptiveReturnShare(
+  String snapshot,
+  int returned,
+  int quantity, {
+  bool beforeRedemption = false,
+}) {
   final facts = jsonDecode(snapshot) as Map<String, dynamic>;
   final allocations = (facts['allocations'] as List)
       .cast<Map<String, dynamic>>();
@@ -88,7 +93,9 @@ int adaptiveReturnShare(String snapshot, int returned, int quantity) {
   int refund = 0;
   for (final part in allocations) {
     final int units = part['units'] as int;
-    final amount = part['settled'] as int;
+    final amount = beforeRedemption
+        ? (part['net'] as int) + (part['loyaltyDiscount'] as int? ?? 0)
+        : part['settled'] as int;
     final int start = math.max(0, returned - offset);
     final int end = math.min(units, returned + quantity - offset);
     if (start < end) {

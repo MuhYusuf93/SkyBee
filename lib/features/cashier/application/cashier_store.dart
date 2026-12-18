@@ -1,3 +1,4 @@
+import '../../payments/application/payment_store.dart';
 import '../domain/tender_draft.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
@@ -463,8 +464,10 @@ final class CashierStore {
             '''SELECT f.adaptive_pricing_flags,f.checkout_flags,
             f.wholesale_visible,f.profile_features
             ${schema >= 69 ? ',l.revision AS loyalty_revision,l.definition AS loyalty_definition' : ''}
+            ${schema >= 70 ? ',a.revision AS admin_revision,a.definition AS admin_definition' : ''}
             FROM store_feature_policy f
             ${schema >= 69 ? 'LEFT JOIN loyalty_programs l ON l.revision=(SELECT MAX(revision) FROM loyalty_programs)' : ''}
+            ${schema >= 70 ? 'LEFT JOIN administration_rules a ON a.revision=(SELECT MAX(revision) FROM administration_rules)' : ''}
             WHERE f.id=1''',
           )).single
         : null;
@@ -588,7 +591,47 @@ final class CashierStore {
         : jsonDecode(accepted) as Map<String, dynamic>;
     final acceptedLines = acceptedFacts?['lines'] as Map<String, Object?>?;
     final adaptive = accepted != null || live != null;
+    final acceptedCartLines = <CartLine>[
+      for (final line in lines)
+        if (adaptive)
+          CartLine(
+            line.product,
+            line.quantity,
+            line.acceptedPrice,
+            pricingMode: line.pricingMode,
+            priceChoice: line.priceChoice,
+            acceptedPromoJson: accepted == null ? line.acceptedPromoJson : null,
+            adaptive: true,
+            unitSelections: line.unitSelections,
+            unitsChanged: line.unitsChanged,
+            adaptiveFacts:
+                acceptedLines?[line.product.id.value] as Map<String, dynamic>?,
+          )
+        else
+          line,
+    ];
+    final admin = PaymentStore.adminFrom(
+      featurePolicy?['admin_revision'],
+      featurePolicy?['admin_definition'],
+    );
+    final administration =
+        PaymentStore.quote(admin, currency, acceptedCartLines, {
+          if (admin?.enabled == true)
+            for (final line in acceptedCartLines)
+              line.product.id.value:
+                  (line.adaptiveFacts?['allocations'] as List? ?? const [])
+                      .fold<int>(
+                        0,
+                        (sum, allocation) =>
+                            sum + (allocation['loyaltyDiscount'] as int? ?? 0),
+                      ),
+        });
+    final draftPayments = NonCashTender.decode(
+      row['payment_events_json'],
+      currency,
+    );
     return CartSnapshot(
+      adminCharge: administration,
       adaptiveQuote: liveQuote,
       loyalty: loyalty,
       showMemberPicker:
@@ -607,43 +650,27 @@ final class CashierStore {
       currentQuoteJson: live,
       id: id,
       revision: row['revision'] as int,
-      lines: List.unmodifiable([
-        for (final line in lines)
-          if (adaptive)
-            CartLine(
-              line.product,
-              line.quantity,
-              line.acceptedPrice,
-              pricingMode: line.pricingMode,
-              priceChoice: line.priceChoice,
-              acceptedPromoJson: accepted == null
-                  ? line.acceptedPromoJson
-                  : null,
-              adaptive: true,
-              unitSelections: line.unitSelections,
-              unitsChanged: line.unitsChanged,
-              adaptiveFacts:
-                  acceptedLines?[line.product.id.value]
-                      as Map<String, dynamic>?,
-            )
-          else
-            line,
-      ]),
+      lines: List.unmodifiable(acceptedCartLines),
       currency: currency,
       completedId: row['completed_sale_transaction_id'] == null
           ? null
           : EntityId(row['completed_sale_transaction_id'] as String),
       input: CheckoutInput(
-        nonCash: row['noncash_method'] == null
-            ? null
-            : NonCashTender(
-                NonCashMethod.values.byName(row['noncash_method'] as String),
-                Money.fromStoredMinor(
-                  row['noncash_minor'] as int,
-                  currency.code,
-                  currency.scale,
-                ),
-              ),
+        additionalPayments: draftPayments.skip(1).toList(growable: false),
+        nonCash:
+            draftPayments.firstOrNull ??
+            (row['noncash_method'] == null
+                ? null
+                : NonCashTender(
+                    NonCashMethod.values.byName(
+                      row['noncash_method'] as String,
+                    ),
+                    Money.fromStoredMinor(
+                      row['noncash_minor'] as int,
+                      currency.code,
+                      currency.scale,
+                    ),
+                  )),
         mode: PaymentMode.values.byName(row['payment_mode'] as String),
         paid: row['paid_minor'] == null
             ? null
@@ -848,6 +875,20 @@ final class CashierStore {
         whereArgs: [id.value],
       );
     }
+    if (schema >= 70) {
+      batch.rawQuery(
+        """SELECT e.method_id,e.method_name,e.amount_minor FROM checkout_payment_links l
+        JOIN payment_events e ON e.payment_id=l.payment_id
+        WHERE l.sale_transaction_id=? AND e.method_kind<>'cash' ORDER BY e.ordinal""",
+        [id.value],
+      );
+      batch.query(
+        'administration_charges',
+        columns: ['label', 'amount_minor'],
+        where: 'sale_transaction_id=?',
+        whereArgs: [id.value],
+      );
+    }
     final results = await batch.apply();
     List<Map<String, Object?>> rows(int index) =>
         (results[index] as List).cast<Map<String, Object?>>();
@@ -861,9 +902,22 @@ final class CashierStore {
     final manual = schema >= 44 ? rows(4).firstOrNull : null;
     final rounding = schema >= 44 ? rows(5).firstOrNull : null;
     final totalMinor = row['total_rupiah'] as int;
-    final externalMinor = manual?['amount_minor'] as int? ?? 0;
+    final externalMinor = tenderRows.firstOrNull?['noncash_minor'] as int? ?? 0;
     final loyalty = schema >= 69 ? rows(6).firstOrNull : null;
+    final admin = schema >= 70 ? rows(8).firstOrNull : null;
     return SaleReceipt(
+      paymentNames: schema < 70 || manual != null
+          ? const []
+          : [
+              for (final part in rows(7))
+                (
+                  id: part['method_id'] as String,
+                  name: part['method_name'] as String,
+                  amount: part['amount_minor'] as int,
+                ),
+            ],
+      adminLabel: admin?['label'] as String?,
+      adminAmount: admin?['amount_minor'] as int? ?? 0,
       loyaltyDiscount: loyalty?['discount_minor'] as int? ?? 0,
       loyaltyRedeemed: loyalty?['redeemed'] as int? ?? 0,
       loyaltyEarned: loyalty?['initial_points'] as int? ?? 0,

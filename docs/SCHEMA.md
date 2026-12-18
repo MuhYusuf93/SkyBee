@@ -1,5 +1,23 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 70 · Pembayaran dan biaya layanan
+
+`payment_methods` menyimpan identitas metode, status, revisi dan aturan
+estimasi. `payment_capabilities` menyimpan override kapabilitas per toko.
+Gambar metode QRIS custom berada di `payment_qris_assets`, sedangkan gambar
+QRIS bawaan memakai `store_qris_asset`. `payment_settings_history`
+terhubung ke audit Pemilik melalui ID audit yang sama.
+
+`payment_events` berelasi dengan `payments` lewat `payment_id` dan ordinal
+kejadian. `administration_rules` berisi revisi kebijakan,
+`administration_charges` memuat snapshot penjualan, dan
+`administration_returns` mencatat bagian biaya yang dikembalikan.
+`payment_refund_sources` merujuk penerimaan asal bila dipilih. Kolom
+`cart_drafts.payment_events_json` menyimpan pilihan dan nominal yang perlu
+dikonfirmasi kembali saat draft dibuka. Migrasi tidak mengubah nominal
+pembayaran dan struk lama. [Kontrak M5.13](M513_ACCEPTANCE.md).
+
+
 ## Skema 69 · Loyalitas pelanggan
 
 Migrasi V68→V69 menambah versi aturan, fakta penjualan loyalitas, jurnal

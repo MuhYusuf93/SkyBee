@@ -138,52 +138,79 @@ final class QrisAssetService {
     }
   }
 
-  Future<void> save(QrisImageAsset? value, {required String? expectedHash}) =>
-      database.transaction((dbTxn) async {
-        await access.authorize(dbTxn);
-        if (database.schemaVersion < 43) throw _invalid;
-        final current = (await dbTxn.query(
-          'store_qris_asset',
-          columns: ['hash'],
-          where: 'id=1',
-        )).firstOrNull?['hash'];
-        if (current != expectedHash) {
-          throw const AppError('m54QrisImageChanged');
-        }
-        if (value == null) {
-          await dbTxn.delete('store_qris_asset', where: 'id=1');
-        } else {
-          await dbTxn.insert('store_qris_asset', {
-            'id': 1,
-            'bytes': value.bytes,
-            'hash': value.hash,
-            'width': value.width,
-            'height': value.height,
-          }, conflictAlgorithm: ConflictAlgorithm.replace);
-        }
-        await access.audit(
-          dbTxn,
-          value == null ? 'qris_image_removed' : 'qris_image_saved',
-        );
-        await access.authorize(dbTxn);
-      });
-
-  Future<QrisImageAsset?> ownerImage() => database.read((db) async {
-    await access.authorize(db);
-    final image = await _imageOn(db);
-    await access.authorize(db);
-    return image;
+  Future<void> save(
+    QrisImageAsset? value, {
+    required String? expectedHash,
+    String methodId = 'qris',
+    int? expectedGeneration,
+  }) => database.transaction((dbTxn) async {
+    await access.authorize(dbTxn);
+    if (database.schemaVersion < 43) throw _invalid;
+    final custom = methodId != 'qris';
+    if (expectedGeneration != null &&
+        database.generation != expectedGeneration) {
+      throw _invalid;
+    }
+    if (custom &&
+        (database.schemaVersion < 70 ||
+            (await dbTxn.query(
+              'payment_methods',
+              where: "id=? AND kind='qris'",
+              whereArgs: [methodId],
+              limit: 1,
+            )).isEmpty)) {
+      throw _invalid;
+    }
+    final table = custom ? 'payment_qris_assets' : 'store_qris_asset';
+    final condition = custom ? 'method_id=?' : 'id=1';
+    final args = custom ? [methodId] : null;
+    final current = (await dbTxn.query(
+      table,
+      columns: ['hash'],
+      where: condition,
+      whereArgs: args,
+    )).firstOrNull?['hash'];
+    if (current != expectedHash) {
+      throw const AppError('m54QrisImageChanged');
+    }
+    if (value == null) {
+      await dbTxn.delete(table, where: condition, whereArgs: args);
+    } else {
+      await dbTxn.insert(table, {
+        if (custom) 'method_id': methodId else 'id': 1,
+        'bytes': value.bytes,
+        'hash': value.hash,
+        'width': value.width,
+        'height': value.height,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+    await access.audit(
+      dbTxn,
+      value == null ? 'qris_image_removed' : 'qris_image_saved',
+      entityId: methodId,
+    );
+    await access.authorize(dbTxn);
   });
 
-  Future<Uint8List?> checkoutImage() =>
-      store.read(database, (db) async => (await _imageOn(db))?.bytes);
+  Future<QrisImageAsset?> ownerImage({String methodId = 'qris'}) =>
+      database.read((db) async {
+        await access.authorize(db);
+        final image = await _imageOn(db, methodId);
+        await access.authorize(db);
+        return image;
+      });
 
-  Future<QrisImageAsset?> _imageOn(DatabaseExecutor db) async {
-    if (database.schemaVersion < 43) return null;
+  Future<Uint8List?> checkoutImage({String methodId = 'qris'}) =>
+      store.read(database, (db) async => (await _imageOn(db, methodId))?.bytes);
+
+  Future<QrisImageAsset?> _imageOn(DatabaseExecutor db, String methodId) async {
+    final custom = methodId != 'qris';
+    if (database.schemaVersion < (custom ? 70 : 43)) return null;
     final row = (await db.query(
-      'store_qris_asset',
+      custom ? 'payment_qris_assets' : 'store_qris_asset',
       columns: ['bytes', 'width', 'height'],
-      where: 'id=1',
+      where: custom ? 'method_id=?' : 'id=1',
+      whereArgs: custom ? [methodId] : null,
     )).firstOrNull;
     return row == null
         ? null
@@ -203,10 +230,40 @@ final class QrisAssetService {
       typeof(hash)<>'text' OR length(hash)<>64 LIMIT 1''')).isNotEmpty) {
       throw invalid;
     }
+    final schema =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    if (schema >= 70) {
+      if ((await db.rawQuery("""
+        SELECT 1 FROM payment_qris_assets a LEFT JOIN payment_methods m ON m.id=a.method_id
+        WHERE a.method_id='qris' OR m.kind IS NOT 'qris' OR typeof(a.bytes)<>'blob'
+          OR length(a.bytes) NOT BETWEEN 1 AND 4194304 OR length(a.hash)<>64 LIMIT 1
+      """)).isNotEmpty) {
+        throw invalid;
+      }
+      var cursor = '';
+      while (true) {
+        final asset = (await db.query(
+          'payment_qris_assets',
+          where: 'method_id>?',
+          whereArgs: [cursor],
+          orderBy: 'method_id',
+          limit: 1,
+        )).firstOrNull;
+        if (asset == null) break;
+        await _validateRow(asset, invalid);
+        cursor = asset['method_id'] as String;
+      }
+    }
     final rows = await db.query('store_qris_asset', limit: 2);
     if (rows.isEmpty) return;
     if (rows.length != 1) throw invalid;
-    final row = rows.single;
+    await _validateRow(rows.single, invalid);
+  }
+
+  static Future<void> _validateRow(
+    Map<String, Object?> row,
+    FormatException invalid,
+  ) async {
     final bytes = row['bytes'] as Uint8List;
     if (sha256.convert(bytes).toString() != row['hash']) throw invalid;
     try {

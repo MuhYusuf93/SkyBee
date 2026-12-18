@@ -16,6 +16,12 @@ const _unknownWriteDown = '''CASE WHEN r.cost_complete=0 THEN EXISTS(
   WHERE i.sale_return_id=r.id AND i.condition='quarantine' AND i.cost_complete=0
 ) ELSE 0 END''';
 
+// Each document's merchandise totals exclude its signed service charge.
+const _adminSale =
+    "COALESCE((SELECT amount_minor-rounding_minor FROM administration_charges WHERE sale_transaction_id=s.id),0)";
+const _adminReturn =
+    "COALESCE((SELECT amount_minor FROM administration_returns WHERE sale_return_id=r.id),0)";
+
 /// Indexed posting ranges shared by summary, trends and grouped profit.
 SqlQuery _reportProfitEvents(
   ReportFilter filter, {
@@ -23,6 +29,7 @@ SqlQuery _reportProfitEvents(
   required bool saleReturns,
   List<ReportProfitRange>? buckets,
   bool includeProducts = false,
+  bool administration = false,
 }) {
   final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
   final ranges = [
@@ -34,17 +41,23 @@ SqlQuery _reportProfitEvents(
   ];
   final complete = costKnowledge ? 's.cost_complete' : '1';
   final lineComplete = costKnowledge ? 'i.cost_complete' : '1';
+  final merchandise = administration
+      ? '(s.total_rupiah-$_adminSale)'
+      : 's.total_rupiah';
+  final merchandiseReturn = administration
+      ? '(r.net_minor-$_adminReturn)'
+      : 'r.net_minor';
   return SqlQuery(
     '''WITH buckets(bucket,start_at,end_at) AS (
       VALUES ${[for (var i = 0; i < ranges.length; i++) '($i,?,?)'].join(',')}
     ), events AS NOT MATERIALIZED (
-      SELECT b.bucket,s.id AS document_id,s.total_rupiah AS revenue,s.cost_micros AS cost,0 AS kind,$complete AS cost_complete,
+      SELECT b.bucket,s.id AS document_id,$merchandise AS revenue,s.cost_micros AS cost,0 AS kind,$complete AS cost_complete,
         0 AS write_down,0 AS unknown_write_down,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_transactions s WHERE s.created_at>=b.start_at AND s.created_at<b.end_at $customer
-      UNION ALL SELECT b.bucket,s.id,-s.total_rupiah,-s.cost_micros,1,$complete,0,0,s.currency_code,s.currency_scale
+      UNION ALL SELECT b.bucket,s.id,-$merchandise,-s.cost_micros,1,$complete,0,0,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_transaction_reversals r JOIN sale_transactions s ON s.id=r.sale_transaction_id
         WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer
-      ${saleReturns ? '''UNION ALL SELECT b.bucket,r.id,-r.net_minor,-r.cost_micros,2,r.cost_complete,
+      ${saleReturns ? '''UNION ALL SELECT b.bucket,r.id,-$merchandiseReturn,-r.cost_micros,2,r.cost_complete,
         r.write_down_micros,$_unknownWriteDown,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
         WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer''' : ''}
@@ -114,12 +127,14 @@ SqlQuery reportSalesTotalsQuery(
   CurrencyPolicy currency, {
   bool costKnowledge = false,
   bool saleReturns = false,
+  bool administration = false,
   List<ReportProfitRange>? buckets,
 }) {
   final events = _reportProfitEvents(
     filter,
     costKnowledge: costKnowledge,
     saleReturns: saleReturns,
+    administration: administration,
     buckets: buckets,
   );
   // Summary and single-bucket trends need no temporary GROUP BY sort. Empty
@@ -165,6 +180,7 @@ SqlQuery reportEventsQuery(
   bool costKnowledge = false,
   bool saleReturns = false,
   bool saleRefunds = false,
+  bool administration = false,
 }) {
   validatePageSize(pageSize);
   if (filter.start.milliseconds >= filter.end.milliseconds) {
@@ -223,10 +239,16 @@ SqlQuery reportEventsQuery(
         : refund
         ? 'sale_return_refunds f JOIN sale_returns r ON r.id=f.sale_return_id JOIN sale_transactions s ON s.id=r.sale_transaction_id'
         : 'payments p LEFT JOIN customers c ON c.id=p.customer_id';
+    final merch = administration
+        ? '(s.total_rupiah-$_adminSale)'
+        : 's.total_rupiah';
+    final returned = administration
+        ? '(r.net_minor-$_adminReturn)'
+        : 'r.net_minor';
     final saleAmount = switch (kind) {
-      0 => 's.total_rupiah',
-      1 => '-s.total_rupiah',
-      _ => '-r.net_minor',
+      0 => merch,
+      1 => '-$merch',
+      _ => '-$returned',
     };
     final saleCost = switch (kind) {
       0 => 's.cost_micros',
@@ -442,6 +464,7 @@ final class SqliteReportsRepository {
       pageSize,
       costKnowledge: database.schemaVersion >= 17,
       saleReturns: database.schemaVersion >= 41,
+      administration: database.schemaVersion >= 70,
       saleRefunds: database.schemaVersion >= 42,
     );
     final rows = await db.rawQuery(q.sql, q.arguments);
@@ -489,6 +512,7 @@ final class SqliteReportsRepository {
       currency,
       costKnowledge: version >= 17,
       saleReturns: version >= 41,
+      administration: version >= 70,
       buckets: ranges,
     );
     final rows = await db.rawQuery(query.sql, query.arguments);
@@ -543,6 +567,7 @@ final class SqliteReportsRepository {
       currency,
       costKnowledge: costKnowledge,
       saleReturns: version >= 41,
+      administration: version >= 70,
     );
     final sales = (await db.rawQuery(
       salesQuery.sql,
@@ -608,6 +633,9 @@ final class SqliteReportsRepository {
       throw const AppError('m4InconsistentData');
     }
     return ReportSummary(
+      paymentFees: version >= 70
+          ? await paymentFeeSummaryOn(db, filter, currency)
+          : null,
       currency: currency,
       salesMinor: sales['revenue'] as int,
       costMicros: sales['cost'] as int?,
@@ -628,6 +656,84 @@ final class SqliteReportsRepository {
       expiredQuantity: expired,
       productCount: inventory['products'] as int,
       untrackedProductCount: inventory['untracked'] as int,
+    );
+  }
+
+  /// Financial facts have independent posting dates. An internal payment
+  /// reversal removes the collection but keeps its original estimated expense.
+  static Future<PaymentFeeSummary> paymentFeeSummaryOn(
+    DatabaseExecutor db,
+    ReportFilter filter,
+    CurrencyPolicy currency,
+  ) async {
+    final args = [
+      filter.start.milliseconds,
+      filter.end.milliseconds,
+      currency.code,
+      if (filter.customerId != null) filter.customerId!.value,
+    ];
+    String applies(String date, String source) =>
+        "$date>=? AND $date<? AND $source.currency_code=?${filter.customerId == null ? '' : ' AND $source.customer_id=?'}";
+    final rows = await db.rawQuery(
+      """
+      WITH activity AS (
+        SELECT e.method_id AS id,e.method_name AS name,e.amount_minor AS gross,
+          COALESCE(e.fee_minor,0) AS fee,CASE WHEN e.fee_minor IS NULL THEN e.amount_minor ELSE 0 END AS unknown,
+          0 AS reversed,0 AS refunded
+        FROM payments p JOIN payment_events e ON e.payment_id=p.id WHERE ${applies('p.created_at', 'p')}
+        UNION ALL
+        SELECT e.method_id,e.method_name,0,0,0,e.amount_minor,0
+        FROM payments p JOIN payment_events e ON e.payment_id=p.reverses_payment_id
+        WHERE ${applies('p.created_at', 'p')}
+        UNION ALL
+        SELECT COALESCE(e.method_id,CASE f.method WHEN 'external' THEN NULL ELSE f.method END),
+          COALESCE(e.method_name,CASE f.method WHEN 'cash' THEN 'Tunai' WHEN 'transfer' THEN 'Transfer' WHEN 'qris' THEN 'QRIS' END),
+          0,0,0,0,f.amount_minor
+        FROM sale_return_refunds f JOIN sale_returns r ON r.id=f.sale_return_id
+        JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        LEFT JOIN payment_refund_sources x ON x.refund_id=f.id
+        LEFT JOIN payment_events e ON e.payment_id=x.payment_id AND e.ordinal=x.ordinal
+        WHERE ${applies('f.created_at', 's')}
+      )
+      SELECT id,name,SUM(gross) AS gross,SUM(fee) AS fee,SUM(unknown) AS unknown,
+        SUM(reversed) AS reversed,SUM(refunded) AS refunded FROM activity
+      GROUP BY id,name ORDER BY name COLLATE NOCASE,id COLLATE BINARY
+    """,
+      [...args, ...args, ...args],
+    );
+    final administration = (await db.rawQuery(
+      """
+      WITH charges AS (
+        SELECT $_adminSale AS charged,0 AS reduced FROM sale_transactions s
+        WHERE ${applies('s.created_at', 's')} AND EXISTS(SELECT 1 FROM administration_charges WHERE sale_transaction_id=s.id)
+        UNION ALL
+        SELECT 0,$_adminSale FROM sale_transaction_reversals r
+        JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        WHERE ${applies('r.created_at', 's')} AND EXISTS(SELECT 1 FROM administration_charges WHERE sale_transaction_id=s.id)
+        UNION ALL
+        SELECT 0,a.amount_minor FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        JOIN administration_returns a ON a.sale_return_id=r.id
+        WHERE ${applies('r.created_at', 's')}
+      )
+      SELECT COALESCE(SUM(charged),0) AS charged,COALESCE(SUM(reduced),0) AS reduced FROM charges
+    """,
+      [...args, ...args, ...args],
+    )).single;
+    return PaymentFeeSummary(
+      administration['charged'] as int,
+      administration['reduced'] as int,
+      [
+        for (final row in rows)
+          PaymentMethodTotal(
+            id: row['id'] as String?,
+            name: row['name'] as String? ?? '',
+            gross: row['gross'] as int,
+            estimatedFee: row['fee'] as int,
+            unknownGross: row['unknown'] as int,
+            refunds: row['refunded'] as int,
+            reversals: row['reversed'] as int,
+          ),
+      ],
     );
   }
 
@@ -659,9 +765,11 @@ final class SqliteReportsRepository {
       'm4ValueCheck':
           '''SELECT COUNT(*) AS n FROM products p WHERE ${modern ? 'p.stock_tracking_enabled=1 AND ' : ''}p.inventory_value_micros<>
         COALESCE((SELECT SUM(h.value_delta_micros) FROM stock_history h WHERE h.product_id=p.id),0)''',
-      'm4SaleCheck': '''SELECT COUNT(*) AS n FROM sale_transactions s WHERE
+      'm4SaleCheck':
+          '''SELECT COUNT(*) AS n FROM sale_transactions s WHERE
         NOT EXISTS(SELECT 1 FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)
         OR s.total_rupiah<>(SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)
+          + ${version >= 70 ? _adminSale : '0'}
         OR s.cost_micros<>(SELECT COALESCE(SUM(i.cost_micros),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)''',
       'm4BatchCheck':
           '''SELECT COUNT(*) AS n FROM sale_transaction_items i WHERE ${modern ? 'i.stock_tracking_snapshot=1 AND ' : ''}i.quantity<>

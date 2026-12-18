@@ -100,6 +100,15 @@ final class ReceiptSnapshots {
         'loyaltyEarned': receipt.loyaltyEarned,
         'loyaltyPending': receipt.loyaltyPending,
       },
+      if (receipt.adminAmount > 0) ...{
+        'adminLabel': receipt.adminLabel,
+        'adminAmount': receipt.adminAmount,
+      },
+      if (receipt.paymentNames.isNotEmpty)
+        'paymentNames': [
+          for (final part in receipt.paymentNames)
+            [part.id, part.name, part.amount],
+        ],
       if (receipt.roundingMinor > 0) ...{
         'subtotalBeforeRounding':
             receipt.total.amountMinor + receipt.roundingMinor,

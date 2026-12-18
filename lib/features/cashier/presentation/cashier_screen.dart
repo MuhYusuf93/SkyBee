@@ -605,6 +605,10 @@ class _CashierBodyState extends State<_CashierBody>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (snapshot.adminCharge case final charge?)
+                              Text(
+                                '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
+                              ),
                             Text(tr(context, 'total')),
                             // Keep the chosen text scale and exact digits. Very
                             // long amounts can scroll horizontally, not shrink.

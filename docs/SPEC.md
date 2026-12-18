@@ -1,5 +1,23 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.13 · Metode pembayaran dan dua komponen biaya
+
+Metode pembayaran custom memiliki identitas, jenis dan pengaturan tersendiri.
+Kasir memakai dropdown yang sama, dapat mencatat beberapa pembayaran
+nontunai dalam Campuran dan mendeklarasikan instrumen pada pelunasan.
+Tunai, mode Campuran dan Kasbon semua mengikuti kontrak operasional
+sebelumnya. Pintasan QRIS berlaku untuk semua instrumen QRIS pada penjualan
+baru. Setiap pengaturan dan gambar QRIS hanya dapat diubah Pemilik.
+
+Biaya transaksi merupakan estimasi biaya merchant pada sumber pembayaran
+terkonfirmasi. Biaya admin merupakan tagihan layanan yang diaktifkan
+secara eksplisit dan terpisah oleh Pemilik. Dasar cakupan memakai harga
+sesudah promosi dan sebelum penukaran poin. Biaya admin tidak bergantung
+pada metode pembayaran dan muncul pada keranjang dan struk bila ditagihkan.
+Nilai biaya penyedia yang tidak diketahui tidak diproyeksikan sebagai nol.
+Data lama tetap sesuai nominal asli. Kebijakan retur memakai snapshot
+yang ditagihkan. [Kontrak nominal, UI dan penerimaan](M513_ACCEPTANCE.md).
+
 ## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis
 
 Poin dan tier independen serta hanya aktif dengan persetujuan Pemilik.

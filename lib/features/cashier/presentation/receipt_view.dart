@@ -125,6 +125,12 @@ class ReceiptView extends StatelessWidget {
               ],
             ),
           ),
+        if (receipt.adminAmount > 0)
+          Text('${receipt.adminLabel} ${amount(receipt.adminAmount)}'),
+        for (final part in receipt.paymentNames)
+          Text(
+            "${part.id == 'transfer' ? tr(context, 'm54PayTransfer') : part.name} ${amount(part.amount)}",
+          ),
         if (receipt.roundingMinor > 0) ...[
           Text(
             '${tr(context, 'm54BeforeRounding')} ${amount(receipt.total.amountMinor + receipt.roundingMinor)}',

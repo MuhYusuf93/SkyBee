@@ -1,0 +1,25 @@
+{
+  "platform": "Windows",
+  "selectedRegressionSuites": 40,
+  "regression": {
+    "passed": 232,
+    "failed": 1,
+    "skipped": 0,
+    "failedCase": "D-07 checkout settings survives editing and rebuilds",
+    "retestedAfterFix": "passed"
+  },
+  "focusedPayments": {
+    "passed": 6,
+    "failed": 0
+  },
+  "retainedSkyBeeStartup": {
+    "passed": 19,
+    "failed": 0,
+    "includesVersion69Upgrade": true
+  },
+  "uiInventory": {
+    "files": 153,
+    "surfaces": 755,
+    "missing": 0
+  }
+}

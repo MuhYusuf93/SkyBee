@@ -18,8 +18,22 @@ typedef SaleRefundCursor = ({
   int revision,
 });
 
+typedef OriginalPayment = ({
+  String paymentId,
+  int ordinal,
+  String name,
+  String methodId,
+  int availableMinor,
+});
+
 final class SaleRefundIntent {
-  const SaleRefundIntent(this.method, {this.session, this.outgoing});
+  const SaleRefundIntent(
+    this.method, {
+    this.session,
+    this.outgoing,
+    this.original,
+  });
+  final OriginalPayment? original;
   final SaleRefundMethod method;
   final EntityId? session;
   final CashPieces? outgoing;

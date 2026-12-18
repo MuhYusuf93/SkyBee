@@ -1,3 +1,4 @@
+import '../../payments/presentation/payment_settings_screen.dart';
 import 'dart:convert';
 import '../../loyalty/presentation/loyalty_settings_screen.dart';
 
@@ -97,7 +98,7 @@ class _SettingsFormState extends State<_SettingsForm> {
   StoreUiPreferences? _storeUi;
   StoreFeaturePolicy? _features;
   StoreProfile? _profile;
-  bool? _receiptRequired;
+  bool? _receiptRequired, _adminEnabled;
   int _summaryRequest = 0;
 
   @override
@@ -126,12 +127,16 @@ class _SettingsFormState extends State<_SettingsForm> {
           : null;
       final ui = profile?.values.ui ?? await app.settings.storeUiPreferences();
       final receipt = await app.receiptPolicy.policy();
+      final admin = app.database.schemaVersion >= 70
+          ? await app.paymentSettings.readAdmin()
+          : null;
       if (mounted && request == _summaryRequest) {
         setState(() {
           _features = features;
           _storeUi = ui;
           _profile = profile;
           _receiptRequired = receipt.required;
+          _adminEnabled = admin == null ? null : admin.rule?.enabled == true;
         });
       }
     } on Object {
@@ -318,6 +323,10 @@ class _SettingsFormState extends State<_SettingsForm> {
                         (const LowPriceSettingsScreen(), 'm52LowPriceSettings'),
                         if (state.service.database.schemaVersion >= 69)
                           (const LoyaltySettingsScreen(), 'm512Title'),
+                        if (state.service.database.schemaVersion >= 70) ...[
+                          (const PaymentSettingsScreen(), 'm513Methods'),
+                          (const AdministrationSettingsScreen(), 'm513Admin'),
+                        ],
                         (const CashDrawerPolicyScreen(), 'm53CashPolicy'),
                         if (context
                                 .read<AppServices>()
@@ -326,10 +335,11 @@ class _SettingsFormState extends State<_SettingsForm> {
                             44)
                           (const CashRoundingScreen(), 'm54CashRounding'),
                         if (context
-                                .read<AppServices>()
-                                .database
-                                .schemaVersion >=
-                            43)
+                                    .read<AppServices>()
+                                    .database
+                                    .schemaVersion >=
+                                43 &&
+                            state.service.database.schemaVersion < 70)
                           (const QrisSettingsScreen(), 'm54QrisImageTitle'),
                         if (ReceiptContentPreferences.supports(
                           state.service.database.schemaVersion,
@@ -452,6 +462,18 @@ class _SettingsFormState extends State<_SettingsForm> {
                             ListTile(
                               key: ValueKey('settings-${destination.$2}'),
                               title: Text(tr(context, destination.$2)),
+                              subtitle:
+                                  destination.$2 == 'm513Admin' &&
+                                      _adminEnabled != null
+                                  ? Text(
+                                      tr(
+                                        context,
+                                        _adminEnabled!
+                                            ? 'm513Active'
+                                            : 'm513Inactive',
+                                      ),
+                                    )
+                                  : null,
                               trailing: const Icon(Icons.chevron_right),
                               onTap: state.busy
                                   ? null

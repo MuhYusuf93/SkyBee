@@ -135,7 +135,11 @@ void m572SettingsExpansionSuite(
         'm52LowPriceSettings',
         'm53CashPolicy',
         'm54CashRounding',
-        'm54QrisImageTitle',
+        if (app.database.schemaVersion >= 70) ...[
+          'm513Methods',
+          'm513Admin',
+        ] else
+          'm54QrisImageTitle',
         'm53ReceiptPolicy',
       ]) {
         final destination = find.byKey(ValueKey('settings-$route'));
@@ -149,6 +153,36 @@ void m572SettingsExpansionSuite(
         open!();
         await frame();
         expect(settingsRoute.isCurrent, isFalse, reason: 'Open $route');
+        if (route == 'm513Methods') {
+          await drainWidgetDatabase(tester, () async {
+            await app.paymentSettings.readMethods();
+          });
+          await frame();
+          final qris = find.byWidgetPredicate(
+            (widget) =>
+                widget is ListTile &&
+                widget.title is Text &&
+                (widget.title as Text).data == 'QRIS',
+          );
+          expect(qris, findsOneWidget);
+          tester.widget<ListTile>(qris).onTap!();
+          await frame();
+          final image = find.widgetWithText(ListTile, 'QRIS image');
+          if (image.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              image,
+              160,
+              scrollable: find.byType(Scrollable).last,
+            );
+          }
+          tester.widget<ListTile>(image).onTap!();
+          await frame();
+          expect(find.text('Store QRIS image'), findsOneWidget);
+          navigator.currentState!.pop();
+          await frame();
+          navigator.currentState!.pop();
+          await frame();
+        }
         navigator.currentState!.pop();
         await frame();
         await tester.scrollUntilVisible(footer(), -160, scrollable: list);

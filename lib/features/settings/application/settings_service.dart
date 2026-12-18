@@ -322,12 +322,16 @@ final class SettingsService {
     access.touch();
   });
   Future<bool> _currencyLocked(DatabaseExecutor db) async {
-    final financial = await db.rawQuery('''SELECT
+    final financial = await db.rawQuery(
+      '''SELECT
       EXISTS(SELECT 1 FROM products) OR
       EXISTS(SELECT 1 FROM stock_receipts) OR EXISTS(SELECT 1 FROM sale_transactions) OR
       EXISTS(SELECT 1 FROM payments) OR EXISTS(SELECT 1 FROM cart_draft_items) OR
       EXISTS(SELECT 1 FROM stock_history) OR EXISTS(SELECT 1 FROM price_history) OR
-      EXISTS(SELECT 1 FROM inventory_operations) AS present''');
+      EXISTS(SELECT 1 FROM inventory_operations)
+      ${database.schemaVersion >= 70 ? r'''OR EXISTS(SELECT 1 FROM payment_methods WHERE fee_rule IS NOT NULL)
+      OR COALESCE((SELECT json_extract(definition,'$.enabled') FROM administration_rules ORDER BY revision DESC LIMIT 1),0)''' : ''} AS present''',
+    );
     return financial.single['present'] == 1;
   }
 

@@ -346,6 +346,18 @@ final class ReportExportService {
           );
           final metrics = <String, (Object?, String)>{
             'net_sales': (summary.salesMinor.toString(), 'minor'),
+            if (summary.paymentFees case final fees?
+                when fees.hasItemizedFees) ...{
+              'administration_net': (fees.adminNet, 'minor'),
+              'administration_reduced': (fees.adminReduced, 'minor'),
+              'processing_fee_estimated': (fees.estimatedFee, 'minor'),
+              'processing_fee_unknown_gross': (fees.unknownGross, 'minor'),
+              'estimated_net_receipts': (fees.estimatedNet, 'minor'),
+              'gross_profit_after_estimated_processing_micros': (
+                summary.profitAfterFeesMicros,
+                'millionth_minor',
+              ),
+            },
             'cost': (summary.costMicros?.toString() ?? '', 'millionth_minor'),
             'gross_profit': (
               summary.grossProfitMicros?.toString() ?? '',
@@ -398,6 +410,12 @@ final class ReportExportService {
           };
           const labels = {
             'net_sales': 'm4NetSales',
+            'administration_net': 'm513Admin',
+            'administration_reduced': 'm513AdminReturned',
+            'processing_fee_estimated': 'm513Fees',
+            'processing_fee_unknown_gross': 'm513FeeCoverage',
+            'estimated_net_receipts': 'm513Net',
+            'gross_profit_after_estimated_processing_micros': 'm513AfterFees',
             'cost': 'm3CostSnapshot',
             'gross_profit': 'm4GrossProfit',
             'quarantine_write_down': 'm54ProfitWriteDown',
@@ -501,6 +519,7 @@ final class ReportExportService {
                 100,
                 costKnowledge: database.schemaVersion >= 17,
                 saleReturns: database.schemaVersion >= 41,
+                administration: database.schemaVersion >= 70,
                 saleRefunds: database.schemaVersion >= 42,
               );
               final entries = (await sql.rawQuery(
@@ -779,6 +798,69 @@ final class ReportExportService {
               grouping: grouping,
               search: '',
             ));
+          }
+          if (summary.paymentFees case final fees?
+              when fees.hasItemizedFees && fees.methods.isNotEmpty) {
+            const metrics = [
+              ('gross_minor', 'm513Gross'),
+              ('estimated_fee_minor', 'm513Fees'),
+              ('unknown_fee_gross_minor', 'm513FeeCoverage'),
+              ('estimated_net_minor', 'm513Net'),
+              ('refunded_minor', 'm54RefundSettled'),
+              ('reversed_minor', 'm513Correction'),
+            ];
+            if (book != null) {
+              await writer.start(
+                book.t('m513Methods'),
+                table: [
+                  book.c('group_id', 'ID metode', 'Method ID', 24),
+                  book.c('name', 'Nama metode', 'Method name', 32),
+                  for (final (key, label) in metrics)
+                    (key: key, label: book.t(label), width: 24),
+                  book.c('currency', 'Mata uang', 'Currency'),
+                ],
+              );
+            }
+            for (final (index, method) in fees.methods.indexed) {
+              control.check();
+              final name = method.id == null
+                  ? book?.t('m513Unknown') ?? ''
+                  : method.name;
+              final amounts = [
+                method.gross,
+                method.estimatedFee,
+                method.unknownGross,
+                method.estimatedNet,
+                method.refunds,
+                method.reversals,
+              ];
+              if (book == null) {
+                for (final (i, metric) in metrics.indexed) {
+                  add('payment_methods', {
+                    'group_id': method.id,
+                    'name': name,
+                    'metric': metric.$1,
+                    'value': amounts[i],
+                    'unit': 'minor',
+                  });
+                }
+              } else {
+                writer.add({
+                  'group_id': method.id,
+                  'name': name,
+                  'currency': currency.code,
+                  for (final (i, metric) in metrics.indexed)
+                    metric.$1: ReportWorkbook.number(
+                      amounts[i],
+                      decimals: currency.scale,
+                      currency: currency.code,
+                    ),
+                });
+                control.rows++;
+              }
+              if ((index + 1) % 100 == 0) await page();
+            }
+            await page();
           }
           await access.authorize(sql);
           control.check();

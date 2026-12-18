@@ -21,6 +21,33 @@ class SaleRefundScreen extends StatefulWidget {
 class _SaleRefundScreenState extends State<SaleRefundScreen> {
   final operation = const IdGenerator().next().value;
   SaleRefundMethod? method;
+  OriginalPayment? original;
+  List<OriginalPayment> originals = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadOriginals();
+  }
+
+  Future<void> loadOriginals() async {
+    try {
+      final result = await context
+          .read<AppServices>()
+          .saleRefunds
+          .originalMethods(widget.refund.id);
+      if (mounted) {
+        setState(
+          () => originals = result
+              .where((entry) => entry.availableMinor >= amount.amountMinor)
+              .toList(),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = safeError(e));
+    }
+  }
+
   CashDrawerContext? drawer;
   CashPieces? pieces;
   String? error;
@@ -34,6 +61,7 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
     if (busy || value == null) return;
     setState(() {
       method = value;
+      original = null;
       pieces = null;
       drawer = null;
       error = null;
@@ -84,6 +112,7 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
         widget.refund.id,
         SaleRefundIntent(
           selected,
+          original: original,
           session: needsPieces ? drawer?.session?.id : null,
           outgoing: needsPieces ? pieces : null,
         ),
@@ -154,6 +183,36 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
                 ],
                 onChanged: busy ? null : select,
               ),
+              if (method == SaleRefundMethod.external && originals.isNotEmpty)
+                DropdownButtonFormField<OriginalPayment>(
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm513RefundOriginal'),
+                  ),
+                  initialValue: original,
+                  items: [
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(tr(context, 'm53CashSourceExternal')),
+                    ),
+                    for (final entry in originals)
+                      DropdownMenuItem(
+                        value: entry,
+                        child: Text(
+                          entry.methodId == 'transfer'
+                              ? tr(context, 'm54PayTransfer')
+                              : entry.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() {
+                          original = value;
+                          confirmed = false;
+                        }),
+                ),
               if (needsPieces && !sessionReady)
                 Text(tr(context, 'm53CashSessionRequired')),
               if (needsPieces && sessionReady)

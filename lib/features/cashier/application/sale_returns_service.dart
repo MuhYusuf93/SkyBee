@@ -1,3 +1,4 @@
+import '../../payments/domain/payment_rules.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import '../../loyalty/application/loyalty_service.dart';
 import '../../loyalty/domain/loyalty_models.dart';
@@ -178,7 +179,7 @@ final class SaleReturnsService {
     (db) async => (await _plan(db, sale, selections)).quote,
   );
 
-  Future<({SaleReturnQuote quote, List<_PlanLine> lines})> _plan(
+  Future<({SaleReturnQuote quote, List<_PlanLine> lines, int admin})> _plan(
     DatabaseExecutor db,
     EntityId id,
     List<SaleReturnSelection> selections,
@@ -282,7 +283,10 @@ final class SaleReturnsService {
       ));
       net += BigInt.from(price);
     }
-    final amount = checkedNonNegative(net);
+    final admin = database.schemaVersion >= 70
+        ? await _adminReturn(db, id, lines)
+        : 0;
+    final amount = checkedNonNegative(net + BigInt.from(admin));
     final outstanding = sale['outstanding'] as int;
     final debt = amount < outstanding ? amount : outstanding;
     final due = amount - debt;
@@ -323,6 +327,7 @@ final class SaleReturnsService {
     ]);
     return (
       lines: lines,
+      admin: admin,
       quote: SaleReturnQuote(
         saleId: id,
         selections: List.unmodifiable(sorted),
@@ -333,6 +338,97 @@ final class SaleReturnsService {
         fingerprint: hash,
       ),
     );
+  }
+
+  /// Cumulative eligible value controls the refund, so splitting a return
+  /// cannot change the total. Fixed fees become refundable at scope completion.
+  Future<int> _adminReturn(
+    DatabaseExecutor db,
+    EntityId sale,
+    List<_PlanLine> next,
+  ) async {
+    final row = (await db.rawQuery(
+      """
+      SELECT a.*,rule.definition FROM administration_charges a
+      JOIN administration_rules rule ON rule.revision=a.rule_revision
+      WHERE a.sale_transaction_id=?
+    """,
+      [sale.value],
+    )).firstOrNull;
+    if (row == null) return 0;
+    final eligible =
+        jsonDecode(row['eligible_json'] as String) as Map<String, dynamic>;
+    final rule = AdminRule.decode(
+      row['rule_revision'] as int,
+      row['definition'] as String,
+    );
+    final changes = {for (final line in next) line.item['id'] as String: line};
+    final items = await db.rawQuery(
+      """
+      SELECT i.id,i.product_id,i.quantity,i.adaptive_price_json,$_returned AS returned
+      FROM sale_transaction_items i WHERE i.sale_transaction_id=?
+      ORDER BY i.id COLLATE BINARY
+    """,
+      [sale.value],
+    );
+    var returnedBasis = 0;
+    var complete = true;
+    for (final item in items) {
+      final basis = eligible[item['product_id']] as int?;
+      if (basis == null) continue;
+      final sold = item['quantity'] as int;
+      final prior = item['returned'] as int;
+      final change = changes[item['id']];
+      final returned = prior + (change?.selection.quantity ?? 0);
+      complete = complete && returned == sold;
+      if (returned == 0) continue;
+      if (returned == sold) {
+        returnedBasis += basis;
+        continue;
+      }
+      final snapshot = item['adaptive_price_json'] as String?;
+      if (snapshot == null) {
+        returnedBasis += returnShare(basis, sold, 0, returned);
+        continue;
+      }
+      final ranges = SaleUnitReturns.read(snapshot) == null
+          ? [(start: 0, end: returned)]
+          : [
+              ...await _returnedRanges(db, EntityId(item['id'] as String)),
+              ...?change?.ranges,
+            ];
+      for (final range in ranges) {
+        returnedBasis += adaptiveReturnShare(
+          snapshot,
+          range.start,
+          range.end - range.start,
+          beforeRedemption: true,
+        );
+      }
+    }
+    final charge =
+        (row['amount_minor'] as int) - (row['rounding_minor'] as int);
+    final target = complete
+        ? charge
+        : rule.fixed > 0
+        ? 0
+        : (BigInt.from(charge) *
+                  BigInt.from(returnedBasis) ~/
+                  BigInt.from(row['basis_minor'] as int))
+              .toInt();
+    final already = Sqflite.firstIntValue(
+      await db.rawQuery(
+        """
+      SELECT COALESCE(SUM(a.amount_minor),0) FROM administration_returns a
+      JOIN sale_returns r ON r.id=a.sale_return_id WHERE r.sale_transaction_id=?
+    """,
+        [sale.value],
+      ),
+    )!;
+    if (target < already || target > charge) {
+      throw const AppError('m4InconsistentData');
+    }
+    return target - already;
   }
 
   Future<List<SaleUnitRange>> _returnedRanges(
@@ -458,6 +554,12 @@ final class SaleReturnsService {
             'owner_override': next.requiresOwner ? 1 : 0,
           };
           await dbTxn.insert('sale_returns', document);
+          if (calculated.admin > 0) {
+            await dbTxn.insert('administration_returns', {
+              'sale_return_id': id.value,
+              'amount_minor': calculated.admin,
+            });
+          }
           await testStage?.call('returnHeader');
           final currency = CurrencyPolicy.forCode(next.net.currencyCode);
           final zone = (await store.settings(dbTxn))['time_zone'] as String;

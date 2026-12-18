@@ -1,3 +1,6 @@
+import '../domain/checkout_settlement.dart';
+import '../../payments/application/payment_store.dart';
+import '../../payments/domain/payment_rules.dart';
 import '../domain/cash_tender.dart';
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
@@ -657,7 +660,39 @@ final class CartService {
       updatedQuote = jsonEncode({...facts, 'customer': nextMember});
     }
     final policy = store.policy(draft);
+    final parts = input.externalPayments;
+    if (parts.length > 8 ||
+        parts.length > 1 && input.nonCash == null ||
+        parts.any(
+          (part) =>
+              part.amount.currencyCode != policy.code ||
+              part.amount.scale != policy.scale ||
+              part.amount.amountMinor <= 0,
+        ) ||
+        database.schemaVersion < 70 &&
+            (parts.length > 1 ||
+                parts.any((part) => part.instrumentId != null))) {
+      throw const AppError('m3InvalidPayment');
+    }
     final external = input.nonCash;
+    if (database.schemaVersion >= 70 &&
+        parts.any((part) => part.method == NonCashMethod.qris) &&
+        !(await PaymentStore.capabilities(dbTxn)).qris) {
+      final previous = NonCashTender.decode(
+        draft['payment_events_json'],
+        policy,
+      );
+      final sameLegacy =
+          parts.length == 1 &&
+          external?.id == 'qris' &&
+          (previous.length == 1 &&
+                  previous.single.id == 'qris' &&
+                  previous.single.amount.amountMinor ==
+                      external?.amount.amountMinor ||
+              draft['noncash_method'] == 'qris' &&
+                  draft['noncash_minor'] == external?.amount.amountMinor);
+      if (!sameLegacy) throw paymentChanged;
+    }
     if (external != null &&
         (!input.cash ||
             database.schemaVersion < 44 ||
@@ -721,9 +756,15 @@ final class CartService {
       'cart_drafts',
       {
         'adaptive_quote_json': ?updatedQuote,
+        if (database.schemaVersion >= 70)
+          'payment_events_json': NonCashTender.encode(parts),
         if (database.schemaVersion >= 44) ...{
-          'noncash_method': external?.method.name,
-          'noncash_minor': external?.amount.amountMinor,
+          'noncash_method': external?.instrumentId == null && parts.length == 1
+              ? external?.method.name
+              : null,
+          'noncash_minor': external?.instrumentId == null && parts.length == 1
+              ? external?.amount.amountMinor
+              : null,
         },
         if (database.schemaVersion >= 21)
           'tender_details_json': input.tenderDetails?.encode(),

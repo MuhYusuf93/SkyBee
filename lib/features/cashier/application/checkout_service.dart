@@ -1,3 +1,6 @@
+import 'dart:convert';
+import '../../payments/application/payment_store.dart';
+import '../../payments/domain/payment_rules.dart';
 import '../../../core/domain/contact_validation.dart';
 import '../../../core/domain/warranty_term.dart';
 import '../../settings/application/settings_service.dart';
@@ -67,6 +70,14 @@ final class CheckoutService {
     await testStage?.call(name);
   }
 
+  Future<List<PaymentInstrument>> paymentMethods({bool forRepayment = false}) =>
+      database.schemaVersion < 70
+      ? Future.value([PaymentInstrument.qris, PaymentInstrument.transfer])
+      : store.read(
+          database,
+          (db) => PaymentStore.choicesOn(db, forRepayment: forRepayment),
+        );
+
   Future<SaleReceipt> receipt(EntityId id) =>
       database.read((db) => store.receipt(db, id));
 
@@ -84,64 +95,74 @@ final class CheckoutService {
 
   ({String proof, String token})? _pricingWarning;
 
-  Future<String> _hash(EntityId draftId, int revision, CheckoutInput input) =>
-      store.fingerprint([
-        if (input.adaptiveWarning != null) ...[
-          'pricing-warning-v1',
-          input.adaptiveWarning,
-        ],
-        if (input.nonCash case final external?) ...[
-          'manual-payment-v1',
-          external.method.name,
-          external.amount.amountMinor,
-          external.amount.currencyCode,
-          external.amount.scale,
-          external.reviewed?.draftId,
-          external.reviewed?.revision,
-          external.reviewed?.subtotal,
-          external.reviewed?.finalTotal,
-          external.reviewed?.roundingRevision,
-        ],
-        if (input.roundingRevision != null) ...[
-          'cash-rounding-v1',
-          input.roundingRevision,
-          input.roundingMinor,
-        ],
-        if (input.drawerSessionId != null || input.changePieces != null) ...[
-          'drawer-v1',
-          input.drawerSessionId?.value,
-          input.changePieces?.encode(),
-        ],
-        if (input.memberIntent) ...[
-          'member-v1',
-          input.customer.id?.value,
-          input.customer.name.trim(),
-          input.customer.phone.trim(),
-          input.customer.address.trim(),
-        ],
-        if (input.tenderDetails != null) ...[
-          'tender-composition-v1',
-          input.tenderDetails!.financialValues,
-        ],
-        if (input.cash) ...[
-          'cash-v1',
-          input.tender?.amountMinor,
-          input.tender?.currencyCode,
-          input.tender?.scale,
-          input.customer.id?.value,
-          input.customer.name.trim(),
-          input.customer.phone.trim(),
-        ],
-        draftId.value,
-        revision,
-        input.mode.name,
-        input.mode == PaymentMode.partial ? input.paid?.amountMinor : null,
-        input.mode == PaymentMode.partial ? input.paid?.currencyCode : null,
-        input.mode == PaymentMode.partial ? input.paid?.scale : null,
-        input.mode == PaymentMode.paid ? null : input.customer.id?.value,
-        input.mode == PaymentMode.paid ? '' : input.customer.name.trim(),
-        input.mode == PaymentMode.paid ? '' : input.customer.phone.trim(),
-      ]);
+  Future<String> _hash(
+    EntityId draftId,
+    int revision,
+    CheckoutInput input,
+  ) => store.fingerprint([
+    if (input.adaptiveWarning != null) ...[
+      'pricing-warning-v1',
+      input.adaptiveWarning,
+    ],
+    if (input.adminReview != null) ...['administration-v1', input.adminReview],
+    if (input.additionalPayments.isNotEmpty ||
+        input.nonCash?.instrumentId != null) ...[
+      'payment-events-v1',
+      NonCashTender.encode(input.externalPayments),
+      for (final part in input.additionalPayments) part.reviewed.toString(),
+    ],
+    if (input.nonCash case final external?) ...[
+      'manual-payment-v1',
+      external.method.name,
+      external.amount.amountMinor,
+      external.amount.currencyCode,
+      external.amount.scale,
+      external.reviewed?.draftId,
+      external.reviewed?.revision,
+      external.reviewed?.subtotal,
+      external.reviewed?.finalTotal,
+      external.reviewed?.roundingRevision,
+    ],
+    if (input.roundingRevision != null) ...[
+      'cash-rounding-v1',
+      input.roundingRevision,
+      input.roundingMinor,
+    ],
+    if (input.drawerSessionId != null || input.changePieces != null) ...[
+      'drawer-v1',
+      input.drawerSessionId?.value,
+      input.changePieces?.encode(),
+    ],
+    if (input.memberIntent) ...[
+      'member-v1',
+      input.customer.id?.value,
+      input.customer.name.trim(),
+      input.customer.phone.trim(),
+      input.customer.address.trim(),
+    ],
+    if (input.tenderDetails != null) ...[
+      'tender-composition-v1',
+      input.tenderDetails!.financialValues,
+    ],
+    if (input.cash) ...[
+      'cash-v1',
+      input.tender?.amountMinor,
+      input.tender?.currencyCode,
+      input.tender?.scale,
+      input.customer.id?.value,
+      input.customer.name.trim(),
+      input.customer.phone.trim(),
+    ],
+    draftId.value,
+    revision,
+    input.mode.name,
+    input.mode == PaymentMode.partial ? input.paid?.amountMinor : null,
+    input.mode == PaymentMode.partial ? input.paid?.currencyCode : null,
+    input.mode == PaymentMode.partial ? input.paid?.scale : null,
+    input.mode == PaymentMode.paid ? null : input.customer.id?.value,
+    input.mode == PaymentMode.paid ? '' : input.customer.name.trim(),
+    input.mode == PaymentMode.paid ? '' : input.customer.phone.trim(),
+  ]);
 
   /// FEFO allocation streams bounded batches. Dated batches precede undated;
   /// expiry day is excluded in the shop timezone. Disabled expiry uses FIFO.
@@ -293,12 +314,63 @@ final class CheckoutService {
           throw const AppError('m511UnitChanged');
         }
         if (cart.unavailable) throw const AppError('insufficientSaleableStock');
+        final admin = cart.adminCharge;
+        if (input.adminReview != admin?.review) throw paymentChanged;
         final subtotal = cart.total;
         var total = subtotal;
         var paid = total;
         CashTender? cash;
         CheckoutSettlement? settlement;
+        final parts = input.externalPayments;
+        if (parts.length > 8 ||
+            parts.length > 1 && input.nonCash == null ||
+            (database.schemaVersion < 70 &&
+                (parts.length > 1 ||
+                    parts.any((part) => part.instrumentId != null)))) {
+          throw invalidPaymentRule;
+        }
         final external = input.nonCash;
+        final externalMinor = parts.fold<int>(0, (sum, part) {
+          if (part.amount.currencyCode != currency.code ||
+              part.amount.scale != currency.scale) {
+            throw const AppError('currencyMismatch');
+          }
+          return sum + part.amount.amountMinor;
+        });
+        if (externalMinor > subtotal.amountMinor) {
+          throw const AppError('m54NonCashTooLarge');
+        }
+        final externalTotal = Money(
+          externalMinor,
+          currency.code,
+          currency.scale,
+        );
+        final legacy = parts.length == 1 && external?.instrumentId == null
+            ? external
+            : null;
+        final methodEvents = database.schemaVersion < 70
+            ? const <PaymentEvent>[]
+            : await PaymentStore.resolveOn(
+                dbTxn,
+                [
+                  for (final part in parts)
+                    (
+                      id: part.id,
+                      revision: part.instrumentRevision,
+                      amount: part.amount,
+                    ),
+                ],
+                retainedLegacyQris:
+                    parts.length == 1 &&
+                    cart.input.nonCash?.id == 'qris' &&
+                    cart.input.nonCash?.amount.amountMinor ==
+                        external?.amount.amountMinor,
+              );
+        for (final (index, event) in methodEvents.indexed) {
+          if (event.instrument.kind.name != parts[index].method.name) {
+            throw paymentChanged;
+          }
+        }
         if ((external != null ||
                 input.roundingRevision != null ||
                 input.roundingMinor != null) &&
@@ -325,18 +397,20 @@ final class CheckoutService {
           settlement = CheckoutSettlement.calculate(
             subtotal,
             input.tender!,
-            nonCash: external?.amount,
+            nonCash: externalTotal,
             step: roundingStep,
           );
-          if (external != null &&
-              (external.amount.amountMinor <= 0 ||
-                  !external.matches(
-                    draftId,
-                    revision,
-                    subtotal.amountMinor,
-                    settlement.total.amountMinor,
-                    rounding.revision,
-                  ))) {
+          if (parts.any(
+            (part) =>
+                part.amount.amountMinor <= 0 ||
+                !part.matches(
+                  draftId,
+                  revision,
+                  subtotal.amountMinor,
+                  settlement!.total.amountMinor,
+                  rounding.revision,
+                ),
+          )) {
             throw const AppError('m54NonCashUnconfirmed');
           }
           if ((input.roundingMinor ?? 0) != settlement.rounding.amountMinor) {
@@ -530,36 +604,36 @@ final class CheckoutService {
         if (database.schemaVersion >= 40) {
           await SaleReceiptCodes.issueOn(dbTxn, saleId);
         }
-        if (external != null) {
+        if (legacy != null) {
           await dbTxn.insert('checkout_manual_payments', {
             'sale_transaction_id': saleId.value,
-            'method': external.method.name,
-            'amount_minor': external.amount.amountMinor,
+            'method': legacy.method.name,
+            'amount_minor': legacy.amount.amountMinor,
             'confirmed_at': now,
           });
         }
         final roundingMinor = settlement?.rounding.amountMinor ?? 0;
+        final merchandise = cart.merchandiseTotal.amountMinor;
+        final adminRounding = admin == null || roundingMinor == 0
+            ? 0
+            : roundingMinor - settlement!.lineDiscount(0, merchandise);
+        if (admin != null) {
+          await dbTxn.insert('administration_charges', {
+            'sale_transaction_id': saleId.value,
+            'rule_revision': admin.rule.revision,
+            'label': admin.rule.label,
+            'basis_minor': admin.basis,
+            'amount_minor': admin.amount,
+            'rounding_minor': adminRounding,
+            'eligible_json': jsonEncode(admin.eligible),
+          });
+        }
         if (roundingMinor > 0) {
           await dbTxn.insert('checkout_rounding', {
             'sale_transaction_id': saleId.value,
             'subtotal_minor': subtotal.amountMinor,
             'discount_minor': roundingMinor,
             'step_minor': roundingStep,
-          });
-        }
-        if (cash != null) {
-          await dbTxn.insert('checkout_tenders', {
-            'sale_transaction_id': saleId.value,
-            'received_minor': cash.received.amountMinor,
-            'applied_minor': cash.applied.amountMinor,
-            'change_minor': cash.change.amountMinor,
-            'debt_minor': cash.debt.amountMinor,
-            if (database.schemaVersion >= 44)
-              'noncash_minor': external?.amount.amountMinor ?? 0,
-            if (database.schemaVersion >= 21)
-              'details_json': input.tenderDetails?.encode(),
-            if (database.schemaVersion >= 24)
-              'change_counts_json': input.changePieces?.encode(),
           });
         }
         await _stage('sale');
@@ -713,6 +787,37 @@ final class CheckoutService {
             'sale_transaction_id': saleId.value,
           });
           await batch.apply(noResult: true);
+          if (database.schemaVersion >= 70) {
+            final cashApplied = cash?.applied;
+            await PaymentStore.recordOn(dbTxn, paymentId, [
+              ...methodEvents,
+              if (cashApplied != null && cashApplied.amountMinor > 0)
+                PaymentEvent(PaymentInstrument.cash, cashApplied, 0),
+            ]);
+            if (cash == null) {
+              await dbTxn.insert('payment_events', {
+                'payment_id': paymentId.value,
+                'ordinal': 0,
+                'amount_minor': paid.amountMinor,
+                'fee_status': 'unknown',
+              });
+            }
+          }
+        }
+        if (cash != null) {
+          await dbTxn.insert('checkout_tenders', {
+            'sale_transaction_id': saleId.value,
+            'received_minor': cash.received.amountMinor,
+            'applied_minor': cash.applied.amountMinor,
+            'change_minor': cash.change.amountMinor,
+            'debt_minor': cash.debt.amountMinor,
+            if (database.schemaVersion >= 44)
+              'noncash_minor': externalTotal.amountMinor,
+            if (database.schemaVersion >= 21)
+              'details_json': input.tenderDetails?.encode(),
+            if (database.schemaVersion >= 24)
+              'change_counts_json': input.changePieces?.encode(),
+          });
         }
         if (database.schemaVersion >= 24) {
           await CashPaymentPosting.checkoutOn(
@@ -723,7 +828,7 @@ final class CheckoutService {
             input: input,
             tender: cash,
             paid: paid,
-            nonCashMinor: external?.amount.amountMinor ?? 0,
+            nonCashMinor: externalTotal.amountMinor,
             currency: currency,
           );
           await _stage('drawer');
@@ -735,7 +840,7 @@ final class CheckoutService {
             cart.loyalty,
             saleId.value,
             customerId.value,
-            total.amountMinor,
+            merchandise - roundingMinor + adminRounding,
             paid.amountMinor < total.amountMinor,
             now,
             warrantyZone,
@@ -748,9 +853,11 @@ final class CheckoutService {
             'state': 'completed',
             'completed_sale_transaction_id': saleId.value,
             'updated_at': now,
+            if (database.schemaVersion >= 70)
+              'payment_events_json': NonCashTender.encode(parts),
             if (database.schemaVersion >= 44) ...{
-              'noncash_method': external?.method.name,
-              'noncash_minor': external?.amount.amountMinor,
+              'noncash_method': legacy?.method.name,
+              'noncash_minor': legacy?.amount.amountMinor,
             },
             if (database.schemaVersion >= 21)
               'tender_details_json': input.tenderDetails?.encode(),

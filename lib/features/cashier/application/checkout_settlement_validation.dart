@@ -8,6 +8,16 @@ abstract final class CheckoutSettlementValidation {
   static const _invalid = FormatException('backupCheckoutSettlementInvalid');
 
   static Future<void> validate(DatabaseExecutor db) async {
+    final version =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final external = version < 70
+        ? 'COALESCE(m.amount_minor,0)'
+        : """COALESCE((
+      SELECT SUM(e.amount_minor) FROM checkout_payment_links l JOIN payment_events e ON e.payment_id=l.payment_id
+      WHERE l.sale_transaction_id=t.sale_transaction_id AND e.method_kind<>'cash'),0)""";
+    final adminRounding = version < 70
+        ? '0'
+        : 'COALESCE((SELECT rounding_minor FROM administration_charges WHERE sale_transaction_id=s.id),0)';
     for (final query in [
       '''SELECT 1 FROM checkout_manual_payments m JOIN sale_transactions s ON s.id=m.sale_transaction_id
       LEFT JOIN checkout_tenders t ON t.sale_transaction_id=s.id
@@ -22,7 +32,7 @@ abstract final class CheckoutSettlementValidation {
       LIMIT 1''',
       '''SELECT 1 FROM checkout_tenders t LEFT JOIN checkout_manual_payments m
       ON m.sale_transaction_id=t.sale_transaction_id WHERE typeof(t.noncash_minor)<>'integer'
-      OR t.noncash_minor IS NOT COALESCE(m.amount_minor,0) LIMIT 1''',
+      OR t.noncash_minor IS NOT $external LIMIT 1''',
       '''SELECT 1 FROM cart_drafts d WHERE
         (d.noncash_method IS NULL AND d.noncash_minor IS NOT NULL) OR
         (d.noncash_method IS NOT NULL AND (d.noncash_method NOT IN ('qris','transfer') OR
@@ -36,7 +46,7 @@ abstract final class CheckoutSettlementValidation {
         r.subtotal_minor-r.discount_minor<>s.total_rupiah OR
         r.discount_minor IS NOT (r.subtotal_minor-t.noncash_minor)%r.step_minor OR
         t.debt_minor IS NOT 0 OR t.received_minor<=0 OR
-        r.discount_minor<>(SELECT COALESCE(SUM(i.rounding_minor),0) FROM sale_transaction_items i
+        r.discount_minor<>$adminRounding+(SELECT COALESCE(SUM(i.rounding_minor),0) FROM sale_transaction_items i
           WHERE i.sale_transaction_id=s.id)
       LIMIT 1''',
       '''SELECT 1 FROM sale_transaction_items i LEFT JOIN checkout_rounding r

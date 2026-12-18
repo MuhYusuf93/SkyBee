@@ -11,13 +11,15 @@ import '../application/qris_asset_service.dart';
 /// Owner controls one local image. Selecting a file creates a preview draft;
 /// replacing or removing the active image requires an explicit Save.
 class QrisSettingsScreen extends StatefulWidget {
-  const QrisSettingsScreen({super.key});
+  const QrisSettingsScreen({super.key, this.methodId = 'qris'});
+  final String methodId;
   @override
   State<QrisSettingsScreen> createState() => _QrisSettingsScreenState();
 }
 
 class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
   QrisImageAsset? baseline, draft;
+  late final int generation;
   bool busy = false, loaded = false, remove = false;
   String? error;
   bool get dirty => remove || (draft != null && draft!.hash != baseline?.hash);
@@ -26,6 +28,7 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    generation = context.read<AppServices>().database.generation;
     load();
   }
 
@@ -48,7 +51,7 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
   }
 
   Future<void> load() => _run((service) async {
-    final value = await service.ownerImage();
+    final value = await service.ownerImage(methodId: widget.methodId);
     if (mounted) {
       setState(() {
         baseline = value;
@@ -71,7 +74,12 @@ class _QrisSettingsScreenState extends State<QrisSettingsScreen> {
 
   Future<void> save() => _run((service) async {
     final value = visible;
-    await service.save(value, expectedHash: baseline?.hash);
+    await service.save(
+      value,
+      expectedHash: baseline?.hash,
+      methodId: widget.methodId,
+      expectedGeneration: generation,
+    );
     if (mounted) {
       setState(() {
         baseline = value;

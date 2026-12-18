@@ -62,6 +62,49 @@ final class SaleRefundService {
     );
   });
 
+  Future<List<OriginalPayment>> originalMethods(EntityId returnId) =>
+      database.schemaVersion < 70
+      ? Future.value(const [])
+      : store.read(database, (db) => _originalOn(db, returnId));
+
+  /// Original checkout tenders and single-event repayments are eligible.
+  /// Group allocations cap each sale's share of a repayment independently.
+  static Future<List<OriginalPayment>> _originalOn(
+    DatabaseExecutor db,
+    EntityId returnId,
+  ) async {
+    final rows = await db.rawQuery(
+      """
+      SELECT e.payment_id,e.ordinal,e.method_id,e.method_name,
+        MIN(e.amount_minor-COALESCE((SELECT SUM(f.amount_minor)
+          FROM payment_refund_sources x JOIN sale_return_refunds f ON f.id=x.refund_id
+          WHERE x.payment_id=e.payment_id AND x.ordinal=e.ordinal),0),
+          a.amount_rupiah-COALESCE((SELECT SUM(f.amount_minor)
+          FROM payment_refund_sources x JOIN sale_return_refunds f ON f.id=x.refund_id
+          JOIN sale_returns r ON r.id=f.sale_return_id
+          WHERE x.payment_id=e.payment_id AND x.ordinal=e.ordinal
+            AND r.sale_transaction_id=a.sale_transaction_id),0)) AS available
+      FROM sale_returns target JOIN payment_allocations a ON a.sale_transaction_id=target.sale_transaction_id
+      JOIN payments p ON p.id=a.payment_id AND p.kind='receipt'
+      JOIN payment_events e ON e.payment_id=p.id AND e.method_kind<>'cash'
+      WHERE target.id=? AND NOT EXISTS(SELECT 1 FROM payments x WHERE x.reverses_payment_id=p.id)
+      ORDER BY p.created_at,p.id,e.ordinal
+    """,
+      [returnId.value],
+    );
+    return [
+      for (final row in rows)
+        if ((row['available'] as int) > 0)
+          (
+            paymentId: row['payment_id'] as String,
+            ordinal: row['ordinal'] as int,
+            name: row['method_name'] as String,
+            methodId: row['method_id'] as String,
+            availableMinor: row['available'] as int,
+          ),
+    ];
+  }
+
   Future<SaleRefundReceipt> settle(
     EntityId returnId,
     SaleRefundIntent intent, {
@@ -81,6 +124,11 @@ final class SaleRefundService {
       intent.method.name,
       intent.session?.value,
       intent.outgoing?.encode(),
+      if (intent.original case final original?) ...[
+        'original-event-v1',
+        original.paymentId,
+        original.ordinal,
+      ],
     ]);
     return store.write(database, (dbTxn) async {
       final prior = (await dbTxn.rawQuery(
@@ -104,6 +152,18 @@ final class SaleRefundService {
       )).firstOrNull;
       if (row == null) throw const AppError('m54RefundUnavailable');
       final amount = row['refund_due_minor'] as int;
+      if (intent.original case final original?) {
+        if (database.schemaVersion < 70 ||
+            intent.method != SaleRefundMethod.external ||
+            !(await _originalOn(dbTxn, returnId)).any(
+              (event) =>
+                  event.paymentId == original.paymentId &&
+                  event.ordinal == original.ordinal &&
+                  event.availableMinor >= amount,
+            )) {
+          throw const AppError('m513Changed');
+        }
+      }
       final currency = store.policy(row);
       final policy = await CashDrawerLedger.operationalPolicyOn(dbTxn, store);
       final id = CashierStore.ids.next();
@@ -162,6 +222,13 @@ final class SaleRefundService {
         'event_id': event?.value,
       };
       await dbTxn.insert('sale_return_refunds', document);
+      if (intent.original case final original?) {
+        await dbTxn.insert('payment_refund_sources', {
+          'refund_id': id.value,
+          'payment_id': original.paymentId,
+          'ordinal': original.ordinal,
+        });
+      }
       await store.audit(dbTxn, 'sale_refund_settled', id.value);
       return _receipt(document, currency);
     }, expectedGeneration: generation);

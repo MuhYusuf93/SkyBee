@@ -1,3 +1,4 @@
+import '../features/payments/application/payment_store.dart';
 import '../features/pricing/application/pricing_admin.dart';
 import '../features/loyalty/application/loyalty_admin.dart';
 import '../features/lan/application/lan_host.dart';
@@ -101,6 +102,7 @@ final class AppServices {
     cashRounding = CashRoundingService(database, cashierStore, management);
     saleReturns = SaleReturnsService(database, cashierStore, management);
     saleRefunds = SaleRefundService(database, cashierStore);
+    paymentSettings = PaymentSettings(database, cashierStore, management);
     qrisAssets = QrisAssetService(
       database,
       management,
@@ -173,6 +175,7 @@ final class AppServices {
   late final SaleReturnsService saleReturns;
   late final SaleRefundService saleRefunds;
   late final QrisAssetService qrisAssets;
+  late final PaymentSettings paymentSettings;
   late final ProductSearchService search;
   late final ReceivablesService receivables;
   late final MemberService members;

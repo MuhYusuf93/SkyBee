@@ -1,5 +1,19 @@
 # Rencana milestone
 
+## M5.13 · Metode pembayaran custom, MDR dan biaya admin · CLOSED
+
+Implementasi aditif dari M5.12. Pertahankan dropdown, pelunasan, otoritas
+kasir lokal, snapshot harga/HPP dan pencatatan laci. Pisahkan penawaran biaya
+admin dari deklarasi pembayaran dan estimasi biaya penyedia. Migrasi,
+penerimaan/pengembalian, backup, struk dan laporan telah diverifikasi.
+[Kontrak dan gerbang penerimaan](M513_ACCEPTANCE.md).
+
+M5.13.1 mencakup pencarian pengaturan lokal. M5.14 mencakup pengelolaan
+pajak. M5.15 mencakup fondasi akun dan catatan keuangan, dengan pemasukan
+dan pengeluaran (M5.15.1), settlement dan rekonsiliasi (M5.15.2),
+laporan keuangan (M5.15.3), lalu analitik lanjutan (M5.15.4).
+Rincian kebijakan tahap berikutnya memerlukan spesifikasi masing-masing.
+
 ## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis · CLOSED
 
 1. Tambahkan skema aditif, konfigurasi opt-in dan pencatatan poin/tier.

@@ -1,3 +1,5 @@
+import '../../payments/application/payment_store.dart';
+import '../../payments/domain/payment_rules.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
@@ -328,6 +330,18 @@ final class ReceivablesService {
       if (sum != BigInt.from(plan.amount.amountMinor)) {
         throw const AppError('m3InvalidPayment');
       }
+      PaymentEvent? event;
+      if (cash?.instrumentId case final method?) {
+        if (cash!.source != CashPaymentSource.external ||
+            database.schemaVersion < 70) {
+          throw invalidPaymentRule;
+        }
+        event = (await PaymentStore.resolveOn(dbTxn, [
+          (id: method, revision: cash.instrumentRevision, amount: plan.amount),
+        ], forRepayment: true)).single;
+      } else if (cash?.source == CashPaymentSource.drawer) {
+        event = PaymentEvent(PaymentInstrument.cash, plan.amount, 0);
+      }
       final id = CashierStore.ids.next();
       final now = store.clock.milliseconds;
       await dbTxn.insert('payments', {
@@ -352,6 +366,18 @@ final class ReceivablesService {
         await testStage?.call('allocation');
       }
       await dbTxn.insert('receivable_payment_links', {'payment_id': id.value});
+      if (database.schemaVersion >= 70) {
+        if (event != null) {
+          await PaymentStore.recordOn(dbTxn, id, [event]);
+        } else {
+          await dbTxn.insert('payment_events', {
+            'payment_id': id.value,
+            'ordinal': 0,
+            'amount_minor': plan.amount.amountMinor,
+            'fee_status': 'unknown',
+          });
+        }
+      }
       if (database.schemaVersion >= 69) {
         final zone = (await store.settings(dbTxn))['time_zone'] as String;
         final program = await LoyaltyService.programOn(dbTxn);
