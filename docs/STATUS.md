@@ -1,5 +1,21 @@
 # Status proyek
 
+## M5.13.1 · Koreksi pascapenutupan selesai · 19 Desember 2026
+
+Build **0.5.13+57 / skema 71** memuat 138 pengaturan. Hasil terarah
+mengikuti keadaan Drive, mode PIN, jenis biaya admin, dan periode
+loyalitas. Alias dimensi label membuka pemilih printer. Analyzer, 116
+tes host unik, Chrome dan fixture profil Poco F6, Realme C11 serta
+DV8910 lulus. Semua p95 indeks/hasil terlihat memenuhi 20/200 ms.
+Stay-awake DV8910 dikembalikan ke nilai awal.
+
+`.skybee` +56→+57 terpasang in-place pada Poco F6 setelah checkpoint
+terenkripsi. Sertifikat, SHA APK, UID dan 128 sidik jari berkas cocok.
+Audit startup V71→V71 mencocokkan fakta pada 160 tabel, foreign key
+dan `quick_check`. Paket operasional cocok dengan baseline.
+[Laporan koreksi](M5131_POST_CLOSURE_CORRECTION.md) ·
+[Bukti pemasangan](evidence/m5131-correction/poco-rollout.json).
+
 ## M5.13.1 · CLOSED · 19 Desember 2026
 
 Build **0.5.13+56 / skema 71** mencakup delapan kelompok Pengaturan toko,

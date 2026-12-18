@@ -1,0 +1,64 @@
+{
+  "skybee": {
+    "package": "com.example.kasir_app.skybee",
+    "sha256": "d334bf41cb34c05d1cdbc483e8cbf46687dced3eeca787a05ecafd0acbb55f81",
+    "version_code": 57,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 13
+  },
+  "ordinary": {
+    "package": "com.example.kasir_app",
+    "sha256": "a4c1ae61b5275138b7bb07948ccb16477b936ea8133b3ae3514eb2a90993abce",
+    "version_code": 57,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.MainActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 15
+  },
+  "arm": {
+    "package": "com.example.kasir_app.integration",
+    "sha256": "e6f741ca30cc1f51af4bada283414538fbb146421f14426a25ebedcfe184df1c",
+    "version_code": 57,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.IntegrationActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "armeabi-v7a"
+    ],
+    "libraries": 6
+  },
+  "profile": {
+    "package": "com.example.kasir_app.integration",
+    "sha256": "b22eddbcc72c35c0baee265fec0cbe4cc292f9b5676afdd8f792d9a73fd9f096",
+    "version_code": 57,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.IntegrationActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 18
+  }
+}

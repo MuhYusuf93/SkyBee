@@ -1,5 +1,7 @@
 # Inventaris Pengaturan M5.13.1
 
+Inventaris aktif setelah [koreksi pascapenutupan](M5131_POST_CLOSURE_CORRECTION.md).
+
 Jalur relatif terhadap Pengaturan toko. Semua entri mengikuti izin Pemilik,
 kemampuan editor, dan syarat aktual sebelum tindakan. Pemilih meminta
 pengguna memilih instrumen atau printer.
@@ -41,7 +43,12 @@ pengguna memilih instrumen atau printer.
 | `payments.methods.qris` | Kasir & Pembayaran → Metode pembayaran → Gambar QRIS toko / Cashier & payments → Payment methods → Store QRIS image | Pemilih · V70+. Master dan revisi instrumen. |
 | `payments.methods.custom` | Kasir & Pembayaran → Metode pembayaran → Metode pembayaran custom / Cashier & payments → Payment methods → Custom payment methods | Rute · V70+. Master dan revisi instrumen. |
 | `payments.admin` | Kasir & Pembayaran → Biaya admin / Cashier & payments → Administration fee | Rute · V70+. Aturan biaya admin. |
-| `payments.admin.rule` | Kasir & Pembayaran → Biaya admin → Nominal tetap / Cashier & payments → Administration fee → Fixed amount | Anchor · V70+. Aturan biaya admin. |
+| `payments.admin.rule` | Kasir & Pembayaran → Biaya admin → Jenis perhitungan biaya admin / Cashier & payments → Administration fee → Admin fee calculation type | Anchor · V70+. Aturan biaya admin. |
+| `payments.admin.fixed` | Kasir & Pembayaran → Biaya admin → Nominal tetap / Cashier & payments → Administration fee → Fixed amount | Anchor · V70+. Aturan biaya admin. Jika mode persentase, fokus ke pemilih jenis dengan prasyarat. |
+| `payments.admin.rate` | Kasir & Pembayaran → Biaya admin → Tarif (%) / Cashier & payments → Administration fee → Rate (%) | Anchor · V70+. Aturan biaya admin. Jika mode nominal, fokus ke pemilih jenis dengan prasyarat. |
+| `payments.admin.minimum` | Kasir & Pembayaran → Biaya admin → Minimum subtotal yang memenuhi syarat / Cashier & payments → Administration fee → Minimum eligible subtotal | Anchor · V70+. Aturan biaya admin. Ambang subtotal yang memenuhi syarat. |
+| `payments.admin.maximum` | Kasir & Pembayaran → Biaya admin → Batas maksimum biaya / Cashier & payments → Administration fee → Maximum charge | Anchor · V70+. Aturan biaya admin. Batas nilai biaya yang ditagihkan. |
+| `payments.admin.scope` | Kasir & Pembayaran → Biaya admin → Cakupan biaya admin / Cashier & payments → Administration fee → Admin fee scope | Anchor · V70+. Aturan biaya admin. Pemilik memilih produk/kategori jika diperlukan. |
 | `payments.admin.label` | Kasir & Pembayaran → Biaya admin → Nama pada struk / Cashier & payments → Administration fee → Name on receipt | Anchor · V70+. Aturan biaya admin. |
 | `payments.cash` | Kasir & Pembayaran → Kebijakan pencatatan kas / Cashier & payments → Cash recording policy | Rute. Kebijakan laci kas. |
 | `payments.rounding` | Kasir & Pembayaran → Potongan pembulatan tunai / Cashier & payments → Cash rounding discount | Rute · V44+. Pembulatan tunai. |
@@ -97,6 +104,11 @@ pengguna memilih instrumen atau printer.
 | `customers.required` | Pelanggan & Loyalitas → Wajib menghubungkan member / Customers & Loyalty → Require a linked member | Rute · V62+. Kebijakan member checkout. |
 | `customers.creditIdentity` | Pelanggan & Loyalitas → Identitas pelanggan Kasbon / Customers & Loyalty → Credit customer identity | Editor fokus · V59+. Proposal profil dan identitas Kasbon. |
 | `customers.loyalty` | Pelanggan & Loyalitas → Loyalitas pelanggan / Customers & Loyalty → Customer loyalty | Rute · V69+. Aturan poin dan tier. |
+| `customers.loyalty.promo` | Pelanggan & Loyalitas → Loyalitas pelanggan → Izinkan penukaran bersama promo / Customers & Loyalty → Customer loyalty → Allow redemption with promotions | Anchor · V69+. Aturan poin dan tier. |
+| `customers.loyalty.grace` | Pelanggan & Loyalitas → Loyalitas pelanggan → Masa tenggang penurunan (hari) / Customers & Loyalty → Customer loyalty → Downgrade grace period (days) | Anchor · V69+. Aturan poin dan tier. |
+| `customers.loyalty.rollingMonths` | Pelanggan & Loyalitas → Loyalitas pelanggan → Durasi periode bergulir / Customers & Loyalty → Customer loyalty → Rolling period duration | Anchor · V69+. Aturan poin dan tier. Jika periode lain aktif, fokus ke pemilih periode dengan prasyarat. |
+| `customers.loyalty.field.MaxAmount` | Pelanggan & Loyalitas → Loyalitas pelanggan → Batas potongan (unit minor, opsional) / Customers & Loyalty → Customer loyalty → Maximum discount (minor units, optional) | Anchor · V69+. Aturan poin dan tier. |
+| `customers.loyalty.field.MaxPercent` | Pelanggan & Loyalitas → Loyalitas pelanggan → Maksimum persentase tagihan / Customers & Loyalty → Customer loyalty → Maximum percentage of eligible total | Anchor · V69+. Aturan poin dan tier. |
 | `customers.loyalty.history` | Pelanggan & Loyalitas → Loyalitas pelanggan → Sertakan penjualan lunas historis yang memenuhi syarat / Customers & Loyalty → Customer loyalty → Include eligible historical paid sales | Anchor · V69+. Aturan poin dan tier. |
 | `customers.loyalty.period` | Pelanggan & Loyalitas → Loyalitas pelanggan → Periode evaluasi / Customers & Loyalty → Customer loyalty → Evaluation period | Anchor · V69+. Aturan poin dan tier. |
 | `customers.loyalty.field.MaxPoints` | Pelanggan & Loyalitas → Loyalitas pelanggan → Maksimum poin per transaksi (opsional) / Customers & Loyalty → Customer loyalty → Maximum points per sale (optional) | Anchor · V69+. Aturan poin dan tier. |
@@ -115,7 +127,7 @@ pengguna memilih instrumen atau printer.
 | `receipts.content` | Struk & Printer → Isi struk / Receipts & Printers → Receipt content | Rute · V64+. Flag isi struk dan ucapan. |
 | `receipts.footer` | Struk & Printer → Isi struk → Ucapan pada struk (opsional) / Receipts & Printers → Receipt content → Receipt footer (optional) | Anchor · V64+. Flag isi struk dan ucapan. |
 | `receipts.visibility.address` | Struk & Printer → Isi struk → Tampilkan alamat toko / Receipts & Printers → Receipt content → Show store address | Anchor · V64+. Flag isi struk dan ucapan. |
-| `receipts.visibility.postalCode` | Struk & Printer → Isi struk → Sertakan kode pos / Receipts & Printers → Receipt content → Include postal code | Anchor · V64+, alamat struk aktif. Flag isi struk dan ucapan. |
+| `receipts.visibility.postalCode` | Struk & Printer → Isi struk → Sertakan kode pos / Receipts & Printers → Receipt content → Include postal code | Anchor · V64+. Jika alamat disembunyikan, fokus ke sakelar alamat dengan prasyarat. Flag isi struk dan ucapan. |
 | `receipts.visibility.contact` | Struk & Printer → Isi struk → Tampilkan nomor telepon toko / Receipts & Printers → Receipt content → Show store phone number | Anchor · V64+. Flag isi struk dan ucapan. |
 | `receipts.visibility.footer` | Struk & Printer → Isi struk → Tampilkan catatan kaki struk / Receipts & Printers → Receipt content → Show receipt footer | Anchor · V64+. Flag isi struk dan ucapan. |
 | `receipts.policy` | Struk & Printer → Kebijakan struk / Receipts & Printers → Receipt policy | Rute. Kebijakan struk. |
@@ -127,7 +139,7 @@ pengguna memilih instrumen atau printer.
 | `receipts.printer.font` | Struk & Printer → Printer Bluetooth dan USB → Ukuran teks cetak / Receipts & Printers → Bluetooth and USB printers → Print text size | Pemilih · Android. Profil printer dan transport Android. Akses lain melalui Printer Kasir dan label. |
 | `receipts.printer.logo` | Struk & Printer → Printer Bluetooth dan USB → Ukuran logo dalam area cetak / Receipts & Printers → Bluetooth and USB printers → Logo size within printable area | Pemilih · Android. Profil printer dan transport Android. Akses lain melalui Printer Kasir dan label. |
 | `receipts.printer.spacing` | Struk & Printer → Printer Bluetooth dan USB → Ruang kosong akhir struk (0–8 baris) / Receipts & Printers → Bluetooth and USB printers → Blank space after receipt (0–8 lines) | Pemilih · Android. Profil printer dan transport Android. Akses lain melalui Printer Kasir dan label. |
-| `receipts.labels` | Struk & Printer → Pengaturan label barang / Receipts & Printers → Product label settings | Pemilih · Android, V35+. Profil label per printer. Akses lain melalui Detail barang → Label QR barang. |
+| `receipts.labels` | Struk & Printer → Pengaturan label barang / Receipts & Printers → Product label settings | Pemilih · Android, V35+. Profil label per printer, termasuk lebar, tinggi, jarak dan offset. Pemilik memilih printer tersimpan atau membuka pengaturan printer bila kosong. Akses lain melalui Detail barang → Label QR barang. |
 
 ## Perangkat & Tampilan
 
@@ -136,7 +148,7 @@ pengguna memilih instrumen atau printer.
 | `devices.language` | Perangkat & Tampilan → Bahasa / Devices & Appearance → Language | Rute. LocaleProvider. Akses lain melalui Menu bahasa publik. |
 | `devices.appearance` | Perangkat & Tampilan → Tampilan / Devices & Appearance → Appearance | Rute. Preferensi tampilan perangkat. Akses lain melalui Ikon tampilan Kasir/Gudang. |
 | `devices.font` | Perangkat & Tampilan → Tampilan → Ukuran font / Devices & Appearance → Appearance → Font size | Anchor. Preferensi tampilan perangkat. Akses lain melalui Ikon tampilan Kasir/Gudang. |
-| `devices.themeSchedule` | Perangkat & Tampilan → Tampilan → Otomatis berdasarkan waktu / Devices & Appearance → Appearance → By time schedule | Anchor. Preferensi tampilan perangkat. Akses lain melalui Ikon tampilan Kasir/Gudang. |
+| `devices.themeSchedule` | Perangkat & Tampilan → Tampilan → Otomatis berdasarkan waktu / Devices & Appearance → Appearance → By time schedule | Anchor. Jam terang dan gelap bila tema terjadwal aktif, atau pemilih tema dengan prasyarat. Preferensi perangkat. Akses lain melalui Ikon tampilan Kasir/Gudang. |
 | `devices.feedback` | Perangkat & Tampilan → Suara & Getaran / Devices & Appearance → Sound & vibration | Rute. Preferensi umpan balik perangkat. |
 | `devices.feedback.sound` | Perangkat & Tampilan → Suara & Getaran → Suara operasional / Devices & Appearance → Sound & vibration → Operational sound | Anchor. Preferensi umpan balik perangkat. |
 | `devices.feedback.vibration` | Perangkat & Tampilan → Suara & Getaran → Getaran / Devices & Appearance → Sound & vibration → Vibration | Anchor. Preferensi umpan balik perangkat. |
@@ -148,13 +160,14 @@ pengguna memilih instrumen atau printer.
 | ID | Jalur ID / EN | Tujuan, syarat dan sumber |
 | --- | --- | --- |
 | `backup.android` | Data & Keamanan → Backup & Google Drive / Data & Security → Backup & Google Drive | Rute · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
-| `backup.drive.restore` | Data & Keamanan → Backup & Google Drive → Arsip Drive akun tujuan / Data & Security → Backup & Google Drive → Destination account Drive archives | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
+| `backup.drive.restore` | Data & Keamanan → Backup & Google Drive → Arsip Drive akun tujuan / Data & Security → Backup & Google Drive → Destination account Drive archives | Anchor · Android. Bagian arsip bila terhubung, panel akun dengan prasyarat bila terputus. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.safe` | Data & Keamanan → Backup & Google Drive → Backup Aman / Data & Security → Backup & Google Drive → Safe Backup | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.simple` | Data & Keamanan → Backup & Google Drive → Backup Sederhana / Data & Security → Backup & Google Drive → Simple Backup | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.local` | Data & Keamanan → Backup & Google Drive → Backup lokal terenkripsi / Data & Security → Backup & Google Drive → Encrypted local backups | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.restore` | Data & Keamanan → Backup & Google Drive → Pulihkan dari berkas / Data & Security → Backup & Google Drive → Restore from file | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.drive` | Data & Keamanan → Backup & Google Drive → Google Drive opsional / Data & Security → Backup & Google Drive → Optional Google Drive | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
-| `backup.schedule` | Data & Keamanan → Backup & Google Drive → Jadwal backup otomatis / Data & Security → Backup & Google Drive → Automatic backup schedule | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
+| `backup.drive.automatic` | Data & Keamanan → Backup & Google Drive → Google Drive opsional → Backup Drive otomatis / Data & Security → Backup & Google Drive → Optional Google Drive → Automatic Drive backup | Anchor · Android. Persetujuan Drive. Jika belum terhubung, tampilkan prasyarat pada panel akun. |
+| `backup.schedule` | Data & Keamanan → Backup & Google Drive → Jadwal backup otomatis / Data & Security → Backup & Google Drive → Automatic backup schedule | Anchor · Android. Jadwal bila terhubung, panel akun dengan prasyarat bila terputus, atau coba lagi jika pemuatan gagal. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.retention` | Data & Keamanan → Backup & Google Drive → Bersihkan cadangan lama / Data & Security → Backup & Google Drive → Clean up old backups | Anchor · Android, V50+. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.recoveryCode` | Data & Keamanan → Backup & Google Drive → Kode Pemulihan Backup / Data & Security → Backup & Google Drive → Backup Recovery Code | Anchor · Android. Kebijakan cadangan, akun dan keystore. Akses lain melalui Pemulihan penyiapan dan jadwal di beranda. |
 | `backup.web` | Data & Keamanan → Cadangan ruang uji web / Data & Security → Web workspace backup | Rute · Web. Cadangan workspace. Akses lain melalui Pemulihan saat penyiapan. |
@@ -162,12 +175,12 @@ pengguna memilih instrumen atau printer.
 | `security.owner` | Data & Keamanan → Keamanan pengelolaan / Data & Security → Management security | Rute. Kebijakan sesi dan autentikasi. |
 | `security.unblock.warehouse` | Data & Keamanan → Keamanan pengelolaan → Buka blokir percobaan PIN Gudang / Data & Security → Management security → Unblock Warehouse PIN attempts | Anchor. Kebijakan sesi dan autentikasi. |
 | `security.unblock.cashier` | Data & Keamanan → Keamanan pengelolaan → Buka blokir percobaan PIN Kasir / Data & Security → Management security → Unblock Cashier PIN attempts | Anchor. Kebijakan sesi dan autentikasi. |
-| `security.owner.pinSetup` | Data & Keamanan → Keamanan pengelolaan → Siapkan PIN pemilik / Data & Security → Management security → Set up owner PIN | Anchor. Kebijakan sesi dan autentikasi. |
+| `security.owner.pinSetup` | Data & Keamanan → Keamanan pengelolaan → PIN pemilik / Data & Security → Management security → Owner PIN | Anchor. Mode lokal membuka akses ke tombol penyiapan PIN. Mode PIN menampilkan pengelolaan PIN yang tersedia. Pencarian tidak mengubah mode. |
 | `security.session` | Data & Keamanan → Keamanan pengelolaan → Kebijakan sesi pengelolaan / Data & Security → Management security → Management session policy | Anchor. Kebijakan sesi dan autentikasi. |
 | `security.biometric` | Data & Keamanan → Keamanan pengelolaan → Gunakan biometrik kuat / Data & Security → Management security → Use strong biometrics | Anchor · Android. Kebijakan sesi dan autentikasi. |
 | `security.cashier` | Data & Keamanan → Keamanan pengelolaan → Kunci kasir opsional / Data & Security → Management security → Optional cashier lock | Rute · V55+. Kunci dan PIN kasir. |
-| `security.cashier.source` | Data & Keamanan → Keamanan pengelolaan → Kunci kasir opsional → PIN untuk membuka Kasir / Data & Security → Management security → Optional cashier lock → PIN used to unlock Cashier | Anchor · V55+. Kunci dan PIN kasir. |
-| `security.pin` | Data & Keamanan → Ubah PIN / perbarui kode pemulihan / Data & Security → Change PIN or renew recovery code | Rute. Kredensial Pemilik. |
+| `security.cashier.source` | Data & Keamanan → Keamanan pengelolaan → Kunci kasir opsional → PIN untuk membuka Kasir / Data & Security → Management security → Optional cashier lock → PIN used to unlock Cashier | Anchor · V55+. Sumber PIN nonaktif saat kunci kasir masih OFF, dengan prasyarat. |
+| `security.pin` | Data & Keamanan → Ubah PIN / perbarui kode pemulihan / Data & Security → Change PIN or renew recovery code | Rute. Kredensial Pemilik. Hasil pencarian tersedia pada sesi yang memakai PIN. |
 
 ## Baris tersendiri
 

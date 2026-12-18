@@ -8,6 +8,8 @@
    terbaru di preferensi lokal. Skema toko tetap 71.
 
 [Matriks penerimaan M5.13.1](M5131_ACCEPTANCE.md).
+Pemeliharaan [pascapenutupan](M5131_POST_CLOSURE_CORRECTION.md)
+memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
 
 ### Tahap selanjutnya
 

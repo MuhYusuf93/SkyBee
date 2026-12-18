@@ -1,0 +1,20 @@
+{
+  "origin": "http://127.0.0.1:49698",
+  "version": {
+    "app_name": "kasir_app",
+    "version": "0.5.13",
+    "build_number": "57",
+    "package_name": "kasir_app"
+  },
+  "restored": true,
+  "schema": 71,
+  "restoreTarget": "backup.web.restore",
+  "historyLocal": true,
+  "settingsOpened": true,
+  "driveScheduleExcluded": true,
+  "workspaceChooserReached": true,
+  "failedFiles": [
+    "/fonts/notosanssymbols/v43/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gb_VFRkzrbQ.woff2"
+  ],
+  "errors": []
+}

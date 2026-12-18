@@ -2,8 +2,10 @@
 
 M5.13.1 **CLOSED**. Milestone ini menyusun delapan kelompok Pengaturan toko dan menambahkan
 Pencarian Cepat lokal ID/EN. Editor yang sudah ada dapat dibuka dari
-menu atau hasil pencarian. Build **0.5.13+56 / skema 71**.
-[Kontrak dan penerimaan M5.13.1](docs/M5131_ACCEPTANCE.md).
+menu atau hasil pencarian. Build koreksi **0.5.13+57 / skema 71**
+mencakup 138 pengaturan dengan tujuan yang mengikuti keadaan editor.
+[Kontrak dan penerimaan M5.13.1](docs/M5131_ACCEPTANCE.md) ·
+[Koreksi pascapenutupan](docs/M5131_POST_CLOSURE_CORRECTION.md).
 
 M5.13 **CLOSED**, versi **0.5.13+54 / skema 70**. Metode pembayaran custom,
 Campuran multi-instrumen, estimasi biaya transaksi dan biaya admin layanan

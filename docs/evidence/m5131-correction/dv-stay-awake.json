@@ -1,0 +1,10 @@
+{
+  "device": "DV8910",
+  "endpoint": "192.168.0.102:5555",
+  "restored": true,
+  "availability": "device",
+  "previous": "0",
+  "during": "7",
+  "runnerExitCode": 0,
+  "after": "0"
+}

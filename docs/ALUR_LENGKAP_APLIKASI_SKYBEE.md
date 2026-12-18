@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.13+56 · skema 71.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.13+57 · skema 71.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -24,11 +24,11 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +56 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
-| APK Android operasional | `com.example.kasir_app` +56 telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
+| Android mandiri | `com.example.kasir_app.skybee` +57 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| APK Android operasional | `com.example.kasir_app` +57 telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +56 lulus startup Chrome dan alur restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +57 lulus startup Chrome dan alur restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 
@@ -1695,6 +1695,14 @@ terbaru tersedia. Hapus riwayat mengosongkan preferensi tersebut.
 Pencarian tidak membuka picker atau mengeksekusi tindakan sensitif.
 [Hierarki lengkap](M5131_ACCEPTANCE.md#fase-a--hierarki-dan-sumber-konfigurasi).
 
+Hasil pencarian jadwal backup pada Android membuka kontrol jadwal atau
+panel sambungan Drive menurut kebijakan yang dimuat. Kegagalan pemuatan
+menawarkan **Coba lagi**. Hasil **PIN pemilik** membuka konteks
+penyiapan atau pengelolaan PIN aktif. Pencarian nominal/tarif admin dan
+durasi periode loyalitas membuka bidang yang tersedia atau pemilih jenis
+dengan prasyarat. Istilah lebar, tinggi, jarak, dan offset label membuka
+pemilih printer profil label. [Koreksi pascapenutupan](M5131_POST_CLOSURE_CORRECTION.md).
+
 ~~~mermaid
 flowchart TD
   A[Pengelolaan] --> B[Pengaturan toko]
@@ -1704,7 +1712,8 @@ flowchart TD
   D --> F[Input aktif: maksimal 12 hasil]
   C --> G[Editor dan kontrol resmi]
   F --> G
-  G --> H[Kembali ke kelompok atau hasil sebelumnya]
+  G --> I[Kontrol yang tersedia atau prasyarat]
+  I --> H[Kembali ke kelompok atau hasil sebelumnya]
 ~~~
 
 **CFG-02.** Di **Katalog & Stok → Fitur dan pelacakan stok**, tinjau mode
@@ -2274,7 +2283,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah kandidat **0.5.13+56 / skema 71**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah **0.5.13+57 / skema 71**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

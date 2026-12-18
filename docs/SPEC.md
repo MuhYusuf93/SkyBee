@@ -14,7 +14,12 @@ Pencarian cepat lokal memakai label ID/EN, alias dua bahasa, dan konteks
 jalur. Maksimal 12 hasil membuka kontrol atau pemilih yang benar.
 Riwayat hingga tiga kueri berhasil disimpan di preferensi lokal
 instalasi dan terlihat saat kotak kosong sedang fokus. Skema toko 71
-dipertahankan. [Kontrak dan penerimaan](M5131_ACCEPTANCE.md).
+dipertahankan. Editor menyelesaikan tujuan bersyarat dari konfigurasi
+aktual setelah akses Pemilik diperiksa. Jika kontrol belum tersedia,
+hasil mengarah ke pemilih atau prasyarat yang sesuai, seperti panel
+sambungan Drive, jenis biaya admin, atau periode loyalitas.
+[Kontrak dan penerimaan](M5131_ACCEPTANCE.md) ·
+[Koreksi pascapenutupan](M5131_POST_CLOSURE_CORRECTION.md).
 
 ## M5.13 · Metode pembayaran dan dua komponen biaya
 

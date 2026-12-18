@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "0230c3a44084f6e7d33aec2b959068f4dd1a3783",
+  "schema": 71,
+  "registryIds": 138,
+  "hostUniquePassed": 116,
+  "hostAndroidOnlySkipped": 3,
+  "broadInitialPassed": 97,
+  "broadInitialFailed": 8,
+  "focusedFinalPassed": 17,
+  "overlapWithBroadPass": 5,
+  "backupReauthorizationRetestPassed": 7,
+  "analyze": "PASS",
+  "uiAudit": {
+    "files": 158,
+    "surfaceSites": 762,
+    "missing": 0
+  },
+  "localizedMessagesWithDescriptions": 14
+}

@@ -8,6 +8,13 @@
 | S01–S07 | Registry tunggal, pemeringkatan ID/EN, fokus dan kembali, tiga riwayat lokal, waktu pencarian. | Matriks [penerimaan M5.13.1](M5131_ACCEPTANCE.md). |
 | R01–R03 | Regresi alur M5.13, data V71, arsip dan kinerja sebelumnya. | [Penerimaan M5.13.1](M5131_ACCEPTANCE.md) dan [audit pemasangan Poco](evidence/m5131/poco-rollout.json). |
 
+### Koreksi pascapenutupan M5.13.1
+
+| ID | Cakupan | Bukti |
+| --- | --- | --- |
+| C01–C07 | Alias ID/EN, tujuan aktual, kondisi Drive dan PIN, kontrol biaya admin, loyalitas, profil label dan audit inventaris. | [Laporan koreksi](M5131_POST_CLOSURE_CORRECTION.md) · [Inventaris aktif](M5131_INVENTORY.md). |
+| C08–C11 | Regresi pencarian dan formulir, pengukuran profil, skema 71, preservasi data dan pemasangan mandiri. | [Matriks koreksi](M5131_POST_CLOSURE_CORRECTION.md#status-verifikasi). |
+
 ## M5.13 · Metode pembayaran, MDR dan biaya admin
 
 | ID | Kebutuhan | Bukti penerimaan |
