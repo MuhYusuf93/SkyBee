@@ -1,4 +1,6 @@
+import '../../settings/presentation/settings_focus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
@@ -210,6 +212,9 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'm512Title'))),
         body: ListView(
+          scrollCacheExtent: SettingsFocus.of(context) == null
+              ? null
+              : const ScrollCacheExtent.pixels(2500),
           padding: const EdgeInsets.all(16),
           children: [
             if (busy) const LinearProgressIndicator(),
@@ -217,7 +222,10 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
             if (revision != null) ...[
               Text(tr(context, 'm512ControlsHelp')),
               const SizedBox(height: 12),
-              Text(tr(context, 'm512Points'), style: title),
+              SettingsAnchor(
+                id: 'customers.loyalty.points',
+                child: Text(tr(context, 'm512Points'), style: title),
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: points,
@@ -227,35 +235,41 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
                     : (value) => setState(() => points = value),
               ),
               for (final key in inputs.take(7))
-                pricingField(
-                  context,
-                  fields[key]!,
-                  'm512$key',
-                  numeric: true,
-                  enabled: !busy,
-                ),
-              DropdownButtonFormField<int>(
-                initialValue: expiry,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'm512Expiry'),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 0,
-                    child: Text(tr(context, 'm512NoExpiry')),
+                SettingsAnchor(
+                  id: 'customers.loyalty.field.$key',
+                  child: pricingField(
+                    context,
+                    fields[key]!,
+                    'm512$key',
+                    numeric: true,
+                    enabled: !busy,
                   ),
-                  for (final n in [3, 6, 12])
+                ),
+              SettingsAnchor(
+                id: 'customers.loyalty.expiry',
+                child: DropdownButtonFormField<int>(
+                  initialValue: expiry,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm512Expiry'),
+                  ),
+                  items: [
                     DropdownMenuItem(
-                      value: n,
-                      child: Text('$n ${tr(context, 'm512Months')}'),
+                      value: 0,
+                      child: Text(tr(context, 'm512NoExpiry')),
                     ),
-                ],
-                onChanged: busy
-                    ? null
-                    : (n) {
-                        if (n != null) setState(() => expiry = n);
-                      },
+                    for (final n in [3, 6, 12])
+                      DropdownMenuItem(
+                        value: n,
+                        child: Text('$n ${tr(context, 'm512Months')}'),
+                      ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (n) {
+                          if (n != null) setState(() => expiry = n);
+                        },
+                ),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -266,7 +280,10 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
                     : (value) => setState(() => allowPromo = value!),
               ),
               const Divider(),
-              Text(tr(context, 'm512Tiers'), style: title),
+              SettingsAnchor(
+                id: 'customers.loyalty.tiers',
+                child: Text(tr(context, 'm512Tiers'), style: title),
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: tiers,
@@ -275,31 +292,34 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
                     ? null
                     : (value) => setState(() => tiers = value),
               ),
-              DropdownButtonFormField<TierPeriod>(
-                initialValue: period,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'm512Period'),
-                ),
-                items: [
-                  for (final option in TierPeriod.values)
-                    DropdownMenuItem(
-                      value: option,
-                      child: Text(
-                        tr(context, switch (option) {
-                          TierPeriod.lifetime => 'm512Lifetime',
-                          TierPeriod.rolling => 'm512Rolling',
-                          TierPeriod.calendarMonth => 'm512CalendarMonth',
-                          TierPeriod.calendarYear => 'm512CalendarYear',
-                        }),
+              SettingsAnchor(
+                id: 'customers.loyalty.period',
+                child: DropdownButtonFormField<TierPeriod>(
+                  initialValue: period,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm512Period'),
+                  ),
+                  items: [
+                    for (final option in TierPeriod.values)
+                      DropdownMenuItem(
+                        value: option,
+                        child: Text(
+                          tr(context, switch (option) {
+                            TierPeriod.lifetime => 'm512Lifetime',
+                            TierPeriod.rolling => 'm512Rolling',
+                            TierPeriod.calendarMonth => 'm512CalendarMonth',
+                            TierPeriod.calendarYear => 'm512CalendarYear',
+                          }),
+                        ),
                       ),
-                    ),
-                ],
-                onChanged: busy
-                    ? null
-                    : (value) {
-                        if (value != null) setState(() => period = value);
-                      },
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value != null) setState(() => period = value);
+                        },
+                ),
               ),
               if (period == TierPeriod.rolling)
                 DropdownButtonFormField<int>(
@@ -328,7 +348,10 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: history,
-                title: Text(tr(context, 'm512HistoryOpt')),
+                title: SettingsAnchor(
+                  id: 'customers.loyalty.history',
+                  child: Text(tr(context, 'm512HistoryOpt')),
+                ),
                 subtitle: Text(tr(context, 'm512HistoryHelp')),
                 onChanged: busy
                     ? null

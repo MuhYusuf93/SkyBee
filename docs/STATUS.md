@@ -1,5 +1,15 @@
 # Status proyek
 
+## M5.13.1 · Checkpoint penerimaan
+
+Implementasi hierarki dan Pencarian Cepat tersimpan pada build kandidat
+**0.5.13+56 / skema 71**. M5.13.1 masih dalam verifikasi. Pengujian host
+terarah lulus, dan Realme C11 lulus fixture profil serta Backup
+Aman/Sederhana. Poco F6 lulus alur fixture tetapi hash `.skybee` berubah
+selama proses `.skybee` masih aktif. Bukti isolasi Poco perlu diuji kembali.
+Pembaruan mandiri +56 masih menunggu kelulusan gerbang terkait.
+[Laporan](M5131_ACCEPTANCE.md) · [Checkpoint dan perintah lanjut](M5131_CHECKPOINT.md).
+
 ## M5.13 · Koreksi pascapenutupan
 
 Versi **0.5.13+55 / skema 71** memisahkan metode pengembalian aktual,

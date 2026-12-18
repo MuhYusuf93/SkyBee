@@ -8875,4 +8875,67 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m513AfterFeesHelp =>
       'Laba kotor barang dikurangi estimasi biaya penerimaan. Pendapatan biaya admin dan biaya pengembalian ditampilkan terpisah.';
+
+  @override
+  String get settingsStoreOperations => 'Toko & Operasional';
+
+  @override
+  String get settingsCatalogInventory => 'Katalog & Stok';
+
+  @override
+  String get settingsPricingPromotions => 'Harga & Promo';
+
+  @override
+  String get settingsCustomersLoyalty => 'Pelanggan & Loyalitas';
+
+  @override
+  String get settingsReceiptsPrinters => 'Struk & Printer';
+
+  @override
+  String get settingsDevicesAppearance => 'Perangkat & Tampilan';
+
+  @override
+  String get settingsDataSecurity => 'Data & Keamanan';
+
+  @override
+  String get settingsStoreLogo => 'Logo toko';
+
+  @override
+  String get settingsStorePreset => 'Profil toko (preset)';
+
+  @override
+  String get settingsTaskPattern => 'Pola pengelolaan toko';
+
+  @override
+  String get settingsCatalogFeatures => 'Fitur katalog';
+
+  @override
+  String get settingsPricingFeatures => 'Fitur harga dan promo';
+
+  @override
+  String get settingsInventoryAlerts => 'Peringatan persediaan';
+
+  @override
+  String get settingsPrinter => 'Printer Bluetooth dan USB';
+
+  @override
+  String get settingsLabelProfiles => 'Pengaturan label barang';
+
+  @override
+  String get settingsNotifications => 'Notifikasi & Pengingat';
+
+  @override
+  String get settingsPrinterFont => 'Ukuran teks cetak';
+
+  @override
+  String get settingsSearch => 'Cari pengaturan...';
+
+  @override
+  String get settingsNoMatches => 'Pengaturan tidak ditemukan';
+
+  @override
+  String get settingsClearHistory => 'Hapus riwayat';
+
+  @override
+  String get settingsReturnResults => 'Kembali ke hasil pencarian';
 }

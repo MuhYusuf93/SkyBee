@@ -1,4 +1,6 @@
+import 'settings_focus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
@@ -135,6 +137,9 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
           ),
           body: SafeArea(
             child: ListView(
+              scrollCacheExtent: SettingsFocus.of(context) == null
+                  ? null
+                  : const ScrollCacheExtent.pixels(1400),
               padding: const EdgeInsets.all(16),
               children: [
                 if (_error case final error?) Text(tr(context, error)),
@@ -180,14 +185,20 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                         : (value) => _update(detailed: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm56RequireCost')),
+                    title: SettingsAnchor(
+                      id: 'catalog.form.cost',
+                      child: Text(tr(context, 'm56RequireCost')),
+                    ),
                     value: _draft.requirePurchaseCost,
                     onChanged: _busy
                         ? null
                         : (value) => _update(requireCost: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm56RequireStock')),
+                    title: SettingsAnchor(
+                      id: 'catalog.form.stock',
+                      child: Text(tr(context, 'm56RequireStock')),
+                    ),
                     value: _draft.requireInitialStock,
                     onChanged: _busy
                         ? null
@@ -195,20 +206,29 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                   ),
                 ] else ...[
                   SwitchListTile(
-                    title: Text(tr(context, 'm54CashierFavorites')),
+                    title: SettingsAnchor(
+                      id: 'payments.shortcuts.favorites',
+                      child: Text(tr(context, 'm54CashierFavorites')),
+                    ),
                     value: _draft.favorites,
                     onChanged: _busy
                         ? null
                         : (value) => _update(favorites: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm572ModeCreditShortcut')),
+                    title: SettingsAnchor(
+                      id: 'payments.shortcuts.debts',
+                      child: Text(tr(context, 'm572ModeCreditShortcut')),
+                    ),
                     subtitle: Text(tr(context, 'm572PrimaryShortcutHelp')),
                     value: _draft.debts,
                     onChanged: _busy ? null : (value) => _update(debts: value),
                   ),
                   SwitchListTile(
-                    title: Text(tr(context, 'm572ModeReturnsShortcut')),
+                    title: SettingsAnchor(
+                      id: 'payments.shortcuts.returns',
+                      child: Text(tr(context, 'm572ModeReturnsShortcut')),
+                    ),
                     value: _draft.returns,
                     onChanged: _busy
                         ? null
@@ -217,7 +237,10 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                   if (context.read<AppServices>().database.schemaVersion >=
                       62) ...[
                     SwitchListTile(
-                      title: Text(tr(context, 'm54PayQris')),
+                      title: SettingsAnchor(
+                        id: 'payments.shortcuts.qris',
+                        child: Text(tr(context, 'm54PayQris')),
+                      ),
                       value: _draft.qris,
                       onChanged: _busy
                           ? null
@@ -226,7 +249,10 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                             ),
                     ),
                     SwitchListTile(
-                      title: Text(tr(context, 'm571CreditOption')),
+                      title: SettingsAnchor(
+                        id: 'payments.shortcuts.credit',
+                        child: Text(tr(context, 'm571CreditOption')),
+                      ),
                       value: _draft.credit,
                       onChanged: _busy
                           ? null
@@ -235,7 +261,10 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                             ),
                     ),
                     SwitchListTile(
-                      title: Text(tr(context, 'm53UseMember')),
+                      title: SettingsAnchor(
+                        id: 'payments.shortcuts.member',
+                        child: Text(tr(context, 'm53UseMember')),
+                      ),
                       subtitle: _draft.mandatoryMember
                           ? Text(tr(context, 'm571MemberLocked'))
                           : null,
@@ -247,7 +276,10 @@ class _StoreUiPreferencesScreenState extends State<StoreUiPreferencesScreen> {
                             ),
                     ),
                     SwitchListTile(
-                      title: Text(tr(context, 'm571CashRecording')),
+                      title: SettingsAnchor(
+                        id: 'payments.shortcuts.cash',
+                        child: Text(tr(context, 'm571CashRecording')),
+                      ),
                       subtitle: _cashAudit
                           ? Text(tr(context, 'm571CashLocked'))
                           : null,

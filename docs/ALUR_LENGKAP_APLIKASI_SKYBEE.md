@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.13+55 · skema 71.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.13+56 · skema 71.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -101,11 +101,11 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | PAY-01–04 | Kasir → Bayar → Metode pembayaran → Simpan penjualan → hasil/struk | Kasir, pengecualian struk melalui Pemilik | [Checkout](#alur-bayar) |
 | PAY-05 | Daftar belanja → Hubungkan member, atau Bayar → Hubungkan dengan member → cari/pilih atau Buat member baru | Satu draf. Tampil jika kategori, poin, tingkatan atau kebijakan member aktif. Saat Bayar mengikuti pintasan dan wajib untuk kasbon. | [Checkout](#alur-bayar) |
 | PAY-05 | Bayar → Tukar poin → jumlah atau Batas penukaran → Tukar poin | Member tertaut dengan Poin belanja aktif dan saldo layak | [Checkout](#alur-bayar) |
-| CFG-02 | Pengaturan toko → Kasir & Pembayaran → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
+| CFG-02 | Pengaturan toko → Pelanggan & Loyalitas → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
-| SEC-01–05 | Kasir → Kelola; Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan / Bagaimana toko Anda dikelola? | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
+| SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -119,14 +119,14 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
 | REP-01–03 | Pengelolaan → Laporan → Pilih periode / Riwayat pembayaran → rincian pengembalian / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik. Biaya refund memerlukan PIN baru. Tujuan ekspor sistem A atau unduhan yang didukung W. | [Laporan](#alur-laporan) |
-| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Kasir & Pembayaran → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
-| BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
-| BACK-01 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
+| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Struk & Printer → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
+| BACK-01–03 | Pengaturan toko → Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
+| BACK-01 | Pengaturan toko → Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
 | BACK-01 | Beranda Kasir atau Pengelolaan → dialog Backup otomatis terjadwal → Cadangkan sekarang / Tunda 1 jam | Android, Pemilik dan Kasir untuk jadwal yang sudah disetujui. | [Jadwal](#jadwal-backup) |
-| CFG-01–06 | Pengaturan toko → Toko & Identitas / Kasir & Pembayaran / Katalog, Stok & Fitur / Perangkat, Data & Keamanan / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
-| PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
-| DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat, Data & Keamanan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
-| LAN-01–05 | Pengaturan toko → Perangkat, Data & Keamanan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
+| CFG-01–06 | Pengaturan toko → delapan kelompok / Pencarian Cepat / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
+| PROF-01–03 | Pengaturan toko → Toko & Operasional → Profil toko (preset) → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
+| DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat & Tampilan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
+| LAN-01–05 | Pengaturan toko → Perangkat & Tampilan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
 | WEB-01 | Buka origin lokal → ruang uji standar atau demo terpisah | W, identitas ruang/origin/profil browser | [Web](#alur-web) |
 
 ```mermaid
@@ -725,7 +725,7 @@ tersendiri. Android melindungi layar sensitif. Pada Web jangan ambil
 tangkapan layar saat kode terlihat. Setelah pindah aplikasi, pengguna perlu
 menampilkan kode kembali sebelum melanjutkan dari layar yang masih sah.
 
-**SEC-04.** **Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
+**SEC-04.** **Pengaturan toko → Data & Keamanan → Keamanan pengelolaan**: pilih kebijakan sesi tersimpan
 (langsung/1/5/15 menit sesuai opsi), biometrik, rotasi PIN dan buka blokir akses.
 Perubahan sensitif meminta autentikasi PIN Pemilik yang baru. Setelah **Siapkan PIN Pemilik** berhasil, buka kembali sesi dengan PIN pada gate. Pilihan keamanan di layar yang sama langsung mengikuti status tersimpan.
 Background/timeout menutup tampilan rahasia segera; resume mengevaluasi ulang
@@ -1026,7 +1026,7 @@ dalam kelompok, atau barang mandiri untuk membuka **Detail barang**.
 Tambah kelompok**. Isi **Nama kelompok**, opsional **Tampilkan nama atribut**
 untuk memilih label seperti rasa atau warna (label awal **Varian**),
 dan alias kelompok satu per baris. Pengaturan fitur berada di **Pengaturan toko
-→ Katalog, Stok & Fitur → Fitur dan pelacakan stok**.
+→ Katalog & Stok → Fitur dan pelacakan stok**.
 
 **INV-GRP-03. Pilih dan tinjau kandidat SKU.** **Atur nilai awal bersama** dapat
 menyalin kategori, supplier, rak, harga, kemasan dan garansi ke kandidat.
@@ -1457,7 +1457,7 @@ mutasi stok/uang. Tidak ada upload otomatis laporan ke pihak ketiga.
 ## 13. Printer, struk dan label: PRINT-01–03
 
 **PRINT-01.** **Kasir → Printer Bluetooth / USB** (akses publik terbatas)
-atau **Pengaturan toko → Perangkat, Data & Keamanan → Printer Bluetooth**. Pilih Bluetooth/USB, minta izin saat tindakan, cari/perangkat
+atau **Pengaturan toko → Struk & Printer → Printer Bluetooth dan USB**. Pilih Bluetooth/USB, minta izin saat tindakan, cari/perangkat
 berpasangan → pilih → profil. Izin ditolak memberi petunjuk Android dan Coba
 lagi; Bluetooth pairing sistem/USB grant dapat memerlukan interaksi sistem.
 Printer tanpa serial stabil perlu dipilih kembali sesudah lepas/restart;
@@ -1571,7 +1571,7 @@ eksternal sudah ada.
 #### Jadwal Drive dan siklus aplikasi (BACK-01)
 
 1. Pemilik membuka **Kasir → Kelola → Pengelolaan → Pengaturan toko →
-   Perangkat, Data & Keamanan → Backup & Google Drive → Google Drive**.
+   Data & Keamanan → Backup & Google Drive → Google Drive**.
    Tekan **Pilih atau ganti akun Google**, tinjau akun tujuan, lalu **Gunakan
    akun ini**. Persetujuan **Backup Drive otomatis** berlaku pada akun tujuan
    yang disimpan. Penggantian akun, pemutusan koneksi atau pencabutan
@@ -1679,22 +1679,23 @@ Arsip produk dan pemulihan arsip tetap memiliki alur sendiri.
 
 ## 15. Pengaturan dan tampilan: CFG-01–05, DISP-01–03
 
-**CFG-01.** Pemilik → Pengaturan toko: nama, alamat/kontak/footer opsional,
-region telepon awal ID bila belum ada, zona IANA (misalnya Asia/Jakarta),
-mata uang dari daftar yang tersedia. Nilai awal editor berasal dari toko
-aktif. **Toko & Identitas** menampilkan mata uang hanya-baca dan alasannya
-ketika data mengunci mata uang, beserta info presisi dan bahasa. Editor
-mata uang tersedia bagi toko yang memenuhi syarat. Salah zona/
-kontak/nilai ditolak. Simpan mengubah konfigurasi resmi, tidak transaksi lama.
-Back dirty menanyakan buang/lanjut. Bahasa ID/EN merupakan pilihan publik yang
-tersedia pada toolbar; perubahan label tidak mengubah nominal canonical.
-Kartu **Alamat (opsional)** memakai kontrol yang sama dengan SETUP-01.
-Alamat bebas lama muncul pada **Detail Alamat** dan tidak otomatis dipecah.
-Perubahan mengikuti tampilan alamat toko baru pada struk berikutnya. Struk
-yang sudah tercatat memakai snapshot alamat saat transaksi. Preferensi
-visibilitas struk di PRINT-02 tidak mengubah identitas yang tersimpan.
+**CFG-01.** Pemilik → Pengaturan toko. Delapan kelompok tampil dalam
+urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Katalog & Stok**,
+**Harga & Promo**, **Pelanggan & Loyalitas**, **Struk & Printer**,
+**Perangkat & Tampilan**, dan **Data & Keamanan**. Tentang SkyBee dan
+Zona bahaya berada di luar kelompok. Identitas menyimpan nama/masa
+waktu, alamat terstruktur, kontak dan wilayah telepon. Mata uang
+mengikuti alasan penguncian yang berlaku. Logo toko berada pada
+**Toko & Operasional** dan ucapan pada **Struk & Printer → Isi struk**.
 
-**CFG-02.** **Pengaturan toko → Katalog, Stok & Fitur → Fitur dan pelacakan
+Kotak **Cari pengaturan...** memuat hingga 12 hasil ID/EN pada layar yang
+sama. Hasil membuka editor atau kontrol yang berlaku dan Back kembali
+ke posisi hasil. Saat fokus dengan input kosong, tiga riwayat lokal
+terbaru tersedia. Hapus riwayat mengosongkan preferensi tersebut.
+Pencarian tidak membuka picker atau mengeksekusi tindakan sensitif.
+[Hierarki lengkap](M5131_ACCEPTANCE.md#fase-a--hierarki-dan-sumber-konfigurasi).
+
+**CFG-02.** **Pengaturan toko → Katalog & Stok → Fitur dan pelacakan
 stok**. Tinjau mode stok nonaktif/parsial/semua, grosir, kemasan dan multisatuan,
 biaya, barcode, kedaluwarsa, garansi, serta kemampuan yang tersedia melalui
 mode operasional. Tinjau dampak seluruh katalog sebelum
@@ -1716,7 +1717,7 @@ pada semua preset. Preset mempertahankan keputusan opt-in dan konfigurasi toko.
 
 **PROF-01.** Saat penyiapan pilih **Operasional Sederhana**, **Operasional Berkembang**,
 **Operasional Lanjutan**, atau **Custom**. Daftar juga tersedia
-melalui **Pengaturan toko → Katalog, Stok & Fitur → Mode operasional →
+melalui **Pengaturan toko → Toko & Operasional → Profil toko (preset) →
 Pilih mode operasional**. **Bandingkan mode operasional** memuat contoh dan
 perbandingan yang dapat dibuka offline. Tautan website mengikuti ketersediaan
 deployment. Perbandingan dan simulasi memakai bawaan pintasan layar utama
@@ -1771,7 +1772,7 @@ dengan pilihan pada kolomnya dan dapat ditinjau sebelum penerapan.
 
 **PROF-02.** Dari **Mode operasional**, ubah **Fitur dan pelacakan
 stok**, preferensi dan **Identitas pelanggan Kasbon**. Shortcut khusus
-identitas ada di **Kasir & Pembayaran → Identitas pelanggan Kasbon**.
+identitas ada di **Pelanggan & Loyalitas → Identitas pelanggan Kasbon**.
 **Tinjau perubahan** memaparkan perubahan dan dampak (jumlah barang,
 kelompok, barang terlacak dengan modal belum diketahui, serta konflik
 identitas). **Simpan** menerapkan pilihan secara atomik dengan audit.
@@ -1872,7 +1873,7 @@ sintetis. Untuk alur lain gunakan mockup sintetis berlabel. Bukti tangkapan
 pada perangkat dicatat pada [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
 
 **DISP-03. Umpan balik dan Urungkan.** **Pengelolaan → Pengaturan toko →
-Perangkat, Data & Keamanan → Suara & Getaran**. **Suara operasional** dan
+Perangkat & Tampilan → Suara & Getaran**. **Suara operasional** dan
 **Getaran** independen, keduanya aktif secara langsung pada pemasangan baru.
 Nilai ditulis ke preferensi native atau penyimpanan browser lokal; reset
 profil dan arsip toko tidak ikut membawa pilihan. Gagal simpan menampilkan
@@ -2207,6 +2208,10 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/settings/presentation/low_price_settings_screen.dart`](../lib/features/settings/presentation/low_price_settings_screen.dart) | [CFG-02](#alur-pengaturan) | `LowPriceSettingsScreen` |
 | [`lib/features/settings/presentation/operational_feedback_screen.dart`](../lib/features/settings/presentation/operational_feedback_screen.dart) | [DISP-03](#alur-pengaturan) | `OperationalFeedbackScreen` |
 | [`lib/features/settings/presentation/qris_settings_screen.dart`](../lib/features/settings/presentation/qris_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QrisSettingsScreen` |
+| [`lib/features/settings/presentation/settings_quick_search.dart`](../lib/features/settings/presentation/settings_quick_search.dart) | [CFG-01](#alur-pengaturan) | Pencarian Cepat dan riwayat |
+| [`lib/features/settings/presentation/settings_language_screen.dart`](../lib/features/settings/presentation/settings_language_screen.dart) | [CFG-01](#alur-pengaturan) | Akses Bahasa aplikasi |
+| [`lib/features/settings/presentation/settings_focus.dart`](../lib/features/settings/presentation/settings_focus.dart) | [CFG-01](#alur-pengaturan) | Anchor editor hasil pencarian |
+| [`lib/features/printer/presentation/store_logo_screen.dart`](../lib/features/printer/presentation/store_logo_screen.dart) | [CFG-01](#alur-pengaturan) | Logo toko |
 | [`lib/features/settings/presentation/settings_screen.dart`](../lib/features/settings/presentation/settings_screen.dart) | [CFG-01–06](#alur-pengaturan) / [PROF-01–03](#alur-profil) / [DISP-03](#alur-pengaturan) | `SettingsScreen`, `_SettingsForm` |
 | [`lib/features/settings/presentation/setup_hint.dart`](../lib/features/settings/presentation/setup_hint.dart) | [SETUP-07](#alur-startup) | Komponen/helper induk: `SetupHintCard` |
 | [`lib/features/settings/presentation/store_profile_screen.dart`](../lib/features/settings/presentation/store_profile_screen.dart) | [PROF-01–03](#alur-profil) / [MEM-01](#alur-member) | `StoreProfileOptions`, `StoreProfileScreen` |
@@ -2257,7 +2262,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah kandidat **0.5.13+55 / skema 71**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah kandidat **0.5.13+56 / skema 71**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

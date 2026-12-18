@@ -15979,6 +15979,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Merchandise gross profit less estimated incoming payment fees. Administration revenue and refund fees are shown separately.'**
   String get m513AfterFeesHelp;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Store & Operations'**
+  String get settingsStoreOperations;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog & Inventory'**
+  String get settingsCatalogInventory;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & Promotions'**
+  String get settingsPricingPromotions;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers & Loyalty'**
+  String get settingsCustomersLoyalty;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts & Printers'**
+  String get settingsReceiptsPrinters;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices & Appearance'**
+  String get settingsDevicesAppearance;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & Security'**
+  String get settingsDataSecurity;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Store logo'**
+  String get settingsStoreLogo;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Store profile (preset)'**
+  String get settingsStorePreset;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Store management pattern'**
+  String get settingsTaskPattern;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog features'**
+  String get settingsCatalogFeatures;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing and promotion features'**
+  String get settingsPricingFeatures;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory alerts'**
+  String get settingsInventoryAlerts;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth and USB printers'**
+  String get settingsPrinter;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Product label settings'**
+  String get settingsLabelProfiles;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Reminders'**
+  String get settingsNotifications;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Print text size'**
+  String get settingsPrinterFont;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings...'**
+  String get settingsSearch;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'No settings found'**
+  String get settingsNoMatches;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get settingsClearHistory;
+
+  /// Label pengaturan toko M5.13.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to search results'**
+  String get settingsReturnResults;
 }
 
 class _AppLocalizationsDelegate

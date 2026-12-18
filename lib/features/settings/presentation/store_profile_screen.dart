@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
@@ -13,6 +14,8 @@ import '../domain/store_profile.dart';
 import '../../pricing/domain/adaptive_pricing_features.dart';
 import 'store_profile_simulation.dart';
 import 'store_mode_comparison.dart';
+import '../domain/settings_registry.dart';
+import 'settings_focus.dart';
 
 String profileTitle(BuildContext context, StoreProfileTemplate template) =>
     tr(context, switch (template) {
@@ -154,84 +157,93 @@ class StoreProfileOptions extends StatelessWidget {
     super.key,
     required this.values,
     required this.onChanged,
+    this.section,
+    this.option,
   });
   final StoreProfileValues values;
   final ValueChanged<StoreProfileValues>? onChanged;
+  final SettingsTarget? section;
+  final String? option;
+
+  bool includes(String label, SettingsTarget target) {
+    if (section == null) return true;
+    return section == target &&
+        (option == null || option == label) &&
+        settingsEntries.any(
+          (entry) => entry.target == target && entry.label == label,
+        );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DropdownButtonFormField<MemberIdentityMode>(
-        key: ValueKey(values.identity),
-        initialValue: values.identity,
-        isExpanded: true,
-        decoration: InputDecoration(
-          labelText: tr(context, 'storeProfileIdentity'),
-        ),
-        items: [
-          for (final mode in MemberIdentityMode.values)
-            if (mode != MemberIdentityMode.legacyPhone ||
-                mode == values.identity)
-              DropdownMenuItem(
-                value: mode,
-                child: Text(
-                  identityTitle(context, mode),
-                  overflow: TextOverflow.ellipsis,
+      if (section == null || section == SettingsTarget.memberIdentity)
+        DropdownButtonFormField<MemberIdentityMode>(
+          key: ValueKey(values.identity),
+          initialValue: values.identity,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: tr(context, 'storeProfileIdentity'),
+          ),
+          items: [
+            for (final mode in MemberIdentityMode.values)
+              if (mode != MemberIdentityMode.legacyPhone ||
+                  mode == values.identity)
+                DropdownMenuItem(
+                  value: mode,
+                  child: Text(
+                    identityTitle(context, mode),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-        ],
-        onChanged: onChanged == null
-            ? null
-            : (mode) {
-                if (mode != null) onChanged!(values.copyWith(identity: mode));
-              },
-      ),
-      for (final (label, enabled, change) in profileControls(values))
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(tr(context, label)),
-          value: enabled,
+          ],
           onChanged: onChanged == null
               ? null
-              : (value) => onChanged!(change(value)),
+              : (mode) {
+                  if (mode != null) onChanged!(values.copyWith(identity: mode));
+                },
         ),
-      if (context.read<AppServices>().database.schemaVersion >= 66) ...[
-        const Divider(),
-        Text(
-          tr(context, 'm510Adaptive'),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        Text(tr(context, 'm510ActivationHelp')),
-        for (final (index, feature) in AdaptivePricingFeature.values.indexed)
+      for (final (label, enabled, change) in profileControls(values))
+        if (includes(label, SettingsTarget.catalogOptions) ||
+            includes(label, SettingsTarget.priceOptions))
           SwitchListTile(
-            title: Text(
-              tr(
-                context,
-                [
-                  'm510TieredWholesale',
-                  'm510Categories',
-                  'm510SpecialPrices',
-                  'm510ProductPromos',
-                  'm510TransactionPromos',
-                  'm510PackagePromos',
-                  'm510Scheduling',
-                ][index],
-              ),
-            ),
-            value: feature.enabled(values.adaptivePricing),
+            contentPadding: EdgeInsets.zero,
+            title: Text(tr(context, label)),
+            value: enabled,
             onChanged: onChanged == null
                 ? null
-                : (enabled) {
-                    onChanged!(
-                      values.copyWith(
-                        adaptivePricing: enabled
-                            ? values.adaptivePricing | feature.bit
-                            : values.adaptivePricing & ~feature.bit,
-                      ),
-                    );
-                  },
+                : (value) => onChanged!(change(value)),
           ),
+      if ((section == null || section == SettingsTarget.priceOptions) &&
+          context.read<AppServices>().database.schemaVersion >= 66) ...[
+        if (option == null) const Divider(),
+        if (option == null)
+          Text(
+            tr(context, 'm510Adaptive'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        if (option == null) Text(tr(context, 'm510ActivationHelp')),
+        for (final (index, feature) in AdaptivePricingFeature.values.indexed)
+          if (includes(
+            adaptiveSettingLabels[index],
+            SettingsTarget.priceOptions,
+          ))
+            SwitchListTile(
+              title: Text(tr(context, adaptiveSettingLabels[index])),
+              value: feature.enabled(values.adaptivePricing),
+              onChanged: onChanged == null
+                  ? null
+                  : (enabled) {
+                      onChanged!(
+                        values.copyWith(
+                          adaptivePricing: enabled
+                              ? values.adaptivePricing | feature.bit
+                              : values.adaptivePricing & ~feature.bit,
+                        ),
+                      );
+                    },
+            ),
       ],
     ],
   );
@@ -240,8 +252,16 @@ class StoreProfileOptions extends StatelessWidget {
 /// This screen stages an immutable proposal and lets the service verify a fresh
 /// copy of its revision and impact after confirmation.
 class StoreProfileScreen extends StatefulWidget {
-  const StoreProfileScreen({super.key, this.identityShortcut = false});
+  const StoreProfileScreen({
+    super.key,
+    this.identityShortcut = false,
+    this.section,
+    this.option,
+    this.title,
+  });
   final bool identityShortcut;
+  final SettingsTarget? section;
+  final String? option, title;
   @override
   State<StoreProfileScreen> createState() => _StoreProfileScreenState();
 }
@@ -372,7 +392,10 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
         ),
       );
       if (confirmed != true || !mounted) return;
-      await settings.applyStoreProfile(preview);
+      await settings.applyStoreProfile(
+        preview,
+        preserveUnrelatedCost: widget.section != null,
+      );
       if (mounted) await load();
     } on Object catch (failure) {
       if (mounted) setState(() => error = safeError(failure));
@@ -387,8 +410,13 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       dirty: dirty,
       busy: busy,
       child: Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'storeProfileTitle'))),
+        appBar: AppBar(
+          title: Text(tr(context, widget.title ?? 'settingsStorePreset')),
+        ),
         body: ListView(
+          scrollCacheExtent: SettingsFocus.of(context) == null
+              ? null
+              : const ScrollCacheExtent.pixels(1200),
           padding: const EdgeInsets.all(16),
           children: [
             if (error != null) Text(tr(context, error!)),
@@ -402,69 +430,88 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<StoreProfileTemplate>(
-                key: ValueKey(choice),
-                initialValue: choice,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'storeProfileTemplate'),
-                ),
-                items: [
-                  for (final template in StoreProfileTemplate.values)
-                    DropdownMenuItem(
-                      value: template,
-                      child: Text(
-                        profileTitle(context, template),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                ],
-                onChanged: busy
-                    ? null
-                    : (template) {
-                        if (template == null) return;
-                        setState(() {
-                          choice = template;
-                          draft = StoreProfileValues.defaults(
-                            template,
-                            currentUi: baseline!.values.ui,
-                          );
-                        });
-                      },
-              ),
-              ExpansionTile(
-                initiallyExpanded: widget.identityShortcut,
-                title: Text(tr(context, 'm53Features')),
-                children: [
-                  StoreProfileOptions(
-                    values: draft!,
-                    onChanged: busy
-                        ? null
-                        : (value) => setState(() => draft = value),
+              if (widget.section == null) ...[
+                DropdownButtonFormField<StoreProfileTemplate>(
+                  key: ValueKey(choice),
+                  initialValue: choice,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'storeProfileTemplate'),
                   ),
-                ],
-              ),
-              OutlinedButton(
-                onPressed: busy
-                    ? null
-                    : () => Navigator.push<void>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              StoreProfileSimulation(profile: draft!),
+                  items: [
+                    for (final template in StoreProfileTemplate.values)
+                      DropdownMenuItem(
+                        value: template,
+                        child: Text(
+                          profileTitle(context, template),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                child: Text(tr(context, 'storeProfileSimulation')),
-              ),
-              const StoreModeComparisonButton(),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (template) {
+                          if (template == null) return;
+                          setState(() {
+                            choice = template;
+                            draft = StoreProfileValues.defaults(
+                              template,
+                              currentUi: baseline!.values.ui,
+                            );
+                          });
+                        },
+                ),
+                ExpansionTile(
+                  initiallyExpanded: widget.identityShortcut,
+                  title: Text(tr(context, 'm53Features')),
+                  children: [
+                    StoreProfileOptions(
+                      values: draft!,
+                      onChanged: busy
+                          ? null
+                          : (value) => setState(() => draft = value),
+                    ),
+                  ],
+                ),
+                SettingsAnchor(
+                  id: 'store.preset.simulate',
+                  child: OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  StoreProfileSimulation(profile: draft!),
+                            ),
+                          ),
+                    child: Text(tr(context, 'storeProfileSimulation')),
+                  ),
+                ),
+                const SettingsAnchor(
+                  id: 'store.preset.compare',
+                  child: StoreModeComparisonButton(),
+                ),
+              ] else
+                StoreProfileOptions(
+                  values: draft!,
+                  section: widget.section,
+                  option: widget.option,
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() => draft = value),
+                ),
               FilledButton(
                 onPressed: dirty && !busy ? apply : null,
                 child: Text(tr(context, 'm53PolicyPreview')),
               ),
-              if (current.origin != null)
-                TextButton(
-                  onPressed: busy ? null : () => apply(reset: true),
-                  child: Text(tr(context, 'storeProfileReset')),
+              if (widget.section == null && current.origin != null)
+                SettingsAnchor(
+                  id: 'store.preset.reset',
+                  child: TextButton(
+                    onPressed: busy ? null : () => apply(reset: true),
+                    child: Text(tr(context, 'storeProfileReset')),
+                  ),
                 ),
             ],
             if (error != null && !busy)

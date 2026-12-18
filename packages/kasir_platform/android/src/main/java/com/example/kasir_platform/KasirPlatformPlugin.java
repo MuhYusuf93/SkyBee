@@ -244,6 +244,31 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             });
             return;
         }
+        if (call.method.equals("settingsHistoryRead") || call.method.equals("settingsHistoryWrite")) {
+            final String scope = call.argument("scope");
+            final String value = call.argument("value");
+            final boolean read = call.method.equals("settingsHistoryRead");
+            if (scope == null || !scope.matches("[a-f0-9]{64}") ||
+                    (!read && (value == null || value.length() > 512))) {
+                result.error("invalid_scope", "Invalid settings history preference.", null);
+                return;
+            }
+            IO.execute(() -> {
+                try {
+                    android.content.SharedPreferences preferences = context.getSharedPreferences(
+                        "kasir-settings-history-" + scope, Context.MODE_PRIVATE);
+                    Object response = read
+                        ? preferences.getString("v1", null)
+                        : "[]".equals(value)
+                            ? preferences.edit().remove("v1").commit()
+                            : preferences.edit().putString("v1", value).commit();
+                    main.post(() -> result.success(response));
+                } catch (Exception error) {
+                    main.post(() -> result.error("settings_history_unavailable", "Settings history unavailable.", null));
+                }
+            });
+            return;
+        }
         if(call.method.equals("appearanceRead") || call.method.equals("appearanceWrite") || call.method.equals("appearanceClearFixture")) {
             final String namespace=call.argument("namespace");
             if(namespace!=null && !namespace.isEmpty() &&

@@ -102,7 +102,7 @@ class _TaskPatternScreenState extends State<TaskPatternScreen> {
         child: PinKeyIsolation(
           child: Scaffold(
             appBar: AppBar(
-              title: Text(tr(context, 'm53TaskPattern')),
+              title: Text(tr(context, 'settingsTaskPattern')),
               actions: const [LanguageButton()],
             ),
             body: SafeArea(
@@ -112,7 +112,7 @@ class _TaskPatternScreenState extends State<TaskPatternScreen> {
                   if (busy) Text(tr(context, 'loading')),
                   if (widget.completeTour != null && !_tourFinished)
                     OperatingModelCoachMark(
-                      heading: 'm53TaskPattern',
+                      heading: 'settingsTaskPattern',
                       body: 'm57TourRoles',
                       onDismiss: () async {
                         final finished = await widget.completeTour!();

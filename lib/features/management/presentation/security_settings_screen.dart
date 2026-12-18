@@ -1,7 +1,9 @@
+import '../../settings/presentation/settings_focus.dart';
 import 'dart:async';
 
 import '../../cashier_lock/presentation/cashier_lock_settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
@@ -139,6 +141,9 @@ class _SecuritySettingsBody extends StatelessWidget {
           appBar: AppBar(title: Text(tr(context, 'm51Security'))),
           body: SafeArea(
             child: ListView(
+              scrollCacheExtent: SettingsFocus.of(context) == null
+                  ? null
+                  : const ScrollCacheExtent.pixels(2000),
               padding: const EdgeInsets.all(20),
               children: [
                 if (state.busy) const LinearProgressIndicator(),
@@ -148,62 +153,67 @@ class _SecuritySettingsBody extends StatelessWidget {
                     child: Text(message(context, state.message!)),
                   ),
                 if (state.localOwner case final localOwner?)
-                  ListTile(
-                    title: Text(
-                      tr(
-                        context,
-                        localOwner
-                            ? 'storeProfileSetupPin'
-                            : 'storeProfileUseWithoutPin',
+                  SettingsAnchor(
+                    id: 'security.owner.pinSetup',
+                    child: ListTile(
+                      title: Text(
+                        tr(
+                          context,
+                          localOwner
+                              ? 'storeProfileSetupPin'
+                              : 'storeProfileUseWithoutPin',
+                        ),
                       ),
-                    ),
-                    onTap: state.busy
-                        ? null
-                        : () async {
-                            if (localOwner) {
-                              await Navigator.push<void>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => LocalOwnerPinScreen(
-                                    service: state.service,
-                                  ),
-                                ),
-                              );
-                              return;
-                            }
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                content: Text(
-                                  tr(context, 'storeProfileLocalOwnerHelp'),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, false),
-                                    child: Text(tr(context, 'cancel')),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, true),
-                                    child: Text(tr(context, 'continueAction')),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirmed == true &&
-                                context.mounted &&
-                                await freshAuthentication(
+                      onTap: state.busy
+                          ? null
+                          : () async {
+                              if (localOwner) {
+                                await Navigator.push<void>(
                                   context,
-                                  'security',
-                                  pinOnly: true,
-                                ) &&
-                                context.mounted) {
-                              await state.run(
-                                state.service.enableLocalOwnerMode,
+                                  MaterialPageRoute(
+                                    builder: (_) => LocalOwnerPinScreen(
+                                      service: state.service,
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  content: Text(
+                                    tr(context, 'storeProfileLocalOwnerHelp'),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: Text(tr(context, 'cancel')),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: Text(
+                                        tr(context, 'continueAction'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               );
-                            }
-                          },
+                              if (confirmed == true &&
+                                  context.mounted &&
+                                  await freshAuthentication(
+                                    context,
+                                    'security',
+                                    pinOnly: true,
+                                  ) &&
+                                  context.mounted) {
+                                await state.run(
+                                  state.service.enableLocalOwnerMode,
+                                );
+                              }
+                            },
+                    ),
                   ),
                 ListTile(
                   title: Text(tr(context, 'm53CashierLockSettings')),
@@ -222,29 +232,32 @@ class _SecuritySettingsBody extends StatelessWidget {
                 ),
                 if (state.current == SessionPolicy.legacy)
                   Text(tr(context, 'm51LegacyPolicy')),
-                DropdownButtonFormField<SessionPolicy>(
-                  initialValue: state.selected,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'm51SessionPolicy'),
-                  ),
-                  isExpanded: true,
-                  items: [
-                    for (final policy in SessionPolicy.values.where(
-                      (v) => v != SessionPolicy.legacy,
-                    ))
-                      DropdownMenuItem(
-                        value: policy,
-                        child: Text(
-                          tr(context, policyLabelKey(policy)),
-                          maxLines: 2,
+                SettingsAnchor(
+                  id: 'security.session',
+                  child: DropdownButtonFormField<SessionPolicy>(
+                    initialValue: state.selected,
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'm51SessionPolicy'),
+                    ),
+                    isExpanded: true,
+                    items: [
+                      for (final policy in SessionPolicy.values.where(
+                        (v) => v != SessionPolicy.legacy,
+                      ))
+                        DropdownMenuItem(
+                          value: policy,
+                          child: Text(
+                            tr(context, policyLabelKey(policy)),
+                            maxLines: 2,
+                          ),
                         ),
-                      ),
-                  ],
-                  onChanged: state.busy
-                      ? null
-                      : (v) {
-                          if (v != null) state.select(v);
-                        },
+                    ],
+                    onChanged: state.busy
+                        ? null
+                        : (v) {
+                            if (v != null) state.select(v);
+                          },
+                  ),
                 ),
                 FilledButton(
                   onPressed: state.busy
@@ -280,12 +293,15 @@ class _SecuritySettingsBody extends StatelessWidget {
                               );
                             }
                           },
-                    child: Text(
-                      tr(
-                        context,
-                        target == EmployeeAccessTarget.cashier
-                            ? 'm54UnlockCashier'
-                            : 'm54UnlockWarehouse',
+                    child: SettingsAnchor(
+                      id: 'security.unblock.${target.name}',
+                      child: Text(
+                        tr(
+                          context,
+                          target == EmployeeAccessTarget.cashier
+                              ? 'm54UnlockCashier'
+                              : 'm54UnlockWarehouse',
+                        ),
                       ),
                     ),
                   ),
@@ -293,7 +309,10 @@ class _SecuritySettingsBody extends StatelessWidget {
                 if (state.biometric?.available == false)
                   Text(tr(context, 'm51BiometricUnavailable')),
                 SwitchListTile(
-                  title: Text(tr(context, 'm51UseBiometric')),
+                  title: SettingsAnchor(
+                    id: 'security.biometric',
+                    child: Text(tr(context, 'm51UseBiometric')),
+                  ),
                   value: state.biometric?.enabled == true,
                   onChanged:
                       state.busy ||

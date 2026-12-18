@@ -14,6 +14,7 @@ import 'app/app_services.dart';
 import 'demo/skybee_handoff_admin.dart';
 import 'demo/skybee_exploration_activation.dart';
 import 'demo/skybee_additive_upgrade.dart';
+import 'demo/skybee_background_guard.dart';
 
 /// Dedicated opt-in debug launcher; ordinary main.dart cannot seed a store.
 Future<void> main() async {
@@ -72,6 +73,10 @@ Future<void> main() async {
       );
       await database.close();
       database = await DatabaseCoordinator.android();
+      if (SkybeeBackgroundGuard.auditCurrentBuild) {
+        await _auditCurrentBuild(database, marker.parent);
+        database = await DatabaseCoordinator.android();
+      }
       additiveVerified = true;
     }
     if (await fresh.exists()) {
@@ -159,6 +164,12 @@ Future<void> main() async {
       database = await DatabaseCoordinator.android();
       await SkybeeAdditiveUpgrade.run(database, upgradeReport);
       await database.close();
+      if (SkybeeBackgroundGuard.auditCurrentBuild) {
+        await _auditCurrentBuild(
+          await DatabaseCoordinator.android(),
+          marker.parent,
+        );
+      }
     }
     runApp(const KasirApp());
   } catch (_) {
@@ -174,6 +185,22 @@ Future<void> main() async {
         ),
       ),
     );
+  }
+}
+
+/// A same-schema self-test update can publish a fresh startup proof for
+/// its build while retaining the prior schema migration evidence.
+Future<void> _auditCurrentBuild(
+  DatabaseCoordinator db,
+  Directory folder,
+) async {
+  try {
+    await SkybeeAdditiveUpgrade.run(
+      db,
+      File(p.join(folder.path, SkybeeBackgroundGuard.currentBuildProof)),
+    );
+  } finally {
+    await db.close();
   }
 }
 

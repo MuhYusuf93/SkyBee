@@ -1,3 +1,4 @@
+import '../features/settings/presentation/settings_focus.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -166,7 +167,10 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
               ],
               OutlinedButton(
                 onPressed: _busy ? null : _choose,
-                child: Text(tr(context, 'm5ChooseArchive')),
+                child: SettingsAnchor(
+                  id: 'backup.web.restore',
+                  child: Text(tr(context, 'm5ChooseArchive')),
+                ),
               ),
               if (_archive != null) ...[
                 _phraseField(_restorePhrase),

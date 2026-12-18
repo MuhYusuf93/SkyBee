@@ -23,7 +23,8 @@ import '../domain/product_label.dart';
 /// authorization, profile CAS and durable output live in the feature services.
 class ProductLabelScreen extends StatefulWidget {
   const ProductLabelScreen({super.key, required this.product});
-  final EntityId product;
+  const ProductLabelScreen.profiles({super.key}) : product = null;
+  final EntityId? product;
   @override
   State<ProductLabelScreen> createState() => _ProductLabelScreenState();
 }
@@ -169,9 +170,12 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
     final previous = preserveForm ? selected : null;
     final language = Localizations.localeOf(context).languageCode;
     final list = await app.labels.printers();
-    final value = previous != null && snapshot != null
-        ? snapshot!
-        : await app.labels.snapshot(widget.product, language: language);
+    final product = widget.product;
+    final value = product == null
+        ? null
+        : previous != null && snapshot != null
+        ? snapshot
+        : await app.labels.snapshot(product, language: language);
     ProductLabelPrinter? replacement;
     if (previous != null) {
       try {
@@ -203,7 +207,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
     });
     if (previous != null) {
       changed();
-    } else if (list.isNotEmpty) {
+    } else if (product != null && list.isNotEmpty) {
       select(list.first);
     }
   });
@@ -225,7 +229,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
     final hardware = (await app.labels.printer(p.id)).hardware;
     if (!mounted) return;
     final value = await app.labels.snapshot(
-      widget.product,
+      widget.product!,
       language: Localizations.localeOf(context).languageCode,
     );
     final layout = QrLabelLayout(value, media(), hardware);
@@ -261,7 +265,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
       throw const FormatException('m53LabelPrinterMissing');
     }
     job ??= await app.labels.prepare(
-      widget.product,
+      widget.product!,
       s.productRevision,
       p.id,
       media(),
@@ -290,7 +294,12 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
       busy: busy,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(context, 'm53Labels')),
+          title: Text(
+            tr(
+              context,
+              widget.product == null ? 'settingsLabelProfiles' : 'm53Labels',
+            ),
+          ),
           actions: const [LanguageButton()],
         ),
         body: SafeArea(
@@ -355,183 +364,191 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                   onPressed: busy ? null : more,
                   child: Text(tr(context, 'loadMore')),
                 ),
-              DropdownButtonFormField<ProductLabelFormat>(
-                key: ValueKey('label-format-${selected?.id}'),
-                initialValue: codeFormat,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'm54LabelCodeFormat'),
-                ),
-                items: [
-                  for (final format in ProductLabelFormat.values)
-                    DropdownMenuItem(
-                      value: format,
-                      child: Text(
-                        tr(
-                          context,
-                          format == ProductLabelFormat.qr
-                              ? 'm54LabelQrFormat'
-                              : 'm54LabelCode128Format',
+              if (widget.product != null || selected != null) ...[
+                DropdownButtonFormField<ProductLabelFormat>(
+                  key: ValueKey('label-format-${selected?.id}'),
+                  initialValue: codeFormat,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm54LabelCodeFormat'),
+                  ),
+                  items: [
+                    for (final format in ProductLabelFormat.values)
+                      DropdownMenuItem(
+                        value: format,
+                        child: Text(
+                          tr(
+                            context,
+                            format == ProductLabelFormat.qr
+                                ? 'm54LabelQrFormat'
+                                : 'm54LabelCode128Format',
+                          ),
                         ),
                       ),
-                    ),
-                ],
-                onChanged: busy || job != null
-                    ? null
-                    : (value) {
-                        codeFormat = value!;
-                        if (codeFormat == ProductLabelFormat.code128) {
-                          final module = inputs['moduleDots']!;
-                          final value = int.tryParse(module.text);
-                          if (value == null || value < 4 || value > 12) {
-                            module.text = '4';
-                          }
-                        }
-                        changed();
-                      },
-              ),
-              DropdownButtonFormField<PrinterProtocol>(
-                initialValue: protocol,
-                key: ValueKey('label-protocol-${selected?.id}'),
-                decoration: InputDecoration(
-                  labelText: tr(context, 'm53LabelProtocol'),
-                ),
-                isExpanded: true,
-                items: [
-                  for (final p in PrinterProtocol.values)
-                    DropdownMenuItem(
-                      value: p,
-                      child: Text(
-                        tr(context, switch (p) {
-                          PrinterProtocol.escPosRaster => 'm5ProtocolRaster',
-                          PrinterProtocol.escPosColumn => 'm5ProtocolColumn',
-                          PrinterProtocol.tspl => 'm53LabelTspl',
-                          PrinterProtocol.cpcl => 'm5ProtocolCpcl',
-                        }),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                ],
-                onChanged: busy || job != null
-                    ? null
-                    : (p) {
-                        protocol = p!;
-                        changed();
-                      },
-              ),
-              for (final e in inputs.entries.where(
-                (e) =>
-                    e.key != 'moduleDots' ||
-                    codeFormat == ProductLabelFormat.qr,
-              ))
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: ManagedTextField(
-                    key: ValueKey('label-${e.key}'),
-                    controller: e.value,
-                    enabled: !busy && job == null,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    maxLength: 3,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53Label${e.key}'),
-                    ),
-                    onChanged: (_) => changed(),
-                  ),
-                ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(context, 'm53LabelPrice')),
-                value: price,
-                onChanged: busy || job != null
-                    ? null
-                    : (v) {
-                        price = v!;
-                        changed();
-                      },
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(context, 'm53LabelGap')),
-                value: gap,
-                onChanged: busy || job != null
-                    ? null
-                    : (v) {
-                        gap = v!;
-                        changed();
-                      },
-              ),
-              if (gap)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(tr(context, 'm53LabelGapAck')),
-                  value: acknowledged,
+                  ],
                   onChanged: busy || job != null
                       ? null
-                      : (v) {
-                          acknowledged = v!;
+                      : (value) {
+                          codeFormat = value!;
+                          if (codeFormat == ProductLabelFormat.code128) {
+                            final module = inputs['moduleDots']!;
+                            final value = int.tryParse(module.text);
+                            if (value == null || value < 4 || value > 12) {
+                              module.text = '4';
+                            }
+                          }
                           changed();
                         },
                 ),
-              Text(
-                tr(
-                  context,
-                  codeFormat == ProductLabelFormat.qr
-                      ? 'm53LabelMediaHelp'
-                      : 'm54LabelCode128Media',
+                DropdownButtonFormField<PrinterProtocol>(
+                  initialValue: protocol,
+                  key: ValueKey('label-protocol-${selected?.id}'),
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm53LabelProtocol'),
+                  ),
+                  isExpanded: true,
+                  items: [
+                    for (final p in PrinterProtocol.values)
+                      DropdownMenuItem(
+                        value: p,
+                        child: Text(
+                          tr(context, switch (p) {
+                            PrinterProtocol.escPosRaster => 'm5ProtocolRaster',
+                            PrinterProtocol.escPosColumn => 'm5ProtocolColumn',
+                            PrinterProtocol.tspl => 'm53LabelTspl',
+                            PrinterProtocol.cpcl => 'm5ProtocolCpcl',
+                          }),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: busy || job != null
+                      ? null
+                      : (p) {
+                          protocol = p!;
+                          changed();
+                        },
                 ),
-              ),
-              OutlinedButton(
-                key: const ValueKey('label-save'),
-                onPressed: busy || selected == null || job != null
-                    ? null
-                    : save,
-                child: Text(tr(context, 'm53LabelSaveProfile')),
-              ),
-              OutlinedButton(
-                key: const ValueKey('label-preview'),
-                onPressed: busy || selected == null || job != null
-                    ? null
-                    : render,
-                child: Text(tr(context, 'm53LabelPreview')),
-              ),
-              if (preview != null) ...[
+                for (final e in inputs.entries.where(
+                  (e) =>
+                      (e.key != 'copies' || widget.product != null) &&
+                      (e.key != 'moduleDots' ||
+                          codeFormat == ProductLabelFormat.qr),
+                ))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: ManagedTextField(
+                      key: ValueKey('label-${e.key}'),
+                      controller: e.value,
+                      enabled: !busy && job == null,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 3,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm53Label${e.key}'),
+                      ),
+                      onChanged: (_) => changed(),
+                    ),
+                  ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm53LabelPrice')),
+                  value: price,
+                  onChanged: busy || job != null
+                      ? null
+                      : (v) {
+                          price = v!;
+                          changed();
+                        },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(tr(context, 'm53LabelGap')),
+                  value: gap,
+                  onChanged: busy || job != null
+                      ? null
+                      : (v) {
+                          gap = v!;
+                          changed();
+                        },
+                ),
+                if (gap)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr(context, 'm53LabelGapAck')),
+                    value: acknowledged,
+                    onChanged: busy || job != null
+                        ? null
+                        : (v) {
+                            acknowledged = v!;
+                            changed();
+                          },
+                  ),
                 Text(
-                  '${tr(context, 'm53Labelcopies')}: ${inputs['copies']!.text}\n${inputs['widthMm']!.text} × ${inputs['heightMm']!.text} mm; ${tr(context, 'm53LabelTotalMedia')}: $totalMm mm',
-                ),
-                Center(
-                  child: RawImage(
-                    image: preview,
-                    scale: 1,
-                    filterQuality: FilterQuality.none,
+                  tr(
+                    context,
+                    codeFormat == ProductLabelFormat.qr
+                        ? 'm53LabelMediaHelp'
+                        : 'm54LabelCode128Media',
                   ),
                 ),
-              ],
-              FilledButton(
-                key: const ValueKey('label-print'),
-                onPressed: busy || selected == null || status != null
-                    ? null
-                    : print,
-                child: Text(
-                  tr(context, job == null ? 'm53LabelPrint' : 'm53LabelResume'),
-                ),
-              ),
-              if (status != null) ...[
-                Text(tr(context, status!)),
-                Text(tr(context, 'm53LabelPaperWarning')),
                 OutlinedButton(
-                  onPressed: busy
+                  key: const ValueKey('label-save'),
+                  onPressed: busy || selected == null || job != null
                       ? null
-                      : () {
-                          setState(() {
-                            job = null;
-                            status = null;
-                            operation = const IdGenerator().next().value;
-                          });
-                        },
-                  child: Text(tr(context, 'm53LabelNewJob')),
+                      : save,
+                  child: Text(tr(context, 'm53LabelSaveProfile')),
                 ),
+              ],
+              if (widget.product != null) ...[
+                OutlinedButton(
+                  key: const ValueKey('label-preview'),
+                  onPressed: busy || selected == null || job != null
+                      ? null
+                      : render,
+                  child: Text(tr(context, 'm53LabelPreview')),
+                ),
+                if (preview != null) ...[
+                  Text(
+                    '${tr(context, 'm53Labelcopies')}: ${inputs['copies']!.text}\n${inputs['widthMm']!.text} × ${inputs['heightMm']!.text} mm; ${tr(context, 'm53LabelTotalMedia')}: $totalMm mm',
+                  ),
+                  Center(
+                    child: RawImage(
+                      image: preview,
+                      scale: 1,
+                      filterQuality: FilterQuality.none,
+                    ),
+                  ),
+                ],
+                FilledButton(
+                  key: const ValueKey('label-print'),
+                  onPressed: busy || selected == null || status != null
+                      ? null
+                      : print,
+                  child: Text(
+                    tr(
+                      context,
+                      job == null ? 'm53LabelPrint' : 'm53LabelResume',
+                    ),
+                  ),
+                ),
+                if (status != null) ...[
+                  Text(tr(context, status!)),
+                  Text(tr(context, 'm53LabelPaperWarning')),
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () {
+                            setState(() {
+                              job = null;
+                              status = null;
+                              operation = const IdGenerator().next().value;
+                            });
+                          },
+                    child: Text(tr(context, 'm53LabelNewJob')),
+                  ),
+                ],
               ],
             ],
           ),

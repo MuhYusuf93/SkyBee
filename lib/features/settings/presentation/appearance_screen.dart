@@ -1,3 +1,4 @@
+import 'settings_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -120,31 +121,34 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           children: [
             Text(tr(context, 'appearanceLocalHelp')),
             const SizedBox(height: 16),
-            DropdownButtonFormField<AppearanceTheme>(
-              key: ValueKey('appearance-theme-${value.theme}'),
-              initialValue: value.theme,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: tr(context, 'appearanceTheme'),
-              ),
-              items: [
-                for (final theme in AppearanceTheme.values)
-                  DropdownMenuItem(
-                    value: theme,
-                    child: Text(
-                      tr(context, switch (theme) {
-                        AppearanceTheme.light => 'appearanceLight',
-                        AppearanceTheme.dark => 'appearanceDark',
-                        AppearanceTheme.system => 'appearanceSystem',
-                        AppearanceTheme.scheduled => 'appearanceScheduled',
-                      }),
+            SettingsAnchor(
+              id: 'devices.themeSchedule',
+              child: DropdownButtonFormField<AppearanceTheme>(
+                key: ValueKey('appearance-theme-${value.theme}'),
+                initialValue: value.theme,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'appearanceTheme'),
+                ),
+                items: [
+                  for (final theme in AppearanceTheme.values)
+                    DropdownMenuItem(
+                      value: theme,
+                      child: Text(
+                        tr(context, switch (theme) {
+                          AppearanceTheme.light => 'appearanceLight',
+                          AppearanceTheme.dark => 'appearanceDark',
+                          AppearanceTheme.system => 'appearanceSystem',
+                          AppearanceTheme.scheduled => 'appearanceScheduled',
+                        }),
+                      ),
                     ),
-                  ),
-              ],
-              onChanged: enabled
-                  ? (theme) =>
-                        setState(() => draft = value.copyWith(theme: theme))
-                  : null,
+                ],
+                onChanged: enabled
+                    ? (theme) =>
+                          setState(() => draft = value.copyWith(theme: theme))
+                    : null,
+              ),
             ),
             if (value.theme == AppearanceTheme.scheduled) ...[
               Wrap(
@@ -168,29 +172,33 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
               Text('${tr(context, 'appearanceZone')}: ${value.zone}'),
             ],
             const SizedBox(height: 20),
-            DropdownButtonFormField<AppearanceFont>(
-              key: ValueKey('appearance-font-${value.font}'),
-              initialValue: value.font,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: tr(context, 'appearanceFont'),
-              ),
-              items: [
-                for (final font in AppearanceFont.values)
-                  DropdownMenuItem(
-                    value: font,
-                    child: Text(
-                      tr(context, switch (font) {
-                        AppearanceFont.small => 'appearanceSmall',
-                        AppearanceFont.medium => 'appearanceMedium',
-                        AppearanceFont.large => 'appearanceLarge',
-                      }),
+            SettingsAnchor(
+              id: 'devices.font',
+              child: DropdownButtonFormField<AppearanceFont>(
+                key: ValueKey('appearance-font-${value.font}'),
+                initialValue: value.font,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'appearanceFont'),
+                ),
+                items: [
+                  for (final font in AppearanceFont.values)
+                    DropdownMenuItem(
+                      value: font,
+                      child: Text(
+                        tr(context, switch (font) {
+                          AppearanceFont.small => 'appearanceSmall',
+                          AppearanceFont.medium => 'appearanceMedium',
+                          AppearanceFont.large => 'appearanceLarge',
+                        }),
+                      ),
                     ),
-                  ),
-              ],
-              onChanged: enabled
-                  ? (font) => setState(() => draft = value.copyWith(font: font))
-                  : null,
+                ],
+                onChanged: enabled
+                    ? (font) =>
+                          setState(() => draft = value.copyWith(font: font))
+                    : null,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),

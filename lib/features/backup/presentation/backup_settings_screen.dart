@@ -1,3 +1,4 @@
+import '../../settings/presentation/settings_focus.dart';
 import '../domain/backup_mode.dart';
 import 'dart:convert';
 import '../../../core/security/recovery_mnemonic.dart';
@@ -529,18 +530,49 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          _modeSelector(context, s),
+                                          SettingsAnchor(
+                                            id: 'backup.safe',
+                                            child: SettingsAnchor(
+                                              id: 'backup.simple',
+                                              child: _modeSelector(context, s),
+                                            ),
+                                          ),
                                           const SizedBox(height: 16),
                                           _statusSummary(context, s),
                                           const SizedBox(height: 16),
-                                          _localPanel(context, s),
+                                          SettingsAnchor(
+                                            id: 'backup.local',
+                                            child: _localPanel(context, s),
+                                          ),
                                           const SizedBox(height: 16),
-                                          _drivePanel(context, s),
+                                          SettingsAnchor(
+                                            id: 'backup.drive',
+                                            child: SettingsAnchor(
+                                              id: 'backup.drive.restore',
+                                              child: _drivePanel(context, s),
+                                            ),
+                                          ),
                                           if (s.mode == BackupMode.safe ||
                                               s.recoveryConfigured) ...[
                                             const SizedBox(height: 16),
-                                            _recoveryPanel(context, s),
+                                            SettingsAnchor(
+                                              id: 'backup.recoveryCode',
+                                              child: _recoveryPanel(context, s),
+                                            ),
                                           ],
+                                          if (s.mode != BackupMode.safe &&
+                                              !s.recoveryConfigured &&
+                                              SettingsFocus.of(context) ==
+                                                  'backup.recoveryCode')
+                                            SettingsAnchor(
+                                              id: 'backup.recoveryCode',
+                                              child: Text(
+                                                tr(
+                                                  context,
+                                                  'm57BackupModesHelp',
+                                                ),
+                                              ),
+                                            ),
                                           const SizedBox(height: 16),
                                           _maintenancePanel(context, s),
                                         ],
@@ -741,7 +773,10 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       children: [
         OutlinedButton(
           onPressed: s.busy ? null : s.chooseFile,
-          child: Text(tr(context, 'm57BackupRestoreFile')),
+          child: SettingsAnchor(
+            id: 'backup.restore',
+            child: Text(tr(context, 'm57BackupRestoreFile')),
+          ),
         ),
         OutlinedButton(
           key: const ValueKey('backup-retention-open'),
@@ -753,7 +788,10 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                     builder: (_) => const BackupRetentionScreen(),
                   ),
                 ),
-          child: Text(tr(context, 'm53RetentionTitle')),
+          child: SettingsAnchor(
+            id: 'backup.retention',
+            child: Text(tr(context, 'm53RetentionTitle')),
+          ),
         ),
       ],
     ),
@@ -898,7 +936,10 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       ),
     if (s.policy?.connected == true && s.loaded)
       ListTile(
-        title: Text(tr(context, 'scheduledBackupSettings')),
+        title: SettingsAnchor(
+          id: 'backup.schedule',
+          child: Text(tr(context, 'scheduledBackupSettings')),
+        ),
         subtitle: Text(
           MaterialLocalizations.of(context).formatTimeOfDay(
             TimeOfDay(

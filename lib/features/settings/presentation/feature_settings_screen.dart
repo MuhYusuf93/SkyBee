@@ -12,7 +12,8 @@ import 'language_button.dart';
 
 /// Route-local preferences only. Validation and stock impact belong to service.
 class FeatureSettingsScreen extends StatefulWidget {
-  const FeatureSettingsScreen({super.key});
+  const FeatureSettingsScreen({super.key, this.stockOnly = false});
+  final bool stockOnly;
   @override
   State<FeatureSettingsScreen> createState() => _FeatureSettingsScreenState();
 }
@@ -224,64 +225,66 @@ class _FeatureSettingsScreenState extends State<FeatureSettingsScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(tr(context, 'm53StockHelp')),
                 ),
-                _feature(
-                  'm31WholesaleOptional',
-                  'm53WholesaleHelp',
-                  wholesale,
-                  (v) => wholesale = v,
-                ),
-                _feature(
-                  'm511Units',
-                  'm511UnitsHelp',
-                  packaging,
-                  (v) => packaging = v,
-                ),
-                _feature(
-                  'purchasePricePerUnit',
-                  'm53CostHelp',
-                  cost,
-                  (v) => cost = v,
-                ),
-                _feature(
-                  'barcodeOptional',
-                  'm53BarcodeHelp',
-                  barcode,
-                  (v) => barcode = v,
-                ),
-                _feature(
-                  'trackExpiry',
-                  'm53ExpiryHelp',
-                  expiry,
-                  (v) => expiry = v,
-                ),
-                if (context.read<AppServices>().database.schemaVersion >= 39)
+                if (!widget.stockOnly) ...[
                   _feature(
-                    'm54WarrantyFeature',
-                    'm54WarrantyHelp',
-                    warranty,
-                    (v) => warranty = v,
+                    'm31WholesaleOptional',
+                    'm53WholesaleHelp',
+                    wholesale,
+                    (v) => wholesale = v,
                   ),
-                if (context.read<AppServices>().database.schemaVersion >=
-                    58) ...[
                   _feature(
-                    'm581Groups',
-                    'm581GroupsHelp',
-                    productGroups,
-                    (value) => productGroups = value,
+                    'm511Units',
+                    'm511UnitsHelp',
+                    packaging,
+                    (v) => packaging = v,
                   ),
-                  if (productGroups) ...[
+                  _feature(
+                    'purchasePricePerUnit',
+                    'm53CostHelp',
+                    cost,
+                    (v) => cost = v,
+                  ),
+                  _feature(
+                    'barcodeOptional',
+                    'm53BarcodeHelp',
+                    barcode,
+                    (v) => barcode = v,
+                  ),
+                  _feature(
+                    'trackExpiry',
+                    'm53ExpiryHelp',
+                    expiry,
+                    (v) => expiry = v,
+                  ),
+                  if (context.read<AppServices>().database.schemaVersion >= 39)
                     _feature(
-                      'm581Variants',
-                      'm581VariantsHelp',
-                      productVariants,
-                      (value) => productVariants = value,
+                      'm54WarrantyFeature',
+                      'm54WarrantyHelp',
+                      warranty,
+                      (v) => warranty = v,
                     ),
+                  if (context.read<AppServices>().database.schemaVersion >=
+                      58) ...[
                     _feature(
-                      'm581MultiSize',
-                      'm581MultiSizeHelp',
-                      productMultiSize,
-                      (value) => productMultiSize = value,
+                      'm581Groups',
+                      'm581GroupsHelp',
+                      productGroups,
+                      (value) => productGroups = value,
                     ),
+                    if (productGroups) ...[
+                      _feature(
+                        'm581Variants',
+                        'm581VariantsHelp',
+                        productVariants,
+                        (value) => productVariants = value,
+                      ),
+                      _feature(
+                        'm581MultiSize',
+                        'm581MultiSizeHelp',
+                        productMultiSize,
+                        (value) => productMultiSize = value,
+                      ),
+                    ],
                   ],
                 ],
                 Text(tr(context, 'm53PreserveFeatures')),

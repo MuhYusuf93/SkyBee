@@ -34,12 +34,19 @@ final class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  void clearValues() {
+    values = null;
+    if (!_disposed) notifyListeners();
+  }
+
   Future<void> load() async {
     busy = true;
     error = null;
     notifyListeners();
     try {
-      values = await service.load();
+      final generation = service.database.generation;
+      final loaded = await service.load();
+      if (generation == service.database.generation) values = loaded;
     } catch (e) {
       error = safeError(e);
     } finally {
@@ -53,7 +60,7 @@ final class SettingsProvider extends ChangeNotifier {
     String zone,
     String address,
     String contact,
-    String footer, [
+    String? footer, [
     String? phoneRegion,
     StoreAddress? addressParts,
   ]) async {
@@ -69,6 +76,7 @@ final class SettingsProvider extends ChangeNotifier {
         addressParts: addressParts,
         contact: contact,
         footer: footer,
+        preserveReceiptFooter: footer == null,
         phoneRegion: phoneRegion,
       );
       return true;

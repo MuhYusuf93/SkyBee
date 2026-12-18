@@ -18,6 +18,35 @@ String tr(BuildContext context, String key) {
 /// a single control-flow graph containing every localized message.
 String localizedMessage(AppLocalizations l, String key) {
   if (key.length < 2) return key;
+  if (key == 'scheduledBackupSettings') return l.scheduledBackupSettings;
+  if (key.startsWith('settings')) {
+    final value = switch (key) {
+      'settingsStoreOperations' => l.settingsStoreOperations,
+      'settingsCatalogInventory' => l.settingsCatalogInventory,
+      'settingsPricingPromotions' => l.settingsPricingPromotions,
+      'settingsCustomersLoyalty' => l.settingsCustomersLoyalty,
+      'settingsReceiptsPrinters' => l.settingsReceiptsPrinters,
+      'settingsDevicesAppearance' => l.settingsDevicesAppearance,
+      'settingsDataSecurity' => l.settingsDataSecurity,
+      'settingsStoreLogo' => l.settingsStoreLogo,
+      'settingsStorePreset' => l.settingsStorePreset,
+      'settingsTaskPattern' => l.settingsTaskPattern,
+      'settingsCatalogFeatures' => l.settingsCatalogFeatures,
+      'settingsPricingFeatures' => l.settingsPricingFeatures,
+      'settingsInventoryAlerts' => l.settingsInventoryAlerts,
+      'settingsPrinter' => l.settingsPrinter,
+      'settingsLabelProfiles' => l.settingsLabelProfiles,
+      'settingsNotifications' => l.settingsNotifications,
+      'settingsPrinterFont' => l.settingsPrinterFont,
+      'settingsSearch' => l.settingsSearch,
+      'settingsNoMatches' => l.settingsNoMatches,
+      'settingsClearHistory' => l.settingsClearHistory,
+      'settingsReturnResults' => l.settingsReturnResults,
+      _ => null,
+    };
+    if (value != null) return value;
+  }
+
   if (key.startsWith('m513')) {
     return switch (key) {
       'm513Methods' => l.m513Methods,

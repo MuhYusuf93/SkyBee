@@ -6,12 +6,14 @@ import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../../../core/domain/app_error.dart';
 import '../../settings/presentation/language_button.dart';
+import '../../management/presentation/management_gate.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 
 /// Route-local denomination editor; services enforce authorization on each write.
 class QuickCashSettingsScreen extends StatefulWidget {
-  const QuickCashSettingsScreen({super.key, this.currency});
+  const QuickCashSettingsScreen({super.key, this.currency, this.owner = false});
   final CurrencyPolicy? currency;
+  final bool owner;
   @override
   State<QuickCashSettingsScreen> createState() => _QuickCashSettingsState();
 }
@@ -62,7 +64,12 @@ class _QuickCashSettingsState extends State<QuickCashSettingsScreen> {
       error = null;
     });
     try {
-      await context.read<AppServices>().quickCash.saveForCashier(code, list);
+      final service = context.read<AppServices>().quickCash;
+      if (widget.owner) {
+        await service.save(code, list);
+      } else {
+        await service.saveForCashier(code, list);
+      }
       if (mounted) value.clear();
       if (mounted) await load();
     } catch (e) {
@@ -82,78 +89,81 @@ class _QuickCashSettingsState extends State<QuickCashSettingsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: value,
-    builder: (context, _) => FormExitGuard(
-      managementProtected: false,
-      busy: busy,
-      dirty: value.text.isNotEmpty,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(tr(context, 'm51QuickSettings')),
-          actions: const [LanguageButton()],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(code),
-            if (busy) const LinearProgressIndicator(),
-            MoneyField(
-              key: ValueKey(code),
-              controller: value,
-              label: tr(context, 'm51Tender'),
-              currency: CurrencyPolicy.forCode(code),
-              enabled: !busy,
-              errorText: error == 'm53QuickAmountsInvalid'
-                  ? tr(context, error!)
-                  : null,
-            ),
-            FilledButton(
-              onPressed: busy || amounts.length >= 8
-                  ? null
-                  : () {
-                      try {
-                        final amount = value.parseMoney(finish: true);
-                        if (amount.amountMinor == 0 ||
-                            amounts.contains(amount.amountMinor)) {
-                          throw const AppError('m53QuickAmountsInvalid');
+  Widget build(BuildContext context) {
+    final editor = ListenableBuilder(
+      listenable: value,
+      builder: (context, _) => FormExitGuard(
+        managementProtected: widget.owner,
+        busy: busy,
+        dirty: value.text.isNotEmpty,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(tr(context, 'm51QuickSettings')),
+            actions: const [LanguageButton()],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(code),
+              if (busy) const LinearProgressIndicator(),
+              MoneyField(
+                key: ValueKey(code),
+                controller: value,
+                label: tr(context, 'm51Tender'),
+                currency: CurrencyPolicy.forCode(code),
+                enabled: !busy,
+                errorText: error == 'm53QuickAmountsInvalid'
+                    ? tr(context, error!)
+                    : null,
+              ),
+              FilledButton(
+                onPressed: busy || amounts.length >= 8
+                    ? null
+                    : () {
+                        try {
+                          final amount = value.parseMoney(finish: true);
+                          if (amount.amountMinor == 0 ||
+                              amounts.contains(amount.amountMinor)) {
+                            throw const AppError('m53QuickAmountsInvalid');
+                          }
+                          save([...amounts, amount.amountMinor]);
+                        } catch (e) {
+                          setState(
+                            () => error = e is AppError
+                                ? safeError(e)
+                                : 'm53QuickAmountsInvalid',
+                          );
                         }
-                        save([...amounts, amount.amountMinor]);
-                      } catch (e) {
-                        setState(
-                          () => error = e is AppError
-                              ? safeError(e)
-                              : 'm53QuickAmountsInvalid',
-                        );
-                      }
-                    },
-              child: Text(tr(context, 'add')),
-            ),
-            for (final minor in amounts)
-              ListTile(
-                title: Text(
-                  operationalMoneyLabel(
-                    context,
-                    minor,
-                    currency: CurrencyPolicy.forCode(code),
+                      },
+                child: Text(tr(context, 'add')),
+              ),
+              for (final minor in amounts)
+                ListTile(
+                  title: Text(
+                    operationalMoneyLabel(
+                      context,
+                      minor,
+                      currency: CurrencyPolicy.forCode(code),
+                    ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: tr(context, 'delete'),
+                    onPressed: busy || amounts.length == 1
+                        ? null
+                        : () => save(amounts.where((n) => n != minor).toList()),
+                    icon: const Icon(Icons.delete_outline),
                   ),
                 ),
-                trailing: IconButton(
-                  tooltip: tr(context, 'delete'),
-                  onPressed: busy || amounts.length == 1
-                      ? null
-                      : () => save(amounts.where((n) => n != minor).toList()),
-                  icon: const Icon(Icons.delete_outline),
-                ),
+              TextButton(
+                onPressed: busy ? null : () => save(null),
+                child: Text(tr(context, 'm51ResetQuick')),
               ),
-            TextButton(
-              onPressed: busy ? null : () => save(null),
-              child: Text(tr(context, 'm51ResetQuick')),
-            ),
-            if (error != null) Text(tr(context, error!)),
-          ],
+              if (error != null) Text(tr(context, error!)),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+    return widget.owner ? ManagementGate(child: editor) : editor;
+  }
 }

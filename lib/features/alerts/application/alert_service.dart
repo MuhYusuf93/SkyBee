@@ -258,10 +258,10 @@ final class AlertService {
     });
   }
 
-  Future<void> configure({required bool enabled, required int days}) =>
+  Future<void> configure({bool? enabled, int? days}) =>
       database.transaction((dbTxn) async {
         await access!.authorize(dbTxn);
-        if (days < 0 || days > 365) {
+        if (days != null && (days < 0 || days > 365)) {
           throw const FormatException('alertDaysInvalid');
         }
         await dbTxn.rawInsert(
@@ -269,8 +269,8 @@ final class AlertService {
           [const Uuid().v4()],
         );
         await dbTxn.update('m5_store', {
-          'notifications_enabled': enabled ? 1 : 0,
-          'expiry_warning_days': days,
+          if (enabled != null) 'notifications_enabled': enabled ? 1 : 0,
+          'expiry_warning_days': ?days,
         }, where: 'id=1');
       }, supplierChanged: true);
 }

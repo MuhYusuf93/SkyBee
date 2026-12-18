@@ -1,19 +1,48 @@
 import 'dart:convert';
 import 'dart:io';
+import '../app/app_version.dart';
 import 'skybee_upgrade_proof.dart';
 
 /// Debug demo only: a persisted periodic worker may resume as soon as Android
 /// replaces an APK. It must not open/migrate v13 ahead of the foreground proof.
 /// A skipped invocation neither uploads nor records a backup success.
 final class SkybeeBackgroundGuard {
+  static const auditCurrentBuild = bool.fromEnvironment(
+    'KASIR_SKYBEE_AUDIT_CURRENT_BUILD',
+  );
+  static const currentBuildProof = 'skybee-startup-$appVersion.json';
+
+  static Future<bool> _completed(File file, int version) async {
+    if (await FileSystemEntity.type(file.path, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await file.length() > 262144)
+      return false;
+    final value = jsonDecode(await file.readAsString());
+    return value is Map &&
+        SkybeeUpgradeProof.isComplete(value, version) &&
+        value['foreignKeysValid'] == true &&
+        value['quickCheck'] == 'ok';
+  }
+
   static bool canRun(Object? seed, Object? proof, int targetVersion) =>
       seed is Map &&
       seed['status'] == 'complete' &&
       (seed['schema'] == targetVersion ||
           SkybeeUpgradeProof.isComplete(proof, targetVersion));
 
-  static Future<bool> ready(String folder, int targetVersion) async {
+  static Future<bool> ready(
+    String folder,
+    int targetVersion, {
+    bool requireCurrentBuild = auditCurrentBuild,
+  }) async {
     try {
+      if (requireCurrentBuild &&
+          !await _completed(
+            File('$folder/$currentBuildProof'),
+            targetVersion,
+          )) {
+        return false;
+      }
       Object? additiveProof;
       if (targetVersion >= 56) {
         // Package-replaced may start a retained worker before the launcher.

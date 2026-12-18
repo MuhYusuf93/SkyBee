@@ -335,6 +335,22 @@ final class SettingsService {
     return financial.single['present'] == 1;
   }
 
+  /// Local Settings history follows the installation and workspace. The
+  /// hashed scope and history are never written to the store database.
+  Future<String> settingsSearchScope() => database.read((db) async {
+    final grant = access.generation;
+    await access.authorize(db);
+    final workspace = database.databasePath;
+    final identity = await _storeUiScope(db);
+    await access.authorize(db);
+    if (grant != access.generation) {
+      throw const AppError('sessionLockedEnterPinAgain');
+    }
+    return sha256
+        .convert(utf8.encode('settings-search:$workspace:$identity'))
+        .toString();
+  });
+
   /// Tour progress belongs to this installation and is never restored with a
   /// business database. Both read and write require the owner capability.
   Future<bool> operatingModelTourSeen({
@@ -387,6 +403,7 @@ final class SettingsService {
     StoreAddress? addressParts,
     String? contact,
     String? footer,
+    bool preserveReceiptFooter = false,
     String? phoneRegion,
   }) => database.transaction((dbTxn) async {
     await access.authorize(dbTxn);
@@ -429,7 +446,7 @@ final class SettingsService {
       'address': displayAddress,
       ...addressColumns,
       'contact_number': contact?.trim(),
-      'receipt_footer': footer?.trim(),
+      if (!preserveReceiptFooter) 'receipt_footer': footer?.trim(),
       if (region != null && database.schemaVersion >= 14)
         'phone_region': region,
     }, where: 'id=1');

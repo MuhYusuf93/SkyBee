@@ -1,5 +1,33 @@
 # Rencana milestone
 
+## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan
+
+1. Fase A merapikan delapan kelompok Pengaturan toko. Registry menyatukan
+   identitas menu, label ID/EN, ketersediaan dan rute yang sudah berizin.
+2. Fase B menambahkan indeks lokal, pencarian dua bahasa dan tiga riwayat
+   terbaru di preferensi lokal. Skema toko tetap 71.
+
+[Matriks penerimaan M5.13.1](M5131_ACCEPTANCE.md).
+
+### Tahap selanjutnya
+
+- **M5.13.2 (tentatif)** · Foto produk opsional masih dipertimbangkan dan
+  belum disetujui. Keputusan, termasuk percobaan reversibel pada perangkat
+  rendah untuk thumbnail, penyimpanan, backup, pencarian dan checkout,
+  memerlukan persetujuan terpisah. Tahap ini dapat dilewati tanpa
+  penomoran ulang atau menahan M5.14.
+- **M5.14** · Manajemen Pajak memerlukan spesifikasi dan persetujuan
+  tersendiri. Pertahankan snapshot dan fakta nominal M5.13.
+- **M5.15** · Fondasi Manajemen Keuangan Usaha mengikuti model transaksi
+  dan pajak. M5.15.1 Pemasukan & Pengeluaran, M5.15.2 Settlement &
+  Rekonsiliasi, M5.15.3 Laporan Keuangan Usaha, dan M5.15.4 Analitik
+  Keuangan Lanjutan tetap direncanakan.
+
+Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau
+jatuh tempo Kasbon, default stok minimum khusus barang baru, kebijakan
+harga di bawah HPP, serta preferensi laporan. Kelompok Pajak & Keuangan
+baru mengikuti implementasi pengaturan yang sebenarnya.
+
 ## M5.13 · Metode pembayaran custom, MDR dan biaya admin · CLOSED
 
 Implementasi aditif dari M5.12. Pertahankan dropdown, pelunasan, otoritas
@@ -12,12 +40,6 @@ Koreksi pascapenutupan M5.13 pada versi 0.5.13+55 menambah fakta instrumen
 payout dan riwayat biaya penyedia di V71, dengan migrasi aditif serta
 validasi backup. Laporan dan ekspor memperjelas label laba kotor barang
 dan cakupan estimasi MDR. [Penerimaan koreksi](M513_ACCEPTANCE.md#koreksi-pascapenutupan-m513).
-
-M5.13.1 mencakup pencarian pengaturan lokal. M5.14 mencakup pengelolaan
-pajak. M5.15 mencakup fondasi akun dan catatan keuangan, dengan pemasukan
-dan pengeluaran (M5.15.1), settlement dan rekonsiliasi (M5.15.2),
-laporan keuangan (M5.15.3), lalu analitik lanjutan (M5.15.4).
-Rincian kebijakan tahap berikutnya memerlukan spesifikasi masing-masing.
 
 ## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis · CLOSED
 

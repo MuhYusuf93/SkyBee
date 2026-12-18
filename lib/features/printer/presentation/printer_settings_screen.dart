@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/presentation/native_feature_notice.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/presentation/form_exit_guard.dart';
@@ -12,6 +13,8 @@ import '../application/receipt_layout.dart';
 import '../domain/printer_profile.dart';
 import 'printer_settings_provider.dart';
 import 'receipt_preview.dart';
+import 'store_logo_screen.dart';
+import '../../settings/presentation/settings_focus.dart';
 
 /// Form/controller lifetime spans Android permission/pair dialogs, while the
 /// gate removes all protected content immediately until PIN is entered again.
@@ -220,6 +223,9 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                     appBar: AppBar(title: Text(tr(context, 'm51PrinterTitle'))),
                     body: SafeArea(
                       child: ListView(
+                        scrollCacheExtent: SettingsFocus.of(context) == null
+                            ? null
+                            : const ScrollCacheExtent.pixels(1600),
                         padding: const EdgeInsets.all(16),
                         children: [
                           SegmentedButton<String>(
@@ -279,23 +285,18 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                                 OutlinedButton(
                                   onPressed: state.busy
                                       ? null
-                                      : state.chooseLogo,
-                                  child: Text(tr(context, 'm5ChooseLogo')),
+                                      : () async {
+                                          await Navigator.push<void>(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  const StoreLogoScreen(),
+                                            ),
+                                          );
+                                          if (mounted) await state.loadLogo();
+                                        },
+                                  child: Text(tr(context, 'settingsStoreLogo')),
                                 ),
-                              if (!widget.publicAccess &&
-                                  state.pendingLogo != null)
-                                FilledButton(
-                                  onPressed: state.busy
-                                      ? null
-                                      : state.applyLogo,
-                                  child: Text(tr(context, 'm5ApplyLogo')),
-                                ),
-                              TextButton(
-                                onPressed: state.busy || widget.publicAccess
-                                    ? null
-                                    : state.removeLogo,
-                                child: Text(tr(context, 'm5RemoveLogo')),
-                              ),
                             ],
                           ),
                           Wrap(
@@ -359,6 +360,21 @@ class _PrinterSettingsScreenState extends State<PrinterSettingsScreen> {
                               ))
                             Text(tr(context, 'm51UsbTemporary')),
                           const Divider(),
+                          for (final id in const [
+                            'paper',
+                            'protocol',
+                            'font',
+                            'logo',
+                            'spacing',
+                            'geometry',
+                            'code',
+                          ])
+                            if (SettingsFocus.of(context) ==
+                                'receipts.printer.$id')
+                              SettingsAnchor(
+                                id: 'receipts.printer.$id',
+                                child: const SizedBox.shrink(),
+                              ),
                           Text(tr(context, 'm5SavedPrinters')),
                           for (final row in state.saved)
                             ListTile(

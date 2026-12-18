@@ -89,7 +89,10 @@ extension StoreProfileSettings on SettingsService {
     });
   }
 
-  Future<void> applyStoreProfile(StoreProfilePreview preview) {
+  Future<void> applyStoreProfile(
+    StoreProfilePreview preview, {
+    bool preserveUnrelatedCost = false,
+  }) {
     final keepLegacy = _preserveLegacyProfile(
       preview.before,
       preview.origin,
@@ -116,7 +119,10 @@ extension StoreProfileSettings on SettingsService {
               'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)
               'checkout_flags': preview.values.ui.checkoutFlags,
-            if (!keepLegacy)
+            if (!keepLegacy &&
+                (!preserveUnrelatedCost ||
+                    preview.before.values.ui.requirePurchaseCost !=
+                        preview.values.ui.requirePurchaseCost))
               'cost_visible': preview.values.ui.requirePurchaseCost ? 1 : 0,
             'profile_origin': preview.origin?.name,
             'profile_status': preview.status.name,

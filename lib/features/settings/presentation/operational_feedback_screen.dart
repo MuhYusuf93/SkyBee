@@ -1,3 +1,4 @@
+import 'settings_focus.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -56,12 +57,18 @@ class _OperationalFeedbackScreenState extends State<OperationalFeedbackScreen> {
           child: ListView(
             children: [
               SwitchListTile(
-                title: Text(tr(context, 'm571OperationSound')),
+                title: SettingsAnchor(
+                  id: 'devices.feedback.sound',
+                  child: Text(tr(context, 'm571OperationSound')),
+                ),
                 value: preferences.sound,
                 onChanged: busy ? null : (value) => _save(sound: value),
               ),
               SwitchListTile(
-                title: Text(tr(context, 'm571Vibration')),
+                title: SettingsAnchor(
+                  id: 'devices.feedback.vibration',
+                  child: Text(tr(context, 'm571Vibration')),
+                ),
                 value: preferences.vibration,
                 onChanged: busy ? null : (value) => _save(vibration: value),
               ),

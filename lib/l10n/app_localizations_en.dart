@@ -8848,4 +8848,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m513AfterFeesHelp =>
       'Merchandise gross profit less estimated incoming payment fees. Administration revenue and refund fees are shown separately.';
+
+  @override
+  String get settingsStoreOperations => 'Store & Operations';
+
+  @override
+  String get settingsCatalogInventory => 'Catalog & Inventory';
+
+  @override
+  String get settingsPricingPromotions => 'Pricing & Promotions';
+
+  @override
+  String get settingsCustomersLoyalty => 'Customers & Loyalty';
+
+  @override
+  String get settingsReceiptsPrinters => 'Receipts & Printers';
+
+  @override
+  String get settingsDevicesAppearance => 'Devices & Appearance';
+
+  @override
+  String get settingsDataSecurity => 'Data & Security';
+
+  @override
+  String get settingsStoreLogo => 'Store logo';
+
+  @override
+  String get settingsStorePreset => 'Store profile (preset)';
+
+  @override
+  String get settingsTaskPattern => 'Store management pattern';
+
+  @override
+  String get settingsCatalogFeatures => 'Catalog features';
+
+  @override
+  String get settingsPricingFeatures => 'Pricing and promotion features';
+
+  @override
+  String get settingsInventoryAlerts => 'Inventory alerts';
+
+  @override
+  String get settingsPrinter => 'Bluetooth and USB printers';
+
+  @override
+  String get settingsLabelProfiles => 'Product label settings';
+
+  @override
+  String get settingsNotifications => 'Notifications & Reminders';
+
+  @override
+  String get settingsPrinterFont => 'Print text size';
+
+  @override
+  String get settingsSearch => 'Search settings...';
+
+  @override
+  String get settingsNoMatches => 'No settings found';
+
+  @override
+  String get settingsClearHistory => 'Clear history';
+
+  @override
+  String get settingsReturnResults => 'Return to search results';
 }

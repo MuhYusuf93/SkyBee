@@ -1,5 +1,21 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.13.1 · Pengaturan toko dan Pencarian Cepat
+
+Pengelolaan menampilkan delapan kelompok yang dapat dibuka bersamaan,
+beserta Tentang SkyBee dan Zona bahaya. Akses Pemilik mengikuti sesi
+yang berlaku. Pengaturan memakai editor dan sumber data yang sama dari
+menu biasa, hasil pencarian, dan shortcut operasional. Pengaturan
+identitas dan isi struk memiliki transaksi penyimpanan terpisah.
+Perubahan opsi profil tetap melewati pratinjau, pemeriksaan revisi,
+ketergantungan, dan konfirmasi.
+
+Pencarian cepat lokal memakai label ID/EN, alias dua bahasa, dan konteks
+jalur. Maksimal 12 hasil membuka kontrol atau pemilih yang benar.
+Riwayat hingga tiga kueri berhasil disimpan di preferensi lokal
+instalasi dan terlihat saat kotak kosong sedang fokus. Skema toko 71
+dipertahankan. [Kontrak dan penerimaan](M5131_ACCEPTANCE.md).
+
 ## M5.13 · Metode pembayaran dan dua komponen biaya
 
 Metode pembayaran custom memiliki identitas, jenis dan pengaturan tersendiri.

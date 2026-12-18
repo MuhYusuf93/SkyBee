@@ -265,6 +265,7 @@ void main() {
             .map((line) => line.text)
             .toList();
         expect(lines(), contains(receiptFixtureAddress.formatted));
+        await tester.ensureVisible(option('postalCode'));
         await tester.tap(option('postalCode'));
         await tester.pumpAndSettle();
         expect(
@@ -280,6 +281,7 @@ void main() {
           tester.widget<SwitchListTile>(option('postalCode')).value,
           isFalse,
         );
+        await tester.ensureVisible(option('contact'));
         await tester.tap(option('contact'));
         await tester.pumpAndSettle();
         expect(lines(), isNot(contains(receiptFixtureContact)));

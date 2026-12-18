@@ -12,7 +12,9 @@ final class PrinterSettingsProvider extends ChangeNotifier {
   PrinterSettingsProvider(this.service, {this.transport = 'bluetooth'});
   final PrinterSettingsService service;
   File? pendingLogo;
-  Uint8List? currentLogo;
+  Uint8List? currentLogo, pendingLogoPreview;
+  Future<void> loadLogo() =>
+      run(() async => currentLogo = await logos.current());
   StoreLogoService get logos => StoreLogoService(
     service.database,
     service.access,
@@ -25,13 +27,26 @@ final class PrinterSettingsProvider extends ChangeNotifier {
       await file.delete();
       return;
     }
+    final Uint8List preview;
+    try {
+      preview = await StoreLogoService.normalize(await file.readAsBytes());
+    } catch (_) {
+      await file.delete();
+      rethrow;
+    }
+    if (_disposed) {
+      await file.delete();
+      return;
+    }
     await pendingLogo?.delete();
     pendingLogo = file;
+    pendingLogoPreview = preview;
   });
   Future<void> applyLogo() => run(() async {
     await logos.apply(pendingLogo!);
     await pendingLogo!.delete();
     pendingLogo = null;
+    pendingLogoPreview = null;
     currentLogo = await logos.current();
     message = 'm5SettingsSaved';
   });

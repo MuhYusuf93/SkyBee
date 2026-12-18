@@ -1,5 +1,12 @@
 # Handoff aktif — M5.7 SkyBee Kasir
 
+## M5.13.1 · Pengaturan toko
+
+Baca [laporan M5.13.1](M5131_ACCEPTANCE.md) untuk kontrak, konteks
+pengujian, dan status pemasangan. Skema tetap 71. Gunakan paket
+integrasi terisolasi melalui `tools/test_android.ps1` dan ikuti batas
+pengujian serta pemasangan pada [AGENTS.md](../AGENTS.md).
+
 ## M5.7 · Handoff aktif putaran pertama
 
 Gunakan [handoff M5.7](M57_HANDOFF.md) untuk cakupan, bukti perangkat, APK

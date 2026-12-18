@@ -1,3 +1,4 @@
+import '../../settings/presentation/settings_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -133,29 +134,32 @@ class _CashierLockSettingsScreenState extends State<CashierLockSettingsScreen> {
                         ? null
                         : (v) => setState(() => screenLock = v),
                   ),
-                  DropdownButtonFormField<CashierPinSource>(
-                    initialValue: source,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm53CashierPinSource'),
-                    ),
-                    items: [
-                      for (final option in CashierPinSource.values)
-                        DropdownMenuItem(
-                          value: option,
-                          child: Text(
-                            tr(
-                              context,
-                              option == CashierPinSource.owner
-                                  ? 'm53CashierOwnerReference'
-                                  : 'm53CashierOwnPin',
+                  SettingsAnchor(
+                    id: 'security.cashier.source',
+                    child: DropdownButtonFormField<CashierPinSource>(
+                      initialValue: source,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm53CashierPinSource'),
+                      ),
+                      items: [
+                        for (final option in CashierPinSource.values)
+                          DropdownMenuItem(
+                            value: option,
+                            child: Text(
+                              tr(
+                                context,
+                                option == CashierPinSource.owner
+                                    ? 'm53CashierOwnerReference'
+                                    : 'm53CashierOwnPin',
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                    onChanged: busy || !enabled
-                        ? null
-                        : (v) => setState(() => source = v!),
+                      ],
+                      onChanged: busy || !enabled
+                          ? null
+                          : (v) => setState(() => source = v!),
+                    ),
                   ),
                   if (enabled && source == CashierPinSource.cashier) ...[
                     Text(tr(context, 'm53CashierOwnPinHelp')),

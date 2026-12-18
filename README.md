@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+M5.13.1 menyusun delapan kelompok Pengaturan toko dan menambahkan
+Pencarian Cepat lokal ID/EN. Editor yang sudah ada dapat dibuka dari
+menu atau hasil pencarian. Build **0.5.13+56 / skema 71**.
+[Kontrak dan penerimaan M5.13.1](docs/M5131_ACCEPTANCE.md).
+
 M5.13 **CLOSED**, versi **0.5.13+54 / skema 70**. Metode pembayaran custom,
 Campuran multi-instrumen, estimasi biaya transaksi dan biaya admin layanan
 telah diverifikasi. Biaya admin diaktifkan terpisah oleh Pemilik.

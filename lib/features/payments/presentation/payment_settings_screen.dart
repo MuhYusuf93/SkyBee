@@ -1,3 +1,4 @@
+import '../../settings/presentation/settings_focus.dart';
 import '../../../core/money/money_codec.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -875,14 +876,17 @@ class _AdministrationSettingsScreenState
                             changed();
                           },
                   ),
-                  ManagedTextField(
-                    controller: label,
-                    maxLength: 64,
-                    enabled: !busy,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'm513AdminLabel'),
+                  SettingsAnchor(
+                    id: 'payments.admin.label',
+                    child: ManagedTextField(
+                      controller: label,
+                      maxLength: 64,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'm513AdminLabel'),
+                      ),
+                      onChanged: (_) => changed(),
                     ),
-                    onChanged: (_) => changed(),
                   ),
                   DropdownButtonFormField<bool>(
                     initialValue: percent,
@@ -890,7 +894,10 @@ class _AdministrationSettingsScreenState
                     items: [
                       DropdownMenuItem(
                         value: false,
-                        child: Text(tr(context, 'm513Fixed')),
+                        child: SettingsAnchor(
+                          id: 'payments.admin.rule',
+                          child: Text(tr(context, 'm513Fixed')),
+                        ),
                       ),
                       DropdownMenuItem(
                         value: true,

@@ -7,6 +7,8 @@ import '../../../core/presentation/bottom_action_bar.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../management/presentation/managed_text_field.dart';
+import '../../settings/presentation/settings_focus.dart';
 import '../../settings/presentation/language_button.dart';
 import '../application/receipt_content_service.dart';
 import '../domain/receipt_content.dart';
@@ -25,7 +27,17 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
   int? _savedMask;
   String? _error;
   bool _busy = true;
-  bool get _dirty => _savedMask != null && _choice.mask != _savedMask;
+  final _footer = TextEditingController();
+  String? _savedFooter;
+  bool get _dirty =>
+      _savedMask != null &&
+      (_choice.mask != _savedMask || _footer.text != (_savedFooter ?? ''));
+
+  @override
+  void dispose() {
+    _footer.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -41,6 +53,8 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
         _configuration = config;
         _choice = config.preferences;
         _savedMask = _choice.mask;
+        _savedFooter = config.footer;
+        _footer.text = config.footer ?? '';
       });
     } catch (error) {
       if (mounted) setState(() => _error = safeError(error));
@@ -63,9 +77,13 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
         choice,
         expectedMask: mask,
         expectedGeneration: configuration.generation,
+        footerChange: _footer.text == (_savedFooter ?? '')
+            ? null
+            : (expected: _savedFooter, value: _footer.text),
       );
       if (!mounted) return;
-      setState(() => _savedMask = choice.mask);
+      await _load();
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(tr(context, 'settingsSaved'))));
@@ -79,25 +97,39 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
   Widget _choices(ReceiptContentConfiguration configuration) => ListView(
     padding: const EdgeInsets.symmetric(horizontal: 12),
     children: [
+      SettingsAnchor(
+        id: 'receipts.footer',
+        child: ManagedTextField(
+          controller: _footer,
+          enabled: !_busy,
+          decoration: InputDecoration(
+            labelText: tr(context, 'receiptFooterOptional'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
       for (final option in ReceiptContentOption.values)
         if (option != ReceiptContentOption.postalCode ||
             _choice.includes(ReceiptContentOption.address))
-          SwitchListTile(
-            key: ValueKey('receipt-content-${option.name}'),
-            title: Text(
-              tr(context, switch (option) {
-                ReceiptContentOption.address => 'm572ReceiptShowAddress',
-                ReceiptContentOption.postalCode => 'm572ReceiptShowPostal',
-                ReceiptContentOption.contact => 'm572ReceiptShowContact',
-                ReceiptContentOption.footer => 'm572ReceiptShowFooter',
-              }),
+          SettingsAnchor(
+            id: 'receipts.visibility.${option.name}',
+            child: SwitchListTile(
+              key: ValueKey('receipt-content-${option.name}'),
+              title: Text(
+                tr(context, switch (option) {
+                  ReceiptContentOption.address => 'm572ReceiptShowAddress',
+                  ReceiptContentOption.postalCode => 'm572ReceiptShowPostal',
+                  ReceiptContentOption.contact => 'm572ReceiptShowContact',
+                  ReceiptContentOption.footer => 'm572ReceiptShowFooter',
+                }),
+              ),
+              value: _choice.includes(option),
+              onChanged: _busy
+                  ? null
+                  : (visible) => setState(
+                      () => _choice = _choice.withVisibility(option, visible),
+                    ),
             ),
-            value: _choice.includes(option),
-            onChanged: _busy
-                ? null
-                : (visible) => setState(
-                    () => _choice = _choice.withVisibility(option, visible),
-                  ),
           ),
       if (configuration.keepsLegacyPostalText(_choice))
         Padding(
@@ -124,6 +156,7 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
             language: Localizations.localeOf(context).languageCode,
             exampleNumber: tr(context, 'm572ReceiptExampleNumber'),
             exampleItem: tr(context, 'm572ReceiptExampleItem'),
+            draftFooter: _footer.text,
           ),
           logo: configuration.logo,
         ),

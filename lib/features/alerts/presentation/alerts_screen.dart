@@ -11,7 +11,8 @@ import '../../management/presentation/management_session_provider.dart';
 /// Page-sized derived data and local form state only; conditions and notification
 /// identity live in AlertService. Denied permission never hides in-app warnings.
 class AlertsScreen extends StatefulWidget {
-  const AlertsScreen({super.key});
+  const AlertsScreen({super.key, this.notificationsOnly});
+  final bool? notificationsOnly;
   @override
   State<AlertsScreen> createState() => _AlertsScreenState();
 }
@@ -50,6 +51,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
       days.text = '${config['expiry_warning_days']}';
       loaded = true;
     }
+    if (widget.notificationsOnly == true) return;
     await app!.alerts.evaluate();
     final result = await app!.alerts.page(after: after);
     if (mounted) rows = result;
@@ -71,25 +73,36 @@ class _AlertsScreenState extends State<AlertsScreen> {
     }
     return ManagementGate(
       child: Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'm5Alerts'))),
+        appBar: AppBar(
+          title: Text(
+            tr(context, switch (widget.notificationsOnly) {
+              true => 'settingsNotifications',
+              false => 'settingsInventoryAlerts',
+              null => 'm5Alerts',
+            }),
+          ),
+        ),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(tr(context, 'm5AlertsHelp')),
+              if (widget.notificationsOnly != true)
+                Text(tr(context, 'm5AlertsHelp')),
               if (busy)
                 LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
               if (status != null) Text(tr(context, status!)),
-              ManagedTextField(
-                controller: days,
-                enabled: !busy,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'm5ExpiryDays'),
+              if (widget.notificationsOnly != true)
+                ManagedTextField(
+                  controller: days,
+                  enabled: !busy,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'm5ExpiryDays'),
+                  ),
                 ),
-              ),
-              if (kIsWeb) Text(tr(context, 'm56WebNativeOnly')),
-              if (!kIsWeb)
+              if (kIsWeb && widget.notificationsOnly != false)
+                Text(tr(context, 'm56WebNativeOnly')),
+              if (!kIsWeb && widget.notificationsOnly != false)
                 SwitchListTile(
                   title: Text(tr(context, 'm5Notifications')),
                   value: enabled,
@@ -97,66 +110,74 @@ class _AlertsScreenState extends State<AlertsScreen> {
                       ? null
                       : (value) => setState(() => enabled = value),
                 ),
-              FilledButton(
-                onPressed: busy
-                    ? null
-                    : () => action(() async {
-                        // Save the user's preference before Android's permission UI locks the
-                        // route. Denial leaves derived warnings available, without auto-unlock.
-                        await app!.alerts.configure(
-                          enabled: !kIsWeb && enabled,
-                          days: int.parse(days.text),
-                        );
-                        final granted =
-                            kIsWeb ||
-                            !enabled ||
-                            await app!.management.systemInteraction(
-                              app!.notifications.requestPermission,
-                            );
-                        status = granted
-                            ? 'm5SettingsSaved'
-                            : 'm5PermissionDenied';
-                        await app!.alerts.evaluate();
-                      }),
-                child: Text(tr(context, 'save')),
-              ),
-              Wrap(
-                spacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: busy ? null : () => load(),
-                    child: Text(tr(context, 'm5FirstPage')),
-                  ),
-                  if (rows.length == 50)
-                    TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => load(
-                              after: rows.last['notification_id'] as int,
-                            ),
-                      child: Text(tr(context, 'm5NextPage')),
-                    ),
-                ],
-              ),
-              if (rows.isEmpty && !busy) Text(tr(context, 'm5NoAlerts')),
-              for (final row in rows)
-                Builder(
-                  builder: (context) {
-                    final body =
-                        jsonDecode(row['body_json'] as String)
-                            as Map<String, dynamic>;
-                    return Card(
-                      child: ListTile(
-                        title: Text(body['name'] as String),
-                        subtitle: Text(
-                          row['kind'] == 'expiry'
-                              ? '${tr(context, 'm5Expiry')}: ${body['quantity'] ?? '—'} · ${body['firstDate']}'
-                              : '${tr(context, 'm5Saleable')}: ${body['saleable']} · ${tr(context, 'm5Minimum')}: ${body['minimum']}',
-                        ),
-                      ),
-                    );
-                  },
+              if (!kIsWeb || widget.notificationsOnly != true)
+                FilledButton(
+                  onPressed: busy || !loaded
+                      ? null
+                      : () => action(() async {
+                          // Save the user's preference before Android's permission UI locks the
+                          // route. Denial leaves derived warnings available, without auto-unlock.
+                          await app!.alerts.configure(
+                            enabled: widget.notificationsOnly == false
+                                ? null
+                                : !kIsWeb && enabled,
+                            days: widget.notificationsOnly == true
+                                ? null
+                                : int.parse(days.text),
+                          );
+                          final granted =
+                              kIsWeb ||
+                              !enabled ||
+                              widget.notificationsOnly == false ||
+                              await app!.management.systemInteraction(
+                                app!.notifications.requestPermission,
+                              );
+                          status = granted
+                              ? 'm5SettingsSaved'
+                              : 'm5PermissionDenied';
+                          await app!.alerts.evaluate();
+                        }),
+                  child: Text(tr(context, 'save')),
                 ),
+              if (widget.notificationsOnly != true) ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: busy ? null : () => load(),
+                      child: Text(tr(context, 'm5FirstPage')),
+                    ),
+                    if (rows.length == 50)
+                      TextButton(
+                        onPressed: busy
+                            ? null
+                            : () => load(
+                                after: rows.last['notification_id'] as int,
+                              ),
+                        child: Text(tr(context, 'm5NextPage')),
+                      ),
+                  ],
+                ),
+                if (rows.isEmpty && !busy) Text(tr(context, 'm5NoAlerts')),
+                for (final row in rows)
+                  Builder(
+                    builder: (context) {
+                      final body =
+                          jsonDecode(row['body_json'] as String)
+                              as Map<String, dynamic>;
+                      return Card(
+                        child: ListTile(
+                          title: Text(body['name'] as String),
+                          subtitle: Text(
+                            row['kind'] == 'expiry'
+                                ? '${tr(context, 'm5Expiry')}: ${body['quantity'] ?? '—'} · ${body['firstDate']}'
+                                : '${tr(context, 'm5Saleable')}: ${body['saleable']} · ${tr(context, 'm5Minimum')}: ${body['minimum']}',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+              ],
             ],
           ),
         ),

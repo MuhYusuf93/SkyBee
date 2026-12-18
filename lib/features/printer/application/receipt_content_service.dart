@@ -29,6 +29,8 @@ final class ReceiptContentConfiguration {
   ReceiptContentPreferences get preferences =>
       ReceiptContentPreferences.fromSettings(_store);
 
+  String? get footer => _store['receipt_footer'] as String?;
+
   bool keepsLegacyPostalText(ReceiptContentPreferences choice) =>
       choice.keepsLegacyPostalText(_store);
 
@@ -37,9 +39,14 @@ final class ReceiptContentConfiguration {
     required String language,
     required String exampleNumber,
     required String exampleItem,
+    String? draftFooter,
   }) => ReceiptLayout.sale({
     'name': _store['name'],
-    ...choice.compose(_store),
+    ...choice.compose(
+      draftFooter == null
+          ? _store
+          : {..._store, 'receipt_footer': draftFooter.trim()},
+    ),
     'number': exampleNumber,
     'language': language,
     'timeZone': _store['time_zone'],
@@ -55,8 +62,7 @@ final class ReceiptContentConfiguration {
   }, profile);
 }
 
-/// Separate from paper policy and printer configuration. Saving one column
-/// cannot change identity, an existing receipt, or printer transport state.
+/// Saves receipt display settings without rewriting store identity or receipts.
 final class ReceiptContentService {
   const ReceiptContentService(this.database, this.access);
   final DatabaseCoordinator database;
@@ -103,6 +109,7 @@ final class ReceiptContentService {
     ReceiptContentPreferences preferences, {
     required int expectedMask,
     required int expectedGeneration,
+    ({String? expected, String value})? footerChange,
   }) {
     final grant = access.generation;
     final mask = preferences.mask;
@@ -116,9 +123,17 @@ final class ReceiptContentService {
       }
       final changed = await dbTxn.update(
         'store_settings',
-        {column: mask},
-        where: 'id=1 AND $column=?',
-        whereArgs: [expectedMask],
+        {
+          column: mask,
+          if (footerChange != null) 'receipt_footer': footerChange.value.trim(),
+        },
+        where:
+            'id=1 AND $column=?${footerChange == null
+                ? ''
+                : footerChange.expected == null
+                ? ' AND receipt_footer IS NULL'
+                : ' AND receipt_footer=?'}',
+        whereArgs: [expectedMask, ?footerChange?.expected],
       );
       if (changed != 1) throw const AppError('m572ReceiptContentChanged');
       await access.audit(dbTxn, 'receipt_content_changed');

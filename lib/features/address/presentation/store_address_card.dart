@@ -18,6 +18,7 @@ class StoreAddressCard extends StatefulWidget {
     this.onLookupBusy,
     this.enabled = true,
     this.lookup,
+    this.postalAnchor,
   });
 
   final StoreAddress initialValue;
@@ -25,6 +26,7 @@ class StoreAddressCard extends StatefulWidget {
   final ValueChanged<bool>? onLookupBusy;
   final bool enabled;
   final AddressLookup? lookup;
+  final Key? postalAnchor;
 
   @override
   State<StoreAddressCard> createState() => _StoreAddressCardState();
@@ -189,29 +191,33 @@ class _StoreAddressCardState extends State<StoreAddressCard> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            ManagedTextField(
-              key: const ValueKey('store-address-postal'),
-              controller: _postal,
-              enabled: widget.enabled,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(
-                  5,
-                  maxLengthEnforcement: MaxLengthEnforcement.enforced,
+            KeyedSubtree(
+              key: widget.postalAnchor,
+              child: ManagedTextField(
+                key: const ValueKey('store-address-postal'),
+                controller: _postal,
+                enabled: widget.enabled,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(
+                    5,
+                    maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                  ),
+                ],
+                decoration: InputDecoration(
+                  labelText: tr(context, 'm572PostalCode'),
+                  suffixIcon:
+                      _editor.value.postalCode.isEmpty || !widget.enabled
+                      ? null
+                      : IconButton(
+                          tooltip: tr(context, 'clear'),
+                          onPressed: () => _editor.postalChanged(''),
+                          icon: const Icon(Icons.clear),
+                        ),
                 ),
-              ],
-              decoration: InputDecoration(
-                labelText: tr(context, 'm572PostalCode'),
-                suffixIcon: _editor.value.postalCode.isEmpty || !widget.enabled
-                    ? null
-                    : IconButton(
-                        tooltip: tr(context, 'clear'),
-                        onPressed: () => _editor.postalChanged(''),
-                        icon: const Icon(Icons.clear),
-                      ),
+                onChanged: _editor.postalChanged,
               ),
-              onChanged: _editor.postalChanged,
             ),
             if (_editor.busy) const LinearProgressIndicator(),
             if (_editor.issue case final issue?)

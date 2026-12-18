@@ -1,3 +1,4 @@
+import 'package:kasir_app/features/settings/presentation/settings_provider.dart';
 import 'package:kasir_app/features/management/presentation/management_screen.dart';
 import 'package:kasir_app/features/management/presentation/task_pattern_screen.dart';
 import 'package:kasir_app/features/store_reset/presentation/store_reset_screen.dart';
@@ -423,13 +424,20 @@ void m56RedesignSuite(DatabaseFactory factory) {
       ),
     );
     final context = tester.element(find.byType(SettingsScreen));
-    final header = find.text(tr(context, 'm56Identity'));
+    final header = find.text(tr(context, 'settingsStoreOperations'));
+    await waitFor(tester, () {
+      final selector = find.byType(CurrencySelector, skipOffstage: false);
+      return selector.evaluate().isNotEmpty &&
+          !tester.element(selector).read<SettingsProvider>().busy;
+    });
+    await tester.tap(header);
+    await tester.pumpAndSettle();
     final otherCurrency = find.text(tr(context, 'ringgitCurrency'));
-    final editors = find.descendant(
-      of: find.byType(SettingsScreen),
-      matching: find.byType(TextField),
+    final nameField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.decoration?.labelText == tr(context, 'storeName'),
     );
-    final nameField = editors.first;
     final currency = find.descendant(
       of: find.byType(CurrencySelector),
       matching: find.byType(DropdownButtonFormField<String>),
@@ -437,7 +445,7 @@ void m56RedesignSuite(DatabaseFactory factory) {
     await waitFor(
       tester,
       () =>
-          editors.evaluate().isNotEmpty &&
+          nameField.evaluate().isNotEmpty &&
           tester.widget<TextField>(nameField).controller?.text ==
               'PUBLIC M56 FIXTURE',
     );

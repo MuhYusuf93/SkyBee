@@ -15,6 +15,7 @@ class FormExitGuard extends StatefulWidget {
     required this.child,
     this.busy = false,
     this.dirtyCheck,
+    this.localBack = false,
     this.managementProtected = true,
     this.capability = ManagementCapability.owner,
   });
@@ -24,6 +25,9 @@ class FormExitGuard extends StatefulWidget {
   /// already covers them. The registry reads only this current dirty boolean.
   final bool Function()? dirtyCheck;
   final bool busy;
+
+  /// A local route entry handles Back without leaving the guarded form.
+  final bool localBack;
   final Widget child;
   final bool managementProtected;
   final ManagementCapability capability;
@@ -76,9 +80,13 @@ class _FormExitGuardState extends State<FormExitGuard> {
                 (widget.capability.permitsWarehouse ||
                     session.service.role == ManagementRole.owner)));
     return PopScope(
-      canPop: !allowed || (!widget.busy && (_leaving || !_dirty)),
+      canPop:
+          !allowed ||
+          widget.localBack ||
+          (!widget.busy && (_leaving || !_dirty)),
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || _asking || !allowed || widget.busy) return;
+        if (didPop || _asking || !allowed || widget.busy || widget.localBack)
+          return;
         _asking = true;
         final state = widget.managementProtected ? session : null;
         final navigator = Navigator.of(context, rootNavigator: true);
