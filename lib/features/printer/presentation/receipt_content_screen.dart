@@ -94,50 +94,61 @@ class _ReceiptContentScreenState extends State<ReceiptContentScreen> {
     }
   }
 
-  Widget _choices(ReceiptContentConfiguration configuration) => ListView(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    children: [
-      SettingsAnchor(
-        id: 'receipts.footer',
-        child: ManagedTextField(
-          controller: _footer,
-          enabled: !_busy,
-          decoration: InputDecoration(
-            labelText: tr(context, 'receiptFooterOptional'),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-      ),
-      for (final option in ReceiptContentOption.values)
-        if (option != ReceiptContentOption.postalCode ||
-            _choice.includes(ReceiptContentOption.address))
-          SettingsAnchor(
-            id: 'receipts.visibility.${option.name}',
-            child: SwitchListTile(
-              key: ValueKey('receipt-content-${option.name}'),
-              title: Text(
-                tr(context, switch (option) {
-                  ReceiptContentOption.address => 'm572ReceiptShowAddress',
-                  ReceiptContentOption.postalCode => 'm572ReceiptShowPostal',
-                  ReceiptContentOption.contact => 'm572ReceiptShowContact',
-                  ReceiptContentOption.footer => 'm572ReceiptShowFooter',
-                }),
-              ),
-              value: _choice.includes(option),
-              onChanged: _busy
-                  ? null
-                  : (visible) => setState(
-                      () => _choice = _choice.withVisibility(option, visible),
-                    ),
+  Widget _choices(ReceiptContentConfiguration configuration) {
+    final postalPrerequisite =
+        SettingsFocus.of(context) == 'receipts.visibility.postalCode' &&
+        !_choice.includes(ReceiptContentOption.address);
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      children: [
+        SettingsAnchor(
+          id: 'receipts.footer',
+          child: ManagedTextField(
+            controller: _footer,
+            enabled: !_busy,
+            decoration: InputDecoration(
+              labelText: tr(context, 'receiptFooterOptional'),
             ),
+            onChanged: (_) => setState(() {}),
           ),
-      if (configuration.keepsLegacyPostalText(_choice))
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-          child: Text(tr(context, 'm572ReceiptLegacyAddress')),
         ),
-    ],
-  );
+        for (final option in ReceiptContentOption.values)
+          if (option != ReceiptContentOption.postalCode ||
+              _choice.includes(ReceiptContentOption.address))
+            SettingsAnchor(
+              id: option == ReceiptContentOption.address && postalPrerequisite
+                  ? 'receipts.visibility.postalCode'
+                  : 'receipts.visibility.${option.name}',
+              child: SwitchListTile(
+                subtitle:
+                    option == ReceiptContentOption.address && postalPrerequisite
+                    ? Text(tr(context, 'settingsReceiptPostalNeedsAddress'))
+                    : null,
+                key: ValueKey('receipt-content-${option.name}'),
+                title: Text(
+                  tr(context, switch (option) {
+                    ReceiptContentOption.address => 'm572ReceiptShowAddress',
+                    ReceiptContentOption.postalCode => 'm572ReceiptShowPostal',
+                    ReceiptContentOption.contact => 'm572ReceiptShowContact',
+                    ReceiptContentOption.footer => 'm572ReceiptShowFooter',
+                  }),
+                ),
+                value: _choice.includes(option),
+                onChanged: _busy
+                    ? null
+                    : (visible) => setState(
+                        () => _choice = _choice.withVisibility(option, visible),
+                      ),
+              ),
+            ),
+        if (configuration.keepsLegacyPostalText(_choice))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Text(tr(context, 'm572ReceiptLegacyAddress')),
+          ),
+      ],
+    );
+  }
 
   Widget _preview(ReceiptContentConfiguration configuration) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

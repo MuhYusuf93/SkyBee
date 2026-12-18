@@ -136,11 +136,19 @@ class _CashierLockSettingsScreenState extends State<CashierLockSettingsScreen> {
                   ),
                   SettingsAnchor(
                     id: 'security.cashier.source',
+                    enabled: baseline != null,
                     child: DropdownButtonFormField<CashierPinSource>(
                       initialValue: source,
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: tr(context, 'm53CashierPinSource'),
+                        helperText:
+                            !enabled &&
+                                SettingsFocus.of(context) ==
+                                    'security.cashier.source'
+                            ? tr(context, 'settingsCashierPinNeedsLock')
+                            : null,
+                        helperMaxLines: 3,
                       ),
                       items: [
                         for (final option in CashierPinSource.values)

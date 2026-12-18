@@ -124,6 +124,125 @@ void main() {
   });
 
   test(
+    'corrected concepts rank in both languages and keep their real path',
+    () {
+      final cases = {
+        'backup.schedule': [
+          'jadwal backup',
+          'jadwal cadangan',
+          'scheduled backup',
+          'auto backup',
+          'backup schedul',
+          'backup schedlue',
+        ],
+        'backup.drive.automatic': [
+          'aktifkan backup drive',
+          'automatic drive backup',
+        ],
+        'security.owner.pinSetup': [
+          'PIN pemilik',
+          'owner PIN',
+          'buat PIN',
+          'set up PIN',
+          'tanpa PIN',
+          'without PIN',
+        ],
+        'payments.admin': ['aktifkan biaya admin', 'service charge'],
+        'payments.admin.rule': ['jenis biaya admin', 'fee calculation type'],
+        'payments.admin.fixed': ['nominal biaya admin', 'fixed admin fee'],
+        'payments.admin.rate': ['persen biaya admin', 'admin fee rate'],
+        'payments.admin.minimum': ['minimum biaya admin', 'minimum admin fee'],
+        'payments.admin.maximum': ['maksimum biaya admin', 'maximum admin fee'],
+        'payments.admin.scope': [
+          'biaya admin per kategori',
+          'administration fee scope',
+          'selected products',
+        ],
+        'payments.admin.label': [
+          'nama biaya admin pada struk',
+          'fee name on receipt',
+        ],
+        'customers.loyalty.promo': [
+          'poin dan promo',
+          'earn points with promotions',
+        ],
+        'customers.loyalty.grace': [
+          'masa tenggang loyalitas',
+          'tier grace period',
+        ],
+        'customers.loyalty.rollingMonths': [
+          'durasi periode bergulir',
+          'rolling tier duration',
+        ],
+        'customers.loyalty.field.MaxAmount': [
+          'batas nilai tukar poin',
+          'maximum redemption amount',
+        ],
+        'customers.loyalty.field.MaxPercent': [
+          'persentase maksimum poin',
+          'maximum redemption percentage',
+        ],
+        'receipts.labels': [
+          'lebar label',
+          'label width',
+          'tinggi label',
+          'label height',
+          'ukuran label',
+          'label size',
+          'jarak antarlabel',
+          'label spacing',
+          'offset label',
+          'print offset',
+        ],
+        'payments.methods.mdr': ['MDR', 'biaya transaksi'],
+      };
+      for (final MapEntry(key: id, value: queries) in cases.entries) {
+        for (final query in queries) {
+          final matches = search(query);
+          expect(matches.firstOrNull, id, reason: query);
+          expect(matches.toSet().length, matches.length, reason: query);
+          expect(matches.length, lessThanOrEqualTo(settingsResultLimit));
+          expect(matches, isNot(contains('app.danger')));
+        }
+      }
+      expect(
+        search('jadwal cadangan', web: true),
+        isNot(contains('backup.schedule')),
+      );
+      expect(
+        search('label dimensions', web: true),
+        isNot(contains('receipts.labels')),
+      );
+      final schedule = settingsById['backup.schedule']!;
+      final path = [
+        schedule.group!.label,
+        ...settingParents(schedule).map((entry) => entry.label),
+        schedule.label,
+      ];
+      expect(path.map((key) => localizedMessage(AppLocalizationsId(), key)), [
+        'Data & Keamanan',
+        'Backup & Google Drive',
+        'Jadwal backup otomatis',
+      ]);
+      expect(path.map((key) => localizedMessage(AppLocalizationsEn(), key)), [
+        'Data & Security',
+        'Backup & Google Drive',
+        'Automatic backup schedule',
+      ]);
+      for (final query in [
+        'rs',
+        'rx',
+        'ph',
+        'tx',
+        'financial management',
+        'manajemen pajak',
+      ]) {
+        expect(search(query), isNot(contains('app.danger')));
+      }
+    },
+  );
+
+  test(
     'bounded edit distance handles insertion, deletion, replacement and adjacent swaps',
     () {
       expect(boundedSettingsDistance('restore', 'retore', 1), 1);

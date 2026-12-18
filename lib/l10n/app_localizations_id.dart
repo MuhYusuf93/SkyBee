@@ -8938,4 +8938,55 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsReturnResults => 'Kembali ke hasil pencarian';
+
+  @override
+  String get settingsOwnerPin => 'PIN pemilik';
+
+  @override
+  String get settingsOwnerPinConfigured => 'PIN pemilik sudah aktif.';
+
+  @override
+  String get settingsAdminType => 'Jenis perhitungan biaya admin';
+
+  @override
+  String get settingsAdminScope => 'Cakupan biaya admin';
+
+  @override
+  String get settingsAdminNeedsFixed =>
+      'Untuk mengatur nominal tetap, pilih Nominal tetap pada jenis perhitungan biaya admin.';
+
+  @override
+  String get settingsAdminNeedsPercent =>
+      'Untuk mengatur tarif, pilih Persentase pada jenis perhitungan biaya admin.';
+
+  @override
+  String get settingsLoyaltyRollingDuration => 'Durasi periode bergulir';
+
+  @override
+  String get settingsLoyaltyNeedsRolling =>
+      'Durasi tersedia jika Periode evaluasi menggunakan Bulan berjalan.';
+
+  @override
+  String get settingsBackupScheduleNeedsDrive =>
+      'Hubungkan Google Drive untuk mengatur jadwal backup.';
+
+  @override
+  String get settingsBackupDriveRetry =>
+      'Pengaturan Google Drive belum tersedia.';
+
+  @override
+  String get settingsBackupNeedsDrive =>
+      'Hubungkan Google Drive untuk menggunakan pengaturan ini.';
+
+  @override
+  String get settingsReceiptPostalNeedsAddress =>
+      'Tampilkan alamat toko untuk mengatur penyertaan kode pos.';
+
+  @override
+  String get settingsThemeSchedulePrerequisite =>
+      'Pilih Otomatis berdasarkan waktu untuk mengatur jam mulai tema terang dan gelap.';
+
+  @override
+  String get settingsCashierPinNeedsLock =>
+      'Aktifkan kunci kasir untuk memilih sumber PIN.';
 }

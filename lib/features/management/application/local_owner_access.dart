@@ -9,6 +9,13 @@ final class LocalOwnerPinPreparation {
 }
 
 extension LocalOwnerAccess on ManagementService {
+  static const _localOwnerEpochPrefix = 'localOwner:';
+
+  /// Current authorized route context, without rereading credential state.
+  bool get usesLocalOwnerGrant =>
+      role == ManagementRole.owner &&
+      _authorizedEpoch?.startsWith(_localOwnerEpochPrefix) == true;
+
   Future<bool> get localOwnerMode => database.schemaVersion < 59
       ? Future.value(false)
       : database.read(_localOwnerModeOn);
@@ -46,7 +53,7 @@ extension LocalOwnerAccess on ManagementService {
         state['onboarding_completed'] != 1) {
       throw const AppError('sessionLockedEnterPinAgain');
     }
-    return 'localOwner:${state['installation_id']}:${state['revision']}';
+    return '$_localOwnerEpochPrefix${state['installation_id']}:${state['revision']}';
   }
 
   /// Called only for an explicit local route entry. No PIN verifier, fresh

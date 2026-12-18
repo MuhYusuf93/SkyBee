@@ -33,6 +33,14 @@ final class BackupSettingsProvider extends ChangeNotifier {
       recoveryConfigured = false,
       _disposed = false;
   bool _initialModeObserved = false;
+  (int, int)? _loadedScope;
+
+  (int, int) get scope => (app.management.generation, app.database.generation);
+
+  /// Drive controls are only resolved against the current owner's loaded
+  /// policy. A previous session's cached Drive account is never used.
+  bool get hasCurrentDriveSettings => loaded && _loadedScope == scope;
+  bool get hasCurrentStoreSettings => loaded && _loadedScope?.$2 == scope.$2;
   String? message, generatedCode, lastManualKey;
   bool generatedUnsaved = false, recoveryPrinted = false;
   DrivePolicy? policy, pendingAccount;
@@ -88,10 +96,13 @@ final class BackupSettingsProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> task(Future<void> Function() action) async {
+  Future<void> task(
+    Future<void> Function() action, {
+    bool preserveMessage = false,
+  }) async {
     if (busy) return;
     busy = true;
-    message = null;
+    if (!preserveMessage) message = null;
     _notify();
     try {
       await action();
@@ -120,25 +131,36 @@ final class BackupSettingsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> load() => task(() async {
-    policy = await app.drive.settings();
-    final preference = await app.backups.modePreference();
-    mode = preference.mode;
-    needsSimpleAcknowledgment = preference.needsAcknowledgment;
-    recoveryConfigured = await app.backups.hasRecoveryCode();
-    await app.backups.recoverLocalCatalog();
-    local = await app.backups.localHistory();
-    await _localProtection();
-    runs = await app.drive.history();
-    overview = await app.backups.overview();
-    loaded = true;
-    if (!_initialModeObserved) {
-      _initialModeObserved = true;
-      if (activeCreationMode == BackupMode.simple && !_disposed) {
-        app.feedback.emit(OperationFeedback.backupSimple);
+  Future<void> load() {
+    final requestedScope = scope;
+    // Keep the previous operation outcome visible after reauthorization for
+    // this store, including a Drive picker canceled while the route locked.
+    return task(() async {
+      loaded = false;
+      final drivePolicy = await app.drive.settings();
+      final preference = await app.backups.modePreference();
+      mode = preference.mode;
+      needsSimpleAcknowledgment = preference.needsAcknowledgment;
+      recoveryConfigured = await app.backups.hasRecoveryCode();
+      await app.backups.recoverLocalCatalog();
+      local = await app.backups.localHistory();
+      await _localProtection();
+      runs = await app.drive.history();
+      overview = await app.backups.overview();
+      if (_disposed || requestedScope != scope) return;
+      app.management.requireAccess();
+      policy = drivePolicy;
+      _loadedScope = requestedScope;
+      loaded = true;
+      if (!_initialModeObserved) {
+        _initialModeObserved = true;
+        if (activeCreationMode == BackupMode.simple && !_disposed) {
+          app.feedback.emit(OperationFeedback.backupSimple);
+        }
       }
-    }
-  });
+    }, preserveMessage: loaded && _loadedScope?.$2 == requestedScope.$2);
+  }
+
   Future<void> selectMode(BackupMode value, {bool acknowledged = false}) =>
       task(() async {
         final enteringSimple =

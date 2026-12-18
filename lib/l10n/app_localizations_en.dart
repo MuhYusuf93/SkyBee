@@ -8911,4 +8911,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReturnResults => 'Return to search results';
+
+  @override
+  String get settingsOwnerPin => 'Owner PIN';
+
+  @override
+  String get settingsOwnerPinConfigured =>
+      'An owner PIN is already configured.';
+
+  @override
+  String get settingsAdminType => 'Admin fee calculation type';
+
+  @override
+  String get settingsAdminScope => 'Admin fee scope';
+
+  @override
+  String get settingsAdminNeedsFixed =>
+      'To set a fixed amount, choose Fixed amount as the admin fee calculation type.';
+
+  @override
+  String get settingsAdminNeedsPercent =>
+      'To set a rate, choose Percentage as the admin fee calculation type.';
+
+  @override
+  String get settingsLoyaltyRollingDuration => 'Rolling period duration';
+
+  @override
+  String get settingsLoyaltyNeedsRolling =>
+      'Duration is available when Evaluation period uses Rolling months.';
+
+  @override
+  String get settingsBackupScheduleNeedsDrive =>
+      'Connect Google Drive to configure the backup schedule.';
+
+  @override
+  String get settingsBackupDriveRetry =>
+      'Google Drive settings could not be loaded.';
+
+  @override
+  String get settingsBackupNeedsDrive =>
+      'Connect Google Drive to use this setting.';
+
+  @override
+  String get settingsReceiptPostalNeedsAddress =>
+      'Show the store address to configure whether the postal code is included.';
+
+  @override
+  String get settingsThemeSchedulePrerequisite =>
+      'Choose By time schedule to set start times for light and dark themes.';
+
+  @override
+  String get settingsCashierPinNeedsLock =>
+      'Enable the cashier lock to choose a PIN source.';
 }

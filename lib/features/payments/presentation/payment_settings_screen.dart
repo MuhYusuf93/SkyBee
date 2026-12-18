@@ -837,6 +837,12 @@ class _AdministrationSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final focus = SettingsFocus.of(context);
+    final missingRule = switch (focus) {
+      'payments.admin.fixed' when percent => 'settingsAdminNeedsFixed',
+      'payments.admin.rate' when !percent => 'settingsAdminNeedsPercent',
+      _ => null,
+    };
     final policy = currency;
     AdminCharge? charge;
     if (basis.canonicalMoney case final Money eligible when policy != null) {
@@ -863,113 +869,159 @@ class _AdministrationSettingsScreenState
                 Text(tr(context, 'm513AdminHelp')),
                 if (busy) const LinearProgressIndicator(),
                 if (error != null) Text(tr(context, error!)),
+                if (policy == null && !busy)
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        error = null;
+                        busy = true;
+                      });
+                      load();
+                    },
+                    child: Text(tr(context, 'tryAgain')),
+                  ),
                 if (policy != null) ...[
-                  SwitchListTile(
-                    title: Text(
-                      tr(context, enabled ? 'm513Active' : 'm513Inactive'),
-                    ),
-                    value: enabled,
-                    onChanged: busy
-                        ? null
-                        : (value) {
-                            enabled = value;
-                            changed();
-                          },
-                  ),
-                  SettingsAnchor(
-                    id: 'payments.admin.label',
-                    child: ManagedTextField(
-                      controller: label,
-                      maxLength: 64,
-                      enabled: !busy,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm513AdminLabel'),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SwitchListTile(
+                        title: Text(
+                          tr(context, enabled ? 'm513Active' : 'm513Inactive'),
+                        ),
+                        value: enabled,
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                enabled = value;
+                                changed();
+                              },
                       ),
-                      onChanged: (_) => changed(),
-                    ),
-                  ),
-                  DropdownButtonFormField<bool>(
-                    initialValue: percent,
-                    isExpanded: true,
-                    items: [
-                      DropdownMenuItem(
-                        value: false,
-                        child: SettingsAnchor(
-                          id: 'payments.admin.rule',
-                          child: Text(tr(context, 'm513Fixed')),
+                      SettingsAnchor(
+                        id: 'payments.admin.label',
+                        child: ManagedTextField(
+                          controller: label,
+                          maxLength: 64,
+                          enabled: !busy,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'm513AdminLabel'),
+                          ),
+                          onChanged: (_) => changed(),
                         ),
                       ),
-                      DropdownMenuItem(
-                        value: true,
-                        child: Text(tr(context, 'm513Percent')),
+                      SettingsAnchor(
+                        id: missingRule == null
+                            ? 'payments.admin.rule'
+                            : focus!,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (missingRule != null)
+                              Text(tr(context, missingRule)),
+                            DropdownButtonFormField<bool>(
+                              initialValue: percent,
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'settingsAdminType'),
+                              ),
+                              isExpanded: true,
+                              items: [
+                                DropdownMenuItem(
+                                  value: false,
+                                  child: Text(tr(context, 'm513Fixed')),
+                                ),
+                                DropdownMenuItem(
+                                  value: true,
+                                  child: Text(tr(context, 'm513Percent')),
+                                ),
+                              ],
+                              onChanged: busy
+                                  ? null
+                                  : (value) {
+                                      percent = value!;
+                                      changed();
+                                    },
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (percent)
+                        SettingsAnchor(
+                          id: 'payments.admin.rate',
+                          child: ManagedTextField(
+                            controller: rate,
+                            enabled: !busy,
+                            decoration: InputDecoration(
+                              labelText: tr(context, 'm513Rate'),
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            onChanged: (_) => changed(),
+                          ),
+                        )
+                      else
+                        SettingsAnchor(
+                          id: 'payments.admin.fixed',
+                          child: MoneyField(
+                            controller: fixed,
+                            currency: policy,
+                            enabled: !busy,
+                            label: tr(context, 'm513Fixed'),
+                            onChanged: (_) => changed(),
+                          ),
+                        ),
+                      SettingsAnchor(
+                        id: 'payments.admin.minimum',
+                        child: MoneyField(
+                          controller: minimum,
+                          currency: policy,
+                          enabled: !busy,
+                          label: tr(context, 'm513Minimum'),
+                          onChanged: (_) => changed(),
+                        ),
+                      ),
+                      SettingsAnchor(
+                        id: 'payments.admin.maximum',
+                        child: MoneyField(
+                          controller: maximum,
+                          currency: policy,
+                          enabled: !busy,
+                          label: tr(context, 'm513Maximum'),
+                          onChanged: (_) => changed(),
+                        ),
+                      ),
+                      SettingsAnchor(
+                        id: 'payments.admin.scope',
+                        child: DropdownButtonFormField<bool>(
+                          initialValue: selected,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'settingsAdminScope'),
+                          ),
+                          isExpanded: true,
+                          items: [
+                            DropdownMenuItem(
+                              value: false,
+                              child: Text(
+                                tr(context, 'm513All'),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: true,
+                              child: Text(
+                                tr(context, 'm513Selected'),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (value) {
+                                  selected = value!;
+                                  changed();
+                                },
+                        ),
                       ),
                     ],
-                    onChanged: busy
-                        ? null
-                        : (value) {
-                            percent = value!;
-                            changed();
-                          },
-                  ),
-                  if (percent)
-                    ManagedTextField(
-                      controller: rate,
-                      enabled: !busy,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm513Rate'),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      onChanged: (_) => changed(),
-                    )
-                  else
-                    MoneyField(
-                      controller: fixed,
-                      currency: policy,
-                      enabled: !busy,
-                      label: tr(context, 'm513Fixed'),
-                      onChanged: (_) => changed(),
-                    ),
-                  MoneyField(
-                    controller: minimum,
-                    currency: policy,
-                    enabled: !busy,
-                    label: tr(context, 'm513Minimum'),
-                    onChanged: (_) => changed(),
-                  ),
-                  MoneyField(
-                    controller: maximum,
-                    currency: policy,
-                    enabled: !busy,
-                    label: tr(context, 'm513Maximum'),
-                    onChanged: (_) => changed(),
-                  ),
-                  DropdownButtonFormField<bool>(
-                    initialValue: selected,
-                    isExpanded: true,
-                    items: [
-                      DropdownMenuItem(
-                        value: false,
-                        child: Text(
-                          tr(context, 'm513All'),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: true,
-                        child: Text(
-                          tr(context, 'm513Selected'),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (value) {
-                            selected = value!;
-                            changed();
-                          },
                   ),
                   if (selected) ...[
                     for (final list in [products, categories])

@@ -319,7 +319,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                 ),
               ),
               if (kIsWeb) Text(tr(context, 'm56WebNativeOnly')),
-              if (!kIsWeb && printers.isEmpty)
+              if (!kIsWeb && !busy && error == null && printers.isEmpty)
                 Text(tr(context, 'm53LabelPrinterMissing')),
               OutlinedButton(
                 key: const ValueKey('label-printer-settings'),

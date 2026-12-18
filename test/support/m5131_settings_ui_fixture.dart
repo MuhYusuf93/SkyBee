@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/features/loyalty/presentation/loyalty_settings_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/payments/presentation/payment_settings_screen.dart';
 import 'package:kasir_app/features/printer/presentation/receipt_content_screen.dart';
 import 'package:kasir_app/features/settings/application/settings_search_history.dart';
 import 'package:kasir_app/features/settings/application/settings_search_index.dart';
@@ -139,38 +141,99 @@ Future<Map<String, Object?>> exerciseSettingsUi(
       ('zzwrongword', null),
       ('', null),
     ];
-    for (var pass = 0; pass < (recordPerformance ? 4 : 1); pass++) {
-      for (final (query, expected) in inputs) {
-        final cpu = Stopwatch()..start();
-        final matches = index.search(
-          query,
-          (entry) => entry.available((schema: 71, web: false)),
-        );
-        cpu.stop();
-        if (pass > 0) hot.add(cpu.elapsedMicroseconds);
-        if (expected != null) {
-          expect(matches.map((entry) => entry.id), contains(expected));
-        }
-        final visible = Stopwatch()..start();
-        await enter(query);
-        if (query.isEmpty) {
-          expect(
-            find.byKey(const ValueKey('settings-group-store')),
-            findsOneWidget,
+    Future<void> sample(
+      List<(String, String?)> inputs,
+      List<int> cpuTimings,
+      List<int> uiTimings,
+    ) async {
+      for (var pass = 0; pass < (recordPerformance ? 4 : 1); pass++) {
+        for (final (query, expected) in inputs) {
+          final cpu = Stopwatch()..start();
+          final matches = index.search(
+            query,
+            (entry) => entry.available((schema: 71, web: false)),
           );
-        } else if (matches.isEmpty) {
-          expect(find.text('No settings found'), findsOneWidget);
-        } else {
-          // At least the top rendered row has completed layout and is hittable.
-          expect(result(matches.first.id).hitTestable(), findsOneWidget);
-          if (expected != null) expect(result(expected), findsOneWidget);
+          cpu.stop();
+          if (pass > 0) cpuTimings.add(cpu.elapsedMicroseconds);
+          if (expected != null) {
+            expect(matches.map((entry) => entry.id), contains(expected));
+          }
+          final visible = Stopwatch()..start();
+          await enter(query);
+          if (query.isEmpty) {
+            expect(
+              find.byKey(const ValueKey('settings-group-store')),
+              findsOneWidget,
+            );
+          } else if (matches.isEmpty) {
+            expect(find.text('No settings found'), findsOneWidget);
+          } else {
+            // At least the top rendered row has completed layout and is hittable.
+            expect(result(matches.first.id).hitTestable(), findsOneWidget);
+            if (expected != null) expect(result(expected), findsOneWidget);
+          }
+          visible.stop();
+          if (pass > 0) uiTimings.add(visible.elapsedMicroseconds);
         }
-        visible.stop();
-        if (pass > 0) frames.add(visible.elapsedMicroseconds);
       }
     }
 
+    await sample(inputs, hot, frames);
+    final conditionalHot = <int>[], conditionalFrames = <int>[];
+    await sample(
+      const [
+        ('backup schedul', 'backup.schedule'),
+        ('tanpa pin', 'security.owner.pinSetup'),
+        ('fee calculation type', 'payments.admin.rule'),
+        ('minimum biaya admin', 'payments.admin.minimum'),
+        ('tarif biaya admin', 'payments.admin.rate'),
+        ('poin saat promo', 'customers.loyalty.promo'),
+        ('tier grace period', 'customers.loyalty.grace'),
+        ('rolling tier duration', 'customers.loyalty.rollingMonths'),
+        ('label dimensions', 'receipts.labels'),
+      ],
+      conditionalHot,
+      conditionalFrames,
+    );
     debugPrint('M5131_STAGE typing samples');
+    if (recordPerformance) {
+      for (final (query, id, route, key) in [
+        (
+          'percentage admin fee',
+          'payments.admin.rate',
+          AdministrationSettingsScreen,
+          'settingsAdminNeedsPercent',
+        ),
+        (
+          'points with promo',
+          'customers.loyalty.promo',
+          LoyaltySettingsScreen,
+          'm512AllowPromo',
+        ),
+      ]) {
+        await enter(query);
+        await select(id);
+        await waitSettings(
+          tester,
+          () => find.byType(route).evaluate().isNotEmpty,
+          query,
+        );
+        final target = tr(tester.element(find.byType(route)), key);
+        await waitSettings(
+          tester,
+          () => find.text(target).hitTestable().evaluate().isNotEmpty,
+          target,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(milliseconds: 350));
+        await waitSettings(
+          tester,
+          () => result(id).hitTestable().evaluate().isNotEmpty,
+          'return to $id',
+        );
+      }
+    }
+    await enter('');
     final store = find.byKey(const ValueKey('settings-group-store'));
     await tester.ensureVisible(store);
     await tester.tap(
@@ -303,6 +366,10 @@ Future<Map<String, Object?>> exerciseSettingsUi(
       'coldIndexUs': coldIndex.elapsedMicroseconds,
       if (recordPerformance) 'indexed': settingsTimings(hot),
       if (recordPerformance) 'visible': settingsTimings(frames),
+      if (recordPerformance)
+        'correctedIndexed': settingsTimings(conditionalHot),
+      if (recordPerformance)
+        'correctedVisible': settingsTimings(conditionalFrames),
       'ui': true,
     };
   } finally {

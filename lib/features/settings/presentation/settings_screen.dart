@@ -11,12 +11,11 @@ import '../../../app/app_version.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../data/database/database_coordinator.dart';
-import '../../printer/domain/receipt_content.dart';
 import '../../../l10n/localization.dart';
 import '../../../l10n/localized_notice.dart';
 import '../../address/domain/store_address.dart';
 import '../../address/presentation/store_address_card.dart';
-import '../../management/domain/management_role.dart';
+import '../../management/application/management_service.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/operating_model_tour.dart';
@@ -119,14 +118,10 @@ class _SettingsFormState extends State<_SettingsForm> {
 
   bool _canSearch(SettingEntry entry) {
     if (!entry.available(_availability)) return false;
-    if (entry.id == 'store.preset.reset') return _profile?.origin != null;
-    if (entry.id == 'receipts.visibility.postalCode') {
-      final values = context.read<SettingsProvider>().values;
-      return values != null &&
-          ReceiptContentPreferences.fromSettings(
-            values,
-          ).includes(ReceiptContentOption.address);
+    if (entry.target == SettingsTarget.pin) {
+      return !context.read<AppServices>().management.usesLocalOwnerGrant;
     }
+    if (entry.id == 'store.preset.reset') return _profile?.origin != null;
     return true;
   }
 

@@ -24,6 +24,15 @@ import '../domain/backup_retention.dart';
 
 part 'backup_settings_layout.dart';
 
+enum _DriveSearchTarget {
+  schedule('backup.schedule', 'settingsBackupScheduleNeedsDrive'),
+  automatic('backup.drive.automatic', 'settingsBackupNeedsDrive'),
+  archives('backup.drive.restore', 'settingsBackupNeedsDrive');
+
+  const _DriveSearchTarget(this.id, this.prerequisite);
+  final String id, prerequisite;
+}
+
 class BackupSettingsScreen extends StatefulWidget {
   const BackupSettingsScreen({super.key});
   @override
@@ -104,6 +113,30 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     'KASIR_INTEGRATION_TEST',
   );
   BackupSettingsProvider? state;
+  (int, int)? _attemptedLoadScope;
+
+  bool _needsLoad(BackupSettingsProvider provider) {
+    final focus = SettingsFocus.of(context);
+    final driveSearch =
+        focus == 'backup.drive' ||
+        _DriveSearchTarget.values.any((e) => e.id == focus);
+    // A Drive search must resolve against the current grant. Ordinary backup
+    // forms keep their loaded state and pending dialogs on reauthentication.
+    return !provider.hasCurrentStoreSettings ||
+        (driveSearch && !provider.hasCurrentDriveSettings);
+  }
+
+  bool _loadFailed(BackupSettingsProvider provider) =>
+      _needsLoad(provider) &&
+      !provider.busy &&
+      _attemptedLoadScope == provider.scope;
+
+  void _load(BackupSettingsProvider provider) {
+    if (provider.busy || !provider.app.management.isUnlocked) return;
+    _attemptedLoadScope = provider.scope;
+    provider.load();
+  }
+
   final confirmation = TextEditingController(), code = TextEditingController();
   bool codeSaved = false, replaceConfirmed = false, printedCopyStored = false;
   bool _paperFlow = false;
@@ -455,11 +488,14 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       code.clear();
       codeSaved = false;
     }
-    if (context.watch<ManagementSessionProvider>().unlocked &&
-        !state!.loaded &&
-        !state!.busy) {
+    final provider = state!;
+    final session = context.watch<ManagementSessionProvider>();
+    if (session.unlocked &&
+        _needsLoad(provider) &&
+        !provider.busy &&
+        _attemptedLoadScope != provider.scope) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !state!.loaded && !state!.busy) state!.load();
+        if (mounted && _attemptedLoadScope != provider.scope) _load(provider);
       });
     }
     return ChangeNotifierProvider.value(
@@ -486,7 +522,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                         // Outcomes stay visible while the long form scrolls. Keep
                         // this inside ManagementGate, including after SAF returns.
                         // Bound large-text notices so the form remains reachable.
-                        if (s.message != null)
+                        if (s.message != null || _loadFailed(s))
                           Semantics(
                             liveRegion: true,
                             child: ConstrainedBox(
@@ -501,11 +537,33 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                                   16,
                                   8,
                                 ),
-                                child: Text(
-                                  tr(context, s.message!),
-                                  key: const ValueKey(
-                                    'backup-operation-status',
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (_loadFailed(s)) ...[
+                                      Text(
+                                        tr(context, 'settingsBackupDriveRetry'),
+                                        key: const ValueKey(
+                                          'backup-operation-status',
+                                        ),
+                                      ),
+                                      Align(
+                                        alignment:
+                                            AlignmentDirectional.centerStart,
+                                        child: TextButton(
+                                          onPressed: () => _load(s),
+                                          child: Text(tr(context, 'tryAgain')),
+                                        ),
+                                      ),
+                                    ] else if (s.message case final message?)
+                                      Text(
+                                        tr(context, message),
+                                        key: const ValueKey(
+                                          'backup-operation-status',
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -545,13 +603,7 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
                                             child: _localPanel(context, s),
                                           ),
                                           const SizedBox(height: 16),
-                                          SettingsAnchor(
-                                            id: 'backup.drive',
-                                            child: SettingsAnchor(
-                                              id: 'backup.drive.restore',
-                                              child: _drivePanel(context, s),
-                                            ),
-                                          ),
+                                          _drivePanel(context, s),
                                           if (s.mode == BackupMode.safe ||
                                               s.recoveryConfigured) ...[
                                             const SizedBox(height: 16),
@@ -885,212 +937,248 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
     ),
   ], key: const ValueKey('backup-local-panel'));
 
-  Widget _drivePanel(
-    BuildContext context,
-    BackupSettingsProvider s,
-  ) => _backupPanel(context, [
-    _sectionHeading(
-      context,
-      tr(context, 'm5GoogleDrive'),
-      info: _info('m5GoogleDrive', ['m5DriveHelp', 'm5AutomaticBackupHelp']),
-    ),
-    if (s.policy?.email != null)
-      Text('${tr(context, 'm5TargetAccount')}: ${s.policy!.email}'),
-    _BackupActionPair(
-      children: [
-        OutlinedButton(
-          onPressed: s.busy ? null : s.chooseAccount,
-          child: Text(tr(context, 'm5ChooseAccount')),
-        ),
-        if (s.policy?.connected == true)
-          TextButton(
-            onPressed: s.busy ? null : s.disconnect,
-            child: Text(tr(context, 'm5Disconnect')),
-          ),
-      ],
-    ),
-    if (s.pendingAccount != null) ...[
-      Text('${tr(context, 'm5PendingAccount')}: ${s.pendingAccount!.email}'),
-      FilledButton(
-        onPressed: s.busy ? null : s.acceptAccount,
-        child: Text(tr(context, 'm5UseAccount')),
-      ),
-      TextButton(
-        onPressed: s.busy ? null : s.discardAccount,
-        child: Text(tr(context, 'cancel')),
-      ),
-    ],
-    if (s.policy?.connected == true)
-      SwitchListTile(
-        title: Text(tr(context, 'm5AutomaticBackup')),
-        contentPadding: EdgeInsets.zero,
-        visualDensity: VisualDensity.standard,
-        value: s.policy!.enabled,
-        onChanged: s.busy
-            ? null
-            : (value) async {
-                if (!value || await confirm('m5AutomaticConsent')) {
-                  await s.automatic(value);
-                }
-              },
-      ),
-    if (s.policy?.connected == true && s.loaded)
-      ListTile(
-        title: SettingsAnchor(
-          id: 'backup.schedule',
-          child: Text(tr(context, 'scheduledBackupSettings')),
-        ),
-        subtitle: Text(
-          MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay(
-              hour: (s.overview['daily_minute'] as int? ?? 1260) ~/ 60,
-              minute: (s.overview['daily_minute'] as int? ?? 1260) % 60,
-            ),
-          ),
-        ),
-        onTap: s.busy ? null : () => _editSchedule(s),
-      ),
-    _sectionHeading(
-      context,
-      tr(context, 'm57BackupBattery'),
-      subheading: true,
-      info: _info('m52AppSettings', ['m52BatteryHelp', 'm51MaintenancePolicy']),
-    ),
-    OutlinedButton.icon(
-      onPressed: s.busy
-          ? null
-          : () async {
-              try {
-                s.app.management.requireAccess();
-                await const KasirPlatform().channelCall('openAppSettings');
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr(context, 'm3OperationFailed'))),
-                  );
-                }
-              }
-            },
-      icon: const Icon(Icons.settings),
-      label: Text(tr(context, 'm52AppSettings')),
-    ),
-    for (final pair in [
-      ('m5LastAttempt', 'last_attempt'),
-      ('m5LastSuccess', 'last_success'),
-      ('m5NextTarget', 'next_target'),
-    ])
-      _numericText(
-        '${tr(context, pair.$1)}: ${shopTime(s, s.overview[pair.$2] as int?)}',
-      ),
-    if (s.automaticFailureMessage case final String message)
-      Padding(
-        key: const ValueKey('drive-automatic-failure'),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+  Widget _drivePanel(BuildContext context, BackupSettingsProvider s) {
+    final focus = SettingsFocus.of(context);
+    final target = _DriveSearchTarget.values
+        .where((e) => e.id == focus)
+        .firstOrNull;
+    final connected = s.policy?.connected == true;
+    final ready = !_needsLoad(s);
+    final prerequisite = target != null && ready && !connected ? target : null;
+    return _backupPanel(context, [
+      SettingsAnchor(
+        id: prerequisite?.id ?? 'backup.drive',
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              tr(context, 'm5LastAutomaticFailure'),
-              style: Theme.of(context).textTheme.titleSmall,
+            _sectionHeading(
+              context,
+              tr(context, 'm5GoogleDrive'),
+              info: _info('m5GoogleDrive', [
+                'm5DriveHelp',
+                'm5AutomaticBackupHelp',
+              ]),
             ),
-            Text(tr(context, message)),
-            Text(tr(context, 'm5AutomaticFailureHistoryHelp')),
+            if (prerequisite != null)
+              Text(tr(context, prerequisite.prerequisite)),
           ],
         ),
       ),
-    if (s.policy?.connected == true) ...[
+      if (!ready && !_loadFailed(s)) Text(tr(context, 'loading')),
+      if (ready) ..._driveControls(context, s),
+    ], key: const ValueKey('backup-drive-panel'));
+  }
+
+  List<Widget> _driveControls(BuildContext context, BackupSettingsProvider s) {
+    final connected = s.policy?.connected == true;
+    return [
+      if (s.policy?.email != null)
+        Text('${tr(context, 'm5TargetAccount')}: ${s.policy!.email}'),
       _BackupActionPair(
         children: [
-          FilledButton(
-            onPressed: s.busy || !s.canCreate ? null : () => s.upload(),
-            child: Text(tr(context, 'm5UploadNow')),
-          ),
           OutlinedButton(
-            onPressed: s.busy ? null : () => s.versions(),
-            child: Text(tr(context, 'm5DriveVersions')),
+            onPressed: s.busy ? null : s.chooseAccount,
+            child: Text(tr(context, 'm5ChooseAccount')),
+          ),
+          if (s.policy?.connected == true)
+            TextButton(
+              onPressed: s.busy ? null : s.disconnect,
+              child: Text(tr(context, 'm5Disconnect')),
+            ),
+        ],
+      ),
+      if (s.pendingAccount != null) ...[
+        Text('${tr(context, 'm5PendingAccount')}: ${s.pendingAccount!.email}'),
+        FilledButton(
+          onPressed: s.busy ? null : s.acceptAccount,
+          child: Text(tr(context, 'm5UseAccount')),
+        ),
+        TextButton(
+          onPressed: s.busy ? null : s.discardAccount,
+          child: Text(tr(context, 'cancel')),
+        ),
+      ],
+      if (connected)
+        SettingsAnchor(
+          id: _DriveSearchTarget.automatic.id,
+          child: SwitchListTile(
+            title: Text(tr(context, 'm5AutomaticBackup')),
+            contentPadding: EdgeInsets.zero,
+            visualDensity: VisualDensity.standard,
+            value: s.policy!.enabled,
+            onChanged: s.busy
+                ? null
+                : (value) async {
+                    if (!value || await confirm('m5AutomaticConsent')) {
+                      await s.automatic(value);
+                    }
+                  },
+          ),
+        ),
+      if (connected)
+        SettingsAnchor(
+          id: _DriveSearchTarget.schedule.id,
+          child: ListTile(
+            title: Text(tr(context, 'scheduledBackupSettings')),
+            subtitle: Text(
+              MaterialLocalizations.of(context).formatTimeOfDay(
+                TimeOfDay(
+                  hour: (s.overview['daily_minute'] as int? ?? 1260) ~/ 60,
+                  minute: (s.overview['daily_minute'] as int? ?? 1260) % 60,
+                ),
+              ),
+            ),
+            onTap: s.busy ? null : () => _editSchedule(s),
+          ),
+        ),
+      _sectionHeading(
+        context,
+        tr(context, 'm57BackupBattery'),
+        subheading: true,
+        info: _info('m52AppSettings', [
+          'm52BatteryHelp',
+          'm51MaintenancePolicy',
+        ]),
+      ),
+      OutlinedButton.icon(
+        onPressed: s.busy
+            ? null
+            : () async {
+                try {
+                  s.app.management.requireAccess();
+                  await const KasirPlatform().channelCall('openAppSettings');
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(tr(context, 'm3OperationFailed'))),
+                    );
+                  }
+                }
+              },
+        icon: const Icon(Icons.settings),
+        label: Text(tr(context, 'm52AppSettings')),
+      ),
+      for (final pair in [
+        ('m5LastAttempt', 'last_attempt'),
+        ('m5LastSuccess', 'last_success'),
+        ('m5NextTarget', 'next_target'),
+      ])
+        _numericText(
+          '${tr(context, pair.$1)}: ${shopTime(s, s.overview[pair.$2] as int?)}',
+        ),
+      if (s.automaticFailureMessage case final String message)
+        Padding(
+          key: const ValueKey('drive-automatic-failure'),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr(context, 'm5LastAutomaticFailure'),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              Text(tr(context, message)),
+              Text(tr(context, 'm5AutomaticFailureHistoryHelp')),
+            ],
+          ),
+        ),
+      if (s.policy?.connected == true) ...[
+        _BackupActionPair(
+          children: [
+            FilledButton(
+              onPressed: s.busy || !s.canCreate ? null : () => s.upload(),
+              child: Text(tr(context, 'm5UploadNow')),
+            ),
+            OutlinedButton(
+              onPressed: s.busy ? null : () => s.versions(),
+              child: Text(tr(context, 'm5DriveVersions')),
+            ),
+          ],
+        ),
+        SettingsAnchor(
+          id: _DriveSearchTarget.archives.id,
+          child: _sectionHeading(context, tr(context, 'm5DriveArchiveList')),
+        ),
+        if (s.remoteLoaded && s.remote.isEmpty)
+          Text(
+            tr(context, 'm5DriveArchiveEmpty'),
+            key: const ValueKey('drive-archive-empty'),
+          ),
+        for (final row in s.remote)
+          _backupItem(context, [
+            Text(row['name'] as String? ?? ''),
+            _numericText('${row['createdTime']} · ${row['size']} bytes'),
+            protection(s, row['id'] as String, drive: true),
+            OutlinedButton(
+              onPressed: s.busy ? null : () => s.download(row['id'] as String),
+              child: Text(tr(context, 'm5SelectRestore')),
+            ),
+          ]),
+        if (s.nextRemote != null)
+          TextButton(
+            onPressed: s.busy ? null : () => s.versions(next: true),
+            child: Text(tr(context, 'm5NextPage')),
+          ),
+      ],
+      const Divider(),
+      _sectionHeading(
+        context,
+        tr(context, 'm5RunHistoryTitle'),
+        key: const ValueKey('backup-run-history-heading'),
+      ),
+      Text(tr(context, 'm5RunHistoryHelp')),
+      for (final row in s.runs)
+        _backupItem(context, [
+          _numericText(
+            '${tr(context, switch (row['status']) {
+              'running' => 'm5RunRunning',
+              'success' => 'm5RunCompleted',
+              'failed' => 'm5RunFailed',
+              _ => 'm5RunUnknown',
+            })} · ${shopTime(s, row['started_at'] as int)}',
+          ),
+          // History survives account changes and exposes no stored account identifiers.
+          Text(
+            [
+              tr(context, switch (row['account_id']) {
+                null || '' => 'm5RunUnknownAccount',
+                final id
+                    when s.policy?.connected == true &&
+                        id == s.policy?.permissionId =>
+                  'm5RunCurrentAccount',
+                _ => 'm5RunOtherAccount',
+              }),
+              if (row['error_code'] != null) tr(context, 'm5DriveFailed'),
+            ].join('\n'),
+          ),
+          if (row['status'] == 'failed' &&
+              row['error_code'] != 'driveSnapshotInvalid')
+            TextButton(
+              onPressed: s.busy
+                  ? null
+                  : () => s.upload(retryKey: row['operation_key'] as String),
+              child: Text(tr(context, 'tryAgain')),
+            ),
+        ], key: ValueKey('backup-run-${row['id']}')),
+      _BackupActionPair(
+        children: [
+          TextButton(
+            onPressed: s.busy ? null : () => s.runPage(),
+            child: Text(tr(context, 'm5FirstPage')),
+          ),
+          TextButton(
+            onPressed: s.busy ? null : s.load,
+            child: Text(tr(context, 'm5Refresh')),
           ),
         ],
       ),
-      _sectionHeading(context, tr(context, 'm5DriveArchiveList')),
-      if (s.remoteLoaded && s.remote.isEmpty)
-        Text(
-          tr(context, 'm5DriveArchiveEmpty'),
-          key: const ValueKey('drive-archive-empty'),
-        ),
-      for (final row in s.remote)
-        _backupItem(context, [
-          Text(row['name'] as String? ?? ''),
-          _numericText('${row['createdTime']} · ${row['size']} bytes'),
-          protection(s, row['id'] as String, drive: true),
-          OutlinedButton(
-            onPressed: s.busy ? null : () => s.download(row['id'] as String),
-            child: Text(tr(context, 'm5SelectRestore')),
-          ),
-        ]),
-      if (s.nextRemote != null)
+      if (s.runs.length == 30)
         TextButton(
-          onPressed: s.busy ? null : () => s.versions(next: true),
+          onPressed: s.busy ? null : () => s.runPage(next: true),
           child: Text(tr(context, 'm5NextPage')),
         ),
-    ],
-    const Divider(),
-    _sectionHeading(
-      context,
-      tr(context, 'm5RunHistoryTitle'),
-      key: const ValueKey('backup-run-history-heading'),
-    ),
-    Text(tr(context, 'm5RunHistoryHelp')),
-    for (final row in s.runs)
-      _backupItem(context, [
-        _numericText(
-          '${tr(context, switch (row['status']) {
-            'running' => 'm5RunRunning',
-            'success' => 'm5RunCompleted',
-            'failed' => 'm5RunFailed',
-            _ => 'm5RunUnknown',
-          })} · ${shopTime(s, row['started_at'] as int)}',
-        ),
-        // History survives account changes and exposes no stored account identifiers.
-        Text(
-          [
-            tr(context, switch (row['account_id']) {
-              null || '' => 'm5RunUnknownAccount',
-              final id
-                  when s.policy?.connected == true &&
-                      id == s.policy?.permissionId =>
-                'm5RunCurrentAccount',
-              _ => 'm5RunOtherAccount',
-            }),
-            if (row['error_code'] != null) tr(context, 'm5DriveFailed'),
-          ].join('\n'),
-        ),
-        if (row['status'] == 'failed' &&
-            row['error_code'] != 'driveSnapshotInvalid')
-          TextButton(
-            onPressed: s.busy
-                ? null
-                : () => s.upload(retryKey: row['operation_key'] as String),
-            child: Text(tr(context, 'tryAgain')),
-          ),
-      ], key: ValueKey('backup-run-${row['id']}')),
-    _BackupActionPair(
-      children: [
-        TextButton(
-          onPressed: s.busy ? null : () => s.runPage(),
-          child: Text(tr(context, 'm5FirstPage')),
-        ),
-        TextButton(
-          onPressed: s.busy ? null : s.load,
-          child: Text(tr(context, 'm5Refresh')),
-        ),
-      ],
-    ),
-    if (s.runs.length == 30)
-      TextButton(
-        onPressed: s.busy ? null : () => s.runPage(next: true),
-        child: Text(tr(context, 'm5NextPage')),
-      ),
-  ], key: const ValueKey('backup-drive-panel'));
+    ];
+  }
 
   Widget _recoveryPanel(
     BuildContext context,

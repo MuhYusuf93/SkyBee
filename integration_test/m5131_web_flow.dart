@@ -7,6 +7,7 @@ import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/settings/application/settings_search_history.dart';
 import 'package:kasir_app/features/settings/application/settings_search_index.dart';
+import 'package:kasir_app/features/settings/presentation/settings_focus.dart';
 import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:kasir_app/web/workspace_backup.dart';
@@ -20,6 +21,31 @@ const _store = 'SYNTHETIC WEB SETTINGS';
 
 void _check(bool condition, String reason) {
   if (!condition) throw StateError(reason);
+}
+
+Element? _find(Element? root, bool Function(Widget) matches) {
+  if (root == null) return null;
+  if (matches(root.widget)) return root;
+  Element? found;
+  root.visitChildElements((child) {
+    found ??= _find(child, matches);
+  });
+  return found;
+}
+
+Future<Element> _element(
+  bool Function(Widget) matches,
+  String description,
+) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  while (DateTime.now().isBefore(deadline)) {
+    if (_find(WidgetsBinding.instance.rootElement, matches)
+        case final element?) {
+      return element;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+  }
+  throw StateError(description);
 }
 
 /// Isolated Web workspace round-trip followed by a genuine Settings route.
@@ -75,18 +101,48 @@ Future<void> main() async {
           ),
         ),
       );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        web.document.documentElement?.setAttribute(
-          'data-m513-result',
-          jsonEncode({
-            'restored': true,
-            'schema': database.schemaVersion,
-            'restoreTarget': results.first.id,
-            'historyLocal': true,
-            'settingsOpened': true,
-          }),
-        );
-      });
+      final search = await _element(
+        (widget) => widget is TextField && widget.enabled == true,
+        'Enabled search after restore',
+      );
+      final input = search.widget as TextField;
+      input.controller!.text = 'scheduled backup';
+      input.onChanged!('scheduled backup');
+      await _element(
+        (widget) =>
+            widget is Text && widget.data == tr(search, 'settingsNoMatches'),
+        'Drive schedule is excluded on Web',
+      );
+      input.controller!.text = 'rest';
+      input.onChanged!('rest');
+      final result = await _element(
+        (widget) =>
+            widget is ListTile &&
+            widget.key == const ValueKey('settings-result-backup.web.restore'),
+        'Web restore search result',
+      );
+      (result.widget as ListTile).onTap!();
+      final restore = await _element(
+        (widget) =>
+            widget is OutlinedButton &&
+            widget.child is SettingsAnchor &&
+            (widget.child as SettingsAnchor).id == 'backup.web.restore',
+        'Workspace file chooser after search',
+      );
+      final chooser = restore.widget as OutlinedButton;
+      _check(chooser.onPressed != null, 'Restore chooser is available');
+      web.document.documentElement?.setAttribute(
+        'data-m513-result',
+        jsonEncode({
+          'restored': true,
+          'schema': database.schemaVersion,
+          'restoreTarget': results.first.id,
+          'historyLocal': true,
+          'settingsOpened': true,
+          'driveScheduleExcluded': true,
+          'workspaceChooserReached': true,
+        }),
+      );
       return;
     }
     runApp(

@@ -16105,6 +16105,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return to search results'**
   String get settingsReturnResults;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner PIN'**
+  String get settingsOwnerPin;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'An owner PIN is already configured.'**
+  String get settingsOwnerPinConfigured;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin fee calculation type'**
+  String get settingsAdminType;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin fee scope'**
+  String get settingsAdminScope;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'To set a fixed amount, choose Fixed amount as the admin fee calculation type.'**
+  String get settingsAdminNeedsFixed;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'To set a rate, choose Percentage as the admin fee calculation type.'**
+  String get settingsAdminNeedsPercent;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling period duration'**
+  String get settingsLoyaltyRollingDuration;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration is available when Evaluation period uses Rolling months.'**
+  String get settingsLoyaltyNeedsRolling;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive to configure the backup schedule.'**
+  String get settingsBackupScheduleNeedsDrive;
+
+  /// Label atau prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive settings could not be loaded.'**
+  String get settingsBackupDriveRetry;
+
+  /// Prasyarat pengaturan Google Drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive to use this setting.'**
+  String get settingsBackupNeedsDrive;
+
+  /// Prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the store address to configure whether the postal code is included.'**
+  String get settingsReceiptPostalNeedsAddress;
+
+  /// Prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose By time schedule to set start times for light and dark themes.'**
+  String get settingsThemeSchedulePrerequisite;
+
+  /// Prasyarat navigasi Pengaturan toko.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the cashier lock to choose a PIN source.'**
+  String get settingsCashierPinNeedsLock;
 }
 
 class _AppLocalizationsDelegate

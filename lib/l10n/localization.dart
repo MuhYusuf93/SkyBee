@@ -42,6 +42,22 @@ String localizedMessage(AppLocalizations l, String key) {
       'settingsNoMatches' => l.settingsNoMatches,
       'settingsClearHistory' => l.settingsClearHistory,
       'settingsReturnResults' => l.settingsReturnResults,
+      'settingsOwnerPin' => l.settingsOwnerPin,
+      'settingsOwnerPinConfigured' => l.settingsOwnerPinConfigured,
+      'settingsAdminType' => l.settingsAdminType,
+      'settingsAdminScope' => l.settingsAdminScope,
+      'settingsAdminNeedsFixed' => l.settingsAdminNeedsFixed,
+      'settingsAdminNeedsPercent' => l.settingsAdminNeedsPercent,
+      'settingsLoyaltyRollingDuration' => l.settingsLoyaltyRollingDuration,
+      'settingsLoyaltyNeedsRolling' => l.settingsLoyaltyNeedsRolling,
+      'settingsBackupScheduleNeedsDrive' => l.settingsBackupScheduleNeedsDrive,
+      'settingsBackupDriveRetry' => l.settingsBackupDriveRetry,
+      'settingsBackupNeedsDrive' => l.settingsBackupNeedsDrive,
+      'settingsReceiptPostalNeedsAddress' =>
+        l.settingsReceiptPostalNeedsAddress,
+      'settingsThemeSchedulePrerequisite' =>
+        l.settingsThemeSchedulePrerequisite,
+      'settingsCashierPinNeedsLock' => l.settingsCashierPinNeedsLock,
       _ => null,
     };
     if (value != null) return value;

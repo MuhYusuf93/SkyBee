@@ -15,6 +15,7 @@ import '../domain/session_policy.dart';
 import 'fresh_authentication.dart';
 import 'local_owner_pin_screen.dart';
 import 'management_gate.dart';
+import 'pin_screen.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 
 final class SecuritySettingsProvider extends ChangeNotifier {
@@ -50,16 +51,25 @@ final class SecuritySettingsProvider extends ChangeNotifier {
     localOwner = null;
     if (_disposed || service.database.schemaVersion < 59) return;
     final generation = service.generation;
+    final databaseGeneration = service.database.generation;
     _notify();
     if (!service.isUnlocked) return;
     try {
       await service.authorizeCurrent();
       final mode = await service.localOwnerMode;
       service.requireAccess();
-      if (_disposed || generation != service.generation) return;
+      if (_disposed ||
+          generation != service.generation ||
+          databaseGeneration != service.database.generation) {
+        return;
+      }
       localOwner = mode;
     } on Object catch (error) {
-      if (_disposed || generation != service.generation) return;
+      if (_disposed ||
+          generation != service.generation ||
+          databaseGeneration != service.database.generation) {
+        return;
+      }
       message = safeError(error);
     }
     _notify();
@@ -130,6 +140,8 @@ class _SecuritySettingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SecuritySettingsProvider>();
+    final ownerPinFocus =
+        SettingsFocus.of(context) == 'security.owner.pinSetup';
     return ManagementGate(
       child: FormExitGuard(
         dirty:
@@ -152,9 +164,36 @@ class _SecuritySettingsBody extends StatelessWidget {
                     liveRegion: true,
                     child: Text(message(context, state.message!)),
                   ),
+                if (ownerPinFocus &&
+                    (state.localOwner == false ||
+                        state.service.database.schemaVersion < 59))
+                  SettingsAnchor(
+                    id: 'security.owner.pinSetup',
+                    child: ListTile(
+                      title: Text(tr(context, 'changePinOrRenewRecoveryCode')),
+                      subtitle: Text(tr(context, 'settingsOwnerPinConfigured')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: state.busy
+                          ? null
+                          : () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const PinScreen(rotate: true),
+                              ),
+                            ),
+                    ),
+                  ),
+                if (ownerPinFocus &&
+                    state.localOwner == null &&
+                    !state.busy &&
+                    state.service.database.schemaVersion >= 59)
+                  TextButton(
+                    onPressed: state.load,
+                    child: Text(tr(context, 'tryAgain')),
+                  ),
                 if (state.localOwner case final localOwner?)
                   SettingsAnchor(
                     id: 'security.owner.pinSetup',
+                    enabled: localOwner,
                     child: ListTile(
                       title: Text(
                         tr(

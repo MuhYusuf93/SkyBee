@@ -105,6 +105,11 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     draft = draft!.copyWith(zone: controller.preferences.zone);
     final value = draft!;
     final enabled = controller.loaded && !controller.busy;
+    final scheduled = value.theme == AppearanceTheme.scheduled;
+    final showSchedulePrerequisite =
+        controller.loaded &&
+        !scheduled &&
+        SettingsFocus.of(context) == 'devices.themeSchedule';
     final scaled = MediaQuery.textScalerOf(context);
     final system = scaled is AppearanceTextScaler ? scaled.system : scaled;
     return Scaffold(
@@ -123,51 +128,65 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             const SizedBox(height: 16),
             SettingsAnchor(
               id: 'devices.themeSchedule',
-              child: DropdownButtonFormField<AppearanceTheme>(
-                key: ValueKey('appearance-theme-${value.theme}'),
-                initialValue: value.theme,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'appearanceTheme'),
-                ),
-                items: [
-                  for (final theme in AppearanceTheme.values)
-                    DropdownMenuItem(
-                      value: theme,
-                      child: Text(
-                        tr(context, switch (theme) {
-                          AppearanceTheme.light => 'appearanceLight',
-                          AppearanceTheme.dark => 'appearanceDark',
-                          AppearanceTheme.system => 'appearanceSystem',
-                          AppearanceTheme.scheduled => 'appearanceScheduled',
-                        }),
-                      ),
+              enabled: showSchedulePrerequisite,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (showSchedulePrerequisite)
+                    Text(tr(context, 'settingsThemeSchedulePrerequisite')),
+                  DropdownButtonFormField<AppearanceTheme>(
+                    key: ValueKey('appearance-theme-${value.theme}'),
+                    initialValue: value.theme,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'appearanceTheme'),
                     ),
+                    items: [
+                      for (final theme in AppearanceTheme.values)
+                        DropdownMenuItem(
+                          value: theme,
+                          child: Text(
+                            tr(context, switch (theme) {
+                              AppearanceTheme.light => 'appearanceLight',
+                              AppearanceTheme.dark => 'appearanceDark',
+                              AppearanceTheme.system => 'appearanceSystem',
+                              AppearanceTheme.scheduled =>
+                                'appearanceScheduled',
+                            }),
+                          ),
+                        ),
+                    ],
+                    onChanged: enabled
+                        ? (theme) => setState(
+                            () => draft = value.copyWith(theme: theme),
+                          )
+                        : null,
+                  ),
                 ],
-                onChanged: enabled
-                    ? (theme) =>
-                          setState(() => draft = value.copyWith(theme: theme))
-                    : null,
               ),
             ),
-            if (value.theme == AppearanceTheme.scheduled) ...[
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton(
-                    onPressed: enabled ? () => _time(true) : null,
-                    child: Text(
-                      '${tr(context, 'appearanceLightStart')}: ${_clock(value.lightStart)}',
+            if (scheduled) ...[
+              SettingsAnchor(
+                id: 'devices.themeSchedule',
+                enabled: controller.loaded,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: enabled ? () => _time(true) : null,
+                      child: Text(
+                        '${tr(context, 'appearanceLightStart')}: ${_clock(value.lightStart)}',
+                      ),
                     ),
-                  ),
-                  OutlinedButton(
-                    onPressed: enabled ? () => _time(false) : null,
-                    child: Text(
-                      '${tr(context, 'appearanceDarkStart')}: ${_clock(value.darkStart)}',
+                    OutlinedButton(
+                      onPressed: enabled ? () => _time(false) : null,
+                      child: Text(
+                        '${tr(context, 'appearanceDarkStart')}: ${_clock(value.darkStart)}',
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               Text('${tr(context, 'appearanceZone')}: ${value.zone}'),
             ],
