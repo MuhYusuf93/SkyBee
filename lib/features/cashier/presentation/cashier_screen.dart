@@ -1,3 +1,4 @@
+import '../../../experiment/product_photo_slot.dart';
 import 'cashier_member_picker.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../management/application/management_service.dart'
@@ -1095,6 +1096,7 @@ class _SearchPaneState extends State<_SearchPane> {
               );
           return ListTile(
             key: ValueKey(product.id),
+            leading: productPhoto(context, product.id.value),
             title: learned
                 ? Text.rich(
                     TextSpan(
@@ -1487,6 +1489,27 @@ class _RackInfo extends StatelessWidget {
   );
 }
 
+/// Keep the existing price/name wrap and reserve a fixed slot only for
+/// the experimental cart. A decoded photo cannot resize the row.
+class _CartPhotoTitle extends StatelessWidget {
+  const _CartPhotoTitle({required this.product, required this.child});
+  final CashierProduct product;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = productPhoto(context, product.id.value, size: 36);
+    if (photo == null) return child;
+    return Row(
+      children: [
+        photo,
+        const SizedBox(width: 8),
+        Expanded(child: child),
+      ],
+    );
+  }
+}
+
 class _Basket extends StatelessWidget {
   const _Basket(this.cart);
   final CartSnapshot cart;
@@ -1630,27 +1653,30 @@ class _Basket extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          line.product.displayName,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          operationalMoneyLabel(
-                            context,
-                            line.total.amountMinor,
-                            currency: cart.currency,
+                    _CartPhotoTitle(
+                      product: line.product,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            line.product.displayName,
+                            style: theme.textTheme.titleMedium,
                           ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                          Text(
+                            operationalMoneyLabel(
+                              context,
+                              line.total.amountMinor,
+                              currency: cart.currency,
+                            ),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     ProductAttributesView(
                       currency: cart.currency,

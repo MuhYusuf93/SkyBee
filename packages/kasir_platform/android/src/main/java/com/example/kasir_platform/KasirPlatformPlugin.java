@@ -272,7 +272,9 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
         if(call.method.equals("appearanceRead") || call.method.equals("appearanceWrite") || call.method.equals("appearanceClearFixture")) {
             final String namespace=call.argument("namespace");
             if(namespace!=null && !namespace.isEmpty() &&
-                (!context.getPackageName().equals("com.example.kasir_app.integration") || !namespace.matches("test-m51-[0-9]{10,20}"))) {
+                ((!context.getPackageName().equals("com.example.kasir_app.integration")
+                        && !context.getPackageName().equals("com.example.kasir_app.photoexperiment"))
+                        || !namespace.matches("test-m51-[0-9]{10,20}"))) {
                 result.error("invalid_scope","Isolated appearance namespace required.",null);return;
             }
             if(call.method.equals("appearanceClearFixture") && (namespace==null || namespace.isEmpty())) {

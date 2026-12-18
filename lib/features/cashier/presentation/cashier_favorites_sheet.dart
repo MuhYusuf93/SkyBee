@@ -1,3 +1,4 @@
+import '../../../experiment/product_photo_slot.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -90,6 +91,34 @@ class _CashierFavoritesBarState extends State<CashierFavoritesBar> {
           product.price.amountMinor,
           currency: widget.draft.currency,
         );
+        final photo = productPhoto(context, product.id.value, size: 40);
+        final content = Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.displayName,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  semanticsLabel: product.displayName,
+                ),
+                if (attributes.sizeMilli != null)
+                  Text(
+                    '${attributes.sizeText(language)} ${attributes.unit}',
+                    style: theme.textTheme.labelMedium,
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(price, style: theme.textTheme.labelMedium),
+            ),
+          ],
+        );
         return Tooltip(
           message: product.displayName,
           excludeFromSemantics: true,
@@ -102,33 +131,15 @@ class _CashierFavoritesBarState extends State<CashierFavoritesBar> {
             onPressed: widget.onAdd == null
                 ? null
                 : () => widget.onAdd!(product),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.displayName,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      semanticsLabel: product.displayName,
-                    ),
-                    if (attributes.sizeMilli != null)
-                      Text(
-                        '${attributes.sizeText(language)} ${attributes.unit}',
-                        style: theme.textTheme.labelMedium,
-                      ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(price, style: theme.textTheme.labelMedium),
-                ),
-              ],
-            ),
+            child: photo == null
+                ? content
+                : Row(
+                    children: [
+                      photo,
+                      const SizedBox(width: 6),
+                      Expanded(child: content),
+                    ],
+                  ),
           ),
         );
       }

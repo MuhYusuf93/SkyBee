@@ -1,3 +1,4 @@
+import '../../../experiment/product_photo_slot.dart';
 import '../../pricing/presentation/pricing_controls.dart';
 import '../../management/domain/management_role.dart';
 import 'whole_quantity_formatter.dart';
@@ -288,6 +289,17 @@ class _DetailBody extends StatelessWidget {
                   child: Text(tr(context, 'tryAgain')),
                 ),
               if (product != null) ...[
+                if (productPhoto(
+                      context,
+                      product.id.value,
+                      size: 160,
+                      master: true,
+                    )
+                    case final photo?)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: photo,
+                  ),
                 if (product.stockTracked)
                   Card(
                     color: Theme.of(context).colorScheme.primaryContainer,

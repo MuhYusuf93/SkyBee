@@ -1,3 +1,5 @@
+import 'dart:io';
+import '../../../experiment/product_photos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -136,16 +138,30 @@ class _ArchiveSelectionScreenState extends State<_ArchiveSelectionScreen> {
       )) {
         return;
       }
+      if (!mounted) return;
       try {
         _requireScope();
         final proof = service.access.claimFresh(
           ArchivePurgeService.ownerPurpose,
         );
+        final photos = photoExperiment && plan.kind == ArchivePurgeKind.product
+            ? context.read<ProductPhotos?>()
+            : null;
         final deleted = await service.purge(
           plan,
           proof,
           requireIntent: _requireScope,
         );
+        if (photos != null) {
+          for (final entry in plan.eligible) {
+            try {
+              await photos.remove(entry.id.value);
+            } on FileSystemException {
+              // The purge has committed. The fixture can reconcile residual
+              // assets independently without retrying the business transaction.
+            }
+          }
+        }
         if (mounted) Navigator.of(context).pop(deleted);
       } finally {
         service.access.clearFresh(ArchivePurgeService.ownerPurpose);

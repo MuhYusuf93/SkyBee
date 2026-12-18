@@ -15,6 +15,13 @@ val isIntegrationFixture = project.findProperty("dart-defines")?.toString()
     ?.split(',')?.any {
         String(Base64.getDecoder().decode(it)) == "KASIR_INTEGRATION_TEST=true"
     } == true
+val isPhotoExperiment = project.findProperty("dart-defines")?.toString()
+    ?.split(',')?.any {
+        String(Base64.getDecoder().decode(it)) == "KASIR_M5132_FIXTURE=true"
+    } == true
+if (isPhotoExperiment && !isIntegrationFixture) {
+    throw GradleException("Product photos require the experimental integration sandbox.")
+}
 val isSkybeeDemo = project.findProperty("dart-defines")?.toString()
     ?.split(',')?.any {
         String(Base64.getDecoder().decode(it)) == "KASIR_SKYBEE_DEMO=true"
@@ -149,12 +156,14 @@ android {
         }
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = when {
+            isPhotoExperiment -> "com.example.kasir_app.photoexperiment"
             isIntegrationFixture -> "com.example.kasir_app.integration"
             isSkybeeDemo -> "com.example.kasir_app.skybee"
             isExternalRelease -> "com.example.kasir_app.external"
             else -> "com.example.kasir_app"
         }
         manifestPlaceholders["appLabel"] = when {
+            isPhotoExperiment -> "SkyBee photo experiment"
             isIntegrationFixture -> "kasir_app tests"
             isSkybeeDemo -> "skybee kasir"
             isExternalRelease -> "SkyBee Uji Eksternal"

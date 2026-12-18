@@ -89,13 +89,20 @@ try {
         ForEach-Object { Join-Path $_.FullName 'aapt.exe' } |
         Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if (-not $taskAapt) { throw 'aapt.exe was not found; no install attempted.' }
+    $taskExpectedPackage = 'com.example.kasir_app.integration'
+    if ('KASIR_M5132_FIXTURE=true' -in $AdditionalDartDefines) {
+        if (-not $PrepareOnly -or $TestFiles[0] -ne 'integration_test/m5132_photo_test.dart') {
+            throw 'Photo experiments require PrepareOnly and the dedicated fixture entrypoint.'
+        }
+        $taskExpectedPackage = 'com.example.kasir_app.photoexperiment'
+    }
     # Regenerate plugin metadata when switching release/debug; --no-pub can
     # retain a registrant from the previous mode and break native plugins.
     & flutter build apk "--$BuildMode" "--target-platform=$TargetPlatform" --target $TestFiles[0] --dart-define=KASIR_INTEGRATION_TEST=true @taskExtraDefines
     if ($LASTEXITCODE -ne 0) { throw 'Fixture APK build failed; no install attempted.' }
     $taskApk = Join-Path $taskRoot "build/app/outputs/flutter-apk/app-$BuildMode.apk"
     $taskIdentity = & $taskAapt dump badging $taskApk
-    $taskPackageMatch = @($taskIdentity | Where-Object { $_.StartsWith("package: name='com.example.kasir_app.integration' ") })
+    $taskPackageMatch = @($taskIdentity | Where-Object { $_.StartsWith("package: name='$taskExpectedPackage' ") })
     if ($LASTEXITCODE -ne 0 -or $taskPackageMatch.Count -ne 1) {
         throw 'APK identity is not the disposable fixture package; no install attempted.'
     }

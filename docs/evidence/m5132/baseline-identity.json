@@ -1,0 +1,193 @@
+{
+  "apk": "build\\m5132\\photos-baseline.apk",
+  "sha256": "082e815a0668ffb78b8d9ee0243ffc856696c8ef3d89898e2f2233ff596a95b9",
+  "package": "com.example.kasir_app.photoexperiment",
+  "version_code": 58,
+  "version_name": "0.5.13",
+  "launcher": "com.example.kasir_app.IntegrationActivity",
+  "min_sdk": 24,
+  "notification_icon_present": true,
+  "native": {
+    "lib/arm64-v8a/libapp.so": {
+      "bytes": 25428880,
+      "sha256": "028dd9c43c7d4612ee924a4eb7a503be5d9d1ee53fb6461b190b1e841078278b",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/arm64-v8a/libflutter.so": {
+      "bytes": 12402640,
+      "sha256": "947d6dd944efdfe5f37c4c43590eeee342b90277e92ed2aee893aa74f7784850",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/arm64-v8a/libkasir_pin_kdf.so": {
+      "bytes": 14352,
+      "sha256": "a2bde448689ed73d41160dc1fec48062380c2bb87b235b37c8e544e6d5e05b5b",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libsqlcipher.so": {
+      "bytes": 2100672,
+      "sha256": "32d4c1bb89a90b59a3d6be950bbc36c133f8762f627b333a3512205c8037a48b",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libsqlite3.so": {
+      "bytes": 1732360,
+      "sha256": "081df67ee9ab852daea6a0679427e90fc89a0245d06f93dafe2309875c609c5c",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libvmservice_snapshot.so": {
+      "bytes": 1704848,
+      "sha256": "6f088247db4e0d60219926064a6d2f50f8d45d305ae72458ce476d34b5cbb5bd",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/armeabi-v7a/libapp.so": {
+      "bytes": 27968076,
+      "sha256": "af9d2244093aa7ab58896556ee8ef7194252dd9a69c4f941fb160bde8d21ab53",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libflutter.so": {
+      "bytes": 8977900,
+      "sha256": "6c350a785c28913a7ca08120e297fa666b12d7e648a26ea9ce84c50a09c37e22",
+      "class": "ELF32",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/armeabi-v7a/libkasir_pin_kdf.so": {
+      "bytes": 9808,
+      "sha256": "758f064852dd4597a8e05c665dd2901b39b34979134705a905236ddcc9afd728",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libsqlcipher.so": {
+      "bytes": 1047124,
+      "sha256": "c2084efe2469e69ffafa09425800de4bf62fb34cb246b645ac7951294f3e28ba",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libsqlite3.so": {
+      "bytes": 1713736,
+      "sha256": "5f331b44ef2549f1e3fa2153ad22d60d85c5a43766e4690a29cc49a0652db772",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libvmservice_snapshot.so": {
+      "bytes": 1868364,
+      "sha256": "7ad4f230b97f42e98cd40fe9c373f4b80712e6c562ff9f066857b341cd3d5b32",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/x86_64/libapp.so": {
+      "bytes": 25887632,
+      "sha256": "816a486bd55512a4faa0799ef88574651db847650200433fde22704a85d87fce",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/x86_64/libflutter.so": {
+      "bytes": 13732392,
+      "sha256": "577b5938bcfb74272bac6298094ab936b6ed3c493d92f81b6daa8993dc6ff3a6",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/x86_64/libkasir_pin_kdf.so": {
+      "bytes": 14704,
+      "sha256": "e32eb416311cd76c3fb73dfe81626066f16abe161ed18c85a71a5130e7a3bd8e",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    "lib/x86_64/libsqlcipher.so": {
+      "bytes": 2231848,
+      "sha256": "81b98e79ea7176482daf40497f34fc7eb701c661d13c09dada66a1a51e8d9561",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/x86_64/libsqlite3.so": {
+      "bytes": 1709544,
+      "sha256": "c773c3a25e4c11a450cc700ac95d665c3a1ae75ad426a204fc9b7a7a69b0e191",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/x86_64/libvmservice_snapshot.so": {
+      "bytes": 1704848,
+      "sha256": "c27f3b01488a2760fd95a17e1a5dc2a22582c3cc990e3662cf2a8bacf8c8c139",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    }
+  },
+  "installed_by_this_check": false,
+  "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "android_debug_certificate": true,
+  "zipalign_16k_pass": true
+}

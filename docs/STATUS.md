@@ -1,5 +1,9 @@
 # Status proyek
 
+## M5.13.2 · Eksperimen foto produk
+
+Gerbang E01–E10 dan keputusan sementara tercatat di [laporan eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md). Kriteria penerimaan operasional tetap mengikuti milestone yang telah ditutup.
+
 ## M5.13.1 · Ikon Pengaturan
 
 Build **0.5.13+58 / skema 71** menambahkan sepuluh ikon Material bergaris

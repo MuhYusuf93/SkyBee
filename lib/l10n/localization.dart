@@ -18,6 +18,22 @@ String tr(BuildContext context, String key) {
 /// a single control-flow graph containing every localized message.
 String localizedMessage(AppLocalizations l, String key) {
   if (key.length < 2) return key;
+  if (key.startsWith('m5132')) {
+    return switch (key) {
+      'm5132PhotoTitle' => l.m5132PhotoTitle,
+      'm5132PhotoTake' => l.m5132PhotoTake,
+      'm5132TorchOff' => l.m5132TorchOff,
+      'm5132TorchOn' => l.m5132TorchOn,
+      'm5132PhotoUse' => l.m5132PhotoUse,
+      'm5132PhotoEnabled' => l.m5132PhotoEnabled,
+      'm5132PhotoHelp' => l.m5132PhotoHelp,
+      'm5132PhotoChoose' => l.m5132PhotoChoose,
+      'm5132PhotoRemove' => l.m5132PhotoRemove,
+      'm5132PhotoError' => l.m5132PhotoError,
+      'm5132PhotoSaveFailed' => l.m5132PhotoSaveFailed,
+      _ => key,
+    };
+  }
   if (key == 'scheduledBackupSettings') return l.scheduledBackupSettings;
   if (key.startsWith('settings')) {
     final value = switch (key) {

@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+## M5.13.2 · Eksperimen foto produk
+
+Gerbang E01–E10 dan keputusan sementara tercatat di [laporan eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md). Kriteria penerimaan operasional tetap mengikuti milestone yang telah ditutup.
+
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 
 | ID | Cakupan | Bukti |

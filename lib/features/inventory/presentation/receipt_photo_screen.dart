@@ -17,6 +17,17 @@ import '../domain/receipt_photo.dart';
 
 part 'receipt_photo_capture_screen.dart';
 
+/// Uses the same private preview capture as receipt photos. This route hands
+/// back bytes only; saving to a product remains the experiment editor's job.
+Future<Uint8List?> captureExperimentalProductPhoto(BuildContext context) async {
+  final result = await Navigator.of(context).push<ReceiptPhotoAsset>(
+    MaterialPageRoute(
+      builder: (_) => const _ReceiptPhotoCaptureScreen(product: true),
+    ),
+  );
+  return result?.jpeg;
+}
+
 typedef _Pages = ({int revision, bool editable, List<ReceiptPhotoPage> pages});
 
 class ReceiptPhotoScreen extends StatefulWidget {

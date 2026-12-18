@@ -1,3 +1,4 @@
+import '../../../experiment/photo_preferences_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/presentation/native_feature_notice.dart';
@@ -55,6 +56,7 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
           : entry.label,
       title: entry.label,
     ),
+    SettingsTarget.experimentalPhotos => const PhotoPreferencesScreen(),
     SettingsTarget.productForm => const StoreUiPreferencesScreen(
       productForm: true,
     ),

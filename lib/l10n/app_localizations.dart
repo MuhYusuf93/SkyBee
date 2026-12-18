@@ -16189,6 +16189,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable the cashier lock to choose a PIN source.'**
   String get settingsCashierPinNeedsLock;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photos · Experiment'**
+  String get m5132PhotoTitle;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Show product photos'**
+  String get m5132PhotoEnabled;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved photos are available when enabled again.'**
+  String get m5132PhotoHelp;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose product photo'**
+  String get m5132PhotoChoose;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove product photo'**
+  String get m5132PhotoRemove;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this photo. Choose a smaller JPEG or PNG.'**
+  String get m5132PhotoError;
+
+  /// Label eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Product saved. The photo could not be saved.'**
+  String get m5132PhotoSaveFailed;
+
+  /// Eksperimen pengambilan foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Take product photo'**
+  String get m5132PhotoTake;
+
+  /// Eksperimen pengambilan foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get m5132PhotoUse;
+
+  /// Kontrol senter pada eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn torch off'**
+  String get m5132TorchOff;
+
+  /// Kontrol senter pada eksperimen foto produk.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn torch on'**
+  String get m5132TorchOn;
 }
 
 class _AppLocalizationsDelegate

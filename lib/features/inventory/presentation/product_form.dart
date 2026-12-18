@@ -1,3 +1,10 @@
+import 'receipt_photo_screen.dart';
+import 'dart:io';
+import '../../../experiment/product_photo_slot.dart';
+import '../../../experiment/product_photos.dart';
+import 'package:kasir_platform/kasir_platform.dart';
+import 'package:path/path.dart' as photo_path;
+import 'package:uuid/uuid.dart';
 import '../domain/stock_rules.dart' show averageCost, wholesaleWarnings;
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../management/domain/management_role.dart';
@@ -829,7 +836,162 @@ class _ProductFormState extends State<ProductForm> {
       ),
     ),
   );
+  PhotoPair? _photoDraft;
+  bool _removePhoto = false;
+  bool _photoBusy = false;
+  String? _photoError;
+
+  bool get _photoDirty => _photoDraft != null || _removePhoto;
+
+  Future<void> _pickPhoto(ProductPhotos photos) async {
+    final app = context.read<AppServices>();
+    final access = app.management;
+    final grant = access.generation, generation = app.database.generation;
+    final staged = File(
+      photo_path.join(photos.root.path, '${const Uuid().v4()}.input'),
+    );
+    bool current() =>
+        mounted &&
+        access.generation == grant &&
+        app.database.generation == generation &&
+        access.isUnlocked &&
+        photos.enabled;
+    setState(() {
+      _photoBusy = true;
+      _photoError = null;
+    });
+    try {
+      await access.authorizeCurrent(capability: ManagementCapability.inventory);
+      await staged.parent.create(recursive: true);
+      final selected = await access.systemInteraction(
+        () => const KasirPlatform().callNullable<String>('pickImport', {
+          'path': staged.path,
+          'mime': 'image/*',
+          'maxBytes': maxPhotoInputBytes,
+        }),
+        discard: (_) async {
+          if (await staged.exists()) await staged.delete();
+        },
+      );
+      if (selected != staged.path || !current()) return;
+      if (await staged.length() > maxPhotoInputBytes) {
+        throw const FormatException();
+      }
+      final pair = await photos.process(await staged.readAsBytes());
+      if (current()) {
+        setState(() {
+          _photoDraft = pair;
+          _removePhoto = false;
+        });
+      }
+    } on Exception {
+      if (current()) setState(() => _photoError = 'm5132PhotoError');
+    } finally {
+      if (await staged.exists()) await staged.delete();
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _takeProductPhoto(ProductPhotos photos) async {
+    final app = context.read<AppServices>();
+    final grant = app.management.generation;
+    final generation = app.database.generation;
+    setState(() => _photoBusy = true);
+    try {
+      final bytes = await captureExperimentalProductPhoto(context);
+      if (bytes == null || !mounted) return;
+      final pair = await photos.process(bytes);
+      if (mounted &&
+          generation == app.database.generation &&
+          grant == app.management.generation &&
+          app.management.isUnlocked) {
+        setState(() {
+          _photoDraft = pair;
+          _removePhoto = false;
+          _photoError = null;
+        });
+      }
+    } on Exception {
+      if (mounted) setState(() => _photoError = 'm5132PhotoError');
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _savePhoto(EntityId product, ProductPhotos photos) async {
+    final app = context.read<AppServices>();
+    final generation = app.database.generation;
+    final grant = app.management.generation;
+    await app.management.authorizeCurrent(
+      capability: ManagementCapability.inventory,
+    );
+    bool current() =>
+        mounted &&
+        photos.enabled &&
+        app.management.isUnlocked &&
+        app.management.generation == grant &&
+        app.database.generation == generation;
+    if (!current()) throw StateError('photoSessionChanged');
+    if (_removePhoto) {
+      await photos.remove(product.value, authorized: current);
+    } else if (_photoDraft case final pair?) {
+      await photos.replace(product.value, pair, authorized: current);
+    }
+  }
+
+  Future<void> _finishPhoto(EntityId product, ProductPhotos photos) async {
+    try {
+      await _savePhoto(product, photos);
+    } on Object {
+      // A photo failure cannot roll back or duplicate a committed product.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(context, 'm5132PhotoSaveFailed'))),
+        );
+      }
+    }
+  }
+
+  Widget _photoForm(ProductPhotos photos) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (_photoDraft case final pair?)
+        Image.memory(pair.master, width: 160, height: 160, fit: BoxFit.contain)
+      else if (widget.product case final product? when !_removePhoto)
+        ?productPhoto(context, product.id.value, size: 160, master: true),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: busy || _photoBusy ? null : () => _pickPhoto(photos),
+            child: Text(tr(context, 'm5132PhotoChoose')),
+          ),
+          OutlinedButton(
+            onPressed: busy || _photoBusy
+                ? null
+                : () => _takeProductPhoto(photos),
+            child: Text(tr(context, 'm5132PhotoTake')),
+          ),
+          if (_photoDraft != null || (widget.product != null && !_removePhoto))
+            TextButton(
+              onPressed: busy || _photoBusy
+                  ? null
+                  : () {
+                      setState(() {
+                        _photoDraft = null;
+                        _removePhoto = widget.product != null;
+                      });
+                    },
+              child: Text(tr(context, 'm5132PhotoRemove')),
+            ),
+        ],
+      ),
+      if (_photoError case final error?) Text(tr(context, error)),
+    ],
+  );
+
   Future<void> save() async {
+    if (_photoBusy) return;
     if (busy) return;
     if (_policyLoading) return;
     final invalid = _firstInvalid();
@@ -1117,8 +1279,9 @@ class _ProductFormState extends State<ProductForm> {
         );
         return;
       }
+      final photos = photoExperiment ? context.read<ProductPhotos?>() : null;
       if (product == null) {
-        await service.create(
+        final created = await service.create(
           input,
           initialParts: combined,
           initialQuantity:
@@ -1136,6 +1299,9 @@ class _ProductFormState extends State<ProductForm> {
           referenceCost: reference,
           suppressLowPriceWarning: suppress,
         );
+        if (mounted && photos?.enabled == true && _photoDirty) {
+          await _finishPhoto(created, photos!);
+        }
       } else {
         final token = await service.edit(
           product.id,
@@ -1148,6 +1314,9 @@ class _ProductFormState extends State<ProductForm> {
           updateReferenceExpiry: untracked,
           clearWarranty: warrantyChanged && term == null,
         );
+        if (mounted && photos?.enabled == true && _photoDirty) {
+          await _finishPhoto(product.id, photos!);
+        }
         _baseline = snapshot();
         if (mounted) Navigator.pop(context, token ?? true);
         return;
@@ -1190,9 +1359,10 @@ class _ProductFormState extends State<ProductForm> {
       ]),
       builder: (context, _) => FormExitGuard(
         capability: ManagementCapability.inventory,
-        busy: busy,
-        dirty: _baseline != null && snapshot() != _baseline,
-        dirtyCheck: () => _baseline != null && snapshot() != _baseline,
+        busy: busy || _photoBusy,
+        dirty: _photoDirty || (_baseline != null && snapshot() != _baseline),
+        dirtyCheck: () =>
+            _photoDirty || (_baseline != null && snapshot() != _baseline),
         child: Scaffold(
           appBar: AppBar(
             actions: const [LanguageButton()],
@@ -1227,6 +1397,9 @@ class _ProductFormState extends State<ProductForm> {
                     key: const ValueKey('product-policy-loading'),
                   ),
                 field(name, tr(context, 'productName')),
+                if (activeProductPhotos(context) case final photos?
+                    when !widget.stageForGroup)
+                  _photoForm(photos),
                 Padding(
                   key: _anchor(price),
                   padding: const EdgeInsets.only(bottom: 16),

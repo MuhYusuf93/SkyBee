@@ -3,7 +3,8 @@ part of 'receipt_photo_screen.dart';
 /// One preview uses the same native owner as barcode scanning. The capture is
 /// held in this route until Save and discarded on background or authorization loss.
 class _ReceiptPhotoCaptureScreen extends StatefulWidget {
-  const _ReceiptPhotoCaptureScreen();
+  const _ReceiptPhotoCaptureScreen({this.product = false});
+  final bool product;
 
   @override
   State<_ReceiptPhotoCaptureScreen> createState() =>
@@ -20,6 +21,7 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
   StreamSubscription<int>? _session;
   int? _generation;
   bool _visible = false, _ready = false, _busy = false;
+  bool _torchAvailable = false, _torch = false;
   String? _error;
 
   @override
@@ -113,10 +115,31 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
       await _authorize();
       if (mounted && _view == channel) {
         await channel.invokeMethod<void>('armPhoto');
+        if (widget.product) {
+          final supported = await channel.invokeMethod<bool>(
+            'photoTorchAvailable',
+          );
+          if (mounted && _view == channel && supported == true) {
+            setState(() => _torchAvailable = true);
+          }
+        }
       }
     } catch (e) {
       _suspend();
       _report(e);
+    }
+  }
+
+  Future<void> _changeTorch() async {
+    final camera = _view;
+    if (camera == null || !_ready || !_torchAvailable) return;
+    final on = !_torch;
+    try {
+      await _authorize();
+      await camera.invokeMethod<void>('photoTorch', {'on': on});
+      if (mounted && camera == _view) setState(() => _torch = on);
+    } on Object catch (error) {
+      _report(error);
     }
   }
 
@@ -125,11 +148,17 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
     _view = null;
     channel?.setMethodCallHandler(null);
     try {
+      if (_torch && widget.product) {
+        await channel?.invokeMethod<void>('photoTorch', {'on': false});
+      }
       await channel?.invokeMethod<void>('pause');
     } on PlatformException {
       // Platform view removal may already have released the camera.
     } on MissingPluginException {
       // The platform view can disappear before a lifecycle callback completes.
+    } finally {
+      _torch = false;
+      _torchAvailable = false;
     }
   }
 
@@ -213,22 +242,40 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
   Widget build(BuildContext context) => ManagementGate(
     capability: ManagementCapability.inventory,
     child: Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'm54ReceiptPhotoTake'))),
+      appBar: AppBar(
+        title: Text(
+          tr(
+            context,
+            widget.product ? 'm5132PhotoTake' : 'm54ReceiptPhotoTake',
+          ),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             if (_busy) const LinearProgressIndicator(),
             if (_error case final error?) Text(tr(context, error)),
-            Text(tr(context, 'm54ReceiptPhotoCaptureHelp')),
+            if (!widget.product)
+              Text(tr(context, 'm54ReceiptPhotoCaptureHelp')),
             if (_visible)
               SizedBox(
                 height: 410,
                 child: AndroidView(
                   viewType: 'kasir_app/barcode_camera',
-                  creationParams: const {'receiptPhoto': true},
+                  creationParams: widget.product
+                      ? const {'productPhoto': true}
+                      : const {'receiptPhoto': true},
                   creationParamsCodec: const StandardMessageCodec(),
                   onPlatformViewCreated: _attach,
+                ),
+              ),
+            if (_visible && _torchAvailable)
+              TextButton.icon(
+                onPressed: _ready && !_busy ? _changeTorch : null,
+                icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
+                label: Text(
+                  tr(context, _torch ? 'm5132TorchOff' : 'm5132TorchOn'),
                 ),
               ),
             if (_visible)
@@ -243,7 +290,9 @@ class _ReceiptPhotoCaptureScreenState extends State<_ReceiptPhotoCaptureScreen>
               ),
               FilledButton(
                 onPressed: _busy ? null : _save,
-                child: Text(tr(context, 'save')),
+                child: Text(
+                  tr(context, widget.product ? 'm5132PhotoUse' : 'save'),
+                ),
               ),
               TextButton(
                 onPressed: _busy ? null : _start,

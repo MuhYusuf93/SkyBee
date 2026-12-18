@@ -133,7 +133,8 @@ class IntegrationActivity : MainActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        check(packageName == "com.example.kasir_app.integration")
+        check(packageName == "com.example.kasir_app.integration" ||
+            packageName == "com.example.kasir_app.photoexperiment")
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }

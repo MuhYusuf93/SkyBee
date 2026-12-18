@@ -8963,4 +8963,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsCashierPinNeedsLock =>
       'Enable the cashier lock to choose a PIN source.';
+
+  @override
+  String get m5132PhotoTitle => 'Product photos · Experiment';
+
+  @override
+  String get m5132PhotoEnabled => 'Show product photos';
+
+  @override
+  String get m5132PhotoHelp => 'Saved photos are available when enabled again.';
+
+  @override
+  String get m5132PhotoChoose => 'Choose product photo';
+
+  @override
+  String get m5132PhotoRemove => 'Remove product photo';
+
+  @override
+  String get m5132PhotoError =>
+      'Could not read this photo. Choose a smaller JPEG or PNG.';
+
+  @override
+  String get m5132PhotoSaveFailed =>
+      'Product saved. The photo could not be saved.';
+
+  @override
+  String get m5132PhotoTake => 'Take product photo';
+
+  @override
+  String get m5132PhotoUse => 'Use photo';
+
+  @override
+  String get m5132TorchOff => 'Turn torch off';
+
+  @override
+  String get m5132TorchOn => 'Turn torch on';
 }

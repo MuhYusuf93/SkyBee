@@ -1,3 +1,5 @@
+import '../../../experiment/photo_experiment_flag.dart';
+
 /// Canonical owner Settings hierarchy, localization and safe route metadata.
 /// Search consumes concepts from the same definitions as the normal menu.
 enum SettingsGroup {
@@ -29,6 +31,7 @@ enum SettingsTarget {
   stock,
   catalogOptions,
   productForm,
+  experimentalPhotos,
   expiry,
   priceOptions,
   lowPrice,
@@ -83,6 +86,7 @@ class SettingEntry {
   bool get rootRow => parent == null && target != SettingsTarget.identity;
 
   bool available(SettingsContext context) =>
+      (target != SettingsTarget.experimentalPhotos || photoExperiment) &&
       context.schema >= minSchema &&
       (maxSchema == null || context.schema <= maxSchema!) &&
       switch (platform) {
@@ -700,6 +704,15 @@ const settingsEntries = <SettingEntry>[
     ],
     minSchema: 59,
   ),
+  if (photoExperiment)
+    SettingEntry(
+      'catalog.experimentalPhotos',
+      SettingsGroup.catalog,
+      SettingsTarget.experimentalPhotos,
+      'm5132PhotoTitle',
+      ['foto produk', 'gambar barang', 'product photo', 'product image'],
+      platform: SettingsPlatform.android,
+    ),
   SettingEntry(
     'catalog.form',
     SettingsGroup.catalog,

@@ -8989,4 +8989,39 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsCashierPinNeedsLock =>
       'Aktifkan kunci kasir untuk memilih sumber PIN.';
+
+  @override
+  String get m5132PhotoTitle => 'Foto produk · Eksperimen';
+
+  @override
+  String get m5132PhotoEnabled => 'Tampilkan foto produk';
+
+  @override
+  String get m5132PhotoHelp =>
+      'Foto tersimpan dapat digunakan lagi saat diaktifkan.';
+
+  @override
+  String get m5132PhotoChoose => 'Pilih foto produk';
+
+  @override
+  String get m5132PhotoRemove => 'Lepas foto produk';
+
+  @override
+  String get m5132PhotoError =>
+      'Foto tidak bisa dibaca. Pilih JPEG atau PNG yang lebih kecil.';
+
+  @override
+  String get m5132PhotoSaveFailed => 'Barang tersimpan. Foto gagal disimpan.';
+
+  @override
+  String get m5132PhotoTake => 'Ambil foto produk';
+
+  @override
+  String get m5132PhotoUse => 'Gunakan foto';
+
+  @override
+  String get m5132TorchOff => 'Matikan senter';
+
+  @override
+  String get m5132TorchOn => 'Nyalakan senter';
 }

@@ -10,7 +10,7 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--apk', type=Path, required=True)
-parser.add_argument('--kind', choices=['ordinary', 'fixture', 'skybee', 'external'], required=True)
+parser.add_argument('--kind', choices=['ordinary', 'fixture', 'skybee', 'external', 'photos'], required=True)
 parser.add_argument('--abis', default='armeabi-v7a,arm64-v8a,x86_64')
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--expected-version-name')
@@ -19,7 +19,7 @@ args = parser.parse_args()
 sdk = Path(r'C:\Users\ACER\AppData\Local\Android\sdk')
 expected_abis = set(args.abis.split(','))
 assert expected_abis <= {'armeabi-v7a', 'arm64-v8a', 'x86_64'}
-package = 'com.example.kasir_app' + {'ordinary':'', 'fixture':'.integration', 'skybee':'.skybee', 'external':'.external'}[args.kind]
+package = 'com.example.kasir_app' + {'ordinary':'', 'fixture':'.integration', 'skybee':'.skybee', 'external':'.external', 'photos':'.photoexperiment'}[args.kind]
 badging = subprocess.check_output([str(sdk/'build-tools/36.0.0/aapt.exe'),'dump','badging',str(args.apk)], text=True, encoding='utf-8')
 assert f"package: name='{package}' " in badging
 version = re.search(r"versionCode='(\d+)' versionName='([^']+)'", badging)
@@ -34,7 +34,7 @@ assert "sdkVersion:'24'" in badging
 # strip it. Inspect the compiled resource table, not just source/ZIP filenames.
 resources = subprocess.check_output([str(sdk/'build-tools/36.0.0/aapt.exe'),'dump','resources',str(args.apk)], text=True, encoding='utf-8')
 assert re.search(r'\bdrawable/ic_stock_notification\b', resources), 'Required notification icon stripped/missing'
-launcher = {'ordinary':'MainActivity', 'fixture':'IntegrationActivity', 'skybee':'SkybeeDemoActivity', 'external':'MainActivity'}[args.kind]
+launcher = {'ordinary':'MainActivity', 'fixture':'IntegrationActivity', 'skybee':'SkybeeDemoActivity', 'external':'MainActivity', 'photos':'IntegrationActivity'}[args.kind]
 assert f"name='com.example.kasir_app.{launcher}'" in badging
 result = {'apk':str(args.apk),'sha256':hashlib.sha256(args.apk.read_bytes()).hexdigest(),'package':package,
           'version_code':version_code,'version_name':version_name,

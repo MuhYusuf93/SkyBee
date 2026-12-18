@@ -1,3 +1,4 @@
+import '../../../experiment/product_photo_slot.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../management/domain/management_role.dart';
@@ -737,6 +738,7 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
+                    leading: productPhoto(context, product.id.value, size: 44),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 4,

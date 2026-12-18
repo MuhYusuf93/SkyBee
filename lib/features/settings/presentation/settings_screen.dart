@@ -1,3 +1,4 @@
+import '../../../experiment/product_photos.dart';
 import '../application/settings_service.dart';
 import 'dart:convert';
 import 'dart:async';
@@ -130,6 +131,9 @@ class _SettingsFormState extends State<_SettingsForm> {
 
   bool _canSearch(SettingEntry entry) {
     if (!entry.available(_availability)) return false;
+    if (entry.target == SettingsTarget.experimentalPhotos) {
+      return context.read<ProductPhotos?>() != null;
+    }
     if (entry.target == SettingsTarget.pin) {
       return !context.read<AppServices>().management.usesLocalOwnerGrant;
     }
@@ -442,7 +446,9 @@ class _SettingsFormState extends State<_SettingsForm> {
               if (group == SettingsGroup.store)
                 ..._identityFields(state, structured),
               for (final entry in settingsIn(group, _availability))
-                _row(entry, state),
+                if (entry.target != SettingsTarget.experimentalPhotos ||
+                    context.read<ProductPhotos?>() != null)
+                  _row(entry, state),
             ],
           ),
         ListTile(

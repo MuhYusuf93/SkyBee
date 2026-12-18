@@ -113,8 +113,12 @@ internal class BarcodeCameraPlugin(private val activity: FlutterFragmentActivity
         engine.platformViewsController.registry.registerViewFactory("kasir_app/barcode_camera",
             object : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
                 override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-                    val receiptPhoto = (args as? Map<*, *>)?.get("receiptPhoto") == true
-                    return CameraView(context, viewId, receiptPhoto).also { views[viewId] = it }
+                    val parameters = args as? Map<*, *>
+                    val productPhoto = parameters?.get("productPhoto") == true &&
+                        activity.packageName == "com.example.kasir_app.photoexperiment"
+                    val photoCapture = parameters?.get("receiptPhoto") == true || productPhoto
+                    return CameraView(context, viewId, photoCapture, productPhoto)
+                        .also { views[viewId] = it }
                 }
             })
         channel.setMethodCallHandler { call, result ->
@@ -214,7 +218,9 @@ internal class BarcodeCameraPlugin(private val activity: FlutterFragmentActivity
         channel.setMethodCallHandler(null)
     }
 
-    private inner class CameraView(context: Context, private val id: Int, private val receiptPhoto: Boolean) : PlatformView {
+    private inner class CameraView(context: Context, private val id: Int, private val receiptPhoto: Boolean,
+        private val productPhoto: Boolean
+    ) : PlatformView {
         private val barcode = BarcodeView(context)
         private val preview = FrameLayout(context)
         private val ring = View(context)
@@ -298,11 +304,25 @@ internal class BarcodeCameraPlugin(private val activity: FlutterFragmentActivity
                         }
                     }
                     "capturePhoto" -> capturePhoto(result)
+                    "photoTorchAvailable" -> result.success(productTorchAvailable())
+                    "photoTorch" -> {
+                        if (!productTorchAvailable() || active !== this || !armed) {
+                            result.error("TORCH_UNAVAILABLE", null, null)
+                        } else try {
+                            barcode.setTorch(call.argument<Boolean>("on") == true)
+                            result.success(null)
+                        } catch (_: Exception) {
+                            result.error("TORCH_UNAVAILABLE", null, null)
+                        }
+                    }
                     "pause" -> { pause(); result.success(null) }
                     else -> result.notImplemented()
                 }
             }
         }
+
+        private fun productTorchAvailable(): Boolean = productPhoto && hasRearCamera() &&
+            activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
 
         /** Capture the uncropped, oriented preview frame through the current
          * owner. JPEG encoding cannot block the camera or platform thread. */
