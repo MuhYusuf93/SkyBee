@@ -1,13 +1,13 @@
 # Rencana milestone
 
-## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis · OPEN
+## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis · CLOSED
 
 1. Tambahkan skema aditif, konfigurasi opt-in dan pencatatan poin/tier.
    Hubungkan harga per SKU dan pemilihan member pada draf yang sama.
 2. Verifikasi angka checkout, kasbon, retur, struk, laporan, izin serta
    preservasi migrasi dan cadangan.
-3. Selesaikan penerimaan Windows, Web dan fixture Android yang tersedia.
-   Setelah gerbang final, pasang paket mandiri in-place dan audit migrasi Poco F6.
+3. Penerimaan Windows, Web dan fixture Android selesai. Paket mandiri
+   terpasang in-place pada Poco F6 dan lulus audit startup V68→V69.
 
 Metode pembayaran custom dan Advanced Reporting & Analytics tetap ditunda.
 [Bukti M5.12](M512_FINAL_REPORT.md).

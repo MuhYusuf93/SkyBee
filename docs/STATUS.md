@@ -1,8 +1,8 @@
 # Status proyek
 
-## M5.12 · FINAL · 18 Desember 2026
+## M5.12 · CLOSED · 18 Desember 2026
 
-Kandidat **0.5.12+53 / skema 69** pada `codex/m512-loyalty` lulus
+Versi **0.5.12+53 / skema 69** terintegrasi di `main` dan lulus
 pemeriksaan checkout, migrasi, ledger, harga, tier, retur dan antarmuka
 ID/EN pada 320 px dan skala teks 2×. DV8910 lulus restore Backup Aman
 V68/V69 dan Backup Sederhana. Chrome lulus restore workspace terisolasi.
@@ -10,9 +10,11 @@ APK lulus identitas, sertifikat, ABI dan alignment 16 KiB.
 
 Realme C11 ARM32 mencatat p95 550 ms barcode→keranjang dan 1.034 ms
 submit saat poin dan tier aktif. Rerun isolasi Poco F6 mencocokkan
-123 berkas mandiri dan 6 berkas reguler. Langkah akhir adalah audit
-startup dan preservasi setelah pembaruan paket mandiri dari +52.
-[Rincian checkpoint dan langkah penerimaan](M512_FINAL_REPORT.md).
+123 berkas mandiri dan 6 berkas reguler. Pembaruan `.skybee` +52→+53
+pada Poco F6 terpasang in-place dan startup lulus. UID serta 124 sidik
+jari berkas cocok sebelum startup. Audit V68→V69 mencocokkan seluruh
+fakta lama pada 141 tabel, foreign key dan `quick_check`.
+[Laporan M5.12](M512_FINAL_REPORT.md).
 
 ## M5.11 · CLOSED · 18 Desember 2026
 

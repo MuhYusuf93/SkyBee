@@ -1,6 +1,6 @@
 # M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis
 
-**Kandidat final · 18 Desember 2026.** Kandidat **0.5.12+53 / skema 69**
+**Status CLOSED · 18 Desember 2026.** Kandidat **0.5.12+53 / skema 69**
 berasal dari baseline `86e146d` pada `main`. Metode pembayaran custom
 dan Advanced Reporting & Analytics tetap ditunda.
 
@@ -50,7 +50,7 @@ dan Advanced Reporting & Analytics tetap ditunda.
 | T14 | PASS CSV poin sesuai filter, snapshot diskon, receivable dan aritmetika laporan. |
 | T15 | PASS DV8910 untuk Backup Aman dan Sederhana. Chrome memulihkan workspace dan membaca saldo setelah reload. Rerun Windows menguji akses TLS/pairing Gudang dan migrasi LAN. |
 | T16 | PASS Realme C11 ARM32. Barcode→keranjang p95 550 ms dan submit p95 1.034 ms saat poin dan tier aktif. Kesetaraan nominal dan saldo juga lulus pada Windows, DV8910 dan Web. |
-| T17 | PASS analyzer, pemeriksaan final APK operasional dan mandiri +53, identitas, sertifikat, tiga ABI, alignment 16 KiB, Web dan isolasi fixture. Audit startup rollout mandiri dijalankan sesudah kandidat dipublikasikan. |
+| T17 | PASS analyzer, APK operasional dan mandiri +53, identitas, sertifikat, tiga ABI, alignment 16 KiB, Web, isolasi fixture serta pembaruan in-place dan startup `.skybee` di Poco F6. Audit aktual V68→V69 mencocokkan 141 tabel lama. |
 
 ## Bukti dan batas
 
@@ -80,8 +80,13 @@ dan Advanced Reporting & Analytics tetap ditunda.
   kedua selesai mengukur, lalu sesi Pemilik habis sebelum pemeriksaan akhir.
   Percobaan ketiga mengautentikasi Pemilik di luar interval pengukuran dan
   lulus. UID serta 303 sidik jari berkas fixture cocok, tanpa ANR.
-- Rollout Poco F6 dan penutupan mengikuti gerbang final dari
-  [status proyek](STATUS.md). Paket operasional hanya dibangun dan diverifikasi.
+- Kandidat `74af3bb` diintegrasikan ke `main` lewat fast-forward dan
+  diverifikasi di GitHub. Paket `.skybee` diperbarui in-place +52→+53
+  pada Poco F6. Identitas, tanda tangan, SHA APK dan UID cocok. Sebelum
+  startup, 124 sidik jari berkas cocok. UI Kasir dan Kelola tampil.
+  Audit SQLCipher V68→V69 mencocokkan seluruh fakta lama pada 141 tabel,
+  foreign key dan `quick_check`. Paket operasional hanya dibangun dan
+  diverifikasi. [Bukti rollout Poco F6](evidence/m512/poco-rollout-53.json).
 
 ## Pengujian Windows
 

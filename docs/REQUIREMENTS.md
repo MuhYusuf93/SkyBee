@@ -5,8 +5,8 @@
 | ID | Cakupan | Bukti penerimaan |
 | --- | --- | --- |
 | LO01–LO08 | Pembayaran bawaan, konfigurasi poin, ledger, kasbon dan retur | PASS checkout dan pembayaran terarah, penukaran, hak pending, expiry, reversal, retry dan rekonsiliasi lot asal. |
-| LO09–LO18 | Tingkatan, kategori, harga per SKU, member dan preset | PASS penghitungan tier, kalender toko, tenggang, retur, assignment/pratinjau harga, minimum satuan dasar dan preset. |
-| LO19–LO21 | Atomisitas, laporan, data lama, backup dan LAN | PASS rollback, PDF/CSV, V68→V69, restore Aman/Sederhana pada DV8910 dan restore workspace Web. |
+| LO09–LO18 | Tingkatan, kategori, harga per SKU, member dan preset | PASS penghitungan tier, kalender toko, tenggang, retur, assignment, minimum satuan dasar, preset serta UI Kasir/Pemilik ID/EN. |
+| LO19–LO21 | Atomisitas, laporan, data lama, backup dan LAN | PASS rollback, PDF/CSV, restore Aman/Sederhana pada DV8910, restore Web, regresi LAN dan audit in-place Poco F6 V68→V69 pada 141 tabel lama. |
 
 [Matriks keputusan dan pengujian](M512_FINAL_REPORT.md).
 

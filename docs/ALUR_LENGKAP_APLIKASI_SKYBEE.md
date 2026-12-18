@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**Kandidat M5.12 0.5.12+53 · skema 69.** Panduan memakai label antarmuka
+**SkyBee 0.5.12+53 · skema 69.** Panduan memakai label antarmuka
 Indonesia. Status pemasangan dan bukti kandidat mengikuti
 [laporan M5.12](M512_FINAL_REPORT.md). Poin belanja dan tingkatan otomatis
 masuk cakupan aktif. Metode pembayaran custom, penjualan pecahan berbasis

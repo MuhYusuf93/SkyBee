@@ -1,11 +1,12 @@
 # SkyBee Kasir
 
-M5.12 **OPEN**, kandidat **0.5.12+53 / skema 69**. Pemilik meninjau dan
+M5.12 **CLOSED**, versi **0.5.12+53 / skema 69**. Pemilik meninjau dan
 mengaktifkan **Poin belanja** dan **Tingkatan loyalitas otomatis** secara
 independen melalui **Pengaturan toko → Kasir & Pembayaran → Loyalitas
 pelanggan**. Kasir dapat menautkan member pada draf, memilih harga per SKU
 dan menukar poin sebelum menghitung pembayaran. Metode pembayaran bawaan
-tetap digunakan. [Laporan M5.12](docs/M512_FINAL_REPORT.md).
+tetap digunakan. Paket `.skybee` di Poco F6 lulus pembaruan in-place
+serta audit migrasi V68→V69. [Laporan M5.12](docs/M512_FINAL_REPORT.md).
 
 M5.11 **CLOSED**, versi **0.5.11+52 / skema 68**. Paket pengujian mandiri
 `.skybee` diperbarui in-place pada Poco F6 dan lulus audit migrasi V67→V68.
