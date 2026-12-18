@@ -1,0 +1,16 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 1885,
+  "candidateSha256": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+  "priorApkSha256": "037338e1f69c58db72aafee0e89f3cfc3776098f2c8c620ab40496c3225894f2",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "TimeoutError('No terminal Android fixture result')"
+}

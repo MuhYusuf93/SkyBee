@@ -7,7 +7,6 @@ import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/settings/application/settings_search_history.dart';
 import 'package:kasir_app/features/settings/application/settings_search_index.dart';
-import 'package:kasir_app/features/settings/domain/settings_registry.dart';
 import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:kasir_app/web/workspace_backup.dart';

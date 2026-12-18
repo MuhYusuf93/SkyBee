@@ -83,8 +83,9 @@ void main() {
       expect(matches.first, expected, reason: query);
       expect(matches.toSet().length, matches.length);
       expect(matches.length, lessThanOrEqualTo(settingsResultLimit));
-      if (expected != 'app.danger')
+      if (expected != 'app.danger') {
         expect(matches, isNot(contains('app.danger')));
+      }
     }
     for (final prefix in ['r', 're', 'res']) {
       expect(search(prefix), isNotEmpty, reason: prefix);

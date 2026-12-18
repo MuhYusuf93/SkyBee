@@ -15,8 +15,9 @@ final class SkybeeBackgroundGuard {
   static Future<bool> _completed(File file, int version) async {
     if (await FileSystemEntity.type(file.path, followLinks: false) !=
             FileSystemEntityType.file ||
-        await file.length() > 262144)
+        await file.length() > 262144) {
       return false;
+    }
     final value = jsonDecode(await file.readAsString());
     return value is Map &&
         SkybeeUpgradeProof.isComplete(value, version) &&

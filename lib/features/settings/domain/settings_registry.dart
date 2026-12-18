@@ -89,7 +89,8 @@ class SettingEntry {
         SettingsPlatform.any => true,
         SettingsPlatform.web => context.web,
         SettingsPlatform.android => !context.web,
-      };
+      } &&
+      (settingsById[parent]?.available(context) ?? true);
 }
 
 typedef SettingsContext = ({int schema, bool web});
@@ -1400,6 +1401,18 @@ const settingsEntries = <SettingEntry>[
     sensitive: true,
   ),
 ];
+
+final settingsById = Map<String, SettingEntry>.unmodifiable({
+  for (final entry in settingsEntries) entry.id: entry,
+});
+
+/// Return canonical intermediate sections from outermost to innermost.
+Iterable<SettingEntry> settingParents(SettingEntry entry) sync* {
+  if (settingsById[entry.parent] case final parent?) {
+    yield* settingParents(parent);
+    yield parent;
+  }
+}
 
 const adaptiveSettingLabels = [
   'm510TieredWholesale',

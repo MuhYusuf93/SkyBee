@@ -119,7 +119,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
 | REP-01–03 | Pengelolaan → Laporan → Pilih periode / Riwayat pembayaran → rincian pengembalian / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik. Biaya refund memerlukan PIN baru. Tujuan ekspor sistem A atau unduhan yang didukung W. | [Laporan](#alur-laporan) |
-| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Struk & Printer → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
+| PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Struk & Printer → Isi struk; Struk & Printer → Pengaturan label barang; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
 | BACK-01–03 | Pengaturan toko → Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
 | BACK-01 | Pengaturan toko → Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
 | BACK-01 | Beranda Kasir atau Pengelolaan → dialog Backup otomatis terjadwal → Cadangkan sekarang / Tunda 1 jam | Android, Pemilik dan Kasir untuk jadwal yang sudah disetujui. | [Jadwal](#jadwal-backup) |
@@ -241,7 +241,7 @@ pengelolaan. **Checklist penyiapan** pada Pengelolaan menautkan tindakan seperti
 barang pertama, penjualan pertama, keamanan, pola kerja, printer dan cadangan
 sesuai platform serta status. **Sembunyikan panduan** menyimpan pilihan panduan
 terkait. Tur pembagian tugas hanya untuk Pemilik yang memenuhi syarat dan bisa
-dilewati. Jalurnya **Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan →
+dilewati. Jalurnya **Pengelolaan → Pengaturan toko → Data & Keamanan →
 Bagaimana toko Anda dikelola?**. Foto, PIN, atau kode asli tidak diperlukan untuk
 mendokumentasikan alur (DISP-02).
 
@@ -1520,7 +1520,7 @@ flowchart TD
   G --> H[Kunci sesi / batalkan otoritas LAN lama / buka ulang layanan]
 ```
 
-**BACK-01.** **Pengaturan toko → Perangkat, Data & Keamanan →
+**BACK-01.** **Pengaturan toko → Data & Keamanan →
 Backup & Google Drive** (Android). Gunakan
 pemilih mode dan ringkasan cadangan lokal serta Drive. **Backup Aman**
 menjadi bawaan dan memakai kode pemulihan yang dapat digunakan di perangkat
@@ -1683,7 +1683,7 @@ Arsip produk dan pemulihan arsip tetap memiliki alur sendiri.
 urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Katalog & Stok**,
 **Harga & Promo**, **Pelanggan & Loyalitas**, **Struk & Printer**,
 **Perangkat & Tampilan**, dan **Data & Keamanan**. Tentang SkyBee dan
-Zona bahaya berada di luar kelompok. Identitas menyimpan nama/masa
+Zona bahaya berada di luar kelompok. Identitas menyimpan nama, zona
 waktu, alamat terstruktur, kontak dan wilayah telepon. Mata uang
 mengikuti alasan penguncian yang berlaku. Logo toko berada pada
 **Toko & Operasional** dan ucapan pada **Struk & Printer → Isi struk**.
@@ -1695,16 +1695,27 @@ terbaru tersedia. Hapus riwayat mengosongkan preferensi tersebut.
 Pencarian tidak membuka picker atau mengeksekusi tindakan sensitif.
 [Hierarki lengkap](M5131_ACCEPTANCE.md#fase-a--hierarki-dan-sumber-konfigurasi).
 
-**CFG-02.** **Pengaturan toko → Katalog & Stok → Fitur dan pelacakan
-stok**. Tinjau mode stok nonaktif/parsial/semua, grosir, kemasan dan multisatuan,
-biaya, barcode, kedaluwarsa, garansi, serta kemampuan yang tersedia melalui
-mode operasional. Tinjau dampak seluruh katalog sebelum
-Simpan. Produk yang konflik perlu ditangani di Gudang; menonaktifkan tampilan
-fitur tidak menghapus fakta stok/expiry/garansi historis. Pola kerja ada di
-SEC-01/05. Harga rendah memiliki kebijakan/ambang dan izin yang ditampilkan;
-bukan pengedit HPP historis.
+~~~mermaid
+flowchart TD
+  A[Pengelolaan] --> B[Pengaturan toko]
+  B --> C[Delapan kelompok, Tentang dan Zona bahaya]
+  B --> D[Cari pengaturan]
+  D --> E[Input kosong dan fokus: tiga riwayat lokal]
+  D --> F[Input aktif: maksimal 12 hasil]
+  C --> G[Editor dan kontrol resmi]
+  F --> G
+  G --> H[Kembali ke kelompok atau hasil sebelumnya]
+~~~
 
-**CFG-02 · Loyalitas pelanggan.** Pemilik membuka **Kasir & Pembayaran →
+**CFG-02.** Di **Katalog & Stok → Fitur dan pelacakan stok**, tinjau mode
+nonaktif/parsial/semua serta dampaknya sebelum menyimpan. Produk yang
+konflik ditangani di Gudang. Opsi barang, barcode, kemasan/multisatuan,
+biaya, kedaluwarsa dan garansi tersedia melalui **Fitur katalog**.
+Pengaturan harga dan promo berada pada **Harga & Promo**. Peringatan
+harga rendah menyimpan ambang nominal mata uang aktif. Pola kerja
+berada di **Toko & Operasional** dan mengikuti SEC-01/05.
+
+**CFG-02 · Loyalitas pelanggan.** Pemilik membuka **Pelanggan & Loyalitas →
 Loyalitas pelanggan**. Atur ambang perolehan, nilai tukar, batas, expiry dan
 izin penukaran bersama promo. **Tingkatan loyalitas otomatis** memakai belanja
 bersih, transaksi lunas atau hari kunjungan, dengan periode serta masa tenggang.
@@ -1823,21 +1834,22 @@ pilih gambar statis → preview → simpan/hapus sesuai menu.
 Kasir tetap mengonfirmasi pembayaran manual. Tidak ada callback provider atau
 saldo rekening yang dibaca. **Kasir & Pembayaran → Potongan pembulatan tunai**
 mengatur aturan yang ditinjau di checkout. Dari **Bayar → Uang cepat →
-Atur nominal**, kasir mengubah opsi nominal ketika editor cepat tersedia
-dan pencatatan kas sedang tidak aktif. Kedua editor mengatur isian
-transaksi berikutnya dan tidak mengoreksi penjualan yang sudah tersimpan.
+Atur nominal**, kasir mengubah opsi nominal sesuai kondisi sesi checkout
+yang berlaku. Pemilik dapat membuka daftar yang sama melalui **Kasir &
+Pembayaran → Nominal uang cepat** dan menyimpan per mata uang dengan
+otorisasi Pemilik. Opsi nominal berlaku pada input pembayaran berikutnya.
 
-**CFG-04–05.** **Pengaturan toko → Katalog, Stok & Fitur → Peringatan
-persediaan** → kategori/rentang/notifikasi sesuai opsi. Peringatan stok
-rendah/kedaluwarsa mengarah ke detail terkait. Pengingat supplier mengikuti
-SUP-08. Izin Android yang ditolak atau jadwal yang tertunda tidak mengubah
+**CFG-04–05.** **Pengaturan toko → Katalog & Stok → Peringatan
+persediaan** mengatur hari peringatan dan menampilkan baris stok
+rendah/kedaluwarsa. **Perangkat & Tampilan → Notifikasi & Pengingat**
+mengatur sakelar bersama yang juga dipakai pengingat supplier (SUP-08). Izin Android yang ditolak atau jadwal yang tertunda tidak mengubah
 stok atau jatuh tempo. **Tentang SkyBee** memuat identitas versi.
 Pengaturan printer/struk, kas, backup, LAN, keamanan dan reset memiliki
 konfirmasi masing-masing, tidak ikut tersimpan hanya karena menekan Simpan
 identitas toko.
 
 **DISP-01.** Kasir → **Tampilan** (aksi langsung atau di **Lainnya**), atau
-**Pengaturan toko → Perangkat, Data & Keamanan → Tampilan**; Gudang LAN melalui ikon palet. Publik, tanpa memberi izin pemilik.
+**Pengaturan toko → Perangkat & Tampilan → Tampilan**. Gudang LAN membuka Tampilan melalui ikon palet. Akses publik tetap berlaku.
 Pilihan: Terang, Gelap, Sistem (default), Otomatis berdasarkan waktu. Jadwal
 awal terang 06.00 hingga sebelum 18.00, di luar itu gelap. Dua time picker dapat
 melintasi tengah malam; waktu sama ditolak. Acuan zona toko ditampilkan.
@@ -1918,7 +1930,7 @@ flowchart TD
   J --> G
 ```
 
-**LAN-01.** Pemilik → Pengaturan toko → Perangkat, Data & Keamanan → **Host LAN**. Gunakan IPv4 privat untuk
+**LAN-01.** Pemilik → Pengaturan toko → Perangkat & Tampilan → **Host LAN**. Gunakan IPv4 privat untuk
 host melalui router, atau bentuk grup dengan **Aktifkan host Wi-Fi Direct**.
 Untuk Wi-Fi Direct, klien memilih host, menyelesaikan persetujuan Android,
 lalu memasangkan workspace dengan undangan SkyBee bila diperlukan.
@@ -1998,7 +2010,7 @@ berlaku untuk namespace demo terpisah. Hapus parameter URL untuk kembali ke
 ruang standar. Permintaan internet demo terjadi saat pengguna memilih unduhan;
 aset inti build standar terlayani lokal.
 
-**Cadangan Web:** **Pengaturan toko → Perangkat, Data & Keamanan →
+**Cadangan Web:** **Pengaturan toko → Data & Keamanan →
 Cadangan ruang uji web** → **Frasa sandi cadangan (minimal 12 karakter)** →
 buat cadangan atau **Pulihkan cadangan web**. Pemulihan memilih berkas
 hingga 32 MiB, meminta konfirmasi penggantian dan PIN Pemilik baru-baru

@@ -5,7 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/labels/presentation/product_label_screen.dart';
+import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/printer/domain/printer_profile.dart';
+import 'package:kasir_app/l10n/localization.dart';
+import 'package:provider/provider.dart';
 import 'package:kasir_app/features/printer/domain/receipt_content.dart';
+import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -117,6 +123,152 @@ void main() {
       } finally {
         await app.database.close();
         await root.delete(recursive: true);
+      }
+    },
+  );
+
+  test('stock warning and notification edits preserve each other', () async {
+    final (app: app, root: root) = await fixture();
+    try {
+      await app.alerts.configure(enabled: true, days: 5);
+      await app.alerts.configure(days: 12);
+      expect((await app.alerts.settings())['notifications_enabled'], 1);
+      await app.alerts.configure(enabled: false);
+      final current = await app.alerts.settings();
+      expect(current['notifications_enabled'], 0);
+      expect(current['expiry_warning_days'], 12);
+    } finally {
+      await app.database.close();
+      await root.delete(recursive: true);
+    }
+  });
+
+  testWidgets(
+    'Label profile settings save without selecting a product or preparing a print job',
+    (tester) async {
+      const device = '00:11:22:33:44:55';
+      final (app: app, root: root) = (await tester.runAsync(() async {
+        final data = await fixture();
+        await data.app.printers.save(
+          device,
+          'Synthetic label printer',
+          const PrinterProfile(),
+        );
+        return data;
+      }))!;
+      try {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<AppServices>.value(value: app),
+              ChangeNotifierProvider(
+                create: (_) => ManagementSessionProvider(app.management),
+              ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: ProductLabelScreen.profiles(),
+            ),
+          ),
+        );
+        final printer = find.byType(DropdownButtonFormField<String>);
+        await waitSettings(
+          tester,
+          () => printer.evaluate().isNotEmpty,
+          'saved printer selector',
+        );
+        expect(find.byKey(const ValueKey('label-save')), findsNothing);
+        tester.widget<DropdownButtonFormField<String>>(printer).onChanged!(
+          device,
+        );
+        await tester.pump();
+        final save = find.byKey(const ValueKey('label-save'));
+        final list = find
+            .descendant(
+              of: find.byType(ProductLabelScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(save, 280, scrollable: list);
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pump();
+        await drainWidgetDatabase(tester, () async {
+          expect((await app.labels.printer(device)).revision, 1);
+          for (final table in ['products', 'print_jobs']) {
+            expect(await app.database.read((db) => db.query(table)), isEmpty);
+          }
+        });
+        expect(find.byKey(const ValueKey('label-print')), findsNothing);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        await drainWidgetDatabase(tester, () async {
+          await app.database.close();
+          await root.delete(recursive: true);
+        });
+      }
+    },
+  );
+
+  testWidgets(
+    'Settings drops stale results on replacement and reloads when owner returns',
+    (tester) async {
+      final (app: app, root: root) = (await tester.runAsync(fixture))!;
+      final session = ManagementSessionProvider(app.management);
+      try {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<AppServices>.value(value: app),
+              ChangeNotifierProvider.value(value: session),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(),
+            ),
+          ),
+        );
+        final search = find.byKey(settingsSearchKey);
+        final field = find.descendant(
+          of: search,
+          matching: find.byType(TextField),
+        );
+        bool ready() =>
+            field.evaluate().isNotEmpty &&
+            tester.widget<TextField>(field).enabled == true;
+        await waitSettings(tester, ready, 'initial owner settings');
+        await tester.enterText(field, 'restore');
+        await tester.pump();
+        final old = find.byKey(
+          const ValueKey('settings-result-backup.restore'),
+        );
+        expect(old, findsOneWidget);
+        final initialGeneration = app.database.generation;
+        session.lock();
+        await drainWidgetDatabase(
+          tester,
+          () => app.database.maintenance((_) async {}),
+        );
+        expect(app.database.generation, initialGeneration + 1);
+        expect(old, findsNothing);
+        await drainWidgetDatabase(tester, () async {
+          expect(await session.unlock('0001'), isTrue);
+        });
+        await waitSettings(tester, ready, 'owner settings after replacement');
+        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+        await tester.enterText(field, 'restore');
+        await tester.pump();
+        expect(old, findsOneWidget);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        session.dispose();
+        await drainWidgetDatabase(tester, () async {
+          await app.database.close();
+          await root.delete(recursive: true);
+        });
       }
     },
   );

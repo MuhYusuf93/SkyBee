@@ -12,13 +12,15 @@ final _alphabetic = RegExp(r'[a-z]{2}');
 
 String? settingsHistoryText(String input) {
   final display = input.trim().replaceAll(RegExp(r'\s+'), ' ');
-  if (display.length > settingsQueryLimit || !_safeQuery.hasMatch(display))
+  if (display.length > settingsQueryLimit || !_safeQuery.hasMatch(display)) {
     return null;
+  }
   final normalized = normalizeSettingsQuery(display);
   if (normalized.length < 3 ||
       !_alphabetic.hasMatch(normalized) ||
-      _digitRun.hasMatch(normalized))
+      _digitRun.hasMatch(normalized)) {
     return null;
+  }
   return display;
 }
 

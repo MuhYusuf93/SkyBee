@@ -1,0 +1,62 @@
+{
+  "device": "poco",
+  "pass": false,
+  "beforeFileCount": 2068,
+  "candidateSha256": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+  "priorApkSha256": "037338e1f69c58db72aafee0e89f3cfc3776098f2c8c620ab40496c3225894f2",
+  "facts": {
+    "schema": 71,
+    "entries": 127,
+    "coldOpenUs": 172109,
+    "coldIndexUs": 7777,
+    "indexed": {
+      "n": 42,
+      "medianUs": 135,
+      "p95Us": 405,
+      "maxUs": 562
+    },
+    "visible": {
+      "n": 42,
+      "medianUs": 33561,
+      "p95Us": 43360,
+      "maxUs": 44378
+    },
+    "ui": true,
+    "safe": true,
+    "simple": true,
+    "historyLocal": true,
+    "mode": "profile"
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 126,
+      "match": false,
+      "changes": {
+        "databases:main": {
+          "modified": 1
+        }
+      },
+      "pidsBefore": [
+        23563
+      ],
+      "pidsAfter": [
+        23563
+      ]
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError()"
+}

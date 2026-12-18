@@ -1,0 +1,202 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 337,
+  "candidateSha256": "a6eac64409d3ac4e565bb03c927797f9ffd8e1fc762308c8130e44013cc8e1a5",
+  "priorApkSha256": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+  "facts": {
+    "catalogSkus": 10002,
+    "configuredUnits": 20002,
+    "quick": {
+      "coldUs": 687598,
+      "samples": 20,
+      "medianUs": 658795,
+      "p95Us": 722494,
+      "maxUs": 736259
+    },
+    "deep": {
+      "coldUs": 1088523,
+      "samples": 20,
+      "medianUs": 1089598,
+      "p95Us": 1233985,
+      "maxUs": 1264459
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "checkout": {
+    "catalog": 10002,
+    "history": 120,
+    "samples": 16,
+    "order": [
+      "total",
+      "wait",
+      "lease"
+    ],
+    "baseline69": {
+      "scan": [
+        [
+          72738,
+          4313,
+          65160
+        ],
+        [
+          68854,
+          4244,
+          61408
+        ],
+        [
+          80533,
+          4678,
+          73891
+        ]
+      ],
+      "quote": [
+        [
+          13400,
+          2630,
+          9238
+        ],
+        [
+          12839,
+          2174,
+          9051
+        ],
+        [
+          13863,
+          2460,
+          10255
+        ]
+      ],
+      "submit": [
+        [
+          172191,
+          2200,
+          168290
+        ],
+        [
+          176746,
+          2175,
+          173221
+        ],
+        [
+          183069,
+          2673,
+          179064
+        ]
+      ]
+    },
+    "off70": {
+      "scan": [
+        [
+          88651,
+          4857,
+          80871
+        ],
+        [
+          69391,
+          4144,
+          62407
+        ],
+        [
+          87855,
+          4944,
+          80496
+        ]
+      ],
+      "quote": [
+        [
+          12898,
+          2383,
+          9060
+        ],
+        [
+          12833,
+          2053,
+          9372
+        ],
+        [
+          23266,
+          2827,
+          11277
+        ]
+      ],
+      "submit": [
+        [
+          219895,
+          1953,
+          215574
+        ],
+        [
+          186353,
+          2018,
+          182024
+        ],
+        [
+          204470,
+          2837,
+          200519
+        ]
+      ]
+    },
+    "splitAdmin70": {
+      "scan": [
+        [
+          75060,
+          3823,
+          68364
+        ],
+        [
+          72019,
+          4449,
+          64452
+        ],
+        [
+          92617,
+          4980,
+          84356
+        ]
+      ],
+      "quote": [
+        [
+          12932,
+          2054,
+          9603
+        ],
+        [
+          13145,
+          2268,
+          9629
+        ],
+        [
+          22260,
+          3178,
+          17212
+        ]
+      ],
+      "submit": [
+        [
+          195609,
+          1993,
+          192003
+        ],
+        [
+          203604,
+          2191,
+          199660
+        ],
+        [
+          241487,
+          4252,
+          235266
+        ]
+      ]
+    }
+  }
+}

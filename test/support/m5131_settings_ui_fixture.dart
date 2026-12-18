@@ -148,8 +148,9 @@ Future<Map<String, Object?>> exerciseSettingsUi(
         );
         cpu.stop();
         if (pass > 0) hot.add(cpu.elapsedMicroseconds);
-        if (expected != null)
+        if (expected != null) {
           expect(matches.map((entry) => entry.id), contains(expected));
+        }
         final visible = Stopwatch()..start();
         await enter(query);
         if (query.isEmpty) {
@@ -224,10 +225,11 @@ Future<Map<String, Object?>> exerciseSettingsUi(
     );
     expect(footer.hitTestable(), findsOneWidget);
     navigator.currentState!.pop();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await waitSettings(
       tester,
-      () => result('receipts.footer').evaluate().isNotEmpty,
+      () => result('receipts.footer').hitTestable().evaluate().isNotEmpty,
       'return to same results',
     );
 
@@ -251,13 +253,20 @@ Future<Map<String, Object?>> exerciseSettingsUi(
         .performAction(TextInputAction.search);
     await tester.pump();
     await enter('');
+    final recent = find
+        .byKey(const ValueKey('settings-recent-0'))
+        .hitTestable();
     await waitSettings(
       tester,
-      () => find.text('admin fee').evaluate().isNotEmpty,
+      () =>
+          recent.evaluate().isNotEmpty &&
+          find
+              .descendant(of: recent, matching: find.text('admin fee'))
+              .evaluate()
+              .isNotEmpty,
       'successful query becomes a suggestion',
     );
-    expect(find.byKey(const ValueKey('settings-recent-0')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('settings-recent-0')));
+    await tester.tap(recent);
     await tester.pump();
     expect(result('payments.admin'), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-recent-0')), findsNothing);

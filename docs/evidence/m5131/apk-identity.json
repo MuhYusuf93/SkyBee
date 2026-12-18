@@ -1,0 +1,64 @@
+{
+  "skybee": {
+    "sha256": "c2cbb6576d745237d038534c0cbf7a8fd8fd1e8da01c4478312d1b386b073846",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 56,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 13
+  },
+  "ordinary": {
+    "sha256": "732e14c0edefea68a69283cbffbcebd29f1b8256bffb79854c1232b109a241b7",
+    "package": "com.example.kasir_app",
+    "version_code": 56,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.MainActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 15
+  },
+  "fixtureProfile": {
+    "sha256": "1ba4acfacd7523a47fb6f33fad740c39358176d13790da3c9342fd8f5dd4a569",
+    "package": "com.example.kasir_app.integration",
+    "version_code": 56,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.IntegrationActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 18
+  },
+  "fixtureArm32": {
+    "sha256": "3fa0d0ecf2b074fc57be298614516a1f5b811ac5c724cfa6acffaa7bc8f993b5",
+    "package": "com.example.kasir_app.integration",
+    "version_code": 56,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.IntegrationActivity",
+    "min_sdk": 24,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "armeabi-v7a"
+    ],
+    "libraries": 6
+  }
+}

@@ -16,6 +16,7 @@ import '../../../l10n/localization.dart';
 import '../../../l10n/localized_notice.dart';
 import '../../address/domain/store_address.dart';
 import '../../address/presentation/store_address_card.dart';
+import '../../management/domain/management_role.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/operating_model_tour.dart';
@@ -90,6 +91,8 @@ class _SettingsFormState extends State<_SettingsForm> {
   StoreProfile? _profile;
   bool? _receiptRequired, _adminEnabled;
   late final StreamSubscription<DatabaseReplacement> _replacement;
+  late final StreamSubscription<int> _authorization;
+  bool _reloadAfterReplacement = false;
   ({bool open, double offset})? _inlineOrigin;
 
   void _inlineChanged(bool active) {
@@ -144,8 +147,12 @@ class _SettingsFormState extends State<_SettingsForm> {
       });
     }
     final app = context.read<AppServices>();
+    _authorization = app.management.sessionChanges.listen((_) {
+      if (mounted) _reloadReplacement(app);
+    });
     _replacement = app.database.replacements.listen((_) {
       if (!mounted) return;
+      _reloadAfterReplacement = true;
       setState(() {
         _summaryRequest++;
         _loaded = false;
@@ -157,12 +164,20 @@ class _SettingsFormState extends State<_SettingsForm> {
       });
       final provider = context.read<SettingsProvider>();
       provider.clearValues();
-      if (app.management.isUnlocked) {
-        unawaited(provider.load());
-        unawaited(_refreshSummary());
-      }
+      _reloadReplacement(app);
     });
     _refreshSummary();
+  }
+
+  void _reloadReplacement(AppServices app) {
+    if (!_reloadAfterReplacement ||
+        !app.management.isUnlocked ||
+        app.management.role != ManagementRole.owner) {
+      return;
+    }
+    _reloadAfterReplacement = false;
+    unawaited(context.read<SettingsProvider>().load());
+    unawaited(_refreshSummary());
   }
 
   Future<void> _refreshSummary() async {
@@ -311,6 +326,7 @@ class _SettingsFormState extends State<_SettingsForm> {
 
   @override
   void dispose() {
+    _authorization.cancel();
     _replacement.cancel();
     for (final c in [_name, _zone, _address, _contact, _phoneRegion]) {
       c.dispose();
@@ -348,6 +364,7 @@ class _SettingsFormState extends State<_SettingsForm> {
       KeyedSubtree(
         key: _identity['store.address'],
         child: StoreAddressCard(
+          key: ValueKey(state.service.database.generation),
           postalAnchor: _identity['store.postal'],
           initialValue: _addressParts ?? StoreAddress(detail: _address.text),
           enabled: !state.busy,

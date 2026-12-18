@@ -28,6 +28,7 @@ void main() {
     'Settings search, performance and portable settings preservation',
     (tester) async {
       tester.testTextInput.register();
+      debugPrint('M5131_NATIVE_STAGE fixture startup');
       final nonce = DateTime.now().microsecondsSinceEpoch;
       final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
       final parent = Directory(await databaseFactory.getDatabasesPath());
@@ -48,15 +49,18 @@ void main() {
 
       final source = AppServices(open('source'), backupPlatform: platform);
       try {
-        await source.management.configure(
-          'SYNTHETIC SETTINGS SEARCH',
-          '0001',
-          '0001',
-        );
-        await source.management.unlock('0001');
-        final before = await source.database.read(
-          (db) => db.query('store_settings'),
-        );
+        final before = (await tester.runAsync(() async {
+          debugPrint('M5131_NATIVE_STAGE configure SQLCipher store');
+          await source.management.configure(
+            'SYNTHETIC SETTINGS SEARCH',
+            '0001',
+            '0001',
+          );
+          debugPrint('M5131_NATIVE_STAGE authenticate fixture owner');
+          await source.management.unlock('0001');
+          return source.database.read((db) => db.query('store_settings'));
+        }))!;
+        debugPrint('M5131_NATIVE_STAGE mount Settings UI');
         final measurements = await exerciseSettingsUi(
           tester,
           source,
@@ -77,6 +81,7 @@ void main() {
           contains('admin fee'),
         );
         for (final mode in BackupMode.values) {
+          debugPrint('M5131_NATIVE_STAGE backup ${mode.name}');
           if (mode == BackupMode.simple) {
             await source.backups.selectMode(mode, acknowledged: true);
           }

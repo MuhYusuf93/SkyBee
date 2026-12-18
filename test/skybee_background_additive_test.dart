@@ -95,30 +95,56 @@ void main() {
       }
     },
   );
-  test('same-schema candidate waits for its build-specific startup proof', () async {
-    final root = await Directory.systemTemp.createTemp('skybee_build_proof_');
-    final database = File('${root.path}/kasir_app.db');
-    final seed = File('${root.path}/skybee-demo-seed-v1.json');
-    final schema = File('${root.path}/skybee-filter-display-upgrade-v71.json');
-    final build = File('${root.path}/${SkybeeBackgroundGuard.currentBuildProof}');
-    const valid = {
-      'status': 'complete', 'fromVersion': 70, 'toVersion': 71,
-      'allExistingFactsMatch': true, 'foreignKeysValid': true, 'quickCheck': 'ok',
-    };
-    try {
-      await database.writeAsString('owned presence fixture');
-      await seed.writeAsString(jsonEncode({'status': 'complete', 'schema': 71}));
-      await schema.writeAsString(jsonEncode(valid));
-      expect(await SkybeeBackgroundGuard.ready(root.path, 71), isTrue);
-      expect(await SkybeeBackgroundGuard.ready(root.path, 71, requireCurrentBuild: true), isFalse);
-      await build.writeAsString(jsonEncode({...valid, 'fromVersion': 71}));
-      expect(await SkybeeBackgroundGuard.ready(root.path, 71, requireCurrentBuild: true), isTrue);
-    } finally {
-      for (final file in [database, seed, schema, build]) {
-        if (await file.exists()) await file.delete();
+  test(
+    'same-schema candidate waits for its build-specific startup proof',
+    () async {
+      final root = await Directory.systemTemp.createTemp('skybee_build_proof_');
+      final database = File('${root.path}/kasir_app.db');
+      final seed = File('${root.path}/skybee-demo-seed-v1.json');
+      final schema = File(
+        '${root.path}/skybee-filter-display-upgrade-v71.json',
+      );
+      final build = File(
+        '${root.path}/${SkybeeBackgroundGuard.currentBuildProof}',
+      );
+      const valid = {
+        'status': 'complete',
+        'fromVersion': 70,
+        'toVersion': 71,
+        'allExistingFactsMatch': true,
+        'foreignKeysValid': true,
+        'quickCheck': 'ok',
+      };
+      try {
+        await database.writeAsString('owned presence fixture');
+        await seed.writeAsString(
+          jsonEncode({'status': 'complete', 'schema': 71}),
+        );
+        await schema.writeAsString(jsonEncode(valid));
+        expect(await SkybeeBackgroundGuard.ready(root.path, 71), isTrue);
+        expect(
+          await SkybeeBackgroundGuard.ready(
+            root.path,
+            71,
+            requireCurrentBuild: true,
+          ),
+          isFalse,
+        );
+        await build.writeAsString(jsonEncode({...valid, 'fromVersion': 71}));
+        expect(
+          await SkybeeBackgroundGuard.ready(
+            root.path,
+            71,
+            requireCurrentBuild: true,
+          ),
+          isTrue,
+        );
+      } finally {
+        for (final file in [database, seed, schema, build]) {
+          if (await file.exists()) await file.delete();
+        }
+        await root.delete();
       }
-      await root.delete();
-    }
-  });
-
+    },
+  );
 }

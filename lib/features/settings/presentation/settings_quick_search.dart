@@ -41,7 +41,6 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   final _resultsScroll = ScrollController();
-  final _byId = {for (final entry in settingsEntries) entry.id: entry};
   late final AppServices _app;
   late final StreamSubscription<int> _authorization;
   late final StreamSubscription<DatabaseReplacement> _replacement;
@@ -51,7 +50,8 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
   List<SettingEntry> _results = const [];
   LocalHistoryEntry? _inline;
   bool _disposing = false, _opening = false;
-  int _epoch = 0, _openingAttempt = 0;
+  int _epoch = 0, _openingAttempt = 0, _historyMutation = 0;
+  int? _loadingHistoryEpoch;
 
   bool get _owner =>
       _app.management.isUnlocked &&
@@ -92,6 +92,9 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
 
   Future<void> _loadHistory() async {
     final epoch = _epoch, generation = _app.database.generation;
+    if (_loadingHistoryEpoch == epoch) return;
+    _loadingHistoryEpoch = epoch;
+    final before = _historyMutation;
     try {
       final scope = await _app.settings.settingsSearchScope();
       final storage = SettingsSearchHistory(
@@ -103,13 +106,20 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
           _owner &&
           _epoch == epoch &&
           generation == _app.database.generation) {
-        setState(() {
-          _storage = storage;
-          _history = values;
-        });
+        _storage = storage;
+        if (_historyMutation == before) {
+          setState(() => _history = values);
+        } else {
+          // A completed query may arrive before local preferences are read.
+          _setHistory(
+            _history.reversed.fold(values, SettingsSearchHistory.remember),
+          );
+        }
       }
     } on Object {
       // Unavailable preference storage leaves local search usable.
+    } finally {
+      if (_loadingHistoryEpoch == epoch) _loadingHistoryEpoch = null;
     }
   }
 
@@ -146,6 +156,7 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
   }
 
   void _setHistory(List<String> next) {
+    _historyMutation++;
     setState(() => _history = next);
     final storage = _storage, epoch = _epoch;
     if (storage == null) return;
@@ -171,8 +182,9 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
   }
 
   Future<void> _select(SettingEntry entry) async {
-    if (_opening || !_owner || !widget.enabled || !widget.available(entry))
+    if (_opening || !_owner || !widget.enabled || !widget.available(entry)) {
       return;
+    }
     final text = _input.text, epoch = _epoch;
     _focus.unfocus();
     _opening = true;
@@ -256,7 +268,7 @@ class _SettingsQuickSearchState extends State<SettingsQuickSearch> {
               : Text(
                   [
                     tr(context, entry.group!.label),
-                    if (_byId[entry.parent] case final parent?)
+                    for (final parent in settingParents(entry))
                       tr(context, parent.label),
                   ].join(' › '),
                 ),

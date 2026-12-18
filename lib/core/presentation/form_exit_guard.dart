@@ -85,8 +85,9 @@ class _FormExitGuardState extends State<FormExitGuard> {
           widget.localBack ||
           (!widget.busy && (_leaving || !_dirty)),
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || _asking || !allowed || widget.busy || widget.localBack)
+        if (didPop || _asking || !allowed || widget.busy || widget.localBack) {
           return;
+        }
         _asking = true;
         final state = widget.managementProtected ? session : null;
         final navigator = Navigator.of(context, rootNavigator: true);

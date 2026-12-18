@@ -211,8 +211,9 @@ final class SettingsSearchIndex {
 
   Map<int, int> _fuzzy(String token, bool Function(int) allowed) {
     final size = token.length;
-    if (size < 3 || size > 32 || !RegExp(r'^[a-z]+$').hasMatch(token))
+    if (size < 3 || size > 32 || !RegExp(r'^[a-z]+$').hasMatch(token)) {
       return const {};
+    }
     final limit = size < 8 ? 1 : 2;
     if (size == 3) {
       // The only three-character correction is an unambiguous adjacent swap.
