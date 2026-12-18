@@ -5,6 +5,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../cashier/application/cashier_store.dart';
+import '../../loyalty/application/loyalty_service.dart';
 import '../../management/application/management_service.dart';
 
 /// Protected, append-only corrections. One dbTxn restores physical quantities,
@@ -177,6 +178,9 @@ final class CorrectionService {
       'currency_scale': original['currency_scale'],
     });
     await testStage?.call('paymentHeader');
+    final loyaltyZone = database.schemaVersion >= 69 && !allowCancelledSale
+        ? (await store.settings(dbTxn))['time_zone'] as String
+        : null;
     String? cursor;
     var sum = BigInt.zero;
     while (true) {
@@ -222,6 +226,17 @@ final class CorrectionService {
           'sale_transaction_id': allocation['sale_transaction_id'],
           'amount_rupiah': allocation['amount_rupiah'],
         });
+        if (loyaltyZone != null) {
+          await LoyaltyService.reconcileOn(
+            dbTxn,
+            sale['id'] as String,
+            'payment-reversal:${id.value}',
+            store.clock.milliseconds,
+            loyaltyZone,
+            reason: 'payment_reversal',
+            correction: true,
+          );
+        }
         await testStage?.call('paymentAllocation');
       }
       cursor = rows.last['id'] as String;
@@ -486,6 +501,18 @@ final class CorrectionService {
             cash: cash,
           );
         }
+      }
+      if (database.schemaVersion >= 69) {
+        final zone = (await store.settings(dbTxn))['time_zone'] as String;
+        await LoyaltyService.reconcileOn(
+          dbTxn,
+          saleId.value,
+          'sale-reversal:${reversalId.value}',
+          now,
+          zone,
+          reason: 'sale_reversal',
+          correction: true,
+        );
       }
       await access.audit(dbTxn, 'sale_cancelled', entityId: reversalId.value);
       await testStage?.call('audit');

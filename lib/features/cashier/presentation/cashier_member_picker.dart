@@ -8,6 +8,8 @@ import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../../members/domain/member_models.dart';
 import '../domain/cashier_models.dart';
+import 'checkout_member_form.dart';
+import '../../settings/domain/store_profile.dart';
 
 /// The same protected member lookup used at checkout, bound to this draft.
 Future<CustomerChoice?> pickCashierMember(
@@ -66,6 +68,35 @@ class _MemberPickerState extends State<_MemberPicker> {
           loading = false;
         });
       }
+    }
+  }
+
+  Future<void> prepare() async {
+    final checkout = context.read<AppServices>().checkout;
+    try {
+      final identity = await checkout.memberIdentityMode();
+      if (!mounted) return;
+      final value = await Navigator.of(context).push<MemberInput>(
+        MaterialPageRoute(
+          builder: (_) => CheckoutMemberForm(
+            validate: (input) => checkout.prepareMember(widget.cart.id, input),
+            phoneOptional: identity == MemberIdentityMode.uniqueName,
+          ),
+        ),
+      );
+      if (mounted && value != null) {
+        Navigator.pop(
+          context,
+          CustomerChoice(
+            name: value.name,
+            phone: value.phone,
+            address: value.address,
+            prepared: true,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = safeError(e));
     }
   }
 
@@ -133,7 +164,13 @@ class _MemberPickerState extends State<_MemberPicker> {
         onPressed: () => Navigator.pop(context),
         child: Text(tr(context, 'cancel')),
       ),
-      if (widget.cart.input.customer.id != null)
+      if (widget.cart.supportsPriceChoice)
+        TextButton(
+          onPressed: prepare,
+          child: Text(tr(context, 'm571CreateMember')),
+        ),
+      if (widget.cart.input.customer.id != null ||
+          widget.cart.input.memberPrepared)
         TextButton(
           onPressed: () => Navigator.pop(context, const CustomerChoice()),
           child: Text(tr(context, 'm510General')),

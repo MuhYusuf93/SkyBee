@@ -223,6 +223,8 @@ final class ReportWorkbook {
         status,
         c('gross_minor', 'Nominal sebelum diskon', 'Gross amount'),
         c('discount_minor', 'Diskon', 'Discount'),
+        c('loyalty_discount_minor', 'Potongan poin', 'Points discount'),
+        c('loyalty_points_redeemed', 'Poin ditukar', 'Points redeemed'),
         currency,
         c('pricing_mode', 'Mode harga', 'Price mode'),
         tracking,
@@ -233,6 +235,25 @@ final class ReportWorkbook {
         sale,
         event,
         product,
+      ],
+      'Loyalty events' => [
+        created,
+        c('member_id', 'Referensi member', 'Member reference', 38),
+        c('kind', 'Gerakan poin', 'Points event'),
+        c('loyalty_points', 'Perubahan poin', 'Points change'),
+        c('reason', 'Alasan', 'Reason'),
+        sale,
+        event,
+      ],
+      'Loyalty balances' => [
+        c('member_id', 'Referensi member', 'Member reference', 38),
+        c('loyalty_balance', 'Saldo poin', 'Points balance'),
+        c('pending_points', 'Poin setelah lunas', 'Points pending payment'),
+        c('tier', 'Tingkatan', 'Tier'),
+      ],
+      'Loyalty tiers' => [
+        c('tier', 'Tingkatan', 'Tier'),
+        c('value', 'Jumlah member', 'Member count'),
       ],
       'Current inventory' => [
         name,
@@ -267,6 +288,9 @@ final class ReportWorkbook {
     'Payments' => label('Pembayaran', 'Payments'),
     'Items' => label('Rincian barang', 'Sale items'),
     'Current inventory' => label('Stok saat ekspor', 'Stock at export'),
+    'Loyalty events' => label('Riwayat poin', 'Points history'),
+    'Loyalty balances' => label('Saldo poin', 'Points balances'),
+    'Loyalty tiers' => label('Tingkatan member', 'Member tiers'),
     _ => sheet,
   };
 

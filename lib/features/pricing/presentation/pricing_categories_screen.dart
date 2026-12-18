@@ -196,7 +196,11 @@ class _CategoryEditorState extends State<_CategoryEditor> {
         ? const CategoryPrice(CategoryPriceKind.excluded, 0)
         : await showDialog<CategoryPrice>(
             context: context,
-            builder: (_) => _OverrideChoice(product.displayName),
+            builder: (_) => _OverrideChoice(
+              product.displayName,
+              supportsMinimum:
+                  context.read<AppServices>().database.schemaVersion >= 69,
+            ),
           );
     if (!mounted || rule == null) return;
     await write(
@@ -393,8 +397,9 @@ class _MemberPricingCategoryState extends State<MemberPricingCategory> {
 }
 
 class _OverrideChoice extends StatefulWidget {
-  const _OverrideChoice(this.product);
+  const _OverrideChoice(this.product, {required this.supportsMinimum});
   final String product;
+  final bool supportsMinimum;
   @override
   State<_OverrideChoice> createState() => _OverrideChoiceState();
 }
@@ -402,11 +407,13 @@ class _OverrideChoice extends StatefulWidget {
 class _OverrideChoiceState extends State<_OverrideChoice> {
   CategoryPriceKind kind = CategoryPriceKind.price;
   final entry = TextEditingController();
+  final minimum = TextEditingController();
   String? error;
 
   @override
   void dispose() {
     entry.dispose();
+    minimum.dispose();
     super.dispose();
   }
 
@@ -414,6 +421,7 @@ class _OverrideChoiceState extends State<_OverrideChoice> {
   Widget build(BuildContext context) => ProtectedDialog(
     child: AlertDialog(
       title: Text(widget.product),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -446,6 +454,13 @@ class _OverrideChoiceState extends State<_OverrideChoice> {
                   : 'm510Percent',
               numeric: true,
             ),
+          if (widget.supportsMinimum && kind != CategoryPriceKind.excluded)
+            pricingField(
+              context,
+              minimum,
+              'm512CategoryMinimum',
+              numeric: true,
+            ),
           if (error case final problem?) Text(tr(context, problem)),
         ],
       ),
@@ -462,7 +477,16 @@ class _OverrideChoiceState extends State<_OverrideChoice> {
                 CategoryPriceKind.price => priceInput(entry.text),
                 CategoryPriceKind.excluded => 0,
               };
-              Navigator.pop(context, CategoryPrice(kind, value));
+              final baseMinimum =
+                  widget.supportsMinimum &&
+                      kind != CategoryPriceKind.excluded &&
+                      minimum.text.trim().isNotEmpty
+                  ? priceInput(minimum.text)
+                  : null;
+              Navigator.pop(
+                context,
+                CategoryPrice(kind, value, minimumUnits: baseMinimum),
+              );
             } catch (e) {
               setState(() => error = safeError(e));
             }

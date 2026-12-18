@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../pricing/domain/pricing_models.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../application/cart_service.dart';
@@ -104,6 +105,15 @@ final class CartProvider extends ChangeNotifier {
         ) ??
         false,
   );
+  Future<bool> priceChoice(
+    EntityId id,
+    CartPriceChoice choice, {
+    bool wholesale = false,
+  }) => _run(
+    () => service.priceChoice(snapshot!.id, id, choice, wholesale: wholesale),
+  );
+  Future<bool> redeem(int revision, int points) =>
+      _run(() => service.redeem(snapshot!.id, revision, points));
   Future<bool> pricing(EntityId id, PricingMode mode) =>
       _run(() => service.pricing(snapshot!.id, id, mode));
   Future<bool> setComposition(

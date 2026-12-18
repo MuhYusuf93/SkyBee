@@ -1368,6 +1368,88 @@ ButtonStyle _cashierControl(BuildContext context, {bool selected = false}) {
   );
 }
 
+class _CartPriceLabel extends StatelessWidget {
+  const _CartPriceLabel({
+    required this.line,
+    required this.cart,
+    required this.provider,
+    this.style,
+  });
+  final CartLine line;
+  final CartSnapshot cart;
+  final CartProvider provider;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final wholesale =
+        cart.legacyWholesale && line.product.wholesalePrice != null;
+    final priced = cart.adaptiveQuote?.lines[line.product.id.value];
+    final hasMenu =
+        cart.supportsPriceChoice &&
+        (wholesale ||
+            cart.adaptiveQuote?.category != null ||
+            line.priceChoice != CartPriceChoice.automatic ||
+            (priced?.discount ?? 0) > 0 ||
+            (priced?.item.tiers.isNotEmpty ?? false) ||
+            line.unitSelections.any((part) => part.unit.priceMinor != null) ||
+            line.product.promotion != null ||
+            cart.giftSuggestions.any(
+              (gift) => gift.sku == line.product.id.value,
+            ));
+    final active = switch (line.priceChoice) {
+      CartPriceChoice.general => tr(context, 'm512General'),
+      CartPriceChoice.retail => tr(context, 'm512Retail'),
+      CartPriceChoice.automatic
+          when line.pricingMode == PricingMode.wholesale =>
+        tr(context, 'm31Wholesale'),
+      CartPriceChoice.automatic =>
+        cart.adaptiveQuote?.category?.name ?? tr(context, 'm512Automatic'),
+    };
+    final label = line.unitSelections.isNotEmpty
+        ? line.unitSummary
+        : '${line.quantity} × ${operationalMoneyLabel(context, line.adaptive ? line.product.price.amountMinor : line.acceptedPrice.amountMinor, currency: cart.currency)}';
+    if (!hasMenu) return Text(label, style: style);
+    return PopupMenuButton<({CartPriceChoice choice, bool wholesale})>(
+      enabled: !provider.busy,
+      tooltip: tr(context, 'm512PriceChoice'),
+      onSelected: (option) => provider.priceChoice(
+        line.product.id,
+        option.choice,
+        wholesale: option.wholesale,
+      ),
+      itemBuilder: (context) => [
+        for (final (choice, key) in [
+          (CartPriceChoice.automatic, 'm512Automatic'),
+          (CartPriceChoice.general, 'm512General'),
+          (CartPriceChoice.retail, 'm512Retail'),
+        ])
+          PopupMenuItem(
+            value: (choice: choice, wholesale: false),
+            child: Text(tr(context, key)),
+          ),
+        if (wholesale)
+          PopupMenuItem(
+            value: (choice: CartPriceChoice.automatic, wholesale: true),
+            child: Text(tr(context, 'm31Wholesale')),
+          ),
+        if (cart.loyalty?.program.points.enabled == true)
+          PopupMenuItem(
+            enabled: false,
+            child: Text(tr(context, 'm512RetailHelp')),
+          ),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text('$label · $active', style: style)),
+          const Icon(Icons.arrow_drop_down),
+        ],
+      ),
+    );
+  }
+}
+
 class _RackInfo extends StatelessWidget {
   const _RackInfo(this.product);
   final CashierProduct product;
@@ -1472,17 +1554,21 @@ class _Basket extends StatelessWidget {
               ),
           ],
         ),
-        if (cart.adaptive) ...[
+        if (cart.showMemberPicker || !cart.supportsPriceChoice && cart.adaptive)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               icon: const Icon(Icons.person_outline),
               label: Text(
                 [
-                  cart.input.customer.id == null
+                  cart.input.customer.id == null && !cart.input.memberPrepared
                       ? tr(context, 'm510MemberChoose')
                       : cart.input.customer.name,
                   ?cart.adaptiveQuote?.category?.name,
+                  ?cart.loyalty?.member?.tier?.tier?.name,
+                  if (cart.loyalty?.program.points.enabled == true &&
+                      cart.loyalty?.member != null)
+                    '${tr(context, 'm512Available')} ${cart.loyalty!.member!.balance.clamp(0, 9007199254740991)}',
                 ].join(' · '),
               ),
               onPressed: provider.busy
@@ -1495,6 +1581,7 @@ class _Basket extends StatelessWidget {
                     },
             ),
           ),
+        if (cart.adaptive) ...[
           if (cart.adaptiveQuote case final quote? when cart.priceChanged)
             Text(
               '${tr(context, 'm510UpdatePrice')} · ${operationalMoneyLabel(context, quote.net, currency: cart.currency)}',
@@ -1563,12 +1650,10 @@ class _Basket extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            line.unitSelections.isNotEmpty
-                                ? line.unitSummary
-                                : line.adaptive
-                                ? '${line.quantity} · ${tr(context, 'm510Retail')} ${operationalMoneyLabel(context, line.product.price.amountMinor, currency: cart.currency)}'
-                                : '${line.quantity} × ${operationalMoneyLabel(context, line.acceptedPrice.amountMinor, currency: cart.currency)}',
+                          child: _CartPriceLabel(
+                            line: line,
+                            cart: cart,
+                            provider: provider,
                             style: detailStyle,
                           ),
                         ),
@@ -1602,10 +1687,15 @@ class _Basket extends StatelessWidget {
                         child: TextButton(
                           onPressed: provider.busy
                               ? null
-                              : () => provider.pricing(
-                                  line.product.id,
-                                  PricingMode.retail,
-                                ),
+                              : () => cart.supportsPriceChoice
+                                    ? provider.priceChoice(
+                                        line.product.id,
+                                        CartPriceChoice.retail,
+                                      )
+                                    : provider.pricing(
+                                        line.product.id,
+                                        PricingMode.retail,
+                                      ),
                           child: Text(tr(context, 'm31UseRetail')),
                         ),
                       ),
@@ -1623,7 +1713,8 @@ class _Basket extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (!line.adaptive &&
+                        if (!cart.supportsPriceChoice &&
+                            !line.adaptive &&
                             line.product.wholesalePrice != null)
                           Tooltip(
                             message: tr(context, 'm31WholesalePerBase'),

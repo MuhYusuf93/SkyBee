@@ -1,3 +1,7 @@
+import '../../pricing/domain/pricing_sale_facts.dart';
+import '../../loyalty/application/loyalty_admin.dart';
+import '../../loyalty/application/loyalty_tiers.dart';
+import '../../loyalty/application/loyalty_service.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -541,6 +545,112 @@ final class ReportExportService {
               await page();
             }
           }
+          final exportSchema = database.schemaVersion;
+          if (exportSchema >= 69) {
+            final program = await LoyaltyService.programOn(sql);
+            final hasLedger = (await sql.query(
+              'loyalty_ledger',
+              columns: ['id'],
+              limit: 1,
+            )).isNotEmpty;
+            if (hasLedger) {
+              await start('Loyalty events');
+              List<Object?>? after;
+              while (true) {
+                final rows = await sql.query(
+                  'loyalty_ledger',
+                  where:
+                      'created_at>=? AND created_at<? '
+                      '${filter.customerId == null ? '' : 'AND member_id=? '}${after == null ? '' : 'AND (created_at,id)>(?,?)'}',
+                  whereArgs: [
+                    filter.start.milliseconds,
+                    filter.end.milliseconds,
+                    if (filter.customerId != null) filter.customerId!.value,
+                    ...?after,
+                  ],
+                  orderBy: 'created_at,id COLLATE BINARY',
+                  limit: 100,
+                );
+                if (rows.isEmpty) break;
+                for (final row in rows) {
+                  add('loyalty_events', {
+                    'event_id': row['id'],
+                    'sale_id': row['sale_transaction_id'],
+                    'member_id': row['member_id'],
+                    'created_utc': DateTime.fromMillisecondsSinceEpoch(
+                      row['created_at'] as int,
+                      isUtc: true,
+                    ).toIso8601String(),
+                    'kind': row['kind'],
+                    'loyalty_points': row['points'],
+                    'reason': row['reason'],
+                  });
+                }
+                after = [rows.last['created_at'], rows.last['id']];
+                await page();
+              }
+            }
+            if (hasLedger || program.points.enabled || program.tiers.enabled) {
+              await start('Loyalty balances');
+              final counted = <String?, int>{};
+              final asOf = access.clock.milliseconds;
+              String? after;
+              while (true) {
+                final members = await sql.query(
+                  'customers',
+                  columns: ['id', 'is_deleted'],
+                  where:
+                      'id>? AND (is_deleted=0 OR EXISTS(SELECT 1 FROM loyalty_accounts a WHERE a.member_id=customers.id) '
+                      'OR EXISTS(SELECT 1 FROM loyalty_sales s WHERE s.member_id=customers.id)) '
+                      '${filter.customerId == null ? '' : 'AND id=?'}',
+                  whereArgs: [
+                    after ?? '',
+                    if (filter.customerId != null) filter.customerId!.value,
+                  ],
+                  orderBy: 'id COLLATE BINARY',
+                  limit: 100,
+                );
+                if (members.isEmpty) break;
+                for (final row in members) {
+                  final member = row['id'] as String;
+                  final tier = program.tiers.enabled && row['is_deleted'] == 0
+                      ? (await LoyaltyTiers.evaluate(
+                          sql,
+                          program,
+                          member,
+                          asOf,
+                          zone,
+                        )).tier?.name
+                      : null;
+                  if (program.tiers.enabled && row['is_deleted'] == 0) {
+                    counted.update(tier, (n) => n + 1, ifAbsent: () => 1);
+                  }
+                  add('loyalty_balances', {
+                    'member_id': member,
+                    'tier': tier,
+                    'loyalty_balance': await LoyaltyService.balanceOn(
+                      sql,
+                      member,
+                      asOf,
+                    ),
+                    'pending_points': await LoyaltyAdmin.pendingOn(sql, member),
+                  });
+                }
+                after = members.last['id'] as String;
+                await page();
+              }
+              if (program.tiers.enabled) {
+                await start('Loyalty tiers');
+                for (final entry in counted.entries) {
+                  add('loyalty_tiers', {
+                    'tier': entry.key,
+                    'value': entry.value,
+                  });
+                }
+                await page();
+              }
+            }
+          }
           await start('Items');
           List<Object?>? cursor;
           while (true) {
@@ -597,6 +707,9 @@ final class ReportExportService {
                     : 'moving_weighted_average',
                 'gross_minor': row['gross_minor']?.toString(),
                 'discount_minor': row['discount_minor']?.toString(),
+                if (row['adaptive_price_json'] case final String snapshot
+                    when exportSchema >= 69)
+                  ...loyaltyExportFields(snapshot),
                 'promo_snapshot': row['promo_snapshot_json'],
                 'customer': row['customer_name_snapshot'],
               });

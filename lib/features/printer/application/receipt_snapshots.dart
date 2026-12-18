@@ -92,6 +92,14 @@ final class ReceiptSnapshots {
       'currency': receipt.total.currencyCode,
       'scale': receipt.total.scale,
       'total': receipt.total.amountMinor,
+      if (receipt.loyaltyRedeemed > 0) ...{
+        'loyaltyRedeemed': receipt.loyaltyRedeemed,
+        'loyaltyDiscount': receipt.loyaltyDiscount,
+      },
+      if (receipt.loyaltyEarned > 0) ...{
+        'loyaltyEarned': receipt.loyaltyEarned,
+        'loyaltyPending': receipt.loyaltyPending,
+      },
       if (receipt.roundingMinor > 0) ...{
         'subtotalBeforeRounding':
             receipt.total.amountMinor + receipt.roundingMinor,

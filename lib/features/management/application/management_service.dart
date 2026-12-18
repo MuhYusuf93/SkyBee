@@ -209,6 +209,7 @@ final class ManagementService {
       'receiptException',
       'saleReturnOverride',
       'archivePurge',
+      'loyaltyAdjustment',
     ].contains(purpose)) {
       throw ArgumentError('Unknown authentication purpose');
     }

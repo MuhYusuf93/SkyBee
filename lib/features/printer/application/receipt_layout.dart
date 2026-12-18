@@ -248,6 +248,10 @@ final class ReceiptLayout implements PrinterRasterSource {
           ),
       ],
       const ReceiptLine('--------------------------------'),
+      if (receipt['loyaltyDiscount'] != null)
+        ReceiptLine(
+          '${id ? 'Potongan poin' : 'Points discount'} (${receipt['loyaltyRedeemed']}) ${amount(receipt['loyaltyDiscount'])}',
+        ),
       if (receipt['roundingDiscount'] != null) ...[
         ReceiptLine(
           '${id ? 'Sebelum pembulatan' : 'Before rounding'} ${amount(receipt['subtotalBeforeRounding'])}',
@@ -257,6 +261,12 @@ final class ReceiptLayout implements PrinterRasterSource {
         ),
       ],
       ReceiptLine('Total: ${amount(receipt['total'])}', bold: true),
+      if (receipt['loyaltyEarned'] != null)
+        ReceiptLine(
+          receipt['loyaltyPending'] == true
+              ? '${id ? 'Poin setelah lunas' : 'Points when paid'} ${receipt['loyaltyEarned']}'
+              : '${id ? 'Poin diperoleh' : 'Points earned'} ${receipt['loyaltyEarned']}',
+        ),
       if (digital && receipt['manualPaymentMethod'] == null) ...[
         if (receipt['tender'] != null)
           ReceiptLine(id ? 'Pembayaran tunai' : 'Cash payment'),

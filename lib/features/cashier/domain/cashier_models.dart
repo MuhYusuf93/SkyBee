@@ -1,4 +1,5 @@
 import 'tender_draft.dart';
+import '../../loyalty/application/loyalty_service.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../core/domain/value_types.dart';
@@ -83,6 +84,7 @@ final class CartLine {
     this.pricingMode = PricingMode.retail,
     this.acceptedPromoJson,
     this.adaptive = false,
+    this.priceChoice = CartPriceChoice.automatic,
     this.adaptiveFacts,
     this.unitSelections = const [],
     this.unitsChanged = false,
@@ -93,6 +95,7 @@ final class CartLine {
   final PricingMode pricingMode;
   final String? acceptedPromoJson;
   final bool adaptive;
+  final CartPriceChoice priceChoice;
   final Map<String, dynamic>? adaptiveFacts;
   final List<SaleUnitSelection> unitSelections;
   final bool unitsChanged;
@@ -157,7 +160,9 @@ final class CustomerChoice {
     this.name = '',
     this.phone = '',
     this.address = '',
+    this.prepared = false,
   });
+  final bool prepared;
   final EntityId? id;
   final String name;
   final String phone, address;
@@ -215,6 +220,10 @@ final class CartSnapshot {
     this.currentQuoteJson,
     this.giftSuggestions = const [],
     this.adaptiveUpgradeEquivalent = false,
+    this.loyalty,
+    this.showMemberPicker = false,
+    this.legacyWholesale = true,
+    this.supportsPriceChoice = false,
   });
   final EntityId id;
   final int revision;
@@ -224,6 +233,8 @@ final class CartSnapshot {
   final EntityId? completedId;
   final PricingQuote? adaptiveQuote;
   final bool adaptiveUpgradeEquivalent;
+  final LoyaltyQuote? loyalty;
+  final bool showMemberPicker, legacyWholesale, supportsPriceChoice;
   final List<({String sku, int units, String label, String product})>
   giftSuggestions;
   final String? acceptedQuoteJson, currentQuoteJson;
@@ -232,6 +243,10 @@ final class CartSnapshot {
   /// Compare accepted commercial facts, excluding background product refreshes.
   bool hasSameBasket(CartSnapshot other) {
     if (id != other.id ||
+        input.customer.id != other.input.customer.id ||
+        input.memberPrepared != other.input.memberPrepared ||
+        (input.memberPrepared &&
+            input.customer.name != other.input.customer.name) ||
         lines.length != other.lines.length ||
         acceptedQuoteJson != other.acceptedQuoteJson) {
       return false;
@@ -242,6 +257,7 @@ final class CartSnapshot {
       if (old == null ||
           old.quantity != line.quantity ||
           old.pricingMode != line.pricingMode ||
+          old.priceChoice != line.priceChoice ||
           old.acceptedPrice.amountMinor != line.acceptedPrice.amountMinor ||
           old.acceptedPromoJson != line.acceptedPromoJson) {
         return false;
@@ -294,6 +310,10 @@ final class SaleReceipt {
     this.debtReductionMinor = 0,
     this.nonCash,
     this.roundingMinor = 0,
+    this.loyaltyDiscount = 0,
+    this.loyaltyRedeemed = 0,
+    this.loyaltyEarned = 0,
+    this.loyaltyPending = false,
   });
   final EntityId id;
   final int createdAt;
@@ -308,6 +328,8 @@ final class SaleReceipt {
   final int debtReductionMinor;
   final NonCashTender? nonCash;
   final int roundingMinor;
+  final int loyaltyDiscount, loyaltyRedeemed, loyaltyEarned;
+  final bool loyaltyPending;
   int get outstanding =>
       reversed ? 0 : total.amountMinor - paid.amountMinor - debtReductionMinor;
   String get number => numberFor(id, createdAt);

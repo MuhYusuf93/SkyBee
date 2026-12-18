@@ -1,4 +1,4 @@
-"""Run a verified M5.10 fixture in-place and restore the prior fixture APK."""
+"""Run a verified pricing fixture in-place and audit protected application data."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -201,11 +201,13 @@ def verify_device(role, args, tools, activity, candidate_abis):
                 except (RuntimeError, subprocess.TimeoutExpired):
                     report["candidateAnrEventsBeforeCleanup"] = None
             adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
-            if apk_hash() != before_apk:
+            if not args.retain_candidate and apk_hash() != before_apk:
                 result = adb("install", "-r", "-d", "--user", 0, "--no-incremental", original,
                              timeout=300)
                 assert b"Success" in result
-            report["priorApkRestored"] = apk_hash() == before_apk
+            final_apk = apk_hash()
+            report["priorApkRestored"] = final_apk == before_apk
+            report["candidateRetained"] = final_apk == report["candidateSha256"]
             report["priorFixtureFilesMatch"] = before.items() <= fingerprints(FIXTURE).items()
             report["uidUnchanged"] = uid() == before_uid
             report["protected"] = {
@@ -216,7 +218,8 @@ def verify_device(role, args, tools, activity, candidate_abis):
                 identity == (uid(name), apk_path(name))
                 for name, identity in identities.items()
             )
-            assert report["priorApkRestored"] and report["priorFixtureFilesMatch"]
+            assert report["candidateRetained" if args.retain_candidate else "priorApkRestored"]
+            assert report["priorFixtureFilesMatch"]
             assert report["uidUnchanged"] and packages() == listed
             assert report["protectedIdentitiesUnchanged"]
             assert all(entry["match"] for entry in report["protected"].values())
@@ -241,6 +244,8 @@ def main():
     parser.add_argument("--result-marker", default="M510_PRICING_RESULT")
     parser.add_argument("--deadline-seconds", type=int, default=180)
     parser.add_argument("--require-inactive-protected", action="store_true")
+    parser.add_argument("--retain-candidate", action="store_true",
+                        help="Leave the verified integration APK installed in-place without a downgrade")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

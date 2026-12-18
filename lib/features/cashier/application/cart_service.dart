@@ -8,6 +8,12 @@ import '../domain/cashier_models.dart';
 import 'cashier_store.dart';
 import '../../printer/application/receipt_policy_service.dart';
 import '../../pricing/application/pricing_read.dart';
+import '../../pricing/domain/pricing_models.dart';
+import '../../loyalty/domain/loyalty_models.dart';
+import '../../loyalty/application/loyalty_service.dart';
+import '../../loyalty/application/loyalty_tiers.dart';
+import '../../members/application/member_rules.dart';
+import '../../members/domain/member_models.dart';
 import '../domain/sale_unit_selection.dart';
 import '../../inventory/domain/product_unit.dart';
 
@@ -388,6 +394,72 @@ final class CartService {
     return result;
   });
 
+  /// Store the price preference independently of the physical SKU composition.
+  Future<CartSnapshot> priceChoice(
+    EntityId id,
+    EntityId productId,
+    CartPriceChoice choice, {
+    bool wholesale = false,
+  }) => store.write(database, (dbTxn) async {
+    final draft = await store.draft(dbTxn, id);
+    final before = await store.cart(dbTxn, id);
+    final line = before.lines
+        .where((line) => line.product.id == productId)
+        .firstOrNull;
+    if (line == null) throw const AppError('m3DraftChanged');
+    final price =
+        wholesale &&
+            before.legacyWholesale &&
+            choice == CartPriceChoice.automatic
+        ? line.product.wholesalePrice
+        : wholesale
+        ? null
+        : line.product.price;
+    if (price == null) throw const AppError('m31WholesaleUnavailable');
+    final legacyMode = wholesale ? PricingMode.wholesale : PricingMode.retail;
+    if (line.priceChoice == choice && line.pricingMode == legacyMode)
+      return before;
+    await dbTxn.update(
+      'cart_draft_items',
+      {
+        'price_choice': choice.name,
+        'pricing_mode': legacyMode.name,
+        'accepted_price_rupiah': price.amountMinor,
+        'product_revision': line.product.revision,
+      },
+      where: 'draft_id=? AND product_id=?',
+      whereArgs: [id.value, productId.value],
+    );
+    await store.acceptLinePromo(dbTxn, id, productId);
+    await _changed(dbTxn, id, draft['revision'] as int, resetCash: true);
+    return store.cart(dbTxn, id, acceptAdaptive: true);
+  }, expectedGeneration: _storeGeneration);
+
+  Future<CartSnapshot> redeem(
+    EntityId id,
+    int revision,
+    int points,
+  ) => store.write(database, (dbTxn) async {
+    if (points < 0 || points > maxLoyaltyPoints) throw unavailableRedemption;
+    final draft = await store.draft(dbTxn, id);
+    if (draft['revision'] != revision) throw const AppError('m3DraftChanged');
+    final before = await store.cart(dbTxn, id);
+    if (points > 0 && (before.priceChanged || before.loyalty?.member == null)) {
+      throw unavailableRedemption;
+    }
+    if (draft['redeem_points'] == points) return before;
+    await dbTxn.update(
+      'cart_drafts',
+      {'redeem_points': points},
+      where: 'id=?',
+      whereArgs: [id.value],
+    );
+    await _changed(dbTxn, id, revision, resetCash: true);
+    final updated = await store.cart(dbTxn, id, acceptAdaptive: true);
+    if (updated.loyalty?.blocked == true) throw unavailableRedemption;
+    return updated;
+  }, expectedGeneration: _storeGeneration);
+
   Future<(CartSnapshot, CartUndo)> remove(
     EntityId draftId, {
     EntityId? productId,
@@ -491,7 +563,8 @@ final class CartService {
   Future<CartSnapshot> selectMember(EntityId id, CustomerChoice choice) =>
       store.write(database, (dbTxn) async {
         final row = await store.draft(dbTxn, id);
-        if (row['customer_id'] == choice.id?.value &&
+        if (!choice.prepared &&
+            row['customer_id'] == choice.id?.value &&
             row['member_intent'] == (choice.id != null ? 1 : 0)) {
           return store.cart(dbTxn, id);
         }
@@ -505,20 +578,46 @@ final class CartService {
         if (choice.id != null && member == null) {
           throw const AppError('m571SelectMember');
         }
+        final prepared = choice.prepared && choice.id == null
+            ? await MemberRules.prepareOn(
+                dbTxn,
+                MemberInput(
+                  name: choice.name,
+                  phone: choice.phone,
+                  address: choice.address,
+                ),
+                (await store.settings(dbTxn))['phone_region'] as String,
+              )
+            : null;
         await dbTxn.update(
           'cart_drafts',
           {
             'customer_id': choice.id?.value,
-            'customer_name': member?['name'] ?? '',
-            'customer_phone': member?['phone_number'] ?? '',
-            'customer_address': member?['address'] ?? '',
-            'member_intent': member == null ? 0 : 1,
-            'member_opt_in': member == null ? 0 : 1,
-            'member_prepared': 0,
+            'customer_name': prepared?.name ?? member?['name'] ?? '',
+            'customer_phone': prepared?.phone ?? member?['phone_number'] ?? '',
+            'customer_address': prepared?.address ?? member?['address'] ?? '',
+            'member_intent': member != null || prepared != null ? 1 : 0,
+            'member_opt_in': member != null || prepared != null ? 1 : 0,
+            'member_prepared': prepared == null ? 0 : 1,
+            if (database.schemaVersion >= 69) 'redeem_points': 0,
           },
           where: 'id=?',
           whereArgs: [id.value],
         );
+        if (database.schemaVersion >= 69 && choice.id != null) {
+          final program = await LoyaltyService.programOn(dbTxn);
+          if (program.tiers.enabled) {
+            final zone = (await store.settings(dbTxn))['time_zone'] as String;
+            await LoyaltyTiers.evaluate(
+              dbTxn,
+              program,
+              choice.id!.value,
+              store.clock.milliseconds,
+              zone,
+              persist: true,
+            );
+          }
+        }
         await _changed(dbTxn, id, row['revision'] as int, resetCash: true);
         return store.cart(dbTxn, id, acceptAdaptive: true);
       }, expectedGeneration: _storeGeneration);
@@ -540,7 +639,14 @@ final class CartService {
     String? updatedQuote;
     if (draft['adaptive_quote_json'] case final String saved
         when previousMember != nextMember) {
-      if (await PricingRead.memberCategoryOn(dbTxn, previousMember) != null ||
+      if ((draft['redeem_points'] as int? ?? 0) > 0 ||
+          (jsonDecode(saved) as Map)['loyalty'] != null ||
+          (database.schemaVersion >= 69 &&
+              nextMember != null &&
+              await LoyaltyService.programOn(
+                dbTxn,
+              ).then((p) => p.points.enabled || p.tiers.enabled)) ||
+          await PricingRead.memberCategoryOn(dbTxn, previousMember) != null ||
           await PricingRead.memberCategoryOn(dbTxn, nextMember) != null) {
         throw const AppError('m3PricesChanged');
       }

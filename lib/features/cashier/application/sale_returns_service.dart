@@ -1,4 +1,7 @@
 import '../../pricing/domain/pricing_sale_facts.dart';
+import '../../loyalty/application/loyalty_service.dart';
+import '../../loyalty/domain/loyalty_models.dart';
+import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -17,6 +20,7 @@ typedef _PlanLine = ({
   int returned,
   int net,
   int cost,
+  List<LoyaltyPointRange> points,
   List<SaleUnitRange>? ranges,
 });
 
@@ -248,6 +252,16 @@ final class SaleReturnsService {
               returned,
               selection.quantity,
             );
+      final points = [
+        for (final range
+            in ranges ??
+                [(start: returned, end: returned + selection.quantity)])
+          ...adaptiveReturnPoints(
+            adaptivePrice,
+            range.start,
+            range.end - range.start,
+          ),
+      ];
       final until = row['warranty_until'] as String?;
       if (until != null &&
           store.clock
@@ -263,6 +277,7 @@ final class SaleReturnsService {
         returned: returned,
         net: price,
         cost: cost,
+        points: points,
         ranges: ranges,
       ));
       net += BigInt.from(price);
@@ -410,6 +425,9 @@ final class SaleReturnsService {
                     line.selection.condition == SaleReturnCondition.quarantine,
               )
               .fold(BigInt.zero, (sum, line) => sum + BigInt.from(line.cost));
+          final loyaltyRanges = calculated.lines
+              .expand((line) => line.points)
+              .toList();
           final document = <String, Object?>{
             'id': id.value,
             'sale_transaction_id': next.saleId.value,
@@ -418,6 +436,15 @@ final class SaleReturnsService {
             'payload_hash': hash,
             'reason': explanation,
             'net_minor': next.net.amountMinor,
+            if (database.schemaVersion >= 69)
+              'loyalty_points': loyaltyRanges.fold<int>(
+                0,
+                (total, range) => total + range.end - range.start,
+              ),
+            if (loyaltyRanges.isNotEmpty)
+              'loyalty_ranges': jsonEncode([
+                for (final range in loyaltyRanges) [range.start, range.end],
+              ]),
             'debt_reduction_minor': next.debtReduction.amountMinor,
             'refund_due_minor': next.refundDue.amountMinor,
             'cost_micros': checkedNonNegative(cost),
@@ -438,6 +465,18 @@ final class SaleReturnsService {
           for (final line in calculated.lines) {
             await _postLine(dbTxn, id, line, currency, now, day);
             await testStage?.call('returnLine');
+          }
+          if (database.schemaVersion >= 69) {
+            await LoyaltyService.reconcileOn(
+              dbTxn,
+              next.saleId.value,
+              'return:${id.value}',
+              now,
+              zone,
+              reason: 'return',
+              correction: true,
+              returnedRanges: loyaltyRanges,
+            );
           }
           await store.audit(dbTxn, 'sale_return_posted', id.value);
           await testStage?.call('returnAudit');

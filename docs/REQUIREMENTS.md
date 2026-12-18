@@ -1,5 +1,15 @@
 # Matriks persyaratan
 
+## M5.12 · Loyalitas dan harga pelanggan
+
+| ID | Cakupan | Bukti saat jeda |
+| --- | --- | --- |
+| LO01–LO08 | Pembayaran bawaan, konfigurasi poin, ledger, kasbon dan retur | Fixture Windows awal lulus jalur tunai/lunas, kasbon, retur dan retry. Matriks pembayaran lengkap perlu uji. |
+| LO09–LO18 | Tingkatan, kategori, harga per SKU, member dan preset | Jalur inti harga dan tier dasar lulus. UI final, kombinasi periode dan peran perlu pembuktian. |
+| LO19–LO21 | Atomisitas, laporan, data lama, backup dan LAN | V68→V69 serta validasi bisnis fixture Windows lulus. Ekspor akhir, restore nyata, build akhir dan rollout masih pending. |
+
+[Matriks keputusan dan pengujian](M512_FINAL_REPORT.md).
+
 ## M5.11 · Multisatuan adaptif
 
 | Persyaratan | Cakupan | Status |

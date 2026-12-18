@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../loyalty/presentation/member_loyalty_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
@@ -104,7 +105,20 @@ class _HistoryBodyState extends State<_HistoryBody> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tr(context, 'm54MemberHistory')),
-        actions: const [LanguageButton()],
+        actions: [
+          if (context.read<AppServices>().database.schemaVersion >= 69)
+            IconButton(
+              icon: const Icon(Icons.loyalty_outlined),
+              tooltip: tr(context, 'm512Title'),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => MemberLoyaltyScreen(member: widget.memberId),
+                ),
+              ),
+            ),
+          const LanguageButton(),
+        ],
       ),
       body: SafeArea(
         child: CustomScrollView(

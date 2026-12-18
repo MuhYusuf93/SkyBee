@@ -1,4 +1,5 @@
 import '../features/pricing/application/pricing_admin.dart';
+import '../features/loyalty/application/loyalty_admin.dart';
 import '../features/lan/application/lan_host.dart';
 import '../features/lan/application/lan_transport.dart';
 import '../features/cashier_lock/application/cashier_lock_service.dart';
@@ -87,6 +88,7 @@ final class AppServices {
     );
     cart = CartService(database, cashierStore);
     pricing = PricingAdmin(database, management, cashierStore);
+    loyalty = LoyaltyAdmin(database, management, cashierStore);
     cashDrawer = CashDrawerService(database, management, cashierStore);
     cashDrawerHistory = CashDrawerHistoryService(cashDrawer);
     checkout = CheckoutService(database, cashierStore);
@@ -127,6 +129,7 @@ final class AppServices {
   final Future<bool> Function(AppServices app, int revision)?
   onboardingCompletion;
   late final ManagementService management;
+  late final LoyaltyAdmin loyalty;
   late final suppliers = SupplierService(database, management);
   late final receiptContent = ReceiptContentService(database, management);
   late final receiptPolicy = ReceiptPolicyService(

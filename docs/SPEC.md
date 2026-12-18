@@ -1,5 +1,21 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis
+
+Poin dan tier independen serta hanya aktif dengan persetujuan Pemilik.
+Kasir dapat menautkan member pada draf, memilih harga SKU Otomatis,
+Pelanggan umum atau Eceran, dan menukar poin sebelum perhitungan tender.
+Eceran mengecualikan promo dan penukaran tanpa mengganti satuan fisik.
+Harga, HPP, pembayaran bawaan dan kasbon tetap memakai jalur komit yang sama.
+
+Poin pendapatan mengikuti nilai bersih lunas dan kebijakan saat penjualan.
+Pelunasan final mengkredit hak pending. Retur membalik perolehan dan
+mengembalikan bagian penukaran memakai alokasi serta masa berlaku asal.
+Tier memakai aktivitas lunas dengan hari pembelian zona toko. Manfaat dapat
+mengalikan poin dan memilih kategori hanya pada mode kategori otomatis
+member. Assignment manual dan histori dipertahankan.
+Metode pembayaran custom dan analitik lanjutan tetap ditunda.
+
 ## M5.11 · Adaptive Multi-Unit Inventory & Sales
 
 Satu SKU memakai satu saldo dan HPP dengan satuan dasar tetap diskret.
@@ -35,8 +51,8 @@ barcode antar-SKU. CSV/XLSX eksternal dapat memetakan satu satuan tambahan
 per baris produk melalui kolom Indonesia atau Inggris, dengan preview dan
 validasi katalog M5.9. Ekspor resmi V2 memakai JSON untuk semua konfigurasi
 satuan. Gudang LAN, backup, restore, Web dan jalur perangkat lemah mengikuti
-penerimaan yang sama. Payment & Loyalty ditunda
-tanpa nomor baru. Advanced Reporting & Analytics tetap direncanakan dengan
+penerimaan yang sama. Poin dan tier dilanjutkan pada M5.12.
+Advanced Reporting & Analytics tetap direncanakan dengan
 fondasi M5.10. [Cakupan dan bukti](M511_FINAL_REPORT.md).
 
 ## M5.10 · Harga adaptif dan promosi

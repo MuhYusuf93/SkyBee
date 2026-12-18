@@ -18,6 +18,7 @@ import '../domain/sale_unit_selection.dart';
 import '../../inventory/domain/product_unit.dart';
 import 'sale_receipt_codes.dart';
 import '../../pricing/application/pricing_read.dart';
+import '../../loyalty/application/loyalty_service.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../settings/domain/store_profile.dart';
 
@@ -444,6 +445,9 @@ final class CashierStore {
             item['pricing_mode'] as String,
           ),
           acceptedPromoJson: item['accepted_promo_json'] as String?,
+          priceChoice: CartPriceChoice.values.byName(
+            item['price_choice'] as String? ?? 'automatic',
+          ),
           unitSelections: selections,
           unitsChanged:
               row['state'] == 'active' &&
@@ -453,7 +457,40 @@ final class CashierStore {
     }
     final priorQuote = row['adaptive_quote_json'] as String?;
     final customerId = row['customer_id'] as String?;
-    final liveQuote = schema >= 66 && row['state'] == 'active'
+    final active = row['state'] == 'active';
+    final featurePolicy = schema >= 66 && active
+        ? (await db.rawQuery(
+            '''SELECT f.adaptive_pricing_flags,f.checkout_flags,
+            f.wholesale_visible,f.profile_features
+            ${schema >= 69 ? ',l.revision AS loyalty_revision,l.definition AS loyalty_definition' : ''}
+            FROM store_feature_policy f
+            ${schema >= 69 ? 'LEFT JOIN loyalty_programs l ON l.revision=(SELECT MAX(revision) FROM loyalty_programs)' : ''}
+            WHERE f.id=1''',
+          )).single
+        : null;
+    final loyaltyProgram = schema >= 69 && featurePolicy != null
+        ? LoyaltyService.programFrom(
+            featurePolicy['loyalty_revision'] as int?,
+            featurePolicy['loyalty_definition'] as String?,
+          )
+        : null;
+    final loyaltyEnabled =
+        loyaltyProgram != null &&
+        (loyaltyProgram.points.enabled || loyaltyProgram.tiers.enabled);
+    if (loyaltyEnabled && customerId != null && timeZone == null) {
+      timeZone = (storeSettings ?? await settings(db))['time_zone'] as String;
+    }
+    final member = loyaltyProgram != null && customerId != null
+        ? await LoyaltyService.memberOn(
+            db,
+            loyaltyProgram,
+            customerId,
+            instant,
+            timeZone ?? 'Asia/Jakarta',
+          )
+        : null;
+    final requested = row['redeem_points'] as int? ?? 0;
+    final price = featurePolicy != null
         ? await const PricingRead().quoteOn(
             db,
             clock,
@@ -461,8 +498,15 @@ final class CashierStore {
             customerId,
             at: instant,
             timeZone: timeZone,
+            policyOn: featurePolicy,
+            loyaltyMember: member,
+            forceQuote: loyaltyEnabled && member != null || requested > 0,
           )
         : null;
+    final loyalty = loyaltyProgram == null
+        ? null
+        : LoyaltyService.quote(loyaltyProgram, member, price, requested);
+    final liveQuote = loyalty?.price ?? price;
     final gifts = <({String sku, int units, String label, String product})>[];
     if (liveQuote != null && liveQuote.suggestions.isNotEmpty) {
       final ids = liveQuote.suggestions.map((s) => s.sku).toSet();
@@ -495,6 +539,8 @@ final class CashierStore {
         ? null
         : jsonEncode({
             ...quoteFacts(liveQuote, customerId),
+            if (loyaltyEnabled && member != null || requested > 0)
+              'loyalty': loyalty!.facts,
             if (lines.any((line) => line.unitSelections.isNotEmpty))
               'units': {
                 for (final line in lines.where(
@@ -523,6 +569,8 @@ final class CashierStore {
         priorQuote == null &&
         liveQuote != null &&
         liveQuote.category == null &&
+        !(loyaltyEnabled && member != null) &&
+        requested == 0 &&
         lines.every(
           (line) =>
               line.pricingMode == PricingMode.retail &&
@@ -542,6 +590,17 @@ final class CashierStore {
     final adaptive = accepted != null || live != null;
     return CartSnapshot(
       adaptiveQuote: liveQuote,
+      loyalty: loyalty,
+      showMemberPicker:
+          loyaltyEnabled ||
+          (featurePolicy != null &&
+              (((featurePolicy['adaptive_pricing_flags'] as int) & 2) != 0 ||
+                  ((featurePolicy['checkout_flags'] as int) & 16) != 0)),
+      supportsPriceChoice: schema >= 69,
+      legacyWholesale:
+          featurePolicy == null ||
+          (featurePolicy['adaptive_pricing_flags'] == 0 &&
+              featurePolicy['wholesale_visible'] == 1),
       adaptiveUpgradeEquivalent: equivalent,
       giftSuggestions: List.unmodifiable(gifts),
       acceptedQuoteJson: accepted,
@@ -556,6 +615,7 @@ final class CashierStore {
               line.quantity,
               line.acceptedPrice,
               pricingMode: line.pricingMode,
+              priceChoice: line.priceChoice,
               acceptedPromoJson: accepted == null
                   ? line.acceptedPromoJson
                   : null,
@@ -698,7 +758,7 @@ final class CashierStore {
 
   /// Debt reduction is a separate fact. It changes the balance without
   /// rewriting how much the customer actually paid on the original sale.
-  static String _balancesSql(int schema) {
+  static String saleBalancesSqlFor(int schema) {
     final adjustment = schema < 41
         ? '0'
         : '''COALESCE((SELECT SUM(r.debt_reduction_minor)
@@ -708,7 +768,7 @@ final class CashierStore {
   }
 
   static String debtSqlFor(int schema) =>
-      '''${_balancesSql(schema)} WHERE NOT EXISTS(
+      '''${saleBalancesSqlFor(schema)} WHERE NOT EXISTS(
     SELECT 1 FROM sale_transaction_reversals r WHERE r.sale_transaction_id=s.id)''';
 
   Future<SaleReceipt> receipt(DatabaseExecutor db, EntityId id) async {
@@ -716,7 +776,7 @@ final class CashierStore {
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
     // Recovered checkout retries and protected history must still read a
     // cancelled original. It never becomes a new sale or an active debt.
-    final base = _balancesSql(schema);
+    final base = saleBalancesSqlFor(schema);
     final batch = db.batch()..rawQuery('$base WHERE s.id=?', [id.value]);
     batch.query(
       'sale_transaction_reversals',
@@ -781,6 +841,13 @@ final class CashierStore {
           whereArgs: [id.value],
         );
     }
+    if (schema >= 69) {
+      batch.query(
+        'loyalty_sales',
+        where: 'sale_transaction_id=?',
+        whereArgs: [id.value],
+      );
+    }
     final results = await batch.apply();
     List<Map<String, Object?>> rows(int index) =>
         (results[index] as List).cast<Map<String, Object?>>();
@@ -795,7 +862,12 @@ final class CashierStore {
     final rounding = schema >= 44 ? rows(5).firstOrNull : null;
     final totalMinor = row['total_rupiah'] as int;
     final externalMinor = manual?['amount_minor'] as int? ?? 0;
+    final loyalty = schema >= 69 ? rows(6).firstOrNull : null;
     return SaleReceipt(
+      loyaltyDiscount: loyalty?['discount_minor'] as int? ?? 0,
+      loyaltyRedeemed: loyalty?['redeemed'] as int? ?? 0,
+      loyaltyEarned: loyalty?['initial_points'] as int? ?? 0,
+      loyaltyPending: loyalty?['initially_pending'] == 1,
       nonCash: manual == null
           ? null
           : NonCashTender(

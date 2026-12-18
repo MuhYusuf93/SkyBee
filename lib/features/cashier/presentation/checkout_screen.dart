@@ -1,4 +1,5 @@
 import 'cashier_member_picker.dart';
+import '../../loyalty/presentation/cashier_redemption.dart';
 import '../../../core/domain/value_types.dart' show Money;
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../members/domain/member_models.dart';
@@ -149,7 +150,18 @@ class _CheckoutFormState extends State<_CheckoutForm>
     );
     if (!mounted || value == null || form.cart.snapshot?.id != draftId) return;
     memberQuery.clear();
-    form.preparedMember(value);
+    if (form.cart.snapshot!.supportsPriceChoice) {
+      await form.linkChoice(
+        CustomerChoice(
+          name: value.name,
+          phone: value.phone,
+          address: value.address,
+          prepared: true,
+        ),
+      );
+    } else {
+      form.preparedMember(value);
+    }
   }
 
   void _initialize(CheckoutProvider form) {
@@ -562,7 +574,9 @@ class _CheckoutFormState extends State<_CheckoutForm>
                       ),
                     ),
                   ),
-                if (form.shortcuts.member || form.needsMember)
+                if (cart.showMemberPicker ||
+                    form.shortcuts.member ||
+                    form.needsMember)
                   CheckboxListTile(
                     key: const ValueKey('checkout-use-member'),
                     value: form.needsMember,
@@ -589,7 +603,8 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     message: 'storeProfileDebtTip',
                   ),
                 if (form.needsMember) ...[
-                  if (cart.adaptive && !form.hasMemberChoice)
+                  if ((cart.showMemberPicker || cart.adaptive) &&
+                      !form.hasMemberChoice)
                     OutlinedButton.icon(
                       icon: const Icon(Icons.person_search),
                       label: Text(tr(context, 'm510MemberChoose')),
@@ -605,7 +620,9 @@ class _CheckoutFormState extends State<_CheckoutForm>
                               }
                             },
                     ),
-                  if (!cart.adaptive && !form.hasMemberChoice)
+                  if (!cart.showMemberPicker &&
+                      !cart.adaptive &&
+                      !form.hasMemberChoice)
                     ManagedTextField(
                       key: const ValueKey('checkout-member-search'),
                       controller: memberQuery,
@@ -683,6 +700,9 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     child: Text(tr(context, 'm571CreateMember')),
                   ),
                 ],
+                CashierRedemption(
+                  disabled: form.submitting || form.linkingMember,
+                ),
               ],
             ),
           ),

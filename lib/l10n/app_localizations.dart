@@ -15103,6 +15103,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} hours'**
   String scheduledBackupHourCount(int count);
+
+  /// Customer loyalty Title
+  ///
+  /// In en, this message translates to:
+  /// **'Customer loyalty'**
+  String get m512Title;
+
+  /// Customer loyalty Points
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase points'**
+  String get m512Points;
+
+  /// Customer loyalty Tiers
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic loyalty tiers'**
+  String get m512Tiers;
+
+  /// Customer loyalty EnablePoints
+  ///
+  /// In en, this message translates to:
+  /// **'Enable purchase points'**
+  String get m512EnablePoints;
+
+  /// Customer loyalty EnableTiers
+  ///
+  /// In en, this message translates to:
+  /// **'Enable automatic tiers'**
+  String get m512EnableTiers;
+
+  /// Customer loyalty ControlsHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Programs take effect after the Owner reviews and saves the settings. Existing balances and promised points are retained.'**
+  String get m512ControlsHelp;
+
+  /// Customer loyalty Step
+  ///
+  /// In en, this message translates to:
+  /// **'Spend per earning threshold (minor units)'**
+  String get m512Step;
+
+  /// Customer loyalty Earn
+  ///
+  /// In en, this message translates to:
+  /// **'Points per threshold'**
+  String get m512Earn;
+
+  /// Customer loyalty Value
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption value per point (minor units)'**
+  String get m512Value;
+
+  /// Customer loyalty Minimum
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum points per redemption'**
+  String get m512Minimum;
+
+  /// Customer loyalty MaxPoints
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum points per sale (optional)'**
+  String get m512MaxPoints;
+
+  /// Customer loyalty MaxAmount
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum discount (minor units, optional)'**
+  String get m512MaxAmount;
+
+  /// Customer loyalty MaxPercent
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum percentage of eligible total'**
+  String get m512MaxPercent;
+
+  /// Customer loyalty Expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get m512Expiry;
+
+  /// Customer loyalty NoExpiry
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry'**
+  String get m512NoExpiry;
+
+  /// Customer loyalty Months
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get m512Months;
+
+  /// Customer loyalty AllowPromo
+  ///
+  /// In en, this message translates to:
+  /// **'Allow redemption with promotions'**
+  String get m512AllowPromo;
+
+  /// Customer loyalty Example
+  ///
+  /// In en, this message translates to:
+  /// **'Sample spend (minor units)'**
+  String get m512Example;
+
+  /// Customer loyalty Simulate
+  ///
+  /// In en, this message translates to:
+  /// **'Review impact'**
+  String get m512Simulate;
+
+  /// Customer loyalty Earned
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned'**
+  String get m512Earned;
+
+  /// Customer loyalty MaxRedeem
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption limit'**
+  String get m512MaxRedeem;
+
+  /// Customer loyalty Redeem
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem points'**
+  String get m512Redeem;
+
+  /// Customer loyalty RedemptionUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption unavailable. Review balance, promotions, expiry and price choices, or remove the redemption.'**
+  String get m512RedemptionUnavailable;
+
+  /// Customer loyalty Invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Check rule values, thresholds and tier order.'**
+  String get m512Invalid;
+
+  /// Customer loyalty Period
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation period'**
+  String get m512Period;
+
+  /// Customer loyalty Rolling
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling months'**
+  String get m512Rolling;
+
+  /// Customer loyalty Lifetime
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get m512Lifetime;
+
+  /// Customer loyalty CalendarMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar month'**
+  String get m512CalendarMonth;
+
+  /// Customer loyalty CalendarYear
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar year'**
+  String get m512CalendarYear;
+
+  /// Customer loyalty HistoryOpt
+  ///
+  /// In en, this message translates to:
+  /// **'Include eligible historical paid sales'**
+  String get m512HistoryOpt;
+
+  /// Customer loyalty HistoryHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation uses recorded sales and does not award historical points.'**
+  String get m512HistoryHelp;
+
+  /// Customer loyalty Grace
+  ///
+  /// In en, this message translates to:
+  /// **'Downgrade grace period (days)'**
+  String get m512Grace;
+
+  /// Customer loyalty AddTier
+  ///
+  /// In en, this message translates to:
+  /// **'Add tier'**
+  String get m512AddTier;
+
+  /// Customer loyalty TierName
+  ///
+  /// In en, this message translates to:
+  /// **'Tier name'**
+  String get m512TierName;
+
+  /// Customer loyalty Spend
+  ///
+  /// In en, this message translates to:
+  /// **'Net spend (minor units)'**
+  String get m512Spend;
+
+  /// Customer loyalty Sales
+  ///
+  /// In en, this message translates to:
+  /// **'Paid sales'**
+  String get m512Sales;
+
+  /// Customer loyalty VisitDays
+  ///
+  /// In en, this message translates to:
+  /// **'Visit days'**
+  String get m512VisitDays;
+
+  /// Customer loyalty Multiplier
+  ///
+  /// In en, this message translates to:
+  /// **'Points multiplier (e.g. 1.50)'**
+  String get m512Multiplier;
+
+  /// Customer loyalty Category
+  ///
+  /// In en, this message translates to:
+  /// **'Price category'**
+  String get m512Category;
+
+  /// Customer loyalty NoTier
+  ///
+  /// In en, this message translates to:
+  /// **'No tier reached'**
+  String get m512NoTier;
+
+  /// Customer loyalty Manual
+  ///
+  /// In en, this message translates to:
+  /// **'Manual category'**
+  String get m512Manual;
+
+  /// Customer loyalty AutomaticCategory
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic category'**
+  String get m512AutomaticCategory;
+
+  /// Customer loyalty NoCategory
+  ///
+  /// In en, this message translates to:
+  /// **'No price category'**
+  String get m512NoCategory;
+
+  /// Customer loyalty Available
+  ///
+  /// In en, this message translates to:
+  /// **'Available points'**
+  String get m512Available;
+
+  /// Customer loyalty Pending
+  ///
+  /// In en, this message translates to:
+  /// **'Points pending payment'**
+  String get m512Pending;
+
+  /// Customer loyalty Deficit
+  ///
+  /// In en, this message translates to:
+  /// **'Points deficit'**
+  String get m512Deficit;
+
+  /// Customer loyalty PointHistory
+  ///
+  /// In en, this message translates to:
+  /// **'Points history'**
+  String get m512PointHistory;
+
+  /// Customer loyalty TierHistory
+  ///
+  /// In en, this message translates to:
+  /// **'Tier history'**
+  String get m512TierHistory;
+
+  /// Customer loyalty Adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust points'**
+  String get m512Adjustment;
+
+  /// Customer loyalty Delta
+  ///
+  /// In en, this message translates to:
+  /// **'Points change (e.g. −10)'**
+  String get m512Delta;
+
+  /// Customer loyalty Reason
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment reason'**
+  String get m512Reason;
+
+  /// Customer loyalty BalanceAfter
+  ///
+  /// In en, this message translates to:
+  /// **'Balance after adjustment'**
+  String get m512BalanceAfter;
+
+  /// Customer loyalty Automatic
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get m512Automatic;
+
+  /// Customer loyalty General
+  ///
+  /// In en, this message translates to:
+  /// **'General customer'**
+  String get m512General;
+
+  /// Customer loyalty Retail
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get m512Retail;
+
+  /// Customer loyalty PriceChoice
+  ///
+  /// In en, this message translates to:
+  /// **'Price choice'**
+  String get m512PriceChoice;
+
+  /// Customer loyalty RetailHelp
+  ///
+  /// In en, this message translates to:
+  /// **'Retail mode excludes promotions and points discounts.'**
+  String get m512RetailHelp;
+
+  /// Customer loyalty CategoryMinimum
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum base units (optional)'**
+  String get m512CategoryMinimum;
+
+  /// Customer loyalty Discount
+  ///
+  /// In en, this message translates to:
+  /// **'Points discount'**
+  String get m512Discount;
+
+  /// Customer loyalty Balance
+  ///
+  /// In en, this message translates to:
+  /// **'Points balance'**
+  String get m512Balance;
+
+  /// Customer loyalty EarnEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get m512EarnEvent;
+
+  /// Customer loyalty RedeemEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed'**
+  String get m512RedeemEvent;
+
+  /// Customer loyalty ReverseEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal'**
+  String get m512ReverseEvent;
+
+  /// Customer loyalty ExpiryEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get m512ExpiryEvent;
+
+  /// Customer loyalty RestoreEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Points returned'**
+  String get m512RestoreEvent;
+
+  /// Customer loyalty AdjustEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get m512AdjustEvent;
+
+  /// Customer loyalty OffsetEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry reconciliation'**
+  String get m512OffsetEvent;
+
+  /// Customer loyalty NextTier
+  ///
+  /// In en, this message translates to:
+  /// **'Next tier requirements'**
+  String get m512NextTier;
+
+  /// Customer loyalty ReviewHelp
+  ///
+  /// In en, this message translates to:
+  /// **'The new point value applies to future redemptions. Existing earning commitments and lot expiry use their original rules.'**
+  String get m512ReviewHelp;
+
+  /// Customer loyalty NoEvents
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet'**
+  String get m512NoEvents;
+
+  /// Customer loyalty NextPage
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get m512NextPage;
+
+  /// Customer loyalty Refresh
+  ///
+  /// In en, this message translates to:
+  /// **'Reload loyalty'**
+  String get m512Refresh;
+
+  /// Customer loyalty TierCounts
+  ///
+  /// In en, this message translates to:
+  /// **'Members by tier'**
+  String get m512TierCounts;
+
+  /// Customer loyalty PointsPerUnit
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption value per point'**
+  String get m512PointsPerUnit;
 }
 
 class _AppLocalizationsDelegate

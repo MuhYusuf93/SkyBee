@@ -119,6 +119,21 @@ final class MemberRules {
 
   /// Explicitly selected members keep their IDs across a profile transition.
   /// Unconverted stores retain the earlier credit completeness requirement.
+  static Future<MemberInput> prepareOn(
+    DatabaseExecutor db,
+    MemberInput input,
+    String region,
+  ) async {
+    final mode = await identityOn(db);
+    final value = normalize(input, region, mode);
+    await requireIdentity(db, mode, name: value.name, phone: value.phone);
+    return MemberInput(
+      name: value.name,
+      phone: value.phone ?? '',
+      address: value.address,
+    );
+  }
+
   static Future<ResolvedMember> existingOn(
     DatabaseExecutor db,
     EntityId id, {

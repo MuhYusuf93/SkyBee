@@ -1,6 +1,8 @@
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 
+enum CartPriceChoice { automatic, general, retail }
+
 enum AdaptivePromoKind { percent, amount, price, buyGet, minimum, bundle }
 
 enum AdaptivePriceSource {
@@ -21,7 +23,8 @@ final class PricingTier {
 enum CategoryPriceKind { percent, price, excluded }
 
 final class CategoryPrice {
-  const CategoryPrice(this.kind, this.value);
+  const CategoryPrice(this.kind, this.value, {this.minimumUnits});
+  final int? minimumUnits;
   final CategoryPriceKind kind;
   final int value;
 }
@@ -51,6 +54,8 @@ final class PricingItem {
     this.group,
     this.category,
     this.saleable = true,
+    this.choice = CartPriceChoice.automatic,
+    this.legacyWholesale,
     this.tiers = const [],
     this.choices = const [],
   });
@@ -58,6 +63,14 @@ final class PricingItem {
   final String? group, category;
   final int units, retail;
   final bool saleable;
+  final CartPriceChoice choice;
+  final int? legacyWholesale;
+
+  bool acceptsPromotion(AdaptivePromotion rule) =>
+      saleable &&
+      choice != CartPriceChoice.retail &&
+      (choice != CartPriceChoice.general || rule.customers.isEmpty);
+
   final List<PricingTier> tiers;
   final List<PricingUnitChoice> choices;
 }
@@ -296,12 +309,16 @@ final class PriceAllocation {
     this.label,
     this.uses,
     this.unit,
+    this.loyaltyDiscount = 0,
+    this.loyaltyPoints = 0,
+    this.loyaltyStart = 0,
   });
   final int units, net;
   final AdaptivePriceSource source;
   final String? id, label;
   final int? version, uses;
   final String? unit;
+  final int loyaltyDiscount, loyaltyPoints, loyaltyStart;
 
   Map<String, Object?> toJson() => {
     'units': units,
@@ -312,7 +329,27 @@ final class PriceAllocation {
     'label': label,
     'uses': uses,
     if (unit != null) 'unit': unit,
+    if (loyaltyDiscount > 0) 'loyaltyDiscount': loyaltyDiscount,
+    if (loyaltyPoints > 0) ...{
+      'loyaltyPoints': loyaltyPoints,
+      'loyaltyStart': loyaltyStart,
+    },
   };
+
+  PriceAllocation withRedemption(int discount, int points, int start) =>
+      PriceAllocation(
+        units,
+        net - discount,
+        source,
+        id: id,
+        label: label,
+        version: version,
+        uses: uses,
+        unit: unit,
+        loyaltyDiscount: discount,
+        loyaltyPoints: points,
+        loyaltyStart: start,
+      );
 
   PriceAllocation withAmount(int units, int net, {String? unit}) =>
       PriceAllocation(

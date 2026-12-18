@@ -9,6 +9,8 @@ import '../../members/domain/member_models.dart';
 import '../domain/cash_tender.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import '../../pricing/application/pricing_read.dart';
+import '../../loyalty/application/loyalty_service.dart';
+import '../../loyalty/domain/loyalty_models.dart';
 import '../domain/checkout_settlement.dart';
 import 'cash_rounding_service.dart';
 import 'package:sqflite/sqflite.dart';
@@ -52,20 +54,8 @@ final class CheckoutService {
   Future<MemberInput> prepareMember(EntityId draftId, MemberInput input) =>
       store.read(database, (db) async {
         await store.draft(db, draftId);
-        final mode = await MemberRules.identityOn(db);
         final region = (await store.settings(db))['phone_region'] as String;
-        final value = MemberRules.normalize(input, region, mode);
-        await MemberRules.requireIdentity(
-          db,
-          mode,
-          name: value.name,
-          phone: value.phone,
-        );
-        return MemberInput(
-          name: value.name,
-          phone: value.phone ?? '',
-          address: value.address,
-        );
+        return MemberRules.prepareOn(db, input, region);
       });
 
   final DatabaseCoordinator database;
@@ -279,14 +269,19 @@ final class CheckoutService {
         if (cart.priceChanged) {
           throw const AppError('m3PricesChanged');
         }
-        if (cart.adaptive &&
-            cart.input.customer.id != input.customer.id &&
-            (cart.adaptiveQuote?.category != null ||
-                await PricingRead.memberCategoryOn(
-                      dbTxn,
-                      input.customer.id?.value,
-                    ) !=
-                    null)) {
+        if (cart.loyalty?.blocked == true) throw unavailableRedemption;
+        if (cart.input.customer.id != input.customer.id &&
+            ((cart.loyalty?.program.points.enabled == true ||
+                        cart.loyalty?.program.tiers.enabled == true) &&
+                    (cart.input.customer.id != null ||
+                        input.customer.id != null) ||
+                cart.adaptive &&
+                    (cart.adaptiveQuote?.category != null ||
+                        await PricingRead.memberCategoryOn(
+                              dbTxn,
+                              input.customer.id?.value,
+                            ) !=
+                            null))) {
           throw const AppError('m3PricesChanged');
         }
         if (cart.adaptiveQuote?.category != null &&
@@ -448,6 +443,7 @@ final class CheckoutService {
         if (database.schemaVersion >= 22 &&
             (paid.amountMinor < total.amountMinor ||
                 input.memberIntent ||
+                (cart.loyalty?.requested ?? 0) > 0 ||
                 cart.adaptiveQuote?.category != null ||
                 mandatoryMember)) {
           final choice = input.customer;
@@ -733,6 +729,19 @@ final class CheckoutService {
           await _stage('drawer');
         }
         await _stage('payment');
+        if (database.schemaVersion >= 69 && customerId != null) {
+          await LoyaltyService.checkoutOn(
+            dbTxn,
+            cart.loyalty,
+            saleId.value,
+            customerId.value,
+            total.amountMinor,
+            paid.amountMinor < total.amountMinor,
+            now,
+            warrantyZone,
+          );
+          await _stage('loyalty');
+        }
         final completed = await dbTxn.update(
           'cart_drafts',
           {

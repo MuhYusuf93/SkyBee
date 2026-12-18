@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../loyalty/application/loyalty_restore_validation.dart';
 import '../../pricing/application/pricing_restore_validation.dart';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
@@ -96,6 +97,7 @@ final class BackupValidation {
     if (schema >= 40) await SaleReceiptCodes.validate(db);
     if (schema >= 41) await SaleReturnValidation.validate(db);
     if (schema >= 42) await SaleRefundService.validate(db);
+    if (schema >= 69) await LoyaltyRestoreValidation.validate(db);
     if (schema >= 43) await QrisAssetService.validate(db);
     if (schema >= 44) await CheckoutSettlementValidation.validate(db);
     if (schema >= 48) await SupplierReturnPreparationValidation.validate(db);

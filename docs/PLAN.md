@@ -1,5 +1,17 @@
 # Rencana milestone
 
+## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis · OPEN
+
+1. Tambahkan skema aditif, konfigurasi opt-in dan pencatatan poin/tier.
+   Hubungkan harga per SKU dan pemilihan member pada draf yang sama.
+2. Verifikasi angka checkout, kasbon, retur, struk, laporan, izin serta
+   preservasi migrasi dan cadangan.
+3. Selesaikan penerimaan Windows, Web dan fixture Android yang tersedia.
+   Setelah gerbang final, pasang paket mandiri in-place dan audit migrasi Poco F6.
+
+Metode pembayaran custom dan Advanced Reporting & Analytics tetap ditunda.
+[Bukti M5.12](M512_FINAL_REPORT.md).
+
 ## M5.11 · Multisatuan adaptif · CLOSED
 
 1. Migrasi V67 ke V68, kelola satuan per SKU dan pertahankan alur kemasan
@@ -17,8 +29,8 @@
    startup dan audit V67→V68 pada Poco. Tahap ditutup berdasarkan
    [matriks penerimaan](M511_FINAL_REPORT.md).
 
-Payment & Loyalty ditunda. Nomor tahapnya menunggu keputusan pengguna.
-Advanced Reporting & Analytics tetap di rencana dengan fondasi M5.10.
+Poin dan tier dilanjutkan pada M5.12. Metode pembayaran custom dan
+Advanced Reporting & Analytics tetap ditunda.
 
 ## M5.10.1 · Penjadwalan cadangan otomatis
 

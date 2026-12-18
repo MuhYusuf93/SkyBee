@@ -62,7 +62,7 @@ final class AdaptivePricingEngine {
             (rule) =>
                 !rule.package &&
                 rule.kind != AdaptivePromoKind.minimum &&
-                item.saleable &&
+                item.acceptsPromotion(rule) &&
                 rule.covers(item),
           )
           .toList();
@@ -110,18 +110,19 @@ final class AdaptivePricingEngine {
       if (rule.kind == AdaptivePromoKind.buyGet &&
           rule.components.entries.every(
             (entry) =>
-                bySku[entry.key]?.saleable == true &&
+                bySku[entry.key]?.acceptsPromotion(rule) == true &&
                 bySku[entry.key]!.units >= entry.value,
           )) {
         final gift = rule.giftSku!;
         final missing = recipe[gift]! - (bySku[gift]?.units ?? 0);
-        if (missing > 0) {
+        if (missing > 0 &&
+            (bySku[gift] == null || bySku[gift]!.acceptsPromotion(rule))) {
           suggestions.add((sku: gift, units: missing, label: rule.name));
         }
       }
       if (!recipe.entries.every(
         (entry) =>
-            bySku[entry.key]?.saleable == true &&
+            bySku[entry.key]?.acceptsPromotion(rule) == true &&
             bySku[entry.key]!.units >= entry.value,
       )) {
         continue;
@@ -248,13 +249,15 @@ final class AdaptivePricingEngine {
       final transactionBase = {
         for (final item in items)
           item.sku:
-              item.saleable && rule.covers(item) && item.choices.isNotEmpty
+              item.acceptsPromotion(rule) &&
+                  rule.covers(item) &&
+                  item.choices.isNotEmpty
               ? _mixed(item, item.units, category, specialPrices: false)
               : normalParts[item.sku]!,
       };
       final scope = {
         for (final item in items)
-          if (item.saleable && rule.covers(item))
+          if (item.acceptsPromotion(rule) && rule.covers(item))
             item.sku: _partsTotal(transactionBase[item.sku]!),
       };
       final eligible = priceSum(scope.values);
@@ -310,7 +313,14 @@ final class AdaptivePricingEngine {
   }) {
     final retail = priceMultiply(item.retail, qty);
     var best = PriceAllocation(qty, retail, AdaptivePriceSource.retail);
-    if (!item.saleable) return best;
+    if (!item.saleable || item.choice == CartPriceChoice.retail) return best;
+    if (item.legacyWholesale case final price?) {
+      return PriceAllocation(
+        qty,
+        priceMultiply(price, qty),
+        AdaptivePriceSource.wholesale,
+      );
+    }
     for (final tier in item.tiers) {
       if ((wholesaleBasis ?? qty) >= tier.minimum) {
         final net = priceMultiply(math.min(item.retail, tier.price), qty);
@@ -325,7 +335,7 @@ final class AdaptivePricingEngine {
         }
       }
     }
-    if (category == null) return best;
+    if (category == null || !_categoryEligible(item, category)) return best;
     final rule = category.sku[item.sku];
     final net = switch (rule?.kind) {
       CategoryPriceKind.excluded => retail,
@@ -358,8 +368,12 @@ final class AdaptivePricingEngine {
           );
   }
 
+  bool _categoryEligible(PricingItem item, PricingCategory category) =>
+      item.choice == CartPriceChoice.automatic &&
+      item.units >= (category.sku[item.sku]?.minimumUnits ?? 0);
+
   int? _categoryPercent(PricingItem item, PricingCategory? category) {
-    if (category == null) return null;
+    if (category == null || !_categoryEligible(item, category)) return null;
     final rule = category.sku[item.sku];
     return switch (rule?.kind) {
       CategoryPriceKind.percent => rule!.value,
@@ -430,7 +444,11 @@ final class AdaptivePricingEngine {
       var score = startingPercent == null
           ? BigInt.from(offer.net) * BigInt.from(10000)
           : _percentNumerator(gross, startingPercent);
-      if (item.saleable && specialPrices && selection?.priceMinor != null) {
+      if (item.saleable &&
+          item.choice != CartPriceChoice.retail &&
+          item.legacyWholesale == null &&
+          specialPrices &&
+          selection?.priceMinor != null) {
         final price = priceMultiply(selection!.priceMinor!, selection.count);
         final unitScore = BigInt.from(price) * BigInt.from(10000);
         if (unitScore < score) {

@@ -8419,4 +8419,233 @@ class AppLocalizationsId extends AppLocalizations {
   String scheduledBackupHourCount(int count) {
     return '$count jam';
   }
+
+  @override
+  String get m512Title => 'Loyalitas pelanggan';
+
+  @override
+  String get m512Points => 'Poin belanja';
+
+  @override
+  String get m512Tiers => 'Tingkatan loyalitas otomatis';
+
+  @override
+  String get m512EnablePoints => 'Aktifkan poin belanja';
+
+  @override
+  String get m512EnableTiers => 'Aktifkan tingkatan otomatis';
+
+  @override
+  String get m512ControlsHelp =>
+      'Program berlaku setelah Pemilik menyimpan dan menyetujui konfigurasi. Saldo dan hak yang sudah dicatat tetap tersimpan.';
+
+  @override
+  String get m512Step => 'Nilai belanja per ambang (unit minor)';
+
+  @override
+  String get m512Earn => 'Poin per ambang';
+
+  @override
+  String get m512Value => 'Nilai tukar per poin (unit minor)';
+
+  @override
+  String get m512Minimum => 'Minimum poin untuk ditukar';
+
+  @override
+  String get m512MaxPoints => 'Maksimum poin per transaksi (opsional)';
+
+  @override
+  String get m512MaxAmount => 'Batas potongan (unit minor, opsional)';
+
+  @override
+  String get m512MaxPercent => 'Maksimum persentase tagihan';
+
+  @override
+  String get m512Expiry => 'Masa berlaku';
+
+  @override
+  String get m512NoExpiry => 'Tanpa kedaluwarsa';
+
+  @override
+  String get m512Months => 'bulan';
+
+  @override
+  String get m512AllowPromo => 'Izinkan penukaran bersama promo';
+
+  @override
+  String get m512Example => 'Contoh nilai belanja (unit minor)';
+
+  @override
+  String get m512Simulate => 'Tinjau dampak';
+
+  @override
+  String get m512Earned => 'Poin diperoleh';
+
+  @override
+  String get m512MaxRedeem => 'Batas penukaran';
+
+  @override
+  String get m512Redeem => 'Tukar poin';
+
+  @override
+  String get m512RedemptionUnavailable =>
+      'Penukaran tidak tersedia. Tinjau saldo, promo, masa berlaku dan pilihan harga, atau hapus penukaran.';
+
+  @override
+  String get m512Invalid =>
+      'Periksa nilai aturan, ambang dan urutan tingkatan.';
+
+  @override
+  String get m512Period => 'Periode evaluasi';
+
+  @override
+  String get m512Rolling => 'Bulan berjalan';
+
+  @override
+  String get m512Lifetime => 'Seumur hidup';
+
+  @override
+  String get m512CalendarMonth => 'Bulan kalender';
+
+  @override
+  String get m512CalendarYear => 'Tahun kalender';
+
+  @override
+  String get m512HistoryOpt =>
+      'Sertakan penjualan lunas historis yang memenuhi syarat';
+
+  @override
+  String get m512HistoryHelp =>
+      'Evaluasi menggunakan transaksi tercatat dan tidak memberi poin lama.';
+
+  @override
+  String get m512Grace => 'Masa tenggang penurunan (hari)';
+
+  @override
+  String get m512AddTier => 'Tambah tingkat';
+
+  @override
+  String get m512TierName => 'Nama tingkat';
+
+  @override
+  String get m512Spend => 'Belanja bersih (unit minor)';
+
+  @override
+  String get m512Sales => 'Transaksi lunas';
+
+  @override
+  String get m512VisitDays => 'Hari kunjungan';
+
+  @override
+  String get m512Multiplier => 'Pengganda poin (contoh 1,50)';
+
+  @override
+  String get m512Category => 'Kategori harga';
+
+  @override
+  String get m512NoTier => 'Belum mencapai tingkat';
+
+  @override
+  String get m512Manual => 'Kategori manual';
+
+  @override
+  String get m512AutomaticCategory => 'Kategori otomatis';
+
+  @override
+  String get m512NoCategory => 'Tanpa kategori harga';
+
+  @override
+  String get m512Available => 'Poin tersedia';
+
+  @override
+  String get m512Pending => 'Poin setelah lunas';
+
+  @override
+  String get m512Deficit => 'Kekurangan saldo poin';
+
+  @override
+  String get m512PointHistory => 'Riwayat poin';
+
+  @override
+  String get m512TierHistory => 'Riwayat tingkatan';
+
+  @override
+  String get m512Adjustment => 'Penyesuaian poin';
+
+  @override
+  String get m512Delta => 'Perubahan poin (contoh −10)';
+
+  @override
+  String get m512Reason => 'Alasan penyesuaian';
+
+  @override
+  String get m512BalanceAfter => 'Saldo setelah penyesuaian';
+
+  @override
+  String get m512Automatic => 'Otomatis';
+
+  @override
+  String get m512General => 'Pelanggan umum';
+
+  @override
+  String get m512Retail => 'Eceran';
+
+  @override
+  String get m512PriceChoice => 'Pilihan harga';
+
+  @override
+  String get m512RetailHelp =>
+      'Mode Eceran tidak mendapat promo atau potongan poin.';
+
+  @override
+  String get m512CategoryMinimum => 'Minimum satuan dasar (opsional)';
+
+  @override
+  String get m512Discount => 'Potongan poin';
+
+  @override
+  String get m512Balance => 'Saldo poin';
+
+  @override
+  String get m512EarnEvent => 'Perolehan';
+
+  @override
+  String get m512RedeemEvent => 'Penukaran';
+
+  @override
+  String get m512ReverseEvent => 'Pembalikan';
+
+  @override
+  String get m512ExpiryEvent => 'Kedaluwarsa';
+
+  @override
+  String get m512RestoreEvent => 'Pengembalian poin';
+
+  @override
+  String get m512AdjustEvent => 'Penyesuaian';
+
+  @override
+  String get m512OffsetEvent => 'Rekonsiliasi kedaluwarsa';
+
+  @override
+  String get m512NextTier => 'Syarat tingkat berikutnya';
+
+  @override
+  String get m512ReviewHelp =>
+      'Nilai tukar baru berlaku untuk penukaran berikutnya. Hak perolehan dan masa berlaku lot lama memakai aturan asal.';
+
+  @override
+  String get m512NoEvents => 'Belum ada riwayat';
+
+  @override
+  String get m512NextPage => 'Muat berikutnya';
+
+  @override
+  String get m512Refresh => 'Muat ulang loyalitas';
+
+  @override
+  String get m512TierCounts => 'Jumlah member per tingkat';
+
+  @override
+  String get m512PointsPerUnit => 'Nilai tukar per poin';
 }

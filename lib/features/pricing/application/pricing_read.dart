@@ -6,6 +6,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../../core/time/store_clock.dart';
 import '../../../core/domain/app_error.dart';
 import '../../cashier/domain/cashier_models.dart';
+import '../../loyalty/application/loyalty_service.dart';
+import '../../loyalty/domain/loyalty_models.dart';
 import '../../settings/domain/store_profile.dart';
 import '../domain/adaptive_pricing_engine.dart';
 import '../domain/adaptive_pricing_features.dart';
@@ -43,21 +45,31 @@ final class PricingRead {
     String? simulateCategory,
     int? at,
     String? timeZone,
+    bool forceQuote = false,
+    LoyaltyMember? loyaltyMember,
+    Map<String, Object?>? policyOn,
   }) async {
-    final policy = (await db.query(
-      'store_feature_policy',
-      columns: [
-        'adaptive_pricing_flags',
-        'wholesale_visible',
-        'profile_features',
-      ],
-      where: 'id=1',
-    )).single;
+    final policy =
+        policyOn ??
+        (await db.query(
+          'store_feature_policy',
+          columns: [
+            'adaptive_pricing_flags',
+            'wholesale_visible',
+            'profile_features',
+          ],
+          where: 'id=1',
+        )).single;
     final flags = policy['adaptive_pricing_flags'] as int;
     final legacyMixed = flags == 0 && preview == null;
     if (flags == 0 &&
         preview == null &&
-        !lines.any((line) => line.unitSelections.isNotEmpty)) {
+        !forceQuote &&
+        !lines.any(
+          (line) =>
+              line.unitSelections.isNotEmpty ||
+              line.priceChoice != CartPriceChoice.automatic,
+        )) {
       return null;
     }
     if (lines.isEmpty) return const PricingQuote({}, null, []);
@@ -116,12 +128,17 @@ final class PricingRead {
     PricingCategory? category;
     if (AdaptivePricingFeature.categories.enabled(flags) &&
         (customerId != null || simulateCategory != null)) {
-      final row = simulateCategory == null
+      final effective = simulateCategory ?? loyaltyMember?.tier?.tier?.category;
+      final mode = loyaltyMember?.mode ?? LoyaltyCategoryMode.manual;
+      final row = simulateCategory == null && mode == LoyaltyCategoryMode.manual
           ? await memberCategoryOn(db, customerId)
+          : effective == null ||
+                (simulateCategory == null && mode == LoyaltyCategoryMode.none)
+          ? null
           : (await db.query(
               'pricing_categories',
               where: 'id=? AND archived=0',
-              whereArgs: [simulateCategory],
+              whereArgs: [effective],
             )).firstOrNull;
       if (row != null) {
         final catalogCategories = _scope(lines, 'category_id');
@@ -143,6 +160,7 @@ final class PricingRead {
               rule['scope_id'] as String: CategoryPrice(
                 CategoryPriceKind.values.byName(rule['kind'] as String),
                 rule['value'] as int,
+                minimumUnits: rule['minimum_units'] as int?,
               ),
           },
           excludedCategories: {
@@ -213,6 +231,13 @@ final class PricingRead {
           group: line.product.row['product_group_id'] as String?,
           category: line.product.row['category_id'] as String?,
           saleable: !line.unavailable,
+          choice: line.priceChoice,
+          legacyWholesale:
+              legacyMixed &&
+                  line.pricingMode == PricingMode.wholesale &&
+                  line.priceChoice == CartPriceChoice.automatic
+              ? line.product.wholesalePrice?.amountMinor
+              : null,
           tiers: tiers[line.product.id.value] ?? const [],
           choices: [
             for (final part in line.unitSelections)
@@ -256,6 +281,8 @@ Map<String, Object?> quoteFacts(PricingQuote quote, String? customerId) => {
         'net': entry.value.net,
         'normal': entry.value.normal,
         'baseline': entry.value.baseline.toJson(),
+        if (entry.value.item.choice != CartPriceChoice.automatic)
+          'priceChoice': entry.value.item.choice.name,
         'allocations': entry.value.allocations
             .map((part) => part.toJson())
             .toList(),

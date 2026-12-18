@@ -1,5 +1,20 @@
 # Status proyek
 
+## M5.12 · OPEN · Checkpoint jeda 18 Desember 2026
+
+Kandidat lokal **0.5.12+53 / skema 69** pada cabang `codex/m512-loyalty`.
+Pekerjaan dijeda atas arahan pengguna untuk mematikan PC. Fixture Windows
+awal lulus migrasi V68, harga, poin, kasbon, retur dan validasi data.
+Perubahan UI dan ekspor setelah fixture tersebut masih perlu diuji.
+
+Percobaan Android pada Poco F6 dan DV8910 berhenti sebelum membuka basis
+data fixture karena nama namespace pengujian ditolak. Harness telah
+dikoreksi mengikuti pola yang ada. Build integrasi +53 terpasang
+in-place dan proses fixture telah berhenti. Sidik jari data terlindungi dan
+UID tetap cocok pada perangkat yang diuji. Realme tersedia untuk sesi
+berikutnya. Paket mandiri Poco F6 tetap +52 dan rollout +53 belum dilakukan.
+[Rincian checkpoint dan langkah penerimaan](M512_FINAL_REPORT.md).
+
 ## M5.11 · CLOSED · 18 Desember 2026
 
 Pekerjaan dilanjutkan atas arahan pengguna pada cabang

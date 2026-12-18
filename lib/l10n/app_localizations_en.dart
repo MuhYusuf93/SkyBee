@@ -8397,4 +8397,231 @@ class AppLocalizationsEn extends AppLocalizations {
   String scheduledBackupHourCount(int count) {
     return '$count hours';
   }
+
+  @override
+  String get m512Title => 'Customer loyalty';
+
+  @override
+  String get m512Points => 'Purchase points';
+
+  @override
+  String get m512Tiers => 'Automatic loyalty tiers';
+
+  @override
+  String get m512EnablePoints => 'Enable purchase points';
+
+  @override
+  String get m512EnableTiers => 'Enable automatic tiers';
+
+  @override
+  String get m512ControlsHelp =>
+      'Programs take effect after the Owner reviews and saves the settings. Existing balances and promised points are retained.';
+
+  @override
+  String get m512Step => 'Spend per earning threshold (minor units)';
+
+  @override
+  String get m512Earn => 'Points per threshold';
+
+  @override
+  String get m512Value => 'Redemption value per point (minor units)';
+
+  @override
+  String get m512Minimum => 'Minimum points per redemption';
+
+  @override
+  String get m512MaxPoints => 'Maximum points per sale (optional)';
+
+  @override
+  String get m512MaxAmount => 'Maximum discount (minor units, optional)';
+
+  @override
+  String get m512MaxPercent => 'Maximum percentage of eligible total';
+
+  @override
+  String get m512Expiry => 'Expiry';
+
+  @override
+  String get m512NoExpiry => 'No expiry';
+
+  @override
+  String get m512Months => 'months';
+
+  @override
+  String get m512AllowPromo => 'Allow redemption with promotions';
+
+  @override
+  String get m512Example => 'Sample spend (minor units)';
+
+  @override
+  String get m512Simulate => 'Review impact';
+
+  @override
+  String get m512Earned => 'Points earned';
+
+  @override
+  String get m512MaxRedeem => 'Redemption limit';
+
+  @override
+  String get m512Redeem => 'Redeem points';
+
+  @override
+  String get m512RedemptionUnavailable =>
+      'Redemption unavailable. Review balance, promotions, expiry and price choices, or remove the redemption.';
+
+  @override
+  String get m512Invalid => 'Check rule values, thresholds and tier order.';
+
+  @override
+  String get m512Period => 'Evaluation period';
+
+  @override
+  String get m512Rolling => 'Rolling months';
+
+  @override
+  String get m512Lifetime => 'Lifetime';
+
+  @override
+  String get m512CalendarMonth => 'Calendar month';
+
+  @override
+  String get m512CalendarYear => 'Calendar year';
+
+  @override
+  String get m512HistoryOpt => 'Include eligible historical paid sales';
+
+  @override
+  String get m512HistoryHelp =>
+      'Evaluation uses recorded sales and does not award historical points.';
+
+  @override
+  String get m512Grace => 'Downgrade grace period (days)';
+
+  @override
+  String get m512AddTier => 'Add tier';
+
+  @override
+  String get m512TierName => 'Tier name';
+
+  @override
+  String get m512Spend => 'Net spend (minor units)';
+
+  @override
+  String get m512Sales => 'Paid sales';
+
+  @override
+  String get m512VisitDays => 'Visit days';
+
+  @override
+  String get m512Multiplier => 'Points multiplier (e.g. 1.50)';
+
+  @override
+  String get m512Category => 'Price category';
+
+  @override
+  String get m512NoTier => 'No tier reached';
+
+  @override
+  String get m512Manual => 'Manual category';
+
+  @override
+  String get m512AutomaticCategory => 'Automatic category';
+
+  @override
+  String get m512NoCategory => 'No price category';
+
+  @override
+  String get m512Available => 'Available points';
+
+  @override
+  String get m512Pending => 'Points pending payment';
+
+  @override
+  String get m512Deficit => 'Points deficit';
+
+  @override
+  String get m512PointHistory => 'Points history';
+
+  @override
+  String get m512TierHistory => 'Tier history';
+
+  @override
+  String get m512Adjustment => 'Adjust points';
+
+  @override
+  String get m512Delta => 'Points change (e.g. −10)';
+
+  @override
+  String get m512Reason => 'Adjustment reason';
+
+  @override
+  String get m512BalanceAfter => 'Balance after adjustment';
+
+  @override
+  String get m512Automatic => 'Automatic';
+
+  @override
+  String get m512General => 'General customer';
+
+  @override
+  String get m512Retail => 'Retail';
+
+  @override
+  String get m512PriceChoice => 'Price choice';
+
+  @override
+  String get m512RetailHelp =>
+      'Retail mode excludes promotions and points discounts.';
+
+  @override
+  String get m512CategoryMinimum => 'Minimum base units (optional)';
+
+  @override
+  String get m512Discount => 'Points discount';
+
+  @override
+  String get m512Balance => 'Points balance';
+
+  @override
+  String get m512EarnEvent => 'Earned';
+
+  @override
+  String get m512RedeemEvent => 'Redeemed';
+
+  @override
+  String get m512ReverseEvent => 'Reversal';
+
+  @override
+  String get m512ExpiryEvent => 'Expired';
+
+  @override
+  String get m512RestoreEvent => 'Points returned';
+
+  @override
+  String get m512AdjustEvent => 'Adjustment';
+
+  @override
+  String get m512OffsetEvent => 'Expiry reconciliation';
+
+  @override
+  String get m512NextTier => 'Next tier requirements';
+
+  @override
+  String get m512ReviewHelp =>
+      'The new point value applies to future redemptions. Existing earning commitments and lot expiry use their original rules.';
+
+  @override
+  String get m512NoEvents => 'No history yet';
+
+  @override
+  String get m512NextPage => 'Load more';
+
+  @override
+  String get m512Refresh => 'Reload loyalty';
+
+  @override
+  String get m512TierCounts => 'Members by tier';
+
+  @override
+  String get m512PointsPerUnit => 'Redemption value per point';
 }

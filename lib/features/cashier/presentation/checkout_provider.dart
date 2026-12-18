@@ -79,7 +79,7 @@ final class CheckoutProvider extends ChangeNotifier {
     // Carry the current member and payment context forward if an older
     // autosave was queued against the previous basket revision.
     error = null;
-    unawaited(persist());
+    if (!linkingMember) unawaited(persist());
   }
 
   final CartProvider cart;
@@ -117,6 +117,7 @@ final class CheckoutProvider extends ChangeNotifier {
     if (tender == null) return 'm56SaveNeedsAmount';
     if (nonCash != null && calculation == null) return 'm54NonCashTooLarge';
     if (!nonCashReady) return 'm54NonCashUnconfirmed';
+    if (_basket.loyalty?.blocked == true) return 'm512RedemptionUnavailable';
     if (externalShortfall) {
       if (!allowExternalDebt) return 'm56SaveShortfall';
       if (!hasMemberChoice || selectedNeedsReview) return 'm56ChooseDebtMember';
@@ -240,7 +241,9 @@ final class CheckoutProvider extends ChangeNotifier {
   bool get memberRequired => needsCustomer || shortcuts.mandatoryMember;
   bool get hasMemberChoice => selected != null || memberPrepared;
   bool get needsMember =>
-      memberRequired || (useMember && (shortcuts.member || hasMemberChoice));
+      memberRequired ||
+      (useMember &&
+          (shortcuts.member || _basket.showMemberPicker || hasMemberChoice));
   String? get memberError =>
       explicitMemberFlow && needsMember && !hasMemberChoice
       ? 'm571SelectMember'
@@ -688,7 +691,9 @@ final class CheckoutProvider extends ChangeNotifier {
 
   void setUseMember(bool value) {
     if (submitting || (!value && memberRequired)) return;
-    if (!value && cart.snapshot!.adaptive && selected != null) {
+    if (!value &&
+        (cart.snapshot!.adaptive || cart.snapshot!.showMemberPicker) &&
+        selected != null) {
       unawaited(newCustomer(clearFields: true));
     }
     useMember = value;
@@ -697,7 +702,8 @@ final class CheckoutProvider extends ChangeNotifier {
 
   Future<void> newCustomer({bool clearFields = false}) async {
     if (selected == null && !clearFields) return;
-    if (selected != null && cart.snapshot!.adaptive) {
+    if (selected != null &&
+        (cart.snapshot!.adaptive || cart.snapshot!.showMemberPicker)) {
       await _link(const CustomerChoice());
       if (cart.snapshot!.input.customer.id != null || _disposed) return;
     }
@@ -717,13 +723,16 @@ final class CheckoutProvider extends ChangeNotifier {
 
   Future<void> linkChoice(CustomerChoice choice) async {
     await _link(choice);
-    if (_disposed || cart.snapshot!.input.customer.id != choice.id) return;
+    if (_disposed ||
+        cart.snapshot!.input.customer.id != choice.id ||
+        cart.snapshot!.input.memberPrepared != choice.prepared)
+      return;
     final linked = cart.snapshot!.input.customer;
     _settingCustomer = true;
     selected = linked.id;
     selectedNeedsReview = false;
-    memberPrepared = false;
-    useMember = linked.id != null;
+    memberPrepared = cart.snapshot!.input.memberPrepared;
+    useMember = linked.id != null || memberPrepared;
     name.text = linked.name;
     phone.text = linked.phone;
     address.text = linked.address;

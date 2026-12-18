@@ -1,5 +1,16 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 69 · Loyalitas pelanggan
+
+Migrasi V68→V69 menambah versi aturan, fakta penjualan loyalitas, jurnal
+dan lot poin, saldo turunan, progres pelunasan/retur dan histori tier.
+Poin dan tier mulai nonaktif. Pelanggan lama bermode kategori manual.
+Draf lama mulai dengan pilihan harga Otomatis dan nol poin diminta.
+Kolom alokasi pada snapshot menetapkan potongan minor, posisi poin yang
+dikonsumsi dan rentang poin dari retur berikutnya. Ledger dan versi aturan
+bersifat append-only. Cadangan memvalidasi saldo, lot, fakta penjualan
+dan alokasi retur sebelum promosi workspace.
+
 ## Skema 68 · Multisatuan SKU
 
 `products.base_unit_label` tetap menyimpan label dasar dan `products`

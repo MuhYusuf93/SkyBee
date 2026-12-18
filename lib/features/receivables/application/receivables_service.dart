@@ -4,6 +4,7 @@ import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/repositories/keyset_queries.dart';
 import '../../cashier/application/cashier_store.dart';
+import '../../loyalty/application/loyalty_service.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../members/application/member_rules.dart';
 import 'package:sqflite/sqflite.dart';
@@ -328,13 +329,14 @@ final class ReceivablesService {
         throw const AppError('m3InvalidPayment');
       }
       final id = CashierStore.ids.next();
+      final now = store.clock.milliseconds;
       await dbTxn.insert('payments', {
         'id': id.value,
         'operation_key': plan.key,
         'customer_id': plan.customerId.value,
         'kind': 'receipt',
         'amount_rupiah': plan.amount.amountMinor,
-        'created_at': store.clock.milliseconds,
+        'created_at': now,
         'payload_hash': hash,
         if (database.schemaVersion >= 24) 'cash_provenance_version': 1,
         ...store.metadata(currency),
@@ -350,6 +352,21 @@ final class ReceivablesService {
         await testStage?.call('allocation');
       }
       await dbTxn.insert('receivable_payment_links', {'payment_id': id.value});
+      if (database.schemaVersion >= 69) {
+        final zone = (await store.settings(dbTxn))['time_zone'] as String;
+        final program = await LoyaltyService.programOn(dbTxn);
+        for (final allocation in plan.allocations) {
+          await LoyaltyService.reconcileOn(
+            dbTxn,
+            allocation.saleTransactionId.value,
+            'settlement:${id.value}',
+            now,
+            zone,
+            reason: 'settlement',
+            program: program,
+          );
+        }
+      }
       if (database.schemaVersion >= 24) {
         await CashPaymentPosting.receiptOn(
           dbTxn,

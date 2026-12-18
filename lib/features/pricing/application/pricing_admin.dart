@@ -198,7 +198,12 @@ final class PricingAdmin {
       await _requireIds(db, scope == 'sku' ? 'products' : 'categories', [
         id,
       ], 'is_deleted');
-      if (rule.value < 0 ||
+      if (rule.minimumUnits != null &&
+              (database.schemaVersion < 69 ||
+                  scope != 'sku' ||
+                  rule.minimumUnits! < 1 ||
+                  rule.minimumUnits! > 1000000) ||
+          rule.value < 0 ||
           rule.value > Money.maxAmountMinor ||
           (scope == 'category' && rule.kind != CategoryPriceKind.excluded) ||
           (rule.kind == CategoryPriceKind.percent && rule.value > 10000) ||
@@ -233,6 +238,7 @@ final class PricingAdmin {
         'scope_id': id,
         'kind': rule.kind.name,
         'value': rule.value,
+        if (database.schemaVersion >= 69) 'minimum_units': rule.minimumUnits,
       });
     }
   });

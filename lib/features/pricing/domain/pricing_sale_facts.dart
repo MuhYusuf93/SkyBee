@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../cashier/domain/cashier_models.dart';
+import '../../loyalty/domain/loyalty_models.dart';
 import 'adaptive_pricing_engine.dart';
 import 'pricing_models.dart';
 
@@ -100,6 +101,50 @@ int adaptiveReturnShare(String snapshot, int returned, int quantity) {
     offset += units;
   }
   return refund;
+}
+
+/// Maps physical return ranges to their original positions in the redemption.
+List<LoyaltyPointRange> adaptiveReturnPoints(
+  String? snapshot,
+  int returned,
+  int quantity,
+) {
+  if (snapshot == null) return const [];
+  final facts = jsonDecode(snapshot) as Map<String, dynamic>;
+  final result = <LoyaltyPointRange>[];
+  var offset = 0;
+  for (final part
+      in (facts['allocations'] as List).cast<Map<String, dynamic>>()) {
+    final units = part['units'] as int;
+    final points = part['loyaltyPoints'] as int? ?? 0;
+    final from = math.max(0, returned - offset);
+    final to = math.min(units, returned + quantity - offset);
+    if (points > 0 && from < to) {
+      final start = part['loyaltyStart'] as int;
+      int prefix(int n) => (points ~/ units) * n + math.min(n, points % units);
+      final first = start + prefix(from), last = start + prefix(to);
+      if (first < last) result.add((start: first, end: last));
+    }
+    offset += units;
+  }
+  return result;
+}
+
+Map<String, Object?> loyaltyExportFields(String snapshot) {
+  final facts = jsonDecode(snapshot) as Map<String, dynamic>;
+  final parts = (facts['allocations'] as List).cast<Map<String, dynamic>>();
+  final discount = parts.fold<int>(
+    0,
+    (sum, part) => sum + (part['loyaltyDiscount'] as int? ?? 0),
+  );
+  final points = parts.fold<int>(
+    0,
+    (sum, part) => sum + (part['loyaltyPoints'] as int? ?? 0),
+  );
+  return {
+    'loyalty_discount_minor': discount.toString(),
+    'loyalty_points_redeemed': points.toString(),
+  };
 }
 
 /// Only display-safe campaign labels leave the transaction service.

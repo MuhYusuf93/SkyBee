@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../loyalty/presentation/loyalty_settings_screen.dart';
 
 import '../../address/domain/store_address.dart';
 import '../../address/presentation/store_address_card.dart';
@@ -315,6 +316,8 @@ class _SettingsFormState extends State<_SettingsForm> {
                             'storeProfileIdentity',
                           ),
                         (const LowPriceSettingsScreen(), 'm52LowPriceSettings'),
+                        if (state.service.database.schemaVersion >= 69)
+                          (const LoyaltySettingsScreen(), 'm512Title'),
                         (const CashDrawerPolicyScreen(), 'm53CashPolicy'),
                         if (context
                                 .read<AppServices>()
