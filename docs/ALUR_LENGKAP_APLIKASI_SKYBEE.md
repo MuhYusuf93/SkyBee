@@ -24,7 +24,7 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +52 pada Poco F6. Startup dan audit migrasi V67→V68 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| Android mandiri | `com.example.kasir_app.skybee` +54 pada Poco F6. Startup dan audit migrasi V69→V70 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
 | APK Android operasional | `com.example.kasir_app` +54. APK telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |

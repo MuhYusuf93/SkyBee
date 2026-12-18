@@ -2,7 +2,11 @@
 
 Status **CLOSED**, 18 Desember 2026. Basis M5.12 `40b4729`, versi
 0.5.12+53 dan skema 69. M5.13 memakai versi **0.5.13+54 dan skema 70**.
-Pembaruan aplikasi mandiri `.skybee` dijalankan setelah penutupan.
+Pembaruan aplikasi mandiri `.skybee` berhasil dipasang in-place pada
+Poco F6 setelah penutupan. Startup dan migrasi V69→V70 lulus. UID,
+sertifikat, paket, SHA APK, 124 sidik jari berkas sebelum startup dan
+seluruh fakta lama pada 149 tabel telah dicocokkan.
+[Bukti pembaruan](evidence/m513/poco-rollout.json).
 
 ## Penggunaan
 

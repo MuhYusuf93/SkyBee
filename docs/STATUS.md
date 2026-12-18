@@ -14,8 +14,13 @@ lulus pada fixture. Realme C11 mencatat p95 scan→keranjang 483,525 ms dan
 submit 916,502 ms saat Campuran dan biaya admin aktif. APK operasional
 dan mandiri lulus pemeriksaan paket, sertifikat, ABI dan alignment 16 KiB.
 
-Pembaruan `.skybee` in-place di Poco F6 dijalankan setelah penutupan
-ini. [Kontrak, hasil dan bukti](M513_ACCEPTANCE.md).
+Pembaruan `.skybee` +53→+54 selesai in-place di Poco F6 setelah
+penutupan. Sertifikat, paket, SHA APK dan UID cocok. Sebelum startup,
+124 sidik jari berkas cocok. Startup lulus dan audit migrasi SQLCipher
+V69→V70 mencocokkan seluruh fakta lama pada 149 tabel, foreign key,
+dan `quick_check`. Paket operasional tetap cocok dengan baseline.
+[Kontrak, hasil dan bukti](M513_ACCEPTANCE.md) ·
+[Bukti pembaruan Poco](evidence/m513/poco-rollout.json).
 
 ## M5.12 · CLOSED · 18 Desember 2026
 
