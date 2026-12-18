@@ -1,10 +1,10 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**Baseline aplikasi 0.5.11+52 · skema 68.** M5.11, M5.10.1, dan M5.10
-CLOSED. Acuan implementasi adalah [GitHub main pada 346d25d](https://github.com/MuhYusuf93/SkyBee/tree/346d25db43fbc41a79900763c2873b8e6da8da63).
-Panduan ini memakai label antarmuka Indonesia. Payment & Loyalty tetap
-ditunda. Penjualan pecahan berbasis berat dan pelacakan segel kemasan
-berada di luar cakupan. [Status dan bukti penerimaan](STATUS.md).
+**Kandidat M5.12 0.5.12+53 · skema 69.** Panduan memakai label antarmuka
+Indonesia. Status pemasangan dan bukti kandidat mengikuti
+[laporan M5.12](M512_FINAL_REPORT.md). Poin belanja dan tingkatan otomatis
+masuk cakupan aktif. Metode pembayaran custom, penjualan pecahan berbasis
+berat dan pelacakan segel kemasan berada di luar cakupan.
 
 ## Daftar isi
 
@@ -85,8 +85,8 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 
 | Peran atau sesi | Akses operasional | Batas otorisasi |
 | --- | --- | --- |
-| Kasir | Cari, scan, keranjang, bayar, hasil transaksi, kasbon, retur dan tindakan kas sesuai kebijakan | Pengaturan toko dan override yang meminta pemilik lewat autentikasi terpisah. Jadwal backup yang sudah berizin dapat dijalankan atau ditunda dari beranda Android. |
-| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Role ini mengubah harga adaptif, transfer katalog, jadwal, consent Drive dan restore. |
+| Kasir | Cari, scan, keranjang, bayar, hasil transaksi, kasbon, retur dan tindakan kas sesuai kebijakan | Pengaturan toko, penyesuaian poin dan override tertentu membutuhkan akses Pemilik. Jadwal backup yang sudah berizin dapat dijalankan atau ditunda dari beranda Android. |
+| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Role ini mengubah harga adaptif, konfigurasi loyalitas, kategori, penyesuaian poin, transfer katalog, jadwal, consent Drive dan restore. |
 | Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Harga adaptif, transfer katalog Pemilik, pengelolaan cadangan, dan laporan keuangan mengikuti gate Pemilik. |
 | Gudang LAN | **Koneksi LAN dengan Gudang** atau workspace pairing tersimpan | Katalog dan penerimaan sesuai izin host. Opname dan konfigurasi toko dijalankan pada host dengan akses lokal yang sesuai. |
 
@@ -99,7 +99,9 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | KAS-05 | Kasir → Daftar belanja → **Ubah satuan** pada SKU → atur eceran dan kemasan | Muncul jika ada pilihan jual yang dapat dipakai atau draf memuat pilihan satuan. Dibuka dari baris keranjang. | [Retail First](#alur-kasir) |
 | SRCH-01–03 | Kasir atau Gudang → Lihat semua hasil / Lihat semua varian → Pencarian katalog / Pencarian kelompok | Cakupan lokal dan remote mengikuti kemampuan host. Scan persis memakai jalur terpisah. | [Pencarian](#alur-pencarian) |
 | PAY-01–04 | Kasir → Bayar → Metode pembayaran → Simpan penjualan → hasil/struk | Kasir, pengecualian struk melalui Pemilik | [Checkout](#alur-bayar) |
-| PAY-05 | Bayar → Hubungkan dengan member → cari/pilih atau Buat member baru → Gunakan member baru | Opsional sesuai pintasan atau wajib karena kebijakan/kasbon | [Checkout](#alur-bayar) |
+| PAY-05 | Daftar belanja → Hubungkan member, atau Bayar → Hubungkan dengan member → cari/pilih atau Buat member baru | Satu draf. Tampil jika kategori, poin, tingkatan atau kebijakan member aktif. Saat Bayar mengikuti pintasan dan wajib untuk kasbon. | [Checkout](#alur-bayar) |
+| PAY-05 | Bayar → Tukar poin → jumlah atau Batas penukaran → Tukar poin | Member tertaut dengan Poin belanja aktif dan saldo layak | [Checkout](#alur-bayar) |
+| CFG-02 | Pengaturan toko → Kasir & Pembayaran → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan / Bagaimana toko Anda dikelola? | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -111,7 +113,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | INV-GRP-01–06 | Pengelolaan → Gudang → Per Kelompok → Tambah kelompok → Atur nilai awal bersama / Terapkan satuan ke kandidat terpilih, atau detail kelompok → Ubah atribut barang terpilih | Izin inventaris, grup dan multisatuan mengikuti fitur. Edit per SKU lewat Detail barang. | [Kelompok](#alur-kelompok) |
 | REC-01–05 | Gudang → Draft barang masuk; dari baris Supplier atau Detail barang → Barang masuk | Gudang/Pemilik; foto/kamera A; pembayaran awal berscope nota | [Penerimaan](#alur-penerimaan) |
 | SUP-01–08 | Gudang → Supplier → Syarat pembayaran / Tagihan supplier / Retur supplier / Kredit dan refund supplier / jadwal | Baca/retur sesuai izin Gudang; keuangan umum Pemilik, kemampuan dan kewajiban aktif | [Supplier](#alur-supplier) |
-| MEM-01–02 | Pengelolaan → Member → Buat member / Ubah data / histori | Pemilik; identitas mengikuti profil | [Member](#alur-member) |
+| MEM-01–02 | Pengelolaan → Member → Buat member / Ubah data / Riwayat member → Loyalitas pelanggan | Pemilik. Riwayat poin dan tingkatan, mode kategori, dan penyesuaian poin dengan autentikasi ulang. | [Member](#alur-member) |
 | DEBT-01–02 | Kasir → Kasbon atau Lainnya → Kasbon → pilih pelanggan → Bayar kasbon / riwayat | Tombol cepat mengikuti preferensi; saldo resmi dari ledger | [Kasbon](#alur-member) |
 | CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
@@ -354,6 +356,12 @@ nominal dan rincian pecahan tunai dalam draft secara atomik. Refresh atau
 pilihan ulang nilai yang sama mempertahankan input. Urungkan diatur pada DISP-03.
 Tombol **Bayar** memerlukan draf siap dan proses sebelumnya selesai.
 
+Pada SKU dengan alternatif, buka **Pilihan harga** pada label harga. **Otomatis**
+mengikuti penetapan harga. **Pelanggan umum** melepas harga/promo khusus kategori
+untuk SKU itu. **Eceran** memakai harga dasar dan mengecualikan SKU dari promo
+serta penukaran poin, termasuk ketika satuan fisiknya dus. **Grosir** manual
+muncul pada jalur legacy bila layak. Pilihan berlaku pada satu baris SKU.
+
 **Retail First.** Pelanggan menunggu satu dus di dekat Gudang, sedangkan
 Kasir hanya memegang satu botol. Pindai barcode botol atau ketuk hasil nama
 barang. Satu botol masuk langsung ke **Daftar belanja**. Buka **Ubah satuan**
@@ -542,26 +550,27 @@ Setelah kewajiban member atau audit terakhir dilepas, pintasan terkait tetap
 aktif dan dapat diubah kembali. Reset mengikuti default presentasi dan
 mempertahankan kewajiban operasional yang berlaku.
 
-**PAY-05.** Pada keranjang dengan harga adaptif, **Hubungkan member**
-membuka pemilih member yang dipakai draf. **Bayar → Hubungkan dengan
-member → Cari nama atau nomor telepon** membuka pilihan checkout. Pilihan
-member yang sama membawa kategori aktif ke penetapan harga. Pergantian
-member dapat mengubah harga efektif dan mengulang validasi pembayaran.
-Pilih hasil yang sesuai secara eksplisit; teks pencarian tidak membuat atau
-memilih member. **Ganti member** membuka pilihan kembali. **Buat member baru**
-membuka form terpisah berisi **Nama member**, **Nomor telepon member**, dan
-**Alamat (opsional)** dengan aturan MEM-01. **Gunakan member baru** menyiapkan
-draft tervalidasi sambil mempertahankan metode dan nominal. Back/Batal dari
-form mempertahankan checkout dan input awal. **Simpan penjualan** memeriksa
-kembali kebijakan wajib, identitas dan keaktifan member pada batas commit.
-Member baru dibuat pada transaksi DB yang sama dengan penjualan; kegagalan
-tidak menyisakan member yatim. Draft baru dan transaksi berikutnya tidak
-mewarisi member diam-diam. [Tes checkout](../test/m571_checkout_test.dart).
+**PAY-05.** **Hubungkan member** di Daftar belanja dan kontrol member saat
+**Bayar** memakai draf yang sama. Cari nama atau nomor telepon, pilih hasil
+yang sesuai, dan tinjau kategori, tingkat dan poin tersedia. **Pelanggan
+umum** melepas member. **Buat member baru** membuka form nama, nomor telepon
+dan alamat sesuai MEM-01. **Gunakan member baru** menyiapkan draf. Identitas
+baru dibuat bersama penjualan pada satu commit. Batal dari form mempertahankan
+draf. Perubahan member melepas penukaran sebelumnya dan meminta validasi
+ulang harga serta pembayaran. Draf baru dimulai sebagai pelanggan umum.
+
+Saat **Bayar**, **Tukar poin** mengurangi tagihan berdasarkan saldo yang layak
+dan pilihan SKU. Potongan terlihat sebelum Kasir mengonfirmasi pembayaran.
+Nominal tinjauan sebelumnya dapat perlu diulang. Pilih **Hapus** untuk melepas
+penukaran. Struk memakai potongan dan perolehan saat transaksi serta
+menandai poin setelah lunas. Kasbon wajib mempunyai member yang sah.
+[Tes checkout](../test/m571_checkout_test.dart).
 
 ```mermaid
 flowchart TD
   A[Keranjang siap] --> O[Hubungkan member bila dipilih]
-  O --> B[Bayar dan tinjau metode serta nominal]
+  O --> L[Tinjau harga SKU dan penukaran poin opsional]
+  L --> B[Bayar dan tinjau metode serta nominal]
   B --> M{Kasbon atau kebijakan member wajib}
   M -->|Ya| P[Pilih member atau siapkan draft member baru]
   M -->|Tidak| C
@@ -569,7 +578,7 @@ flowchart TD
   C -->|Harga berubah| R[Tinjau harga terbaru dan masukkan pembayaran lagi]
   R --> B
   C -->|Validasi lain perlu koreksi| B
-  C -->|Ya| D[Commit atomik penjualan + stok + pembayaran + draft selesai]
+  C -->|Ya| D[Commit atomik penjualan + stok + pembayaran + poin + draft selesai]
   D --> E[Hasil transaksi]
   E --> X[Bagikan struk teks atau PDF]
   E --> F{Wajib struk?}
@@ -1257,7 +1266,8 @@ Ketuk **Tambah** atau buka kategori untuk mengatur **Nama**, **Urutan**,
 tersedia jika **Harga khusus kategori** aktif. Pilih **SKU terpilih** untuk
 persentase, harga tetap atau pengecualian yang relevan, atau **Kategori
 barang** untuk mengecualikan kategori. Aturan SKU menggantikan aturan umum
-untuk SKU tersebut. Nama duplikat, nilai harga atau diskon tidak valid, dan
+untuk SKU tersebut. **Minimum satuan dasar (opsional)** dihitung dari
+jumlah dasar SKU termasuk konversi kemasan. Nama duplikat, nilai harga atau diskon tidak valid, dan
 revisi lama ditolak. Pada form member yang sudah tersimpan buka **Kategori harga pelanggan**
 untuk memilih maksimal satu kategori aktif atau **Pelanggan umum**.
 **Diarsipkan** memungkinkan meninjau kategori lama dan pemulihan sesuai izin.
@@ -1265,6 +1275,11 @@ Arsip tidak mengubah harga transaksi lama, tetapi draf harga dibaca ulang.
 [Editor kategori](../lib/features/pricing/presentation/pricing_categories_screen.dart).
 
 **MEM-02.** Profil → Histori member → periode/filter/sort → detail transaksi.
+Ikon **Loyalitas pelanggan** membuka poin tersedia/pending, histori poin dan
+tingkatan, serta syarat tingkat berikutnya. Pilih **Kategori manual**,
+**Kategori otomatis**, atau **Tanpa kategori harga**. Mode otomatis memakai
+kategori aktif yang dipetakan tingkat, sedangkan pilihan manual tetap disimpan.
+**Penyesuaian poin** memerlukan alasan, pratinjau saldo, dan autentikasi ulang.
 Ringkasan mengikuti seluruh periode yang dipilih, daftar dimuat bertahap.
 Pembayaran piutang bukan penjualan tambahan. Data kosong dan error/muat ulang
 harus dibedakan; perubahan filter membatalkan respons lama.
@@ -1277,7 +1292,9 @@ pratinjau → **Catat pembayaran ini**. Alokasi dimulai dari transaksi tertua.
 Nilai harus positif dan tidak
 melebihi saldo efektif. Commit menambah pembayaran/pelunasan satu kali,
 mengurangi piutang, serta jurnal kas bila berlaku; tidak mengurangi stok,
-tidak menambah omzet. Retry memakai operasi yang sama. Sesi kas invalid,
+tidak menambah omzet. Pelunasan final mengkredit hak poin dari transaksi asal
+sesudah memperhitungkan retur, termasuk bila program kemudian dinonaktifkan.
+Retry memakai operasi yang sama. Sesi kas invalid,
 saldo berubah atau input salah memberi error dan tinjau ulang. Batal kembali
 ke detail tanpa pelunasan. Histori/filter memperhitungkan reversal/refund.
 
@@ -1659,6 +1676,13 @@ fitur tidak menghapus fakta stok/expiry/garansi historis. Pola kerja ada di
 SEC-01/05. Harga rendah memiliki kebijakan/ambang dan izin yang ditampilkan;
 bukan pengedit HPP historis.
 
+**CFG-02 · Loyalitas pelanggan.** Pemilik membuka **Kasir & Pembayaran →
+Loyalitas pelanggan**. Atur ambang perolehan, nilai tukar, batas, expiry dan
+izin penukaran bersama promo. **Tingkatan loyalitas otomatis** memakai belanja
+bersih, transaksi lunas atau hari kunjungan, dengan periode serta masa tenggang.
+Pemilik meninjau simulasi sebelum menyimpan. Kedua kemampuan berawal nonaktif
+pada semua preset. Preset mempertahankan keputusan opt-in dan konfigurasi toko.
+
 <a id="alur-profil"></a>
 
 ### Mode operasional: PROF-01–03
@@ -1973,10 +1997,10 @@ Sumber [startup Web](../lib/web/start_web.dart),
 | Multisatuan → pencarian, keranjang dan stok | Operasi beli/jual menentukan unit yang tampil. Baris keranjang memuat eceran dan kemasan. | Faktor dan revisi ditinjau ulang. Seluruh komponen memengaruhi satu saldo dasar per SKU. |
 | Harga normal → promo dan komit | Keranjang menampilkan harga efektif, perubahan harga dan tawaran hadiah opsional | Snapshot menyimpan dasar, faktor, alokasi dan HPP. Retur dan struk mengikuti fakta tersebut. |
 | Jadwal Drive → checkout | Dialog jadwal berizin dan banner fase snapshot pada Android | Checkout aktif dan snapshot terkoordinasi dengan lease. Checkout dapat lanjut saat lease sumber dilepas. |
-| Member wajib atau kasbon → member | Pemilih tetap tampak dan wajib sesuai draft/policy | Member aktif atau calon sah diperiksa ulang bersama penjualan |
+| Member, kategori dan loyalitas | Satu draf untuk Kasir dan Bayar. Harga SKU serta jumlah poin diperbarui bila member diganti. | Quote, stok, harga/HPP, penukaran dan pembayaran diverifikasi sebelum commit. |
 | Audit → pencatatan kas | Sakelar pintasan dikunci ketika audit efektif, masih terbuka atau terjadwal | Sesi/tanggal/mode, pecahan dan jurnal berdasarkan sesi efektif |
 | Stok, expiry, arsip, reservasi → jual | Label ketersediaan dan peringkat hasil | Validasi stok bebas dan batch di service; checkout atomik/idempotent |
-| Retur pelanggan → saldo dan fisik | Pilihan stok bebas/karantina serta refund tertunda | Retur, pengurangan kasbon dan pembayaran refund tercatat menurut kejadian tersendiri |
+| Retur pelanggan → saldo dan fisik | Pilihan stok bebas/karantina serta refund tertunda | Retur menghitung uang dan poin dari alokasi jual semula. Poin yang kembali mengikuti expiry lot asal. |
 | Retur supplier → reservasi/kredit | Alokasi fisik, status pengiriman dan klaim | Reservasi menahan stok bebas; penerimaan/otorisasi kredit dan pembayaran menjalankan ledger sendiri |
 | Mode backup → portabilitas | Aman dengan Kode-A/QR, Sederhana V2 tanpa kode dengan persetujuan, pembacaan Sederhana V1 dengan kunci asal | Autentikasi arsip, validasi penuh, keputusan aktivasi dan generasi DB |
 | Pola kerja → Kelola | Pemilik, akses Gudang lokal atau Kasir terkunci | Sesi/recovery dan capability membatasi tindakan; tidak menggunakan identitas klien LAN |
@@ -2050,6 +2074,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/cashier/presentation/cashier_screen.dart`](../lib/features/cashier/presentation/cashier_screen.dart) | [KAS-01–06](#alur-kasir) / [SRCH-01–02](#alur-pencarian) / [PAY-03](#alur-bayar) / [DISP-03](#alur-pengaturan) | `CashierScreen`, `_CashierBody`, `_SearchPane`, `_RackInfo`, `_Basket`, `_QuantityDialog` |
 | [`lib/features/cashier/presentation/cashier_unit_picker.dart`](../lib/features/cashier/presentation/cashier_unit_picker.dart) | [KAS-04–06](#alur-kasir) / [SRCH-01–02](#alur-pencarian) | Pilihan satuan dari hasil dan editor eceran/dus dalam satu baris keranjang |
 | [`lib/features/cashier/presentation/checkout_member_form.dart`](../lib/features/cashier/presentation/checkout_member_form.dart) | [PAY-05](#alur-bayar) | `CheckoutMemberForm` |
+| [`lib/features/loyalty/application/loyalty_service.dart`](../lib/features/loyalty/application/loyalty_service.dart) | [PAY-05 dan RET-01](#alur-bayar) | Kutipan, posting poin dan rekonsiliasi |
+| [`lib/features/loyalty/presentation/loyalty_settings_screen.dart`](../lib/features/loyalty/presentation/loyalty_settings_screen.dart) | [CFG-02](#alur-pengaturan) | Editor dan simulasi program |
+| [`lib/features/loyalty/presentation/member_loyalty_screen.dart`](../lib/features/loyalty/presentation/member_loyalty_screen.dart) | [MEM-02](#alur-member) | Mode kategori, saldo, riwayat dan adjustment |
 | [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–02](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm` |
 | [`lib/features/cashier/presentation/deep_cashier_search_screen.dart`](../lib/features/cashier/presentation/deep_cashier_search_screen.dart) | [SRCH-02–03](#alur-pencarian) | `DeepCashierSearchScreen` |
 | [`lib/features/cashier/presentation/quick_cash_settings_screen.dart`](../lib/features/cashier/presentation/quick_cash_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QuickCashSettingsScreen` |
@@ -2196,7 +2223,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah **0.5.11+52 / skema 68**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah kandidat **0.5.12+53 / skema 69**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -2215,7 +2242,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
 | KAS-02 | Filter kosong dan terisi, alias satuan dan harga normal unit, master picker, rentang terbalik, chip aktif, hasil kosong dan bersihkan; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit dan aksesibilitas, tambah eceran langsung, ubah eceran ke dus tanpa pindai, campurkan dus dan eceran, promo/grosir, scan persis di luar filter, fallback kamera, struk dan mutasi stok |
-| PAY-01–02, PAY-05 | Tunai/Uang pas, Campuran dengan Sisa kasbon, QRIS DEMO, member wajib, pemilih dan form Buat member baru terpisah, preferensi tersembunyi, Pencatatan kas terkunci saat audit |
+| PAY-01–02, PAY-05 | Pilihan harga SKU, member sebelum Bayar, Tukar poin, tinjau ulang pembayaran, Campuran dengan Sisa kasbon, QRIS DEMO, member wajib dan form Buat member baru |
 | PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | PAY-06 | Menu format struk, pemilih berbagi Android, PDF/teks ID/EN dan salinan historis sintetis |
 | RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund nominal/sumber/pecahan, konflik/review |
@@ -2232,7 +2259,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | SUP-01–03 | Tempo off/read-only Gudang, invoice empty/overdue/paid, bayar dari transfer/laci, nominal salah, histori reversal |
 | SUP-04–05 | Retur batch/draft/reservasi, pilihan kelompok fisik, penyerahan parsial, sisa ditolak, klaim kredit tertunda |
 | SUP-06–08 | Persetujuan kredit, alokasi invoice, refund, schedule/visit/status/reminder denied, due date berbeda dari visit |
-| MEM-01–02 / DEBT-01–02 | Member DEMO, identitas nama unik vs telepon wajib, riwayat dan saldo berjalan, Bayar kasbon, koreksi dan muat berikutnya |
+| MEM-01–02 / DEBT-01–02 | Member DEMO, saldo poin tersedia/pending, syarat dan histori tingkat, kategori manual/otomatis, penyesuaian beralasan, Bayar kasbon dan perolehan akhir |
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/satuan snapshot/pembayaran/retur/refund, SALINAN, error muat ulang |
 | REP-01–03 | Ringkasan lengkap/parsial/belum diketahui/tanpa transaksi, grafik dan tabel termasuk laba nol dan negatif, rincian cakupan, kelompok, bagian operasional, ekspor/Android picker |
@@ -2266,7 +2293,8 @@ Riwayat penerimaan dipertahankan pada laporan tiap milestone.
 | --- | --- |
 | [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.8.1](M581_VARIANTS.md) | Cakupan kandidat, kelompok, pencarian, peringkat dan pagination. Bagian checkpoint lama pada laporan bersifat historis. |
 | [M5.9](M59_FINAL_REPORT.md) | Transfer katalog, pemilih Android, struk digital dan hasil Web. |
-| [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. Penundaan Payment & Loyalty mengikuti status terkini. |
+| [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. |
+| [M5.12](M512_FINAL_REPORT.md) | Poin belanja, tingkatan, harga per SKU, member pada satu draf dan bukti penerimaan. |
 | [M5.10.1](M5101_FINAL_REPORT.md) | Perilaku jadwal, lease, retry dan UI. Pengiriman Drive fixture memakai transport sintetis. Waktu aktual background bergantung pada Android. |
 | [M5.11](M511_FINAL_REPORT.md) dan [audit Poco](evidence/m511/poco-rollout-52.json) | Multisatuan, kompatibilitas, build, startup dan audit migrasi. Pemindai HID dan kamera fisik tidak diulang pada M5.11. |
 

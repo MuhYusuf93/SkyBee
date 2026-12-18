@@ -80,11 +80,12 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
         error = null;
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           error = safeError(e);
           busy = false;
         });
+      }
     }
   }
 
@@ -165,11 +166,12 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
       await service.save(revision!, rule, tierRules);
       if (mounted) await load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           error = safeError(e);
           busy = false;
         });
+      }
     }
   }
 
@@ -451,11 +453,12 @@ class _TierEditorState extends State<_TierEditor> {
           TextButton(
             onPressed: () async {
               final selected = await choosePricingCategory(context);
-              if (mounted && selected != null)
+              if (mounted && selected != null) {
                 setState(() {
                   category = selected.id;
                   categoryName = selected.name;
                 });
+              }
             },
             child: Text(categoryName ?? tr(context, 'm512Category')),
           ),

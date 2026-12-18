@@ -50,6 +50,7 @@ final loyaltySchema = <String>[
     member_id TEXT NOT NULL REFERENCES customers(id),
     sale_transaction_id TEXT REFERENCES loyalty_sales(sale_transaction_id),
     lot_id TEXT REFERENCES loyalty_lots(id),
+    source_lot_id TEXT REFERENCES loyalty_lots(id),
     operation TEXT NOT NULL,
     kind TEXT NOT NULL CHECK(kind IN ('earn','redeem','reverse','expiry','restore','adjust','offset')),
     points INTEGER NOT NULL CHECK(points BETWEEN -1000000000 AND 1000000000),
@@ -59,7 +60,8 @@ final loyaltySchema = <String>[
     revision INTEGER REFERENCES loyalty_programs(revision),
     actor TEXT NOT NULL CHECK(actor IN ('owner','cashier','system')),
     reason TEXT,
-    CHECK(lot_id IS NOT NULL OR lot_delta=0)
+    CHECK(lot_id IS NOT NULL OR lot_delta=0),
+    CHECK((kind='restore')=(source_lot_id IS NOT NULL))
   )''',
   'CREATE INDEX loyalty_ledger_member ON loyalty_ledger(member_id,created_at DESC,id DESC)',
   'CREATE INDEX loyalty_ledger_sale ON loyalty_ledger(sale_transaction_id,kind,id)',

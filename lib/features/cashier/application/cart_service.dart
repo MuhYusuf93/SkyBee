@@ -417,8 +417,9 @@ final class CartService {
         : line.product.price;
     if (price == null) throw const AppError('m31WholesaleUnavailable');
     final legacyMode = wholesale ? PricingMode.wholesale : PricingMode.retail;
-    if (line.priceChoice == choice && line.pricingMode == legacyMode)
+    if (line.priceChoice == choice && line.pricingMode == legacyMode) {
       return before;
+    }
     await dbTxn.update(
       'cart_draft_items',
       {

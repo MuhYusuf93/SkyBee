@@ -110,6 +110,7 @@ class _MemberPickerState extends State<_MemberPicker> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(tr(context, 'm510MemberChoose')),
+    scrollable: true,
     content: SizedBox(
       width: 420,
       child: Column(
@@ -135,25 +136,28 @@ class _MemberPickerState extends State<_MemberPicker> {
           ),
           if (loading) const LinearProgressIndicator(),
           if (error case final problem?) Text(message(context, problem)),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final user in matches)
-                  ListTile(
-                    title: Text(user.name),
-                    subtitle: user.phone == null ? null : Text(user.phone!),
-                    onTap: () =>
-                        Navigator.pop(context, CustomerChoice(id: user.id)),
-                  ),
-                if (cursor != null)
-                  TextButton(
+          SizedBox(
+            height: 180,
+            child: ListView.builder(
+              primary: false,
+              itemCount: matches.length + (cursor == null ? 0 : 1),
+              itemBuilder: (context, index) {
+                if (index == matches.length) {
+                  return TextButton(
                     onPressed: loading
                         ? null
                         : () => load(revision, next: true),
                     child: Text(tr(context, 'loadMore')),
-                  ),
-              ],
+                  );
+                }
+                final user = matches[index];
+                return ListTile(
+                  title: Text(user.name),
+                  subtitle: user.phone == null ? null : Text(user.phone!),
+                  onTap: () =>
+                      Navigator.pop(context, CustomerChoice(id: user.id)),
+                );
+              },
             ),
           ),
         ],

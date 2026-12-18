@@ -1403,14 +1403,20 @@ class _CartPriceLabel extends StatelessWidget {
       CartPriceChoice.automatic
           when line.pricingMode == PricingMode.wholesale =>
         tr(context, 'm31Wholesale'),
-      CartPriceChoice.automatic =>
+      CartPriceChoice.automatic
+          when line.adaptiveSources.contains(AdaptivePriceSource.category) =>
         cart.adaptiveQuote?.category?.name ?? tr(context, 'm512Automatic'),
+      CartPriceChoice.automatic
+          when line.adaptiveSources.contains(AdaptivePriceSource.wholesale) =>
+        tr(context, 'm510TieredWholesale'),
+      CartPriceChoice.automatic => tr(context, 'm512Automatic'),
     };
     final label = line.unitSelections.isNotEmpty
         ? line.unitSummary
         : '${line.quantity} × ${operationalMoneyLabel(context, line.adaptive ? line.product.price.amountMinor : line.acceptedPrice.amountMinor, currency: cart.currency)}';
     if (!hasMenu) return Text(label, style: style);
     return PopupMenuButton<({CartPriceChoice choice, bool wholesale})>(
+      key: ValueKey('cart-price-choice-${line.product.id.value}'),
       enabled: !provider.busy,
       tooltip: tr(context, 'm512PriceChoice'),
       onSelected: (option) => provider.priceChoice(

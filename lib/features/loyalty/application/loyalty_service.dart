@@ -77,7 +77,7 @@ abstract final class LoyaltyService {
     await db.rawQuery(
       '''SELECT COALESCE((SELECT balance FROM loyalty_accounts WHERE member_id=?),0)
           - COALESCE((SELECT SUM(remaining) FROM loyalty_lots WHERE member_id=?
-            AND remaining>0 AND expires_at<=?),0)''',
+            AND remaining>0 AND (expires_at IS NULL)=0 AND expires_at<=?),0)''',
       [member, member, at],
     ),
   )!;
@@ -205,6 +205,7 @@ abstract final class LoyaltyService {
     int at, {
     String? sale,
     String? lot,
+    String? sourceLot,
     int lotDelta = 0,
     int offset = 0,
     int? revision,
@@ -219,6 +220,7 @@ abstract final class LoyaltyService {
     'created_at': at,
     'sale_transaction_id': sale,
     'lot_id': lot,
+    'source_lot_id': sourceLot,
     'lot_delta': lotDelta,
     'offset_points': offset,
     'revision': revision,
@@ -230,7 +232,8 @@ abstract final class LoyaltyService {
     while (true) {
       final rows = await db.query(
         'loyalty_lots',
-        where: 'member_id=? AND remaining>0 AND expires_at<=?',
+        where:
+            'member_id=? AND remaining>0 AND (expires_at IS NULL)=0 AND expires_at<=?',
         whereArgs: [member, at],
         orderBy: 'expires_at,created_at,id',
         limit: 100,
@@ -274,6 +277,7 @@ abstract final class LoyaltyService {
     int at, {
     String? sale,
     int? expiry,
+    String? sourceLot,
     int? revision,
     String actor = 'system',
     String? reason,
@@ -307,6 +311,7 @@ abstract final class LoyaltyService {
       at,
       sale: sale,
       lot: lot,
+      sourceLot: sourceLot,
       lotDelta: free,
       revision: revision,
       actor: actor,
@@ -549,7 +554,7 @@ abstract final class LoyaltyService {
     final id = sale['sale_transaction_id'] as String;
     final member = sale['member_id'] as String;
     final sources = await db.rawQuery(
-      '''SELECT l.expires_at,e.points FROM loyalty_ledger e
+      '''SELECT l.id,l.expires_at,e.points FROM loyalty_ledger e
       JOIN loyalty_lots l ON l.id=e.lot_id WHERE e.sale_transaction_id=? AND e.kind='redeem'
       ORDER BY l.expires_at IS NULL,l.expires_at,l.created_at,l.id''',
       [id],
@@ -571,6 +576,7 @@ abstract final class LoyaltyService {
           at,
           sale: id,
           expiry: source['expires_at'] as int?,
+          sourceLot: source['id'] as String,
           revision: sale['revision'] as int,
         );
         remaining -= count;
@@ -644,6 +650,7 @@ abstract final class LoyaltyService {
     bool correction = false,
     LoyaltyProgram? program,
     List<LoyaltyPointRange> returnedRanges = const [],
+    bool updateTier = true,
   }) async {
     program ??= await programOn(db);
     final snapshot = (await db.query(
@@ -696,8 +703,9 @@ abstract final class LoyaltyService {
         0,
         (n, range) => n + range.end - range.start,
       );
-      if (restoredNow != restored - wasRestored)
+      if (restoredNow != restored - wasRestored) {
         throw const AppError('m4InconsistentData');
+      }
       await _restore(db, snapshot, ranges, operation, at);
       if (earned > wasAwarded) {
         final months = snapshot['expiry_months'] as int;
@@ -736,7 +744,7 @@ abstract final class LoyaltyService {
         }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
     }
-    if (program.tiers.enabled) {
+    if (program.tiers.enabled && updateTier) {
       // The quote sees the tier before this transaction, while the next basket
       // sees the result after this payment, return or purchase.
       await LoyaltyTiers.evaluate(
@@ -749,6 +757,11 @@ abstract final class LoyaltyService {
         correction: correction,
         reason: reason,
         sale: sale,
+        newSaleNet: reason == 'checkout'
+            ? saleRow['outstanding'] == 0
+                  ? saleRow['total_rupiah'] as int
+                  : 0
+            : null,
       );
     }
   }

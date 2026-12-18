@@ -24,6 +24,7 @@ Future<Map<String, Object?>> m512Fixture(
   DatabaseCoordinator Function(String path, int schema) coordinator, {
   KasirPlatform platform = const KasirPlatform(),
   Future<void> Function(AppServices source, EntityId sale)? verifyArchive,
+  Future<void> Function(AppServices source, EntityId sale)? verifyLegacyArchive,
 }) async {
   final root = await parent.createTemp('m512_loyalty_');
   final path = '${root.path}/m512_fixture.db';
@@ -70,6 +71,7 @@ Future<Map<String, Object?>> m512Fixture(
     );
     legacyCart = await legacyApp.cart.next(legacyCart.id);
     legacyCart = await legacyApp.cart.add(legacyCart.id, sku, units: 15);
+    await verifyLegacyArchive?.call(legacyApp, legacySale.id);
 
     final legacyRows = await legacy.read(
       (sql) async => {

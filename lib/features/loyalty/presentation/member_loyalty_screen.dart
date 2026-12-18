@@ -57,11 +57,12 @@ class _MemberLoyaltyScreenState extends State<MemberLoyaltyScreen> {
         busy = false;
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           error = safeError(e);
           busy = false;
         });
+      }
     }
   }
 
@@ -82,11 +83,12 @@ class _MemberLoyaltyScreenState extends State<MemberLoyaltyScreen> {
       );
       if (mounted) await load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           error = safeError(e);
           busy = false;
         });
+      }
     }
   }
 
@@ -102,8 +104,9 @@ class _MemberLoyaltyScreenState extends State<MemberLoyaltyScreen> {
           LoyaltyAdmin.adjustmentPurpose,
           waitForExit: true,
         ) ||
-        !mounted)
+        !mounted) {
       return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -118,11 +121,12 @@ class _MemberLoyaltyScreenState extends State<MemberLoyaltyScreen> {
       );
       if (mounted) await load();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           error = safeError(e);
           busy = false;
         });
+      }
     }
   }
 

@@ -112,6 +112,47 @@ abstract final class LoyaltyTiers {
     );
   }
 
+  static Future<TierActivity> _addCheckout(
+    DatabaseExecutor db,
+    Map<String, Object?> prior,
+    String member,
+    String sale,
+    tz.TZDateTime day,
+    TierRules rules,
+    int net,
+  ) async {
+    final old = (
+      spent: prior['spent'] as int,
+      sales: prior['sales'] as int,
+      days: prior['days'] as int,
+    );
+    if (net == 0) return old;
+    final midnight = tz.TZDateTime(day.location, day.year, day.month, day.day);
+    final floor = math.max(
+      midnight.millisecondsSinceEpoch,
+      rules.history ? 0 : rules.start,
+    );
+    final visited = (await db.rawQuery(
+      '''SELECT 1 FROM (${CashierStore.debtSqlFor(69)}) s
+      WHERE s.customer_id=? AND s.created_at BETWEEN ? AND ?
+        AND s.id<>? AND s.outstanding=0
+        AND s.currency_code=(SELECT currency_code FROM store_settings WHERE id=1)
+        AND s.total_rupiah>COALESCE((SELECT SUM(r.net_minor) FROM sale_returns r
+          WHERE r.sale_transaction_id=s.id),0)
+      LIMIT 1''',
+      [member, floor, day.millisecondsSinceEpoch, sale],
+    )).isNotEmpty;
+    final spent = BigInt.from(old.spent) + BigInt.from(net);
+    final capped = spent > BigInt.from(Money.maxAmountMinor)
+        ? Money.maxAmountMinor
+        : spent.toInt();
+    return (
+      spent: capped,
+      sales: old.sales + 1,
+      days: old.days + (visited ? 0 : 1),
+    );
+  }
+
   static Future<TierStatus> evaluate(
     DatabaseExecutor db,
     LoyaltyProgram program,
@@ -122,6 +163,7 @@ abstract final class LoyaltyTiers {
     bool correction = false,
     String reason = 'period',
     String? sale,
+    int? newSaleNet,
   }) async {
     final rules = program.tiers;
     final day = local(at, zone);
@@ -149,10 +191,11 @@ abstract final class LoyaltyTiers {
     LoyaltyTier? find(Object? id) =>
         rules.levels.where((tier) => tier.id == id).firstOrNull;
     final old = find(previous?['tier_id']);
-    if (!persist &&
+    final warm =
         sameRules &&
         at >= (previous!['evaluated_at'] as int) &&
-        at < (previous['current_until'] as int)) {
+        at < (previous['current_until'] as int);
+    if (sale == null && warm) {
       return (
         tier: old,
         graceUntil: previous['grace_until'] as int?,
@@ -164,7 +207,20 @@ abstract final class LoyaltyTiers {
         ),
       );
     }
-    final totals = await activity(db, rules, member, at, zone);
+    // The cache already includes every prior transaction on the current
+    // calendar day. A newly committed checkout can only add one positive
+    // purchase. Corrections, settlement and cold evaluations rebuild it.
+    final totals = newSaleNet != null && warm
+        ? await _addCheckout(
+            db,
+            previous,
+            member,
+            sale!,
+            day,
+            rules,
+            newSaleNet,
+          )
+        : await activity(db, rules, member, at, zone);
     var tier = rules.highest(totals);
     int? grace;
     if (!correction &&

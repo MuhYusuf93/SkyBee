@@ -36,10 +36,13 @@ abstract final class LoyaltyRestoreValidation {
       '''SELECT 1 FROM loyalty_ledger e
         LEFT JOIN loyalty_accounts a ON a.member_id=e.member_id
         LEFT JOIN loyalty_lots l ON l.id=e.lot_id
+        LEFT JOIN loyalty_lots source ON source.id=e.source_lot_id
         LEFT JOIN loyalty_sales s ON s.sale_transaction_id=e.sale_transaction_id
         WHERE a.member_id IS NULL OR (l.id IS NOT NULL AND l.member_id<>e.member_id)
           OR (s.sale_transaction_id IS NOT NULL AND s.member_id<>e.member_id)
           OR (e.kind IN ('earn','restore') AND (e.points<=0 OR e.lot_delta<0 OR e.lot_delta>e.points))
+          OR (e.kind='restore' AND (source.member_id IS NOT e.member_id OR
+            (l.id IS NOT NULL AND l.expires_at IS NOT source.expires_at)))
           OR (e.kind IN ('expiry','redeem') AND
             (e.points>=0 OR e.lot_delta<>e.points OR e.lot_id IS NULL))
           OR (e.kind='reverse' AND (e.points>=0 OR e.lot_delta NOT IN (0,e.points)))
@@ -47,6 +50,11 @@ abstract final class LoyaltyRestoreValidation {
           OR (e.kind<>'offset' AND e.offset_points<>0)
           OR (e.kind='adjust' AND (e.points=0 OR e.actor<>'owner' OR LENGTH(TRIM(COALESCE(e.reason,'')))=0))
           OR (e.kind IN ('earn','redeem','restore','reverse','offset') AND s.sale_transaction_id IS NULL)
+        LIMIT 1''',
+      '''SELECT 1 FROM loyalty_ledger e WHERE e.kind='restore'
+        GROUP BY e.sale_transaction_id,e.source_lot_id HAVING SUM(e.points)>
+        COALESCE((SELECT -SUM(r.points) FROM loyalty_ledger r WHERE r.kind='redeem'
+          AND r.sale_transaction_id=e.sale_transaction_id AND r.lot_id=e.source_lot_id),0)
         LIMIT 1''',
       '''SELECT 1 FROM loyalty_lots l WHERE l.remaining<>
         COALESCE((SELECT SUM(e.lot_delta) FROM loyalty_ledger e WHERE e.lot_id=l.id),0)
@@ -130,14 +138,16 @@ abstract final class LoyaltyRestoreValidation {
       final money = part['discount'] as int, points = part['points'] as int;
       if (money < 0 ||
           points < 0 ||
-          (points > 0 && (part['start'] != index || money == 0)))
+          (points > 0 && (part['start'] != index || money == 0))) {
         throw invalid;
+      }
       index += points;
       discount += BigInt.from(money);
     }
     if (index != redeemed ||
-        discount != BigInt.from(row['discount_minor'] as int))
+        discount != BigInt.from(row['discount_minor'] as int)) {
       throw invalid;
+    }
     final returns = await db.query(
       'sale_returns',
       where: 'sale_transaction_id=?',
@@ -176,8 +186,9 @@ abstract final class LoyaltyRestoreValidation {
       );
       if (points != doc['loyalty_points'] ||
           (actual.isEmpty ? null : SaleUnitReturns.encode(actual)) !=
-              doc['loyalty_ranges'])
+              doc['loyalty_ranges']) {
         throw invalid;
+      }
       pointRanges.addAll(actual);
     }
     final cancelled = row['cancelled'] == 1;

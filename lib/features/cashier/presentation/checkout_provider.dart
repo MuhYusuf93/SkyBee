@@ -725,8 +725,9 @@ final class CheckoutProvider extends ChangeNotifier {
     await _link(choice);
     if (_disposed ||
         cart.snapshot!.input.customer.id != choice.id ||
-        cart.snapshot!.input.memberPrepared != choice.prepared)
+        cart.snapshot!.input.memberPrepared != choice.prepared) {
       return;
+    }
     final linked = cart.snapshot!.input.customer;
     _settingCustomer = true;
     selected = linked.id;

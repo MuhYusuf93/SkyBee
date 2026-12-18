@@ -355,7 +355,7 @@ final class ReceivablesService {
       if (database.schemaVersion >= 69) {
         final zone = (await store.settings(dbTxn))['time_zone'] as String;
         final program = await LoyaltyService.programOn(dbTxn);
-        for (final allocation in plan.allocations) {
+        for (final (index, allocation) in plan.allocations.indexed) {
           await LoyaltyService.reconcileOn(
             dbTxn,
             allocation.saleTransactionId.value,
@@ -364,6 +364,7 @@ final class ReceivablesService {
             zone,
             reason: 'settlement',
             program: program,
+            updateTier: index == plan.allocations.length - 1,
           );
         }
       }

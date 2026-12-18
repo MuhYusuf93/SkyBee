@@ -32,7 +32,9 @@ final class LoyaltyAdmin {
 
   Future<LoyaltyProgram> read() => database.read((db) async {
     await access.authorize(db);
-    return LoyaltyService.programOn(db);
+    final current = await LoyaltyService.programOn(db);
+    await access.authorize(db);
+    return current;
   });
 
   Future<void> save(
@@ -134,8 +136,9 @@ final class LoyaltyAdmin {
           at,
           reason,
         );
-        if (!seen)
+        if (!seen) {
           await access.audit(db, 'loyalty_adjusted', entityId: member.value);
+        }
         await access.authorize(db);
         access.requireClaim(proof, adjustmentPurpose);
       });
