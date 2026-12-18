@@ -15,7 +15,7 @@ Paket operasional, `.skybee` dan `.integration` tidak dipasang ulang. Fixture An
 menggunakan data sintetis, alias kunci terpisah, User 0, dan APK ber-ABI ARM32/ARM64/x64
 dengan sertifikat yang diverifikasi dan alignment 16 KiB.
 APK profile A 145.438.990 B, kandidat 201.211.508 B (selisih 55.772.518 B).
-Perubahan ukuran anggota ZIP \`libapp.so\` hanya sekitar 2,75 MB gabungan
+Perubahan ukuran anggota ZIP `libapp.so` hanya sekitar 2,75 MB gabungan
 tiga ABI; selisih APK lengkap belum dapat diatribusikan ke kode atau
 diproyeksikan ke APK produksi. APK kandidat checkpoint dibuat sebelum
 perapian lint terakhir; bangun ulang dari commit untuk pengukuran final.
@@ -130,7 +130,7 @@ belum diukur. [Hasil Chrome](evidence/m5132/web.json).
 | E06 | BLOCKED | Rute kasir berjalan pada A dan smoke parsial. Uji checkout sambil foto tertunda dan UI gudang/favorit belum tuntas. |
 | E07 | BLOCKED | A Poco selesai. Perangkat lain dan perbandingan A/B/C/D belum lengkap. |
 | E08 | BLOCKED | Arsip tanpa foto kedua mode lulus pada Poco A; uji paket pendamping, lease dan konkurensi belum lengkap. |
-| E09 | BLOCKED | Sembilan tes host terarah lulus, Web Chrome lulus restore sintetis. Analyzer dan regresi bersama tambahan dicatat saat selesai. |
+| E09 | BLOCKED | Sembilan tes host terarah lulus, Web Chrome lulus restore sintetis. Analyzer bersih setelah koreksi. Regresi bersama tambahan belum tuntas. |
 | E10 | PASS sebagai checkpoint | Bukti yang selesai tersimpan. Keputusan peluncuran, penggabungan, dan penutupan milestone tetap terbuka. |
 
 ## Reproduksi
