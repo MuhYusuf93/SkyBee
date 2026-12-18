@@ -32,6 +32,18 @@ import 'settings_quick_search.dart';
 import '../domain/settings_registry.dart';
 import 'store_profile_screen.dart';
 
+/// Leading symbols belong to the Settings menu presentation.
+IconData _groupIcon(SettingsGroup group) => switch (group) {
+  SettingsGroup.store => Icons.storefront_outlined,
+  SettingsGroup.payments => Icons.point_of_sale_outlined,
+  SettingsGroup.catalog => Icons.inventory_2_outlined,
+  SettingsGroup.pricing => Icons.local_offer_outlined,
+  SettingsGroup.customers => Icons.groups_outlined,
+  SettingsGroup.receipts => Icons.print_outlined,
+  SettingsGroup.devices => Icons.devices_outlined,
+  SettingsGroup.security => Icons.shield_outlined,
+};
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.completeOperatingModelTour});
   final Future<bool> Function()? completeOperatingModelTour;
@@ -417,6 +429,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                 : AnimationStyle.noAnimation,
             initiallyExpanded: _tour && group == SettingsGroup.store,
             maintainState: group == SettingsGroup.store,
+            leading: Icon(_groupIcon(group), size: 24),
             title: Text(
               tr(context, group.label),
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -433,6 +446,7 @@ class _SettingsFormState extends State<_SettingsForm> {
             ],
           ),
         ListTile(
+          leading: const Icon(Icons.info_outline, size: 24),
           title: Text(tr(context, 'storeProfileAbout')),
           subtitle: Text(appVersion),
           trailing: const Icon(Icons.chevron_right),
@@ -444,6 +458,11 @@ class _SettingsFormState extends State<_SettingsForm> {
         ),
         ListTile(
           key: const ValueKey('settings-m53ResetTitle'),
+          leading: Icon(
+            Icons.warning_amber_outlined,
+            size: 24,
+            color: Theme.of(context).colorScheme.error,
+          ),
           title: Text(
             tr(context, 'm56Danger'),
             style: const TextStyle(fontWeight: FontWeight.bold),

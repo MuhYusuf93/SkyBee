@@ -1,5 +1,21 @@
 # Status proyek
 
+## M5.13.1 · Ikon Pengaturan
+
+Build **0.5.13+58 / skema 71** menambahkan sepuluh ikon Material bergaris
+sesuai rancangan pada delapan kelompok Pengaturan toko, Tentang SkyBee,
+dan Zona bahaya. Cakupan Pencarian Cepat tetap 138 ID. Analyzer dan 12
+kasus host terarah lulus, mencakup ID/EN, 320 px, teks 2×, tema
+terang/gelap, landscape, navigasi kelompok, draf, dan tur. Pratinjau
+Chrome sintetis merender seluruh ikon. Browser melaporkan satu font
+simbol cadangan yang juga absen pada fixture sebelumnya.
+
+`.skybee` +57→+58 terpasang in-place pada Poco F6 setelah checkpoint
+terenkripsi. Sertifikat, SHA APK, UID dan 129 sidik jari berkas cocok.
+Startup mencocokkan data pada 160 tabel skema 71, foreign key dan
+`quick_check`. Paket operasional cocok dengan baseline.
+[Bukti pemasangan](evidence/m5131-correction/poco-icons-rollout.json).
+
 ## M5.13.1 · Koreksi pascapenutupan selesai · 19 Desember 2026
 
 Build **0.5.13+57 / skema 71** memuat 138 pengaturan. Hasil terarah

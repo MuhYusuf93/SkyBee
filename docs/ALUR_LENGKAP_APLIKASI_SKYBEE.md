@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.13+57 · skema 71.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.13+58 · skema 71.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -24,7 +24,7 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +57 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| Android mandiri | `com.example.kasir_app.skybee` +58 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
 | APK Android operasional | `com.example.kasir_app` +57 telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -1688,6 +1688,9 @@ waktu, alamat terstruktur, kontak dan wilayah telepon. Mata uang
 mengikuti alasan penguncian yang berlaku. Logo toko berada pada
 **Toko & Operasional** dan ucapan pada **Struk & Printer → Isi struk**.
 
+Ikon Material bergaris pada sisi awal membedakan delapan kelompok,
+Tentang SkyBee dan Zona bahaya. Chevron di sisi akhir tetap menunjukkan
+ekspansi atau navigasi.
 Kotak **Cari pengaturan...** memuat hingga 12 hasil ID/EN pada layar yang
 sama. Hasil membuka editor atau kontrol yang berlaku dan Back kembali
 ke posisi hasil. Saat fokus dengan input kosong, tiga riwayat lokal

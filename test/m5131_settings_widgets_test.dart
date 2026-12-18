@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/labels/presentation/product_label_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/management/presentation/task_pattern_screen.dart';
+import 'package:kasir_app/features/payments/presentation/payment_settings_screen.dart';
 import 'package:kasir_app/features/printer/domain/printer_profile.dart';
 import 'package:kasir_app/features/settings/domain/settings_registry.dart';
 import 'package:kasir_app/l10n/localization.dart';
@@ -36,6 +38,153 @@ void main() {
     await app.management.unlock('0001');
     return (root: root, app: app);
   }
+
+  testWidgets('Settings hierarchy shows the ten outlined icons in menu order', (
+    tester,
+  ) async {
+    const expected = {
+      SettingsGroup.store: Icons.storefront_outlined,
+      SettingsGroup.payments: Icons.point_of_sale_outlined,
+      SettingsGroup.catalog: Icons.inventory_2_outlined,
+      SettingsGroup.pricing: Icons.local_offer_outlined,
+      SettingsGroup.customers: Icons.groups_outlined,
+      SettingsGroup.receipts: Icons.print_outlined,
+      SettingsGroup.devices: Icons.devices_outlined,
+      SettingsGroup.security: Icons.shield_outlined,
+    };
+    final (app: app, root: root) = (await tester.runAsync(fixture))!;
+    final layout = ValueNotifier((const Locale('id'), Brightness.light));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 920);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(layout.dispose);
+
+    Finder groupTile(SettingsGroup group) =>
+        find.byKey(ValueKey('settings-group-${group.name}'));
+
+    void checkIcon(Widget? leading, IconData symbol) {
+      expect(leading, isA<Icon>());
+      final icon = leading! as Icon;
+      expect(icon.icon, symbol);
+      expect(icon.size, 24);
+      expect(icon.semanticLabel, isNull);
+    }
+
+    try {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AppServices>.value(value: app),
+            ChangeNotifierProvider(
+              create: (_) => ManagementSessionProvider(app.management),
+            ),
+          ],
+          child: ValueListenableBuilder(
+            valueListenable: layout,
+            builder: (_, mode, _) => MaterialApp(
+              locale: mode.$1,
+              theme: kasirTheme(brightness: mode.$2),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const SettingsScreen(),
+            ),
+          ),
+        ),
+      );
+      final about = find.ancestor(
+        of: find.byWidgetPredicate(
+          (w) => w is Icon && w.icon == Icons.info_outline,
+        ),
+        matching: find.byType(ListTile),
+      );
+      final danger = find.byKey(const ValueKey('settings-m53ResetTitle'));
+      await waitSettings(
+        tester,
+        () => tester.widget<ListTile>(danger).onTap != null,
+        'owner menu ready',
+      );
+      for (final language in ['id', 'en']) {
+        for (final brightness in Brightness.values) {
+          layout.value = (Locale(language), brightness);
+          await tester.pumpAndSettle();
+          final tiles = tester.widgetList<ExpansionTile>(
+            find.byType(ExpansionTile),
+          );
+          expect(tiles.map((tile) => tile.key), [
+            for (final group in expected.keys)
+              ValueKey('settings-group-${group.name}'),
+          ]);
+          for (final MapEntry(key: group, value: symbol) in expected.entries) {
+            final finder = groupTile(group);
+            final tile = tester.widget<ExpansionTile>(finder);
+            checkIcon(tile.leading, symbol);
+            expect(
+              (tile.title as Text).data,
+              tr(tester.element(finder), group.label),
+            );
+            expect(tile.controller!.isExpanded, isFalse);
+          }
+          checkIcon(tester.widget<ListTile>(about).leading, Icons.info_outline);
+          checkIcon(
+            tester.widget<ListTile>(danger).leading,
+            Icons.warning_amber_outlined,
+          );
+          expect(
+            (tester.widget<ListTile>(danger).leading as Icon).color,
+            Theme.of(tester.element(danger)).colorScheme.error,
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+      tester.view.physicalSize = const Size(720, 320);
+      await tester.pumpAndSettle();
+      final payments = groupTile(SettingsGroup.payments);
+      final paymentsTitle = find.text(
+        tr(tester.element(payments), SettingsGroup.payments.label),
+      );
+      await tester.ensureVisible(paymentsTitle);
+      await tester.tap(paymentsTitle.hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ExpansionTile>(payments).controller!.isExpanded,
+        isTrue,
+      );
+      final methods = find.byKey(const ValueKey('settings-m513Methods'));
+      await tester.ensureVisible(methods);
+      await tester.tap(methods);
+      await tester.pump();
+      await waitSettings(
+        tester,
+        () => find.byType(PaymentSettingsScreen).evaluate().isNotEmpty,
+        'payment methods via group menu',
+      );
+      await tester.binding.handlePopRoute();
+      tester.view.physicalSize = const Size(320, 920);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ExpansionTile>(payments).controller!.isExpanded,
+        isTrue,
+      );
+      await tester.ensureVisible(paymentsTitle);
+      await tester.pump();
+      await tester.tap(paymentsTitle.hitTestable());
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ExpansionTile>(payments).controller!.isExpanded,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      await drainWidgetDatabase(tester, () async {
+        await app.database.close();
+        await root.delete(recursive: true);
+      });
+    }
+  });
 
   testWidgets(
     'Settings search keeps hierarchy and dirty identity at 320 px and text 2',

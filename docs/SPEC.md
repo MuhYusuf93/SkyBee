@@ -3,8 +3,9 @@
 ## M5.13.1 · Pengaturan toko dan Pencarian Cepat
 
 Pengaturan toko menampilkan delapan kelompok yang dapat dibuka bersamaan,
-beserta Tentang SkyBee dan Zona bahaya. Akses Pemilik mengikuti sesi
-yang berlaku. Pengaturan memakai editor dan sumber data yang sama dari
+beserta Tentang SkyBee dan Zona bahaya. Setiap judul kelompok dan kedua
+baris terpisah memiliki ikon Material bergaris di sisi awal. Akses
+Pemilik mengikuti sesi yang berlaku. Pengaturan memakai editor dan sumber data yang sama dari
 menu biasa, hasil pencarian, dan shortcut operasional. Pengaturan
 identitas dan isi struk memiliki transaksi penyimpanan terpisah.
 Perubahan opsi profil tetap melewati pratinjau, pemeriksaan revisi,

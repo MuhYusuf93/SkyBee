@@ -2,6 +2,10 @@
 
 ## M5.13.1 · Pengaturan toko
 
+Build +58 menambahkan ikon pada judul delapan kelompok, Tentang SkyBee
+dan Zona bahaya. Paket mandiri +58 telah terpasang pada Poco F6.
+[Status dan bukti](STATUS.md#m5131--ikon-pengaturan).
+
 Ikuti [laporan koreksi pascapenutupan](M5131_POST_CLOSURE_CORRECTION.md)
 untuk verifikasi tujuan pencarian bersyarat dan pemasangan in-place +57
 pada Poco F6.

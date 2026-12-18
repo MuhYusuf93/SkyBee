@@ -4,6 +4,8 @@ M5.13.1 **CLOSED**. Milestone ini menyusun delapan kelompok Pengaturan toko dan 
 Pencarian Cepat lokal ID/EN. Editor yang sudah ada dapat dibuka dari
 menu atau hasil pencarian. Build koreksi **0.5.13+57 / skema 71**
 mencakup 138 pengaturan dengan tujuan yang mengikuti keadaan editor.
+Build **0.5.13+58** menambahkan ikon Material pada delapan kelompok,
+Tentang SkyBee, dan Zona bahaya.
 [Kontrak dan penerimaan M5.13.1](docs/M5131_ACCEPTANCE.md) ·
 [Koreksi pascapenutupan](docs/M5131_POST_CLOSURE_CORRECTION.md).
 
