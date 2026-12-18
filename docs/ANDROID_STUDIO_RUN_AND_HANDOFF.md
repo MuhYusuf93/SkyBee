@@ -31,6 +31,15 @@ native sesuai ABI, flag isolasi dan `--no-uninstall`. Jangan memakai bare
 `flutter test integration_test/...` untuk aplikasi utama, jangan melemahkan
 Gradle guard. Fixture `kasir_app tests` bukan hasil handoff aplikasi utama.
 
+### Target DV8910 melalui Ethernet
+
+**DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11**
+adalah satu perangkat dengan endpoint ADB `192.168.0.102:5555`. Ikuti
+[kebijakan identitas dan ketersediaan DV8910](../AGENTS.md#identitas-dan-ketersediaan-dv8910).
+Saat tes DV8910 siap, lakukan satu pemeriksaan ADB. Jika target belum terdaftar,
+coba sambungkan ke endpoint tersebut sekali dan verifikasi hasilnya sekali.
+Tunda tes terkait bila perangkat tidak tersedia dan lanjutkan tes independen.
+
 ## Konflik versi/sertifikat dan data
 
 In-place update hanya setelah perlindungan data/key dan kecocokan package,
