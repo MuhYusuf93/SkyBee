@@ -308,23 +308,28 @@ void m31UiGapsSuite(
           );
         });
         await tester.pumpWidget(app(const CashierScreen()));
-        final wholesaleChip = find.widgetWithText(FilterChip, 'Wholesale');
-        await waitFor(tester, wholesaleChip);
-        final cart = tester.element(wholesaleChip).read<CartProvider>();
-        expect(tester.widget<FilterChip>(wholesaleChip).selected, isTrue);
+        final priceControl = db.schemaVersion >= 69
+            ? find.byKey(ValueKey('cart-price-choice-${productId.value}'))
+            : find.widgetWithText(FilterChip, 'Wholesale');
+        await waitFor(tester, priceControl);
+        final cart = tester.element(priceControl).read<CartProvider>();
+        expect(cart.snapshot!.lines.single.pricingMode, PricingMode.wholesale);
+        expect(find.textContaining('Wholesale'), findsWidgets);
         expect(cart.snapshot!.total.amountMinor, 6500);
+        var refreshed = false;
         await drainWidgetDatabase(tester, () async {
           await services.inventory.edit(
             productId,
             input(removed ? null : 7000),
             (await services.inventory.detail(productId)).revision,
           );
-          expect(await cart.refresh(), isTrue);
+          refreshed = await cart.refresh();
         });
+        expect(refreshed, isTrue);
         await tester.pumpAndSettle();
         expect(cart.snapshot!.total.amountMinor, 6500);
         if (removed) {
-          expect(wholesaleChip, findsNothing);
+          expect(priceControl, findsNothing);
           expect(
             find.text(
               'Wholesale price is no longer available. Choose retail or remove this line before paying.',

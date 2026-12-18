@@ -1,0 +1,420 @@
+{
+  "version": "0.5.12+53",
+  "schema": 69,
+  "apk": {
+    "skybee": {
+      "sha256": "da88657843b6c27cd4b9ecb25c0837bba1f1bebd09dab34300cd37598d7cf69c",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 53,
+      "version_name": "0.5.12",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "android_debug_certificate": true,
+      "zipalign_16k_pass": true,
+      "notification_icon_present": true,
+      "nativeAbis": {
+        "arm64-v8a": {
+          "elfCount": 5,
+          "minimumLoadAlignmentBytes": 16384
+        },
+        "armeabi-v7a": {
+          "elfCount": 4,
+          "minimumLoadAlignmentBytes": 16384
+        },
+        "x86_64": {
+          "elfCount": 4,
+          "minimumLoadAlignmentBytes": 16384
+        }
+      }
+    },
+    "operational": {
+      "sha256": "6caddb3b94193cb3dd1f1429781963248a49bee0b03f8fc71472df0c786a4255",
+      "package": "com.example.kasir_app",
+      "version_code": 53,
+      "version_name": "0.5.12",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "android_debug_certificate": true,
+      "zipalign_16k_pass": true,
+      "notification_icon_present": true,
+      "nativeAbis": {
+        "arm64-v8a": {
+          "elfCount": 5,
+          "minimumLoadAlignmentBytes": 16384
+        },
+        "armeabi-v7a": {
+          "elfCount": 5,
+          "minimumLoadAlignmentBytes": 16384
+        },
+        "x86_64": {
+          "elfCount": 5,
+          "minimumLoadAlignmentBytes": 16384
+        }
+      }
+    }
+  },
+  "web": {
+    "production": {
+      "title": "SkyBee Kasir Web",
+      "flutterView": true,
+      "runtimeErrors": [],
+      "localFailures": [
+        "/fonts/notosanssymbols/v43/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gb_VFRkzrbQ.woff2"
+      ]
+    },
+    "fixture": {
+      "restored": true,
+      "net": 140000,
+      "balance": 264,
+      "discount": 10000,
+      "schema": 69
+    },
+    "fixtureAssetFailures": [],
+    "fixtureRuntimeErrors": []
+  },
+  "android": {
+    "dv8910Safe": {
+      "pass": true,
+      "facts": {
+        "schema": 69,
+        "sourceSchema": 68,
+        "off": {
+          "medianUs": 17754,
+          "p95Us": 20412
+        },
+        "on": {
+          "medianUs": 27557,
+          "p95Us": 43965
+        },
+        "samplesPerMode": 12,
+        "submitUs": 305452,
+        "settlementUs": 131051,
+        "baseSale": 150000,
+        "netSale": 140000,
+        "archive": "safe",
+        "legacyArchive": true
+      },
+      "beforeFileCount": 1843,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {}
+    },
+    "dv8910Simple": {
+      "pass": true,
+      "facts": {
+        "schema": 69,
+        "sourceSchema": 68,
+        "off": {
+          "medianUs": 23027,
+          "p95Us": 28244
+        },
+        "on": {
+          "medianUs": 34845,
+          "p95Us": 42542
+        },
+        "samplesPerMode": 12,
+        "submitUs": 342233,
+        "settlementUs": 139042,
+        "baseSale": 150000,
+        "netSale": 140000
+      },
+      "beforeFileCount": 1834,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {}
+    },
+    "realmeC11ProfileUs": {
+      "pass": true,
+      "facts": {
+        "catalog": 101,
+        "initialSales": 120,
+        "samples": 16,
+        "order": [
+          "total",
+          "wait",
+          "lease"
+        ],
+        "off": {
+          "memberSelect": [
+            266629,
+            16082,
+            232716
+          ],
+          "lookup": [
+            [
+              183577,
+              17179,
+              149408
+            ],
+            [
+              183293,
+              16678,
+              150085
+            ],
+            [
+              199470,
+              17244,
+              167158
+            ]
+          ],
+          "scanCart": [
+            [
+              483479,
+              33491,
+              417035
+            ],
+            [
+              483347,
+              33451,
+              416806
+            ],
+            [
+              533217,
+              34763,
+              466531
+            ]
+          ],
+          "quote": [
+            [
+              99598,
+              16302,
+              67007
+            ],
+            [
+              99744,
+              16572,
+              66894
+            ],
+            [
+              100184,
+              17185,
+              67450
+            ]
+          ],
+          "submit": [
+            [
+              865710,
+              16603,
+              832070
+            ],
+            [
+              849518,
+              16605,
+              815871
+            ],
+            [
+              966769,
+              22179,
+              933710
+            ]
+          ],
+          "settle": [
+            [
+              416083,
+              16143,
+              382955
+            ],
+            [
+              416558,
+              16646,
+              382963
+            ],
+            [
+              451110,
+              17232,
+              417575
+            ]
+          ]
+        },
+        "on": {
+          "memberSelect": [
+            433657,
+            17224,
+            399287
+          ],
+          "lookup": [
+            [
+              184287,
+              17367,
+              150411
+            ],
+            [
+              183082,
+              16843,
+              149971
+            ],
+            [
+              183715,
+              17842,
+              150958
+            ]
+          ],
+          "scanCart": [
+            [
+              549774,
+              32917,
+              483090
+            ],
+            [
+              533874,
+              33502,
+              466836
+            ],
+            [
+              549994,
+              34038,
+              483277
+            ]
+          ],
+          "quote": [
+            [
+              133024,
+              16621,
+              100383
+            ],
+            [
+              133457,
+              16666,
+              100406
+            ],
+            [
+              134037,
+              17689,
+              101432
+            ]
+          ],
+          "submit": [
+            [
+              1066284,
+              16311,
+              1033284
+            ],
+            [
+              1032559,
+              16308,
+              999412
+            ],
+            [
+              1033683,
+              16760,
+              1001122
+            ]
+          ],
+          "settle": [
+            [
+              632821,
+              16650,
+              599239
+            ],
+            [
+              599594,
+              16539,
+              566002
+            ],
+            [
+              632465,
+              17023,
+              598296
+            ]
+          ]
+        }
+      },
+      "beforeFileCount": 303,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {}
+    },
+    "pocoEarlierIsolation": {
+      "pass": false,
+      "facts": {
+        "schema": 69,
+        "sourceSchema": 68,
+        "off": {
+          "medianUs": 83277,
+          "p95Us": 98709
+        },
+        "on": {
+          "medianUs": 132924,
+          "p95Us": 150768
+        },
+        "samplesPerMode": 12,
+        "submitUs": 1164759,
+        "settlementUs": 613997,
+        "baseSale": 150000,
+        "netSale": 140000
+      },
+      "beforeFileCount": 2021,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "runningBefore": false,
+          "runningAfter": false
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 123,
+          "match": false,
+          "changes": {
+            "databases:main": {
+              "modified": 1
+            }
+          },
+          "runningBefore": false,
+          "runningAfter": true
+        }
+      }
+    },
+    "pocoIsolationRetest": {
+      "pass": true,
+      "facts": {
+        "schema": 69,
+        "sourceSchema": 68,
+        "off": {
+          "medianUs": 87657,
+          "p95Us": 99607
+        },
+        "on": {
+          "medianUs": 132404,
+          "p95Us": 153607
+        },
+        "samplesPerMode": 12,
+        "submitUs": 1245596,
+        "settlementUs": 617821,
+        "baseSale": 150000,
+        "netSale": 140000
+      },
+      "beforeFileCount": 2029,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "runningBefore": false,
+          "runningAfter": false
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 123,
+          "match": true,
+          "changes": {},
+          "runningBefore": false,
+          "runningAfter": false
+        }
+      }
+    }
+  }
+}

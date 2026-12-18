@@ -185,12 +185,7 @@ void main() {
           expect(state.input.customer.id, fixture.member);
           expect(tester.takeException(), isNull);
         } finally {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pump();
-          await tester.runAsync(() async {
-            await app.database.close();
-            await fixture.root.delete(recursive: true);
-          });
+          await _closeFixture(tester, app, fixture.root);
         }
       },
       timeout: const Timeout(Duration(minutes: 2)),
@@ -233,27 +228,66 @@ void main() {
           );
           await _until(
             tester,
-            () => find.text(l.m512EnablePoints).evaluate().isNotEmpty,
+            () =>
+                find.byType(ListView).evaluate().isNotEmpty &&
+                find.byType(LinearProgressIndicator).evaluate().isEmpty,
             'owner configuration',
           );
+          final points = find.widgetWithText(
+            SwitchListTile,
+            l.m512EnablePoints,
+          );
           final review = find.widgetWithText(FilledButton, l.m512Simulate);
-          await _reveal(tester, review);
+          final position = tester
+              .state<ScrollableState>(
+                find
+                    .descendant(
+                      of: find.byType(ListView),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              )
+              .position;
+          // Jump inside the settings list so a drag cannot land in an editor.
+          for (final control in [points, review]) {
+            for (var i = 0; i < 30 && control.evaluate().isEmpty; i++) {
+              final next = (position.pixels + position.viewportDimension / 2)
+                  .clamp(0.0, position.maxScrollExtent);
+              if (next == position.pixels) break;
+              position.jumpTo(next);
+              await tester.pump();
+            }
+            expect(control, findsOneWidget);
+            await tester.ensureVisible(control);
+            await tester.pump();
+          }
           await tester.tap(review.hitTestable());
           await tester.pump(const Duration(milliseconds: 400));
           expect(find.text(l.m512ReviewHelp), findsOneWidget);
           expect(tester.takeException(), isNull);
         } finally {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pump();
-          await tester.runAsync(() async {
-            await app.database.close();
-            await fixture.root.delete(recursive: true);
-          });
+          await _closeFixture(tester, app, fixture.root);
         }
       },
       timeout: const Timeout(Duration(minutes: 2)),
     );
   }
+}
+
+Future<void> _closeFixture(
+  WidgetTester tester,
+  AppServices app,
+  Directory root,
+) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+  // The payment form can still have a draft write queued in FakeAsync.
+  // Drain it with frames before awaiting an actual filesystem cleanup.
+  var done = false;
+  final closing = app.database.close().whenComplete(() => done = true);
+  await _until(tester, () => done, 'fixture database close');
+  await closing;
+  await tester.runAsync(() => root.delete(recursive: true));
 }
 
 Future<void> _until(
@@ -268,7 +302,12 @@ Future<void> _until(
       () => Future<void>.delayed(const Duration(milliseconds: 12)),
     );
   }
-  fail('Timed out waiting for $label');
+  final visible = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((text) => text.data)
+      .nonNulls
+      .join(' | ');
+  fail('Timed out waiting for $label. Screen: $visible');
 }
 
 Future<void> _reveal(WidgetTester tester, Finder visible) async {

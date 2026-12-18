@@ -2,11 +2,11 @@
 
 ## M5.12 · Loyalitas dan harga pelanggan
 
-| ID | Cakupan | Bukti saat jeda |
+| ID | Cakupan | Bukti penerimaan |
 | --- | --- | --- |
-| LO01–LO08 | Pembayaran bawaan, konfigurasi poin, ledger, kasbon dan retur | Fixture Windows awal lulus jalur tunai/lunas, kasbon, retur dan retry. Matriks pembayaran lengkap perlu uji. |
-| LO09–LO18 | Tingkatan, kategori, harga per SKU, member dan preset | Jalur inti harga dan tier dasar lulus. UI final, kombinasi periode dan peran perlu pembuktian. |
-| LO19–LO21 | Atomisitas, laporan, data lama, backup dan LAN | V68→V69 serta validasi bisnis fixture Windows lulus. Ekspor akhir, restore nyata, build akhir dan rollout masih pending. |
+| LO01–LO08 | Pembayaran bawaan, konfigurasi poin, ledger, kasbon dan retur | PASS checkout dan pembayaran terarah, penukaran, hak pending, expiry, reversal, retry dan rekonsiliasi lot asal. |
+| LO09–LO18 | Tingkatan, kategori, harga per SKU, member dan preset | PASS penghitungan tier, kalender toko, tenggang, retur, assignment/pratinjau harga, minimum satuan dasar dan preset. |
+| LO19–LO21 | Atomisitas, laporan, data lama, backup dan LAN | PASS rollback, PDF/CSV, V68→V69, restore Aman/Sederhana pada DV8910 dan restore workspace Web. |
 
 [Matriks keputusan dan pengujian](M512_FINAL_REPORT.md).
 
