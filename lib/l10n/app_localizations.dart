@@ -15869,7 +15869,7 @@ abstract class AppLocalizations {
   /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk AfterFees.
   ///
   /// In en, this message translates to:
-  /// **'Profit after payment fees'**
+  /// **'Merchandise gross profit after estimated payment fees'**
   String get m513AfterFees;
 
   /// Label M5.13 pada pengaturan, deklarasi pembayaran, atau laporan untuk NonCashRefund.
@@ -15895,6 +15895,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I checked receipt and amount for each separate noncash payment'**
   String get m513ConfirmEach;
+
+  /// Label fakta pengembalian dan laporan M5.13 (ActualRefundMethod).
+  ///
+  /// In en, this message translates to:
+  /// **'Actual refund method'**
+  String get m513ActualRefundMethod;
+
+  /// Label fakta pengembalian dan laporan M5.13 (OriginalPaymentSource).
+  ///
+  /// In en, this message translates to:
+  /// **'Original payment source (optional)'**
+  String get m513OriginalPaymentSource;
+
+  /// Label fakta pengembalian dan laporan M5.13 (NoOriginalSource).
+  ///
+  /// In en, this message translates to:
+  /// **'No original payment link'**
+  String get m513NoOriginalSource;
+
+  /// Label fakta pengembalian dan laporan M5.13 (ArchivedOriginal).
+  ///
+  /// In en, this message translates to:
+  /// **'Archived original method'**
+  String get m513ArchivedOriginal;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFee).
+  ///
+  /// In en, this message translates to:
+  /// **'Refund processing fee'**
+  String get m513RefundFee;
+
+  /// Label fakta pengembalian dan laporan M5.13 (ConfirmedRefundFees).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed refund processing fees'**
+  String get m513ConfirmedRefundFees;
+
+  /// Label fakta pengembalian dan laporan M5.13 (UnknownRefundFees).
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds with unknown processing fees'**
+  String get m513UnknownRefundFees;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RecordRefundFee).
+  ///
+  /// In en, this message translates to:
+  /// **'Record or correct fee'**
+  String get m513RecordRefundFee;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFeeKnown).
+  ///
+  /// In en, this message translates to:
+  /// **'Fee confirmed by provider'**
+  String get m513RefundFeeKnown;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFeeReason).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason or provider evidence reference'**
+  String get m513RefundFeeReason;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFeeInvalid).
+  ///
+  /// In en, this message translates to:
+  /// **'Check the refund fee amount and reason.'**
+  String get m513RefundFeeInvalid;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFeeHelp).
+  ///
+  /// In en, this message translates to:
+  /// **'Use the actual provider fee and a reason. The customer refund amount follows the return.'**
+  String get m513RefundFeeHelp;
+
+  /// Label fakta pengembalian dan laporan M5.13 (RefundFactsCheck).
+  ///
+  /// In en, this message translates to:
+  /// **'Refund method and fee facts'**
+  String get m513RefundFactsCheck;
+
+  /// Label fakta pengembalian dan laporan M5.13 (AfterFeesHelp).
+  ///
+  /// In en, this message translates to:
+  /// **'Merchandise gross profit less estimated incoming payment fees. Administration revenue and refund fees are shown separately.'**
+  String get m513AfterFeesHelp;
 }
 
 class _AppLocalizationsDelegate

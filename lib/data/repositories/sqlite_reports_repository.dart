@@ -1,3 +1,4 @@
+import '../../features/cashier/application/refund_facts.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../core/domain/app_error.dart';
 import '../../core/domain/value_types.dart';
@@ -634,7 +635,12 @@ final class SqliteReportsRepository {
     }
     return ReportSummary(
       paymentFees: version >= 70
-          ? await paymentFeeSummaryOn(db, filter, currency)
+          ? await paymentFeeSummaryOn(
+              db,
+              filter,
+              currency,
+              refundFeesTracked: version >= 71,
+            )
           : null,
       currency: currency,
       salesMinor: sales['revenue'] as int,
@@ -664,8 +670,9 @@ final class SqliteReportsRepository {
   static Future<PaymentFeeSummary> paymentFeeSummaryOn(
     DatabaseExecutor db,
     ReportFilter filter,
-    CurrencyPolicy currency,
-  ) async {
+    CurrencyPolicy currency, {
+    required bool refundFeesTracked,
+  }) async {
     final args = [
       filter.start.milliseconds,
       filter.end.milliseconds,
@@ -679,24 +686,29 @@ final class SqliteReportsRepository {
       WITH activity AS (
         SELECT e.method_id AS id,e.method_name AS name,e.amount_minor AS gross,
           COALESCE(e.fee_minor,0) AS fee,CASE WHEN e.fee_minor IS NULL THEN e.amount_minor ELSE 0 END AS unknown,
-          0 AS reversed,0 AS refunded
+          0 AS reversed,0 AS refunded,0 AS refund_fee,0 AS unknown_refund_fee
         FROM payments p JOIN payment_events e ON e.payment_id=p.id WHERE ${applies('p.created_at', 'p')}
         UNION ALL
-        SELECT e.method_id,e.method_name,0,0,0,e.amount_minor,0
+        SELECT e.method_id,e.method_name,0,0,0,e.amount_minor,0,0,0
         FROM payments p JOIN payment_events e ON e.payment_id=p.reverses_payment_id
         WHERE ${applies('p.created_at', 'p')}
         UNION ALL
-        SELECT COALESCE(e.method_id,CASE f.method WHEN 'external' THEN NULL ELSE f.method END),
-          COALESCE(e.method_name,CASE f.method WHEN 'cash' THEN 'Tunai' WHEN 'transfer' THEN 'Transfer' WHEN 'qris' THEN 'QRIS' END),
-          0,0,0,0,f.amount_minor
+        SELECT ${RefundFacts.methodId(refundFeesTracked)},${RefundFacts.methodName(refundFeesTracked)},
+          0,0,0,0,f.amount_minor,
+          ${refundFeesTracked ? 'COALESCE(o.amount_minor,0),o.amount_minor IS NULL' : '0,0'}
         FROM sale_return_refunds f JOIN sale_returns r ON r.id=f.sale_return_id
         JOIN sale_transactions s ON s.id=r.sale_transaction_id
         LEFT JOIN payment_refund_sources x ON x.refund_id=f.id
         LEFT JOIN payment_events e ON e.payment_id=x.payment_id AND e.ordinal=x.ordinal
+        ${refundFeesTracked ? '''LEFT JOIN refund_instruments d ON d.refund_id=f.id
+        LEFT JOIN refund_fee_observations o ON o.refund_id=f.id AND o.revision=(
+          SELECT MAX(v.revision) FROM refund_fee_observations v WHERE v.refund_id=f.id
+        )''' : ''}
         WHERE ${applies('f.created_at', 's')}
       )
       SELECT id,name,SUM(gross) AS gross,SUM(fee) AS fee,SUM(unknown) AS unknown,
-        SUM(reversed) AS reversed,SUM(refunded) AS refunded FROM activity
+        SUM(reversed) AS reversed,SUM(refunded) AS refunded,
+        SUM(refund_fee) AS refund_fee,SUM(unknown_refund_fee) AS unknown_refund_fee FROM activity
       GROUP BY id,name ORDER BY name COLLATE NOCASE,id COLLATE BINARY
     """,
       [...args, ...args, ...args],
@@ -732,8 +744,11 @@ final class SqliteReportsRepository {
             unknownGross: row['unknown'] as int,
             refunds: row['refunded'] as int,
             reversals: row['reversed'] as int,
+            confirmedRefundFees: row['refund_fee'] as int,
+            unknownRefundFees: row['unknown_refund_fee'] as int,
           ),
       ],
+      refundFeesTracked: refundFeesTracked,
     );
   }
 
@@ -801,6 +816,18 @@ final class SqliteReportsRepository {
     final values = <String, int>{};
     for (final query in queries.entries) {
       values[query.key] = (await db.rawQuery(query.value)).single['n'] as int;
+    }
+    if (version >= 71) {
+      values['m513RefundFactsCheck'] = 0;
+      for (final query in [
+        ...RefundFacts.invalidSources(true),
+        ...RefundFacts.invalidV71,
+      ]) {
+        if ((await db.rawQuery(query)).isNotEmpty) {
+          values['m513RefundFactsCheck'] = 1;
+          break;
+        }
+      }
     }
     final fk = (await db.rawQuery('PRAGMA foreign_key_check')).length;
     values['m4RelationsCheck'] = fk;

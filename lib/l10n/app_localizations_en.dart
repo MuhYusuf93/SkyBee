@@ -8789,7 +8789,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m513FeeCoverage => 'Payments with unknown fees';
 
   @override
-  String get m513AfterFees => 'Profit after payment fees';
+  String get m513AfterFees =>
+      'Merchandise gross profit after estimated payment fees';
 
   @override
   String get m513NonCashRefund => 'Noncash refunds';
@@ -8803,4 +8804,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m513ConfirmEach =>
       'I checked receipt and amount for each separate noncash payment';
+
+  @override
+  String get m513ActualRefundMethod => 'Actual refund method';
+
+  @override
+  String get m513OriginalPaymentSource => 'Original payment source (optional)';
+
+  @override
+  String get m513NoOriginalSource => 'No original payment link';
+
+  @override
+  String get m513ArchivedOriginal => 'Archived original method';
+
+  @override
+  String get m513RefundFee => 'Refund processing fee';
+
+  @override
+  String get m513ConfirmedRefundFees => 'Confirmed refund processing fees';
+
+  @override
+  String get m513UnknownRefundFees => 'Refunds with unknown processing fees';
+
+  @override
+  String get m513RecordRefundFee => 'Record or correct fee';
+
+  @override
+  String get m513RefundFeeKnown => 'Fee confirmed by provider';
+
+  @override
+  String get m513RefundFeeReason => 'Reason or provider evidence reference';
+
+  @override
+  String get m513RefundFeeInvalid => 'Check the refund fee amount and reason.';
+
+  @override
+  String get m513RefundFeeHelp =>
+      'Use the actual provider fee and a reason. The customer refund amount follows the return.';
+
+  @override
+  String get m513RefundFactsCheck => 'Refund method and fee facts';
+
+  @override
+  String get m513AfterFeesHelp =>
+      'Merchandise gross profit less estimated incoming payment fees. Administration revenue and refund fees are shown separately.';
 }

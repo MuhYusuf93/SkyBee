@@ -101,7 +101,7 @@ final class AppServices {
     );
     cashRounding = CashRoundingService(database, cashierStore, management);
     saleReturns = SaleReturnsService(database, cashierStore, management);
-    saleRefunds = SaleRefundService(database, cashierStore);
+    saleRefunds = SaleRefundService(database, cashierStore, management);
     paymentSettings = PaymentSettings(database, cashierStore, management);
     qrisAssets = QrisAssetService(
       database,

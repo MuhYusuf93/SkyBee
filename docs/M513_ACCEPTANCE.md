@@ -166,3 +166,47 @@ di [profil Realme](evidence/m513/realme-profile.json).
 - `flutter build web --no-web-resources-cdn --no-wasm-dry-run` dengan
   folder keluaran khusus. Perangkat, browser dan paket menggunakan ruang
   fixture untuk pengujian yang mengubah data.
+
+## Koreksi pascapenutupan M5.13
+
+Koreksi memakai **0.5.13+55 / skema 71**. Bukti penutupan versi +54
+dan pengujian V69→V70 di atas tetap menjadi riwayat M5.13.
+
+- Kasir memilih **Metode pengembalian aktual** dan **Sumber pembayaran
+  asal** secara terpisah. Transfer Mandiri bisa tercatat sebagai payout
+  dengan Transfer BCA sebagai asalnya. Metode arsip mengikuti snapshot
+  pembayaran yang sah dan kapasitas pengembalian historis. Payout
+  eksternal generik dicatat dengan instrumen belum diketahui.
+- Di **Laporan → Riwayat pembayaran → pilih pengembalian**, Pemilik bisa
+  mencatat atau mengoreksi biaya penyedia dengan PIN baru dan alasan.
+  Riwayat audit menyimpan biaya belum diketahui, nol terkonfirmasi,
+  dan nominal terkonfirmasi. Laporan periode memakai tanggal payout
+  dengan observasi terakhir, serta menampilkan jumlah refund tanpa
+  biaya terkonfirmasi. Biaya tersebut tidak memotong uang pelanggan.
+- **Laba kotor barang setelah estimasi biaya transaksi** memakai rumus
+  yang sama, yaitu laba kotor barang dikurangi estimasi MDR masuk.
+  Untuk penjualan barang Rp1.000.000, HPP Rp900.000 dan MDR Rp3.000,
+  hasilnya Rp97.000. Biaya admin Rp2.000 dan biaya penyedia refund
+  disajikan terpisah. Cakupan HPP dan MDR yang belum diketahui tetap
+  ditandai. Ekspor XLSX memakai label yang sama, dan CSV mempertahankan
+  kunci metrik stabil serta membawa metrik biaya refund tersendiri.
+
+
+### Bukti koreksi
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Host pembayaran, retur dan laporan | 18 tes lulus, termasuk pilihan dan retry refund, penjagaan kasbon/loyalitas/HPP, widget retur ID/EN pada 320 px dan skala teks 2×, label laba ID/EN, metrik Rp97.000, serta isi CSV dan XLSX. |
+| Startup dan audit upgrade | 19 tes lulus untuk preflight aditif, pemulihan bukti, penjagaan worker dan seed mandiri. |
+| Poco F6, Realme C11 dan DV8910 | Fixture SQLCipher terisolasi lulus migrasi V70→V71, delapan refund, koreksi biaya dari nol ke Rp2.500, tujuh biaya belum diketahui, dan round-trip Backup Aman. UID, berkas fixture lama serta baseline aplikasi yang terdeteksi cocok. [Poco](evidence/m513-fix/poco-fixture.json) · [Realme](evidence/m513-fix/realme-fixture.json) · [DV8910](evidence/m513-fix/dv-fixture.json). |
+| Identitas APK | APK operasional dan mandiri +55 lulus identitas, sertifikat, ABI dan alignment 16 KiB. APK operasional diperiksa sebagai artefak. [Identitas APK](evidence/m513-fix/apk-identity.json). |
+| Poco F6 mandiri | Pemasangan in-place +54→+55 dan startup lulus. Paket, sertifikat, SHA APK, UID dan 125 sidik jari pra-startup cocok. Audit V70→V71 mencocokkan fakta lama pada 158 tabel serta lulus foreign key dan `quick_check`. Baseline paket operasional tetap cocok. [Bukti pemasangan](evidence/m513-fix/poco-rollout.json). |
+| Chrome | Build Web +55 dimuat dalam profil terisolasi tanpa kegagalan aset atau exception startup. Fixture arsip workspace V71 memulihkan metode arsip, snapshot MDR Rp1.806 dan biaya admin Rp2.000. [Bukti startup](evidence/m513-fix/web-startup.json) · [Bukti restore](evidence/m513-fix/web-restore.json). |
+| Lokalisasi dan inventaris UI | 15 pesan baru atau berubah diperiksa pada kedua bahasa. Audit metadata global masih menemukan 408 deskripsi lama yang belum diisi pada tiap katalog dan tiga referensi statis lama. Inventaris UI cocok pada 154 berkas dan 759 titik permukaan. |
+
+
+DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device)
+menggunakan Android 11 dan ADB Ethernet `192.168.0.102:5555`. Pengambilan
+salinan APK fixture lama pertama melewati batas waktu. Percobaan ulang
+menggunakan salinan lokal dengan SHA dan sertifikat yang dicocokkan
+terhadap paket terpasang. Fixture berjalan dan lulus.

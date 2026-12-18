@@ -1,5 +1,25 @@
 # Status proyek
 
+## M5.13 · Koreksi pascapenutupan
+
+Versi **0.5.13+55 / skema 71** memisahkan metode pengembalian aktual,
+referensi asal, dan observasi biaya penyedia. Pemilik mencatat biaya
+dengan PIN baru dan alasan. Laporan memakai **Laba kotor barang setelah
+estimasi biaya transaksi**, dengan hasil rumus yang sama.
+
+Pemeriksaan host mencakup 18 tes pembayaran, retur dan laporan serta 19
+tes startup dan audit upgrade. Fixture SQLCipher dan Backup Aman lulus
+pada Poco F6, Realme C11 dan DV8910. Web +55 lulus startup dan pemulihan
+arsip workspace V71 pada Chrome. APK mandiri dan operasional lulus
+verifikasi identitas, tanda tangan, ABI dan alignment 16 KiB.
+
+Pembaruan mandiri `.skybee` +54→+55 selesai in-place pada Poco F6.
+Identitas, sertifikat, SHA APK dan UID cocok. Sebelum startup, 125 sidik
+jari berkas cocok. Startup lulus dan audit migrasi SQLCipher V70→V71
+mencocokkan fakta lama pada 158 tabel, foreign key dan `quick_check`.
+Paket operasional Poco F6 cocok dengan baseline.
+[Bukti pemasangan](evidence/m513-fix/poco-rollout.json) · [Kontrak dan hasil koreksi](M513_ACCEPTANCE.md#koreksi-pascapenutupan-m513).
+
 ## M5.13 · CLOSED · 18 Desember 2026
 
 Versi **0.5.13+54 / skema 70** mencakup metode custom, Campuran dengan

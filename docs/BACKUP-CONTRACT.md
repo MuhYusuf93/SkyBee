@@ -10,6 +10,12 @@ gambar bawaan serta riwayat asli, dan Biaya admin berawal nonaktif.
 [Kontrak dan hasil M5.13](M513_ACCEPTANCE.md).
 
 
+
+V71 membawa snapshot instrumen payout dan observasi biaya penyedia
+secara terpisah dari sumber asal. Status revisi dan audit Pemilik ikut
+divalidasi pada basis data staging. Arsip skema lama mempertahankan
+deklarasi refund historis ketika dimigrasikan ke V71.
+
 ## M5.7.2-E.1a · Backup Sederhana portabel
 
 A-05 direvisi untuk arsip Android baru. Backup Aman tetap menjadi bawaan.

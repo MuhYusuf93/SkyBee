@@ -1,0 +1,34 @@
+{
+  "skybee": {
+    "sha256": "065f69ff12b98f5d8133c608d15a430667f8518583dfd0fe6051e27da25421bd",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 55,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+    "min_sdk": 24,
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 13,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  },
+  "ordinary": {
+    "sha256": "b6fad55dd4d205b41821e689a1a3dd6220def185956c9169b4e270fc3c9e4a94",
+    "package": "com.example.kasir_app",
+    "version_code": 55,
+    "version_name": "0.5.13",
+    "launcher": "com.example.kasir_app.MainActivity",
+    "min_sdk": 24,
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "libraries": 15,
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c"
+  }
+}

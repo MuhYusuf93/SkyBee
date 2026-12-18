@@ -234,17 +234,25 @@ void main() {
             await t.tap(pending);
             await frames();
             final refundContext = t.element(find.byType(SaleRefundScreen));
-            final method = find.byType(
-              DropdownButtonFormField<SaleRefundMethod>,
-            );
+            final method = find.byType(DropdownButtonFormField<String>);
             await reveal(method);
+            await waitFor(
+              find.descendant(
+                of: method,
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is DropdownButton<String> &&
+                      widget.onChanged != null,
+                ),
+              ),
+            );
             await t.tap(method);
             await frames();
             final qris = find
                 .byWidgetPredicate(
                   (widget) =>
-                      widget is DropdownMenuItem<SaleRefundMethod> &&
-                      widget.value == SaleRefundMethod.qris,
+                      widget is DropdownMenuItem<String> &&
+                      widget.value == SaleRefundMethod.qris.name,
                 )
                 .hitTestable()
                 .last;

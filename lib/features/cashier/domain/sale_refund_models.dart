@@ -1,5 +1,6 @@
 import '../../../core/domain/value_types.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
+import '../../payments/domain/payment_rules.dart';
 
 enum SaleRefundMethod { cash, qris, transfer, external }
 
@@ -21,9 +22,20 @@ typedef SaleRefundCursor = ({
 typedef OriginalPayment = ({
   String paymentId,
   int ordinal,
-  String name,
-  String methodId,
+  String? name,
+  String? methodId,
   int availableMinor,
+  int createdAt,
+  PaymentKind? kind,
+  int? methodRevision,
+  bool archived,
+});
+
+typedef RefundInstrument = ({
+  String id,
+  PaymentKind kind,
+  String name,
+  int? revision,
 });
 
 final class SaleRefundIntent {
@@ -32,8 +44,12 @@ final class SaleRefundIntent {
     this.session,
     this.outgoing,
     this.original,
+    this.instrument,
+    this.historical = false,
   });
   final OriginalPayment? original;
+  final ({String id, int revision})? instrument;
+  final bool historical;
   final SaleRefundMethod method;
   final EntityId? session;
   final CashPieces? outgoing;
@@ -47,10 +63,24 @@ final class SaleRefundReceipt {
     required this.amount,
     required this.createdAt,
     this.drawerEvent,
+    this.instrument,
+    this.original,
   });
   final EntityId id, returnId;
   final SaleRefundMethod method;
   final Money amount;
   final int createdAt;
   final EntityId? drawerEvent;
+  final RefundInstrument? instrument;
+  final OriginalPayment? original;
+}
+
+/// A missing or explicitly withdrawn observation means unknown. A recorded
+/// zero and a positive confirmed fee use the same independently audited fact.
+final class RefundFeeDetail {
+  const RefundFeeDetail(this.receipt, this.revision, this.amount, this.reason);
+  final SaleRefundReceipt receipt;
+  final int revision;
+  final Money? amount;
+  final String? reason;
 }

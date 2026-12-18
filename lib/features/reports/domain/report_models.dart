@@ -151,11 +151,24 @@ final class ReportSummary {
 }
 
 final class PaymentFeeSummary {
-  const PaymentFeeSummary(this.adminCharged, this.adminReduced, this.methods);
+  const PaymentFeeSummary(
+    this.adminCharged,
+    this.adminReduced,
+    this.methods, {
+    this.refundFeesTracked = false,
+  });
   final int adminCharged, adminReduced;
   final List<PaymentMethodTotal> methods;
+  final bool refundFeesTracked;
+  bool get hasRefundFees =>
+      refundFeesTracked && methods.any((method) => method.refunds > 0);
+  int get confirmedRefundFees =>
+      methods.fold(0, (total, method) => total + method.confirmedRefundFees);
+  int get unknownRefundFees =>
+      methods.fold(0, (total, method) => total + method.unknownRefundFees);
   int get adminNet => adminCharged - adminReduced;
   bool get hasItemizedFees =>
+      hasRefundFees ||
       adminCharged != 0 ||
       adminReduced != 0 ||
       methods.any((method) => method.id != null && method.id != 'cash');
@@ -180,10 +193,13 @@ final class PaymentMethodTotal {
     required this.unknownGross,
     required this.refunds,
     required this.reversals,
+    this.confirmedRefundFees = 0,
+    this.unknownRefundFees = 0,
   });
   final String? id;
   final String name;
   final int gross, estimatedFee, unknownGross, refunds, reversals;
+  final int confirmedRefundFees, unknownRefundFees;
   int? get estimatedNet => unknownGross > 0 ? null : gross - estimatedFee;
 }
 

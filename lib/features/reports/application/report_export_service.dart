@@ -353,6 +353,16 @@ final class ReportExportService {
               'processing_fee_estimated': (fees.estimatedFee, 'minor'),
               'processing_fee_unknown_gross': (fees.unknownGross, 'minor'),
               'estimated_net_receipts': (fees.estimatedNet, 'minor'),
+              if (fees.hasRefundFees) ...{
+                'refund_processing_fees_confirmed_minor': (
+                  fees.confirmedRefundFees,
+                  'minor',
+                ),
+                'refund_processing_fees_unknown_count': (
+                  fees.unknownRefundFees,
+                  'count',
+                ),
+              },
               'gross_profit_after_estimated_processing_micros': (
                 summary.profitAfterFeesMicros,
                 'millionth_minor',
@@ -415,6 +425,8 @@ final class ReportExportService {
             'processing_fee_estimated': 'm513Fees',
             'processing_fee_unknown_gross': 'm513FeeCoverage',
             'estimated_net_receipts': 'm513Net',
+            'refund_processing_fees_confirmed_minor': 'm513ConfirmedRefundFees',
+            'refund_processing_fees_unknown_count': 'm513UnknownRefundFees',
             'gross_profit_after_estimated_processing_micros': 'm513AfterFees',
             'cost': 'm3CostSnapshot',
             'gross_profit': 'm4GrossProfit',
@@ -801,13 +813,23 @@ final class ReportExportService {
           }
           if (summary.paymentFees case final fees?
               when fees.hasItemizedFees && fees.methods.isNotEmpty) {
-            const metrics = [
+            final metrics = [
               ('gross_minor', 'm513Gross'),
               ('estimated_fee_minor', 'm513Fees'),
               ('unknown_fee_gross_minor', 'm513FeeCoverage'),
               ('estimated_net_minor', 'm513Net'),
               ('refunded_minor', 'm54RefundSettled'),
               ('reversed_minor', 'm513Correction'),
+              if (fees.hasRefundFees) ...[
+                (
+                  'refund_processing_fees_confirmed_minor',
+                  'm513ConfirmedRefundFees',
+                ),
+                (
+                  'refund_processing_fees_unknown_count',
+                  'm513UnknownRefundFees',
+                ),
+              ],
             ];
             if (book != null) {
               await writer.start(
@@ -833,6 +855,10 @@ final class ReportExportService {
                 method.estimatedNet,
                 method.refunds,
                 method.reversals,
+                if (fees.hasRefundFees) ...[
+                  method.confirmedRefundFees,
+                  method.unknownRefundFees,
+                ],
               ];
               if (book == null) {
                 for (final (i, metric) in metrics.indexed) {
@@ -841,7 +867,7 @@ final class ReportExportService {
                     'name': name,
                     'metric': metric.$1,
                     'value': amounts[i],
-                    'unit': 'minor',
+                    'unit': metric.$1.endsWith('_count') ? 'count' : 'minor',
                   });
                 }
               } else {
@@ -852,8 +878,12 @@ final class ReportExportService {
                   for (final (i, metric) in metrics.indexed)
                     metric.$1: ReportWorkbook.number(
                       amounts[i],
-                      decimals: currency.scale,
-                      currency: currency.code,
+                      decimals: metric.$1.endsWith('_count')
+                          ? 0
+                          : currency.scale,
+                      currency: metric.$1.endsWith('_count')
+                          ? null
+                          : currency.code,
                     ),
                 });
                 control.rows++;

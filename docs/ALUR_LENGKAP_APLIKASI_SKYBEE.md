@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.13+54 · skema 70.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.13+55 · skema 71.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -24,7 +24,7 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +54 pada Poco F6. Startup dan audit migrasi V69→V70 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| Android mandiri | `com.example.kasir_app.skybee` +55 pada Poco F6. Startup dan audit migrasi V70→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
 | APK Android operasional | `com.example.kasir_app` +54. APK telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -103,7 +103,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | PAY-05 | Bayar → Tukar poin → jumlah atau Batas penukaran → Tukar poin | Member tertaut dengan Poin belanja aktif dan saldo layak | [Checkout](#alur-bayar) |
 | CFG-02 | Pengaturan toko → Kasir & Pembayaran → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
-| RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
+| RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Perangkat, Data & Keamanan → Keamanan pengelolaan / Bagaimana toko Anda dikelola? | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
@@ -118,7 +118,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | DEBT-01–02 | Kasir → Kasbon atau Lainnya → Kasbon → pilih pelanggan → Bayar kasbon / riwayat | Tombol cepat mengikuti preferensi; saldo resmi dari ledger | [Kasbon](#alur-member) |
 | CASH-01–05 | Kasir → Kas dan pecahan uang → Buka sesi kas / Tutup sesi kas / Riwayat sesi dan jurnal; Pengaturan toko → Kasir & Pembayaran → Kebijakan pencatatan kas | Sesi/kebijakan berlaku; audit/histori tertentu Pemilik | [Kas](#alur-kas) |
 | HIST-01–02 | Pengelolaan → Riwayat penjualan → detail dan koreksi | Pemilik | [Riwayat](#alur-laporan) |
-| REP-01–03 | Pengelolaan → Laporan → Pilih periode / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik; tujuan ekspor sistem A, unduhan yang didukung W | [Laporan](#alur-laporan) |
+| REP-01–03 | Pengelolaan → Laporan → Pilih periode / Riwayat pembayaran → rincian pengembalian / Laba & modal / Laporan stok dan supplier / Ekspor laporan | Pemilik. Biaya refund memerlukan PIN baru. Tujuan ekspor sistem A atau unduhan yang didukung W. | [Laporan](#alur-laporan) |
 | PRINT-01–03 | Kasir → Printer Bluetooth / USB; hasil transaksi → cetak; Kasir & Pembayaran → Isi struk; Detail barang → Label QR barang | Transport fisik Android; isi dan kebijakan struk Pemilik; label melalui Gudang | [Printer](#alur-printer) |
 | BACK-01–03 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
 | BACK-01 | Pengaturan toko → Perangkat, Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
@@ -662,11 +662,13 @@ melalui autentikasi baru. Konfirmasi fisik mencatat retur dan perubahan stok
 sesuai bucket; tidak menyamakan barang kembali dengan uang sudah dikembalikan.
 
 **RET-02.** Dari retur → pilih refund tertunda → tinjau nominal tetap yang
-ditampilkan, pilih metode (tunai/QRIS/transfer/uang dari luar laci),
-pecahan jika keluar laci → konfirmasi. Untuk refund nontunai ke penerimaan
-awal, pilih instrumen asal yang ditawarkan, termasuk nama snapshot metode
-yang sudah diarsipkan. Biaya admin dikembalikan mengikuti cakupan dan
-snapshot transaksi. Batas refund mengikuti nilai efektif
+ditampilkan, pilih **Sumber pembayaran asal** bila relevan, lalu pilih
+**Metode pengembalian aktual**. Metode aktual dapat berupa tunai, metode
+bawaan, metode custom aktif, atau opsi di luar laci bila metode spesifik
+belum diketahui. Metode arsip tersedia bila sumber historis yang cocok
+dipilih dan kapasitasnya cukup. Masukkan pecahan bila uang keluar laci,
+lalu konfirmasi. Biaya admin dikembalikan sesuai cakupan dan snapshot
+transaksi. Batas refund mengikuti nilai efektif
 yang dapat dikembalikan. Refund tercatat terpisah dari retur fisik dan dari
 pembatalan/pembayaran piutang. Saldo piutang, pembayaran, refund dan laporan
 menggunakan fakta efektif. Koreksi memerlukan alasan/reversal; histori tidak
@@ -678,7 +680,7 @@ flowchart TD
   A[Retur penjualan dan cek batas quantity] --> B[Catat kembali ke stok bebas atau karantina]
   B --> C[Hitung penurunan penjualan, biaya admin dan piutang]
   C --> D{Refund uang masih harus dibayar}
-  D -->|Ya| E[Pilih sumber aktual dan instrumen asal bila tersedia]
+  D -->|Ya| E[Pilih metode pengembalian aktual dan sumber pembayaran asal opsional]
   D -->|Tidak| F[Riwayat retur]
   E --> F
 ~~~
@@ -1394,8 +1396,13 @@ baru. Return dari detail mempertahankan konteks daftar selama route hidup.
 Pilih periode/custom date dan pelanggan → ringkasan omzet bersih, pembayaran
 checkout/pelunasan, refund, HPP, laba, nilai/expiry dan hitungan yang tersedia.
 **Ringkasan pembayaran dan biaya** menampilkan penerimaan per metode,
-estimasi MDR, dana neto terestimasi bila cakupan lengkap, refund dan koreksi.
-Pendapatan admin dan pengurangannya terpisah dari omzet barang.
+estimasi MDR, dana neto terestimasi bila cakupan lengkap, refund per metode
+aktual dan koreksi. **Laba kotor barang setelah estimasi biaya transaksi**
+mengurangi laba kotor barang dengan estimasi MDR masuk. Pendapatan admin
+dan biaya penyedia refund disajikan terpisah. Pada **Riwayat pembayaran**, ketuk
+pengembalian untuk melihat metode aktual, sumber asal dan status biaya.
+Pemilik dapat memilih **Catat atau koreksi biaya**, mengisi alasan beserta
+status/nominal biaya, lalu mengonfirmasi dengan PIN baru.
 HPP yang belum lengkap dapat menampilkan **Laba kotor parsial** beserta
 **HPP diketahui …%**. Ketuk untuk melihat penjualan dengan HPP diketahui,
 penjualan dengan HPP belum diketahui dan HPP yang diketahui. Ketika seluruh
@@ -2188,6 +2195,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/reports/presentation/report_master_picker.dart`](../lib/features/reports/presentation/report_master_picker.dart) | [REP-02](#alur-laporan) | `ReportMasterPicker` |
 | [`lib/features/reports/presentation/report_profit_section.dart`](../lib/features/reports/presentation/report_profit_section.dart) | [REP-01](#alur-laporan) | `ReportProfitSection`, `_ProfitTable` |
 | [`lib/features/reports/presentation/report_profit_value.dart`](../lib/features/reports/presentation/report_profit_value.dart) | [REP-01](#alur-laporan) | `ReportProfitValue` dan rincian cakupan HPP |
+| [`lib/features/reports/presentation/refund_fee_screen.dart`](../lib/features/reports/presentation/refund_fee_screen.dart) | [REP-01](#alur-laporan) | `RefundFeeScreen` |
 | [`lib/features/reports/presentation/reports_screen.dart`](../lib/features/reports/presentation/reports_screen.dart) | [REP-01–03](#alur-laporan) | `ReportsScreen`, `_ReportsBody`, `_PeriodHero`, `_MetricGrid` |
 | [`lib/features/sale_history/presentation/sale_detail_screen.dart`](../lib/features/sale_history/presentation/sale_detail_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleDetailScreen`, `_DetailBody` |
 | [`lib/features/sale_history/presentation/sale_history_screen.dart`](../lib/features/sale_history/presentation/sale_history_screen.dart) | [HIST-01–02](#alur-laporan) | `SaleHistoryScreen`, `_HistoryBody` |
@@ -2249,7 +2257,7 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah kandidat **0.5.12+53 / skema 69**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah kandidat **0.5.13+55 / skema 71**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -2271,7 +2279,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | PAY-01–02, PAY-05 | Pilihan harga SKU, member sebelum Bayar, Tukar poin, tinjau ulang pembayaran, Campuran dengan tunai dan beberapa instrumen nontunai, Sisa kasbon, QRIS DEMO, biaya admin ditagihkan/nonaktif, member wajib dan form Buat member baru |
 | PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | PAY-06 | Menu format struk, pemilih berbagi Android, PDF/teks ID/EN dan salinan historis sintetis |
-| RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund nominal/sumber/pecahan, konflik/review |
+| RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund dengan metode aktual, sumber asal opsional dan pecahan tunai, konflik/review |
 | SEC-01/04 | Pemilik vs Gudang, Kelola terkunci, kebijakan sesi/biometrik unavailable; jangan isi PIN untuk foto |
 | SEC-02/03/05 | Gunakan DISP-02 untuk PIN/recovery/QR; route nyata sensitif dideskripsikan tertulis, tidak ditangkap rahasianya |
 | INV-01–03 | Lima tab, saran relevansi, daftar setelah Enter, filter/sort/arsip, master picker, form produk dan error, supplier ganda, ukuran varian, satuan dasar, dialog unit/alias/barcode/flag, stok awal campuran, konflik kode |
@@ -2288,7 +2296,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | MEM-01–02 / DEBT-01–02 | Member DEMO, saldo poin tersedia/pending, syarat dan histori tingkat, kategori manual/otomatis, penyesuaian beralasan, Bayar kasbon dan perolehan akhir |
 | CASH-01–05 | Saldo unknown/hitung awal, pecahan, cash-out error, tutup/discrepancy, owner close preview, audit/history/kebijakan |
 | HIST-01–02 | Riwayat periode/empty, detail item/satuan snapshot/pembayaran/retur/refund, SALINAN, error muat ulang |
-| REP-01–03 | Ringkasan lengkap/parsial/belum diketahui/tanpa transaksi, grafik dan tabel termasuk laba nol dan negatif, rincian cakupan, kelompok, bagian operasional, ekspor/Android picker |
+| REP-01–03 | Ringkasan lengkap/parsial/belum diketahui/tanpa transaksi, grafik dan tabel termasuk laba nol dan negatif, rincian cakupan, kelompok, bagian operasional, rincian refund dan biaya Pemilik, ekspor/Android picker |
 | PRINT-01–03 | Ikon tambah/terputus/progres/tersambung/tidak pasti, Bluetooth/USB izin ditolak serta lepas dan hubung ulang, profil, kalibrasi/preview/logo DEMO, pratinjau isi struk dan kode pos, struk wajib, label dan antrean/error; verifikasi hasil kertas secara fisik |
 | BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel, indikator mode, ekspor bertimestamp, retensi, pratinjau dan pembatalan. Arsip Web memakai frasa sandi. Pada Android, ambil editor jam dan batas tunda Pemilik, dialog Pemilik dan Kasir, tunda terpotong deadline, opsi tunda hilang saat lewat batas, banner snapshot, tunggu checkout, penyelesaian dan kegagalan/retry. |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |

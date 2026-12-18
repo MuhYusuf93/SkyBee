@@ -1,5 +1,20 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 71 · Metode pengembalian aktual dan biaya penyedia
+
+Migrasi V70→V71 menambah dua tabel dengan fakta append-only. Tabel
+`refund_instruments` menyimpan satu snapshot ID, jenis, nama, dan revisi
+per `sale_return_refunds`, atau snapshot kosong untuk payout eksternal
+tanpa metode spesifik. `payment_refund_sources` tetap menautkan kejadian
+asal berdasarkan ID pembayaran dan ordinal. Deklarasi V70 tetap dibaca
+dari snapshot asal bila pernah dipilih. Migrasi mempertahankan baris lama.
+
+`refund_fee_observations` menyimpan revisi per pengembalian, nominal minor
+nullable (belum diketahui), alasan, ID audit Pemilik dan kunci operasi.
+Pembacaan memakai revisi terbaru, termasuk nol terkonfirmasi. Restore
+memvalidasi kecocokan snapshot historis, alokasi sumber, kapasitas payout
+historis dan rangkaian audit. [Kontrak koreksi](M513_ACCEPTANCE.md#koreksi-pascapenutupan-m513).
+
 ## Skema 70 · Pembayaran dan biaya layanan
 
 `payment_methods` menyimpan identitas metode, status, revisi dan aturan

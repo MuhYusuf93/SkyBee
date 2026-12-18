@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/value_types.dart';
 import '../../cashier/domain/checkout_settlement.dart';
+import '../../cashier/application/refund_facts.dart';
 import '../domain/payment_rules.dart';
 import 'payment_store.dart';
 
@@ -13,6 +14,8 @@ abstract final class PaymentRestoreValidation {
   static const invalid = FormatException('backupPaymentFactsInvalid');
 
   static Future<void> validate(DatabaseExecutor db) async {
+    final version =
+        (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
     for (final query in [
       """SELECT 1 FROM payments p WHERE
         (p.kind='receipt' AND p.amount_rupiah IS NOT COALESCE(
@@ -51,20 +54,8 @@ abstract final class PaymentRestoreValidation {
         LEFT JOIN administration_charges c ON c.sale_transaction_id=r.sale_transaction_id
         GROUP BY r.sale_transaction_id
         HAVING c.amount_minor IS NULL OR SUM(a.amount_minor)>c.amount_minor-c.rounding_minor LIMIT 1""",
-      """SELECT 1 FROM payment_refund_sources x JOIN sale_return_refunds f ON f.id=x.refund_id
-        JOIN sale_returns r ON r.id=f.sale_return_id
-        JOIN payment_events e ON e.payment_id=x.payment_id AND e.ordinal=x.ordinal
-        WHERE f.method<>'external' OR e.method_kind IS NULL OR e.method_kind='cash' OR NOT EXISTS(
-          SELECT 1 FROM payment_allocations a WHERE a.payment_id=x.payment_id
-          AND a.sale_transaction_id=r.sale_transaction_id AND a.amount_rupiah>=f.amount_minor)
-        LIMIT 1""",
-      """SELECT 1 FROM payment_refund_sources x JOIN sale_return_refunds f ON f.id=x.refund_id
-        JOIN payment_events e ON e.payment_id=x.payment_id AND e.ordinal=x.ordinal
-        GROUP BY x.payment_id,x.ordinal HAVING SUM(f.amount_minor)>e.amount_minor LIMIT 1""",
-      """SELECT 1 FROM payment_refund_sources x JOIN sale_return_refunds f ON f.id=x.refund_id
-        JOIN sale_returns r ON r.id=f.sale_return_id
-        JOIN payment_allocations a ON a.payment_id=x.payment_id AND a.sale_transaction_id=r.sale_transaction_id
-        GROUP BY x.payment_id,x.ordinal,r.sale_transaction_id HAVING SUM(f.amount_minor)>a.amount_rupiah LIMIT 1""",
+      ...RefundFacts.invalidSources(version >= 71),
+      if (version >= 71) ...RefundFacts.invalidV71,
       """SELECT 1 FROM payment_settings_history h LEFT JOIN audit_log a ON a.id=h.id
         WHERE a.action IS NOT 'payment_settings_changed' OR a.actor_role IS NOT 'owner'
           OR a.entity_id IS NOT h.subject OR json_valid(h.after_json)=0

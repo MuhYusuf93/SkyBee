@@ -7,6 +7,8 @@ import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
 import '../../cash_drawer/domain/cash_drawer_models.dart';
+import '../../payments/domain/payment_rules.dart';
+import '../application/sale_refund_service.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cash_drawer/presentation/cash_pieces_screen.dart';
 import '../domain/sale_refund_models.dart';
@@ -20,31 +22,57 @@ class SaleRefundScreen extends StatefulWidget {
 
 class _SaleRefundScreenState extends State<SaleRefundScreen> {
   final operation = const IdGenerator().next().value;
-  SaleRefundMethod? method;
+  late final int generation;
+  bool modern = false;
+  bool loading = false, hasMoreSources = false;
+  String? method;
+  List<PaymentInstrument> methods = const [];
+  static const historicalMethod = 'historical';
+
+  bool get canRefundToArchivedSource =>
+      original?.archived == true &&
+      original!.availableMinor >= amount.amountMinor;
   OriginalPayment? original;
   List<OriginalPayment> originals = const [];
 
   @override
   void initState() {
     super.initState();
-    loadOriginals();
+    final database = context.read<AppServices>().database;
+    modern = database.schemaVersion >= 71;
+    generation = database.generation;
+    loadOptions();
   }
 
-  Future<void> loadOriginals() async {
+  Future<void> loadOptions({bool more = false}) async {
+    if (loading) return;
+    final service = context.read<AppServices>().saleRefunds;
+    setState(() {
+      loading = true;
+      error = null;
+    });
     try {
-      final result = await context
-          .read<AppServices>()
-          .saleRefunds
-          .originalMethods(widget.refund.id);
-      if (mounted) {
-        setState(
-          () => originals = result
-              .where((entry) => entry.availableMinor >= amount.amountMinor)
-              .toList(),
-        );
-      }
+      final modes = more ? methods : await service.methods();
+      final sources = await service.originalMethods(
+        widget.refund.id,
+        after: more ? originals.last : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        methods = modes;
+        hasMoreSources =
+            modern && sources.length > SaleRefundService.originalPageSize;
+        final page = modern
+            ? sources.take(SaleRefundService.originalPageSize)
+            : sources.where(
+                (entry) => entry.availableMinor >= amount.amountMinor,
+              );
+        originals = [if (more) ...originals, ...page];
+      });
     } catch (e) {
       if (mounted) setState(() => error = safeError(e));
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
   }
 
@@ -55,18 +83,18 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
   Money get amount => widget.refund.amount;
   CurrencyPolicy get currency => CurrencyPolicy.forCode(amount.currencyCode);
   bool get needsPieces =>
-      method == SaleRefundMethod.cash && drawer?.policy.active == true;
+      method == SaleRefundMethod.cash.name && drawer?.policy.active == true;
 
-  Future<void> select(SaleRefundMethod? value) async {
+  Future<void> select(String? value) async {
     if (busy || value == null) return;
     setState(() {
       method = value;
-      original = null;
+      if (!modern) original = null;
       pieces = null;
       drawer = null;
       error = null;
       confirmed = false;
-      busy = value == SaleRefundMethod.cash;
+      busy = value == SaleRefundMethod.cash.name;
     });
     if (!busy) return;
     try {
@@ -108,11 +136,22 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
       error = null;
     });
     try {
+      if (generation != services.database.generation) {
+        throw const AppError('m513Changed');
+      }
+      final choice = methods.where((entry) => entry.id == selected).firstOrNull;
+      final refundMethod = SaleRefundMethod.values
+          .where((entry) => entry.name == selected)
+          .firstOrNull;
       final result = await services.saleRefunds.settle(
         widget.refund.id,
         SaleRefundIntent(
-          selected,
+          refundMethod ?? SaleRefundMethod.external,
           original: original,
+          instrument: choice == null || refundMethod != null
+              ? null
+              : (id: choice.id, revision: choice.revision),
+          historical: selected == historicalMethod,
           session: needsPieces ? drawer?.session?.id : null,
           outgoing: needsPieces ? pieces : null,
         ),
@@ -137,7 +176,7 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
         drawer?.session != null && drawer!.session!.closed == false;
     final ready =
         method != null &&
-        (method != SaleRefundMethod.cash ||
+        (method != SaleRefundMethod.cash.name ||
             drawer != null && (!needsPieces || sessionReady && pieces != null));
     return FormExitGuard(
       managementProtected: false,
@@ -158,61 +197,104 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               Text(tr(context, 'm54RefundHelp')),
-              if (busy) const LinearProgressIndicator(),
+              if (busy || loading) const LinearProgressIndicator(),
               if (error != null) Text(tr(context, error!)),
-              DropdownButtonFormField<SaleRefundMethod>(
+              if (modern && methods.isEmpty && !loading && error != null)
+                TextButton(
+                  onPressed: loadOptions,
+                  child: Text(tr(context, 'tryAgain')),
+                ),
+              if (modern || method == SaleRefundMethod.external.name)
+                if (originals.isNotEmpty) ...[
+                  DropdownButtonFormField<OriginalPayment>(
+                    key: const ValueKey('refund-original-source'),
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: tr(
+                        context,
+                        modern
+                            ? 'm513OriginalPaymentSource'
+                            : 'm513RefundOriginal',
+                      ),
+                    ),
+                    initialValue: original,
+                    items: [
+                      DropdownMenuItem(
+                        value: null,
+                        child: Text(tr(context, 'm513NoOriginalSource')),
+                      ),
+                      for (final entry in originals)
+                        DropdownMenuItem(
+                          value: entry,
+                          child: Text(
+                            '${snapshotLabel(context, entry.methodId, entry.name)} · ${entry.paymentId.split('-').first}/${entry.ordinal + 1}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: busy || loading
+                        ? null
+                        : (value) => setState(() {
+                            original = value;
+                            if (method == historicalMethod) method = null;
+                            confirmed = false;
+                          }),
+                  ),
+                  if (hasMoreSources)
+                    TextButton(
+                      onPressed: busy || loading
+                          ? null
+                          : () => loadOptions(more: true),
+                      child: Text(tr(context, 'm3LoadMore')),
+                    ),
+                ],
+              DropdownButtonFormField<String>(
+                key: ValueKey(('refund-method', method)),
                 initialValue: method,
                 isExpanded: true,
                 itemHeight: null,
                 decoration: InputDecoration(
-                  labelText: tr(context, 'm54RefundMethod'),
+                  labelText: tr(
+                    context,
+                    modern ? 'm513ActualRefundMethod' : 'm54RefundMethod',
+                  ),
                 ),
                 items: [
                   for (final option in SaleRefundMethod.values)
+                    if (!modern ||
+                        option == SaleRefundMethod.cash ||
+                        option == SaleRefundMethod.external)
+                      DropdownMenuItem(
+                        value: option.name,
+                        child: Text(
+                          tr(context, switch (option) {
+                            SaleRefundMethod.cash => 'm54RefundCash',
+                            SaleRefundMethod.qris => 'm54RefundQris',
+                            SaleRefundMethod.transfer => 'm54RefundTransfer',
+                            SaleRefundMethod.external =>
+                              'm53CashSourceExternal',
+                          }),
+                        ),
+                      ),
+                  for (final instrument in methods)
                     DropdownMenuItem(
-                      value: option,
+                      value: instrument.id,
                       child: Text(
-                        tr(context, switch (option) {
-                          SaleRefundMethod.cash => 'm54RefundCash',
-                          SaleRefundMethod.qris => 'm54RefundQris',
-                          SaleRefundMethod.transfer => 'm54RefundTransfer',
-                          SaleRefundMethod.external => 'm53CashSourceExternal',
-                        }),
+                        snapshotLabel(context, instrument.id, instrument.name),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  if (canRefundToArchivedSource && modern)
+                    DropdownMenuItem(
+                      value: historicalMethod,
+                      child: Text(
+                        "${tr(context, 'm513ArchivedOriginal')} · ${original!.name}",
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
-                onChanged: busy ? null : select,
+                onChanged: busy || loading ? null : select,
               ),
-              if (method == SaleRefundMethod.external && originals.isNotEmpty)
-                DropdownButtonFormField<OriginalPayment>(
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'm513RefundOriginal'),
-                  ),
-                  initialValue: original,
-                  items: [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(tr(context, 'm53CashSourceExternal')),
-                    ),
-                    for (final entry in originals)
-                      DropdownMenuItem(
-                        value: entry,
-                        child: Text(
-                          entry.methodId == 'transfer'
-                              ? tr(context, 'm54PayTransfer')
-                              : entry.name,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: busy
-                      ? null
-                      : (value) => setState(() {
-                          original = value;
-                          confirmed = false;
-                        }),
-                ),
               if (needsPieces && !sessionReady)
                 Text(tr(context, 'm53CashSessionRequired')),
               if (needsPieces && sessionReady)
@@ -220,7 +302,7 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
                   onPressed: busy ? null : editPieces,
                   child: Text(tr(context, 'm53CashCashOut')),
                 ),
-              if (method == SaleRefundMethod.cash && error != null)
+              if (method == SaleRefundMethod.cash.name && error != null)
                 TextButton(
                   onPressed: busy ? null : () => select(method),
                   child: Text(tr(context, 'tryAgain')),
@@ -243,3 +325,11 @@ class _SaleRefundScreenState extends State<SaleRefundScreen> {
     );
   }
 }
+
+String snapshotLabel(BuildContext context, String? id, String? name) =>
+    switch (id) {
+      'cash' => tr(context, 'm54RefundCash'),
+      'qris' => tr(context, 'm54RefundQris'),
+      'transfer' => tr(context, 'm54RefundTransfer'),
+      _ => name ?? tr(context, 'm513Unknown'),
+    };

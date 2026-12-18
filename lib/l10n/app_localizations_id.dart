@@ -8814,7 +8814,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get m513FeeCoverage => 'Pembayaran dengan biaya belum diketahui';
 
   @override
-  String get m513AfterFees => 'Laba setelah biaya transaksi';
+  String get m513AfterFees =>
+      'Laba kotor barang setelah estimasi biaya transaksi';
 
   @override
   String get m513NonCashRefund => 'Pengembalian nontunai';
@@ -8828,4 +8829,50 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m513ConfirmEach =>
       'Saya sudah memeriksa penerimaan dan nominal setiap pembayaran nontunai';
+
+  @override
+  String get m513ActualRefundMethod => 'Metode pengembalian aktual';
+
+  @override
+  String get m513OriginalPaymentSource => 'Sumber pembayaran awal (opsional)';
+
+  @override
+  String get m513NoOriginalSource => 'Tanpa tautan pembayaran awal';
+
+  @override
+  String get m513ArchivedOriginal => 'Metode asal yang diarsipkan';
+
+  @override
+  String get m513RefundFee => 'Biaya pemrosesan pengembalian';
+
+  @override
+  String get m513ConfirmedRefundFees => 'Biaya pengembalian terkonfirmasi';
+
+  @override
+  String get m513UnknownRefundFees =>
+      'Pengembalian dengan biaya belum diketahui';
+
+  @override
+  String get m513RecordRefundFee => 'Catat atau koreksi biaya';
+
+  @override
+  String get m513RefundFeeKnown => 'Biaya dikonfirmasi penyedia';
+
+  @override
+  String get m513RefundFeeReason => 'Alasan atau referensi bukti penyedia';
+
+  @override
+  String get m513RefundFeeInvalid =>
+      'Periksa nominal dan alasan biaya pengembalian.';
+
+  @override
+  String get m513RefundFeeHelp =>
+      'Gunakan biaya aktual dari penyedia dan alasan pencatatan. Nominal pengembalian pelanggan tetap mengikuti retur.';
+
+  @override
+  String get m513RefundFactsCheck => 'Fakta metode dan biaya pengembalian';
+
+  @override
+  String get m513AfterFeesHelp =>
+      'Laba kotor barang dikurangi estimasi biaya penerimaan. Pendapatan biaya admin dan biaya pengembalian ditampilkan terpisah.';
 }

@@ -1,0 +1,12 @@
+{
+  "origin": "http://127.0.0.1:57741",
+  "version": {
+    "app_name": "kasir_app",
+    "version": "0.5.13",
+    "build_number": "55",
+    "package_name": "kasir_app"
+  },
+  "flutterView": true,
+  "failedFiles": [],
+  "errors": []
+}

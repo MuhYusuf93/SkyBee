@@ -5,6 +5,12 @@ Campuran multi-instrumen, estimasi biaya transaksi dan biaya admin layanan
 telah diverifikasi. Biaya admin diaktifkan terpisah oleh Pemilik.
 [Kontrak dan penerimaan M5.13](docs/M513_ACCEPTANCE.md).
 
+Koreksi pascapenutupan M5.13 tersedia pada **0.5.13+55 / skema 71**.
+Retur menyimpan metode pengembalian aktual dan referensi pembayaran asal
+secara terpisah. Pemilik dapat mencatat biaya penyedia dengan autentikasi
+ulang. Laporan dan ekspor memakai **Laba kotor barang setelah estimasi biaya transaksi**.
+[Kontrak koreksi dan hasil verifikasi](docs/M513_ACCEPTANCE.md#koreksi-pascapenutupan-m513).
+
 M5.12 **CLOSED**, versi **0.5.12+53 / skema 69**. Pemilik meninjau dan
 mengaktifkan **Poin belanja** dan **Tingkatan loyalitas otomatis** secara
 independen melalui **Pengaturan toko → Kasir & Pembayaran → Loyalitas

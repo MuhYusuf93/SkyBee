@@ -8,6 +8,11 @@ admin dari deklarasi pembayaran dan estimasi biaya penyedia. Migrasi,
 penerimaan/pengembalian, backup, struk dan laporan telah diverifikasi.
 [Kontrak dan gerbang penerimaan](M513_ACCEPTANCE.md).
 
+Koreksi pascapenutupan M5.13 pada versi 0.5.13+55 menambah fakta instrumen
+payout dan riwayat biaya penyedia di V71, dengan migrasi aditif serta
+validasi backup. Laporan dan ekspor memperjelas label laba kotor barang
+dan cakupan estimasi MDR. [Penerimaan koreksi](M513_ACCEPTANCE.md#koreksi-pascapenutupan-m513).
+
 M5.13.1 mencakup pencarian pengaturan lokal. M5.14 mencakup pengelolaan
 pajak. M5.15 mencakup fondasi akun dan catatan keuangan, dengan pemasukan
 dan pengeluaran (M5.15.1), settlement dan rekonsiliasi (M5.15.2),

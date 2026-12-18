@@ -13,6 +13,7 @@ import '../../settings/application/settings_service.dart';
 import '../../settings/presentation/setup_hint.dart';
 import '../domain/report_models.dart';
 import 'financial_filters.dart';
+import 'refund_fee_screen.dart';
 import 'reports_provider.dart';
 import 'report_export_screen.dart';
 import 'report_profit_section.dart';
@@ -322,7 +323,27 @@ class _ReportsBodyState extends State<_ReportsBody> {
                             '${entry.customerName ?? tr(context, 'm4NoCustomer')}${entry.reason == null ? '' : '\n${entry.reason}'}${entry.reversed ? '\n${tr(context, 'm4Cancelled')}' : ''}',
                             style: const TextStyle(fontFeatures: _numeric),
                           ),
-                          onTap: entry.saleId != null
+                          onTap:
+                              entry.isSaleRefund &&
+                                  entry.saleId != null &&
+                                  context
+                                          .read<AppServices>()
+                                          .database
+                                          .schemaVersion >=
+                                      71
+                              ? () async {
+                                  await Navigator.push<void>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => RefundFeeScreen(
+                                        refundId: entry.id,
+                                        saleId: entry.saleId!,
+                                      ),
+                                    ),
+                                  );
+                                  if (context.mounted) await state.refresh();
+                                }
+                              : entry.saleId != null
                               ? () => Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
@@ -524,6 +545,13 @@ class _PaymentFeesPanel extends StatelessWidget {
               Text(
                 "${tr(context, 'm513AfterFees')}  ${profit == null ? tr(context, 'm513Unknown') : codec.formatSignedCost(profit)}",
               ),
+              Text(tr(context, 'm513AfterFeesHelp')),
+              if (fees.hasRefundFees) ...[
+                metric('m513ConfirmedRefundFees', fees.confirmedRefundFees),
+                Text(
+                  "${tr(context, 'm513UnknownRefundFees')}  ${fees.unknownRefundFees}",
+                ),
+              ],
               if (fees.adminCharged != 0 || fees.adminReduced != 0) ...[
                 metric('m513Admin', fees.adminNet),
                 metric('m513AdminReturned', fees.adminReduced),
@@ -550,6 +578,12 @@ class _PaymentFeesPanel extends StatelessWidget {
                 metric('m513Net', method.estimatedNet),
                 if (method.refunds > 0)
                   metric('m54RefundSettled', method.refunds),
+                if (fees.hasRefundFees && method.refunds > 0) ...[
+                  metric('m513ConfirmedRefundFees', method.confirmedRefundFees),
+                  Text(
+                    "${tr(context, 'm513UnknownRefundFees')}  ${method.unknownRefundFees}",
+                  ),
+                ],
                 if (method.reversals > 0)
                   metric('m513Correction', method.reversals),
               ],

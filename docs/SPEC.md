@@ -16,7 +16,23 @@ sesudah promosi dan sebelum penukaran poin. Biaya admin tidak bergantung
 pada metode pembayaran dan muncul pada keranjang dan struk bila ditagihkan.
 Nilai biaya penyedia yang tidak diketahui tidak diproyeksikan sebagai nol.
 Data lama tetap sesuai nominal asli. Kebijakan retur memakai snapshot
-yang ditagihkan. [Kontrak nominal, UI dan penerimaan](M513_ACCEPTANCE.md).
+yang ditagihkan.
+
+Sejak skema 71, satu refund menyimpan metode aktual secara independen
+dari referensi opsional ke kejadian pembayaran penjualan atau pelunasan.
+Kasir memilih tunai, metode bawaan, custom aktif, atau metode historis
+yang diarsipkan bila referensi dan sisa kapasitasnya sah. Pilihan di luar
+laci tetap tersedia bila instrumen aktual belum diketahui. Payout tunai
+mengikuti pencatatan laci yang berlaku. Nominal untuk pelanggan
+tetap mengikuti kewajiban retur.
+
+Pemilik mengonfirmasi atau mengoreksi biaya penyedia refund dengan
+autentikasi baru dan alasan. Observasi berversi membedakan belum diketahui,
+nol terkonfirmasi, dan nominal aktual. Laporan mengelompokkan payout menurut
+metode aktual dan menampilkan biaya refund secara terpisah. **Laba kotor
+barang setelah estimasi biaya transaksi** memakai laba kotor barang
+dikurangi estimasi MDR pembayaran masuk. Cakupan HPP dan MDR mengikuti
+kontrak lama. [Kontrak nominal, UI dan penerimaan](M513_ACCEPTANCE.md).
 
 ## M5.12 · Poin Belanja & Tingkatan Loyalitas Otomatis
 

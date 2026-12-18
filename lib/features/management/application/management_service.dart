@@ -208,6 +208,7 @@ final class ManagementService {
       'recoverySheet',
       'receiptException',
       'saleReturnOverride',
+      'sale-refund-processing-fee',
       'archivePurge',
       'loyaltyAdjustment',
     ].contains(purpose)) {

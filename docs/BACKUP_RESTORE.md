@@ -1,5 +1,14 @@
 # Backup portable dan restore M5
 
+## Kompatibilitas pengembalian V71
+
+Arsip V71 menyertakan snapshot metode payout, referensi sumber asal, dan
+revisi observasi biaya penyedia dengan audit Pemilik. Staging memeriksa
+referensi dan kapasitas historis, keterkaitan audit serta urutan revisi
+sebelum promosi. Arsip V70 dapat ditingkatkan secara aditif, dengan
+snapshot historis yang tetap terbaca dan biaya penyedia belum diketahui.
+Format arsip dan kode pemulihan mengikuti kontrak versi 2 yang sama.
+
 ## Format arsip Android versi 2 · M5.7.2-E.1a
 
 Backup Aman tetap bawaan dan rekomendasi. Kode-A adalah rahasia pemulihan

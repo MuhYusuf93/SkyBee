@@ -10,6 +10,9 @@
 | PAY-04 | Biaya admin independen, opt-in Pemilik, total resmi, snapshot, cakupan, retur dan pendapatan terpisah. | Lulus default setiap profil dan upgrade, penolakan modifikasi tanpa izin, kutipan usang, rollback, retur tetap dan persentase. |
 | PAY-05 | Piutang, loyalitas, koreksi, retur dan struk menjaga fakta dan riwayat. | Lulus regresi domain, pelunasan, retry, retur metode arsip, basis poin, salinan struk dan ekspor CSV/XLSX. |
 | PAY-06 | Migrasi, backup, validasi Web, APK dan kinerja perangkat. | V69→V70, fixture SQLCipher, Backup Aman/Sederhana, restore Chrome, identitas APK dan profil Realme lulus. Bukti dan batas penerimaan dicatat dalam laporan. |
+| PAY-07 | Metode pengembalian aktual dan sumber asli opsional. Instrumen arsip memerlukan sumber yang sesuai dan kapasitas cukup. Satu payout per retur. | Fixture V70→V71 menguji pilihan sama/berbeda, tunai, Campuran, instrumen arsip, sumber tidak sah dan retry. |
+| PAY-08 | Biaya penyedia refund berversi. Pemilik memakai autentikasi baru dan alasan. Status berupa belum diketahui, nol, atau nominal terkonfirmasi. | Fixture menguji pembatasan akses, konflik revisi, audit, agregasi serta kesetaraan nominal payout dan MDR awal. |
+| PAY-09 | Label laba kotor barang ID/EN, cakupan biaya masuk, serta ekspor dan validasi V71. | Fixture label ID/EN dan contoh Rp97.000, regresi ekspor serta validasi backup tercatat dalam laporan koreksi. |
 
 [Bukti dan batas verifikasi](M513_ACCEPTANCE.md).
 
