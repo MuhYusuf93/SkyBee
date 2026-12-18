@@ -1,14 +1,22 @@
 # Status proyek
 
-## M5.13.1 · Checkpoint penerimaan
+## M5.13.1 · CLOSED · 19 Desember 2026
 
-Implementasi hierarki dan Pencarian Cepat tersimpan pada build kandidat
-**0.5.13+56 / skema 71**. M5.13.1 masih dalam verifikasi. Pengujian host
-terarah lulus, dan Realme C11 lulus fixture profil serta Backup
-Aman/Sederhana. Poco F6 lulus alur fixture tetapi hash `.skybee` berubah
-selama proses `.skybee` masih aktif. Bukti isolasi Poco perlu diuji kembali.
-Pembaruan mandiri +56 masih menunggu kelulusan gerbang terkait.
-[Laporan](M5131_ACCEPTANCE.md) · [Checkpoint dan perintah lanjut](M5131_CHECKPOINT.md).
+Build **0.5.13+56 / skema 71** mencakup delapan kelompok Pengaturan toko,
+Pencarian Cepat ID/EN untuk 127 pengaturan, dan tiga riwayat lokal.
+Analyzer dan 97 tes host unik lulus. Poco F6, Realme C11, dan DV8910
+lulus fixture profil dan Backup Aman/Sederhana. P95 indeks/hasil
+terlihat mencapai 0,534/42,908 ms pada Poco F6, 3,485/84,101 ms pada
+Realme C11, serta 3,619/73,033 ms pada DV8910. Stay-awake DV8910
+dikembalikan ke nilai awal setelah uji. Chrome lulus startup dan restore
+workspace dengan fixture. APK lulus verifikasi paket, tanda tangan, ABI
+dan alignment 16 KiB.
+
+`.skybee` diperbarui in-place pada Poco F6 dari +55 ke +56. Sertifikat,
+SHA APK, UID dan 126 sidik jari berkas cocok sebelum startup. Audit
+startup V71→V71 lulus untuk fakta lama pada 160 tabel, foreign key dan
+`quick_check`. Paket operasional cocok dengan baseline.
+[Laporan](M5131_ACCEPTANCE.md) · [Bukti pemasangan](evidence/m5131/poco-rollout.json).
 
 ## M5.13 · Koreksi pascapenutupan
 

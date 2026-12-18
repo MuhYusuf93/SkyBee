@@ -1,12 +1,12 @@
 # Matriks persyaratan
 
-## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan
+## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 
 | ID | Cakupan | Bukti |
 | --- | --- | --- |
 | H01–H07 | Delapan kelompok, draf dan tur, isi struk dan logo, editor lama, otorisasi, platform serta notifikasi bersama. | Matriks [penerimaan M5.13.1](M5131_ACCEPTANCE.md). |
-| S01–S07 | Registry tunggal, rangking ID/EN, fokus dan kembali, tiga riwayat lokal, waktu pencarian. | Matriks [penerimaan M5.13.1](M5131_ACCEPTANCE.md). |
-| R01–R03 | Regresi alur M5.13, data V71, arsip dan kinerja sebelumnya. | Matriks [penerimaan M5.13.1](M5131_ACCEPTANCE.md). |
+| S01–S07 | Registry tunggal, pemeringkatan ID/EN, fokus dan kembali, tiga riwayat lokal, waktu pencarian. | Matriks [penerimaan M5.13.1](M5131_ACCEPTANCE.md). |
+| R01–R03 | Regresi alur M5.13, data V71, arsip dan kinerja sebelumnya. | [Penerimaan M5.13.1](M5131_ACCEPTANCE.md) dan [audit pemasangan Poco](evidence/m5131/poco-rollout.json). |
 
 ## M5.13 · Metode pembayaran, MDR dan biaya admin
 

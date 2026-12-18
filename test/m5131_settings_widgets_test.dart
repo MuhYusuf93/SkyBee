@@ -7,7 +7,9 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/labels/presentation/product_label_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/management/presentation/task_pattern_screen.dart';
 import 'package:kasir_app/features/printer/domain/printer_profile.dart';
+import 'package:kasir_app/features/settings/domain/settings_registry.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
 import 'package:kasir_app/features/printer/domain/receipt_content.dart';
@@ -265,6 +267,74 @@ void main() {
       } finally {
         await tester.pumpWidget(const SizedBox());
         session.dispose();
+        await drainWidgetDatabase(tester, () async {
+          await app.database.close();
+          await root.delete(recursive: true);
+        });
+      }
+    },
+  );
+
+  testWidgets(
+    'The operating-model tour opens Store and Operations and finishes in the role editor',
+    (tester) async {
+      final (app: app, root: root) = (await tester.runAsync(fixture))!;
+      var completions = 0;
+      try {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<AppServices>.value(value: app),
+              ChangeNotifierProvider(
+                create: (_) => ManagementSessionProvider(app.management),
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(
+                completeOperatingModelTour: () async {
+                  completions++;
+                  return true;
+                },
+              ),
+            ),
+          ),
+        );
+        final entry = find.byKey(const ValueKey('settings-m53TaskPattern'));
+        await waitSettings(
+          tester,
+          () =>
+              entry.evaluate().isNotEmpty &&
+              tester.widget<ListTile>(entry).onTap != null,
+          'tour target',
+        );
+        for (final group in SettingsGroup.values) {
+          final tile = tester.widget<ExpansionTile>(
+            find.byKey(ValueKey('settings-group-${group.name}')),
+          );
+          expect(tile.controller!.isExpanded, group == SettingsGroup.store);
+        }
+        final rootContext = tester.element(find.byType(SettingsScreen));
+        final advance = find.text(tr(rootContext, 'm57TourNext'));
+        await tester.ensureVisible(advance);
+        await tester.tap(advance);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        final editor = find.byType(TaskPatternScreen);
+        await waitSettings(
+          tester,
+          () => editor.evaluate().isNotEmpty,
+          'role editor',
+        );
+        final done = find.text(tr(tester.element(editor), 'm57TourDone'));
+        await tester.ensureVisible(done);
+        await tester.tap(done);
+        await tester.pump();
+        expect(completions, 1);
+        expect(done, findsNothing);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
         await drainWidgetDatabase(tester, () async {
           await app.database.close();
           await root.delete(recursive: true);

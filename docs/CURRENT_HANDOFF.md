@@ -1,9 +1,10 @@
-# Handoff aktif — M5.7 SkyBee Kasir
+# Handoff SkyBee Kasir
 
 ## M5.13.1 · Pengaturan toko
 
 Baca [laporan M5.13.1](M5131_ACCEPTANCE.md) untuk kontrak, konteks
-pengujian, dan status pemasangan. Skema tetap 71. Gunakan paket
+pengujian, dan pemasangan +56 yang lulus pada Poco F6. Skema tetap 71.
+Gunakan paket
 integrasi terisolasi melalui `tools/test_android.ps1` dan ikuti batas
 pengujian serta pemasangan pada [AGENTS.md](../AGENTS.md).
 

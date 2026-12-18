@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan
+## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 
 1. Fase A merapikan delapan kelompok Pengaturan toko. Registry menyatukan
    identitas menu, label ID/EN, ketersediaan dan rute yang sudah berizin.

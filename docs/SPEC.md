@@ -2,7 +2,7 @@
 
 ## M5.13.1 · Pengaturan toko dan Pencarian Cepat
 
-Pengelolaan menampilkan delapan kelompok yang dapat dibuka bersamaan,
+Pengaturan toko menampilkan delapan kelompok yang dapat dibuka bersamaan,
 beserta Tentang SkyBee dan Zona bahaya. Akses Pemilik mengikuti sesi
 yang berlaku. Pengaturan memakai editor dan sumber data yang sama dari
 menu biasa, hasil pencarian, dan shortcut operasional. Pengaturan
@@ -333,7 +333,7 @@ Penambahan barang berhasil memberi indikator visual dan getaran singkat.
 Kode tidak dikenal dan penambahan yang ditolak memberi alasan visual
 serta suara dan getaran galat. Penjualan yang sudah dikomit memberi umpan
 balik sukses yang berbeda. Suara operasional dan Getaran dapat diatur secara
-terpisah di **Perangkat, Data & Keamanan → Suara & Getaran** pada perangkat
+terpisah di **Perangkat & Tampilan → Suara & Getaran** pada perangkat
 yang digunakan. Perangkat atau browser tanpa dukungan tetap menampilkan
 umpan balik visual. Aksi Urungkan mengikuti masa berlaku dan revisi keranjang.
 
@@ -424,7 +424,7 @@ pembayaran dan aturan pembulatan tetap berlaku.
 
 ## M5.7 · Putaran pertama pengujian mandiri
 
-- Penyiapan awal memiliki enam langkah dan membuat toko dengan model satu orang. Draft lama dikonversi; PIN dan peran toko yang sudah berjalan dipertahankan. Tur pertama hanya tersedia untuk Pemilik dan mengikuti Pengelolaan → Pengaturan toko → Perangkat, Data & Keamanan → Bagaimana toko Anda dikelola?. Tur dapat dilewati dan statusnya tersimpan per pemasangan.
+- Penyiapan awal memiliki enam langkah dan membuat toko dengan model satu orang. Draft lama dikonversi; PIN dan peran toko yang sudah berjalan dipertahankan. Tur pertama hanya tersedia untuk Pemilik dan mengikuti Pengelolaan → Pengaturan toko → Toko & Operasional → Pola pengelolaan toko. Tur dapat dilewati dan statusnya tersimpan per pemasangan.
 - Perubahan aktual item, kuantitas, mode atau harga efektif mereset input tunai yang belum dikomit, termasuk hitungan pecahan diterima dan kembalian. Tampilan ulang, pembacaan tanpa perubahan dan pembatalan mempertahankan input. Bukti pembayaran yang sudah dicatat mengikuti rekonsiliasi yang berlaku.
 - Backup Aman menjadi bawaan dan rekomendasi. Kode-A atau QR pemulihan
   membuka arsip Aman. Backup Sederhana V2 membawa bahan acak per arsip dan
@@ -439,7 +439,7 @@ pembayaran dan aturan pembulatan tetap berlaku.
 - Pulihkan backup menerima input manual atau QR lembar pemulihan yang sudah ada. Validasi menghasilkan ringkasan; persetujuan eksplisit dan otorisasi akhir tetap diperlukan.
 - Pemilih periode Laporan mengarsir seluruh rentang dan mendukung dua ketukan atau tahan-seret. Navigasi bulan, input tanggal dengan keyboard, Terapkan/Batal dan batas periode toko tetap tersedia.
 - Pengelolaan menutupi layar saat status sesi masih diperiksa. Kehilangan fokus karena panel notifikasi tidak mencabut sesi. Latar belakang aktual, kedaluwarsa, kunci layar dan autentikasi sensitif mengikuti kebijakan yang berlaku.
-- Toko & Identitas menampilkan mata uang hanya-baca jika data keuangan mengunci perubahan. Kasir dan Gudang memakai awalan Rp. untuk IDR. Zona bahaya membuka layar konfirmasi yang sudah ada. Hierarki teks Pengelolaan, Member dan Pengaturan toko mengikuti hasil uji mandiri.
+- Toko & Operasional menampilkan mata uang hanya-baca jika data keuangan mengunci perubahan. Kasir dan Gudang memakai awalan Rp. untuk IDR. Zona bahaya membuka layar konfirmasi yang sudah ada. Hierarki teks Pengelolaan, Member dan Pengaturan toko mengikuti hasil uji mandiri.
 
 
 ## M5.6 · APK transfer .skybee

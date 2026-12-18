@@ -3,7 +3,10 @@
 Basis implementasi lokal dan GitHub adalah `e991bec97bf4fdaacef9314a6b529e9c6659d5ab`,
 M5.13 pascapenutupan pada 0.5.13+55. Kandidat M5.13.1 memakai
 **0.5.13+56 / skema 71**. Penomoran build mengikuti seri versi aplikasi
-0.5.13. Basis data tidak memerlukan migrasi.
+0.5.13. Basis data tidak memerlukan migrasi. Source aplikasi yang dibangun
+berada pada `76de539a8fbbbdc061c33a860c23ce8cfc087fde`, setelah
+checkpoint `da0115f`. Commit penutupan menambah bukti dan retest host
+tanpa mengubah source aplikasi.
 
 ## Fase A · Hierarki dan sumber konfigurasi
 
@@ -53,9 +56,9 @@ menampilkan saran. Menghapus input berbeda dari tindakan Hapus riwayat.
 
 ## Bukti penerimaan
 
-Status **dalam verifikasi**. Build kandidat memakai skema 71.
-Berikut bukti yang tersedia, dengan status perangkat diperbarui setelah
-uji ulang terakhir selesai.
+M5.13.1 **CLOSED** pada 19 Desember 2026. Gerbang penerimaan lulus
+pada build 0.5.13+56 / skema 71, termasuk pemasangan dan audit startup
+pada Poco F6.
 
 | Gerbang | Bukti dan cakupan |
 | --- | --- |
@@ -67,20 +70,54 @@ uji ulang terakhir selesai.
 | S04–S06 | Widget menguji input cepat, daftar kosong, pemulihan posisi dan hasil, draf inline, footer, histori terotorisasi dan penguncian. Backup Aman/Sederhana dan arsip Web mempertahankan fakta yang dipilih tanpa memasukkan histori lokal. |
 | S07 | Profil Poco, Realme dan DV8910 memakai 42 pengamatan hangat setelah satu putaran pemanasan. Ambang p95 indeks 20 ms dan hasil terlihat 200 ms. |
 | R01 | Regresi ulang pembayaran, Campuran, MDR, admin, retur, audit refund, loyalitas, laci dan laporan pada host. |
-| R02 | Poco lulus isolasi ulang. Chrome lulus startup dan restore workspace. Bukti pemasangan mandiri mengikuti audit startup V71→V71. |
+| R02 | Poco lulus isolasi ulang. Android lulus Backup Aman dan Backup Sederhana. Chrome lulus startup dan restore workspace. Pembaruan mandiri lulus audit startup V71→V71 pada 160 tabel. [Bukti](evidence/m5131/poco-rollout.json). |
 | R03 | Profil Realme ARM32 dengan 10.002 SKU. Quick p95 722,494 ms, Global Deep p95 1.233,985 ms. Profil checkout Campuran dan admin p95 scan 92,617 ms serta submit 241,487 ms pada workload domain. [Bukti](evidence/m5131/realme-regressions.json). |
+
+### Regresi host dan build
+
+Sebanyak 97 kasus host unik lulus. Putaran luas mencatat 64 lulus,
+tiga kasus khusus Android dilewati dan satu tes widget gagal saat
+row histori masih tertutup animasi rute. Retest menunggu kontrol
+hit-testable dan lulus, termasuk 29 kasus terarah. Empat uji tambahan
+mencakup editor profil label tanpa produk, notifikasi dan hari
+kedaluwarsa independen, invalidasi setelah penggantian basis data, dan
+hantaran tur ke Pola pengelolaan toko. Regresi notifikasi, logo dan
+cetak label berjumlah 28 kasus.
+
+`flutter analyze --no-pub`, formatter, generator lokalisasi dan audit
+inventaris UI lulus pada konfigurasi host ini. Audit terarah mencakup
+21 pesan baru ID/EN dengan metadata. Audit metadata menyeluruh masih
+menemukan 408 deskripsi lama yang belum diisi per katalog. APK
+operasional, mandiri dan fixture profil lulus verifikasi identitas,
+tanda tangan, ABI yang ditargetkan dan alignment 16 KiB.
+[Identitas APK](evidence/m5131/apk-identity.json).
+
+Pemeriksaan dapat diulang dengan `flutter gen-l10n`,
+`flutter analyze --no-pub`, serta `flutter test --no-pub` pada suite
+pengaturan M5.13.1, profil, notifikasi, logo, label, struk dan regresi
+pembayaran/retur/laporan. Jalur Web menggunakan build biasa dan entrypoint
+`integration_test/m5131_web_flow.dart` dengan define
+`KASIR_M5131_WEB_FIXTURE=true` pada workspace Chrome lokal. Fixture native
+menggunakan `tools/test_android.ps1 -PrepareOnly -BuildMode profile`
+dengan ID perangkat dan SDK eksplisit, lalu runner ADB in-place
+`tools/run_m510_android.py` dengan marker `M5131_SETTINGS_RESULT`.
+Uji Realme dan DV8910 terakhir memakai target `android-arm`; Poco
+memakai APK profil multi-ABI. Seluruh fixture menjalankan SQLCipher dan
+data sintetis pada paket `.integration`.
 
 ### Pengukuran Settings pada APK profil
 
 | Perangkat | Buka pertama | Bangun indeks | Indeks median / p95 / maksimum | Input→hasil terlihat median / p95 / maksimum |
 | --- | ---: | ---: | ---: | ---: |
 | Poco F6 | 185,161 ms | 4,571 ms | 0,139 / 0,534 / 0,545 ms | 33,197 / 42,908 / 46,079 ms |
-| Realme C11 | 498,524 ms | 41,726 ms | 0,802 / 3,530 / 3,750 ms | 52,066 / 79,230 / 83,475 ms |
+| Realme C11 | 508,259 ms | 41,637 ms | 0,769 / 3,485 / 3,644 ms | 54,686 / 84,101 / 109,378 ms |
+| DV8910 | 384,300 ms | 41,496 ms | 0,685 / 3,619 / 4,423 ms | 56,048 / 73,033 / 81,718 ms |
 
 Fixture mengukur input Flutter hingga item hit-testable setelah frame.
 Contoh mencakup prefix pendek, restore, kata campuran, typo, kosong
 dan tanpa hasil. [Poco](evidence/m5131/poco-fixture.json) ·
-[Realme](evidence/m5131/realme-fixture.json).
+[Realme ulang](evidence/m5131/realme-arm-retest.json) ·
+[Realme awal](evidence/m5131/realme-fixture.json).
 
 Pada putaran pertama Poco, proses `.skybee` tetap aktif dan hash database
 berubah. Uji ulang setelah `.skybee` dihentikan mencocokkan 126 berkas
@@ -89,10 +126,17 @@ mandiri, 6 berkas operasional, UID dan identitas paket.
 
 DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device),
 Android 11, memakai Ethernet `192.168.0.102:5555`. Putaran pertama
-memulai fixture dan melewati tenggat tanpa hasil akhir. APK dan berkas
-fixture sebelumnya cocok dalam pemeriksaan isolasi. Uji ulang ARM32
-menambahkan titik diagnostik file SQLCipher, autentikasi dan UI.
-[Bukti awal](evidence/m5131/dv-first-attempt.json).
+memulai fixture dan melewati tenggat tanpa hasil akhir. Pada uji ARM32
+berikutnya, perangkat masuk keadaan `Dreaming` dan fixture kehilangan
+fokus. Asersi pembukaan Settings melampaui tenggat. Uji baru dengan
+stay-awake sementara lulus UI, profil, kedua mode backup, pemeriksaan
+integritas, dan perbandingan berkas serta UID fixture. Stay-awake
+dikembalikan ke nilai awal 0. Uji selesai tanpa menjalankan force-stop pada aplikasi CCTV.
+[Bukti awal](evidence/m5131/dv-first-attempt.json) ·
+[Uji ARM32 sebelum stay-awake](evidence/m5131/dv-arm-retest.json) ·
+[Diagnostik fokus](evidence/m5131/dv-window-diagnostic.json) ·
+[Hasil DV8910](evidence/m5131/dv-stay-awake-fixture.json) ·
+[Verifikasi pemulihan stay-awake](evidence/m5131/dv-stay-awake-setting.json).
 
 Pada Chrome, build utama membuka Flutter tanpa kesalahan aset maupun
 exception. Fixture restore memulihkan footer dan identitas, menjalankan
@@ -101,6 +145,19 @@ Browser meminta satu berkas simbol fallback lokal yang tidak tersedia
 pada build fixture. Alur restore dan Settings tetap dapat dibuka.
 [Startup Chrome](evidence/m5131/web-startup.json) ·
 [Restore Chrome](evidence/m5131/web-restore.json).
+
+## Pembaruan mandiri Poco F6
+
+Paket `com.example.kasir_app.skybee` diperbarui in-place dari +55 ke +56.
+Paket, tanda tangan, SHA APK terpasang dan UID terverifikasi. Seluruh 126
+sidik jari berkas terlindungi cocok sebelum aplikasi membuka Kasir.
+Pemeriksaan startup pada skema 71 mencocokkan fakta sebelum dan sesudah
+untuk 160 tabel, pemeriksaan foreign key dan `quick_check=ok`. Paket
+operasional memiliki identitas dan sidik jari yang sama sebelum dan
+sesudah pemasangan. [Bukti pemasangan](evidence/m5131/poco-rollout.json).
+
+Printer fisik dan Drive langsung belum diverifikasi dalam M5.13.1.
+Fixture Android memeriksa kedua format backup pada penyimpanan lokal.
 
 ## Roadmap
 

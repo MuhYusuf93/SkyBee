@@ -3,7 +3,7 @@
 **SkyBee 0.5.13+56 · skema 71.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
-[Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
+[Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
 
 ## Daftar isi
@@ -24,11 +24,11 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +55 pada Poco F6. Startup dan audit migrasi V70→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
-| APK Android operasional | `com.example.kasir_app` +54. APK telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
+| Android mandiri | `com.example.kasir_app.skybee` +56 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| APK Android operasional | `com.example.kasir_app` +56 telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +54 lulus startup Chrome. [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +56 lulus startup Chrome dan alur restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 
@@ -241,8 +241,8 @@ pengelolaan. **Checklist penyiapan** pada Pengelolaan menautkan tindakan seperti
 barang pertama, penjualan pertama, keamanan, pola kerja, printer dan cadangan
 sesuai platform serta status. **Sembunyikan panduan** menyimpan pilihan panduan
 terkait. Tur pembagian tugas hanya untuk Pemilik yang memenuhi syarat dan bisa
-dilewati. Jalurnya **Pengelolaan → Pengaturan toko → Data & Keamanan →
-Bagaimana toko Anda dikelola?**. Foto, PIN, atau kode asli tidak diperlukan untuk
+dilewati. Jalurnya **Pengelolaan → Pengaturan toko → Toko & Operasional →
+Pola pengelolaan toko**. Foto, PIN, atau kode asli tidak diperlukan untuk
 mendokumentasikan alur (DISP-02).
 
 Pada penyiapan Android, **Pulihkan dari Google Drive → Pilih atau ganti akun
@@ -1271,8 +1271,8 @@ Checkout memakai identitas yang sama dan pencarian awalan berhalaman.
 | Custom | Default nama wajib dan telepon valid/unik wajib; pilihan identitas dapat disesuaikan | ID aktif tetap dapat dipilih |
 | Toko migrasi tanpa preset asal | Kebijakan telepon sebelumnya: nama dan telepon valid/unik untuk penulisan baru; nilai lama tetap tersimpan dan dapat dicari | Kontrak lama memeriksa kelengkapan identitas pada kasbon; nomor lama yang kosong/tidak sah dapat meminta perbaikan Pemilik |
 
-Pilihan **Identitas pelanggan Kasbon** berada di **Pengaturan toko → Kasir &
-Pembayaran** dan di editor profil. Ganti mode melalui pratinjau dampak;
+Pilihan **Identitas pelanggan Kasbon** berada di **Pengaturan toko →
+Pelanggan & Loyalitas** dan di editor profil. Ganti mode melalui pratinjau dampak;
 konflik nama/telepon tidak menggabungkan member atau menulis ulang transaksi
 lama. Sumber [aturan member](../lib/features/members/application/member_rules.dart).
 
@@ -1484,8 +1484,8 @@ berlaku transaksi berikutnya, tidak membebaskan kewajiban lama. Jalur pengecuali
 PAY-04 tersedia untuk satu transaksi. Preview/output terpisah dari ukuran font
 UI dan tema; dark mode tidak mencetak kertas hitam.
 
-**Isi struk** tersedia dari **Pengelolaan → Pengaturan toko → Kasir &
-Pembayaran** untuk Pemilik di Android dan Web. Keempat pilihan alamat,
+**Isi struk** tersedia dari **Pengelolaan → Pengaturan toko →
+Struk & Printer** untuk Pemilik di Android dan Web. Keempat pilihan alamat,
 kode pos, nomor telepon toko dan catatan kaki aktif secara bawaan. Saat
 alamat disembunyikan, pilihan kode pos ikut disembunyikan dan nilainya
 tetap tersimpan. Kode pos terstruktur dapat dikeluarkan dari format struk.

@@ -1,0 +1,14 @@
+{
+  "device": "DV8910",
+  "reportedModel": "AX810",
+  "reportedDevice": "DV8947-KIX",
+  "endpoint": "192.168.0.102:5555",
+  "android": "11",
+  "localObservedAt": "2026-12-19T03:40:46+07:00",
+  "fixtureStarted": true,
+  "fixtureOwnerAuthenticated": true,
+  "lastTestStage": "mount Settings UI",
+  "fixtureWindowFocused": false,
+  "androidWakefulness": "Dreaming",
+  "displayPower": "ON"
+}

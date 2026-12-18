@@ -1,5 +1,5 @@
 {
-  "origin": "http://127.0.0.1:56135",
+  "origin": "http://127.0.0.1:62803",
   "version": {
     "app_name": "kasir_app",
     "version": "0.5.13",
@@ -13,6 +13,6 @@
   "settingsOpened": true,
   "errors": [],
   "missingLocalAssets": {
-    "/fonts/notosanssymbols/v43/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gb_VFRkzrbQ.woff2": 15
+    "/fonts/notosanssymbols/v43/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gb_VFRkzrbQ.woff2": 17
   }
 }

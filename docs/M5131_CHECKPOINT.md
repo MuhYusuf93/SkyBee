@@ -6,6 +6,9 @@ Pemilik melaporkan sisa batas penggunaan 5 jam sekitar 3%. Kandidat
 `e991bec97bf4fdaacef9314a6b529e9c6659d5ab`. Tidak ada perubahan skema.
 Pemasangan mandiri +56 pada Poco belum dilakukan dan M5.13.1 belum ditutup.
 
+Catatan ini mempertahankan titik interupsi pertama. Bukti setelah
+dilanjutkan ada di [laporan penerimaan](M5131_ACCEPTANCE.md).
+
 ## Bukti saat checkpoint
 
 - Pemeriksaan host D-07 hierarki dan pengulangan dropdown mata uang lulus

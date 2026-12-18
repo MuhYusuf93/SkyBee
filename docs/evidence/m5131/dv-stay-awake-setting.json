@@ -1,0 +1,8 @@
+{
+  "device": "DV8910",
+  "endpoint": "192.168.0.102:5555",
+  "previous": "0",
+  "during": "7",
+  "after": "0",
+  "restored": true
+}
