@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.13+58 · skema 71.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.14+59 · skema 72.** Panduan memakai label UI Indonesia.
 Alur M5.13 mencakup
 metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -104,6 +104,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | CFG-02 | Pengaturan toko → Pelanggan & Loyalitas → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
+| CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Mode, klasifikasi, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
@@ -123,7 +124,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | BACK-01–03 | Pengaturan toko → Data & Keamanan → Backup & Google Drive (A) / Cadangan ruang uji web (W); pemberitahuan jadwal pada beranda Kasir atau Pengelolaan (A) | Pengaturan dan arsip khusus Pemilik. Pemilik dan Kasir dapat menunda atau menjalankan jadwal Drive berizin. | [Backup](#alur-backup) |
 | BACK-01 | Pengaturan toko → Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
 | BACK-01 | Beranda Kasir atau Pengelolaan → dialog Backup otomatis terjadwal → Cadangkan sekarang / Tunda 1 jam | Android, Pemilik dan Kasir untuk jadwal yang sudah disetujui. | [Jadwal](#jadwal-backup) |
-| CFG-01–06 | Pengaturan toko → delapan kelompok / Pencarian Cepat / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
+| CFG-01–06 | Pengaturan toko → sembilan kelompok / Pencarian Cepat / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
 | PROF-01–03 | Pengaturan toko → Toko & Operasional → Profil toko (preset) → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
 | DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat & Tampilan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
 | LAN-01–05 | Pengaturan toko → Perangkat & Tampilan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
@@ -1392,6 +1393,10 @@ alasan dan izin; tidak hard delete transaksi. Cetak ulang tidak mengubah
 stok/utang/uang. Referensi tidak ditemukan → pesan/muat ulang, bukan transaksi
 baru. Return dari detail mempertahankan konteks daftar selama route hidup.
 
+**REP-01 · Pajak.** Buka **Laporan → Pajak** untuk periode, kelompok aturan,
+nominal tercatat dan koreksi, serta tautan penjualan. CSV periode mencakup
+detail sumber. Data historis sebelum fitur memakai status Belum diketahui.
+
 **REP-01.** **Pengelolaan → Laporan → Pilih periode**, default **Bulan ini** dalam zona toko.
 Pilih periode/custom date dan pelanggan → ringkasan omzet bersih, pembayaran
 checkout/pelunasan, refund, HPP, laba, nilai/expiry dan hitungan yang tersedia.
@@ -1679,8 +1684,8 @@ Arsip produk dan pemulihan arsip tetap memiliki alur sendiri.
 
 ## 15. Pengaturan dan tampilan: CFG-01–05, DISP-01–03
 
-**CFG-01.** Pemilik → Pengaturan toko. Delapan kelompok tampil dalam
-urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Katalog & Stok**,
+**CFG-01.** Pemilik → Pengaturan toko. Sembilan kelompok tampil dalam
+urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Pajak & Keuangan**, **Katalog & Stok**,
 **Harga & Promo**, **Pelanggan & Loyalitas**, **Struk & Printer**,
 **Perangkat & Tampilan**, dan **Data & Keamanan**. Tentang SkyBee dan
 Zona bahaya berada di luar kelompok. Identitas menyimpan nama, zona
@@ -1688,7 +1693,7 @@ waktu, alamat terstruktur, kontak dan wilayah telepon. Mata uang
 mengikuti alasan penguncian yang berlaku. Logo toko berada pada
 **Toko & Operasional** dan ucapan pada **Struk & Printer → Isi struk**.
 
-Ikon Material bergaris pada sisi awal membedakan delapan kelompok,
+Ikon Material bergaris pada sisi awal membedakan sembilan kelompok,
 Tentang SkyBee dan Zona bahaya. Chevron di sisi akhir tetap menunjukkan
 ekspansi atau navigasi.
 Kotak **Cari pengaturan...** memuat hingga 12 hasil ID/EN pada layar yang
@@ -1709,7 +1714,7 @@ pemilih printer profil label. [Koreksi pascapenutupan](M5131_POST_CLOSURE_CORREC
 ~~~mermaid
 flowchart TD
   A[Pengelolaan] --> B[Pengaturan toko]
-  B --> C[Delapan kelompok, Tentang dan Zona bahaya]
+  B --> C[Sembilan kelompok, Tentang dan Zona bahaya]
   B --> D[Cari pengaturan]
   D --> E[Input kosong dan fokus: tiga riwayat lokal]
   D --> F[Input aktif: maksimal 12 hasil]
@@ -1735,6 +1740,14 @@ Pemilik meninjau simulasi sebelum menyimpan. Kedua kemampuan berawal nonaktif
 pada semua preset. Preset mempertahankan keputusan opt-in dan konfigurasi toko.
 
 <a id="alur-profil"></a>
+
+**CFG-03 · Manajemen Pajak.** Buka **Pajak & Keuangan → Manajemen Pajak**,
+atau cari Pajak, PPN, PBJT, inklusif atau eksklusif. Tentukan status,
+aturan, default barang, mode, biaya admin dan klasifikasi. Pratinjau
+menampilkan barang terdampak. Konfirmasi diperlukan untuk menerapkan
+perubahan. Detail dan formulir barang menampilkan perlakuan saat aktif
+untuk Pemilik. Kasir membaca ringkasan di keranjang dan Bayar. Struk dan
+retur memakai fakta transaksi asal.
 
 ### Mode operasional: PROF-01–03
 
@@ -2266,6 +2279,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/pricing/presentation/pricing_controls.dart`](../lib/features/pricing/presentation/pricing_controls.dart) | [INV-04/08](#harga-adaptif-m510) | `WholesaleTierScreen`, pemilih barang/kategori untuk aturan |
 | [`lib/features/cashier/presentation/cashier_member_picker.dart`](../lib/features/cashier/presentation/cashier_member_picker.dart) | [KAS-05](#alur-kasir) / [PAY-05](#alur-bayar) | `pickCashierMember` |
 
+| [`lib/features/tax/presentation/tax_settings_screen.dart`](../lib/features/tax/presentation/tax_settings_screen.dart) | [CFG-03](#alur-pengaturan) / [INV-03](#alur-gudang) | Editor Pemilik, aturan, pratinjau, kelompok, barang dan riwayat |
+| [`lib/features/tax/presentation/tax_report_screen.dart`](../lib/features/tax/presentation/tax_report_screen.dart) | [REP-01](#alur-laporan) | Ringkasan pajak, periode, detail dan tujuan ekspor |
+| [`lib/features/tax/presentation/tax_summary_view.dart`](../lib/features/tax/presentation/tax_summary_view.dart) | [KAS-05](#alur-kasir) / [PAY-01](#alur-bayar) | Ringkasan dan detail pajak keranjang |
 <!-- UI_SOURCE_MAP_END -->
 
 Inventaris menghubungkan setiap file ke alur pemiliknya. Kelas privat, sheet,
@@ -2284,9 +2300,17 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 <a id="checklist-visual"></a>
 
+Komponen M5.14 berada di `lib/features/tax`. Registry pengaturan,
+`CashierStore`, `CheckoutService`, `SaleReturnsService`,
+`ReceiptSnapshots`, `ReceiptLayout` dan repository laporan memakai fakta
+yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
+
 ## 19. Checklist screenshot opsional
 
-Acuan checklist adalah **0.5.13+57 / skema 71**. Gunakan hanya fixture terisolasi
+- Pajak & Keuangan, tinjauan Pemilik, klasifikasi barang, keranjang campuran,
+  detail Laporan Pajak dan struk 58 mm.
+
+Acuan checklist adalah **0.5.14+59 / skema 72**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

@@ -1,5 +1,17 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 72 · Profil dan fakta pajak
+
+V71→V72 menambah flag independen pada kebijakan toko, revisi pajak opsional
+pada penjualan, dan bukti tinjauan pada draf. Revisi penjualan NULL
+menandai sejarah sebelum fitur, 0 menandai nonaktif dan angka positif
+menautkan profil. `tax_profiles` dan `tax_assignments` menyimpan revisi
+konfigurasi Pemilik. `sale_taxes` memakai kunci penjualan dan komponen,
+menautkan baris barang bila berlaku. `return_taxes` merujuk komponen asal
+dan dokumen retur. Pembatalan memakai relasi reversal penjualan yang sudah
+ada. Kolom harga, item, pembayaran, HPP dan saldo lama dipertahankan.
+[Kontrak nominal](M514_ACCEPTANCE.md).
+
 ## Skema 71 · Metode pengembalian aktual dan biaya penyedia
 
 Migrasi V70→V71 menambah dua tabel dengan fakta append-only. Tabel

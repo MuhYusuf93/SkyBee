@@ -61,6 +61,14 @@ final class CheckoutProvider extends ChangeNotifier {
     nonCashMethod = nonCash?.method;
     methodId = nonCash?.id;
     additionalPayments = input.additionalPayments;
+    if (input.taxReview != _basket.tax?.review) {
+      digits.clear();
+      changePieces = null;
+      nonCash = nonCash?.unconfirmed;
+      additionalPayments = additionalPayments
+          .map((p) => p.unconfirmed)
+          .toList();
+    }
     drawerReady = drawer == null || service.database.schemaVersion < 24;
     _updateMode();
     _savedInputKey = _inputKey(this.input);
@@ -157,6 +165,12 @@ final class CheckoutProvider extends ChangeNotifier {
   }
 
   String? get paymentBlocker {
+    if (_basket.taxBlocked ||
+        ((_basket.tax?.cashDiscountCapacity ?? 0) <
+                (calculation?.rounding.amountMinor ?? 0) &&
+            _basket.tax != null)) {
+      return 'taxReviewRequired';
+    }
     if (!drawerReady) return 'm3OperationFailed';
     if (!roundingReady) return 'm54RoundingChanged';
     if (tender == null) return 'm56SaveNeedsAmount';
@@ -317,6 +331,7 @@ final class CheckoutProvider extends ChangeNotifier {
     value.nonCash?.method.name,
     value.nonCash?.amount.amountMinor,
     NonCashTender.encode(value.externalPayments),
+    value.taxReview,
     value.customer.id?.value,
     value.customer.name.trim(),
     value.customer.phone.trim(),
@@ -340,6 +355,7 @@ final class CheckoutProvider extends ChangeNotifier {
     nonCash: nonCash,
     additionalPayments: additionalPayments,
     adminReview: _basket.adminCharge?.review,
+    taxReview: _basket.tax?.review,
     roundingRevision: (rounding?.step ?? 0) > 0 ? rounding!.revision : null,
     roundingMinor: (rounding?.step ?? 0) > 0
         ? calculation?.rounding.amountMinor

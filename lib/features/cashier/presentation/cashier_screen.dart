@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_summary_view.dart';
 import 'cashier_member_picker.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../management/application/management_service.dart'
@@ -605,6 +606,10 @@ class _CashierBodyState extends State<_CashierBody>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (snapshot.taxBlocked)
+                              Text(tr(context, "taxReviewRequired")),
+                            if (snapshot.tax case final tax?)
+                              TaxSummaryView(tax),
                             if (snapshot.adminCharge case final charge?)
                               Text(
                                 '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
@@ -629,11 +634,22 @@ class _CashierBodyState extends State<_CashierBody>
                           onPressed:
                               cart.busy ||
                                   snapshot.lines.isEmpty ||
-                                  snapshot.unavailable
+                                  snapshot.unavailable ||
+                                  snapshot.taxBlocked
                               ? null
                               : () async {
                                   await cart.refresh();
                                   if (!context.mounted) return;
+                                  if (cart.snapshot!.taxBlocked) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          tr(context, 'taxReviewRequired'),
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
                                   if (cart.snapshot!.hasArchivedProducts) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(

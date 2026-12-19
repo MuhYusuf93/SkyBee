@@ -1,3 +1,4 @@
+import '../../tax/domain/tax_summary.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
@@ -252,6 +253,13 @@ final class ReceiptLayout implements PrinterRasterSource {
         ReceiptLine(
           '${id ? 'Potongan poin' : 'Points discount'} (${receipt['loyaltyRedeemed']}) ${amount(receipt['loyaltyDiscount'])}',
         ),
+      if (receipt['taxes'] case final List taxes)
+        for (final line in taxLines(
+          taxes.cast<Map<String, Object?>>(),
+          id,
+          amount,
+        ))
+          ReceiptLine(line),
       if (receipt['adminLabel'] case final String name)
         ReceiptLine('$name ${amount(receipt['adminAmount'])}'),
       if (receipt['roundingDiscount'] != null) ...[

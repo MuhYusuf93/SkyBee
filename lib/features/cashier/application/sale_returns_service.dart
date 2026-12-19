@@ -1,3 +1,4 @@
+import '../../tax/application/tax_store.dart';
 import '../../payments/domain/payment_rules.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import '../../loyalty/application/loyalty_service.dart';
@@ -179,7 +180,15 @@ final class SaleReturnsService {
     (db) async => (await _plan(db, sale, selections)).quote,
   );
 
-  Future<({SaleReturnQuote quote, List<_PlanLine> lines, int admin})> _plan(
+  Future<
+    ({
+      SaleReturnQuote quote,
+      List<_PlanLine> lines,
+      int admin,
+      List<TaxRow> taxes,
+    })
+  >
+  _plan(
     DatabaseExecutor db,
     EntityId id,
     List<SaleReturnSelection> selections,
@@ -286,7 +295,17 @@ final class SaleReturnsService {
     final admin = database.schemaVersion >= 70
         ? await _adminReturn(db, id, lines)
         : 0;
-    final amount = checkedNonNegative(net + BigInt.from(admin));
+    final taxes = database.schemaVersion >= 72
+        ? await TaxStore.corrections(db, id.value, {
+            for (final l in lines) l.item['product_id'] as String: l.net,
+            if (admin > 0) 'admin': admin,
+          })
+        : const <TaxRow>[];
+    final amount = checkedNonNegative(
+      net +
+          BigInt.from(admin) +
+          BigInt.from(taxes.fold<int>(0, (a, r) => a + (r['added'] as int))),
+    );
     final outstanding = sale['outstanding'] as int;
     final debt = amount < outstanding ? amount : outstanding;
     final due = amount - debt;
@@ -328,6 +347,7 @@ final class SaleReturnsService {
     return (
       lines: lines,
       admin: admin,
+      taxes: taxes,
       quote: SaleReturnQuote(
         saleId: id,
         selections: List.unmodifiable(sorted),
@@ -336,6 +356,7 @@ final class SaleReturnsService {
         refundDue: _money(currency, due),
         requiresOwner: owner,
         fingerprint: hash,
+        taxes: taxes,
       ),
     );
   }
@@ -501,7 +522,17 @@ final class SaleReturnsService {
             if (prior['payload_hash'] != hash) {
               throw const AppError('m3AttemptChanged');
             }
-            return _receipt(prior, store.policy(prior));
+            return _receipt(
+              prior,
+              store.policy(prior),
+              database.schemaVersion < 72
+                  ? const []
+                  : await dbTxn.rawQuery(
+                      '''SELECT b.*,a.snapshot FROM return_taxes b JOIN sale_taxes a USING (sale_transaction_id,component)
+              WHERE b.sale_return_id=? ORDER BY b.component''',
+                      [prior['id']],
+                    ),
+            );
           }
           final calculated = await _plan(dbTxn, quote.saleId, quote.selections);
           final next = calculated.quote;
@@ -560,6 +591,14 @@ final class SaleReturnsService {
               'amount_minor': calculated.admin,
             });
           }
+          for (final row in calculated.taxes) {
+            await dbTxn.insert(
+              'return_taxes',
+              (Map.of(row)
+                ..remove('snapshot')
+                ..['sale_return_id'] = id.value),
+            );
+          }
           await testStage?.call('returnHeader');
           final currency = CurrencyPolicy.forCode(next.net.currencyCode);
           final zone = (await store.settings(dbTxn))['time_zone'] as String;
@@ -583,7 +622,7 @@ final class SaleReturnsService {
           await store.audit(dbTxn, 'sale_return_posted', id.value);
           await testStage?.call('returnAudit');
           if (next.requiresOwner) await _ownerOn(dbTxn, ownerProof);
-          return _receipt(document, currency);
+          return _receipt(document, currency, calculated.taxes);
         },
         inventoryChanged: true,
         expectedGeneration: generation,
@@ -602,7 +641,9 @@ final class SaleReturnsService {
   static SaleReturnReceipt _receipt(
     Map<String, Object?> row,
     CurrencyPolicy currency,
+    List<TaxRow> taxes,
   ) => SaleReturnReceipt(
+    taxes: taxes,
     id: EntityId(row['id'] as String),
     saleId: EntityId(row['sale_transaction_id'] as String),
     createdAt: row['created_at'] as int,

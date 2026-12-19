@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_summary_view.dart';
 import '../../payments/domain/payment_rules.dart';
 import 'cashier_member_picker.dart';
 import '../../loyalty/presentation/cashier_redemption.dart';
@@ -603,6 +604,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     '${tr(context, 'm54CashRounding')} ${operationalMoneyLabel(context, calculation.rounding.amountMinor)}',
                   ),
                 ],
+                if (cart.tax case final tax?) TaxSummaryView(tax),
                 if (cart.adminCharge case final charge?)
                   Text(
                     '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',

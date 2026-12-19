@@ -1,3 +1,4 @@
+import '../../tax/application/tax_revenue.dart';
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
@@ -195,9 +196,10 @@ final class LoyaltyAdmin {
       });
 
   static Future<int> pendingOn(DatabaseExecutor db, String member) async {
+    final taxRevenue = await TaxRevenue.onDatabase(db);
     final rows = await db.rawQuery(
       '''SELECT l.*,
-      (SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)-COALESCE((SELECT SUM(i.net_minor) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id
+      (SELECT COALESCE(SUM(${taxRevenue.sold}),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)-COALESCE((SELECT SUM(${taxRevenue.returned}) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id
         WHERE r.sale_transaction_id=s.id),0) AS residual
       FROM loyalty_sales l JOIN (${CashierStore.debtSqlFor(69)}) s ON s.id=l.sale_transaction_id
       WHERE l.member_id=? AND l.earn_step>0 AND s.outstanding>0''',

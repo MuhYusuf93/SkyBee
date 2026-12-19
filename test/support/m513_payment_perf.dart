@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'package:kasir_app/features/tax/application/tax_store.dart';
+import 'package:kasir_app/features/cashier/application/deep_cashier_search.dart';
+import 'package:kasir_app/features/catalog/domain/deep_search.dart';
+import 'package:kasir_app/features/cashier/domain/product_search_page.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,8 +24,9 @@ Future<Map<String, Object?>> m513PaymentPerf(
   Directory parent,
   DatabaseCoordinator Function(String path, int schema, PaymentPerfTiming probe)
   open,
-  KasirPlatform platform,
-) async {
+  KasirPlatform platform, {
+  bool taxBenchmark = false,
+}) async {
   const catalogSize = 10002, historySize = 120, samples = 16;
   const barcode = '000513001';
   var waiting = 0, lease = 0;
@@ -33,7 +38,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
     lease += held.inMicroseconds;
   }
 
-  var database = open(path, 69, timing);
+  var database = open(path, taxBenchmark ? 71 : 69, timing);
   AppServices services() =>
       AppServices(database, clock: clock, backupPlatform: platform);
   var app = services();
@@ -43,7 +48,9 @@ Future<Map<String, Object?>> m513PaymentPerf(
     await app.management.unlock('0001');
     final sku = await app.inventory.create(
       ProductInput(
-        name: 'Synthetic benchmark service',
+        name: taxBenchmark
+            ? 'Taxwitness service'
+            : 'Synthetic benchmark service',
         barcode: barcode,
         sellingPrice: price,
       ),
@@ -96,10 +103,30 @@ Future<Map<String, Object?>> m513PaymentPerf(
 
     Future<Map<String, Object?>> sample(List<PaymentInstrument> methods) async {
       final active = methods.isNotEmpty;
+      final quick = <List<int>>[], deep = <List<int>>[];
       final scanTimes = <List<int>>[],
           quoteTimes = <List<int>>[],
           submitTimes = <List<int>>[];
       for (var index = 0; index <= samples; index++) {
+        if (taxBenchmark) {
+          quick.add(
+            await measure(() async {
+              final result = await app.search.page(
+                'taxwitness service',
+                order: ProductSearchOrder.adaptive,
+              );
+              expect(result.items.any((p) => p.id == sku), isTrue);
+            }),
+          );
+          deep.add(
+            await measure(() async {
+              final result = await app.search.deepPage(
+                DeepSearchRequest(query: 'taxwitness service'),
+              );
+              expect(result.items.any((p) => p.id == sku), isTrue);
+            }),
+          );
+        }
         scanTimes.add(
           await measure(() async {
             final found = await app.search.scan(barcode);
@@ -130,6 +157,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
           tender: active ? Rupiah(4000) : price,
           tenderRaw: active ? '4000' : tenderRaw,
           adminReview: draft.adminCharge?.review,
+          taxReview: draft.tax?.review,
           nonCash: parts.firstOrNull,
           additionalPayments: parts.skip(1).toList(),
         );
@@ -158,6 +186,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
       }
 
       return {
+        if (taxBenchmark) ...{'quick': stats(quick), 'deep': stats(deep)},
         'scan': stats(scanTimes),
         'quote': stats(quoteTimes),
         'submit': stats(submitTimes),
@@ -167,7 +196,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
     final baseline = await sample(const []);
     debugPrint('M513_PERF_STAGE V69 baseline complete');
     await database.close();
-    database = open(path, 70, timing);
+    database = open(path, taxBenchmark ? 72 : 70, timing);
     app = services();
     draft = await app.cart.open();
     final off = await sample(const []);
@@ -197,15 +226,43 @@ Future<Map<String, Object?>> m513PaymentPerf(
       ),
       generation: database.generation,
     );
+    if (taxBenchmark) {
+      final taxes = TaxSettings(app.paymentSettings);
+      final draft = await taxes.load();
+      draft
+        ..enabled = true
+        ..pkp = PkpStatus.pkp
+        ..fallback = 'ppn'
+        ..admin = 'outside';
+      draft.rules.add(
+        const TaxRule(
+          'ppn',
+          'PPN',
+          TaxKind.ppn,
+          1200,
+          from: 1738368000000,
+          numerator: 11,
+          denominator: 12,
+        ),
+      );
+      final review = await taxes.preview(draft, {});
+      await taxes.confirm(draft, {}, review.proof);
+    }
     final on = await sample(await app.checkout.paymentMethods());
     return {
       'catalog': catalogSize,
       'history': historySize,
       'samples': samples,
       'order': ['total', 'wait', 'lease'],
-      'baseline69': baseline,
-      'off70': off,
-      'splitAdmin70': on,
+      if (taxBenchmark) ...{
+        'baseline71': baseline,
+        'off72': off,
+        'splitTax72': on,
+      } else ...{
+        'baseline69': baseline,
+        'off70': off,
+        'splitAdmin70': on,
+      },
     };
   } finally {
     await database.close();

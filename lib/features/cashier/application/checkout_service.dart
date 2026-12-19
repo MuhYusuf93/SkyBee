@@ -1,3 +1,4 @@
+import '../../tax/application/tax_store.dart';
 import 'dart:convert';
 import '../../payments/application/payment_store.dart';
 import '../../payments/domain/payment_rules.dart';
@@ -104,6 +105,7 @@ final class CheckoutService {
       'pricing-warning-v1',
       input.adaptiveWarning,
     ],
+    if (input.taxReview != null) ...['tax-v1', input.taxReview],
     if (input.adminReview != null) ...['administration-v1', input.adminReview],
     if (input.additionalPayments.isNotEmpty ||
         input.nonCash?.instrumentId != null) ...[
@@ -315,6 +317,11 @@ final class CheckoutService {
         }
         if (cart.unavailable) throw const AppError('insufficientSaleableStock');
         final admin = cart.adminCharge;
+        if (cart.taxBlocked) throw invalidTax;
+        final tax = cart.tax;
+        if (input.taxReview != tax?.review) {
+          throw const AppError('m3PricesChanged');
+        }
         if (input.adminReview != admin?.review) throw paymentChanged;
         final subtotal = cart.total;
         var total = subtotal;
@@ -586,6 +593,7 @@ final class CheckoutService {
         await dbTxn.insert('sale_transactions', {
           'id': saleId.value,
           'checkout_key': draftId.value,
+          if (database.schemaVersion >= 72) 'tax_revision': tax?.revision ?? 0,
           'draft_id': draftId.value,
           'customer_id': customerId?.value,
           'customer_name_snapshot': customerName,
@@ -614,10 +622,40 @@ final class CheckoutService {
         }
         final roundingMinor = settlement?.rounding.amountMinor ?? 0;
         final merchandise = cart.merchandiseTotal.amountMinor;
+        // Cash discounts reduce proceeds only. Allocate across pre-tax net
+        // using cumulative differences, leaving the frozen tax unchanged.
+        final netMerchandise = merchandise - (tax?.embeddedMerchandise ?? 0);
+        final discountCapacity =
+            tax?.cashDiscountCapacity ?? subtotal.amountMinor;
+        final merchandiseCapacity =
+            discountCapacity -
+            (tax?.parts['admin']?.cashDiscountCapacity ?? admin?.amount ?? 0);
+        int reduction(int prior, int amount) {
+          if (roundingMinor == 0) return 0;
+          if (tax == null) return settlement!.lineDiscount(prior, amount);
+          if (roundingMinor > discountCapacity) throw invalidTax;
+          int prefix(int n) =>
+              (BigInt.from(n) *
+                      BigInt.from(roundingMinor) ~/
+                      BigInt.from(discountCapacity))
+                  .toInt();
+          return prefix(prior + amount) - prefix(prior);
+        }
+
         final adminRounding = admin == null || roundingMinor == 0
             ? 0
-            : roundingMinor - settlement!.lineDiscount(0, merchandise);
+            : roundingMinor - reduction(0, merchandiseCapacity);
         if (admin != null) {
+          if (tax != null) {
+            await TaxStore.post(
+              dbTxn,
+              saleId.value,
+              tax,
+              'admin',
+              null,
+              adminRounding,
+            );
+          }
           await dbTxn.insert('administration_charges', {
             'sale_transaction_id': saleId.value,
             'rule_revision': admin.rule.revision,
@@ -640,13 +678,11 @@ final class CheckoutService {
         var subtotalBeforeLine = 0;
         for (var index = 0; index < cart.lines.length; index++) {
           final line = cart.lines[index], product = products[index];
-          final lineRounding =
-              settlement?.lineDiscount(
-                subtotalBeforeLine,
-                line.total.amountMinor,
-              ) ??
-              0;
-          subtotalBeforeLine += line.total.amountMinor;
+          final netLine =
+              tax?.parts[line.product.id.value]?.cashDiscountCapacity ??
+              line.total.amountMinor;
+          final lineRounding = reduction(subtotalBeforeLine, netLine);
+          subtotalBeforeLine += netLine;
           if (product['stock_tracking_enabled'] != 0) {
             final quantity = product['stock_quantity'] as int;
             final value = product['inventory_value_micros'] as int;
@@ -740,6 +776,16 @@ final class CheckoutService {
                   product['reference_cost_micros'],
             },
           });
+          if (tax != null) {
+            await TaxStore.post(
+              dbTxn,
+              saleId.value,
+              tax,
+              line.product.id.value,
+              itemId.value,
+              lineRounding,
+            );
+          }
           await _stage('items');
           if (product['stock_tracking_enabled'] != 0) {
             await _batches(dbTxn, product, line.quantity, itemId);
@@ -840,7 +886,7 @@ final class CheckoutService {
             cart.loyalty,
             saleId.value,
             customerId.value,
-            merchandise - roundingMinor + adminRounding,
+            netMerchandise - roundingMinor + adminRounding,
             paid.amountMinor < total.amountMinor,
             now,
             warrantyZone,

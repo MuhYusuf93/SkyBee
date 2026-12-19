@@ -1,3 +1,4 @@
+import '../../tax/domain/tax_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -472,6 +473,13 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
                   '${tr(context, 'm3RemainingDebt')} ${money(sale.outstanding)}',
                 ),
                 if (last != null) ...[
+                  for (final text in taxLines(
+                    last.taxes,
+                    Localizations.localeOf(context).languageCode == 'id',
+                    (n) =>
+                        money(Money(n, last.net.currencyCode, last.net.scale)),
+                  ))
+                    Text(text),
                   Text(
                     '${tr(context, 'm54ReturnSaved')} ${last.id.value.substring(0, 8)}',
                   ),
@@ -520,6 +528,14 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
                     child: Text(tr(context, 'm54ReturnReview')),
                   ),
                   if (review != null) ...[
+                    for (final line in taxLines(
+                      review.taxes,
+                      Localizations.localeOf(context).languageCode == 'id',
+                      (v) => money(
+                        Money(v, review.net.currencyCode, review.net.scale),
+                      ),
+                    ))
+                      Text(line),
                     Text(
                       '${tr(context, 'm54ReturnAmount')} ${money(review.net)}',
                     ),

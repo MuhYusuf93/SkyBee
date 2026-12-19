@@ -1,3 +1,4 @@
+import '../../tax/application/tax_revenue.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -72,10 +73,11 @@ abstract final class LoyaltyTiers {
     String? afterId;
     // Page walks an index on the member's original sale time. Compute distinct
     // days in the configured zone, including DST, only during evaluation.
+    final taxRevenue = await TaxRevenue.onDatabase(db);
     while (true) {
       final rows = await db.rawQuery(
-        '''SELECT s.id,s.created_at,(SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)-COALESCE(
-          (SELECT SUM(i.net_minor) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id WHERE r.sale_transaction_id=s.id),0) AS net
+        '''SELECT s.id,s.created_at,(SELECT COALESCE(SUM(${taxRevenue.sold}),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)-COALESCE(
+          (SELECT SUM(${taxRevenue.returned}) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id WHERE r.sale_transaction_id=s.id),0) AS net
           FROM (${CashierStore.debtSqlFor(69)}) s
           WHERE s.customer_id=? AND s.created_at BETWEEN ? AND ?
           AND s.outstanding=0
@@ -132,12 +134,13 @@ abstract final class LoyaltyTiers {
       midnight.millisecondsSinceEpoch,
       rules.history ? 0 : rules.start,
     );
+    final taxRevenue = await TaxRevenue.onDatabase(db);
     final visited = (await db.rawQuery(
       '''SELECT 1 FROM (${CashierStore.debtSqlFor(69)}) s
       WHERE s.customer_id=? AND s.created_at BETWEEN ? AND ?
         AND s.id<>? AND s.outstanding=0
         AND s.currency_code=(SELECT currency_code FROM store_settings WHERE id=1)
-        AND (SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)>COALESCE((SELECT SUM(i.net_minor) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id
+        AND (SELECT COALESCE(SUM(${taxRevenue.sold}),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)>COALESCE((SELECT SUM(${taxRevenue.returned}) FROM sale_returns r JOIN sale_return_items i ON i.sale_return_id=r.id
           WHERE r.sale_transaction_id=s.id),0)
       LIMIT 1''',
       [member, floor, day.millisecondsSinceEpoch, sale],

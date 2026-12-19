@@ -1,3 +1,4 @@
+import '../../tax/domain/adaptive_tax_engine.dart';
 import '../../payments/domain/payment_rules.dart';
 import 'tender_draft.dart';
 import '../../loyalty/application/loyalty_service.dart';
@@ -186,6 +187,7 @@ final class CheckoutInput {
     this.nonCash,
     this.additionalPayments = const [],
     this.adminReview,
+    this.taxReview,
     this.roundingRevision,
     this.roundingMinor,
     this.adaptiveWarning,
@@ -203,7 +205,7 @@ final class CheckoutInput {
   final CashPieces? changePieces;
   final NonCashTender? nonCash;
   final List<NonCashTender> additionalPayments;
-  final String? adminReview;
+  final String? adminReview, taxReview;
   List<NonCashTender> get externalPayments => [?nonCash, ...additionalPayments];
   final int? roundingRevision, roundingMinor;
   final String? adaptiveWarning;
@@ -231,6 +233,8 @@ final class CartSnapshot {
     this.legacyWholesale = true,
     this.supportsPriceChoice = false,
     this.adminCharge,
+    this.tax,
+    this.taxBlocked = false,
   });
   final EntityId id;
   final int revision;
@@ -242,6 +246,8 @@ final class CartSnapshot {
   final bool adaptiveUpgradeEquivalent;
   final LoyaltyQuote? loyalty;
   final AdminCharge? adminCharge;
+  final TaxQuote? tax;
+  final bool taxBlocked;
   final bool showMemberPicker, legacyWholesale, supportsPriceChoice;
   final List<({String sku, int units, String label, String product})>
   giftSuggestions;
@@ -256,6 +262,8 @@ final class CartSnapshot {
         (input.memberPrepared &&
             input.customer.name != other.input.customer.name) ||
         lines.length != other.lines.length ||
+        taxBlocked != other.taxBlocked ||
+        tax?.review != other.tax?.review ||
         adminCharge?.review != other.adminCharge?.review ||
         acceptedQuoteJson != other.acceptedQuoteJson) {
       return false;
@@ -277,7 +285,7 @@ final class CartSnapshot {
 
   Money get total {
     final merchandise = merchandiseTotal;
-    final fee = adminCharge?.amount ?? 0;
+    final fee = (adminCharge?.amount ?? 0) + (tax?.added ?? 0);
     return fee == 0
         ? merchandise
         : merchandise + Money(fee, currency.code, currency.scale);
@@ -329,6 +337,7 @@ final class SaleReceipt {
     this.roundingMinor = 0,
     this.paymentNames = const [],
     this.adminLabel,
+    this.taxes = const [],
     this.adminAmount = 0,
     this.loyaltyDiscount = 0,
     this.loyaltyRedeemed = 0,
@@ -350,6 +359,7 @@ final class SaleReceipt {
   final int roundingMinor;
   final List<({String id, String name, int amount})> paymentNames;
   final String? adminLabel;
+  final List<TaxRow> taxes;
   final int adminAmount;
   final int loyaltyDiscount, loyaltyRedeemed, loyaltyEarned;
   final bool loyaltyPending;

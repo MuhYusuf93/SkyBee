@@ -1,3 +1,4 @@
+import '../../tax/application/tax_report.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import '../../loyalty/application/loyalty_admin.dart';
 import '../../loyalty/application/loyalty_tiers.dart';
@@ -520,6 +521,19 @@ final class ReportExportService {
               await page();
             }
           }
+          if (book == null && database.schemaVersion >= 72) {
+            await start('Tax');
+            Map<String, Object?>? after;
+            while (true) {
+              final rows = await TaxReport.page(sql, filter, after: after);
+              for (final row in rows) {
+                add('tax', TaxReport.csv(row));
+              }
+              await page();
+              if (rows.length < 50) break;
+              after = rows.last;
+            }
+          }
           for (final section in ReportSection.values) {
             await start(section == ReportSection.sales ? 'Sales' : 'Payments');
             final selection = filter.withSection(section);
@@ -532,6 +546,7 @@ final class ReportExportService {
                 costKnowledge: database.schemaVersion >= 17,
                 saleReturns: database.schemaVersion >= 41,
                 administration: database.schemaVersion >= 70,
+                taxes: database.schemaVersion >= 72,
                 saleRefunds: database.schemaVersion >= 42,
               );
               final entries = (await sql.rawQuery(

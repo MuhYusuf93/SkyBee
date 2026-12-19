@@ -756,6 +756,7 @@ final class CartService {
       'cart_drafts',
       {
         'adaptive_quote_json': ?updatedQuote,
+        if (database.schemaVersion >= 72) 'tax_review': input.taxReview,
         if (database.schemaVersion >= 70)
           'payment_events_json': NonCashTender.encode(parts),
         if (database.schemaVersion >= 44) ...{

@@ -8963,4 +8963,186 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsCashierPinNeedsLock =>
       'Enable the cashier lock to choose a PIN source.';
+
+  @override
+  String get taxGroup => 'Tax & Finance';
+
+  @override
+  String get taxTitle => 'Tax management';
+
+  @override
+  String get taxReport => 'Tax';
+
+  @override
+  String get taxEnabled => 'Enable tax management';
+
+  @override
+  String get taxProfile => 'Store tax status';
+
+  @override
+  String get taxLocal => 'PBJT applies under the local regulation I reviewed';
+
+  @override
+  String get taxDefault => 'Default rule including new imported products';
+
+  @override
+  String get taxRules => 'Tax rules and groups';
+
+  @override
+  String get taxProducts => 'Product and category classification';
+
+  @override
+  String get taxMode => 'Prices include tax (inclusive)';
+
+  @override
+  String get taxFee => 'Administration fee tax';
+
+  @override
+  String get taxReceipt => 'Show base factor on receipts';
+
+  @override
+  String get taxHistory => 'Tax change history';
+
+  @override
+  String get taxInfo => 'Tax guidance and sources';
+
+  @override
+  String get taxIncluded => 'Tax included';
+
+  @override
+  String get taxAdded => 'Tax added';
+
+  @override
+  String get taxPreview => 'Review changes';
+
+  @override
+  String get taxReviewRequired =>
+      'Check status, dates, rates, classifications and admin fees. Free goods and special schemes require owner review.';
+
+  @override
+  String get taxNotice =>
+      'Operational records only. No official invoices or filings. Confirm PKP status and eligible items. General PPN at 12% × 11/12 is limited to eligible supplies. Full PPN only where applicable. General PBJT needs a local rate. No PPnBM, special schemes, taxable gifts or stacking.';
+
+  @override
+  String get taxConfirm =>
+      'I confirm status, scope, rates, prices and seller discounts including points. Catalog prices stay unchanged. Changes apply to future sales. Disabling collection preserves obligations and history.';
+
+  @override
+  String get taxRecorded =>
+      'Recorded sales tax includes credit sales. Receipts, remittances and input tax are separate.';
+
+  @override
+  String get taxGross => 'Gross tax';
+
+  @override
+  String get taxReversed => 'Corrections';
+
+  @override
+  String get taxNet => 'Net recorded tax';
+
+  @override
+  String get taxUnknown => 'Unknown';
+
+  @override
+  String get taxDisabled => 'Disabled';
+
+  @override
+  String get taxRate => 'Rate (%)';
+
+  @override
+  String get taxSource => 'Local regulation or source';
+
+  @override
+  String get taxLabel => 'Rule name';
+
+  @override
+  String get taxFrom => 'Start (UTC)';
+
+  @override
+  String get taxUntil => 'End, exclusive (UTC)';
+
+  @override
+  String get taxOutside => 'Outside scope';
+
+  @override
+  String get taxZero => 'Zero-rated';
+
+  @override
+  String get taxExempt => 'Exempt';
+
+  @override
+  String get taxNotCollected => 'Not collected';
+
+  @override
+  String get taxCustom => 'Custom sales tax';
+
+  @override
+  String get taxInherit => 'Inherit';
+
+  @override
+  String get taxBulk => 'Choose products';
+
+  @override
+  String get taxCategory => 'Category';
+
+  @override
+  String get taxOverride => 'Product override';
+
+  @override
+  String get taxProductGroup => 'Product tax group';
+
+  @override
+  String get taxExclusive => 'Exclusive';
+
+  @override
+  String get taxInclusive => 'Inclusive';
+
+  @override
+  String get taxApply => 'Apply';
+
+  @override
+  String get taxFactor => 'Base factor (a/b)';
+
+  @override
+  String get taxArchive => 'Archive';
+
+  @override
+  String get taxSchedule => 'Schedule revision';
+
+  @override
+  String get taxImpact => 'Affected products';
+
+  @override
+  String get taxSearch => 'Search by name';
+
+  @override
+  String get taxNext => 'Next';
+
+  @override
+  String get taxOrigin => 'Origin';
+
+  @override
+  String get taxNoData => 'No data';
+
+  @override
+  String get taxBase => 'Tax base';
+
+  @override
+  String get taxSales => 'Pre-tax merchandise';
+
+  @override
+  String get taxAll => 'All';
+
+  @override
+  String get taxPkpGuide =>
+      'PKP can select PPN. Non-PKP cannot collect PPN. Configure PBJT separately.';
+
+  @override
+  String get taxNew => 'Add rule';
+
+  @override
+  String get taxAdminMode => 'Admin fee includes tax';
+
+  @override
+  String get taxMinor => 'Preview in minor units. 1 = retail, ≥ = wholesale.';
 }

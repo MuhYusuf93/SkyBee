@@ -1,5 +1,17 @@
 # Matriks persyaratan
 
+## M5.14 · Manajemen Pajak · OPEN
+
+| ID | Kebutuhan | Bukti atau cakupan |
+| --- | --- | --- |
+| TX01 | Default nonaktif, Pemilik dan pratinjau, riwayat serta Quick Search | Fixture V71→72, preset, kunci sesi dan tes registry. |
+| TX02 | Aturan tunggal per komponen, presedensi, klasifikasi eksplisit, revisi dan jendela efektif | Tes mesin dan konfigurasi. Batas skema khusus di laporan. |
+| TX03 | Nominal inklusif/eksklusif, biaya admin, poin, kasbon dan pembulatan | Fixture host dan Android. |
+| TX04 | Snapshot, retur residual, void, retry, riwayat dan struk | Fixture penjualan dan retur. Bukti per format di laporan. |
+| TX05 | Laporan faktual, cakupan historis, CSV dan laba barang | Tes nominal laporan. CSV detail pajak melalui Ekspor laporan. |
+| TX06 | V71→72, data lama, Aman/Sederhana, Web, kinerja dan paket mandiri | Bukti per target di [penerimaan M5.14](M514_ACCEPTANCE.md). |
+| TX07 | Kontrak pajak pembelian dan fakta M5.15 | Antarmuka terdokumentasi, pencatatan pembelian ditunda. |
+
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 
 | ID | Cakupan | Bukti |

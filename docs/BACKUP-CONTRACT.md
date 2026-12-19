@@ -1,5 +1,13 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 72
+
+Arsip utuh membawa profil, penetapan, fakta transaksi dan retur pajak.
+Restore bertahap memeriksa revisi, foreign key, nominal terhadap dokumen
+induk, kalkulasi snapshot, serta batas dan selisih kumulatif retur. V71
+bermigrasi tanpa klasifikasi retroaktif. Lihat
+[matriks penerimaan M5.14](M514_ACCEPTANCE.md).
+
 ## Penambahan skema 70
 
 Snapshot skema 70 membawa master dan arsip metode, aturan/revisi dan audit

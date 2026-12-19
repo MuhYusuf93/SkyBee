@@ -16189,6 +16189,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable the cashier lock to choose a PIN source.'**
   String get settingsCashierPinNeedsLock;
+
+  /// Manajemen pajak M5.14 · Pajak & Keuangan
+  ///
+  /// In en, this message translates to:
+  /// **'Tax & Finance'**
+  String get taxGroup;
+
+  /// Manajemen pajak M5.14 · Manajemen Pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax management'**
+  String get taxTitle;
+
+  /// Manajemen pajak M5.14 · Pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get taxReport;
+
+  /// Manajemen pajak M5.14 · Aktifkan manajemen pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Enable tax management'**
+  String get taxEnabled;
+
+  /// Manajemen pajak M5.14 · Status pajak toko
+  ///
+  /// In en, this message translates to:
+  /// **'Store tax status'**
+  String get taxProfile;
+
+  /// Manajemen pajak M5.14 · PBJT berlaku sesuai Perda yang saya pe
+  ///
+  /// In en, this message translates to:
+  /// **'PBJT applies under the local regulation I reviewed'**
+  String get taxLocal;
+
+  /// Manajemen pajak M5.14 · Aturan bawaan termasuk barang impor ba
+  ///
+  /// In en, this message translates to:
+  /// **'Default rule including new imported products'**
+  String get taxDefault;
+
+  /// Manajemen pajak M5.14 · Aturan dan kelompok pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax rules and groups'**
+  String get taxRules;
+
+  /// Manajemen pajak M5.14 · Klasifikasi barang dan kategori
+  ///
+  /// In en, this message translates to:
+  /// **'Product and category classification'**
+  String get taxProducts;
+
+  /// Manajemen pajak M5.14 · Harga termasuk pajak (inklusif)
+  ///
+  /// In en, this message translates to:
+  /// **'Prices include tax (inclusive)'**
+  String get taxMode;
+
+  /// Manajemen pajak M5.14 · Pajak biaya admin
+  ///
+  /// In en, this message translates to:
+  /// **'Administration fee tax'**
+  String get taxFee;
+
+  /// Manajemen pajak M5.14 · Tampilkan faktor dasar pajak pada stru
+  ///
+  /// In en, this message translates to:
+  /// **'Show base factor on receipts'**
+  String get taxReceipt;
+
+  /// Manajemen pajak M5.14 · Riwayat perubahan pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax change history'**
+  String get taxHistory;
+
+  /// Manajemen pajak M5.14 · Panduan dan sumber pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax guidance and sources'**
+  String get taxInfo;
+
+  /// Manajemen pajak M5.14 · Termasuk pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax included'**
+  String get taxIncluded;
+
+  /// Manajemen pajak M5.14 · Tambahan pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Tax added'**
+  String get taxAdded;
+
+  /// Manajemen pajak M5.14 · Tinjau perubahan
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get taxPreview;
+
+  /// Manajemen pajak M5.14 · Periksa status, tanggal, tarif, klasif
+  ///
+  /// In en, this message translates to:
+  /// **'Check status, dates, rates, classifications and admin fees. Free goods and special schemes require owner review.'**
+  String get taxReviewRequired;
+
+  /// Manajemen pajak M5.14 · Catatan operasional, bukan Faktur Paja
+  ///
+  /// In en, this message translates to:
+  /// **'Operational records only. No official invoices or filings. Confirm PKP status and eligible items. General PPN at 12% × 11/12 is limited to eligible supplies. Full PPN only where applicable. General PBJT needs a local rate. No PPnBM, special schemes, taxable gifts or stacking.'**
+  String get taxNotice;
+
+  /// Manajemen pajak M5.14 · Saya mengonfirmasi status, cakupan, ta
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm status, scope, rates, prices and seller discounts including points. Catalog prices stay unchanged. Changes apply to future sales. Disabling collection preserves obligations and history.'**
+  String get taxConfirm;
+
+  /// Manajemen pajak M5.14 · Pajak penjualan tercatat termasuk kasb
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded sales tax includes credit sales. Receipts, remittances and input tax are separate.'**
+  String get taxRecorded;
+
+  /// Manajemen pajak M5.14 · Pajak bruto
+  ///
+  /// In en, this message translates to:
+  /// **'Gross tax'**
+  String get taxGross;
+
+  /// Manajemen pajak M5.14 · Koreksi
+  ///
+  /// In en, this message translates to:
+  /// **'Corrections'**
+  String get taxReversed;
+
+  /// Manajemen pajak M5.14 · Pajak tercatat bersih
+  ///
+  /// In en, this message translates to:
+  /// **'Net recorded tax'**
+  String get taxNet;
+
+  /// Manajemen pajak M5.14 · Belum diketahui
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get taxUnknown;
+
+  /// Manajemen pajak M5.14 · Nonaktif
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get taxDisabled;
+
+  /// Manajemen pajak M5.14 · Tarif (%)
+  ///
+  /// In en, this message translates to:
+  /// **'Rate (%)'**
+  String get taxRate;
+
+  /// Manajemen pajak M5.14 · Referensi Perda atau sumber
+  ///
+  /// In en, this message translates to:
+  /// **'Local regulation or source'**
+  String get taxSource;
+
+  /// Manajemen pajak M5.14 · Nama aturan
+  ///
+  /// In en, this message translates to:
+  /// **'Rule name'**
+  String get taxLabel;
+
+  /// Manajemen pajak M5.14 · Mulai (UTC)
+  ///
+  /// In en, this message translates to:
+  /// **'Start (UTC)'**
+  String get taxFrom;
+
+  /// Manajemen pajak M5.14 · Akhir eksklusif (UTC)
+  ///
+  /// In en, this message translates to:
+  /// **'End, exclusive (UTC)'**
+  String get taxUntil;
+
+  /// Manajemen pajak M5.14 · Di luar objek
+  ///
+  /// In en, this message translates to:
+  /// **'Outside scope'**
+  String get taxOutside;
+
+  /// Manajemen pajak M5.14 · Tarif nol
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-rated'**
+  String get taxZero;
+
+  /// Manajemen pajak M5.14 · Dibebaskan
+  ///
+  /// In en, this message translates to:
+  /// **'Exempt'**
+  String get taxExempt;
+
+  /// Manajemen pajak M5.14 · Tidak dipungut
+  ///
+  /// In en, this message translates to:
+  /// **'Not collected'**
+  String get taxNotCollected;
+
+  /// Manajemen pajak M5.14 · Pajak penjualan lainnya
+  ///
+  /// In en, this message translates to:
+  /// **'Custom sales tax'**
+  String get taxCustom;
+
+  /// Manajemen pajak M5.14 · Ikuti induk
+  ///
+  /// In en, this message translates to:
+  /// **'Inherit'**
+  String get taxInherit;
+
+  /// Manajemen pajak M5.14 · Pilih beberapa barang
+  ///
+  /// In en, this message translates to:
+  /// **'Choose products'**
+  String get taxBulk;
+
+  /// Manajemen pajak M5.14 · Kategori
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get taxCategory;
+
+  /// Manajemen pajak M5.14 · Aturan khusus barang
+  ///
+  /// In en, this message translates to:
+  /// **'Product override'**
+  String get taxOverride;
+
+  /// Manajemen pajak M5.14 · Kelompok barang
+  ///
+  /// In en, this message translates to:
+  /// **'Product tax group'**
+  String get taxProductGroup;
+
+  /// Manajemen pajak M5.14 · Eksklusif
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive'**
+  String get taxExclusive;
+
+  /// Manajemen pajak M5.14 · Inklusif
+  ///
+  /// In en, this message translates to:
+  /// **'Inclusive'**
+  String get taxInclusive;
+
+  /// Manajemen pajak M5.14 · Terapkan
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get taxApply;
+
+  /// Manajemen pajak M5.14 · Faktor dasar (a/b)
+  ///
+  /// In en, this message translates to:
+  /// **'Base factor (a/b)'**
+  String get taxFactor;
+
+  /// Manajemen pajak M5.14 · Arsipkan
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get taxArchive;
+
+  /// Manajemen pajak M5.14 · Jadwalkan revisi
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule revision'**
+  String get taxSchedule;
+
+  /// Manajemen pajak M5.14 · Barang terdampak
+  ///
+  /// In en, this message translates to:
+  /// **'Affected products'**
+  String get taxImpact;
+
+  /// Manajemen pajak M5.14 · Cari nama
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get taxSearch;
+
+  /// Manajemen pajak M5.14 · Berikutnya
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get taxNext;
+
+  /// Manajemen pajak M5.14 · Asal
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get taxOrigin;
+
+  /// Manajemen pajak M5.14 · Tidak ada data
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get taxNoData;
+
+  /// Manajemen pajak M5.14 · DPP
+  ///
+  /// In en, this message translates to:
+  /// **'Tax base'**
+  String get taxBase;
+
+  /// Manajemen pajak M5.14 · Barang sebelum pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-tax merchandise'**
+  String get taxSales;
+
+  /// Manajemen pajak M5.14 · Semua
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get taxAll;
+
+  /// Manajemen pajak M5.14 · PKP dapat memilih PPN. Non-PKP tidak m
+  ///
+  /// In en, this message translates to:
+  /// **'PKP can select PPN. Non-PKP cannot collect PPN. Configure PBJT separately.'**
+  String get taxPkpGuide;
+
+  /// Manajemen pajak M5.14 · Tambah aturan
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get taxNew;
+
+  /// Manajemen pajak M5.14 · Biaya admin sudah termasuk pajak
+  ///
+  /// In en, this message translates to:
+  /// **'Admin fee includes tax'**
+  String get taxAdminMode;
+
+  /// Manajemen pajak M5.14 · Pratinjau dalam unit minor. 1 = eceran
+  ///
+  /// In en, this message translates to:
+  /// **'Preview in minor units. 1 = retail, ≥ = wholesale.'**
+  String get taxMinor;
 }
 
 class _AppLocalizationsDelegate

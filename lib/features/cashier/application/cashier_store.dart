@@ -1,3 +1,4 @@
+import '../../tax/application/tax_store.dart';
 import '../../payments/application/payment_store.dart';
 import '../domain/tender_draft.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
@@ -463,6 +464,7 @@ final class CashierStore {
         ? (await db.rawQuery(
             '''SELECT f.adaptive_pricing_flags,f.checkout_flags,
             f.wholesale_visible,f.profile_features
+            ${schema >= 72 ? ',f.tax_enabled' : ''}
             ${schema >= 69 ? ',l.revision AS loyalty_revision,l.definition AS loyalty_definition' : ''}
             ${schema >= 70 ? ',a.revision AS admin_revision,a.definition AS admin_definition' : ''}
             FROM store_feature_policy f
@@ -626,12 +628,30 @@ final class CashierStore {
                             sum + (allocation['loyaltyDiscount'] as int? ?? 0),
                       ),
         });
+    TaxQuote? tax;
+    var taxBlocked = false;
+    if (featurePolicy?['tax_enabled'] == 1 && acceptedCartLines.isNotEmpty) {
+      try {
+        tax = await TaxStore.quote(
+          db,
+          acceptedCartLines,
+          administration?.amount,
+          instant,
+          currency.code,
+        );
+      } on AppError catch (e) {
+        if (e.message != invalidTax.message) rethrow;
+        taxBlocked = true;
+      }
+    }
     final draftPayments = NonCashTender.decode(
       row['payment_events_json'],
       currency,
     );
     return CartSnapshot(
       adminCharge: administration,
+      tax: tax,
+      taxBlocked: taxBlocked,
       adaptiveQuote: liveQuote,
       loyalty: loyalty,
       showMemberPicker:
@@ -656,6 +676,7 @@ final class CashierStore {
           ? null
           : EntityId(row['completed_sale_transaction_id'] as String),
       input: CheckoutInput(
+        taxReview: row["tax_review"] as String?,
         additionalPayments: draftPayments.skip(1).toList(growable: false),
         nonCash:
             draftPayments.firstOrNull ??
@@ -916,6 +937,14 @@ final class CashierStore {
                   amount: part['amount_minor'] as int,
                 ),
             ],
+      taxes: (row['tax_revision'] as int? ?? 0) > 0
+          ? await db.query(
+              'sale_taxes',
+              where: 'sale_transaction_id=?',
+              whereArgs: [id.value],
+              orderBy: 'component',
+            )
+          : const [],
       adminLabel: admin?['label'] as String?,
       adminAmount: admin?['amount_minor'] as int? ?? 0,
       loyaltyDiscount: loyalty?['discount_minor'] as int? ?? 0,

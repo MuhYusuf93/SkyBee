@@ -1,3 +1,4 @@
+import 'tax_schema.dart';
 import 'adaptive_pricing_schema.dart';
 import 'loyalty_schema.dart';
 import 'payment_schema.dart';
@@ -42,7 +43,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = 71;
+  static const version = 72;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -215,6 +216,7 @@ final class Schema {
         69 => loyaltySchema,
         70 => paymentSchema,
         71 => refundInstrumentSchema,
+        72 => taxSchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

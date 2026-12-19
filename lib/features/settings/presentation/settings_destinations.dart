@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_settings_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/presentation/native_feature_notice.dart';
@@ -40,6 +41,7 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.shortcuts => const StoreUiPreferencesScreen(),
     SettingsTarget.quickCash => const QuickCashSettingsScreen(owner: true),
     SettingsTarget.methods => const PaymentSettingsScreen(),
+    SettingsTarget.taxes => const TaxSettingsScreen(),
     SettingsTarget.administration => const AdministrationSettingsScreen(),
     SettingsTarget.cashPolicy => const CashDrawerPolicyScreen(),
     SettingsTarget.rounding => const CashRoundingScreen(),

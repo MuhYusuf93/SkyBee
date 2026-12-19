@@ -17,6 +17,17 @@ const _unknownWriteDown = '''CASE WHEN r.cost_complete=0 THEN EXISTS(
   WHERE i.sale_return_id=r.id AND i.condition='quarantine' AND i.cost_complete=0
 ) ELSE 0 END''';
 
+// Header amounts include all added tax and embedded merchandise tax.
+// Embedded admin tax is already excluded with its gross service charge.
+const _saleTax =
+    "COALESCE((SELECT SUM(added+CASE WHEN item_id IS NULL THEN 0 ELSE included END) FROM sale_taxes WHERE sale_transaction_id=s.id),0)";
+const _returnTax =
+    "COALESCE((SELECT SUM(added+CASE WHEN component='admin' THEN 0 ELSE included END) FROM return_taxes WHERE sale_return_id=r.id),0)";
+const _soldNet =
+    'i.total_rupiah-COALESCE((SELECT included FROM sale_taxes WHERE item_id=i.id),0)';
+const _returnedNet =
+    'i.net_minor-COALESCE((SELECT t.included FROM return_taxes t JOIN sale_taxes a USING(sale_transaction_id,component) WHERE t.sale_return_id=i.sale_return_id AND a.item_id=i.sale_transaction_item_id),0)';
+
 // Each document's merchandise totals exclude its signed service charge.
 const _adminSale =
     "COALESCE((SELECT amount_minor-rounding_minor FROM administration_charges WHERE sale_transaction_id=s.id),0)";
@@ -31,6 +42,7 @@ SqlQuery _reportProfitEvents(
   List<ReportProfitRange>? buckets,
   bool includeProducts = false,
   bool administration = false,
+  bool taxes = false,
 }) {
   final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
   final ranges = [
@@ -43,10 +55,10 @@ SqlQuery _reportProfitEvents(
   final complete = costKnowledge ? 's.cost_complete' : '1';
   final lineComplete = costKnowledge ? 'i.cost_complete' : '1';
   final merchandise = administration
-      ? '(s.total_rupiah-$_adminSale)'
+      ? '(s.total_rupiah-$_adminSale-${taxes ? _saleTax : '0'})'
       : 's.total_rupiah';
   final merchandiseReturn = administration
-      ? '(r.net_minor-$_adminReturn)'
+      ? '(r.net_minor-$_adminReturn-${taxes ? _returnTax : '0'})'
       : 'r.net_minor';
   return SqlQuery(
     '''WITH buckets(bucket,start_at,end_at) AS (
@@ -63,14 +75,14 @@ SqlQuery _reportProfitEvents(
         FROM buckets b CROSS JOIN sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
         WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer''' : ''}
     ), line_events AS (
-      SELECT e.bucket,i.id,CASE e.kind WHEN 0 THEN i.total_rupiah ELSE -i.total_rupiah END AS revenue,
+      SELECT e.bucket,i.id,(CASE e.kind WHEN 0 THEN 1 ELSE -1 END)*(${taxes ? _soldNet : "i.total_rupiah"}) AS revenue,
         CASE e.kind WHEN 0 THEN i.cost_micros ELSE -i.cost_micros END AS cost,
         $lineComplete AS complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',i.product_id,i.quantity AS sold_quantity' : ''}
       FROM events e CROSS JOIN sale_transaction_items i ON i.sale_transaction_id=e.document_id
       WHERE e.kind IN (0,1)
       ${saleReturns ? '''UNION ALL
-      SELECT e.bucket,i.sale_transaction_item_id,-i.net_minor,-i.cost_micros,
+      SELECT e.bucket,i.sale_transaction_item_id,-(${taxes ? _returnedNet : "i.net_minor"}),-i.cost_micros,
         i.cost_complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',sold.product_id,sold.quantity' : ''}
       FROM events e CROSS JOIN sale_return_items i ON i.sale_return_id=e.document_id
@@ -129,6 +141,7 @@ SqlQuery reportSalesTotalsQuery(
   bool costKnowledge = false,
   bool saleReturns = false,
   bool administration = false,
+  bool taxes = false,
   List<ReportProfitRange>? buckets,
 }) {
   final events = _reportProfitEvents(
@@ -136,6 +149,7 @@ SqlQuery reportSalesTotalsQuery(
     costKnowledge: costKnowledge,
     saleReturns: saleReturns,
     administration: administration,
+    taxes: taxes,
     buckets: buckets,
   );
   // Summary and single-bucket trends need no temporary GROUP BY sort. Empty
@@ -182,6 +196,7 @@ SqlQuery reportEventsQuery(
   bool saleReturns = false,
   bool saleRefunds = false,
   bool administration = false,
+  bool taxes = false,
 }) {
   validatePageSize(pageSize);
   if (filter.start.milliseconds >= filter.end.milliseconds) {
@@ -241,10 +256,10 @@ SqlQuery reportEventsQuery(
         ? 'sale_return_refunds f JOIN sale_returns r ON r.id=f.sale_return_id JOIN sale_transactions s ON s.id=r.sale_transaction_id'
         : 'payments p LEFT JOIN customers c ON c.id=p.customer_id';
     final merch = administration
-        ? '(s.total_rupiah-$_adminSale)'
+        ? '(s.total_rupiah-$_adminSale-${taxes ? _saleTax : '0'})'
         : 's.total_rupiah';
     final returned = administration
-        ? '(r.net_minor-$_adminReturn)'
+        ? '(r.net_minor-$_adminReturn-${taxes ? _returnTax : '0'})'
         : 'r.net_minor';
     final saleAmount = switch (kind) {
       0 => merch,
@@ -349,6 +364,8 @@ final class SqliteReportsRepository {
       costKnowledge: schema >= 17,
       saleReturns: schema >= 41,
       includeProducts: true,
+      taxes: schema >= 72,
+      administration: schema >= 70,
     );
     return SqlQuery(
       '''${events.sql}
@@ -466,6 +483,7 @@ final class SqliteReportsRepository {
       costKnowledge: database.schemaVersion >= 17,
       saleReturns: database.schemaVersion >= 41,
       administration: database.schemaVersion >= 70,
+      taxes: database.schemaVersion >= 72,
       saleRefunds: database.schemaVersion >= 42,
     );
     final rows = await db.rawQuery(q.sql, q.arguments);
@@ -514,6 +532,7 @@ final class SqliteReportsRepository {
       costKnowledge: version >= 17,
       saleReturns: version >= 41,
       administration: version >= 70,
+      taxes: version >= 72,
       buckets: ranges,
     );
     final rows = await db.rawQuery(query.sql, query.arguments);
@@ -569,6 +588,7 @@ final class SqliteReportsRepository {
       costKnowledge: costKnowledge,
       saleReturns: version >= 41,
       administration: version >= 70,
+      taxes: version >= 72,
     );
     final sales = (await db.rawQuery(
       salesQuery.sql,
@@ -713,17 +733,27 @@ final class SqliteReportsRepository {
     """,
       [...args, ...args, ...args],
     );
+    final taxes =
+        (Sqflite.firstIntValue(await db.rawQuery('PRAGMA user_version')) ??
+            0) >=
+        72;
+    final netAdmin = taxes
+        ? "($_adminSale-COALESCE((SELECT included FROM sale_taxes WHERE sale_transaction_id=s.id AND component='admin'),0))"
+        : _adminSale;
+    final returnedAdmin = taxes
+        ? "(a.amount_minor-COALESCE((SELECT included FROM return_taxes WHERE sale_return_id=r.id AND component='admin'),0))"
+        : 'a.amount_minor';
     final administration = (await db.rawQuery(
       """
       WITH charges AS (
-        SELECT $_adminSale AS charged,0 AS reduced FROM sale_transactions s
+        SELECT $netAdmin AS charged,0 AS reduced FROM sale_transactions s
         WHERE ${applies('s.created_at', 's')} AND EXISTS(SELECT 1 FROM administration_charges WHERE sale_transaction_id=s.id)
         UNION ALL
-        SELECT 0,$_adminSale FROM sale_transaction_reversals r
+        SELECT 0,$netAdmin FROM sale_transaction_reversals r
         JOIN sale_transactions s ON s.id=r.sale_transaction_id
         WHERE ${applies('r.created_at', 's')} AND EXISTS(SELECT 1 FROM administration_charges WHERE sale_transaction_id=s.id)
         UNION ALL
-        SELECT 0,a.amount_minor FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
+        SELECT 0,$returnedAdmin FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
         JOIN administration_returns a ON a.sale_return_id=r.id
         WHERE ${applies('r.created_at', 's')}
       )
@@ -785,6 +815,7 @@ final class SqliteReportsRepository {
         NOT EXISTS(SELECT 1 FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)
         OR s.total_rupiah<>(SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)
           + ${version >= 70 ? _adminSale : '0'}
+          + ${version >= 72 ? 'COALESCE((SELECT SUM(added) FROM sale_taxes WHERE sale_transaction_id=s.id),0)' : '0'}
         OR s.cost_micros<>(SELECT COALESCE(SUM(i.cost_micros),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id)''',
       'm4BatchCheck':
           '''SELECT COUNT(*) AS n FROM sale_transaction_items i WHERE ${modern ? 'i.stock_tracking_snapshot=1 AND ' : ''}i.quantity<>

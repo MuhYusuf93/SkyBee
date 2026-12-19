@@ -1,5 +1,17 @@
 # Status proyek
 
+## M5.14 · Manajemen Pajak · OPEN
+
+Kandidat **0.5.14+59 / skema 72**. Konfigurasi Pemilik dan pencarian,
+komposisi tagihan, fakta retur, tampilan struk, laporan pajak, CSV dan
+validasi restore telah ditambahkan. Pajak mulai nonaktif pada seluruh
+preset. Pembaruan mandiri +58→+59 terpasang in-place pada Poco F6.
+Startup membuktikan migrasi V71→72 dan kecocokan fakta pada 160 tabel.
+Sertifikat, UID, 130 berkas pra-startup dan paket operasional cocok.
+[Bukti pemasangan](evidence/m514/poco-rollout.json). Bukti dan gerbang yang
+masih berjalan tercantum pada
+[laporan M5.14](M514_ACCEPTANCE.md).
+
 ## M5.13.1 · Ikon Pengaturan
 
 Build **0.5.13+58 / skema 71** menambahkan sepuluh ikon Material bergaris

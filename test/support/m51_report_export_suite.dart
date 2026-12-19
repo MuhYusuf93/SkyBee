@@ -131,8 +131,8 @@ void m51ReportExportSuite(DatabaseFactory factory) {
           expect(pages, greaterThanOrEqualTo(5));
           expect(
             control.rows,
-            xlsx ? greaterThan(143) : 143,
-          ); // 25 summary + 3 sales + 4 payments + 2 items + 106 inventory + 3 groups.
+            xlsx ? greaterThan(143) : 146,
+          ); // 25 summary + 3 sales + 4 payments + 2 items + 106 inventory + 3 groups + 3 tax statuses in CSV.
           if (Platform.isWindows) {
             final root = await Directory(
               'build/m56-dec03/samples',

@@ -1,5 +1,15 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## M5.14 · Mesin pajak dan komposisi tagihan
+
+`AdaptiveTaxEngine` menyelesaikan perlakuan dan nominal secara murni.
+`TaxStore` membaca penetapan berkelompok setelah harga, promo, penukaran dan
+kutipan admin. Checkout mengulang kalkulasi di transaksi komit. Layar Pemilik
+memiliki state draf sementara dan akses melewati `ManagementService`.
+Laporan memproyeksikan fakta penjualan, retur dan pembatalan dengan periode
+setengah terbuka dan cursor. Pelunasan, Gudang LAN dan impor katalog tetap
+memakai kontrak asal. [Detail](M514_ACCEPTANCE.md).
+
 ## M5.7.2-E.1a · Kepemilikan state backup
 
 Mode pembuatan Android dan persetujuan Sederhana disimpan lokal oleh

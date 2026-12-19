@@ -100,6 +100,7 @@ final class ReceiptSnapshots {
         'loyaltyEarned': receipt.loyaltyEarned,
         'loyaltyPending': receipt.loyaltyPending,
       },
+      if (receipt.taxes.isNotEmpty) 'taxes': receipt.taxes,
       if (receipt.adminAmount > 0) ...{
         'adminLabel': receipt.adminLabel,
         'adminAmount': receipt.adminAmount,

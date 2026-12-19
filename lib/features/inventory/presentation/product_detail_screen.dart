@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_settings_screen.dart';
 import '../../pricing/presentation/pricing_controls.dart';
 import '../../management/domain/management_role.dart';
 import 'whole_quantity_formatter.dart';
@@ -305,6 +306,7 @@ class _DetailBody extends StatelessWidget {
                     product.row['currency_code'] as String,
                   ),
                 ),
+                ProductTaxTile(product.id.value),
                 if (product.packLabel != null && product.packSize != null)
                   Text(
                     '${tr(context, 'm31PackLabel')}: ${product.packLabel} · ${product.packSize} ${product.baseUnit}',

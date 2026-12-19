@@ -8989,4 +8989,186 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsCashierPinNeedsLock =>
       'Aktifkan kunci kasir untuk memilih sumber PIN.';
+
+  @override
+  String get taxGroup => 'Pajak & Keuangan';
+
+  @override
+  String get taxTitle => 'Manajemen Pajak';
+
+  @override
+  String get taxReport => 'Pajak';
+
+  @override
+  String get taxEnabled => 'Aktifkan manajemen pajak';
+
+  @override
+  String get taxProfile => 'Status pajak toko';
+
+  @override
+  String get taxLocal => 'PBJT berlaku sesuai Perda yang saya periksa';
+
+  @override
+  String get taxDefault => 'Aturan bawaan termasuk barang impor baru';
+
+  @override
+  String get taxRules => 'Aturan dan kelompok pajak';
+
+  @override
+  String get taxProducts => 'Klasifikasi barang dan kategori';
+
+  @override
+  String get taxMode => 'Harga termasuk pajak (inklusif)';
+
+  @override
+  String get taxFee => 'Pajak biaya admin';
+
+  @override
+  String get taxReceipt => 'Tampilkan faktor dasar pajak pada struk';
+
+  @override
+  String get taxHistory => 'Riwayat perubahan pajak';
+
+  @override
+  String get taxInfo => 'Panduan dan sumber pajak';
+
+  @override
+  String get taxIncluded => 'Termasuk pajak';
+
+  @override
+  String get taxAdded => 'Tambahan pajak';
+
+  @override
+  String get taxPreview => 'Tinjau perubahan';
+
+  @override
+  String get taxReviewRequired =>
+      'Periksa status, tanggal, tarif, klasifikasi dan biaya admin. Pemberian gratis dan skema khusus memerlukan peninjauan Pemilik.';
+
+  @override
+  String get taxNotice =>
+      'Catatan operasional, bukan Faktur Pajak atau SPT. Tentukan status PKP dan objek sendiri. PPN umum 12% × 11/12 hanya untuk objek yang memenuhi syarat. PPN penuh hanya bila sesuai. PBJT umum perlu tarif Perda. Tidak mendukung PPnBM, skema khusus, hadiah gratis kena pajak atau pajak bertumpuk.';
+
+  @override
+  String get taxConfirm =>
+      'Saya mengonfirmasi status, cakupan, tarif, harga dan potongan penjual termasuk poin. Harga katalog tetap. Perubahan berlaku untuk penjualan berikutnya. Menonaktifkan pemungutan tidak menghapus kewajiban atau riwayat.';
+
+  @override
+  String get taxRecorded =>
+      'Pajak penjualan tercatat termasuk kasbon, sebelum memperhitungkan setoran atau pajak masukan.';
+
+  @override
+  String get taxGross => 'Pajak bruto';
+
+  @override
+  String get taxReversed => 'Koreksi';
+
+  @override
+  String get taxNet => 'Pajak tercatat bersih';
+
+  @override
+  String get taxUnknown => 'Belum diketahui';
+
+  @override
+  String get taxDisabled => 'Nonaktif';
+
+  @override
+  String get taxRate => 'Tarif (%)';
+
+  @override
+  String get taxSource => 'Referensi Perda atau sumber';
+
+  @override
+  String get taxLabel => 'Nama aturan';
+
+  @override
+  String get taxFrom => 'Mulai (UTC)';
+
+  @override
+  String get taxUntil => 'Akhir eksklusif (UTC)';
+
+  @override
+  String get taxOutside => 'Di luar objek';
+
+  @override
+  String get taxZero => 'Tarif nol';
+
+  @override
+  String get taxExempt => 'Dibebaskan';
+
+  @override
+  String get taxNotCollected => 'Tidak dipungut';
+
+  @override
+  String get taxCustom => 'Pajak penjualan lainnya';
+
+  @override
+  String get taxInherit => 'Ikuti induk';
+
+  @override
+  String get taxBulk => 'Pilih beberapa barang';
+
+  @override
+  String get taxCategory => 'Kategori';
+
+  @override
+  String get taxOverride => 'Aturan khusus barang';
+
+  @override
+  String get taxProductGroup => 'Kelompok barang';
+
+  @override
+  String get taxExclusive => 'Eksklusif';
+
+  @override
+  String get taxInclusive => 'Inklusif';
+
+  @override
+  String get taxApply => 'Terapkan';
+
+  @override
+  String get taxFactor => 'Faktor dasar (a/b)';
+
+  @override
+  String get taxArchive => 'Arsipkan';
+
+  @override
+  String get taxSchedule => 'Jadwalkan revisi';
+
+  @override
+  String get taxImpact => 'Barang terdampak';
+
+  @override
+  String get taxSearch => 'Cari nama';
+
+  @override
+  String get taxNext => 'Berikutnya';
+
+  @override
+  String get taxOrigin => 'Asal';
+
+  @override
+  String get taxNoData => 'Tidak ada data';
+
+  @override
+  String get taxBase => 'DPP';
+
+  @override
+  String get taxSales => 'Barang sebelum pajak';
+
+  @override
+  String get taxAll => 'Semua';
+
+  @override
+  String get taxPkpGuide =>
+      'PKP dapat memilih PPN. Non-PKP tidak memungut PPN. PBJT diatur terpisah.';
+
+  @override
+  String get taxNew => 'Tambah aturan';
+
+  @override
+  String get taxAdminMode => 'Biaya admin sudah termasuk pajak';
+
+  @override
+  String get taxMinor => 'Pratinjau dalam unit minor. 1 = eceran, ≥ = grosir.';
 }

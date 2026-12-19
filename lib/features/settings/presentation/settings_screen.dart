@@ -35,6 +35,7 @@ import 'store_profile_screen.dart';
 /// Leading symbols belong to the Settings menu presentation.
 IconData _groupIcon(SettingsGroup group) => switch (group) {
   SettingsGroup.store => Icons.storefront_outlined,
+  SettingsGroup.taxes => Icons.account_balance_outlined,
   SettingsGroup.payments => Icons.point_of_sale_outlined,
   SettingsGroup.catalog => Icons.inventory_2_outlined,
   SettingsGroup.pricing => Icons.local_offer_outlined,
@@ -420,31 +421,32 @@ class _SettingsFormState extends State<_SettingsForm> {
         if (state.busy)
           LinearProgressIndicator(semanticsLabel: tr(context, 'loading')),
         for (final group in SettingsGroup.values)
-          ExpansionTile(
-            // PageStorage keys here collide with nested TextField scroll state.
-            key: ValueKey('settings-group-${group.name}'),
-            controller: _groups[group],
-            expansionAnimationStyle: _inlineOrigin == null
-                ? null
-                : AnimationStyle.noAnimation,
-            initiallyExpanded: _tour && group == SettingsGroup.store,
-            maintainState: group == SettingsGroup.store,
-            leading: Icon(_groupIcon(group), size: 24),
-            title: Text(
-              tr(context, group.label),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+          if (group != SettingsGroup.taxes || _availability.schema >= 72)
+            ExpansionTile(
+              // PageStorage keys here collide with nested TextField scroll state.
+              key: ValueKey('settings-group-${group.name}'),
+              controller: _groups[group],
+              expansionAnimationStyle: _inlineOrigin == null
+                  ? null
+                  : AnimationStyle.noAnimation,
+              initiallyExpanded: _tour && group == SettingsGroup.store,
+              maintainState: group == SettingsGroup.store,
+              leading: Icon(_groupIcon(group), size: 24),
+              title: Text(
+                tr(context, group.label),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                _summary(context, group, state),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              children: [
+                if (group == SettingsGroup.store)
+                  ..._identityFields(state, structured),
+                for (final entry in settingsIn(group, _availability))
+                  _row(entry, state),
+              ],
             ),
-            subtitle: Text(
-              _summary(context, group, state),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            children: [
-              if (group == SettingsGroup.store)
-                ..._identityFields(state, structured),
-              for (final entry in settingsIn(group, _availability))
-                _row(entry, state),
-            ],
-          ),
         ListTile(
           leading: const Icon(Icons.info_outline, size: 24),
           title: Text(tr(context, 'storeProfileAbout')),

@@ -492,6 +492,16 @@ final class CorrectionService {
           );
         }
       }
+      if (database.schemaVersion >= 72) {
+        total += BigInt.from(
+          Sqflite.firstIntValue(
+            await dbTxn.rawQuery(
+              'SELECT COALESCE(SUM(added),0) FROM sale_taxes WHERE sale_transaction_id=?',
+              [saleId.value],
+            ),
+          )!,
+        );
+      }
       if (itemCount == 0 ||
           total != BigInt.from(sale['total_rupiah'] as int) ||
           cost != BigInt.from(sale['cost_micros'] as int)) {

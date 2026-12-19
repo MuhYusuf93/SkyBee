@@ -11,6 +11,9 @@ abstract final class SaleReturnValidation {
   static Future<void> validate(DatabaseExecutor db) async {
     final schema =
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
+    final tax = schema >= 72
+        ? ' + COALESCE((SELECT SUM(added) FROM return_taxes WHERE sale_return_id=r.id),0)'
+        : '';
     final administration = schema >= 70
         ? ' + COALESCE((SELECT amount_minor FROM administration_returns WHERE sale_return_id=r.id),0)'
         : '';
@@ -19,7 +22,7 @@ abstract final class SaleReturnValidation {
       WHERE NOT EXISTS(SELECT 1 FROM sale_return_items i WHERE i.sale_return_id=r.id)
         OR EXISTS(SELECT 1 FROM sale_transaction_reversals x WHERE x.sale_transaction_id=s.id)
         OR r.net_minor<>r.debt_reduction_minor+r.refund_due_minor
-        OR r.net_minor<>(SELECT SUM(i.net_minor) FROM sale_return_items i WHERE i.sale_return_id=r.id)$administration
+        OR r.net_minor<>(SELECT SUM(i.net_minor) FROM sale_return_items i WHERE i.sale_return_id=r.id)$administration$tax
         OR r.cost_micros<>(SELECT SUM(i.cost_micros) FROM sale_return_items i WHERE i.sale_return_id=r.id)
         OR r.write_down_micros<>(SELECT COALESCE(SUM(i.cost_micros),0) FROM sale_return_items i
           WHERE i.sale_return_id=r.id AND i.condition='quarantine')

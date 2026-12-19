@@ -1,3 +1,4 @@
+import '../../tax/domain/tax_summary.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import 'package:flutter/material.dart';
 import '../../inventory/presentation/product_attributes_view.dart';
@@ -125,6 +126,12 @@ class ReceiptView extends StatelessWidget {
               ],
             ),
           ),
+        for (final line in taxLines(
+          receipt.taxes,
+          Localizations.localeOf(context).languageCode == 'id',
+          amount,
+        ))
+          Text(line),
         if (receipt.adminAmount > 0)
           Text('${receipt.adminLabel} ${amount(receipt.adminAmount)}'),
         for (final part in receipt.paymentNames)

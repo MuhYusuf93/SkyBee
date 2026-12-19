@@ -9,7 +9,7 @@ import 'package:kasir_app/l10n/localization.dart';
 void main() {
   final index = SettingsSearchIndex();
   List<String> search(String query, {bool web = false}) => index
-      .search(query, (entry) => entry.available((schema: 71, web: web)))
+      .search(query, (entry) => entry.available((schema: 72, web: web)))
       .map((entry) => entry.id)
       .toList();
 
@@ -19,7 +19,7 @@ void main() {
       final byId = {for (final entry in settingsEntries) entry.id: entry};
       expect(byId, hasLength(settingsEntries.length));
       for (final group in SettingsGroup.values) {
-        expect(settingsIn(group, (schema: 71, web: false)), isNotEmpty);
+        expect(settingsIn(group, (schema: 72, web: false)), isNotEmpty);
       }
       for (final entry in settingsEntries) {
         expect(entry.aliases, isNotEmpty, reason: entry.id);
@@ -87,6 +87,14 @@ void main() {
         expect(matches, isNot(contains('app.danger')));
       }
     }
+    expect(search('tax activation').first, 'tax.enabled');
+    for (final query in ['tax', 'pajak', 'PPN', 'inclusive', 'PBJT']) {
+      expect(
+        search(query).any((id) => id.startsWith('tax.')),
+        isTrue,
+        reason: query,
+      );
+    }
     for (final prefix in ['r', 're', 'res']) {
       expect(search(prefix), isNotEmpty, reason: prefix);
     }
@@ -111,8 +119,7 @@ void main() {
       'qz',
       'photo',
       'foto produk',
-      'tax',
-      'pajak',
+
       'split bill',
       'join bill',
     ]) {

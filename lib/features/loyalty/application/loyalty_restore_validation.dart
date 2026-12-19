@@ -1,3 +1,4 @@
+import '../../tax/application/tax_revenue.dart';
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
@@ -83,9 +84,10 @@ abstract final class LoyaltyRestoreValidation {
     }
 
     String? after;
+    final taxRevenue = await TaxRevenue.onDatabase(db);
     while (true) {
       final rows = await db.rawQuery(
-        '''SELECT l.*,(SELECT COALESCE(SUM(i.total_rupiah),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id) AS total_rupiah,v.definition,
+        '''SELECT l.*,(SELECT COALESCE(SUM(${taxRevenue.sold}),0) FROM sale_transaction_items i WHERE i.sale_transaction_id=s.id) AS total_rupiah,v.definition,
         s.outstanding,EXISTS(SELECT 1 FROM sale_transaction_reversals r
           WHERE r.sale_transaction_id=s.id) AS cancelled,p.awarded,p.restored
         FROM loyalty_sales l JOIN (${CashierStore.saleBalancesSqlFor(69)}) s
@@ -153,7 +155,15 @@ abstract final class LoyaltyRestoreValidation {
       where: 'sale_transaction_id=?',
       whereArgs: [sale],
     );
-    var returned = 0;
+    final revenue = await TaxRevenue.onDatabase(db);
+    var returned = revenue.enabled
+        ? -Sqflite.firstIntValue(
+            await db.rawQuery(
+              "SELECT COALESCE(SUM(included),0) FROM return_taxes WHERE sale_transaction_id=? AND component<>'admin'",
+              [sale],
+            ),
+          )!
+        : 0;
     final pointRanges = <LoyaltyPointRange>[];
     for (final doc in returns) {
       final actual = <LoyaltyPointRange>[];

@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_report_screen.dart';
 import 'grouped_profit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -138,6 +139,24 @@ class _ReportsBodyState extends State<_ReportsBody> {
                           hint: SetupHint.reports,
                           message: 'storeProfileReportTip',
                         ),
+                        if (filter != null &&
+                            context
+                                    .read<AppServices>()
+                                    .database
+                                    .schemaVersion >=
+                                72)
+                          ListTile(
+                            leading: const Icon(Icons.account_balance_outlined),
+                            title: Text(tr(context, 'taxReport')),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    TaxReportScreen(filter, state.zone),
+                              ),
+                            ),
+                          ),
                         if (summary?.paymentFees case final fees?
                             when fees.methods.isNotEmpty)
                           _PaymentFeesPanel(summary!, fees),

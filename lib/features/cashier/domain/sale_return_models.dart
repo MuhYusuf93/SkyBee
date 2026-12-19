@@ -78,12 +78,14 @@ final class SaleReturnQuote {
     required this.refundDue,
     required this.requiresOwner,
     required this.fingerprint,
+    this.taxes = const [],
   });
   final EntityId saleId;
   final List<SaleReturnSelection> selections;
   final Money net, debtReduction, refundDue;
   final bool requiresOwner;
   final String fingerprint;
+  final List<Map<String, Object?>> taxes;
 }
 
 final class SaleReturnReceipt {
@@ -95,11 +97,13 @@ final class SaleReturnReceipt {
     required this.debtReduction,
     required this.refundDue,
     required this.reason,
+    this.taxes = const [],
   });
   final EntityId id, saleId;
   final int createdAt;
   final Money net, debtReduction, refundDue;
   final String reason;
+  final List<Map<String, Object?>> taxes;
 }
 
 /// Cumulative floor allocation. Subtracting successive prefix values preserves

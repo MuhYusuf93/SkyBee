@@ -39,12 +39,13 @@ void main() {
     return (root: root, app: app);
   }
 
-  testWidgets('Settings hierarchy shows the ten outlined icons in menu order', (
+  testWidgets('Settings hierarchy shows eleven outlined icons in menu order', (
     tester,
   ) async {
     const expected = {
       SettingsGroup.store: Icons.storefront_outlined,
       SettingsGroup.payments: Icons.point_of_sale_outlined,
+      SettingsGroup.taxes: Icons.account_balance_outlined,
       SettingsGroup.catalog: Icons.inventory_2_outlined,
       SettingsGroup.pricing: Icons.local_offer_outlined,
       SettingsGroup.customers: Icons.groups_outlined,
@@ -270,7 +271,7 @@ void main() {
           preserveReceiptFooter: true,
         );
         expect((await app.receiptContent.load()).footer, 'Synthetic greeting');
-        expect(app.database.schemaVersion, 71);
+        expect(app.database.schemaVersion, 72);
       } finally {
         await app.database.close();
         await root.delete(recursive: true);

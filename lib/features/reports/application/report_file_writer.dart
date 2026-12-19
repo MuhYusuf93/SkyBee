@@ -92,6 +92,20 @@ final class ReportFileWriter {
     'sales_activity_minor',
     'group_id',
     'stock_base_quantity',
+    'original_utc',
+    'tax_classification',
+    'tax_rule_id',
+    'tax_revision',
+    'tax_window_start',
+    'tax_component',
+    'tax_bps',
+    'tax_numerator',
+    'tax_denominator',
+    'tax_net_minor',
+    'tax_dpp_minor',
+    'tax_included_minor',
+    'tax_added_minor',
+    'tax_rounding_minor',
   ];
   static String csv(Object? value) {
     var text = value?.toString() ?? '';

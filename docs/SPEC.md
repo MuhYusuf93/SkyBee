@@ -1,5 +1,25 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.14 · Manajemen Pajak
+
+Pemilik mengatur status PKP dan PBJT secara independen melalui **Pengaturan
+toko → Pajak & Keuangan → Manajemen Pajak**. Semua preset baru dan basis
+lama mulai nonaktif. Perubahan profil operasional tidak menulis kebijakan
+pajak. Konfirmasi Pemilik mencakup status, aturan, klasifikasi, mode harga,
+perlakuan biaya admin, dan contoh harga. SKU baru termasuk impor mengikuti
+default yang telah ditinjau. Penjualan dengan konfigurasi tidak sah
+memerlukan peninjauan sebelum pembayaran.
+
+Tiap SKU atau biaya memiliki satu perlakuan. Presedensi adalah aturan SKU,
+kelompok pajak eksplisit SKU, kategori, lalu default. Pajak inklusif
+merupakan bagian harga. Pajak eksklusif menambah tagihan. Mesin menggunakan
+integer unit minor dan faktor rasional. Tarif, faktor, DPP, asal, mode,
+jendela efektif dan revisi dibekukan per komponen. Koreksi memakai fakta
+asal dengan alokasi kumulatif. Penerimaan Kasbon hanya mengubah saldo.
+Pajak terusan keluar dari omzet barang, laba, dan dasar poin/tier.
+Struk dan **Laporan → Pajak** mencerminkan catatan operasional.
+Lihat [penerimaan, batas templat dan kontrak M5.15](M514_ACCEPTANCE.md).
+
 ## M5.13.1 · Pengaturan toko dan Pencarian Cepat
 
 Pengaturan toko menampilkan delapan kelompok yang dapat dibuka bersamaan,

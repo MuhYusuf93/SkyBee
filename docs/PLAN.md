@@ -1,5 +1,18 @@
 # Rencana milestone
 
+## M5.14 · Manajemen Pajak · OPEN
+
+1. Implementasikan konfigurasi Pemilik, snapshot penjualan, koreksi, laporan,
+   dan CSV pada skema aditif. Gunakan ulang kontrak harga, loyalitas, dan
+   pembayaran yang sudah disetujui.
+2. Verifikasi upgrade, gerbang nominal, isolasi perangkat, Aman/Sederhana,
+   Web, dan kinerja Realme. Catat bukti per target. Pasang kandidat mandiri
+   dengan prosedur in-place lalu verifikasi startup.
+3. Tinjau cakupan tersisa sebelum penutupan. Antarmuka bukti pajak pembelian
+   didokumentasikan untuk milestone lanjutan.
+
+[Catatan implementasi dan penerimaan](M514_ACCEPTANCE.md).
+
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 
 1. Fase A merapikan delapan kelompok Pengaturan toko. Registry menyatukan
@@ -18,8 +31,6 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
   rendah untuk thumbnail, penyimpanan, backup, pencarian dan checkout,
   memerlukan persetujuan terpisah. Tahap ini dapat dilewati tanpa
   penomoran ulang atau menahan M5.14.
-- **M5.14** · Manajemen Pajak memerlukan spesifikasi dan persetujuan
-  tersendiri. Pertahankan snapshot dan fakta nominal M5.13.
 - **M5.15** · Fondasi Manajemen Keuangan Usaha mengikuti model transaksi
   dan pajak. M5.15.1 Pemasukan & Pengeluaran, M5.15.2 Settlement &
   Rekonsiliasi, M5.15.3 Laporan Keuangan Usaha, dan M5.15.4 Analitik

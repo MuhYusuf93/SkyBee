@@ -1,3 +1,4 @@
+import '../../tax/presentation/tax_settings_screen.dart';
 import '../domain/stock_rules.dart' show averageCost, wholesaleWarnings;
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../management/domain/management_role.dart';
@@ -1244,6 +1245,8 @@ class _ProductFormState extends State<ProductForm> {
                             : null),
                   ),
                 ),
+                if (widget.product case final current?)
+                  ProductTaxTile(current.id.value),
                 if (_showStockPanel)
                   Material(
                     color: Theme.of(context).colorScheme.secondaryContainer,

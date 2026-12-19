@@ -1,0 +1,15 @@
+{
+  "version": {
+    "app_name": "kasir_app",
+    "version": "0.5.14",
+    "build_number": "59",
+    "package_name": "kasir_app"
+  },
+  "restored": true,
+  "schema": 72,
+  "payable": 333000,
+  "added": 33000,
+  "netRecorded": 22000,
+  "failedFiles": [],
+  "errors": []
+}
