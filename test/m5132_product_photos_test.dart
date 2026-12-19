@@ -9,6 +9,7 @@ import 'package:kasir_app/experiment/product_photos.dart';
 import 'support/m5132_photo_samples.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'Compare recognizable package fronts and bounded JPEG encoding',
     () async {
@@ -155,6 +156,54 @@ void main() {
       } finally {
         photos.dispose();
         await fixture.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'Missing, corrupt and stale thumbnails complete without an image',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'm5132_thumbnail_queue_',
+      );
+      final photos = ProductPhotos(root, enabledInitially: true);
+      try {
+        final original = encodePhoto(
+          image.encodeJpg(photoSample(2, width: 260, height: 240)),
+        );
+        await photos.replace('present', original);
+        final valid = await photos.thumbnail('present', () => true);
+        expect(valid.image, isNotNull);
+        valid.image!.dispose();
+
+        final thumb = await root
+            .list(recursive: true)
+            .where(
+              (entity) => entity is File && entity.path.endsWith('-thumb.jpg'),
+            )
+            .cast<File>()
+            .single;
+        await thumb.writeAsBytes([255, 216]);
+        photos.invalidate();
+        expect((await photos.thumbnail('present', () => true)).image, isNull);
+        expect((await photos.thumbnail('missing', () => true)).image, isNull);
+
+        photos.readDelay = const Duration(milliseconds: 25);
+        final pending = List.generate(
+          32,
+          (index) => photos.thumbnail('pending-$index', () => true),
+        );
+        expect(photos.maxQueued, 24);
+        expect(photos.skipped, 7);
+        photos.setEnabled(false);
+        expect(
+          (await Future.wait(pending)).map((entry) => entry.image),
+          everyElement(isNull),
+        );
+        expect(photos.cacheBytes, 0);
+      } finally {
+        photos.dispose();
+        await root.delete(recursive: true);
       }
     },
   );

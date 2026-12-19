@@ -133,8 +133,8 @@ Future<int> inspectPhotoCompanion({
           info.height > 960) {
         throw const FormatException('photoBundleAssetInvalid');
       }
-      final pair = await restored.process(payload);
-      await restored.replace(id, (master: payload, thumb: pair.thumb));
+      final thumb = await restored.restoredThumbnail(payload);
+      await restored.replace(id, (master: payload, thumb: thumb));
     }
     if (await reader.readByte() != -1) {
       throw const FormatException('photoBundleTrailingData');

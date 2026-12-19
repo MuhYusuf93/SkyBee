@@ -1,0 +1,75 @@
+{
+  "apk": "build\\m5132\\photos-supplemental.apk",
+  "sha256": "576a85de5e19dce483719f147e2ed144495dcdc9721648e597020ad6c1f52457",
+  "package": "com.example.kasir_app.photoexperiment",
+  "version_code": 58,
+  "version_name": "0.5.13",
+  "launcher": "com.example.kasir_app.IntegrationActivity",
+  "min_sdk": 24,
+  "notification_icon_present": true,
+  "native": {
+    "lib/arm64-v8a/libapp.so": {
+      "bytes": 26346384,
+      "sha256": "2325182f59de5324deb3d75e4caa9e2b9e7d203ab21063386d15620fe9bfd6e3",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/arm64-v8a/libflutter.so": {
+      "bytes": 12402640,
+      "sha256": "947d6dd944efdfe5f37c4c43590eeee342b90277e92ed2aee893aa74f7784850",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/arm64-v8a/libkasir_pin_kdf.so": {
+      "bytes": 14352,
+      "sha256": "a2bde448689ed73d41160dc1fec48062380c2bb87b235b37c8e544e6d5e05b5b",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libsqlcipher.so": {
+      "bytes": 2100672,
+      "sha256": "32d4c1bb89a90b59a3d6be950bbc36c133f8762f627b333a3512205c8037a48b",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libsqlite3.so": {
+      "bytes": 1732360,
+      "sha256": "081df67ee9ab852daea6a0679427e90fc89a0245d06f93dafe2309875c609c5c",
+      "class": "ELF64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/arm64-v8a/libvmservice_snapshot.so": {
+      "bytes": 1704848,
+      "sha256": "6f088247db4e0d60219926064a6d2f50f8d45d305ae72458ce476d34b5cbb5bd",
+      "class": "ELF64",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    }
+  },
+  "installed_by_this_check": false,
+  "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "android_debug_certificate": true,
+  "zipalign_16k_pass": true
+}

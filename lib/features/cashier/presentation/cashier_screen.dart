@@ -1096,7 +1096,11 @@ class _SearchPaneState extends State<_SearchPane> {
               );
           return ListTile(
             key: ValueKey(product.id),
-            leading: productPhoto(context, product.id.value),
+            leading: productPhoto(
+              context,
+              product.id.value,
+              searchResult: true,
+            ),
             title: learned
                 ? Text.rich(
                     TextSpan(

@@ -1,6 +1,6 @@
 {
   "apk": "build\\m5132\\photos-candidate.apk",
-  "sha256": "6a606deca353c81c67171b23963715ea964217647885d654bd9c968f849f7aa6",
+  "sha256": "80c9c05a7263b50efd0d844e36e7e41e9ff91d46717f898da1b0c6e641aad53b",
   "package": "com.example.kasir_app.photoexperiment",
   "version_code": 58,
   "version_name": "0.5.13",
@@ -157,7 +157,7 @@
     },
     "lib/arm64-v8a/libapp.so": {
       "bytes": 26280848,
-      "sha256": "c0732e30dd9099bb71bf9a4e612edc9fbfb34ca8a3850f144f94df9df9b5a11e",
+      "sha256": "54536c446424ecd702d2b5999faec12aa2ac186d6ce51020155d81d65aa7d1fc",
       "class": "ELF64",
       "load_alignments": [
         65536,
@@ -167,7 +167,7 @@
     },
     "lib/armeabi-v7a/libapp.so": {
       "bytes": 29016652,
-      "sha256": "8f0a096e5f1fd5d63cb4acd22a9c6f90fe4efcac1c16ded6634fad386ca87368",
+      "sha256": "91f138671a99af91c42a5eb2ca9ecce7a55692bb9111042d6fe52e0321ed887d",
       "class": "ELF32",
       "load_alignments": [
         16384,
@@ -177,7 +177,7 @@
     },
     "lib/x86_64/libapp.so": {
       "bytes": 26739600,
-      "sha256": "e651cb7b664c858d90a7c0d3729a6627b9b2e8a943f262a60d7425ac17f1a00e",
+      "sha256": "4f4411b70be7d722f9cac2d7e760a1fcad75f491fbe26fb6609b369f77bed669",
       "class": "ELF64",
       "load_alignments": [
         65536,

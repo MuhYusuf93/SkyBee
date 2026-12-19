@@ -1,0 +1,75 @@
+{
+  "apk": "build\\m5132\\photos-arm32-retest.apk",
+  "sha256": "81bc6376aba908679aef61b1e8a70f8f8dff85ed873d8b24094a7aec8000a81c",
+  "package": "com.example.kasir_app.photoexperiment",
+  "version_code": 58,
+  "version_name": "0.5.13",
+  "launcher": "com.example.kasir_app.IntegrationActivity",
+  "min_sdk": 24,
+  "notification_icon_present": true,
+  "native": {
+    "lib/armeabi-v7a/libapp.so": {
+      "bytes": 29033036,
+      "sha256": "2d315e973a3b126df709cf7a9d11015fd63a5624afc49a49ec05a27aff7d5a62",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libflutter.so": {
+      "bytes": 8977900,
+      "sha256": "6c350a785c28913a7ca08120e297fa666b12d7e648a26ea9ce84c50a09c37e22",
+      "class": "ELF32",
+      "load_alignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "lib/armeabi-v7a/libkasir_pin_kdf.so": {
+      "bytes": 9808,
+      "sha256": "758f064852dd4597a8e05c665dd2901b39b34979134705a905236ddcc9afd728",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libsqlcipher.so": {
+      "bytes": 1047124,
+      "sha256": "c2084efe2469e69ffafa09425800de4bf62fb34cb246b645ac7951294f3e28ba",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libsqlite3.so": {
+      "bytes": 1713736,
+      "sha256": "5f331b44ef2549f1e3fa2153ad22d60d85c5a43766e4690a29cc49a0652db772",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    "lib/armeabi-v7a/libvmservice_snapshot.so": {
+      "bytes": 1868364,
+      "sha256": "7ad4f230b97f42e98cd40fe9c373f4b80712e6c562ff9f066857b341cd3d5b32",
+      "class": "ELF32",
+      "load_alignments": [
+        16384,
+        16384,
+        16384
+      ]
+    }
+  },
+  "installed_by_this_check": false,
+  "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "android_debug_certificate": true,
+  "zipalign_16k_pass": true
+}

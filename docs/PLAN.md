@@ -17,7 +17,7 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
   belum disetujui. Keputusan, termasuk percobaan reversibel pada perangkat
   rendah untuk thumbnail, penyimpanan, backup, pencarian dan checkout,
   memerlukan persetujuan terpisah. Tahap ini dapat dilewati tanpa
-  penomoran ulang atau menahan M5.14.
+  penomoran ulang atau menahan M5.14. [Evaluasi fixture dan keputusan](M5132_PRODUCT_PHOTO_EXPERIMENT.md).
 - **M5.14** · Manajemen Pajak memerlukan spesifikasi dan persetujuan
   tersendiri. Pertahankan snapshot dan fakta nominal M5.13.
 - **M5.15** · Fondasi Manajemen Keuangan Usaha mengikuti model transaksi

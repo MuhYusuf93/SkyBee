@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -41,6 +42,9 @@ const _stressSize = int.fromEnvironment(
   defaultValue: 5000,
 );
 const _reduced = bool.fromEnvironment('KASIR_M5132_SMOKE');
+const _supplemental = bool.fromEnvironment('KASIR_M5132_SUPPLEMENTAL');
+const _skipBackup = bool.fromEnvironment('KASIR_M5132_SKIP_BACKUP');
+const _stressOnly = bool.fromEnvironment('KASIR_M5132_STRESS_ONLY');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
@@ -75,9 +79,9 @@ void main() {
 
       try {
         for (final size in {
-          _reduced ? 20 : 100,
-          if (!_reduced) 1000,
-          if (!_reduced) _stressSize,
+          if (!_stressOnly) _reduced ? 20 : 100,
+          if (!_reduced && !_stressOnly) 1000,
+          if (!_reduced || _stressOnly) _stressSize,
         }) {
           final db = open('catalog-$size');
           final app = AppServices(db, backupPlatform: platform);
@@ -201,10 +205,26 @@ void main() {
                 reason:
                     'Photo changes must not alter business tables or schema version',
               );
+              if (_supplemental) {
+                final readsBefore = photos.requests;
+                photos.setTextOnlySearch(true);
+                await _observe(tester, app, photos, first, size, 'text-only');
+                expect(photos.requests, readsBefore);
+                photos.setTextOnlySearch(false);
+              }
             }
             await _operation(tester, app, photos, first, size);
-            if (size <= 100) {
-              await _backups(app, open, platform, first, photos, root, size);
+            if (size <= 100 && !_skipBackup) {
+              await _backups(
+                tester,
+                app,
+                open,
+                platform,
+                first,
+                photos,
+                root,
+                size,
+              );
             }
             await db.read(DatabaseValidation.integrity);
           } finally {
@@ -363,6 +383,7 @@ Future<void> _observe(
   String state,
 ) async {
   final frames = <ui.FrameTiming>[];
+  final counters = _supplemental ? await _processCounters() : null;
   final startup = Stopwatch()..start();
   void receive(List<ui.FrameTiming> batch) => frames.addAll(batch);
   tester.binding.addTimingsCallback(receive);
@@ -466,11 +487,43 @@ Future<void> _observe(
       'cacheHits': photos.cacheHits,
       'skippedPhotoRequests': photos.skipped,
     });
+    if (counters != null) {
+      final end = await _processCounters();
+      _case('process-$state-$size', {
+        for (final entry in counters.entries)
+          if (end.containsKey(entry.key))
+            entry.key: end[entry.key]! - entry.value,
+      });
+    }
   } finally {
     tester.binding.removeTimingsCallback(receive);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   }
+}
+
+/// Read counters for this fixture process only. Android may restrict /proc/io.
+Future<Map<String, int>> _processCounters() async {
+  final result = <String, int>{};
+  try {
+    final stat = await File('/proc/self/stat').readAsString();
+    final fields = stat.substring(stat.lastIndexOf(')') + 2).trim().split(' ');
+    result['userCpuTicks'] = int.parse(fields[11]);
+    result['systemCpuTicks'] = int.parse(fields[12]);
+  } on FileSystemException {
+    // Preserve unavailable counters as absent.
+  }
+  try {
+    for (final line in await File('/proc/self/io').readAsLines()) {
+      final key = line.split(':').first;
+      if (key == 'read_bytes' || key == 'write_bytes') {
+        result[key] = int.parse(line.split(':').last.trim());
+      }
+    }
+  } on FileSystemException {
+    // SELinux on working devices can restrict these counters.
+  }
+  return result;
 }
 
 Future<void> _operation(
@@ -534,7 +587,66 @@ Future<void> _operation(
   }
 }
 
+final class _BackupSourceWindow implements DatabaseGate {
+  final start = Completer<void>();
+  final held = Stopwatch();
+
+  @override
+  Future<T> run<T>(Future<T> Function() action) async {
+    held.start();
+    start.complete();
+    try {
+      return await action();
+    } finally {
+      held.stop();
+    }
+  }
+}
+
+Future<bool> _choosePhotoInclusion(WidgetTester tester, bool include) async {
+  bool value = true;
+  bool? chosen;
+  const toggle = ValueKey('backup-fixture-include-photos');
+  const submit = ValueKey('backup-fixture-continue');
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              SwitchListTile(
+                key: toggle,
+                title: const Text('Include product photos'),
+                subtitle: const Text(
+                  'Adds the photo masters to a separate archive. '
+                  'Uncheck to restore the store without photos.',
+                ),
+                value: value,
+                onChanged: (next) => setState(() => value = next),
+              ),
+              FilledButton(
+                key: submit,
+                onPressed: () => chosen = value,
+                child: const Text('Continue fixture backup'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  if (!include) {
+    await tester.tap(find.byKey(toggle));
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(submit));
+  expect(chosen, include);
+  await tester.pumpWidget(const SizedBox.shrink());
+  return chosen!;
+}
+
 Future<void> _backups(
+  WidgetTester tester,
   AppServices app,
   DatabaseCoordinator Function(String) open,
   KasirPlatform platform,
@@ -546,14 +658,56 @@ Future<void> _backups(
   final recovery = BackupService.newRecoveryCode();
   await platform.saveSecret(BackupMode.safe.keyName, recovery);
   for (final mode in BackupMode.values) {
+    await app.management.unlock('0001');
     if (mode == BackupMode.simple) {
       await app.backups.selectMode(mode, acknowledged: true);
     }
-    await app.management.unlock('0001');
+    final measureOverlap = _supplemental ? _BackupSourceWindow() : null;
+    final draft = measureOverlap == null
+        ? null
+        : await app.cart.add((await app.cart.open()).id, sku);
     final create = Stopwatch()..start();
-    final archive = await app.backups.create();
-    create.stop();
-    if (photoExperiment) {
+    final building = app.backups.create(sourceActivity: measureOverlap);
+    Future<void> queuedCheckout() async {
+      final source = measureOverlap!;
+      await Future.any([source.start.future, building.then((_) {})]);
+      expect(source.held.isRunning, isTrue);
+      final checkout = Stopwatch()..start();
+      final cart = draft!;
+      final sale = await app.checkout.submit(
+        cart.id,
+        cart.revision,
+        CheckoutInput(
+          cash: true,
+          tender: cart.total,
+          tenderRaw: '${cart.total.amountMinor}',
+        ),
+      );
+      expect(sale.total.amountMinor, cart.total.amountMinor);
+      checkout.stop();
+      await app.cart.next(cart.id);
+      _case('backup-checkout-${mode.name}', {
+        'sourceCallbackHeldUs': source.held.elapsedMicroseconds,
+        'queuedCheckoutSubmitUs': checkout.elapsedMicroseconds,
+        'checkoutCommitted': true,
+      });
+    }
+
+    final measuredBuild = building.whenComplete(create.stop);
+    late final PortableBackup archive;
+    if (measureOverlap == null) {
+      archive = await measuredBuild;
+    } else {
+      await Future.wait<void>([
+        measuredBuild.then((created) => archive = created),
+        queuedCheckout(),
+      ]);
+    }
+    if (photoExperiment && _supplemental) {
+      expect(await _choosePhotoInclusion(tester, false), isFalse);
+    }
+    if (photoExperiment &&
+        (!_supplemental || await _choosePhotoInclusion(tester, true))) {
       final suffix = mode.name;
       final pack = File('${fixture.path}/$suffix.photo-probe');
       final key = mode == BackupMode.safe
@@ -590,12 +744,42 @@ Future<void> _backups(
           await restored.bytes(sku.value, master: true),
           await photos.bytes(sku.value, master: true),
         );
+        final inspectUs = watch.elapsedMicroseconds;
+        if (_supplemental) {
+          final unmatched = File('${fixture.path}/unmatched-business-$suffix')
+            ..writeAsStringSync('synthetic incompatible archive');
+          final rejected = ProductPhotos(
+            Directory('${fixture.path}/photos-rejected-$suffix'),
+          );
+          final scratch = File('${fixture.path}/$suffix-rejected.tmp');
+          try {
+            await expectLater(
+              inspectPhotoCompanion(
+                archive: unmatched,
+                input: pack,
+                staging: scratch,
+                restored: rejected,
+                key: key,
+              ),
+              throwsFormatException,
+            );
+            expect(await scratch.exists(), isFalse);
+            expect(await rejected.root.exists(), isFalse);
+          } finally {
+            rejected.dispose();
+          }
+          _case('photo-backup-choice-$suffix', {
+            'includeAndExcludeUi': true,
+            'differentBusinessArchiveRejected': true,
+            'invalidStagingRemoved': true,
+          });
+        }
         _case('photo-backup-$suffix', {
           'count': count,
           'bytes': await pack.length(),
           'totalBytes': await pack.length() + await archive.file.length(),
           'buildUs': buildUs,
-          'inspectUs': watch.elapsedMicroseconds,
+          'inspectUs': inspectUs,
           'peakRssBytes': ProcessInfo.maxRss,
         });
       } finally {

@@ -1,0 +1,758 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 29,
+  "candidateSha256": "576a85de5e19dce483719f147e2ed144495dcdc9721648e597020ad6c1f52457",
+  "priorApkSha256": "80c9c05a7263b50efd0d844e36e7e41e9ff91d46717f898da1b0c6e641aad53b",
+  "cameraFeatures": [
+    "android.hardware.camera",
+    "android.hardware.camera.any",
+    "android.hardware.camera.autofocus",
+    "android.hardware.camera.capability.manual_post_processing",
+    "android.hardware.camera.capability.manual_sensor",
+    "android.hardware.camera.capability.raw",
+    "android.hardware.camera.concurrent",
+    "android.hardware.camera.flash",
+    "android.hardware.camera.front",
+    "android.hardware.camera.level.full"
+  ],
+  "deviceFreeBytesBefore": 222071664640,
+  "photoInputSha256": "0c8d73d253ef7623e65181441b565040b448e428ad04d53f40785d26a7b17735",
+  "photoCases": {
+    "on-empty-100": {
+      "catalog": 100,
+      "startupUs": 121843,
+      "quickUs": {
+        "n": 12,
+        "p50": 372173,
+        "p95": 442951,
+        "max": 442951
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 180763,
+        "p95": 291135,
+        "max": 291135
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 503,
+        "p50": 7210,
+        "p95": 22828,
+        "max": 111671
+      },
+      "slowFramesOver32ms": 4,
+      "rssBytes": 376152064,
+      "cacheBytes": 0,
+      "peakRssBytes": 392482816,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-empty-100": {
+      "userCpuTicks": 928,
+      "systemCpuTicks": 239,
+      "read_bytes": 30318592,
+      "write_bytes": 794624
+    },
+    "off-100": {
+      "catalog": 100,
+      "startupUs": 113203,
+      "quickUs": {
+        "n": 12,
+        "p50": 348590,
+        "p95": 442765,
+        "max": 442765
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 200795,
+        "p95": 274777,
+        "max": 274777
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 511,
+        "p50": 7277,
+        "p95": 19341,
+        "max": 35810
+      },
+      "slowFramesOver32ms": 2,
+      "rssBytes": 373473280,
+      "cacheBytes": 0,
+      "peakRssBytes": 394596352,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-off-100": {
+      "userCpuTicks": 909,
+      "systemCpuTicks": 206,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "storage-100": {
+      "size": 100,
+      "count": 100,
+      "masterBytes": {
+        "n": 100,
+        "p50": 54860,
+        "p95": 58087,
+        "max": 58356
+      },
+      "thumbBytes": {
+        "n": 100,
+        "p50": 3116,
+        "p95": 3699,
+        "max": 3754
+      },
+      "totalMaster": 5468263,
+      "totalThumb": 320249,
+      "seedUs": 1163620,
+      "rssBytes": 391094272,
+      "peakRssBytes": 394629120
+    },
+    "off-retained-100": {
+      "catalog": 100,
+      "startupUs": 74098,
+      "quickUs": {
+        "n": 12,
+        "p50": 356329,
+        "p95": 410348,
+        "max": 410348
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 159410,
+        "p95": 257271,
+        "max": 257271
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 507,
+        "p50": 6893,
+        "p95": 19131,
+        "max": 32194
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 380383232,
+      "cacheBytes": 0,
+      "peakRssBytes": 404881408,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-off-retained-100": {
+      "userCpuTicks": 864,
+      "systemCpuTicks": 209,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "on-100-100": {
+      "catalog": 100,
+      "startupUs": 113012,
+      "quickUs": {
+        "n": 12,
+        "p50": 337040,
+        "p95": 441330,
+        "max": 441330
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 176581,
+        "p95": 266202,
+        "max": 266202
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 1139,
+        "p95": 27676,
+        "max": 27676
+      },
+      "coldThumbAfterTextUs": 638,
+      "alreadyVisible": 10,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 516,
+        "p50": 7530,
+        "p95": 22560,
+        "max": 36559
+      },
+      "slowFramesOver32ms": 5,
+      "rssBytes": 394924032,
+      "cacheBytes": 44130,
+      "peakRssBytes": 404881408,
+      "maxQueued": 11,
+      "cacheHits": 240,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-100-100": {
+      "userCpuTicks": 934,
+      "systemCpuTicks": 244,
+      "read_bytes": 0,
+      "write_bytes": 16384
+    },
+    "text-only-100": {
+      "catalog": 100,
+      "startupUs": 85574,
+      "quickUs": {
+        "n": 12,
+        "p50": 351539,
+        "p95": 425576,
+        "max": 425576
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 165023,
+        "p95": 260280,
+        "max": 260280
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 492,
+        "p50": 7364,
+        "p95": 22831,
+        "max": 34551
+      },
+      "slowFramesOver32ms": 1,
+      "rssBytes": 382132224,
+      "cacheBytes": 0,
+      "peakRssBytes": 408621056,
+      "maxQueued": 11,
+      "cacheHits": 240,
+      "skippedPhotoRequests": 0
+    },
+    "process-text-only-100": {
+      "userCpuTicks": 904,
+      "systemCpuTicks": 206,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "checkout-100": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 127353,
+        "p95": 168852,
+        "max": 168852
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 111340,
+        "p95": 114683,
+        "max": 114683
+      },
+      "pendingPhotoDelayMs": 3000
+    },
+    "backup-checkout-safe": {
+      "sourceCallbackHeldUs": 3944844,
+      "queuedCheckoutSubmitUs": 4055069,
+      "checkoutCommitted": true
+    },
+    "photo-backup-choice-safe": {
+      "includeAndExcludeUi": true,
+      "differentBusinessArchiveRejected": true,
+      "invalidStagingRemoved": true
+    },
+    "photo-backup-safe": {
+      "count": 100,
+      "bytes": 5482646,
+      "totalBytes": 8138999,
+      "buildUs": 506265,
+      "inspectUs": 42387492,
+      "peakRssBytes": 412368896
+    },
+    "backup-safe": {
+      "photoInclusion": false,
+      "bytes": 2656353,
+      "createUs": 4647806,
+      "inspectRestoreUs": 10338483,
+      "integrity": true
+    },
+    "backup-checkout-simple": {
+      "sourceCallbackHeldUs": 3970054,
+      "queuedCheckoutSubmitUs": 4114730,
+      "checkoutCommitted": true
+    },
+    "photo-backup-choice-simple": {
+      "includeAndExcludeUi": true,
+      "differentBusinessArchiveRejected": true,
+      "invalidStagingRemoved": true
+    },
+    "photo-backup-simple": {
+      "count": 100,
+      "bytes": 5482646,
+      "totalBytes": 8139034,
+      "buildUs": 601106,
+      "inspectUs": 43482442,
+      "peakRssBytes": 412368896
+    },
+    "backup-simple": {
+      "photoInclusion": false,
+      "bytes": 2656388,
+      "createUs": 4624690,
+      "inspectRestoreUs": 10808160,
+      "integrity": true
+    },
+    "on-empty-1000": {
+      "catalog": 1000,
+      "startupUs": 119002,
+      "quickUs": {
+        "n": 12,
+        "p50": 343718,
+        "p95": 426614,
+        "max": 426614
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 215574,
+        "p95": 326420,
+        "max": 326420
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 526,
+        "p50": 7090,
+        "p95": 21142,
+        "max": 39816
+      },
+      "slowFramesOver32ms": 4,
+      "rssBytes": 402505728,
+      "cacheBytes": 0,
+      "peakRssBytes": 414756864,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-empty-1000": {
+      "userCpuTicks": 980,
+      "systemCpuTicks": 213,
+      "read_bytes": 0,
+      "write_bytes": 143360
+    },
+    "off-1000": {
+      "catalog": 1000,
+      "startupUs": 61310,
+      "quickUs": {
+        "n": 12,
+        "p50": 348369,
+        "p95": 441630,
+        "max": 441630
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 175566,
+        "p95": 277584,
+        "max": 277584
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 511,
+        "p50": 7510,
+        "p95": 20828,
+        "max": 32569
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 411041792,
+      "cacheBytes": 0,
+      "peakRssBytes": 419323904,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-off-1000": {
+      "userCpuTicks": 946,
+      "systemCpuTicks": 220,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "storage-1000": {
+      "size": 1000,
+      "count": 500,
+      "masterBytes": {
+        "n": 500,
+        "p50": 54834,
+        "p95": 58113,
+        "max": 58356
+      },
+      "thumbBytes": {
+        "n": 500,
+        "p50": 3129,
+        "p95": 3711,
+        "max": 3756
+      },
+      "totalMaster": 27345558,
+      "totalThumb": 1601972,
+      "seedUs": 13839951,
+      "rssBytes": 394854400,
+      "peakRssBytes": 419323904
+    },
+    "on-500-1000": {
+      "catalog": 1000,
+      "startupUs": 108483,
+      "quickUs": {
+        "n": 12,
+        "p50": 369947,
+        "p95": 428655,
+        "max": 428655
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 179548,
+        "p95": 308737,
+        "max": 308737
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 1302,
+        "p95": 28010,
+        "max": 28010
+      },
+      "coldThumbAfterTextUs": 14801,
+      "alreadyVisible": 7,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 517,
+        "p50": 6637,
+        "p95": 21870,
+        "max": 42787
+      },
+      "slowFramesOver32ms": 3,
+      "rssBytes": 400252928,
+      "cacheBytes": 44130,
+      "peakRssBytes": 423415808,
+      "maxQueued": 11,
+      "cacheHits": 239,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-500-1000": {
+      "userCpuTicks": 982,
+      "systemCpuTicks": 248,
+      "read_bytes": 0,
+      "write_bytes": 20480
+    },
+    "text-only-1000": {
+      "catalog": 1000,
+      "startupUs": 97752,
+      "quickUs": {
+        "n": 12,
+        "p50": 335012,
+        "p95": 411045,
+        "max": 411045
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 199361,
+        "p95": 262207,
+        "max": 262207
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 513,
+        "p50": 6785,
+        "p95": 19945,
+        "max": 35673
+      },
+      "slowFramesOver32ms": 2,
+      "rssBytes": 414375936,
+      "cacheBytes": 0,
+      "peakRssBytes": 423882752,
+      "maxQueued": 11,
+      "cacheHits": 239,
+      "skippedPhotoRequests": 0
+    },
+    "process-text-only-1000": {
+      "userCpuTicks": 921,
+      "systemCpuTicks": 184,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "checkout-1000": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 129125,
+        "p95": 160248,
+        "max": 160248
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 113653,
+        "p95": 141974,
+        "max": 141974
+      },
+      "pendingPhotoDelayMs": 3000
+    },
+    "on-empty-10002": {
+      "catalog": 10002,
+      "startupUs": 87439,
+      "quickUs": {
+        "n": 12,
+        "p50": 440740,
+        "p95": 596222,
+        "max": 596222
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 266494,
+        "p95": 456593,
+        "max": 456593
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 766,
+        "p50": 6244,
+        "p95": 19970,
+        "max": 42810
+      },
+      "slowFramesOver32ms": 4,
+      "rssBytes": 376119296,
+      "cacheBytes": 0,
+      "peakRssBytes": 423882752,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-empty-10002": {
+      "userCpuTicks": 1431,
+      "systemCpuTicks": 293,
+      "read_bytes": 0,
+      "write_bytes": 143360
+    },
+    "off-10002": {
+      "catalog": 10002,
+      "startupUs": 91230,
+      "quickUs": {
+        "n": 12,
+        "p50": 437814,
+        "p95": 571556,
+        "max": 571556
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 272388,
+        "p95": 461762,
+        "max": 461762
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 787,
+        "p50": 6305,
+        "p95": 17300,
+        "max": 39959
+      },
+      "slowFramesOver32ms": 3,
+      "rssBytes": 408584192,
+      "cacheBytes": 0,
+      "peakRssBytes": 424747008,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "process-off-10002": {
+      "userCpuTicks": 1486,
+      "systemCpuTicks": 294,
+      "read_bytes": 0,
+      "write_bytes": 16384
+    },
+    "storage-10002": {
+      "size": 10002,
+      "count": 1000,
+      "masterBytes": {
+        "n": 1000,
+        "p50": 54834,
+        "p95": 58124,
+        "max": 58429
+      },
+      "thumbBytes": {
+        "n": 1000,
+        "p50": 3132,
+        "p95": 3706,
+        "max": 3771
+      },
+      "totalMaster": 54692938,
+      "totalThumb": 3203270,
+      "seedUs": 26010272,
+      "rssBytes": 401264640,
+      "peakRssBytes": 425373696
+    },
+    "on-1000-10002": {
+      "catalog": 10002,
+      "startupUs": 80740,
+      "quickUs": {
+        "n": 12,
+        "p50": 450388,
+        "p95": 577985,
+        "max": 577985
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 280211,
+        "p95": 443481,
+        "max": 443481
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 1234,
+        "p95": 27022,
+        "max": 27022
+      },
+      "coldThumbAfterTextUs": 724,
+      "alreadyVisible": 8,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 774,
+        "p50": 6358,
+        "p95": 18299,
+        "max": 38410
+      },
+      "slowFramesOver32ms": 4,
+      "rssBytes": 410390528,
+      "cacheBytes": 44130,
+      "peakRssBytes": 426201088,
+      "maxQueued": 11,
+      "cacheHits": 236,
+      "skippedPhotoRequests": 0
+    },
+    "process-on-1000-10002": {
+      "userCpuTicks": 1502,
+      "systemCpuTicks": 312,
+      "read_bytes": 0,
+      "write_bytes": 0
+    },
+    "text-only-10002": {
+      "catalog": 10002,
+      "startupUs": 97927,
+      "quickUs": {
+        "n": 12,
+        "p50": 429338,
+        "p95": 575825,
+        "max": 575825
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 260487,
+        "p95": 462232,
+        "max": 462232
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 786,
+        "p50": 6534,
+        "p95": 18074,
+        "max": 43530
+      },
+      "slowFramesOver32ms": 3,
+      "rssBytes": 402702336,
+      "cacheBytes": 0,
+      "peakRssBytes": 426762240,
+      "maxQueued": 11,
+      "cacheHits": 236,
+      "skippedPhotoRequests": 0
+    },
+    "process-text-only-10002": {
+      "userCpuTicks": 1493,
+      "systemCpuTicks": 300,
+      "read_bytes": 0,
+      "write_bytes": 61440
+    },
+    "checkout-10002": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 169290,
+        "p95": 198072,
+        "max": 198072
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 122626,
+        "p95": 125997,
+        "max": 125997
+      },
+      "pendingPhotoDelayMs": 3000
+    }
+  },
+  "facts": {
+    "profile": true,
+    "schema": 71,
+    "variant": "experiment"
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 130,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.integration": {
+      "files": 2107,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

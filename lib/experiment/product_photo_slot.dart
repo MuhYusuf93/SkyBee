@@ -17,9 +17,10 @@ Widget? productPhoto(
   String id, {
   double size = 40,
   bool master = false,
+  bool searchResult = false,
 }) {
   final photos = activeProductPhotos(context);
-  return photos == null
+  return photos == null || (searchResult && photos.textOnlySearch)
       ? null
       : ProductPhotoSlot(
           key: ValueKey('photo-$id-${photos.revision}'),

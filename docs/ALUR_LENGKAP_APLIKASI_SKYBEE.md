@@ -6,6 +6,13 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
 
+> **Cabang eksperimen M5.13.2.** Fixture Android tersendiri menambah opsi
+> Foto produk di Pengaturan toko → Katalog & Stok. Pemilik mengaktifkan opsi;
+> editor katalog berizin mengelola satu foto per produk. Tampilan foto diuji
+> pada Kasir, Pencarian, Favorit dan Gudang. Inklusi backup berada pada
+> probe fixture. [Alur dan bukti eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md).
+
+
 ## Daftar isi
 
 - [Istilah dan platform](#istilah-platform) · [Navigasi dan peran](#navigasi-peran)

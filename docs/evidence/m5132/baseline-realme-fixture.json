@@ -1,0 +1,202 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1,
+  "candidateSha256": "082e815a0668ffb78b8d9ee0243ffc856696c8ef3d89898e2f2233ff596a95b9",
+  "priorApkSha256": "af346320381709480d3ef2b029d1c27c1dba80c12f5ed7b875d3b9bff85fd795",
+  "cameraFeatures": [
+    "android.hardware.camera",
+    "android.hardware.camera.any",
+    "android.hardware.camera.autofocus",
+    "android.hardware.camera.flash",
+    "android.hardware.camera.front"
+  ],
+  "deviceFreeBytesBefore": 3124047872,
+  "photoCases": {
+    "baseline-100": {
+      "catalog": 100,
+      "startupUs": 254548,
+      "quickUs": {
+        "n": 12,
+        "p50": 444573,
+        "p95": 610285,
+        "max": 610285
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 519360,
+        "p95": 758292,
+        "max": 758292
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 951,
+        "p50": 9139,
+        "p95": 43424,
+        "max": 154274
+      },
+      "slowFramesOver32ms": 94,
+      "rssBytes": 192245760,
+      "cacheBytes": 0,
+      "peakRssBytes": 201674752,
+      "maxQueued": 0,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-100": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 362021,
+        "p95": 408520,
+        "max": 408520
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 242529,
+        "p95": 249825,
+        "max": 249825
+      },
+      "pendingPhotoDelayMs": 0
+    },
+    "backup-safe": {
+      "photoInclusion": false,
+      "bytes": 2656353,
+      "createUs": 9953230,
+      "inspectRestoreUs": 28206741,
+      "integrity": true
+    },
+    "backup-simple": {
+      "photoInclusion": false,
+      "bytes": 2656385,
+      "createUs": 9750437,
+      "inspectRestoreUs": 29004404,
+      "integrity": true
+    },
+    "baseline-1000": {
+      "catalog": 1000,
+      "startupUs": 276553,
+      "quickUs": {
+        "n": 12,
+        "p50": 444050,
+        "p95": 632549,
+        "max": 632549
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 560795,
+        "p95": 835565,
+        "max": 835565
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 941,
+        "p50": 9853,
+        "p95": 42796,
+        "max": 89245
+      },
+      "slowFramesOver32ms": 83,
+      "rssBytes": 190648320,
+      "cacheBytes": 0,
+      "peakRssBytes": 214511616,
+      "maxQueued": 0,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-1000": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 348985,
+        "p95": 364287,
+        "max": 364287
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 256570,
+        "p95": 269527,
+        "max": 269527
+      },
+      "pendingPhotoDelayMs": 0
+    },
+    "baseline-5000": {
+      "catalog": 5000,
+      "startupUs": 154295,
+      "quickUs": {
+        "n": 12,
+        "p50": 477146,
+        "p95": 844012,
+        "max": 844012
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 788364,
+        "p95": 853060,
+        "max": 853060
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 1145,
+        "p50": 8531,
+        "p95": 36952,
+        "max": 87305
+      },
+      "slowFramesOver32ms": 85,
+      "rssBytes": 202682368,
+      "cacheBytes": 0,
+      "peakRssBytes": 214511616,
+      "maxQueued": 0,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-5000": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 474527,
+        "p95": 492783,
+        "max": 492783
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 269554,
+        "p95": 280686,
+        "max": 280686
+      },
+      "pendingPhotoDelayMs": 0
+    }
+  },
+  "facts": {
+    "profile": true,
+    "schema": 71,
+    "variant": "baseline"
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app.integration": {
+      "files": 365,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

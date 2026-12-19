@@ -24,6 +24,14 @@ typedef PhotoRead = ({ui.Image? image, int elapsedUs});
 /// Reject large dimensions before decoding pixels. JPEG encoding starts from a
 /// new image and strips input metadata, including location and EXIF.
 PhotoPair encodePhoto(Uint8List bytes, {int edge = 800, int quality = 79}) {
+  final upright = _decodePhoto(bytes);
+  return (
+    master: _photoJpeg(upright, edge, quality),
+    thumb: _photoJpeg(upright, 160, 75),
+  );
+}
+
+image.Image _decodePhoto(Uint8List bytes) {
   if (bytes.isEmpty || bytes.length > maxPhotoInputBytes) {
     throw const FormatException('photoSize');
   }
@@ -41,28 +49,25 @@ PhotoPair encodePhoto(Uint8List bytes, {int edge = 800, int quality = 79}) {
   }
   final frame = decoder.decodeFrame(0);
   if (frame == null) throw const FormatException('photoFormat');
-  final upright = image.bakeOrientation(frame);
-  image.Image reduced(int limit) {
-    final horizontal = upright.width >= upright.height;
-    final resized = upright.width <= limit && upright.height <= limit
-        ? upright
-        : image.copyResize(
-            upright,
-            width: horizontal ? limit : null,
-            height: horizontal ? null : limit,
-            interpolation: image.Interpolation.average,
-          );
-    return image.compositeImage(
-      image.Image(width: resized.width, height: resized.height)
-        ..clear(image.ColorRgb8(255, 255, 255)),
-      resized,
-    );
-  }
+  return image.bakeOrientation(frame);
+}
 
-  return (
-    master: image.encodeJpg(reduced(edge), quality: quality),
-    thumb: image.encodeJpg(reduced(160), quality: 75),
+Uint8List _photoJpeg(image.Image upright, int limit, int quality) {
+  final horizontal = upright.width >= upright.height;
+  final resized = upright.width <= limit && upright.height <= limit
+      ? upright
+      : image.copyResize(
+          upright,
+          width: horizontal ? limit : null,
+          height: horizontal ? null : limit,
+          interpolation: image.Interpolation.average,
+        );
+  final flattened = image.compositeImage(
+    image.Image(width: resized.width, height: resized.height)
+      ..clear(image.ColorRgb8(255, 255, 255)),
+    resized,
   );
+  return image.encodeJpg(flattened, quality: quality);
 }
 
 /// The sidecar belongs to one synthetic store directory and exactly one
@@ -90,8 +95,10 @@ final class ProductPhotos extends ChangeNotifier {
   int _bytesUsed = 0, _active = 0, _revision = 0;
   int requests = 0, cacheHits = 0, skipped = 0, maxQueued = 0;
   bool _enabled;
+  bool _textOnlySearch = false;
   Duration readDelay = Duration.zero;
   bool get enabled => _enabled;
+  bool get textOnlySearch => _textOnlySearch;
   int get revision => _revision;
   int get cacheBytes => _bytesUsed;
 
@@ -122,6 +129,13 @@ final class ProductPhotos extends ChangeNotifier {
     invalidate();
   }
 
+  /// Fixture comparison of search without slots while other surfaces stay on.
+  void setTextOnlySearch(bool value) {
+    if (value == _textOnlySearch) return;
+    _textOnlySearch = value;
+    invalidate();
+  }
+
   void invalidate() {
     _revision++;
     _bytes.clear();
@@ -135,6 +149,11 @@ final class ProductPhotos extends ChangeNotifier {
 
   Future<PhotoPair> process(Uint8List bytes) =>
       Isolate.run(() => encodePhoto(bytes));
+
+  /// The restore probe already has the validated master bytes. Decode them
+  /// once to produce a new thumbnail without re-encoding the full master.
+  Future<Uint8List> restoredThumbnail(Uint8List master) =>
+      Isolate.run(() => _photoJpeg(_decodePhoto(master), 160, 75));
 
   Future<void> replace(
     String id,
@@ -258,6 +277,9 @@ final class ProductPhotos extends ChangeNotifier {
     ui.Codec? codec;
     try {
       if (readDelay != Duration.zero) await Future<void>.delayed(readDelay);
+      if (!current() || epoch != _revision) {
+        return (image: null, elapsedUs: watch.elapsedMicroseconds);
+      }
       final cached = _bytes.remove(id);
       final data = cached ?? await bytes(id);
       if (data == null || !current() || epoch != _revision) {

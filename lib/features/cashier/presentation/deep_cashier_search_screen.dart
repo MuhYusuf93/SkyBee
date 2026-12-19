@@ -613,7 +613,12 @@ class _DeepCashierSearchScreenState extends State<DeepCashierSearchScreen> {
                 0;
             return ListTile(
               key: ValueKey(item.id),
-              leading: productPhoto(context, item.id.value, size: 44),
+              leading: productPhoto(
+                context,
+                item.id.value,
+                size: 44,
+                searchResult: true,
+              ),
               title: Text(item.displayName),
               subtitle: Text(
                 [

@@ -1,0 +1,555 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 14,
+  "candidateSha256": "80c9c05a7263b50efd0d844e36e7e41e9ff91d46717f898da1b0c6e641aad53b",
+  "priorApkSha256": "082e815a0668ffb78b8d9ee0243ffc856696c8ef3d89898e2f2233ff596a95b9",
+  "cameraFeatures": [
+    "android.hardware.camera",
+    "android.hardware.camera.any",
+    "android.hardware.camera.autofocus",
+    "android.hardware.camera.capability.manual_post_processing",
+    "android.hardware.camera.capability.manual_sensor",
+    "android.hardware.camera.capability.raw",
+    "android.hardware.camera.concurrent",
+    "android.hardware.camera.flash",
+    "android.hardware.camera.front",
+    "android.hardware.camera.level.full"
+  ],
+  "deviceFreeBytesBefore": 222183407616,
+  "photoInputSha256": "0c8d73d253ef7623e65181441b565040b448e428ad04d53f40785d26a7b17735",
+  "photoCases": {
+    "on-empty-100": {
+      "catalog": 100,
+      "startupUs": 104489,
+      "quickUs": {
+        "n": 12,
+        "p50": 340160,
+        "p95": 425150,
+        "max": 425150
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 166541,
+        "p95": 270583,
+        "max": 270583
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 537,
+        "p50": 6210,
+        "p95": 19144,
+        "max": 38290
+      },
+      "slowFramesOver32ms": 2,
+      "rssBytes": 360325120,
+      "cacheBytes": 0,
+      "peakRssBytes": 373243904,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "off-100": {
+      "catalog": 100,
+      "startupUs": 83830,
+      "quickUs": {
+        "n": 12,
+        "p50": 321436,
+        "p95": 429336,
+        "max": 429336
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 180878,
+        "p95": 278960,
+        "max": 278960
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 509,
+        "p50": 6084,
+        "p95": 18787,
+        "max": 34279
+      },
+      "slowFramesOver32ms": 1,
+      "rssBytes": 352202752,
+      "cacheBytes": 0,
+      "peakRssBytes": 376774656,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "storage-100": {
+      "size": 100,
+      "count": 100,
+      "masterBytes": {
+        "n": 100,
+        "p50": 54860,
+        "p95": 58087,
+        "max": 58356
+      },
+      "thumbBytes": {
+        "n": 100,
+        "p50": 3116,
+        "p95": 3699,
+        "max": 3754
+      },
+      "totalMaster": 5468263,
+      "totalThumb": 320249,
+      "seedUs": 2648794,
+      "rssBytes": 374018048,
+      "peakRssBytes": 376774656
+    },
+    "off-retained-100": {
+      "catalog": 100,
+      "startupUs": 81419,
+      "quickUs": {
+        "n": 12,
+        "p50": 345360,
+        "p95": 439278,
+        "max": 439278
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 180740,
+        "p95": 271069,
+        "max": 271069
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 510,
+        "p50": 7038,
+        "p95": 20652,
+        "max": 29222
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 365363200,
+      "cacheBytes": 0,
+      "peakRssBytes": 383315968,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "on-100-100": {
+      "catalog": 100,
+      "startupUs": 102365,
+      "quickUs": {
+        "n": 12,
+        "p50": 358612,
+        "p95": 438023,
+        "max": 438023
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 188839,
+        "p95": 277628,
+        "max": 277628
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 786,
+        "p95": 31950,
+        "max": 31950
+      },
+      "coldThumbAfterTextUs": 16666,
+      "alreadyVisible": 10,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 519,
+        "p50": 7101,
+        "p95": 20402,
+        "max": 34911
+      },
+      "slowFramesOver32ms": 2,
+      "rssBytes": 375951360,
+      "cacheBytes": 44130,
+      "peakRssBytes": 385826816,
+      "maxQueued": 11,
+      "cacheHits": 240,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-100": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 143304,
+        "p95": 159419,
+        "max": 159419
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 90734,
+        "p95": 111665,
+        "max": 111665
+      },
+      "pendingPhotoDelayMs": 3000
+    },
+    "photo-backup-safe": {
+      "count": 100,
+      "bytes": 5482646,
+      "totalBytes": 8138996,
+      "buildUs": 528592,
+      "inspectUs": 27661313,
+      "peakRssBytes": 406069248
+    },
+    "backup-safe": {
+      "photoInclusion": false,
+      "bytes": 2656350,
+      "createUs": 4702066,
+      "inspectRestoreUs": 10369854,
+      "integrity": true
+    },
+    "photo-backup-simple": {
+      "count": 100,
+      "bytes": 5482646,
+      "totalBytes": 8139032,
+      "buildUs": 520551,
+      "inspectUs": 27942350,
+      "peakRssBytes": 413343744
+    },
+    "backup-simple": {
+      "photoInclusion": false,
+      "bytes": 2656386,
+      "createUs": 4425999,
+      "inspectRestoreUs": 10550124,
+      "integrity": true
+    },
+    "on-empty-1000": {
+      "catalog": 1000,
+      "startupUs": 94977,
+      "quickUs": {
+        "n": 12,
+        "p50": 357594,
+        "p95": 443048,
+        "max": 443048
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 221939,
+        "p95": 315975,
+        "max": 315975
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 539,
+        "p50": 6981,
+        "p95": 22275,
+        "max": 34833
+      },
+      "slowFramesOver32ms": 2,
+      "rssBytes": 372174848,
+      "cacheBytes": 0,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "off-1000": {
+      "catalog": 1000,
+      "startupUs": 82163,
+      "quickUs": {
+        "n": 12,
+        "p50": 334883,
+        "p95": 426481,
+        "max": 426481
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 184295,
+        "p95": 288191,
+        "max": 288191
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 527,
+        "p50": 6800,
+        "p95": 21792,
+        "max": 29394
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 379117568,
+      "cacheBytes": 0,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "storage-1000": {
+      "size": 1000,
+      "count": 500,
+      "masterBytes": {
+        "n": 500,
+        "p50": 54834,
+        "p95": 58113,
+        "max": 58356
+      },
+      "thumbBytes": {
+        "n": 500,
+        "p50": 3129,
+        "p95": 3711,
+        "max": 3756
+      },
+      "totalMaster": 27345558,
+      "totalThumb": 1601972,
+      "seedUs": 13485732,
+      "rssBytes": 410550272,
+      "peakRssBytes": 421519360
+    },
+    "on-500-1000": {
+      "catalog": 1000,
+      "startupUs": 77791,
+      "quickUs": {
+        "n": 12,
+        "p50": 334169,
+        "p95": 427737,
+        "max": 427737
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 191993,
+        "p95": 302044,
+        "max": 302044
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 1002,
+        "p95": 31672,
+        "max": 31672
+      },
+      "coldThumbAfterTextUs": 14422,
+      "alreadyVisible": 8,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 534,
+        "p50": 7142,
+        "p95": 22015,
+        "max": 31576
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 389763072,
+      "cacheBytes": 44130,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 236,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-1000": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 139233,
+        "p95": 182336,
+        "max": 182336
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 107544,
+        "p95": 109725,
+        "max": 109725
+      },
+      "pendingPhotoDelayMs": 3000
+    },
+    "on-empty-5000": {
+      "catalog": 5000,
+      "startupUs": 85926,
+      "quickUs": {
+        "n": 12,
+        "p50": 369013,
+        "p95": 480758,
+        "max": 480758
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 202354,
+        "p95": 305423,
+        "max": 305423
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 566,
+        "p50": 6827,
+        "p95": 20958,
+        "max": 31214
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 387305472,
+      "cacheBytes": 0,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "off-5000": {
+      "catalog": 5000,
+      "startupUs": 81384,
+      "quickUs": {
+        "n": 12,
+        "p50": 334190,
+        "p95": 444149,
+        "max": 444149
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 196849,
+        "p95": 309852,
+        "max": 309852
+      },
+      "thumbAfterTextUs": {
+        "n": 0
+      },
+      "coldThumbAfterTextUs": null,
+      "alreadyVisible": 0,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 575,
+        "p50": 6011,
+        "p95": 17976,
+        "max": 28849
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 394915840,
+      "cacheBytes": 0,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 0,
+      "skippedPhotoRequests": 0
+    },
+    "storage-5000": {
+      "size": 5000,
+      "count": 1000,
+      "masterBytes": {
+        "n": 1000,
+        "p50": 54834,
+        "p95": 58124,
+        "max": 58429
+      },
+      "thumbBytes": {
+        "n": 1000,
+        "p50": 3132,
+        "p95": 3706,
+        "max": 3771
+      },
+      "totalMaster": 54692938,
+      "totalThumb": 3203270,
+      "seedUs": 24778990,
+      "rssBytes": 397279232,
+      "peakRssBytes": 421519360
+    },
+    "on-1000-5000": {
+      "catalog": 5000,
+      "startupUs": 114449,
+      "quickUs": {
+        "n": 12,
+        "p50": 372827,
+        "p95": 489338,
+        "max": 489338
+      },
+      "deepUs": {
+        "n": 12,
+        "p50": 195291,
+        "p95": 312476,
+        "max": 312476
+      },
+      "thumbAfterTextUs": {
+        "n": 12,
+        "p50": 1279,
+        "p95": 32098,
+        "max": 32098
+      },
+      "coldThumbAfterTextUs": 27454,
+      "alreadyVisible": 7,
+      "pending": 0,
+      "frameTotalUs": {
+        "n": 579,
+        "p50": 6334,
+        "p95": 20131,
+        "max": 32478
+      },
+      "slowFramesOver32ms": 0,
+      "rssBytes": 384008192,
+      "cacheBytes": 44130,
+      "peakRssBytes": 421519360,
+      "maxQueued": 11,
+      "cacheHits": 232,
+      "skippedPhotoRequests": 0
+    },
+    "checkout-5000": {
+      "scanToCartUs": {
+        "n": 5,
+        "p50": 175899,
+        "p95": 214969,
+        "max": 214969
+      },
+      "submitServiceUs": {
+        "n": 5,
+        "p50": 124160,
+        "p95": 127212,
+        "max": 127212
+      },
+      "pendingPhotoDelayMs": 3000
+    }
+  },
+  "facts": {
+    "profile": true,
+    "schema": 71,
+    "variant": "experiment"
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 130,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.integration": {
+      "files": 2107,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}
