@@ -1,0 +1,18 @@
+{
+  "device": "DV8910 / AX810 / DV8947-KIX",
+  "android": 11,
+  "endpoint": "192.168.0.102:5555",
+  "availability": "device",
+  "connectionAttempt": null,
+  "observedActivity": "com.google.android.backdrop/android.service.dreams.DreamActivity",
+  "cctvIdentified": false,
+  "cctvForceStopped": false,
+  "cctvPausedForComparison": false,
+  "cctvReopened": false,
+  "previous": "0",
+  "during": "7",
+  "after": "0",
+  "restored": true,
+  "baseline": 0,
+  "candidate": 0
+}

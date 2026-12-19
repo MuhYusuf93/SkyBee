@@ -2,7 +2,13 @@
 
 ## M5.13.2 · Eksperimen foto produk
 
-Gerbang E01–E10 dan keputusan sementara tercatat di [laporan eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md). Kriteria penerimaan operasional tetap mengikuti milestone yang telah ditutup.
+Eksperimen menahan penerapan. Pengukuran fixture mencakup Poco F6, Realme C11,
+dan DV8910. Waktu pencarian terukur berada di dalam batas absolut, tetapi
+sejumlah pengukuran scan dan commit melebihi sasaran overhead. Kedua mode
+backup bisnis pulih; penyertaan foto memperbesar arsip dan memperlama
+pemulihan. Bukti kamera fisik, aturan penyertaan foto terjadwal, dan
+perlindungan aset produksi masih terbuka.
+[Laporan dan gerbang eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md).
 
 ## M5.13.1 · Ikon Pengaturan
 

@@ -43,7 +43,7 @@ Future<int> createPhotoCompanion({
     await block(utf8.encode('$_header\n${await _archiveHash(archive)}'));
     var count = 0;
     for (final id in ids.toSet()) {
-      final bytes = await photos.bytes(id, master: true);
+      final bytes = await photos.masterForBackup(id);
       if (bytes == null) continue;
       await block(
         utf8.encode(

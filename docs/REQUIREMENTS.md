@@ -2,7 +2,13 @@
 
 ## M5.13.2 · Eksperimen foto produk
 
-Gerbang E01–E10 dan keputusan sementara tercatat di [laporan eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md). Kriteria penerimaan operasional tetap mengikuti milestone yang telah ditutup.
+| ID | Hasil di cabang eksperimen |
+| --- | --- |
+| E01, E03, E05, E09–E10 | Isolasi paket/cabang, matriks sintetis, sakelar, regresi terarah, dan laporan tersedia. |
+| E02, E04, E06, E08 | Bukti parsial. Kamera fisik, lifecycle penuh, tekanan memori, dan pemulihan foto lintas instalasi masih terbuka. |
+| E07 | Batas absolut pencarian tercapai pada hasil terukur. Sebagian scan dan commit melebihi sasaran overhead. |
+
+Status dan bukti masing-masing gerbang tercatat di [laporan eksperimen](M5132_PRODUCT_PHOTO_EXPERIMENT.md).
 
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 

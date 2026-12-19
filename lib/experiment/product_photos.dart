@@ -229,7 +229,32 @@ final class ProductPhotos extends ChangeNotifier {
   Future<Uint8List?> bytes(String id, {bool master = false}) async {
     final dir = _product(id);
     final name = await _pointer(dir);
-    if (name == null) return null;
+    return name == null ? null : _readVersion(dir, name, master);
+  }
+
+  /// For inclusion, a missing current pointer means no photo. A recorded
+  /// generation with missing or invalid data must fail instead of omitting it.
+  Future<Uint8List?> masterForBackup(String id) async {
+    final dir = _product(id);
+    final name = await _pointer(dir);
+    if (name == null) {
+      if (await File(path.join(dir.path, 'current')).exists()) {
+        throw const FormatException('photoBundleInvalidReference');
+      }
+      return null;
+    }
+    final data = await _readVersion(dir, name, true);
+    if (data == null || image.JpegDecoder().startDecode(data) == null) {
+      throw const FormatException('photoBundleMissingMaster');
+    }
+    return data;
+  }
+
+  Future<Uint8List?> _readVersion(
+    Directory dir,
+    String name,
+    bool master,
+  ) async {
     final file = File(
       path.join(dir.path, '$name-${master ? 'master' : 'thumb'}.jpg'),
     );

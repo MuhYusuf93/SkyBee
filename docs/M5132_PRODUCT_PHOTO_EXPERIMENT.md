@@ -27,6 +27,10 @@ APK profile A 145.438.990 B dan kandidat B/C/D 201.211.508 B. Dari selisih
 anggota `libapp.so` pada tiga ABI. Sisanya 53.020.006 B adalah selisih
 overhead/non-payload APK profile. Angka APK ini perlu dipisahkan dari estimasi
 APK produksi. Pembangunan release di luar lingkup.
+APK universal B/C/D di Poco dan DV memakai checkpoint sumber
+`c90d215`. Retest ARM32 dan kontrol/perbandingan 10.002 SKU tercatat
+dengan identitas tersendiri. Uji 20 SKU memverifikasi perubahan terakhir
+tanpa menggantikan pengukuran 100–10.002 SKU.
 [Identitas A](evidence/m5132/baseline-identity.json) dan
 [identitas B/C/D](evidence/m5132/candidate-identity.json).
 
@@ -73,6 +77,10 @@ Thumbnail p50 2.853 B dan p95 3.292 B pada seluruh matriks. Sebagai estimasi,
 payload file, sebelum metadata sistem berkas, cache, file sementara, dan backup.
 Pemodelan sintetis ini tidak mewakili keseluruhan variasi kamera toko. Atlas
 menyediakan panel ukuran detail serta thumbnail untuk penilaian visual pemilik.
+Pada atlas 165 px, nama merek utama terbaca pada ketiga resolusi. Pada
+thumbnail 44 px warna, bentuk dan identitas visual lebih menonjol daripada
+teks kecil. Uji berikutnya dapat membandingkan 640/q75 sebagai opsi lebih
+ringan dengan 800/q79 yang dipakai prototipe saat ini.
 
 ![Perbandingan visual foto sintetis](evidence/m5132/quality-preview.png)
 
@@ -103,14 +111,24 @@ pada katalog 100. Ketiga perangkat memakai fixture di User 0.
 | Poco F6 | 100 | 442 / 429 / 425 / 438 | 276 / 279 / 271 / 278 | 32 / 17 |
 | Poco F6 | 1.000 | 461 / 426 / 443 / 428 | 270 / 288 / 316 / 302 | 32 / 14 |
 | Poco F6 | 5.000 | 473 / 444 / 481 / 489 | 312 / 310 / 305 / 312 | 32 / 27 |
-| Realme C11 | 100 | 610 / 608 / 604 / 606 | 758 / 761 / 768 / 790 | 42 / 3 |
-| Realme C11 | 1.000 | 633 / — / — / — | 836 / — / — / — | — / — |
-| Realme C11 | 5.000 | 844 / — / — / — | 853 / — / — / — | — / — |
-| DV8910 | 100 | 635 / — / — / — | 891 / — / — / — | — / — |
-| DV8910 | 1.000 | 620 / — / — / — | 953 / — / — / — | — / — |
-| DV8910 | 5.000 | 797 / — / — / — | 990 / — / — / — | — / — |
+| Realme C11 | 100 | 610 / 608 / 624 / 606 | 758 / 757 / 805 / 747 | 33 / 26 |
+| Realme C11 | 1.000 | 633 / 648 / 613 / 613 | 836 / 780 / 757 / 773 | 31 / 2 |
+| Realme C11 | 5.000 | 844 / 864 / 877 / 845 | 853 / 865 / 851 / 879 | 46 / 3 |
+| DV8910 | 100 | 635 / 640 / 651 / 618 | 891 / 912 / 900 / 892 | 37 / 36 |
+| DV8910 | 1.000 | 620 / 628 / 650 / 652 | 953 / 943 / 918 / 956 | 41 / 21 |
+| DV8910 | 5.000 | 797 / 844 / 862 / 816 | 990 / 1.000 / 999 / 982 | 37 / 2 |
 
-Target utama pencarian Quick ≤1.000 ms dan Deep ≤2.000 ms. Target sekunder
+Seluruh hasil Quick dan Deep A/B/C/D pada matriks 100–5.000 SKU
+memenuhi batas absolut. Kandidat D terburuk 845 ms untuk Quick dan
+982 ms untuk Deep. Thumbnail D hangat terburuk 46 ms p95; satu pengamatan
+per kondisi setelah invalidasi lokal mencapai maksimum 36 ms. Sembilan
+kondisi D menyelesaikan seluruh thumbnail SKU acuan. Tabel mencakup retest
+Realme setelah optimasi; bukti percobaan Realme pertama tetap tersedia.
+
+Target utama pencarian Quick ≤1.000 ms dan Deep ≤2.000 ms. Rujukan
+workload Global/checkout historis tersedia pada [alur kasir](ALUR_LENGKAP_APLIKASI_SKYBEE.md#alur-pencarian).
+Metode, data, dan batas katalog rujukan berbeda dari pengukuran ini.
+Target sekunder
 foto hangat ≤500 ms dan dingin ≤1.500 ms berlaku hanya untuk interval SKU
 yang benar-benar terukur. Perbandingan relatif memakai p95 mentah,
 sehingga persentase dapat sedikit berbeda dari selisih angka tabel yang
@@ -123,12 +141,25 @@ ini dan belum mengisolasi penyebab bagi selisih kecil atau pencilan.
 | Poco F6 | 100 | 126 → 159 (+26,9%) | 98 → 112 (+14,5%) |
 | Poco F6 | 1.000 | 150 → 182 (+21,2%) | 107 → 110 (+2,4%) |
 | Poco F6 | 5.000 | 212 → 215 (+1,2%) | 153 → 127 (-16,7%) |
-| Realme C11 | 100 | 409 → 364 (-10,8%) | 250 → 275 (+10,1%) |
-| Realme C11 | 1.000 | 364 → — | 270 → — |
-| Realme C11 | 5.000 | 493 → — | 281 → — |
-| DV8910 | 100 | 301 → — | 233 → — |
-| DV8910 | 1.000 | 297 → — | 226 → — |
-| DV8910 | 5.000 | 420 → — | 266 → — |
+| Realme C11 | 100 | 409 → 398 (-2,6%) | 250 → 379 (+51,6%) |
+| Realme C11 | 1.000 | 364 → 377 (+3,4%) | 270 → 270 (+0,2%) |
+| Realme C11 | 5.000 | 493 → 434 (-12,0%) | 281 → 323 (+14,9%) |
+| DV8910 | 100 | 301 → 268 (-11,1%) | 233 → 245 (+5,3%) |
+| DV8910 | 1.000 | 297 → 347 (+16,7%) | 226 → 237 (+4,8%) |
+| DV8910 | 5.000 | 420 → 443 (+5,5%) | 266 → 244 (-8,2%) |
+
+Poco 100/1.000 SKU dan DV8910 1.000 SKU melewati sasaran relatif scan 10%.
+Realme 100/5.000 SKU melewati sasaran commit 10%. Pada Realme 100 SKU,
+p95 commit naik 250 → 379 ms dengan n=5, sehingga satu hasil terlama
+membawa ketidakpastian atribusi. Hasil itu tetap dihitung.
+Tidak ada ANR yang tercatat dari PID yang diuji pada rangkaian utama.
+
+RSS D saat observasi adalah 376–390 MB pada Poco, 167–200 MB pada Realme
+dan 283–304 MB pada DV8910. Frame >32 ms: 0–2 dari 519–579 (Poco),
+85–96 dari 911–1.128 (Realme), dan 32–39 dari 946–1.104 (DV8910).
+Pada 5.000 SKU, A→D berubah dari 4/551 menjadi 0/579 (Poco),
+85/1.145 menjadi 96/1.128 (Realme), dan 35/1.114 menjadi 39/1.104
+(DV8910). Angka frame berasal dari Flutter, bukan ANR sistem.
 
 Pembanding E di Poco F6 tidak mengajukan permintaan foto dari Quick/Deep.
 Foto tetap tersedia di luar pencarian. Tabel membandingkan p95 dalam APK
@@ -140,7 +171,7 @@ ARM64 tambahan yang sama.
 | 1.000 | 429 / 309 | 411 / 262 |
 | 10.002 | 578 / 443 | 576 / 462 |
 
-Kontrol A ARM64 pada 10.002 SKU mengukur Quick 593 ms dan Deep 421 ms. Kontrol stres dijalankan terpisah setelah D/E.
+Kontrol A ARM64 pada 10.002 SKU mengukur Quick 593 ms dan Deep 421 ms. A → D: scan 201 → 198 ms (-1,7%) dan commit 106 → 126 ms (+18,6%). Kontrol stres dijalankan terpisah setelah D/E.
 
 APK tambahan Poco mengukur CPU proses pada 10.002 SKU (D 1.502 tick
 user dan 312 tick sistem, E 1.493 dan 300). I/O yang dibebankan kernel
@@ -171,10 +202,11 @@ sebelumnya untuk q75 menggunakan pola sumber dan parameter berbeda.
   yang teridentifikasi, dihentikan, dijeda, atau perlu dibuka kembali.
   Pertandingan memakai kondisi tanpa intervensi CCTV. Detail perubahan
   sementara stay-awake dan verifikasi pemulihan dirujuk pada bukti fase.
+  Audit A mencocokkan 1.914 file paket integrasi yang sudah ada.
 
-Verifikasi pemulihan stay-awake menunggu akhir fase DV8910.
+Stay-awake DV8910 terverifikasi 0 → 7 → 0. [Bukti fase DV8910](evidence/m5132/dv-phase.json).
 
-[Poco F6 A](evidence/m5132/baseline-poco-fixture.json) · [Poco F6 B/C/D](evidence/m5132/candidate-poco-fixture.json) · [Poco F6 A 10.002](evidence/m5132/stress-baseline-poco-fixture.json) · [Poco F6 E/10.002](evidence/m5132/supplemental-poco-fixture.json) · [Realme C11 A](evidence/m5132/baseline-realme-fixture.json) · [Realme C11 B/C/D](evidence/m5132/candidate-realme-fixture.json) · [DV8910 A](evidence/m5132/baseline-dv-fixture.json).
+[Poco F6 A](evidence/m5132/baseline-poco-fixture.json) · [Poco F6 B/C/D](evidence/m5132/candidate-poco-fixture.json) · [Poco F6 A 10.002](evidence/m5132/stress-baseline-poco-fixture.json) · [Poco F6 E/10.002](evidence/m5132/supplemental-poco-fixture.json) · [Poco F6 uji akhir 20 SKU](evidence/m5132/validated-smoke-poco-fixture.json) · [Realme C11 A](evidence/m5132/baseline-realme-fixture.json) · [Realme C11 B/C/D](evidence/m5132/candidate-realme-fixture.json) · [Realme C11 ulang ARM32](evidence/m5132/arm32-retest-realme-fixture.json) · [DV8910 A](evidence/m5132/baseline-dv-fixture.json) · [DV8910 B/C/D](evidence/m5132/candidate-dv-fixture.json).
 
 ## Backup dan kompatibilitas
 
@@ -192,10 +224,10 @@ menunggu rancangan produksi. Tidak ada foto yang diunggah ke Drive.
 | --- | --- | ---: | --- | ---: | --- |
 | Poco F6 | Aman | 2.656.350 | 4,70 / 10,37 | 8.138.996 | 0,53 / 27,66 |
 | Poco F6 | Sederhana | 2.656.386 | 4,43 / 10,55 | 8.139.032 | 0,52 / 27,94 |
-| Realme C11 | Aman | 2.656.354 | 9,83 / 27,80 | 8.139.000 | 1,85 / 254,36 |
-| Realme C11 | Sederhana | 2.656.385 | 9,75 / 29,00 | — | — |
-| DV8910 | Aman | 2.656.351 | 8,55 / 23,40 | — | — |
-| DV8910 | Sederhana | 2.656.384 | 8,28 / 24,38 | — | — |
+| Realme C11 | Aman | 2.656.351 | 9,81 / 28,21 | 8.138.997 | 1,85 / 49,81 |
+| Realme C11 | Sederhana | 2.656.383 | 9,87 / 29,25 | 8.139.029 | 1,97 / 50,07 |
+| DV8910 | Aman | 2.656.353 | 8,50 / 23,45 | 8.138.999 | 1,69 / 201,81 |
+| DV8910 | Sederhana | 2.656.385 | 8,40 / 24,26 | 8.139.031 | 1,67 / 202,05 |
 
 Pada Poco, opsi inklusi fixture diaktifkan dan dinonaktifkan untuk kedua
 mode. Pasangan arsip bisnis lain ditolak dan staging kegagalan dibersihkan.
@@ -209,6 +241,9 @@ Percobaan awal Realme memerlukan 254,36 s untuk memeriksa 100 master
 Backup Aman dan membangun ulang thumbnail, lalu sesi berakhir saat
 berganti mode. Retest memperbarui otorisasi sebelum pemilihan mode
 dan melewati pengodean ulang master saat membuat thumbnail.
+Uji ulang Backup Aman Realme mengukur 49,81 s (sekitar 80% lebih singkat), Sederhana 50,07 s.
+DV8910 dengan algoritme awal memerlukan sekitar 202 s di kedua mode. Algoritme baru belum diuji ulang pada DV8910.
+Uji akhir Poco 20 SKU memeriksa kedua mode setelah validasi diperketat. Uji host menolak master hilang ketika referensinya masih tercatat dan memeriksa staging terhapus.
 
 Puncak RSS proses berada pada data mentah. Ruang disk sementara
 puncak, backup foto skala 10.000 dan kunci pemulihan foto lintas pemasangan
@@ -239,6 +274,19 @@ belum diuji. [Hasil Chrome](evidence/m5132/web.json).
 | E09 | PASS terarah | Analyzer, regresi host, dan Chrome restore sintetis lulus. Printer/scanner fisik dan LAN nyata belum diukur. |
 | E10 | PASS | Bukti dan rekomendasi tersedia untuk keputusan pemilik. |
 
+## Validasi host
+
+- Analyzer bersih dan formatter dijalankan pada semua file Dart yang berubah.
+- 59 tes host unik lulus: lima untuk encoding/lifecycle foto, dua untuk
+  Pengaturan khusus foto, satu generator, lima indeks Pengaturan lama,
+  35 regresi Pengaturan/harga/pembayaran/retur/kamera barcode/arsip/editor,
+  dan 11 regresi penjadwal/pemilih restore. Eksekusi ulang tidak dihitung ganda.
+- Kamera fisik, impor SAF nyata, printer fisik, scanner fisik, Drive,
+  dan jaringan perangkat nyata tercatat terpisah dari bukti host.
+- Referensi lease Realme yang disetujui untuk M5.10 adalah 7 detik
+  pada 101 SKU dan 20 detik pada 10.001 SKU. Ukuran dan perangkat pada
+  pengukuran overlap Poco berbeda. [Rujukan M5.10.1](M5101_FINAL_REPORT.md).
+
 ## Reproduksi
 
 Gunakan SDK/toolchain proyek. Paket, SHA dan ABI APK harus diverifikasi sebelum
@@ -260,7 +308,11 @@ python tools/run_m510_android.py --sdk $sdk --adb "$sdk/platform-tools/adb.exe" 
 
 Jalankan A sebelum B/C/D pada tiap perangkat. Perbandingan tambahan E/10.002
 memakai `KASIR_M5132_SUPPLEMENTAL=true` dan `KASIR_M5132_STRESS=10002`.
-Gunakan APK tersendiri dan folder keluaran tersendiri. Untuk uji sakelar
+Gunakan APK tersendiri dan folder keluaran tersendiri. Kontrol stres A
+menambahkan KASIR_M5132_BASELINE=true, KASIR_M5132_STRESS_ONLY=true
+dan KASIR_M5132_SKIP_BACKUP=true. Retest ARM32 memakai target android-arm
+dan workload B/C/D yang sama. Uji akhir 20 SKU memakai KASIR_M5132_SMOKE=true
+untuk memeriksa backup setelah validasi referensi master diperketat. Untuk uji sakelar
 khusus opsi foto, jalankan `flutter test --no-pub --dart-define=KASIR_M5132_FIXTURE=true --dart-define=KASIR_INTEGRATION_TEST=true test/m5132_photo_settings_test.dart`.
 Bukti JSON merekam metrik mentah mikrodetik, sampel, p50/p95/maksimum,
 frame, RSS, cache, jumlah file dan status pemeriksaan. Bandingkan pengukuran

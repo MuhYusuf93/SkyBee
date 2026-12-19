@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
+import 'package:kasir_app/experiment/photo_backup_probe.dart';
 import 'package:kasir_app/experiment/product_photos.dart';
 
 import 'support/m5132_photo_samples.dart';
@@ -201,6 +202,51 @@ void main() {
           everyElement(isNull),
         );
         expect(photos.cacheBytes, 0);
+      } finally {
+        photos.dispose();
+        await root.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'Inclusion cannot omit a master that has a recorded reference',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'm5132_backup_missing_',
+      );
+      final photos = ProductPhotos(Directory('${root.path}/assets'));
+      try {
+        final business = File('${root.path}/synthetic-business.db')
+          ..writeAsStringSync('synthetic reference only');
+        final staged = File('${root.path}/pending');
+        final output = File('${root.path}/companion');
+        final original = encodePhoto(
+          image.encodeJpg(photoSample(3, width: 240, height: 180)),
+        );
+        expect(await photos.masterForBackup('intentionally-absent'), isNull);
+        await photos.replace('recorded', original);
+        final master = await photos.root
+            .list(recursive: true)
+            .where(
+              (entity) => entity is File && entity.path.endsWith('-master.jpg'),
+            )
+            .cast<File>()
+            .single;
+        await master.delete();
+        await expectLater(
+          createPhotoCompanion(
+            archive: business,
+            staging: staged,
+            output: output,
+            photos: photos,
+            ids: const ['intentionally-absent', 'recorded'],
+            key: '',
+          ),
+          throwsFormatException,
+        );
+        expect(await staged.exists(), isFalse);
+        expect(await output.exists(), isFalse);
       } finally {
         photos.dispose();
         await root.delete(recursive: true);
