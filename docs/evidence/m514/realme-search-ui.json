@@ -1,0 +1,57 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 382,
+  "candidateSha256": "abaf252a2b34ff1ea9b8c0d4df42e688a84c9d3493379d6e54b2fa63836a00fb",
+  "priorApkSha256": "4113c3cb94f1409db9c3afa602099e077b9c8f8809f50597fdd0074949bc9110",
+  "facts": {
+    "catalogSkus": 10002,
+    "configuredUnits": 20002,
+    "samples": 2,
+    "repetitions": 20
+  },
+  "samples": [
+    {
+      "schema": 71,
+      "quick": {
+        "coldUs": 770740,
+        "samples": 20,
+        "medianUs": 663206,
+        "p95Us": 765059,
+        "maxUs": 818123
+      },
+      "deep": {
+        "coldUs": 1052731,
+        "samples": 20,
+        "medianUs": 1059777,
+        "p95Us": 1112206,
+        "maxUs": 1164642
+      }
+    },
+    {
+      "schema": 72,
+      "quick": {
+        "coldUs": 582766,
+        "samples": 20,
+        "medianUs": 657449,
+        "p95Us": 669922,
+        "maxUs": 670459
+      },
+      "deep": {
+        "coldUs": 1108774,
+        "samples": 20,
+        "medianUs": 1054112,
+        "p95Us": 1110895,
+        "maxUs": 1195777
+      }
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

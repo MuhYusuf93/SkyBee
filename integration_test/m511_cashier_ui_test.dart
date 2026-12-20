@@ -22,6 +22,7 @@ import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
 
 import 'support/encrypted_fixture_factory.dart';
+import 'package:kasir_app/features/tax/application/tax_store.dart';
 
 const _backgroundCatalogSize = int.fromEnvironment(
   'KASIR_M511_CATALOG_SIZE',
@@ -33,6 +34,7 @@ const _packCode = '000511003';
 const _cartonCode = '000511004';
 const _samples = 20;
 const _searchOnly = bool.fromEnvironment('KASIR_M511_SEARCH_ONLY');
+const _taxSearch = bool.fromEnvironment('KASIR_M514_TAX_SEARCH');
 const _trace = CashierSearchTrace.enabled;
 
 void main() {
@@ -158,6 +160,51 @@ void main() {
         _report({'phaseTrace': true});
         return;
       }
+      if (_taxSearch) {
+        await db.close();
+        for (final schema in [71, 72]) {
+          db = open(schema);
+          app = AppServices(db);
+          await app.management.unlock('0001');
+          if (schema == 71) {
+            final draft = await app.cart.open();
+            await app.cart.add(draft.id, plain);
+            await app.cart.add(draft.id, mixed);
+          } else {
+            final settings = TaxSettings(app.paymentSettings);
+            final profile = await settings.load();
+            profile
+              ..enabled = true
+              ..pkp = PkpStatus.pkp
+              ..fallback = 'ppn'
+              ..admin = 'outside';
+            profile.rules.add(
+              const TaxRule(
+                'ppn',
+                'PPN',
+                TaxKind.ppn,
+                1200,
+                from: 1738368000000,
+                numerator: 11,
+                denominator: 12,
+              ),
+            );
+            final preview = await settings.preview(profile, {});
+            await settings.confirm(profile, {}, preview.proof);
+            expect((await app.cart.open()).tax!.parts.length, 2);
+          }
+          await _showCashier(tester, app);
+          final evidence = await _searchSamples(tester, mixed);
+          debugPrint(
+            'M510_SAMPLE ${jsonEncode({'schema': schema, ...evidence})}',
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          await db.close();
+        }
+        _report({'samples': 2, 'repetitions': _samples});
+        return;
+      }
       if (_searchOnly) {
         final draft = await app.cart.open();
         await app.cart.add(draft.id, plain);
@@ -165,18 +212,7 @@ void main() {
       }
       await _showCashier(tester, app);
       if (_searchOnly) {
-        final quick = <int>[], deep = <int>[];
-        for (var attempt = 0; attempt <= _samples; attempt++) {
-          final sample = await _measureSearch(tester, mixed);
-          quick.add(sample.quick);
-          deep.add(sample.deep);
-          Navigator.of(tester.element(_deepQuery)).pop();
-          await _ready(tester, _hasSearchFocus, 'Return from Global search');
-          await tester.enterText(_search, '');
-          await tester.pump();
-        }
-        expect(tester.takeException(), isNull);
-        _report({'quick': _summary(quick), 'deep': _summary(deep)});
+        _report(await _searchSamples(tester, mixed));
         return;
       }
       numbers['v68Base'] = await _scans(tester, plain, _plainCode, 1, 3000);
@@ -220,6 +256,24 @@ void main() {
       await root.delete(recursive: true);
     }
   });
+}
+
+Future<Map<String, Object?>> _searchSamples(
+  WidgetTester tester,
+  EntityId product,
+) async {
+  final quick = <int>[], deep = <int>[];
+  for (var attempt = 0; attempt <= _samples; attempt++) {
+    final sample = await _measureSearch(tester, product);
+    quick.add(sample.quick);
+    deep.add(sample.deep);
+    Navigator.of(tester.element(_deepQuery)).pop();
+    await _ready(tester, _hasSearchFocus, 'Return from Global search');
+    await tester.enterText(_search, '');
+    await tester.pump();
+  }
+  expect(tester.takeException(), isNull);
+  return {'quick': _summary(quick), 'deep': _summary(deep)};
 }
 
 Future<void> _measureSeries(

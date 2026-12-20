@@ -51,8 +51,18 @@ void main() {
                 open(path, schema, 'm514-perf', timing: timing),
             platform,
             taxBenchmark: true,
+            // Each mode fits within Flutter's Android log chunks.
+            onTaxSample: (mode, timings) => debugPrint(
+              'M510_SAMPLE ${jsonEncode({'mode': mode, 'timings': timings})}',
+            ),
           );
-          debugPrint('M514_TAX_RESULT ${jsonEncode(results)}');
+          final header = {
+            for (final key in ['catalog', 'history', 'order'])
+              key: results[key],
+            'repetitions': results['samples'],
+            'samples': 3,
+          };
+          debugPrint('M514_TAX_RESULT ${jsonEncode(header)}');
           return;
         }
         Future<void> roundtrip(

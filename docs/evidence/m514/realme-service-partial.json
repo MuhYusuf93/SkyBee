@@ -1,0 +1,223 @@
+{
+  "benchmark": "Service-level diagnostic with full Quick query",
+  "fixtureAssertionsPassed": true,
+  "runnerCompleted": false,
+  "runnerResultCapture": "Android log truncated at 1024 bytes",
+  "fixtureIntegrity": {
+    "device": "realme",
+    "pass": false,
+    "beforeFileCount": 381,
+    "candidateSha256": "4113c3cb94f1409db9c3afa602099e077b9c8f8809f50597fdd0074949bc9110",
+    "priorApkSha256": "ba32b73154fbb471ed3c1fa8fb161b309bcadf5460530ee11e14a57c78bd3a8b",
+    "candidateExitReasonsBeforeCleanup": [],
+    "candidateAnrEventsBeforeCleanup": 0,
+    "priorApkRestored": false,
+    "candidateRetained": true,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protected": {},
+    "protectedIdentitiesUnchanged": true,
+    "failure": "JSONDecodeError(\"Expecting ',' delimiter: line 1 column 874 (char 873)\")"
+  },
+  "catalog": 10002,
+  "history": 120,
+  "samples": 16,
+  "order": [
+    "total",
+    "wait",
+    "lease"
+  ],
+  "baseline71": {
+    "quick": [
+      [
+        2455995,
+        18383,
+        2415097
+      ],
+      [
+        2599016,
+        16682,
+        2565623
+      ],
+      [
+        3098373,
+        17267,
+        3065025
+      ]
+    ],
+    "deep": [
+      [
+        1377415,
+        26776,
+        1316485
+      ],
+      [
+        1898460,
+        32972,
+        1832632
+      ],
+      [
+        2515506,
+        34303,
+        2448491
+      ]
+    ],
+    "scan": [
+      [
+        466065,
+        34405,
+        399107
+      ],
+      [
+        466770,
+        32957,
+        400392
+      ],
+      [
+        516443,
+        33984,
+        450111
+      ]
+    ],
+    "quote": [
+      [
+        83395,
+        17098,
+        49902
+      ],
+      [
+        83245,
+        16631,
+        50251
+      ],
+      [
+        84141,
+        17614,
+        51005
+      ]
+    ],
+    "submit": [
+      [
+        982999,
+        16616,
+        949370
+      ],
+      [
+        932230,
+        16452,
+        899378
+      ],
+      [
+        1031811,
+        16799,
+        1000260
+      ]
+    ]
+  },
+  "off72": {
+    "quick": [
+      [
+        2249175,
+        16965,
+        2215266
+      ],
+      [
+        1598942,
+        16804,
+        1565650
+      ],
+      [
+        2631928,
+        17922,
+        2599289
+      ]
+    ],
+    "deep": [
+      [
+        2199004,
+        32593,
+        2132141
+      ],
+      [
+        1349534,
+        33031,
+        1282908
+      ],
+      [
+        2165953,
+        34216,
+        2099347
+      ]
+    ],
+    "scan": [
+      [
+        498644,
+        32705,
+        432882
+      ],
+      [
+        482667,
+        33484,
+        415947
+      ],
+      [
+        483464,
+        33804,
+        417246
+      ]
+    ],
+    "quote": [
+      [
+        83299,
+        16956,
+        50617
+      ],
+      [
+        83574,
+        16921,
+        50219
+      ],
+      [
+        84315,
+        17382,
+        50719
+      ]
+    ],
+    "submit": [
+      [
+        916535,
+        16982,
+        882743
+      ],
+      [
+        883228,
+        16499,
+        850764
+      ],
+      [
+        900250,
+        17331,
+        866811
+      ]
+    ]
+  },
+  "splitTax72Partial": {
+    "quick": [
+      [
+        1549377,
+        16677,
+        1516073
+      ],
+      [
+        1582766,
+        16807,
+        1549458
+      ],
+      [
+        1599622,
+        17508,
+        1566435
+      ]
+    ]
+  }
+}

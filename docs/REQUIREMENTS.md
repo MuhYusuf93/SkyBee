@@ -9,7 +9,7 @@
 | TX03 | Nominal inklusif/eksklusif, biaya admin, poin, kasbon dan pembulatan | Fixture host dan Android. |
 | TX04 | Snapshot, retur residual, void, retry, riwayat dan struk | Fixture penjualan dan retur. Bukti per format di laporan. |
 | TX05 | Laporan faktual, cakupan historis, CSV dan laba barang | Tes nominal laporan. CSV detail pajak melalui Ekspor laporan. |
-| TX06 | V71→72, data lama, Aman/Sederhana, Web, kinerja dan paket mandiri | Bukti per target di [penerimaan M5.14](M514_ACCEPTANCE.md). |
+| TX06 | V71→72, data lama, Aman/Sederhana, Web, kinerja dan paket mandiri | Fixture migrasi dan restore lulus pada tiga perangkat. Web dan instalasi mandiri Poco lulus. Realme lulus gerbang UI Quick/Deep. Rincian kinerja, bukti dan batas perangkat ada di [penerimaan M5.14](M514_ACCEPTANCE.md). |
 | TX07 | Kontrak pajak pembelian dan fakta M5.15 | Antarmuka terdokumentasi, pencatatan pembelian ditunda. |
 
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED

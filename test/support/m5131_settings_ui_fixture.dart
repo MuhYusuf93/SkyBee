@@ -151,7 +151,10 @@ Future<Map<String, Object?>> exerciseSettingsUi(
           final cpu = Stopwatch()..start();
           final matches = index.search(
             query,
-            (entry) => entry.available((schema: app.database.schemaVersion, web: false)),
+            (entry) => entry.available((
+              schema: app.database.schemaVersion,
+              web: false,
+            )),
           );
           cpu.stop();
           if (pass > 0) cpuTimings.add(cpu.elapsedMicroseconds);

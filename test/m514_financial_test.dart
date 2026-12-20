@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/features/management/application/management_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
@@ -389,4 +391,24 @@ void main() {
       expect(repaired.taxBlocked, isFalse);
     },
   );
+  test('M514 warehouse cannot read or confirm owner tax choices', () async {
+    final draft = await owner.load()
+      ..enabled = false;
+    final preview = await owner.preview(draft, {});
+    await app.management.reauthenticate('0001', 'security');
+    await app.management.setTaskPattern(
+      3,
+      warehousePin: '1234',
+      confirmation: '1234',
+    );
+    await app.management.unlock('1234', role: ManagementRole.warehouse);
+    final denied = throwsA(
+      isA<AppError>().having((e) => e.message, 'message', 'm53OwnerRequired'),
+    );
+    final warehouse = TaxSettings(app.paymentSettings);
+    await expectLater(warehouse.load(), denied);
+    await expectLater(warehouse.confirm(draft, {}, preview.proof), denied);
+    await app.management.unlock('0001');
+    expect((await TaxSettings(app.paymentSettings).load()).enabled, isTrue);
+  });
 }

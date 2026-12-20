@@ -147,8 +147,15 @@ def verify_device(role, args, tools, activity, candidate_abis):
                 pids = state.stdout.split()
                 if len(pids) == 1 and pids[0].isdigit():
                     candidate_pid = pids[0].decode()
-                    log = adb("logcat", "-d", "--pid", candidate_pid, "-s", "flutter:I",
-                              timeout=20).decode(errors="replace")
+                    try:
+                        log = adb("logcat", "-d", "--pid", candidate_pid, "-s", "flutter:I",
+                                  timeout=30).decode(errors="replace")
+                    except subprocess.TimeoutExpired:
+                        # ARM32 SQLCipher setup can briefly stall logcat. Keep
+                        # the fixture running within the existing total deadline.
+                        report["logcatTimeouts"] = report.get("logcatTimeouts", 0) + 1
+                        time.sleep(2)
+                        continue
                     for line in log.splitlines():
                         if "listening on http" not in line:
                             captured[line] = None

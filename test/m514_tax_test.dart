@@ -108,6 +108,22 @@ void main() {
     expect(at(6000).parts['item']!.included, 7);
     expect(at(5999).review, isNot(at(6000).review));
   });
+  test('M514 small exclusive charge keeps proceeds for its tax correction', () {
+    const rule = TaxRule('tiny', 'Local service tax', TaxKind.custom, 10000);
+    final quote = AdaptiveTaxEngine.calculate(rule, 1, false);
+    expect(quote.added, 1);
+    expect(quote.cashDiscountCapacity, 0);
+    final row = {
+      ...quote.amounts(),
+      'rounding': 0,
+      'component': 'service',
+      'sale_transaction_id': 'fixture',
+    };
+    final reversal = AdaptiveTaxEngine.correction(row, 0, 1);
+    expect(reversal['added'], 1);
+    expect(reversal['basis'], 1);
+    expect(AdaptiveTaxEngine.correction(row, 1, 0)['added'], 0);
+  });
   test(
     'M514 upgrade, active mixed sale, stale quote, idempotency, residual returns, validation',
     () async {

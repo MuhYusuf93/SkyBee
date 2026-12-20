@@ -1,0 +1,16 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 383,
+  "candidateSha256": "1d9ded53a211a17562117a37caed2ff8598a5a2fd0054b3b446d162c1f9aaee9",
+  "priorApkSha256": "abaf252a2b34ff1ea9b8c0d4df42e688a84c9d3493379d6e54b2fa63836a00fb",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "TimeoutExpired(['C:\\\\Users\\\\ACER\\\\AppData\\\\Local\\\\Android\\\\sdk\\\\platform-tools\\\\adb.exe', '-s', '0062112V2210F9B3', 'logcat', '-d', '--pid', '24165', '-s', 'flutter:I'], 20)"
+}

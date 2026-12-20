@@ -26,7 +26,10 @@ mandiri setelah verifikasi. Tidak ada migrasi ulang data lama atau reset.
   dan Custom. Pemilihan atau reset preset mempertahankan pilihan pajak.
   Tinjau lalu konfirmasi untuk mengubah atau mematikan pemungutan.
   Pratinjau memeriksa seluruh SKU aktif dan menampilkan jumlah terdampak
-  serta contoh harga eceran, grosir dan satuan berharga sendiri.
+  serta contoh harga eceran, grosir dan satuan berharga sendiri. Editor
+  mencantumkan tanggal revisi terjadwal. Contoh harga memakai tanggal
+  tinjauan saat ini, sehingga perubahan tarif terjadwal memerlukan
+  pemeriksaan nilai masa depan dari tarif dan faktor yang ditampilkan.
 - Urutan resolusi adalah aturan langsung SKU, kelompok pajak SKU, aturan
   kategori dan default toko yang dikonfirmasi. Nilai eksplisit di luar
   objek mengakhiri resolusi. Kategori gudang tidak mengklasifikasikan
@@ -126,6 +129,7 @@ mandiri setelah verifikasi. Tidak ada migrasi ulang data lama atau reset.
   nol eksplisit. Bukti terpisah dari alokasi biaya persediaan, HPP,
   utang, kas, retur supplier dan estimasi pajak yang bisa dikreditkan.
   Tidak ada tabel tanpa penulis atau pengubah HPP otomatis.
+
 ## Pengukuran kinerja
 
 Fixture pencarian dan kasir menggunakan 10.002 SKU, 120 penjualan awal,
@@ -145,6 +149,30 @@ Waktu di bawah dalam ms dan berformat p50/p95.
 mencakup variasi beban mesin. Gerbang Realme 1.000 ms Quick, 2.000 ms
 Deep, 1.000 ms scan dan 1.200 ms submit tidak disimpulkan dari host.
 
+Pada pengukuran diagnostik Realme, suite mencapai terminal lulus, tetapi
+rekaman JSON terpotong oleh log Android. Baseline V71 dan V72 nonaktif
+dapat dipulihkan utuh dari log asli. p95 scan/submit 516/1.032 ms pada V71
+dan 483/900 ms pada V72 nonaktif. Kueri Quick lengkap mencapai p95
+3.098/2.632/1.600 ms pada baseline, nonaktif, dan aktif. Nilai ini
+mengukur kueri lengkap dan tidak mewakili waktu menuju hasil pertama
+pada rute Quick produksi. [Bukti parsial](evidence/m514/realme-service-partial.json).
+Fixture ulang menerbitkan satu objek JSON tiap mode. Pengujian UI
+Quick dan Global memakai kembali ukuran, kueri, dan 20 sampel hangat
+dari gerbang M5.11.
+
+Gerbang UI Realme C11 ARM32 mode profil diuji pada 10.002 SKU dan
+20.002 satuan. Satu sampel awal dan 20 sampel hangat diambil untuk kueri
+`synthetic spring water carton`. Quick diukur dari input hingga hasil
+bisa diketuk. Global Deep diukur dari ketukan hingga hasil dirender.
+
+| Realme C11 · UI | Quick p50/p95 (ms) | Deep p50/p95 (ms) |
+| --- | ---: | ---: |
+| V71 kontrol | 663,206/765,059 | 1.059,777/1.112,206 |
+| V72 pajak aktif | 657,449/669,922 | 1.054,112/1.110,895 |
+
+Keduanya memenuhi batas Quick 1.000 ms dan Global Deep 2.000 ms. UID
+dan berkas fixture sebelumnya cocok. [Bukti UI Realme](evidence/m514/realme-search-ui.json).
+
 ## Matriks penerimaan kandidat
 
 Tanggal fixture 20 Desember 2026. Paket mandiri 0.5.14+59, skema 72,
@@ -153,17 +181,17 @@ terisolasi menggunakan paket integrasi.
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| Analyzer dan suite Windows | Analyzer bersih. 188 kasus unik lulus menurut keluaran test runner setelah retest. Mencakup revisi, default empat preset, tax OFF, campuran inklusif/eksklusif, kasbon, poin, void, ekspor, HPP, dan koreksi. |
+| Analyzer dan suite Windows | Analyzer bersih. 190 kasus unik lulus menurut keluaran test runner setelah retest. Mencakup revisi, default empat preset, tax OFF, campuran inklusif/eksklusif, kasbon, poin, void, ekspor, HPP, dan koreksi. |
 | Keranjang besar dan rollback | 36 baris barang dengan tiga perlakuan, admin eksklusif, dua tender nontunai dan tunai. Kegagalan sesudah payment mengembalikan fingerprint basis data. Retry menghasilkan satu penjualan dan 37 komponen. |
-| Akses dan layar | Rute pencarian taksonomi pajak ID/EN membuka sakelar nonaktif pada 320 px dan teks 2×. Izin Pemilik, penolakan saat terkunci, arsip pascakoreksi, jadwal dan draf kedaluwarsa diperiksa pada fixture host. Audit inventaris menemukan 161 berkas dan 787 lokasi tanpa berkas hilang. |
+| Akses dan layar | Rute Pencarian Cepat pajak ID/EN membuka sakelar nonaktif pada 320 px dan teks 2×. Izin Pemilik, penolakan saat terkunci dan pada sesi Gudang, arsip pascakoreksi, jadwal dan draf kedaluwarsa diperiksa pada fixture host. Audit inventaris menemukan 161 berkas dan 787 lokasi tanpa berkas hilang. Seluruh 59 pesan pajak mempunyai pasangan ID/EN dan metadata. |
 | Struk | Renderer digital dan tile 384 px untuk profil 58 mm menampilkan fakta pajak. Pencetakan fisik, kalibrasi printer dan hasil kertas belum diuji. |
 | Poco F6 SQLCipher | [Lulus](evidence/m514/poco-fixture.json) V71→72, Backup Aman V71/V72 dan Backup Sederhana V72. Snapshot, retur residual, UID dan data paket yang terdeteksi cocok. |
 | Realme C11 ARM32 SQLCipher | [Lulus](evidence/m514/realme-fixture.json) jalur inti, ketiga arsip dan rekonsiliasi nominal. |
 | DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | [Lulus](evidence/m514/dv-fixture.json) pada `192.168.0.102:5555`. Paket fixture dipasang in-place. Ketiga arsip, nominal, UID dan sidik jari fixture cocok. |
 | Chrome | [Startup](evidence/m514/web-startup.json) tanpa exception, dengan font simbol cadangan yang sudah diketahui belum tersedia. [Restore workspace](evidence/m514/web-restore.json) memulihkan skema 72, Rp333.000 payable, Rp33.000 pajak tambahan dan Rp22.000 pajak tercatat sesudah retur. |
 | APK dan pemasangan mandiri | [Mandiri](evidence/m514/skybee-identity.json) dan [operasional](evidence/m514/ordinary-identity.json) lulus identitas, ABI, sertifikat dan alignment 16 KiB. APK operasional merupakan artefak. [Poco F6](evidence/m514/poco-rollout.json) lulus instalasi +58→+59, cocok 130 berkas sebelum startup dan 160 tabel faktual pada migrasi, serta FK dan quick check. Paket operasional cocok dengan baseline. |
-| Realme C11 kinerja | Percobaan awal berhenti pada oracle Quick Search yang memilih frasa umum sebelum sampel latensi pertama. Fixture dengan SKU unik dan kueri nama yang tepat dijalankan ulang. |
-| Batas bukti | Transfer Drive aktual, pencetakan fisik, dan pengujian lintas perangkat LAN untuk katalog/penerimaan belum diverifikasi pada M5.14. Native inti memakai kandidat sebelum koreksi tampilan draf kedaluwarsa dan batas pembulatan ekstrem. Perubahan berikutnya lulus host dan aplikasi mandiri lulus startup/migrasi. |
+| Realme C11 kinerja | Percobaan awal berhenti pada oracle Quick Search yang memilih frasa umum sebelum sampel latensi pertama. Fixture dengan SKU unik menyelesaikan asersi. Hasil ukur parsial dipulihkan setelah log terpotong. Uji UI lulus. Percobaan service selanjutnya terhenti pada timeout pembacaan logcat. Runner kini menoleransi timeout logcat sementara dalam batas waktu total yang sama. UID dan berkas fixture selama percobaan cocok. Jejak lengkap ulangan dicatat terpisah. |
+| Batas bukti | Transfer Drive aktual, pencetakan fisik, dan pengujian lintas perangkat LAN untuk katalog/penerimaan belum diverifikasi pada M5.14. Native inti memakai kandidat sebelum koreksi tampilan draf kedaluwarsa dan batas pembulatan ekstrem. Perubahan berikutnya lulus host dan aplikasi mandiri lulus startup/migrasi. Retur menampilkan koreksi di layar dan laporan. Cetak ulang khusus dokumen retur belum tersedia. |
 
 Status **OPEN**. Bukti pembelian tetap berupa kontrak karena penerimaan stok
 saat ini menyimpan biaya valuasi dan referensi supplier tanpa nominal pajak

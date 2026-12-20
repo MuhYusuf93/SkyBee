@@ -20,12 +20,14 @@ typedef PaymentPerfTiming = void Function(Duration waiting, Duration held);
 
 /// One populated database is measured on V69, upgraded in place, and
 /// measured with V70 features disabled and then with split/Admin/MDR active.
+/// The tax run uses V71 and V72 and can report each completed mode.
 Future<Map<String, Object?>> m513PaymentPerf(
   Directory parent,
   DatabaseCoordinator Function(String path, int schema, PaymentPerfTiming probe)
   open,
   KasirPlatform platform, {
   bool taxBenchmark = false,
+  void Function(String mode, Map<String, Object?> timings)? onTaxSample,
 }) async {
   const catalogSize = 10002, historySize = 120, samples = 16;
   const barcode = '000513001';
@@ -194,13 +196,19 @@ Future<Map<String, Object?>> m513PaymentPerf(
     }
 
     final baseline = await sample(const []);
-    debugPrint('M513_PERF_STAGE V69 baseline complete');
+    if (taxBenchmark) {
+      onTaxSample?.call('baseline71', baseline);
+    }
+    debugPrint('M513_PERF_STAGE V${taxBenchmark ? 71 : 69} baseline complete');
     await database.close();
     database = open(path, taxBenchmark ? 72 : 70, timing);
     app = services();
     draft = await app.cart.open();
     final off = await sample(const []);
-    debugPrint('M513_PERF_STAGE V70 disabled complete');
+    if (taxBenchmark) {
+      onTaxSample?.call('off72', off);
+    }
+    debugPrint('M513_PERF_STAGE V${taxBenchmark ? 72 : 70} disabled complete');
     await app.management.unlock('0001');
     final settings = await app.paymentSettings.readMethods();
     final transfer = settings.methods.singleWhere(
@@ -249,6 +257,9 @@ Future<Map<String, Object?>> m513PaymentPerf(
       await taxes.confirm(draft, {}, review.proof);
     }
     final on = await sample(await app.checkout.paymentMethods());
+    if (taxBenchmark) {
+      onTaxSample?.call('splitTax72', on);
+    }
     return {
       'catalog': catalogSize,
       'history': historySize,

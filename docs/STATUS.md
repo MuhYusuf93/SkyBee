@@ -8,9 +8,13 @@ validasi restore telah ditambahkan. Pajak mulai nonaktif pada seluruh
 preset. Pembaruan mandiri +58→+59 terpasang in-place pada Poco F6.
 Startup membuktikan migrasi V71→72 dan kecocokan fakta pada 160 tabel.
 Sertifikat, UID, 130 berkas pra-startup dan paket operasional cocok.
-[Bukti pemasangan](evidence/m514/poco-rollout.json). Bukti dan gerbang yang
-masih berjalan tercantum pada
-[laporan M5.14](M514_ACCEPTANCE.md).
+[Bukti pemasangan](evidence/m514/poco-rollout.json).
+
+Poco F6, Realme C11 dan DV8910 lulus fixture SQLCipher dan tiga restore
+Aman/Sederhana. Chrome lulus restore workspace. Realme dengan pajak aktif
+lulus p95 UI Quick 669,922 ms dan Global Deep 1.110,895 ms pada 10.002 SKU
+dan 20 sampel hangat. Bukti print fisik, Drive aktual dan jalur Gudang LAN
+masih terbuka. [Laporan M5.14](M514_ACCEPTANCE.md).
 
 ## M5.13.1 · Ikon Pengaturan
 
