@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+
+| ID | Kebutuhan | Bukti atau cakupan |
+| --- | --- | --- |
+| FIN01 | Jurnal balanced, append-only, idempotensi dan referensi, integer dan cakupan | Pemeriksaan jurnal, rollback dan validasi arsip |
+| FIN02 | Cutoff, saldo awal eksplisit, pengarsipan akun dan pemetaan berversi | Fixture V72, posisi awal, stale preview/retry, bukti riwayat |
+| FIN03 | Penjualan, Kasbon, pajak, retur, refund, HPP dan MDR | Fixture nominal yang memisahkan penjualan dari pembayaran |
+| FIN04 | Penerimaan, perubahan stok, supplier termasuk host Gudang LAN dan jurnal laci | Fixture transaksi dan loopback host/klien |
+| FIN05 | Pemilik, ringkasan, riwayat, preset dan pencarian ID/EN | Pemeriksaan service, rute, dan ukuran layar kecil |
+| FIN06 | SQLCipher/SQLite, arsip, kinerja dan isolasi perangkat | Matriks [penerimaan dan rollout](M515_ACCEPTANCE.md) |
+
 ## M5.14 · Manajemen Pajak · CLOSED
 
 | ID | Kebutuhan | Bukti atau cakupan |

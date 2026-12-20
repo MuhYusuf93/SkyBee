@@ -9259,4 +9259,270 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get taxReturnRemaining => 'Pengembalian belum dibayar';
+
+  @override
+  String get financeMenu => 'Keuangan';
+
+  @override
+  String get financeTitle => 'Manajemen Keuangan Usaha';
+
+  @override
+  String get financeAccounts => 'Akun keuangan';
+
+  @override
+  String get financeOpening => 'Saldo awal';
+
+  @override
+  String get financeMapping => 'Pemetaan metode pembayaran';
+
+  @override
+  String get financeHistory => 'Riwayat keuangan';
+
+  @override
+  String get financeNewAccount => 'Tambah akun keuangan';
+
+  @override
+  String get financeAccountName => 'Nama akun';
+
+  @override
+  String get financeAccountKind => 'Jenis akun';
+
+  @override
+  String get financeSetup => 'Siapkan saldo awal';
+
+  @override
+  String get financeSetupHint =>
+      'Tinjau posisi awal untuk mulai mencatat. Penjualan tetap bisa berjalan.';
+
+  @override
+  String get financeAvailable => 'Saldo tersedia tercatat';
+
+  @override
+  String get financePending => 'Dana menunggu pencairan';
+
+  @override
+  String get financeUnknown => 'Saldo belum diketahui';
+
+  @override
+  String get financeNetMovement => 'Mutasi tercatat sejak aktivasi';
+
+  @override
+  String get financePartialBalance => 'Sebagian saldo awal belum diketahui.';
+
+  @override
+  String get financeUnassigned => 'Belum terklasifikasi';
+
+  @override
+  String get financeUnassignedEvents =>
+      'kejadian tanpa tujuan dana yang diketahui';
+
+  @override
+  String get financeControls => 'Pengaturan akun dan pembayaran';
+
+  @override
+  String get financeArchived => 'Diarsipkan';
+
+  @override
+  String get financeArchive => 'Arsipkan akun';
+
+  @override
+  String get financeArchiveBlocked =>
+      'Lepaskan pemetaan aktif. Akun yang sudah dipakai memerlukan saldo awal diketahui dan saldo tercatat nol sebelum bisa diarsipkan.';
+
+  @override
+  String get financeOpeningHint =>
+      'Saldo awal berlaku saat dikonfirmasi. Kosong berarti belum diketahui. Masukkan 0 untuk saldo yang dipastikan nol.';
+
+  @override
+  String get financePreviewAt => 'Pratinjau posisi pada';
+
+  @override
+  String get financeCutoff => 'Mulai dicatat pada';
+
+  @override
+  String get financeConfirmOpening => 'Konfirmasi dan mulai pencatatan';
+
+  @override
+  String get financeMappingHint =>
+      'Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat.';
+
+  @override
+  String get financeDestination => 'Tujuan dana';
+
+  @override
+  String get financePrevious => 'Halaman sebelumnya';
+
+  @override
+  String get financeNext => 'Halaman berikutnya';
+
+  @override
+  String get financeEmptyHistory => 'Belum ada kejadian keuangan tercatat.';
+
+  @override
+  String get financeOpenSource => 'Buka bukti sumber';
+
+  @override
+  String get financeSource => 'Referensi sumber';
+
+  @override
+  String get financeRelated => 'Referensi terkait';
+
+  @override
+  String get financeInvalid =>
+      'Periksa nama, jenis akun atau nominal yang dipilih.';
+
+  @override
+  String get financeChanged =>
+      'Data telah berubah. Kembali dan tinjau posisi atau pengaturan terbaru.';
+
+  @override
+  String get financeCostPartial =>
+      'Cakupan biaya persediaan atau HPP belum lengkap.';
+
+  @override
+  String get financeTaxPartial => 'Klasifikasi pajak lama belum lengkap.';
+
+  @override
+  String get financeFeeUnknown => 'Biaya penyedia belum diketahui.';
+
+  @override
+  String get financeFeeEstimated => 'Sumber memuat estimasi biaya penyedia.';
+
+  @override
+  String get financeDrawerUnknown => 'Selisih hitung laci belum diketahui.';
+
+  @override
+  String get financeEstimatedCost => 'Estimasi biaya penyedia';
+
+  @override
+  String get financeEstimatedZero => 'Estimasi biaya penyedia tercatat nol.';
+
+  @override
+  String get financeActualFee => 'Revisi biaya aktual penyedia';
+
+  @override
+  String get financeName_drawer => 'Laci kasir';
+
+  @override
+  String get financeName_reserve => 'Kas cadangan';
+
+  @override
+  String get financeName_bank => 'Rekening bank';
+
+  @override
+  String get financeName_wallet => 'Dompet digital';
+
+  @override
+  String get financeName_pending => 'Menunggu pencairan';
+
+  @override
+  String get financeName_other => 'Akun dana lainnya';
+
+  @override
+  String get financeName_unassigned => 'Dana belum terklasifikasi';
+
+  @override
+  String get financeName_receivable => 'Piutang pelanggan';
+
+  @override
+  String get financeName_inventory => 'Nilai persediaan tercatat';
+
+  @override
+  String get financeName_supplierPayable => 'Utang supplier';
+
+  @override
+  String get financeName_supplierCredit => 'Kredit supplier';
+
+  @override
+  String get financeName_refundPayable => 'Kewajiban refund';
+
+  @override
+  String get financeName_tax => 'Pajak terusan tercatat';
+
+  @override
+  String get financeName_goods => 'Hasil penjualan barang';
+
+  @override
+  String get financeName_admin => 'Hasil biaya layanan';
+
+  @override
+  String get financeName_cogs => 'Harga pokok penjualan';
+
+  @override
+  String get financeName_costBasis => 'HPP referensi di luar stok';
+
+  @override
+  String get financeName_inventoryFunding =>
+      'Pendanaan stok belum terklasifikasi';
+
+  @override
+  String get financeName_stockAdjustment => 'Koreksi atau kehilangan stok';
+
+  @override
+  String get financeName_providerCost => 'Biaya aktual penyedia';
+
+  @override
+  String get financeName_providerClearing =>
+      'Biaya penyedia tercatat untuk rekonsiliasi';
+
+  @override
+  String get financeName_drawerCounterpart =>
+      'Tujuan gerakan laci belum terklasifikasi';
+
+  @override
+  String get financeName_openingOffset => 'Penyeimbang posisi awal';
+
+  @override
+  String get financeName_sale => 'Penjualan';
+
+  @override
+  String get financeName_collection => 'Pelunasan kasbon';
+
+  @override
+  String get financeName_paymentReversal => 'Pembalikan pembayaran';
+
+  @override
+  String get financeName_saleReversal => 'Pembatalan penjualan';
+
+  @override
+  String get financeName_saleReturn => 'Retur penjualan';
+
+  @override
+  String get financeName_refund => 'Pembayaran refund';
+
+  @override
+  String get financeName_refundFee => 'Pengamatan biaya refund';
+
+  @override
+  String get financeName_stock => 'Gerakan nilai persediaan';
+
+  @override
+  String get financeName_supplierInvoice => 'Tagihan supplier';
+
+  @override
+  String get financeName_supplierVoid => 'Pembatalan tagihan supplier';
+
+  @override
+  String get financeName_supplierPayment => 'Pembayaran supplier';
+
+  @override
+  String get financeName_supplierPaymentReversal =>
+      'Pembalikan pembayaran supplier';
+
+  @override
+  String get financeName_supplierCreditReversal => 'Pembalikan kredit supplier';
+
+  @override
+  String get financeName_supplierAllocation =>
+      'Alokasi kredit ke utang supplier';
+
+  @override
+  String get financeName_supplierAllocationReversal =>
+      'Pembalikan alokasi kredit supplier';
+
+  @override
+  String get financeName_supplierRefund => 'Refund dari supplier';
+
+  @override
+  String get financeName_supplierRefundReversal => 'Pembalikan refund supplier';
 }

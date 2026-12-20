@@ -1,5 +1,23 @@
 # Rencana milestone
 
+## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+
+1. Terapkan skema aditif, jurnal atomik dari sumber operasional yang
+   ada, cutover, pemetaan akun, ringkasan serta riwayat untuk Pemilik.
+2. Verifikasi sumber, hak akses dan preset, migrasi V72, arsip Android
+   Aman/Sederhana dan Web, checkout Realme dan kueri jurnal.
+3. Ikuti kebijakan permanen di [AGENTS.md](../AGENTS.md#validasi-dan-pelaporan).
+   Pertahankan versi mandiri sebelumnya sepanjang tahap OPEN dan gunakan fixture terisolasi.
+   Verifikasi identitas APK final secara offline, tutup hanya setelah
+   bukti penerimaan lengkap, lalu pasang satu pembaruan mandiri final
+   in-place dengan checkpoint terenkripsi. Jika gerbang penerimaan
+   tertunda, tahap tetap OPEN dan pemasangan menunggu.
+
+Tahap berikutnya tetap direncanakan terpisah. M5.15.1 Pemasukan &
+Pengeluaran, M5.15.2 Settlement & Rekonsiliasi, M5.15.3 Laporan Keuangan
+Usaha, dan M5.15.4 Analitik Keuangan Lanjutan belum dimulai.
+[Laporan penerimaan](M515_ACCEPTANCE.md).
+
 ## M5.14 · Manajemen Pajak · CLOSED
 
 1. Selesaikan koreksi pewarisan independen, editor klasifikasi, tanggal lokal,
@@ -34,10 +52,6 @@ memperbaiki cakupan dan ketepatan tujuan pencarian Pengaturan toko.
   rendah untuk thumbnail, penyimpanan, backup, pencarian dan checkout,
   memerlukan persetujuan terpisah. Tahap ini dapat dilewati tanpa
   penomoran ulang atau menahan M5.14.
-- **M5.15** · Fondasi Manajemen Keuangan Usaha mengikuti model transaksi
-  dan pajak. M5.15.1 Pemasukan & Pengeluaran, M5.15.2 Settlement &
-  Rekonsiliasi, M5.15.3 Laporan Keuangan Usaha, dan M5.15.4 Analitik
-  Keuangan Lanjutan tetap direncanakan.
 
 Kandidat pembahasan terpisah meliputi kebijakan retur global, batas atau
 jatuh tempo Kasbon, default stok minimum khusus barang baru, kebijakan

@@ -1,0 +1,15 @@
+{
+  "version": "0.5.15+61",
+  "schema": 73,
+  "host": "Windows SQLite FFI",
+  "finance_and_affected_transaction_cases_passed": 7,
+  "finance_settings_cases_passed": 2,
+  "locale_and_layout": ["id", "en", "320 px", "text scale 2x"],
+  "synthetic_stock_journal_entries": 10000,
+  "summary_us": 20648,
+  "first_two_pages_us": 7860,
+  "page_size": 25,
+  "full_summary": true,
+  "keyset_index": "finance_entries_period",
+  "corrupt_balanced_posting_rejected": true
+}

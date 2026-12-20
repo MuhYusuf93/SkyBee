@@ -1,0 +1,416 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../data/database/finance_schema.dart';
+import '../../cashier/application/cashier_store.dart';
+import '../../management/application/management_service.dart';
+
+part 'finance_opening.dart';
+
+typedef FinancePosition = ({String key, BigInt value, int coverage});
+typedef FinanceCursor = ({int at, int sequence});
+typedef FinancePage = ({
+  List<Map<String, Object?>> entries,
+  FinanceCursor? next,
+  int generation,
+});
+
+final _unit = BigInt.from(CostAmount.scale);
+const _invalid = AppError('financeInvalid');
+const _stale = AppError('financeChanged');
+const financePurpose = 'finance-configuration';
+
+BigInt _micros(Map<String, Object?> row) =>
+    BigInt.from(row['minor'] as int) * _unit +
+    BigInt.from(row['residual'] as int);
+
+/// Owner-only finance reads and configuration. Source writers post independently
+/// under their existing operational permission and never use this interface.
+final class FinanceService {
+  const FinanceService(this.access);
+
+  final ManagementService access;
+  static const _ids = IdGenerator();
+
+  Future<T> _read<T>(Future<T> Function(DatabaseExecutor db) read) {
+    final generation = access.generation;
+    return access.database.read((db) async {
+      await access.authorize(db);
+      if (generation != access.generation) throw _stale;
+      final result = await read(db);
+      await access.authorize(db);
+      if (generation != access.generation) throw _stale;
+      return result;
+    });
+  }
+
+  Future<T> _write<T>(
+    int expectedGeneration,
+    Future<T> Function(Transaction db) write, {
+    FreshActionProof? proof,
+  }) async {
+    try {
+      final grant = access.generation;
+      return await access.database.transaction((db) async {
+        Future<void> authorize() async {
+          await access.authorize(db);
+          if (grant != access.generation) throw _stale;
+          if (proof != null) access.requireClaim(proof, financePurpose);
+        }
+
+        await authorize();
+        final result = await write(db);
+        await authorize();
+        return result;
+      }, expectedGeneration: expectedGeneration);
+    } finally {
+      if (proof != null) access.releaseClaim(proof);
+    }
+  }
+
+  static Future<Map<String, Object?>> _settings(DatabaseExecutor db) async =>
+      (await db.query(
+        'store_settings',
+        columns: ['currency_code', 'currency_scale', 'time_zone'],
+        where: 'id=1',
+      )).single;
+
+  static Future<Map<String, Object?>?> _opening(DatabaseExecutor db) async =>
+      (await db.query('finance_opening', where: 'id=1')).singleOrNull;
+
+  /// Use a keyset for business facts. The cursor remains stable when new rows
+  /// arrive and is invalidated on workspace replacement.
+  Future<FinancePage> journal({FinanceCursor? after, int? generation}) =>
+      _read((db) async {
+        final workspace = access.database.generation;
+        if (generation != null && generation != workspace) throw _stale;
+        final rows = await db.rawQuery(
+          '''WITH page AS (SELECT * FROM finance_entries
+      ${after == null ? '' : 'WHERE (source_at,sequence)<(?,?)'}
+      ORDER BY source_at DESC,sequence DESC LIMIT 26)
+      SELECT page.*,SUM(l.minor) AS display_minor,SUM(l.residual) AS display_residual
+      FROM page LEFT JOIN finance_lines l ON l.entry_id=page.id AND (
+        CASE page.kind
+          WHEN 'opening' THEN l.leg='position'
+          WHEN 'sale' THEN l.leg='debt' OR l.leg LIKE 'instrument:%'
+          WHEN 'collection' THEN l.leg LIKE 'instrument:%'
+          WHEN 'paymentReversal' THEN l.leg='funds'
+          WHEN 'saleReversal' THEN l.leg='debt'
+          WHEN 'saleReturn' THEN l.leg IN('debt','refund_due')
+          WHEN 'refundFee' THEN l.leg='debit'
+          WHEN 'stock' THEN l.leg='value'
+          ELSE l.leg IN('funds','debit')
+        END)
+      GROUP BY page.sequence ORDER BY source_at DESC,page.sequence DESC''',
+          [
+            if (after != null) ...[after.at, after.sequence],
+          ],
+        );
+        final page = rows.take(25).toList(growable: false);
+        return (
+          entries: page,
+          next: rows.length <= 25
+              ? null
+              : (
+                  at: page.last['source_at'] as int,
+                  sequence: page.last['sequence'] as int,
+                ),
+          generation: workspace,
+        );
+      });
+
+  Future<
+    ({
+      Map<String, Object?> entry,
+      List<Map<String, Object?>> lines,
+      List<Map<String, Object?>> paymentFacts,
+      int? actualFee,
+    })
+  >
+  detail(String id, int generation) => _read((db) async {
+    if (generation != access.database.generation) throw _stale;
+    final entry = (await db.query(
+      'finance_entries',
+      where: 'id=?',
+      whereArgs: [id],
+    )).singleOrNull;
+    if (entry == null) throw _stale;
+    final lines = await db.rawQuery(
+      '''SELECT l.*,a.name FROM finance_lines l
+      LEFT JOIN finance_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.leg''',
+      [id],
+    );
+    final paymentId = switch (entry['kind']) {
+      'sale' => entry['related_id'],
+      'collection' => entry['source_id'],
+      _ => null,
+    };
+    final paymentFacts = paymentId == null
+        ? const <Map<String, Object?>>[]
+        : await db.query(
+            'payment_events',
+            columns: [
+              'ordinal',
+              'method_name',
+              'amount_minor',
+              'fee_minor',
+              'fee_status',
+            ],
+            where: 'payment_id=?',
+            whereArgs: [paymentId],
+            orderBy: 'ordinal',
+          );
+    final observation = entry['kind'] != 'refundFee'
+        ? null
+        : (await db.query(
+            'refund_fee_observations',
+            columns: ['amount_minor'],
+            where: 'audit_id=?',
+            whereArgs: [entry['source_id']],
+          )).single;
+    return (
+      entry: entry,
+      lines: lines,
+      paymentFacts: paymentFacts,
+      actualFee: observation?['amount_minor'] as int?,
+    );
+  });
+
+  /// Sum the complete ledger in SQL. Split whole-minor totals into quotients
+  /// and remainders to retain integer headroom for very large journals.
+  Future<FinanceSummary> summary() => _read((db) async {
+    final settings = await _settings(db);
+    final opening = await _opening(db);
+    final accounts = await db.rawQuery('''SELECT a.*,
+        EXISTS(SELECT 1 FROM finance_entries e JOIN finance_lines l ON l.entry_id=e.id
+          WHERE e.id='opening:'||a.id AND l.account_key=a.id) AS opening_known
+      FROM finance_accounts a ORDER BY archived,normalized_name,id''');
+    final totals = opening == null
+        ? const <Map<String, Object?>>[]
+        : await db.rawQuery(
+            '''
+      SELECT account_key,SUM(minor/1000000) AS blocks,SUM(minor%1000000) AS minor,
+        SUM(residual) AS residual,COUNT(*) AS leg_count FROM finance_lines GROUP BY account_key''',
+          );
+    final balance = <String, BigInt>{
+      for (final row in totals)
+        row['account_key'] as String:
+            BigInt.from(row['blocks'] as int) * _unit * _unit + _micros(row),
+    };
+    final unresolved = opening == null
+        ? const <String, Object?>{}
+        : (await db.rawQuery('''SELECT COUNT(DISTINCT entry_id) AS events,
+        SUM(CASE WHEN account_key='unassigned' THEN abs(minor)/1000000 ELSE 0 END) AS blocks,
+        SUM(CASE WHEN account_key='unassigned' THEN abs(minor)%1000000 ELSE 0 END) AS minor,
+        SUM(CASE WHEN account_key='unassigned' THEN abs(residual) ELSE 0 END) AS residual
+        FROM finance_lines WHERE account_key='unassigned'
+        AND (minor<>0 OR residual<>0)''')).single;
+    final coverage = opening == null
+        ? 0
+        : ((await db.rawQuery('''SELECT
+        COALESCE(MAX(coverage&1),0)|COALESCE(MAX(coverage&2),0)|
+        COALESCE(MAX(coverage&4),0)|COALESCE(MAX(coverage&8),0)|
+        COALESCE(MAX(coverage&16),0)|COALESCE(MAX(coverage&32),0) AS flags
+        FROM finance_entries''')).single['flags']
+              as int);
+    return FinanceSummary(
+      CurrencyPolicy.forCode(settings['currency_code'] as String),
+      opening,
+      accounts,
+      balance,
+      unresolved,
+      coverage,
+      access.database.generation,
+    );
+  });
+
+  Future<List<Map<String, Object?>>> mappings() => _read(
+    (db) => db.rawQuery('''
+    SELECT p.id,p.name,p.kind,p.active,p.revision,m.epoch,m.account_id FROM payment_methods p
+    LEFT JOIN finance_mappings m ON m.epoch=(SELECT epoch FROM finance_mappings h
+      WHERE h.method_id=p.id ORDER BY epoch DESC LIMIT 1)
+    WHERE p.active=1 OR m.account_id IS NOT NULL
+    ORDER BY p.display_order,p.id'''),
+  );
+
+  /// Edits only display metadata. Prior journal destinations retain the same
+  /// account identity, even if the owner subsequently renames the account.
+  Future<void> saveAccount({
+    required int generation,
+    required String name,
+    required String kind,
+    String? id,
+    int? revision,
+  }) => _write(generation, (db) async {
+    final value = name.trim();
+    final normalized = normalizeName(value);
+    if (value.isEmpty ||
+        value.length > 64 ||
+        normalized.isEmpty ||
+        !financeAccountKinds.contains(kind)) {
+      throw _invalid;
+    }
+    final account = id ?? _ids.next().value;
+    final duplicate = await db.rawQuery(
+      'SELECT 1 FROM finance_accounts WHERE normalized_name=? AND id<>? LIMIT 1',
+      [normalized, account],
+    );
+    if (duplicate.isNotEmpty) throw _invalid;
+    final now = access.clock.milliseconds;
+    if (id == null) {
+      final settings = await _settings(db);
+      await db.insert('finance_accounts', {
+        'id': account,
+        'name': value,
+        'normalized_name': normalized,
+        'kind': kind,
+        'currency_code': settings['currency_code'],
+        'currency_scale': settings['currency_scale'],
+        'created_at': now,
+        'updated_at': now,
+      });
+    } else if (await db.update(
+          'finance_accounts',
+          {
+            'name': value,
+            'normalized_name': normalized,
+            'revision': (revision ?? 0) + 1,
+            'updated_at': now,
+          },
+          where: 'id=? AND revision=? AND kind=? AND archived=0',
+          whereArgs: [id, revision, kind],
+        ) !=
+        1) {
+      throw _stale;
+    }
+    await access.audit(db, 'finance_account_saved', entityId: account);
+  });
+
+  Future<void> archive({
+    required int generation,
+    required String id,
+    required int revision,
+    required FreshActionProof proof,
+  }) => _write(generation, (db) async {
+    final mapped = await db.rawQuery(
+      '''SELECT 1 FROM payment_methods p
+      JOIN finance_mappings m ON m.epoch=(SELECT epoch FROM finance_mappings h
+        WHERE h.method_id=p.id ORDER BY epoch DESC LIMIT 1) WHERE m.account_id=? LIMIT 1''',
+      [id],
+    );
+    final amount = (await db.rawQuery(
+      '''SELECT COUNT(*) AS n,
+      COALESCE(SUM(minor/1000000),0) AS blocks,COALESCE(SUM(minor%1000000),0) AS minor,
+      COALESCE(SUM(residual),0) AS residual,
+      COALESCE(MAX(entry_id='opening:'||?),0) AS known,
+      EXISTS(SELECT 1 FROM finance_entries WHERE id='opening:'||? AND coverage=32) AS unknown_opening
+      FROM finance_lines WHERE account_key=?''',
+      [id, id, id],
+    )).single;
+    final hasExposure =
+        amount['n'] != 0 &&
+        (amount['known'] == 0 ||
+            BigInt.from(amount['blocks'] as int) * _unit * _unit +
+                    _micros(amount) !=
+                BigInt.zero);
+    if (mapped.isNotEmpty || hasExposure || amount['unknown_opening'] == 1) {
+      throw const AppError('financeArchiveBlocked');
+    }
+    if (await db.update(
+          'finance_accounts',
+          {
+            'archived': 1,
+            'revision': revision + 1,
+            'updated_at': access.clock.milliseconds,
+          },
+          where: 'id=? AND revision=? AND archived=0',
+          whereArgs: [id, revision],
+        ) !=
+        1) {
+      throw _stale;
+    }
+    await access.audit(db, 'finance_account_archived', entityId: id);
+  }, proof: proof);
+
+  static bool canMap(String method, String account) => switch (method) {
+    'cash' => account == 'drawer',
+    'qris' || 'creditCard' || 'debitCard' => account == 'pending',
+    _ => account != 'drawer',
+  };
+
+  Future<void> map({
+    required int generation,
+    required String method,
+    required int methodRevision,
+    required int? previousEpoch,
+    required String? account,
+    required int? accountRevision,
+    required FreshActionProof proof,
+  }) => _write(generation, (db) async {
+    final instrument = (await db.query(
+      'payment_methods',
+      where: 'id=?',
+      whereArgs: [method],
+    )).singleOrNull;
+    final prior = (await db.query(
+      'finance_mappings',
+      where: 'method_id=?',
+      whereArgs: [method],
+      orderBy: 'epoch DESC',
+      limit: 1,
+    )).singleOrNull;
+    if (instrument == null ||
+        instrument['revision'] != methodRevision ||
+        prior?['epoch'] != previousEpoch) {
+      throw _stale;
+    }
+    if (account != null) {
+      final target = (await db.query(
+        'finance_accounts',
+        where: 'id=?',
+        whereArgs: [account],
+      )).singleOrNull;
+      if (target == null ||
+          target['archived'] == 1 ||
+          target['revision'] != accountRevision) {
+        throw _stale;
+      }
+      if (instrument['active'] != 1 ||
+          !canMap(instrument['kind'] as String, target['kind'] as String)) {
+        throw _invalid;
+      }
+    }
+    if (prior?['account_id'] == account) return;
+    await db.insert('finance_mappings', {
+      'method_id': method,
+      'account_id': account,
+      'created_at': access.clock.milliseconds,
+    });
+    await access.audit(db, 'finance_mapping_changed', entityId: method);
+  }, proof: proof);
+}
+
+final class FinanceSummary {
+  const FinanceSummary(
+    this.currency,
+    this.opening,
+    this.accounts,
+    this.balance,
+    this.unresolved,
+    this.coverage,
+    this.generation,
+  );
+  final CurrencyPolicy currency;
+  final Map<String, Object?>? opening;
+  final List<Map<String, Object?>> accounts;
+  final Map<String, BigInt> balance;
+  final Map<String, Object?> unresolved;
+  final int coverage, generation;
+
+  int get unresolvedEvents => unresolved['events'] as int? ?? 0;
+  BigInt get unassignedMovement => unresolved['minor'] == null
+      ? BigInt.zero
+      : BigInt.from(unresolved['blocks'] as int) * _unit * _unit +
+            _micros(unresolved);
+}

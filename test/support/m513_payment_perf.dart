@@ -28,6 +28,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
   KasirPlatform platform, {
   bool taxBenchmark = false,
   bool taxSearchBenchmark = true,
+  Future<void> Function(AppServices)? activateFinance,
   void Function(String mode, Map<String, Object?> timings)? onTaxSample,
 }) async {
   const catalogSize = 10002, historySize = 120, samples = 16;
@@ -41,7 +42,17 @@ Future<Map<String, Object?>> m513PaymentPerf(
     lease += held.inMicroseconds;
   }
 
-  var database = open(path, taxBenchmark ? 71 : 69, timing);
+  final baselineSchema = activateFinance != null
+      ? 72
+      : taxBenchmark
+      ? 71
+      : 69;
+  final candidateSchema = activateFinance != null
+      ? 73
+      : taxBenchmark
+      ? 72
+      : 70;
+  var database = open(path, baselineSchema, timing);
   AppServices services() =>
       AppServices(database, clock: clock, backupPlatform: platform);
   var app = services();
@@ -201,18 +212,21 @@ Future<Map<String, Object?>> m513PaymentPerf(
 
     final baseline = await sample(const []);
     if (taxBenchmark) {
-      onTaxSample?.call('baseline71', baseline);
+      onTaxSample?.call(
+        activateFinance == null ? 'baseline71' : 'off72',
+        baseline,
+      );
     }
-    debugPrint('M513_PERF_STAGE V${taxBenchmark ? 71 : 69} baseline complete');
+    debugPrint('M513_PERF_STAGE V$baselineSchema baseline complete');
     await database.close();
-    database = open(path, taxBenchmark ? 72 : 70, timing);
+    database = open(path, candidateSchema, timing);
     app = services();
     draft = await app.cart.open();
     final off = await sample(const []);
     if (taxBenchmark) {
-      onTaxSample?.call('off72', off);
+      onTaxSample?.call(activateFinance == null ? 'off72' : 'off73', off);
     }
-    debugPrint('M513_PERF_STAGE V${taxBenchmark ? 72 : 70} disabled complete');
+    debugPrint('M513_PERF_STAGE V$candidateSchema disabled complete');
     await app.management.unlock('0001');
     final settings = await app.paymentSettings.readMethods();
     final transfer = settings.methods.singleWhere(
@@ -262,7 +276,23 @@ Future<Map<String, Object?>> m513PaymentPerf(
     }
     final on = await sample(await app.checkout.paymentMethods());
     if (taxBenchmark) {
-      onTaxSample?.call('splitTax72', on);
+      onTaxSample?.call(
+        activateFinance == null ? 'splitTax72' : 'splitTax73Unconfigured',
+        on,
+      );
+    }
+    if (activateFinance != null) {
+      await activateFinance(app);
+      final active = await sample(await app.checkout.paymentMethods());
+      onTaxSample?.call('splitTax73Configured', active);
+      final tax = TaxSettings(app.paymentSettings);
+      final config = await tax.load()
+        ..enabled = false;
+      await tax.confirm(config, {}, (await tax.preview(config, {})).proof);
+      onTaxSample?.call(
+        'splitTaxOff73Configured',
+        await sample(await app.checkout.paymentMethods()),
+      );
     }
     return {
       'catalog': catalogSize,

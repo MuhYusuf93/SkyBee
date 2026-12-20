@@ -9234,4 +9234,266 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taxReturnRemaining => 'Refund remaining';
+
+  @override
+  String get financeMenu => 'Finance';
+
+  @override
+  String get financeTitle => 'Business finance';
+
+  @override
+  String get financeAccounts => 'Financial accounts';
+
+  @override
+  String get financeOpening => 'Opening balances';
+
+  @override
+  String get financeMapping => 'Payment method mapping';
+
+  @override
+  String get financeHistory => 'Financial journal';
+
+  @override
+  String get financeNewAccount => 'Add financial account';
+
+  @override
+  String get financeAccountName => 'Account name';
+
+  @override
+  String get financeAccountKind => 'Account type';
+
+  @override
+  String get financeSetup => 'Set up opening balances';
+
+  @override
+  String get financeSetupHint =>
+      'Review opening positions to start the journal.';
+
+  @override
+  String get financeAvailable => 'Recorded available funds';
+
+  @override
+  String get financePending => 'Funds awaiting settlement';
+
+  @override
+  String get financeUnknown => 'Balance unknown';
+
+  @override
+  String get financeNetMovement => 'Recorded movement since activation';
+
+  @override
+  String get financePartialBalance => 'Some opening balances are unknown.';
+
+  @override
+  String get financeUnassigned => 'Unassigned';
+
+  @override
+  String get financeUnassignedEvents => 'events with no confirmed fund account';
+
+  @override
+  String get financeControls => 'Account and payment settings';
+
+  @override
+  String get financeArchived => 'Archived';
+
+  @override
+  String get financeArchive => 'Archive account';
+
+  @override
+  String get financeArchiveBlocked =>
+      'Remove the current mappings. An account with activity can be archived once its opening balance is known and its recorded balance is zero.';
+
+  @override
+  String get financeOpeningHint =>
+      'Opening balances take effect at confirmation. Leave unknown balances blank. Enter 0 for a confirmed zero.';
+
+  @override
+  String get financePreviewAt => 'Positions previewed at';
+
+  @override
+  String get financeCutoff => 'Recording started at';
+
+  @override
+  String get financeConfirmOpening => 'Confirm and start recording';
+
+  @override
+  String get financeMappingHint =>
+      'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer only when a physical movement is recorded.';
+
+  @override
+  String get financeDestination => 'Fund destination';
+
+  @override
+  String get financePrevious => 'Previous page';
+
+  @override
+  String get financeNext => 'Next page';
+
+  @override
+  String get financeEmptyHistory =>
+      'There are no recorded financial events yet.';
+
+  @override
+  String get financeOpenSource => 'Open source record';
+
+  @override
+  String get financeSource => 'Source reference';
+
+  @override
+  String get financeRelated => 'Related reference';
+
+  @override
+  String get financeInvalid => 'Check the name, account type or amount.';
+
+  @override
+  String get financeChanged =>
+      'The data changed. Go back and review the latest positions or settings.';
+
+  @override
+  String get financeCostPartial =>
+      'Inventory cost or cost of sales coverage is incomplete.';
+
+  @override
+  String get financeTaxPartial =>
+      'Historical tax classification is incomplete.';
+
+  @override
+  String get financeFeeUnknown => 'Provider fee unknown.';
+
+  @override
+  String get financeFeeEstimated =>
+      'Source includes an estimated provider fee.';
+
+  @override
+  String get financeDrawerUnknown => 'Drawer count variance is unknown.';
+
+  @override
+  String get financeEstimatedCost => 'Estimated provider fee';
+
+  @override
+  String get financeEstimatedZero => 'Recorded provider fee estimate is zero.';
+
+  @override
+  String get financeActualFee => 'Actual provider fee revision';
+
+  @override
+  String get financeName_drawer => 'Cash drawer';
+
+  @override
+  String get financeName_reserve => 'Cash reserve';
+
+  @override
+  String get financeName_bank => 'Bank account';
+
+  @override
+  String get financeName_wallet => 'Digital wallet';
+
+  @override
+  String get financeName_pending => 'Pending settlement';
+
+  @override
+  String get financeName_other => 'Other fund account';
+
+  @override
+  String get financeName_unassigned => 'Unassigned funds';
+
+  @override
+  String get financeName_receivable => 'Customer receivables';
+
+  @override
+  String get financeName_inventory => 'Recorded inventory value';
+
+  @override
+  String get financeName_supplierPayable => 'Supplier payables';
+
+  @override
+  String get financeName_supplierCredit => 'Supplier credits';
+
+  @override
+  String get financeName_refundPayable => 'Refunds due';
+
+  @override
+  String get financeName_tax => 'Recorded pass-through tax';
+
+  @override
+  String get financeName_goods => 'Goods proceeds';
+
+  @override
+  String get financeName_admin => 'Service charge proceeds';
+
+  @override
+  String get financeName_cogs => 'Cost of sales';
+
+  @override
+  String get financeName_costBasis => 'Non-stock reference cost';
+
+  @override
+  String get financeName_inventoryFunding => 'Unclassified stock funding';
+
+  @override
+  String get financeName_stockAdjustment => 'Stock adjustment or loss';
+
+  @override
+  String get financeName_providerCost => 'Actual provider cost';
+
+  @override
+  String get financeName_providerClearing => 'Recorded provider fee clearing';
+
+  @override
+  String get financeName_drawerCounterpart => 'Unclassified drawer counterpart';
+
+  @override
+  String get financeName_openingOffset => 'Opening position offset';
+
+  @override
+  String get financeName_sale => 'Sale';
+
+  @override
+  String get financeName_collection => 'Receivable collection';
+
+  @override
+  String get financeName_paymentReversal => 'Payment reversal';
+
+  @override
+  String get financeName_saleReversal => 'Sale cancellation';
+
+  @override
+  String get financeName_saleReturn => 'Sale return';
+
+  @override
+  String get financeName_refund => 'Refund payout';
+
+  @override
+  String get financeName_refundFee => 'Refund fee observation';
+
+  @override
+  String get financeName_stock => 'Inventory value movement';
+
+  @override
+  String get financeName_supplierInvoice => 'Supplier invoice';
+
+  @override
+  String get financeName_supplierVoid => 'Supplier invoice cancellation';
+
+  @override
+  String get financeName_supplierPayment => 'Supplier payment';
+
+  @override
+  String get financeName_supplierPaymentReversal => 'Supplier payment reversal';
+
+  @override
+  String get financeName_supplierCreditReversal => 'Supplier credit reversal';
+
+  @override
+  String get financeName_supplierAllocation => 'Supplier credit allocation';
+
+  @override
+  String get financeName_supplierAllocationReversal =>
+      'Supplier credit allocation reversal';
+
+  @override
+  String get financeName_supplierRefund => 'Supplier refund';
+
+  @override
+  String get financeName_supplierRefundReversal => 'Supplier refund reversal';
 }

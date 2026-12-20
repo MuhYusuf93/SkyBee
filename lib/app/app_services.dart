@@ -1,3 +1,4 @@
+import '../features/finance/application/finance_service.dart';
 import '../features/payments/application/payment_store.dart';
 import '../features/pricing/application/pricing_admin.dart';
 import '../features/loyalty/application/loyalty_admin.dart';
@@ -131,6 +132,7 @@ final class AppServices {
   final Future<bool> Function(AppServices app, int revision)?
   onboardingCompletion;
   late final ManagementService management;
+  late final finance = FinanceService(management);
   late final LoyaltyAdmin loyalty;
   late final suppliers = SupplierService(database, management);
   late final receiptContent = ReceiptContentService(database, management);

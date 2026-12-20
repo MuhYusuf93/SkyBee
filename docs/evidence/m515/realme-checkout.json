@@ -1,0 +1,128 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 412,
+  "candidateSha256": "729534ee698202407601ee0ffb5777c6743294cfd8191a72224c3cf96524628b",
+  "priorApkSha256": "439aaaa6d4b8128626b51a3702bc3bb118d87b01aaa40259cf5cbd4accc78332",
+  "facts": {
+    "catalog": 10002,
+    "history": 120,
+    "warm": 16,
+    "order": [
+      "total",
+      "wait",
+      "lease"
+    ],
+    "samples": 5
+  },
+  "samples": [
+    {
+      "mode": "off72",
+      "submit": [
+        [
+          848727,
+          16809,
+          815279
+        ],
+        [
+          849557,
+          16552,
+          815814
+        ],
+        [
+          866800,
+          17331,
+          833325
+        ]
+      ]
+    },
+    {
+      "mode": "off73",
+      "submit": [
+        [
+          916311,
+          16853,
+          881910
+        ],
+        [
+          882744,
+          16570,
+          848961
+        ],
+        [
+          884158,
+          16959,
+          850119
+        ]
+      ]
+    },
+    {
+      "mode": "splitTax73Unconfigured",
+      "submit": [
+        [
+          1097999,
+          16311,
+          1064659
+        ],
+        [
+          1016141,
+          16330,
+          982348
+        ],
+        [
+          1032421,
+          16819,
+          999638
+        ]
+      ]
+    },
+    {
+      "mode": "splitTax73Configured",
+      "submit": [
+        [
+          1048607,
+          16577,
+          1015742
+        ],
+        [
+          1032471,
+          16381,
+          998511
+        ],
+        [
+          1065831,
+          17216,
+          1032064
+        ]
+      ]
+    },
+    {
+      "mode": "splitTaxOff73Configured",
+      "submit": [
+        [
+          1016517,
+          15887,
+          983453
+        ],
+        [
+          965822,
+          16407,
+          932443
+        ],
+        [
+          982608,
+          17353,
+          948779
+        ]
+      ]
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

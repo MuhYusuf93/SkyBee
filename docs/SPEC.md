@@ -1,5 +1,42 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15 · Fondasi Manajemen Keuangan Usaha
+
+**Pengelolaan → Keuangan** membuka saldo tercatat, akun, saldo awal,
+pemetaan dan riwayat untuk Pemilik. **Pengaturan toko → Pajak &
+Keuangan → Manajemen Keuangan Usaha** membuka editor yang sama.
+Pencarian juga menuju akun, saldo awal dan pemetaan dalam ID/EN.
+Sederhana memulai dengan kontrol lanjutan terlipat. Profil Berkembang,
+Operasional Lanjutan dan Custom menampilkan kontrol. Toko migrasi yang
+belum memilih profil memakai panel ringkas. Pergantian atau reset
+preset tidak mengubah saldo, pemetaan, pajak, maupun aktivasi.
+
+Aktivasi eksplisit memakai posisi pada cutoff yang dicatat saat
+konfirmasi dalam zona toko. Pemilik meninjau bukti persediaan, piutang,
+hutang supplier, refund terutang, kredit supplier, pajak tercatat dan
+observasi fee yang sudah tersedia. Nilai pembukaan kas dan bank berasal
+dari konfirmasi Pemilik; nilai kosong menyatakan tidak diketahui.
+Posisi awal memakai akun penyeimbang pembukaan. Aktivasi mengambil
+posisi dan menyalakan posting dalam transaksi yang sama. Penjualan lama
+tetap bisa dilihat dari riwayat operasional dan tidak menjadi omzet baru.
+Penjualan dan penerimaan barang tetap tersedia sebelum pengaturan.
+
+Skema 73 memproyeksikan sumber transaksi ke jurnal immutable dalam
+transaksi SQLCipher/SQLite yang sama pada host. Identitas sumber,
+waktu, zona, mata uang, skala, cakupan dan riwayat pemetaan dipertahankan.
+Jurnal seimbang dalam unit minor integer. Bagian pecahan nilai
+persediaan yang tersimpan pada presisi HPP dipertahankan dalam residual
+integer yang juga seimbang. Event laci yang menyertai pembayaran
+merupakan bukti gerakan asli. Gerakan laci mandiri tetap mempunyai
+referensi sesi dan counterpart tak terklasifikasi jika belum diketahui.
+
+Dana belum cair dipisahkan dari dana tersedia. Akun bank menunjukkan
+catatan internal. Fee estimasi dan aktual tetap terpisah. Pajak historis,
+HPP parsial, tujuan tidak diketahui dan pembukaan tak diketahui tampil
+sebagai cakupan. Pemasukan/pengeluaran manual, rekonsiliasi payout,
+laporan keuangan lengkap dan analitik ada pada tahap lanjutan.
+[Kontrak sumber dan bukti M5.15](M515_ACCEPTANCE.md).
+
 ## M5.14 · Manajemen Pajak
 
 Pemilik mengatur pajak melalui **Pengelolaan → Pengaturan toko → Pajak &

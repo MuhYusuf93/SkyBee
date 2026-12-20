@@ -1,3 +1,4 @@
+import '../../finance/presentation/finance_screen.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import '../../../app/app_services.dart';
@@ -157,26 +158,41 @@ class _ManagementScreenState extends State<ManagementScreen> {
                       tr(context, 'm56Owner'),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    for (final entry in [
-                      (
-                        'm4Reports',
-                        Icons.bar_chart,
-                        const ReportsScreen(),
-                        'm56ManageReportsHelp',
-                      ),
-                      (
-                        'm3SaleHistory',
-                        Icons.receipt_long_outlined,
-                        const SaleHistoryScreen(),
-                        'm56ManageSalesHelp',
-                      ),
-                      (
-                        'm53CashHistory',
-                        Icons.point_of_sale,
-                        const CashDrawerHistoryScreen(owner: true),
-                        'm56ManageSessionsHelp',
-                      ),
-                    ])
+                    for (final entry
+                        in [
+                          (
+                            'financeMenu',
+                            Icons.account_balance_wallet_outlined,
+                            const FinanceScreen(),
+                            'financeTitle',
+                          ),
+                          (
+                            'm4Reports',
+                            Icons.bar_chart,
+                            const ReportsScreen(),
+                            'm56ManageReportsHelp',
+                          ),
+                          (
+                            'm3SaleHistory',
+                            Icons.receipt_long_outlined,
+                            const SaleHistoryScreen(),
+                            'm56ManageSalesHelp',
+                          ),
+                          (
+                            'm53CashHistory',
+                            Icons.point_of_sale,
+                            const CashDrawerHistoryScreen(owner: true),
+                            'm56ManageSessionsHelp',
+                          ),
+                        ].where(
+                          (entry) =>
+                              entry.$1 != 'financeMenu' ||
+                              context
+                                      .read<AppServices>()
+                                      .database
+                                      .schemaVersion >=
+                                  73,
+                        ))
                       ListTile(
                         title: Text(
                           tr(context, entry.$1),

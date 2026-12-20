@@ -32,6 +32,7 @@ import 'package:provider/provider.dart';
 import 'package:kasir_app/features/lan/presentation/lan_host_screen.dart';
 import 'package:kasir_app/features/management/application/management_service.dart';
 import 'package:kasir_app/features/tax/application/tax_store.dart';
+import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 
 /// Creates a locked synthetic store through the normal owner and warehouse setup.
@@ -167,6 +168,39 @@ void m55LanSuite({
       isA<AppError>().having((e) => e.message, 'code', message);
 
   if (migration) {
+    test(
+      'M515 LAN host records one inventory posting across receipt retry',
+      () async {
+        final preview = await app.finance.previewOpening();
+        await app.management.reauthenticate('8041', financePurpose);
+        await app.finance.activate(
+          preview,
+          {},
+          proof: app.management.claimFresh(financePurpose),
+        );
+        await draft(3);
+        fault = 'beforeResponse';
+        await expectLater(warehouse.submit(), throwsA(anything));
+        await warehouse.submit();
+        final rows = (await app.finance.journal()).entries;
+        final stock = rows.singleWhere((e) => e['kind'] == 'stock');
+        final lines = (await app.finance.detail(
+          stock['id'] as String,
+          db.generation,
+        )).lines;
+        expect(
+          {for (final l in lines) l['account_key']: l['minor']},
+          {'inventory': 9000, 'inventoryFunding': -9000},
+        );
+        expect(rows.where((e) => e['kind'] == 'supplierInvoice'), isEmpty);
+        await app.management.unlock('3790', role: ManagementRole.warehouse);
+        await expectLater(
+          app.finance.journal(),
+          throwsA(failure('m53OwnerRequired')),
+        );
+      },
+    );
+
     test(
       'M514 LAN catalog and receipt keep authoritative host tax assignments',
       () async {

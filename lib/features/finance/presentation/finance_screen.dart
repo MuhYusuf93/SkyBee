@@ -1,0 +1,375 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/app_services.dart';
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/money/money_field.dart';
+import '../../../core/presentation/form_exit_guard.dart';
+import '../../../data/database/finance_schema.dart';
+import '../../../l10n/localization.dart';
+import '../../cash_drawer/presentation/cash_drawer_history_screen.dart';
+import '../../cashier/presentation/sale_return_detail_screen.dart';
+import '../../management/presentation/fresh_authentication.dart';
+import '../../management/presentation/managed_text_field.dart';
+import '../../management/presentation/management_gate.dart';
+import '../../sale_history/presentation/sale_detail_screen.dart';
+import '../../settings/application/settings_service.dart';
+import '../../settings/domain/store_profile.dart';
+import '../../suppliers/presentation/supplier_credits_screen.dart';
+import '../../suppliers/presentation/supplier_invoice_screen.dart';
+import '../application/finance_service.dart';
+
+part 'finance_forms.dart';
+part 'finance_history.dart';
+
+enum FinanceSection { summary, accounts, opening, mapping }
+
+final _microsUnit = BigInt.from(CostAmount.scale);
+
+String _balance(BuildContext context, BigInt micros, CurrencyPolicy currency) {
+  final codec = moneyCodec(context, currency: currency);
+  final scale = currency.scale + 6;
+  final digits = micros.abs().toString().padLeft(scale + 1, '0');
+  final boundary = digits.length - scale;
+  final whole = codec.groupDigits(digits.substring(0, boundary));
+  var fraction = digits.substring(boundary);
+  while (fraction.length > currency.scale && fraction.endsWith('0')) {
+    fraction = fraction.substring(0, fraction.length - 1);
+  }
+  return "${micros.isNegative ? '−' : ''}${currency.code} $whole${fraction.isEmpty ? '' : codec.decimal + fraction}";
+}
+
+String _name(BuildContext context, Object? key) =>
+    tr(context, 'financeName_$key');
+
+String _error(BuildContext context, Object? error) =>
+    tr(context, error is AppError ? error.message : 'm3OperationFailed');
+
+Future<T?> _open<T>(BuildContext context, Widget page) =>
+    Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
+
+class FinanceScreen extends StatefulWidget {
+  const FinanceScreen({super.key, this.section = FinanceSection.summary});
+
+  final FinanceSection section;
+
+  @override
+  State<FinanceScreen> createState() => _FinanceScreenState();
+}
+
+class _FinanceScreenState extends State<FinanceScreen> {
+  Future<FinanceSummary>? _summary;
+  Future<List<Map<String, Object?>>>? _methods;
+  Future<FinanceOpeningPreview>? _opening;
+  bool _compact = true;
+
+  AppServices get _app => context.read<AppServices>();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_summary == null) _load();
+  }
+
+  void _load() {
+    final app = _app;
+    _summary = app.finance.summary().then((summary) async {
+      if (widget.section == FinanceSection.summary) {
+        final profile = await app.settings.storeProfile();
+        _compact =
+            profile.origin == StoreProfileTemplate.simple ||
+            profile.origin == null;
+      }
+      return summary;
+    });
+    _methods = widget.section == FinanceSection.mapping
+        ? app.finance.mappings()
+        : null;
+    _opening = null;
+  }
+
+  void _refresh() => setState(_load);
+
+  Future<void> _navigate(FinanceSection section) async {
+    await _open<void>(context, FinanceScreen(section: section));
+    if (mounted) _refresh();
+  }
+
+  Future<void> _edit(
+    FinanceSummary summary, [
+    Map<String, Object?>? account,
+  ]) async {
+    await _open<void>(context, _AccountForm(summary, account));
+    if (mounted) _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) => ManagementGate(
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(
+          tr(context, switch (widget.section) {
+            FinanceSection.summary => 'financeTitle',
+            FinanceSection.accounts => 'financeAccounts',
+            FinanceSection.opening => 'financeOpening',
+            FinanceSection.mapping => 'financeMapping',
+          }),
+        ),
+        actions: [
+          if (widget.section != FinanceSection.opening)
+            IconButton(
+              tooltip: tr(context, 'reload'),
+              onPressed: _refresh,
+              icon: const Icon(Icons.refresh),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: FutureBuilder(
+          future: _summary,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(child: Text(_error(context, snapshot.error)));
+            }
+            final data = snapshot.data;
+            if (snapshot.connectionState != ConnectionState.done ||
+                data == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return switch (widget.section) {
+              FinanceSection.summary => _buildSummary(data),
+              FinanceSection.accounts => _buildAccounts(data),
+              FinanceSection.opening => _buildOpening(data),
+              FinanceSection.mapping => _buildMapping(data),
+            };
+          },
+        ),
+      ),
+    ),
+  );
+
+  Widget _balanceRow(
+    String label,
+    BigInt value,
+    CurrencyPolicy currency, {
+    String? note,
+  }) => ListTile(
+    title: Text(label),
+    subtitle: Text([_balance(context, value, currency), ?note].join('\n')),
+  );
+
+  Widget _buildSummary(FinanceSummary data) {
+    final active = data.accounts.where((a) => a['archived'] == 0);
+    final available = active.where((a) => a['kind'] != 'pending');
+    final pending = active.where((a) => a['kind'] == 'pending');
+    BigInt known(Iterable<Map<String, Object?>> accounts) => accounts
+        .where((a) => a['opening_known'] == 1)
+        .fold(
+          BigInt.zero,
+          (sum, a) => sum + (data.balance[a['id']] ?? BigInt.zero),
+        );
+    final unknown = active.any((a) => a['opening_known'] != 1);
+    final displayFrom = data.opening == null
+        ? null
+        : _app.management.clock.displayTime(
+            data.opening!['cutoff_at'] as int,
+            data.opening!['time_zone'] as String,
+          );
+    final controls = [
+      ListTile(
+        leading: const Icon(Icons.account_balance_wallet_outlined),
+        title: Text(tr(context, 'financeAccounts')),
+        onTap: () => _navigate(FinanceSection.accounts),
+      ),
+      ListTile(
+        leading: const Icon(Icons.alt_route),
+        title: Text(tr(context, 'financeMapping')),
+        onTap: () => _navigate(FinanceSection.mapping),
+      ),
+    ];
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (displayFrom == null)
+          ListTile(
+            title: Text(tr(context, 'financeSetup')),
+            subtitle: Text(tr(context, 'financeSetupHint')),
+            onTap: () => _navigate(FinanceSection.opening),
+          )
+        else ...[
+          Text('${tr(context, 'financeCutoff')} $displayFrom'),
+          if (available.any((a) => a['opening_known'] == 1))
+            _balanceRow(
+              tr(context, 'financeAvailable'),
+              known(available),
+              data.currency,
+            ),
+          if (pending.any((a) => a['opening_known'] == 1))
+            _balanceRow(
+              tr(context, 'financePending'),
+              known(pending),
+              data.currency,
+            ),
+          if (unknown || active.isEmpty)
+            Text(tr(context, 'financePartialBalance')),
+          for (final account in active.where((a) => a['opening_known'] != 1))
+            if (data.balance[account['id']] case final movement?)
+              _balanceRow(
+                account['name'] as String,
+                movement,
+                data.currency,
+                note: tr(context, 'financeNetMovement'),
+              ),
+          if (data.unresolvedEvents > 0)
+            _balanceRow(
+              tr(context, 'financeUnassigned'),
+              data.unassignedMovement,
+              data.currency,
+              note:
+                  '${data.unresolvedEvents} ${tr(context, 'financeUnassignedEvents')}',
+            ),
+          for (final key in ['inventoryFunding', 'drawerCounterpart'])
+            if (data.balance[key] case final amount?)
+              if (amount != BigInt.zero)
+                _balanceRow(_name(context, key), amount, data.currency),
+          if (data.coverage != 0) ..._coverage(context, data.coverage),
+        ],
+        ListTile(
+          leading: const Icon(Icons.history),
+          title: Text(tr(context, 'financeHistory')),
+          onTap: () => _open<void>(context, const _FinanceHistory()),
+        ),
+        if (_compact)
+          ExpansionTile(
+            title: Text(tr(context, 'financeControls')),
+            children: controls,
+          )
+        else
+          ...controls,
+      ],
+    );
+  }
+
+  Widget _buildAccounts(FinanceSummary data) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      FilledButton.icon(
+        onPressed: () => _edit(data),
+        icon: const Icon(Icons.add),
+        label: Text(tr(context, 'financeNewAccount')),
+      ),
+      ListTile(
+        title: Text(tr(context, 'financeOpening')),
+        onTap: () => _navigate(FinanceSection.opening),
+      ),
+      for (final account in data.accounts)
+        ListTile(
+          title: Text(account['name'] as String),
+          subtitle: Text(
+            [
+              _name(context, account['kind']),
+              if (account['archived'] == 1)
+                tr(context, 'financeArchived')
+              else if (account['opening_known'] != 1)
+                tr(context, 'financeUnknown'),
+              if (account['opening_known'] == 1 ||
+                  data.balance.containsKey(account['id']))
+                _balance(
+                  context,
+                  data.balance[account['id']] ?? BigInt.zero,
+                  data.currency,
+                ),
+            ].join('\n'),
+          ),
+          onTap: account['archived'] == 1 ? null : () => _edit(data, account),
+        ),
+    ],
+  );
+
+  Widget _buildOpening(FinanceSummary data) {
+    final established = data.opening;
+    if (established != null) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            '${tr(context, 'financeCutoff')} ${_app.management.clock.displayTime(established['cutoff_at'] as int, established['time_zone'] as String)}',
+          ),
+          ListTile(
+            title: Text(tr(context, 'financeHistory')),
+            onTap: () => _open<void>(context, const _FinanceHistory()),
+          ),
+        ],
+      );
+    }
+    return FutureBuilder(
+      future: _opening ??= _app.finance.previewOpening(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(child: Text(_error(context, snapshot.error)));
+        }
+        final preview = snapshot.data;
+        if (preview == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return _OpeningForm(
+          key: ValueKey(preview.operation),
+          preview: preview,
+          onDone: _refresh,
+          onAccounts: () => _navigate(FinanceSection.accounts),
+        );
+      },
+    );
+  }
+
+  Widget _buildMapping(FinanceSummary data) => FutureBuilder(
+    future: _methods,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Center(child: Text(_error(context, snapshot.error)));
+      }
+      final methods = snapshot.data;
+      if (methods == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final names = {
+        for (final row in data.accounts) row['id']: row['name'] as String,
+      };
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(tr(context, 'financeMappingHint')),
+          if (data.accounts.isEmpty)
+            ListTile(
+              title: Text(tr(context, 'financeAccounts')),
+              onTap: () => _navigate(FinanceSection.accounts),
+            ),
+          for (final method in methods)
+            ListTile(
+              title: Text(method['name'] as String),
+              subtitle: Text(
+                names[method['account_id']] ?? tr(context, 'financeUnassigned'),
+              ),
+              onTap: () async {
+                await _open<void>(context, _MappingForm(data, method));
+                if (mounted) _refresh();
+              },
+            ),
+        ],
+      );
+    },
+  );
+}
+
+List<Widget> _coverage(BuildContext context, int flags) => [
+  for (final (flag, label) in [
+    (financeUnknownCost, 'financeCostPartial'),
+    (financeUnknownTax, 'financeTaxPartial'),
+    (financeUnknownFee, 'financeFeeUnknown'),
+    (financeEstimatedFee, 'financeFeeEstimated'),
+    (financeUnknownDrawer, 'financeDrawerUnknown'),
+    (financeUnknownOpening, 'financePartialBalance'),
+  ])
+    if (flags & flag != 0) Text(tr(context, label)),
+];

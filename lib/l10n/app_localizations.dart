@@ -16711,6 +16711,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refund remaining'**
   String get taxReturnRemaining;
+
+  /// Keuangan M5.15 · Keuangan
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get financeMenu;
+
+  /// Keuangan M5.15 · Manajemen Keuangan Usaha
+  ///
+  /// In en, this message translates to:
+  /// **'Business finance'**
+  String get financeTitle;
+
+  /// Keuangan M5.15 · Akun keuangan
+  ///
+  /// In en, this message translates to:
+  /// **'Financial accounts'**
+  String get financeAccounts;
+
+  /// Keuangan M5.15 · Saldo awal
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balances'**
+  String get financeOpening;
+
+  /// Keuangan M5.15 · Pemetaan metode pembayaran
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method mapping'**
+  String get financeMapping;
+
+  /// Keuangan M5.15 · Riwayat keuangan
+  ///
+  /// In en, this message translates to:
+  /// **'Financial journal'**
+  String get financeHistory;
+
+  /// Keuangan M5.15 · Tambah akun keuangan
+  ///
+  /// In en, this message translates to:
+  /// **'Add financial account'**
+  String get financeNewAccount;
+
+  /// Keuangan M5.15 · Nama akun
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get financeAccountName;
+
+  /// Keuangan M5.15 · Jenis akun
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get financeAccountKind;
+
+  /// Keuangan M5.15 · Siapkan saldo awal
+  ///
+  /// In en, this message translates to:
+  /// **'Set up opening balances'**
+  String get financeSetup;
+
+  /// Keuangan M5.15 · Tinjau posisi awal untuk mulai mencatat. Penjualan tetap bisa berjalan.
+  ///
+  /// In en, this message translates to:
+  /// **'Review opening positions to start the journal.'**
+  String get financeSetupHint;
+
+  /// Keuangan M5.15 · Saldo tersedia tercatat
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded available funds'**
+  String get financeAvailable;
+
+  /// Keuangan M5.15 · Dana menunggu pencairan
+  ///
+  /// In en, this message translates to:
+  /// **'Funds awaiting settlement'**
+  String get financePending;
+
+  /// Keuangan M5.15 · Saldo belum diketahui
+  ///
+  /// In en, this message translates to:
+  /// **'Balance unknown'**
+  String get financeUnknown;
+
+  /// Keuangan M5.15 · Mutasi tercatat sejak aktivasi
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded movement since activation'**
+  String get financeNetMovement;
+
+  /// Keuangan M5.15 · Sebagian saldo awal belum diketahui.
+  ///
+  /// In en, this message translates to:
+  /// **'Some opening balances are unknown.'**
+  String get financePartialBalance;
+
+  /// Keuangan M5.15 · Belum terklasifikasi
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get financeUnassigned;
+
+  /// Keuangan M5.15 · kejadian tanpa tujuan dana yang diketahui
+  ///
+  /// In en, this message translates to:
+  /// **'events with no confirmed fund account'**
+  String get financeUnassignedEvents;
+
+  /// Keuangan M5.15 · Pengaturan akun dan pembayaran
+  ///
+  /// In en, this message translates to:
+  /// **'Account and payment settings'**
+  String get financeControls;
+
+  /// Keuangan M5.15 · Diarsipkan
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get financeArchived;
+
+  /// Keuangan M5.15 · Arsipkan akun
+  ///
+  /// In en, this message translates to:
+  /// **'Archive account'**
+  String get financeArchive;
+
+  /// Keuangan M5.15 · Lepaskan pemetaan aktif. Akun yang sudah dipakai memerlukan saldo awal diketahui dan saldo tercatat nol sebelum bisa diarsipkan.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the current mappings. An account with activity can be archived once its opening balance is known and its recorded balance is zero.'**
+  String get financeArchiveBlocked;
+
+  /// Keuangan M5.15 · Saldo awal berlaku saat dikonfirmasi. Kosong berarti belum diketahui. Masukkan 0 untuk saldo yang dipastikan nol.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balances take effect at confirmation. Leave unknown balances blank. Enter 0 for a confirmed zero.'**
+  String get financeOpeningHint;
+
+  /// Keuangan M5.15 · Pratinjau posisi pada
+  ///
+  /// In en, this message translates to:
+  /// **'Positions previewed at'**
+  String get financePreviewAt;
+
+  /// Keuangan M5.15 · Mulai dicatat pada
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started at'**
+  String get financeCutoff;
+
+  /// Keuangan M5.15 · Konfirmasi dan mulai pencatatan
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and start recording'**
+  String get financeConfirmOpening;
+
+  /// Keuangan M5.15 · Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer only when a physical movement is recorded.'**
+  String get financeMappingHint;
+
+  /// Keuangan M5.15 · Tujuan dana
+  ///
+  /// In en, this message translates to:
+  /// **'Fund destination'**
+  String get financeDestination;
+
+  /// Keuangan M5.15 · Halaman sebelumnya
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get financePrevious;
+
+  /// Keuangan M5.15 · Halaman berikutnya
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get financeNext;
+
+  /// Keuangan M5.15 · Belum ada kejadian keuangan tercatat.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no recorded financial events yet.'**
+  String get financeEmptyHistory;
+
+  /// Keuangan M5.15 · Buka bukti sumber
+  ///
+  /// In en, this message translates to:
+  /// **'Open source record'**
+  String get financeOpenSource;
+
+  /// Keuangan M5.15 · Referensi sumber
+  ///
+  /// In en, this message translates to:
+  /// **'Source reference'**
+  String get financeSource;
+
+  /// Keuangan M5.15 · Referensi terkait
+  ///
+  /// In en, this message translates to:
+  /// **'Related reference'**
+  String get financeRelated;
+
+  /// Keuangan M5.15 · Periksa nama, jenis akun atau nominal yang dipilih.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the name, account type or amount.'**
+  String get financeInvalid;
+
+  /// Keuangan M5.15 · Data telah berubah. Kembali dan tinjau posisi atau pengaturan terbaru.
+  ///
+  /// In en, this message translates to:
+  /// **'The data changed. Go back and review the latest positions or settings.'**
+  String get financeChanged;
+
+  /// Keuangan M5.15 · Cakupan biaya persediaan atau HPP belum lengkap.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory cost or cost of sales coverage is incomplete.'**
+  String get financeCostPartial;
+
+  /// Keuangan M5.15 · Klasifikasi pajak lama belum lengkap.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical tax classification is incomplete.'**
+  String get financeTaxPartial;
+
+  /// Keuangan M5.15 · Biaya penyedia belum diketahui.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider fee unknown.'**
+  String get financeFeeUnknown;
+
+  /// Keuangan M5.15 · Sumber memuat estimasi biaya penyedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Source includes an estimated provider fee.'**
+  String get financeFeeEstimated;
+
+  /// Keuangan M5.15 · Selisih hitung laci belum diketahui.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer count variance is unknown.'**
+  String get financeDrawerUnknown;
+
+  /// Keuangan M5.15 · Estimasi biaya penyedia
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated provider fee'**
+  String get financeEstimatedCost;
+
+  /// Keuangan M5.15 · Estimasi biaya penyedia tercatat nol.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded provider fee estimate is zero.'**
+  String get financeEstimatedZero;
+
+  /// Keuangan M5.15 · Revisi biaya aktual penyedia
+  ///
+  /// In en, this message translates to:
+  /// **'Actual provider fee revision'**
+  String get financeActualFee;
+
+  /// Keuangan M5.15 · Laci kasir
+  ///
+  /// In en, this message translates to:
+  /// **'Cash drawer'**
+  String get financeName_drawer;
+
+  /// Keuangan M5.15 · Kas cadangan
+  ///
+  /// In en, this message translates to:
+  /// **'Cash reserve'**
+  String get financeName_reserve;
+
+  /// Keuangan M5.15 · Rekening bank
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get financeName_bank;
+
+  /// Keuangan M5.15 · Dompet digital
+  ///
+  /// In en, this message translates to:
+  /// **'Digital wallet'**
+  String get financeName_wallet;
+
+  /// Keuangan M5.15 · Menunggu pencairan
+  ///
+  /// In en, this message translates to:
+  /// **'Pending settlement'**
+  String get financeName_pending;
+
+  /// Keuangan M5.15 · Akun dana lainnya
+  ///
+  /// In en, this message translates to:
+  /// **'Other fund account'**
+  String get financeName_other;
+
+  /// Keuangan M5.15 · Dana belum terklasifikasi
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned funds'**
+  String get financeName_unassigned;
+
+  /// Keuangan M5.15 · Piutang pelanggan
+  ///
+  /// In en, this message translates to:
+  /// **'Customer receivables'**
+  String get financeName_receivable;
+
+  /// Keuangan M5.15 · Nilai persediaan tercatat
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded inventory value'**
+  String get financeName_inventory;
+
+  /// Keuangan M5.15 · Utang supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payables'**
+  String get financeName_supplierPayable;
+
+  /// Keuangan M5.15 · Kredit supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier credits'**
+  String get financeName_supplierCredit;
+
+  /// Keuangan M5.15 · Kewajiban refund
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds due'**
+  String get financeName_refundPayable;
+
+  /// Keuangan M5.15 · Pajak terusan tercatat
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded pass-through tax'**
+  String get financeName_tax;
+
+  /// Keuangan M5.15 · Hasil penjualan barang
+  ///
+  /// In en, this message translates to:
+  /// **'Goods proceeds'**
+  String get financeName_goods;
+
+  /// Keuangan M5.15 · Hasil biaya layanan
+  ///
+  /// In en, this message translates to:
+  /// **'Service charge proceeds'**
+  String get financeName_admin;
+
+  /// Keuangan M5.15 · Harga pokok penjualan
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of sales'**
+  String get financeName_cogs;
+
+  /// Keuangan M5.15 · HPP referensi di luar stok
+  ///
+  /// In en, this message translates to:
+  /// **'Non-stock reference cost'**
+  String get financeName_costBasis;
+
+  /// Keuangan M5.15 · Pendanaan stok belum terklasifikasi
+  ///
+  /// In en, this message translates to:
+  /// **'Unclassified stock funding'**
+  String get financeName_inventoryFunding;
+
+  /// Keuangan M5.15 · Koreksi atau kehilangan stok
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjustment or loss'**
+  String get financeName_stockAdjustment;
+
+  /// Keuangan M5.15 · Biaya aktual penyedia
+  ///
+  /// In en, this message translates to:
+  /// **'Actual provider cost'**
+  String get financeName_providerCost;
+
+  /// Keuangan M5.15 · Biaya penyedia tercatat untuk rekonsiliasi
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded provider fee clearing'**
+  String get financeName_providerClearing;
+
+  /// Keuangan M5.15 · Tujuan gerakan laci belum terklasifikasi
+  ///
+  /// In en, this message translates to:
+  /// **'Unclassified drawer counterpart'**
+  String get financeName_drawerCounterpart;
+
+  /// Keuangan M5.15 · Penyeimbang posisi awal
+  ///
+  /// In en, this message translates to:
+  /// **'Opening position offset'**
+  String get financeName_openingOffset;
+
+  /// Keuangan M5.15 · Penjualan
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get financeName_sale;
+
+  /// Keuangan M5.15 · Pelunasan kasbon
+  ///
+  /// In en, this message translates to:
+  /// **'Receivable collection'**
+  String get financeName_collection;
+
+  /// Keuangan M5.15 · Pembalikan pembayaran
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reversal'**
+  String get financeName_paymentReversal;
+
+  /// Keuangan M5.15 · Pembatalan penjualan
+  ///
+  /// In en, this message translates to:
+  /// **'Sale cancellation'**
+  String get financeName_saleReversal;
+
+  /// Keuangan M5.15 · Retur penjualan
+  ///
+  /// In en, this message translates to:
+  /// **'Sale return'**
+  String get financeName_saleReturn;
+
+  /// Keuangan M5.15 · Pembayaran refund
+  ///
+  /// In en, this message translates to:
+  /// **'Refund payout'**
+  String get financeName_refund;
+
+  /// Keuangan M5.15 · Pengamatan biaya refund
+  ///
+  /// In en, this message translates to:
+  /// **'Refund fee observation'**
+  String get financeName_refundFee;
+
+  /// Keuangan M5.15 · Gerakan nilai persediaan
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory value movement'**
+  String get financeName_stock;
+
+  /// Keuangan M5.15 · Tagihan supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier invoice'**
+  String get financeName_supplierInvoice;
+
+  /// Keuangan M5.15 · Pembatalan tagihan supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier invoice cancellation'**
+  String get financeName_supplierVoid;
+
+  /// Keuangan M5.15 · Pembayaran supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payment'**
+  String get financeName_supplierPayment;
+
+  /// Keuangan M5.15 · Pembalikan pembayaran supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payment reversal'**
+  String get financeName_supplierPaymentReversal;
+
+  /// Keuangan M5.15 · Pembalikan kredit supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier credit reversal'**
+  String get financeName_supplierCreditReversal;
+
+  /// Keuangan M5.15 · Alokasi kredit ke utang supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier credit allocation'**
+  String get financeName_supplierAllocation;
+
+  /// Keuangan M5.15 · Pembalikan alokasi kredit supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier credit allocation reversal'**
+  String get financeName_supplierAllocationReversal;
+
+  /// Keuangan M5.15 · Refund dari supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier refund'**
+  String get financeName_supplierRefund;
+
+  /// Keuangan M5.15 · Pembalikan refund supplier
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier refund reversal'**
+  String get financeName_supplierRefundReversal;
 }
 
 class _AppLocalizationsDelegate

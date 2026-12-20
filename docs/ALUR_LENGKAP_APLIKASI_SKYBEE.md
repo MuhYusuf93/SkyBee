@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.14+60 · skema 72.** Panduan memakai label UI Indonesia.
+**Kandidat SkyBee 0.5.15+61 · skema 73.** Panduan memakai label UI Indonesia.
 Kandidat mencakup Manajemen Pajak, Laporan Pajak, dan detail retur historis.
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -85,7 +85,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | Peran atau sesi | Akses operasional | Batas otorisasi |
 | --- | --- | --- |
 | Kasir | Cari, scan, keranjang, bayar, hasil transaksi, kasbon, retur dan tindakan kas sesuai kebijakan | Pengaturan toko, penyesuaian poin dan override tertentu membutuhkan akses Pemilik. Jadwal backup yang sudah berizin dapat dijalankan atau ditunda dari beranda Android. |
-| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Peran ini mengubah pajak, harga adaptif dan pengaturan loyalitas, serta membuka laporan pajak dan detail retur, transfer katalog, jadwal, persetujuan Drive dan restore. |
+| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Keuangan, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Peran ini mengubah pajak, harga adaptif dan pengaturan loyalitas, serta membuka laporan pajak dan detail retur, transfer katalog, jadwal, persetujuan Drive dan restore. |
 | Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Pajak, harga adaptif, transfer katalog Pemilik, pengelolaan cadangan, dan laporan keuangan mengikuti gate Pemilik. |
 | Gudang LAN | **Koneksi LAN dengan Gudang** atau workspace pairing tersimpan | Katalog dan penerimaan sesuai izin host. Opname dan konfigurasi toko dijalankan pada host dengan akses lokal yang sesuai. |
 
@@ -104,6 +104,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
+| FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1763,6 +1764,50 @@ pajak aktif. Kasir membaca ringkasan di keranjang dan Bayar.
 **Laporan → Pajak** membuka rincian neto, pembulatan, DPP dan pajak tercatat.
 Struk dan detail retur memakai fakta transaksi asal.
 
+<a id="alur-keuangan-usaha"></a>
+
+### FIN-01–03 · Keuangan usaha
+
+- **FIN-01.** Buka **Pengelolaan → Keuangan** untuk saldo tersedia
+  tercatat, dana menunggu pencairan, mutasi dan cakupan saldo.
+  **Riwayat keuangan** berpaginasi dan membuka nominal per akun,
+  referensi sumber dan dokumen yang tersedia untuk Pemilik.
+- **FIN-02.** Buka **Akun keuangan** untuk menambah nama dan jenis akun.
+  Beberapa akun sejenis diperbolehkan. **Saldo awal** menampilkan
+  persediaan, piutang, utang dan posisi lain yang dapat dibuktikan.
+  Kosong berarti belum diketahui dan 0 berarti saldo nol terkonfirmasi.
+  **Konfirmasi dan mulai pencatatan** memakai verifikasi Pemilik dan
+  cutoff zona toko. Penjualan dan barang masuk tetap bisa berjalan
+  sebelum Pemilik mengaktifkan pencatatan.
+- **FIN-03.** Buka **Pemetaan metode pembayaran** untuk memilih tujuan
+  pencatatan berikutnya. Gerakan tunai masuk ke akun laci hanya bila
+  bukti fisiknya tersedia. QRIS dan kartu yang ditunda masuk ke akun
+  menunggu pencairan jika dipetakan. Perubahan pemetaan menjaga
+  tujuan historis. Pengarsipan memakai verifikasi Pemilik dan
+  memerlukan pelepasan pemetaan serta penyelesaian saldo yang diketahui.
+
+Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
+Keuangan → Manajemen Keuangan Usaha**. Pencarian Cepat memuat **155 ID**,
+termasuk empat ID keuangan. Preset Sederhana membuka kontrol akun melalui
+panel **Pengaturan akun dan pembayaran**. Preset lain menampilkan
+kontrol. Pergantian atau reset preset mempertahankan konfigurasi dan
+fakta. Akses kasir dan Gudang mengikuti izin operasi mereka. Host
+mencatat jurnal penerimaan Gudang LAN tanpa mengirim data keuangan ke klien.
+
+~~~mermaid
+flowchart TD
+  A[Pengelolaan Pemilik] --> B[Keuangan]
+  A --> C[Pengaturan toko: Pajak dan Keuangan]
+  C --> B
+  B --> D[Akun dan pemetaan]
+  B --> E[Pratinjau saldo awal]
+  E --> F[Konfirmasi Pemilik dan cutoff]
+  G[Sumber transaksi host] --> H[Jurnal dan saldo tercatat]
+  F --> H
+  B --> I[Riwayat dan dokumen sumber]
+  H --> I
+~~~
+
 ### Mode operasional: PROF-01–03
 
 **PROF-01.** Saat penyiapan pilih **Operasional Sederhana**, **Operasional Berkembang**,
@@ -2321,13 +2366,19 @@ Komponen M5.14 berada di `lib/features/tax`. Registry pengaturan,
 repository laporan memakai fakta
 yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
 
+Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
+`finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga
+izin Pemilik dan memuat ringkasan serta riwayat. `finance_schema.dart` dan
+`finance_sources.dart` memasang proyeksi atomik dan `FinanceValidation`
+memeriksa arsip Android dan Web.
+
 ## 19. Checklist screenshot opsional
 
 - Pajak & Keuangan, konfigurasi OFF terlipat, klasifikasi dengan asal
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
   pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist adalah **0.5.14+60 / skema 72**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah **kandidat 0.5.15+61 / skema 73**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -2341,6 +2392,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
+| FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

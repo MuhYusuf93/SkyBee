@@ -1,0 +1,11 @@
+{
+  "target": "Chrome localhost with isolated IndexedDB workspace",
+  "version": "0.5.15+61",
+  "schema_from": 72,
+  "schema_to": 73,
+  "archive_restore": true,
+  "corrupted_archive_rejected_before_promotion": true,
+  "recorded_goods_minor": 100000,
+  "inventory_value_minor": 50000,
+  "uncaught_errors_on_success": []
+}

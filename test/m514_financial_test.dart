@@ -13,6 +13,7 @@ import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
+import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/loyalty/domain/loyalty_models.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
@@ -112,9 +113,23 @@ void main() {
     adminReview: d.adminCharge!.review,
     taxReview: d.tax!.review,
   );
+  Future<void> activateFinance() async {
+    final preview = await app.finance.previewOpening();
+    await app.management.reauthenticate('0001', financePurpose);
+    await app.finance.activate(
+      preview,
+      {},
+      proof: app.management.claimFresh(financePurpose),
+    );
+  }
+
+  BigInt asLedger(int amount) =>
+      BigInt.from(amount) * BigInt.from(CostAmount.scale);
+
   test(
     'M514 inclusive points, exclusive admin, Kasbon collection, redemption, partial facts and CSV',
     () async {
+      await activateFinance();
       final d = await add();
       final sale = await app.checkout.submit(
         d.id,
@@ -145,6 +160,12 @@ void main() {
       expect(summary.salesMinor, 100000);
       expect(summary.paymentFees!.adminNet, 1001);
       expect(summary.paymentsMinor, 112111);
+      final ledger = (await app.finance.summary()).balance;
+      expect(ledger['goods'], asLedger(-100000));
+      expect(ledger['admin'], asLedger(-1001));
+      expect(ledger['tax'], asLedger(-11110));
+      expect(ledger['receivable'], BigInt.zero);
+      expect(ledger['cogs'], asLedger(70000));
       expect(
         summary.grossProfitMicros,
         BigInt.from(30000) * BigInt.from(CostAmount.scale),
@@ -189,6 +210,7 @@ void main() {
   test(
     'M514 same payable revision change invalidates intent, cancellation reverses once',
     () async {
+      await activateFinance();
       var d = await add();
       final old = input(d);
       final p = await owner.load()
@@ -208,6 +230,26 @@ void main() {
         moneyHandled: true,
       );
       expect(await cancel(), await cancel());
+      final journal = await app.finance.journal();
+      expect(
+        journal.entries.where((r) => r['kind'] == 'saleReversal'),
+        hasLength(1),
+      );
+      expect(
+        journal.entries.where((r) => r['kind'] == 'paymentReversal'),
+        hasLength(1),
+      );
+      final ledger = (await app.finance.summary()).balance;
+      for (final role in [
+        'goods',
+        'admin',
+        'tax',
+        'cogs',
+        'receivable',
+        'unassigned',
+      ]) {
+        expect(ledger[role], BigInt.zero, reason: role);
+      }
       final filter = await app.reports.currentMonth();
       final row = (await app.database.read(
         (db) => TaxReport.summary(db, filter),
@@ -221,6 +263,7 @@ void main() {
   test(
     'M514 rounded cash, 58 mm tiles, historical receipt, exact refund',
     () async {
+      await activateFinance();
       final rounding = await app.cashRounding.save(
         await app.cashRounding.forOwner(),
         500,
@@ -261,6 +304,11 @@ void main() {
       expect(before['merchandise_proceeds'], ordinary.salesMinor);
       expect(before['admin_proceeds'], ordinary.paymentFees!.adminNet);
       expect(before['payable'], sale.total.amountMinor);
+      final ledger = (await app.finance.summary()).balance;
+      expect(ledger['goods'], asLedger(-ordinary.salesMinor));
+      expect(ledger['admin'], asLedger(-ordinary.paymentFees!.adminNet));
+      expect(ledger['tax'], asLedger(-(before['recorded'] as int)));
+      expect(ledger['unassigned'], asLedger(112000));
       var count = 0;
       await for (final tile in thermal.tiles()) {
         expect(tile.width, 384);

@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+
+Kandidat **0.5.15+61 / skema 73**, berbasis M5.14 +60. Jurnal atomik,
+cutover, akun, pemetaan pembayaran, ringkasan dan riwayat Pemilik
+dalam lingkup penerimaan M5.15. Pemasangan mandiri menunggu CLOSED dan
+hanya satu pemasangan final in-place setelah checkpoint terenkripsi.
+Kebijakan ini berlaku untuk semua instruksi pengembangan SkyBee. M5.13.2 tetap dijeda dan
+terisolasi.
+M5.15.1–M5.15.4 belum dimulai.
+[Status gerbang dan bukti](M515_ACCEPTANCE.md).
+
 ## M5.14 · Manajemen Pajak · CLOSED
 
 Kandidat koreksi **0.5.14+60 / skema 72**. Perbaikan mencakup pewarisan
@@ -18,7 +29,7 @@ ulang tidak diperlukan. Gerbang penutupan selesai.
 Kandidat sebelumnya +59 terpasang in-place pada Poco F6 dan membuktikan
 V71→72 dengan 160 tabel faktual. Fixture +59 lulus pada Poco F6, Realme
 C11 dan DV8910. Hasil +59 tersedia sebagai bukti historis. Tahap M5.13.2
-tetap dijeda dan terisolasi. M5.15 tetap tahap berikutnya.
+tetap dijeda dan terisolasi.
 [Bukti +59](evidence/m514/poco-rollout.json).
 
 ## M5.13.1 · Ikon Pengaturan
