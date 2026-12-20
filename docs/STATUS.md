@@ -13,7 +13,9 @@ Sertifikat, UID, 130 berkas pra-startup dan paket operasional cocok.
 Poco F6, Realme C11 dan DV8910 lulus fixture SQLCipher dan tiga restore
 Aman/Sederhana. Chrome lulus restore workspace. Realme dengan pajak aktif
 lulus p95 UI Quick 669,922 ms dan Global Deep 1.110,895 ms pada 10.002 SKU
-dan 20 sampel hangat. Bukti print fisik, Drive aktual dan jalur Gudang LAN
+dan 20 sampel hangat. Mode aktif Campuran mencatat p95 barcode ke
+keranjang 516,759 ms dan submit 1.033,109 ms. Analyzer dan 190 tes
+host unik lulus. Bukti print fisik, Drive aktual dan jalur Gudang LAN
 masih terbuka. [Laporan M5.14](M514_ACCEPTANCE.md).
 
 ## M5.13.1 · Ikon Pengaturan

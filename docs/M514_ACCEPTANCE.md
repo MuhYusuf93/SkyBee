@@ -173,6 +173,22 @@ bisa diketuk. Global Deep diukur dari ketukan hingga hasil dirender.
 Keduanya memenuhi batas Quick 1.000 ms dan Global Deep 2.000 ms. UID
 dan berkas fixture sebelumnya cocok. [Bukti UI Realme](evidence/m514/realme-search-ui.json).
 
+Ulangan lengkap Realme C11 ARM32 mode profil memakai 10.002 SKU,
+120 penjualan awal dan 16 sampel hangat per mode. Nilai berikut memakai
+waktu operasi total dalam ms.
+
+| Realme C11 · Kasir | Barcode ke keranjang p50/p95 | Kutipan p50/p95 | Submit p50/p95 |
+| --- | ---: | ---: | ---: |
+| V71 kontrol | 499,775/865,578 | 83,305/99,612 | 948,939/3.014,946 |
+| V72 pajak nonaktif | 482,288/499,145 | 83,381/84,744 | 882,887/915,951 |
+| V72 Campuran dan pajak | 516,184/516,759 | 116,613/117,167 | 1.016,127/1.033,109 |
+
+V72 memenuhi batas scan 1.000 ms dan submit 1.200 ms di kedua mode.
+Lonjakan submit V71 terlihat pada ulangan ini. Putaran V71 terdahulu
+mencatat p95 1.031,811 ms. Sampel dan waktu lease disimpan di
+[bukti kinerja checkout Realme](evidence/m514/realme-checkout-perf.json).
+Catatan logcat terpisah per mode memungkinkan ketiga hasil direkam utuh.
+
 ## Matriks penerimaan kandidat
 
 Tanggal fixture 20 Desember 2026. Paket mandiri 0.5.14+59, skema 72,
@@ -190,13 +206,13 @@ terisolasi menggunakan paket integrasi.
 | DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | [Lulus](evidence/m514/dv-fixture.json) pada `192.168.0.102:5555`. Paket fixture dipasang in-place. Ketiga arsip, nominal, UID dan sidik jari fixture cocok. |
 | Chrome | [Startup](evidence/m514/web-startup.json) tanpa exception, dengan font simbol cadangan yang sudah diketahui belum tersedia. [Restore workspace](evidence/m514/web-restore.json) memulihkan skema 72, Rp333.000 payable, Rp33.000 pajak tambahan dan Rp22.000 pajak tercatat sesudah retur. |
 | APK dan pemasangan mandiri | [Mandiri](evidence/m514/skybee-identity.json) dan [operasional](evidence/m514/ordinary-identity.json) lulus identitas, ABI, sertifikat dan alignment 16 KiB. APK operasional merupakan artefak. [Poco F6](evidence/m514/poco-rollout.json) lulus instalasi +58→+59, cocok 130 berkas sebelum startup dan 160 tabel faktual pada migrasi, serta FK dan quick check. Paket operasional cocok dengan baseline. |
-| Realme C11 kinerja | Percobaan awal berhenti pada oracle Quick Search yang memilih frasa umum sebelum sampel latensi pertama. Fixture dengan SKU unik menyelesaikan asersi. Hasil ukur parsial dipulihkan setelah log terpotong. Uji UI lulus. Percobaan service selanjutnya terhenti pada timeout pembacaan logcat. Runner kini menoleransi timeout logcat sementara dalam batas waktu total yang sama. UID dan berkas fixture selama percobaan cocok. Jejak lengkap ulangan dicatat terpisah. |
+| Realme C11 kinerja | UI Quick/Deep dan operasi scan/submit V72 aktif dan nonaktif lulus. Percobaan terdahulu mencakup kueri fixture yang gagal, pemotongan JSON dan timeout logcat. Bukti terbaru mencatat hasil utuh dan sidik jari fixture cocok. |
 | Batas bukti | Transfer Drive aktual, pencetakan fisik, dan pengujian lintas perangkat LAN untuk katalog/penerimaan belum diverifikasi pada M5.14. Native inti memakai kandidat sebelum koreksi tampilan draf kedaluwarsa dan batas pembulatan ekstrem. Perubahan berikutnya lulus host dan aplikasi mandiri lulus startup/migrasi. Retur menampilkan koreksi di layar dan laporan. Cetak ulang khusus dokumen retur belum tersedia. |
 
 Status **OPEN**. Bukti pembelian tetap berupa kontrak karena penerimaan stok
 saat ini menyimpan biaya valuasi dan referensi supplier tanpa nominal pajak
 faktur yang bisa diverifikasi secara independen. Pencatatan faktur dan
-kreditabilitas memerlukan alur dokumen tersendiri. Tinjau hasil kinerja,
-uji periferal dan jalur yang masih berstatus belum terverifikasi sebelum
-penutupan. M5.15 dapat memakai fakta penjualan dan koreksi yang ditetapkan
+kreditabilitas memerlukan alur dokumen tersendiri. Gerbang kinerja Realme V72 telah lulus. Bukti printer fisik, Drive aktual
+dan lintas perangkat LAN tetap terbuka. Pratinjau tarif masa depan dan
+cetak ulang khusus retur memiliki batas yang disebut di atas. M5.15 dapat memakai fakta penjualan dan koreksi yang ditetapkan
 di atas.

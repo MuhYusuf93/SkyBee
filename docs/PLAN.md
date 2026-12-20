@@ -8,8 +8,10 @@
 2. Verifikasi upgrade, gerbang nominal, isolasi perangkat, Aman/Sederhana,
    Web, dan kinerja Realme. Catat bukti per target. Pasang kandidat mandiri
    dengan prosedur in-place lalu verifikasi startup.
-3. Tinjau cakupan tersisa sebelum penutupan. Antarmuka bukti pajak pembelian
-   didokumentasikan untuk milestone lanjutan.
+3. Gerbang UI pencarian dan checkout Realme lulus. Sebelum penutupan,
+   selesaikan bukti printer fisik, Drive aktual dan Gudang LAN. Tinjau
+   batas pratinjau terjadwal dan dokumen retur. Antarmuka bukti pajak
+   pembelian didokumentasikan untuk milestone lanjutan.
 
 [Catatan implementasi dan penerimaan](M514_ACCEPTANCE.md).
 
