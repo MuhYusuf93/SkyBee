@@ -638,6 +638,46 @@ final class SaleReturnsService {
     access.requireClaim(proof, ownerPurpose);
   }
 
+  /// Read the original return and its settlement without consulting the tax
+  /// master. Only an authorized owner may open historical financial detail.
+  Future<SaleReturnDetail> detail(EntityId id) => database.read((db) async {
+    await access.authorize(db);
+    final row = (await db.rawQuery(
+      """SELECT r.*,s.currency_code,s.currency_scale,s.created_at AS sold_at,
+        ${database.schemaVersion >= 42 ? 'COALESCE((SELECT SUM(amount_minor) FROM sale_return_refunds f WHERE f.sale_return_id=r.id),0)' : '0'} AS refunded
+      FROM sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
+      WHERE r.id=?""",
+      [id.value],
+    )).firstOrNull;
+    if (row == null) throw const AppError('m3SaleUnavailable');
+    final lines = await db.rawQuery(
+      """SELECT i.product_name_snapshot AS name,b.quantity,b.net_minor
+      FROM sale_return_items b JOIN sale_transaction_items i ON i.id=b.sale_transaction_item_id
+      WHERE b.sale_return_id=? ORDER BY i.id""",
+      [id.value],
+    );
+    final taxes = database.schemaVersion < 72
+        ? const <TaxRow>[]
+        : await db.rawQuery(
+            """SELECT b.*,a.snapshot,i.product_name_snapshot AS name
+      FROM return_taxes b JOIN sale_taxes a USING(sale_transaction_id,component)
+      LEFT JOIN sale_transaction_items i ON i.id=a.item_id
+      WHERE b.sale_return_id=? ORDER BY b.component""",
+            [id.value],
+          );
+    final sale = EntityId(row['sale_transaction_id'] as String);
+    final zone = (await store.settings(db))['time_zone'] as String;
+    await access.authorize(db);
+    return (
+      receipt: _receipt(row, store.policy(row), taxes),
+      refunded: row['refunded'] as int,
+      saleReference: SaleReceipt.numberFor(sale, row['sold_at'] as int),
+      soldAt: row['sold_at'] as int,
+      zone: zone,
+      lines: lines,
+    );
+  });
+
   static SaleReturnReceipt _receipt(
     Map<String, Object?> row,
     CurrencyPolicy currency,

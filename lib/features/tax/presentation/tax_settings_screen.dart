@@ -4,6 +4,7 @@ import '../../../core/presentation/form_exit_guard.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../../management/application/management_service.dart';
 import '../../management/presentation/management_gate.dart';
@@ -24,10 +25,16 @@ String ruleText(BuildContext c, TaxRule r) => [
   if (r.kind == TaxKind.custom) r.label,
   if (r.bps > 0) r.effective,
 ].join(' · ');
-String dateText(int n) => DateTime.fromMillisecondsSinceEpoch(
-  n,
-  isUtc: true,
-).toIso8601String().substring(0, 10);
+String taxOriginLabel(BuildContext context, String key) =>
+    tr(context, switch (key.split(':').first) {
+      'category' => 'taxCategory',
+      'group' => 'taxProductGroup',
+      'product' => 'taxOverride',
+      'admin' => 'taxFee',
+      _ => 'taxDefault',
+    });
+String priceMode(BuildContext context, bool inclusive) =>
+    tr(context, inclusive ? 'taxInclusive' : 'taxExclusive');
 
 Widget _choice(
   String title,
@@ -65,6 +72,8 @@ class TaxSettingsScreen extends StatefulWidget {
 class _TaxSettingsState extends State<TaxSettingsScreen> {
   late final service = TaxSettings(context.read<AppServices>().paymentSettings);
   TaxProfile? profile;
+  late TaxSchedule dates;
+  bool setupExpanded = false;
   final changes = <String, TaxAssignment>{};
   bool busy = false, failed = false;
   String? baseline;
@@ -81,9 +90,19 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
   Future<void> load() async {
     try {
       final p = await service.load();
+      final schedule = await service.schedule();
       if (!mounted) return;
       setState(() {
         profile = p;
+        dates = schedule;
+        setupExpanded =
+            p.enabled ||
+            widget.product != null ||
+            !{
+              null,
+              'tax.title',
+              'tax.enabled',
+            }.contains(SettingsFocus.of(context));
         baseline = jsonEncode(p);
         failed = false;
       });
@@ -120,11 +139,30 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
                     '${t("taxFee")} · ${options[p.admin]} · ${t(p.adminInclusive ? "taxInclusive" : "taxExclusive")}',
                   ),
                 ],
-                Text(t('taxMinor')),
-                for (final s in v.examples)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(s),
+                Text(t('taxCatalogUnchanged')),
+                for (final period in v.periods)
+                  if (period.examples.isNotEmpty) ...[
+                    const Divider(),
+                    Text(
+                      '${period.at == null ? t("taxImmediate") : "${t("taxUpcoming")} · ${dates.display(period.at!)}"} · ${t("taxImpact")} ${period.affected}',
+                    ),
+                    for (final example in period.examples) ...[
+                      Text(
+                        example.name,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      for (final price in example.prices)
+                        Text(priceImpact(price, v.currency)),
+                    ],
+                  ],
+                for (final issue in v.issues)
+                  Text(
+                    [
+                      issue.name,
+                      issue.rule ?? t('taxUnknown'),
+                      if (issue.at != null) dates.display(issue.at!),
+                      t('taxUnavailableRule'),
+                    ].join(' · '),
                   ),
                 const Divider(),
                 Text(t('taxConfirm')),
@@ -136,7 +174,9 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
                 child: Text(t('cancel')),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(c, true),
+                onPressed: v.issues.any((i) => i.at == null)
+                    ? null
+                    : () => Navigator.pop(c, true),
                 child: Text(t('taxApply')),
               ),
             ],
@@ -164,14 +204,52 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
     }
   }
 
-  Map<String, String> get options => {
-    for (final r in profile!.rules) r.id: ruleText(context, r),
-  };
+  String priceImpact(TaxPriceImpact price, String code) {
+    String amount(int minor) =>
+        moneyLabel(context, minor, currency: CurrencyPolicy.forCode(code));
+    String facts(TaxPart? p, {bool proposed = false}) => p == null
+        ? (proposed && profile!.enabled
+              ? t('taxUnavailableRule')
+              : amount(price.amount))
+        : '${ruleText(context, p.rule)} · ${priceMode(context, p.inclusive)} · ${t("taxPayable")} ${amount(price.amount + p.added)} · ${t("taxValueNet")} ${amount(p.net)} · ${t("taxReport")} ${amount(p.included + p.added)}';
+    final name = switch (price.price) {
+      'retail' => t('sellingPrice'),
+      'wholesale' => t('m31WholesalePrice'),
+      'admin' => t('taxFee'),
+      _ => price.price.substring('unit:'.length),
+    };
+    return '$name\n${facts(price.before)} → ${facts(price.after, proposed: true)}';
+  }
+
+  Map<String, String> get options {
+    final groups = <String, List<TaxRule>>{};
+    for (final rule in profile!.rules) {
+      groups.putIfAbsent(rule.id, () => []).add(rule);
+    }
+    final now = dates.clock.milliseconds;
+    return {
+      for (final group in groups.entries)
+        group.key: [
+          if (group.value.where((r) => r.applies(now)).firstOrNull
+              case final current?)
+            ruleText(context, current)
+          else
+            t('taxUnavailableRule'),
+          if ((group.value.where((r) => r.from > now).toList()
+                    ..sort((a, b) => a.from.compareTo(b.from)))
+                  .firstOrNull
+              case final future?)
+            '${t("taxUpcoming")} ${ruleText(context, future)} · ${dates.display(future.from)}',
+        ].join(' → '),
+    };
+  }
+
   Future<void> classify([String? sku]) async {
     final p = profile!;
     final result = await Navigator.of(context).push<TaxChange>(
       MaterialPageRoute(
-        builder: (_) => _AssignmentScreen(service, options, sku),
+        builder: (_) =>
+            _AssignmentScreen(service, p, Map.of(changes), options, sku),
       ),
     );
     if (mounted && result != null && profile == p) {
@@ -182,7 +260,7 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
   Future<void> edit([TaxRule? old, bool schedule = false]) async {
     final r = await showManagedDialog<TaxRule>(
       context: context,
-      builder: (_) => ProtectedDialog(child: _RuleDialog(old, schedule)),
+      builder: (_) => ProtectedDialog(child: _RuleDialog(old, schedule, dates)),
     );
     if (r == null || !mounted) return;
     setState(() {
@@ -225,7 +303,10 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
             child: p == null
                 ? Center(
                     child: failed
-                        ? TextButton(onPressed: load, child: Text(t('retry')))
+                        ? TextButton(
+                            onPressed: load,
+                            child: Text(t('tryAgain')),
+                          )
                         : const CircularProgressIndicator(),
                   )
                 : AbsorbPointer(
@@ -243,176 +324,203 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(t('taxEnabled')),
                                 value: p.enabled,
-                                onChanged: (v) => setState(() => p.enabled = v),
+                                onChanged: (v) => setState(() {
+                                  p.enabled = v;
+                                  if (v) setupExpanded = true;
+                                }),
                               ),
                             ),
                           ),
-                          anchor(
-                            'profile',
-                            _choice(
-                              t('taxProfile'),
-                              p.pkp.name,
-                              {
-                                'unknown': t('taxUnknown'),
-                                'nonPkp': 'Non-PKP',
-                                'pkp': 'PKP',
-                              },
-                              (v) => setState(
-                                () => p.pkp = PkpStatus.values.byName(v!),
+                          if (!p.enabled) Text(t('taxPkpGuide')),
+                          TextButton.icon(
+                            onPressed: () =>
+                                setState(() => setupExpanded = !setupExpanded),
+                            icon: Icon(
+                              setupExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                            ),
+                            label: Text(t('taxSetupOptions')),
+                          ),
+                          if (setupExpanded) ...[
+                            anchor(
+                              'profile',
+                              _choice(
+                                t('taxProfile'),
+                                p.pkp.name,
+                                {
+                                  'unknown': t('taxUnknown'),
+                                  'nonPkp': 'Non-PKP',
+                                  'pkp': 'PKP',
+                                },
+                                (v) => setState(
+                                  () => p.pkp = PkpStatus.values.byName(v!),
+                                ),
                               ),
                             ),
-                          ),
-                          Text(t('taxPkpGuide')),
-                          anchor(
-                            'local',
-                            CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(t('taxLocal')),
-                              value: p.local,
-                              onChanged: (v) => setState(() => p.local = v!),
+                            Text(t('taxPkpGuide')),
+                            anchor(
+                              'local',
+                              CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(t('taxLocal')),
+                                value: p.local,
+                                onChanged: (v) => setState(() => p.local = v!),
+                              ),
                             ),
-                          ),
-                          const Divider(),
-                          anchor(
-                            'rules',
-                            Text(
-                              t('taxRules'),
-                              style: Theme.of(context).textTheme.titleMedium,
+                            const Divider(),
+                            anchor(
+                              'rules',
+                              Text(
+                                t('taxRules'),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
-                          ),
-                          for (final r in p.rules)
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(ruleText(context, r)),
-                                    if (r.from != 0 || r.until != null)
-                                      Text(
-                                        'UTC  ${dateText(r.from)} → ${r.until == null ? "…" : dateText(r.until!)}',
-                                      ),
-                                    if (r.source.isNotEmpty) Text(r.source),
-                                    if (r.id != 'outside')
-                                      Wrap(
-                                        children: [
-                                          IconButton(
-                                            tooltip: t('edit'),
-                                            onPressed: () => edit(r),
-                                            icon: const Icon(
-                                              Icons.edit_outlined,
-                                            ),
-                                          ),
-                                          if (r.until == null)
+                            for (final r in p.rules)
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(ruleText(context, r)),
+                                      if (r.from != 0 || r.until != null)
+                                        Text(
+                                          '${t(r.applies(dates.clock.milliseconds)
+                                              ? "taxCurrent"
+                                              : r.from > dates.clock.milliseconds
+                                              ? "taxUpcoming"
+                                              : "taxArchive")} · ${dates.display(r.from)} → ${r.until == null ? "…" : dates.display(r.until!)}',
+                                        ),
+                                      if (r.source.isNotEmpty) Text(r.source),
+                                      if (r.id != 'outside')
+                                        Wrap(
+                                          children: [
                                             IconButton(
-                                              tooltip: t('taxSchedule'),
-                                              onPressed: () => edit(r, true),
-                                              icon: const Icon(Icons.schedule),
+                                              tooltip: t('edit'),
+                                              onPressed: () => edit(r),
+                                              icon: const Icon(
+                                                Icons.edit_outlined,
+                                              ),
                                             ),
-                                          IconButton(
-                                            tooltip: t('taxArchive'),
-                                            onPressed: () => setState(() {
-                                              p.rules.removeWhere(
-                                                (x) => x.id == r.id,
-                                              );
-                                              if (p.admin == r.id) {
-                                                p.admin = null;
-                                              }
-                                              if (p.fallback == r.id) {
-                                                p.fallback = null;
-                                              }
-                                            }),
-                                            icon: const Icon(
-                                              Icons.archive_outlined,
+                                            if (r.until == null)
+                                              IconButton(
+                                                tooltip: t('taxSchedule'),
+                                                onPressed: () => edit(r, true),
+                                                icon: const Icon(
+                                                  Icons.schedule,
+                                                ),
+                                              ),
+                                            IconButton(
+                                              tooltip: t('taxArchive'),
+                                              onPressed: () => setState(() {
+                                                p.rules.removeWhere(
+                                                  (x) => x.id == r.id,
+                                                );
+                                                if (p.admin == r.id) {
+                                                  p.admin = null;
+                                                }
+                                                if (p.fallback == r.id) {
+                                                  p.fallback = null;
+                                                }
+                                              }),
+                                              icon: const Icon(
+                                                Icons.archive_outlined,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                  ],
+                                          ],
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            OutlinedButton.icon(
+                              onPressed: () => edit(),
+                              icon: const Icon(Icons.add),
+                              label: Text(t('taxNew')),
+                            ),
+                            anchor(
+                              'default',
+                              _choice(
+                                t('taxDefault'),
+                                p.fallback,
+                                options,
+                                (v) => setState(() => p.fallback = v),
+                              ),
+                            ),
+                            anchor(
+                              'mode',
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(t('taxMode')),
+                                subtitle: Text(
+                                  t(
+                                    p.inclusive
+                                        ? 'taxInclusive'
+                                        : 'taxExclusive',
+                                  ),
+                                ),
+                                value: p.inclusive,
+                                onChanged: (v) =>
+                                    setState(() => p.inclusive = v),
+                              ),
+                            ),
+                            anchor(
+                              'fee',
+                              _choice(
+                                t('taxFee'),
+                                p.admin,
+                                options,
+                                (v) => setState(() => p.admin = v),
+                              ),
+                            ),
+                            anchor(
+                              'adminmode',
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(t('taxAdminMode')),
+                                value: p.adminInclusive,
+                                onChanged: (v) =>
+                                    setState(() => p.adminInclusive = v),
+                              ),
+                            ),
+                            anchor(
+                              'products',
+                              OutlinedButton(
+                                onPressed: () => classify(),
+                                child: Text(
+                                  '${t("taxProducts")} (${changes.length})',
                                 ),
                               ),
                             ),
-                          OutlinedButton.icon(
-                            onPressed: () => edit(),
-                            icon: const Icon(Icons.add),
-                            label: Text(t('taxNew')),
-                          ),
-                          anchor(
-                            'default',
-                            _choice(
-                              t('taxDefault'),
-                              p.fallback,
-                              options,
-                              (v) => setState(() => p.fallback = v),
+                            anchor(
+                              'receipt',
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(t('taxReceipt')),
+                                value: p.detailed,
+                                onChanged: (v) =>
+                                    setState(() => p.detailed = v),
+                              ),
                             ),
-                          ),
-                          anchor(
-                            'mode',
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(t('taxMode')),
-                              subtitle: Text(
-                                t(
-                                  p.inclusive ? 'taxInclusive' : 'taxExclusive',
+                            anchor('info', Text(t('taxNotice'))),
+                            const SelectableText(
+                              'https://jdih.kemenkeu.go.id/dok/pmk-131-tahun-2024\nhttps://jdih.kemenkeu.go.id/dok/uu-1-tahun-2022',
+                            ),
+                            anchor(
+                              'history',
+                              TextButton(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => _History(service, dates),
+                                  ),
                                 ),
-                              ),
-                              value: p.inclusive,
-                              onChanged: (v) => setState(() => p.inclusive = v),
-                            ),
-                          ),
-                          anchor(
-                            'fee',
-                            _choice(
-                              t('taxFee'),
-                              p.admin,
-                              options,
-                              (v) => setState(() => p.admin = v),
-                            ),
-                          ),
-                          anchor(
-                            'adminmode',
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(t('taxAdminMode')),
-                              value: p.adminInclusive,
-                              onChanged: (v) =>
-                                  setState(() => p.adminInclusive = v),
-                            ),
-                          ),
-                          anchor(
-                            'products',
-                            OutlinedButton(
-                              onPressed: () => classify(),
-                              child: Text(
-                                '${t("taxProducts")} (${changes.length})',
+                                child: Text(t('taxHistory')),
                               ),
                             ),
-                          ),
-                          anchor(
-                            'receipt',
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(t('taxReceipt')),
-                              value: p.detailed,
-                              onChanged: (v) => setState(() => p.detailed = v),
-                            ),
-                          ),
-                          anchor('info', Text(t('taxNotice'))),
-                          const SelectableText(
-                            'https://jdih.kemenkeu.go.id/dok/pmk-131-tahun-2024\nhttps://jdih.kemenkeu.go.id/dok/uu-1-tahun-2022',
-                          ),
-                          anchor(
-                            'history',
-                            TextButton(
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => _History(service),
-                                ),
-                              ),
-                              child: Text(t('taxHistory')),
-                            ),
-                          ),
+                          ],
                           if (busy) const LinearProgressIndicator(),
                           FilledButton(
                             onPressed: preview,
@@ -430,7 +538,8 @@ class _TaxSettingsState extends State<TaxSettingsScreen> {
 }
 
 class _RuleDialog extends StatefulWidget {
-  const _RuleDialog(this.old, this.schedule);
+  const _RuleDialog(this.old, this.schedule, this.dates);
+  final TaxSchedule dates;
   final TaxRule? old;
   final bool schedule;
   @override
@@ -449,16 +558,22 @@ class _RuleState extends State<_RuleDialog> {
       ? '1/1'
       : '${widget.old!.numerator}/${widget.old!.denominator}',
   from = widget.old == null || widget.schedule
-      ? dateText(DateTime.now().millisecondsSinceEpoch)
-      : dateText(widget.old!.from),
-  until = widget.old?.until == null ? '' : dateText(widget.old!.until!);
+      ? widget.dates.date(
+          widget.schedule
+              ? widget.dates.clock
+                    .dayStart(
+                      widget.dates.clock.today(widget.dates.zone),
+                      widget.dates.zone,
+                      nextDay: true,
+                    )
+                    .milliseconds
+              : widget.dates.clock.milliseconds,
+        )
+      : widget.dates.date(widget.old!.from),
+  until = widget.schedule || widget.old?.until == null
+      ? ''
+      : widget.dates.date(widget.old!.until!);
   bool error = false;
-  int day(String text) {
-    final d = DateTime.parse('${text.trim()}T00:00:00Z').millisecondsSinceEpoch;
-    if (dateText(d) != text.trim()) throw invalidTax;
-    return d;
-  }
-
   void save() {
     try {
       final custom = kind == TaxKind.custom,
@@ -499,13 +614,21 @@ class _RuleState extends State<_RuleDialog> {
             ? int.parse(ratio.last)
             : 1,
         source: ppn ? 'PMK 131/2024 · v1' : source.trim(),
-        from: day(from),
-        until: until.trim().isEmpty ? null : day(until),
+        from: widget.dates.midnight(
+          from,
+          original: widget.schedule ? null : widget.old?.from,
+        ),
+        until: until.trim().isEmpty
+            ? null
+            : widget.dates.midnight(
+                until,
+                original: widget.schedule ? null : widget.old?.until,
+              ),
       );
       r.validate();
       if (widget.schedule &&
           (r.from <= widget.old!.from ||
-              r.from <= DateTime.now().millisecondsSinceEpoch)) {
+              r.from <= widget.dates.clock.milliseconds)) {
         throw invalidTax;
       }
       Navigator.pop(context, r);
@@ -521,7 +644,9 @@ class _RuleState extends State<_RuleDialog> {
         onChanged: change,
         decoration: InputDecoration(
           labelText: tr(context, key),
-          hintText: key == 'taxFrom' || key == 'taxUntil' ? 'YYYY-MM-DD' : null,
+          hintText: key == 'taxStartLocal' || key == 'taxEndLocal'
+              ? 'YYYY-MM-DD'
+              : null,
         ),
       );
   @override
@@ -547,9 +672,14 @@ class _RuleState extends State<_RuleDialog> {
         ],
         if (kind == TaxKind.custom)
           field('taxFactor', factor, (v) => factor = v),
-        field('taxFrom', from, (v) => from = v),
-        field('taxUntil', until, (v) => until = v),
-        if (error) Text(tr(context, 'taxReviewRequired')),
+        Text(widget.dates.zone),
+        if (widget.old case final old?)
+          Text(
+            '${widget.dates.display(old.from)} → ${old.until == null ? '…' : widget.dates.display(old.until!)}',
+          ),
+        field('taxStartLocal', from, (v) => from = v),
+        field('taxEndLocal', until, (v) => until = v),
+        if (error) Text(tr(context, 'taxInvalidLocalDate')),
       ],
     ),
     actions: [
@@ -563,129 +693,205 @@ class _RuleState extends State<_RuleDialog> {
 }
 
 class _AssignmentScreen extends StatefulWidget {
-  const _AssignmentScreen(this.service, this.options, this.sku);
+  const _AssignmentScreen(
+    this.service,
+    this.profile,
+    this.staged,
+    this.options,
+    this.sku,
+  );
   final TaxSettings service;
+  final TaxProfile profile;
+  final TaxChange staged;
   final Map<String, String> options;
   final String? sku;
   @override
   State<_AssignmentScreen> createState() => _AssignmentState();
 }
 
+typedef _TargetDetail = ({TaxAssignment explicit, TaxSelection effective});
+
 class _AssignmentState extends State<_AssignmentScreen> {
   late String target = widget.sku == null ? 'group' : 'product';
   late final selected = <String>{?widget.sku};
-  String query = '', rule = '', mode = '';
+  String query = '', rule = ':keep', mode = ':keep';
   late Future<List<TaxRow>> rows = widget.service.search(false, '');
+  late Future<Map<String, _TargetDetail>> details = _details();
+  Future<Map<String, _TargetDetail>> _details() =>
+      widget.service.assignmentDetails(widget.profile, {
+        for (final id in selected) '$target:$id',
+      }, widget.staged);
   void search([String after = '']) => setState(
     () =>
         rows = widget.service.search(target == 'category', query, after: after),
   );
+  String t(String key) => tr(context, key);
+  String ruleName(String? id) => id == null
+      ? t('taxInherit')
+      : widget.options[id] ?? t('taxUnavailableRule');
+  String modeName(bool? value) =>
+      value == null ? t('taxInherit') : priceMode(context, value);
+
   @override
-  Widget build(BuildContext context) {
-    String t(String k) => tr(context, k);
-    return ManagementGate(
-      child: Scaffold(
-        appBar: AppBar(title: Text(t('taxProducts'))),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _choice(
-                t('taxOrigin'),
-                target,
-                {
-                  'product': t('taxOverride'),
-                  'group': t('taxProductGroup'),
-                  if (widget.sku == null) 'category': t('taxCategory'),
-                },
-                (v) {
-                  target = v!;
-                  if (widget.sku == null) selected.clear();
-                  search();
-                },
-              ),
-              _choice(t('taxRules'), rule, {
-                '': t('taxInherit'),
-                ...widget.options,
-              }, (v) => setState(() => rule = v!)),
-              _choice(t('taxMode'), mode, {
-                '': t('taxInherit'),
-                '1': t('taxInclusive'),
-                '0': t('taxExclusive'),
-              }, (v) => setState(() => mode = v!)),
-              if (widget.sku == null) ...[
-                ManagedTextField(
-                  decoration: InputDecoration(
-                    labelText: t('taxSearch'),
-                    suffixIcon: IconButton(
-                      onPressed: () => search(),
-                      icon: const Icon(Icons.search),
-                    ),
-                  ),
-                  onChanged: (v) => query = v,
-                  onSubmitted: (_) => search(),
-                ),
-                Text(t('taxBulk')),
-                FutureBuilder<List<TaxRow>>(
-                  future: rows,
-                  builder: (context, s) {
-                    if (s.hasError) return Text(t('taxReviewRequired'));
-                    if (s.connectionState != ConnectionState.done) {
-                      return const LinearProgressIndicator();
-                    }
-                    final list = s.data!;
-                    return Column(
-                      children: [
-                        if (list.isEmpty) Text(t('taxNoData')),
-                        for (final r in list)
-                          CheckboxListTile(
-                            title: Text(r['name'] as String),
-                            value: selected.contains(r['id']),
-                            onChanged: (v) => setState(() {
-                              if (v!) {
-                                selected.add(r['id'] as String);
-                              } else {
-                                selected.remove(r['id']);
-                              }
-                            }),
-                          ),
-                        if (list.length == 30)
-                          TextButton(
-                            onPressed: () => search(list.last['id'] as String),
-                            child: Text(t('taxNext')),
-                          ),
-                      ],
-                    );
+  Widget build(BuildContext context) => ManagementGate(
+    child: FutureBuilder<Map<String, _TargetDetail>>(
+      future: details,
+      builder: (context, state) {
+        final current = state.connectionState == ConnectionState.done
+            ? state.data
+            : null;
+        final explicitRules = current?.values
+            .map((d) => d.explicit.rule)
+            .toSet();
+        final explicitModes = current?.values
+            .map((d) => d.explicit.inclusive)
+            .toSet();
+        final effective = current?.values.map((d) => d.effective).singleOrNull;
+        return Scaffold(
+          appBar: AppBar(title: Text(t('taxProducts'))),
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _choice(
+                  t('taxOrigin'),
+                  target,
+                  {
+                    'product': t('taxOverride'),
+                    'group': t('taxProductGroup'),
+                    if (widget.sku == null) 'category': t('taxCategory'),
+                  },
+                  (value) {
+                    setState(() {
+                      target = value!;
+                      if (widget.sku == null) selected.clear();
+                      rule = mode = ':keep';
+                      details = _details();
+                    });
+                    search();
                   },
                 ),
+                if (state.hasError)
+                  TextButton(
+                    onPressed: () => setState(() => details = _details()),
+                    child: Text(t('taxReviewRequired')),
+                  ),
+                if (current != null && current.isNotEmpty) ...[
+                  Text(
+                    '${t("taxExplicitRule")} · ${explicitRules!.length == 1 ? ruleName(explicitRules.single) : t("taxVaried")}',
+                  ),
+                  Text(
+                    '${t("taxExplicitMode")} · ${explicitModes!.length == 1 ? modeName(explicitModes.single) : t("taxVaried")}',
+                  ),
+                ],
+                if (effective != null) ...[
+                  Text(
+                    '${t("taxProposedRule")} · ${ruleName(effective.rule)} · ${taxOriginLabel(context, effective.ruleOrigin)}',
+                  ),
+                  Text(
+                    '${t("taxProposedMode")} · ${modeName(effective.inclusive)} · ${taxOriginLabel(context, effective.modeOrigin)}',
+                  ),
+                ],
+                _choice(t('taxRules'), rule, {
+                  ':keep': t('taxKeep'),
+                  '': t('taxInherit'),
+                  ...widget.options,
+                }, (v) => setState(() => rule = v!)),
+                _choice(t('taxMode'), mode, {
+                  ':keep': t('taxKeep'),
+                  '': t('taxInherit'),
+                  '1': t('taxInclusive'),
+                  '0': t('taxExclusive'),
+                }, (v) => setState(() => mode = v!)),
+                if (widget.sku == null) ...[
+                  ManagedTextField(
+                    decoration: InputDecoration(
+                      labelText: t('taxSearch'),
+                      suffixIcon: IconButton(
+                        onPressed: () => search(),
+                        icon: const Icon(Icons.search),
+                      ),
+                    ),
+                    onChanged: (v) => query = v,
+                    onSubmitted: (_) => search(),
+                  ),
+                  Text(t('taxBulk')),
+                  FutureBuilder<List<TaxRow>>(
+                    future: rows,
+                    builder: (context, s) {
+                      if (s.hasError) return Text(t('taxReviewRequired'));
+                      if (s.connectionState != ConnectionState.done) {
+                        return const LinearProgressIndicator();
+                      }
+                      final list = s.data!;
+                      return Column(
+                        children: [
+                          if (list.isEmpty) Text(t('taxNoData')),
+                          for (final row in list)
+                            CheckboxListTile(
+                              title: Text(row['name'] as String),
+                              value: selected.contains(row['id']),
+                              onChanged: (checked) => setState(() {
+                                if (checked == true) {
+                                  selected.add(row['id'] as String);
+                                } else {
+                                  selected.remove(row['id']);
+                                }
+                                details = _details();
+                              }),
+                            ),
+                          if (list.length == 30)
+                            TextButton(
+                              onPressed: () =>
+                                  search(list.last['id'] as String),
+                              child: Text(t('taxNext')),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ],
-            ],
-          ),
-        ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton(
-              onPressed: selected.isEmpty
-                  ? null
-                  : () => Navigator.pop<TaxChange>(context, {
-                      for (final sku in selected)
-                        '$target:$sku': (
-                          rule: rule.isEmpty ? null : rule,
-                          inclusive: mode.isEmpty ? null : mode == '1',
-                        ),
-                    }),
-              child: Text('${t("taxApply")} (${selected.length})'),
             ),
           ),
-        ),
-      ),
-    );
-  }
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: FilledButton(
+                onPressed:
+                    current == null ||
+                        current.isEmpty ||
+                        (rule == ':keep' && mode == ':keep')
+                    ? null
+                    : () {
+                        final patch = TaxAssignmentEdit(
+                          replaceRule: rule != ':keep',
+                          rule: rule.isEmpty ? null : rule,
+                          replaceMode: mode != ':keep',
+                          inclusive: mode.isEmpty ? null : mode == '1',
+                        );
+                        final changes = <String, TaxAssignment>{};
+                        for (final entry in current.entries) {
+                          final next = patch.apply(entry.value.explicit);
+                          if (next != entry.value.explicit) {
+                            changes[entry.key] = next;
+                          }
+                        }
+                        Navigator.pop<TaxChange>(context, changes);
+                      },
+                child: Text('${t("taxApply")} (${selected.length})'),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 class _History extends StatefulWidget {
-  const _History(this.service);
+  const _History(this.service, this.dates);
+  final TaxSchedule dates;
   final TaxSettings service;
   @override
   State<_History> createState() => _HistoryState();
@@ -714,7 +920,7 @@ class _HistoryState extends State<_History> {
                     );
                     return ExpansionTile(
                       title: Text(
-                        '#${p.revision} · ${dateText(row["created_at"] as int)} UTC',
+                        '#${p.revision} · ${widget.dates.display(row["created_at"] as int)}',
                       ),
                       subtitle: Text(
                         '${p.pkp.name} · ${tr(context, p.enabled ? "taxEnabled" : "taxDisabled")}',
@@ -723,7 +929,9 @@ class _HistoryState extends State<_History> {
                         for (final rule in p.rules)
                           ListTile(
                             title: Text(ruleText(context, rule)),
-                            subtitle: Text(rule.source),
+                            subtitle: Text(
+                              '${widget.dates.display(rule.from)} → ${rule.until == null ? '…' : widget.dates.display(rule.until!)}\n${rule.source}',
+                            ),
                           ),
                       ],
                     );
@@ -769,19 +977,13 @@ class _ProductTaxState extends State<ProductTaxTile> {
       builder: (context, s) {
         final p = s.data;
         if (p == null && !s.hasError) return const SizedBox.shrink();
-        final origin = switch (p?.origin.split(':').first) {
-          'product' => 'taxOverride',
-          'group' => 'taxProductGroup',
-          'category' => 'taxCategory',
-          _ => 'taxDefault',
-        };
         return ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(tr(context, 'taxTitle')),
           subtitle: Text(
             p == null
                 ? tr(context, 'taxReviewRequired')
-                : '${tr(context, origin)} · ${ruleText(context, p.rule)} · ${tr(context, p.inclusive ? "taxInclusive" : "taxExclusive")}',
+                : '${ruleText(context, p.rule)} · ${taxOriginLabel(context, p.origin)}\n${priceMode(context, p.inclusive)} · ${taxOriginLabel(context, p.modeOrigin)}',
           ),
           onTap: () async {
             await Navigator.push(

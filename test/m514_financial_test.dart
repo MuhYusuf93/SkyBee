@@ -18,11 +18,14 @@ import 'package:kasir_app/features/loyalty/domain/loyalty_models.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
 import 'package:kasir_app/features/payments/domain/payment_rules.dart';
 import 'package:kasir_app/features/printer/application/receipt_layout.dart';
+import 'package:kasir_app/features/printer/application/receipt_pdf.dart';
 import 'package:kasir_app/features/printer/application/receipt_snapshots.dart';
 import 'package:kasir_app/features/printer/domain/printer_profile.dart';
 import 'package:kasir_app/features/reports/application/report_export_service.dart';
 import 'package:kasir_app/features/tax/application/tax_store.dart';
 import 'package:kasir_app/features/tax/application/tax_report.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -243,6 +246,21 @@ void main() {
       );
       final thermal = ReceiptLayout.sale(snapshot, const PrinterProfile());
       expect(thermal.lines.map((l) => l.text).join(), contains('PPN'));
+      final filter = await app.reports.currentMonth();
+      final before = (await app.database.read(
+        (db) => TaxReport.summary(db, filter),
+      )).single;
+      expect(before['merchandise_before_rounding'], 100000);
+      expect(before['admin_before_rounding'], 1001);
+      expect(
+        (before['merchandise_rounding'] as int) +
+            (before['admin_rounding'] as int),
+        111,
+      );
+      final ordinary = await app.reports.summary(filter);
+      expect(before['merchandise_proceeds'], ordinary.salesMinor);
+      expect(before['admin_proceeds'], ordinary.paymentFees!.adminNet);
+      expect(before['payable'], sale.total.amountMinor);
       var count = 0;
       await for (final tile in thermal.tiles()) {
         expect(tile.width, 384);
@@ -260,9 +278,152 @@ void main() {
         operationKey: 'test-round-return',
         reason: 'Fixture',
       );
+      final after = (await app.database.read(
+        (db) => TaxReport.summary(db, filter),
+      )).single;
+      for (final field in [
+        'merchandise_before_rounding',
+        'merchandise_rounding',
+        'merchandise_proceeds',
+        'admin_before_rounding',
+        'admin_rounding',
+        'admin_proceeds',
+        'payable',
+        'dpp',
+        'included',
+        'added',
+        'recorded',
+      ]) {
+        expect(after[field], 0, reason: field);
+      }
+      final events = await app.database.read(
+        (db) => TaxReport.page(db, filter),
+      );
+      final merchandiseReturn = events.singleWhere(
+        (e) => e['direction'] == 'return' && e['component'] != 'admin',
+      );
+      final row = TaxReport.csv(merchandiseReturn);
+      expect(row['tax_net_before_rounding_minor'], BigInt.from(-100000));
+      expect(
+        row['tax_rounding_minor'],
+        BigInt.from(-(before['merchandise_rounding'] as int)),
+      );
       await app.database.read(BackupValidation.validateWeb);
     },
   );
+  test(
+    'M514 exclusive 100005 basis reconciles cash floor and ledger amounts',
+    () async {
+      final details = await app.inventory.detail(sku);
+      await app.inventory.edit(
+        sku,
+        ProductInput(name: details.name, sellingPrice: idr(100005)),
+        details.revision,
+      );
+      await app.paymentSettings.saveAdmin(
+        AdminRule(
+          revision: (await app.paymentSettings.readAdmin()).rule!.revision,
+          enabled: false,
+          label: 'Service',
+          fixed: 1001,
+          currency: CurrencyPolicy.forCode('IDR'),
+        ),
+        generation: app.database.generation,
+      );
+      final p = await owner.load()
+        ..inclusive = false;
+      await owner.confirm(p, {}, (await owner.preview(p, {})).proof);
+      final rounding = await app.cashRounding.save(
+        await app.cashRounding.forOwner(),
+        500,
+      );
+      final d = await add();
+      expect(d.total.amountMinor, 111006);
+      final sale = await app.checkout.submit(
+        d.id,
+        d.revision,
+        CheckoutInput(
+          cash: true,
+          tender: idr(111000),
+          tenderRaw: '111000',
+          roundingMinor: 6,
+          roundingRevision: rounding.revision,
+          memberIntent: true,
+          customer: CustomerChoice(id: member),
+          taxReview: d.tax!.review,
+        ),
+      );
+      final filter = await app.reports.currentMonth();
+      final row = (await app.database.read(
+        (db) => TaxReport.summary(db, filter),
+      )).single;
+      expect(row['merchandise_before_rounding'], 100005);
+      expect(row['recorded'], 11001);
+      expect(row['merchandise_rounding'], 6);
+      expect(row['merchandise_proceeds'], 99999);
+      expect(row['payable'], 111000);
+      expect((await app.reports.summary(filter)).salesMinor, 99999);
+      expect(sale.total.amountMinor, 111000);
+    },
+  );
+
+  test(
+    'M514 long mixed labels render in ID/EN digital PDF and 58 mm raster',
+    () async {
+      const label = 'Iuran layanan sintetis untuk produk khusus toko';
+      final p = await owner.load()
+        ..admin = 'custom';
+      p.rules.add(const TaxRule('custom', label, TaxKind.custom, 500));
+      await owner.confirm(p, {}, (await owner.preview(p, {})).proof);
+      final cart = await add();
+      final sale = await app.checkout.submit(
+        cart.id,
+        cart.revision,
+        input(cart),
+      );
+      final off = await owner.load()
+        ..enabled = false;
+      await owner.confirm(off, {}, (await owner.preview(off, {})).proof);
+      final snapshot = await app.database.read(
+        (db) => ReceiptSnapshots.read(db, sale, legacy: false),
+      );
+      for (final language in ['id', 'en']) {
+        final digital = await app.digitalReceipts.document(
+          sale.id,
+          history: true,
+          language: language,
+        );
+        final thermal = ReceiptLayout.sale({
+          ...snapshot,
+          'language': language,
+        }, const PrinterProfile());
+        final added = language == 'id' ? 'Tambahan' : 'Added';
+        final included = language == 'id' ? 'Termasuk' : 'Included';
+        for (final text in [
+          digital.text,
+          thermal.lines.map((l) => l.text).join('\n'),
+        ]) {
+          expect(text, contains('$added $label'));
+          expect(text, contains('$included PPN'));
+        }
+        final pdf = await renderReceiptPdf(digital.layout);
+        expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
+        var height = 0;
+        await for (final tile in thermal.tiles()) {
+          try {
+            expect(tile.width, 384);
+            final packed = await ReceiptLayout.encodeTile(tile);
+            expect(packed.length, 8 + tile.height * 48);
+            height += tile.height;
+          } finally {
+            tile.dispose();
+          }
+        }
+        expect(height, greaterThan(200));
+      }
+    },
+  );
+
   test(
     'M514 36-line basket, custom split and rollback after payment',
     () async {
@@ -382,6 +543,7 @@ void main() {
       saleTime = expires;
       final after = await app.cart.read(quoted.id);
       expect(after.taxBlocked, isTrue);
+      expect(after.taxIssue, (label: 'Item', message: 'taxUnavailableRule'));
       await expectLater(
         app.checkout.submit(quoted.id, quoted.revision, input(quoted)),
         throwsA(invalidTax),
@@ -391,6 +553,141 @@ void main() {
       expect(repaired.taxBlocked, isFalse);
     },
   );
+  test(
+    'M514 scheduled preview compares actual store-local boundary and rejects stale proof',
+    () async {
+      final exclusive = await app.inventory.create(
+        ProductInput(
+          name: 'Schedule exclusive',
+          sellingPrice: idr(100000),
+          wholesalePrice: idr(80000),
+        ),
+      );
+      final schedule = await owner.schedule();
+      final day = schedule.midnight('2026-12-22');
+      final p = await owner.load()
+        ..fallback = 'custom'
+        ..admin = 'custom';
+      p.rules.add(const TaxRule('custom', 'Service tax', TaxKind.custom, 500));
+      final key = 'product:${exclusive.value}';
+      final patch = {
+        key: const TaxAssignmentEdit(
+          replaceMode: true,
+          inclusive: false,
+        ).apply(inheritedTaxAssignment),
+      };
+      await owner.confirm(p, patch, (await owner.preview(p, patch)).proof);
+      final revision = await owner.load();
+      revision.rules
+        ..removeWhere((r) => r.id == 'custom')
+        ..add(TaxRule('custom', 'Service tax', TaxKind.custom, 500, until: day))
+        ..add(TaxRule('custom', 'Service tax', TaxKind.custom, 700, from: day));
+      final preview = await owner.preview(revision, {});
+      expect(preview.periods.first.affected, 0);
+      final future = preview.periods.singleWhere((p) => p.at == day);
+      expect(future.affected, 2);
+      final exclusiveExample = future.examples.singleWhere(
+        (e) => e.name == 'Schedule exclusive',
+      );
+      final exclusiveRetail = exclusiveExample.prices.singleWhere(
+        (e) => e.price == 'retail',
+      );
+      expect(exclusiveRetail.amount + exclusiveRetail.before!.added, 105000);
+      expect(exclusiveRetail.amount + exclusiveRetail.after!.added, 107000);
+      expect(
+        exclusiveExample.prices
+            .singleWhere((e) => e.price == 'wholesale')
+            .after!
+            .added,
+        5600,
+      );
+      final inclusive = future.examples
+          .singleWhere((e) => e.name == 'Item')
+          .prices
+          .first;
+      expect(inclusive.amount, 111000);
+      expect(inclusive.before!.added, 0);
+      expect(inclusive.after!.added, 0);
+      expect(inclusive.after!.net, lessThan(inclusive.before!.net));
+      expect(
+        future.examples.singleWhere((e) => e.admin).prices.single.after!.added,
+        70,
+      );
+      await app.inventory.create(
+        ProductInput(name: 'After proof', sellingPrice: idr(10000)),
+      );
+      await expectLater(
+        owner.confirm(revision, {}, preview.proof),
+        throwsA(invalidTax),
+      );
+      await owner.confirm(
+        revision,
+        {},
+        (await owner.preview(revision, {})).proof,
+      );
+      final d = await add();
+      saleTime = DateTime.fromMillisecondsSinceEpoch(day - 1, isUtc: true);
+      final old = await app.cart.read(d.id);
+      saleTime = DateTime.fromMillisecondsSinceEpoch(day, isUtc: true);
+      final next = await app.cart.read(d.id);
+      expect(old.tax!.parts[sku.value]!.rule.bps, 500);
+      expect(next.tax!.parts[sku.value]!.rule.bps, 700);
+      expect(old.tax!.review, isNot(next.tax!.review));
+      await expectLater(
+        app.checkout.submit(d.id, d.revision, input(old)),
+        throwsA(const AppError('m3PricesChanged')),
+      );
+    },
+  );
+
+  test(
+    'M514 taxable discounts use the reduced base and free goods block checkout',
+    () async {
+      await app.settings.applyStoreProfile(
+        await app.settings.previewStoreProfile(
+          template: StoreProfileTemplate.advanced,
+        ),
+      );
+      final promo = await app.promotions.save(
+        product: sku,
+        name: 'Synthetic discount',
+        minimum: 1,
+        basisPoints: 1000,
+        active: true,
+      );
+      final d = await add();
+      expect(d.tax!.parts[sku.value]!.basis, 99900);
+      expect(d.tax!.parts[sku.value]!.included, 9900);
+      await app.promotions.save(
+        id: promo,
+        product: sku,
+        name: 'Synthetic free',
+        minimum: 1,
+        basisPoints: 10000,
+        active: true,
+        expectedRevision: 1,
+      );
+      final current = await app.cart.read(d.id);
+      final reviewed = await app.cart.acceptPrices(d.id, current.revision);
+      expect(reviewed.taxBlocked, isTrue);
+      expect(reviewed.taxIssue?.message, 'taxUnsupportedFree');
+      final before = await app.database.read(DatabaseValidation.fingerprint);
+      await expectLater(
+        app.checkout.submit(
+          d.id,
+          reviewed.revision,
+          CheckoutInput(
+            memberIntent: true,
+            customer: CustomerChoice(id: member),
+            adminReview: reviewed.adminCharge?.review,
+          ),
+        ),
+        throwsA(invalidTax),
+      );
+      expect(await app.database.read(DatabaseValidation.fingerprint), before);
+    },
+  );
+
   test('M514 warehouse cannot read or confirm owner tax choices', () async {
     final draft = await owner.load()
       ..enabled = false;

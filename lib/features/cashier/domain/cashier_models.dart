@@ -235,6 +235,7 @@ final class CartSnapshot {
     this.adminCharge,
     this.tax,
     this.taxBlocked = false,
+    this.taxIssue,
   });
   final EntityId id;
   final int revision;
@@ -248,6 +249,7 @@ final class CartSnapshot {
   final AdminCharge? adminCharge;
   final TaxQuote? tax;
   final bool taxBlocked;
+  final ({String label, String message})? taxIssue;
   final bool showMemberPicker, legacyWholesale, supportsPriceChoice;
   final List<({String sku, int units, String label, String product})>
   giftSuggestions;

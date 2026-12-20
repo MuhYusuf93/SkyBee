@@ -1,0 +1,43 @@
+{
+  "baseline": "c03ff0098b88",
+  "addedKeys": [
+    "taxAfterRounding",
+    "taxBeforeRounding",
+    "taxCatalogUnchanged",
+    "taxCorrection",
+    "taxCurrent",
+    "taxEndLocal",
+    "taxExplicitMode",
+    "taxExplicitRule",
+    "taxHistoricalReturn",
+    "taxImmediate",
+    "taxInvalidLocalDate",
+    "taxKeep",
+    "taxOriginalSale",
+    "taxPayable",
+    "taxProposedMode",
+    "taxProposedRule",
+    "taxRecordedNetOnly",
+    "taxRecordedProceeds",
+    "taxReduction",
+    "taxReturnPaid",
+    "taxReturnRemaining",
+    "taxSetupOptions",
+    "taxStartLocal",
+    "taxUnavailableRule",
+    "taxUnsupportedFree",
+    "taxUpcoming",
+    "taxValueNet",
+    "taxVaried"
+  ],
+  "pairedMessages": 2769,
+  "requirementIds": 246,
+  "baselineDefectCounts": {
+    "name": 0,
+    "metadata": 408,
+    "placeholders": 0,
+    "static": 3,
+    "requirements": 1
+  },
+  "newDefects": []
+}

@@ -630,6 +630,7 @@ final class CashierStore {
         });
     TaxQuote? tax;
     var taxBlocked = false;
+    ({String label, String message})? taxIssue;
     if (featurePolicy?['tax_enabled'] == 1 && acceptedCartLines.isNotEmpty) {
       try {
         tax = await TaxStore.quote(
@@ -639,6 +640,9 @@ final class CashierStore {
           instant,
           currency.code,
         );
+      } on TaxCheckoutIssue catch (e) {
+        taxBlocked = true;
+        taxIssue = (label: e.label, message: e.message);
       } on AppError catch (e) {
         if (e.message != invalidTax.message) rethrow;
         taxBlocked = true;
@@ -652,6 +656,7 @@ final class CashierStore {
       adminCharge: administration,
       tax: tax,
       taxBlocked: taxBlocked,
+      taxIssue: taxIssue,
       adaptiveQuote: liveQuote,
       loyalty: loyalty,
       showMemberPicker:

@@ -27,6 +27,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
   open,
   KasirPlatform platform, {
   bool taxBenchmark = false,
+  bool taxSearchBenchmark = true,
   void Function(String mode, Map<String, Object?> timings)? onTaxSample,
 }) async {
   const catalogSize = 10002, historySize = 120, samples = 16;
@@ -110,7 +111,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
           quoteTimes = <List<int>>[],
           submitTimes = <List<int>>[];
       for (var index = 0; index <= samples; index++) {
-        if (taxBenchmark) {
+        if (taxBenchmark && taxSearchBenchmark) {
           quick.add(
             await measure(() async {
               final result = await app.search.page(
@@ -188,7 +189,10 @@ Future<Map<String, Object?>> m513PaymentPerf(
       }
 
       return {
-        if (taxBenchmark) ...{'quick': stats(quick), 'deep': stats(deep)},
+        if (taxBenchmark && taxSearchBenchmark) ...{
+          'quick': stats(quick),
+          'deep': stats(deep),
+        },
         'scan': stats(scanTimes),
         'quote': stats(quoteTimes),
         'submit': stats(submitTimes),

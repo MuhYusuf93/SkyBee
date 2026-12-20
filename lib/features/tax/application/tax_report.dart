@@ -25,7 +25,10 @@ abstract final class TaxReport {
      COALESCE(json_extract(a.snapshot,'\$.rule.from'),0) AS window_start,
      json_extract(a.snapshot,'\$.rule.label') AS label,json_extract(a.snapshot,'\$.rule.bps') AS bps,
      json_extract(a.snapshot,'\$.rule.n') AS numerator,json_extract(a.snapshot,'\$.rule.d') AS denominator,
-     COALESCE($amount.basis-$amount.included,$noFacts) AS net,COALESCE($amount.rounding,0) AS rounding,
+     COALESCE($amount.basis-$amount.included,$noFacts) AS net,
+     $amount.basis-$amount.included AS net_before_rounding,$amount.rounding AS rounding,
+     COALESCE($amount.basis-$amount.included-$amount.rounding,$noFacts) AS proceeds,
+     $amount.basis+$amount.added-$amount.rounding AS payable,
      $amount.dpp AS dpp,$amount.included AS included,$amount.added AS added
      FROM ${sale ? 'sale_transactions s' : '${ret ? 'sale_returns' : 'sale_transaction_reversals'} r JOIN sale_transactions s ON s.id=r.sale_transaction_id'}
      ${ret ? 'LEFT JOIN return_taxes b ON b.sale_return_id=r.id LEFT JOIN sale_taxes a ON a.sale_transaction_id=s.id AND a.component=b.component' : 'LEFT JOIN sale_taxes a ON a.sale_transaction_id=s.id'}
@@ -44,6 +47,13 @@ abstract final class TaxReport {
     SELECT currency,scale,classification,revision,rule_id,window_start,label,bps,numerator,denominator,
     SUM(CASE WHEN component='admin' THEN 0 ELSE sign*net END) AS merchandise,
     SUM(CASE WHEN component='admin' THEN sign*net ELSE 0 END) AS admin,
+    SUM(CASE WHEN component<>'admin' THEN sign*net_before_rounding END) AS merchandise_before_rounding,
+    SUM(CASE WHEN component<>'admin' THEN sign*rounding END) AS merchandise_rounding,
+    SUM(CASE WHEN component<>'admin' THEN sign*proceeds ELSE 0 END) AS merchandise_proceeds,
+    SUM(CASE WHEN component='admin' THEN sign*net_before_rounding END) AS admin_before_rounding,
+    SUM(CASE WHEN component='admin' THEN sign*rounding END) AS admin_rounding,
+    SUM(CASE WHEN component='admin' THEN sign*proceeds ELSE 0 END) AS admin_proceeds,
+    SUM(sign*payable) AS payable,
     SUM(sign*dpp) AS dpp,SUM(sign*included) AS included,SUM(sign*added) AS added,
     SUM(CASE WHEN sign=1 THEN included+added ELSE 0 END) AS gross,
     SUM(CASE WHEN sign=-1 THEN included+added ELSE 0 END) AS corrections,
@@ -62,6 +72,7 @@ abstract final class TaxReport {
     final source = _source(filter, args);
     const fields = [
       'currency',
+      'scale',
       'classification',
       'revision',
       'rule_id',
@@ -70,7 +81,7 @@ abstract final class TaxReport {
     const keys = ['at_ms', 'event_id', 'direction', 'component'];
     return db.rawQuery(
       """$source SELECT * FROM events WHERE 1
-     ${group == null ? '' : 'AND (${fields.join(',')})=(?,?,?,?,?)'}
+     ${group == null ? '' : 'AND (${fields.join(',')})=(?,?,?,?,?,?)'}
      ${after == null ? '' : 'AND (${keys.join(',')})<(?,?,?,?)'}
      ORDER BY ${keys.join(' DESC,')} DESC LIMIT 50""",
       [
@@ -109,7 +120,16 @@ abstract final class TaxReport {
         'denominator',
       ])
         'tax_$key': r[key],
-      for (final key in ['included', 'added', 'net', 'dpp', 'rounding'])
+      for (final key in [
+        'included',
+        'added',
+        'net',
+        'dpp',
+        'rounding',
+        'net_before_rounding',
+        'proceeds',
+        'payable',
+      ])
         if (r[key] case final int v) 'tax_${key}_minor': BigInt.from(sign * v),
       if (r['included'] case final int v)
         'amount_minor': BigInt.from(sign * (v + (r['added'] as int))),

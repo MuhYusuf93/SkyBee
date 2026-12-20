@@ -9171,4 +9171,92 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get taxMinor => 'Pratinjau dalam unit minor. 1 = eceran, ≥ = grosir.';
+
+  @override
+  String get taxKeep => 'Tidak diubah';
+
+  @override
+  String get taxVaried => 'Beragam';
+
+  @override
+  String get taxSetupOptions => 'Konfigurasi pajak';
+
+  @override
+  String get taxStartLocal => 'Mulai pada awal tanggal toko';
+
+  @override
+  String get taxEndLocal => 'Berakhir pada awal tanggal toko (eksklusif)';
+
+  @override
+  String get taxCurrent => 'Berlaku saat ini';
+
+  @override
+  String get taxUpcoming => 'Terjadwal';
+
+  @override
+  String get taxUnavailableRule => 'Aturan belum berlaku atau tidak tersedia';
+
+  @override
+  String get taxInvalidLocalDate =>
+      'Periksa tanggal dan periode efektif dalam zona toko.';
+
+  @override
+  String get taxImmediate => 'Dampak langsung';
+
+  @override
+  String get taxCatalogUnchanged =>
+      'Harga katalog tetap. Pratinjau menunjukkan nominal yang dibayar sebelum pembulatan tunai.';
+
+  @override
+  String get taxPayable => 'Tagihan';
+
+  @override
+  String get taxValueNet => 'Neto sebelum pajak';
+
+  @override
+  String get taxRecordedProceeds => 'Neto tercatat';
+
+  @override
+  String get taxBeforeRounding => 'Sebelum pajak dan pembulatan';
+
+  @override
+  String get taxAfterRounding => 'Neto setelah pembulatan';
+
+  @override
+  String get taxReduction => 'Pengurangan pembulatan tunai';
+
+  @override
+  String get taxRecordedNetOnly =>
+      'Rincian pembulatan pajak tidak tersedia. Neto tercatat ditampilkan.';
+
+  @override
+  String get taxHistoricalReturn => 'Rincian retur';
+
+  @override
+  String get taxOriginalSale => 'Penjualan asal';
+
+  @override
+  String get taxCorrection => 'Koreksi pajak tercatat';
+
+  @override
+  String get taxUnsupportedFree =>
+      'Pajak untuk barang gratis ini memerlukan aturan khusus. Tinjau dengan Pemilik.';
+
+  @override
+  String get taxExplicitRule => 'Aturan tersimpan';
+
+  @override
+  String get taxExplicitMode => 'Mode tersimpan';
+
+  @override
+  String get taxProposedRule => 'Aturan efektif';
+
+  @override
+  String get taxProposedMode => 'Mode efektif';
+
+  @override
+  String get taxReturnPaid => 'Pengembalian sudah dibayar';
+
+  @override
+  String get taxReturnRemaining => 'Pengembalian belum dibayar';
 }

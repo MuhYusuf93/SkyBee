@@ -9,6 +9,7 @@ import '../../reports/domain/report_models.dart';
 import '../../reports/presentation/financial_filters.dart';
 import '../../reports/presentation/report_export_screen.dart';
 import '../../sale_history/presentation/sale_detail_screen.dart';
+import '../../cashier/presentation/sale_return_detail_screen.dart';
 import '../application/tax_store.dart';
 import '../application/tax_report.dart';
 import 'tax_settings_screen.dart';
@@ -115,7 +116,7 @@ class _ReportState extends State<TaxReportScreen> {
                 if (s.hasError) {
                   return TextButton(
                     onPressed: () => select(group),
-                    child: Text(t('retry')),
+                    child: Text(t('tryAgain')),
                   );
                 }
                 if (s.connectionState != ConnectionState.done) {
@@ -128,9 +129,41 @@ class _ReportState extends State<TaxReportScreen> {
                   n,
                   currency: CurrencyPolicy.forCode(r['currency'] as String),
                 );
+                Widget breakdown(TaxRow r) {
+                  String m(String k) =>
+                      r[k] == null ? '—' : money(r[k] as int, r);
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        [
+                          if (r['recorded'] == null) ...[
+                            '${t("taxRecordedProceeds")} ${m("merchandise_proceeds")}',
+                            t('taxRecordedNetOnly'),
+                          ] else ...[
+                            for (final (prefix, label) in [
+                              ('merchandise', 'taxSales'),
+                              ('admin', 'taxFee'),
+                            ])
+                              if (r['${prefix}_before_rounding'] != null) ...[
+                                t(label),
+                                '${t("taxBeforeRounding")} ${m("${prefix}_before_rounding")}',
+                                '${t("taxReduction")} ${m("${prefix}_rounding")}',
+                                '${t("taxAfterRounding")} ${m("${prefix}_proceeds")}',
+                              ],
+                            '${t("taxBase")} ${m("dpp")} · ${t("taxIncluded")} ${m("included")} · ${t("taxAdded")} ${m("added")}',
+                            '${t("taxNet")} ${m("recorded")}',
+                          ],
+                        ].join('\n'),
+                      ),
+                    ),
+                  );
+                }
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (group case final selected?) breakdown(selected),
                     if (group == null)
                       for (final code in list.map((e) => e['currency']).toSet())
                         Builder(
@@ -186,11 +219,25 @@ class _ReportState extends State<TaxReportScreen> {
                                   if (detail)
                                     '${day(r["sold_ms"] as int)} · ${r["sale_id"]} · ${r["component"]}',
                                   if (!detail)
-                                    '${t("taxSales")}  ${m("merchandise")} · Admin  ${m("admin")}',
-                                  if (detail) 'Net  ${m("net")}',
-                                  '${t("taxBase")}  ${m("dpp")} · ${t("taxIncluded")}  ${m("included")} · ${t("taxAdded")}  ${m("added")}',
+                                    '${t("taxSales")} ${m("merchandise_proceeds")}',
+                                  if (!detail &&
+                                      r['admin_before_rounding'] != null)
+                                    '${t("taxFee")} · ${t("taxAfterRounding")} ${m("admin_proceeds")}',
+                                  if (detail &&
+                                      r['net_before_rounding'] != null) ...[
+                                    if (r['component'] == 'admin') t('taxFee'),
+                                    '${t("taxBeforeRounding")} ${m("net_before_rounding")}',
+                                    '${t("taxReduction")} ${m("rounding")}',
+                                    '${t("taxAfterRounding")} ${m("proceeds")}',
+                                    '${t("taxPayable")} ${m("payable")}',
+                                  ],
+                                  if (r['recorded'] == null &&
+                                      r['included'] == null)
+                                    '${t("taxRecordedProceeds")} ${detail ? m("proceeds") : m("merchandise_proceeds")}\n${t("taxRecordedNetOnly")}',
+                                  if (detail && r['included'] != null)
+                                    '${t("taxBase")} ${m("dpp")} · ${t("taxIncluded")} ${m("included")} · ${t("taxAdded")} ${m("added")}',
                                   if (!detail && r['recorded'] != null)
-                                    '${t("taxGross")}  ${m("gross")} · ${t("taxReversed")}  ${m("corrections")} · ${t("taxNet")}  ${m("recorded")}',
+                                    '${t("taxNet")} ${m("recorded")}',
                                 ].join('\n'),
                               ),
                               onTap: () {
@@ -201,9 +248,17 @@ class _ReportState extends State<TaxReportScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute<void>(
-                                    builder: (_) => SaleDetailScreen(
-                                      id: EntityId(r['sale_id'] as String),
-                                    ),
+                                    builder: (_) => r['direction'] == 'return'
+                                        ? SaleReturnDetailScreen(
+                                            id: EntityId(
+                                              r['event_id'] as String,
+                                            ),
+                                          )
+                                        : SaleDetailScreen(
+                                            id: EntityId(
+                                              r['sale_id'] as String,
+                                            ),
+                                          ),
                                   ),
                                 );
                               },

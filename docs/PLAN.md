@@ -2,18 +2,19 @@
 
 ## M5.14 · Manajemen Pajak · OPEN
 
-1. Implementasikan konfigurasi Pemilik, snapshot penjualan, koreksi, laporan,
-   dan CSV pada skema aditif. Gunakan ulang kontrak harga, loyalitas, dan
-   pembayaran yang sudah disetujui.
-2. Verifikasi upgrade, gerbang nominal, isolasi perangkat, Aman/Sederhana,
-   Web, dan kinerja Realme. Catat bukti per target. Pasang kandidat mandiri
-   dengan prosedur in-place lalu verifikasi startup.
-3. Gerbang UI pencarian dan checkout Realme lulus. Sebelum penutupan,
-   selesaikan bukti printer fisik, Drive aktual dan Gudang LAN. Tinjau
-   batas pratinjau terjadwal dan dokumen retur. Antarmuka bukti pajak
-   pembelian didokumentasikan untuk milestone lanjutan.
+1. Selesaikan koreksi pewarisan independen, editor klasifikasi, tanggal lokal,
+   pratinjau terjadwal, laporan pembulatan, detail retur dan alur pajak
+   nonaktif. Pertahankan skema 72 dan snapshot +59.
+2. Verifikasi nominal dan regresi per jalur, V71→72, restore arsip +59 serta
+   kandidat Aman/Sederhana dan Web, preset aktif/nonaktif, renderer dan
+   Gudang LAN dengan host/klien otomatis. Ulangi bukti kandidat akhir pada
+   Poco F6 dan Realme C11, ukur ulang jalur kinerja terdampak dan perbarui
+   mandiri Poco di tempat dengan checkpoint terenkripsi.
+3. Bukti raster dan digital diperlukan. Cetak kertas, pairing Bluetooth,
+   kalibrasi, transfer Drive aktual dan pengulangan DV8910 tidak menjadi
+   gerbang. Integrasikan ke main sesudah bukti wajib lengkap.
 
-[Catatan implementasi dan penerimaan](M514_ACCEPTANCE.md).
+[Laporan penerimaan](M514_ACCEPTANCE.md).
 
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 

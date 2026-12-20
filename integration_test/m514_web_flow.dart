@@ -49,12 +49,22 @@ Future<void> main() async {
         await BackupValidation.validateWeb(sql);
         final sale = (await sql.query('sale_transactions')).single;
         final summary = (await TaxReport.summary(sql, filter)).single;
-        return (sale: sale, summary: summary);
+        final returned = (await sql.query('sale_returns')).single;
+        return (sale: sale, summary: summary, returned: returned);
       });
       final receipt = await app.checkout.receipt(
         EntityId(facts.sale['id'] as String),
       );
-      if (receipt.total.amountMinor != 333000 ||
+      final returned = await app.saleReturns.detail(
+        EntityId(facts.returned['id'] as String),
+      );
+      final snapshot =
+          jsonDecode(receipt.taxes.single['snapshot'] as String) as Map;
+      if (snapshot['origin'] != 'store' ||
+          !(snapshot['modeOrigin'] as String).startsWith('category:') ||
+          returned.saleReference != receipt.number ||
+          returned.receipt.taxes.single['added'] != 11000 ||
+          receipt.total.amountMinor != 333000 ||
           facts.summary['recorded'] != 22000 ||
           receipt.taxes.single['added'] != 33000 ||
           (await TaxSettings(app.paymentSettings).load()).enabled) {
@@ -66,15 +76,22 @@ Future<void> main() async {
         'payable': 333000,
         'added': 33000,
         'netRecorded': 22000,
+        'historicalReturn': 11000,
+        'independentOrigins': true,
       });
       return;
     }
     await app.management.configure(shop, '0001', '0001');
     await app.management.unlock('0001');
+    final category = await app.inventory.saveMaster(
+      MasterKind.category,
+      'Web exclusive category',
+    );
     final item = await app.inventory.create(
       ProductInput(
         name: 'Synthetic taxable item',
         sellingPrice: amount(100000),
+        categoryId: category,
       ),
       initialQuantity: 10,
       unitCost: CostAmount.fromMoney(amount(45000)),
@@ -84,7 +101,7 @@ Future<void> main() async {
     config
       ..enabled = true
       ..pkp = PkpStatus.pkp
-      ..inclusive = false
+      ..inclusive = true
       ..fallback = 'ppn'
       ..admin = 'outside';
     config.rules.add(
@@ -98,7 +115,14 @@ Future<void> main() async {
         denominator: 12,
       ),
     );
-    await tax.confirm(config, {}, (await tax.preview(config, {})).proof);
+    final assignments = {
+      'category:${category.value}': (rule: null, inclusive: false),
+    };
+    await tax.confirm(
+      config,
+      assignments,
+      (await tax.preview(config, assignments)).proof,
+    );
     final open = await app.cart.open();
     final cart = await app.cart.add(open.id, item, units: 3);
     final sale = await app.checkout.submit(

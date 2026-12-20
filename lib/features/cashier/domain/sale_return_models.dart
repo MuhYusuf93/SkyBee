@@ -88,6 +88,15 @@ final class SaleReturnQuote {
   final List<Map<String, Object?>> taxes;
 }
 
+typedef SaleReturnDetail = ({
+  SaleReturnReceipt receipt,
+  int refunded,
+  String saleReference,
+  int soldAt,
+  String zone,
+  List<Map<String, Object?>> lines,
+});
+
 final class SaleReturnReceipt {
   const SaleReturnReceipt({
     required this.id,

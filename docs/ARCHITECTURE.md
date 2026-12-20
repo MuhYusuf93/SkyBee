@@ -2,12 +2,17 @@
 
 ## M5.14 · Mesin pajak dan komposisi tagihan
 
-`AdaptiveTaxEngine` menyelesaikan perlakuan dan nominal secara murni.
+`AdaptiveTaxEngine` menyelesaikan aturan, mode dan nominal secara murni.
+`TaxAssignmentEdit` mempertahankan field yang tidak dicentang untuk diganti.
+`TaxSchedule` memakai `StoreClock` untuk kalender lokal. `TaxSettings`
+menghitung contoh dan jumlah terdampak dalam pembacaan katalog berhalaman,
+lalu memverifikasi bukti kembali dalam transaksi konfirmasi.
 `TaxStore` membaca penetapan berkelompok setelah harga, promo, penukaran dan
 kutipan admin. Checkout mengulang kalkulasi di transaksi komit. Layar Pemilik
 memiliki state draf sementara dan akses melewati `ManagementService`.
 Laporan memproyeksikan fakta penjualan, retur dan pembatalan dengan periode
-setengah terbuka dan cursor. Pelunasan, Gudang LAN dan impor katalog tetap
+setengah terbuka dan cursor. Detail retur membaca snapshot komponen asal
+dan terpisah dari pencatatan settlement. Pelunasan, Gudang LAN dan impor katalog tetap
 memakai kontrak asal. [Detail](M514_ACCEPTANCE.md).
 
 ## M5.7.2-E.1a · Kepemilikan state backup

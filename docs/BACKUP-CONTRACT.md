@@ -5,7 +5,10 @@
 Arsip utuh membawa profil, penetapan, fakta transaksi dan retur pajak.
 Restore bertahap memeriksa revisi, foreign key, nominal terhadap dokumen
 induk, kalkulasi snapshot, serta batas dan selisih kumulatif retur. V71
-bermigrasi tanpa klasifikasi retroaktif. Lihat
+bermigrasi tanpa klasifikasi retroaktif. Arsip +59 V72 tanpa asal mode
+tambahan tetap memakai snapshot asli. Arsip +60 dapat membawa asal mode
+yang terpisah. Kedua format Android, restore Web, amplop kode-a/kode-b,
+SQLCipher serta transport dan otorisasi Drive tetap mengikuti kontrak asal. Lihat
 [matriks penerimaan M5.14](M514_ACCEPTANCE.md).
 
 ## Penambahan skema 70

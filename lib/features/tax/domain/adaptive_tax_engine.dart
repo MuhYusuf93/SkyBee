@@ -10,6 +10,12 @@ enum PkpStatus { unknown, nonPkp, pkp }
 
 typedef TaxAssignment = ({String? rule, bool? inclusive});
 typedef TaxRow = Map<String, Object?>;
+typedef TaxSelection = ({
+  String? rule,
+  bool inclusive,
+  String ruleOrigin,
+  String modeOrigin,
+});
 
 /// One immutable window of a named tax group. Instants use epoch milliseconds.
 class TaxRule {
@@ -182,10 +188,11 @@ class TaxPart {
     this.basis,
     this.dpp,
     this.included,
-    this.added,
-  );
+    this.added, {
+    String? modeOrigin,
+  }) : modeOrigin = modeOrigin ?? origin;
   final TaxRule rule;
-  final String origin;
+  final String origin, modeOrigin;
   final bool inclusive;
   final int basis, dpp, included, added;
   int get net => basis - included;
@@ -198,6 +205,9 @@ class TaxPart {
     'inclusive': inclusive,
     'policy': 'component-half-up-v1',
     'detail': detailed,
+    // Absent on +59 and whenever both origins agree. Historical facts retain
+    // their original byte representation and are never resolved again.
+    if (modeOrigin != origin) 'modeOrigin': modeOrigin,
   };
   TaxRow amounts() => {
     'basis': basis,
@@ -229,6 +239,7 @@ class TaxQuote {
         parts[k]!.inclusive,
         parts[k]!.basis,
         parts[k]!.origin,
+        if (parts[k]!.modeOrigin != parts[k]!.origin) parts[k]!.modeOrigin,
       ],
   ]);
 }
@@ -248,6 +259,7 @@ abstract final class AdaptiveTaxEngine {
     int basis,
     bool inclusive, {
     String origin = 'store',
+    String? modeOrigin,
   }) {
     r.validate();
     final n = r.bps * r.numerator, d = 10000 * r.denominator;
@@ -264,6 +276,7 @@ abstract final class AdaptiveTaxEngine {
           : halfUp(net, r.numerator, r.denominator),
       inclusive ? tax : 0,
       inclusive ? 0 : tax,
+      modeOrigin: modeOrigin,
     );
   }
 
@@ -276,30 +289,46 @@ abstract final class AdaptiveTaxEngine {
     int at,
     String code,
   ) {
-    final admin = sku == 'admin';
+    final resolved = selection(profile, assignments, sku, category);
+    return calculate(
+      profile.rule(resolved.rule, at, code),
+      basis,
+      resolved.inclusive,
+      origin: resolved.ruleOrigin,
+      modeOrigin: resolved.modeOrigin,
+    );
+  }
+
+  /// A mode-only assignment participates independently from rule selection.
+  static TaxSelection selection(
+    TaxProfile profile,
+    Map<String, TaxAssignment> assignments,
+    String sku,
+    String? category, {
+    bool includeProduct = true,
+  }) {
+    if (sku == 'admin') {
+      return (
+        rule: profile.admin,
+        inclusive: profile.adminInclusive,
+        ruleOrigin: 'admin',
+        modeOrigin: 'admin',
+      );
+    }
     final keys = [
-      'product:$sku',
-      'group:$sku',
+      if (includeProduct) 'product:$sku',
+      if (sku.isNotEmpty) 'group:$sku',
       if (category != null) 'category:$category',
     ];
-    final key = admin
-        ? null
-        : keys.where((k) => assignments[k]?.rule != null).firstOrNull;
-    final rule = profile.rule(
-      admin ? profile.admin : assignments[key]?.rule ?? profile.fallback,
-      at,
-      code,
-    );
-    final inclusive = admin
-        ? profile.adminInclusive
-        : assignments['product:$sku']?.inclusive ??
-              assignments[key]?.inclusive ??
-              profile.inclusive;
-    return calculate(
-      rule,
-      basis,
-      inclusive,
-      origin: admin ? 'admin' : key ?? 'store',
+    final rule = keys.where((k) => assignments[k]?.rule != null).firstOrNull;
+    final mode = keys
+        .where((k) => assignments[k]?.inclusive != null)
+        .firstOrNull;
+    return (
+      rule: assignments[rule]?.rule ?? profile.fallback,
+      inclusive: assignments[mode]?.inclusive ?? profile.inclusive,
+      ruleOrigin: rule ?? 'store',
+      modeOrigin: mode ?? 'store',
     );
   }
 

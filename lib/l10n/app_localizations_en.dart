@@ -9145,4 +9145,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taxMinor => 'Preview in minor units. 1 = retail, ≥ = wholesale.';
+
+  @override
+  String get taxKeep => 'Keep unchanged';
+
+  @override
+  String get taxVaried => 'Mixed values';
+
+  @override
+  String get taxSetupOptions => 'Tax configuration';
+
+  @override
+  String get taxStartLocal => 'Start at store-local midnight';
+
+  @override
+  String get taxEndLocal => 'End at store-local midnight (exclusive)';
+
+  @override
+  String get taxCurrent => 'Currently effective';
+
+  @override
+  String get taxUpcoming => 'Scheduled';
+
+  @override
+  String get taxUnavailableRule =>
+      'Rule unavailable or outside its effective window';
+
+  @override
+  String get taxInvalidLocalDate =>
+      'Check the dates and effective window in the store time zone.';
+
+  @override
+  String get taxImmediate => 'Immediate impact';
+
+  @override
+  String get taxCatalogUnchanged =>
+      'Catalog prices stay unchanged. Preview shows what the customer would pay before cash rounding.';
+
+  @override
+  String get taxPayable => 'Payable';
+
+  @override
+  String get taxValueNet => 'Net before tax';
+
+  @override
+  String get taxRecordedProceeds => 'Recorded net proceeds';
+
+  @override
+  String get taxBeforeRounding => 'Before tax and rounding';
+
+  @override
+  String get taxAfterRounding => 'Net after rounding';
+
+  @override
+  String get taxReduction => 'Cash rounding reduction';
+
+  @override
+  String get taxRecordedNetOnly =>
+      'Tax rounding breakdown unavailable. Recorded net proceeds are shown.';
+
+  @override
+  String get taxHistoricalReturn => 'Return details';
+
+  @override
+  String get taxOriginalSale => 'Original sale';
+
+  @override
+  String get taxCorrection => 'Recorded tax correction';
+
+  @override
+  String get taxUnsupportedFree =>
+      'This free item requires special tax treatment. Review it with the owner.';
+
+  @override
+  String get taxExplicitRule => 'Saved rule';
+
+  @override
+  String get taxExplicitMode => 'Saved mode';
+
+  @override
+  String get taxProposedRule => 'Effective rule';
+
+  @override
+  String get taxProposedMode => 'Effective mode';
+
+  @override
+  String get taxReturnPaid => 'Refund already paid';
+
+  @override
+  String get taxReturnRemaining => 'Refund remaining';
 }

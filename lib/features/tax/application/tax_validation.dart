@@ -90,6 +90,7 @@ abstract final class TaxValidation {
           row['basis'] as int,
           snapshot['inclusive'] as bool,
           origin: snapshot['origin'] as String,
+          modeOrigin: snapshot['modeOrigin'] as String?,
         );
         if (!p.enabled ||
             jsonEncode(part.facts(p.detailed)) != row['snapshot'] ||

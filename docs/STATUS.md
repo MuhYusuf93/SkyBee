@@ -2,21 +2,22 @@
 
 ## M5.14 · Manajemen Pajak · OPEN
 
-Kandidat **0.5.14+59 / skema 72**. Konfigurasi Pemilik dan pencarian,
-komposisi tagihan, fakta retur, tampilan struk, laporan pajak, CSV dan
-validasi restore telah ditambahkan. Pajak mulai nonaktif pada seluruh
-preset. Pembaruan mandiri +58→+59 terpasang in-place pada Poco F6.
-Startup membuktikan migrasi V71→72 dan kecocokan fakta pada 160 tabel.
-Sertifikat, UID, 130 berkas pra-startup dan paket operasional cocok.
-[Bukti pemasangan](evidence/m514/poco-rollout.json).
+Kandidat koreksi **0.5.14+60 / skema 72**. Perbaikan mencakup pewarisan
+aturan dan mode yang independen, penetapan sebagian, tanggal zona toko,
+pratinjau terjadwal, laporan pembulatan, detail retur historis dan
+konfigurasi lanjutan yang terlipat saat pajak nonaktif.
+Host mencatat 62 kasus lulus termasuk Gudang LAN dan raster 384 px.
+Poco F6 dan Realme C11 lulus fixture kandidat SQLCipher. Poco juga
+memulihkan arsip Aman dan Sederhana +59. Pemulihan Web tervalidasi.
+Mandiri +59→+60 dan audit fakta 164 tabel V72 lulus. Validasi kinerja
+Realme aktif dan pemeriksaan akhir APK tetap dilacak untuk penutupan.
+[Gerbang dan bukti koreksi](M514_ACCEPTANCE.md#koreksi-dan-gerbang-penutupan-514).
 
-Poco F6, Realme C11 dan DV8910 lulus fixture SQLCipher dan tiga restore
-Aman/Sederhana. Chrome lulus restore workspace. Realme dengan pajak aktif
-lulus p95 UI Quick 669,922 ms dan Global Deep 1.110,895 ms pada 10.002 SKU
-dan 20 sampel hangat. Mode aktif Campuran mencatat p95 barcode ke
-keranjang 516,759 ms dan submit 1.033,109 ms. Analyzer dan 190 tes
-host unik lulus. Bukti print fisik, Drive aktual dan jalur Gudang LAN
-masih terbuka. [Laporan M5.14](M514_ACCEPTANCE.md).
+Kandidat sebelumnya +59 terpasang in-place pada Poco F6 dan membuktikan
+V71→72 dengan 160 tabel faktual. Fixture +59 lulus pada Poco F6, Realme
+C11 dan DV8910. Hasil +59 tersedia sebagai bukti historis. Tahap M5.13.2
+tetap dijeda dan terisolasi. M5.15 tetap tahap berikutnya.
+[Bukti +59](evidence/m514/poco-rollout.json).
 
 ## M5.13.1 · Ikon Pengaturan
 

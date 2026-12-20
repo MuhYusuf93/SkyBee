@@ -16543,6 +16543,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview in minor units. 1 = retail, ≥ = wholesale.'**
   String get taxMinor;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unchanged'**
+  String get taxKeep;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed values'**
+  String get taxVaried;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax configuration'**
+  String get taxSetupOptions;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at store-local midnight'**
+  String get taxStartLocal;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'End at store-local midnight (exclusive)'**
+  String get taxEndLocal;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently effective'**
+  String get taxCurrent;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get taxUpcoming;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule unavailable or outside its effective window'**
+  String get taxUnavailableRule;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the dates and effective window in the store time zone.'**
+  String get taxInvalidLocalDate;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediate impact'**
+  String get taxImmediate;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog prices stay unchanged. Preview shows what the customer would pay before cash rounding.'**
+  String get taxCatalogUnchanged;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Payable'**
+  String get taxPayable;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Net before tax'**
+  String get taxValueNet;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded net proceeds'**
+  String get taxRecordedProceeds;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Before tax and rounding'**
+  String get taxBeforeRounding;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Net after rounding'**
+  String get taxAfterRounding;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash rounding reduction'**
+  String get taxReduction;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax rounding breakdown unavailable. Recorded net proceeds are shown.'**
+  String get taxRecordedNetOnly;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Return details'**
+  String get taxHistoricalReturn;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Original sale'**
+  String get taxOriginalSale;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded tax correction'**
+  String get taxCorrection;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'This free item requires special tax treatment. Review it with the owner.'**
+  String get taxUnsupportedFree;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved rule'**
+  String get taxExplicitRule;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved mode'**
+  String get taxExplicitMode;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective rule'**
+  String get taxProposedRule;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective mode'**
+  String get taxProposedMode;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund already paid'**
+  String get taxReturnPaid;
+
+  /// Peninjauan dan fakta pajak M5.14.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund remaining'**
+  String get taxReturnRemaining;
 }
 
 class _AppLocalizationsDelegate

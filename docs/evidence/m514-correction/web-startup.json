@@ -1,0 +1,14 @@
+{
+  "origin": "http://127.0.0.1:64368",
+  "version": {
+    "app_name": "kasir_app",
+    "version": "0.5.14",
+    "build_number": "60",
+    "package_name": "kasir_app"
+  },
+  "flutterView": true,
+  "failedFiles": [
+    "/fonts/notosanssymbols/v43/rP2up3q65FkAtHfwd-eIS2brbDN6gxP34F9jRRCe4W3gfQ8gb_VFRkzrbQ.woff2"
+  ],
+  "errors": []
+}

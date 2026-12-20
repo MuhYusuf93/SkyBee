@@ -606,8 +606,12 @@ class _CashierBodyState extends State<_CashierBody>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (snapshot.taxBlocked)
-                              Text(tr(context, "taxReviewRequired")),
+                            if (snapshot.taxIssue case final issue?)
+                              Text(
+                                '${issue.label} · ${tr(context, issue.message)}',
+                              )
+                            else if (snapshot.taxBlocked)
+                              Text(tr(context, 'taxReviewRequired')),
                             if (snapshot.tax case final tax?)
                               TaxSummaryView(tax),
                             if (snapshot.adminCharge case final charge?)

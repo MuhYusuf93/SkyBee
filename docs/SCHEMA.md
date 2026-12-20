@@ -10,6 +10,10 @@ konfigurasi Pemilik. `sale_taxes` memakai kunci penjualan dan komponen,
 menautkan baris barang bila berlaku. `return_taxes` merujuk komponen asal
 dan dokumen retur. Pembatalan memakai relasi reversal penjualan yang sudah
 ada. Kolom harga, item, pembayaran, HPP dan saldo lama dipertahankan.
+Snapshot +60 menyimpan `modeOrigin` opsional ketika asal mode berbeda
+dari `origin` (asal aturan). Snapshot +59 tanpa field tersebut divalidasi
+dengan aturan, mode dan nominal asli yang tersimpan. Revisi dan
+jendela UTC lama tidak ditulis ulang. Skema tetap 72.
 [Kontrak nominal](M514_ACCEPTANCE.md).
 
 ## Skema 71 · Metode pengembalian aktual dan biaya penyedia

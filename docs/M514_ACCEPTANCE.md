@@ -1,5 +1,76 @@
 # M5.14 · Manajemen Pajak · OPEN
 
+## Koreksi dan gerbang penutupan 5.14
+
+Basis koreksi adalah cabang `codex/m514-tax-management` pada
+`c03ff0098b88`, build +59 skema 72. Kandidat **0.5.14+60** tetap pada
+skema 72. Kontrol main awal M5.14 adalah `9ea669b`, +58 skema 71.
+Eksperimen foto M5.13.2 tetap terpisah dan dijeda. M5.15 belum dimulai.
+
+- Regresi awal menghasilkan pajak tambahan Rp0 ketika kategori memakai
+  mode eksklusif dan mewarisi aturan PPN toko inklusif. Resolusi
+  independen memulihkan Rp11.000 tambahan atas Rp100.000. Uji invers
+  memakai Rp9.910 pajak termasuk dengan tagihan Rp100.000.
+- Pengaturan klasifikasi mempertahankan setiap field sebagai pilihan
+  awal. **Ikuti induk** menghapus override field terpilih dan klasifikasi
+  eksplisit nol tetap mengakhiri pewarisan aturan. Produk menampilkan
+  asal aturan dan mode. Perubahan basi harus ditinjau ulang.
+- Jadwal memakai tengah malam kalender toko sebagai batas awal inklusif
+  dan akhir eksklusif. UTC, WIB, WITA, WIT, gap, overlap dan instant lama
+  diuji. Batas templat dan formula yang disetujui dipertahankan. Tanggal
+  lokal yang mengonversi ke instant sebelum ambang lama ditolak, sehingga
+  rilis ini tidak membuka backdating templat nasional.
+- Pratinjau memakai batas jadwal untuk contoh harga ecer, grosir, satuan
+  dan admin. Contoh eksklusif Rp100.000 berubah dari tagihan Rp105.000
+  menjadi Rp107.000. Contoh inklusif menunjukkan perubahan pajak dan
+  neto pada nominal pelanggan tetap. Konfirmasi memeriksa ulang bukti
+  terhadap katalog dan jendela aturan tanpa memperbarui harga.
+- Kelompok laporan menyediakan dasar komersial neto sebelum pembulatan,
+  potongan kas, hasil setelah pembulatan, DPP, pajak termasuk/tambahan dan
+  pajak tercatat menurut komponen. Retur dan batal menggunakan nilai
+  bertanda. CSV melabelkan neto sebelum pembulatan, hasil sesudah
+  pembulatan dan tagihan. Baris tanpa snapshot menyajikan nilai tercatat
+  dengan penjelasan keterbatasan rincian.
+- Detail retur Pemilik dari Laporan dan Laporan Pajak membuka referensi
+  penjualan asal, komponen, koreksi pajak, pengurangan piutang, refund
+  dibayar dan sisa refund. Struk penjualan digital dan termal memakai
+  renderer dan snapshot yang ada. Cetak ulang dokumen retur khusus
+  ditunda karena belum ada mekanisme historis yang dapat digunakan ulang.
+- Pajak OFF untuk keempat preset. Pemilik melihat sakelar dan dapat
+  membuka **Konfigurasi pajak**. Aktivasi eksplisit tetap melewati
+  tinjauan. Preset/reset tidak mengubah status, master, penetapan atau
+  fakta historis saat pajak aktif maupun saat konfigurasi tersimpan OFF.
+
+Gerbang wajib meliputi regresi host, SQLite dan renderer, data pra-+60,
+arsip kandidat, Web, uji Gudang LAN host/klien, fixture kandidat akhir
+Poco dan Realme, kinerja Realme yang terdampak serta pemasangan mandiri
+Poco in-place. Transfer Drive aktual, cetak fisik/Bluetooth/kalibrasi
+dan pengulangan DV8910 dikecualikan dari penutupan. Transport maupun
+otorisasi Drive tidak disentuh. Penerimaan stok LAN diuji melalui jalur
+host/klien yang ada. Realisasi perangkat fisik kedua tidak diperlukan.
+Pencatatan pajak pembelian dan kreditabilitas tetap ditunda.
+
+### Bukti kandidat koreksi
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Host dan renderer | 62 kasus unik lulus setelah uji ulang validasi input fixture pembulatan. Analyzer bersih. ID/EN PDF/teks dan raster termal 384 px lulus untuk label panjang dan pajak campuran. Fixture pembulatan eksklusif mencocokkan dasar Rp100.005, pajak Rp11.001, diskon kas Rp6, hasil barang Rp99.999 dan tagihan Rp111.000 dengan laporan reguler. [Hasil host](evidence/m514-correction/host-validation.json). |
+| Gudang LAN | Loopback TLS memakai host dan klien asli. Barang baru memakai default, edit harga/kategori oleh host menjaga klasifikasi SKU, klien memposting penerimaan, checkout host menagih perlakuan efektif dan sesi Gudang ditolak saat mengubah pajak. Tidak diperlukan pengulangan pada perangkat kedua. [Hasil host](evidence/m514-correction/host-validation.json). |
+| Regresi awal | [Reproduksi pada +59](evidence/m514-correction/inheritance-reproduction.json). |
+| Poco F6 | Fixture kandidat lulus V71→72, snapshot, preset aktif dan nonaktif, retur historis, Aman V71/V72 dan Sederhana V72. Dua arsip donor memakai kode produksi +59 persis dari `c03ff0098b88` dan pembungkus APK fixture bernomor 60 untuk pemasangan Android in-place. Arsip Aman/Sederhana +59 dipulihkan pada kandidat. [Donor](evidence/m514-correction/poco-archive-baseline.json) · [Kandidat](evidence/m514-correction/poco-sqlcipher.json). |
+| Realme C11 ARM32 | Fixture lulus jalur inti V71→72, tiga arsip kandidat, preset dan retur historis. [Bukti](evidence/m514-correction/realme-sqlcipher.json). |
+| Mandiri Poco F6 | +59→+60 terpasang in-place. Checkpoint terenkripsi, sertifikat, UID dan 132 berkas cocok sebelum startup. Startup memverifikasi 164 tabel V72, foreign key dan quick check. Paket operasional cocok. [Audit rollout](evidence/m514-correction/poco-rollout.json). |
+| Web | Chrome merender workspace +60. Restore valid dengan aturan dari toko, mode dari kategori, Rp333.000 tagihan, Rp33.000 tambahan, Rp11.000 koreksi retur dan Rp22.000 tercatat. [Startup](evidence/m514-correction/web-startup.json) · [Restore](evidence/m514-correction/web-restore.json). |
+| Audit lokal | Audit UI 162 berkas, 792 lokasi tanpa berkas hilang. 28 pesan baru memiliki pasangan ID/EN dengan metadata. Skrip audit lokalisasi penuh memiliki kegagalan yang sama pada baseline, termasuk metadata lama dan hitungan ID lama. Audit delta menunjukkan 246 ID tetap dan tanpa pelanggaran baru. [Inventaris ringkas](evidence/m514-correction/ui-audit.json) · [Lokalisasi](evidence/m514-correction/localization-delta.json). |
+
+UI Quick/Deep memakai bukti +59 karena kueri, ranking, alur hasil dan
+render pencarian tidak berubah. Realme C11 profil ARM32 mengukur p95
+669,922 ms Quick dan 1.110,895 ms Global Deep pada 10.002 SKU,
+20.002 satuan dan 20 sampel hangat. Kinerja scan/submit diukur ulang
+pada jalur yang terdampak kutipan. Uji ukur +60 awal melaporkan V71
+dan V72 OFF, lalu transport ADB terputus sebelum marker aktif terekam.
+Pengulangan fixture ARM32 +60 sedang dilakukan. [Bukti UI +59](evidence/m514/realme-search-ui.json).
+
 ## Pemetaan dan rencana sebelum implementasi
 
 Basis main 9ea669b, 0.5.13+58, skema 71. Worktree foto terpisah.
@@ -23,25 +94,17 @@ mandiri setelah verifikasi. Tidak ada migrasi ulang data lama atau reset.
   Status PKP, konfirmasi PBJT, aturan, mode harga, default, biaya admin,
   klasifikasi dan preferensi faktor pada struk memiliki tujuan tersendiri.
 - Pajak mulai nonaktif pada Sederhana, Berkembang, Operasional Lanjutan
-  dan Custom. Pemilihan atau reset preset mempertahankan pilihan pajak.
-  Tinjau lalu konfirmasi untuk mengubah atau mematikan pemungutan.
-  Pratinjau memeriksa seluruh SKU aktif dan menampilkan jumlah terdampak
-  serta contoh harga eceran, grosir dan satuan berharga sendiri. Editor
-  mencantumkan tanggal revisi terjadwal. Contoh harga memakai tanggal
-  tinjauan saat ini, sehingga perubahan tarif terjadwal memerlukan
-  pemeriksaan nilai masa depan dari tarif dan faktor yang ditampilkan.
-- Urutan resolusi adalah aturan langsung SKU, kelompok pajak SKU, aturan
-  kategori dan default toko yang dikonfirmasi. Nilai eksplisit di luar
-  objek mengakhiri resolusi. Kategori gudang tidak mengklasifikasikan
-  produk tanpa penetapan Pemilik. Satuan jual mengikuti SKU yang sama.
-  Barang baru dan impor mengikuti default yang disetujui. CSV/XLSX
-  katalog tidak membawa atau mengubah penetapan pajak. Perubahan kategori
-  memengaruhi pewarisan untuk penjualan berikutnya.
-- Setiap konfirmasi membuat satu revisi profil. Aturan kelompok memiliki
-  ID dan jendela waktu UTC awal inklusif serta akhir eksklusif. Jendela
-  bertabrakan dan jeda antara dua revisi kelompok ditolak. Aturan tanpa
-  jendela aktif, produk hadiah yang memerlukan dasar khusus, dan status
-  yang bertentangan menahan pembayaran sampai ditinjau Pemilik.
+  dan Custom. Pilih konfigurasi lanjutan bila diperlukan. Pilihan dan
+  reset preset mempertahankan keputusan pajak.
+- Aturan dan mode masing-masing mengikuti urutan SKU, kelompok pajak SKU,
+  kategori dan default toko terkonfirmasi. Ubah masing-masing penetapan
+  secara eksplisit atau biarkan nilai target. CSV/XLSX katalog dan impor
+  tidak membawa penetapan pajak. Satuan jual mengikuti SKU yang sama.
+- Jendela aturan tersimpan dalam UTC. Editor baru memakai kalender toko.
+  Pratinjau menampilkan contoh nilai sebelum/sesudah batas jadwal dan
+  jumlah SKU yang terdampak. Jendela bertabrakan, jeda antar-revisi
+  kelompok dan perubahan basi ditolak. Pemungutan dengan perlakuan
+  yang tidak didukung memerlukan peninjauan Pemilik.
 - Kasir melihat pajak termasuk dan tambahan pada ringkasan. Ketuk untuk
   membaca DPP, neto dan kelompok. Pembayaran tersimpan ditinjau ulang saat
   revisi atau jendela efektif berubah. Draf tetap dapat diedit ketika
@@ -209,10 +272,6 @@ terisolasi menggunakan paket integrasi.
 | Realme C11 kinerja | UI Quick/Deep dan operasi scan/submit V72 aktif dan nonaktif lulus. Percobaan terdahulu mencakup kueri fixture yang gagal, pemotongan JSON dan timeout logcat. Bukti terbaru mencatat hasil utuh dan sidik jari fixture cocok. |
 | Batas bukti | Transfer Drive aktual, pencetakan fisik, dan pengujian lintas perangkat LAN untuk katalog/penerimaan belum diverifikasi pada M5.14. Native inti memakai kandidat sebelum koreksi tampilan draf kedaluwarsa dan batas pembulatan ekstrem. Perubahan berikutnya lulus host dan aplikasi mandiri lulus startup/migrasi. Retur menampilkan koreksi di layar dan laporan. Cetak ulang khusus dokumen retur belum tersedia. |
 
-Status **OPEN**. Bukti pembelian tetap berupa kontrak karena penerimaan stok
-saat ini menyimpan biaya valuasi dan referensi supplier tanpa nominal pajak
-faktur yang bisa diverifikasi secara independen. Pencatatan faktur dan
-kreditabilitas memerlukan alur dokumen tersendiri. Gerbang kinerja Realme V72 telah lulus. Bukti printer fisik, Drive aktual
-dan lintas perangkat LAN tetap terbuka. Pratinjau tarif masa depan dan
-cetak ulang khusus retur memiliki batas yang disebut di atas. M5.15 dapat memakai fakta penjualan dan koreksi yang ditetapkan
-di atas.
+Tabel di atas merekam bukti kandidat +59. Gerbang koreksi +60 mengikuti
+keputusan pada bagian awal laporan. Kontrak pajak pembelian tetap tersedia
+untuk pekerjaan lanjutan tanpa menambah pencatatan faktur atau HPP.

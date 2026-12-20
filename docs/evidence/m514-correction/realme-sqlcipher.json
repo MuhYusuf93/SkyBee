@@ -1,0 +1,29 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 395,
+  "candidateSha256": "bda626b38a4c520747250586008a22390dc2ac7237cef9505ec8e9a0c0344317",
+  "priorApkSha256": "64db98bb9ce1762333aa495586bd649ffccfcd3ea2f2af1205f14af6f08bed45",
+  "facts": {
+    "version": 72,
+    "total": 494017,
+    "included": 11000,
+    "added": 33002,
+    "returned": 333017,
+    "presetsActiveAndInactive": true,
+    "reopenedReturnTax": 33002,
+    "archives": [
+      "safe71",
+      "safe72",
+      "simple72"
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

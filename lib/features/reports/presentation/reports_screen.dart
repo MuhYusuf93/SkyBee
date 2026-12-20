@@ -9,6 +9,7 @@ import '../../cashier/domain/cashier_models.dart';
 import '../../corrections/presentation/correction_dialog.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../sale_history/presentation/sale_detail_screen.dart';
+import '../../cashier/presentation/sale_return_detail_screen.dart';
 import '../../settings/presentation/language_button.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/presentation/setup_hint.dart';
@@ -362,6 +363,14 @@ class _ReportsBodyState extends State<_ReportsBody> {
                                   );
                                   if (context.mounted) await state.refresh();
                                 }
+                              : entry.isSaleReturn
+                              ? () => Navigator.push<void>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        SaleReturnDetailScreen(id: entry.id),
+                                  ),
+                                )
                               : entry.saleId != null
                               ? () => Navigator.push(
                                   context,

@@ -1,0 +1,15 @@
+{
+  "source": "c03ff0098b88",
+  "profile": {
+    "rule": "PPN 1200 bp × 11/12",
+    "priceMode": "inclusive"
+  },
+  "category": {
+    "rule": "inherit",
+    "priceMode": "exclusive"
+  },
+  "catalogMinor": 100000,
+  "expectedAddedMinor": 11000,
+  "observedAddedMinor": 0,
+  "assertion": "category mode inherits rule independently in both directions"
+}

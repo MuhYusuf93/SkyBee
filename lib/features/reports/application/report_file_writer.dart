@@ -106,6 +106,9 @@ final class ReportFileWriter {
     'tax_included_minor',
     'tax_added_minor',
     'tax_rounding_minor',
+    'tax_net_before_rounding_minor',
+    'tax_proceeds_minor',
+    'tax_payable_minor',
   ];
   static String csv(Object? value) {
     var text = value?.toString() ?? '';

@@ -1,9 +1,9 @@
 # SkyBee Kasir
 
-M5.14 **OPEN**, kandidat **0.5.14+59 / skema 72**. Manajemen Pajak dan
-Laporan Pajak tersedia pada kandidat mandiri yang sudah dipasang dan
-diperiksa di Poco F6. Pemungutan mulai nonaktif di keempat preset.
-[Laporan dan bukti M5.14](docs/M514_ACCEPTANCE.md).
+M5.14 **OPEN**, kandidat koreksi **0.5.14+60 / skema 72**. Manajemen
+Pajak dan Laporan Pajak memakai pewarisan aturan dan mode yang independen,
+tanggal lokal toko, pratinjau jadwal dan detail retur historis. Pemungutan
+mulai nonaktif di keempat preset. [Laporan dan bukti M5.14](docs/M514_ACCEPTANCE.md).
 
 M5.13.1 **CLOSED**. Milestone ini menyusun delapan kelompok Pengaturan toko dan menambahkan
 Pencarian Cepat lokal ID/EN. Editor yang sudah ada dapat dibuka dari

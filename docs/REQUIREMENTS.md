@@ -4,13 +4,13 @@
 
 | ID | Kebutuhan | Bukti atau cakupan |
 | --- | --- | --- |
-| TX01 | Default nonaktif, Pemilik dan pratinjau, riwayat serta Quick Search | Fixture V71→72, preset, kunci sesi dan tes registry. |
-| TX02 | Aturan tunggal per komponen, presedensi, klasifikasi eksplisit, revisi dan jendela efektif | Tes mesin dan konfigurasi. Batas skema khusus di laporan. |
-| TX03 | Nominal inklusif/eksklusif, biaya admin, poin, kasbon dan pembulatan | Fixture host dan Android. |
-| TX04 | Snapshot, retur residual, void, retry, riwayat dan struk | Fixture penjualan dan retur. Bukti per format di laporan. |
-| TX05 | Laporan faktual, cakupan historis, CSV dan laba barang | Tes nominal laporan. CSV detail pajak melalui Ekspor laporan. |
-| TX06 | V71→72, data lama, Aman/Sederhana, Web, kinerja dan paket mandiri | Fixture migrasi dan restore lulus pada tiga perangkat. Web dan instalasi mandiri Poco lulus. Realme lulus gerbang UI Quick/Deep dan scan/submit pada V72. Rincian kinerja, bukti dan batas perangkat ada di [penerimaan M5.14](M514_ACCEPTANCE.md). |
-| TX07 | Kontrak pajak pembelian dan fakta M5.15 | Antarmuka terdokumentasi, pencatatan pembelian ditunda. |
+| TX01 | Pajak default nonaktif, konfigurasi Pemilik, preset bebas dari pajak, Pencarian Cepat | Fixture V71→72, siklus ganti/reset saat aktif dan nonaktif, serta akses dan widget 320 px/2×. |
+| TX02 | Resolusi independen, non-pemungutan eksplisit, edit sebagian, waktu lokal dan pratinjau terjadwal | Matriks mesin, uji epoch zona/store, penolakan bukti basi dan pratinjau ecer, grosir serta admin. |
+| TX03 | Nominal campuran, promo, poin, kasbon, Campuran, pembulatan dan checkout atomik | Fixture finansial host dan perangkat. |
+| TX04 | Snapshot, retur residual, batal, retry dan dokumen historis | Fixture penjualan dan retur setelah pembukaan ulang. Struk digital serta raster 384 px. Detail retur dari Laporan. |
+| TX05 | Laporan menurut riwayat, pembulatan, koreksi bertanda, CSV, HPP dan laba | Rekonsiliasi nominal dan tes ekspor. Pajak tercatat adalah fakta operasional. |
+| TX06 | V71→72, kesinambungan V72 +59, Aman/Sederhana, Web, Gudang LAN, Realme dan pemasangan mandiri | [Gerbang dan hasil per target](M514_ACCEPTANCE.md#koreksi-dan-gerbang-penutupan-514). |
+| TX07 | Kontrak pajak pembelian dan fakta M5.15 | Antarmuka terdokumentasi. Pencatatan pembelian dan penentuan kreditabilitas ditunda. |
 
 ## M5.13.1 · Hierarki dan Pencarian Cepat Pengaturan · CLOSED
 

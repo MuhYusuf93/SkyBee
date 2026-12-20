@@ -30,6 +30,8 @@ import 'package:kasir_app/features/lan/presentation/lan_warehouse_screen.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
 import 'package:kasir_app/features/lan/presentation/lan_host_screen.dart';
+import 'package:kasir_app/features/management/application/management_service.dart';
+import 'package:kasir_app/features/tax/application/tax_store.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 
 /// Creates a locked synthetic store through the normal owner and warehouse setup.
@@ -163,6 +165,82 @@ void m55LanSuite({
 
   Matcher failure(String message) =>
       isA<AppError>().having((e) => e.message, 'code', message);
+
+  if (migration) {
+    test(
+      'M514 LAN catalog and receipt keep authoritative host tax assignments',
+      () async {
+        const money = Rupiah.new;
+        final owner = TaxSettings(app.paymentSettings);
+        final category = await app.inventory.saveMaster(
+          MasterKind.category,
+          'Exclusive category',
+        );
+        final p = await owner.load()
+          ..enabled = true
+          ..pkp = PkpStatus.nonPkp
+          ..fallback = 'custom'
+          ..admin = 'outside';
+        p.rules.add(
+          const TaxRule('custom', 'Fixture tax', TaxKind.custom, 500),
+        );
+        final productKey = 'product:${product.value}';
+        final edits = {
+          'category:${category.value}': (rule: null, inclusive: false),
+          productKey: (rule: 'custom', inclusive: null),
+        };
+        await owner.confirm(p, edits, (await owner.preview(p, edits)).proof);
+        final created = await app.inventory.create(
+          ProductInput(name: 'New host item', sellingPrice: money(100000)),
+          initialQuantity: 1,
+          unitCost: CostAmount.fromMoney(money(15000)),
+        );
+        final details = await app.inventory.detail(product);
+        await app.inventory.edit(
+          product,
+          ProductInput(
+            name: details.name,
+            sellingPrice: money(100000),
+            categoryId: category,
+          ),
+          details.revision,
+        );
+        await draft(3);
+        await warehouse.submit();
+        final rows = await table('tax_assignments');
+        expect(rows.map((e) => e['target']), contains(productKey));
+        var cart = await app.cart.open();
+        cart = await app.cart.add(cart.id, created);
+        cart = await app.cart.add(cart.id, product);
+        final defaultTax = cart.tax!.parts[created.value]!;
+        expect(defaultTax.origin, 'store');
+        expect(defaultTax.included, 4762);
+        final edited = cart.tax!.parts[product.value]!;
+        expect(edited.origin, productKey);
+        expect(edited.modeOrigin, 'category:${category.value}');
+        expect(edited.added, 5000);
+        final sale = await app.checkout.submit(
+          cart.id,
+          cart.revision,
+          CheckoutInput(taxReview: cart.tax!.review),
+        );
+        expect(sale.total.amountMinor, 205000);
+        final before = await table('tax_profiles');
+        final q = await owner.load()
+          ..enabled = false;
+        final proof = (await owner.preview(q, {})).proof;
+        // The paired role may receive stock. Owner configuration still uses
+        // the ordinary management authorization path.
+        await app.management.unlock('3790', role: ManagementRole.warehouse);
+        await expectLater(
+          owner.confirm(q, {}, proof),
+          throwsA(failure('m53OwnerRequired')),
+        );
+        expect(await table('tax_profiles'), before);
+        expect(await table('tax_assignments'), rows);
+      },
+    );
+  }
 
   test(
     'M511 LAN negotiates purchase units and rejects a stale factor',

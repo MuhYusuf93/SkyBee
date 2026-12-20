@@ -1,9 +1,8 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.14+59 · skema 72.** Panduan memakai label UI Indonesia.
-Alur M5.13 mencakup
-metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
-[Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
+**SkyBee 0.5.14+60 · skema 72.** Panduan memakai label UI Indonesia.
+Kandidat mencakup Manajemen Pajak, Laporan Pajak, dan detail retur historis.
+[Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
 
 ## Daftar isi
@@ -24,11 +23,11 @@ metode pembayaran custom, estimasi biaya transaksi dan biaya admin opsional.
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +58 terpasang in-place pada Poco F6. Startup dan audit fakta V71→V71 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
-| APK Android operasional | `com.example.kasir_app` +57 telah dibangun dan diverifikasi. Publikasi produksi/Play Store di luar penerimaan ini. |
+| Android mandiri | `com.example.kasir_app.skybee` +60 terpasang in-place pada Poco F6. Startup dan audit fakta V72→V72 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +57 lulus startup Chrome dan alur restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +60 lulus startup Chrome dan restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 
@@ -86,8 +85,8 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | Peran atau sesi | Akses operasional | Batas otorisasi |
 | --- | --- | --- |
 | Kasir | Cari, scan, keranjang, bayar, hasil transaksi, kasbon, retur dan tindakan kas sesuai kebijakan | Pengaturan toko, penyesuaian poin dan override tertentu membutuhkan akses Pemilik. Jadwal backup yang sudah berizin dapat dijalankan atau ditunda dari beranda Android. |
-| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Role ini mengubah harga adaptif, konfigurasi loyalitas, kategori, penyesuaian poin, transfer katalog, jadwal, consent Drive dan restore. |
-| Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Harga adaptif, transfer katalog Pemilik, pengelolaan cadangan, dan laporan keuangan mengikuti gate Pemilik. |
+| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Peran ini mengubah pajak, harga adaptif dan pengaturan loyalitas, serta membuka laporan pajak dan detail retur, transfer katalog, jadwal, persetujuan Drive dan restore. |
+| Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Pajak, harga adaptif, transfer katalog Pemilik, pengelolaan cadangan, dan laporan keuangan mengikuti gate Pemilik. |
 | Gudang LAN | **Koneksi LAN dengan Gudang** atau workspace pairing tersimpan | Katalog dan penerimaan sesuai izin host. Opname dan konfigurasi toko dijalankan pada host dengan akses lokal yang sesuai. |
 
 | ID | Jalur utama dan tujuan | Akses dan kondisi | Rincian |
@@ -104,7 +103,8 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | CFG-02 | Pengaturan toko → Pelanggan & Loyalitas → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
-| CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Mode, klasifikasi, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
+| RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
+| CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
@@ -674,16 +674,20 @@ yang dapat dikembalikan. Refund tercatat terpisah dari retur fisik dan dari
 pembatalan/pembayaran piutang. Saldo piutang, pembayaran, refund dan laporan
 menggunakan fakta efektif. Koreksi memerlukan alasan/reversal; histori tidak
 dihapus. Konflik atau hasil tidak pasti ditinjau lewat referensi operasi yang
-sama. Back/Cancel sebelum konfirmasi tidak membayar uang.
+sama. Back/Cancel sebelum konfirmasi tidak membayar uang. Pemilik dapat
+membuka baris retur dari Laporan atau Laporan Pajak untuk melihat
+referensi transaksi, koreksi pajak per komponen, pengurangan piutang,
+refund dibayar dan sisa refund.
 
 ~~~mermaid
 flowchart TD
   A[Retur penjualan dan cek batas quantity] --> B[Catat kembali ke stok bebas atau karantina]
-  B --> C[Hitung penurunan penjualan, biaya admin dan piutang]
+  B --> C[Hitung penurunan penjualan, biaya admin, pajak serta piutang]
   C --> D{Refund uang masih harus dibayar}
   D -->|Ya| E[Pilih metode pengembalian aktual dan sumber pembayaran asal opsional]
   D -->|Tidak| F[Riwayat retur]
   E --> F
+  F --> G[Pemilik membuka detail retur dari Laporan]
 ~~~
 
 <a id="alur-keamanan"></a>
@@ -1394,8 +1398,12 @@ stok/utang/uang. Referensi tidak ditemukan → pesan/muat ulang, bukan transaksi
 baru. Return dari detail mempertahankan konteks daftar selama route hidup.
 
 **REP-01 · Pajak.** Buka **Laporan → Pajak** untuk periode, kelompok aturan,
-nominal tercatat dan koreksi, serta tautan penjualan. CSV periode mencakup
-detail sumber. Data historis sebelum fitur memakai status Belum diketahui.
+pajak bruto, koreksi dan pajak tercatat bersih. Buka kelompok untuk
+melihat dasar neto sebelum pembulatan, potongan kas, hasil setelah
+pembulatan, biaya admin, DPP, bagian termasuk/tambahan dan detail per
+kejadian. Baris retur membuka detail retur historis. CSV periode memuat
+fakta bertanda. Data pra-fitur memakai status **Belum diketahui** dan
+menyajikan neto yang tersedia dari fakta pencatatan.
 
 **REP-01.** **Pengelolaan → Laporan → Pilih periode**, default **Bulan ini** dalam zona toko.
 Pilih periode/custom date dan pelanggan → ringkasan omzet bersih, pembayaran
@@ -1742,12 +1750,18 @@ pada semua preset. Preset mempertahankan keputusan opt-in dan konfigurasi toko.
 <a id="alur-profil"></a>
 
 **CFG-03 · Manajemen Pajak.** Buka **Pajak & Keuangan → Manajemen Pajak**,
-atau cari Pajak, PPN, PBJT, inklusif atau eksklusif. Tentukan status,
-aturan, default barang, mode, biaya admin dan klasifikasi. Pratinjau
-menampilkan barang terdampak. Konfirmasi diperlukan untuk menerapkan
-perubahan. Detail dan formulir barang menampilkan perlakuan saat aktif
-untuk Pemilik. Kasir membaca ringkasan di keranjang dan Bayar. Struk dan
-retur memakai fakta transaksi asal.
+atau cari Pajak, PPN, PBJT, inklusif atau eksklusif. Saat pajak nonaktif,
+buka **Konfigurasi pajak** untuk mengatur status, aturan, default barang,
+mode dan biaya admin. Semua preset mulai OFF dan reset profil menjaga
+pengaturan pajak. Aturan dan mode mewaris sendiri dari SKU, kelompok
+pajak SKU, kategori dan default toko. Pada klasifikasi pilih **Tidak
+diubah**, **Ikuti induk** atau nilai eksplisit untuk masing-masing field.
+Tanggal jadwal mengikuti kalender zona toko. Pratinjau menunjukkan
+contoh sebelum/sesudah dan jumlah terdampak per batas. Konfirmasi
+menerapkan revisi. Form barang menampilkan asal aturan dan mode ketika
+pajak aktif. Kasir membaca ringkasan di keranjang dan Bayar.
+**Laporan → Pajak** membuka rincian neto, pembulatan, DPP dan pajak tercatat.
+Struk dan detail retur memakai fakta transaksi asal.
 
 ### Mode operasional: PROF-01–03
 
@@ -2153,6 +2167,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/loyalty/presentation/cashier_redemption.dart`](../lib/features/loyalty/presentation/cashier_redemption.dart) | [PAY-01–02](#alur-bayar) | Penukaran poin pada komponen barang |
 | [`lib/features/payments/presentation/payment_settings_screen.dart`](../lib/features/payments/presentation/payment_settings_screen.dart) | [CFG-03](#alur-pengaturan) | Detail metode, MDR dan Biaya admin |
 | [`lib/features/payments/application/payment_store.dart`](../lib/features/payments/application/payment_store.dart) | [M5.13](M513_ACCEPTANCE.md) | Validasi aturan, audit Pemilik dan kejadian pembayaran |
+| [`lib/features/cashier/presentation/sale_return_detail_screen.dart`](../lib/features/cashier/presentation/sale_return_detail_screen.dart) | [RET-01–02](#alur-bayar) / [REP-01](#alur-laporan) | `SaleReturnDetailScreen` |
 | [`lib/features/cashier/presentation/sale_returns_screen.dart`](../lib/features/cashier/presentation/sale_returns_screen.dart) | [RET-01](#alur-bayar) | `SaleReturnsScreen` |
 | [`lib/features/cashier_lock/presentation/cashier_lock_button.dart`](../lib/features/cashier_lock/presentation/cashier_lock_button.dart) | [SEC-05](#alur-keamanan) | Komponen/helper induk: `CashierLockButton` |
 | [`lib/features/cashier_lock/presentation/cashier_lock_navigator.dart`](../lib/features/cashier_lock/presentation/cashier_lock_navigator.dart) | [SEC-05](#alur-keamanan) | Komponen/helper induk |
@@ -2302,15 +2317,17 @@ Entri unit/widget test dan fixture integrasi adalah bukti atau alat uji.
 
 Komponen M5.14 berada di `lib/features/tax`. Registry pengaturan,
 `CashierStore`, `CheckoutService`, `SaleReturnsService`,
-`ReceiptSnapshots`, `ReceiptLayout` dan repository laporan memakai fakta
+`ReceiptSnapshots`, `ReceiptLayout`, `SaleReturnDetailScreen` dan
+repository laporan memakai fakta
 yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
 
 ## 19. Checklist screenshot opsional
 
-- Pajak & Keuangan, tinjauan Pemilik, klasifikasi barang, keranjang campuran,
-  detail Laporan Pajak dan struk 58 mm.
+- Pajak & Keuangan, konfigurasi OFF terlipat, klasifikasi dengan asal
+  aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
+  pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist adalah **0.5.14+59 / skema 72**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah **0.5.14+60 / skema 72**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -2381,6 +2398,7 @@ Riwayat penerimaan dipertahankan pada laporan tiap milestone.
 | [M5.8](M58_FINAL_ACCEPTANCE.md) dan [M5.8.1](M581_VARIANTS.md) | Cakupan kandidat, kelompok, pencarian, peringkat dan pagination. Bagian checkpoint lama pada laporan bersifat historis. |
 | [M5.9](M59_FINAL_REPORT.md) | Transfer katalog, pemilih Android, struk digital dan hasil Web. |
 | [M5.10](M510_FINAL_REPORT.md) | Mesin harga dan alokasi historis. |
+| [M5.14](M514_ACCEPTANCE.md) | Pajak, koreksi historis, report/CSV, perangkat dan arsip. |
 | [M5.12](M512_FINAL_REPORT.md) | Poin belanja, tingkatan, harga per SKU, member pada satu draf dan bukti penerimaan. |
 | [M5.10.1](M5101_FINAL_REPORT.md) | Perilaku jadwal, lease, retry dan UI. Pengiriman Drive fixture memakai transport sintetis. Waktu aktual background bergantung pada Android. |
 | [M5.11](M511_FINAL_REPORT.md) dan [audit Poco](evidence/m511/poco-rollout-52.json) | Multisatuan, kompatibilitas, build, startup dan audit migrasi. Pemindai HID dan kamera fisik tidak diulang pada M5.11. |
@@ -2400,10 +2418,10 @@ Perbedaan antara label dan perilaku yang terlihat pada source:
   [predikat kueri](../lib/data/repositories/product_selection_queries.dart).
 
 Audit dokumentasi memeriksa inventaris, rujukan ID, tautan dan anchor,
-tabel, Mermaid dan baseline. Pemindai repositori mencatat 149 file serta
-716 lokasi surface tanpa file hilang. Pemeriksaan terarah mencocokkan
+tabel, Mermaid dan baseline. Pemindai repositori mencatat 162 file serta
+792 lokasi surface tanpa file hilang pada +60. Pemeriksaan terarah mencocokkan
 64 label rute dengan source dan lokalisasi Indonesia. Bukti perangkat,
 pemindai OEM, TalkBack dan
-kinerja berasal dari penerimaan terpisah. Revisi ini tidak membuat
-screenshot atau menjalankan build, migrasi, dan pengujian perangkat baru.
+kinerja dirinci pada penerimaan masing-masing milestone. Checklist visual
+tetap opsional.
 [Pelajaran pengujian dan keamanan](LESSONS-LEARNED.md#poco-f6-pengamatan-biometrik).

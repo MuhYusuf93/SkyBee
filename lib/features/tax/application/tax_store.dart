@@ -2,8 +2,22 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../payments/application/payment_store.dart';
+import '../../../core/domain/app_error.dart';
 import '../domain/adaptive_tax_engine.dart';
+import '../domain/tax_assignment_edit.dart';
+import '../domain/tax_schedule.dart';
+import 'tax_impact.dart';
+export 'tax_impact.dart';
+export '../domain/tax_assignment_edit.dart';
+export '../domain/tax_schedule.dart';
 export '../domain/adaptive_tax_engine.dart';
+
+/// Owner action needed for one checkout component. The item label stays
+/// in the cart view and is never passed to the application's logs.
+class TaxCheckoutIssue implements Exception {
+  const TaxCheckoutIssue(this.label, this.message);
+  final String label, message;
+}
 
 /// Only the host reads owner configuration. All commercial reads share the
 /// caller's lease, including the commit-time re-quote.
@@ -61,21 +75,27 @@ abstract final class TaxStore {
     final parts = <String, TaxPart>{};
     for (final l in lines) {
       final sku = l.product.id.value;
-      final part = AdaptiveTaxEngine.resolve(
-        p,
-        a,
-        sku,
-        l.product.row['category_id'] as String?,
-        l.total.amountMinor,
-        at,
-        code,
-      );
+      final TaxPart part;
+      try {
+        part = AdaptiveTaxEngine.resolve(
+          p,
+          a,
+          sku,
+          l.product.row['category_id'] as String?,
+          l.total.amountMinor,
+          at,
+          code,
+        );
+      } on AppError catch (error) {
+        if (error.message != invalidTax.message) rethrow;
+        throw TaxCheckoutIssue(l.product.displayName, 'taxUnavailableRule');
+      }
       if (part.rule.statutory &&
           (part.basis == 0 ||
               (l.adaptiveFacts?['allocations'] as List? ?? const []).any(
                 (x) => x['net'] == 0,
               ))) {
-        throw invalidTax;
+        throw TaxCheckoutIssue(l.product.displayName, 'taxUnsupportedFree');
       }
       parts[sku] = part;
     }
@@ -137,12 +157,6 @@ abstract final class TaxStore {
 }
 
 typedef TaxChange = Map<String, TaxAssignment>;
-typedef TaxPreview = ({
-  int count,
-  int affected,
-  List<String> examples,
-  String proof,
-});
 
 /// Scoped to the existing owner session. The preview token includes catalog
 /// facts and configuration, so a confirmation cannot apply a different edit.
@@ -192,6 +206,65 @@ class TaxSettings {
     );
   });
   Future<TaxProfile> load() => read(TaxStore.profile);
+  Future<TaxSchedule> schedule() => read(
+    (db) async => TaxSchedule(
+      owner.store.clock,
+      (await owner.store.settings(db))['time_zone'] as String,
+    ),
+  );
+
+  /// Read only selected targets and honor earlier edits in the unsaved form.
+  Future<Map<String, ({TaxAssignment explicit, TaxSelection effective})>>
+  assignmentDetails(
+    TaxProfile draft,
+    Set<String> targets,
+    TaxChange staged,
+  ) => read((db) async {
+    if ((await TaxStore.profile(db)).revision != draft.revision) {
+      throw invalidTax;
+    }
+    final products = {
+      for (final key in targets)
+        if (!key.startsWith('category:')) key.split(':').last,
+    }.toList();
+    final categories = <String, String?>{};
+    for (var index = 0; index < products.length; index += 250) {
+      final chunk = products.skip(index).take(250).toList();
+      for (final row in await db.rawQuery(
+        "SELECT id,category_id FROM products WHERE id IN (${List.filled(chunk.length, '?').join(',')})",
+        chunk,
+      )) {
+        categories[row['id'] as String] = row['category_id'] as String?;
+      }
+    }
+    final all = {
+      ...await TaxStore.assignments(db, {
+        ...targets,
+        for (final e in categories.entries) ...[
+          'product:${e.key}',
+          'group:${e.key}',
+          if (e.value != null) 'category:${e.value}',
+        ],
+      }),
+      ...staged,
+    };
+    return {
+      for (final key in targets)
+        key: (
+          explicit: all[key] ?? inheritedTaxAssignment,
+          effective: AdaptiveTaxEngine.selection(
+            draft,
+            all,
+            key.startsWith('category:') ? '' : key.split(':').last,
+            key.startsWith('category:')
+                ? key.split(':').last
+                : categories[key.split(':').last],
+            includeProduct: !key.startsWith('group:'),
+          ),
+        ),
+    };
+  });
+
   Future<List<TaxRow>> history({int? before}) => read(
     (db) => db.query(
       'tax_profiles',
@@ -222,11 +295,13 @@ class TaxSettings {
   ) async {
     final old = await TaxStore.profile(db);
     if (old.revision != draft.revision) throw invalidTax;
-    final code = owner.store.policy(await owner.store.settings(db)).code;
+    final settings = await owner.store.settings(db);
+    final code = owner.store.policy(settings).code;
     final at = owner.store.clock.milliseconds;
     draft.validate(at, code);
-    for (final e in edits.entries) {
-      final pair = e.key.split(':');
+    final orderedKeys = edits.keys.toList()..sort();
+    for (final key in orderedKeys) {
+      final pair = key.split(':');
       if (pair.length != 2 ||
           !{'product', 'category', 'group'}.contains(pair.first) ||
           (await db.query(
@@ -237,79 +312,116 @@ class TaxSettings {
           )).isEmpty) {
         throw invalidTax;
       }
-      if (e.value.rule != null) draft.rule(e.value.rule, at, code);
+      final rule = edits[key]!.rule;
+      if (rule != null && !draft.rules.any((r) => r.id == rule)) {
+        throw invalidTax;
+      }
     }
-    var after = '', count = 0, affected = 0;
-    final examples = <String>[];
+    final admin = await PaymentStore.adminOn(db);
+    final impact = _TaxImpact(old, draft, at, code);
+    var count = 0, affected = 0, after = '';
     var proof = await owner.store.fingerprint([
       old.revision,
       code,
+      settings['time_zone'],
       draft,
-      if (draft.enabled) ...[
-        draft.rule(draft.admin, at, code).toJson(),
-        draft.rule(draft.fallback, at, code).toJson(),
+      [
+        for (final r in old.rules)
+          if (r.applies(at)) r.toJson(),
       ],
       [
-        for (final e in edits.entries) [e.key, e.value.rule, e.value.inclusive],
+        for (final r in draft.rules)
+          if (r.applies(at)) r.toJson(),
+      ],
+      admin?.revision,
+      admin?.encode(),
+      [
+        for (final key in orderedKeys)
+          [key, edits[key]!.rule, edits[key]!.inclusive],
       ],
     ]);
+    if (admin != null && admin.enabled && admin.currency.code == code) {
+      final sampleBase = admin.minimum > 100000 ? admin.minimum : 100000;
+      final charge = admin.charge({'preview': sampleBase});
+      if (charge != null) {
+        final facts = <Object?>[];
+        impact.assess(
+          admin.label,
+          {'admin': charge.amount},
+          const {},
+          const {},
+          'admin',
+          null,
+          facts,
+        );
+        proof = await owner.store.fingerprint([proof, facts]);
+      }
+    }
     while (true) {
       final rows = await db.rawQuery(
         """SELECT id,category_id,name,selling_price_rupiah,wholesale_price_minor,
-        (SELECT json_group_array(json_array(label,price_minor)) FROM product_units u WHERE u.product_id=p.id AND active=1 AND sale_enabled=1 AND price_minor IS NOT NULL) AS units
+        (SELECT json_group_array(json_array(label,price_minor)) FROM
+          (SELECT label,price_minor FROM product_units u WHERE u.product_id=p.id
+           AND active=1 AND sale_enabled=1 AND price_minor IS NOT NULL ORDER BY id)) AS units
         FROM products p WHERE is_deleted=0 AND id>? ORDER BY id LIMIT 150""",
         [after],
       );
       if (rows.isEmpty) break;
-      final current = await TaxStore.assignments(db, {
-        for (final r in rows) ...[
-          'product:${r['id']}',
-          'group:${r['id']}',
-          'category:${r['category_id']}',
+      final stored = await TaxStore.assignments(db, {
+        for (final row in rows) ...[
+          'product:${row['id']}',
+          'group:${row['id']}',
+          'category:${row['category_id']}',
         ],
       });
-      final next = {...current, ...edits};
+      final staged = {
+        ...stored,
+        for (final row in rows)
+          for (final target in [
+            'product:${row["id"]}',
+            'group:${row["id"]}',
+            'category:${row["category_id"]}',
+          ])
+            if (edits.containsKey(target)) target: edits[target]!,
+      };
       final page = <Object?>[];
-      for (final r in rows) {
+      for (final row in rows) {
         count++;
-        final sku = r['id'] as String, cat = r['category_id'] as String?;
+        final sku = row['id'] as String,
+            category = row['category_id'] as String?;
         final prices = <String, int>{
-          '1': r['selling_price_rupiah'] as int,
-          if (r['wholesale_price_minor'] case final int w) '≥': w,
-          for (final u in jsonDecode(r['units'] as String) as List)
-            u[0] as String: u[1] as int,
+          'retail': row['selling_price_rupiah'] as int,
+          if (row['wholesale_price_minor'] case final int value)
+            'wholesale': value,
+          for (final unit in jsonDecode(row['units'] as String) as List)
+            'unit:${unit[0]}': unit[1] as int,
         };
-        TaxPart? resolve(TaxProfile p, TaxChange a, int v) => p.enabled
-            ? AdaptiveTaxEngine.resolve(p, a, sku, cat, v, at, code)
-            : null;
-        TaxPart? prior(int v) {
-          try {
-            return resolve(old, current, v);
-          } on Object {
-            return null;
-          }
+        final facts = <Object?>[row];
+        if (impact.assess(
+          row['name'] as String,
+          prices,
+          stored,
+          staged,
+          sku,
+          category,
+          facts,
+        )) {
+          affected++;
         }
-
-        final before = prior(prices['1']!),
-            part = resolve(draft, next, prices['1']!);
-        page.add([r, part?.facts(false)]);
-        if (jsonEncode(before?.facts(false)) ==
-                jsonEncode(part?.facts(false)) &&
-            !edits.keys.any((k) => k.endsWith(':$sku'))) {
-          continue;
-        }
-        affected++;
-        if (examples.length < 6) {
-          examples.add(
-            "${r['name']} · ${part?.rule.label ?? '—'} · $code\n${prices.entries.map((e) => '${e.key}  ${e.value + (prior(e.value)?.added ?? 0)} → ${e.value + (resolve(draft, next, e.value)?.added ?? 0)}').join('  ·  ')}",
-          );
-        }
+        page.add(facts);
       }
       proof = await owner.store.fingerprint([proof, page]);
       after = rows.last['id'] as String;
       if (rows.length < 150) break;
     }
-    return (count: count, affected: affected, examples: examples, proof: proof);
+    return (
+      count: count,
+      affected: affected,
+      periods: impact.ordered,
+      issues: impact.issues,
+      currency: code,
+      proof: proof,
+    );
   }
 
   Future<void> confirm(TaxProfile draft, TaxChange edits, String proof) {
@@ -317,7 +429,16 @@ class TaxSettings {
         changes = Map.of(edits);
     return owner.database.transaction((db) async {
       await _guard(db);
-      if ((await _preview(db, copy, changes)).proof != proof) throw invalidTax;
+      final preview = await _preview(db, copy, changes);
+      if (preview.proof != proof || preview.issues.any((i) => i.at == null)) {
+        throw invalidTax;
+      }
+      final prior = await TaxStore.profile(db);
+      final assignments = await TaxStore.assignments(db, changes.keys.toSet());
+      changes.removeWhere(
+        (key, value) => value == (assignments[key] ?? inheritedTaxAssignment),
+      );
+      if (changes.isEmpty && jsonEncode(prior) == jsonEncode(copy)) return;
       final revision = copy.revision + 1;
       await db.insert('tax_profiles', {
         'revision': revision,
@@ -344,5 +465,138 @@ class TaxSettings {
       }, where: 'id=1');
       await _guard(db);
     });
+  }
+}
+
+/// Build the impact report and proof inputs in one catalog walk. Each SKU
+/// is evaluated only at the boundaries of its actual old and new rules.
+class _TaxImpact {
+  _TaxImpact(this.old, this.draft, this.at, this.code) {
+    for (final rule in [...old.rules, ...draft.rules]) {
+      final times = windows.putIfAbsent(rule.id, () => {});
+      if (rule.from > at) times.add(rule.from);
+      if (rule.until case final end? when end > at) times.add(end);
+    }
+  }
+  final TaxProfile old, draft;
+  final int at;
+  final String code;
+  final windows = <String, Set<int>>{};
+  final periods = <int?, TaxImpactPeriod>{null: TaxImpactPeriod(null)};
+  final issues = <({String name, String? rule, int? at})>[];
+
+  List<TaxImpactPeriod> get ordered => [
+    periods[null]!,
+    for (final day in periods.keys.whereType<int>().toList()..sort())
+      periods[day]!,
+  ];
+
+  TaxPart? quote(
+    TaxProfile profile,
+    TaxSelection selection,
+    int instant,
+    int price,
+  ) {
+    if (!profile.enabled) return null;
+    try {
+      return AdaptiveTaxEngine.calculate(
+        profile.rule(selection.rule, instant, code),
+        price,
+        selection.inclusive,
+        origin: selection.ruleOrigin,
+        modeOrigin: selection.modeOrigin,
+      );
+    } on AppError catch (error) {
+      if (error.message != invalidTax.message) rethrow;
+      return null;
+    }
+  }
+
+  String terms(TaxPart? p) => jsonEncode(
+    p == null
+        ? null
+        : [
+            p.rule.id,
+            p.rule.label,
+            p.rule.kind.name,
+            p.rule.bps,
+            p.rule.numerator,
+            p.rule.denominator,
+            p.inclusive,
+            p.origin,
+            p.modeOrigin,
+          ],
+  );
+
+  bool assess(
+    String name,
+    Map<String, int> prices,
+    TaxChange stored,
+    TaxChange staged,
+    String sku,
+    String? category,
+    List<Object?> facts,
+  ) {
+    final before = AdaptiveTaxEngine.selection(old, stored, sku, category);
+    final after = AdaptiveTaxEngine.selection(draft, staged, sku, category);
+    final boundaries = <int>{
+      if (old.enabled) ...?windows[before.rule],
+      if (draft.enabled) ...?windows[after.rule],
+    }.toList()..sort();
+    final amount = prices.values.first;
+    var affected = false;
+    for (final date in <int?>[null, ...boundaries]) {
+      final instant = date ?? at;
+      final prior = quote(old, before, instant, amount);
+      final proposed = quote(draft, after, instant, amount);
+      final preceding = date == null
+          ? null
+          : quote(draft, after, instant - 1, amount);
+      final oldPreceding = date == null
+          ? null
+          : quote(old, before, instant - 1, amount);
+      facts.add([date, prior?.facts(false), proposed?.facts(false)]);
+      final changedAtDate = terms(prior) != terms(proposed);
+      final proposedTransition =
+          date != null && terms(preceding) != terms(proposed);
+      final oldTransition = date != null && terms(oldPreceding) != terms(prior);
+      if (draft.enabled &&
+          proposed == null &&
+          (date == null || proposedTransition || changedAtDate)) {
+        if (issues.length < 8 ||
+            date == null && !issues.any((i) => i.at == null)) {
+          issues.add((name: name, rule: after.rule, at: date));
+        }
+      }
+      // An unchanged future transition is already part of the approved profile.
+      if (!changedAtDate &&
+          !(date != null &&
+              (proposedTransition || oldTransition) &&
+              terms(oldPreceding) != terms(preceding))) {
+        continue;
+      }
+      if (date != null && !proposedTransition && !oldTransition) continue;
+      affected = true;
+      final period = periods.putIfAbsent(date, () => TaxImpactPeriod(date));
+      if (sku != 'admin') period.affected++;
+      if (period.examples.length < 6 || sku == 'admin') {
+        period.examples.add((
+          name: name,
+          admin: sku == 'admin',
+          prices: [
+            for (final e in prices.entries)
+              (
+                price: e.key,
+                amount: e.value,
+                before: date == null
+                    ? quote(old, before, at, e.value)
+                    : quote(draft, after, instant - 1, e.value),
+                after: quote(draft, after, instant, e.value),
+              ),
+          ],
+        ));
+      }
+    }
+    return affected;
   }
 }

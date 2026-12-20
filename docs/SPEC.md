@@ -2,23 +2,38 @@
 
 ## M5.14 · Manajemen Pajak
 
-Pemilik mengatur status PKP dan PBJT secara independen melalui **Pengaturan
-toko → Pajak & Keuangan → Manajemen Pajak**. Semua preset baru dan basis
-lama mulai nonaktif. Perubahan profil operasional tidak menulis kebijakan
-pajak. Konfirmasi Pemilik mencakup status, aturan, klasifikasi, mode harga,
-perlakuan biaya admin, dan contoh harga. SKU baru termasuk impor mengikuti
-default yang telah ditinjau. Penjualan dengan konfigurasi tidak sah
-memerlukan peninjauan sebelum pembayaran.
+Pemilik mengatur pajak melalui **Pengelolaan → Pengaturan toko → Pajak &
+Keuangan → Manajemen Pajak**. Basis lama dan keempat preset baru mulai
+nonaktif. Aktivasi memerlukan pratinjau dan konfirmasi. Konfigurasi lanjutan
+terlipat saat nonaktif dan dapat dibuka melalui menu atau Pencarian Cepat.
+Pergantian atau reset preset mempertahankan status, aturan, penetapan dan
+fakta yang telah dicatat.
 
-Tiap SKU atau biaya memiliki satu perlakuan. Presedensi adalah aturan SKU,
-kelompok pajak eksplisit SKU, kategori, lalu default. Pajak inklusif
-merupakan bagian harga. Pajak eksklusif menambah tagihan. Mesin menggunakan
-integer unit minor dan faktor rasional. Tarif, faktor, DPP, asal, mode,
-jendela efektif dan revisi dibekukan per komponen. Koreksi memakai fakta
-asal dengan alokasi kumulatif. Penerimaan Kasbon hanya mengubah saldo.
-Pajak terusan keluar dari omzet barang, laba, dan dasar poin/tier.
-Struk dan **Laporan → Pajak** mencerminkan catatan operasional.
-Lihat [penerimaan, batas templat dan kontrak M5.15](M514_ACCEPTANCE.md).
+Aturan pajak dan mode harga masing-masing mewarisi nilai eksplisit pertama
+dari SKU, kelompok pajak SKU, kategori, lalu default toko terkonfirmasi.
+Penetapan non-pemungutan eksplisit menutup pewarisan aturan. Biaya admin
+memiliki aturan dan mode sendiri. Di editor klasifikasi, **Tidak diubah**
+mempertahankan nilai masing-masing target dan **Ikuti induk** menghapus
+override hanya pada pilihan tersebut. Harga SKU baru dan impor mengikuti
+kontrak katalog dan perlakuan default yang berlaku. Ketidaktersediaan
+aturan dan barang gratis yang memerlukan perlakuan khusus menahan checkout.
+
+Tanggal mulai dan akhir eksklusif baru menggunakan tengah malam zona toko.
+Jendela tersimpan adalah instant UTC dan revisi lama tetap pada instant
+awal. Pratinjau menampilkan perubahan saat ini dan pada batas jadwal,
+termasuk harga pelanggan dan neto untuk ecer, grosir, satuan jual berharga,
+serta admin. Konfirmasi memverifikasi ulang revisi, aturan, harga dan
+penetapan. Harga induk katalog tidak ditulis ulang.
+
+Mesin menggunakan integer unit minor dan faktor rasional. Snapshot komponen
+menjaga tarif, faktor, DPP, asal aturan dan mode, jendela serta revisi. Retur
+dan pembatalan memakai fakta asal dan alokasi kumulatif. Laporan pajak
+menyajikan neto sebelum pembulatan, potongan kas, neto tercatat serta DPP
+dan pajak menurut komponen. Detail retur historis menunjukkan referensi
+penjualan, koreksi pajak, pengurangan piutang, kewajiban dan refund dibayar.
+Pelunasan kasbon dan payout bukan kejadian pajak dan pajak terusan keluar
+dari omzet barang, laba dan dasar poin/tier. Struk dan CSV adalah catatan
+operasional. [Penerimaan dan kontrak M5.15](M514_ACCEPTANCE.md).
 
 ## M5.13.1 · Pengaturan toko dan Pencarian Cepat
 
