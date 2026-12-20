@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
 | ID | Kebutuhan | Bukti atau cakupan |
 | --- | --- | --- |

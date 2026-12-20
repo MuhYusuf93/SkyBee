@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-**M5.15 OPEN** pada kandidat **0.5.15+61 / skema 73**. Fondasi keuangan
+**M5.15 CLOSED** pada **0.5.15+61 / skema 73**. Fondasi keuangan
 menambahkan posisi awal eksplisit, akun dana, pemetaan metode dan
 jurnal sumber dengan ringkasan serta riwayat Pemilik. Bukti penerimaan
 dan pembaruan mandiri setelah penutupan dicatat terpisah.

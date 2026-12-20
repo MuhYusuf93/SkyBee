@@ -1,14 +1,14 @@
 # Status proyek
 
-## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
-Kandidat **0.5.15+61 / skema 73**, berbasis M5.14 +60. Jurnal atomik,
+**0.5.15+61 / skema 73**, berbasis M5.14 +60. Jurnal atomik,
 cutover, akun, pemetaan pembayaran, ringkasan dan riwayat Pemilik
-dalam lingkup penerimaan M5.15. Pemasangan mandiri menunggu CLOSED dan
-hanya satu pemasangan final in-place setelah checkpoint terenkripsi.
-Kebijakan ini berlaku untuk semua instruksi pengembangan SkyBee. M5.13.2 tetap dijeda dan
-terisolasi.
-M5.15.1–M5.15.4 belum dimulai.
+lulus verifikasi terarah. Host, Web, arsip SQLCipher dan checkout
+profil ARM32 lulus. APK final diverifikasi offline. Rollout mandiri
+dilaksanakan terpisah setelah CLOSED dengan checkpoint terenkripsi.
+Kebijakan satu instalasi final per instruksi berlaku permanen.
+M5.13.2 tetap dijeda dan terisolasi. M5.15.1–M5.15.4 belum dimulai.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

@@ -7,10 +7,13 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/finance_schema.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/backup/domain/backup_manifest.dart';
 import 'package:kasir_app/features/cashier/application/checkout_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/finance/application/finance_service.dart';
+import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/change_record.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
@@ -425,6 +428,13 @@ void m53CostSuite(
   scenario(
     'M53 unknown untracked is unlimited and later reference cost leaves old sale unknown',
     () async {
+      final preview = await app.finance.previewOpening();
+      await app.management.reauthenticate('0001', financePurpose);
+      await app.finance.activate(
+        preview,
+        {},
+        proof: app.management.claimFresh(financePurpose),
+      );
       final id = await app.inventory.create(
         input('PUBLIC UNTRACKED'),
         stockTracking: false,
@@ -445,6 +455,19 @@ void m53CostSuite(
       expect((await app.reports.summary(await filter())).inventoryMicros, 0);
       await cancel(receipt.id);
       expect((await app.inventory.detail(id)).quantity, 999);
+      final detail = await app.finance.detail(
+        'sale:${receipt.id.value}',
+        db.generation,
+      );
+      expect(
+        (detail.entry['coverage'] as int) & financeUnknownCost,
+        financeUnknownCost,
+      );
+      expect(
+        detail.lines.map((row) => row['account_key']),
+        isNot(contains('cogs')),
+      );
+      await db.read(FinanceValidation.validate);
     },
   );
 

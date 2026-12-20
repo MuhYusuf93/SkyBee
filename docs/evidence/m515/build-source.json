@@ -1,0 +1,13 @@
+{
+  "application_source_commit": "9274420ae792b229acc252e39c4ccad7dbaebf12",
+  "library_tree": "6d1b8ac28167cb57e0bb1bf5bbb206e8ab8115c3",
+  "android_tree": "f4dc39ff36e39b9244d303e598517d1f4d708fba",
+  "analyzer_no_issues": true,
+  "skybee_version_code": 61,
+  "skybee_audit_current_build": true,
+  "skybee_sha256": "11ec3896d4a4ce2e0bb2f07f65d0f4464b628155e0e81e99002d352ade9cf1f6",
+  "skybee_prior_signer_match": true,
+  "ordinary_version_code": 61,
+  "ordinary_sha256": "6d4b895811af37adbd74fb174029820349f70949fd1e2014c71d3c5f302d2279",
+  "web_release_version": "0.5.15+61"
+}

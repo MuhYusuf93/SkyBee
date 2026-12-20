@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.15 · Fondasi Manajemen Keuangan Usaha · OPEN
+## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
 1. Terapkan skema aditif, jurnal atomik dari sumber operasional yang
    ada, cutover, pemetaan akun, ringkasan serta riwayat untuk Pemilik.

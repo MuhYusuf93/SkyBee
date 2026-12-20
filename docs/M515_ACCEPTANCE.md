@@ -1,6 +1,6 @@
 # M5.15 · Fondasi Manajemen Keuangan Usaha
 
-Status **OPEN**. Basis Git `14afc94`, **0.5.14+60 / skema 72**. Kandidat
+Status **CLOSED**. Basis Git `14afc94`, **0.5.14+60 / skema 72**. Kandidat
 **0.5.15+61 / skema 73**.
 
 ## Pemetaan sumber dan rencana bukti
@@ -87,6 +87,8 @@ keuangan belum tersedia pada M5.15.
 | Pencarian dan rute Pemilik | **PASS.** 155 ID, bertambah empat dari 151. ID dan alias EN membuka pratinjau saldo awal yang belum aktif pada 320 px dengan teks 2×. Hasil pajak pada kelompok yang sama tetap tersedia. |
 | Chromium dan arsip Web | **PASS.** Basis transaksi berbasis V72 dibuka pada V73. Dokumen arsip rusak ditolak sebelum pengalihan slot. Arsip sah dipulihkan, restart memilih workspace hasil restore dan mencocokkan satu penjualan, barang Rp100.000 serta persediaan Rp50.000. [Bukti](evidence/m515/web-restore.json) |
 | Realme C11 profil ARM32 | **PASS.** Checkout memakai paket integrasi, 10.002 SKU, 120 penjualan awal, 1 sampel awal dan 16 hangat per mode. UID dan berkas fixture lama cocok. Paket biasa dan mandiri tidak terpasang pada perangkat ini. [Bukti](evidence/m515/realme-checkout.json) |
+| Migrasi dan arsip SQLCipher · Realme C11 | **PASS.** Fixture V72 berisi piutang, persediaan dan supplier. Seluruh 165 sidik jari tabel lama cocok setelah upgrade. Buka dan pemeriksaan integritas migrasi memerlukan 2.465 ms. Restore Aman V72, Aman V73 dan Sederhana V73 lulus ke alias kunci target yang terpisah. Arsip Aman rusak ditolak dan fingerprint target tetap sama. UID dan 413 berkas fixture lama cocok. [Bukti](evidence/m515/realme-sqlcipher.json) |
+| Build dan analisis | **PASS.** Analyzer bersih. Build Web operasional dan dua identitas APK sesuai 0.5.15+61. Commit sumber aplikasi `9274420ae792`. [Identitas sumber dan build](evidence/m515/build-source.json) |
 | Poco F6 penerimaan kandidat | **NOT RUN.** Mandiri sedang terbuka, sehingga pemeriksaan berhenti sebelum memasang fixture. Pemeriksaan native dipindah ke Realme dengan SQLCipher pada paket integrasi. |
 | APK mandiri +61 | **PASS offline.** Identitas, penandatangan, minSdk, tiga ABI dan alignment verifikasi. Build audit startup digunakan untuk kandidat final, tanpa pemasangan selama tahap OPEN. [Bukti](evidence/m515/skybee-apk.json) |
 | APK biasa +61 | **PASS offline.** Identitas, penandatangan, minSdk, tiga ABI dan alignment verifikasi. [Bukti](evidence/m515/ordinary-apk.json) |
@@ -115,3 +117,24 @@ untuk toko belum aktif dan memakai lookup sumber serta pemetaan terindeks
 untuk toko aktif. Quick/Deep, barcode ke keranjang, pairing printer,
 cetak fisik, DV8910 dan transfer Drive tidak diuji ulang karena tidak
 terdampak. Bukti terdahulu tetap pada [M5.14](M514_ACCEPTANCE.md).
+
+Regresi tambahan **PASS** pada tiga kasus terarah untuk kredit dan
+refund supplier, pembalikan stok, serta HPP barang tidak terlacak.
+Nilai persediaan Rp700.000 dan HPP Rp200.000 tetap cocok setelah
+kredit supplier Rp150.000. Selisih Rp50.000 berada pada pendanaan stok
+yang belum terklasifikasi. Refund dan pembalikannya tidak menambah
+pembayaran supplier. HPP yang dahulu tidak diketahui tetap demikian
+meskipun harga referensi barang telah diisi.
+
+## Keputusan penutupan
+
+**M5.15 CLOSED**. Gerbang host, UI, Web, SQLCipher, arsip, checkout
+ARM32, dan identitas APK telah terpenuhi. Source aplikasi
+`9274420ae792b229acc252e39c4ccad7dbaebf12` dipakai untuk kandidat
+**0.5.15+61 / skema 73**. Commit penerimaan menambah bukti dan uji
+terarah pada fixture lama tanpa perubahan source produksi.
+M5.13.2 masih dijeda dan terisolasi. Tahap M5.15.1–M5.15.4 tetap
+direncanakan.
+
+Rollout mandiri dicatat terpisah dan baru diizinkan setelah penutupan
+diintegrasikan. Poco F6 mempertahankan versi +60 selama pengembangan.

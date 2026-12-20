@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**Kandidat SkyBee 0.5.15+61 · skema 73.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.15+61 · skema 73.** Panduan memakai label UI Indonesia.
 Kandidat mencakup Manajemen Pajak, Laporan Pajak, dan detail retur historis.
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -2378,7 +2378,7 @@ memeriksa arsip Android dan Web.
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
   pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist adalah **kandidat 0.5.15+61 / skema 73**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah **0.5.15+61 / skema 73**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

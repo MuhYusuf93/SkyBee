@@ -6,6 +6,8 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/finance/application/finance_service.dart';
+import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/application/supplier_return_validation.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
@@ -149,6 +151,16 @@ void m53SupplierCreditsSuite(DatabaseFactory factory) {
         invoiceRevision: q.invoice?.revision,
       ),
       operationKey: key ?? 'PUBLIC APPROVE ${serial++}',
+    );
+  }
+
+  Future<void> activateFinance() async {
+    final preview = await app.finance.previewOpening();
+    await app.management.reauthenticate('0001', financePurpose);
+    await app.finance.activate(
+      preview,
+      {},
+      proof: app.management.claimFresh(financePurpose),
     );
   }
 
@@ -332,6 +344,7 @@ void m53SupplierCreditsSuite(DatabaseFactory factory) {
   test(
     'M53 credits approval amount differs from inventory removed value; allocation and later payment keep historic HPP and stock',
     () async {
+      await activateFinance();
       final (id, receipt, initial) = await purchase();
       await app.suppliers.payInvoice(
         initial.id,
@@ -371,11 +384,19 @@ void m53SupplierCreditsSuite(DatabaseFactory factory) {
       expect((await app.inventory.detail(id)).quantity, 70);
       expect(await db.read((sql) => sql.query('sale_transaction_items')), sale);
       expect(await db.read((sql) => sql.query('cash_drawer_events')), isEmpty);
+      final balances = (await app.finance.summary()).balance;
+      expect(balances['inventory'], BigInt.from(cost(700000).micros));
+      expect(balances['cogs'], BigInt.from(cost(200000).micros));
+      expect(balances['supplierPayable'], BigInt.zero);
+      expect(balances['supplierCredit'], BigInt.zero);
+      expect(balances['inventoryFunding'], BigInt.from(-cost(50000).micros));
+      await db.read(FinanceValidation.validate);
     },
   );
   test(
     'M53 credits paid invoice keeps unallocated credit; real bank refund and reversal do not change payments; physical undo waits for financial reversal',
     () async {
+      await activateFinance();
       final (id, receipt, invoice) = await purchase();
       await app.suppliers.payInvoice(
         invoice.id,
@@ -467,6 +488,18 @@ void m53SupplierCreditsSuite(DatabaseFactory factory) {
         hasLength(1),
       );
       expect(await db.read((sql) => sql.query('cash_drawer_events')), isEmpty);
+      final balances = (await app.finance.summary()).balance;
+      expect(balances['inventory'], BigInt.from(cost(1000000).micros));
+      expect(balances['unassigned'], BigInt.from(-cost(1000000).micros));
+      expect(balances['cogs'], isNull);
+      for (final role in [
+        'supplierPayable',
+        'supplierCredit',
+        'inventoryFunding',
+      ]) {
+        expect(balances[role], BigInt.zero, reason: role);
+      }
+      await db.read(FinanceValidation.validate);
     },
   );
   test(

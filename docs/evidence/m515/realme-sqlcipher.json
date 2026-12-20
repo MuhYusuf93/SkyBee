@@ -1,0 +1,36 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 413,
+  "candidateSha256": "f80a94c857bbee19174d0e3d75ba5b29e74b261becafc40230d8e139a2a6f7f8",
+  "priorApkSha256": "729534ee698202407601ee0ffb5777c6743294cfd8191a72224c3cf96524628b",
+  "facts": {
+    "cutoff": 1797808768641,
+    "purchaseOpening": 1000000,
+    "openingInventory": 950000,
+    "collection": 90000,
+    "sale": 222000,
+    "goods": 200000,
+    "tax": 22000,
+    "returnCorrection": 111000,
+    "supplierPayment": 250000,
+    "actualFee": null,
+    "schema": 73,
+    "tables": 165,
+    "migrationMs": 2465,
+    "archives": [
+      "safe72",
+      "safe73",
+      "simple73"
+    ],
+    "corruptArchivePreservedTarget": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}
