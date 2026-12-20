@@ -1,0 +1,41 @@
+{
+  "package": "com.example.kasir_app.skybee",
+  "device": "Poco F6",
+  "installed": true,
+  "startup": "PASS",
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "apkSha256": "11ec3896d4a4ce2e0bb2f07f65d0f4464b628155e0e81e99002d352ade9cf1f6",
+  "encryptedCheckpointVerified": true,
+  "encryptedCheckpointFiles": 1,
+  "uidUnchanged": true,
+  "unchangedFilesBeforeStartup": 133,
+  "versionCode": 61,
+  "migration": {
+    "From": 72,
+    "To": 73,
+    "Tables": 164,
+    "FactsMatch": true,
+    "ForeignKeysValid": true,
+    "QuickCheck": "ok"
+  },
+  "startupAudit": {
+    "From": 73,
+    "To": 73,
+    "Tables": 169,
+    "FactsMatch": true,
+    "ForeignKeysValid": true,
+    "QuickCheck": "ok"
+  },
+  "initialScreenProbe": "Timed out while standalone was not the focused activity",
+  "followUpScreenProbe": "Existing task brought to foreground and cashier controls observed",
+  "reinstalled": false,
+  "installedHashVerified": true,
+  "fatalMarkers": 0,
+  "closureCommit": "81d5a77fc6b3c57e0f4538ea34288e8fbc6210af",
+  "ordinaryPackage": {
+    "installedVersionCode": 8,
+    "lastPackageUpdatePredatesRollout": true,
+    "databaseModificationTimePredatesRollout": true,
+    "finalByteForByteComparison": "UNVERIFIED due to interrupted rollout script"
+  }
+}

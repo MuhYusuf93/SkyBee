@@ -138,3 +138,23 @@ direncanakan.
 
 Rollout mandiri dicatat terpisah dan baru diizinkan setelah penutupan
 diintegrasikan. Poco F6 mempertahankan versi +60 selama pengembangan.
+
+## Rollout mandiri setelah CLOSED
+
+**PASS pada Poco F6.** Satu pemasangan in-place +60→+61 untuk
+`com.example.kasir_app.skybee` setelah commit penutupan `81d5a77fc6b3`
+masuk ke GitHub main. Sertifikat cocok. SHA-256 APK terpasang cocok
+dengan kandidat. UID dan 133 sidik jari berkas cocok sebelum startup.
+Checkpoint satu berkas database terenkripsi diverifikasi dan disimpan
+lokal. Audit startup V72→V73 memverifikasi 164 tabel faktual.
+Audit build V73 memverifikasi 169 tabel. Kedua pemeriksaan melaporkan
+foreign key valid dan quick check `ok`.
+
+Pemeriksaan visual otomatis awal kehabisan waktu saat aplikasi tidak
+berada di latar depan. Pada pemeriksaan lanjutan, task yang sama dibawa
+ke depan, lalu kontrol Pengelolaan dan Kasir teramati. Tidak ada pemasangan
+ulang, reset, transaksi bisnis atau penanda fatal pada log proses yang
+diperiksa. Versi dan waktu paket biasa serta waktu modifikasi database
+mendahului rollout. Pembandingan akhir fingerprint byte terhadap baseline
+paket biasa tidak terekam karena skrip awal berhenti pada pemeriksaan layar.
+[Bukti rollout](evidence/m515/poco-final-rollout.json).

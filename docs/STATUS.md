@@ -5,8 +5,10 @@
 **0.5.15+61 / skema 73**, berbasis M5.14 +60. Jurnal atomik,
 cutover, akun, pemetaan pembayaran, ringkasan dan riwayat Pemilik
 lulus verifikasi terarah. Host, Web, arsip SQLCipher dan checkout
-profil ARM32 lulus. APK final diverifikasi offline. Rollout mandiri
-dilaksanakan terpisah setelah CLOSED dengan checkpoint terenkripsi.
+profil ARM32 lulus. Mandiri +60→+61 terpasang satu kali secara in-place
+di Poco F6 setelah CLOSED. Checkpoint terenkripsi, identitas dan 133
+sidik jari sebelum startup cocok. Migrasi V72→V73 dan pemeriksaan layar
+Kasir lulus pada build terpasang. [Bukti rollout](evidence/m515/poco-final-rollout.json).
 Kebijakan satu instalasi final per instruksi berlaku permanen.
 M5.13.2 tetap dijeda dan terisolasi. M5.15.1–M5.15.4 belum dimulai.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
