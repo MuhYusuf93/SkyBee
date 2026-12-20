@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-M5.14 **OPEN**, kandidat koreksi **0.5.14+60 / skema 72**. Manajemen
+M5.14 **CLOSED** pada **0.5.14+60 / skema 72**. Manajemen
 Pajak dan Laporan Pajak memakai pewarisan aturan dan mode yang independen,
 tanggal lokal toko, pratinjau jadwal dan detail retur historis. Pemungutan
 mulai nonaktif di keempat preset. [Laporan dan bukti M5.14](docs/M514_ACCEPTANCE.md).

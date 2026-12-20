@@ -1,4 +1,4 @@
-# M5.14 · Manajemen Pajak · OPEN
+# M5.14 · Manajemen Pajak · CLOSED
 
 ## Koreksi dan gerbang penutupan 5.14
 
@@ -54,7 +54,7 @@ Pencatatan pajak pembelian dan kreditabilitas tetap ditunda.
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| Host dan renderer | 62 kasus unik lulus setelah uji ulang validasi input fixture pembulatan. Analyzer bersih. ID/EN PDF/teks dan raster termal 384 px lulus untuk label panjang dan pajak campuran. Fixture pembulatan eksklusif mencocokkan dasar Rp100.005, pajak Rp11.001, diskon kas Rp6, hasil barang Rp99.999 dan tagihan Rp111.000 dengan laporan reguler. [Hasil host](evidence/m514-correction/host-validation.json). |
+| Host dan renderer | 62 kasus unik lulus pada pengujian ulang lengkap. Analyzer bersih. ID/EN PDF/teks dan raster termal 384 px lulus untuk label panjang dan pajak campuran. Fixture pembulatan eksklusif mencocokkan dasar Rp100.005, pajak Rp11.001, diskon kas Rp6, hasil barang Rp99.999 dan tagihan Rp111.000 dengan laporan reguler. [Hasil host](evidence/m514-correction/host-validation.json). |
 | Gudang LAN | Loopback TLS memakai host dan klien asli. Barang baru memakai default, edit harga/kategori oleh host menjaga klasifikasi SKU, klien memposting penerimaan, checkout host menagih perlakuan efektif dan sesi Gudang ditolak saat mengubah pajak. Tidak diperlukan pengulangan pada perangkat kedua. [Hasil host](evidence/m514-correction/host-validation.json). |
 | Regresi awal | [Reproduksi pada +59](evidence/m514-correction/inheritance-reproduction.json). |
 | Poco F6 | Fixture kandidat lulus V71→72, snapshot, preset aktif dan nonaktif, retur historis, Aman V71/V72 dan Sederhana V72. Dua arsip donor memakai kode produksi +59 persis dari `c03ff0098b88` dan pembungkus APK fixture bernomor 60 untuk pemasangan Android in-place. Arsip Aman/Sederhana +59 dipulihkan pada kandidat. [Donor](evidence/m514-correction/poco-archive-baseline.json) · [Kandidat](evidence/m514-correction/poco-sqlcipher.json). |
@@ -69,10 +69,26 @@ render pencarian tidak berubah. Realme C11 profil ARM32 mengukur p95
 20.002 satuan dan 20 sampel hangat. Kinerja scan/submit diukur ulang
 pada jalur yang terdampak kutipan. Uji ukur +60 awal melaporkan V71
 dan V72 OFF, lalu transport ADB terputus sebelum marker aktif terekam.
-V71 mencatat p95 scan 499,697 ms dan submit 882,607 ms. V72 OFF
-mencatat p95 scan 483,702 ms dan submit 866,299 ms. Percobaan ulang
-tidak dapat membuka sesi ADB Realme. Status aktif masih belum
-terverifikasi. [Hasil parsial +60](evidence/m514-correction/realme-checkout-partial.json) · [Bukti UI +59](evidence/m514/realme-search-ui.json).
+Setelah USB Realme disambungkan kembali, fixture profil ARM32 +60 lulus
+tiga mode pada 10.002 SKU, 120 penjualan awal, satu sampel awal dan 16
+sampel hangat tiap mode. Mode aktif memakai pajak dan Campuran. p50/p95
+dalam ms mengikuti waktu total operasi.
+
+| Mode Realme C11 +60 | Barcode ke keranjang | Kutipan | Submit |
+| --- | ---: | ---: | ---: |
+| V71 kontrol | 467,504 / 483,643 | 83,269 / 83,501 | 849,465 / 866,111 |
+| V72 pajak OFF | 466,640 / 483,534 | 83,411 / 84,087 | 849,492 / 866,952 |
+| V72 aktif, Campuran | 515,676 / 517,322 | 116,714 / 117,520 | 982,419 / 999,012 |
+
+Gerbang aktif terpenuhi dengan batas 1.000 ms scan dan 1.200 ms submit.
+UID dan seluruh berkas fixture pra-uji cocok. [Hasil final +60](evidence/m514-correction/realme-checkout-final.json) ·
+[Percobaan ADB terdahulu](evidence/m514-correction/realme-checkout-partial.json) ·
+[Bukti UI +59](evidence/m514/realme-search-ui.json).
+
+**Keputusan CLOSED.** Seluruh gerbang revisi memiliki bukti. Build
+mandiri +60 yang sama sudah terpasang sebelum arahan penundaan
+pemasangan berikutnya. Tidak diperlukan pemasangan ulang. M5.15 tetap
+rencana berikutnya.
 
 ## Pemetaan dan rencana sebelum implementasi
 

@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.14 · Manajemen Pajak · OPEN
+## M5.14 · Manajemen Pajak · CLOSED
 
 | ID | Kebutuhan | Bukti atau cakupan |
 | --- | --- | --- |

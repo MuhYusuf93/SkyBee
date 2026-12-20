@@ -66,5 +66,6 @@
     "schema 54 populated fixture migrates additively to current schema",
     "schema 55 populated fixture migrates additively to current schema",
     "synthetic 12-cycle stock visibility and checkout sample"
-  ]
+  ],
+  "completeRerunPassed": true
 }

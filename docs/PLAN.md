@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.14 · Manajemen Pajak · OPEN
+## M5.14 · Manajemen Pajak · CLOSED
 
 1. Selesaikan koreksi pewarisan independen, editor klasifikasi, tanggal lokal,
    pratinjau terjadwal, laporan pembulatan, detail retur dan alur pajak
