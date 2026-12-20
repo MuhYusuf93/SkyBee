@@ -59,8 +59,8 @@ Pencatatan pajak pembelian dan kreditabilitas tetap ditunda.
 | Regresi awal | [Reproduksi pada +59](evidence/m514-correction/inheritance-reproduction.json). |
 | Poco F6 | Fixture kandidat lulus V71→72, snapshot, preset aktif dan nonaktif, retur historis, Aman V71/V72 dan Sederhana V72. Dua arsip donor memakai kode produksi +59 persis dari `c03ff0098b88` dan pembungkus APK fixture bernomor 60 untuk pemasangan Android in-place. Arsip Aman/Sederhana +59 dipulihkan pada kandidat. [Donor](evidence/m514-correction/poco-archive-baseline.json) · [Kandidat](evidence/m514-correction/poco-sqlcipher.json). |
 | Realme C11 ARM32 | Fixture lulus jalur inti V71→72, tiga arsip kandidat, preset dan retur historis. [Bukti](evidence/m514-correction/realme-sqlcipher.json). |
-| Mandiri Poco F6 | +59→+60 terpasang in-place. Checkpoint terenkripsi, sertifikat, UID dan 132 berkas cocok sebelum startup. Startup memverifikasi 164 tabel V72, foreign key dan quick check. Paket operasional cocok. [Audit rollout](evidence/m514-correction/poco-rollout.json). |
-| Web | Chrome merender workspace +60. Restore valid dengan aturan dari toko, mode dari kategori, Rp333.000 tagihan, Rp33.000 tambahan, Rp11.000 koreksi retur dan Rp22.000 tercatat. [Startup](evidence/m514-correction/web-startup.json) · [Restore](evidence/m514-correction/web-restore.json). |
+| Mandiri Poco F6 | +59→+60 terpasang in-place. Checkpoint terenkripsi, sertifikat, UID dan 132 berkas cocok sebelum startup. Startup memverifikasi 164 tabel V72, foreign key dan quick check. Paket operasional cocok. Penyegaran akhir +60 juga lulus dengan 133 berkas cocok sebelum startup dan mengonfirmasi bukti startup yang dipertahankan. [APK](evidence/m514-correction/skybee-apk.json) · [Pemasangan awal](evidence/m514-correction/poco-rollout.json) · [Penyegaran akhir](evidence/m514-correction/poco-final-rollout.json). |
+| Web | Chrome merender workspace +60 tanpa exception. Font simbol cadangan yang sama dengan baseline tidak tersedia. Restore valid dengan aturan dari toko, mode dari kategori, Rp333.000 tagihan, Rp33.000 tambahan, Rp11.000 koreksi retur dan Rp22.000 tercatat. [Startup](evidence/m514-correction/web-startup.json) · [Restore](evidence/m514-correction/web-restore.json). |
 | Audit lokal | Audit UI 162 berkas, 792 lokasi tanpa berkas hilang. 28 pesan baru memiliki pasangan ID/EN dengan metadata. Skrip audit lokalisasi penuh memiliki kegagalan yang sama pada baseline, termasuk metadata lama dan hitungan ID lama. Audit delta menunjukkan 246 ID tetap dan tanpa pelanggaran baru. [Inventaris ringkas](evidence/m514-correction/ui-audit.json) · [Lokalisasi](evidence/m514-correction/localization-delta.json). |
 
 UI Quick/Deep memakai bukti +59 karena kueri, ranking, alur hasil dan
@@ -69,7 +69,10 @@ render pencarian tidak berubah. Realme C11 profil ARM32 mengukur p95
 20.002 satuan dan 20 sampel hangat. Kinerja scan/submit diukur ulang
 pada jalur yang terdampak kutipan. Uji ukur +60 awal melaporkan V71
 dan V72 OFF, lalu transport ADB terputus sebelum marker aktif terekam.
-Pengulangan fixture ARM32 +60 sedang dilakukan. [Bukti UI +59](evidence/m514/realme-search-ui.json).
+V71 mencatat p95 scan 499,697 ms dan submit 882,607 ms. V72 OFF
+mencatat p95 scan 483,702 ms dan submit 866,299 ms. Percobaan ulang
+tidak dapat membuka sesi ADB Realme. Status aktif masih belum
+terverifikasi. [Hasil parsial +60](evidence/m514-correction/realme-checkout-partial.json) · [Bukti UI +59](evidence/m514/realme-search-ui.json).
 
 ## Pemetaan dan rencana sebelum implementasi
 

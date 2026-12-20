@@ -9,8 +9,10 @@ konfigurasi lanjutan yang terlipat saat pajak nonaktif.
 Host mencatat 62 kasus lulus termasuk Gudang LAN dan raster 384 px.
 Poco F6 dan Realme C11 lulus fixture kandidat SQLCipher. Poco juga
 memulihkan arsip Aman dan Sederhana +59. Pemulihan Web tervalidasi.
-Mandiri +59→+60 dan audit fakta 164 tabel V72 lulus. Validasi kinerja
-Realme aktif dan pemeriksaan akhir APK tetap dilacak untuk penutupan.
+Mandiri +59→+60 dan audit fakta 164 tabel V72 lulus. APK akhir juga
+terpasang in-place pada Poco F6. Gerbang tersisa adalah p95 scan dan submit
+Realme aktif +60. V71 dan V72 OFF tercatat, lalu ADB Realme terputus.
+Pembaruan mandiri berikutnya menunggu M5.14 CLOSED sesuai arahan Pemilik.
 [Gerbang dan bukti koreksi](M514_ACCEPTANCE.md#koreksi-dan-gerbang-penutupan-514).
 
 Kandidat sebelumnya +59 terpasang in-place pada Poco F6 dan membuktikan

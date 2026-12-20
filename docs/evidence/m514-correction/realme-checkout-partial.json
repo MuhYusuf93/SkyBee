@@ -1,0 +1,133 @@
+{
+  "device": "Realme C11",
+  "mode": "Android profile ARM32",
+  "build": 60,
+  "catalog": 10002,
+  "history": 120,
+  "samplesPerMode": 16,
+  "warmupsPerMode": 1,
+  "candidateSha256": "439aaaa6d4b8128626b51a3702bc3bb118d87b01aaa40259cf5cbd4accc78332",
+  "order": [
+    "total",
+    "wait",
+    "lease"
+  ],
+  "unit": "microseconds",
+  "samples": [
+    {
+      "mode": "baseline71",
+      "timings": {
+        "scan": [
+          [
+            481574,
+            30434,
+            417851
+          ],
+          [
+            466723,
+            33738,
+            400772
+          ],
+          [
+            499697,
+            34672,
+            433648
+          ]
+        ],
+        "quote": [
+          [
+            95865,
+            16918,
+            49942
+          ],
+          [
+            83379,
+            16736,
+            50198
+          ],
+          [
+            84378,
+            17728,
+            50796
+          ]
+        ],
+        "submit": [
+          [
+            853175,
+            19907,
+            816522
+          ],
+          [
+            849391,
+            16521,
+            815852
+          ],
+          [
+            882607,
+            16770,
+            848910
+          ]
+        ]
+      }
+    },
+    {
+      "mode": "off72",
+      "timings": {
+        "scan": [
+          [
+            483224,
+            33583,
+            415915
+          ],
+          [
+            482085,
+            33587,
+            415750
+          ],
+          [
+            483702,
+            34025,
+            416933
+          ]
+        ],
+        "quote": [
+          [
+            83294,
+            16021,
+            50932
+          ],
+          [
+            83347,
+            16763,
+            50078
+          ],
+          [
+            84224,
+            17251,
+            50785
+          ]
+        ],
+        "submit": [
+          [
+            882263,
+            16490,
+            848683
+          ],
+          [
+            849370,
+            16660,
+            815700
+          ],
+          [
+            866299,
+            17363,
+            832603
+          ]
+        ]
+      }
+    }
+  ],
+  "activeTax": "unverified",
+  "firstAttempt": "ADB transport unavailable before active marker and fixture audit",
+  "retry": "ADB target disappeared before fixture startup"
+}
