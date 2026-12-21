@@ -95,3 +95,17 @@ terisolasi dan M5.15.1–M5.15.4 belum dimulai.
 [Identitas build](evidence/m515-correction/build-source.json) ·
 [APK mandiri](evidence/m515-correction/skybee-apk.json) ·
 [APK biasa](evidence/m515-correction/ordinary-apk.json).
+
+
+## Rollout mandiri
+
+**PASS pada Poco F6.** Setelah commit penutupan `a22d40c72935`
+terverifikasi di GitHub main, satu pemasangan in-place +61→+62
+mempertahankan paket, sertifikat, UID dan 135 fingerprint berkas sebelum
+startup. Checkpoint basis data terenkripsi diverifikasi. APK terpasang
+cocok dengan hash kandidat. Migrasi V73→V74 mempertahankan fakta pada
+169 tabel lama, dan audit startup memeriksa 176 tabel. Foreign key
+valid, quick check `ok`, layar Kasir berhasil dibuka, dan log proses
+tidak memuat penanda fatal. Enam fingerprint berkas dan identitas
+paket ordinary tetap cocok.
+[Bukti rollout](evidence/m515-correction/poco-final-rollout.json).

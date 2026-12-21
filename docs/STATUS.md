@@ -6,7 +6,9 @@
 Tunai laci dipetakan saat jurnal fisik mati, saldo awal akun individual
 dapat dikonfirmasi Pemilik, dan jurnal diperiksa dua arah saat restore.
 Realme C11 mencatat submit p95 1.066,474 ms pada mode aktif.
-APK final diverifikasi dan rollout mandiri dilaksanakan sesudah CLOSED.
+Mandiri +61→+62 terpasang satu kali secara in-place di Poco F6 sesudah
+CLOSED. Migrasi V73→V74 mempertahankan 169 tabel asal. Startup dan
+verifikasi ordinary lulus. [Bukti rollout](evidence/m515-correction/poco-final-rollout.json).
 [Gerbang dan bukti](M515_POST_CLOSURE_CORRECTION.md).
 
 ## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
