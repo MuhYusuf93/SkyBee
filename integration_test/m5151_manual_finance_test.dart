@@ -23,7 +23,7 @@ import '../test/support/m515_correction_fixture.dart';
 import 'm514_tax_test.dart' as tax;
 import 'm515_finance_test.dart' as foundation;
 import 'm515_correction_test.dart' as correction;
-import 'm5151_finance_ui_test.dart' as financeUi;
+import 'm5151_finance_ui_test.dart' as finance_ui;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +40,7 @@ void main() {
 
   if (const bool.fromEnvironment('KASIR_M5151_DV_FOLLOWUP')) {
     foundation.register73(restoreSchema: manualFinanceVersion);
-    financeUi.main();
+    finance_ui.main();
     return;
   }
 
@@ -80,6 +80,41 @@ void main() {
             clock: clock,
             backupPlatform: platform,
           );
+          if (const bool.fromEnvironment('KASIR_M5151_ARCHIVE_VERSION_ONLY')) {
+            await source.management.configure(
+              'SYNTHETIC ARCHIVE VERSION',
+              correctionPin,
+              correctionPin,
+            );
+            await source.management.unlock(correctionPin);
+            final bank = await correctionAccount(source, 'Bank', 'bank');
+            await correctionActivate(source, {bank: 0});
+            await enableManual(source);
+            await source.finance.postManual(
+              manualInput(ManualFinanceKind.income, bank),
+              generation: current.generation,
+            );
+            final secret = BackupService.newRecoveryCode();
+            await platform.saveSecret(BackupMode.safe.keyName, secret);
+            final archive = await source.backups.create();
+            final inspection = await source.backups.inspect(
+              archive.file,
+              secret,
+            );
+            try {
+              expect(inspection.manifest.values['appVersion'], '0.5.15+63');
+              expect(
+                inspection.manifest.values['schema'],
+                manualFinanceVersion,
+              );
+              debugPrint(
+                'M5151_ARCHIVE_VERSION ${jsonEncode({'schema': manualFinanceVersion, 'appVersion': inspection.manifest.values['appVersion'], 'manualArchiveInspected': true})}',
+              );
+            } finally {
+              await inspection.dispose();
+            }
+            return;
+          }
           await exerciseManualFinance(source);
           await exerciseManualDrawer(
             AppServices(drawer, clock: clock, backupPlatform: platform),
@@ -116,6 +151,7 @@ void main() {
           await target.management.unlock(correctionPin);
           final secret = BackupService.newRecoveryCode();
           await platform.saveSecret(BackupMode.safe.keyName, secret);
+          await source.management.unlock(correctionPin);
           final archive = await source.backups.create();
           final inspection = await target.backups.inspect(archive.file, secret);
           try {
@@ -142,6 +178,7 @@ void main() {
             );
             await db.execute(sql);
           });
+          await source.management.unlock(correctionPin);
           final damaged = await source.backups.create();
           await expectLater(
             target.backups.inspect(damaged.file, secret),

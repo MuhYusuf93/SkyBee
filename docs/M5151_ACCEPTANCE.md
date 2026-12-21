@@ -1,7 +1,7 @@
 # M5.15.1 · Pemasukan & Pengeluaran
 
-**OPEN · kandidat 0.5.15+63 / V75.** M5.15 dan koreksi +62 tetap CLOSED.
-Mandiri Poco tetap +62 selama penerimaan M5.15.1. [Bukti DV8910](M5151_DV8910.md).
+**CLOSED · 0.5.15+63 / V75.** M5.15 dan koreksi +62 tetap CLOSED.
+Mandiri Poco tetap +62 selama penerimaan M5.15.1. Penutupan dicatat pada 2026-12-22 04:48:16 +07:00. Pemasangan final mengikuti penutupan. [Bukti DV8910](M5151_DV8910.md).
 
 ## Keputusan implementasi
 
@@ -55,10 +55,10 @@ Mandiri Poco tetap +62 selama penerimaan M5.15.1. [Bukti DV8910](M5151_DV8910.md
 | --- | --- |
 | Windows FFI dan widget | PASS 18 kasus terarah. Jenis manual, retry, pembalikan/pengganti, hak kasir, kategori, preset/reset, laci, migrasi V72–V75, penolakan fakta rusak dan pencarian. Pada volume 10.000 fakta, ringkasan 23,333 ms dan dua halaman 70,181 ms dalam putaran ini. |
 | V73→V74→V75 | PASS Windows. Sidik jari tabel V74 lama cocok. Rp100.000 terpisah pada Laci A. Transfer Rp100.000 memindahkan dana ke Laci B, Laci A tetap arsip. Pembalikan memulihkan posisi tercatat. Fixture kedua membuktikan posisi minus Rp100.000, penyelesaian Rp40.000 lalu Rp60.000 dalam arah yang benar dan penolakan pratinjau kedaluwarsa. |
-| SQLCipher Android | Poco SKIP sebelum pemasangan fixture karena proses mandiri aktif. DV8910 memakai fixture yang terpisah dan sedang diverifikasi. [Bukti Poco](evidence/m5151/poco-blocked.json). |
+| SQLCipher Android | DV8910 PASS untuk V75. Migrasi mempertahankan 177 tabel lama, arsip Aman diterima, posting seimbang yang salah ditolak, dan data target terpelihara. Realme PASS uji fokus arsip manual dengan metadata internal +63/V75. Putaran Realme panjang berhenti karena sesi Pemilik kedaluwarsa sebelum ekspor arsip rusak. Fixture kini memperoleh otorisasi baru sebelum proses arsip. Poco SKIP karena proses mandiri aktif. [DV](evidence/m5151/dv-retry.json), [Realme](evidence/m5151/realme-archive.json), [Poco](evidence/m5151/poco-blocked.json). |
 | Web | PASS Chrome dengan SQLite Web dan IndexedDB terisolasi. Restore sah memuat Rp17.000 dan 17 kategori sesudah reload. Arsip dengan posting seimbang yang salah ditolak sebelum promosi dan sidik jari basis live cocok. [Bukti](evidence/m5151/web-result.json). |
-| DV8910 | PENDING cakupan susulan yang diminta dan pengukuran terarah. |
-| APK mandiri kandidat | PASS verifikasi offline `com.example.kasir_app.skybee` +63, sertifikat, tiga ABI dan alignment 16 KiB. Pemasangan menunggu CLOSED. [Bukti APK mandiri](evidence/m5151/standalone-apk.json) dan [ordinary release](evidence/m5151/ordinary-apk.json). |
+| DV8910 | PASS matriks susulan dan UI, termasuk arsip historis ke V75. P95 submit tertinggi pada Campuran + pajak dan finance aktif 523,016 ms. [Matriks](M5151_DV8910.md). |
+| APK mandiri kandidat | PASS verifikasi offline `com.example.kasir_app.skybee` +63, sertifikat, tiga ABI dan alignment 16 KiB. Pemasangan mengikuti status CLOSED. [Bukti APK mandiri](evidence/m5151/standalone-apk.json) dan [ordinary release](evidence/m5151/ordinary-apk.json). |
 
 Perintah Windows memakai `flutter test --no-pub` pada
 `test/m5151_manual_finance_test.dart`, `test/m515_finance_widgets_test.dart`,

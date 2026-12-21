@@ -1,0 +1,349 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 1953,
+  "candidateSha256": "cbcdff3d3f92f0a16e8f3aaed6db9c1e932c599b5a7a72b6a4f1f4efecb27f58",
+  "priorApkSha256": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "caseMarkers": {
+    "M514_TAX_RESULT": [
+      {
+        "version": 72,
+        "total": 494017,
+        "included": 11000,
+        "added": 33002,
+        "returned": 333017,
+        "presetsActiveAndInactive": true,
+        "reopenedReturnTax": 33002,
+        "archives": [
+          "safe71",
+          "safe72",
+          "simple72"
+        ],
+        "restoreSchema": 75
+      }
+    ],
+    "M515C_RESULT": [
+      {
+        "schema": 74,
+        "restoreSchema": 75,
+        "cashCorrectionMinor": 100000,
+        "newBankMinor": 2000000,
+        "archivesRestored": [
+          "safe73",
+          "safe74"
+        ],
+        "missingPostingRejected": true,
+        "targetPreserved": true
+      }
+    ],
+    "M5151_RESULT": [
+      {
+        "schema": 75,
+        "manualKinds": 8,
+        "physicalDrawer": true,
+        "migrationPreservedTables": 177,
+        "archivedResidualMinor": 100000,
+        "safeArchiveRestored": true,
+        "wrongBalancedPostingRejected": true,
+        "recipientPreserved": true,
+        "performance": {
+          "catalog": 10002,
+          "history": 120,
+          "warm": 16
+        },
+        "samples": 5
+      }
+    ],
+    "M510_SAMPLE": [
+      {
+        "mode": "off74",
+        "scan": [
+          [
+            96487,
+            3518,
+            91048
+          ],
+          [
+            100476,
+            3098,
+            95073
+          ],
+          [
+            101387,
+            3830,
+            96619
+          ]
+        ],
+        "quote": [
+          [
+            20187,
+            1528,
+            17694
+          ],
+          [
+            21325,
+            1562,
+            18808
+          ],
+          [
+            22811,
+            2552,
+            20254
+          ]
+        ],
+        "submit": [
+          [
+            353550,
+            1689,
+            350665
+          ],
+          [
+            357185,
+            1503,
+            354504
+          ],
+          [
+            378488,
+            2207,
+            375557
+          ]
+        ]
+      },
+      {
+        "mode": "off75",
+        "scan": [
+          [
+            100499,
+            2891,
+            95728
+          ],
+          [
+            99642,
+            3046,
+            94432
+          ],
+          [
+            127333,
+            3653,
+            122664
+          ]
+        ],
+        "quote": [
+          [
+            20185,
+            1553,
+            17696
+          ],
+          [
+            21526,
+            1512,
+            18984
+          ],
+          [
+            26376,
+            2148,
+            23332
+          ]
+        ],
+        "submit": [
+          [
+            366805,
+            1492,
+            364009
+          ],
+          [
+            359470,
+            1490,
+            356879
+          ],
+          [
+            378239,
+            2284,
+            374822
+          ]
+        ]
+      },
+      {
+        "mode": "splitTax75Unconfigured",
+        "scan": [
+          [
+            112961,
+            3138,
+            108046
+          ],
+          [
+            100623,
+            2802,
+            95835
+          ],
+          [
+            103210,
+            3231,
+            98020
+          ]
+        ],
+        "quote": [
+          [
+            26657,
+            1988,
+            23799
+          ],
+          [
+            25605,
+            1431,
+            23158
+          ],
+          [
+            28595,
+            2024,
+            25597
+          ]
+        ],
+        "submit": [
+          [
+            395717,
+            1337,
+            393034
+          ],
+          [
+            407911,
+            1475,
+            405304
+          ],
+          [
+            418759,
+            1727,
+            415558
+          ]
+        ]
+      },
+      {
+        "mode": "splitTax75Configured",
+        "scan": [
+          [
+            105418,
+            2870,
+            100815
+          ],
+          [
+            101232,
+            2772,
+            96159
+          ],
+          [
+            111544,
+            3337,
+            106215
+          ]
+        ],
+        "quote": [
+          [
+            25423,
+            1469,
+            22981
+          ],
+          [
+            25878,
+            1444,
+            23379
+          ],
+          [
+            26911,
+            1578,
+            24380
+          ]
+        ],
+        "submit": [
+          [
+            425019,
+            1421,
+            422255
+          ],
+          [
+            445598,
+            1421,
+            442880
+          ],
+          [
+            523016,
+            1614,
+            520005
+          ]
+        ]
+      },
+      {
+        "mode": "splitTaxOff75Configured",
+        "scan": [
+          [
+            108202,
+            2896,
+            103485
+          ],
+          [
+            98369,
+            2789,
+            93806
+          ],
+          [
+            101683,
+            3619,
+            96747
+          ]
+        ],
+        "quote": [
+          [
+            23247,
+            2186,
+            20102
+          ],
+          [
+            18972,
+            1499,
+            16526
+          ],
+          [
+            20639,
+            1722,
+            18154
+          ]
+        ],
+        "submit": [
+          [
+            423942,
+            1498,
+            421225
+          ],
+          [
+            435265,
+            1458,
+            432273
+          ],
+          [
+            459511,
+            1697,
+            456777
+          ]
+        ]
+      }
+    ]
+  },
+  "power": {
+    "wakefulnessBefore": "mWakefulness=Awake",
+    "settingBefore": "0",
+    "cctvPackageConfirmed": false,
+    "cctvStopped": false,
+    "settingDuring": "0",
+    "wakefulnessDuring": "mWakefulness=Awake",
+    "settingRestored": "0",
+    "settingUnchanged": true
+  }
+}

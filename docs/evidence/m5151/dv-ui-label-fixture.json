@@ -1,0 +1,27 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 2021,
+  "candidateSha256": "08282c08c93ace8cef5dceb056fa476b676a548eab5745740a1cbdf0f385c851",
+  "priorApkSha256": "d64fb10ba2bbe0a6d14fee9df9322fde39496bbeb830b44dd0a9b1734333c5f5",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "caseMarkers": {},
+  "power": {
+    "wakefulnessBefore": "mWakefulness=Awake",
+    "settingBefore": "0",
+    "cctvPackageConfirmed": false,
+    "cctvStopped": false,
+    "settingDuring": "0",
+    "wakefulnessDuring": "mWakefulness=Awake",
+    "settingRestored": "0",
+    "settingUnchanged": true
+  }
+}

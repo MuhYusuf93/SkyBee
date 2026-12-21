@@ -1,0 +1,17 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 430,
+  "candidateSha256": "5cfbcfd1ca570ed49e3129de5d21a3fad485661f103e09e87f51e469d31d7326",
+  "priorApkSha256": "93b870d4b5b452f6c67fa12fbcc22518d144870e5b23951139ee04fe385a8771",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "caseMarkers": {}
+}

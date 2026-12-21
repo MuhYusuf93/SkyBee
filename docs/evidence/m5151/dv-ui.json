@@ -1,0 +1,52 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 2002,
+  "candidateSha256": "a16196a044198fe307204c4dd172a8db6028ff0c8dfc771fd5be64c544a6e0f3",
+  "priorApkSha256": "cbcdff3d3f92f0a16e8f3aaed6db9c1e932c599b5a7a72b6a4f1f4efecb27f58",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "caseMarkers": {
+    "M515_RESULT": [
+      {
+        "cutoff": 1797888120085,
+        "purchaseOpening": 1000000,
+        "openingInventory": 950000,
+        "collection": 90000,
+        "sale": 222000,
+        "goods": 200000,
+        "tax": 22000,
+        "returnCorrection": 111000,
+        "supplierPayment": 250000,
+        "actualFee": null,
+        "schema": 73,
+        "restoreSchema": 75,
+        "tables": 165,
+        "migrationMs": 2178,
+        "archives": [
+          "safe72",
+          "safe73",
+          "simple73"
+        ],
+        "corruptArchivePreservedTarget": true
+      }
+    ]
+  },
+  "power": {
+    "wakefulnessBefore": "mWakefulness=Awake",
+    "settingBefore": "0",
+    "cctvPackageConfirmed": false,
+    "cctvStopped": false,
+    "settingDuring": "0",
+    "wakefulnessDuring": "mWakefulness=Awake",
+    "settingRestored": "0",
+    "settingUnchanged": true
+  }
+}

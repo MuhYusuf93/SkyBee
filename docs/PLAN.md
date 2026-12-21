@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.15.1 · Pemasukan & Pengeluaran · OPEN
+## M5.15.1 · Pemasukan & Pengeluaran · CLOSED
 
 1. Tambahkan skema V75, saldo arsip, input bertipe, kategori, akses, riwayat dan
    konfigurasi profil. Gunakan isolated fixture untuk uji yang mengubah data.

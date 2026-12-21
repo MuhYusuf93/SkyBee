@@ -1,10 +1,9 @@
 # Status proyek
 
-## M5.15.1 · Pemasukan & Pengeluaran · OPEN
+## M5.15.1 · Pemasukan & Pengeluaran · CLOSED
 
-Kandidat **0.5.15+63 / V75** menambah transaksi manual bertipe dan saldo arsip.
-Penerimaan terarah sedang berlangsung. Gerbang DV8910, APK akhir dan rollout
-masih tertunda. Lihat [penerimaan](M5151_ACCEPTANCE.md) dan
+**0.5.15+63 / V75** menambah transaksi manual bertipe dan saldo arsip.
+Penerimaan Windows, Web, SQLCipher, DV8910 dan APK offline lulus. Pemasangan mandiri final mengikuti penutupan. Lihat [penerimaan](M5151_ACCEPTANCE.md) dan
 [matriks susulan](M5151_DV8910.md).
 
 ## Koreksi pascapenutupan M5.15 · CLOSED

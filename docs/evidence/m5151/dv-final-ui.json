@@ -1,0 +1,103 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2023,
+  "candidateSha256": "0133d5032eb3f49a40a763b7230595cdfde88fe03c7ccbf27c9125c5994d4dbf",
+  "priorApkSha256": "08282c08c93ace8cef5dceb056fa476b676a548eab5745740a1cbdf0f385c851",
+  "facts": {
+    "schema": 75,
+    "settingsRoutes": 2,
+    "cashierBalanceHidden": true,
+    "scheduledTaxPreview": true,
+    "accountOpeningProofs": true,
+    "cutoffTiePosted": true,
+    "physicalPixels": [
+      1920.0,
+      1080.0
+    ],
+    "timings": {
+      "summary": {
+        "n": 16,
+        "medianUs": 320085,
+        "p95Us": 321570,
+        "maxUs": 321570
+      },
+      "history": {
+        "n": 16,
+        "medianUs": 219552,
+        "p95Us": 221433,
+        "maxUs": 221433
+      },
+      "entry": {
+        "n": 16,
+        "medianUs": 640367,
+        "p95Us": 661243,
+        "maxUs": 661243
+      }
+    },
+    "timingDataset": {
+      "accounts": 1,
+      "manualRowsAtEnd": 18,
+      "warm": 16
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "caseMarkers": {
+    "M5151_UI_RESULT": [
+      {
+        "schema": 75,
+        "settingsRoutes": 2,
+        "cashierBalanceHidden": true,
+        "scheduledTaxPreview": true,
+        "accountOpeningProofs": true,
+        "cutoffTiePosted": true,
+        "physicalPixels": [
+          1920.0,
+          1080.0
+        ],
+        "timings": {
+          "summary": {
+            "n": 16,
+            "medianUs": 320085,
+            "p95Us": 321570,
+            "maxUs": 321570
+          },
+          "history": {
+            "n": 16,
+            "medianUs": 219552,
+            "p95Us": 221433,
+            "maxUs": 221433
+          },
+          "entry": {
+            "n": 16,
+            "medianUs": 640367,
+            "p95Us": 661243,
+            "maxUs": 661243
+          }
+        },
+        "timingDataset": {
+          "accounts": 1,
+          "manualRowsAtEnd": 18,
+          "warm": 16
+        }
+      }
+    ]
+  },
+  "power": {
+    "wakefulnessBefore": "mWakefulness=Awake",
+    "settingBefore": "0",
+    "cctvPackageConfirmed": false,
+    "cctvStopped": false,
+    "settingDuring": "0",
+    "wakefulnessDuring": "mWakefulness=Awake",
+    "settingRestored": "0",
+    "settingUnchanged": true
+  }
+}
