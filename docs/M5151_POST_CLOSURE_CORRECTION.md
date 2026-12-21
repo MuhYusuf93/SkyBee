@@ -2,7 +2,8 @@
 
 **CLOSED.** Versi `0.5.15+64 / skema 76`. Dasar `0.5.15+63 / skema 75`
 pada commit `e12f695`. Status [penerimaan M5.15.1](M5151_ACCEPTANCE.md)
-tetap CLOSED. Penutupan dicatat 2026-12-22T05:40:41+07:00. Pemasangan final mengikuti penutupan.
+tetap CLOSED. Penutupan dicatat 2026-12-22T05:40:41+07:00 dan didorong ke
+GitHub pada commit `09cd70a` sebelum pemasangan final.
 
 ## Perubahan
 
@@ -79,3 +80,16 @@ DV8910 memakai stay-awake sementara bila dreaming. Nilai awal, nilai uji
 dan pemulihan pengaturan diverifikasi. Tidak ada penghentian penampil
 CCTV. Keadaan tayang tidak diperiksa.
 [Bukti pengaturan](evidence/m5151-correction/dv-power.json).
+
+## Pemasangan final Poco F6
+
+Satu pembaruan in-place `com.example.kasir_app.skybee` dari `0.5.15+63`
+ke `0.5.15+64` selesai setelah CLOSED. Checkpoint terenkripsi diverifikasi
+sebelum pemasangan. Identitas paket, sertifikat penandatanganan, UID, versi,
+dan hash APK terpasang cocok. Seluruh 139 sidik jari berkas mandiri cocok
+sebelum startup dan keenam sidik jari berkas paket ordinary tetap cocok.
+
+Startup lulus tanpa penanda fatal. Migrasi V75→V76 mempertahankan isi 181
+tabel asal pada perangkat pemilik. Pemeriksaan startup mencakup 183 tabel,
+foreign key valid dan `quick_check` menghasilkan `ok`.
+[Bukti pemasangan dan startup](evidence/m5151-correction/poco-final-rollout.json).

@@ -4,7 +4,10 @@
 
 **0.5.15+64 / skema 76** memperbaiki pratinjau saldo dan filter,
 menambah koreksi keterangan transaksi laci serta pemulihan pengiriman.
-Backup Sederhana dan pengujian ketiga perangkat wajib lulus. Pemasangan final mengikuti penutupan.
+Backup Sederhana dan pengujian pada DV8910, Realme C11, serta Poco F6 lulus.
+Satu pembaruan mandiri +63→+64 terpasang secara in-place di Poco F6 setelah
+CLOSED. Startup dan migrasi V75→V76 lulus, 181 tabel lama terverifikasi,
+dan data paket ordinary cocok. [Bukti rollout](evidence/m5151-correction/poco-final-rollout.json).
 [Laporan penerimaan koreksi](M5151_POST_CLOSURE_CORRECTION.md).
 
 ## M5.15.1 · Pemasukan & Pengeluaran · CLOSED

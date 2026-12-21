@@ -1,0 +1,23 @@
+{
+  "package": "com.example.kasir_app.skybee",
+  "device": "Poco F6",
+  "installed": true,
+  "startup": "PASS",
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "apkSha256": "1147a37cfec076b2a16302e3a0d164df8015d9274185ed8029b9e97eaa08acae",
+  "encryptedCheckpointVerified": true,
+  "encryptedCheckpointFiles": 1,
+  "uidUnchanged": true,
+  "unchangedFilesBeforeStartup": 139,
+  "versionCode": 64,
+  "migrationVerifiedTableCount": 181,
+  "schema": 76,
+  "schemaBefore": 75,
+  "allExistingFactsMatch": true,
+  "foreignKeysValid": true,
+  "quickCheck": "ok",
+  "startupVerifiedTableCount": 183,
+  "fatalMarkers": 0,
+  "ordinaryUnchanged": true,
+  "ordinaryFilesCompared": 6
+}
