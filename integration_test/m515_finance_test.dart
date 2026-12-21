@@ -179,10 +179,45 @@ void register73({int restoreSchema = 73}) {
                 );
               } else {
                 expect(summary.opening, isNotNull);
-                expect(
-                  summary.balance,
-                  (await source.finance.summary()).balance,
-                );
+                final original = await source.finance.summary();
+                final expected = {...original.balance};
+                if (restoreSchema >= 74) {
+                  // V74 compensates the V73 Campuran cash leg when physical tracking was off.
+                  // The restore must retain the original facts and expose the correction.
+                  final drawer =
+                      original.accounts.singleWhere(
+                            (row) => row['kind'] == 'drawer',
+                          )['id']
+                          as String;
+                  final correction = financeMicros(72000);
+                  expected[drawer] =
+                      (expected[drawer] ?? BigInt.zero) + correction;
+                  expected['unassigned'] = expected['unassigned']! - correction;
+                  final before =
+                      (await source.database.read(
+                            DatabaseValidation.fingerprint,
+                          ))['tables']
+                          as Map;
+                  final restored =
+                      (await target.read(
+                            DatabaseValidation.fingerprint,
+                          ))['tables']
+                          as Map;
+                  for (final table in [
+                    'entries',
+                    'lines',
+                    'accounts',
+                    'mappings',
+                    'opening',
+                  ]) {
+                    expect(
+                      restored['finance_$table'],
+                      before['finance_$table'],
+                      reason: table,
+                    );
+                  }
+                }
+                expect(summary.balance, expected);
               }
               await target.read(DatabaseValidation.integrity);
             } finally {

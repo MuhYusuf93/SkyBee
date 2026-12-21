@@ -23,6 +23,7 @@ import '../test/support/m515_correction_fixture.dart';
 import 'm514_tax_test.dart' as tax;
 import 'm515_finance_test.dart' as foundation;
 import 'm515_correction_test.dart' as correction;
+import 'm5151_finance_ui_test.dart' as financeUi;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,12 @@ void main() {
     tax.register72(restoreSchema: manualFinanceVersion);
     foundation.register73(restoreSchema: manualFinanceVersion);
     correction.register74(restoreSchema: manualFinanceVersion);
+  }
+
+  if (const bool.fromEnvironment('KASIR_M5151_DV_FOLLOWUP')) {
+    foundation.register73(restoreSchema: manualFinanceVersion);
+    financeUi.main();
+    return;
   }
 
   testWidgets(

@@ -1,6 +1,6 @@
 {
   "apk": "build\\app\\outputs\\flutter-apk\\app-release.apk",
-  "sha256": "9c1d27dbbebc55a807aec0f80ddb5df8e16b0a851558cefe90312a5b22892911",
+  "sha256": "242653f7ea0e45e96353f05a78f28a6ab9c85ea8f474bed02ecb027e34a3401f",
   "package": "com.example.kasir_app",
   "version_code": 63,
   "version_name": "0.5.15",
@@ -10,7 +10,7 @@
   "native": {
     "lib/arm64-v8a/libapp.so": {
       "bytes": 20054928,
-      "sha256": "536f582f6d9e57c95c95130c9ce32b056219f2f3fca346e4b43e929dfb6b8678",
+      "sha256": "14fd6ec5c3dadaaa7011eefe64f04347a6a574c1ff0c1d4c1de4417689491fa7",
       "class": "ELF64",
       "load_alignments": [
         65536,
@@ -59,7 +59,7 @@
     },
     "lib/armeabi-v7a/libapp.so": {
       "bytes": 22397516,
-      "sha256": "6ccbb1f86829183df675320309592802d769452991b05cf60a7e1a137daca967",
+      "sha256": "cca30e18bce4519a5512e6a05f42735e2416dffe85280b89b617224875ffdd0c",
       "class": "ELF32",
       "load_alignments": [
         16384,
@@ -108,7 +108,7 @@
     },
     "lib/x86_64/libapp.so": {
       "bytes": 20841360,
-      "sha256": "207fde3917ed20279563c08fef486931c747c0bfee58b476d915cf9ae7457bab",
+      "sha256": "636d86f8c2e5c58587fd4426925979f3feb444906e43d114b3e8c2890b106b05",
       "class": "ELF64",
       "load_alignments": [
         65536,

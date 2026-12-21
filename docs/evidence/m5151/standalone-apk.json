@@ -1,6 +1,6 @@
 {
   "apk": "build\\m5151\\skybee-63.apk",
-  "sha256": "157c9ab34ec74fc90f860788591f1bc4a924bba8e057273b329972cc86895fc7",
+  "sha256": "61c4f25659da9580d6f46a2f0584a2b5f655ac8a368cc90d6d19dea5847dde07",
   "package": "com.example.kasir_app.skybee",
   "version_code": 63,
   "version_name": "0.5.15",

@@ -53,9 +53,23 @@ Mandiri Poco tetap +62 selama penerimaan M5.15.1. [Bukti DV8910](M5151_DV8910.md
 
 | Area | Hasil sementara |
 | --- | --- |
-| Windows FFI dan widget | PASS 15 kasus. Jenis manual, retry, pembalikan/pengganti, hak kasir, kategori, preset/reset, laci, migrasi V72–V75, penolakan fakta rusak dan pencarian. Pada volume 10.000 fakta, ringkasan 23,333 ms dan dua halaman 70,181 ms dalam putaran ini. |
-| V73→V74→V75 | PASS Windows. Sidik jari tabel V74 lama cocok. Rp100.000 terpisah pada Laci A. Transfer Rp100.000 memindahkan dana ke Laci B, Laci A tetap arsip. Pembalikan memulihkan posisi tercatat. |
+| Windows FFI dan widget | PASS 18 kasus terarah. Jenis manual, retry, pembalikan/pengganti, hak kasir, kategori, preset/reset, laci, migrasi V72–V75, penolakan fakta rusak dan pencarian. Pada volume 10.000 fakta, ringkasan 23,333 ms dan dua halaman 70,181 ms dalam putaran ini. |
+| V73→V74→V75 | PASS Windows. Sidik jari tabel V74 lama cocok. Rp100.000 terpisah pada Laci A. Transfer Rp100.000 memindahkan dana ke Laci B, Laci A tetap arsip. Pembalikan memulihkan posisi tercatat. Fixture kedua membuktikan posisi minus Rp100.000, penyelesaian Rp40.000 lalu Rp60.000 dalam arah yang benar dan penolakan pratinjau kedaluwarsa. |
 | SQLCipher Android | Poco SKIP sebelum pemasangan fixture karena proses mandiri aktif. DV8910 memakai fixture yang terpisah dan sedang diverifikasi. [Bukti Poco](evidence/m5151/poco-blocked.json). |
 | Web | PASS Chrome dengan SQLite Web dan IndexedDB terisolasi. Restore sah memuat Rp17.000 dan 17 kategori sesudah reload. Arsip dengan posting seimbang yang salah ditolak sebelum promosi dan sidik jari basis live cocok. [Bukti](evidence/m5151/web-result.json). |
 | DV8910 | PENDING cakupan susulan yang diminta dan pengukuran terarah. |
 | APK mandiri kandidat | PASS verifikasi offline `com.example.kasir_app.skybee` +63, sertifikat, tiga ABI dan alignment 16 KiB. Pemasangan menunggu CLOSED. [Bukti APK mandiri](evidence/m5151/standalone-apk.json) dan [ordinary release](evidence/m5151/ordinary-apk.json). |
+
+Perintah Windows memakai `flutter test --no-pub` pada
+`test/m5151_manual_finance_test.dart`, `test/m515_finance_widgets_test.dart`,
+`test/m515_correction_test.dart`, `test/m515_finance_test.dart` dan uji kontrak
+versi dari `test/m51_backup_metadata_test.dart`. Satu uji memotong hari
+Asia/Jakarta pada 23.59/00.00, menolak tanggal di luar cutoff dan masa depan,
+serta memeriksa zona historis sesudah zona pengaturan berubah. Arsip Web
+menggunakan `integration_test/m5151_manual_web_flow.dart` pada Chromium
+headless dengan profil lokal terisolasi.
+
+Pairing printer, scanner fisik, Drive eksternal dan eksperimen foto tidak
+diulang karena jalurnya tidak berubah. Riwayat historis yang relevan tetap
+tercantum pada laporan tahap asal. Pemeriksaan native baru dan batasnya
+dicatat di [matriks DV8910](M5151_DV8910.md).

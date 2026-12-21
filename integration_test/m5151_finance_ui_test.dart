@@ -126,13 +126,19 @@ void main() {
           ),
         );
         final search = find.byKey(settingsSearchKey);
-        await waitSettings(
-          tester,
-          () => search.evaluate().isNotEmpty,
-          'settings search',
-        );
+        bool searchReady() {
+          if (search.evaluate().isEmpty) return false;
+          final editor = find.descendant(
+            of: search,
+            matching: find.byType(TextField),
+          );
+          return editor.evaluate().isNotEmpty &&
+              tester.widget<TextField>(editor).enabled == true;
+        }
+
+        await waitSettings(tester, searchReady, 'settings search');
         for (final (query, id, title) in [
-          ('pemasukan', 'income', 'Pemasukan lainnya'),
+          ('pemasukan lainnya', 'income', 'Pemasukan lainnya'),
           ('riwayat transaksi keuangan', 'history', 'Riwayat keuangan'),
         ]) {
           await tester.enterText(search, query);
@@ -157,6 +163,7 @@ void main() {
           expect(tester.takeException(), isNull);
           navigator.currentState!.pop();
           await tester.pump(const Duration(milliseconds: 400));
+          await waitSettings(tester, searchReady, 'settings search resumed');
         }
         navigator.currentState!.push(
           MaterialPageRoute(

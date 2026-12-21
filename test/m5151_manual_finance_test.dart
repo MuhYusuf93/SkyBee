@@ -10,6 +10,9 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/features/cashier/domain/sale_refund_models.dart';
+import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
@@ -256,6 +259,211 @@ void main() {
           throwsFormatException,
         );
       }
+      await db.read(FinanceValidation.validate);
+    },
+  );
+
+  test(
+    'known negative archived cash residual is resolved in the opposite direction with stale protection',
+    () async {
+      db = open(73);
+      final legacy = AppServices(db, clock: clock);
+      await legacy.management.configure(
+        'SYNTHETIC NEGATIVE RESIDUAL',
+        correctionPin,
+        correctionPin,
+      );
+      await legacy.management.unlock(correctionPin);
+      final item = await correctionProduct(legacy);
+      final sale = await correctionSale(legacy, item);
+      final archived = await correctionAccount(
+        legacy,
+        'Original cash drawer',
+        'drawer',
+      );
+      final active = await correctionAccount(
+        legacy,
+        'Current cash drawer',
+        'drawer',
+      );
+      await correctionMap(legacy, archived);
+      await correctionActivate(legacy, {archived: 0, active: 100000});
+      final sold = (await legacy.saleReturns.lookup(sale.number)).items.single;
+      final preview = await legacy.saleReturns.preview(sale.id, [
+        SaleReturnSelection(sold.id, 1, SaleReturnCondition.good),
+      ]);
+      final returned = await legacy.saleReturns.post(
+        preview,
+        operationKey: correctionId(),
+        reason: 'Historical refund',
+      );
+      await legacy.saleRefunds.settle(
+        returned.id,
+        const SaleRefundIntent(SaleRefundMethod.cash),
+        operationKey: correctionId(),
+      );
+      await correctionMap(legacy, active);
+      await legacy.finance.archive(
+        generation: db.generation,
+        id: archived,
+        revision: 1,
+        proof: await manualProof(legacy),
+      );
+      await db.close();
+      db = open();
+      final app = AppServices(db, clock: clock);
+      await app.management.unlock(correctionPin);
+      await enableManual(app);
+      final generation = db.generation;
+      final before = await app.finance.summary();
+      final expected = -BigInt.from(100000000000);
+      expect(before.archivedResiduals.single['id'], archived);
+      expect(before.archivedRecordedTotal, expected);
+      Future<void> resolve(ManualFinanceInput transfer) async =>
+          app.finance.postManual(
+            transfer,
+            generation: generation,
+            proof: await manualProof(app),
+          );
+      await expectLater(
+        resolve(
+          manualInput(
+            ManualFinanceKind.transfer,
+            archived,
+            destination: active,
+            residual: archived,
+            balance: expected,
+            confirmed: true,
+          ),
+        ),
+        throwsA(isA<AppError>()),
+      );
+      final partial = manualInput(
+        ManualFinanceKind.transfer,
+        active,
+        destination: archived,
+        amount: 40000,
+        residual: archived,
+        balance: expected,
+        confirmed: true,
+      );
+      await resolve(partial);
+      await resolve(partial);
+      await expectLater(
+        resolve(
+          manualInput(
+            ManualFinanceKind.transfer,
+            active,
+            destination: archived,
+            amount: 60000,
+            residual: archived,
+            balance: expected,
+            confirmed: true,
+          ),
+        ),
+        throwsA(isA<AppError>()),
+      );
+      final left = (await app.finance.summary()).archivedRecordedTotal;
+      expect(left, -BigInt.from(60000000000));
+      await resolve(
+        manualInput(
+          ManualFinanceKind.transfer,
+          active,
+          destination: archived,
+          amount: 60000,
+          residual: archived,
+          balance: left,
+          confirmed: true,
+        ),
+      );
+      final after = await app.finance.summary();
+      expect(after.archivedResiduals, isEmpty);
+      expect(after.balance[archived], BigInt.zero);
+      expect(after.balance[active], BigInt.zero);
+      expect(
+        after.accounts.singleWhere((row) => row['id'] == archived)['archived'],
+        1,
+      );
+      await db.read(FinanceValidation.validate);
+    },
+  );
+
+  test(
+    'effective history spans store midnight independently of posted time',
+    () async {
+      db = open();
+      var wall = DateTime.utc(2026, 12, 21, 16, 58);
+      final local = StoreClock(now: () => wall, elapsedMilliseconds: () => 0);
+      final app = AppServices(db, clock: local);
+      await app.management.configure(
+        'SYNTHETIC MIDNIGHT',
+        correctionPin,
+        correctionPin,
+      );
+      await app.management.unlock(correctionPin);
+      final bank = await correctionAccount(app, 'Bank', 'bank');
+      final cutoff = await correctionActivate(app, {bank: 0});
+      await enableManual(app);
+      wall = DateTime.utc(2026, 12, 21, 17, 5);
+      final generation = db.generation;
+      final before = CalendarDate('2026-12-21'),
+          after = CalendarDate('2026-12-22');
+      final justBefore = local
+          .localMinute(before, 'Asia/Jakarta', 23, 59)
+          .milliseconds;
+      final justAfter = local
+          .localMinute(after, 'Asia/Jakarta', 0, 0)
+          .milliseconds;
+      final earlier = manualInput(
+        ManualFinanceKind.income,
+        bank,
+        effective: justBefore,
+      );
+      final later = manualInput(
+        ManualFinanceKind.income,
+        bank,
+        effective: justAfter,
+      );
+      await app.finance.postManual(earlier, generation: generation);
+      await app.finance.postManual(later, generation: generation);
+      await expectLater(
+        app.finance.postManual(
+          manualInput(ManualFinanceKind.income, bank, effective: cutoff - 1),
+          generation: generation,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      await expectLater(
+        app.finance.postManual(
+          manualInput(
+            ManualFinanceKind.income,
+            bank,
+            effective: local.milliseconds + 1,
+          ),
+          generation: generation,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      for (final (day, id) in [
+        (before, earlier.operation),
+        (after, later.operation),
+      ]) {
+        final page = await app.finance.journal(
+          filter: FinanceHistoryFilter(from: day, through: day, manual: true),
+        );
+        expect(page.entries.single['source_id'], id);
+      }
+      await app.settings.save(
+        name: 'SYNTHETIC MIDNIGHT',
+        zone: 'Asia/Makassar',
+      );
+      final record = (await app.finance.detail(
+        'manual:${earlier.operation}',
+        generation,
+      )).manual!;
+      expect(record['time_zone'], 'Asia/Jakarta');
+      expect(record['effective_at'], justBefore);
+      expect(record['posted_at'], local.milliseconds);
       await db.read(FinanceValidation.validate);
     },
   );
