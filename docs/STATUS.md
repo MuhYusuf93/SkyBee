@@ -1,10 +1,12 @@
 # Status proyek
 
-## Koreksi pascapenutupan M5.15 · OPEN
+## Koreksi pascapenutupan M5.15 · CLOSED
 
-Kandidat **0.5.15+62 / skema 74**. Cakupan meliputi pemetaan biarpun
-pencatatan laci fisik mati, saldo awal akun setelah aktivasi dan pemeriksaan
-kelengkapan jurnal dua arah. Mandiri tetap pada +61 sepanjang penerimaan.
+**0.5.15+62 / skema 74**. Tiga koreksi lulus penerimaan.
+Tunai laci dipetakan saat jurnal fisik mati, saldo awal akun individual
+dapat dikonfirmasi Pemilik, dan jurnal diperiksa dua arah saat restore.
+Realme C11 mencatat submit p95 1.066,474 ms pada mode aktif.
+APK final diverifikasi dan rollout mandiri dilaksanakan sesudah CLOSED.
 [Gerbang dan bukti](M515_POST_CLOSURE_CORRECTION.md).
 
 ## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED

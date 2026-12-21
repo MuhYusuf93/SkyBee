@@ -1,0 +1,11 @@
+{
+  "application_source_commit": "44f1aafdc7787fdc5a927c448ae5d4f772186ba0",
+  "application_library_tree": "2b2e67a7c8f91519f00035def065e316daa5fcc2",
+  "android_tree": "f4dc39ff36e39b9244d303e598517d1f4d708fba",
+  "schema": 74,
+  "analyzer_no_issues": true,
+  "skybee_sha256": "728df1a2eb4c7626717a2c04bb6b6d7e7dd0d21f154dafeceacb515670d58151",
+  "skybee_prior_signer_match": true,
+  "ordinary_sha256": "5fbd7cb06e89868ebb37dfeb76a5bd728054bd82e0ab47ada3cf67a678684a86",
+  "web_version": "0.5.15+62"
+}

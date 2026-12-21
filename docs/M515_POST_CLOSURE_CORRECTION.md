@@ -1,6 +1,6 @@
 # Koreksi pascapenutupan M5.15
 
-**OPEN.** Basis `5ed02d09281a`, 0.5.15+61 / V73. Kandidat 0.5.15+62 / V74.
+**CLOSED.** Basis `5ed02d09281a`, 0.5.15+61 / V73. Hasil 0.5.15+62 / V74.
 
 | Dampak | Risiko | Bukti terarah |
 | --- | --- | --- |
@@ -63,3 +63,35 @@ perangkat pada AGENTS.md.
 Bukti lama untuk Quick/Deep Search, printer fisik, Drive aktual, preset
 yang tidak berubah dan mode arsip lama yang tidak berubah tetap tercatat
 pada [M5.15](M515_ACCEPTANCE.md). DV8910 tidak diperlukan pada koreksi ini.
+
+### Submit · Realme C11 ARM32
+
+Fixture profil terisolasi memakai 10.002 SKU, 120 penjualan awal, satu
+sampel dingin dan 16 sampel hangat per mode. Waktu dalam milidetik.
+
+| Mode | p50 | p95 |
+| --- | ---: | ---: |
+| V73 tanpa aktivasi, pajak OFF | 882,642 | 899,163 |
+| V74 tanpa aktivasi, pajak OFF | 882,689 | 899,208 |
+| V74 tanpa aktivasi, pajak dan Campuran aktif | 1.016,516 | 1.049,199 |
+| V74 dengan jurnal, pajak dan Campuran aktif | 1.049,195 | 1.066,474 |
+| V74 dengan jurnal dan Campuran, pajak OFF | 966,028 | 983,262 |
+
+Seluruh mode memenuhi batas p95 ≤1.200 ms. Fixture memakai proyeksi V74
+yang sama pada checkout. Penguatan akhir mengubah pemilihan sumber pada
+aktivasi, migrasi dan validasi pemulihan, di luar jalur submit. Pengukuran
+sebelumnya pada +61 dengan jurnal, pajak dan Campuran memiliki p95
+1.065,831 ms dalam putaran terpisah. [Hasil Realme](evidence/m515-correction/realme-checkout.json).
+
+
+## Keputusan penutupan
+
+**CLOSED.** Tiga koreksi lulus host, UI, Chrome dan SQLCipher. Kinerja
+checkout memenuhi gerbang ARM32. Analyzer bersih. APK biasa, APK mandiri
+dan build Web diverifikasi pada source aplikasi `44f1aafdc778`.
+Versi mandiri +61 dipertahankan selama penerimaan. Satu pemasangan final
+in-place di Poco F6 mengikuti penutupan dan integrasi. M5.13.2 tetap
+terisolasi dan M5.15.1–M5.15.4 belum dimulai.
+[Identitas build](evidence/m515-correction/build-source.json) ·
+[APK mandiri](evidence/m515-correction/skybee-apk.json) ·
+[APK biasa](evidence/m515-correction/ordinary-apk.json).

@@ -1,0 +1,123 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 428,
+  "candidateSha256": "bc7194ea88f4209e6d09946bbc5162a0446eb235f799c406182ceb7a7ebc9d9e",
+  "priorApkSha256": "f80a94c857bbee19174d0e3d75ba5b29e74b261becafc40230d8e139a2a6f7f8",
+  "facts": {
+    "catalog": 10002,
+    "history": 120,
+    "warm": 16,
+    "samples": 5
+  },
+  "samples": [
+    {
+      "mode": "off73",
+      "submit": [
+        [
+          882254,
+          16404,
+          849107
+        ],
+        [
+          882642,
+          16550,
+          849312
+        ],
+        [
+          899163,
+          17273,
+          866167
+        ]
+      ]
+    },
+    {
+      "mode": "off74",
+      "submit": [
+        [
+          949390,
+          16552,
+          916339
+        ],
+        [
+          882689,
+          16680,
+          849053
+        ],
+        [
+          899208,
+          17739,
+          865732
+        ]
+      ]
+    },
+    {
+      "mode": "splitTax74Unconfigured",
+      "submit": [
+        [
+          1101688,
+          15758,
+          1068308
+        ],
+        [
+          1016516,
+          16201,
+          982917
+        ],
+        [
+          1049199,
+          16591,
+          1015367
+        ]
+      ]
+    },
+    {
+      "mode": "splitTax74Configured",
+      "submit": [
+        [
+          1065965,
+          15908,
+          1033178
+        ],
+        [
+          1049195,
+          16194,
+          1015060
+        ],
+        [
+          1066474,
+          16820,
+          1033058
+        ]
+      ]
+    },
+    {
+      "mode": "splitTaxOff74Configured",
+      "submit": [
+        [
+          1016296,
+          16911,
+          982045
+        ],
+        [
+          966028,
+          16440,
+          932353
+        ],
+        [
+          983262,
+          17002,
+          949331
+        ]
+      ]
+    }
+  ],
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

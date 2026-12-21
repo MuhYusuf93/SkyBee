@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## Koreksi pascapenutupan M5.15 · OPEN
+## Koreksi pascapenutupan M5.15 · CLOSED
 
 Validasi tiga perubahan sebagai satu instruksi. Cocokkan sumber tunai dan
 epoch historis tanpa menulis ulang jurnal, izinkan pembukaan akun individual,

@@ -1,9 +1,9 @@
 {
   "device": "poco",
   "pass": true,
-  "beforeFileCount": 2159,
-  "candidateSha256": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",
-  "priorApkSha256": "bda626b38a4c520747250586008a22390dc2ac7237cef9505ec8e9a0c0344317",
+  "beforeFileCount": 2170,
+  "candidateSha256": "6924282447116d2645c2279ecb77a1a0e3429c5e943164939b876a5c2b342175",
+  "priorApkSha256": "f967d8d4f8a21bd6958570efe5e595067972a0d8dcfdb79728e2e663c0e8cdf9",
   "facts": {
     "schema": 74,
     "cashCorrectionMinor": 100000,
