@@ -73,3 +73,14 @@ Pairing printer, scanner fisik, Drive eksternal dan eksperimen foto tidak
 diulang karena jalurnya tidak berubah. Riwayat historis yang relevan tetap
 tercantum pada laporan tahap asal. Pemeriksaan native baru dan batasnya
 dicatat di [matriks DV8910](M5151_DV8910.md).
+## Pemasangan mandiri sesudah CLOSED
+
+Commit penutupan `3b0e71ca846daa00f6fbc0f21a9b6a26b1dc3ad2`
+terverifikasi pada main dan cabang milestone sebelum satu instalasi
+in-place +62→+63 pada Poco F6. Paket `com.example.kasir_app.skybee`,
+sertifikat, APK SHA-256 dan UID cocok. Checkpoint SQLCipher terenkripsi
+diperiksa sebelum instalasi. Sebanyak 137 sidik jari berkas cocok sebelum
+startup, 176 tabel lama cocok setelah migrasi V74→V75, dan startup
+memeriksa 181 tabel. Foreign key dan quick check lulus. Enam sidik jari
+ordinary serta identitas paket cocok. Tidak ada reset atau uninstall.
+[Bukti rollout](evidence/m5151/poco-final-rollout.json).

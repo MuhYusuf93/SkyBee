@@ -3,7 +3,11 @@
 ## M5.15.1 · Pemasukan & Pengeluaran · CLOSED
 
 **0.5.15+63 / V75** menambah transaksi manual bertipe dan saldo arsip.
-Penerimaan Windows, Web, SQLCipher, DV8910 dan APK offline lulus. Pemasangan mandiri final mengikuti penutupan. Lihat [penerimaan](M5151_ACCEPTANCE.md) dan
+Penerimaan Windows, Web, SQLCipher, DV8910 dan APK offline lulus.
+Satu pembaruan mandiri +62→+63 in-place di Poco F6 sesudah CLOSED.
+Startup dan migrasi V74→V75 lulus, 176 tabel lama dan paket ordinary
+dipertahankan. [Bukti rollout](evidence/m5151/poco-final-rollout.json).
+Lihat [penerimaan](M5151_ACCEPTANCE.md) dan
 [matriks susulan](M5151_DV8910.md).
 
 ## Koreksi pascapenutupan M5.15 · CLOSED
