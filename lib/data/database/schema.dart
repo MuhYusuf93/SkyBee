@@ -1,3 +1,4 @@
+import 'finance_correction_schema.dart';
 import 'finance_schema.dart';
 import 'tax_schema.dart';
 import 'adaptive_pricing_schema.dart';
@@ -44,7 +45,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = financeVersion;
+  static const version = financeCorrectionVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -219,6 +220,7 @@ final class Schema {
         71 => refundInstrumentSchema,
         72 => taxSchema,
         financeVersion => financeSchema,
+        financeCorrectionVersion => financeCorrectionMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

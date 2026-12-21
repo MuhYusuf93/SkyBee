@@ -1,3 +1,4 @@
+import '../../finance/application/finance_validation.dart';
 import '../domain/backup_mode.dart';
 import '../../../app/app_version.dart';
 import '../../../core/security/recovery_mnemonic.dart';
@@ -883,6 +884,7 @@ final class BackupService {
         await DatabaseValidation.integrity(db);
         await EncryptedDatabase.requireCipher(db);
         await EncryptedDatabase.envelopeIntegrity(db);
+        if (manifest.schema == 73) await FinanceValidation.validate(db);
       } finally {
         await db.close();
       }

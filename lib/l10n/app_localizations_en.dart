@@ -9318,7 +9318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeMappingHint =>
-      'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer only when a physical movement is recorded.';
+      'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer account when the transaction identifies the drawer as its source.';
 
   @override
   String get financeDestination => 'Fund destination';
@@ -9496,4 +9496,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeName_supplierRefundReversal => 'Supplier refund reversal';
+
+  @override
+  String get financeName_cashCorrection => 'Cash destination correction';
+
+  @override
+  String get financeOpeningZero => 'Confirmed zero';
+
+  @override
+  String get financeOpeningAmount => 'Opening amount';
+
+  @override
+  String get financeKeepOpening => 'Keep unknown';
 }

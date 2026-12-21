@@ -17,7 +17,9 @@ class FinanceSource {
 
   /// Rebuild the expected source lines using the mapping epoch frozen when the
   /// entry was written. Only immutable operational snapshots are consulted.
-  String get invalidEntries {
+  String get invalidEntries => invalidEntriesFor();
+
+  String invalidEntriesFor([String scope = '1']) {
     final source = context.replaceAll('NEW.', 'n.');
     final condition = when.replaceAll('NEW.', 'n.');
     final identity = key.replaceAll('NEW.', 'n.');
@@ -28,7 +30,7 @@ class FinanceSource {
           'AND m.epoch<=e.mapping_epoch ORDER BY m.epoch',
         );
     return '''
-      SELECT 1 FROM finance_entries e WHERE e.kind='$kind' AND NOT EXISTS(
+      SELECT 1 FROM finance_entries e WHERE e.kind='$kind' AND ($scope) AND NOT EXISTS(
         SELECT 1 FROM $table n WHERE ($identity)=e.source_id AND ($condition)
           AND EXISTS(
             WITH c AS ($source), expected AS ($projection),
@@ -43,7 +45,9 @@ class FinanceSource {
       ) LIMIT 1''';
   }
 
-  String get trigger {
+  String get trigger => postingTrigger();
+
+  String postingTrigger({bool attest = false}) {
     final id = "'$kind:'||($key)";
     return '''CREATE TRIGGER finance_post_$kind AFTER INSERT ON $table
       WHEN ($when) AND EXISTS(SELECT 1 FROM finance_opening)
@@ -62,10 +66,66 @@ class FinanceSource {
           c.code,c.scale,(SELECT COALESCE(MAX(epoch),0) FROM finance_mappings),c.flags
         FROM ($context) c;
         SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM finance_entries WHERE id=$id)
-          THEN RAISE(ABORT,'finance_source_missing') END;
+          THEN RAISE(ABORT,'finance_source_missing') END;${attest ? '''
+        INSERT INTO finance_source_postings(entry_id,mapping_epoch,time_zone)
+          SELECT id,mapping_epoch,time_zone FROM finance_entries WHERE id=$id;''' : ''}
       END''';
   }
+
+  String get _sourceId => "'$kind:'||(${key.replaceAll('NEW.', 'n.')})";
+  String get _eligible => when.replaceAll('NEW.', 'n.');
+
+  String preexisting({bool migration = false}) =>
+      '''
+    INSERT INTO finance_source_exemptions(entry_id)
+    SELECT $_sourceId FROM $table n WHERE ($_eligible)
+      ${migration ? 'AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$_sourceId)' : ''}''';
+
+  String get missingEntries =>
+      '''SELECT 1 FROM $table n WHERE ($_eligible)
+    AND NOT EXISTS(SELECT 1 FROM finance_source_exemptions x WHERE x.entry_id=$_sourceId)
+    AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$_sourceId) LIMIT 1''';
+
+  /// V73 SQL text is part of the supported archive format. Keep its trigger
+  /// and validator intact and install the new projection only at V74.
+  FinanceSource get corrected {
+    final drawerFact = financeDrawerEvidence[kind];
+    if (drawerFact == null) return this;
+    return FinanceSource(
+      kind,
+      table,
+      key,
+      context.replaceFirst(
+        'SELECT ',
+        'SELECT (${drawerFact.$2}) AS financial_drawer, ',
+      ),
+      [
+        for (final line in lines)
+          line.replaceAll(drawerFact.$1, 'c.financial_drawer=1'),
+      ],
+      when: when,
+    );
+  }
 }
+
+/// V74 financial source assertions independent of physical denominations. In
+/// supplier reversals the attested correction reverses the original source.
+const financeDrawerEvidence = <String, (String, String)>{
+  'sale': ('c.drawer_event IS NOT NULL', "d.source='drawer'"),
+  'collection': ('c.drawer_event IS NOT NULL', "NEW.source='drawer'"),
+  'paymentReversal': ('c.drawer_event IS NOT NULL', "NEW.source='drawer'"),
+  'refund': ('c.event_id IS NOT NULL', "f.method='cash'"),
+  'supplierPayment': ('c.tracked_cash=1', "s.source='drawer'"),
+  'supplierPaymentReversal': (
+    'c.tracked_cash=1',
+    "EXISTS(SELECT 1 FROM supplier_payments original WHERE original.id=s.payment_id AND original.source='drawer')",
+  ),
+  'supplierRefund': ('c.tracked_cash=1', "s.destination='drawer'"),
+  'supplierRefundReversal': (
+    'c.tracked_cash=1',
+    "EXISTS(SELECT 1 FROM supplier_credit_refunds original WHERE original.id=s.refund_id AND original.destination='drawer')",
+  ),
+};
 
 String _line(
   String leg,

@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+61 · skema 73.** Panduan memakai label UI Indonesia.
+**Kandidat koreksi SkyBee 0.5.15+62 · skema 74.** Panduan memakai label UI Indonesia.
 Kandidat mencakup Manajemen Pajak, Laporan Pajak, dan detail retur historis.
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -104,7 +104,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | PAY-06 | Hasil transaksi atau detail Riwayat penjualan → Bagikan struk / Unduh struk → Teks struk atau Struk PDF | Kasir saat hasil tersimpan, Pemilik untuk salinan riwayat. Android memakai pemilih berbagi, Web mengunduh. | [Checkout](#alur-bayar) |
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
-| FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1778,10 +1778,12 @@ Struk dan detail retur memakai fakta transaksi asal.
   Kosong berarti belum diketahui dan 0 berarti saldo nol terkonfirmasi.
   **Konfirmasi dan mulai pencatatan** memakai verifikasi Pemilik dan
   cutoff zona toko. Penjualan dan barang masuk tetap bisa berjalan
-  sebelum Pemilik mengaktifkan pencatatan.
+  sebelum Pemilik mengaktifkan pencatatan. Sesudah aktivasi, akun baru
+  meminta nol terkonfirmasi, nominal, atau belum diketahui. Akun lama
+  yang belum memiliki mutasi bisa dikonfirmasi lewat editor akun.
 - **FIN-03.** Buka **Pemetaan metode pembayaran** untuk memilih tujuan
-  pencatatan berikutnya. Gerakan tunai masuk ke akun laci hanya bila
-  bukti fisiknya tersedia. QRIS dan kartu yang ditunda masuk ke akun
+  pencatatan berikutnya. Gerakan tunai masuk ke akun laci bila
+  sumber transaksi menyatakan laci. Bukti fisik tetap terpisah. QRIS dan kartu yang ditunda masuk ke akun
   menunggu pencairan jika dipetakan. Perubahan pemetaan menjaga
   tujuan historis. Pengarsipan memakai verifikasi Pemilik dan
   memerlukan pelepasan pemetaan serta penyelesaian saldo yang diketahui.
@@ -2369,7 +2371,8 @@ yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
 Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
 `finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga
 izin Pemilik dan memuat ringkasan serta riwayat. `finance_schema.dart` dan
-`finance_sources.dart` memasang proyeksi atomik dan `FinanceValidation`
+`finance_sources.dart` memasang proyeksi atomik. `finance_correction_schema.dart`
+menjaga batas sumber dan kompensasi. `FinanceValidation`
 memeriksa arsip Android dan Web.
 
 ## 19. Checklist screenshot opsional
@@ -2392,7 +2395,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
-| FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
+| FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, pembukaan akun individual, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

@@ -136,6 +136,7 @@ class _FinanceDetailState extends State<_FinanceDetail> {
     final source = entry['source_id'] as String;
     final related = entry['related_id'] as String?;
     return switch (kind) {
+      'cashCorrection' => _FinanceDetail(related!, widget.generation),
       'sale' => SaleDetailScreen(id: EntityId(source)),
       'saleReversal' => SaleDetailScreen(id: EntityId(related!)),
       'saleReturn' => SaleReturnDetailScreen(id: EntityId(source)),

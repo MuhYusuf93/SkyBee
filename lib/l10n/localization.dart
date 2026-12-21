@@ -19,6 +19,10 @@ String tr(BuildContext context, String key) {
 String localizedMessage(AppLocalizations l, String key) {
   if (key.startsWith('finance')) {
     return switch (key) {
+      'financeName_cashCorrection' => l.financeName_cashCorrection,
+      'financeOpeningZero' => l.financeOpeningZero,
+      'financeOpeningAmount' => l.financeOpeningAmount,
+      'financeKeepOpening' => l.financeKeepOpening,
       'financeMenu' => l.financeMenu,
       'financeTitle' => l.financeTitle,
       'financeAccounts' => l.financeAccounts,

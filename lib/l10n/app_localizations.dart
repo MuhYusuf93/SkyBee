@@ -16871,7 +16871,7 @@ abstract class AppLocalizations {
   /// Keuangan M5.15 · Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat.
   ///
   /// In en, this message translates to:
-  /// **'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer only when a physical movement is recorded.'**
+  /// **'Changes apply to future entries. The destination is a recorded account. Cash uses the drawer account when the transaction identifies the drawer as its source.'**
   String get financeMappingHint;
 
   /// Keuangan M5.15 · Tujuan dana
@@ -17215,6 +17215,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supplier refund reversal'**
   String get financeName_supplierRefundReversal;
+
+  /// Koreksi tujuan tunai untuk koreksi M5.15
+  ///
+  /// In en, this message translates to:
+  /// **'Cash destination correction'**
+  String get financeName_cashCorrection;
+
+  /// Nol terkonfirmasi untuk koreksi M5.15
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed zero'**
+  String get financeOpeningZero;
+
+  /// Nominal saldo awal untuk koreksi M5.15
+  ///
+  /// In en, this message translates to:
+  /// **'Opening amount'**
+  String get financeOpeningAmount;
+
+  /// Biarkan belum diketahui untuk koreksi M5.15
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unknown'**
+  String get financeKeepOpening;
 }
 
 class _AppLocalizationsDelegate

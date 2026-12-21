@@ -269,7 +269,7 @@ void main() {
         final seed = await seedFinance(legacy);
         final before = await database.read(DatabaseValidation.fingerprint);
         await database.close();
-        database = open(73);
+        database = open(74);
         final after = await database.read(DatabaseValidation.fingerprint);
         final original = before['tables'] as Map;
         final migrated = after['tables'] as Map;
@@ -277,7 +277,7 @@ void main() {
         final app = AppServices(database, clock: clock);
         await exerciseFinance(app, seed);
         await database.close();
-        database = open(73);
+        database = open(74);
         final reopened = AppServices(database, clock: clock);
         await reopened.management.unlock('0001');
         final opening = (await reopened.finance.summary()).opening!;

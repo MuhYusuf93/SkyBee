@@ -1,0 +1,9 @@
+{
+  "target": "Chrome isolated IndexedDB",
+  "schema": 74,
+  "restoredArchiveSchema": 73,
+  "cashMinor": 600000,
+  "missingPostingRejected": true,
+  "activeLogicalFingerprintPreserved": true,
+  "uncaughtErrors": []
+}

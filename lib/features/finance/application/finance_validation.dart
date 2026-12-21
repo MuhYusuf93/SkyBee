@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/time/store_clock.dart';
+import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_sources.dart';
 
@@ -8,15 +9,26 @@ import '../../../data/database/finance_sources.dart';
 abstract final class FinanceValidation {
   static Future<void> validate(DatabaseExecutor db) async {
     const invalid = FormatException('backupFinanceInvalid');
+    final version = Sqflite.firstIntValue(
+      await db.rawQuery('PRAGMA user_version'),
+    )!;
+    final corrected = version >= financeCorrectionVersion;
     final installed = {
       for (final row in await db.rawQuery(
         "SELECT name,sql FROM sqlite_master WHERE name LIKE 'finance_%'",
       ))
         row['name']: row['sql'],
     };
-    for (final sql in financeSchema) {
-      final name = sql.split(RegExp(r'[ (]+'))[2];
-      if (installed[name] != sql) throw invalid;
+    String name(String sql) => sql
+        .replaceFirst('CREATE UNIQUE INDEX ', 'CREATE INDEX ')
+        .split(RegExp(r'[ (]+'))[2];
+    final statements = {
+      for (final sql in financeSchema) name(sql): sql,
+      if (corrected)
+        for (final sql in financeCorrectionSchema) name(sql): sql,
+    };
+    for (final entry in statements.entries) {
+      if (installed[entry.key] != entry.value) throw invalid;
     }
     if ((await db.rawQuery('''
       SELECT 1 FROM finance_entries e LEFT JOIN finance_opening o ON o.id=1
@@ -24,6 +36,7 @@ abstract final class FinanceValidation {
         OR e.mapping_epoch<>0 AND NOT EXISTS(SELECT 1 FROM finance_mappings m WHERE m.epoch=e.mapping_epoch)
         OR e.kind='opening' AND (e.related_id IS NOT o.operation_id
           OR e.source_at<>o.cutoff_at OR e.time_zone<>o.time_zone)
+          ${corrected ? 'AND NOT EXISTS(SELECT 1 FROM finance_account_openings a WHERE a.entry_id=e.id)' : ''}
       UNION ALL
       SELECT 1 FROM finance_lines l JOIN finance_entries e ON e.id=l.entry_id
       LEFT JOIN finance_accounts a ON a.id=l.account_id
@@ -73,8 +86,103 @@ abstract final class FinanceValidation {
         throw invalid;
       }
     }
+    if (!corrected) {
+      for (final source in financeSources) {
+        if ((await db.rawQuery(source.invalidEntries)).isNotEmpty) {
+          throw invalid;
+        }
+      }
+      return;
+    }
+    await _validateCorrected(db, invalid);
+  }
+
+  static Future<void> _validateCorrected(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    const legacy =
+        'e.sequence<=(SELECT legacy_last_sequence FROM finance_boundary WHERE id=1)';
+    const active = 'EXISTS(SELECT 1 FROM finance_opening)';
+    final metadata = await db.rawQuery('''
+      SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_boundary WHERE id=1)
+      UNION ALL SELECT 1 FROM finance_boundary b WHERE b.legacy_activated=1 AND NOT $active
+        OR b.legacy_activated=0 AND b.legacy_last_sequence<>0
+      UNION ALL SELECT 1 FROM finance_entries e
+        LEFT JOIN finance_source_postings p ON p.entry_id=e.id
+        LEFT JOIN finance_source_exemptions x ON x.entry_id=e.id
+        WHERE (e.kind='opening' OR ($legacy)) AND p.entry_id IS NOT NULL
+          OR e.kind<>'opening' AND NOT ($legacy) AND (
+            p.entry_id IS NULL OR p.mapping_epoch<>e.mapping_epoch OR p.time_zone<>e.time_zone)
+          OR x.entry_id IS NOT NULL
+      UNION ALL SELECT 1 FROM finance_source_exemptions WHERE NOT $active
+      UNION ALL SELECT 1 FROM finance_opening WHERE NOT EXISTS(SELECT 1 FROM finance_cutover_seal)
+      UNION ALL SELECT 1 FROM finance_cutover_seal s
+        WHERE s.exemptions<>(SELECT COUNT(*) FROM finance_source_exemptions)
+           OR s.accounts<>(SELECT COUNT(*) FROM finance_cutover_accounts)
+      UNION ALL SELECT 1 FROM finance_cutover_accounts a
+        WHERE NOT EXISTS(SELECT 1 FROM finance_entries e JOIN finance_opening o
+          ON o.operation_id=e.related_id WHERE e.id='opening:'||a.account_id)
+      UNION ALL SELECT 1 FROM finance_entries e JOIN finance_accounts a ON e.id='opening:'||a.id
+        JOIN finance_opening o ON o.operation_id=e.related_id
+        WHERE NOT EXISTS(SELECT 1 FROM finance_cutover_accounts c WHERE c.account_id=a.id)
+      UNION ALL SELECT 1 FROM finance_entries e JOIN finance_opening o ON o.operation_id=e.related_id
+        WHERE e.kind='opening' AND NOT EXISTS(SELECT 1 FROM finance_cutover_accounts c
+          WHERE c.account_id=e.source_id)
+          AND NOT EXISTS(SELECT 1 FROM finance_lines l WHERE l.entry_id=e.id AND l.leg='position'
+            AND l.account_key IN('receivable','supplierPayable','refundPayable','inventory',
+              'supplierCredit','tax','providerClearing')
+            AND (e.source_id=l.account_key OR e.source_id LIKE l.account_key||'/%'))
+      UNION ALL SELECT 1 FROM finance_account_openings a LEFT JOIN finance_entries e ON e.id=a.entry_id
+        WHERE e.id IS NULL OR e.related_id IS NOT a.operation_id OR e.source_at<>a.effective_at
+          OR e.time_zone<>a.time_zone OR a.operation_id=(SELECT operation_id FROM finance_opening)
+          OR e.coverage<>CASE WHEN a.opening_minor IS NULL THEN 32 ELSE 0 END
+          OR a.opening_minor IS NOT NULL AND NOT EXISTS(SELECT 1 FROM finance_lines l
+            WHERE l.entry_id=a.entry_id AND l.leg='position' AND l.account_id=a.account_id
+              AND l.minor=a.opening_minor AND l.residual=0)
+          OR NOT EXISTS(SELECT 1 FROM audit_log l
+            WHERE l.entity_id=a.operation_id AND l.action='finance_account_opening_confirmed')
+      UNION ALL SELECT 1 FROM audit_log a WHERE a.action='finance_account_opening_confirmed'
+        AND NOT EXISTS(SELECT 1 FROM finance_account_openings o WHERE o.operation_id=a.entity_id)
+      LIMIT 1''');
+    if (metadata.isNotEmpty) throw invalid;
+    for (final role in [
+      'receivable',
+      'supplierPayable',
+      'refundPayable',
+      'inventory',
+      'supplierCredit',
+      'tax',
+      'providerClearing',
+    ]) {
+      if ((await db.rawQuery(
+        '''SELECT 1 FROM finance_opening o WHERE NOT EXISTS(
+        SELECT 1 FROM finance_entries e WHERE e.id=? AND e.related_id=o.operation_id)''',
+        ['opening:$role'],
+      )).isNotEmpty) {
+        throw invalid;
+      }
+    }
+    const cashFacts = 'origin_id,origin_leg,account_id,minor';
+    for (final (left, right) in [
+      ('finance_cash_corrections', 'finance_expected_cash_corrections'),
+      ('finance_expected_cash_corrections', 'finance_cash_corrections'),
+    ]) {
+      if ((await db.rawQuery(
+        'SELECT $cashFacts FROM $left EXCEPT SELECT $cashFacts FROM $right LIMIT 1',
+      )).isNotEmpty) {
+        throw invalid;
+      }
+    }
+    final activated = (await db.rawQuery('SELECT 1 WHERE $active')).isNotEmpty;
     for (final source in financeSources) {
-      if ((await db.rawQuery(source.invalidEntries)).isNotEmpty) throw invalid;
+      if ((await db.rawQuery(source.invalidEntriesFor(legacy))).isNotEmpty ||
+          (await db.rawQuery(
+            source.corrected.invalidEntriesFor('NOT ($legacy)'),
+          )).isNotEmpty ||
+          activated && (await db.rawQuery(source.missingEntries)).isNotEmpty) {
+        throw invalid;
+      }
     }
   }
 }

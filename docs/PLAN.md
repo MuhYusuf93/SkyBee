@@ -1,5 +1,13 @@
 # Rencana milestone
 
+## Koreksi pascapenutupan M5.15 · OPEN
+
+Validasi tiga perubahan sebagai satu instruksi. Cocokkan sumber tunai dan
+epoch historis tanpa menulis ulang jurnal, izinkan pembukaan akun individual,
+serta uji kelengkapan dua arah dan penolakan arsip pada staging. Ukur submit
+Realme pada jalur yang berubah. Satu pembaruan mandiri +62 hanya sesudah
+koreksi tercatat CLOSED dan terintegrasi. [Penerimaan](M515_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
 1. Terapkan skema aditif, jurnal atomik dari sumber operasional yang

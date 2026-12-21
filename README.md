@@ -1,5 +1,9 @@
 # SkyBee Kasir
 
+Kandidat koreksi M5.15 **0.5.15+62 / skema 74** memisahkan akun tunai dari
+jurnal fisik, mendukung pembukaan saldo akun individual dan memeriksa
+kelengkapan jurnal dua arah. [Laporan koreksi](docs/M515_POST_CLOSURE_CORRECTION.md).
+
 **M5.15 CLOSED** pada **0.5.15+61 / skema 73**. Fondasi keuangan
 menambahkan posisi awal eksplisit, akun dana, pemetaan metode dan
 jurnal sumber dengan ringkasan serta riwayat Pemilik. Bukti penerimaan

@@ -1,5 +1,15 @@
 # Matriks persyaratan
 
+## Koreksi pascapenutupan M5.15
+
+| ID | Kebutuhan | Bukti atau cakupan |
+| --- | --- | --- |
+| FIN03 · Tunai | Asal laci eksplisit mengikuti pemetaan pada epoch posting, termasuk saat pencatatan fisik mati. Koreksi V73 append-only. | Rekonsiliasi OFF/ON, Kasbon, refund, pembatalan, supplier, V73→V74. |
+| FIN02 · Pembukaan akun | Pembukaan akun aktif mendukung nol, nominal dan belum diketahui secara atomik dan berizin. Akun V73 yang belum bergerak dapat dikonfirmasi. | UI, otorisasi, rollback, arsip akun dan retry. |
+| FIN01/FIN06 · Kelengkapan | Sumber eligible dan jurnal saling divalidasi. Batas aktivasi berbasis cohort yang tersegel, bukan jam dinding. | Fixture waktu sama, posting nol, korupsi, staging Android/Web dan uji submit ARM32. |
+
+[Laporan penerimaan](M515_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
 | ID | Kebutuhan | Bukti atau cakupan |

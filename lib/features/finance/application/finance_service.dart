@@ -3,12 +3,15 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/finance_correction_schema.dart';
 import '../../cashier/application/cashier_store.dart';
 import '../../management/application/management_service.dart';
 
 part 'finance_opening.dart';
+part 'finance_account_opening.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
+typedef AccountOpening = ({String operation, int? minor});
 typedef FinanceCursor = ({int at, int sequence});
 typedef FinancePage = ({
   List<Map<String, Object?>> entries,
@@ -32,6 +35,11 @@ final class FinanceService {
 
   final ManagementService access;
   static const _ids = IdGenerator();
+  bool get _corrected =>
+      access.database.schemaVersion >= financeCorrectionVersion;
+  String get _entries =>
+      _corrected ? 'finance_journal_entries' : 'finance_entries';
+  String get _lines => _corrected ? 'finance_journal_lines' : 'finance_lines';
 
   Future<T> _read<T>(Future<T> Function(DatabaseExecutor db) read) {
     final generation = access.generation;
@@ -85,13 +93,7 @@ final class FinanceService {
       _read((db) async {
         final workspace = access.database.generation;
         if (generation != null && generation != workspace) throw _stale;
-        final rows = await db.rawQuery(
-          '''WITH page AS (SELECT * FROM finance_entries
-      ${after == null ? '' : 'WHERE (source_at,sequence)<(?,?)'}
-      ORDER BY source_at DESC,sequence DESC LIMIT 26)
-      SELECT page.*,SUM(l.minor) AS display_minor,SUM(l.residual) AS display_residual
-      FROM page LEFT JOIN finance_lines l ON l.entry_id=page.id AND (
-        CASE page.kind
+        const displayLeg = '''CASE page.kind
           WHEN 'opening' THEN l.leg='position'
           WHEN 'sale' THEN l.leg='debt' OR l.leg LIKE 'instrument:%'
           WHEN 'collection' THEN l.leg LIKE 'instrument:%'
@@ -100,9 +102,15 @@ final class FinanceService {
           WHEN 'saleReturn' THEN l.leg IN('debt','refund_due')
           WHEN 'refundFee' THEN l.leg='debit'
           WHEN 'stock' THEN l.leg='value'
-          ELSE l.leg IN('funds','debit')
-        END)
-      GROUP BY page.sequence ORDER BY source_at DESC,page.sequence DESC''',
+          ELSE l.leg IN('funds','debit') END''';
+        final rows = await db.rawQuery(
+          '''WITH page AS (SELECT * FROM $_entries
+      ${after == null ? '' : 'WHERE (source_at,sequence)<(?,?)'}
+      ORDER BY source_at DESC,sequence DESC LIMIT 26)
+      SELECT page.*,
+        (SELECT SUM(l.minor) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_minor,
+        (SELECT SUM(l.residual) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_residual
+      FROM page ORDER BY page.source_at DESC,page.sequence DESC''',
           [
             if (after != null) ...[after.at, after.sequence],
           ],
@@ -131,13 +139,13 @@ final class FinanceService {
   detail(String id, int generation) => _read((db) async {
     if (generation != access.database.generation) throw _stale;
     final entry = (await db.query(
-      'finance_entries',
+      _entries,
       where: 'id=?',
       whereArgs: [id],
     )).singleOrNull;
     if (entry == null) throw _stale;
     final lines = await db.rawQuery(
-      '''SELECT l.*,a.name FROM finance_lines l
+      '''SELECT l.*,a.name FROM $_lines l
       LEFT JOIN finance_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.leg''',
       [id],
     );
@@ -184,14 +192,18 @@ final class FinanceService {
     final opening = await _opening(db);
     final accounts = await db.rawQuery('''SELECT a.*,
         EXISTS(SELECT 1 FROM finance_entries e JOIN finance_lines l ON l.entry_id=e.id
-          WHERE e.id='opening:'||a.id AND l.account_key=a.id) AS opening_known
+          WHERE e.id='opening:'||a.id AND l.account_key=a.id) AS opening_known,
+        ${_corrected && opening != null ? '''(a.archived=0
+          AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id='opening:'||a.id)
+          AND NOT EXISTS(SELECT 1 FROM finance_lines l WHERE l.account_key=a.id)
+          AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c WHERE c.account_id=a.id))''' : '0'} AS can_confirm_opening
       FROM finance_accounts a ORDER BY archived,normalized_name,id''');
     final totals = opening == null
         ? const <Map<String, Object?>>[]
         : await db.rawQuery(
             '''
       SELECT account_key,SUM(minor/1000000) AS blocks,SUM(minor%1000000) AS minor,
-        SUM(residual) AS residual,COUNT(*) AS leg_count FROM finance_lines GROUP BY account_key''',
+        SUM(residual) AS residual,COUNT(*) AS leg_count FROM $_lines GROUP BY account_key''',
           );
     final balance = <String, BigInt>{
       for (final row in totals)
@@ -200,12 +212,16 @@ final class FinanceService {
     };
     final unresolved = opening == null
         ? const <String, Object?>{}
-        : (await db.rawQuery('''SELECT COUNT(DISTINCT entry_id) AS events,
+        : (await db.rawQuery(
+            '''SELECT COUNT(DISTINCT entry_id) AS events,
         SUM(CASE WHEN account_key='unassigned' THEN abs(minor)/1000000 ELSE 0 END) AS blocks,
         SUM(CASE WHEN account_key='unassigned' THEN abs(minor)%1000000 ELSE 0 END) AS minor,
         SUM(CASE WHEN account_key='unassigned' THEN abs(residual) ELSE 0 END) AS residual
         FROM finance_lines WHERE account_key='unassigned'
-        AND (minor<>0 OR residual<>0)''')).single;
+        AND (minor<>0 OR residual<>0)
+        ${_corrected ? '''AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c
+          WHERE c.origin_id=finance_lines.entry_id AND c.origin_leg=finance_lines.leg)''' : ''}''',
+          )).single;
     final coverage = opening == null
         ? 0
         : ((await db.rawQuery('''SELECT
@@ -242,6 +258,8 @@ final class FinanceService {
     required String kind,
     String? id,
     int? revision,
+    AccountOpening? opening,
+    FreshActionProof? proof,
   }) => _write(generation, (db) async {
     final value = name.trim();
     final normalized = normalizeName(value);
@@ -251,7 +269,26 @@ final class FinanceService {
         !financeAccountKinds.contains(kind)) {
       throw _invalid;
     }
-    final account = id ?? _ids.next().value;
+    final active = _corrected && await _opening(db) != null;
+    if (id == null && active != (opening != null) ||
+        id != null && opening != null) {
+      throw _stale;
+    }
+    if (opening != null) {
+      FinanceAccountOpening._requireOpeningProof(opening, proof);
+    }
+    final account = id ?? opening?.operation ?? _ids.next().value;
+    if (opening != null &&
+        await FinanceAccountOpening._openingRecorded(db, account, opening)) {
+      final same = await db.query(
+        'finance_accounts',
+        columns: ['id'],
+        where: 'id=? AND name=? AND kind=?',
+        whereArgs: [account, value, kind],
+      );
+      if (same.isEmpty) throw _stale;
+      return;
+    }
     final duplicate = await db.rawQuery(
       'SELECT 1 FROM finance_accounts WHERE normalized_name=? AND id<>? LIMIT 1',
       [normalized, account],
@@ -270,6 +307,9 @@ final class FinanceService {
         'created_at': now,
         'updated_at': now,
       });
+      if (opening != null) {
+        await _recordAccountOpening(db, account, opening);
+      }
     } else if (await db.update(
           'finance_accounts',
           {
@@ -285,7 +325,7 @@ final class FinanceService {
       throw _stale;
     }
     await access.audit(db, 'finance_account_saved', entityId: account);
-  });
+  }, proof: proof);
 
   Future<void> archive({
     required int generation,
@@ -305,7 +345,7 @@ final class FinanceService {
       COALESCE(SUM(residual),0) AS residual,
       COALESCE(MAX(entry_id='opening:'||?),0) AS known,
       EXISTS(SELECT 1 FROM finance_entries WHERE id='opening:'||? AND coverage=32) AS unknown_opening
-      FROM finance_lines WHERE account_key=?''',
+      FROM $_lines WHERE account_key=?''',
       [id, id, id],
     )).single;
     final hasExposure =

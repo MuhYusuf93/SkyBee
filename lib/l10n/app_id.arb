@@ -9354,8 +9354,8 @@
   "@financeCutoff": {"description":"Keuangan M5.15 · Mulai dicatat pada"},
   "financeConfirmOpening": "Konfirmasi dan mulai pencatatan",
   "@financeConfirmOpening": {"description":"Keuangan M5.15 · Konfirmasi dan mulai pencatatan"},
-  "financeMappingHint": "Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat.",
-  "@financeMappingHint": {"description":"Keuangan M5.15 · Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat."},
+  "financeMappingHint": "Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai masuk ke akun laci jika sumber transaksi menyatakan laci.",
+  "@financeMappingHint": {"description":"Keuangan M5.15 · Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai masuk ke akun laci jika sumber transaksi menyatakan laci."},
   "financeDestination": "Tujuan dana",
   "@financeDestination": {"description":"Keuangan M5.15 · Tujuan dana"},
   "financePrevious": "Halaman sebelumnya",
@@ -9469,5 +9469,13 @@
   "financeName_supplierRefund": "Refund dari supplier",
   "@financeName_supplierRefund": {"description":"Keuangan M5.15 · Refund dari supplier"},
   "financeName_supplierRefundReversal": "Pembalikan refund supplier",
-  "@financeName_supplierRefundReversal": {"description":"Keuangan M5.15 · Pembalikan refund supplier"}
+  "@financeName_supplierRefundReversal": {"description":"Keuangan M5.15 · Pembalikan refund supplier"},
+  "financeName_cashCorrection": "Koreksi tujuan tunai",
+  "@financeName_cashCorrection": {"description":"Koreksi tujuan tunai untuk koreksi M5.15"},
+  "financeOpeningZero": "Nol terkonfirmasi",
+  "@financeOpeningZero": {"description":"Nol terkonfirmasi untuk koreksi M5.15"},
+  "financeOpeningAmount": "Nominal saldo awal",
+  "@financeOpeningAmount": {"description":"Nominal saldo awal untuk koreksi M5.15"},
+  "financeKeepOpening": "Biarkan belum diketahui",
+  "@financeKeepOpening": {"description":"Biarkan belum diketahui untuk koreksi M5.15"}
 }

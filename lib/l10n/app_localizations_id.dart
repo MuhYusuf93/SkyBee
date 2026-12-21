@@ -9344,7 +9344,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeMappingHint =>
-      'Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat.';
+      'Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai masuk ke akun laci jika sumber transaksi menyatakan laci.';
 
   @override
   String get financeDestination => 'Tujuan dana';
@@ -9525,4 +9525,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeName_supplierRefundReversal => 'Pembalikan refund supplier';
+
+  @override
+  String get financeName_cashCorrection => 'Koreksi tujuan tunai';
+
+  @override
+  String get financeOpeningZero => 'Nol terkonfirmasi';
+
+  @override
+  String get financeOpeningAmount => 'Nominal saldo awal';
+
+  @override
+  String get financeKeepOpening => 'Biarkan belum diketahui';
 }

@@ -13,6 +13,16 @@ class _AccountForm extends StatefulWidget {
 }
 
 class _AccountFormState extends State<_AccountForm> {
+  final _openingAmount = MoneyEditingController();
+  final _openingOperation = const IdGenerator().next().value;
+  _AccountOpeningChoice? _openingChoice;
+  bool get _newOpening =>
+      widget.account == null &&
+      widget.summary.opening != null &&
+      context.read<AppServices>().database.schemaVersion >= 74;
+  bool get _existingOpening =>
+      widget.account?['can_confirm_opening'] == 1 &&
+      _nameInput.text == widget.account?['name'];
   late final _nameInput = TextEditingController(
     text: widget.account?['name'] as String?,
   );
@@ -22,11 +32,13 @@ class _AccountFormState extends State<_AccountForm> {
   bool get _dirty =>
       !_saved &&
       (_nameInput.text != (widget.account?['name'] ?? '') ||
-          widget.account == null && _kind != 'reserve');
+          widget.account == null && _kind != 'reserve' ||
+          _openingChoice != null);
 
   @override
   void dispose() {
     _nameInput.dispose();
+    _openingAmount.dispose();
     super.dispose();
   }
 
@@ -69,6 +81,33 @@ class _AccountFormState extends State<_AccountForm> {
           generation: widget.summary.generation,
           proof: app.management.claimFresh(financePurpose),
         );
+      } else if (_newOpening || _existingOpening && _openingChoice != null) {
+        final amount = switch (_openingChoice!) {
+          _AccountOpeningChoice.zero => 0,
+          _AccountOpeningChoice.amount =>
+            _openingAmount.parseMoney(finish: true).amountMinor,
+          _AccountOpeningChoice.unknown => null,
+        };
+        final opening = (operation: _openingOperation, minor: amount);
+        if (!await _authorizeFinance(context) || !mounted) return;
+        final proof = app.management.claimFresh(financePurpose);
+        if (_newOpening) {
+          await app.finance.saveAccount(
+            generation: widget.summary.generation,
+            name: _nameInput.text,
+            kind: _kind,
+            opening: opening,
+            proof: proof,
+          );
+        } else {
+          await app.finance.confirmAccountOpening(
+            generation: widget.summary.generation,
+            id: account!['id'] as String,
+            revision: account['revision'] as int,
+            opening: opening,
+            proof: proof,
+          );
+        }
       } else {
         await app.finance.saveAccount(
           generation: widget.summary.generation,
@@ -103,13 +142,49 @@ class _AccountFormState extends State<_AccountForm> {
             children: [
               ManagedTextField(
                 controller: _nameInput,
-                enabled: !_busy,
+                enabled:
+                    !_busy && !(_existingOpening && _openingChoice != null),
                 maxLength: 64,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: tr(context, 'financeAccountName'),
                 ),
               ),
+              if (_newOpening || _existingOpening) ...[
+                const SizedBox(height: 16),
+                DropdownButtonFormField<_AccountOpeningChoice>(
+                  initialValue: _openingChoice,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'financeOpening'),
+                  ),
+                  items: [
+                    if (_existingOpening)
+                      DropdownMenuItem(
+                        child: Text(tr(context, 'financeKeepOpening')),
+                      ),
+                    for (final choice in _AccountOpeningChoice.values)
+                      if (_newOpening ||
+                          choice != _AccountOpeningChoice.unknown)
+                        DropdownMenuItem(
+                          value: choice,
+                          child: Text(tr(context, choice.label)),
+                        ),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (choice) => setState(() => _openingChoice = choice),
+                ),
+                if (_openingChoice == _AccountOpeningChoice.amount)
+                  MoneyField(
+                    controller: _openingAmount,
+                    currency: widget.summary.currency,
+                    label: tr(context, 'financeOpeningAmount'),
+                    enabled: !_busy,
+                    onChanged: (_) => setState(() {}),
+                    wrapLabel: true,
+                  ),
+              ],
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _kind,
@@ -132,7 +207,10 @@ class _AccountFormState extends State<_AccountForm> {
               if (_failure != null) Text(_error(context, _failure)),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: _dirty && !_busy ? _submit : null,
+                onPressed:
+                    _dirty && !_busy && (!_newOpening || _openingChoice != null)
+                    ? _submit
+                    : null,
                 child: Text(tr(context, 'save')),
               ),
               if (widget.account != null)
@@ -146,6 +224,15 @@ class _AccountFormState extends State<_AccountForm> {
       ),
     ),
   );
+}
+
+enum _AccountOpeningChoice {
+  zero('financeOpeningZero'),
+  amount('financeOpeningAmount'),
+  unknown('financeUnknown');
+
+  const _AccountOpeningChoice(this.label);
+  final String label;
 }
 
 class _OpeningForm extends StatefulWidget {

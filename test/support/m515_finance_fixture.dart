@@ -96,7 +96,7 @@ Future<Map<String, Object?>> exerciseFinance(
   final owner = app.management;
   final finance = app.finance;
   final schema = db.schemaVersion;
-  expect(schema, 73);
+  expect(schema, anyOf(73, 74));
   expect((await finance.journal()).entries, isEmpty);
   final zero = BigInt.zero;
   Future<void> auth() => owner.reauthenticate('0001', financePurpose);
@@ -289,7 +289,7 @@ Future<Map<String, Object?>> exerciseFinance(
   expect(amounts(saleJournal.lines), {
     account('Bank A'): 50000,
     account('QRIS'): 100000,
-    'unassigned': 72000,
+    (schema >= 74 ? account('Laci') : 'unassigned'): 72000,
     'goods': -200000,
     'tax': -22000,
     'cogs': 100000,

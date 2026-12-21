@@ -12,6 +12,7 @@ import '../data/database/schema.dart';
 import '../features/onboarding/data/onboarding_store.dart';
 import '../data/repositories/sqlite_reports_repository.dart';
 import '../features/backup/application/backup_validation.dart';
+import '../features/finance/application/finance_validation.dart';
 import '../features/management/application/management_service.dart';
 
 /// Exports an authenticated copy of the test DB. Restore validates a separate
@@ -220,6 +221,15 @@ final class WorkspaceBackup {
       try {
         await clearRestorePreview(factory, selectionKey);
         await factory.writeDatabaseBytes(scratch, bytes);
+        final original = await factory.openDatabase(scratch);
+        try {
+          if (await original.getVersion() == 73) {
+            await DatabaseValidation.integrity(original);
+            await FinanceValidation.validate(original);
+          }
+        } finally {
+          await original.close();
+        }
         final staged = await factory.openDatabase(
           scratch,
           options: OpenDatabaseOptions(

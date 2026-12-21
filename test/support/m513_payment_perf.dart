@@ -29,6 +29,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
   bool taxBenchmark = false,
   bool taxSearchBenchmark = true,
   Future<void> Function(AppServices)? activateFinance,
+  int financeBenchmarkSchema = 73,
   void Function(String mode, Map<String, Object?> timings)? onTaxSample,
 }) async {
   const catalogSize = 10002, historySize = 120, samples = 16;
@@ -43,12 +44,12 @@ Future<Map<String, Object?>> m513PaymentPerf(
   }
 
   final baselineSchema = activateFinance != null
-      ? 72
+      ? financeBenchmarkSchema - 1
       : taxBenchmark
       ? 71
       : 69;
   final candidateSchema = activateFinance != null
-      ? 73
+      ? financeBenchmarkSchema
       : taxBenchmark
       ? 72
       : 70;
@@ -213,7 +214,7 @@ Future<Map<String, Object?>> m513PaymentPerf(
     final baseline = await sample(const []);
     if (taxBenchmark) {
       onTaxSample?.call(
-        activateFinance == null ? 'baseline71' : 'off72',
+        activateFinance == null ? 'baseline71' : 'off$baselineSchema',
         baseline,
       );
     }
@@ -224,7 +225,10 @@ Future<Map<String, Object?>> m513PaymentPerf(
     draft = await app.cart.open();
     final off = await sample(const []);
     if (taxBenchmark) {
-      onTaxSample?.call(activateFinance == null ? 'off72' : 'off73', off);
+      onTaxSample?.call(
+        activateFinance == null ? 'off72' : 'off$candidateSchema',
+        off,
+      );
     }
     debugPrint('M513_PERF_STAGE V$candidateSchema disabled complete');
     await app.management.unlock('0001');
@@ -277,20 +281,22 @@ Future<Map<String, Object?>> m513PaymentPerf(
     final on = await sample(await app.checkout.paymentMethods());
     if (taxBenchmark) {
       onTaxSample?.call(
-        activateFinance == null ? 'splitTax72' : 'splitTax73Unconfigured',
+        activateFinance == null
+            ? 'splitTax72'
+            : 'splitTax${candidateSchema}Unconfigured',
         on,
       );
     }
     if (activateFinance != null) {
       await activateFinance(app);
       final active = await sample(await app.checkout.paymentMethods());
-      onTaxSample?.call('splitTax73Configured', active);
+      onTaxSample?.call('splitTax${candidateSchema}Configured', active);
       final tax = TaxSettings(app.paymentSettings);
       final config = await tax.load()
         ..enabled = false;
       await tax.confirm(config, {}, (await tax.preview(config, {})).proof);
       onTaxSample?.call(
-        'splitTaxOff73Configured',
+        'splitTaxOff${candidateSchema}Configured',
         await sample(await app.checkout.paymentMethods()),
       );
     }

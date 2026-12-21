@@ -37,6 +37,27 @@ sebagai cakupan. Pemasukan/pengeluaran manual, rekonsiliasi payout,
 laporan keuangan lengkap dan analitik ada pada tahap lanjutan.
 [Kontrak sumber dan bukti M5.15](M515_ACCEPTANCE.md).
 
+### Koreksi pascapenutupan · V74
+
+Sumber tunai laci pada pembayaran, refund dan koreksi yang terbukti
+mengikuti pemetaan keuangan saat posting walau jurnal fisik dimatikan.
+Asal eksternal, tidak diketahui, dan tunai tanpa pemetaan tetap berbeda.
+Migrasi V73 membuat kompensasi seimbang untuk kaki akun yang salah
+klasifikasi dengan epoch historis dan tautan jurnal asli.
+
+Akun baru setelah aktivasi meminta saldo awal nol terkonfirmasi, nominal,
+atau belum diketahui. Akun V73 yang belum mempunyai saldo awal dan belum
+memiliki mutasi akun dapat dikonfirmasi pada waktu sekarang. Konfirmasi
+Pemilik dan fakta saldo awal berjalan atomik, menaut offset pembukaan
+sendiri, serta mempertahankan cutoff global.
+
+Kelengkapan jurnal dicek dua arah di arsip. Cohort prapembukaan
+ditetapkan dalam transaksi aktivasi. Bukti posting V74 mencatat
+identitas sumber, epoch dan zona, termasuk posting bernilai nol.
+V73 tidak memiliki bukti independen kelengkapan untuk sumber lama
+tanpa header; migrasi mengabadikan keterbatasan tersebut.
+[Penerimaan koreksi](M515_POST_CLOSURE_CORRECTION.md).
+
 ## M5.14 · Manajemen Pajak
 
 Pemilik mengatur pajak melalui **Pengelolaan → Pengaturan toko → Pajak &

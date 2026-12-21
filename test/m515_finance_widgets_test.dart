@@ -147,6 +147,42 @@ void main() {
           summary = await app.finance.summary();
         });
         expect(summary!.opening, isNull);
+        await drainWidgetDatabase(tester, () async {
+          final preview = await app.finance.previewOpening();
+          await app.management.reauthenticate('0001', financePurpose);
+          await app.finance.activate(
+            preview,
+            {},
+            proof: app.management.claimFresh(financePurpose),
+          );
+        });
+        sessionKey.currentState!.push<void>(
+          MaterialPageRoute(
+            builder: (_) =>
+                const FinanceScreen(section: FinanceSection.accounts),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        final add = find.text('Add financial account');
+        await waitSettings(
+          tester,
+          () => add.hitTestable().evaluate().isNotEmpty,
+          'activated accounts screen',
+        );
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        final choice = find.byWidgetPredicate(
+          (widget) =>
+              widget is InputDecorator &&
+              widget.decoration.labelText == 'Opening balances',
+        );
+        await tester.ensureVisible(choice);
+        await tester.tap(choice);
+        await tester.pumpAndSettle();
+        expect(find.text('Confirmed zero'), findsOneWidget);
+        expect(find.text('Opening amount'), findsOneWidget);
+        expect(find.text('Balance unknown'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox());
         await drainWidgetDatabase(tester, app.database.close);

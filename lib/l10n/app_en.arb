@@ -9354,7 +9354,7 @@
   "@financeCutoff": {"description":"Keuangan M5.15 · Mulai dicatat pada"},
   "financeConfirmOpening": "Confirm and start recording",
   "@financeConfirmOpening": {"description":"Keuangan M5.15 · Konfirmasi dan mulai pencatatan"},
-  "financeMappingHint": "Changes apply to future entries. The destination is a recorded account. Cash uses the drawer only when a physical movement is recorded.",
+  "financeMappingHint": "Changes apply to future entries. The destination is a recorded account. Cash uses the drawer account when the transaction identifies the drawer as its source.",
   "@financeMappingHint": {"description":"Keuangan M5.15 · Perubahan berlaku pada pencatatan berikutnya. Tujuan adalah akun tercatat. Tunai memakai laci hanya bila gerakan fisiknya tercatat."},
   "financeDestination": "Fund destination",
   "@financeDestination": {"description":"Keuangan M5.15 · Tujuan dana"},
@@ -9469,5 +9469,13 @@
   "financeName_supplierRefund": "Supplier refund",
   "@financeName_supplierRefund": {"description":"Keuangan M5.15 · Refund dari supplier"},
   "financeName_supplierRefundReversal": "Supplier refund reversal",
-  "@financeName_supplierRefundReversal": {"description":"Keuangan M5.15 · Pembalikan refund supplier"}
+  "@financeName_supplierRefundReversal": {"description":"Keuangan M5.15 · Pembalikan refund supplier"},
+  "financeName_cashCorrection": "Cash destination correction",
+  "@financeName_cashCorrection": {"description":"Koreksi tujuan tunai untuk koreksi M5.15"},
+  "financeOpeningZero": "Confirmed zero",
+  "@financeOpeningZero": {"description":"Nol terkonfirmasi untuk koreksi M5.15"},
+  "financeOpeningAmount": "Opening amount",
+  "@financeOpeningAmount": {"description":"Nominal saldo awal untuk koreksi M5.15"},
+  "financeKeepOpening": "Keep unknown",
+  "@financeKeepOpening": {"description":"Biarkan belum diketahui untuk koreksi M5.15"}
 }

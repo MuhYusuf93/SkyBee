@@ -1,5 +1,12 @@
 # Status proyek
 
+## Koreksi pascapenutupan M5.15 · OPEN
+
+Kandidat **0.5.15+62 / skema 74**. Cakupan meliputi pemetaan biarpun
+pencatatan laci fisik mati, saldo awal akun setelah aktivasi dan pemeriksaan
+kelengkapan jurnal dua arah. Mandiri tetap pada +61 sepanjang penerimaan.
+[Gerbang dan bukti](M515_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15 · Fondasi Manajemen Keuangan Usaha · CLOSED
 
 **0.5.15+61 / skema 73**, berbasis M5.14 +60. Jurnal atomik,

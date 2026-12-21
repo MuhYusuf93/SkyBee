@@ -1,5 +1,7 @@
 # M5.15 · Fondasi Manajemen Keuangan Usaha
 
+[Koreksi pascapenutupan V74](M515_POST_CLOSURE_CORRECTION.md).
+
 Status **CLOSED**. Basis Git `14afc94`, **0.5.14+60 / skema 72**. Kandidat
 **0.5.15+61 / skema 73**.
 
