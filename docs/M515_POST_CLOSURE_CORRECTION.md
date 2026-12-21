@@ -35,8 +35,8 @@
   epoch pemetaan dan zona dalam transaksi sumber, termasuk kejadian nol.
   Staging mengecek sumber ke jurnal, jurnal ke sumber, cakupan
   pembukaan, dan hasil kompensasi yang seharusnya. Penghapusan header,
-  kaki dan bukti posting masih terdeteksi dari sumber yang tidak masuk
-  cohort. Waktu identik sebelum dan sesudah cutoff tidak ambigu di V74.
+  kaki dan bukti posting masih terdeteksi dari dokumen sumber yang tidak
+  masuk cohort, termasuk ketika penanda audit checkout turut hilang. Waktu identik sebelum dan sesudah cutoff tidak ambigu di V74.
 
 Header dan kaki V73 asli diverifikasi dengan kontrak V73. V74
 mempertahankan jurnal lama dan mengoreksi hanya bukti tunai yang pasti.
@@ -58,7 +58,7 @@ perangkat pada AGENTS.md.
 | C, kelengkapan | Host menolak sumber tak sah, nominal tidak seimbang, klasifikasi seimbang salah, kaki hilang, seluruh posting dan buktinya hilang, duplikasi serta tautan pembukaan/koreksi salah. Pembukaan di waktu yang sama dengan penjualan menerima keduanya pada sisi cutoff yang tepat. Kejadian nol wajib tetap mempunyai header. |
 | Android SQLCipher · Poco | Aman V73 dan V74 dipulihkan dengan kunci target terpisah. Arsip baru dengan posting lengkap yang sengaja dihapus ditolak oleh validator staging. Fingerprint logis basis aktif cocok. Sebelum dan sesudah uji, 6 sidik jari berkas ordinary dan 135 sidik jari berkas mandiri +61 cocok. [Bukti native dan isolasi](evidence/m515-correction/poco-sqlcipher.json) |
 | Chrome | Arsip dengan sumber yang kehilangan posting ditolak sebelum konfirmasi/promosi. Slot dan fingerprint basis aktif cocok. Restore V73 lalu startup V74 menghasilkan Rp600.000 pada laci. [Bukti Web](evidence/m515-correction/web-restore.json) |
-| Host Windows / SQLite FFI | Delapan kasus terarah lulus. Dua kasus widget yang diperbarui lulus dalam pemeriksaan tersendiri, termasuk pilihan pembukaan baru. Agregat 10.000 posting stok 21,866 ms, dua halaman 62,262 ms saat proses lain aktif. Bukti V72→V74 menunjukkan kompatibilitas dan preservasi tabel lama. [Bukti host](evidence/m515-correction/host.json) |
+| Host Windows / SQLite FFI | Enam kasus data dan transaksi terarah lulus. Dua kasus widget yang diperbarui lulus dalam pemeriksaan tersendiri, termasuk pilihan pembukaan baru. Agregat 10.000 posting stok 26,402 ms, dua halaman 89,371 ms saat proses lain aktif. Bukti V72→V74 menunjukkan kompatibilitas dan preservasi tabel lama. [Bukti host](evidence/m515-correction/host.json) |
 
 Bukti lama untuk Quick/Deep Search, printer fisik, Drive aktual, preset
 yang tidak berubah dan mode arsip lama yang tidak berubah tetap tercatat

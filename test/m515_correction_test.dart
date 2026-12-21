@@ -11,8 +11,10 @@ import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
 import 'package:kasir_app/features/suppliers/application/supplier_service.dart';
+import 'package:kasir_app/features/suppliers/domain/supplier_credit.dart';
 import 'package:kasir_app/features/suppliers/domain/supplier_invoice.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m515_correction_fixture.dart';
@@ -346,6 +348,73 @@ void main() {
         (await app.finance.summary()).balance[drawer],
         financeMicros(600000),
       );
+      await app.suppliers.payInvoice(
+        bill.id,
+        2,
+        SupplierPaymentInput(
+          amount: financeMoney(40000),
+          date: CalendarDate('2026-12-21'),
+          source: SupplierPaymentSource.bank,
+        ),
+        operationKey: correctionId(),
+      );
+      var supplierReturn = await app.inventory.createSupplierReturnDraft(
+        priced,
+      );
+      final receiptItem = (await app.inventory.supplierReturnSources(
+        priced,
+      )).items.single;
+      supplierReturn = await app.inventory.addSupplierReturnLine(
+        supplierReturn.id,
+        supplierReturn.revision,
+        EntityId(receiptItem['receipt_item_id'] as String),
+        quantity: 1,
+      );
+      final creditedReturn = await app.inventory.confirmSupplierReturn(
+        supplierReturn.id,
+        supplierReturn.revision,
+        reason: 'Public return',
+        operationKey: correctionId(),
+      );
+      final supplierQuote = await app.suppliers.creditApprovalQuote(
+        creditedReturn.id,
+      );
+      final credit = await app.suppliers.approveReturnCredit(
+        creditedReturn.id,
+        SupplierCreditApprovalInput(
+          amount: financeMoney(40000),
+          date: CalendarDate('2026-12-21'),
+          reason: 'Public approval',
+          invoice: supplierQuote.invoice?.id,
+          invoiceRevision: supplierQuote.invoice?.revision,
+        ),
+        operationKey: correctionId(),
+      );
+      final supplierRefund = await app.suppliers.refundCredit(
+        credit.id,
+        credit.revision,
+        SupplierCreditRefundInput(
+          amount: financeMoney(20000),
+          date: CalendarDate('2026-12-21'),
+          destination: SupplierPaymentSource.drawer,
+        ),
+        operationKey: correctionId(),
+      );
+      expect(
+        (await app.finance.summary()).balance[drawer],
+        financeMicros(620000),
+      );
+      final currentCredit = await app.suppliers.credit(credit.id);
+      await app.suppliers.reverseCreditRefund(
+        supplierRefund,
+        currentCredit.revision,
+        reason: 'Public refund reversal',
+        operationKey: correctionId(),
+      );
+      expect(
+        (await app.finance.summary()).balance[drawer],
+        financeMicros(600000),
+      );
       expect(await db.read((sql) => sql.query('cash_drawer_events')), isEmpty);
       await db.read(FinanceValidation.validate);
 
@@ -402,6 +471,7 @@ void main() {
           'finance_source_postings_no_delete',
           'finance_lines_no_delete',
           'finance_entries_no_delete',
+          'audit_log_no_delete',
         ],
         (sql) async {
           await sql.delete(
@@ -415,6 +485,11 @@ void main() {
             whereArgs: [id],
           );
           await sql.delete('finance_entries', where: 'id=?', whereArgs: [id]);
+          await sql.delete(
+            'audit_log',
+            where: "action='checkout_completed' AND entity_id=?",
+            whereArgs: [sale.id.value],
+          );
         },
       );
       await corrupt(

@@ -72,19 +72,33 @@ class FinanceSource {
       END''';
   }
 
-  String get _sourceId => "'$kind:'||(${key.replaceAll('NEW.', 'n.')})";
-  String get _eligible => when.replaceAll('NEW.', 'n.');
+  // Some triggers wait for the final audit/provenance write. Check the
+  // business document independently so deleting that witness cannot hide it.
+  (String, String, String) get _authoritativeSource => switch (kind) {
+    'sale' => ('sale_transactions', 'n.id', '1'),
+    'saleReturn' => ('sale_returns', 'n.id', '1'),
+    'saleReversal' => ('sale_transaction_reversals', 'n.id', '1'),
+    'refund' => ('sale_return_refunds', 'n.id', '1'),
+    'collection' => ('receivable_payment_links', 'n.payment_id', '1'),
+    'paymentReversal' => ('payments', 'n.id', "n.kind='reversal'"),
+    _ => (table, key.replaceAll('NEW.', 'n.'), when.replaceAll('NEW.', 'n.')),
+  };
 
-  String preexisting({bool migration = false}) =>
-      '''
-    INSERT INTO finance_source_exemptions(entry_id)
-    SELECT $_sourceId FROM $table n WHERE ($_eligible)
-      ${migration ? 'AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$_sourceId)' : ''}''';
+  String preexisting({bool migration = false}) {
+    final (table, identity, eligible) = _authoritativeSource;
+    final id = "'$kind:'||($identity)";
+    return '''INSERT INTO finance_source_exemptions(entry_id)
+    SELECT $id FROM $table n WHERE ($eligible)
+      ${migration ? 'AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$id)' : ''}''';
+  }
 
-  String get missingEntries =>
-      '''SELECT 1 FROM $table n WHERE ($_eligible)
-    AND NOT EXISTS(SELECT 1 FROM finance_source_exemptions x WHERE x.entry_id=$_sourceId)
-    AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$_sourceId) LIMIT 1''';
+  String get missingEntries {
+    final (table, identity, eligible) = _authoritativeSource;
+    final id = "'$kind:'||($identity)";
+    return '''SELECT 1 FROM $table n WHERE ($eligible)
+    AND NOT EXISTS(SELECT 1 FROM finance_source_exemptions x WHERE x.entry_id=$id)
+    AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id=$id) LIMIT 1''';
+  }
 
   /// V73 SQL text is part of the supported archive format. Keep its trigger
   /// and validator intact and install the new projection only at V74.

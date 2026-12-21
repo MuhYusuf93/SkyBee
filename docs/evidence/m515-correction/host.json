@@ -1,13 +1,20 @@
 {
   "target": "Windows SQLite FFI and Flutter widgets",
   "schema": 74,
-  "focusedHostCases": 8,
+  "focusedHostCases": 6,
   "updatedWidgetCases": 2,
-  "layout": ["ID", "EN", "320 px", "2x"],
+  "layout": [
+    "ID",
+    "EN",
+    "320 px",
+    "2x"
+  ],
   "journalEntriesInVolumeFixture": 10000,
-  "summaryUs": 21866,
-  "twoPagesUs": 62262,
+  "summaryUs": 26402,
+  "twoPagesUs": 89371,
   "sourceAndJournalBothValidated": true,
   "sourceMissingAllFinanceRowsRejected": true,
-  "zeroValuePostingMissingRejected": true
+  "zeroValuePostingMissingRejected": true,
+  "sourceRetainedAfterAuditMarkerRemoval": true,
+  "supplierDrawerRefundAndReversal": true
 }
