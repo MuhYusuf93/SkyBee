@@ -1,0 +1,16 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 1929,
+  "candidateSha256": "3d90d87fa763371e7d135cea9dff0a0c89954926d3132fa7e75aaa00a7818127",
+  "priorApkSha256": "cf89ed391470616252b919cc03e4e718779f11e46e73384c5b7b0f1a72cf4a26",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')"
+}

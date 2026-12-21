@@ -1,5 +1,12 @@
 # Status proyek
 
+## M5.15.1 · Pemasukan & Pengeluaran · OPEN
+
+Kandidat **0.5.15+63 / V75** menambah transaksi manual bertipe dan saldo arsip.
+Penerimaan terarah sedang berlangsung. Gerbang DV8910, APK akhir dan rollout
+masih tertunda. Lihat [penerimaan](M5151_ACCEPTANCE.md) dan
+[matriks susulan](M5151_DV8910.md).
+
 ## Koreksi pascapenutupan M5.15 · CLOSED
 
 **0.5.15+62 / skema 74**. Tiga koreksi lulus penerimaan.
@@ -21,7 +28,7 @@ di Poco F6 setelah CLOSED. Checkpoint terenkripsi, identitas dan 133
 sidik jari sebelum startup cocok. Migrasi V72→V73 dan pemeriksaan layar
 Kasir lulus pada build terpasang. [Bukti rollout](evidence/m515/poco-final-rollout.json).
 Kebijakan satu instalasi final per instruksi berlaku permanen.
-M5.13.2 tetap dijeda dan terisolasi. M5.15.1–M5.15.4 belum dimulai.
+M5.13.2 tetap dijeda dan terisolasi. M5.15.2–M5.15.4 belum dimulai.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

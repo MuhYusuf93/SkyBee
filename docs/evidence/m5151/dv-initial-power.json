@@ -1,0 +1,14 @@
+{
+  "wakefulnessBefore": "Dreaming",
+  "settingBefore": "0",
+  "cctvOwnerPackageIdentified": false,
+  "cctvStopped": false,
+  "cctvRelaunched": false,
+  "settingDuring": "7",
+  "wakefulnessDuring": "mWakefulness=Awake",
+  "identity": [
+    "Skyworth/HP4609-Skyworth/YYT:11/RTT0.210618.003/C2.1.1_20220328:user/release-keys"
+  ],
+  "settingRestored": "0",
+  "settingUnchanged": true
+}

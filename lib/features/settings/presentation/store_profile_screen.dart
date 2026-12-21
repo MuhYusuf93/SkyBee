@@ -1,3 +1,4 @@
+import '../../../data/database/manual_finance_schema.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -353,6 +354,16 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                   Text(
                     '${tr(context, 'products')} · ${preview.impact.products}',
                   ),
+                  if (preview.manualFinance case final finance?)
+                    for (final kind in ManualFinanceKind.values.where(
+                      (kind) =>
+                          kind.flag != 32 || kind == ManualFinanceKind.asset,
+                    ))
+                      if ((finance.before & kind.flag) !=
+                          (finance.after & kind.flag))
+                        Text(
+                          '${tr(context, kind.flag == 32 ? 'financeSpecial' : 'financeName_${kind.name}')} · ${(finance.after & kind.flag) == 0 ? 'OFF' : 'ON'}',
+                        ),
                   Text(
                     '${tr(context, 'm581Groups')} · ${preview.impact.groups}',
                   ),

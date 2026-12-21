@@ -1,0 +1,61 @@
+# M5.15.1 · Pemasukan & Pengeluaran
+
+**OPEN · kandidat 0.5.15+63 / V75.** M5.15 dan koreksi +62 tetap CLOSED.
+Mandiri Poco tetap +62 selama penerimaan M5.15.1. [Bukti DV8910](M5151_DV8910.md).
+
+## Keputusan implementasi
+
+- Sumber manual immutable dengan ID operasi stabil untuk retry. Satu transaksi SQL
+  menyimpan sumber, dua kaki nominal minor, bukti posting, audit, dan fakta laci
+  bila berlaku. V75 menambah proyeksi ke jurnal kanonis, mempertahankan kontrak
+  arsip dan trigger operasional terdahulu. Validator membandingkan kedua arah
+  dengan fakta asal, termasuk dua kaki, zona, kategori, pelaku dan hubungan laci.
+- Pemasukan lain, beban dibayar, modal, prive, transfer, perolehan aset, pinjaman
+  dan pembayaran pokok memakai sisi lawan bertipe. Bunga dicatat sebagai biaya.
+  Transfer memindahkan dana dalam satu peristiwa tanpa menambah penghasilan.
+  Rekening pending, tujuan tak terklasifikasi dan akun non-dana tidak tersedia.
+- Finance aktif hanya sesudah setup dan cutoff eksplisit. Pengaturan ketersediaan
+  mengikuti asal profil, dengan override Pemilik. Sederhana dan migrasi tanpa
+  profil mulai OFF. Berkembang menyalakan lima jenis umum, dengan transaksi
+  khusus opsional dan default OFF. Lanjutan dan Custom menyalakan seluruh jenis.
+  Preview konfirmasi preset memperlihatkan perubahan ketersediaan. Terapkan/reset
+  preset mengembalikan kontrol tersebut ke default, mempertahankan izin kasir,
+  kategori, saldo, aktivasi, pemetaan dan pengaturan pajak.
+- Pengelolaan → Keuangan membuka ringkasan, input, riwayat, akun, saldo awal,
+  pemetaan, kategori dan pengaturan keuangan. Kasir → Lainnya menawarkan
+  pemasukan/pengeluaran apabila diizinkan eksplisit dan akun laci terpetakan.
+  Peran kasir hanya menerima kategori, nama akun laci dan hasil pencatatan,
+  dengan pembuktian akses kasir saat transaksi commit. Jalur Gudang LAN tidak
+  menambah perintah keuangan dan tidak mendapat wewenang memasukkan transaksi.
+- Sembilan entri pencarian Pemilik di Pajak & Keuangan pada V75 meliputi
+  `finance.income`, `finance.expense`, `finance.transfer`, `finance.capital`,
+  `finance.withdrawal`, `finance.special`, `finance.categories`,
+  `finance.manualPolicy`, dan `finance.history`. Sinonim ID/EN ada di registry.
+- Kategori bawaan stabil berjumlah 17. Pemilik dapat menambah, mengganti label,
+  mengarsipkan dan mengaktifkan lagi kategori sejenis. Sumber menyimpan snapshot
+  nama atau identitas terjemahan. Koreksi memakai kategori aktif pilihan Pemilik.
+- Waktu efektif zona toko terpisah dari waktu pencatatan. Pembukaan dan cutoff
+  membatasi backdate. Koreksi memakai pembalikan tepat dan pengganti terhubung
+  dalam satu commit. Batas laci fisik menahan edit/batal atas gerakan yang sudah
+  terkait dengan sesi fisik agar koreksi buku tidak menciptakan kas atau
+  mengubah sesi tertutup. Laci terpetakan saat tracking OFF tetap menghasilkan
+  gerakan finansial. Saat ON pengguna memilih pecahan dan sesi yang benar.
+- Peringatan saldo arsip ditampilkan terpisah dari dana aktif/tertunda. Jalur
+  transfer khusus hanya untuk saldo diketahui dan gerakan nyata yang telah
+  terjadi. Pemilik memilih rekening dan nominal, mengonfirmasi serta
+  membuktikan ulang akses. Saldo diperiksa ulang dalam transaksi. Tidak ada
+  pengaktifan ulang atau perubahan fakta V74. Saldo parsial tetap muncul bila
+  ada bukti posisi yang belum tuntas.
+- Settlement, rekonsiliasi, laporan lengkap dan analitik masih direncanakan
+  terpisah pada M5.15.2–M5.15.4. Eksperimen foto M5.13.2 tetap terisolasi.
+
+## Gerbang penerimaan
+
+| Area | Hasil sementara |
+| --- | --- |
+| Windows FFI dan widget | PASS 15 kasus. Jenis manual, retry, pembalikan/pengganti, hak kasir, kategori, preset/reset, laci, migrasi V72–V75, penolakan fakta rusak dan pencarian. Pada volume 10.000 fakta, ringkasan 23,333 ms dan dua halaman 70,181 ms dalam putaran ini. |
+| V73→V74→V75 | PASS Windows. Sidik jari tabel V74 lama cocok. Rp100.000 terpisah pada Laci A. Transfer Rp100.000 memindahkan dana ke Laci B, Laci A tetap arsip. Pembalikan memulihkan posisi tercatat. |
+| SQLCipher Android | Poco SKIP sebelum pemasangan fixture karena proses mandiri aktif. DV8910 memakai fixture yang terpisah dan sedang diverifikasi. [Bukti Poco](evidence/m5151/poco-blocked.json). |
+| Web | PASS Chrome dengan SQLite Web dan IndexedDB terisolasi. Restore sah memuat Rp17.000 dan 17 kategori sesudah reload. Arsip dengan posting seimbang yang salah ditolak sebelum promosi dan sidik jari basis live cocok. [Bukti](evidence/m5151/web-result.json). |
+| DV8910 | PENDING cakupan susulan yang diminta dan pengukuran terarah. |
+| APK mandiri kandidat | PASS verifikasi offline `com.example.kasir_app.skybee` +63, sertifikat, tiga ABI dan alignment 16 KiB. Pemasangan menunggu CLOSED. [Bukti APK mandiri](evidence/m5151/standalone-apk.json) dan [ordinary release](evidence/m5151/ordinary-apk.json). |

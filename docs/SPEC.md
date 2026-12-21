@@ -1,5 +1,17 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15.1 · Pemasukan & Pengeluaran
+
+Tambah sumber manual bertipe untuk pemasukan lain, biaya dibayar, modal, prive,
+transfer, perolehan aset, penerimaan pinjaman dan pembayaran pokok. Gunakan jurnal
+kanonis, bukti posting dan audit dalam commit yang sama. Pemilik mengelola
+kategori, kebijakan dan koreksi. Kasir hanya dapat memasukkan jenis pemasukan/biaya
+yang diizinkan ke akun laci terpetakan, tanpa akses saldo atau riwayat usaha.
+Pisahkan saldo arsip dan sediakan resolusi terbatas untuk transfer nyata,
+terkonfirmasi, dengan posisi diketahui. Dana tertunda tetap mengikuti penyelesaian
+pembayaran yang direncanakan pada tahap berikutnya.
+[Kontrak dan penerimaan](M5151_ACCEPTANCE.md).
+
 ## M5.15 · Fondasi Manajemen Keuangan Usaha
 
 **Pengelolaan → Keuangan** membuka saldo tercatat, akun, saldo awal,

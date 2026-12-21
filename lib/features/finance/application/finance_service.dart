@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
@@ -5,10 +7,14 @@ import '../../../core/domain/value_types.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../cashier/application/cashier_store.dart';
+import '../../cash_drawer/application/cash_drawer_ledger.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
+import '../../../data/database/manual_finance_schema.dart';
 import '../../management/application/management_service.dart';
 
 part 'finance_opening.dart';
 part 'finance_account_opening.dart';
+part 'manual_finance.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});
@@ -31,10 +37,13 @@ BigInt _micros(Map<String, Object?> row) =>
 /// Owner-only finance reads and configuration. Source writers post independently
 /// under their existing operational permission and never use this interface.
 final class FinanceService {
-  const FinanceService(this.access);
+  FinanceService(this.access, [CashierStore? cashierStore])
+    : _cashStore = cashierStore ?? CashierStore(access.clock);
 
   final ManagementService access;
+  final CashierStore _cashStore;
   static const _ids = IdGenerator();
+  bool get _manual => access.database.schemaVersion >= manualFinanceVersion;
   bool get _corrected =>
       access.database.schemaVersion >= financeCorrectionVersion;
   String get _entries =>
@@ -87,53 +96,93 @@ final class FinanceService {
   static Future<Map<String, Object?>?> _opening(DatabaseExecutor db) async =>
       (await db.query('finance_opening', where: 'id=1')).singleOrNull;
 
-  /// Use a keyset for business facts. The cursor remains stable when new rows
-  /// arrive and is invalidated on workspace replacement.
-  Future<FinancePage> journal({FinanceCursor? after, int? generation}) =>
-      _read((db) async {
-        final workspace = access.database.generation;
-        if (generation != null && generation != workspace) throw _stale;
-        const displayLeg = '''CASE page.kind
-          WHEN 'opening' THEN l.leg='position'
-          WHEN 'sale' THEN l.leg='debt' OR l.leg LIKE 'instrument:%'
-          WHEN 'collection' THEN l.leg LIKE 'instrument:%'
-          WHEN 'paymentReversal' THEN l.leg='funds'
-          WHEN 'saleReversal' THEN l.leg='debt'
-          WHEN 'saleReturn' THEN l.leg IN('debt','refund_due')
-          WHEN 'refundFee' THEN l.leg='debit'
-          WHEN 'stock' THEN l.leg='value'
-          ELSE l.leg IN('funds','debit') END''';
-        final rows = await db.rawQuery(
-          '''WITH page AS (SELECT * FROM $_entries
-      ${after == null ? '' : 'WHERE (source_at,sequence)<(?,?)'}
-      ORDER BY source_at DESC,sequence DESC LIMIT 26)
+  /// A page is keyed by effective time and sequence within a workspace.
+  Future<FinancePage> journal({
+    FinanceCursor? after,
+    int? generation,
+    FinanceHistoryFilter filter = const FinanceHistoryFilter(),
+  }) => _read((db) async {
+    final workspace = access.database.generation;
+    if (generation != null && generation != workspace) throw _stale;
+    final zone = filter.from == null && filter.through == null
+        ? null
+        : (await _settings(db))['time_zone'] as String;
+    final predicates = <String>[
+      if (after != null) '(e.source_at,e.sequence)<(?,?)',
+      if (filter.from != null) 'e.source_at>=?',
+      if (filter.through != null) 'e.source_at<?',
+      if (filter.kind != null) 'e.kind=?',
+      if (filter.category != null) 'm.category_id=?',
+      if (filter.account != null)
+        'EXISTS(SELECT 1 FROM $_lines WHERE account_key=? AND entry_id=e.id)',
+      if (filter.actor != null) 'm.actor=?',
+      if (filter.manual case final manual?)
+        manual ? 'm.id IS NOT NULL' : 'm.id IS NULL',
+      if (filter.status != null)
+        '''
+        CASE WHEN m.reverses IS NOT NULL THEN 'reversal'
+             WHEN pending.replaces IS NOT NULL THEN 'corrected'
+             WHEN reversed.id IS NOT NULL THEN 'reversed'
+             ELSE 'active' END=?''',
+    ];
+    const displayLeg = '''CASE page.kind
+      WHEN 'opening' THEN l.leg='position'
+      WHEN 'sale' THEN l.leg='debt' OR l.leg LIKE 'instrument:%'
+      WHEN 'collection' THEN l.leg LIKE 'instrument:%'
+      WHEN 'paymentReversal' THEN l.leg='funds'
+      WHEN 'saleReversal' THEN l.leg='debt'
+      WHEN 'saleReturn' THEN l.leg IN('debt','refund_due')
+      WHEN 'refundFee' THEN l.leg='debit'
+      WHEN 'stock' THEN l.leg='value'
+      ELSE l.leg IN('funds','debit') END''';
+    final rows = await db.rawQuery(
+      '''WITH page AS (SELECT e.* ${_manual ? ''',m.category_name,m.category_seed,m.actor,
+        m.reverses,m.replaces,reversed.id AS reversed_by,pending.id AS replaced_by,
+        a.name AS manual_account,b.name AS destination_name''' : ''}
+        FROM $_entries e
+        ${_manual ? '''LEFT JOIN finance_manual_transactions m ON e.id='manual:'||e.source_id AND m.id=e.source_id
+          LEFT JOIN finance_manual_transactions reversed ON reversed.reverses=m.id
+          LEFT JOIN finance_manual_transactions pending ON pending.replaces=m.id
+          LEFT JOIN finance_accounts a ON a.id=m.account_id
+          LEFT JOIN finance_accounts b ON b.id=m.destination_id''' : ''}
+        ${predicates.isEmpty ? '' : 'WHERE ${predicates.join(' AND ')}'}
+        ORDER BY e.source_at DESC,e.sequence DESC LIMIT 26)
       SELECT page.*,
         (SELECT SUM(l.minor) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_minor,
         (SELECT SUM(l.residual) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_residual
       FROM page ORDER BY page.source_at DESC,page.sequence DESC''',
-          [
-            if (after != null) ...[after.at, after.sequence],
-          ],
-        );
-        final page = rows.take(25).toList(growable: false);
-        return (
-          entries: page,
-          next: rows.length <= 25
-              ? null
-              : (
-                  at: page.last['source_at'] as int,
-                  sequence: page.last['sequence'] as int,
-                ),
-          generation: workspace,
-        );
-      });
-
+      [
+        if (after != null) ...[after.at, after.sequence],
+        if (filter.from case final day?)
+          access.clock.dayStart(day, zone!).milliseconds,
+        if (filter.through case final day?)
+          access.clock.dayStart(day, zone!, nextDay: true).milliseconds,
+        if (filter.kind != null) filter.kind,
+        if (filter.category != null) filter.category,
+        if (filter.account != null) filter.account,
+        if (filter.actor != null) filter.actor,
+        if (filter.status != null) filter.status,
+      ],
+    );
+    final page = rows.take(25).toList(growable: false);
+    return (
+      entries: page,
+      next: rows.length <= 25
+          ? null
+          : (
+              at: page.last['source_at'] as int,
+              sequence: page.last['sequence'] as int,
+            ),
+      generation: workspace,
+    );
+  });
   Future<
     ({
       Map<String, Object?> entry,
       List<Map<String, Object?>> lines,
       List<Map<String, Object?>> paymentFacts,
       int? actualFee,
+      Map<String, Object?>? manual,
     })
   >
   detail(String id, int generation) => _read((db) async {
@@ -182,6 +231,17 @@ final class FinanceService {
       lines: lines,
       paymentFacts: paymentFacts,
       actualFee: observation?['amount_minor'] as int?,
+      manual: !_manual || !id.startsWith('manual:')
+          ? null
+          : (await db.rawQuery(
+              '''
+        SELECT t.*,r.id AS reversed_by,p.id AS replaced_by
+        FROM finance_manual_transactions t
+        LEFT JOIN finance_manual_transactions r ON r.reverses=t.id
+        LEFT JOIN finance_manual_transactions p ON p.replaces=t.id
+        WHERE t.id=?''',
+              [entry['source_id']],
+            )).single,
     );
   });
 
@@ -191,12 +251,14 @@ final class FinanceService {
     final settings = await _settings(db);
     final opening = await _opening(db);
     final accounts = await db.rawQuery('''SELECT a.*,
+        EXISTS(SELECT 1 FROM finance_entries e WHERE e.id='opening:'||a.id) AS opening_exists,
         EXISTS(SELECT 1 FROM finance_entries e JOIN finance_lines l ON l.entry_id=e.id
           WHERE e.id='opening:'||a.id AND l.account_key=a.id) AS opening_known,
         ${_corrected && opening != null ? '''(a.archived=0
           AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id='opening:'||a.id)
           AND NOT EXISTS(SELECT 1 FROM finance_lines l WHERE l.account_key=a.id)
-          AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c WHERE c.account_id=a.id))''' : '0'} AS can_confirm_opening
+          AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c WHERE c.account_id=a.id)
+          ${_manual ? "AND NOT EXISTS(SELECT 1 FROM finance_manual_lines l WHERE l.account_key=a.id)" : ""})''' : '0'} AS can_confirm_opening
       FROM finance_accounts a ORDER BY archived,normalized_name,id''');
     final totals = opening == null
         ? const <Map<String, Object?>>[]
@@ -453,4 +515,34 @@ final class FinanceSummary {
       ? BigInt.zero
       : BigInt.from(unresolved['blocks'] as int) * _unit * _unit +
             _micros(unresolved);
+}
+
+final class FinanceHistoryFilter {
+  const FinanceHistoryFilter({
+    this.from,
+    this.through,
+    this.kind,
+    this.category,
+    this.account,
+    this.actor,
+    this.status,
+    this.manual,
+  });
+  final CalendarDate? from, through;
+  final String? kind, category, account, actor, status;
+  final bool? manual;
+}
+
+extension FinanceArchivedPosition on FinanceSummary {
+  Iterable<Map<String, Object?>> get archivedResiduals => accounts.where(
+    (account) =>
+        account['archived'] == 1 &&
+        ((balance[account['id']] ?? BigInt.zero) != BigInt.zero ||
+            account['opening_known'] != 1 && account['opening_exists'] == 1),
+  );
+
+  BigInt get archivedRecordedTotal => archivedResiduals.fold(
+    BigInt.zero,
+    (sum, account) => sum + (balance[account['id']] ?? BigInt.zero),
+  );
 }

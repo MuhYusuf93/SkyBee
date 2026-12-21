@@ -1,5 +1,7 @@
 # M5.15 · Fondasi Manajemen Keuangan Usaha
 
+Bukti susulan perangkat pada kandidat M5.15.1 dicatat di [matriks DV8910](M5151_DV8910.md).
+
 [Koreksi pascapenutupan V74](M515_POST_CLOSURE_CORRECTION.md).
 
 Status **CLOSED**. Basis Git `14afc94`, **0.5.14+60 / skema 72**. Kandidat

@@ -9508,4 +9508,256 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeKeepOpening => 'Keep unknown';
+
+  @override
+  String get financeName_income => 'Other income';
+
+  @override
+  String get financeName_expense => 'Business expense';
+
+  @override
+  String get financeName_capital => 'Capital contribution';
+
+  @override
+  String get financeName_withdrawal => 'Owner withdrawal';
+
+  @override
+  String get financeName_transfer => 'Account transfer';
+
+  @override
+  String get financeName_asset => 'Business asset purchase';
+
+  @override
+  String get financeName_loan => 'Loan proceeds';
+
+  @override
+  String get financeName_principal => 'Loan principal repayment';
+
+  @override
+  String get financeName_otherIncome => 'Other income';
+
+  @override
+  String get financeName_operatingExpense => 'Paid operating expense';
+
+  @override
+  String get financeName_ownerCapital => 'Owner capital';
+
+  @override
+  String get financeName_ownerWithdrawal => 'Owner drawings';
+
+  @override
+  String get financeName_businessAsset => 'Business asset acquisition';
+
+  @override
+  String get financeName_loanPrincipal => 'Loan principal';
+
+  @override
+  String get financeSeed_commission => 'Commission';
+
+  @override
+  String get financeSeed_services => 'Non-POS services';
+
+  @override
+  String get financeSeed_rentIncome => 'Rental income';
+
+  @override
+  String get financeSeed_incentive => 'Bonus or incentive';
+
+  @override
+  String get financeSeed_interestIncome => 'Interest income';
+
+  @override
+  String get financeSeed_otherIncome => 'Other income';
+
+  @override
+  String get financeSeed_utilities => 'Utilities and internet';
+
+  @override
+  String get financeSeed_wages => 'Salaries and wages';
+
+  @override
+  String get financeSeed_rentExpense => 'Rent';
+
+  @override
+  String get financeSeed_transport => 'Transport';
+
+  @override
+  String get financeSeed_supplies => 'Store supplies';
+
+  @override
+  String get financeSeed_maintenance => 'Maintenance and repairs';
+
+  @override
+  String get financeSeed_marketing => 'Marketing';
+
+  @override
+  String get financeSeed_cleaning => 'Cleaning and security';
+
+  @override
+  String get financeSeed_administration => 'Administration and services';
+
+  @override
+  String get financeSeed_interestExpense => 'Loan interest';
+
+  @override
+  String get financeSeed_otherExpense => 'Other expense';
+
+  @override
+  String get financeCategories => 'Transaction categories';
+
+  @override
+  String get financeManualActions => 'Income and expenses';
+
+  @override
+  String get financeManualSettings => 'Finance settings';
+
+  @override
+  String get financeSpecial => 'Other financial transactions';
+
+  @override
+  String get financeResolveResidual => 'Record an archived balance transfer';
+
+  @override
+  String get financeArchivedResidual =>
+      'Recorded balances in archived accounts';
+
+  @override
+  String get financeArchivedResidualHelp =>
+      'These funds are shown separately and are unavailable for ordinary entries. Figures with an unknown opening show recorded movements only.';
+
+  @override
+  String get financeResidualConfirm =>
+      'Confirm that the money actually moved and that this transfer has not been recorded or included in an opening balance.';
+
+  @override
+  String get financeManualUnavailable =>
+      'Enable the feature in finance settings and complete finance setup before recording a transaction.';
+
+  @override
+  String get financeManualDrawer =>
+      'For a drawer transaction, use today\'s active session and enter the exact cash denominations.';
+
+  @override
+  String get financeManualDrawerCorrection =>
+      'This transaction is linked to the physical drawer journal. Corrections are restricted to protect the recorded session balance.';
+
+  @override
+  String get financeManualNegative =>
+      'The recorded balance will go negative. Continue if the transaction actually occurred.';
+
+  @override
+  String get financeManualConfirm =>
+      'Save this completed financial transaction?';
+
+  @override
+  String get financeManualAmount => 'Amount';
+
+  @override
+  String get financeManualCategory => 'Category';
+
+  @override
+  String get financePaidFrom => 'Paid from';
+
+  @override
+  String get financeReceivedTo => 'Received into';
+
+  @override
+  String get financeEffectiveDate => 'Effective date';
+
+  @override
+  String get financeManualNote => 'Optional note';
+
+  @override
+  String get financeManualReason => 'Correction reason';
+
+  @override
+  String get financeCashierGrantHelp =>
+      'Cashier permissions apply to the mapped drawer account. Balances, history and other accounts are available to the owner.';
+
+  @override
+  String get financeCategoryAdd => 'Add category';
+
+  @override
+  String get financeManualEdit => 'Correct transaction';
+
+  @override
+  String get financeManualReverse => 'Reverse transaction';
+
+  @override
+  String get financeManualReverseConfirm =>
+      'A reversing entry will be posted. The original stays in history.';
+
+  @override
+  String get financeHistoryFilters => 'History filters';
+
+  @override
+  String get financeFilterFrom => 'From date';
+
+  @override
+  String get financeFilterTo => 'Through date';
+
+  @override
+  String get financeFilterKind => 'Transaction type';
+
+  @override
+  String get financeFilterSource => 'Source';
+
+  @override
+  String get financeFilterActor => 'Actor role';
+
+  @override
+  String get financeFilterStatus => 'Status';
+
+  @override
+  String get financeFilterAll => 'All';
+
+  @override
+  String get financeFilterManual => 'Manual';
+
+  @override
+  String get financeFilterAutomatic => 'Automatic';
+
+  @override
+  String get financeFilterOwner => 'Owner';
+
+  @override
+  String get financeFilterCashier => 'Cashier';
+
+  @override
+  String get financeStatusActive => 'Active';
+
+  @override
+  String get financeStatusReversed => 'Reversed';
+
+  @override
+  String get financeStatusCorrected => 'Corrected';
+
+  @override
+  String get financeStatusReversal => 'Reversing entry';
+
+  @override
+  String get financeOriginalEntry => 'Original transaction';
+
+  @override
+  String get financeReplacementEntry => 'Replacement transaction';
+
+  @override
+  String get financePostedAt => 'Posted at';
+
+  @override
+  String get financeIncomeHelp =>
+      'Record money received outside POS sales. Use the original workflow for sales, receivable collections, returns and supplier credits.';
+
+  @override
+  String get financeExpenseHelp =>
+      'Record expenses already paid. Use the original workflow for stock purchases and automatically recorded fees.';
+
+  @override
+  String get financeDuplicate => 'This category name is already in use.';
+
+  @override
+  String get financeManualProceed => 'Continue';
+
+  @override
+  String get financeManualSaved => 'Transaction saved.';
 }

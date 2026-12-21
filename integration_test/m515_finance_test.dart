@@ -18,7 +18,9 @@ import 'package:sqflite/sqflite.dart';
 import '../test/support/m513_payment_perf.dart';
 import '../test/support/m515_finance_fixture.dart';
 
-void main() {
+void main() => register73();
+
+void register73({int restoreSchema = 73}) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
@@ -123,7 +125,7 @@ void main() {
             String label, {
             bool simple = false,
           }) async {
-            final target = open('${root.path}/$label.db', 73);
+            final target = open('${root.path}/$label.db', restoreSchema);
             final restore = AppServices(target, backupPlatform: platform);
             BackupInspection? inspection;
             try {
@@ -211,6 +213,7 @@ void main() {
             'M515_RESULT ${jsonEncode({
               ...facts,
               'schema': 73,
+              'restoreSchema': restoreSchema,
               'tables': original.length,
               'migrationMs': migration.elapsedMilliseconds,
               'archives': ['safe72', 'safe73', 'simple73'],

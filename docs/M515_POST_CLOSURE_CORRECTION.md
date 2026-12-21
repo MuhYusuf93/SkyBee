@@ -1,5 +1,7 @@
 # Koreksi pascapenutupan M5.15
 
+Bukti susulan perangkat pada kandidat M5.15.1 dicatat di [matriks DV8910](M5151_DV8910.md).
+
 **CLOSED.** Basis `5ed02d09281a`, 0.5.15+61 / V73. Hasil 0.5.15+62 / V74.
 
 | Dampak | Risiko | Bukti terarah |

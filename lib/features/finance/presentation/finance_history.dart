@@ -12,6 +12,13 @@ String _entryDate(BuildContext context, Map<String, Object?> row) => context
     .clock
     .displayTime(row['source_at'] as int, row['time_zone'] as String);
 
+String _manualStatus(Map<String, Object?> row) {
+  if (row['reverses'] != null) return 'financeStatusReversal';
+  if (row['replaced_by'] != null) return 'financeStatusCorrected';
+  if (row['reversed_by'] != null) return 'financeStatusReversed';
+  return 'financeStatusActive';
+}
+
 class _FinanceHistory extends StatefulWidget {
   const _FinanceHistory();
 
@@ -20,6 +27,8 @@ class _FinanceHistory extends StatefulWidget {
 }
 
 class _FinanceHistoryState extends State<_FinanceHistory> {
+  AppServices get app => context.read<AppServices>();
+  FinanceHistoryFilter _filter = const FinanceHistoryFilter();
   late Future<FinancePage> _page = context
       .read<AppServices>()
       .finance
@@ -36,14 +45,43 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
       () => _page = context.read<AppServices>().finance.journal(
         after: _anchors.last,
         generation: generation,
+        filter: _filter,
       ),
     );
+  }
+
+  void _reset() => setState(() {
+    _anchors
+      ..clear()
+      ..add(null);
+    _page = app.finance.journal(filter: _filter);
+  });
+
+  Future<void> _filters() async {
+    final selected = await _open<FinanceHistoryFilter>(
+      context,
+      _HistoryFilters(_filter),
+    );
+    if (mounted && selected != null) {
+      _filter = selected;
+      _reset();
+    }
   }
 
   @override
   Widget build(BuildContext context) => ManagementGate(
     child: Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'financeHistory'))),
+      appBar: AppBar(
+        title: Text(tr(context, 'financeHistory')),
+        actions: [
+          if (app.database.schemaVersion >= manualFinanceVersion)
+            IconButton(
+              tooltip: tr(context, 'financeHistoryFilters'),
+              icon: const Icon(Icons.filter_list),
+              onPressed: _filters,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: FutureBuilder(
           future: _page,
@@ -90,6 +128,16 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
                   subtitle: Text(
                     [
                       _entryDate(context, row),
+                      if (row['manual_account'] case final String account)
+                        [
+                          account,
+                          if (row['destination_name']
+                              case final String destination)
+                            destination,
+                        ].join(' → '),
+                      if (row['actor'] != null) tr(context, _manualStatus(row)),
+                      if (row['category_name'] != null)
+                        _categoryLabel(context, row),
                       if (minor != null)
                         _balance(
                           context,
@@ -102,10 +150,13 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
                     ].join('\n'),
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _open<void>(
-                    context,
-                    _FinanceDetail(row['id'] as String, page.generation),
-                  ),
+                  onTap: () async {
+                    final edited = await _open<bool>(
+                      context,
+                      _FinanceDetail(row['id'] as String, page.generation),
+                    );
+                    if (edited == true && mounted) _reset();
+                  },
                 );
               },
             );
@@ -130,6 +181,51 @@ class _FinanceDetailState extends State<_FinanceDetail> {
     widget.id,
     widget.generation,
   );
+  bool _busy = false;
+  Object? _failure;
+
+  Future<void> _change(Map<String, Object?> original) async {
+    final app = context.read<AppServices>();
+    final kind = ManualFinanceKind.values.byName(original['kind'] as String);
+    final changed = await _open<bool>(
+      context,
+      ManagementGate(
+        child: _ManualFinanceRoute(
+          kind: kind,
+          options: app.finance.manualOptions(kind),
+          summary: app.finance.summary(),
+          original: original,
+        ),
+      ),
+    );
+    if (changed == true && mounted) Navigator.pop(context, true);
+  }
+
+  Future<void> _reverse(Map<String, Object?> original) async {
+    final app = context.read<AppServices>();
+    final reason = await _open<String>(context, const _ManualReversalReason());
+    if (reason == null ||
+        !mounted ||
+        !await _authorizeFinance(context) ||
+        !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await app.finance.reverseManual(
+        id: original['id'] as String,
+        operation: const IdGenerator().next().value,
+        reason: reason,
+        generation: widget.generation,
+        proof: app.management.claimFresh(financePurpose),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) setState(() => _failure = e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Widget? _source(Map<String, Object?> entry) {
     final kind = entry['kind'];
@@ -181,6 +277,59 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Text(_entryDate(context, entry)),
+                if (data.manual case final manual?) ...[
+                  Text(tr(context, _manualStatus(manual))),
+                  Text(
+                    tr(
+                      context,
+                      manual['actor'] == 'owner'
+                          ? 'financeFilterOwner'
+                          : 'financeFilterCashier',
+                    ),
+                  ),
+                  if (manual['category_name'] != null)
+                    Text(_categoryLabel(context, manual)),
+                  if ((manual['note'] as String).isNotEmpty)
+                    Text(manual['note'] as String),
+                  Text(
+                    '${tr(context, 'financePostedAt')} ${context.read<AppServices>().management.clock.displayTime(manual['posted_at'] as int, manual['time_zone'] as String)}',
+                  ),
+                  for (final (field, label) in [
+                    ('reverses', 'financeOriginalEntry'),
+                    ('replaces', 'financeOriginalEntry'),
+                    ('reversed_by', 'financeStatusReversal'),
+                    ('replaced_by', 'financeReplacementEntry'),
+                  ])
+                    if (manual[field] case final String id)
+                      ListTile(
+                        title: Text(tr(context, label)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _open<void>(
+                          context,
+                          _FinanceDetail('manual:$id', widget.generation),
+                        ),
+                      ),
+                  if (manual['reverses'] == null &&
+                      manual['reversed_by'] == null)
+                    if (manual['drawer_session'] != null)
+                      Text(tr(context, 'financeManualDrawerCorrection'))
+                    else
+                      Wrap(
+                        spacing: 12,
+                        children: [
+                          if (manual['residual_account'] == null)
+                            OutlinedButton(
+                              onPressed: _busy ? null : () => _change(manual),
+                              child: Text(tr(context, 'financeManualEdit')),
+                            ),
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _reverse(manual),
+                            child: Text(tr(context, 'financeManualReverse')),
+                          ),
+                        ],
+                      ),
+                  if (_failure != null) Text(_error(context, _failure)),
+                ],
                 ..._coverage(context, entry['coverage'] as int),
                 if (data.lines.any(
                   (line) => line['account_key'] == 'unassigned',
@@ -246,6 +395,229 @@ class _FinanceDetailState extends State<_FinanceDetail> {
             );
           },
         ),
+      ),
+    ),
+  );
+}
+
+class _ManualReversalReason extends StatefulWidget {
+  const _ManualReversalReason();
+  @override
+  State<_ManualReversalReason> createState() => _ManualReversalReasonState();
+}
+
+class _ManualReversalReasonState extends State<_ManualReversalReason> {
+  final reason = TextEditingController();
+  @override
+  void dispose() {
+    reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ManagementGate(
+    child: Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'financeManualReverse'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(tr(context, 'financeManualReverseConfirm')),
+          ManagedTextField(
+            controller: reason,
+            maxLength: 1000,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: tr(context, 'financeManualReason'),
+            ),
+          ),
+          FilledButton(
+            onPressed: reason.text.trim().isEmpty
+                ? null
+                : () => Navigator.pop(context, reason.text.trim()),
+            child: Text(tr(context, 'financeManualReverse')),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _HistoryFilters extends StatefulWidget {
+  const _HistoryFilters(this.initial);
+  final FinanceHistoryFilter initial;
+  @override
+  State<_HistoryFilters> createState() => _HistoryFiltersState();
+}
+
+class _HistoryFiltersState extends State<_HistoryFilters> {
+  late CalendarDate? from = widget.initial.from,
+      through = widget.initial.through;
+  late String? kind = widget.initial.kind,
+      category = widget.initial.category,
+      account = widget.initial.account,
+      actor = widget.initial.actor,
+      status = widget.initial.status;
+  late String? source = widget.initial.manual?.toString();
+  late final app = context.read<AppServices>();
+  late final _accounts = app.finance.summary();
+  late final _categories = app.finance.manualCategories();
+  late final _policy = app.finance.manualPolicy();
+
+  Future<void> _date(bool start, String zone) async {
+    final current = start ? from : through;
+    final today = DateTime.parse(app.management.clock.today(zone).iso);
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: current == null ? today : DateTime.parse(current.iso),
+      firstDate: DateTime(2000),
+      lastDate: today,
+    );
+    if (mounted && selected != null) {
+      final day = CalendarDate(selected.toIso8601String().substring(0, 10));
+      setState(() {
+        if (start) {
+          from = day;
+        } else {
+          through = day;
+        }
+      });
+    }
+  }
+
+  Widget _field(
+    String label,
+    String? selected,
+    Map<String, String> values,
+    ValueChanged<String?> update,
+  ) => DropdownButtonFormField<String>(
+    key: ValueKey('$label:$selected'),
+    initialValue: values.containsKey(selected) ? selected : '',
+    isExpanded: true,
+    decoration: InputDecoration(labelText: tr(context, label)),
+    onChanged: (value) => setState(() => update(value == '' ? null : value)),
+    items: [
+      DropdownMenuItem(value: '', child: Text(tr(context, 'financeFilterAll'))),
+      for (final entry in values.entries)
+        DropdownMenuItem(
+          value: entry.key,
+          child: Text(entry.value, overflow: TextOverflow.ellipsis),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => ManagementGate(
+    child: Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'financeHistoryFilters'))),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          FutureBuilder(
+            future: _policy,
+            builder: (context, state) {
+              final data = state.data;
+              if (data == null) {
+                return state.hasError
+                    ? Text(_error(context, state.error))
+                    : const LinearProgressIndicator();
+              }
+              return Column(
+                children: [
+                  for (final (start, date, key) in [
+                    (true, from, 'financeFilterFrom'),
+                    (false, through, 'financeFilterTo'),
+                  ])
+                    ListTile(
+                      title: Text(tr(context, key)),
+                      subtitle: Text(
+                        date?.iso ?? tr(context, 'financeFilterAll'),
+                      ),
+                      trailing: date == null
+                          ? const Icon(Icons.calendar_today_outlined)
+                          : IconButton(
+                              tooltip: tr(context, 'financeFilterAll'),
+                              icon: const Icon(Icons.clear),
+                              onPressed: () => setState(() {
+                                if (start) {
+                                  from = null;
+                                } else {
+                                  through = null;
+                                }
+                              }),
+                            ),
+                      onTap: () => _date(start, data.zone),
+                    ),
+                ],
+              );
+            },
+          ),
+          _field('financeFilterKind', kind, {
+            for (final key in [
+              ...ManualFinanceKind.values.map((k) => k.name),
+              ...financeSources.map((s) => s.kind),
+              'cashCorrection',
+            ])
+              key: _name(context, key),
+            'opening': tr(context, 'financeOpening'),
+          }, (value) => kind = value),
+          FutureBuilder(
+            future: _accounts,
+            builder: (context, state) {
+              if (state.hasError) return Text(_error(context, state.error));
+              return _field('financeAccounts', account, {
+                'unassigned': tr(context, 'financeUnassigned'),
+                for (final row
+                    in state.data?.accounts ?? const <Map<String, Object?>>[])
+                  row['id'] as String: row['name'] as String,
+              }, (value) => account = value);
+            },
+          ),
+          FutureBuilder(
+            future: _categories,
+            builder: (context, state) {
+              if (state.hasError) return Text(_error(context, state.error));
+              return _field('financeManualCategory', category, {
+                for (final row in state.data ?? const <Map<String, Object?>>[])
+                  row['id'] as String: _categoryLabel(context, row),
+              }, (value) => category = value);
+            },
+          ),
+          _field('financeFilterSource', source, {
+            'true': tr(context, 'financeFilterManual'),
+            'false': tr(context, 'financeFilterAutomatic'),
+          }, (value) => source = value),
+          _field('financeFilterActor', actor, {
+            'owner': tr(context, 'financeFilterOwner'),
+            'cashier': tr(context, 'financeFilterCashier'),
+          }, (value) => actor = value),
+          _field('financeFilterStatus', status, {
+            'active': tr(context, 'financeStatusActive'),
+            'reversed': tr(context, 'financeStatusReversed'),
+            'corrected': tr(context, 'financeStatusCorrected'),
+            'reversal': tr(context, 'financeStatusReversal'),
+          }, (value) => status = value),
+          FilledButton(
+            onPressed:
+                from != null &&
+                    through != null &&
+                    from!.iso.compareTo(through!.iso) > 0
+                ? null
+                : () => Navigator.pop(
+                    context,
+                    FinanceHistoryFilter(
+                      from: from,
+                      through: through,
+                      kind: kind,
+                      category: category,
+                      account: account,
+                      actor: actor,
+                      status: status,
+                      manual: source == null ? null : source == 'true',
+                    ),
+                  ),
+            child: Text(tr(context, 'financeHistoryFilters')),
+          ),
+        ],
       ),
     ),
   );

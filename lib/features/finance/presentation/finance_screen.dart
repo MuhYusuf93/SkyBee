@@ -7,8 +7,12 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/finance_sources.dart';
+import '../../../data/database/manual_finance_schema.dart';
 import '../../../l10n/localization.dart';
 import '../../cash_drawer/presentation/cash_drawer_history_screen.dart';
+import '../../cash_drawer/presentation/cash_pieces_screen.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cashier/presentation/sale_return_detail_screen.dart';
 import '../../management/presentation/fresh_authentication.dart';
 import '../../management/presentation/managed_text_field.dart';
@@ -22,8 +26,18 @@ import '../application/finance_service.dart';
 
 part 'finance_forms.dart';
 part 'finance_history.dart';
+part 'manual_finance_screen.dart';
 
-enum FinanceSection { summary, accounts, opening, mapping }
+enum FinanceSection {
+  summary,
+  accounts,
+  opening,
+  mapping,
+  categories,
+  policy,
+  history,
+  manual,
+}
 
 final _microsUnit = BigInt.from(CostAmount.scale);
 
@@ -50,9 +64,14 @@ Future<T?> _open<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
 
 class FinanceScreen extends StatefulWidget {
-  const FinanceScreen({super.key, this.section = FinanceSection.summary});
+  const FinanceScreen({
+    super.key,
+    this.section = FinanceSection.summary,
+    this.kind,
+  });
 
   final FinanceSection section;
+  final ManualFinanceKind? kind;
 
   @override
   State<FinanceScreen> createState() => _FinanceScreenState();
@@ -62,6 +81,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
   Future<FinanceSummary>? _summary;
   Future<List<Map<String, Object?>>>? _methods;
   Future<FinanceOpeningPreview>? _opening;
+  Future<ManualFinancePolicy>? _policy;
   bool _compact = true;
 
   AppServices get _app => context.read<AppServices>();
@@ -74,6 +94,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
 
   void _load() {
     final app = _app;
+    _policy =
+        app.database.schemaVersion >= manualFinanceVersion &&
+            (widget.section == FinanceSection.summary ||
+                widget.section == FinanceSection.manual)
+        ? app.finance.manualPolicy()
+        : null;
     _summary = app.finance.summary().then((summary) async {
       if (widget.section == FinanceSection.summary) {
         final profile = await app.settings.storeProfile();
@@ -105,7 +131,14 @@ class _FinanceScreenState extends State<FinanceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ManagementGate(
+  Widget build(BuildContext context) => switch (widget.section) {
+    FinanceSection.categories => const _FinanceCategories(),
+    FinanceSection.policy => const _ManualFinancePolicyScreen(),
+    FinanceSection.history => const _FinanceHistory(),
+    _ => _overview(context),
+  };
+
+  Widget _overview(BuildContext context) => ManagementGate(
     child: Scaffold(
       appBar: AppBar(
         title: Text(
@@ -114,6 +147,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
             FinanceSection.accounts => 'financeAccounts',
             FinanceSection.opening => 'financeOpening',
             FinanceSection.mapping => 'financeMapping',
+            _ => 'financeManualActions',
           }),
         ),
         actions: [
@@ -142,12 +176,101 @@ class _FinanceScreenState extends State<FinanceScreen> {
               FinanceSection.accounts => _buildAccounts(data),
               FinanceSection.opening => _buildOpening(data),
               FinanceSection.mapping => _buildMapping(data),
+              _ => ListView(
+                padding: const EdgeInsets.all(16),
+                children: [_manualActions(data, only: widget.kind)],
+              ),
             };
           },
         ),
       ),
     ),
   );
+
+  Widget _manualActions(
+    FinanceSummary data, {
+    ManualFinanceKind? only,
+  }) => FutureBuilder(
+    future: _policy,
+    builder: (context, state) {
+      if (state.hasError) return Text(_error(context, state.error));
+      final policy = state.data;
+      if (policy == null) return const SizedBox.shrink();
+      final kinds = ManualFinanceKind.values.where(
+        (kind) =>
+            (only == null || kind == only) && (policy.flags & kind.flag) != 0,
+      );
+      Widget action(ManualFinanceKind kind) => ListTile(
+        leading: Icon(kind.direction > 0 ? Icons.south_west : Icons.north_east),
+        title: Text(_manualLabel(context, kind)),
+        onTap: () async {
+          if (data.opening == null) {
+            await _navigate(FinanceSection.opening);
+            return;
+          }
+          await _open<bool>(context, ManualFinanceScreen(kind));
+          if (mounted) _refresh();
+        },
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (only != null && kinds.isEmpty)
+            ListTile(
+              title: Text(tr(context, 'financeManualUnavailable')),
+              onTap: () => _navigate(FinanceSection.policy),
+            ),
+          for (final kind in kinds.where(
+            (kind) =>
+                only != null ||
+                kind.categorized ||
+                kind == ManualFinanceKind.transfer,
+          ))
+            action(kind),
+          if (only == null &&
+              kinds.any(
+                (kind) =>
+                    !kind.categorized && kind != ManualFinanceKind.transfer,
+              ))
+            ExpansionTile(
+              title: Text(tr(context, 'financeSpecial')),
+              children: kinds
+                  .where(
+                    (kind) =>
+                        !kind.categorized && kind != ManualFinanceKind.transfer,
+                  )
+                  .map(action)
+                  .toList(),
+            ),
+        ],
+      );
+    },
+  );
+
+  Future<void> _resolveResidual(
+    FinanceSummary data,
+    Map<String, Object?> account,
+  ) async {
+    final policy = await _policy;
+    if (!mounted) return;
+    if (policy == null ||
+        (policy.flags & ManualFinanceKind.transfer.flag) == 0) {
+      await _navigate(FinanceSection.policy);
+      return;
+    }
+    await _open<bool>(
+      context,
+      ManagementGate(
+        child: _ManualFinanceRoute(
+          kind: ManualFinanceKind.transfer,
+          options: _app.finance.manualOptions(ManualFinanceKind.transfer),
+          summary: Future.value(data),
+          residual: account,
+        ),
+      ),
+    );
+    if (mounted) _refresh();
+  }
 
   Widget _balanceRow(
     String label,
@@ -163,6 +286,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
     final active = data.accounts.where((a) => a['archived'] == 0);
     final available = active.where((a) => a['kind'] != 'pending');
     final pending = active.where((a) => a['kind'] == 'pending');
+    final archived = data.archivedResiduals;
     BigInt known(Iterable<Map<String, Object?>> accounts) => accounts
         .where((a) => a['opening_known'] == 1)
         .fold(
@@ -187,6 +311,16 @@ class _FinanceScreenState extends State<FinanceScreen> {
         title: Text(tr(context, 'financeMapping')),
         onTap: () => _navigate(FinanceSection.mapping),
       ),
+      if (_policy != null) ...[
+        ListTile(
+          title: Text(tr(context, 'financeCategories')),
+          onTap: () => _navigate(FinanceSection.categories),
+        ),
+        ListTile(
+          title: Text(tr(context, 'financeManualSettings')),
+          onTap: () => _navigate(FinanceSection.policy),
+        ),
+      ],
     ];
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -213,6 +347,41 @@ class _FinanceScreenState extends State<FinanceScreen> {
             ),
           if (unknown || active.isEmpty)
             Text(tr(context, 'financePartialBalance')),
+          if (archived.isNotEmpty) ...[
+            _balanceRow(
+              tr(context, 'financeArchivedResidual'),
+              data.archivedRecordedTotal,
+              data.currency,
+              note: tr(context, 'financeArchivedResidualHelp'),
+            ),
+            for (final account in archived)
+              ListTile(
+                leading: const Icon(Icons.warning_amber_outlined),
+                title: Text(account['name'] as String),
+                subtitle: Text(
+                  [
+                    _balance(
+                      context,
+                      data.balance[account['id']] ?? BigInt.zero,
+                      data.currency,
+                    ),
+                    if (account['opening_known'] != 1)
+                      tr(context, 'financePartialBalance'),
+                  ].join('\n'),
+                ),
+                trailing:
+                    _policy != null &&
+                        account['kind'] != 'pending' &&
+                        account['opening_known'] == 1 &&
+                        data.balance[account['id']] != BigInt.zero
+                    ? IconButton(
+                        tooltip: tr(context, 'financeResolveResidual'),
+                        icon: const Icon(Icons.swap_horiz),
+                        onPressed: () => _resolveResidual(data, account),
+                      )
+                    : null,
+              ),
+          ],
           for (final account in active.where((a) => a['opening_known'] != 1))
             if (data.balance[account['id']] case final movement?)
               _balanceRow(
@@ -235,6 +404,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 _balanceRow(_name(context, key), amount, data.currency),
           if (data.coverage != 0) ..._coverage(context, data.coverage),
         ],
+        if (_policy != null) _manualActions(data),
         ListTile(
           leading: const Icon(Icons.history),
           title: Text(tr(context, 'financeHistory')),

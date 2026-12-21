@@ -236,6 +236,7 @@ final class StoreProfilePreview {
     required this.values,
     required this.impact,
     required this.generation,
+    this.manualFinance,
   });
   final StoreProfile before;
   final StoreProfileTemplate? origin;
@@ -243,4 +244,5 @@ final class StoreProfilePreview {
   final int templateVersion, generation;
   final StoreProfileValues values;
   final StoreProfileImpact impact;
+  final ({int? override, int before, int after})? manualFinance;
 }

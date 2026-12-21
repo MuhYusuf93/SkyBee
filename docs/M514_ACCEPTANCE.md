@@ -1,5 +1,7 @@
 # M5.14 · Manajemen Pajak · CLOSED
 
+Bukti susulan perangkat pada kandidat M5.15.1 dicatat di [matriks DV8910](M5151_DV8910.md).
+
 ## Koreksi dan gerbang penutupan 5.14
 
 Basis koreksi adalah cabang `codex/m514-tax-management` pada

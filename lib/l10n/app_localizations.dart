@@ -17239,6 +17239,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep unknown'**
   String get financeKeepOpening;
+
+  /// No description provided for @financeName_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get financeName_income;
+
+  /// No description provided for @financeName_expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Business expense'**
+  String get financeName_expense;
+
+  /// No description provided for @financeName_capital.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital contribution'**
+  String get financeName_capital;
+
+  /// No description provided for @financeName_withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner withdrawal'**
+  String get financeName_withdrawal;
+
+  /// No description provided for @financeName_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Account transfer'**
+  String get financeName_transfer;
+
+  /// No description provided for @financeName_asset.
+  ///
+  /// In en, this message translates to:
+  /// **'Business asset purchase'**
+  String get financeName_asset;
+
+  /// No description provided for @financeName_loan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan proceeds'**
+  String get financeName_loan;
+
+  /// No description provided for @financeName_principal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan principal repayment'**
+  String get financeName_principal;
+
+  /// No description provided for @financeName_otherIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get financeName_otherIncome;
+
+  /// No description provided for @financeName_operatingExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid operating expense'**
+  String get financeName_operatingExpense;
+
+  /// No description provided for @financeName_ownerCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner capital'**
+  String get financeName_ownerCapital;
+
+  /// No description provided for @financeName_ownerWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner drawings'**
+  String get financeName_ownerWithdrawal;
+
+  /// No description provided for @financeName_businessAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Business asset acquisition'**
+  String get financeName_businessAsset;
+
+  /// No description provided for @financeName_loanPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan principal'**
+  String get financeName_loanPrincipal;
+
+  /// No description provided for @financeSeed_commission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get financeSeed_commission;
+
+  /// No description provided for @financeSeed_services.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-POS services'**
+  String get financeSeed_services;
+
+  /// No description provided for @financeSeed_rentIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental income'**
+  String get financeSeed_rentIncome;
+
+  /// No description provided for @financeSeed_incentive.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus or incentive'**
+  String get financeSeed_incentive;
+
+  /// No description provided for @financeSeed_interestIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest income'**
+  String get financeSeed_interestIncome;
+
+  /// No description provided for @financeSeed_otherIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get financeSeed_otherIncome;
+
+  /// No description provided for @financeSeed_utilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities and internet'**
+  String get financeSeed_utilities;
+
+  /// No description provided for @financeSeed_wages.
+  ///
+  /// In en, this message translates to:
+  /// **'Salaries and wages'**
+  String get financeSeed_wages;
+
+  /// No description provided for @financeSeed_rentExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get financeSeed_rentExpense;
+
+  /// No description provided for @financeSeed_transport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get financeSeed_transport;
+
+  /// No description provided for @financeSeed_supplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Store supplies'**
+  String get financeSeed_supplies;
+
+  /// No description provided for @financeSeed_maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance and repairs'**
+  String get financeSeed_maintenance;
+
+  /// No description provided for @financeSeed_marketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing'**
+  String get financeSeed_marketing;
+
+  /// No description provided for @financeSeed_cleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning and security'**
+  String get financeSeed_cleaning;
+
+  /// No description provided for @financeSeed_administration.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration and services'**
+  String get financeSeed_administration;
+
+  /// No description provided for @financeSeed_interestExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan interest'**
+  String get financeSeed_interestExpense;
+
+  /// No description provided for @financeSeed_otherExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Other expense'**
+  String get financeSeed_otherExpense;
+
+  /// No description provided for @financeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction categories'**
+  String get financeCategories;
+
+  /// No description provided for @financeManualActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and expenses'**
+  String get financeManualActions;
+
+  /// No description provided for @financeManualSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance settings'**
+  String get financeManualSettings;
+
+  /// No description provided for @financeSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Other financial transactions'**
+  String get financeSpecial;
+
+  /// No description provided for @financeResolveResidual.
+  ///
+  /// In en, this message translates to:
+  /// **'Record an archived balance transfer'**
+  String get financeResolveResidual;
+
+  /// No description provided for @financeArchivedResidual.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded balances in archived accounts'**
+  String get financeArchivedResidual;
+
+  /// No description provided for @financeArchivedResidualHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These funds are shown separately and are unavailable for ordinary entries. Figures with an unknown opening show recorded movements only.'**
+  String get financeArchivedResidualHelp;
+
+  /// No description provided for @financeResidualConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that the money actually moved and that this transfer has not been recorded or included in an opening balance.'**
+  String get financeResidualConfirm;
+
+  /// No description provided for @financeManualUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the feature in finance settings and complete finance setup before recording a transaction.'**
+  String get financeManualUnavailable;
+
+  /// No description provided for @financeManualDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'For a drawer transaction, use today\'s active session and enter the exact cash denominations.'**
+  String get financeManualDrawer;
+
+  /// No description provided for @financeManualDrawerCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction is linked to the physical drawer journal. Corrections are restricted to protect the recorded session balance.'**
+  String get financeManualDrawerCorrection;
+
+  /// No description provided for @financeManualNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'The recorded balance will go negative. Continue if the transaction actually occurred.'**
+  String get financeManualNegative;
+
+  /// No description provided for @financeManualConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this completed financial transaction?'**
+  String get financeManualConfirm;
+
+  /// No description provided for @financeManualAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get financeManualAmount;
+
+  /// No description provided for @financeManualCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get financeManualCategory;
+
+  /// No description provided for @financePaidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get financePaidFrom;
+
+  /// No description provided for @financeReceivedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Received into'**
+  String get financeReceivedTo;
+
+  /// No description provided for @financeEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get financeEffectiveDate;
+
+  /// No description provided for @financeManualNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note'**
+  String get financeManualNote;
+
+  /// No description provided for @financeManualReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction reason'**
+  String get financeManualReason;
+
+  /// No description provided for @financeCashierGrantHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier permissions apply to the mapped drawer account. Balances, history and other accounts are available to the owner.'**
+  String get financeCashierGrantHelp;
+
+  /// No description provided for @financeCategoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get financeCategoryAdd;
+
+  /// No description provided for @financeManualEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct transaction'**
+  String get financeManualEdit;
+
+  /// No description provided for @financeManualReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse transaction'**
+  String get financeManualReverse;
+
+  /// No description provided for @financeManualReverseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'A reversing entry will be posted. The original stays in history.'**
+  String get financeManualReverseConfirm;
+
+  /// No description provided for @financeHistoryFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'History filters'**
+  String get financeHistoryFilters;
+
+  /// No description provided for @financeFilterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get financeFilterFrom;
+
+  /// No description provided for @financeFilterTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Through date'**
+  String get financeFilterTo;
+
+  /// No description provided for @financeFilterKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction type'**
+  String get financeFilterKind;
+
+  /// No description provided for @financeFilterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get financeFilterSource;
+
+  /// No description provided for @financeFilterActor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor role'**
+  String get financeFilterActor;
+
+  /// No description provided for @financeFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get financeFilterStatus;
+
+  /// No description provided for @financeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get financeFilterAll;
+
+  /// No description provided for @financeFilterManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get financeFilterManual;
+
+  /// No description provided for @financeFilterAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get financeFilterAutomatic;
+
+  /// No description provided for @financeFilterOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get financeFilterOwner;
+
+  /// No description provided for @financeFilterCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get financeFilterCashier;
+
+  /// No description provided for @financeStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get financeStatusActive;
+
+  /// No description provided for @financeStatusReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get financeStatusReversed;
+
+  /// No description provided for @financeStatusCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected'**
+  String get financeStatusCorrected;
+
+  /// No description provided for @financeStatusReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversing entry'**
+  String get financeStatusReversal;
+
+  /// No description provided for @financeOriginalEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Original transaction'**
+  String get financeOriginalEntry;
+
+  /// No description provided for @financeReplacementEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement transaction'**
+  String get financeReplacementEntry;
+
+  /// No description provided for @financePostedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted at'**
+  String get financePostedAt;
+
+  /// No description provided for @financeIncomeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record money received outside POS sales. Use the original workflow for sales, receivable collections, returns and supplier credits.'**
+  String get financeIncomeHelp;
+
+  /// No description provided for @financeExpenseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record expenses already paid. Use the original workflow for stock purchases and automatically recorded fees.'**
+  String get financeExpenseHelp;
+
+  /// No description provided for @financeDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This category name is already in use.'**
+  String get financeDuplicate;
+
+  /// No description provided for @financeManualProceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get financeManualProceed;
+
+  /// No description provided for @financeManualSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved.'**
+  String get financeManualSaved;
 }
 
 class _AppLocalizationsDelegate

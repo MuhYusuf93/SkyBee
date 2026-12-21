@@ -1,5 +1,15 @@
 # Rencana milestone
 
+## M5.15.1 · Pemasukan & Pengeluaran · OPEN
+
+1. Tambahkan skema V75, saldo arsip, input bertipe, kategori, akses, riwayat dan
+   konfigurasi profil. Gunakan isolated fixture untuk uji yang mengubah data.
+2. Verifikasi arus dana, laci, migrasi, arsip, kinerja yang terdampak, serta
+   cakupan native susulan DV8910 yang diminta. Simpan bukti penerimaan dan APK.
+3. Catat CLOSED hanya bila seluruh gerbang instruksi tercapai. Pasang kandidat
+   mandiri final satu kali sesudah CLOSED dengan checkpoint terenkripsi.
+   [Penerimaan](M5151_ACCEPTANCE.md).
+
 ## Koreksi pascapenutupan M5.15 · CLOSED
 
 Validasi tiga perubahan sebagai satu instruksi. Cocokkan sumber tunai dan
@@ -21,8 +31,7 @@ koreksi tercatat CLOSED dan terintegrasi. [Penerimaan](M515_POST_CLOSURE_CORRECT
    in-place dengan checkpoint terenkripsi. Jika gerbang penerimaan
    tertunda, tahap tetap OPEN dan pemasangan menunggu.
 
-Tahap berikutnya tetap direncanakan terpisah. M5.15.1 Pemasukan &
-Pengeluaran, M5.15.2 Settlement & Rekonsiliasi, M5.15.3 Laporan Keuangan
+Tahap berikutnya tetap direncanakan terpisah. M5.15.2 Settlement & Rekonsiliasi, M5.15.3 Laporan Keuangan
 Usaha, dan M5.15.4 Analitik Keuangan Lanjutan belum dimulai.
 [Laporan penerimaan](M515_ACCEPTANCE.md).
 

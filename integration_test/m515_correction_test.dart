@@ -20,7 +20,9 @@ import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m515_finance_fixture.dart';
 import '../test/support/m515_missing_posting.dart';
 
-void main() {
+void main() => register74();
+
+void register74({int restoreSchema = 74}) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
@@ -86,7 +88,7 @@ void main() {
 
         final root = await parent.createTemp('m515_correction_');
         var db = open('${root.path}/source.db', 73);
-        final target = open('${root.path}/target.db', 74);
+        final target = open('${root.path}/target.db', restoreSchema);
         try {
           final donor = AppServices(db, backupPlatform: platform);
           final seed = await seedV73(donor);
@@ -176,6 +178,7 @@ void main() {
           debugPrint(
             'M515C_RESULT ${jsonEncode({
               'schema': 74,
+              'restoreSchema': restoreSchema,
               'cashCorrectionMinor': 100000,
               'newBankMinor': 2000000,
               'archivesRestored': ['safe73', 'safe74'],

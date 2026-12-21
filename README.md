@@ -1,5 +1,9 @@
 # SkyBee Kasir
 
+M5.15.1 **OPEN** pada kandidat **0.5.15+63 / skema 75**. Pemasukan,
+pengeluaran, transfer, kategori dan koreksi jurnal manual masuk tahap verifikasi.
+[Penerimaan M5.15.1](docs/M5151_ACCEPTANCE.md).
+
 Koreksi M5.15 **CLOSED** pada **0.5.15+62 / skema 74** memisahkan akun tunai dari
 jurnal fisik, mendukung pembukaan saldo akun individual dan memeriksa
 kelengkapan jurnal dua arah. [Laporan koreksi](docs/M515_POST_CLOSURE_CORRECTION.md).

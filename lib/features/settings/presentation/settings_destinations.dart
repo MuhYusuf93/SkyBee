@@ -1,3 +1,4 @@
+import '../../../data/database/manual_finance_schema.dart';
 import '../../finance/presentation/finance_screen.dart';
 import '../../tax/presentation/tax_settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +49,24 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
         'finance.accounts' => FinanceSection.accounts,
         'finance.opening' => FinanceSection.opening,
         'finance.mapping' => FinanceSection.mapping,
+        'finance.categories' => FinanceSection.categories,
+        'finance.manualPolicy' => FinanceSection.policy,
+        'finance.history' => FinanceSection.history,
+        'finance.income' ||
+        'finance.expense' ||
+        'finance.transfer' ||
+        'finance.capital' ||
+        'finance.withdrawal' ||
+        'finance.special' => FinanceSection.manual,
         _ => FinanceSection.summary,
+      },
+      kind: switch (entry.id) {
+        'finance.income' => ManualFinanceKind.income,
+        'finance.expense' => ManualFinanceKind.expense,
+        'finance.transfer' => ManualFinanceKind.transfer,
+        'finance.capital' => ManualFinanceKind.capital,
+        'finance.withdrawal' => ManualFinanceKind.withdrawal,
+        _ => null,
       },
     ),
     SettingsTarget.administration => const AdministrationSettingsScreen(),

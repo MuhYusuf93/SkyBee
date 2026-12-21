@@ -73,6 +73,23 @@ extension StoreProfileSettings on SettingsService {
           StoreProfileStatus.customTemplate,
         (_, false) => StoreProfileStatus.preset,
       };
+      ({int? override, int before, int after})? manualFinance;
+      if (database.schemaVersion >= manualFinanceVersion &&
+          (template != null || reset) &&
+          changes == null) {
+        final override =
+            (await db.query(
+                  'finance_manual_policy',
+                  columns: ['flags'],
+                  where: 'id=1',
+                )).single['flags']
+                as int?;
+        manualFinance = (
+          override: override,
+          before: override ?? manualFinanceDefaultFlags(current.origin?.name),
+          after: manualFinanceDefaultFlags(origin?.name),
+        );
+      }
       final preview = StoreProfilePreview(
         before: current,
         origin: origin,
@@ -83,6 +100,7 @@ extension StoreProfileSettings on SettingsService {
         values: values,
         impact: await _profileImpactOn(db, values),
         generation: database.generation,
+        manualFinance: manualFinance,
       );
       await access.authorize(db);
       return preview;
@@ -133,6 +151,17 @@ extension StoreProfileSettings on SettingsService {
           whereArgs: [current.revision],
         );
         if (updated != 1) throw const AppError('m53PolicyChanged');
+        if (preview.manualFinance case final manual?) {
+          final rows = await dbTxn.update(
+            'finance_manual_policy',
+            {'flags': null},
+            where: manual.override == null
+                ? 'id=1 AND flags IS NULL'
+                : 'id=1 AND flags=?',
+            whereArgs: manual.override == null ? null : [manual.override!],
+          );
+          if (rows != 1) throw const AppError('m53PolicyChanged');
+        }
         await access.audit(dbTxn, 'store_profile_changed');
         await access.authorize(dbTxn);
         access.touch();

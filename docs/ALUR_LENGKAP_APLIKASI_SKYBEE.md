@@ -105,6 +105,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis, V75. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1788,9 +1789,32 @@ Struk dan detail retur memakai fakta transaksi asal.
   tujuan historis. Pengarsipan memakai verifikasi Pemilik dan
   memerlukan pelepasan pemetaan serta penyelesaian saldo yang diketahui.
 
+- **FIN-04.** Pada ringkasan aktif, pilih **Pemasukan lainnya**, **Pengeluaran
+  usaha** atau **Transfer antar akun**. **Transaksi keuangan lainnya** memuat
+  modal, pengambilan pribadi, aset dan pokok pinjaman sesuai pengaturan.
+  Masukkan rekening, nominal, kategori bila tersedia, waktu zona toko dan
+  catatan. Di laci terpetakan dengan tracking ON, gunakan sesi aktif dan
+  pecahan yang sesuai. Tracking OFF tetap membukukan dana tanpa gerakan fisik.
+- **FIN-05.** **Kategori transaksi** mengelola nama dan status kategori. Label
+  lama tetap dapat dilihat. **Pengaturan keuangan** mengatur jenis dan izin
+  pemasukan/pengeluaran kasir. Sederhana default OFF, Berkembang aktif selain
+  kelompok khusus, Lanjutan dan Custom mengaktifkan semua jenis. Aktivasi
+  finance tetap eksplisit. Reset preset tidak membuat jurnal baru.
+- **FIN-06.** **Riwayat keuangan** menampilkan peristiwa manual bersama sumber
+  otomatis. Filter tanggal toko, jenis, akun, kategori, sumber, peran dan
+  status mempersempit halaman. Buka detail untuk pembalikan atau pengganti
+  tercatat. Koreksi yang akan mengubah jurnal fisik laci tertahan.
+- **FIN-07.** Bagian **Sisa saldo akun arsip** memisahkan kondisi historis dari
+  dana aktif. Saldo parsial tetap terlihat sebagai mutasi. Pemilik dapat
+  mencatat transfer yang sungguh terjadi dan belum tercatat dengan saldo
+  diketahui, rekening pilihan, nominal dan verifikasi ulang.
+- **FIN-08.** Untuk kasir yang diberi izin, **Kasir → Lainnya** membuka form
+  pemasukan dan/atau pengeluaran dengan satu akun laci terpetakan. Saldo,
+  akun lain, konfigurasi, dan riwayat usaha tetap di jalur Pemilik.
+
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
-Keuangan → Manajemen Keuangan Usaha**. Pencarian Cepat memuat **155 ID**,
-termasuk empat ID keuangan. Preset Sederhana membuka kontrol akun melalui
+Keuangan → Manajemen Keuangan Usaha**. Pencarian Cepat memuat **164 ID pada V75** (155 sebelum V75),
+termasuk 13 ID keuangan pada V75. Preset Sederhana membuka kontrol akun melalui
 panel **Pengaturan akun dan pembayaran**. Preset lain menampilkan
 kontrol. Pergantian atau reset preset mempertahankan konfigurasi dan
 fakta. Akses kasir dan Gudang mengikuti izin operasi mereka. Host
@@ -2367,6 +2391,11 @@ Komponen M5.14 berada di `lib/features/tax`. Registry pengaturan,
 `ReceiptSnapshots`, `ReceiptLayout`, `SaleReturnDetailScreen` dan
 repository laporan memakai fakta
 yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
+
+Source FIN-04–08 memakai `features/finance/presentation/manual_finance_screen.dart`,
+`finance_history.dart`, `application/manual_finance.dart` dan
+`data/database/manual_finance_schema.dart`. Kasir memiliki shortcut bersyarat
+di `features/cashier/presentation/cashier_screen.dart`.
 
 Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
 `finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga

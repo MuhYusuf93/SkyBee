@@ -1,5 +1,15 @@
 # Matriks persyaratan
 
+## M5.15.1 · Pemasukan & Pengeluaran
+
+| ID | Kontrak | Bukti |
+| --- | --- | --- |
+| FIN04 | Transaksi manual bertipe, atomik, mata uang minor dan idempotent. | [Penerimaan](M5151_ACCEPTANCE.md) |
+| FIN05 | Kategori immutable secara historis, preset dan akses kasir terbatas. | [Penerimaan](M5151_ACCEPTANCE.md) |
+| FIN06 | Satu efek kanonis untuk gerakan laci, koreksi terhubung, history keyset. | [Penerimaan](M5151_ACCEPTANCE.md) |
+| FIN07 | Saldo arsip terlihat, resolusi eksplisit dengan transfer nyata dan saldo diketahui. | [Penerimaan](M5151_ACCEPTANCE.md) |
+| FIN08 | Skema V75, restore semantik dua arah dan bukti DV8910 susulan. | [Matriks DV8910](M5151_DV8910.md) |
+
 ## Koreksi pascapenutupan M5.15
 
 | ID | Kebutuhan | Bukti atau cakupan |

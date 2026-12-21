@@ -1,3 +1,6 @@
+import '../../finance/application/finance_service.dart';
+import '../../../data/database/manual_finance_schema.dart';
+import '../../finance/presentation/finance_screen.dart';
 import '../../tax/presentation/tax_summary_view.dart';
 import 'cashier_member_picker.dart';
 import '../../pricing/domain/pricing_models.dart';
@@ -280,6 +283,9 @@ class _CashierBodyState extends State<_CashierBody>
   Future<void> _more() async {
     final app = context.read<AppServices>();
     final cashShortcut = app.settings.cashRecordingShortcutVisible();
+    final manualFlags = app.database.schemaVersion >= manualFinanceVersion
+        ? app.finance.cashierManualFlags()
+        : Future.value(0);
     final selection = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -326,6 +332,27 @@ class _CashierBodyState extends State<_CashierBody>
                       )
                     : const SizedBox.shrink(),
               ),
+              FutureBuilder<int>(
+                future: manualFlags,
+                builder: (context, snapshot) => Column(
+                  children: [
+                    for (final kind in [
+                      ManualFinanceKind.income,
+                      ManualFinanceKind.expense,
+                    ])
+                      if ((snapshot.data ?? 0) & kind.flag != 0)
+                        ListTile(
+                          leading: Icon(
+                            kind.direction > 0
+                                ? Icons.south_west
+                                : Icons.north_east,
+                          ),
+                          title: Text(tr(sheet, 'financeName_${kind.name}')),
+                          onTap: () => Navigator.pop(sheet, kind.name),
+                        ),
+                  ],
+                ),
+              ),
               if (!kIsWeb &&
                   app.database.schemaVersion >= 55 &&
                   app.lanHost.endpoint == null)
@@ -361,6 +388,21 @@ class _CashierBodyState extends State<_CashierBody>
       case 'warehouse':
         if (app.lanHost.endpoint == null) {
           await _open(const LanWarehouseScreen());
+        }
+      case 'income':
+      case 'expense':
+        final saved = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => ManualFinanceScreen(
+              ManualFinanceKind.values.byName(selection!),
+              cashier: true,
+            ),
+          ),
+        );
+        if (saved == true && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tr(context, 'financeManualSaved'))),
+          );
         }
       case 'appearance':
         await _open(const AppearanceScreen());

@@ -20,7 +20,9 @@ import 'package:sqflite/sqflite.dart';
 import '../test/support/m514_tax_fixture.dart';
 import '../test/support/m513_payment_perf.dart';
 
-void main() {
+void main() => register72();
+
+void register72({int restoreSchema = 72}) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
@@ -82,7 +84,7 @@ void main() {
           ).parent.createTemp('m514_restore_');
           final target = open(
             '${root.path}/restore.db',
-            72,
+            restoreSchema,
             legacy
                 ? 'm514-v71'
                 : simple
@@ -147,6 +149,7 @@ void main() {
           },
         );
         result['archives'] = ['safe71', 'safe72', 'simple72'];
+        result['restoreSchema'] = restoreSchema;
         final donor = Directory('${parent.path}/m514-donor-c03ff00');
         if (await donor.exists()) {
           final facts =
@@ -158,7 +161,7 @@ void main() {
             final root = await parent.createTemp('m514_donor_restore_');
             final target = open(
               '${root.path}/restore.db',
-              72,
+              restoreSchema,
               'm514-donor-$method',
             );
             final app = AppServices(target, backupPlatform: platform);

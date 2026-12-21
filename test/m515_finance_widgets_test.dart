@@ -1,3 +1,5 @@
+import 'package:kasir_app/core/money/money_field.dart';
+import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -17,6 +19,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m5131_settings_ui_fixture.dart';
 import 'support/widget_database_fixture.dart';
+import 'support/m5151_manual_fixture.dart';
+import 'support/m515_correction_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,11 +38,41 @@ void main() {
     expect(search('opening balance', 72), isNot(contains('finance.opening')));
     expect(search('pajak layanan', 73), contains('tax.fee'));
     expect(
-      settingsEntries.where((e) => e.id.startsWith('finance.')),
+      settingsEntries.where(
+        (e) =>
+            e.id.startsWith('finance.') &&
+            e.available((schema: 74, web: false)),
+      ),
       hasLength(4),
     );
   });
 
+  test(
+    'M5151 owner search resolves all nine new finance destinations in V75',
+    () {
+      final index = SettingsSearchIndex();
+      for (final (alias, id) in [
+        ('other income', 'finance.income'),
+        ('pengeluaran', 'finance.expense'),
+        ('pindah dana', 'finance.transfer'),
+        ('contribution', 'finance.capital'),
+        ('prive', 'finance.withdrawal'),
+        ('transaksi keuangan khusus', 'finance.special'),
+        ('kategori transaksi', 'finance.categories'),
+        ('scoped cashier access', 'finance.manualPolicy'),
+        ('finance history', 'finance.history'),
+      ]) {
+        Iterable<String> search(int schema) => index
+            .search(
+              alias,
+              (entry) => entry.available((schema: schema, web: false)),
+            )
+            .map((entry) => entry.id);
+        expect(search(75), contains(id));
+        expect(search(74), isNot(contains(id)));
+      }
+    },
+  );
   testWidgets(
     'M515 owner search opens opening setup in Indonesian and English at 320 px and 2x text',
     (tester) async {
@@ -188,6 +222,98 @@ void main() {
         await drainWidgetDatabase(tester, app.database.close);
         await tester.runAsync(() async {
           await directory.delete(recursive: true);
+        });
+      }
+    },
+  );
+
+  testWidgets(
+    'M5151 owner entry saves and cashier entry keeps business balances private',
+    (tester) async {
+      final fixture = (await tester.runAsync(() async {
+        final temp = await Directory.systemTemp.createTemp('m5151_ui_');
+        final app = AppServices(
+          DatabaseCoordinator(
+            factory: databaseFactoryFfi,
+            databasePath: '${temp.path}/owner.db',
+          ),
+          clock: StoreClock(elapsedMilliseconds: () => 0),
+        );
+        await app.management.configure(
+          'SYNTHETIC MANUAL FORM',
+          correctionPin,
+          correctionPin,
+        );
+        await app.management.unlock(correctionPin);
+        final drawer = await correctionAccount(
+          app,
+          'Drawer for cashier',
+          'drawer',
+        );
+        await correctionMap(app, drawer);
+        await correctionActivate(app, {drawer: 0});
+        await enableManual(app, cashier: 1);
+        return (temp, app, drawer);
+      }))!;
+      final (temp, app, drawer) = fixture;
+      Future<void> showForm({required bool cashier}) => tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AppServices>.value(value: app),
+            ChangeNotifierProvider(
+              create: (_) => ManagementSessionProvider(app.management),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ManualFinanceScreen(
+              ManualFinanceKind.income,
+              key: ValueKey(cashier),
+              cashier: cashier,
+            ),
+          ),
+        ),
+      );
+      try {
+        await showForm(cashier: false);
+        await waitSettings(
+          tester,
+          () => find.byType(MoneyField).evaluate().isNotEmpty,
+          'manual form loaded',
+        );
+        final money = find.descendant(
+          of: find.byType(MoneyField),
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(money, '17000');
+        final dropdown = find.byType(DropdownButtonFormField<String>).first;
+        await tester.tap(dropdown);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Commission').last);
+        await tester.pumpAndSettle();
+        final actualSave = find.widgetWithText(FilledButton, 'Save');
+        await tester.ensureVisible(actualSave);
+        await tester.tap(actualSave);
+        await drainWidgetDatabase(tester, () async {
+          final data = await app.finance.summary();
+          expect(data.balance[drawer], BigInt.from(17000000000));
+        });
+        await showForm(cashier: true);
+        await waitSettings(
+          tester,
+          () => find.byType(MoneyField).evaluate().isNotEmpty,
+          'limited cashier form loaded',
+        );
+        expect(find.text('Drawer for cashier'), findsOneWidget);
+        expect(find.textContaining('17,000'), findsNothing);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(() async {
+          await app.database.close();
+          await temp.delete(recursive: true);
         });
       }
     },

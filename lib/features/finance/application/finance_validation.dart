@@ -4,6 +4,7 @@ import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_sources.dart';
+import '../../../data/database/manual_finance_schema.dart';
 
 /// Shared by native and Web staged restores. Checks fail before promotion.
 abstract final class FinanceValidation {
@@ -13,6 +14,7 @@ abstract final class FinanceValidation {
       await db.rawQuery('PRAGMA user_version'),
     )!;
     final corrected = version >= financeCorrectionVersion;
+    final manual = version >= manualFinanceVersion;
     final installed = {
       for (final row in await db.rawQuery(
         "SELECT name,sql FROM sqlite_master WHERE name LIKE 'finance_%'",
@@ -26,6 +28,8 @@ abstract final class FinanceValidation {
       for (final sql in financeSchema) name(sql): sql,
       if (corrected)
         for (final sql in financeCorrectionSchema) name(sql): sql,
+      if (manual)
+        for (final sql in manualFinanceSchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
@@ -94,13 +98,15 @@ abstract final class FinanceValidation {
       }
       return;
     }
-    await _validateCorrected(db, invalid);
+    await _validateCorrected(db, invalid, manual: manual);
+    if (manual) await _validateManual(db, invalid, clock);
   }
 
   static Future<void> _validateCorrected(
     DatabaseExecutor db,
-    FormatException invalid,
-  ) async {
+    FormatException invalid, {
+    required bool manual,
+  }) async {
     const legacy =
         'e.sequence<=(SELECT legacy_last_sequence FROM finance_boundary WHERE id=1)';
     const active = 'EXISTS(SELECT 1 FROM finance_opening)';
@@ -176,11 +182,69 @@ abstract final class FinanceValidation {
     }
     final activated = (await db.rawQuery('SELECT 1 WHERE $active')).isNotEmpty;
     for (final source in financeSources) {
+      final current = manual && source.kind == "drawer"
+          ? manualDrawerSource
+          : source.corrected;
       if ((await db.rawQuery(source.invalidEntriesFor(legacy))).isNotEmpty ||
           (await db.rawQuery(
-            source.corrected.invalidEntriesFor('NOT ($legacy)'),
+            current.invalidEntriesFor('NOT ($legacy)'),
           )).isNotEmpty ||
-          activated && (await db.rawQuery(source.missingEntries)).isNotEmpty) {
+          activated && (await db.rawQuery(current.missingEntries)).isNotEmpty) {
+        throw invalid;
+      }
+    }
+  }
+
+  static Future<void> _validateManual(
+    DatabaseExecutor db,
+    FormatException invalid,
+    StoreClock clock,
+  ) async {
+    if ((await db.rawQuery('''
+      SELECT 1 FROM finance_manual_invalid_source
+      UNION ALL SELECT 1 FROM finance_manual_invalid_posting
+      UNION ALL SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_manual_policy WHERE id=1)
+      UNION ALL SELECT 1 FROM finance_manual_transactions t
+        LEFT JOIN finance_manual_postings p ON p.id=t.id
+        WHERE p.id IS NULL OR (SELECT COUNT(*) FROM audit_log a
+          WHERE a.entity_id=t.id AND a.action='finance_manual_posted' AND a.created_at>=t.posted_at
+            AND (t.actor='cashier' AND a.mode='cashier' AND a.actor_role IS NULL
+              OR t.actor='owner' AND a.mode='management' AND a.actor_role='owner'))<>1
+      UNION ALL SELECT 1 FROM finance_manual_lines l
+        WHERE NOT EXISTS(SELECT 1 FROM finance_manual_postings p WHERE p.id=l.id)
+      UNION ALL SELECT 1 FROM audit_log a WHERE a.action='finance_manual_posted'
+        AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions t WHERE t.id=a.entity_id)
+      UNION ALL SELECT 1 FROM cash_drawer_events d
+        WHERE substr(d.operation_key,1,15)='$manualDrawerPrefix'
+          AND NOT EXISTS(SELECT 1 FROM finance_manual_postings p WHERE p.drawer_event=d.id)
+      UNION ALL SELECT 1 FROM cash_drawer_events d WHERE d.source_kind='journal_reversal'
+        AND EXISTS(SELECT 1 FROM finance_manual_postings p WHERE p.drawer_event=d.source_id)
+      LIMIT 1''')).isNotEmpty) {
+      throw invalid;
+    }
+    final seedCategories = await db.query(
+      'finance_manual_categories',
+      columns: ['id', 'kind', 'seed'],
+      where: 'seed IS NOT NULL',
+    );
+    final expectedSeeds = {
+      for (final seed in manualIncomeSeeds) seed: 'income',
+      for (final seed in manualExpenseSeeds) seed: 'expense',
+    };
+    if (seedCategories.length != expectedSeeds.length ||
+        seedCategories.any(
+          (row) =>
+              row['id'] != 'seed:${row['seed']}' ||
+              expectedSeeds[row['seed']] != row['kind'],
+        )) {
+      throw invalid;
+    }
+    for (final row in await db.rawQuery(
+      'SELECT DISTINCT time_zone FROM finance_manual_transactions',
+    )) {
+      try {
+        clock.validateZone(row['time_zone'] as String);
+      } on Exception {
         throw invalid;
       }
     }

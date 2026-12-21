@@ -1,0 +1,11 @@
+{
+  "device": "poco",
+  "pass": false,
+  "protectedPidsBefore": {
+    "com.example.kasir_app": [],
+    "com.example.kasir_app.skybee": [
+      6961
+    ]
+  },
+  "failure": "RuntimeError('Protected app is active; no fixture installed')"
+}

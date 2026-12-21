@@ -9537,4 +9537,255 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeKeepOpening => 'Biarkan belum diketahui';
+
+  @override
+  String get financeName_income => 'Pemasukan lainnya';
+
+  @override
+  String get financeName_expense => 'Pengeluaran usaha';
+
+  @override
+  String get financeName_capital => 'Penambahan modal';
+
+  @override
+  String get financeName_withdrawal => 'Pengambilan pribadi';
+
+  @override
+  String get financeName_transfer => 'Transfer antar akun';
+
+  @override
+  String get financeName_asset => 'Pembelian aset usaha';
+
+  @override
+  String get financeName_loan => 'Penerimaan pinjaman';
+
+  @override
+  String get financeName_principal => 'Pembayaran pokok pinjaman';
+
+  @override
+  String get financeName_otherIncome => 'Pendapatan lainnya';
+
+  @override
+  String get financeName_operatingExpense => 'Beban usaha dibayar';
+
+  @override
+  String get financeName_ownerCapital => 'Modal pemilik';
+
+  @override
+  String get financeName_ownerWithdrawal => 'Prive';
+
+  @override
+  String get financeName_businessAsset => 'Perolehan aset usaha';
+
+  @override
+  String get financeName_loanPrincipal => 'Pokok pinjaman';
+
+  @override
+  String get financeSeed_commission => 'Komisi';
+
+  @override
+  String get financeSeed_services => 'Pendapatan jasa di luar kasir';
+
+  @override
+  String get financeSeed_rentIncome => 'Pendapatan sewa';
+
+  @override
+  String get financeSeed_incentive => 'Bonus atau insentif';
+
+  @override
+  String get financeSeed_interestIncome => 'Pendapatan bunga';
+
+  @override
+  String get financeSeed_otherIncome => 'Pendapatan lainnya';
+
+  @override
+  String get financeSeed_utilities => 'Listrik, air & internet';
+
+  @override
+  String get financeSeed_wages => 'Gaji & upah';
+
+  @override
+  String get financeSeed_rentExpense => 'Sewa';
+
+  @override
+  String get financeSeed_transport => 'Transportasi';
+
+  @override
+  String get financeSeed_supplies => 'Perlengkapan toko';
+
+  @override
+  String get financeSeed_maintenance => 'Perawatan & perbaikan';
+
+  @override
+  String get financeSeed_marketing => 'Pemasaran';
+
+  @override
+  String get financeSeed_cleaning => 'Kebersihan & keamanan';
+
+  @override
+  String get financeSeed_administration => 'Administrasi & layanan';
+
+  @override
+  String get financeSeed_interestExpense => 'Bunga pinjaman';
+
+  @override
+  String get financeSeed_otherExpense => 'Lainnya';
+
+  @override
+  String get financeCategories => 'Kategori transaksi';
+
+  @override
+  String get financeManualActions => 'Pemasukan & pengeluaran';
+
+  @override
+  String get financeManualSettings => 'Pengaturan keuangan';
+
+  @override
+  String get financeSpecial => 'Transaksi keuangan lainnya';
+
+  @override
+  String get financeResolveResidual => 'Catat transfer saldo arsip';
+
+  @override
+  String get financeArchivedResidual => 'Sisa saldo akun arsip';
+
+  @override
+  String get financeArchivedResidualHelp =>
+      'Dana ini ditampilkan terpisah dan tidak tersedia untuk transaksi biasa. Saldo dengan pembukaan belum diketahui hanya menunjukkan mutasi tercatat.';
+
+  @override
+  String get financeResidualConfirm =>
+      'Konfirmasi bahwa perpindahan dana benar-benar terjadi, belum tercatat, dan belum termasuk saldo awal akun tujuan.';
+
+  @override
+  String get financeManualUnavailable =>
+      'Aktifkan fitur di pengaturan keuangan dan selesaikan pengaturan awal sebelum mencatat transaksi.';
+
+  @override
+  String get financeManualDrawer =>
+      'Untuk transaksi laci, gunakan sesi aktif hari ini dan isi pecahan sesuai nominal.';
+
+  @override
+  String get financeManualDrawerCorrection =>
+      'Transaksi ini terkait jurnal fisik laci. Koreksi ditahan agar saldo sesi tidak berubah tanpa tindakan fisik yang sah.';
+
+  @override
+  String get financeManualNegative =>
+      'Saldo tercatat akan menjadi negatif. Lanjutkan jika transaksi benar-benar terjadi.';
+
+  @override
+  String get financeManualConfirm =>
+      'Simpan transaksi keuangan yang telah terjadi?';
+
+  @override
+  String get financeManualAmount => 'Nominal';
+
+  @override
+  String get financeManualCategory => 'Kategori';
+
+  @override
+  String get financePaidFrom => 'Dibayar dari';
+
+  @override
+  String get financeReceivedTo => 'Diterima ke';
+
+  @override
+  String get financeEffectiveDate => 'Tanggal transaksi';
+
+  @override
+  String get financeManualNote => 'Catatan opsional';
+
+  @override
+  String get financeManualReason => 'Alasan koreksi';
+
+  @override
+  String get financeCashierGrantHelp =>
+      'Izin kasir berlaku untuk akun laci yang dipetakan. Saldo, riwayat dan akun lain hanya untuk Pemilik.';
+
+  @override
+  String get financeCategoryAdd => 'Tambah kategori';
+
+  @override
+  String get financeManualEdit => 'Ubah transaksi';
+
+  @override
+  String get financeManualReverse => 'Batalkan transaksi';
+
+  @override
+  String get financeManualReverseConfirm =>
+      'Jurnal pembalik dibuat. Transaksi asli tetap di riwayat.';
+
+  @override
+  String get financeHistoryFilters => 'Filter riwayat';
+
+  @override
+  String get financeFilterFrom => 'Mulai tanggal';
+
+  @override
+  String get financeFilterTo => 'Sampai tanggal';
+
+  @override
+  String get financeFilterKind => 'Jenis transaksi';
+
+  @override
+  String get financeFilterSource => 'Sumber';
+
+  @override
+  String get financeFilterActor => 'Peran pencatat';
+
+  @override
+  String get financeFilterStatus => 'Status';
+
+  @override
+  String get financeFilterAll => 'Semua';
+
+  @override
+  String get financeFilterManual => 'Manual';
+
+  @override
+  String get financeFilterAutomatic => 'Otomatis';
+
+  @override
+  String get financeFilterOwner => 'Pemilik';
+
+  @override
+  String get financeFilterCashier => 'Kasir';
+
+  @override
+  String get financeStatusActive => 'Aktif';
+
+  @override
+  String get financeStatusReversed => 'Dibatalkan';
+
+  @override
+  String get financeStatusCorrected => 'Dikoreksi';
+
+  @override
+  String get financeStatusReversal => 'Jurnal pembalik';
+
+  @override
+  String get financeOriginalEntry => 'Transaksi asli';
+
+  @override
+  String get financeReplacementEntry => 'Transaksi pengganti';
+
+  @override
+  String get financePostedAt => 'Waktu pencatatan';
+
+  @override
+  String get financeIncomeHelp =>
+      'Gunakan untuk dana yang benar-benar diterima di luar penjualan kasir. Penjualan, pelunasan kasbon, retur dan kredit supplier dicatat di alur asal.';
+
+  @override
+  String get financeExpenseHelp =>
+      'Catat pengeluaran yang sudah dibayar. Pembelian stok dan biaya yang tercatat otomatis tetap di alur asal.';
+
+  @override
+  String get financeDuplicate => 'Nama kategori sudah dipakai.';
+
+  @override
+  String get financeManualProceed => 'Lanjutkan';
+
+  @override
+  String get financeManualSaved => 'Transaksi tersimpan.';
 }

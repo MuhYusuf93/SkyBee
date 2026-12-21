@@ -88,6 +88,7 @@ final class AppServices {
       management.clock,
       cashierAccess: cashierLock,
     );
+    finance = FinanceService(management, cashierStore);
     cart = CartService(database, cashierStore);
     pricing = PricingAdmin(database, management, cashierStore);
     loyalty = LoyaltyAdmin(database, management, cashierStore);
@@ -132,7 +133,7 @@ final class AppServices {
   final Future<bool> Function(AppServices app, int revision)?
   onboardingCompletion;
   late final ManagementService management;
-  late final finance = FinanceService(management);
+  late final FinanceService finance;
   late final LoyaltyAdmin loyalty;
   late final suppliers = SupplierService(database, management);
   late final receiptContent = ReceiptContentService(database, management);

@@ -20,6 +20,7 @@ extension FinanceAccountOpening on FinanceService {
       AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id='opening:'||a.id)
       AND NOT EXISTS(SELECT 1 FROM finance_lines l WHERE l.account_key=a.id)
       AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c WHERE c.account_id=a.id)
+      ${_manual ? 'AND NOT EXISTS(SELECT 1 FROM finance_manual_lines l WHERE l.account_key=a.id)' : ''}
       ''',
       [id, revision],
     );

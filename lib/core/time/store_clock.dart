@@ -58,4 +58,23 @@ class StoreClock {
       ),
     );
   }
+
+  /// Reject a skipped wall-clock minute during a timezone transition.
+  UtcInstant localMinute(CalendarDate day, String zone, int hour, int minute) {
+    final date = DateTime.parse(day.iso);
+    final instant = tz.TZDateTime(
+      tz.getLocation(zone),
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    );
+    if (instant.day != date.day ||
+        instant.hour != hour ||
+        instant.minute != minute) {
+      throw const FormatException('Invalid local minute');
+    }
+    return UtcInstant(instant);
+  }
 }
