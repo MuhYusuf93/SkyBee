@@ -9760,4 +9760,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeManualSaved => 'Transaction saved.';
+
+  @override
+  String get financeRecoveryTitle => 'Recover financial transaction';
+
+  @override
+  String get financeRecoveryRequired =>
+      'Resolve or discard the previous transaction in recovery.';
+
+  @override
+  String get financeRecoveryEmpty => 'There is no transaction to recover.';
+
+  @override
+  String get financeRecoveryPending =>
+      'Submission was interrupted. Retry with the same transaction identity.';
+
+  @override
+  String get financeRecoveryFailed =>
+      'The attempt failed. Retry if conditions are correct, or discard it and review the transaction again.';
+
+  @override
+  String get financeRecoveryRetry => 'Retry';
+
+  @override
+  String get financeRecoveryDiscard => 'Discard attempt';
+
+  @override
+  String get financeRecoveryDiscardHelp => 'Discard this unposted submission?';
+
+  @override
+  String get financeRecoveryAcknowledge => 'Done';
+
+  @override
+  String get financeDrawerMetadata => 'Correct drawer transaction details';
+
+  @override
+  String get financeDrawerMetadataHelp =>
+      'Edit the category or note. The amount, accounts, time and cash denominations stay the same.';
+
+  @override
+  String get financeMetadataHistory => 'Details change history';
+
+  @override
+  String get financeManualFilterHelp =>
+      'Status and actor filters apply to manual transactions. Automatic entries follow their source documents.';
 }

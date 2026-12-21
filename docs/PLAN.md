@@ -1,5 +1,14 @@
 # Rencana milestone
 
+## Koreksi pascapenutupan M5.15.1 · CLOSED
+
+1. Verifikasi pratinjau edit, revisi keterangan laci, pemulihan pengiriman
+   dan filter manual. Pertahankan jurnal dan sesi fisik historis.
+2. Uji pemulihan Sederhana dan penolakan arsip rusak pada DV8910, Realme C11
+   serta Poco F6. Simpan bukti restart, integritas, dan verifikasi APK.
+3. Pasang satu pembaruan mandiri hanya setelah penerimaan dan status CLOSED.
+   [Laporan koreksi](M5151_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15.1 · Pemasukan & Pengeluaran · CLOSED
 
 1. Tambahkan skema V75, saldo arsip, input bertipe, kategori, akses, riwayat dan

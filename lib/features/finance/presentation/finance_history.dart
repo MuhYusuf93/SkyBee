@@ -16,6 +16,9 @@ String _manualStatus(Map<String, Object?> row) {
   if (row['reverses'] != null) return 'financeStatusReversal';
   if (row['replaced_by'] != null) return 'financeStatusCorrected';
   if (row['reversed_by'] != null) return 'financeStatusReversed';
+  if ((row['metadata_revision'] as int? ?? 0) > 0) {
+    return 'financeStatusCorrected';
+  }
   return 'financeStatusActive';
 }
 
@@ -184,7 +187,10 @@ class _FinanceDetailState extends State<_FinanceDetail> {
   bool _busy = false;
   Object? _failure;
 
-  Future<void> _change(Map<String, Object?> original) async {
+  Future<void> _change(
+    Map<String, Object?> original,
+    List<Map<String, Object?>> lines,
+  ) async {
     final app = context.read<AppServices>();
     final kind = ManualFinanceKind.values.byName(original['kind'] as String);
     final changed = await _open<bool>(
@@ -195,6 +201,7 @@ class _FinanceDetailState extends State<_FinanceDetail> {
           options: app.finance.manualOptions(kind),
           summary: app.finance.summary(),
           original: original,
+          originalLines: lines,
         ),
       ),
     );
@@ -212,13 +219,30 @@ class _FinanceDetailState extends State<_FinanceDetail> {
     }
     setState(() => _busy = true);
     try {
-      await app.finance.reverseManual(
-        id: original['id'] as String,
-        operation: const IdGenerator().next().value,
-        reason: reason,
-        generation: widget.generation,
-        proof: app.management.claimFresh(financePurpose),
-      );
+      final id = original['id'] as String;
+      final operation = const IdGenerator().next().value;
+      if (_durableFinance(app)) {
+        final attempt = ManualFinanceAttempt.reverse(operation, id, reason);
+        await app.finance.prepareManualAttempt(
+          attempt,
+          generation: widget.generation,
+        );
+        final result = await app.finance.submitManualAttempt(
+          operation,
+          generation: widget.generation,
+          proof: app.management.claimFresh(financePurpose),
+        );
+        if (!mounted) return;
+        await _acknowledgeManual(context, result, widget.generation);
+      } else {
+        await app.finance.reverseManual(
+          id: id,
+          operation: operation,
+          reason: reason,
+          generation: widget.generation,
+          proof: app.management.claimFresh(financePurpose),
+        );
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) setState(() => _failure = e);
@@ -288,9 +312,60 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                     ),
                   ),
                   if (manual['category_name'] != null)
-                    Text(_categoryLabel(context, manual)),
-                  if ((manual['note'] as String).isNotEmpty)
-                    Text(manual['note'] as String),
+                    Text(
+                      _categoryLabel(
+                        context,
+                        manual['metadata_id'] == null
+                            ? manual
+                            : {
+                                'category_name':
+                                    manual['effective_category_name'],
+                                'category_seed':
+                                    manual['effective_category_seed'],
+                              },
+                      ),
+                    ),
+                  if ((manual['effective_note'] ?? manual['note'])
+                      case final String note when note.isNotEmpty)
+                    Text(note),
+                  if (data.metadata.isNotEmpty)
+                    ExpansionTile(
+                      title: Text(tr(context, 'financeMetadataHistory')),
+                      children: [
+                        for (final revision in data.metadata)
+                          ListTile(
+                            title: Text(
+                              revision['category_name'] == null
+                                  ? tr(context, 'financeDrawerMetadata')
+                                  : _categoryLabel(context, revision),
+                            ),
+                            subtitle: Text(
+                              [
+                                revision['reason'],
+                                revision['note'],
+                                context
+                                    .read<AppServices>()
+                                    .management
+                                    .clock
+                                    .displayTime(
+                                      revision['recorded_at'] as int,
+                                      manual['time_zone'] as String,
+                                    ),
+                              ].join('\n'),
+                            ),
+                          ),
+                        ListTile(
+                          title: Text(tr(context, 'financeOriginalEntry')),
+                          subtitle: Text(
+                            [
+                              if (manual['category_name'] != null)
+                                _categoryLabel(context, manual),
+                              manual['note'],
+                            ].join('\n'),
+                          ),
+                        ),
+                      ],
+                    ),
                   Text(
                     '${tr(context, 'financePostedAt')} ${context.read<AppServices>().management.clock.displayTime(manual['posted_at'] as int, manual['time_zone'] as String)}',
                   ),
@@ -311,15 +386,30 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                       ),
                   if (manual['reverses'] == null &&
                       manual['reversed_by'] == null)
-                    if (manual['drawer_session'] != null)
-                      Text(tr(context, 'financeManualDrawerCorrection'))
-                    else
+                    if (manual['drawer_session'] != null) ...[
+                      Text(tr(context, 'financeManualDrawerCorrection')),
+                      if (_durableFinance(context.read<AppServices>()))
+                        OutlinedButton(
+                          onPressed: () async {
+                            final saved = await _open<bool>(
+                              context,
+                              _DrawerMetadataScreen(manual, widget.generation),
+                            );
+                            if (saved == true && context.mounted) {
+                              Navigator.pop(context, true);
+                            }
+                          },
+                          child: Text(tr(context, 'financeDrawerMetadata')),
+                        ),
+                    ] else
                       Wrap(
                         spacing: 12,
                         children: [
                           if (manual['residual_account'] == null)
                             OutlinedButton(
-                              onPressed: _busy ? null : () => _change(manual),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _change(manual, data.lines),
                               child: Text(tr(context, 'financeManualEdit')),
                             ),
                           OutlinedButton(
@@ -329,6 +419,7 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                         ],
                       ),
                   if (_failure != null) Text(_error(context, _failure)),
+                  const _ManualRecoveryControl(),
                 ],
                 ..._coverage(context, entry['coverage'] as int),
                 if (data.lines.any(
@@ -582,20 +673,35 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
               }, (value) => category = value);
             },
           ),
-          _field('financeFilterSource', source, {
-            'true': tr(context, 'financeFilterManual'),
-            'false': tr(context, 'financeFilterAutomatic'),
-          }, (value) => source = value),
-          _field('financeFilterActor', actor, {
-            'owner': tr(context, 'financeFilterOwner'),
-            'cashier': tr(context, 'financeFilterCashier'),
-          }, (value) => actor = value),
-          _field('financeFilterStatus', status, {
-            'active': tr(context, 'financeStatusActive'),
-            'reversed': tr(context, 'financeStatusReversed'),
-            'corrected': tr(context, 'financeStatusCorrected'),
-            'reversal': tr(context, 'financeStatusReversal'),
-          }, (value) => status = value),
+          _field(
+            'financeFilterSource',
+            source,
+            {
+              'true': tr(context, 'financeFilterManual'),
+              'false': tr(context, 'financeFilterAutomatic'),
+            },
+            (value) {
+              source = value;
+              if (value == 'false') {
+                actor = null;
+                status = null;
+                category = null;
+              }
+            },
+          ),
+          if (source != 'false') ...[
+            Text(tr(context, 'financeManualFilterHelp')),
+            _field('financeFilterActor', actor, {
+              'owner': tr(context, 'financeFilterOwner'),
+              'cashier': tr(context, 'financeFilterCashier'),
+            }, (value) => actor = value),
+            _field('financeFilterStatus', status, {
+              'active': tr(context, 'financeStatusActive'),
+              'reversed': tr(context, 'financeStatusReversed'),
+              'corrected': tr(context, 'financeStatusCorrected'),
+              'reversal': tr(context, 'financeStatusReversal'),
+            }, (value) => status = value),
+          ],
           FilledButton(
             onPressed:
                 from != null &&

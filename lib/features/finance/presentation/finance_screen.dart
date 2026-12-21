@@ -9,6 +9,7 @@ import '../../../core/presentation/form_exit_guard.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
+import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../../l10n/localization.dart';
 import '../../cash_drawer/presentation/cash_drawer_history_screen.dart';
 import '../../cash_drawer/presentation/cash_pieces_screen.dart';
@@ -27,6 +28,7 @@ import '../application/finance_service.dart';
 part 'finance_forms.dart';
 part 'finance_history.dart';
 part 'manual_finance_screen.dart';
+part 'manual_finance_recovery_screen.dart';
 
 enum FinanceSection {
   summary,
@@ -405,6 +407,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
           if (data.coverage != 0) ..._coverage(context, data.coverage),
         ],
         if (_policy != null) _manualActions(data),
+        _ManualRecoveryControl(onFinished: _refresh),
         ListTile(
           leading: const Icon(Icons.history),
           title: Text(tr(context, 'financeHistory')),

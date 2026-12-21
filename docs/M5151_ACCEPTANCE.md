@@ -1,5 +1,8 @@
 # M5.15.1 · Pemasukan & Pengeluaran
 
+[Koreksi pascapenutupan pada V76](M5151_POST_CLOSURE_CORRECTION.md) mencatat
+penerimaan tersendiri. Bukti +63 dan penutupan asli tetap berlaku.
+
 **CLOSED · 0.5.15+63 / V75.** M5.15 dan koreksi +62 tetap CLOSED.
 Mandiri Poco tetap +62 selama penerimaan M5.15.1. Penutupan dicatat pada 2026-12-22 04:48:16 +07:00. Pemasangan final mengikuti penutupan. [Bukti DV8910](M5151_DV8910.md).
 

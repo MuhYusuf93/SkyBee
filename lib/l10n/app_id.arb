@@ -9557,5 +9557,18 @@
   "financeExpenseHelp": "Catat pengeluaran yang sudah dibayar. Pembelian stok dan biaya yang tercatat otomatis tetap di alur asal.",
   "financeDuplicate": "Nama kategori sudah dipakai.",
   "financeManualProceed": "Lanjutkan",
-  "financeManualSaved": "Transaksi tersimpan."
+  "financeManualSaved": "Transaksi tersimpan.",
+  "financeRecoveryTitle": "Pemulihan transaksi keuangan",
+  "financeRecoveryRequired": "Selesaikan atau buang transaksi sebelumnya dari menu pemulihan.",
+  "financeRecoveryEmpty": "Tidak ada transaksi yang perlu dipulihkan.",
+  "financeRecoveryPending": "Pengiriman terputus. Coba lagi dengan identitas transaksi yang sama.",
+  "financeRecoveryFailed": "Percobaan gagal. Coba lagi jika kondisi telah sesuai, atau buang percobaan dan periksa kembali transaksi.",
+  "financeRecoveryRetry": "Coba lagi",
+  "financeRecoveryDiscard": "Buang percobaan",
+  "financeRecoveryDiscardHelp": "Buang pengiriman yang belum tercatat ini?",
+  "financeRecoveryAcknowledge": "Selesai",
+  "financeDrawerMetadata": "Koreksi keterangan transaksi laci",
+  "financeDrawerMetadataHelp": "Ubah kategori atau catatan. Nominal, akun, waktu dan pecahan sesi tetap sama.",
+  "financeMetadataHistory": "Riwayat perubahan keterangan",
+  "financeManualFilterHelp": "Filter status dan peran pencatat hanya berlaku untuk transaksi manual. Sumber otomatis mengikuti dokumen asal."
 }

@@ -134,6 +134,8 @@ def verify_device(role, args, tools, activity, candidate_abis):
         report["candidateSha256"] = digest(args.apk)
         report["priorApkSha256"] = before_apk
         candidate_pid = None
+        restart_index = 0
+        restart_pids = []
         try:
             result = adb("install", "-r", "--user", 0, "--no-incremental", args.apk, timeout=300)
             assert b"Success" in result
@@ -162,7 +164,20 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     transcript = "\n".join(captured)
                     if "Some tests failed." in transcript:
                         raise AssertionError("Android fixture assertion failed")
+                    if restart_index < len(args.restart_marker):
+                        marker = args.restart_marker[restart_index]
+                        if marker in log and candidate_pid not in restart_pids:
+                            restart_pids.append(candidate_pid)
+                            adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
+                            adb("shell", "am", "start", "--user", 0, "-n",
+                                f"{FIXTURE}/{activity}")
+                            restart_index += 1
+                            continue
                     if "All tests passed!" in transcript:
+                        assert restart_index == len(args.restart_marker), "Missing fixture restart"
+                        if restart_pids:
+                            assert candidate_pid not in restart_pids
+                            report["restarts"] = len(restart_pids)
                         facts = re.search(re.escape(args.result_marker) + r" (\{[^\n]+\})", transcript)
                         assert facts, "Missing fixture facts"
                         cases = re.findall(r"M510_BACKUP_CASE (\w+) (\{[^\n]+\})", transcript)
@@ -249,6 +264,8 @@ def main():
     parser.add_argument("--version-code", type=int, default=49)
     parser.add_argument("--version-name", default="0.5.10")
     parser.add_argument("--result-marker", default="M510_PRICING_RESULT")
+    parser.add_argument("--restart-marker", action="append", default=[],
+                        help="Restart only the isolated fixture at each ordered marker")
     parser.add_argument("--deadline-seconds", type=int, default=180)
     parser.add_argument("--require-inactive-protected", action="store_true")
     parser.add_argument("--retain-candidate", action="store_true",

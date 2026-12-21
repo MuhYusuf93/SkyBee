@@ -1,5 +1,16 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## Koreksi pascapenutupan M5.15.1
+
+Skema 76 menyimpan revisi keterangan transaksi laci dan upaya pengiriman
+secara aditif. Pemilik dapat memperbaiki kategori atau catatan tanpa
+mengubah kaki jurnal dan sesi. Pratinjau edit memperhitungkan pembalikan
+asli. Pemulihan mengulangi identitas yang sama sampai hasil dapat diakui
+atau upaya yang belum tercatat dibuang. Restore menjaga identitas yang
+sudah tercatat dan menyisihkan antrean sumber. Filter status dan peran
+pencatat berlaku pada transaksi manual.
+[Laporan koreksi](M5151_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15.1 · Pemasukan & Pengeluaran
 
 Tambah sumber manual bertipe untuk pemasukan lain, biaya dibayar, modal, prive,

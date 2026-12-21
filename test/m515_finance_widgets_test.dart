@@ -230,6 +230,10 @@ void main() {
   testWidgets(
     'M5151 owner entry saves and cashier entry keeps business balances private',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 960);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       final fixture = (await tester.runAsync(() async {
         final temp = await Directory.systemTemp.createTemp('m5151_ui_');
         final app = AppServices(
@@ -294,12 +298,19 @@ void main() {
         await tester.tap(find.text('Commission').last);
         await tester.pumpAndSettle();
         final actualSave = find.widgetWithText(FilledButton, 'Save');
-        await tester.ensureVisible(actualSave);
-        await tester.tap(actualSave);
+        await tester.tap(actualSave.hitTestable());
+        final saved = find.text('Transaction saved.');
+        await waitSettings(
+          tester,
+          () => saved.evaluate().isNotEmpty,
+          'committed receipt',
+        );
         await drainWidgetDatabase(tester, () async {
           final data = await app.finance.summary();
           expect(data.balance[drawer], BigInt.from(17000000000));
         });
+        await tester.tap(find.widgetWithText(TextButton, 'Close'));
+        await tester.pump(const Duration(milliseconds: 400));
         await showForm(cashier: true);
         await waitSettings(
           tester,
@@ -311,8 +322,8 @@ void main() {
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox());
+        await drainWidgetDatabase(tester, app.database.close);
         await tester.runAsync(() async {
-          await app.database.close();
           await temp.delete(recursive: true);
         });
       }

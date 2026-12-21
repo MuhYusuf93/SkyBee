@@ -20,6 +20,7 @@ import '../../../data/database/durable_promotion.dart';
 import '../../../data/database/encrypted_database.dart';
 import '../../../data/database/schema.dart';
 import '../../../data/database/installation_identity.dart';
+import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
 import '../../management/application/employee_access_attempts.dart';
@@ -1101,6 +1102,10 @@ final class BackupService {
           }
           await stage.execute('PRAGMA foreign_keys=ON');
           await stage.transaction((dbTxn) async {
+            await retireRestoredFinanceAttempts(
+              dbTxn,
+              incoming.manifest.schema,
+            );
             final stores = await dbTxn.query('m5_store', columns: ['store_id']);
             if (localStore != null && stores.single['store_id'] == localStore) {
               await EmployeeAccessAttempts.mergeForRestore(

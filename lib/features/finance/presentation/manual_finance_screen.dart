@@ -74,6 +74,7 @@ class _ManualFinanceRoute extends StatelessWidget {
     this.cashier = false,
     this.residual,
     this.original,
+    this.originalLines = const [],
   });
 
   final ManualFinanceKind kind;
@@ -81,6 +82,7 @@ class _ManualFinanceRoute extends StatelessWidget {
   final Future<FinanceSummary>? summary;
   final bool cashier;
   final Map<String, Object?>? residual, original;
+  final List<Map<String, Object?>> originalLines;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -103,6 +105,7 @@ class _ManualFinanceRoute extends StatelessWidget {
             cashier: cashier,
             residual: residual,
             original: original,
+            originalLines: originalLines,
           );
         },
       ),
@@ -118,12 +121,14 @@ class _ManualFinanceForm extends StatefulWidget {
     required this.cashier,
     this.residual,
     this.original,
+    this.originalLines = const [],
   });
   final ManualFinanceKind kind;
   final ManualFinanceOptions options;
   final Future<FinanceSummary>? summary;
   final bool cashier;
   final Map<String, Object?>? residual, original;
+  final List<Map<String, Object?>> originalLines;
 
   @override
   State<_ManualFinanceForm> createState() => _ManualFinanceFormState();
@@ -267,14 +272,23 @@ class _ManualFinanceFormState extends State<_ManualFinanceForm> {
         throw const AppError('financeInvalid');
       }
       final residual = widget.residual?['id'] as String?;
-      final current = summary?.balance[id] ?? BigInt.zero;
+      final input = _input(
+        money,
+        id,
+        summary,
+        at: effective ?? app.management.clock.milliseconds,
+      );
+      final preview = summary == null
+          ? null
+          : previewManualFinance(summary, input, widget.originalLines);
       final negative =
-          kind.direction < 0 &&
-          summary?.accounts.any(
-                (a) => a['id'] == id && a['opening_known'] == 1,
-              ) ==
-              true &&
-          current - BigInt.from(money.amountMinor) * _microsUnit < BigInt.zero;
+          preview?.values.any(
+            (effect) =>
+                effect.before.known &&
+                effect.change.isNegative &&
+                effect.before.recorded + effect.change < BigInt.zero,
+          ) ??
+          false;
       final needsProof =
           !widget.cashier &&
           (!kind.categorized || widget.original != null || residual != null);
@@ -294,31 +308,38 @@ class _ManualFinanceFormState extends State<_ManualFinanceForm> {
         }
       }
       if (needsProof && (!await _authorizeFinance(context) || !mounted)) return;
-      await service.postManual(
-        ManualFinanceInput(
-          operation: operation,
-          kind: kind,
-          account: id,
-          destination: destination,
-          category: category,
-          money: money,
-          zone: options.zone,
-          effectiveAt: effective,
-          note: note.text,
-          residualAccount: residual,
-          expectedResidual: residual == null
-              ? null
-              : summary?.balance[residual],
-          confirmedMovement: residual != null,
-          session: requiresPieces ? options.session : null,
-          pieces: requiresPieces ? pieces : null,
-        ),
-        generation: options.generation,
-        cashier: widget.cashier,
-        proof: needsProof ? management.claimFresh(financePurpose) : null,
-        replaces: widget.original?['id'] as String?,
-        reason: widget.original == null ? null : reason.text,
-      );
+      final replaces = widget.original?['id'] as String?;
+      final correctionReason = widget.original == null ? null : reason.text;
+      if (_durableFinance(app)) {
+        final attempt = ManualFinanceAttempt.post(
+          input,
+          cashier: widget.cashier,
+          replaces: replaces,
+          reason: correctionReason,
+          preview: preview?.map((key, value) => MapEntry(key, value.before)),
+        );
+        await service.prepareManualAttempt(
+          attempt,
+          generation: options.generation,
+        );
+        final result = await service.submitManualAttempt(
+          operation,
+          generation: options.generation,
+          cashier: widget.cashier,
+          proof: needsProof ? management.claimFresh(financePurpose) : null,
+        );
+        if (!mounted) return;
+        await _acknowledgeManual(context, result, options.generation);
+      } else {
+        await service.postManual(
+          input,
+          generation: options.generation,
+          cashier: widget.cashier,
+          proof: needsProof ? management.claimFresh(financePurpose) : null,
+          replaces: replaces,
+          reason: correctionReason,
+        );
+      }
       if (mounted) {
         setState(() => saved = true);
         Navigator.pop(context, true);
@@ -334,6 +355,31 @@ class _ManualFinanceFormState extends State<_ManualFinanceForm> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  ManualFinanceInput _input(
+    Money money,
+    String account,
+    FinanceSummary? summary, {
+    int? at,
+  }) {
+    final residual = widget.residual?['id'] as String?;
+    return ManualFinanceInput(
+      operation: operation,
+      kind: kind,
+      account: account,
+      destination: destination,
+      category: category,
+      money: money,
+      zone: options.zone,
+      effectiveAt: at ?? effective,
+      note: note.text,
+      residualAccount: residual,
+      expectedResidual: residual == null ? null : summary?.balance[residual],
+      confirmedMovement: residual != null,
+      session: requiresPieces ? options.session : null,
+      pieces: requiresPieces ? pieces : null,
+    );
   }
 
   Widget _picker(
@@ -374,9 +420,17 @@ class _ManualFinanceFormState extends State<_ManualFinanceForm> {
     if (fixedSource) source = residual!['id'] as String;
     if (fixedDestination) destination = residual!['id'] as String;
     final money = amount.canonicalMoney;
-    final positions = summary?.accounts.where(
-      (a) => a['id'] == source || transfer && a['id'] == destination,
-    );
+    final preview =
+        summary != null &&
+            source != null &&
+            money != null &&
+            (!transfer || destination != null)
+        ? previewManualFinance(
+            summary,
+            _input(money, source!, summary),
+            widget.originalLines,
+          )
+        : const <String, ManualFinanceEffect>{};
     return FormExitGuard(
       dirty:
           !saved &&
@@ -490,17 +544,20 @@ class _ManualFinanceFormState extends State<_ManualFinanceForm> {
                 options.currency,
               ),
             ),
-          for (final account in positions ?? const <Map<String, Object?>>[])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(account['name'] as String),
-              subtitle: Text(
-                account['opening_known'] != 1
-                    ? tr(context, 'financeUnknown')
-                    : '${_balance(context, summary!.balance[account['id']] ?? BigInt.zero, options.currency)}'
-                          '${money == null ? '' : ' → ${_balance(context, (summary.balance[account['id']] ?? BigInt.zero) + BigInt.from(money.amountMinor * kind.direction * (account['id'] == source ? 1 : -1)) * _microsUnit, options.currency)}'}',
+          for (final account
+              in summary?.accounts ?? const <Map<String, Object?>>[])
+            if (preview[account['id']] case final effect?)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(account['name'] as String),
+                subtitle: Text(
+                  [
+                    if (!effect.before.known) tr(context, 'financeUnknown'),
+                    '${_balance(context, effect.before.recorded, options.currency)} → ${_balance(context, effect.before.recorded + effect.change, options.currency)}',
+                  ].join('\n'),
+                ),
               ),
-            ),
+          _ManualRecoveryControl(cashier: widget.cashier),
           if (error != null) Text(_error(context, error)),
           if (busy) const LinearProgressIndicator(),
           FilledButton(

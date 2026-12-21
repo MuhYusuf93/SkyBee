@@ -10,11 +10,13 @@ import '../../cashier/application/cashier_store.dart';
 import '../../cash_drawer/application/cash_drawer_ledger.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../data/database/manual_finance_schema.dart';
+import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../management/application/management_service.dart';
 
 part 'finance_opening.dart';
 part 'finance_account_opening.dart';
 part 'manual_finance.dart';
+part 'manual_finance_recovery.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});
@@ -43,6 +45,8 @@ final class FinanceService {
   final ManagementService access;
   final CashierStore _cashStore;
   static const _ids = IdGenerator();
+  bool get _durableManual =>
+      access.database.schemaVersion >= manualFinanceRecoveryVersion;
   bool get _manual => access.database.schemaVersion >= manualFinanceVersion;
   bool get _corrected =>
       access.database.schemaVersion >= financeCorrectionVersion;
@@ -104,6 +108,17 @@ final class FinanceService {
   }) => _read((db) async {
     final workspace = access.database.generation;
     if (generation != null && generation != workspace) throw _stale;
+    if (!_manual &&
+        (filter.category != null ||
+            filter.status != null ||
+            filter.actor != null ||
+            filter.manual == true)) {
+      return (
+        entries: const <Map<String, Object?>>[],
+        next: null,
+        generation: workspace,
+      );
+    }
     final zone = filter.from == null && filter.through == null
         ? null
         : (await _settings(db))['time_zone'] as String;
@@ -112,18 +127,14 @@ final class FinanceService {
       if (filter.from != null) 'e.source_at>=?',
       if (filter.through != null) 'e.source_at<?',
       if (filter.kind != null) 'e.kind=?',
-      if (filter.category != null) 'm.category_id=?',
+      if (filter.category != null)
+        _durableManual ? 'm.effective_category_id=?' : 'm.category_id=?',
       if (filter.account != null)
         'EXISTS(SELECT 1 FROM $_lines WHERE account_key=? AND entry_id=e.id)',
       if (filter.actor != null) 'm.actor=?',
-      if (filter.manual case final manual?)
-        manual ? 'm.id IS NOT NULL' : 'm.id IS NULL',
-      if (filter.status != null)
-        '''
-        CASE WHEN m.reverses IS NOT NULL THEN 'reversal'
-             WHEN pending.replaces IS NOT NULL THEN 'corrected'
-             WHEN reversed.id IS NOT NULL THEN 'reversed'
-             ELSE 'active' END=?''',
+      if (_manual && filter.manual != null)
+        filter.manual! ? 'm.id IS NOT NULL' : 'm.id IS NULL',
+      if (filter.status != null) '''m.id IS NOT NULL AND $manualStatusSql=?''',
     ];
     const displayLeg = '''CASE page.kind
       WHEN 'opening' THEN l.leg='position'
@@ -136,11 +147,12 @@ final class FinanceService {
       WHEN 'stock' THEN l.leg='value'
       ELSE l.leg IN('funds','debit') END''';
     final rows = await db.rawQuery(
-      '''WITH page AS (SELECT e.* ${_manual ? ''',m.category_name,m.category_seed,m.actor,
+      '''WITH page AS (SELECT e.* ${_manual ? ''',${_durableManual ? 'm.effective_category_name AS category_name,m.effective_category_seed AS category_seed,m.metadata_revision' : 'm.category_name,m.category_seed,0 AS metadata_revision'},m.actor,
         m.reverses,m.replaces,reversed.id AS reversed_by,pending.id AS replaced_by,
         a.name AS manual_account,b.name AS destination_name''' : ''}
         FROM $_entries e
-        ${_manual ? '''LEFT JOIN finance_manual_transactions m ON e.id='manual:'||e.source_id AND m.id=e.source_id
+        ${_manual ? '''LEFT JOIN ${_durableManual ? 'finance_manual_effective' : 'finance_manual_transactions'} m
+          ON e.id='manual:'||e.source_id AND m.id=e.source_id
           LEFT JOIN finance_manual_transactions reversed ON reversed.reverses=m.id
           LEFT JOIN finance_manual_transactions pending ON pending.replaces=m.id
           LEFT JOIN finance_accounts a ON a.id=m.account_id
@@ -176,6 +188,14 @@ final class FinanceService {
       generation: workspace,
     );
   });
+
+  String get manualStatusSql =>
+      '''CASE WHEN m.reverses IS NOT NULL THEN 'reversal'
+      WHEN pending.id IS NOT NULL THEN 'corrected'
+      WHEN reversed.id IS NOT NULL THEN 'reversed'
+      ${_durableManual ? "WHEN m.metadata_revision>0 THEN 'corrected'" : ''}
+      ELSE 'active' END''';
+
   Future<
     ({
       Map<String, Object?> entry,
@@ -183,6 +203,7 @@ final class FinanceService {
       List<Map<String, Object?>> paymentFacts,
       int? actualFee,
       Map<String, Object?>? manual,
+      List<Map<String, Object?>> metadata,
     })
   >
   detail(String id, int generation) => _read((db) async {
@@ -236,12 +257,20 @@ final class FinanceService {
           : (await db.rawQuery(
               '''
         SELECT t.*,r.id AS reversed_by,p.id AS replaced_by
-        FROM finance_manual_transactions t
+        FROM ${_durableManual ? 'finance_manual_effective' : 'finance_manual_transactions'} t
         LEFT JOIN finance_manual_transactions r ON r.reverses=t.id
         LEFT JOIN finance_manual_transactions p ON p.replaces=t.id
         WHERE t.id=?''',
               [entry['source_id']],
             )).single,
+      metadata: _durableManual && id.startsWith('manual:')
+          ? await db.query(
+              'finance_manual_metadata',
+              where: 'transaction_id=?',
+              whereArgs: [entry['source_id']],
+              orderBy: 'revision DESC',
+            )
+          : const <Map<String, Object?>>[],
     );
   });
 

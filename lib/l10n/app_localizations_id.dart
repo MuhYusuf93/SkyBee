@@ -9788,4 +9788,50 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeManualSaved => 'Transaksi tersimpan.';
+
+  @override
+  String get financeRecoveryTitle => 'Pemulihan transaksi keuangan';
+
+  @override
+  String get financeRecoveryRequired =>
+      'Selesaikan atau buang transaksi sebelumnya dari menu pemulihan.';
+
+  @override
+  String get financeRecoveryEmpty =>
+      'Tidak ada transaksi yang perlu dipulihkan.';
+
+  @override
+  String get financeRecoveryPending =>
+      'Pengiriman terputus. Coba lagi dengan identitas transaksi yang sama.';
+
+  @override
+  String get financeRecoveryFailed =>
+      'Percobaan gagal. Coba lagi jika kondisi telah sesuai, atau buang percobaan dan periksa kembali transaksi.';
+
+  @override
+  String get financeRecoveryRetry => 'Coba lagi';
+
+  @override
+  String get financeRecoveryDiscard => 'Buang percobaan';
+
+  @override
+  String get financeRecoveryDiscardHelp =>
+      'Buang pengiriman yang belum tercatat ini?';
+
+  @override
+  String get financeRecoveryAcknowledge => 'Selesai';
+
+  @override
+  String get financeDrawerMetadata => 'Koreksi keterangan transaksi laci';
+
+  @override
+  String get financeDrawerMetadataHelp =>
+      'Ubah kategori atau catatan. Nominal, akun, waktu dan pecahan sesi tetap sama.';
+
+  @override
+  String get financeMetadataHistory => 'Riwayat perubahan keterangan';
+
+  @override
+  String get financeManualFilterHelp =>
+      'Filter status dan peran pencatat hanya berlaku untuk transaksi manual. Sumber otomatis mengikuti dokumen asal.';
 }

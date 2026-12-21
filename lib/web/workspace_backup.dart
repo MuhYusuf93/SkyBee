@@ -14,6 +14,7 @@ import '../data/repositories/sqlite_reports_repository.dart';
 import '../features/backup/application/backup_validation.dart';
 import '../features/finance/application/finance_validation.dart';
 import '../features/management/application/management_service.dart';
+import '../data/database/manual_finance_recovery_schema.dart';
 
 /// Exports an authenticated copy of the test DB. Restore validates a separate
 /// IndexedDB file first and changes the active slot only after verification.
@@ -245,6 +246,9 @@ final class WorkspaceBackup {
           }
           await DatabaseValidation.integrity(staged);
           await BackupValidation.validateWeb(staged);
+          await staged.transaction(
+            (db) => retireRestoredFinanceAttempts(db, version),
+          );
           if (!(await SqliteReportsRepository.reconcileDatabase(
             staged,
           )).consistent) {

@@ -1,5 +1,12 @@
 # Status proyek
 
+## Koreksi pascapenutupan M5.15.1 · CLOSED
+
+**0.5.15+64 / skema 76** memperbaiki pratinjau saldo dan filter,
+menambah koreksi keterangan transaksi laci serta pemulihan pengiriman.
+Backup Sederhana dan pengujian ketiga perangkat wajib lulus. Pemasangan final mengikuti penutupan.
+[Laporan penerimaan koreksi](M5151_POST_CLOSURE_CORRECTION.md).
+
 ## M5.15.1 · Pemasukan & Pengeluaran · CLOSED
 
 **0.5.15+63 / V75** menambah transaksi manual bertipe dan saldo arsip.

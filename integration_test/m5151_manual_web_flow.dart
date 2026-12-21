@@ -6,12 +6,15 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/manual_finance_schema.dart';
+import 'package:kasir_app/data/database/manual_finance_recovery_schema.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/web/workspace_backup.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:web/web.dart' as web;
 
-const _selection = 'm5151-isolated-web';
+const _recovery = bool.fromEnvironment('KASIR_M5151_RECOVERY_WEB');
+const _schema = _recovery ? manualFinanceRecoveryVersion : manualFinanceVersion;
+const _selection = _recovery ? 'm5151-correction-web' : 'm5151-isolated-web';
 const _phrase = 'synthetic manual finance archive';
 const _pin = '0001';
 
@@ -37,7 +40,7 @@ Future<void> main() async {
   DatabaseCoordinator open(String path) => DatabaseCoordinator(
     factory: factory,
     databasePath: path,
-    schemaVersion: manualFinanceVersion,
+    schemaVersion: _schema,
   );
   final current = open(WorkspaceBackup.activeDatabase(_selection));
   final target = AppServices(current);
@@ -63,9 +66,31 @@ Future<void> main() async {
             1,
         'Journal identity',
       );
+      if (_recovery) {
+        _require(
+          await target.finance.manualRecovery() == null,
+          'Pending attempt revived',
+        );
+        final ledger = await target.finance.journal(
+          filter: const FinanceHistoryFilter(manual: true),
+        );
+        final id = ledger.entries.single['source_id'] as String;
+        await target.finance.submitManualAttempt(
+          id,
+          generation: current.generation,
+        );
+        _require(
+          (await target.finance.journal(
+                filter: const FinanceHistoryFilter(manual: true),
+              )).entries.length ==
+              1,
+          'Restored operation posted again',
+        );
+      }
       _report({
         'restored': true,
-        'schema': 75,
+        'schema': _schema,
+        if (_recovery) 'restoredAttemptWasNotReposted': true,
         'recordedMinor': 17000,
         'seedCategories': 17,
         'corruptArchiveRejected': true,
@@ -115,8 +140,35 @@ Future<void> main() async {
         zone: policy.zone,
         category: 'seed:services',
       );
-      await source.finance.postManual(input, generation: donor.generation);
-      await source.finance.postManual(input, generation: donor.generation);
+      if (_recovery) {
+        await source.finance.prepareManualAttempt(
+          ManualFinanceAttempt.post(input),
+          generation: donor.generation,
+        );
+        await source.finance.submitManualAttempt(
+          input.operation,
+          generation: donor.generation,
+        );
+        await source.finance.finishManualAttempt(
+          input.operation,
+          generation: donor.generation,
+        );
+        final pending = ManualFinanceInput(
+          operation: const IdGenerator().next().value,
+          kind: input.kind,
+          account: input.account,
+          money: input.money,
+          zone: input.zone,
+          category: input.category,
+        );
+        await source.finance.prepareManualAttempt(
+          ManualFinanceAttempt.post(pending),
+          generation: donor.generation,
+        );
+      } else {
+        await source.finance.postManual(input, generation: donor.generation);
+        await source.finance.postManual(input, generation: donor.generation);
+      }
       final archive = WorkspaceBackup(
         factory,
         source.management,

@@ -1,5 +1,8 @@
 # SkyBee Kasir
 
+Koreksi pascapenutupan M5.15.1 **CLOSED** pada versi **0.5.15+64 / skema 76**.
+[Rincian koreksi dan bukti](docs/M5151_POST_CLOSURE_CORRECTION.md).
+
 M5.15.1 **CLOSED** pada **0.5.15+63 / skema 75**. Pemasukan,
 pengeluaran, transfer, kategori dan koreksi jurnal manual lulus penerimaan.
 [Penerimaan M5.15.1](docs/M5151_ACCEPTANCE.md).

@@ -17719,6 +17719,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved.'**
   String get financeManualSaved;
+
+  /// No description provided for @financeRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover financial transaction'**
+  String get financeRecoveryTitle;
+
+  /// No description provided for @financeRecoveryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve or discard the previous transaction in recovery.'**
+  String get financeRecoveryRequired;
+
+  /// No description provided for @financeRecoveryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no transaction to recover.'**
+  String get financeRecoveryEmpty;
+
+  /// No description provided for @financeRecoveryPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission was interrupted. Retry with the same transaction identity.'**
+  String get financeRecoveryPending;
+
+  /// No description provided for @financeRecoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The attempt failed. Retry if conditions are correct, or discard it and review the transaction again.'**
+  String get financeRecoveryFailed;
+
+  /// No description provided for @financeRecoveryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get financeRecoveryRetry;
+
+  /// No description provided for @financeRecoveryDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard attempt'**
+  String get financeRecoveryDiscard;
+
+  /// No description provided for @financeRecoveryDiscardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this unposted submission?'**
+  String get financeRecoveryDiscardHelp;
+
+  /// No description provided for @financeRecoveryAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get financeRecoveryAcknowledge;
+
+  /// No description provided for @financeDrawerMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct drawer transaction details'**
+  String get financeDrawerMetadata;
+
+  /// No description provided for @financeDrawerMetadataHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the category or note. The amount, accounts, time and cash denominations stay the same.'**
+  String get financeDrawerMetadataHelp;
+
+  /// No description provided for @financeMetadataHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Details change history'**
+  String get financeMetadataHistory;
+
+  /// No description provided for @financeManualFilterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Status and actor filters apply to manual transactions. Automatic entries follow their source documents.'**
+  String get financeManualFilterHelp;
 }
 
 class _AppLocalizationsDelegate

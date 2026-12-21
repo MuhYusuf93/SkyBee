@@ -9557,5 +9557,18 @@
   "financeExpenseHelp": "Record expenses already paid. Use the original workflow for stock purchases and automatically recorded fees.",
   "financeDuplicate": "This category name is already in use.",
   "financeManualProceed": "Continue",
-  "financeManualSaved": "Transaction saved."
+  "financeManualSaved": "Transaction saved.",
+  "financeRecoveryTitle": "Recover financial transaction",
+  "financeRecoveryRequired": "Resolve or discard the previous transaction in recovery.",
+  "financeRecoveryEmpty": "There is no transaction to recover.",
+  "financeRecoveryPending": "Submission was interrupted. Retry with the same transaction identity.",
+  "financeRecoveryFailed": "The attempt failed. Retry if conditions are correct, or discard it and review the transaction again.",
+  "financeRecoveryRetry": "Retry",
+  "financeRecoveryDiscard": "Discard attempt",
+  "financeRecoveryDiscardHelp": "Discard this unposted submission?",
+  "financeRecoveryAcknowledge": "Done",
+  "financeDrawerMetadata": "Correct drawer transaction details",
+  "financeDrawerMetadataHelp": "Edit the category or note. The amount, accounts, time and cash denominations stay the same.",
+  "financeMetadataHistory": "Details change history",
+  "financeManualFilterHelp": "Status and actor filters apply to manual transactions. Automatic entries follow their source documents."
 }

@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+62 · skema 74.** Panduan memakai label UI Indonesia.
-Kandidat mencakup Manajemen Pajak, Laporan Pajak, dan detail retur historis.
+**SkyBee 0.5.15+64 · skema 76.** Panduan memakai label UI Indonesia.
+Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
 
@@ -105,7 +105,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | RET-01–02 | Kasir → Retur penjualan → pilih penjualan/barang → catat retur / selesaikan refund → metode aktual dan sumber asal opsional | Kasir, override tertentu perlu Pemilik | [Retur](#alur-bayar) |
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
-| FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis, V75. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1767,7 +1767,7 @@ Struk dan detail retur memakai fakta transaksi asal.
 
 <a id="alur-keuangan-usaha"></a>
 
-### FIN-01–03 · Keuangan usaha
+### FIN-01–08 · Keuangan usaha
 
 - **FIN-01.** Buka **Pengelolaan → Keuangan** untuk saldo tersedia
   tercatat, dana menunggu pencairan, mutasi dan cakupan saldo.
@@ -1802,19 +1802,28 @@ Struk dan detail retur memakai fakta transaksi asal.
   finance tetap eksplisit. Reset preset tidak membuat jurnal baru.
 - **FIN-06.** **Riwayat keuangan** menampilkan peristiwa manual bersama sumber
   otomatis. Filter tanggal toko, jenis, akun, kategori, sumber, peran dan
-  status mempersempit halaman. Buka detail untuk pembalikan atau pengganti
-  tercatat. Koreksi yang akan mengubah jurnal fisik laci tertahan.
+  status mempersempit halaman. Filter status dan peran pencatat memakai
+  transaksi manual. Dokumen asal tetap menentukan transaksi otomatis. Buka
+  detail untuk pembalik atau pengganti tercatat. Pratinjau edit memperhitungkan
+  reversal asli dan efek pengganti pada setiap akun terkait. Pada transaksi
+  laci, Pemilik dapat memakai **Koreksi keterangan transaksi laci** dengan
+  alasan dan autentikasi ulang. Riwayat menampilkan revisi kategori atau
+  catatan dan fakta asli. Perubahan nominal, waktu, akun, pecahan dan sesi
+  fisik tetap dibatasi.
 - **FIN-07.** Bagian **Sisa saldo akun arsip** memisahkan kondisi historis dari
   dana aktif. Saldo parsial tetap terlihat sebagai mutasi. Pemilik dapat
   mencatat transfer yang sungguh terjadi dan belum tercatat dengan saldo
   diketahui, rekening pilihan, nominal dan verifikasi ulang.
 - **FIN-08.** Untuk kasir yang diberi izin, **Kasir → Lainnya** membuka form
-  pemasukan dan/atau pengeluaran dengan satu akun laci terpetakan. Saldo,
+  pemasukan dan/atau pengeluaran dengan satu akun laci terpetakan.
+  **Pemulihan transaksi keuangan** tersedia dari form dan ringkasan Pemilik.
+  Hasil tersimpan dapat diakui, sedangkan pengiriman yang belum tercatat dapat
+  dicoba lagi memakai identitas yang sama atau dibuang. Saldo,
   akun lain, konfigurasi, dan riwayat usaha tetap di jalur Pemilik.
 
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
 Keuangan → Manajemen Keuangan Usaha**. Pencarian Cepat memuat **164 ID pada V75** (155 sebelum V75),
-termasuk 13 ID keuangan pada V75. Preset Sederhana membuka kontrol akun melalui
+termasuk 13 ID keuangan sejak V75. Preset Sederhana membuka kontrol akun melalui
 panel **Pengaturan akun dan pembayaran**. Preset lain menampilkan
 kontrol. Pergantian atau reset preset mempertahankan konfigurasi dan
 fakta. Akses kasir dan Gudang mengikuti izin operasi mereka. Host
@@ -2395,7 +2404,9 @@ yang didefinisikan di [penerimaan M5.14](M514_ACCEPTANCE.md).
 Source FIN-04–08 memakai `features/finance/presentation/manual_finance_screen.dart`,
 `finance_history.dart`, `application/manual_finance.dart` dan
 `data/database/manual_finance_schema.dart`. Kasir memiliki shortcut bersyarat
-di `features/cashier/presentation/cashier_screen.dart`.
+di `features/cashier/presentation/cashier_screen.dart`. Pemulihan dan revisi
+keterangan V76 berada pada `manual_finance_recovery.dart`,
+`manual_finance_recovery_screen.dart` dan `manual_finance_recovery_schema.dart`.
 
 Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
 `finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga
@@ -2410,7 +2421,7 @@ memeriksa arsip Android dan Web.
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
   pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist adalah **0.5.15+62 / skema 74**. Gunakan hanya fixture terisolasi
+Acuan checklist adalah **0.5.15+64 / skema 76**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

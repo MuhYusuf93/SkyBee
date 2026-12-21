@@ -1,5 +1,13 @@
 # Matriks persyaratan
 
+## Koreksi pascapenutupan M5.15.1
+
+| ID | Kontrak | Bukti |
+| --- | --- | --- |
+| FIN04/FIN06 | Pratinjau saldo edit memperhitungkan pembalikan dan pengganti. Revisi keterangan laci berizin tanpa gerakan uang baru. | [Penerimaan koreksi](M5151_POST_CLOSURE_CORRECTION.md) |
+| FIN04/FIN08 | Identitas pengiriman persisten, pemulihan aman setelah restart, dan arsip Sederhana dengan transaksi V76. | [Penerimaan koreksi](M5151_POST_CLOSURE_CORRECTION.md) |
+| FIN06 | Status dan peran manual terpisah dari dokumen sumber otomatis. | [Penerimaan koreksi](M5151_POST_CLOSURE_CORRECTION.md) |
+
 ## M5.15.1 · Pemasukan & Pengeluaran
 
 | ID | Kontrak | Bukti |

@@ -276,42 +276,18 @@ extension ManualFinanceService on FinanceService {
     String? replaces,
     String? reason,
   }) {
-    Future<void> write(Transaction db) async {
-      if (cashier && proof != null) throw _invalid;
-      if (cashier &&
-          (!input.kind.categorized ||
-              replaces != null ||
-              input.residualAccount != null)) {
-        throw _invalid;
-      }
-      await _requireManualKind(db, input.kind, cashier: cashier);
-      if ((replaces != null ||
-              input.residualAccount != null ||
-              !input.kind.categorized) &&
-          proof == null) {
-        throw _invalid;
-      }
-      final request = input.request(replaces, reason);
-      final prior = await _manualById(db, input.operation);
-      if (prior != null) {
-        if (prior['request'] != request ||
-            prior['actor'] != (cashier ? 'cashier' : 'owner')) {
-          throw _stale;
-        }
-        return;
-      }
-      if (replaces != null) {
-        if (reason == null) throw _invalid;
-        await _reverseOn(
-          db,
-          id: replaces,
-          operation: FinanceService._ids.next().value,
-          reason: reason,
-        );
-      }
-      await _postOn(db, input, request, cashier: cashier, replaces: replaces);
+    if (cashier && proof != null) {
+      access.releaseClaim(proof);
+      throw _invalid;
     }
-
+    Future<void> write(Transaction db) => _postManualOn(
+      db,
+      input,
+      cashier: cashier,
+      authorized: proof != null,
+      replaces: replaces,
+      reason: reason,
+    );
     return cashier
         ? _cashStore.write(
             access.database,
@@ -319,6 +295,67 @@ extension ManualFinanceService on FinanceService {
             expectedGeneration: generation,
           )
         : _write(generation, write, proof: proof);
+  }
+
+  Future<void> _postManualOn(
+    Transaction db,
+    ManualFinanceInput input, {
+    required bool cashier,
+    required bool authorized,
+    String? replaces,
+    String? reason,
+    Map<String, ManualFinancePosition>? preview,
+  }) async {
+    if (cashier &&
+        (!input.kind.categorized ||
+            replaces != null ||
+            input.residualAccount != null)) {
+      throw _invalid;
+    }
+    await _requireManualKind(db, input.kind, cashier: cashier);
+    if ((replaces != null ||
+            input.residualAccount != null ||
+            !input.kind.categorized) &&
+        !authorized) {
+      throw _invalid;
+    }
+    final request = input.request(replaces, reason);
+    final prior = await _manualById(db, input.operation);
+    if (prior != null) {
+      if (prior['request'] != request ||
+          prior['actor'] != (cashier ? 'cashier' : 'owner')) {
+        throw _stale;
+      }
+      return;
+    }
+    if (preview != null) {
+      final original = replaces == null
+          ? null
+          : await _manualById(db, replaces);
+      final affected = <String>{
+        input.account,
+        ?input.destination,
+        if (original != null) ...[
+          original['account_id'] as String,
+          ?original['destination_id'] as String?,
+        ],
+      };
+      if (affected.length != preview.length) throw _stale;
+      for (final id in affected) {
+        final (value, known) = await _manualBalance(db, id);
+        if (preview[id] != (recorded: value, known: known)) throw _stale;
+      }
+    }
+    if (replaces != null) {
+      if (reason == null) throw _invalid;
+      await _reverseOn(
+        db,
+        id: replaces,
+        operation: FinanceService._ids.next().value,
+        reason: reason,
+      );
+    }
+    await _postOn(db, input, request, cashier: cashier, replaces: replaces);
   }
 
   Future<Map<String, Object?>?> _manualById(

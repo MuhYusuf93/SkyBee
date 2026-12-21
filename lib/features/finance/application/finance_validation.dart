@@ -5,6 +5,7 @@ import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
+import '../../../data/database/manual_finance_recovery_schema.dart';
 
 /// Shared by native and Web staged restores. Checks fail before promotion.
 abstract final class FinanceValidation {
@@ -30,6 +31,8 @@ abstract final class FinanceValidation {
         for (final sql in financeCorrectionSchema) name(sql): sql,
       if (manual)
         for (final sql in manualFinanceSchema) name(sql): sql,
+      if (version >= manualFinanceRecoveryVersion)
+        for (final sql in manualFinanceRecoverySchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
@@ -100,6 +103,9 @@ abstract final class FinanceValidation {
     }
     await _validateCorrected(db, invalid, manual: manual);
     if (manual) await _validateManual(db, invalid, clock);
+    if (version >= manualFinanceRecoveryVersion) {
+      await _validateRecovery(db, invalid);
+    }
   }
 
   static Future<void> _validateCorrected(
@@ -247,6 +253,41 @@ abstract final class FinanceValidation {
       } on Exception {
         throw invalid;
       }
+    }
+  }
+
+  static Future<void> _validateRecovery(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    if ((await db.rawQuery('''
+      SELECT 1 FROM finance_manual_invalid_metadata
+      UNION ALL SELECT 1 FROM finance_manual_metadata m LEFT JOIN finance_manual_attempts a ON a.id=m.id
+        WHERE a.id IS NULL OR a.state<>'committed' OR a.actor<>'owner' OR a.action<>'metadata'
+          OR json_extract(a.payload,'\$[0]') IS NOT m.transaction_id
+          OR json_extract(a.payload,'\$[1]') IS NOT m.revision-1
+          OR json_extract(a.payload,'\$[2]') IS NOT m.category_id
+          OR json_extract(a.payload,'\$[3]') IS NOT m.note
+          OR json_extract(a.payload,'\$[4]') IS NOT m.reason
+          OR (SELECT COUNT(*) FROM audit_log l WHERE l.action='$manualFinanceMetadataAudit'
+              AND l.entity_id=m.id AND l.mode='management' AND l.actor_role='owner'
+              AND l.created_at>=m.recorded_at)<>1
+      UNION ALL SELECT 1 FROM audit_log l WHERE l.action='$manualFinanceMetadataAudit'
+        AND NOT EXISTS(SELECT 1 FROM finance_manual_metadata m WHERE m.id=l.entity_id)
+      UNION ALL SELECT 1 FROM finance_manual_attempts a
+        LEFT JOIN finance_manual_transactions t ON t.id=a.id
+        LEFT JOIN finance_manual_metadata m ON m.id=a.id
+        WHERE (a.state='committed')<>(t.id IS NOT NULL OR m.id IS NOT NULL)
+          OR a.state='committed' AND (CASE a.action
+            WHEN 'metadata' THEN m.id IS NULL OR t.id IS NOT NULL
+            WHEN 'post' THEN t.id IS NULL OR m.id IS NOT NULL OR t.actor<>a.actor
+              OR t.reverses IS NOT NULL OR json_extract(a.payload,'\$[0]') IS NOT t.request
+            ELSE t.id IS NULL OR m.id IS NOT NULL OR t.reverses IS NULL
+              OR json_extract(a.payload,'\$[0]') IS NOT t.reverses
+              OR json_extract(a.payload,'\$[1]') IS NOT t.note END)
+          OR json_type(a.payload)<>'array'
+      LIMIT 1''')).isNotEmpty) {
+      throw invalid;
     }
   }
 }
