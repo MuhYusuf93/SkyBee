@@ -7,9 +7,9 @@ tetap CLOSED. Poco F6 masih memakai `0.5.15+66 / V78` hingga kandidat
 lulus verifikasi dan penyempurnaan dicatat COMPLETE.
 
 DV8910 dan Poco F6 lulus fixture 320 alokasi, dua restart, migrasi,
-restore dan pemeriksaan rekonsiliasi. Host dan Chromium lulus. Pengujian
-Realme C11 masih tertahan karena koneksi ADB berhenti merespons pada dua
-putaran. [Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--pending).
+restore dan pemeriksaan rekonsiliasi. Host, Chromium dan rekonsiliasi
+Realme C11 lulus. Penerimaan Realme C11 lainnya masih tertahan setelah
+koneksi ADB berhenti merespons lagi. [Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--pending).
 
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 

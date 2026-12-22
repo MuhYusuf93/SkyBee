@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "cf8e90d972030582a50b7ef0250f1582f9a62c87",
+  "fixtureSha256": "cc5ff0f55f41663c629f56a3f849c279e473d50b0a7f886bdbfceac739bb8295",
+  "package": "com.example.kasir_app.integration",
+  "schema": 79,
+  "versionCode": 67,
+  "mode": "profile",
+  "run": "1797974306465",
+  "suite": "integration_test/m5152_settlement_test.dart",
+  "case": "finance"
+}

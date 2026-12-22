@@ -266,7 +266,7 @@ transport Google Drive tidak diuji ulang.
 | Perangkat | Batch 320 | Pratinjau / Persiapan / Otorisasi dan posting | Pemeriksaan akhir |
 | --- | --- | --- | --- |
 | DV8910 | Lulus | 320 ms / 300 ms / 4.377 ms | [Batch](evidence/m5152-refinement/dv-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/dv-review.json) |
-| Realme C11 | Tertahan | Belum terverifikasi | [Koneksi terputus](evidence/m5152-refinement/realme-interrupted.json) · [Percobaan ulang](evidence/m5152-refinement/realme-retry-interrupted.json) |
+| Realme C11 | Tertahan | Belum terverifikasi | [Rekonsiliasi lulus](evidence/m5152-refinement/realme-review.json) · [Koneksi terputus](evidence/m5152-refinement/realme-interrupted.json) · [Percobaan ulang](evidence/m5152-refinement/realme-retry-interrupted.json) · [Putaran terpisah](evidence/m5152-refinement/realme-finance-interrupted.json) |
 | Poco F6 | Lulus | 102 ms / 29 ms / 1.066 ms | [Batch](evidence/m5152-refinement/poco-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/poco-review.json) |
 
 DV8910 dan Poco F6 mempertahankan fakta 199 tabel V78 dan 196 tabel V77,
