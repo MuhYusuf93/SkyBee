@@ -1,5 +1,18 @@
 # Rencana milestone
 
+## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
+
+1. Turunkan hak atas dana belum cair dari kaki pembayaran kanonis, pemetaan
+   historis, dan saldo awal yang dikonfirmasi. Tambah sumber pencairan,
+   pengamatan saldo, serta pencocokan mutasi yang bersifat observasional.
+2. Verifikasi perhitungan, izin, pemulihan setelah restart, V76→V77, dan
+   penolakan arsip tidak konsisten sebelum promosi. Catat bukti host, Web,
+   DV8910, Realme C11, dan Poco F6 secara terpisah.
+3. Pertahankan OPEN sampai Realme C11 diuji dan semua gerbang wajib lulus.
+   Verifikasi identitas APK final sebelum penutupan. Pasang sekali sesudah
+   CLOSED dan catat bukti pemasangan terpisah.
+   [Laporan penerimaan](M5152_ACCEPTANCE.md).
+
 ## Koreksi pascapenutupan M5.15.1 · CLOSED
 
 1. Verifikasi pratinjau edit, revisi keterangan laci, pemulihan pengiriman
@@ -40,8 +53,8 @@ koreksi tercatat CLOSED dan terintegrasi. [Penerimaan](M515_POST_CLOSURE_CORRECT
    in-place dengan checkpoint terenkripsi. Jika gerbang penerimaan
    tertunda, tahap tetap OPEN dan pemasangan menunggu.
 
-Tahap berikutnya tetap direncanakan terpisah. M5.15.2 Settlement & Rekonsiliasi, M5.15.3 Laporan Keuangan
-Usaha, dan M5.15.4 Analitik Keuangan Lanjutan belum dimulai.
+M5.15.3 Laporan Keuangan Usaha dan M5.15.4 Analitik Keuangan Lanjutan
+tetap direncanakan terpisah.
 [Laporan penerimaan](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

@@ -1,5 +1,36 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15.2 · Pencairan Dana & Rekonsiliasi
+
+Pencairan yang telah terjadi memindahkan pokok terbukti dari akun dana belum
+cair ke akun bank atau dompet digital. Jurnal menambahkan biaya aktual yang
+terbukti dipotong, atau menyelesaikan posisi refund dan biaya yang sudah
+diposting bila sumbernya teridentifikasi. Pencairan tidak mencatat ulang
+penjualan, pembayaran pelanggan, pajak, HPP, atau gerakan stok. Selisih
+yang belum dijelaskan tetap menjadi pokok tertunda di akun penyedia.
+
+Kaki tender asli menentukan hak yang dapat dialokasikan. Akun bank atau
+dompet digital menandakan penerimaan langsung, akun dana belum cair
+menandakan penerimaan tertunda. Pemetaan baru berlaku pada sumber baru.
+Pemilik mengonfirmasi dana awal dan penyedia. Pencairan batch dan sebagian
+menyimpan alokasi dalam unit minor tepat. Pembalikan adalah fakta terpisah.
+
+Rekonsiliasi mencatat pengamatan Pemilik pada tanggal dan waktu lokal
+toko. Perbandingan saldo memakai cutoff yang sama. Saldo awal yang belum
+diketahui tidak menghasilkan status cocok. Hasil hitung fisik berasal dari
+sesi laci yang sudah direkam. Bukti mutasi dapat ditautkan ke catatan yang
+sudah ada, termasuk sebagian nominal. Pengamatan, pencocokan dan pembukaan
+ulang tautan tidak membuat posting dana.
+
+Aktivasi Manajemen Keuangan Usaha tetap eksplisit. Profil Sederhana
+memulai semua kontrol nonaktif. Profil Berkembang menyediakan pencairan,
+batch, sebagian, dan pengamatan saldo. Profil Operasional Lanjutan dan
+Custom juga menyediakan pencocokan terperinci dan perkiraan pencairan.
+Hanya Pemilik dapat mengakses kontrol ini dan menyelesaikan hasil kasir
+yang terhambat. Pengiriman yang belum diposting dapat ditutup dengan alasan,
+sedangkan hasil yang tersimpan tetap dipertahankan.
+[Penerimaan](M5152_ACCEPTANCE.md).
+
 ## Koreksi pascapenutupan M5.15.1
 
 Skema 76 menyimpan revisi keterangan transaksi laci dan upaya pengiriman

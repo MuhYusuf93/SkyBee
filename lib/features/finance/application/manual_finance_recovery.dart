@@ -162,6 +162,9 @@ final class ManualFinanceAttempt {
 }
 
 extension ManualFinanceRecovery on FinanceService {
+  bool get _ownerResolution =>
+      access.database.schemaVersion >= financeSettlementVersion;
+
   Future<ManualFinanceAttempt?> _recoverOn(
     DatabaseExecutor db,
     bool cashier,
@@ -173,6 +176,11 @@ extension ManualFinanceRecovery on FinanceService {
     )).singleOrNull;
     if (row == null) return null;
     final attempt = ManualFinanceAttempt._(row);
+    if (_ownerResolution &&
+        cashier &&
+        !await _cashierAttemptAllowed(db, attempt)) {
+      throw const AppError('financeCashierResolutionRequired');
+    }
     await _authorizeAttempt(db, attempt);
     return attempt;
   }
@@ -189,16 +197,104 @@ extension ManualFinanceRecovery on FinanceService {
     ManualFinanceAttempt attempt,
   ) async {
     if (!attempt.cashier) return;
-    final input = attempt._input();
-    await _requireManualKind(db, input.kind, cashier: true);
-    if (input.account != await _mappedDrawer(db) ||
-        !input.kind.categorized ||
-        attempt.action != ManualFinanceAction.post ||
-        attempt._postArgs[15] != null ||
-        input.residualAccount != null) {
+    if (!await _cashierAttemptAllowed(db, attempt)) {
       throw _invalid;
     }
   }
+
+  Future<bool> _cashierAttemptAllowed(
+    DatabaseExecutor db,
+    ManualFinanceAttempt attempt,
+  ) async {
+    if (attempt.action != ManualFinanceAction.post) return false;
+    final input = attempt._input();
+    final policy = await _manualPolicyOn(db);
+    return input.kind.categorized &&
+        (policy.flags & policy.cashierFlags & input.kind.flag) != 0 &&
+        input.account == await _mappedDrawer(db) &&
+        attempt._postArgs[15] == null &&
+        input.residualAccount == null;
+  }
+
+  Future<ManualFinanceAttempt?> _blockedCashierAttempt(
+    DatabaseExecutor db,
+  ) async {
+    if (!_ownerResolution) throw _invalid;
+    final row = (await db.query(
+      'finance_manual_attempts',
+      where: "actor='cashier' AND acknowledged=0",
+    )).singleOrNull;
+    if (row == null) return null;
+    final attempt = ManualFinanceAttempt._(row);
+    return await _cashierAttemptAllowed(db, attempt) ? null : attempt;
+  }
+
+  /// The owner can inspect the blocked operation only with fresh authorization.
+  Future<ManualFinanceAttempt?> inspectBlockedCashierAttempt({
+    required int generation,
+    required FreshActionProof proof,
+  }) => _write(generation, _blockedCashierAttempt, proof: proof);
+
+  /// Retiring a blocked operation never executes it or alters its source facts.
+  Future<void> resolveBlockedCashierAttempt({
+    required int generation,
+    required String id,
+    required ManualFinanceAttemptState expectedState,
+    required String reason,
+    required FreshActionProof proof,
+  }) => _write(generation, (db) async {
+    final clean = reason.trim();
+    if (clean.isEmpty || clean.length > 1000) throw _invalid;
+    final prior = (await db.query(
+      'finance_cashier_resolutions',
+      where: 'operation_id=?',
+      whereArgs: [id],
+    )).singleOrNull;
+    if (prior != null) {
+      if (prior['old_state'] != expectedState.name ||
+          prior['reason'] != clean) {
+        throw _stale;
+      }
+      return;
+    }
+    final attempt = await _blockedCashierAttempt(db);
+    if (attempt == null || attempt.id != id || attempt.state != expectedState) {
+      throw _stale;
+    }
+    final facts = (await db.rawQuery(
+      '''SELECT t.actor,p.id AS proof
+        FROM finance_manual_transactions t LEFT JOIN finance_manual_postings p ON p.id=t.id
+        WHERE t.id=?''',
+      [id],
+    )).singleOrNull;
+    final committed = expectedState == ManualFinanceAttemptState.committed;
+    final hasCashierProof =
+        facts?['actor'] == 'cashier' && facts?['proof'] == id;
+    if (committed ? !hasCashierProof : facts != null) {
+      throw _invalid;
+    }
+    if (committed) {
+      await db.update(
+        'finance_manual_attempts',
+        {'acknowledged': 1},
+        where: 'id=?',
+        whereArgs: [id],
+      );
+    } else {
+      await db.delete(
+        'finance_manual_attempts',
+        where: 'id=?',
+        whereArgs: [id],
+      );
+    }
+    await db.insert('finance_cashier_resolutions', {
+      'operation_id': id,
+      'old_state': expectedState.name,
+      'reason': clean,
+      'recorded_at': access.clock.milliseconds,
+    });
+    await access.audit(db, cashierResolutionAudit, entityId: id);
+  }, proof: proof);
 
   Future<T> _attemptWrite<T>(
     int generation,
@@ -227,6 +323,15 @@ extension ManualFinanceRecovery on FinanceService {
   }) => _attemptWrite(generation, attempt.cashier, (db) async {
     if (!_durableManual || attempt.id.length != 36) throw _invalid;
     await _authorizeAttempt(db, attempt);
+    if (_ownerResolution &&
+        (await db.query(
+          'finance_cashier_resolutions',
+          columns: ['operation_id'],
+          where: 'operation_id=?',
+          whereArgs: [attempt.id],
+        )).isNotEmpty) {
+      throw _stale;
+    }
     final prior = (await db.query(
       'finance_manual_attempts',
       where: 'id=?',

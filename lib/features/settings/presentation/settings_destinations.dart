@@ -52,6 +52,10 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
         'finance.categories' => FinanceSection.categories,
         'finance.manualPolicy' => FinanceSection.policy,
         'finance.history' => FinanceSection.history,
+        'finance.payouts' => FinanceSection.payouts,
+        'finance.reconciliation' => FinanceSection.reconciliation,
+        'finance.settlementSettings' => FinanceSection.settlementSettings,
+        'finance.recovery' => FinanceSection.recovery,
         'finance.income' ||
         'finance.expense' ||
         'finance.transfer' ||

@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'finance_settlement_schema.dart';
+
 const manualFinanceRecoveryVersion = 76;
 const manualFinanceMetadataAudit = 'finance_manual_metadata_corrected';
 
@@ -85,4 +87,13 @@ Future<void> retireRestoredFinanceAttempts(
   await db.update('finance_manual_attempts', {
     'acknowledged': 1,
   }, where: 'acknowledged=0');
+  if (version >= financeSettlementVersion) {
+    await db.delete(
+      'finance_settlement_attempts',
+      where: "state IN('pending','failed')",
+    );
+    await db.update('finance_settlement_attempts', {
+      'acknowledged': 1,
+    }, where: 'acknowledged=0');
+  }
 }

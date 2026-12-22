@@ -155,7 +155,10 @@ class _ManualRecoveryPageState extends State<_ManualRecoveryPage> {
           }
           final attempt = state.data;
           if (attempt == null) {
-            return Center(child: Text(tr(context, 'financeRecoveryEmpty')));
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [Text(tr(context, 'financeRecoveryEmpty'))],
+            );
           }
           final done = attempt.state == ManualFinanceAttemptState.committed;
           return ListView(
@@ -205,8 +208,151 @@ class _ManualRecoveryPageState extends State<_ManualRecoveryPage> {
           );
         },
       ),
+      bottomNavigationBar:
+          !widget.cashier &&
+              app.database.schemaVersion >= financeSettlementVersion
+          ? SafeArea(
+              child: ListTile(
+                leading: const Icon(Icons.admin_panel_settings_outlined),
+                title: Text(tr(context, 'financeCashierResolution')),
+                onTap: () =>
+                    _open<void>(context, const _CashierResolutionPage()),
+              ),
+            )
+          : null,
     );
     return widget.cashier ? page : ManagementGate(child: page);
+  }
+}
+
+class _CashierResolutionPage extends StatefulWidget {
+  const _CashierResolutionPage();
+
+  @override
+  State<_CashierResolutionPage> createState() => _CashierResolutionPageState();
+}
+
+class _CashierResolutionPageState extends State<_CashierResolutionPage> {
+  late final app = context.read<AppServices>();
+  late final generation = app.database.generation;
+  final reason = TextEditingController();
+  ManualFinanceAttempt? attempt;
+  bool busy = false;
+  String? message;
+
+  @override
+  void dispose() {
+    reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run({required bool resolve}) async {
+    final previous = attempt;
+    final explanation = reason.text.trim();
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      if (resolve && explanation.isEmpty) {
+        throw const AppError('financeInvalid');
+      }
+      if (!await _authorizeFinance(context) || !mounted) return;
+      final proof = app.management.claimFresh(financePurpose);
+      if (resolve && previous != null) {
+        await app.finance.resolveBlockedCashierAttempt(
+          generation: generation,
+          id: previous.id,
+          expectedState: previous.state,
+          reason: explanation,
+          proof: proof,
+        );
+        if (mounted) {
+          setState(() {
+            attempt = null;
+            message = 'financeCashierResolved';
+          });
+        }
+      } else {
+        final result = await app.finance.inspectBlockedCashierAttempt(
+          generation: generation,
+          proof: proof,
+        );
+        if (mounted) {
+          setState(() {
+            attempt = result;
+            if (result == null) message = 'financeRecoveryEmpty';
+          });
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          message = error is AppError ? error.message : 'm3OperationFailed';
+          attempt = null;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = attempt;
+    return ManagementGate(
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr(context, 'financeCashierResolution'))),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (message case final key?) Text(tr(context, key)),
+            if (current == null)
+              FilledButton(
+                onPressed: busy ? null : () => _run(resolve: false),
+                child: Text(tr(context, 'financeCashierInspect')),
+              )
+            else ...[
+              _attemptDescription(context, current),
+              Text(
+                tr(context, switch (current.state) {
+                  ManualFinanceAttemptState.pending => 'financeRecoveryPending',
+                  ManualFinanceAttemptState.failed => 'financeRecoveryFailed',
+                  ManualFinanceAttemptState.committed => 'financeManualSaved',
+                }),
+              ),
+              Text(
+                tr(
+                  context,
+                  current.state == ManualFinanceAttemptState.committed
+                      ? 'financeCashierAcknowledgeHelp'
+                      : 'financeRecoveryDiscardHelp',
+                ),
+              ),
+              ManagedTextField(
+                controller: reason,
+                enabled: !busy,
+                maxLength: 1000,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'financeManualReason'),
+                ),
+              ),
+              FilledButton(
+                onPressed: busy ? null : () => _run(resolve: true),
+                child: Text(
+                  tr(
+                    context,
+                    current.state == ManualFinanceAttemptState.committed
+                        ? 'financeRecoveryAcknowledge'
+                        : 'financeRecoveryDiscard',
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 

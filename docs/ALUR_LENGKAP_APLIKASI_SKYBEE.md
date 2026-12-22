@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+64 · skema 76.** Panduan memakai label UI Indonesia.
+**Kandidat sumber SkyBee 0.5.15+65 · skema 77 · M5.15.2 OPEN.** Panduan memakai label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -23,11 +23,11 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +60 terpasang in-place pada Poco F6. Startup dan audit fakta V72→V72 lulus. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. |
+| Android mandiri | `com.example.kasir_app.skybee` terakhir diverifikasi pada +64/V76 di Poco F6. Kandidat +65/V77 menunggu penutupan. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +64](evidence/m5151-correction/poco-final-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Build +60 lulus startup Chrome dan restore workspace diperiksa memakai fixture. [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Bukti staging Chromium V76 historis berasal dari koreksi M5.15.1. [Bukti V76](evidence/m5151-correction/web-result.json) · [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 
@@ -106,6 +106,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. Kandidat V77. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1820,10 +1821,29 @@ Struk dan detail retur memakai fakta transaksi asal.
   Hasil tersimpan dapat diakui, sedangkan pengiriman yang belum tercatat dapat
   dicoba lagi memakai identitas yang sama atau dibuang. Saldo,
   akun lain, konfigurasi, dan riwayat usaha tetap di jalur Pemilik.
+- **FIN-09.** **Pencairan dana** membuka akun penyedia, sisa penerimaan, riwayat
+  dan pemulihan pencairan. Pilih penerimaan yang benar, isi pokok yang selesai,
+  dana yang benar-benar masuk, biaya aktual yang berdokumen, serta bukti.
+  Pencairan Rp993.000 dengan MDR Rp7.000 menyelesaikan pokok Rp1.000.000.
+  Bila hanya Rp990.000 yang diterima, Rp3.000 tetap belum cair.
+- **FIN-10.** **Rekonsiliasi** membuka akun dan riwayat pengamatan. Pemilik
+  memakai tanggal serta waktu lokal yang sama untuk saldo tercatat dan saldo
+  yang diamati. **Bukti mutasi eksternal** menautkan bukti lokal ke posting
+  yang sudah ada. Pencocokan, pembukaan ulang dan observasi tidak memindahkan dana.
+- **FIN-11.** **Pemulihan transaksi keuangan → Selesaikan pengiriman kasir yang
+  terhambat** meminta verifikasi ulang Pemilik dan alasan. Pengiriman belum
+  diposting ditutup tanpa gerakan dana. Hasil yang sudah diposting hanya diakui.
+- **FIN-12.** **Pengaturan pencairan dan rekonsiliasi** memakai akun dana belum
+  cair untuk identitas penyedia serta rekening atau dompet tujuan. Pemetaan
+  metode pembayaran tetap ada di **Tujuan metode pembayaran**. Histori V76
+  memakai mapping epoch saat posting. Lihat [status kandidat](M5152_ACCEPTANCE.md).
 
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
-Keuangan → Manajemen Keuangan Usaha**. Pencarian Cepat memuat **164 ID pada V75** (155 sebelum V75),
-termasuk 13 ID keuangan sejak V75. Preset Sederhana membuka kontrol akun melalui
+Keuangan → Manajemen Keuangan Usaha**. Pencarian Android V77 memuat 165 ID
+yang berlaku. V77 menambah empat tujuan pencarian,
+yaitu pencairan, rekonsiliasi, pengaturan pencairan dan pemulihan transaksi.
+Alias antara lain pencairan, pending funds, reconciliation, selisih, penyedia,
+dan cashier recovery. Preset Sederhana membuka kontrol akun melalui
 panel **Pengaturan akun dan pembayaran**. Preset lain menampilkan
 kontrol. Pergantian atau reset preset mempertahankan konfigurasi dan
 fakta. Akses kasir dan Gudang mengikuti izin operasi mereka. Host
@@ -2408,6 +2428,12 @@ di `features/cashier/presentation/cashier_screen.dart`. Pemulihan dan revisi
 keterangan V76 berada pada `manual_finance_recovery.dart`,
 `manual_finance_recovery_screen.dart` dan `manual_finance_recovery_schema.dart`.
 
+Source FIN-09–12 memakai `features/finance/application/finance_settlement.dart`
+dan `finance_reconciliation.dart`, layar `finance_settlement_screen.dart`
+dan `finance_statement_screen.dart`, serta migrasi `finance_settlement_schema.dart`.
+Pencairan dan pembalikannya muncul pada jurnal kanonis lewat proyeksi sumber
+V77. Pengamatan saldo serta tautan mutasi tetap berada di jalur rekonsiliasi.
+
 Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
 `finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga
 izin Pemilik dan memuat ringkasan serta riwayat. `finance_schema.dart` dan
@@ -2421,7 +2447,7 @@ memeriksa arsip Android dan Web.
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
   pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist adalah **0.5.15+64 / skema 76**. Gunakan hanya fixture terisolasi
+Acuan checklist kandidat adalah **0.5.15+65 / skema 77**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang
@@ -2436,6 +2462,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | ID/rangkaian | Data sintetis, langkah dan keadaan yang perlu diambil |
 | --- | --- |
 | FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, pembukaan akun individual, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
+| FIN-09–12 | Pencairan individual dan batch, sisa pokok serta selisih, pengamatan saldo, tautan yang perlu ditinjau, dan pemulihan Pemilik. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

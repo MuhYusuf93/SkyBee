@@ -301,6 +301,25 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Text(_entryDate(context, entry)),
+                if (entry['kind'] == 'settlement' ||
+                    entry['kind'] == 'settlementReversal')
+                  ListTile(
+                    title: Text(tr(context, 'financePayout')),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final detail = context
+                          .read<AppServices>()
+                          .finance
+                          .settlementDetail(entry['source_id'] as String);
+                      await _open<void>(
+                        context,
+                        _financeLoaded(
+                          detail,
+                          (row) => _PayoutDetail(row, currency),
+                        ),
+                      );
+                    },
+                  ),
                 if (data.manual case final manual?) ...[
                   Text(tr(context, _manualStatus(manual))),
                   Text(
@@ -646,6 +665,11 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
             for (final key in [
               ...ManualFinanceKind.values.map((k) => k.name),
               ...financeSources.map((s) => s.kind),
+              if (context.read<AppServices>().database.schemaVersion >=
+                  financeSettlementVersion) ...[
+                'settlement',
+                'settlementReversal',
+              ],
               'cashCorrection',
             ])
               key: _name(context, key),

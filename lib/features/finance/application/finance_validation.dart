@@ -1,8 +1,11 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/time/store_clock.dart';
+import '../../../core/domain/value_types.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
@@ -33,6 +36,8 @@ abstract final class FinanceValidation {
         for (final sql in manualFinanceSchema) name(sql): sql,
       if (version >= manualFinanceRecoveryVersion)
         for (final sql in manualFinanceRecoverySchema) name(sql): sql,
+      if (version >= financeSettlementVersion)
+        for (final sql in financeSettlementSchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
@@ -105,6 +110,137 @@ abstract final class FinanceValidation {
     if (manual) await _validateManual(db, invalid, clock);
     if (version >= manualFinanceRecoveryVersion) {
       await _validateRecovery(db, invalid);
+    }
+    if (version >= financeSettlementVersion) {
+      await _validateSettlement(db, invalid, clock);
+    }
+  }
+
+  static Future<void> _validateSettlement(
+    DatabaseExecutor db,
+    FormatException invalid,
+    StoreClock clock,
+  ) async {
+    if ((await db.rawQuery('''
+      SELECT 1 FROM finance_cashier_invalid_resolution
+      UNION ALL SELECT 1 FROM finance_invalid_settlement
+      UNION ALL SELECT 1 FROM finance_settlement_invalid_review
+      UNION ALL SELECT 1 FROM finance_statement_invalid_match
+      UNION ALL SELECT 1 FROM finance_statement_evidence e WHERE e.observation_id IS NOT NULL AND NOT EXISTS(
+        SELECT 1 FROM finance_reconciliations r WHERE r.id=e.observation_id AND r.account_id=e.account_id AND r.recorded_at<=e.recorded_at)
+      UNION ALL SELECT 1 FROM finance_statement_reopens r JOIN finance_statement_matches m ON m.id=r.match_id
+        WHERE r.last_sequence<m.sequence OR r.last_sequence>(SELECT MAX(sequence) FROM finance_statement_matches)
+          OR r.recorded_at<m.matched_at
+      UNION ALL SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_settlement_policy WHERE id=1)
+      UNION ALL SELECT 1 FROM finance_providers p JOIN finance_accounts a ON a.id=p.account_id
+        JOIN finance_accounts b ON b.id=p.destination_id
+        WHERE a.kind<>'pending' OR b.kind NOT IN('bank','wallet')
+      UNION ALL SELECT 1 FROM finance_settlement_attempts a LEFT JOIN finance_settlements s ON s.id=a.id
+        WHERE (a.state='committed')<>(s.id IS NOT NULL) OR json_type(a.payload)<>'array'
+          OR s.id IS NOT NULL AND (CASE WHEN s.reverses IS NULL THEN
+            json_extract(a.payload,'\$[0]') IS NOT 'payout'
+            OR json_extract(a.payload,'\$[1]') IS NOT s.provider_id
+            OR json_extract(a.payload,'\$[3]') IS NOT s.destination_id
+            OR json_extract(a.payload,'\$[4]') IS NOT s.source_at
+            OR json_extract(a.payload,'\$[5]') IS NOT s.time_zone
+            OR json_extract(a.payload,'\$[6]') IS NOT s.declared
+            OR json_extract(a.payload,'\$[7]') IS NOT s.net
+            OR json_extract(a.payload,'\$[8]') IS NOT s.mdr
+            OR json_extract(a.payload,'\$[9]') IS NOT s.other_fee
+            OR json_extract(a.payload,'\$[10]') IS NOT s.evidence
+            OR json_extract(a.payload,'\$[11]') IS NOT s.reference
+            OR json_array_length(a.payload,'\$[12]') IS NOT
+              (SELECT COUNT(*) FROM finance_settlement_allocations c WHERE c.payout_id=s.id)
+            OR EXISTS(SELECT c.entry_id,c.leg,c.amount FROM finance_settlement_allocations c WHERE c.payout_id=s.id
+                EXCEPT SELECT json_extract(value,'\$[0]'),json_extract(value,'\$[1]'),json_extract(value,'\$[2]')
+                FROM json_each(a.payload,'\$[12]'))
+            OR json_array_length(a.payload,'\$[13]') IS NOT
+              (SELECT COUNT(*) FROM finance_settlement_deductions d WHERE d.payout_id=s.id)
+            OR EXISTS(SELECT d.refund_id,d.fee_revision,d.amount FROM finance_settlement_deductions d WHERE d.payout_id=s.id
+                EXCEPT SELECT json_extract(value,'\$[0]'),json_extract(value,'\$[1]'),json_extract(value,'\$[2]')
+                FROM json_each(a.payload,'\$[13]'))
+          ELSE json_extract(a.payload,'\$[0]') IS NOT 'reverse'
+            OR json_extract(a.payload,'\$[1]') IS NOT s.reverses
+            OR json_extract(a.payload,'\$[2]') IS NOT s.evidence END)
+      UNION ALL SELECT 1 FROM finance_settlements s WHERE (SELECT COUNT(*) FROM audit_log l
+        WHERE l.action='$settlementAudit' AND l.entity_id=s.id AND l.mode='management'
+          AND l.actor_role='owner' AND l.created_at>=s.recorded_at)<>1
+      UNION ALL SELECT 1 FROM finance_reconciliations r WHERE (SELECT COUNT(*) FROM audit_log l
+        WHERE l.action='$reconciliationAudit' AND l.entity_id=r.id AND l.mode='management'
+          AND l.actor_role='owner' AND l.created_at>=r.recorded_at)<>1
+      UNION ALL SELECT 1 FROM audit_log l WHERE l.action='$settlementAudit'
+        AND NOT EXISTS(SELECT 1 FROM finance_settlements s WHERE s.id=l.entity_id)
+      UNION ALL SELECT 1 FROM audit_log l WHERE l.action='$reconciliationAudit'
+        AND NOT EXISTS(SELECT 1 FROM finance_reconciliations r WHERE r.id=l.entity_id)
+      LIMIT 1''')).isNotEmpty) {
+      throw invalid;
+    }
+    for (final (table, key, at, action) in [
+      (
+        'finance_settlement_reviews',
+        'id',
+        'recorded_at',
+        settlementReviewAudit,
+      ),
+      ('finance_statement_evidence', 'id', 'recorded_at', statementAudit),
+      ('finance_statement_matches', 'id', 'matched_at', statementMatchAudit),
+      (
+        'finance_statement_reopens',
+        'match_id',
+        'recorded_at',
+        statementReopenAudit,
+      ),
+    ]) {
+      if ((await db.rawQuery(
+        '''SELECT 1 FROM $table t WHERE (SELECT COUNT(*) FROM audit_log l
+        WHERE l.entity_id=t.$key AND l.action=? AND l.mode='management' AND l.actor_role='owner'
+          AND l.created_at>=t.$at)<>1 UNION ALL SELECT 1 FROM audit_log l WHERE l.action=?
+          AND NOT EXISTS(SELECT 1 FROM $table t WHERE t.$key=l.entity_id) LIMIT 1''',
+        [action, action],
+      )).isNotEmpty) {
+        throw invalid;
+      }
+    }
+    for (final row in await db.rawQuery(
+      '''SELECT DISTINCT time_zone FROM finance_settlements
+      UNION SELECT DISTINCT time_zone FROM finance_reconciliations
+      UNION SELECT DISTINCT time_zone FROM finance_statement_evidence''',
+    )) {
+      try {
+        clock.validateZone(row['time_zone'] as String);
+      } on Exception {
+        throw invalid;
+      }
+    }
+    for (final row in await db.rawQuery(
+      '''SELECT r.*,a.kind,a.currency_code,c.created_at AS counted_at,
+      c.observed_counts_json,s.time_zone AS count_zone,s.currency_code AS count_currency
+      FROM finance_reconciliations r JOIN finance_accounts a ON a.id=r.account_id
+      LEFT JOIN cash_drawer_closures c ON c.session_id=r.drawer_session
+      LEFT JOIN cash_drawer_sessions s ON s.id=c.session_id''',
+    )) {
+      final recorded = row['recorded_micros'] as String?;
+      if (recorded != null &&
+          BigInt.tryParse(recorded)?.toString() != recorded) {
+        throw invalid;
+      }
+      if (row['drawer_session'] == null) continue;
+      try {
+        if (row['kind'] != 'drawer' ||
+            row['counted_at'] != row['source_at'] ||
+            row['count_zone'] != row['time_zone'] ||
+            row['count_currency'] != row['currency_code'] ||
+            row['observed_counts_json'] == null ||
+            CashPieces.decode(
+                  CurrencyPolicy.forCode(row['currency_code'] as String),
+                  row['observed_counts_json'] as String,
+                ).total.amountMinor !=
+                row['actual']) {
+          throw invalid;
+        }
+      } on Exception {
+        throw invalid;
+      }
     }
   }
 

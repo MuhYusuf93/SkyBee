@@ -1,0 +1,16 @@
+{
+  "first": {
+    "initial": 0,
+    "temporary": "7",
+    "restored": "0",
+    "wakefulness": "Dreaming",
+    "cctvStopped": false
+  },
+  "verifiedCandidate": {
+    "initial": "0",
+    "temporary": null,
+    "restored": "0",
+    "wakefulness": "mWakefulness=Awake",
+    "cctvStopped": false
+  }
+}

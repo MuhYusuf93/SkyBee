@@ -17797,6 +17797,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status and actor filters apply to manual transactions. Automatic entries follow their source documents.'**
   String get financeManualFilterHelp;
+
+  /// No description provided for @financeCashierResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve blocked cashier transaction'**
+  String get financeCashierResolution;
+
+  /// No description provided for @financeCashierInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Review blocked transaction'**
+  String get financeCashierInspect;
+
+  /// No description provided for @financeCashierResolutionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to resolve the previous cashier submission in financial recovery.'**
+  String get financeCashierResolutionRequired;
+
+  /// No description provided for @financeCashierResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The cashier recovery result was retired.'**
+  String get financeCashierResolved;
+
+  /// No description provided for @financeCashierAcknowledgeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge the existing result and keep its posting.'**
+  String get financeCashierAcknowledgeHelp;
+
+  /// No description provided for @financePayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get financePayout;
+
+  /// No description provided for @financeReconciliation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciliation'**
+  String get financeReconciliation;
+
+  /// No description provided for @financePayoutPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout and reconciliation settings'**
+  String get financePayoutPolicy;
+
+  /// No description provided for @financePayoutProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider (pending account)'**
+  String get financePayoutProvider;
+
+  /// No description provided for @financePayoutProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider setup'**
+  String get financePayoutProviders;
+
+  /// No description provided for @financePayoutDeclared.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross reported by provider'**
+  String get financePayoutDeclared;
+
+  /// No description provided for @financePayoutNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual deposit received'**
+  String get financePayoutNet;
+
+  /// No description provided for @financePayoutMdr.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual MDR (blank if unknown)'**
+  String get financePayoutMdr;
+
+  /// No description provided for @financePayoutOtherFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Other withheld fee (blank if unknown)'**
+  String get financePayoutOtherFee;
+
+  /// No description provided for @financePayoutEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence and explanation'**
+  String get financePayoutEvidence;
+
+  /// No description provided for @financePayoutReference.
+  ///
+  /// In en, this message translates to:
+  /// **'External reference (optional)'**
+  String get financePayoutReference;
+
+  /// No description provided for @financePayoutDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexplained difference'**
+  String get financePayoutDifference;
+
+  /// No description provided for @financePayoutDuplicateReference.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider already has a payout with that reference. Check its history.'**
+  String get financePayoutDuplicateReference;
+
+  /// No description provided for @financePayoutDependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and reverse later payouts on these receipts first.'**
+  String get financePayoutDependent;
+
+  /// No description provided for @financePayoutBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch payouts'**
+  String get financePayoutBatch;
+
+  /// No description provided for @financePayoutPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial payouts'**
+  String get financePayoutPartial;
+
+  /// No description provided for @financePayoutMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed matching'**
+  String get financePayoutMatching;
+
+  /// No description provided for @financePayoutReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Discrepancy review'**
+  String get financePayoutReview;
+
+  /// No description provided for @financePayoutExpectation.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected days to payout (optional)'**
+  String get financePayoutExpectation;
+
+  /// No description provided for @financePayoutDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond the owner\'s estimate'**
+  String get financePayoutDue;
+
+  /// No description provided for @financePayoutNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payout'**
+  String get financePayoutNew;
+
+  /// No description provided for @financePayoutRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending funds'**
+  String get financePayoutRemaining;
+
+  /// No description provided for @financePayoutEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Original MDR estimate'**
+  String get financePayoutEstimated;
+
+  /// No description provided for @financePayoutActualHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a payout already received. Enter only documented fees withheld from this payout. Review any fee or transfer already posted before recording.'**
+  String get financePayoutActualHelp;
+
+  /// No description provided for @financePayoutAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal discharged from this receipt'**
+  String get financePayoutAllocated;
+
+  /// No description provided for @financePayoutReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse erroneous payout record'**
+  String get financePayoutReverse;
+
+  /// No description provided for @financePayoutDisputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review refund or reversal evidence'**
+  String get financePayoutDisputed;
+
+  /// No description provided for @financePayoutReverseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This reverses the bookkeeping entry. It does not move money externally.'**
+  String get financePayoutReverseHelp;
+
+  /// No description provided for @financeName_settlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get financeName_settlement;
+
+  /// No description provided for @financeName_settlementReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout reversal'**
+  String get financeName_settlementReversal;
+
+  /// No description provided for @financeReconciliationActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual balance (entered by owner)'**
+  String get financeReconciliationActual;
+
+  /// No description provided for @financeReconciliationRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded balance at observation time'**
+  String get financeReconciliationRecorded;
+
+  /// No description provided for @financeReconciliationObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a balance observation'**
+  String get financeReconciliationObservation;
+
+  /// No description provided for @financeReconciliationDrawerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a count from a closed drawer session.'**
+  String get financeReconciliationDrawerCount;
+
+  /// No description provided for @financeReconciliationExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected physical cash'**
+  String get financeReconciliationExpected;
+
+  /// No description provided for @financeReconciliationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot compare at this cutoff. The opening balance is unknown.'**
+  String get financeReconciliationUnknown;
+
+  /// No description provided for @financeReconciliationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record what you observed. Saving this comparison does not post money.'**
+  String get financeReconciliationHelp;
+
+  /// No description provided for @financeReconciliationSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances match'**
+  String get financeReconciliationSame;
+
+  /// No description provided for @financeReconciliationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded balance has changed since the observation'**
+  String get financeReconciliationChanged;
+
+  /// No description provided for @financeReconciliationRecordMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Review or record an existing financial movement'**
+  String get financeReconciliationRecordMovement;
+
+  /// No description provided for @financePayoutDeduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an already recorded refund or refund fee'**
+  String get financePayoutDeduction;
+
+  /// No description provided for @financePayoutSelectPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select eligible receipts on this page'**
+  String get financePayoutSelectPage;
+
+  /// No description provided for @financePayoutPostedRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded refund deduction'**
+  String get financePayoutPostedRefund;
+
+  /// No description provided for @financePayoutPostedFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously recognized refund fee'**
+  String get financePayoutPostedFee;
+
+  /// No description provided for @financeStatementEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement evidence'**
+  String get financeStatementEvidence;
+
+  /// No description provided for @financeStatementAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a statement line'**
+  String get financeStatementAdd;
+
+  /// No description provided for @financeStatementAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement amount (negative for money out)'**
+  String get financeStatementAmount;
+
+  /// No description provided for @financeStatementUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatched'**
+  String get financeStatementUnmatched;
+
+  /// No description provided for @financeStatementMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched to SkyBee records'**
+  String get financeStatementMatched;
+
+  /// No description provided for @financeStatementPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially matched'**
+  String get financeStatementPartial;
+
+  /// No description provided for @financeStatementReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Source changed. Review this match.'**
+  String get financeStatementReview;
+
+  /// No description provided for @financeStatementReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Match reopened'**
+  String get financeStatementReopened;
+
+  /// No description provided for @financeStatementMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a recorded entry'**
+  String get financeStatementMatch;
+
+  /// No description provided for @financeStatementReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen match'**
+  String get financeStatementReopen;
+
+  /// No description provided for @financeStatementCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate records. Confirm only with evidence.'**
+  String get financeStatementCandidates;
+
+  /// No description provided for @financeStatementLinkAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to match'**
+  String get financeStatementLinkAmount;
+
+  /// No description provided for @financeStatementNoJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording or matching statement evidence never posts money.'**
+  String get financeStatementNoJournal;
+
+  /// No description provided for @financePayoutOpenDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding difference'**
+  String get financePayoutOpenDifference;
+
+  /// No description provided for @financePayoutEntryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording error'**
+  String get financePayoutEntryError;
+
+  /// No description provided for @financePayoutRounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Documented rounding'**
+  String get financePayoutRounding;
+
+  /// No description provided for @financePayoutOtherReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get financePayoutOtherReason;
+
+  /// No description provided for @financePayoutReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A review keeps the difference open unless you link a later payout that already explains it.'**
+  String get financePayoutReviewHelp;
+
+  /// No description provided for @financePayoutClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason category'**
+  String get financePayoutClassification;
+
+  /// No description provided for @financePayoutFollowup.
+  ///
+  /// In en, this message translates to:
+  /// **'Already recorded follow-up payout'**
+  String get financePayoutFollowup;
+
+  /// No description provided for @financePayoutReviewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Record review only'**
+  String get financePayoutReviewOnly;
+
+  /// No description provided for @financeReconciliationLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a statement line to this observation'**
+  String get financeReconciliationLink;
+
+  /// No description provided for @financePayoutShowSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Include settled receipts'**
+  String get financePayoutShowSettled;
+
+  /// No description provided for @financePayoutSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get financePayoutSettled;
+
+  /// No description provided for @financePayoutPartialStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially settled'**
+  String get financePayoutPartialStatus;
 }
 
 class _AppLocalizationsDelegate

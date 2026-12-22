@@ -6,7 +6,9 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
+import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
@@ -29,6 +31,8 @@ part 'finance_forms.dart';
 part 'finance_history.dart';
 part 'manual_finance_screen.dart';
 part 'manual_finance_recovery_screen.dart';
+part 'finance_settlement_screen.dart';
+part 'finance_statement_screen.dart';
 
 enum FinanceSection {
   summary,
@@ -39,6 +43,10 @@ enum FinanceSection {
   policy,
   history,
   manual,
+  payouts,
+  reconciliation,
+  settlementSettings,
+  recovery,
 }
 
 final _microsUnit = BigInt.from(CostAmount.scale);
@@ -137,6 +145,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
     FinanceSection.categories => const _FinanceCategories(),
     FinanceSection.policy => const _ManualFinancePolicyScreen(),
     FinanceSection.history => const _FinanceHistory(),
+    FinanceSection.payouts => const _SettlementScreen(),
+    FinanceSection.reconciliation => const _ReconciliationScreen(),
+    FinanceSection.settlementSettings => const _SettlementSettings(),
+    FinanceSection.recovery => const _ManualRecoveryPage(cashier: false),
     _ => _overview(context),
   };
 
@@ -408,6 +420,22 @@ class _FinanceScreenState extends State<FinanceScreen> {
         ],
         if (_policy != null) _manualActions(data),
         _ManualRecoveryControl(onFinished: _refresh),
+        if (_app.database.schemaVersion >= financeSettlementVersion) ...[
+          ListTile(
+            leading: const Icon(Icons.payments_outlined),
+            title: Text(tr(context, 'financePayout')),
+            onTap: () => _navigate(FinanceSection.payouts),
+          ),
+          ListTile(
+            leading: const Icon(Icons.fact_check_outlined),
+            title: Text(tr(context, 'financeReconciliation')),
+            onTap: () => _navigate(FinanceSection.reconciliation),
+          ),
+          ListTile(
+            title: Text(tr(context, 'financePayoutPolicy')),
+            onTap: () => _navigate(FinanceSection.settlementSettings),
+          ),
+        ],
         ListTile(
           leading: const Icon(Icons.history),
           title: Text(tr(context, 'financeHistory')),

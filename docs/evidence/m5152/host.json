@@ -1,0 +1,16 @@
+{
+  "platform": "Windows SQLite FFI",
+  "schema": 77,
+  "targetedCasesPassed": 13,
+  "androidSettingsSearchEntries": 165,
+  "settlementSearchEntriesAdded": 4,
+  "localizedRoutes": ["id", "en"],
+  "widgetViewportLogicalPixels": 320,
+  "widgetTextScale": 2,
+  "ledgerFacts": 10000,
+  "summaryMicroseconds": 16685,
+  "twoKeysetPagesMicroseconds": 56291,
+  "checkoutFixtureCount": 4,
+  "checkoutIncludingCartTotalMilliseconds": 227,
+  "devicePercentileMeasured": false
+}

@@ -74,7 +74,7 @@ void main() {
     },
   );
   testWidgets(
-    'M515 owner search opens opening setup in Indonesian and English at 320 px and 2x text',
+    'M515 owner search opens opening, payout and reconciliation in ID and EN at 320 px and 2x text',
     (tester) async {
       final locale = ValueNotifier(const Locale('id'));
       final sessionKey = GlobalKey<NavigatorState>();
@@ -175,6 +175,45 @@ void main() {
           sessionKey.currentState!.pop();
           await tester.pump(const Duration(milliseconds: 400));
           await waitSettings(tester, ready, 'owner search resumed');
+          for (final (destination, alias, title) in [
+            (
+              'payouts',
+              code == 'id' ? 'pencairan' : 'settlement',
+              code == 'id' ? 'Pencairan dana' : 'Payouts',
+            ),
+            (
+              'reconciliation',
+              code == 'id' ? 'rekonsiliasi' : 'reconciliation',
+              code == 'id' ? 'Rekonsiliasi' : 'Reconciliation',
+            ),
+          ]) {
+            await tester.enterText(search, alias);
+            await tester.pump(const Duration(milliseconds: 400));
+            final destinationResult = find.byKey(
+              ValueKey('settings-result-finance.$destination'),
+            );
+            await tester.ensureVisible(destinationResult);
+            await waitSettings(
+              tester,
+              () => destinationResult.hitTestable().evaluate().isNotEmpty,
+              '$destination result',
+            );
+            await tester.tap(destinationResult.hitTestable());
+            await tester.pump(const Duration(milliseconds: 400));
+            final heading = find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(title),
+            );
+            await waitSettings(
+              tester,
+              () => heading.hitTestable().evaluate().isNotEmpty,
+              '$destination route',
+            );
+            expect(tester.takeException(), isNull);
+            sessionKey.currentState!.pop();
+            await tester.pump(const Duration(milliseconds: 400));
+            await waitSettings(tester, ready, 'owner search resumed');
+          }
         }
         FinanceSummary? summary;
         await drainWidgetDatabase(tester, () async {

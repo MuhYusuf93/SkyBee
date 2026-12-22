@@ -1,5 +1,10 @@
 # SkyBee Kasir
 
+M5.15.2 **OPEN**. Kandidat **0.5.15+65 / skema 77** mencatat pencairan,
+pengamatan saldo serta pencocokan mutasi dari bukti Pemilik. Versi mandiri
+Poco F6 terakhir terverifikasi pada `0.5.15+64 / V76`.
+[Status penerimaan M5.15.2](docs/M5152_ACCEPTANCE.md).
+
 Koreksi pascapenutupan M5.15.1 **CLOSED** pada versi **0.5.15+64 / skema 76**.
 [Rincian koreksi dan bukti](docs/M5151_POST_CLOSURE_CORRECTION.md).
 

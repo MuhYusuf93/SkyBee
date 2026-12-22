@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
+
+Kandidat sumber `0.5.15+65 / V77` menambah pencairan dana, pengamatan saldo,
+pencocokan bukti mutasi, dan penyelesaian upaya kasir yang terhambat.
+Windows, Chromium, DV8910, dan Poco F6 lulus cakupan terarah. Identitas
+APK mandiri terverifikasi secara offline.
+Pemilik menyatakan Realme C11 belum tersedia dan akan memberi kabar saat
+siap. Penerimaan Realme tetap wajib. Pemasangan mandiri Poco F6 menunggu
+status CLOSED. Versi mandiri terakhir yang terverifikasi `0.5.15+64 / V76`.
+[Laporan penerimaan](M5152_ACCEPTANCE.md).
+
 ## Koreksi pascapenutupan M5.15.1 · CLOSED
 
 **0.5.15+64 / skema 76** memperbaiki pratinjau saldo dan filter,
@@ -41,7 +52,7 @@ di Poco F6 setelah CLOSED. Checkpoint terenkripsi, identitas dan 133
 sidik jari sebelum startup cocok. Migrasi V72→V73 dan pemeriksaan layar
 Kasir lulus pada build terpasang. [Bukti rollout](evidence/m515/poco-final-rollout.json).
 Kebijakan satu instalasi final per instruksi berlaku permanen.
-M5.13.2 tetap dijeda dan terisolasi. M5.15.2–M5.15.4 belum dimulai.
+M5.13.2 tetap dijeda dan terisolasi. M5.15.3–M5.15.4 belum dimulai.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

@@ -9804,4 +9804,245 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get financeManualFilterHelp =>
       'Status and actor filters apply to manual transactions. Automatic entries follow their source documents.';
+
+  @override
+  String get financeCashierResolution => 'Resolve blocked cashier transaction';
+
+  @override
+  String get financeCashierInspect => 'Review blocked transaction';
+
+  @override
+  String get financeCashierResolutionRequired =>
+      'Ask the owner to resolve the previous cashier submission in financial recovery.';
+
+  @override
+  String get financeCashierResolved =>
+      'The cashier recovery result was retired.';
+
+  @override
+  String get financeCashierAcknowledgeHelp =>
+      'Acknowledge the existing result and keep its posting.';
+
+  @override
+  String get financePayout => 'Payouts';
+
+  @override
+  String get financeReconciliation => 'Reconciliation';
+
+  @override
+  String get financePayoutPolicy => 'Payout and reconciliation settings';
+
+  @override
+  String get financePayoutProvider => 'Provider (pending account)';
+
+  @override
+  String get financePayoutProviders => 'Provider setup';
+
+  @override
+  String get financePayoutDeclared => 'Gross reported by provider';
+
+  @override
+  String get financePayoutNet => 'Actual deposit received';
+
+  @override
+  String get financePayoutMdr => 'Actual MDR (blank if unknown)';
+
+  @override
+  String get financePayoutOtherFee => 'Other withheld fee (blank if unknown)';
+
+  @override
+  String get financePayoutEvidence => 'Evidence and explanation';
+
+  @override
+  String get financePayoutReference => 'External reference (optional)';
+
+  @override
+  String get financePayoutDifference => 'Unexplained difference';
+
+  @override
+  String get financePayoutDuplicateReference =>
+      'This provider already has a payout with that reference. Check its history.';
+
+  @override
+  String get financePayoutDependent =>
+      'Review and reverse later payouts on these receipts first.';
+
+  @override
+  String get financePayoutBatch => 'Batch payouts';
+
+  @override
+  String get financePayoutPartial => 'Partial payouts';
+
+  @override
+  String get financePayoutMatching => 'Detailed matching';
+
+  @override
+  String get financePayoutReview => 'Discrepancy review';
+
+  @override
+  String get financePayoutExpectation => 'Expected days to payout (optional)';
+
+  @override
+  String get financePayoutDue => 'Beyond the owner\'s estimate';
+
+  @override
+  String get financePayoutNew => 'Record payout';
+
+  @override
+  String get financePayoutRemaining => 'Pending funds';
+
+  @override
+  String get financePayoutEstimated => 'Original MDR estimate';
+
+  @override
+  String get financePayoutActualHelp =>
+      'Enter a payout already received. Enter only documented fees withheld from this payout. Review any fee or transfer already posted before recording.';
+
+  @override
+  String get financePayoutAllocated => 'Principal discharged from this receipt';
+
+  @override
+  String get financePayoutReverse => 'Reverse erroneous payout record';
+
+  @override
+  String get financePayoutDisputed => 'Review refund or reversal evidence';
+
+  @override
+  String get financePayoutReverseHelp =>
+      'This reverses the bookkeeping entry. It does not move money externally.';
+
+  @override
+  String get financeName_settlement => 'Payout';
+
+  @override
+  String get financeName_settlementReversal => 'Payout reversal';
+
+  @override
+  String get financeReconciliationActual => 'Actual balance (entered by owner)';
+
+  @override
+  String get financeReconciliationRecorded =>
+      'Recorded balance at observation time';
+
+  @override
+  String get financeReconciliationObservation => 'Record a balance observation';
+
+  @override
+  String get financeReconciliationDrawerCount =>
+      'Choose a count from a closed drawer session.';
+
+  @override
+  String get financeReconciliationExpected => 'Expected physical cash';
+
+  @override
+  String get financeReconciliationUnknown =>
+      'Cannot compare at this cutoff. The opening balance is unknown.';
+
+  @override
+  String get financeReconciliationHelp =>
+      'Record what you observed. Saving this comparison does not post money.';
+
+  @override
+  String get financeReconciliationSame => 'Balances match';
+
+  @override
+  String get financeReconciliationChanged =>
+      'Recorded balance has changed since the observation';
+
+  @override
+  String get financeReconciliationRecordMovement =>
+      'Review or record an existing financial movement';
+
+  @override
+  String get financePayoutDeduction =>
+      'Link an already recorded refund or refund fee';
+
+  @override
+  String get financePayoutSelectPage => 'Select eligible receipts on this page';
+
+  @override
+  String get financePayoutPostedRefund => 'Recorded refund deduction';
+
+  @override
+  String get financePayoutPostedFee => 'Previously recognized refund fee';
+
+  @override
+  String get financeStatementEvidence => 'Statement evidence';
+
+  @override
+  String get financeStatementAdd => 'Record a statement line';
+
+  @override
+  String get financeStatementAmount =>
+      'Statement amount (negative for money out)';
+
+  @override
+  String get financeStatementUnmatched => 'Unmatched';
+
+  @override
+  String get financeStatementMatched => 'Matched to SkyBee records';
+
+  @override
+  String get financeStatementPartial => 'Partially matched';
+
+  @override
+  String get financeStatementReview => 'Source changed. Review this match.';
+
+  @override
+  String get financeStatementReopened => 'Match reopened';
+
+  @override
+  String get financeStatementMatch => 'Link to a recorded entry';
+
+  @override
+  String get financeStatementReopen => 'Reopen match';
+
+  @override
+  String get financeStatementCandidates =>
+      'Candidate records. Confirm only with evidence.';
+
+  @override
+  String get financeStatementLinkAmount => 'Amount to match';
+
+  @override
+  String get financeStatementNoJournal =>
+      'Recording or matching statement evidence never posts money.';
+
+  @override
+  String get financePayoutOpenDifference => 'Outstanding difference';
+
+  @override
+  String get financePayoutEntryError => 'Recording error';
+
+  @override
+  String get financePayoutRounding => 'Documented rounding';
+
+  @override
+  String get financePayoutOtherReason => 'Other reason';
+
+  @override
+  String get financePayoutReviewHelp =>
+      'A review keeps the difference open unless you link a later payout that already explains it.';
+
+  @override
+  String get financePayoutClassification => 'Reason category';
+
+  @override
+  String get financePayoutFollowup => 'Already recorded follow-up payout';
+
+  @override
+  String get financePayoutReviewOnly => 'Record review only';
+
+  @override
+  String get financeReconciliationLink =>
+      'Link a statement line to this observation';
+
+  @override
+  String get financePayoutShowSettled => 'Include settled receipts';
+
+  @override
+  String get financePayoutSettled => 'Settled';
+
+  @override
+  String get financePayoutPartialStatus => 'Partially settled';
 }

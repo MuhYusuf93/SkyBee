@@ -1,5 +1,14 @@
 # Matriks persyaratan
 
+## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
+
+| ID | Kontrak | Bukti |
+| --- | --- | --- |
+| FIN09 | Alokasi langsung/tertunda, batch dan sebagian. Pokok, biaya aktual, potongan terbukti dan selisih terpisah. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
+| FIN10 | Pengamatan saldo satu cutoff, bukti fisik laci, pencocokan mutasi dan pembukaan ulang tanpa posting. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
+| FIN11 | Pemilik menyelesaikan pengiriman kasir yang terhambat. Pencairan memakai identitas persisten dan pembalikan tertaut. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
+| FIN12 | V77, validasi arsip, migrasi dan penerimaan fisik DV8910, Realme C11 dan Poco F6. | DV8910 dan Poco F6 lulus. OPEN · Realme belum tersedia menurut Pemilik. |
+
 ## Koreksi pascapenutupan M5.15.1
 
 | ID | Kontrak | Bukti |

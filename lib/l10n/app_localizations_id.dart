@@ -9834,4 +9834,248 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get financeManualFilterHelp =>
       'Filter status dan peran pencatat hanya berlaku untuk transaksi manual. Sumber otomatis mengikuti dokumen asal.';
+
+  @override
+  String get financeCashierResolution =>
+      'Selesaikan pengiriman kasir yang terhambat';
+
+  @override
+  String get financeCashierInspect => 'Periksa pengiriman yang terhambat';
+
+  @override
+  String get financeCashierResolutionRequired =>
+      'Minta Pemilik menyelesaikan pengiriman kasir sebelumnya di pemulihan keuangan.';
+
+  @override
+  String get financeCashierResolved => 'Pengiriman kasir selesai ditangani.';
+
+  @override
+  String get financeCashierAcknowledgeHelp =>
+      'Akui hasil yang sudah tercatat dan pertahankan postingnya.';
+
+  @override
+  String get financePayout => 'Pencairan dana';
+
+  @override
+  String get financeReconciliation => 'Rekonsiliasi';
+
+  @override
+  String get financePayoutPolicy => 'Pengaturan pencairan dan rekonsiliasi';
+
+  @override
+  String get financePayoutProvider => 'Penyedia (akun dana belum cair)';
+
+  @override
+  String get financePayoutProviders => 'Pengaturan penyedia';
+
+  @override
+  String get financePayoutDeclared => 'Nominal bruto dari penyedia';
+
+  @override
+  String get financePayoutNet => 'Dana yang benar-benar masuk';
+
+  @override
+  String get financePayoutMdr => 'MDR aktual (kosong jika belum diketahui)';
+
+  @override
+  String get financePayoutOtherFee =>
+      'Biaya lain yang dipotong (kosong jika belum diketahui)';
+
+  @override
+  String get financePayoutEvidence => 'Bukti dan penjelasan';
+
+  @override
+  String get financePayoutReference => 'Referensi eksternal (opsional)';
+
+  @override
+  String get financePayoutDifference => 'Selisih belum dijelaskan';
+
+  @override
+  String get financePayoutDuplicateReference =>
+      'Pencairan dengan referensi itu sudah tercatat untuk penyedia ini. Periksa riwayatnya.';
+
+  @override
+  String get financePayoutDependent =>
+      'Periksa dan balik pencairan berikutnya untuk penerimaan ini terlebih dahulu.';
+
+  @override
+  String get financePayoutBatch => 'Pencairan beberapa pembayaran';
+
+  @override
+  String get financePayoutPartial => 'Pencairan sebagian';
+
+  @override
+  String get financePayoutMatching => 'Pencocokan terperinci';
+
+  @override
+  String get financePayoutReview => 'Tinjau selisih';
+
+  @override
+  String get financePayoutExpectation =>
+      'Perkiraan hari sampai cair (opsional)';
+
+  @override
+  String get financePayoutDue => 'Melebihi perkiraan Pemilik';
+
+  @override
+  String get financePayoutNew => 'Catat pencairan';
+
+  @override
+  String get financePayoutRemaining => 'Dana belum cair';
+
+  @override
+  String get financePayoutEstimated => 'Perkiraan MDR dari pembayaran asli';
+
+  @override
+  String get financePayoutActualHelp =>
+      'Isi pencairan yang sudah diterima. Masukkan hanya biaya yang terbukti dipotong dari pencairan ini. Tinjau biaya atau transfer yang sudah tercatat sebelum menyimpan.';
+
+  @override
+  String get financePayoutAllocated => 'Pokok yang selesai dari penerimaan ini';
+
+  @override
+  String get financePayoutReverse => 'Balik pencatatan pencairan yang keliru';
+
+  @override
+  String get financePayoutDisputed => 'Periksa bukti refund atau pembalikan';
+
+  @override
+  String get financePayoutReverseHelp =>
+      'Ini membalik catatan pembukuan tanpa perpindahan dana di luar aplikasi.';
+
+  @override
+  String get financeName_settlement => 'Pencairan dana';
+
+  @override
+  String get financeName_settlementReversal => 'Pembalikan pencairan';
+
+  @override
+  String get financeReconciliationActual => 'Saldo aktual (diinput Pemilik)';
+
+  @override
+  String get financeReconciliationRecorded =>
+      'Saldo tercatat pada waktu pengamatan';
+
+  @override
+  String get financeReconciliationObservation => 'Catat pengamatan saldo';
+
+  @override
+  String get financeReconciliationDrawerCount =>
+      'Pilih hasil hitung dari sesi laci yang telah ditutup.';
+
+  @override
+  String get financeReconciliationExpected => 'Kas fisik yang diperkirakan';
+
+  @override
+  String get financeReconciliationUnknown =>
+      'Belum dapat dicocokkan pada waktu ini. Saldo awal belum diketahui.';
+
+  @override
+  String get financeReconciliationHelp =>
+      'Catat hasil pengamatan. Penyimpanan perbandingan ini tidak membuat posting dana.';
+
+  @override
+  String get financeReconciliationSame => 'Saldo cocok';
+
+  @override
+  String get financeReconciliationChanged =>
+      'Saldo tercatat berubah sejak pengamatan';
+
+  @override
+  String get financeReconciliationRecordMovement =>
+      'Tinjau atau catat gerakan dana yang sudah terjadi';
+
+  @override
+  String get financePayoutDeduction =>
+      'Tautkan refund atau biaya refund yang sudah tercatat';
+
+  @override
+  String get financePayoutSelectPage =>
+      'Pilih penerimaan yang memenuhi syarat di halaman ini';
+
+  @override
+  String get financePayoutPostedRefund => 'Potongan refund yang sudah tercatat';
+
+  @override
+  String get financePayoutPostedFee => 'Biaya refund yang sudah diakui';
+
+  @override
+  String get financeStatementEvidence => 'Bukti mutasi eksternal';
+
+  @override
+  String get financeStatementAdd => 'Catat satu baris mutasi';
+
+  @override
+  String get financeStatementAmount =>
+      'Nominal mutasi (negatif untuk dana keluar)';
+
+  @override
+  String get financeStatementUnmatched => 'Belum dicocokkan';
+
+  @override
+  String get financeStatementMatched => 'Cocok dengan catatan SkyBee';
+
+  @override
+  String get financeStatementPartial => 'Cocok sebagian';
+
+  @override
+  String get financeStatementReview => 'Sumber berubah. Tinjau tautan ini.';
+
+  @override
+  String get financeStatementReopened => 'Pencocokan dibuka ulang';
+
+  @override
+  String get financeStatementMatch => 'Tautkan ke catatan yang sudah ada';
+
+  @override
+  String get financeStatementReopen => 'Buka ulang pencocokan';
+
+  @override
+  String get financeStatementCandidates =>
+      'Catatan kandidat. Konfirmasikan hanya jika ada bukti.';
+
+  @override
+  String get financeStatementLinkAmount => 'Nominal yang dicocokkan';
+
+  @override
+  String get financeStatementNoJournal =>
+      'Pencatatan atau pencocokan bukti mutasi tidak membuat posting dana.';
+
+  @override
+  String get financePayoutOpenDifference => 'Selisih masih terbuka';
+
+  @override
+  String get financePayoutEntryError => 'Kesalahan pencatatan';
+
+  @override
+  String get financePayoutRounding => 'Pembulatan dengan bukti';
+
+  @override
+  String get financePayoutOtherReason => 'Alasan lain';
+
+  @override
+  String get financePayoutReviewHelp =>
+      'Tinjauan mempertahankan selisih sampai Anda menautkan pencairan berikutnya yang sudah menjelaskannya.';
+
+  @override
+  String get financePayoutClassification => 'Kategori alasan';
+
+  @override
+  String get financePayoutFollowup => 'Pencairan lanjutan yang sudah tercatat';
+
+  @override
+  String get financePayoutReviewOnly => 'Catat tinjauan saja';
+
+  @override
+  String get financeReconciliationLink =>
+      'Tautkan bukti mutasi ke pengamatan ini';
+
+  @override
+  String get financePayoutShowSettled => 'Tampilkan penerimaan yang sudah cair';
+
+  @override
+  String get financePayoutSettled => 'Sudah cair';
+
+  @override
+  String get financePayoutPartialStatus => 'Cair sebagian';
 }

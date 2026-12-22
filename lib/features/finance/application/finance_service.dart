@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../cashier/application/cashier_store.dart';
 import '../../cash_drawer/application/cash_drawer_ledger.dart';
@@ -17,6 +18,8 @@ part 'finance_opening.dart';
 part 'finance_account_opening.dart';
 part 'manual_finance.dart';
 part 'manual_finance_recovery.dart';
+part 'finance_settlement.dart';
+part 'finance_reconciliation.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});
@@ -287,7 +290,8 @@ final class FinanceService {
           AND NOT EXISTS(SELECT 1 FROM finance_entries e WHERE e.id='opening:'||a.id)
           AND NOT EXISTS(SELECT 1 FROM finance_lines l WHERE l.account_key=a.id)
           AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c WHERE c.account_id=a.id)
-          ${_manual ? "AND NOT EXISTS(SELECT 1 FROM finance_manual_lines l WHERE l.account_key=a.id)" : ""})''' : '0'} AS can_confirm_opening
+          ${_manual ? "AND NOT EXISTS(SELECT 1 FROM finance_manual_lines l WHERE l.account_key=a.id)" : ""}
+          ${_settlement ? 'AND NOT EXISTS(SELECT 1 FROM finance_settlements p WHERE p.destination_id=a.id OR p.provider_id=a.id)' : ''})''' : '0'} AS can_confirm_opening
       FROM finance_accounts a ORDER BY archived,normalized_name,id''');
     final totals = opening == null
         ? const <Map<String, Object?>>[]
