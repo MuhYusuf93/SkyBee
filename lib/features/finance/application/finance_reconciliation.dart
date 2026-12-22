@@ -292,8 +292,9 @@ extension FinanceStatementMatching on FinanceService {
                 BigInt.from(prior['remainder'] as int)) *
             _unit;
         if (difference.sign != proposed.sign ||
-            proposed.abs() + documented > difference.abs())
+            proposed.abs() + documented > difference.abs()) {
           throw _invalid;
+        }
       }
     }
     if (clean.isNotEmpty &&

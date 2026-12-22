@@ -318,8 +318,9 @@ void main() {
             (m) => m.id == 'qris',
           );
           for (var i = 0; i <= receipts; i++) {
-            if (i == receipts)
+            if (i == receipts) {
               fixtureTime = fixtureTime.add(const Duration(days: 1));
+            }
             final cart = await financeCart(app, item);
             final tender = NonCashTender(
               NonCashMethod.qris,
