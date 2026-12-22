@@ -1,0 +1,14 @@
+{
+  "platform": "Windows SQLite FFI",
+  "schema": 78,
+  "focusedCasesPassed": 13,
+  "finalAuditCasePassed": true,
+  "v78BalancedInflatedGrossRejected": true,
+  "priorPostingStillProtectedAfterMatchReopened": true,
+  "batchAllocations": 105,
+  "grossMinor": 4660000,
+  "rangeMicroseconds": 4204,
+  "prepareAuthorizePostAcknowledgeMicroseconds": 2111582,
+  "separateBankFundingRemainedUnchangedOnFeeOffset": true,
+  "androidCheckoutP95Measured": false
+}

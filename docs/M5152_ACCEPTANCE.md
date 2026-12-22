@@ -23,6 +23,29 @@ Rekonsiliasi, tinjauan dan pencocokan tidak membuat pergerakan kas. Versi
 terkoreksi tetap OPEN sampai bukti penerimaan selesai. Bukti historis V77
 di bawah ini merujuk kandidat sebelumnya.
 
+### Bukti kandidat koreksi
+
+- Host Windows menguji ulang 13 kasus terarah. Uji baru memuat pencairan
+  Rp495.000 dari lot awal Rp500.000 dengan biaya Rp5.000, refund tunai
+  Rp40.000 dengan QRIS terpisah, refund lintas dua penyedia, revisi serta
+  offset fee, saldo laci ON/OFF, dan satu pencairan 105 alokasi. Jalur
+  rekening tujuan alternatif mempertahankan default lama yang diarsipkan.
+  Uji akhir juga menolak bruto yang digelembungkan meski payload dan jurnal
+  tetap seimbang serta mencegah duplikasi saat pencocokan dibuka ulang
+  sebelum sumber asal dikoreksi. [Bukti host](evidence/m5152-audit/host.json).
+- Chromium memulihkan V78 dengan setoran Rp990.000 dan sisa Rp3.000.
+  Percobaan ulang tidak menggandakan posting. Arsip yang tidak konsisten
+  ditolak sebelum promosi. [Bukti Chromium](evidence/m5152-audit/web-result.json).
+- APK mandiri +66 telah diperiksa secara offline untuk identitas paket,
+  versi, sertifikat, 3 ABI, alignment 16 KiB, dan hash. Bukti startup baru
+  dapat berasal dari pemasangan final sesudah CLOSED.
+  [Bukti APK](evidence/m5152-audit/standalone-apk.json).
+- Pembuatan penjualan normal tetap memakai pemetaan dan proyeksi tender
+  sebelumnya. Tampilan baru dan agregasi pencairan berjalan di jalur
+  Pengelolaan. Guard dependensi pembayaran hanya berlaku untuk pembalikan.
+  Fixture mengukur jalur pencairan dan sampel nominal checkout, tanpa
+  menyatakan hasil p95 checkout Android.
+
 ## Penerimaan historis kandidat V77
 
 **OPEN.** Kandidat `0.5.15+65 / V77`, berdasarkan `4a23f0f`.

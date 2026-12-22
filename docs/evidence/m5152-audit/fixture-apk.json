@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "a316aa6822ad008ce3bd11ede5916dc676f619de",
+  "fixtureSha256": "5d626bd8845483214ac71161a4686154b3b0957a8d908af34acc7252d4bf30aa",
+  "package": "com.example.kasir_app.integration",
+  "schema": 78,
+  "versionCode": 66,
+  "mode": "profile",
+  "run": "1797965691958",
+  "suite": "integration_test/m5152_settlement_test.dart",
+  "restartMarkers": [
+    "M5152_RESTART_BEFORE",
+    "M5152_RESTART_AFTER"
+  ]
+}
