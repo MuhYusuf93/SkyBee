@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
+## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 
 1. Turunkan hak atas dana belum cair dari kaki pembayaran kanonis, pemetaan
    historis, dan saldo awal yang dikonfirmasi. Tambah sumber pencairan,
@@ -12,9 +12,9 @@
    pengulangan jalur pencairan, refund, revisi fee, rekonsiliasi dan restore
    yang terdampak. Ukur pemilihan rentang dan posting batch yang sama
    pada ketiga perangkat.
-3. Pertahankan OPEN sampai Realme C11 diuji dan semua gerbang wajib lulus.
-   Verifikasi identitas APK final sebelum penutupan. Pasang sekali sesudah
-   CLOSED dan catat bukti pemasangan terpisah.
+3. Realme C11, DV8910 dan Poco F6 lulus penerimaan terarah. Identitas APK
+   final terverifikasi sebelum penutupan. Pemasangan mandiri dilakukan satu
+   kali sesudah CLOSED dengan bukti pemasangan terpisah.
    [Laporan penerimaan](M5152_ACCEPTANCE.md).
 
 ## Koreksi pascapenutupan M5.15.1 · CLOSED

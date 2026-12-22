@@ -1,0 +1,11 @@
+{
+  "appSourceCommit": "db09b707e271a1746846ec7e4349d98ac7605a72",
+  "fixtureSourceCommit": "7fb53ae84e0cbbe256717e4059d4f0cc72caa9f6",
+  "fixtureSha256": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
+  "package": "com.example.kasir_app.integration",
+  "schema": 78,
+  "versionCode": 66,
+  "mode": "profile",
+  "run": "1797967445824",
+  "suite": "integration_test/m5152_settlement_overview_test.dart"
+}

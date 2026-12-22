@@ -1,14 +1,12 @@
 # Status proyek
 
-## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
+## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 
-Kandidat koreksi `0.5.15+66 / V78` menangani temuan 9.1–9.8 pada pencairan
-dan rekonsiliasi. Windows, Chromium, DV8910, dan Poco F6 lulus cakupan
-terarah pada kandidat historis `0.5.15+65 / V77`.
-Realme C11 tersedia kembali dan lulus putaran awal V78 bersama DV8910.
-Poco F6 juga lulus skenario restart batch 102 alokasi. Penerimaan akhir
-ketiga perangkat tetap wajib sebelum pemasangan mandiri Poco F6. Versi
-mandiri terakhir yang terverifikasi `0.5.15+64 / V76`.
+`0.5.15+66 / V78` memperbaiki temuan audit 9.1–9.8. Penerimaan DV8910,
+Realme C11 dan Poco F6 selesai, termasuk batch 102 alokasi dengan dua
+restart, migrasi V76/V77, restore dan penolakan arsip rusak. Windows dan
+Chromium lulus pemeriksaan terarah. Saat penutupan 23 Desember 2026,
+versi mandiri Poco F6 terakhir terverifikasi `0.5.15+64 / V76`.
 [Laporan penerimaan](M5152_ACCEPTANCE.md).
 
 ## Koreksi pascapenutupan M5.15.1 · CLOSED

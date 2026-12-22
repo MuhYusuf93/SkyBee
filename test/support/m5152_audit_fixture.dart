@@ -488,6 +488,60 @@ Future<Map<String, Object?>> exerciseSettlementAudit(AppServices app) async {
     ),
     eventCount,
   );
+  await correctionMap(app, alternate, method: 'transfer');
+  final refundedSale = await sale(3, 120000);
+  final refundedLine = (await app.saleReturns.lookup(
+    refundedSale.number,
+  )).items.single;
+  Future<void> refundTo(SaleRefundIntent intent, String key) async {
+    final preview = await app.saleReturns.preview(refundedSale.id, [
+      SaleReturnSelection(refundedLine.id, 1, SaleReturnCondition.good),
+    ]);
+    final returned = await app.saleReturns.post(
+      preview,
+      operationKey: '$key-return',
+      reason: 'Synthetic refund provenance',
+    );
+    await app.saleRefunds.settle(returned.id, intent, operationKey: key);
+  }
+
+  final beforeTransfer = await finance.summary();
+  await refundTo(
+    const SaleRefundIntent(SaleRefundMethod.transfer),
+    'proved-bank-refund',
+  );
+  final afterTransfer = await finance.summary();
+  expect(
+    afterTransfer.balance[alternate],
+    beforeTransfer.balance[alternate]! - financeMicros(40000),
+  );
+  var remainingLot = (await finance.pendingReceipts(provider)).rows.single;
+  expect(remainingLot['disputed'], 0);
+  expect(remainingLot['remaining'], 120000);
+  await post(request(60000, 60000, 0, [allocation(remainingLot, 60000)]));
+  await refundTo(
+    const SaleRefundIntent(SaleRefundMethod.external),
+    'ambiguous-external-refund',
+  );
+  remainingLot = (await finance.pendingReceipts(provider)).rows.single;
+  expect(remainingLot['remaining'], 60000);
+  expect(remainingLot['disputed'], 1);
+  final ambiguous = request(60000, 60000, 0, [allocation(remainingLot)]);
+  await finance.prepareSettlement(ambiguous, generation: generation);
+  await expectLater(
+    finance.submitSettlement(
+      ambiguous.id,
+      generation: generation,
+      proof: await manualProof(app),
+    ),
+    throwsA(isA<Exception>()),
+  );
+  await finance.finishSettlement(
+    ambiguous.id,
+    generation: generation,
+    discard: true,
+  );
+  expect((await finance.summary()).unresolvedEvents, 1);
   await db.read(FinanceValidation.validate);
   return {
     'batchAllocations': batch.eligible.length,
@@ -503,5 +557,7 @@ Future<Map<String, Object?>> exerciseSettlementAudit(AppServices app) async {
     'drawerObservationOnOff': true,
     'independentProviderRefund': true,
     'matchedPriorPayoutCorrectedOnce': true,
+    'bankRefundDidNotBlockProvider': true,
+    'ambiguousRefundStayedDisputed': true,
   };
 }

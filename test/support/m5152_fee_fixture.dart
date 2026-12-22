@@ -295,6 +295,27 @@ Future<int> exerciseSettlementFees(AppServices app) async {
   final withdrawn = await finance.summary();
   expect(withdrawn.balance, zeroFee.balance);
   expect(withdrawn.unresolvedEvents, 1);
+  await checkout(2);
+  final laterLot = (await finance.pendingReceipts(provider)).rows.single;
+  await payout(
+    500000,
+    249600,
+    0,
+    [allocation(laterLot, 500000)],
+    deductions: [
+      (refund: secondRefund.id.value, feeRevision: null, amount: 250000),
+      (refund: secondRefund.id.value, feeRevision: 1, amount: 400),
+    ],
+  );
+  final afterRefund = await finance.summary();
+  expect(afterRefund.unresolvedEvents, 0);
+  expect(afterRefund.balance['unassigned'], financeMicros(0));
+  expect(
+    afterRefund.balance['providerCost'],
+    withdrawn.balance['providerCost'],
+  );
+  expect(afterRefund.balance[bank], financeMicros(1984100));
+  expect(await finance.settlementDeductionOptions(provider, at), isEmpty);
   await db.read(FinanceValidation.validate);
   return checkoutTiming.elapsedMilliseconds;
 }

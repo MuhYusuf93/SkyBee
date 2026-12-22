@@ -1,0 +1,25 @@
+{
+  "initial": "0",
+  "restored": "0",
+  "initialFixture": {
+    "wakefulness": "mWakefulness=Dreaming",
+    "initial": "0",
+    "temporary": "7",
+    "restored": "0",
+    "cctvStopped": false
+  },
+  "restartBatchFixture": {
+    "wakefulness": "mWakefulness=Awake",
+    "initial": "0",
+    "temporary": null,
+    "restored": "0",
+    "cctvStopped": false
+  },
+  "overviewFixture": {
+    "wakefulness": "mWakefulness=Dreaming",
+    "initial": "0",
+    "temporary": "7",
+    "restored": "0",
+    "cctvStopped": false
+  }
+}

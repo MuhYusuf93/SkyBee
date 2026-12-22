@@ -207,6 +207,18 @@ exerciseSettlement(AppServices app) async {
     )).where((r) => r['id'] == gap.id).single['gap'],
     3000,
   );
+  final beforeRoundingReview = await finance.summary();
+  await finance.reviewSettlementDifference(
+    id: correctionId(),
+    original: gap.id,
+    classification: 'rounding',
+    reason: 'Synthetic statement rounding under review',
+    expectedGap: 3000,
+    generation: generation,
+    proof: await manualProof(app),
+  );
+  expect((await finance.settlementDetail(gap.id))['open_gap'], 3000);
+  expect((await finance.summary()).balance, beforeRoundingReview.balance);
 
   final comparison = await finance.previewReconciliation(bank, at);
   expect(comparison.recorded, financeMicros(6990000));

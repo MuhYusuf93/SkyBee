@@ -13,5 +13,9 @@
   "androidCheckoutP95Measured": false,
   "closureTargetedCasesPassed": 8,
   "explicitZeroAndWithdrawnFeePassed": true,
-  "feeFixtureRerunOnFinalApplicationSourcePassed": true
+  "feeFixtureRerunOnFinalApplicationSourcePassed": true,
+  "roundingReviewPreserved3000AndBalances": true,
+  "laterPayoutResolvedRefundAfterFullOriginalPayout": true,
+  "directBankRefundDidNotBlockProvider": true,
+  "ambiguousExternalRefundRemainedDisputed": true
 }

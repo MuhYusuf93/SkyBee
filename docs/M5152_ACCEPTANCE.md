@@ -1,11 +1,12 @@
 # Penerimaan M5.15.2 · Pencairan Dana & Rekonsiliasi
 
-## Koreksi audit · V78 · OPEN
+## Koreksi audit · V78 · CLOSED
 
-Kandidat koreksi sumber `0.5.15+66 / V78` melanjutkan `84919f4`.
-Pemilik mengonfirmasi Realme C11 tersedia kembali. Matriks koreksi wajib lulus
-pada DV8910, Realme C11 dan Poco F6 sebelum penutupan. Instalasi mandiri terakhir
-yang terverifikasi masih `0.5.15+64 / V76`.
+Koreksi `0.5.15+66 / V78` melanjutkan `84919f4`. Sumber aplikasi untuk APK
+final adalah `db09b707e271a1746846ec7e4349d98ac7605a72`.
+Matriks fisik selesai pada DV8910, Realme C11 dan Poco F6. Penutupan
+dicatat pada 23 Desember 2026 pukul 02.40 WIB. Saat penutupan, Poco F6
+masih memakai `0.5.15+64 / V76`. Pemasangan sesudah penutupan dicatat terpisah.
 
 | Temuan | Kontrak perbaikan |
 | --- | --- |
@@ -19,9 +20,8 @@ yang terverifikasi masih `0.5.15+64 / V76`.
 | 9.8 | Pilih penerimaan lintas halaman dalam rentang hingga 366 hari dan satu pencairan sampai 250 kaki. Form menampilkan tanggal, sumber, pokok, tujuan aktual, biaya dan cakupan perkiraan. |
 
 Semua perubahan finansial baru mengikuti otorisasi Pemilik dan bukti sumber.
-Rekonsiliasi, tinjauan dan pencocokan tidak membuat pergerakan kas. Versi
-terkoreksi tetap OPEN sampai bukti penerimaan selesai. Bukti historis V77
-di bawah ini merujuk kandidat sebelumnya.
+Rekonsiliasi, tinjauan dan pencocokan tidak membuat pergerakan kas. Bukti
+historis V77 di bawah ini merujuk kandidat sebelumnya.
 
 ### Bukti kandidat koreksi
 
@@ -32,7 +32,13 @@ di bawah ini merujuk kandidat sebelumnya.
   rekening tujuan alternatif mempertahankan default lama yang diarsipkan.
   Uji akhir juga menolak bruto yang digelembungkan meski payload dan jurnal
   tetap seimbang serta mencegah duplikasi saat pencocokan dibuka ulang
-  sebelum sumber asal dikoreksi. [Bukti host](evidence/m5152-audit/host.json).
+  sebelum sumber asal dikoreksi. Delapan kasus terarah dijalankan ulang,
+  dilanjutkan uji fee yang dikonfirmasi nol lalu ditarik, refund setelah
+  pencairan asal selesai, dan tinjauan pembulatan yang mempertahankan
+  selisih Rp3.000 beserta seluruh saldo. Refund Rp40.000 dari rekening bank
+  terpetakan tidak mengubah hak QRIS Rp120.000. Refund luar sistem tanpa
+  bukti berikutnya membuat sisa Rp60.000 perlu diperiksa sebelum dicairkan.
+  [Bukti host](evidence/m5152-audit/host.json).
 - Chromium memulihkan V78 dengan setoran Rp990.000 dan sisa Rp3.000.
   Percobaan ulang tidak menggandakan posting. Arsip yang tidak konsisten
   ditolak sebelum promosi. [Bukti Chromium](evidence/m5152-audit/web-result.json).
@@ -52,7 +58,67 @@ di bawah ini merujuk kandidat sebelumnya.
   sebelumnya. Tampilan baru dan agregasi pencairan berjalan di jalur
   Pengelolaan. Guard dependensi pembayaran hanya berlaku untuk pembalikan.
   Fixture mengukur jalur pencairan dan sampel nominal checkout, tanpa
-  menyatakan hasil p95 checkout Android.
+  menyatakan hasil p95 checkout Android. Ambang p95 submit 1.200 ms untuk
+  pengujian keuangan Android tetap berlaku. [Penerimaan M5.15](M515_ACCEPTANCE.md).
+
+### Penerimaan native batch dan restart
+
+Ketiga perangkat mempertahankan fakta seluruh 184 tabel V76 dan 196 tabel
+V77 pada migrasi V78. Fixture juga memeriksa saldo laci ON/OFF, penyedia
+terpisah pada Campuran, fee/kredit terbukti, pemulihan kasir terhambat, backup
+Sederhana dan inspeksi Aman. Arsip yang tidak konsisten ditolak sebelum
+promosi. Pencairan 102 lot melewati dua restart proses. Setelah lanjut dan
+retry, saldo bank fixture Rp8.003.000 dan sisa pokok nol pada ketiganya.
+
+| Perangkat fisik | Hasil batch dan restart | Pratinjau rentang | Persiapan, otorisasi, posting, dan pengakuan | Bukti |
+| --- | --- | ---: | ---: | --- |
+| DV8910 / AX810 / DV8947-KIX | Lulus · Android 11, SQLCipher ARM32 | 241,261 ms | 4.239,314 ms | [Bukti DV8910](evidence/m5152-audit/dv-fixture.json) |
+| Realme C11 / RMX3231 | Lulus · pengujian native dilakukan pada perangkat fisik | 233,750 ms | 4.712,665 ms | [Bukti Realme C11](evidence/m5152-audit/realme-fixture.json) |
+| Poco F6 / peridot | Lulus · SQLCipher ARM64 | 34,386 ms | 1.029,407 ms | [Bukti Poco F6](evidence/m5152-audit/poco-fixture.json) |
+
+Setiap angka memakai satu sampel profile atas 105 alokasi dengan bruto
+Rp4.660.000. Waktu pertama mengukur pembacaan seleksi rentang. Waktu kedua
+meliputi penyiapan permintaan, verifikasi baru Pemilik, satu transaksi atomik,
+dan pengakuan penyelesaian. Pemantauan kandidat terminal tidak mencatat ANR.
+Identitas dan sidik jari fixture lama dipertahankan. Pada Poco F6, 141 berkas
+mandiri dan enam berkas ordinary yang diperiksa tetap cocok. Di DV8910 dan
+Realme C11 kedua paket tersebut tidak terpasang pada pengguna yang diuji.
+[Identitas fixture batch](evidence/m5152-audit/fixture-apk.json).
+
+### Pemeriksaan perubahan akhir
+
+Fixture terpisah memakai sumber aplikasi yang sama dengan APK mandiri.
+Jalurnya mencakup ringkasan selisih di tiga layar, navigasi dengan input
+arah dan pilih yang disimulasikan pada Android fisik, rekening aktual dalam
+riwayat, klasifikasi bruto V77, referensi biaya yang sudah tercatat, serta
+fee nol dan observasi yang ditarik. Restore arsip sehat mempertahankan
+selisih Rp3.000. Arsip seimbang yang memuat klaim tumpang tindih ditolak
+sebelum promosi dan sidik jari penerima tetap sama. Satu sampel per kueri
+diambil pada fixture ringkasan dan riwayat berisi satu pencairan dengan
+selisih. Waktu kueri bukan pengukuran render atau p95.
+[Identitas fixture pemeriksaan akhir](evidence/m5152-audit/overview-apk.json).
+
+| Perangkat | Hasil akhir | Selisih | Riwayat | Kandidat pencocokan | Bukti |
+| --- | --- | ---: | ---: | ---: | --- |
+| DV8910 | Lulus | 219,559 ms | 218,453 ms | 241,506 ms | [Bukti DV8910](evidence/m5152-audit/dv-overview.json) |
+| Realme C11 | Lulus | 198,928 ms | 200,176 ms | 199,632 ms | [Bukti Realme C11](evidence/m5152-audit/realme-overview.json) |
+| Poco F6 | Lulus | 36,331 ms | 23,781 ms | 22,395 ms | [Bukti Poco F6](evidence/m5152-audit/poco-overview.json) |
+
+Perintah host terarah mencakup `flutter test --no-pub --concurrency=1
+--timeout=4m test/m5152_settlement_test.dart test/m5152_audit_test.dart
+test/m515_finance_widgets_test.dart --reporter expanded`. Fixture native
+memakai `tools/test_android.ps1 -PrepareOnly -BuildMode profile` dan
+`tools/run_m510_android.py --require-inactive-protected --retain-candidate`.
+`flutter analyze --no-pub` dan formatter dijalankan pada sumber akhir.
+Uji printer, scanner, transport Google Drive dan suite historis yang tidak
+terdampak tidak diulang. Bukti V77 hanya dipertahankan untuk histori dan
+kontrak yang dependensinya tetap sama, termasuk daftar tujuan pencarian.
+
+DV8910 menjalankan stay-awake sementara pada dua sesi yang mulai dreaming.
+Nilai `0` diubah ke `7` hanya selama uji tersebut, lalu nilai `0` dibaca
+ulang setelah pemulihan. Sesi batch mulai Awake dan nilai tetap `0`.
+Penampil CCTV tidak dihentikan. Keadaan tayang tidak diperiksa.
+[Bukti pengaturan daya DV8910](evidence/m5152-audit/dv-power.json).
 
 ## Penerimaan historis kandidat V77
 
