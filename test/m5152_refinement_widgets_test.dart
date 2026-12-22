@@ -18,6 +18,7 @@ import 'support/m5131_settings_ui_fixture.dart';
 import 'support/m5151_manual_fixture.dart';
 import 'support/m515_correction_fixture.dart';
 import 'support/m515_finance_fixture.dart';
+import 'support/widget_database_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -117,23 +118,36 @@ void main() {
         final provider = find.text('Fixture QRIS');
         await waitSettings(
           tester,
-          () => provider.evaluate().isNotEmpty,
+          () => provider.hitTestable().evaluate().isNotEmpty,
           'recorded provider obligation',
         );
         expect(find.text('Fixture empty provider'), findsNothing);
-        await tester.ensureVisible(provider);
-        await tester.tap(provider);
+        await tester.tap(provider.hitTestable());
         await tester.pump(const Duration(milliseconds: 450));
-        expect(
-          find.text('Complete an existing payout obligation'),
-          findsOneWidget,
+        await waitSettings(
+          tester,
+          () => find
+              .text('Complete an existing payout obligation')
+              .evaluate()
+              .isNotEmpty,
+          'restricted payout path',
         );
         final bankReceipt = find.text('$number · QRIS');
-        await tester.scrollUntilVisible(
-          bankReceipt,
-          120,
-          scrollable: find.byType(Scrollable).first,
-        );
+        final list = find.byType(Scrollable).first;
+        for (
+          var step = 0;
+          step < 10 && bankReceipt.evaluate().isEmpty;
+          step++
+        ) {
+          final position = tester.state<ScrollableState>(list).position;
+          position.jumpTo(
+            (position.pixels + 120).clamp(0.0, position.maxScrollExtent),
+          );
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
         expect(bankReceipt, findsOneWidget);
         locale.value = const Locale('id');
         await tester.pump(const Duration(milliseconds: 400));
@@ -141,10 +155,8 @@ void main() {
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.runAsync(() async {
-          await app.database.close();
-          await root.delete(recursive: true);
-        });
+        await drainWidgetDatabase(tester, app.database.close);
+        await tester.runAsync(() => root.delete(recursive: true));
       }
     },
     timeout: const Timeout(Duration(minutes: 4)),
