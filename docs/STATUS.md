@@ -5,9 +5,12 @@
 `0.5.15+66 / V78` memperbaiki temuan audit 9.1–9.8. Penerimaan DV8910,
 Realme C11 dan Poco F6 selesai, termasuk batch 102 alokasi dengan dua
 restart, migrasi V76/V77, restore dan penolakan arsip rusak. Windows dan
-Chromium lulus pemeriksaan terarah. Saat penutupan 23 Desember 2026,
-versi mandiri Poco F6 terakhir terverifikasi `0.5.15+64 / V76`.
-[Laporan penerimaan](M5152_ACCEPTANCE.md).
+Chromium lulus pemeriksaan terarah. Satu pembaruan mandiri in-place ke
+`0.5.15+66 / V78` terpasang pada Poco F6 sesudah commit penutupan
+`7f4ecec` berada di `main`. Checkpoint terenkripsi, startup, migrasi
+V76→V78, integritas dan data paket ordinary terverifikasi.
+[Laporan penerimaan](M5152_ACCEPTANCE.md) ·
+[Bukti pemasangan](evidence/m5152-audit/poco-rollout.json).
 
 ## Koreksi pascapenutupan M5.15.1 · CLOSED
 

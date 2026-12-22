@@ -23,11 +23,11 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terakhir diverifikasi pada +64/V76 di Poco F6 saat penutupan. Pemasangan +66/V78 dicatat terpisah. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +64](evidence/m5151-correction/poco-final-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +66/V78 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +66](evidence/m5152-audit/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Bukti staging Chromium V76 historis berasal dari koreksi M5.15.1. [Bukti V76](evidence/m5151-correction/web-result.json) · [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Chromium V78 memulihkan arsip sehat dan mempertahankan penerima saat arsip rusak ditolak. [Bukti V78](evidence/m5152-audit/web-result.json) · [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 

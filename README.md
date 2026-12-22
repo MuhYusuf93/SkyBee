@@ -1,9 +1,10 @@
 # SkyBee Kasir
 
 M5.15.2 **CLOSED** pada **0.5.15+66 / skema 78**. Pencairan, pengamatan
-saldo dan pencocokan mutasi lulus penerimaan di tiga perangkat. Versi
-mandiri Poco F6 tercatat pada `0.5.15+64 / V76` saat penutupan.
-[Status penerimaan M5.15.2](docs/M5152_ACCEPTANCE.md).
+saldo dan pencocokan mutasi lulus penerimaan di tiga perangkat. Satu
+pembaruan mandiri ke +66/V78 terpasang in-place pada Poco F6 sesudah penutupan.
+[Penerimaan M5.15.2](docs/M5152_ACCEPTANCE.md) ·
+[Bukti pemasangan](docs/evidence/m5152-audit/poco-rollout.json).
 
 Koreksi pascapenutupan M5.15.1 **CLOSED** pada versi **0.5.15+64 / skema 76**.
 [Rincian koreksi dan bukti](docs/M5151_POST_CLOSURE_CORRECTION.md).

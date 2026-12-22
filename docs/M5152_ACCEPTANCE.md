@@ -120,6 +120,23 @@ ulang setelah pemulihan. Sesi batch mulai Awake dan nilai tetap `0`.
 Penampil CCTV tidak dihentikan. Keadaan tayang tidak diperiksa.
 [Bukti pengaturan daya DV8910](evidence/m5152-audit/dv-power.json).
 
+### Pemasangan mandiri setelah penutupan
+
+Commit penutupan `7f4ececb85543e729a5566087935aa0645bc5aec` telah tercatat
+di GitHub sebelum satu pemasangan in-place +64→+66 pada Poco F6, 23 Desember
+2026 pukul 02.40.50 WIB. Paket `com.example.kasir_app.skybee`, sertifikat
+penandatanganan dan UID cocok. SHA-256 instalasi sama dengan artefak yang
+diverifikasi offline. Checkpoint basis data terenkripsi diverifikasi sebelum
+pemasangan. Sebanyak 141 sidik jari berkas mandiri cocok sebelum startup,
+dan enam sidik jari serta identitas paket ordinary tetap sama.
+
+Startup menampilkan kasir. Migrasi V76→V78 mempertahankan fakta 183 tabel
+dari instalasi yang ada. Pemeriksaan startup V78 mencakup 198 tabel,
+foreign key valid, `quick_check=ok`, dan tanpa penanda fatal. Seluruh
+transaksi uji dijalankan hanya pada paket integrasi. M5.15.1 tetap CLOSED.
+M5.15.3 dan M5.15.4 belum dimulai, dan worktree eksperimen M5.13.2 tetap
+pada `c69752a`. [Bukti pemasangan mandiri](evidence/m5152-audit/poco-rollout.json).
+
 ## Penerimaan historis kandidat V77
 
 **OPEN.** Kandidat `0.5.15+65 / V77`, berdasarkan `4a23f0f`.
