@@ -20,6 +20,7 @@ import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/finance/application/finance_validation.dart';
+import 'package:kasir_app/features/payments/domain/payment_rules.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -40,7 +41,7 @@ void main() {
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
       !RegExp(r'^[0-9]{10,20}$').hasMatch(run) ||
-      !const ['all', 'finance', 'batch'].contains(mode)) {
+      !const ['all', 'finance', 'migration', 'fee', 'batch'].contains(mode)) {
     throw StateError('Isolated settlement fixture required');
   }
   testWidgets(
@@ -275,7 +276,7 @@ void main() {
         final generation = workspace.generation;
         if (!await marker.exists()) {
           final financeProof = <String, Object?>{};
-          if (mode != 'batch') {
+          if (mode != 'batch' && mode != 'fee') {
             final migrated = await verifyCandidateMigration(78, partial: false);
             final migratedCandidate = await verifyCandidateMigration(
               77,
@@ -291,6 +292,13 @@ void main() {
             } finally {
               await auditDb.close();
             }
+            financeProof.addAll({
+              'migratedV78': migrated,
+              'migratedV77': migratedCandidate,
+              'legacyResidual': true,
+            });
+          }
+          if (mode != 'batch' && mode != 'migration') {
             final feeDb = open('fee-audit');
             try {
               final fees = services(feeDb);
@@ -305,19 +313,16 @@ void main() {
               await feeDb.close();
             }
             financeProof.addAll({
-              'migratedV78': migrated,
-              'migratedV77': migratedCandidate,
-              'legacyResidual': true,
               'progressiveRefundAndFeeUndo': true,
               'feeRestoreAndOverWithholding': true,
             });
-            if (mode == 'finance') {
-              await workspace.close();
-              debugPrint(
-                'M5152_FINANCE_RESULT ${jsonEncode({'schema': Schema.version, ...financeProof})}',
-              );
-              return;
-            }
+          }
+          if (const ['finance', 'migration', 'fee'].contains(mode)) {
+            await workspace.close();
+            debugPrint(
+              'M5152_FINANCE_RESULT ${jsonEncode({'schema': Schema.version, ...financeProof})}',
+            );
+            return;
           }
           final data = await exerciseSettlement(app);
           await finance.finishSettlement(
@@ -337,17 +342,52 @@ void main() {
           final method = (await app.checkout.paymentMethods()).singleWhere(
             (m) => m.id == 'qris',
           );
-          for (var i = 0; i <= receipts; i++) {
+          final instruments = [method];
+          if (mode == 'batch') {
+            // Normal split-tender checkout seeds the same 320 per-tender
+            // settlement facts with less unrelated sale setup on Realme.
+            final policy = await app.paymentSettings.readMethods();
+            await app.paymentSettings.saveCapabilities(
+              custom: true,
+              fees: true,
+              revision: policy.revision,
+            );
+            for (var i = 1; i < 8; i++) {
+              final name = 'Synthetic payout instrument $i';
+              await app.paymentSettings.saveMethod(
+                PaymentInstrument(
+                  id: '',
+                  kind: PaymentKind.debitCard,
+                  name: name,
+                ),
+                generation: generation,
+              );
+              final saved = (await app.checkout.paymentMethods()).singleWhere(
+                (row) => row.name == name,
+              );
+              await correctionMap(app, data.provider, method: saved.id);
+              instruments.add(saved);
+            }
+          }
+          var seededSales = 0;
+          for (var i = 0; i <= receipts;) {
             if (i == receipts) {
               fixtureTime = fixtureTime.add(const Duration(days: 1));
             }
-            final cart = await financeCart(app, item);
-            final tender = NonCashTender(
-              NonCashMethod.qris,
-              financeMoney(receiptAmount),
-              instrumentId: method.id,
-              instrumentRevision: method.revision,
-            ).confirm(cart.id, cart.revision, receiptAmount, receiptAmount, 0);
+            final count = i == receipts
+                ? 1
+                : (receipts - i).clamp(1, instruments.length);
+            final cart = await financeCart(app, item, quantity: count);
+            final total = count * receiptAmount;
+            final tenders = [
+              for (final instrument in instruments.take(count))
+                NonCashTender(
+                  NonCashMethod.forKind(instrument.kind),
+                  financeMoney(receiptAmount),
+                  instrumentId: instrument.id,
+                  instrumentRevision: instrument.revision,
+                ).confirm(cart.id, cart.revision, total, total, 0),
+            ];
             await app.checkout.submit(
               cart.id,
               cart.revision,
@@ -355,9 +395,12 @@ void main() {
                 cash: true,
                 tender: financeMoney(0),
                 tenderRaw: '0',
-                nonCash: tender,
+                nonCash: tenders.first,
+                additionalPayments: tenders.skip(1).toList(growable: false),
               ),
             );
+            seededSales++;
+            i += count;
           }
           final end =
               clock.milliseconds - const Duration(days: 1).inMilliseconds;
@@ -462,6 +505,7 @@ void main() {
             'rangeMs': rangeTimer.elapsedMilliseconds,
             'prepareMs': prepareTimer.elapsedMilliseconds,
             'batchFee': batchFee,
+            'seededSales': seededSales,
             'through': end,
           });
         }
@@ -633,7 +677,7 @@ void main() {
           );
           expect(await targetDb.read(DatabaseValidation.fingerprint), baseline);
           debugPrint(
-            'M5152_RESULT ${jsonEncode({'schema': Schema.version, ...(state['financeProof'] as Map<String, dynamic>), 'restarts': 2, 'allocations': state['batchReceipts'], 'rangeMs': state['rangeMs'], 'prepareMs': state['prepareMs'], 'commitWithAuthMs': state['commitMs'], 'bank': expectedBank, 'fee': state['batchFee'], 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
+            'M5152_RESULT ${jsonEncode({'schema': Schema.version, ...(state['financeProof'] as Map<String, dynamic>), 'restarts': 2, 'allocations': state['batchReceipts'], 'seededSales': state['seededSales'], 'rangeMs': state['rangeMs'], 'prepareMs': state['prepareMs'], 'commitWithAuthMs': state['commitMs'], 'bank': expectedBank, 'fee': state['batchFee'], 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
           );
         } finally {
           await workspace.close();
