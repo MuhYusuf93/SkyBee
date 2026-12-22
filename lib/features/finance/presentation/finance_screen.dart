@@ -9,6 +9,7 @@ import '../../../core/presentation/form_exit_guard.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
+import '../../../data/database/finance_settlement_audit_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
@@ -32,6 +33,7 @@ part 'finance_history.dart';
 part 'manual_finance_screen.dart';
 part 'manual_finance_recovery_screen.dart';
 part 'finance_settlement_screen.dart';
+part 'finance_provider_fee_screen.dart';
 part 'finance_statement_screen.dart';
 
 enum FinanceSection {

@@ -145,6 +145,8 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
   FinanceCursor? historyAfter;
   final selection = <(String, String), Map<String, Object?>>{};
   int? from, through;
+  int? skipped;
+  bool rangeTooLarge = false;
   bool includeSettled = false;
   late var pending = app.finance.pendingReceipts(
     provider,
@@ -170,6 +172,8 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
     after = null;
     historyAfter = null;
     selection.clear();
+    skipped = null;
+    rangeTooLarge = false;
     pending = app.finance.pendingReceipts(
       provider,
       from: from,
@@ -208,14 +212,57 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
     _reload();
   }
 
+  int get batchLimit =>
+      app.finance.settlementAuditEnabled ? financeSettlementBatchLimit : 100;
+
+  Future<void> _selectRange() async {
+    final start = from, end = through;
+    if (start == null || end == null) return;
+    try {
+      final result = await app.finance.previewSettlementBatch(
+        provider,
+        start,
+        end,
+      );
+      if (!mounted || from != start || through != end) return;
+      setState(() {
+        skipped = result.skipped;
+        rangeTooLarge = result.exceedsLimit;
+        selection.clear();
+        if (!rangeTooLarge) {
+          for (final row in result.eligible) {
+            selection[(row['entry_id'] as String, row['leg'] as String)] = row;
+          }
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_error(context, e))));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currency = widget.data.summary.currency;
+    final restricted =
+        app.finance.settlementAuditEnabled &&
+        widget.data.flags & FinanceSettlementCapability.settlement.bit == 0;
     final canPost =
         widget.data.summary.opening != null &&
-        widget.data.flags & FinanceSettlementCapability.settlement.bit != 0 &&
-        widget.provider['destination_archived'] == 0;
+        (app.finance.settlementAuditEnabled
+            ? widget.data.summary.accounts.any(
+                (a) =>
+                    a['archived'] == 0 &&
+                    ['bank', 'wallet'].contains(a['kind']),
+              )
+            : widget.data.flags & FinanceSettlementCapability.settlement.bit !=
+                      0 &&
+                  widget.provider['destination_archived'] == 0);
     final canBatch =
+        app.finance.settlementAuditEnabled ||
         widget.data.flags & FinanceSettlementCapability.batch.bit != 0;
     return _financeWorkspace(
       context,
@@ -228,6 +275,24 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(tr(context, 'financePayoutRemaining')),
+          if (restricted) Text(tr(context, 'financePayoutCompletion')),
+          if (app.finance.settlementAuditEnabled)
+            ListTile(
+              title: Text(tr(context, 'financePayoutPostedFee')),
+              onTap: () =>
+                  _open<void>(context, _ProviderFeeReview(provider, currency)),
+            ),
+          if (app.finance.settlementAuditEnabled)
+            _financeLoaded(
+              app.finance.settlementDifferences(provider: provider),
+              (value) => ListTile(
+                title: Text(tr(context, 'financePayoutOpenDifference')),
+                subtitle: Text(
+                  '${value.count} · ${_balance(context, value.amount * _microsUnit, currency)}'
+                  '\n${tr(context, 'financePayoutUnsupported')} ${value.unsupported}',
+                ),
+              ),
+            ),
           SwitchListTile(
             title: Text(tr(context, 'financePayoutShowSettled')),
             value: includeSettled,
@@ -252,8 +317,21 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                   },
                   child: Text(tr(context, 'financeFilterAll')),
                 ),
+              if (from != null && canPost && app.finance.settlementAuditEnabled)
+                TextButton(
+                  onPressed: _selectRange,
+                  child: Text(tr(context, 'financePayoutSelectRange')),
+                ),
             ],
           ),
+          if (rangeTooLarge) Text(tr(context, 'financePayoutBatchBound')),
+          if (skipped != null)
+            Text('${tr(context, 'financePayoutSkipped')} $skipped'),
+          if (selection.isNotEmpty)
+            Text(
+              '${tr(context, 'financePayoutSelected')} ${selection.length} · '
+              '${_balance(context, selection.values.fold(BigInt.zero, (sum, row) => sum + BigInt.from(row['remaining'] as int)) * _microsUnit, currency)}',
+            ),
           if (widget.data.flags & FinanceSettlementCapability.expectation.bit !=
                   0 &&
               overdue != null)
@@ -274,7 +352,7 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                   TextButton(
                     onPressed: () => setState(() {
                       for (final row in page.rows) {
-                        if (selection.length >= 100) break;
+                        if (selection.length >= batchLimit) break;
                         if (row['remaining'] == 0) continue;
                         selection[(
                               row['entry_id'] as String,
@@ -331,7 +409,9 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                             );
                             if (checked == true) {
                               if (!canBatch) selection.clear();
-                              if (selection.length < 100) selection[key] = row;
+                              if (selection.length < batchLimit) {
+                                selection[key] = row;
+                              }
                             } else {
                               selection.remove(key);
                             }
@@ -462,6 +542,16 @@ class _PayoutFormState extends State<_PayoutForm> {
     at,
   );
   final deductions = <(String, int?), SettlementDeduction>{};
+  late final destinations = widget.data.summary.accounts
+      .where(
+        (row) =>
+            row['archived'] == 0 && ['bank', 'wallet'].contains(row['kind']),
+      )
+      .toList(growable: false);
+  late String? destination =
+      destinations.any((row) => row['id'] == widget.provider['destination_id'])
+      ? widget.provider['destination_id'] as String
+      : destinations.firstOrNull?['id'] as String?;
 
   @override
   void didChangeDependencies() {
@@ -514,11 +604,13 @@ class _PayoutFormState extends State<_PayoutForm> {
           field.text.trim().isEmpty ? null : parse(field);
       final timeZone = await zone;
       if (!mounted) return;
+      final receiving = destination;
+      if (receiving == null) throw const AppError('financeInvalid');
       final request = FinanceSettlementRequest(
         id: id,
         provider: widget.provider['account_id'] as String,
         revision: widget.provider['revision'] as int,
-        destination: widget.provider['destination_id'] as String,
+        destination: receiving,
         at: at,
         zone: timeZone,
         declared: parse(gross),
@@ -551,8 +643,47 @@ class _PayoutFormState extends State<_PayoutForm> {
               )) {
         throw const AppError('financeInvalid');
       }
+      final prior = await app.finance.payoutPriorMovements(
+        receiving,
+        at,
+        request.net,
+        (request.mdr ?? 0) + (request.otherFee ?? 0),
+      );
+      if (!mounted) return;
+      if (prior.isNotEmpty && !await _reviewPrior(prior)) return;
+      if (!mounted) return;
+      final selected = request.allocations.fold(
+        BigInt.zero,
+        (sum, row) => sum + BigInt.from(row.remaining),
+      );
+      if (app.finance.settlementAuditEnabled &&
+          BigInt.from(request.declared) > selected) {
+        throw const AppError('financePayoutUnsupported');
+      }
+      var estimated = BigInt.zero;
+      var unknownEstimate = false;
+      for (var index = 0; index < request.allocations.length; index++) {
+        final receipt = widget.receipts[index];
+        if (receipt['estimated_fee'] case final int fee) {
+          estimated +=
+              BigInt.from(fee) *
+              BigInt.from(request.allocations[index].amount) ~/
+              BigInt.from(receipt['gross'] as int);
+        } else {
+          unknownEstimate = true;
+        }
+      }
       final summary = [
-        widget.provider['destination_name'] as String,
+        destinations.singleWhere((row) => row['id'] == receiving)['name']
+            as String,
+        '${tr(context, 'financePayoutSelected')} ${request.allocations.length} · ${_balance(context, selected * _microsUnit, currency)}',
+        '${tr(context, 'financePayoutAllocated')} ${moneyLabel(context, explained, currency: currency)}',
+        '${tr(context, 'financePayoutEstimatedShare')} ${_balance(context, estimated * _microsUnit, currency)}',
+        if (unknownEstimate)
+          tr(context, 'financePayoutEstimatePartial')
+        else if (request.mdr != null)
+          '${tr(context, 'financePayoutEstimateDifference')} '
+              '${_balance(context, (BigInt.from(request.mdr!) - estimated) * _microsUnit, currency)}',
         '${tr(context, 'financePayoutNet')} ${moneyLabel(context, request.net, currency: currency)}',
         '${tr(context, 'financePayoutDifference')} ${moneyLabel(context, request.declared - explained, currency: currency)}',
       ].join('\n');
@@ -592,6 +723,49 @@ class _PayoutFormState extends State<_PayoutForm> {
     }
   }
 
+  Future<bool> _reviewPrior(List<Map<String, Object?>> rows) async {
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr(context, 'financePayoutPrior')),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(tr(context, 'financePayoutPriorHelp')),
+              for (final row in rows)
+                ListTile(
+                  title: Text(_name(context, row['kind'])),
+                  subtitle: Text(
+                    '${_balance(context, BigInt.from(row['minor'] as int) * _microsUnit, currency)} · '
+                    '${app.management.clock.displayTime(row['source_at'] as int, row['time_zone'] as String)}',
+                  ),
+                  onTap: () => Navigator.pop(context, row['id'] as String),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr(context, 'cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(tr(context, 'financeManualProceed')),
+          ),
+        ],
+      ),
+    );
+    if (chosen != null && chosen.isNotEmpty && mounted) {
+      await _open<void>(
+        context,
+        _FinanceDetail(chosen, widget.data.summary.generation),
+      );
+    }
+    return chosen == '';
+  }
+
   @override
   Widget build(BuildContext context) => _financeWorkspace(
     context,
@@ -600,6 +774,24 @@ class _PayoutFormState extends State<_PayoutForm> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(tr(context, 'financePayoutActualHelp')),
+        if (app.finance.settlementAuditEnabled)
+          DropdownButtonFormField<String>(
+            initialValue: destination,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: tr(context, 'financePayoutDestination'),
+            ),
+            items: [
+              for (final row in destinations)
+                DropdownMenuItem(
+                  value: row['id'] as String,
+                  child: Text(row['name'] as String),
+                ),
+            ],
+            onChanged: busy
+                ? null
+                : (value) => setState(() => destination = value),
+          ),
         _financeLoaded(
           zone,
           (value) => ListTile(
@@ -641,14 +833,33 @@ class _PayoutFormState extends State<_PayoutForm> {
           ('financePayoutNet', net),
           ('financePayoutMdr', mdr),
           ('financePayoutOtherFee', fee),
-          for (final controller in amounts)
-            ('financePayoutAllocated', controller),
         ])
           MoneyField(
             controller: controller,
             currency: currency,
             enabled: !busy,
             label: tr(context, key),
+          ),
+        for (final (index, row) in widget.receipts.indexed)
+          ListTile(
+            title: Text(
+              '${row['entry_id']} · ${row['method_id'] ?? tr(context, 'financeOpening')}',
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${app.management.clock.displayTime(row['source_at'] as int, widget.data.summary.opening!['time_zone'] as String)} · '
+                  '${moneyLabel(context, row['gross'] as int, currency: currency)} / ${moneyLabel(context, row['remaining'] as int, currency: currency)}',
+                ),
+                MoneyField(
+                  controller: amounts[index],
+                  currency: currency,
+                  enabled: !busy,
+                  label: tr(context, 'financePayoutAllocated'),
+                ),
+              ],
+            ),
           ),
         for (final (key, controller, max) in [
           ('financePayoutReference', reference, 120),
@@ -853,6 +1064,8 @@ class _PayoutDetailState extends State<_PayoutDetail> {
           ('financePayoutPostedFee', 'prior_fee'),
           ('financePayoutDifference', 'gap'),
           ('financePayoutOpenDifference', 'open_gap'),
+          if (app.finance.settlementAuditEnabled)
+            ('financePayoutUnsupported', 'unsupported_gross'),
         ])
           ListTile(
             title: Text(tr(context, label)),
@@ -887,7 +1100,9 @@ class _PayoutDetailState extends State<_PayoutDetail> {
         if ((payout['open_gap'] as int) > 0)
           _financeLoaded(
             flags,
-            (value) => value & FinanceSettlementCapability.discrepancy.bit != 0
+            (value) =>
+                app.finance.settlementAuditEnabled ||
+                    value & FinanceSettlementCapability.discrepancy.bit != 0
                 ? TextButton(
                     onPressed: busy ? null : _review,
                     child: Text(tr(context, 'financePayoutReview')),
@@ -1541,11 +1756,21 @@ class _AccountReconciliationState extends State<_AccountReconciliation> {
             ],
           ),
         ),
-        if (widget.data.flags & FinanceSettlementCapability.matching.bit != 0)
+        if (app.finance.settlementAuditEnabled ||
+            widget.data.flags & FinanceSettlementCapability.matching.bit != 0)
           ListTile(
             title: Text(tr(context, 'financeStatementEvidence')),
             leading: const Icon(Icons.receipt_long_outlined),
-            onTap: () => _open<void>(context, _StatementScreen(widget.account)),
+            onTap: () => _open<void>(
+              context,
+              _StatementScreen(
+                widget.account,
+                allowNew:
+                    widget.data.flags &
+                        FinanceSettlementCapability.matching.bit !=
+                    0,
+              ),
+            ),
           ),
         ListTile(
           title: Text(tr(context, 'financeReconciliationRecordMovement')),

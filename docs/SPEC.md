@@ -15,6 +15,16 @@ menandakan penerimaan tertunda. Pemetaan baru berlaku pada sumber baru.
 Pemilik mengonfirmasi dana awal dan penyedia. Pencairan batch dan sebagian
 menyimpan alokasi dalam unit minor tepat. Pembalikan adalah fakta terpisah.
 
+V78 menerima saldo awal positif yang disahkan pada cutoff atau pembukaan
+akun individual sebagai lot tersendiri. Refund mengikuti bukti pendanaan
+aktual. Potongan refund dan fee hanya berlaku pada penyedia yang terbukti.
+Revisi fee mempertahankan selisih clearing yang terutang atau dapat ditagih.
+Bruto tidak boleh melampaui sisa lot terpilih. Riwayat V77 yang melampaui
+bukti tetap terlihat sebagai bruto eksternal yang belum didukung. Pemilik
+dapat memilih satu akun tujuan aktif untuk pencairan aktual tanpa mengubah
+default. Penyelesaian terbatas atas kewajiban yang sudah tercatat tersedia
+saat opsi pencairan atau batch nonaktif.
+
 Rekonsiliasi mencatat pengamatan Pemilik pada tanggal dan waktu lokal
 toko. Perbandingan saldo memakai cutoff yang sama. Saldo awal yang belum
 diketahui tidak menghasilkan status cocok. Hasil hitung fisik berasal dari

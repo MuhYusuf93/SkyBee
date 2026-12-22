@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
@@ -23,6 +27,8 @@ import '../test/support/m5151_manual_fixture.dart';
 import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m515_finance_fixture.dart';
 import '../test/support/m5152_settlement_fixture.dart';
+import '../test/support/m5152_audit_fixture.dart';
+import '../test/support/m5152_fee_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +39,7 @@ void main() {
     throw StateError('Isolated settlement fixture required');
   }
   testWidgets(
-    'V77 canonical payout, restore and process restart',
+    'V78 canonical payout, restore and process restart',
     (tester) async {
       await tester.runAsync(() async {
         final platform = KasirPlatform(fixtureNamespace: 'test-m51-$run');
@@ -100,18 +106,161 @@ void main() {
           }
         }
 
+        Future<int> verifyCandidateMigration() async {
+          final old = open('candidate-upgrade', version: 77);
+          final app = services(old);
+          await app.management.configure(
+            'Synthetic V77 settlement',
+            correctionPin,
+            correctionPin,
+          );
+          await app.management.unlock(correctionPin);
+          final bank = await correctionAccount(app, 'Bank', 'bank');
+          await correctionActivate(app, {bank: 0});
+          final providerId = correctionId();
+          await app.finance.saveAccount(
+            generation: old.generation,
+            name: 'Provider',
+            kind: 'pending',
+            opening: (operation: providerId, minor: 100000),
+            proof: await manualProof(app),
+          );
+          await app.finance.saveSettlementProvider(
+            providerId,
+            bank,
+            revision: 0,
+            generation: old.generation,
+            proof: await manualProof(app),
+          );
+          await app.finance.saveSettlementFlags(
+            127,
+            expected: await app.finance.settlementFlags(),
+            generation: old.generation,
+            proof: await manualProof(app),
+          );
+          final lot = (await app.finance.pendingReceipts(
+            providerId,
+          )).rows.single;
+          final oldPayout = FinanceSettlementRequest(
+            id: correctionId(),
+            provider: providerId,
+            revision: 1,
+            destination: bank,
+            at: clock.milliseconds,
+            zone: 'Asia/Jakarta',
+            declared: 1000000,
+            net: 100000,
+            mdr: 0,
+            evidence: 'External statement amount on V77',
+            allocations: [
+              (
+                entry: lot['entry_id'] as String,
+                leg: lot['leg'] as String,
+                amount: 100000,
+                remaining: 100000,
+              ),
+            ],
+          );
+          await app.finance.prepareSettlement(
+            oldPayout,
+            generation: old.generation,
+          );
+          await app.finance.submitSettlement(
+            oldPayout.id,
+            generation: old.generation,
+            proof: await manualProof(app),
+          );
+          final before =
+              (await old.read(DatabaseValidation.fingerprint))['tables'] as Map;
+          await old.close();
+          final migrated = open('candidate-upgrade');
+          try {
+            final after =
+                (await migrated.read(DatabaseValidation.fingerprint))['tables']
+                    as Map;
+            for (final entry in before.entries) {
+              expect(after[entry.key], entry.value, reason: '${entry.key}');
+            }
+            await migrated.read(FinanceValidation.validate);
+            await migrated.read(DatabaseValidation.integrity);
+            final app = services(migrated);
+            await app.management.unlock(correctionPin);
+            final payout = await app.finance.settlementDetail(oldPayout.id);
+            expect(payout['unsupported_gross'], 900000);
+            expect(payout['open_gap'], 0);
+            return before.length;
+          } finally {
+            await migrated.close();
+          }
+        }
+
         final workspace = open('source');
         final app = services(workspace);
         final finance = app.finance;
         final generation = workspace.generation;
         if (!await marker.exists()) {
           final migrated = await verifyMigration();
+          final migratedCandidate = await verifyCandidateMigration();
+          final auditDb = open('audit');
+          final Map<String, Object?> audited;
+          try {
+            audited = await exerciseSettlementAudit(services(auditDb));
+          } finally {
+            await auditDb.close();
+          }
+          final feeDb = open('fee-audit');
+          final int feeCheckoutMilliseconds;
+          try {
+            feeCheckoutMilliseconds = await exerciseSettlementFees(
+              services(feeDb),
+            );
+          } finally {
+            await feeDb.close();
+          }
           final data = await exerciseSettlement(app);
           await finance.finishSettlement(
             data.prior,
             generation: generation,
             discard: false,
           );
+          const receipts = 101, receiptAmount = 10000;
+          final item = await app.inventory.create(
+            ProductInput(
+              name: 'Synthetic restart batch',
+              sellingPrice: financeMoney(receiptAmount),
+            ),
+            initialQuantity: receipts,
+            unitCost: CostAmount.fromMoney(financeMoney(3000)),
+          );
+          final method = (await app.checkout.paymentMethods()).singleWhere(
+            (m) => m.id == 'qris',
+          );
+          for (var i = 0; i < receipts; i++) {
+            final cart = await financeCart(app, item);
+            final tender = NonCashTender(
+              NonCashMethod.qris,
+              financeMoney(receiptAmount),
+              instrumentId: method.id,
+              instrumentRevision: method.revision,
+            ).confirm(cart.id, cart.revision, receiptAmount, receiptAmount, 0);
+            await app.checkout.submit(
+              cart.id,
+              cart.revision,
+              CheckoutInput(
+                cash: true,
+                tender: financeMoney(0),
+                tenderRaw: '0',
+                nonCash: tender,
+              ),
+            );
+          }
+          final selected = await finance.previewSettlementBatch(
+            data.provider,
+            clock.milliseconds,
+            clock.milliseconds,
+          );
+          expect(selected.eligible, hasLength(receipts + 1));
+          const batchNet = receipts * receiptAmount + 3000;
           final request = FinanceSettlementRequest(
             id: correctionId(),
             provider: data.provider,
@@ -119,13 +268,19 @@ void main() {
             destination: data.bank,
             at: clock.milliseconds,
             zone: 'Asia/Jakarta',
-            declared: 3000,
-            net: 3000,
+            declared: batchNet,
+            net: batchNet,
             mdr: 0,
             evidence: 'Synthetic follow-up deposit',
             reference: 'Remaining amount',
             allocations: [
-              (entry: data.entry, leg: data.leg, amount: 3000, remaining: 3000),
+              for (final row in selected.eligible)
+                (
+                  entry: row['entry_id'] as String,
+                  leg: row['leg'] as String,
+                  amount: row['remaining'] as int,
+                  remaining: row['remaining'] as int,
+                ),
             ],
           );
           await finance.prepareSettlement(request, generation: generation);
@@ -137,6 +292,11 @@ void main() {
             'bank': data.bank,
             'original': data.prior,
             'migrated': migrated,
+            'migratedCandidate': migratedCandidate,
+            'audit': audited,
+            'feeCheckoutMilliseconds': feeCheckoutMilliseconds,
+            'batchNet': batchNet,
+            'batchReceipts': receipts + 1,
           });
         }
         final state =
@@ -145,11 +305,16 @@ void main() {
         final id = state['id'] as String,
             provider = state['provider'] as String,
             bank = state['bank'] as String;
+        final expectedBank = 6990000 + (state['batchNet'] as int);
         if (state['step'] == 1) {
           expect((await finance.settlementRecovery())?.state, 'pending');
           expect(
-            (await finance.pendingReceipts(provider)).rows.single['remaining'],
-            3000,
+            (await finance.previewSettlementBatch(
+              provider,
+              clock.milliseconds,
+              clock.milliseconds,
+            )).eligible.length,
+            state['batchReceipts'],
           );
           await finance.submitSettlement(
             id,
@@ -169,7 +334,7 @@ void main() {
           );
           expect(
             (await finance.summary()).balance[bank],
-            financeMicros(6993000),
+            financeMicros(expectedBank),
           );
           expect((await finance.pendingReceipts(provider)).rows, isEmpty);
           final original = state['original'] as String;
@@ -191,7 +356,7 @@ void main() {
           expect((await finance.settlementDetail(original))['open_gap'], 0);
           expect(
             (await finance.summary()).balance[bank],
-            financeMicros(6993000),
+            financeMicros(expectedBank),
           );
           final target = services(targetDb);
           await target.management.configure(
@@ -262,7 +427,7 @@ void main() {
           );
           expect(await targetDb.read(DatabaseValidation.fingerprint), baseline);
           debugPrint(
-            'M5152_RESULT ${jsonEncode({'schema': Schema.version, 'migratedTables': state['migrated'], 'actualRestarts': 2, 'netAfterRestart': 6993000, 'pendingRemaining': 0, 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
+            'M5152_RESULT ${jsonEncode({'schema': Schema.version, 'migratedTables': state['migrated'], 'migratedCandidateTables': state['migratedCandidate'], 'audit': state['audit'], 'feeCheckoutMilliseconds': state['feeCheckoutMilliseconds'], 'feeRevisionsAndOffset': true, 'actualRestarts': 2, 'restartBatchAllocations': state['batchReceipts'], 'bankAfterRestart': expectedBank, 'pendingRemaining': 0, 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
           );
         } finally {
           await workspace.close();
@@ -271,6 +436,6 @@ void main() {
         }
       });
     },
-    timeout: const Timeout(Duration(minutes: 25)),
+    timeout: const Timeout(Duration(minutes: 40)),
   );
 }

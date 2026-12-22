@@ -6,6 +6,7 @@ import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
+import '../../../data/database/finance_settlement_audit_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
@@ -38,6 +39,8 @@ abstract final class FinanceValidation {
         for (final sql in manualFinanceRecoverySchema) name(sql): sql,
       if (version >= financeSettlementVersion)
         for (final sql in financeSettlementSchema) name(sql): sql,
+      if (version >= financeSettlementAuditVersion)
+        for (final sql in financeSettlementAuditSchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
@@ -113,6 +116,23 @@ abstract final class FinanceValidation {
     }
     if (version >= financeSettlementVersion) {
       await _validateSettlement(db, invalid, clock);
+    }
+    if (version >= financeSettlementAuditVersion) {
+      if ((await db.rawQuery(
+        '''SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_settlement_audit_boundary)
+        UNION ALL SELECT 1 FROM finance_settlement_gross_check WHERE claimed>supported AND sequence>
+          (SELECT last_sequence FROM finance_settlement_audit_boundary)
+        UNION ALL SELECT 1 FROM finance_provider_invalid_offset
+        UNION ALL SELECT 1 FROM finance_settlement_invalid_review_capacity
+        UNION ALL SELECT 1 FROM finance_provider_offsets o WHERE (SELECT COUNT(*) FROM audit_log a
+          WHERE a.entity_id=o.id AND a.action='$financeProviderOffsetAudit' AND a.actor_role='owner'
+            AND a.mode='management' AND a.created_at>=o.recorded_at)<>1
+        UNION ALL SELECT 1 FROM audit_log a WHERE a.action='$financeProviderOffsetAudit'
+          AND NOT EXISTS(SELECT 1 FROM finance_provider_offsets o WHERE o.id=a.entity_id)
+        LIMIT 1''',
+      )).isNotEmpty) {
+        throw invalid;
+      }
     }
   }
 

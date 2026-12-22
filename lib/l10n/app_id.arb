@@ -9644,5 +9644,21 @@
   "financeReconciliationLink": "Tautkan bukti mutasi ke pengamatan ini",
   "financePayoutShowSettled": "Tampilkan penerimaan yang sudah cair",
   "financePayoutSettled": "Sudah cair",
-  "financePayoutPartialStatus": "Cair sebagian"
+  "financePayoutPartialStatus": "Cair sebagian",
+  "financePayoutSelectRange": "Pilih penerimaan yang memenuhi syarat dalam rentang tanggal",
+  "financePayoutSkipped": "Penerimaan dilewati",
+  "financePayoutBatchBound": "Maksimum 250 penerimaan. Jika pencairan mencakup lebih banyak penerimaan, biarkan tertunda untuk ditinjau.",
+  "financePayoutSelected": "Penerimaan terpilih",
+  "financePayoutCompletion": "Selesaikan kewajiban pencairan yang sudah tercatat",
+  "financePayoutDestination": "Akun penerima pencairan aktual",
+  "financePayoutUnsupported": "Bruto eksternal belum didukung",
+  "financePayoutPrior": "Tinjau catatan keuangan yang sudah ada",
+  "financePayoutPriorHelp": "Jika salah satu catatan memuat gerakan yang sama, buka dan koreksi catatan tersebut sebelum melanjutkan. Lanjutkan hanya jika gerakannya berbeda.",
+  "financePayoutPriorMatched": "Referensi ini sudah dicocokkan ke suatu posting. Tinjau pencocokan dan koreksi catatan asal sebelum melanjutkan.",
+  "financePayoutFeeRecoverable": "Biaya penyedia yang perlu dipulihkan",
+  "financePayoutFeeDue": "Biaya penyedia yang belum dilunasi",
+  "financePayoutEstimatedShare": "Perkiraan MDR untuk bagian yang dipilih",
+  "financePayoutEstimatePartial": "Cakupan perkiraan belum lengkap",
+  "financePayoutEstimateDifference": "MDR aktual dikurangi perkiraan",
+  "financePayoutFeeOffset": "Gunakan kredit penyedia yang telah dikonfirmasi"
 }

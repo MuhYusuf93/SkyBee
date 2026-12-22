@@ -1,9 +1,14 @@
 part of 'finance_screen.dart';
 
 class _StatementScreen extends StatefulWidget {
-  const _StatementScreen(this.account, {this.observation});
+  const _StatementScreen(
+    this.account, {
+    this.observation,
+    this.allowNew = true,
+  });
   final Map<String, Object?> account;
   final String? observation;
+  final bool allowNew;
   @override
   State<_StatementScreen> createState() => _StatementScreenState();
 }
@@ -40,20 +45,21 @@ class _StatementScreenState extends State<_StatementScreen> {
         children: [
           Text(widget.account['name'] as String),
           Text(tr(context, 'financeStatementNoJournal')),
-          FilledButton(
-            onPressed: () async {
-              await _open<void>(
-                context,
-                _StatementForm(
-                  account,
-                  currency,
-                  observation: widget.observation,
-                ),
-              );
-              _reload();
-            },
-            child: Text(tr(context, 'financeStatementAdd')),
-          ),
+          if (widget.allowNew)
+            FilledButton(
+              onPressed: () async {
+                await _open<void>(
+                  context,
+                  _StatementForm(
+                    account,
+                    currency,
+                    observation: widget.observation,
+                  ),
+                );
+                _reload();
+              },
+              child: Text(tr(context, 'financeStatementAdd')),
+            ),
           for (final evidence in data)
             ListTile(
               title: Text(

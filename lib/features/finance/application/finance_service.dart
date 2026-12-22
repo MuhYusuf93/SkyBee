@@ -6,6 +6,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
+import '../../../data/database/finance_settlement_audit_schema.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../cashier/application/cashier_store.dart';
 import '../../cash_drawer/application/cash_drawer_ledger.dart';
@@ -308,7 +309,12 @@ final class FinanceService {
     final unresolved = opening == null
         ? const <String, Object?>{}
         : (await db.rawQuery(
-            '''SELECT COUNT(DISTINCT entry_id) AS events,
+            settlementAuditEnabled
+                ? '''SELECT COUNT(DISTINCT entry_id) AS events,
+            SUM(abs(minor)/1000000) AS blocks,SUM(abs(minor)%1000000) AS minor,
+            SUM(abs(residual)) AS residual FROM finance_current_unassigned
+            WHERE minor<>0 OR residual<>0'''
+                : '''SELECT COUNT(DISTINCT entry_id) AS events,
         SUM(CASE WHEN account_key='unassigned' THEN abs(minor)/1000000 ELSE 0 END) AS blocks,
         SUM(CASE WHEN account_key='unassigned' THEN abs(minor)%1000000 ELSE 0 END) AS minor,
         SUM(CASE WHEN account_key='unassigned' THEN abs(residual) ELSE 0 END) AS residual

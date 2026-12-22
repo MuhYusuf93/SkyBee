@@ -2,12 +2,11 @@
 
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · OPEN
 
-Kandidat sumber `0.5.15+65 / V77` menambah pencairan dana, pengamatan saldo,
-pencocokan bukti mutasi, dan penyelesaian upaya kasir yang terhambat.
-Windows, Chromium, DV8910, dan Poco F6 lulus cakupan terarah. Identitas
-APK mandiri terverifikasi secara offline.
-Pemilik menyatakan Realme C11 belum tersedia dan akan memberi kabar saat
-siap. Penerimaan Realme tetap wajib. Pemasangan mandiri Poco F6 menunggu
+Kandidat koreksi `0.5.15+66 / V78` menangani temuan 9.1–9.8 pada pencairan
+dan rekonsiliasi. Windows, Chromium, DV8910, dan Poco F6 lulus cakupan
+terarah pada kandidat historis `0.5.15+65 / V77`.
+Pemilik mengonfirmasi Realme C11 tersedia kembali. Penerimaan ketiga
+perangkat pada kandidat koreksi tetap wajib. Pemasangan mandiri Poco F6 menunggu
 status CLOSED. Versi mandiri terakhir yang terverifikasi `0.5.15+64 / V76`.
 [Laporan penerimaan](M5152_ACCEPTANCE.md).
 

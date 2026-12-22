@@ -10045,4 +10045,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financePayoutPartialStatus => 'Partially settled';
+
+  @override
+  String get financePayoutSelectRange =>
+      'Select eligible receipts in date range';
+
+  @override
+  String get financePayoutSkipped => 'Skipped receipts';
+
+  @override
+  String get financePayoutBatchBound =>
+      'Maximum 250 receipts. If more receipts belong to this payout, leave it pending for review.';
+
+  @override
+  String get financePayoutSelected => 'Selected receipts';
+
+  @override
+  String get financePayoutCompletion =>
+      'Complete an existing payout obligation';
+
+  @override
+  String get financePayoutDestination =>
+      'Account that actually received the payout';
+
+  @override
+  String get financePayoutUnsupported => 'Unsupported external gross';
+
+  @override
+  String get financePayoutPrior => 'Review existing financial entries';
+
+  @override
+  String get financePayoutPriorHelp =>
+      'If one of these entries records the same movement, open it and correct the existing record before continuing. Continue only when these are separate movements.';
+
+  @override
+  String get financePayoutPriorMatched =>
+      'This reference is already matched to a posting. Review the match and correct the existing entry before continuing.';
+
+  @override
+  String get financePayoutFeeRecoverable => 'Provider fee to recover';
+
+  @override
+  String get financePayoutFeeDue => 'Provider fee still due';
+
+  @override
+  String get financePayoutEstimatedShare =>
+      'Estimated MDR for the selected share';
+
+  @override
+  String get financePayoutEstimatePartial => 'Estimate has incomplete coverage';
+
+  @override
+  String get financePayoutEstimateDifference => 'Actual MDR minus estimate';
+
+  @override
+  String get financePayoutFeeOffset => 'Apply a confirmed provider credit';
 }

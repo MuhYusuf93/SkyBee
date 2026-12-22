@@ -8,6 +8,10 @@
 2. Verifikasi perhitungan, izin, pemulihan setelah restart, V76→V77, dan
    penolakan arsip tidak konsisten sebelum promosi. Catat bukti host, Web,
    DV8910, Realme C11, dan Poco F6 secara terpisah.
+   Koreksi audit memerlukan migrasi dari V76 dan V77 terisi ke V78 serta
+   pengulangan jalur pencairan, refund, revisi fee, rekonsiliasi dan restore
+   yang terdampak. Ukur pemilihan rentang dan posting batch yang sama
+   pada ketiga perangkat.
 3. Pertahankan OPEN sampai Realme C11 diuji dan semua gerbang wajib lulus.
    Verifikasi identitas APK final sebelum penutupan. Pasang sekali sesudah
    CLOSED dan catat bukti pemasangan terpisah.

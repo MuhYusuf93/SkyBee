@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**Kandidat sumber SkyBee 0.5.15+65 · skema 77 · M5.15.2 OPEN.** Panduan memakai label UI Indonesia.
+**Kandidat koreksi SkyBee 0.5.15+66 · skema 78 · M5.15.2 OPEN.** Panduan memakai label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -23,7 +23,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terakhir diverifikasi pada +64/V76 di Poco F6. Kandidat +65/V77 menunggu penutupan. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +64](evidence/m5151-correction/poco-final-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terakhir diverifikasi pada +64/V76 di Poco F6. Kandidat +66/V78 menunggu penutupan. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +64](evidence/m5151-correction/poco-final-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -106,7 +106,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
-| FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. Kandidat V77. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. Kandidat V78. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1826,6 +1826,12 @@ Struk dan detail retur memakai fakta transaksi asal.
   dana yang benar-benar masuk, biaya aktual yang berdokumen, serta bukti.
   Pencairan Rp993.000 dengan MDR Rp7.000 menyelesaikan pokok Rp1.000.000.
   Bila hanya Rp990.000 yang diterima, Rp3.000 tetap belum cair.
+  Filter rentang tanggal lalu pilih penerimaan yang memenuhi syarat untuk
+  memilih hingga 250 kaki lintas halaman. Konfirmasi akun penerima aktual,
+  termasuk bila akun default sudah diarsipkan, dan tinjau posting yang
+  diduga mencatat pergerakan sama. Koreksi posting tersebut melalui detail
+  sumber sebelum menyimpan pencairan. Pencairan tetap dapat menyelesaikan
+  kewajiban yang sudah tercatat jika opsi pencairan nonaktif.
 - **FIN-10.** **Rekonsiliasi** membuka akun dan riwayat pengamatan. Pemilik
   memakai tanggal serta waktu lokal yang sama untuk saldo tercatat dan saldo
   yang diamati. **Bukti mutasi eksternal** menautkan bukti lokal ke posting
@@ -2432,7 +2438,9 @@ Source FIN-09–12 memakai `features/finance/application/finance_settlement.dart
 dan `finance_reconciliation.dart`, layar `finance_settlement_screen.dart`
 dan `finance_statement_screen.dart`, serta migrasi `finance_settlement_schema.dart`.
 Pencairan dan pembalikannya muncul pada jurnal kanonis lewat proyeksi sumber
-V77. Pengamatan saldo serta tautan mutasi tetap berada di jalur rekonsiliasi.
+V77. V78 memasang validasi lot, bruto, funding refund dan kredit fee di
+`finance_settlement_audit_schema.dart`. Pengamatan saldo serta tautan mutasi
+tetap berada di jalur rekonsiliasi.
 
 Source FIN-01–03 berada di `features/finance/presentation/finance_screen.dart`,
 `finance_forms.dart` dan `finance_history.dart`. `FinanceService` menjaga
@@ -2447,7 +2455,7 @@ memeriksa arsip Android dan Web.
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian
   pembulatan, detail retur historis dan struk 58 mm.
 
-Acuan checklist kandidat adalah **0.5.15+65 / skema 77**. Gunakan hanya fixture terisolasi
+Acuan checklist kandidat adalah **0.5.15+66 / skema 78**. Gunakan hanya fixture terisolasi
 yang sah untuk contoh. Pakai data sintetis bernama DEMO, tanpa PIN, kode
 pemulihan, QR privat, transaksi nyata, kontak atau foto nota pelanggan. Jangan reset toko yang sudah ada. Jika suatu state
 memerlukan mutasi keuangan/stok, lakukan hanya pada dataset dummy yang memang

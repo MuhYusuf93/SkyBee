@@ -10078,4 +10078,61 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financePayoutPartialStatus => 'Cair sebagian';
+
+  @override
+  String get financePayoutSelectRange =>
+      'Pilih penerimaan yang memenuhi syarat dalam rentang tanggal';
+
+  @override
+  String get financePayoutSkipped => 'Penerimaan dilewati';
+
+  @override
+  String get financePayoutBatchBound =>
+      'Maksimum 250 penerimaan. Jika pencairan mencakup lebih banyak penerimaan, biarkan tertunda untuk ditinjau.';
+
+  @override
+  String get financePayoutSelected => 'Penerimaan terpilih';
+
+  @override
+  String get financePayoutCompletion =>
+      'Selesaikan kewajiban pencairan yang sudah tercatat';
+
+  @override
+  String get financePayoutDestination => 'Akun penerima pencairan aktual';
+
+  @override
+  String get financePayoutUnsupported => 'Bruto eksternal belum didukung';
+
+  @override
+  String get financePayoutPrior => 'Tinjau catatan keuangan yang sudah ada';
+
+  @override
+  String get financePayoutPriorHelp =>
+      'Jika salah satu catatan memuat gerakan yang sama, buka dan koreksi catatan tersebut sebelum melanjutkan. Lanjutkan hanya jika gerakannya berbeda.';
+
+  @override
+  String get financePayoutPriorMatched =>
+      'Referensi ini sudah dicocokkan ke suatu posting. Tinjau pencocokan dan koreksi catatan asal sebelum melanjutkan.';
+
+  @override
+  String get financePayoutFeeRecoverable =>
+      'Biaya penyedia yang perlu dipulihkan';
+
+  @override
+  String get financePayoutFeeDue => 'Biaya penyedia yang belum dilunasi';
+
+  @override
+  String get financePayoutEstimatedShare =>
+      'Perkiraan MDR untuk bagian yang dipilih';
+
+  @override
+  String get financePayoutEstimatePartial => 'Cakupan perkiraan belum lengkap';
+
+  @override
+  String get financePayoutEstimateDifference =>
+      'MDR aktual dikurangi perkiraan';
+
+  @override
+  String get financePayoutFeeOffset =>
+      'Gunakan kredit penyedia yang telah dikonfirmasi';
 }

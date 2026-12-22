@@ -18241,6 +18241,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Partially settled'**
   String get financePayoutPartialStatus;
+
+  /// No description provided for @financePayoutSelectRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select eligible receipts in date range'**
+  String get financePayoutSelectRange;
+
+  /// No description provided for @financePayoutSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped receipts'**
+  String get financePayoutSkipped;
+
+  /// No description provided for @financePayoutBatchBound.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 250 receipts. If more receipts belong to this payout, leave it pending for review.'**
+  String get financePayoutBatchBound;
+
+  /// No description provided for @financePayoutSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected receipts'**
+  String get financePayoutSelected;
+
+  /// No description provided for @financePayoutCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete an existing payout obligation'**
+  String get financePayoutCompletion;
+
+  /// No description provided for @financePayoutDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Account that actually received the payout'**
+  String get financePayoutDestination;
+
+  /// No description provided for @financePayoutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported external gross'**
+  String get financePayoutUnsupported;
+
+  /// No description provided for @financePayoutPrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Review existing financial entries'**
+  String get financePayoutPrior;
+
+  /// No description provided for @financePayoutPriorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If one of these entries records the same movement, open it and correct the existing record before continuing. Continue only when these are separate movements.'**
+  String get financePayoutPriorHelp;
+
+  /// No description provided for @financePayoutPriorMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'This reference is already matched to a posting. Review the match and correct the existing entry before continuing.'**
+  String get financePayoutPriorMatched;
+
+  /// No description provided for @financePayoutFeeRecoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider fee to recover'**
+  String get financePayoutFeeRecoverable;
+
+  /// No description provided for @financePayoutFeeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider fee still due'**
+  String get financePayoutFeeDue;
+
+  /// No description provided for @financePayoutEstimatedShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated MDR for the selected share'**
+  String get financePayoutEstimatedShare;
+
+  /// No description provided for @financePayoutEstimatePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate has incomplete coverage'**
+  String get financePayoutEstimatePartial;
+
+  /// No description provided for @financePayoutEstimateDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual MDR minus estimate'**
+  String get financePayoutEstimateDifference;
+
+  /// No description provided for @financePayoutFeeOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply a confirmed provider credit'**
+  String get financePayoutFeeOffset;
 }
 
 class _AppLocalizationsDelegate

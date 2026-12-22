@@ -238,9 +238,10 @@ extension FinanceStatementMatching on FinanceService {
         opening == null ||
         at < 0 ||
         at > access.clock.milliseconds ||
-        (await _settlementFlagsOn(db) &
-                FinanceSettlementCapability.matching.bit) ==
-            0 ||
+        !(settlementAuditEnabled && observation != null) &&
+            (await _settlementFlagsOn(db) &
+                    FinanceSettlementCapability.matching.bit) ==
+                0 ||
         id.length != 36 ||
         amount == 0 ||
         amount.abs() > manualFinanceLimit ||
@@ -380,9 +381,10 @@ extension FinanceStatementMatching on FinanceService {
         amount > manualFinanceLimit ||
         reason.trim().isEmpty ||
         reason.trim().length > 1000 ||
-        (await _settlementFlagsOn(db) &
-                FinanceSettlementCapability.matching.bit) ==
-            0) {
+        !settlementAuditEnabled &&
+            (await _settlementFlagsOn(db) &
+                    FinanceSettlementCapability.matching.bit) ==
+                0) {
       throw _invalid;
     }
     final prior = (await db.query(

@@ -9644,5 +9644,21 @@
   "financeReconciliationLink": "Link a statement line to this observation",
   "financePayoutShowSettled": "Include settled receipts",
   "financePayoutSettled": "Settled",
-  "financePayoutPartialStatus": "Partially settled"
+  "financePayoutPartialStatus": "Partially settled",
+  "financePayoutSelectRange": "Select eligible receipts in date range",
+  "financePayoutSkipped": "Skipped receipts",
+  "financePayoutBatchBound": "Maximum 250 receipts. If more receipts belong to this payout, leave it pending for review.",
+  "financePayoutSelected": "Selected receipts",
+  "financePayoutCompletion": "Complete an existing payout obligation",
+  "financePayoutDestination": "Account that actually received the payout",
+  "financePayoutUnsupported": "Unsupported external gross",
+  "financePayoutPrior": "Review existing financial entries",
+  "financePayoutPriorHelp": "If one of these entries records the same movement, open it and correct the existing record before continuing. Continue only when these are separate movements.",
+  "financePayoutPriorMatched": "This reference is already matched to a posting. Review the match and correct the existing entry before continuing.",
+  "financePayoutFeeRecoverable": "Provider fee to recover",
+  "financePayoutFeeDue": "Provider fee still due",
+  "financePayoutEstimatedShare": "Estimated MDR for the selected share",
+  "financePayoutEstimatePartial": "Estimate has incomplete coverage",
+  "financePayoutEstimateDifference": "Actual MDR minus estimate",
+  "financePayoutFeeOffset": "Apply a confirmed provider credit"
 }

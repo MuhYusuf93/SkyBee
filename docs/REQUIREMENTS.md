@@ -7,7 +7,7 @@
 | FIN09 | Alokasi langsung/tertunda, batch dan sebagian. Pokok, biaya aktual, potongan terbukti dan selisih terpisah. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
 | FIN10 | Pengamatan saldo satu cutoff, bukti fisik laci, pencocokan mutasi dan pembukaan ulang tanpa posting. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
 | FIN11 | Pemilik menyelesaikan pengiriman kasir yang terhambat. Pencairan memakai identitas persisten dan pembalikan tertaut. | [Matriks penerimaan](M5152_ACCEPTANCE.md) |
-| FIN12 | V77, validasi arsip, migrasi dan penerimaan fisik DV8910, Realme C11 dan Poco F6. | DV8910 dan Poco F6 lulus. OPEN · Realme belum tersedia menurut Pemilik. |
+| FIN12 | V78, validasi arsip dan migrasi dari V76 dan V77. Penerimaan fisik di DV8910, Realme C11 dan Poco F6. | [Matriks koreksi dan bukti historis V77](M5152_ACCEPTANCE.md) |
 
 ## Koreksi pascapenutupan M5.15.1
 

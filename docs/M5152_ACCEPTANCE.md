@@ -1,5 +1,30 @@
 # Penerimaan M5.15.2 · Pencairan Dana & Rekonsiliasi
 
+## Koreksi audit · V78 · OPEN
+
+Kandidat koreksi sumber `0.5.15+66 / V78` melanjutkan `84919f4`.
+Pemilik mengonfirmasi Realme C11 tersedia kembali. Matriks koreksi wajib lulus
+pada DV8910, Realme C11 dan Poco F6 sebelum penutupan. Instalasi mandiri terakhir
+yang terverifikasi masih `0.5.15+64 / V76`.
+
+| Temuan | Kontrak perbaikan |
+| --- | --- |
+| 9.1 | Lot saldo awal positif memakai sumber jurnal, bukti cutoff atau pembukaan individual, dan audit Pemilik. |
+| 9.2 | Refund tunai atau langsung yang terbukti tidak mengurangi hak pencairan penyedia lain. Potongan memakai instrumen keluar dan mapping historis. |
+| 9.3 | Bruto dibatasi sisa lot terpilih. Bagian pokok yang belum diselesaikan dialokasikan secara tetap untuk menilai tautan tindak lanjut. Klaim historis yang melebihi bukti tetap terlihat untuk tinjauan. |
+| 9.4 | Revisi fee memakai selisih yang masih jatuh tempo. Kredit penyedia dapat ditautkan ke kewajiban fee yang terbukti pada penyedia sama tanpa membuat posting bank atau expense tambahan. |
+| 9.5 | Pemilik dapat menyelesaikan kewajiban lama saat fitur nonaktif. Tujuan aktual boleh berbeda dari default bila akun bank/dompet aktif, tanpa memindahkan default atau histori. |
+| 9.6 | Dialog menampilkan posting lokal yang relevan. Pemilik dapat membuka sumber untuk koreksi atau pembalikan. Referensi yang sudah ditautkan ke posting aktif menghalangi pengiriman ganda. |
+| 9.7 | Ringkasan sisa tak terklasifikasi menghitung per sumber setelah potongan refund yang sah. Pembalikan mengaktifkan kembali sisa yang terkait. |
+| 9.8 | Pilih penerimaan lintas halaman dalam rentang hingga 366 hari dan satu pencairan sampai 250 kaki. Form menampilkan tanggal, sumber, pokok, tujuan aktual, biaya dan cakupan perkiraan. |
+
+Semua perubahan finansial baru mengikuti otorisasi Pemilik dan bukti sumber.
+Rekonsiliasi, tinjauan dan pencocokan tidak membuat pergerakan kas. Versi
+terkoreksi tetap OPEN sampai bukti penerimaan selesai. Bukti historis V77
+di bawah ini merujuk kandidat sebelumnya.
+
+## Penerimaan historis kandidat V77
+
 **OPEN.** Kandidat `0.5.15+65 / V77`, berdasarkan `4a23f0f`.
 Pemilik menyatakan Realme C11 belum tersedia dan meminta milestone tetap OPEN
 sampai perangkat diuji. Instalasi mandiri terakhir yang terverifikasi tetap
