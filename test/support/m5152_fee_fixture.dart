@@ -276,6 +276,25 @@ Future<int> exerciseSettlementFees(AppServices app) async {
     at,
   )).singleWhere((row) => row['kind'] == 'observedFee');
   expect(secondFee['amount'], 400);
+  await fee(refund.id, 3, 0);
+  revised = (await finance.settlementFeePositions(
+    provider,
+  )).singleWhere((row) => row['refund_id'] == refund.id.value);
+  expect(revised['confirmed'], 0);
+  expect(revised['deducted'], 1500);
+  expect(revised['offset_delta'], 400);
+  final zeroFee = await finance.summary();
+  expect(zeroFee.balance[bank], beforeOffset.balance[bank]);
+  await fee(refund.id, 4, null);
+  revised = (await finance.settlementFeePositions(
+    provider,
+  )).singleWhere((row) => row['refund_id'] == refund.id.value);
+  expect(revised['confirmed'], isNull);
+  expect(revised['deducted'], 1500);
+  expect(revised['offset_delta'], 400);
+  final withdrawn = await finance.summary();
+  expect(withdrawn.balance, zeroFee.balance);
+  expect(withdrawn.unresolvedEvents, 1);
   await db.read(FinanceValidation.validate);
   return checkoutTiming.elapsedMilliseconds;
 }

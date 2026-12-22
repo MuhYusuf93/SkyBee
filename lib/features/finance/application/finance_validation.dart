@@ -124,6 +124,12 @@ abstract final class FinanceValidation {
           (SELECT last_sequence FROM finance_settlement_audit_boundary)
         UNION ALL SELECT 1 FROM finance_provider_invalid_offset
         UNION ALL SELECT 1 FROM finance_settlement_invalid_review_capacity
+        UNION ALL SELECT 1 FROM finance_settlement_gap_slices a
+          JOIN finance_settlement_gap_slices b ON b.entry_id=a.entry_id AND b.leg=a.leg AND b.id<>a.id
+          JOIN finance_settlement_open_difference earlier ON earlier.id=a.id AND earlier.open_gap>0
+          JOIN finance_settlement_open_difference later ON later.id=b.id AND later.open_gap>0
+          WHERE later.sequence>earlier.sequence AND later.sequence>
+            (SELECT last_sequence FROM finance_settlement_audit_boundary)
         UNION ALL SELECT 1 FROM finance_provider_offsets o WHERE (SELECT COUNT(*) FROM audit_log a
           WHERE a.entity_id=o.id AND a.action='$financeProviderOffsetAudit' AND a.actor_role='owner'
             AND a.mode='management' AND a.created_at>=o.recorded_at)<>1

@@ -450,7 +450,15 @@ extension FinanceSettlementService on FinanceService {
       where: 'id=?',
       whereArgs: [original],
     )).singleOrNull;
-    if (source?['open_gap'] != expectedGap || expectedGap <= 0) throw _stale;
+    final unsupportedReview =
+        settlementAuditEnabled &&
+        source?['reversed_by'] == null &&
+        (source?['unsupported_gross'] as int? ?? 0) > 0 &&
+        followup == null;
+    if (source?['open_gap'] != expectedGap ||
+        expectedGap <= 0 && !unsupportedReview) {
+      throw _stale;
+    }
     if (amount != null && (amount <= 0 || amount > expectedGap)) throw _invalid;
     await db.insert('finance_settlement_reviews', {
       'id': id,
@@ -741,6 +749,17 @@ extension FinanceSettlementService on FinanceService {
       if (row.feeRevision == null) {
         refund += BigInt.from(row.amount);
       } else {
+        if (settlementAuditEnabled) {
+          final revision = Sqflite.firstIntValue(
+            await db.rawQuery(
+              '''SELECT MAX(f.revision) FROM refund_fee_observations f
+              JOIN finance_entries e ON e.id='refundFee:'||f.audit_id
+              WHERE f.refund_id=? AND e.source_at<=?''',
+              [row.refund, request.at],
+            ),
+          );
+          if (revision != row.feeRevision) throw _stale;
+        }
         previousFee += BigInt.from(row.amount);
       }
       await db.insert('finance_settlement_deductions', {
@@ -781,7 +800,8 @@ extension FinanceSettlementService on FinanceService {
         (await db.rawQuery(
           '''
       SELECT 1 FROM finance_statement_evidence e JOIN finance_statement_match_status m ON m.evidence_id=e.id
-      WHERE e.account_id=? AND e.reference=? AND e.amount>0 AND (
+      WHERE e.account_id=? AND e.reference=?
+        AND (e.amount>0 OR e.amount IN(-?,-?,-(?+?)) AND e.amount<0) AND (
         m.status<>'reopened' OR (
           NOT EXISTS(SELECT 1 FROM finance_manual_transactions r WHERE m.entry_id='manual:'||r.reverses)
           AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE m.entry_id='settlement:'||v.reverses)
@@ -789,7 +809,14 @@ extension FinanceSettlementService on FinanceService {
           AND NOT EXISTS(SELECT 1 FROM finance_entries v WHERE v.kind='paymentReversal' AND m.entry_id='collection:'||v.related_id)
         )
       ) LIMIT 1''',
-          [request.destination, reference],
+          [
+            request.destination,
+            reference,
+            request.mdr ?? 0,
+            request.otherFee ?? 0,
+            request.mdr ?? 0,
+            request.otherFee ?? 0,
+          ],
         )).isNotEmpty) {
       throw const AppError('financePayoutPriorMatched');
     }

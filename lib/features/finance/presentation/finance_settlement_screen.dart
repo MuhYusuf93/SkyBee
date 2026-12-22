@@ -15,8 +15,9 @@ class _PayoutDifferenceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _financeLoaded(data, (value) {
-    if (value.count == 0 && value.unsupported == 0)
+    if (value.count == 0 && value.unsupported == 0) {
       return const SizedBox.shrink();
+    }
     return ListTile(
       title: Text(tr(context, 'financePayoutOpenDifference')),
       subtitle: Text(
@@ -333,6 +334,15 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
               _reload();
             },
           ),
+          if ((from, through) case (final int start, final int end))
+            _financeLoaded(overviewZone, (zone) {
+              final clock = app.management.clock;
+              final format = MaterialLocalizations.of(context).formatShortDate;
+              return Text(
+                '${format(DateTime.parse(clock.dateAt(start, zone).iso))} – '
+                '${format(DateTime.parse(clock.dateAt(end, zone).iso))}',
+              );
+            }),
           Wrap(
             spacing: 8,
             children: [
@@ -358,7 +368,10 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
           ),
           if (rangeTooLarge) Text(tr(context, 'financePayoutBatchBound')),
           if (skipped != null)
-            Text('${tr(context, 'financePayoutSkipped')} $skipped'),
+            Text(
+              '${tr(context, 'financePayoutSkipped')} $skipped · '
+              '${tr(context, 'financePayoutSettled')} / ${tr(context, 'financePayoutDisputed')}',
+            ),
           if (selection.isNotEmpty)
             Text(
               '${tr(context, 'financePayoutSelected')} ${selection.length} · '
@@ -507,6 +520,8 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                           tr(context, 'financeStatusReversal')
                         else if ((row['open_gap'] as int) > 0)
                           '${tr(context, 'financePayoutDifference')} ${moneyLabel(context, row['open_gap'] as int, currency: currency)}',
+                        if ((row['unsupported_gross'] as int? ?? 0) > 0)
+                          tr(context, 'financePayoutUnsupported'),
                         row['destination_name'] as String,
                         row['evidence'] as String,
                       ].join('\n'),
@@ -718,6 +733,18 @@ class _PayoutFormState extends State<_PayoutForm> {
           '${tr(context, 'financePayoutEstimateDifference')} '
               '${_balance(context, (BigInt.from(request.mdr!) - estimated) * _microsUnit, currency)}',
         '${tr(context, 'financePayoutNet')} ${moneyLabel(context, request.net, currency: currency)}',
+        for (final (label, amount) in [
+          ('financePayoutMdr', request.mdr),
+          ('financePayoutOtherFee', request.otherFee),
+          for (final item in request.deductions)
+            (
+              item.feeRevision == null
+                  ? 'financePayoutPostedRefund'
+                  : 'financePayoutPostedFee',
+              item.amount,
+            ),
+        ])
+          '${tr(context, label)} · ${amount == null ? tr(context, 'financeUnknown') : moneyLabel(context, amount, currency: currency)}',
         '${tr(context, 'financePayoutDifference')} ${moneyLabel(context, request.declared - explained, currency: currency)}',
       ].join('\n');
       if (!await _confirmManual(
@@ -1130,7 +1157,9 @@ class _PayoutDetailState extends State<_PayoutDetail> {
             ],
           ),
         ),
-        if ((payout['open_gap'] as int) > 0)
+        if ((payout['open_gap'] as int) > 0 ||
+            payout['reversed_by'] == null &&
+                (payout['unsupported_gross'] as int? ?? 0) > 0)
           _financeLoaded(
             flags,
             (value) =>
@@ -1175,6 +1204,7 @@ class _PayoutGapReviewState extends State<_PayoutGapReview> {
   late final app = context.read<AppServices>();
   late final generation = app.database.generation;
   String get original => widget.payout['id'] as String;
+  bool get canLinkFollowup => (widget.payout['open_gap'] as int) > 0;
   late final candidates = app.finance.settlementFollowups(original);
   final id = const IdGenerator().next().value;
   final reason = TextEditingController(), amount = MoneyEditingController();
@@ -1230,7 +1260,14 @@ class _PayoutGapReviewState extends State<_PayoutGapReview> {
     ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(tr(context, 'financePayoutReviewHelp')),
+        Text(
+          tr(
+            context,
+            canLinkFollowup
+                ? 'financePayoutReviewHelp'
+                : 'financePayoutUnsupported',
+          ),
+        ),
         DropdownButtonFormField<String>(
           initialValue: classification,
           isExpanded: true,
@@ -1248,33 +1285,34 @@ class _PayoutGapReviewState extends State<_PayoutGapReview> {
               ? null
               : (value) => setState(() => classification = value!),
         ),
-        _financeLoaded(
-          candidates,
-          (rows) => DropdownButtonFormField<String>(
-            initialValue: followup,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: tr(context, 'financePayoutFollowup'),
-            ),
-            items: [
-              DropdownMenuItem(
-                value: '',
-                child: Text(tr(context, 'financePayoutReviewOnly')),
+        if (canLinkFollowup)
+          _financeLoaded(
+            candidates,
+            (rows) => DropdownButtonFormField<String>(
+              initialValue: followup,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: tr(context, 'financePayoutFollowup'),
               ),
-              for (final row in rows)
+              items: [
                 DropdownMenuItem(
-                  value: row['id'] as String,
-                  child: Text(
-                    '${row['reference'] ?? app.management.clock.displayTime(row['source_at'] as int, row['time_zone'] as String)} · '
-                    '${moneyLabel(context, row['available'] as int, currency: widget.currency)}',
-                  ),
+                  value: '',
+                  child: Text(tr(context, 'financePayoutReviewOnly')),
                 ),
-            ],
-            onChanged: busy
-                ? null
-                : (value) => setState(() => followup = value ?? ''),
+                for (final row in rows)
+                  DropdownMenuItem(
+                    value: row['id'] as String,
+                    child: Text(
+                      '${row['reference'] ?? app.management.clock.displayTime(row['source_at'] as int, row['time_zone'] as String)} · '
+                      '${moneyLabel(context, row['available'] as int, currency: widget.currency)}',
+                    ),
+                  ),
+              ],
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => followup = value ?? ''),
+            ),
           ),
-        ),
         if (followup.isNotEmpty)
           MoneyField(
             controller: amount,
@@ -1643,10 +1681,11 @@ class _ReconciliationScreenState extends State<_ReconciliationScreen> {
               data.summary.currency,
               onTap: () async {
                 await _open<void>(context, const _SettlementScreen());
-                if (mounted)
+                if (mounted) {
                   setState(
                     () => differences = app.finance.settlementDifferences(),
                   );
+                }
               },
             ),
           ListTile(
