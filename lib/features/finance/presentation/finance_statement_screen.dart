@@ -4,10 +4,12 @@ class _StatementScreen extends StatefulWidget {
   const _StatementScreen(
     this.account, {
     this.observation,
+    this.fixedAt,
     this.allowNew = true,
   });
   final Map<String, Object?> account;
   final String? observation;
+  final int? fixedAt;
   final bool allowNew;
   @override
   State<_StatementScreen> createState() => _StatementScreenState();
@@ -54,6 +56,7 @@ class _StatementScreenState extends State<_StatementScreen> {
                     account,
                     currency,
                     observation: widget.observation,
+                    fixedAt: widget.fixedAt,
                   ),
                 );
                 _reload();
@@ -115,9 +118,15 @@ class _StatementScreenState extends State<_StatementScreen> {
 }
 
 class _StatementForm extends StatefulWidget {
-  const _StatementForm(this.account, this.currency, {this.observation});
+  const _StatementForm(
+    this.account,
+    this.currency, {
+    this.observation,
+    this.fixedAt,
+  });
   final String account;
   final String? observation;
+  final int? fixedAt;
   final CurrencyPolicy currency;
   @override
   State<_StatementForm> createState() => _StatementFormState();
@@ -127,7 +136,7 @@ class _StatementFormState extends State<_StatementForm> {
   late final app = context.read<AppServices>();
   late final zone = app.finance.manualPolicy().then((row) => row.zone);
   late final generation = app.database.generation;
-  late int at = app.management.clock.milliseconds;
+  late int at = widget.fixedAt ?? app.management.clock.milliseconds;
   final id = const IdGenerator().next().value;
   final amount = TextEditingController(),
       ref = TextEditingController(),
@@ -192,7 +201,7 @@ class _StatementFormState extends State<_StatementForm> {
           (value) => ListTile(
             title: Text(tr(context, 'financeEffectiveDate')),
             subtitle: Text(app.management.clock.displayTime(at, value)),
-            onTap: busy
+            onTap: busy || widget.fixedAt != null
                 ? null
                 : () async {
                     try {

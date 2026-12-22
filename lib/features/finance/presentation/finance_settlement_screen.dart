@@ -1953,6 +1953,14 @@ class _AccountReconciliationState extends State<_AccountReconciliation> {
                                     _StatementScreen(
                                       widget.account,
                                       observation: row['id'] as String,
+                                      fixedAt:
+                                          widget.data.flags &
+                                                  FinanceSettlementCapability
+                                                      .matching
+                                                      .bit ==
+                                              0
+                                          ? row['source_at'] as int
+                                          : null,
                                       allowNew:
                                           widget.data.flags &
                                                   FinanceSettlementCapability

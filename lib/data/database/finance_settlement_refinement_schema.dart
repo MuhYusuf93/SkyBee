@@ -78,6 +78,15 @@ final _gapSlices = _v78('finance_settlement_gap_slices')
       'g.gap>MAX(0,g.claimed-g.supported)',
     );
 
+const _supportedGap = 'MAX(0,COALESCE(g.gap-MAX(0,g.claimed-g.supported),0))';
+const _legacyDischarge = '''COALESCE((SELECT SUM(MIN(r.amount,COALESCE((
+      SELECT SUM(MIN(x.amount,a.amount)) FROM finance_settlement_gap_slices x
+      JOIN finance_settlement_allocations a ON a.entry_id=x.entry_id AND a.leg=x.leg
+      WHERE x.id=s.id AND a.payout_id=r.followup_id),0)))
+    FROM finance_settlement_reviews r JOIN finance_settlement_legacy_reviews old ON old.id=r.id
+    WHERE r.original_id=s.id AND r.followup_id IS NOT NULL
+      AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=r.followup_id)),0)''';
+
 final _difference = _v78('finance_settlement_open_difference')
     .replaceFirst(' OR g.claimed>g.supported', '')
     .replaceFirst(
@@ -85,6 +94,14 @@ final _difference = _v78('finance_settlement_open_difference')
       '''s.prior_refund-s.prior_fee
           -MAX(0,COALESCE(g.claimed-g.supported,0))
           -COALESCE''',
+    )
+    .replaceFirst('WHERE r.original_id=s.id\n', '''WHERE r.original_id=s.id
+            AND (g.claimed<=g.supported OR NOT EXISTS(SELECT 1 FROM finance_settlement_legacy_reviews old WHERE old.id=r.id))
+''')
+    .replaceFirst(
+      'x.reverses=r.followup_id)),0) END AS open_gap',
+      '''x.reverses=r.followup_id)),0)
+          -CASE WHEN g.claimed>g.supported THEN MIN($_supportedGap,$_legacyDischarge) ELSE 0 END END AS open_gap''',
     );
 
 final _reviewGuard = _v78('finance_settlement_review_guard').replaceFirst(

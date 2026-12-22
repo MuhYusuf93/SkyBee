@@ -269,15 +269,31 @@ extension FinanceStatementMatching on FinanceService {
             FinanceSettlementCapability.matching.bit ==
         0) {
       if (!settlementAuditEnabled || observation == null) throw _invalid;
-      if (settlementRefinementEnabled &&
-          (await db.rawQuery(
-            '''SELECT 1 FROM finance_reconciliations r
-        WHERE r.id=? AND r.account_id=? AND r.source_at=? AND r.recorded_micros IS NOT NULL
-          AND r.recorded_micros<>CAST(r.actual*1000000 AS TEXT)
-        LIMIT 1''',
-            [observation, account, at],
-          )).isEmpty) {
-        throw _invalid;
+      if (settlementRefinementEnabled) {
+        final existing = (await db.query(
+          'finance_reconciliations',
+          where: 'id=? AND account_id=? AND source_at=?',
+          whereArgs: [observation, account, at],
+        )).singleOrNull;
+        final recorded = existing?['recorded_micros'] as String?;
+        if (recorded == null) throw _invalid;
+        final difference =
+            BigInt.from(existing!['actual'] as int) * _unit -
+            BigInt.parse(recorded);
+        final proposed = BigInt.from(amount) * _unit;
+        final prior = (await db.rawQuery(
+          '''SELECT COALESCE(SUM(ABS(amount)/1000000),0) AS blocks,
+          COALESCE(SUM(ABS(amount)%1000000),0) AS remainder FROM finance_statement_evidence
+          WHERE observation_id=? AND (amount>0)=?''',
+          [observation, amount > 0 ? 1 : 0],
+        )).single;
+        final documented =
+            (BigInt.from(prior['blocks'] as int) * _unit +
+                BigInt.from(prior['remainder'] as int)) *
+            _unit;
+        if (difference.sign != proposed.sign ||
+            proposed.abs() + documented > difference.abs())
+          throw _invalid;
       }
     }
     if (clean.isNotEmpty &&
