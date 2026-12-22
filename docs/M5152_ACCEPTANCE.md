@@ -293,3 +293,19 @@ Bukti tidak mencatat perubahan pada identitas fixture atau berkas fixture lama.
 [Bukti daya DV8910](evidence/m5152-refinement/dv-power.json) ·
 [Host](evidence/m5152-refinement/host.json) ·
 [Verifikasi APK offline](evidence/m5152-refinement/standalone-apk.json).
+
+### Pemasangan sesudah penyempurnaan
+
+Commit COMPLETE `49eefeb6fcabeb5f8c11998fedeead8f1af04aff` sudah tercatat
+di GitHub sebelum satu pemasangan in-place +66→+67 pada Poco F6, 23 Desember
+2026 pukul 05.10.07 WIB. SHA-256 APK yang terpasang cocok dengan artefak
+offline. Paket, sertifikat, UID dan checkpoint basis data terenkripsi
+terverifikasi. Sebelum startup, 143 sidik jari berkas mandiri cocok. Enam
+sidik jari dan identitas paket ordinary tetap sama.
+
+Startup menampilkan kasir. Migrasi V78→V79 mempertahankan fakta 198 tabel
+dari pemasangan yang ada. Pemeriksaan startup V79 mencakup 200 tabel.
+Foreign key valid, `quick_check=ok`, dan tidak ada penanda fatal. M5.15.2
+tetap CLOSED. M5.15.3 dan M5.15.4 belum dimulai, dan worktree eksperimen
+M5.13.2 tetap terisolasi.
+[Bukti pemasangan +67](evidence/m5152-refinement/poco-rollout.json).

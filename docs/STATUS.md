@@ -5,8 +5,11 @@
 Penyempurnaan `0.5.15+67 / V79` selesai pada 23 Desember 2026. M5.15.2
 tetap CLOSED. DV8910, Realme C11 dan Poco F6 lulus migrasi, rekonsiliasi,
 batch 320 alokasi dengan dua restart dan restore. Host dan Chromium lulus.
-Pada saat penyelesaian, Poco F6 masih memakai `0.5.15+66 / V78`.
-[Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--complete).
+Poco F6 menerima satu pembaruan in-place ke `0.5.15+67 / V79` sesudah
+commit penyelesaian `49eefeb` tercatat di `main`. Checkpoint terenkripsi,
+startup, migrasi V78→V79, integritas dan data paket ordinary terverifikasi.
+[Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--complete) ·
+[Bukti pemasangan](evidence/m5152-refinement/poco-rollout.json).
 
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 

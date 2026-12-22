@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+66 · skema 78 · M5.15.2 CLOSED.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.15+67 · skema 79 · M5.15.2 CLOSED.** Panduan memakai label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -23,11 +23,11 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +66/V78 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +66](evidence/m5152-audit/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +67/V79 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +67](evidence/m5152-refinement/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
-| Web standar | Origin dan profil browser memiliki workspace masing-masing. Chromium V78 memulihkan arsip sehat dan mempertahankan penerima saat arsip rusak ditolak. [Bukti V78](evidence/m5152-audit/web-result.json) · [Ruang kerja Web](#alur-web). |
+| Web standar | Origin dan profil browser memiliki workspace masing-masing. Chromium V79 memulihkan arsip sehat dan mempertahankan penerima saat klaim bruto yang tidak didukung ditolak. [Bukti V79](evidence/m5152-refinement/web-result.json) · [Ruang kerja Web](#alur-web). |
 | Demo | Workspace sintetis Web `?demo=github` dan varian Android eksplorasi/transfer terpisah dari ruang kerja toko. |
 | Gudang LAN | Satu klien Android opsional. Host memegang katalog, kunci penulisan dan data toko resmi. [LAN-01–05](#alur-lan). |
 
@@ -106,7 +106,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | RET-01–02 · Detail historis | Pengelolaan → Laporan → pilih baris retur, atau Pajak → kelompok → baris retur | Pemilik. Referensi penjualan, koreksi pajak dan rincian refund. | [Laporan](#alur-laporan) |
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
-| FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. V78. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. V79. | [Keuangan](#alur-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |

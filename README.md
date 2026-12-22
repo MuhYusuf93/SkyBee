@@ -1,5 +1,11 @@
 # SkyBee Kasir
 
+Penyempurnaan akhir M5.15.2 **COMPLETE** pada **0.5.15+67 / skema 79**.
+Semua perangkat uji lulus. Satu pembaruan mandiri terpasang in-place pada
+Poco F6 sesudah penyelesaian.
+[Penerimaan penyempurnaan](docs/M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--complete) ·
+[Bukti pemasangan +67](docs/evidence/m5152-refinement/poco-rollout.json).
+
 M5.15.2 **CLOSED** pada **0.5.15+66 / skema 78**. Pencairan, pengamatan
 saldo dan pencocokan mutasi lulus penerimaan di tiga perangkat. Satu
 pembaruan mandiri ke +66/V78 terpasang in-place pada Poco F6 sesudah penutupan.
