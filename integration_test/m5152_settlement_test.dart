@@ -33,9 +33,14 @@ import '../test/support/m5152_fee_fixture.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const run = String.fromEnvironment('KASIR_SETTLEMENT_FIXTURE');
+  const mode = String.fromEnvironment(
+    'KASIR_SETTLEMENT_CASE',
+    defaultValue: 'all',
+  );
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
-      !RegExp(r'^[0-9]{10,20}$').hasMatch(run)) {
+      !RegExp(r'^[0-9]{10,20}$').hasMatch(run) ||
+      !const ['all', 'finance', 'batch'].contains(mode)) {
     throw StateError('Isolated settlement fixture required');
   }
   testWidgets(
@@ -269,35 +274,50 @@ void main() {
         final finance = app.finance;
         final generation = workspace.generation;
         if (!await marker.exists()) {
-          final migrated = await verifyCandidateMigration(78, partial: false);
-          final migratedCandidate = await verifyCandidateMigration(
-            77,
-            partial: true,
-          );
-          await verifyCandidateMigration(77, partial: false);
-          final auditDb = open('audit');
-          final Map<String, Object?> audited;
-          try {
-            audited = await exerciseSettlementAudit(
-              services(auditDb),
-              extraReceipts: 3,
+          final financeProof = <String, Object?>{};
+          if (mode != 'batch') {
+            final migrated = await verifyCandidateMigration(78, partial: false);
+            final migratedCandidate = await verifyCandidateMigration(
+              77,
+              partial: true,
             );
-          } finally {
-            await auditDb.close();
-          }
-          final feeDb = open('fee-audit');
-          final int feeCheckoutMilliseconds;
-          try {
-            final fees = services(feeDb);
-            feeCheckoutMilliseconds = await exerciseSettlementFees(fees);
-            final feeRecipient = open('fee-recipient');
+            await verifyCandidateMigration(77, partial: false);
+            final auditDb = open('audit');
             try {
-              await _verifyFeeArchive(fees, services(feeRecipient));
+              await exerciseSettlementAudit(
+                services(auditDb),
+                extraReceipts: 3,
+              );
             } finally {
-              await feeRecipient.close();
+              await auditDb.close();
             }
-          } finally {
-            await feeDb.close();
+            final feeDb = open('fee-audit');
+            try {
+              final fees = services(feeDb);
+              await exerciseSettlementFees(fees);
+              final feeRecipient = open('fee-recipient');
+              try {
+                await _verifyFeeArchive(fees, services(feeRecipient));
+              } finally {
+                await feeRecipient.close();
+              }
+            } finally {
+              await feeDb.close();
+            }
+            financeProof.addAll({
+              'migratedV78': migrated,
+              'migratedV77': migratedCandidate,
+              'legacyResidual': true,
+              'progressiveRefundAndFeeUndo': true,
+              'feeRestoreAndOverWithholding': true,
+            });
+            if (mode == 'finance') {
+              await workspace.close();
+              debugPrint(
+                'M5152_FINANCE_RESULT ${jsonEncode({'schema': Schema.version, ...financeProof})}',
+              );
+              return;
+            }
           }
           final data = await exerciseSettlement(app);
           await finance.finishSettlement(
@@ -436,10 +456,7 @@ void main() {
             'provider': data.provider,
             'bank': data.bank,
             'original': data.prior,
-            'migrated': migrated,
-            'migratedCandidate': migratedCandidate,
-            'audit': audited,
-            'feeCheckoutMilliseconds': feeCheckoutMilliseconds,
+            'financeProof': financeProof,
             'batchNet': batchNet,
             'batchReceipts': receipts + 1,
             'rangeMs': rangeTimer.elapsedMilliseconds,
@@ -616,7 +633,7 @@ void main() {
           );
           expect(await targetDb.read(DatabaseValidation.fingerprint), baseline);
           debugPrint(
-            'M5152_RESULT ${jsonEncode({'schema': Schema.version, 'migratedV78': state['migrated'], 'migratedV77': state['migratedCandidate'], 'legacyResidual': true, 'progressiveRefundAndFeeUndo': true, 'feeRestoreAndOverWithholding': true, 'restarts': 2, 'allocations': state['batchReceipts'], 'rangeMs': state['rangeMs'], 'prepareMs': state['prepareMs'], 'commitWithAuthMs': state['commitMs'], 'bank': expectedBank, 'fee': state['batchFee'], 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
+            'M5152_RESULT ${jsonEncode({'schema': Schema.version, ...(state['financeProof'] as Map<String, dynamic>), 'restarts': 2, 'allocations': state['batchReceipts'], 'rangeMs': state['rangeMs'], 'prepareMs': state['prepareMs'], 'commitWithAuthMs': state['commitMs'], 'bank': expectedBank, 'fee': state['batchFee'], 'simpleRestore': true, 'safeInspected': true, 'corruptRejected': true, 'targetPreserved': true, 'integrity': true})}',
           );
         } finally {
           await workspace.close();

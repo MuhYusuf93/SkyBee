@@ -26,6 +26,16 @@ dapat memilih satu akun tujuan aktif untuk pencairan aktual tanpa mengubah
 default. Penyelesaian terbatas atas kewajiban yang sudah tercatat tersedia
 saat opsi pencairan atau batch nonaktif.
 
+V79 mengizinkan penyelesaian terbatas atas lot dan bukti yang sudah tercatat.
+Saldo yang belum diamati memerlukan opsi pengamatan aktif. Pencocokan yang
+tersisa memakai bukti dan posting sah yang sudah tercatat. Koreksi kredit
+penyedia menambah pembalikan tertaut sesuai urutan dependensi. Refund yang
+terbukti dapat dipotong bertahap tanpa menggandakan fakta pengembalian.
+Selisih sisa yang didukung dan bruto eksternal yang melampaui bukti dihitung
+terpisah. Satu pencairan menampung sampai 320 sumber dalam satu posting
+atomik, dengan batas permintaan tersimpan 32.768 karakter. Simpan bukti
+mutasi dan biarkan pencairan yang melebihi salah satu batas belum tercatat.
+
 Rekonsiliasi mencatat pengamatan Pemilik pada tanggal dan waktu lokal
 toko. Perbandingan saldo memakai cutoff yang sama. Saldo awal yang belum
 diketahui tidak menghasilkan status cocok. Hasil hitung fisik berasal dari

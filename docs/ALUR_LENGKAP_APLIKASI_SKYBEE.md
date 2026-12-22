@@ -1836,10 +1836,18 @@ Struk dan detail retur memakai fakta transaksi asal.
   **Selisih masih terbuka** di Keuangan dan Rekonsiliasi membuka pencairan.
   Riwayat penyedia memperlihatkan rekening penerima aktual. Bruto historis
   yang belum didukung dapat diklasifikasikan dari detail tanpa posting tambahan.
+  Pada V79, pemilihan rentang menampung sampai 320 sumber. Pencairan yang
+  melampaui batas jumlah atau ukuran pengiriman tetap belum tercatat.
+  Rincian alokasi menampilkan nomor nota atau jenis sumber, cara bayar,
+  tanggal dan sisa pokok. Potongan refund terbukti boleh diisi sebagian.
+  Dari **Biaya yang sudah tercatat**, filter posisi biaya, buka riwayat
+  kredit penyedia, dan koreksi penggunaan kredit mulai dari dependensi terbaru.
 - **FIN-10.** **Rekonsiliasi** membuka akun dan riwayat pengamatan. Pemilik
   memakai tanggal serta waktu lokal yang sama untuk saldo tercatat dan saldo
   yang diamati. **Bukti mutasi eksternal** menautkan bukti lokal ke posting
   yang sudah ada. Pencocokan, pembukaan ulang dan observasi tidak memindahkan dana.
+  Saat pencocokan nonaktif, bukti baru harus terikat pada selisih pengamatan
+  yang tercatat, memakai cutoff yang sama dan mengikuti arah serta sisa selisih.
 - **FIN-11.** **Pemulihan transaksi keuangan → Selesaikan pengiriman kasir yang
   terhambat** meminta verifikasi ulang Pemilik dan alasan. Pengiriman belum
   diposting ditutup tanpa gerakan dana. Hasil yang sudah diposting hanya diakui.

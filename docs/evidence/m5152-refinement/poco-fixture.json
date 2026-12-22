@@ -1,0 +1,51 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2294,
+  "candidateSha256": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+  "priorApkSha256": "b40f09c9b926a25b532947c7bb4ed0f263ffb8b5599ace112d6cc3922f10fb3d",
+  "restarts": 2,
+  "facts": {
+    "schema": 79,
+    "migratedV78": 199,
+    "migratedV77": 196,
+    "legacyResidual": true,
+    "progressiveRefundAndFeeUndo": true,
+    "feeRestoreAndOverWithholding": true,
+    "restarts": 2,
+    "allocations": 320,
+    "rangeMs": 102,
+    "prepareMs": 29,
+    "commitWithAuthMs": 1066,
+    "bank": 10182300,
+    "fee": 700,
+    "simpleRestore": true,
+    "safeInspected": true,
+    "corruptRejected": true,
+    "targetPreserved": true,
+    "integrity": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 143,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

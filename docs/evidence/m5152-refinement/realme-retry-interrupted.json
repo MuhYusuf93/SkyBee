@@ -1,0 +1,10 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 537,
+  "candidateSha256": "2ae967c74a9839c5a8b51503f8378c4cc4ef8ce3c8745e84c60047f19a1e9469",
+  "priorApkSha256": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+  "candidateExitReasonsBeforeCleanup": null,
+  "candidateAnrEventsBeforeCleanup": null,
+  "failure": "TimeoutExpired(['C:\\\\Users\\\\ACER\\\\AppData\\\\Local\\\\Android\\\\sdk\\\\platform-tools\\\\adb.exe', '-s', '0062112V2210F9B3', 'shell', 'am', 'force-stop', '--user', '0', 'com.example.kasir_app.integration'], 180)"
+}

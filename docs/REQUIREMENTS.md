@@ -1,5 +1,14 @@
 # Matriks persyaratan
 
+## Penyempurnaan akhir pascapenutupan M5.15.2
+
+| ID | Kontrak V79 |
+| --- | --- |
+| FIN09 | Satu pencairan atomik untuk sampai 320 sumber. Refund terbukti dapat dipotong bertahap. Selisih bruto eksternal dipisahkan dari sisa pokok yang didukung. |
+| FIN10 | Aksi saat opsi nonaktif dibatasi pada kewajiban atau bukti yang sudah tercatat. Pengamatan dan pencocokan tidak membuat posting. |
+| FIN11 | Koreksi kredit append-only, berizin, dan mengikuti dependensi pencairan. Riwayat posisi biaya dapat diakses lintas halaman. |
+| FIN12 | Migrasi V78 ke V79, histori V77 yang terdampak, serta validasi arsip native dan Web. Poco F6 menerima satu pembaruan sesudah penerimaan selesai. |
+
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 
 | ID | Kontrak | Bukti |

@@ -225,3 +225,58 @@ Kontrak V77 tidak mengubah algoritme atau format enkripsi. CSV, API bank,
 sinkronisasi dan pergerakan uang sungguhan berada di luar cakupan. Penerimaan
 historis M5.15.1 tetap CLOSED. M5.13.2 tetap terisolasi. M5.15.3 dan M5.15.4
 belum dimulai.
+
+## Penyempurnaan akhir pascapenutupan · 23 Desember 2026 · PENDING
+
+Penerimaan ini melanjutkan M5.15.2 yang sudah CLOSED. Kandidat penyempurnaan
+adalah `0.5.15+67 / V79`. Pemasangan mandiri dilakukan satu kali sesudah
+penyempurnaan COMPLETE dan tercatat di GitHub.
+
+| Temuan | Kontrak penyempurnaan V79 |
+| --- | --- |
+| 9.1 | Status preset tetap. Pemilik dapat menyelesaikan lot yang sudah tercatat saat opsi pencairan mati. Pengamatan dan bukti baru di luar selisih yang tercatat tetap mengikuti opsi aktif. Bukti atas selisih lama memakai cutoff, arah dan sisa nominal yang sama. |
+| 9.2 | Koreksi penggunaan kredit menambah pembalikan tertaut. Koreksi dependen dilakukan dari yang terbaru. Layar posisi biaya menyediakan pagination dan filter posisi, serta riwayat penggunaan kredit yang dapat dikoreksi. |
+| 9.3 | Klaim eksternal Rp150.000 pada lot Rp100.000 yang membayar Rp70.000 mempertahankan Rp50.000 bruto belum didukung dan Rp30.000 sisa yang didukung. Tautan histori dibatasi pokok bersama yang terbukti. |
+| 9.4 | Refund Rp500.000 dapat dipotong Rp200.000 lalu Rp300.000. Setelah potongan pertama, Rp300.000 tetap terlihat. Pembalikan dan restore mempertahankan fakta refund, clearing dan saldo. |
+| 9.5 | Satu payout menyimpan hingga 320 kaki dalam satu transaksi serta satu posting bank, dengan batas payload 32.768 karakter. Pencairan yang melampaui batas tetap belum tercatat. Editor alokasi menampilkan 25 baris per halaman, dengan nomor nota atau jenis sumber yang jelas. |
+
+### Bukti penyempurnaan
+
+Fixture SQLCipher memakai `integration_test/m5152_settlement_test.dart` untuk
+migrasi, refund, kredit, batch dan dua restart. Fixture
+`integration_test/m5152_refinement_review_test.dart` menguji jalur yang berubah
+sesudah build batch, yaitu pembatasan bukti rekonsiliasi dan kapasitas tautan
+klaim historis. Pemisahan ini mempertahankan hasil batch, fee dan refund dari
+sumber yang dependensinya sama. Commit perbaikan format akhir hanya menambahkan
+kurung kurawal tanpa mengubah jalur eksekusi. Host menguji kasus finansial dan
+antarmuka yang terdampak. Chromium memakai `integration_test/m5152_settlement_web_flow.dart`
+untuk promosi arsip sehat, retry serta penolakan bruto yang terlalu tinggi
+meski jurnal dan payload konsisten. [Bukti Chromium](evidence/m5152-refinement/web-result.json).
+
+Fixture 320 mengambil satu sampel build profile. Waktu pratinjau mengukur
+kueri pemilihan lintas halaman, persiapan menyimpan permintaan persisten,
+dan waktu posting mencakup otorisasi segar serta commit atomik. Pencairan
+lain di luar rentang tetap tertunda. Data fixture memakai 321 penerimaan
+yang memenuhi syarat pada cakupan luas untuk memeriksa batas. Angka ini
+bukan p95. Jalur checkout biasa dan proyeksi tender tidak berubah. Pemicu
+dependensi pembayaran memakai jalur pembalikan. Bukti p95 checkout lama
+dipertahankan untuk kontrak yang tidak berubah. Printer, scanner dan
+transport Google Drive tidak diuji ulang.
+
+| Perangkat | Batch 320 | Pratinjau / Persiapan / Otorisasi dan posting | Pemeriksaan akhir |
+| --- | --- | --- | --- |
+| DV8910 | Lulus | 320 ms / 300 ms / 4.377 ms | [Batch](evidence/m5152-refinement/dv-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/dv-review.json) |
+| Realme C11 | Tertahan | Belum terverifikasi | [Koneksi terputus](evidence/m5152-refinement/realme-interrupted.json) · [Percobaan ulang](evidence/m5152-refinement/realme-retry-interrupted.json) |
+| Poco F6 | Lulus | 102 ms / 29 ms / 1.066 ms | [Batch](evidence/m5152-refinement/poco-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/poco-review.json) |
+
+DV8910 dan Poco F6 mempertahankan fakta 199 tabel V78 dan 196 tabel V77,
+melewati dua restart pada payout 320 alokasi, dan menolak kerusakan arsip
+sebelum perubahan data penerima. Pemeriksaan terminal tidak mencatat ANR
+atau penanda keluar kandidat. Putaran DV8910 yang mulai dreaming memakai
+stay-awake sementara `0`→`7`→`0`. Putaran berikutnya mulai Awake dan tidak
+mengubah nilai `0`. Penampil CCTV tidak dihentikan. Keadaan tayang tidak
+diperiksa. Pada Poco F6, 143 sidik jari berkas mandiri dan enam sidik jari
+paket ordinary tetap cocok pada kedua putaran.
+[Bukti daya DV8910](evidence/m5152-refinement/dv-power.json) ·
+[Host](evidence/m5152-refinement/host.json) ·
+[Verifikasi APK offline](evidence/m5152-refinement/standalone-apk.json).

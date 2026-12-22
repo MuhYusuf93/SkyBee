@@ -1,5 +1,12 @@
 # Rencana milestone
 
+## Penyempurnaan akhir pascapenutupan M5.15.2
+
+Verifikasi penyelesaian saat opsi nonaktif, koreksi penggunaan kredit,
+sisa sah di dalam bruto historis, potongan refund bertahap dan batch 320.
+Penerimaan terarah mencakup DV8910, Realme C11, Poco F6, host dan Chromium.
+Pemasangan mandiri menunggu status COMPLETE dari penyempurnaan ini.
+
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 
 1. Turunkan hak atas dana belum cair dari kaki pembayaran kanonis, pemetaan

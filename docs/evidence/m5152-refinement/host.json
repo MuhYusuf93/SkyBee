@@ -1,0 +1,29 @@
+{
+  "platform": "Windows SQLite FFI",
+  "sourceCommit": "91ae21aca785fef3bf24e7af2b3d1020086ac245",
+  "schema": 79,
+  "focusedCasesPassed": 5,
+  "formatterPassed": true,
+  "analyzePassed": true,
+  "feePositions": 32,
+  "progressiveRefund": [
+    200000,
+    300000
+  ],
+  "remainingAfterFirst": 300000,
+  "partialReversalReopened": 300000,
+  "revisedCredit": 400,
+  "payableAfterOffsetCorrection": 800,
+  "compactWidth": 320,
+  "compactTextScale": 2,
+  "locales": [
+    "en",
+    "id"
+  ],
+  "retainedCheckoutP95Evidence": true,
+  "newAndroidCheckoutP95": false,
+  "commands": [
+    "flutter analyze --no-pub",
+    "flutter test --no-pub --concurrency=1 --timeout=8m test/m5152_settlement_test.dart test/m5152_audit_test.dart test/m5152_refinement_widgets_test.dart --reporter expanded"
+  ]
+}

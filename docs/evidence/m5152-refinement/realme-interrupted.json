@@ -1,0 +1,10 @@
+{
+  "device": "realme",
+  "pass": false,
+  "beforeFileCount": 508,
+  "candidateSha256": "64bed25f158a2867763abbbe9bca268f59974a6bb6f8b56fb939138ecc405d5d",
+  "priorApkSha256": "215ecbc974f80aa4dcde4b7160be28c4b66bfc35ccbbcab2dffcf20af1e291f2",
+  "candidateExitReasonsBeforeCleanup": null,
+  "candidateAnrEventsBeforeCleanup": null,
+  "failure": "RuntimeError('adb.exe exited 1')"
+}

@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "91ae21aca785fef3bf24e7af2b3d1020086ac245",
+  "fixtureSha256": "2ae967c74a9839c5a8b51503f8378c4cc4ef8ce3c8745e84c60047f19a1e9469",
+  "package": "com.example.kasir_app.integration",
+  "schema": 79,
+  "versionCode": 67,
+  "mode": "profile",
+  "run": "1797972198771",
+  "suite": "integration_test/m5152_settlement_test.dart",
+  "supersedes": "realme-interrupted.json"
+}
