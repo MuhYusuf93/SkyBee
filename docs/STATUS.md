@@ -5,9 +5,10 @@
 Kandidat koreksi `0.5.15+66 / V78` menangani temuan 9.1–9.8 pada pencairan
 dan rekonsiliasi. Windows, Chromium, DV8910, dan Poco F6 lulus cakupan
 terarah pada kandidat historis `0.5.15+65 / V77`.
-Pemilik mengonfirmasi Realme C11 tersedia kembali. Penerimaan ketiga
-perangkat pada kandidat koreksi tetap wajib. Pemasangan mandiri Poco F6 menunggu
-status CLOSED. Versi mandiri terakhir yang terverifikasi `0.5.15+64 / V76`.
+Realme C11 tersedia kembali dan lulus putaran awal V78 bersama DV8910.
+Poco F6 juga lulus skenario restart batch 102 alokasi. Penerimaan akhir
+ketiga perangkat tetap wajib sebelum pemasangan mandiri Poco F6. Versi
+mandiri terakhir yang terverifikasi `0.5.15+64 / V76`.
 [Laporan penerimaan](M5152_ACCEPTANCE.md).
 
 ## Koreksi pascapenutupan M5.15.1 · CLOSED

@@ -1826,12 +1826,16 @@ Struk dan detail retur memakai fakta transaksi asal.
   dana yang benar-benar masuk, biaya aktual yang berdokumen, serta bukti.
   Pencairan Rp993.000 dengan MDR Rp7.000 menyelesaikan pokok Rp1.000.000.
   Bila hanya Rp990.000 yang diterima, Rp3.000 tetap belum cair.
-  Filter rentang tanggal lalu pilih penerimaan yang memenuhi syarat untuk
-  memilih hingga 250 kaki lintas halaman. Konfirmasi akun penerima aktual,
+  Filter rentang sampai 366 hari, lalu pilih hingga 250 kaki yang memenuhi
+  syarat lintas halaman. Layar merangkum rentang, cakupan, dan penerimaan
+  yang dilewati. Konfirmasi pokok, dana masuk, biaya, potongan, selisih dan akun penerima aktual,
   termasuk bila akun default sudah diarsipkan, dan tinjau posting yang
   diduga mencatat pergerakan sama. Koreksi posting tersebut melalui detail
   sumber sebelum menyimpan pencairan. Pencairan tetap dapat menyelesaikan
   kewajiban yang sudah tercatat jika opsi pencairan nonaktif.
+  **Selisih masih terbuka** di Keuangan dan Rekonsiliasi membuka pencairan.
+  Riwayat penyedia memperlihatkan rekening penerima aktual. Bruto historis
+  yang belum didukung dapat diklasifikasikan dari detail tanpa posting tambahan.
 - **FIN-10.** **Rekonsiliasi** membuka akun dan riwayat pengamatan. Pemilik
   memakai tanggal serta waktu lokal yang sama untuk saldo tercatat dan saldo
   yang diamati. **Bukti mutasi eksternal** menautkan bukti lokal ke posting

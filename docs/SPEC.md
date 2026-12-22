@@ -19,8 +19,9 @@ V78 menerima saldo awal positif yang disahkan pada cutoff atau pembukaan
 akun individual sebagai lot tersendiri. Refund mengikuti bukti pendanaan
 aktual. Potongan refund dan fee hanya berlaku pada penyedia yang terbukti.
 Revisi fee mempertahankan selisih clearing yang terutang atau dapat ditagih.
-Bruto tidak boleh melampaui sisa lot terpilih. Riwayat V77 yang melampaui
-bukti tetap terlihat sebagai bruto eksternal yang belum didukung. Pemilik
+Bruto dibatasi oleh sisa lot terpilih. Riwayat V77 yang melampaui bukti
+tetap terlihat sebagai bruto eksternal yang belum didukung. Pemilik dapat
+mencatat tinjauan atas observasi tersebut tanpa perubahan saldo. Pemilik
 dapat memilih satu akun tujuan aktif untuk pencairan aktual tanpa mengubah
 default. Penyelesaian terbatas atas kewajiban yang sudah tercatat tersedia
 saat opsi pencairan atau batch nonaktif.

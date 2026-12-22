@@ -11,10 +11,10 @@ yang terverifikasi masih `0.5.15+64 / V76`.
 | --- | --- |
 | 9.1 | Lot saldo awal positif memakai sumber jurnal, bukti cutoff atau pembukaan individual, dan audit Pemilik. |
 | 9.2 | Refund tunai atau langsung yang terbukti tidak mengurangi hak pencairan penyedia lain. Potongan memakai instrumen keluar dan mapping historis. |
-| 9.3 | Bruto dibatasi sisa lot terpilih. Bagian pokok yang belum diselesaikan dialokasikan secara tetap untuk menilai tautan tindak lanjut. Klaim historis yang melebihi bukti tetap terlihat untuk tinjauan. |
-| 9.4 | Revisi fee memakai selisih yang masih jatuh tempo. Kredit penyedia dapat ditautkan ke kewajiban fee yang terbukti pada penyedia sama tanpa membuat posting bank atau expense tambahan. |
+| 9.3 | Bruto dibatasi sisa lot terpilih. Tautan tindak lanjut dibatasi pada pokok belum selesai yang berasal dari lot bersama. Pemilik dapat mengklasifikasikan klaim historis yang melampaui bukti dalam tinjauan observasional. |
+| 9.4 | Revisi fee memakai selisih yang masih jatuh tempo dan diperiksa ulang saat catat. Kredit penyedia dapat ditautkan ke kewajiban fee yang terbukti pada penyedia sama tanpa menambah posting bank atau biaya. |
 | 9.5 | Pemilik dapat menyelesaikan kewajiban lama saat fitur nonaktif. Tujuan aktual boleh berbeda dari default bila akun bank/dompet aktif, tanpa memindahkan default atau histori. |
-| 9.6 | Dialog menampilkan posting lokal yang relevan. Pemilik dapat membuka sumber untuk koreksi atau pembalikan. Referensi yang sudah ditautkan ke posting aktif menghalangi pengiriman ganda. |
+| 9.6 | Dialog menampilkan posting lokal yang relevan. Pemilik dapat membuka sumber untuk koreksi atau pembalikan. Referensi penerimaan atau biaya yang cocok dan masih terkait ke posting aktif menghalangi pengiriman ganda. |
 | 9.7 | Ringkasan sisa tak terklasifikasi menghitung per sumber setelah potongan refund yang sah. Pembalikan mengaktifkan kembali sisa yang terkait. |
 | 9.8 | Pilih penerimaan lintas halaman dalam rentang hingga 366 hari dan satu pencairan sampai 250 kaki. Form menampilkan tanggal, sumber, pokok, tujuan aktual, biaya dan cakupan perkiraan. |
 
@@ -36,6 +36,14 @@ di bawah ini merujuk kandidat sebelumnya.
 - Chromium memulihkan V78 dengan setoran Rp990.000 dan sisa Rp3.000.
   Percobaan ulang tidak menggandakan posting. Arsip yang tidak konsisten
   ditolak sebelum promosi. [Bukti Chromium](evidence/m5152-audit/web-result.json).
+- Putaran awal V78 pada Realme C11 dan DV8910 memakai APK profile SHA-256
+  `70535f5b7128467cd0d6d5ebc836cede30544c2bce4e52579ae7ad572eda46c7`.
+  Masing-masing mempertahankan fakta 184 tabel V76 dan 196 tabel V77,
+  menyelesaikan dua restart, memulihkan Sederhana, menginspeksi Aman,
+  serta menolak arsip korup tanpa mengganti data penerima. Putaran yang
+  menguji kedua restart pada batch 102 alokasi dicatat terpisah.
+  [Realme C11](evidence/m5152-audit/realme-first.json) ·
+  [DV8910](evidence/m5152-audit/dv-first.json).
 - APK mandiri +66 telah diperiksa secara offline untuk identitas paket,
   versi, sertifikat, 3 ABI, alignment 16 KiB, dan hash. Bukti startup baru
   dapat berasal dari pemasangan final sesudah CLOSED.

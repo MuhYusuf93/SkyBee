@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +10,11 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
+import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'package:kasir_app/data/database/schema.dart';
+import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/finance/presentation/finance_screen.dart';
@@ -25,6 +28,7 @@ import '../test/support/m5131_settings_ui_fixture.dart';
 import '../test/support/m5151_manual_fixture.dart';
 import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m515_finance_fixture.dart';
+import '../test/support/m5152_fee_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -44,8 +48,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     final (app, timings) = (await tester.runAsync(() async {
       await _reviewUnsupportedLegacyClaim(run);
-      final path =
-          '${await databaseFactory.getDatabasesPath()}/m5152-ui-$run.db';
+      await _verifyCurrentFees(run);
+      final root = await Directory(
+        '${await databaseFactory.getDatabasesPath()}/m5152-ui-$run',
+      ).create();
+      final path = '${root.path}/source.db';
       final platform = KasirPlatform(fixtureNamespace: 'test-m51-$run');
       final db = DatabaseCoordinator(
         factory: databaseFactory,
@@ -191,7 +198,7 @@ void main() {
         (await finance.summary()).balance['providerCost'],
         financeMicros(7000),
       );
-      final overlap = FinanceSettlementRequest(
+      FinanceSettlementRequest overlapRequest() => FinanceSettlementRequest(
         id: correctionId(),
         provider: pending,
         revision: 1,
@@ -211,6 +218,7 @@ void main() {
           ),
         ],
       );
+      final overlap = overlapRequest();
       await finance.prepareSettlement(overlap, generation: db.generation);
       await expectLater(
         finance.submitSettlement(
@@ -273,8 +281,82 @@ void main() {
       );
       final matchingMicros = timer.elapsedMicroseconds;
       timer.stop();
+      final targetPath = '${root.path}/recipient.db';
+      final recipientDb = DatabaseCoordinator(
+        factory: databaseFactory,
+        databasePath: targetPath,
+        gate: const AndroidDatabaseGate(),
+        encryption: EncryptedDatabase(
+          targetPath,
+          keyName: 'm5152-ui-target-$run',
+          platform: platform,
+        ),
+      );
+      final recipient = AppServices(
+        recipientDb,
+        clock: clock,
+        backupPlatform: platform,
+      );
+      await recipient.management.configure(
+        'Synthetic recipient',
+        correctionPin,
+        correctionPin,
+      );
+      await recipient.management.unlock(correctionPin);
+      await app.backups.selectMode(BackupMode.simple, acknowledged: true);
+      final archive = await app.backups.create();
+      final inspection = await recipient.backups.inspect(archive.file, '');
+      await recipient.management.reauthenticate(correctionPin, 'restore');
+      try {
+        await recipient.backups.restore(
+          inspection,
+          confirmReplaceAndDrafts: true,
+        );
+      } finally {
+        await inspection.dispose();
+      }
+      await recipient.management.unlock(correctionPin);
+      expect(await recipient.finance.settlementDifferences(), differences);
+      await recipientDb.read(DatabaseValidation.integrity);
+      final baseline = await recipientDb.read(DatabaseValidation.fingerprint);
+
+      // Build a balanced overlapping claim in the isolated donor and restore
+      // the guard before backing it up. The recipient must never promote it.
+      final corrupt = overlapRequest();
+      final guard = await db.transaction((sql) async {
+        final source =
+            (await sql.rawQuery(
+                  "SELECT sql FROM sqlite_master WHERE name='finance_settlement_guard'",
+                )).single['sql']
+                as String;
+        await sql.execute('DROP TRIGGER finance_settlement_guard');
+        return source;
+      });
+      try {
+        await finance.prepareSettlement(corrupt, generation: db.generation);
+        await finance.submitSettlement(
+          corrupt.id,
+          generation: db.generation,
+          proof: await manualProof(app),
+        );
+      } finally {
+        await db.transaction((sql) => sql.execute(guard));
+      }
+      final damaged = await app.backups.create();
+      await expectLater(
+        recipient.backups.inspect(damaged.file, ''),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'message',
+            'backupFinanceInvalid',
+          ),
+        ),
+      );
+      expect(await recipientDb.read(DatabaseValidation.fingerprint), baseline);
+      await db.close();
       return (
-        app,
+        recipient,
         {
           'summaryMicros': summaryMicros,
           'historyMicros': historyMicros,
@@ -341,7 +423,10 @@ void main() {
       final focusContext = tester.element(find.byWidget(focus.child));
       Focus.of(focusContext).requestFocus();
       await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyEvent(
+        LogicalKeyboardKey.arrowUp,
+        physicalKey: PhysicalKeyboardKey.arrowUp,
+      );
       await tester.pump();
       await tester.sendKeyEvent(
         LogicalKeyboardKey.select,
@@ -354,13 +439,42 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       debugPrint(
-        'M5152_OVERVIEW_RESULT ${jsonEncode({'summaryRoutes': 3, 'openGap': 3000, 'directionalSelection': true, 'actualDestination': true, 'unsupportedLegacyReview': true, 'matchedFeeProtected': true, 'overlappingClaimRejected': true, ...timings})}',
+        'M5152_OVERVIEW_RESULT ${jsonEncode({'summaryRoutes': 3, 'openGap': 3000, 'directionalSelection': true, 'actualDestination': true, 'unsupportedLegacyReview': true, 'matchedFeeProtected': true, 'overlappingClaimRejected': true, 'overlapArchiveRejected': true, 'recipientPreserved': true, 'feeZeroAndWithdrawal': true, ...timings})}',
       );
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.runAsync(app.database.close);
     }
   });
+}
+
+Future<void> _verifyCurrentFees(String run) async {
+  final path = '${await databaseFactory.getDatabasesPath()}/m5152-fees-$run.db';
+  final platform = KasirPlatform(fixtureNamespace: 'test-m51-$run');
+  final db = DatabaseCoordinator(
+    factory: databaseFactory,
+    databasePath: path,
+    gate: const AndroidDatabaseGate(),
+    encryption: EncryptedDatabase(
+      path,
+      keyName: 'm5152-fees-$run',
+      platform: platform,
+    ),
+  );
+  try {
+    await exerciseSettlementFees(
+      AppServices(
+        db,
+        clock: StoreClock(
+          now: () => DateTime.utc(2026, 12, 22, 12),
+          elapsedMilliseconds: () => 0,
+        ),
+        backupPlatform: platform,
+      ),
+    );
+  } finally {
+    await db.close();
+  }
 }
 
 Future<void> _reviewUnsupportedLegacyClaim(String run) async {

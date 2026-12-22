@@ -10,5 +10,8 @@
   "rangeMicroseconds": 4204,
   "prepareAuthorizePostAcknowledgeMicroseconds": 2111582,
   "separateBankFundingRemainedUnchangedOnFeeOffset": true,
-  "androidCheckoutP95Measured": false
+  "androidCheckoutP95Measured": false,
+  "closureTargetedCasesPassed": 8,
+  "explicitZeroAndWithdrawnFeePassed": true,
+  "feeFixtureRerunOnFinalApplicationSourcePassed": true
 }
