@@ -343,7 +343,10 @@ void main() {
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.sendKeyEvent(
+        LogicalKeyboardKey.select,
+        physicalKey: PhysicalKeyboardKey.select,
+      );
       await tester.pump(const Duration(milliseconds: 400));
       await visible(
         find.text('Payouts'),
