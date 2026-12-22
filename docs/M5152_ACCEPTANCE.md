@@ -226,11 +226,13 @@ sinkronisasi dan pergerakan uang sungguhan berada di luar cakupan. Penerimaan
 historis M5.15.1 tetap CLOSED. M5.13.2 tetap terisolasi. M5.15.3 dan M5.15.4
 belum dimulai.
 
-## Penyempurnaan akhir pascapenutupan · 23 Desember 2026 · PENDING
+## Penyempurnaan akhir pascapenutupan · 23 Desember 2026 · COMPLETE
 
-Penerimaan ini melanjutkan M5.15.2 yang sudah CLOSED. Kandidat penyempurnaan
-adalah `0.5.15+67 / V79`. Pemasangan mandiri dilakukan satu kali sesudah
-penyempurnaan COMPLETE dan tercatat di GitHub.
+Penerimaan ini melanjutkan M5.15.2 yang sudah CLOSED. Penyempurnaan
+`0.5.15+67 / V79` selesai pada 23 Desember 2026 pukul 05.09 WIB.
+Artefak mandiri dibangun dari `78adcb2d09b4dd57b7fb0d1b15a30892dab29f4b`.
+Saat penyelesaian, Poco F6 masih memakai `0.5.15+66 / V78`. Bukti pemasangan
+sesudah penyelesaian dicatat terpisah.
 
 | Temuan | Kontrak penyempurnaan V79 |
 | --- | --- |
@@ -266,10 +268,10 @@ transport Google Drive tidak diuji ulang.
 | Perangkat | Batch 320 | Pratinjau / Persiapan / Otorisasi dan posting | Pemeriksaan akhir |
 | --- | --- | --- | --- |
 | DV8910 | Lulus | 320 ms / 300 ms / 4.377 ms | [Batch](evidence/m5152-refinement/dv-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/dv-review.json) |
-| Realme C11 | Tertahan | Belum terverifikasi | [Rekonsiliasi lulus](evidence/m5152-refinement/realme-review.json) · [Koneksi terputus](evidence/m5152-refinement/realme-interrupted.json) · [Percobaan ulang](evidence/m5152-refinement/realme-retry-interrupted.json) · [Putaran terpisah](evidence/m5152-refinement/realme-finance-interrupted.json) |
+| Realme C11 | Lulus | 317 ms / 265 ms / 5.329 ms | [Batch](evidence/m5152-refinement/realme-fixture.json) · [Migrasi](evidence/m5152-refinement/realme-migration.json) · [Refund dan biaya](evidence/m5152-refinement/realme-fee.json) · [Rekonsiliasi](evidence/m5152-refinement/realme-review.json) |
 | Poco F6 | Lulus | 102 ms / 29 ms / 1.066 ms | [Batch](evidence/m5152-refinement/poco-fixture.json) · [Rekonsiliasi](evidence/m5152-refinement/poco-review.json) |
 
-DV8910 dan Poco F6 mempertahankan fakta 199 tabel V78 dan 196 tabel V77,
+Ketiga perangkat mempertahankan fakta 199 tabel V78 dan 196 tabel V77,
 melewati dua restart pada payout 320 alokasi, dan menolak kerusakan arsip
 sebelum perubahan data penerima. Pemeriksaan terminal tidak mencatat ANR
 atau penanda keluar kandidat. Putaran DV8910 yang mulai dreaming memakai
@@ -277,6 +279,17 @@ stay-awake sementara `0`→`7`→`0`. Putaran berikutnya mulai Awake dan tidak
 mengubah nilai `0`. Penampil CCTV tidak dihentikan. Keadaan tayang tidak
 diperiksa. Pada Poco F6, 143 sidik jari berkas mandiri dan enam sidik jari
 paket ordinary tetap cocok pada kedua putaran.
+[Bukti gangguan awal Realme](evidence/m5152-refinement/realme-interrupted.json) ·
+[Ulang pertama](evidence/m5152-refinement/realme-retry-interrupted.json) ·
+[Putaran gabungan terpisah yang terhambat](evidence/m5152-refinement/realme-finance-interrupted.json).
+
+Realme menyelesaikan migrasi, fee, batch dan rekonsiliasi dalam putaran
+terpisah setelah gangguan USB. Fixture batch Realme memakai 41 checkout
+sintetis dengan tender campuran untuk menyediakan 320 kaki pencairan pada
+rentang yang diuji. Jumlah alokasi, transaksi atomik, identitas payout,
+postingan bank, biaya, retry dan dua restart diverifikasi secara langsung.
+DV8910 dan Poco F6 memakai penerimaan dengan satu tender per nota.
+Bukti tidak mencatat perubahan pada identitas fixture atau berkas fixture lama.
 [Bukti daya DV8910](evidence/m5152-refinement/dv-power.json) ·
 [Host](evidence/m5152-refinement/host.json) ·
 [Verifikasi APK offline](evidence/m5152-refinement/standalone-apk.json).

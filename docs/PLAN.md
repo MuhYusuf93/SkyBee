@@ -1,11 +1,11 @@
 # Rencana milestone
 
-## Penyempurnaan akhir pascapenutupan M5.15.2
+## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 
 Verifikasi penyelesaian saat opsi nonaktif, koreksi penggunaan kredit,
 sisa sah di dalam bruto historis, potongan refund bertahap dan batch 320.
-Penerimaan terarah mencakup DV8910, Realme C11, Poco F6, host dan Chromium.
-Pemasangan mandiri menunggu status COMPLETE dari penyempurnaan ini.
+Penerimaan terarah lulus di DV8910, Realme C11, Poco F6, host dan Chromium.
+Pemasangan mandiri dilakukan setelah status COMPLETE tercatat di GitHub.
 
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 

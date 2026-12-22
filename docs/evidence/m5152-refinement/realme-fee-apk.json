@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "0ea7782a840a940f30bcd9addd2dfaffc0b01423",
+  "fixtureSha256": "59f24290d22bc066e2a1bbe8b9642ee81e4011b3ef3c886b6ae9222b6bdcd46a",
+  "package": "com.example.kasir_app.integration",
+  "schema": 79,
+  "versionCode": 67,
+  "mode": "profile",
+  "run": "1797975647653",
+  "suite": "integration_test/m5152_settlement_test.dart",
+  "case": "fee"
+}

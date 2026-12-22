@@ -1,15 +1,12 @@
 # Status proyek
 
-## Penyempurnaan akhir pascapenutupan M5.15.2 · PENDING
+## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 
-Kandidat `0.5.15+67 / V79` sedang melalui penerimaan terarah. M5.15.2
-tetap CLOSED. Poco F6 masih memakai `0.5.15+66 / V78` hingga kandidat
-lulus verifikasi dan penyempurnaan dicatat COMPLETE.
-
-DV8910 dan Poco F6 lulus fixture 320 alokasi, dua restart, migrasi,
-restore dan pemeriksaan rekonsiliasi. Host, Chromium dan rekonsiliasi
-Realme C11 lulus. Penerimaan Realme C11 lainnya masih tertahan setelah
-koneksi ADB berhenti merespons lagi. [Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--pending).
+Penyempurnaan `0.5.15+67 / V79` selesai pada 23 Desember 2026. M5.15.2
+tetap CLOSED. DV8910, Realme C11 dan Poco F6 lulus migrasi, rekonsiliasi,
+batch 320 alokasi dengan dua restart dan restore. Host dan Chromium lulus.
+Pada saat penyelesaian, Poco F6 masih memakai `0.5.15+66 / V78`.
+[Bukti penyempurnaan](M5152_ACCEPTANCE.md#penyempurnaan-akhir-pascapenutupan--23-desember-2026--complete).
 
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi · CLOSED
 
