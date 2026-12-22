@@ -238,10 +238,6 @@ extension FinanceStatementMatching on FinanceService {
         opening == null ||
         at < 0 ||
         at > access.clock.milliseconds ||
-        !(settlementAuditEnabled && observation != null) &&
-            (await _settlementFlagsOn(db) &
-                    FinanceSettlementCapability.matching.bit) ==
-                0 ||
         id.length != 36 ||
         amount == 0 ||
         amount.abs() > manualFinanceLimit ||
@@ -268,6 +264,21 @@ extension FinanceStatementMatching on FinanceService {
     if (same != null) {
       if (values.entries.any((e) => same[e.key] != e.value)) throw _stale;
       return id;
+    }
+    if (await _settlementFlagsOn(db) &
+            FinanceSettlementCapability.matching.bit ==
+        0) {
+      if (!settlementAuditEnabled || observation == null) throw _invalid;
+      if (settlementRefinementEnabled &&
+          (await db.rawQuery(
+            '''SELECT 1 FROM finance_reconciliations r
+        WHERE r.id=? AND r.account_id=? AND r.source_at=? AND r.recorded_micros IS NOT NULL
+          AND r.recorded_micros<>CAST(r.actual*1000000 AS TEXT)
+        LIMIT 1''',
+            [observation, account, at],
+          )).isEmpty) {
+        throw _invalid;
+      }
     }
     if (clean.isNotEmpty &&
         (await db.query(
@@ -400,6 +411,19 @@ extension FinanceStatementMatching on FinanceService {
         throw _stale;
       }
       return;
+    }
+    if (settlementRefinementEnabled &&
+        await _settlementFlagsOn(db) &
+                FinanceSettlementCapability.matching.bit ==
+            0 &&
+        (await db.rawQuery(
+          '''SELECT 1 FROM finance_statement_evidence e JOIN $_entries j ON j.id=?
+          WHERE e.id=? AND j.source_at<=? AND j.kind NOT IN('opening','settlementReversal')
+          AND EXISTS(SELECT 1 FROM $_lines l WHERE l.entry_id=j.id AND l.account_id=e.account_id)
+          LIMIT 1''',
+          [entry, evidence, access.clock.milliseconds],
+        )).isEmpty) {
+      throw _invalid;
     }
     await db.insert('finance_statement_matches', {
       'id': id,

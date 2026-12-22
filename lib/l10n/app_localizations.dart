@@ -17909,7 +17909,7 @@ abstract class AppLocalizations {
   /// No description provided for @financePayoutDependent.
   ///
   /// In en, this message translates to:
-  /// **'Review and reverse later payouts on these receipts first.'**
+  /// **'Correct dependent payouts or provider credit offsets first, starting with the most recent.'**
   String get financePayoutDependent;
 
   /// No description provided for @financePayoutBatch.
@@ -18257,8 +18257,38 @@ abstract class AppLocalizations {
   /// No description provided for @financePayoutBatchBound.
   ///
   /// In en, this message translates to:
-  /// **'Maximum 250 receipts. If more receipts belong to this payout, leave it pending for review.'**
+  /// **'This payout exceeds the receipt limit. Keep it unposted and retain the statement for review.'**
   String get financePayoutBatchBound;
+
+  /// No description provided for @financePayoutPayloadBound.
+  ///
+  /// In en, this message translates to:
+  /// **'This payout exceeds the saved request limit. Keep it unposted and retain the statement for review.'**
+  String get financePayoutPayloadBound;
+
+  /// No description provided for @financeFeeOffsetHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credit history'**
+  String get financeFeeOffsetHistory;
+
+  /// No description provided for @financeFeeOffsetUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct a provider credit offset'**
+  String get financeFeeOffsetUndo;
+
+  /// No description provided for @financeFeeSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled fee'**
+  String get financeFeeSettled;
+
+  /// No description provided for @financePreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get financePreviousPage;
 
   /// No description provided for @financePayoutSelected.
   ///

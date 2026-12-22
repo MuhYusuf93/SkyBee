@@ -258,6 +258,7 @@ void main() {
         count: 1,
         amount: BigInt.from(3000),
         unsupported: 0,
+        unsupportedAmount: BigInt.zero,
       ));
       expect(
         await finance.settlementDifferences(provider: pending),

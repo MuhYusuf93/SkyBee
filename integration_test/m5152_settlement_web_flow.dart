@@ -181,15 +181,26 @@ Future<void> main() async {
     stage = 'archive';
     final valid = await backup.create(_phrase);
     await donor.transaction((db) async {
-      const trigger = 'finance_settlements_no_update';
-      final statement =
-          (await db.rawQuery('SELECT sql FROM sqlite_master WHERE name=?', [
-                trigger,
-              ])).single['sql']
-              as String;
-      await db.execute('DROP TRIGGER $trigger');
-      await db.rawUpdate('UPDATE finance_settlements SET net=net-1');
-      await db.execute(statement);
+      // Keep the payout and its durable request consistent with each other.
+      // The selected source principal still cannot support the extra gross.
+      final guards = await db.rawQuery(
+        '''SELECT name,sql FROM sqlite_master
+        WHERE name IN ('finance_settlements_no_update','finance_settlement_attempt_guard')''',
+      );
+      for (final guard in guards) {
+        await db.execute('DROP TRIGGER ${guard['name']}');
+      }
+      await db.rawUpdate(
+        'UPDATE finance_settlements SET declared=1500000 WHERE id=?',
+        [request.id],
+      );
+      await db.rawUpdate(
+        r"UPDATE finance_settlement_attempts SET payload=json_set(payload,'$[6]',1500000) WHERE id=?",
+        [request.id],
+      );
+      for (final guard in guards) {
+        await db.execute(guard['sql'] as String);
+      }
     });
     final corrupt = await backup.create(_phrase);
     await target.management.configure('SYNTHETIC WEB RECIPIENT', _pin, _pin);

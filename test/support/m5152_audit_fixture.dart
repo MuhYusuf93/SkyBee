@@ -19,7 +19,10 @@ import 'm515_correction_fixture.dart';
 import 'm515_finance_fixture.dart';
 
 /// Real source operations shared by FFI and retained Android SQLCipher runs.
-Future<Map<String, Object?>> exerciseSettlementAudit(AppServices app) async {
+Future<Map<String, Object?>> exerciseSettlementAudit(
+  AppServices app, {
+  int extraReceipts = 104,
+}) async {
   final db = app.database, finance = app.finance;
   final generation = db.generation;
   await app.management.configure(
@@ -64,6 +67,60 @@ Future<Map<String, Object?>> exerciseSettlementAudit(AppServices app) async {
     isNull,
   );
   final now = app.management.clock.milliseconds;
+  if (finance.settlementRefinementEnabled) {
+    await finance.saveSettlementFlags(
+      1,
+      expected: 0,
+      generation: generation,
+      proof: await manualProof(app),
+    );
+    await finance.saveSettlementFlags(
+      null,
+      expected: 1,
+      generation: generation,
+      proof: await manualProof(app),
+    );
+    expect(await finance.settlementFlags(), 0);
+    final bankPreview = await finance.previewReconciliation(bank, now);
+    await expectLater(
+      finance.saveReconciliation(
+        correctionId(),
+        bankPreview,
+        actual: 0,
+        proof: await manualProof(app),
+      ),
+      throwsA(isA<AppError>()),
+    );
+    await expectLater(
+      finance.recordStatementEvidence(
+        id: correctionId(),
+        account: bank,
+        at: now,
+        amount: 100,
+        reference: 'Unrelated observation',
+        note: 'Matching disabled',
+        generation: generation,
+        proof: await manualProof(app),
+      ),
+      throwsA(isA<AppError>()),
+    );
+    final providers = await finance.settlementProviders();
+    expect(
+      providers.singleWhere(
+        (row) => row['account_id'] == provider,
+      )['has_obligation'],
+      1,
+    );
+    expect(
+      providers.singleWhere(
+        (row) => row['account_id'] == unknown,
+      )['has_obligation'],
+      0,
+    );
+    app.management.lock();
+    await expectLater(finance.settlementProviders(), throwsA(isA<AppError>()));
+    await app.management.unlock(correctionPin);
+  }
   SettlementAllocation allocation(Map<String, Object?> row, [int? amount]) => (
     entry: row['entry_id'] as String,
     leg: row['leg'] as String,
@@ -205,7 +262,7 @@ Future<Map<String, Object?>> exerciseSettlementAudit(AppServices app) async {
   await post(request(150000, 149000, 1000, [allocation(mixedLot)]));
   expect((await finance.summary()).balance[drawer], financeMicros(10000));
 
-  const receipts = 104;
+  final receipts = extraReceipts;
   for (var index = 0; index < receipts; index++) {
     await sale(1, 40000);
   }

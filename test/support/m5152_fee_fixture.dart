@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/features/finance/application/finance_validation.dart';
 import 'package:kasir_app/features/cashier/application/sale_refund_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
@@ -44,7 +45,7 @@ Future<int> exerciseSettlementFees(AppServices app) async {
   );
   final item = await app.inventory.create(
     ProductInput(name: 'Synthetic item', sellingPrice: financeMoney(250000)),
-    initialQuantity: 12,
+    initialQuantity: 46,
     unitCost: CostAmount.fromMoney(financeMoney(50000)),
   );
   final method = (await app.checkout.paymentMethods()).singleWhere(
@@ -91,7 +92,7 @@ Future<int> exerciseSettlementFees(AppServices app) async {
     amount: amount,
     remaining: row['remaining'] as int,
   );
-  Future<void> payout(
+  Future<String> payout(
     int gross,
     int net,
     int fee,
@@ -111,6 +112,26 @@ Future<int> exerciseSettlementFees(AppServices app) async {
       evidence: 'Synthetic batch statement',
       allocations: allocations,
       deductions: deductions,
+    );
+    await finance.prepareSettlement(req, generation: generation);
+    await finance.submitSettlement(
+      req.id,
+      generation: generation,
+      proof: await manualProof(app),
+    );
+    await finance.finishSettlement(
+      req.id,
+      generation: generation,
+      discard: false,
+    );
+    return req.id;
+  }
+
+  Future<void> undo(String original) async {
+    final req = FinanceSettlementRequest.reverse(
+      id: correctionId(),
+      original: original,
+      evidence: 'Synthetic correction',
     );
     await finance.prepareSettlement(req, generation: generation);
     await finance.submitSettlement(
@@ -173,16 +194,94 @@ Future<int> exerciseSettlementFees(AppServices app) async {
   expect(await finance.settlementDeductionOptions(provider, at), hasLength(2));
   final lot = (await finance.pendingReceipts(provider)).rows.single;
   expect(lot['disputed'], 1);
-  await payout(
-    1000000,
-    492000,
-    7000,
-    [allocation(lot, 1000000)],
-    deductions: [
-      (refund: refund.id.value, feeRevision: null, amount: 500000),
-      (refund: refund.id.value, feeRevision: 1, amount: 1000),
-    ],
-  );
+  final progressive = finance.settlementRefinementEnabled;
+  if (progressive) {
+    await payout(
+      400000,
+      200000,
+      0,
+      [allocation(lot, 400000)],
+      deductions: [
+        (refund: refund.id.value, feeRevision: null, amount: 200000),
+      ],
+    );
+    final outstanding = (await finance.settlementDeductionOptions(
+      provider,
+      at,
+    )).singleWhere((row) => row['kind'] == 'refund');
+    expect(outstanding['amount'], 300000);
+    expect((await finance.summary()).unassignedMovement, financeMicros(300000));
+    expect(
+      (await finance.pendingReceipts(provider)).rows.single['disputed'],
+      1,
+    );
+    final remainingLot = (await finance.pendingReceipts(provider)).rows.single;
+    final excessive = FinanceSettlementRequest(
+      id: correctionId(),
+      provider: provider,
+      revision: 1,
+      destination: bank,
+      at: at,
+      zone: 'Asia/Jakarta',
+      declared: 600000,
+      net: 299999,
+      mdr: 0,
+      evidence: 'Excess withholding fixture',
+      allocations: [allocation(remainingLot, 600000)],
+      deductions: [
+        (refund: refund.id.value, feeRevision: null, amount: 300001),
+      ],
+    );
+    await finance.prepareSettlement(excessive, generation: generation);
+    await expectLater(
+      finance.submitSettlement(
+        excessive.id,
+        generation: generation,
+        proof: await manualProof(app),
+      ),
+      throwsA(isA<AppError>()),
+    );
+    await finance.finishSettlement(
+      excessive.id,
+      generation: generation,
+      discard: true,
+    );
+    Future<String> finishRefund() async => payout(
+      600000,
+      292000,
+      7000,
+      [
+        allocation(
+          (await finance.pendingReceipts(provider)).rows.single,
+          600000,
+        ),
+      ],
+      deductions: [
+        (refund: refund.id.value, feeRevision: null, amount: 300000),
+        (refund: refund.id.value, feeRevision: 1, amount: 1000),
+      ],
+    );
+    final second = await finishRefund();
+    expect((await finance.summary()).unassignedMovement, BigInt.zero);
+    await undo(second);
+    expect((await finance.summary()).unassignedMovement, financeMicros(300000));
+    await finishRefund();
+    expect(
+      await db.read((sql) => sql.query('sale_return_refunds')),
+      hasLength(1),
+    );
+  } else {
+    await payout(
+      1000000,
+      492000,
+      7000,
+      [allocation(lot, 1000000)],
+      deductions: [
+        (refund: refund.id.value, feeRevision: null, amount: 500000),
+        (refund: refund.id.value, feeRevision: 1, amount: 1000),
+      ],
+    );
+  }
   final summary = await finance.summary();
   expect(summary.balance[bank], financeMicros(1485000));
   expect(summary.balance['providerCost'], financeMicros(15000));
@@ -297,7 +396,7 @@ Future<int> exerciseSettlementFees(AppServices app) async {
   expect(withdrawn.unresolvedEvents, 1);
   await checkout(2);
   final laterLot = (await finance.pendingReceipts(provider)).rows.single;
-  await payout(
+  final dependentPayout = await payout(
     500000,
     249600,
     0,
@@ -316,6 +415,112 @@ Future<int> exerciseSettlementFees(AppServices app) async {
   );
   expect(afterRefund.balance[bank], financeMicros(1984100));
   expect(await finance.settlementDeductionOptions(provider, at), isEmpty);
+  if (progressive) {
+    final reversal = correctionId();
+    Future<void> reverseOffset(
+      String id, {
+      String? account,
+      int revision = 5,
+    }) async {
+      await finance.reverseProviderFeeOffset(
+        id: id,
+        provider: account ?? provider,
+        original: offsetId,
+        creditRevision: revision,
+        payableRevision: 1,
+        reason: 'Correct synthetic offset',
+        generation: generation,
+        proof: await manualProof(app),
+      );
+    }
+
+    await expectLater(
+      reverseOffset(reversal),
+      throwsA(
+        isA<AppError>().having(
+          (error) => error.message,
+          'message',
+          'financePayoutDependent',
+        ),
+      ),
+    );
+    await undo(dependentPayout);
+    await fee(refund.id, 5, 1100);
+    await expectLater(
+      reverseOffset(reversal, revision: 5),
+      throwsA(isA<AppError>()),
+    );
+    await expectLater(
+      reverseOffset(reversal, account: bank, revision: 6),
+      throwsA(isA<AppError>()),
+    );
+    final balances = (await finance.summary()).balance;
+    await reverseOffset(reversal, revision: 6);
+    await reverseOffset(reversal, revision: 6);
+    await expectLater(
+      reverseOffset(correctionId(), revision: 6),
+      throwsA(isA<AppError>()),
+    );
+    final fees = await finance.settlementFeePositions(provider);
+    final credit = fees.singleWhere(
+      (row) => row['refund_id'] == refund.id.value,
+    );
+    expect((credit['deducted'] as int) - (credit['confirmed'] as int), 400);
+    expect(credit['offset_delta'], 0);
+    expect(
+      (await finance.settlementFeePositions(
+        provider,
+        status: ProviderFeeStatus.payable,
+      )).single['confirmed'],
+      800,
+    );
+    expect(
+      (await finance.providerFeeOffsets(provider)).single['reversal_reason'],
+      'Correct synthetic offset',
+    );
+    expect((await finance.summary()).balance, balances);
+    final many = await checkout(30);
+    final item = (await app.saleReturns.lookup(many.number)).items.single;
+    for (var index = 0; index < 30; index++) {
+      final next = await app.saleReturns.preview(many.id, [
+        SaleReturnSelection(item.id, 1, SaleReturnCondition.good),
+      ]);
+      final returned = await app.saleReturns.post(
+        next,
+        operationKey: correctionId(),
+        reason: 'Synthetic older fee position coverage',
+      );
+      final entry = await app.saleRefunds.settle(
+        returned.id,
+        SaleRefundIntent(
+          SaleRefundMethod.external,
+          instrument: (id: method.id, revision: method.revision),
+        ),
+        operationKey: correctionId(),
+      );
+      await fee(entry.id, 0, 0);
+    }
+    final page = await finance.settlementFeePositions(provider);
+    expect(page, hasLength(25));
+    final secondPage = await finance.settlementFeePositions(
+      provider,
+      before: (
+        at: page.last['source_at'] as int,
+        id: page.last['refund_id'] as String,
+      ),
+    );
+    expect(secondPage, hasLength(7));
+    expect({
+      for (final row in [...page, ...secondPage]) row['refund_id'],
+    }, hasLength(32));
+    expect(
+      (await finance.settlementFeePositions(
+        provider,
+        status: ProviderFeeStatus.recoverable,
+      )).single['refund_id'],
+      refund.id.value,
+    );
+  }
   await db.read(FinanceValidation.validate);
   return checkoutTiming.elapsedMilliseconds;
 }

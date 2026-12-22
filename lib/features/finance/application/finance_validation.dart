@@ -7,6 +7,7 @@ import '../../../data/database/finance_correction_schema.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
+import '../../../data/database/finance_settlement_refinement_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
@@ -41,6 +42,8 @@ abstract final class FinanceValidation {
         for (final sql in financeSettlementSchema) name(sql): sql,
       if (version >= financeSettlementAuditVersion)
         for (final sql in financeSettlementAuditSchema) name(sql): sql,
+      if (version >= financeSettlementRefinementVersion)
+        for (final sql in financeSettlementRefinementSchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
@@ -129,7 +132,7 @@ abstract final class FinanceValidation {
           JOIN finance_settlement_open_difference earlier ON earlier.id=a.id AND earlier.open_gap>0
           JOIN finance_settlement_open_difference later ON later.id=b.id AND later.open_gap>0
           WHERE later.sequence>earlier.sequence AND later.sequence>
-            (SELECT last_sequence FROM finance_settlement_audit_boundary)
+            (SELECT last_sequence FROM ${version >= financeSettlementRefinementVersion ? 'finance_settlement_refinement_boundary' : 'finance_settlement_audit_boundary'})
         UNION ALL SELECT 1 FROM finance_provider_offsets o WHERE (SELECT COUNT(*) FROM audit_log a
           WHERE a.entity_id=o.id AND a.action='$financeProviderOffsetAudit' AND a.actor_role='owner'
             AND a.mode='management' AND a.created_at>=o.recorded_at)<>1
@@ -139,6 +142,19 @@ abstract final class FinanceValidation {
       )).isNotEmpty) {
         throw invalid;
       }
+    }
+    if (version >= financeSettlementRefinementVersion &&
+        (await db.rawQuery('''
+        SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_settlement_refinement_boundary)
+        UNION ALL SELECT 1 FROM finance_provider_invalid_offset_reversal
+        UNION ALL SELECT 1 FROM finance_refund_invalid_reversal
+        UNION ALL SELECT 1 FROM finance_provider_offset_reversals r WHERE (SELECT COUNT(*) FROM audit_log a
+          WHERE a.entity_id=r.id AND a.action='$financeProviderOffsetReversalAudit' AND a.actor_role='owner'
+            AND a.mode='management' AND a.created_at>=r.recorded_at)<>1
+        UNION ALL SELECT 1 FROM audit_log a WHERE a.action='$financeProviderOffsetReversalAudit'
+          AND NOT EXISTS(SELECT 1 FROM finance_provider_offset_reversals r WHERE r.id=a.entity_id)
+        LIMIT 1''')).isNotEmpty) {
+      throw invalid;
     }
   }
 

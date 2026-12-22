@@ -7,6 +7,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
+import '../../../data/database/finance_settlement_refinement_schema.dart';
 import '../../../data/database/finance_correction_schema.dart';
 import '../../cashier/application/cashier_store.dart';
 import '../../cash_drawer/application/cash_drawer_ledger.dart';

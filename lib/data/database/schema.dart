@@ -3,6 +3,7 @@ import 'manual_finance_schema.dart';
 import 'manual_finance_recovery_schema.dart';
 import 'finance_settlement_schema.dart';
 import 'finance_settlement_audit_schema.dart';
+import 'finance_settlement_refinement_schema.dart';
 import 'finance_schema.dart';
 import 'tax_schema.dart';
 import 'adaptive_pricing_schema.dart';
@@ -49,7 +50,7 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = financeSettlementAuditVersion;
+  static const version = financeSettlementRefinementVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -229,6 +230,8 @@ final class Schema {
         manualFinanceRecoveryVersion => manualFinanceRecoverySchema,
         financeSettlementVersion => financeSettlementMigration,
         financeSettlementAuditVersion => financeSettlementAuditMigration,
+        financeSettlementRefinementVersion =>
+          financeSettlementRefinementMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

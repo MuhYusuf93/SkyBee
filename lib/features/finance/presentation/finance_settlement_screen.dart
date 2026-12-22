@@ -5,7 +5,31 @@ typedef _SettlementOverview = ({
   int flags,
   List<Map<String, Object?>> providers,
 });
-typedef _PayoutDifferences = ({int count, BigInt amount, int unsupported});
+typedef _PayoutDifferences = ({
+  int count,
+  BigInt amount,
+  int unsupported,
+  BigInt unsupportedAmount,
+});
+
+String _payoutSource(
+  BuildContext context,
+  Map<String, Object?> row,
+  String provider,
+) {
+  final id = row['entry_id'] as String;
+  final source = switch (id.split(':').first) {
+    'sale' => SaleReceipt.numberFor(
+      EntityId((row['sale_id'] as String?) ?? id.substring(5)),
+      row['source_at'] as int,
+    ),
+    'collection' =>
+      '${tr(context, 'financeName_collection')} · ${id.substring(11, 19)}',
+    'opening' => tr(context, 'financeOpening'),
+    _ => tr(context, 'financeUnknown'),
+  };
+  return '$source · ${row['method_name'] ?? provider}';
+}
 
 class _PayoutDifferenceTile extends StatelessWidget {
   const _PayoutDifferenceTile(this.data, this.currency, {this.onTap});
@@ -25,7 +49,7 @@ class _PayoutDifferenceTile extends StatelessWidget {
           if (value.count > 0)
             '${value.count} · ${_balance(context, value.amount * _microsUnit, currency)}',
           if (value.unsupported > 0)
-            '${tr(context, 'financePayoutUnsupported')} · ${value.unsupported}',
+            '${tr(context, 'financePayoutUnsupported')} · ${value.unsupported} · ${_balance(context, value.unsupportedAmount * _microsUnit, currency)}',
         ].join('\n'),
       ),
       onTap: onTap,
@@ -122,7 +146,13 @@ class _SettlementScreenState extends State<_SettlementScreen> {
             Text(tr(context, 'financeManualUnavailable')),
           if (app.finance.settlementAuditEnabled)
             _PayoutDifferenceTile(differences, data.summary.currency),
-          for (final provider in data.providers)
+          for (final provider in data.providers.where(
+            (row) =>
+                !app.finance.settlementRefinementEnabled ||
+                data.flags & FinanceSettlementCapability.settlement.bit != 0 ||
+                row['has_obligation'] == 1 ||
+                row['has_history'] == 1,
+          ))
             ListTile(
               title: Text(provider['name'] as String),
               subtitle: Text(
@@ -245,12 +275,13 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
     _reload();
   }
 
-  int get batchLimit =>
-      app.finance.settlementAuditEnabled ? financeSettlementBatchLimit : 100;
+  int get batchLimit => app.finance.settlementBatchLimit;
+  bool selectingRange = false;
 
   Future<void> _selectRange() async {
     final start = from, end = through;
-    if (start == null || end == null) return;
+    if (start == null || end == null || selectingRange) return;
+    setState(() => selectingRange = true);
     try {
       final result = await app.finance.previewSettlementBatch(
         provider,
@@ -274,6 +305,8 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
           context,
         ).showSnackBar(SnackBar(content: Text(_error(context, e))));
       }
+    } finally {
+      if (mounted) setState(() => selectingRange = false);
     }
   }
 
@@ -285,6 +318,9 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
         widget.data.flags & FinanceSettlementCapability.settlement.bit == 0;
     final canPost =
         widget.data.summary.opening != null &&
+        (!app.finance.settlementRefinementEnabled ||
+            !restricted ||
+            widget.provider['has_obligation'] == 1) &&
         (app.finance.settlementAuditEnabled
             ? widget.data.summary.accounts.any(
                 (a) =>
@@ -309,7 +345,9 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
           ),
           Text(tr(context, 'financePayoutRemaining')),
           if (restricted) Text(tr(context, 'financePayoutCompletion')),
-          if (app.finance.settlementAuditEnabled)
+          if (app.finance.settlementAuditEnabled &&
+              (!app.finance.settlementRefinementEnabled ||
+                  widget.provider['has_history'] == 1))
             ListTile(
               title: Text(tr(context, 'financePayoutPostedFee')),
               onTap: () =>
@@ -322,7 +360,7 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                 title: Text(tr(context, 'financePayoutOpenDifference')),
                 subtitle: Text(
                   '${value.count} · ${_balance(context, value.amount * _microsUnit, currency)}'
-                  '\n${tr(context, 'financePayoutUnsupported')} ${value.unsupported}',
+                  '\n${tr(context, 'financePayoutUnsupported')} ${value.unsupported} · ${_balance(context, value.unsupportedAmount * _microsUnit, currency)}',
                 ),
               ),
             ),
@@ -361,12 +399,14 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                 ),
               if (from != null && canPost && app.finance.settlementAuditEnabled)
                 TextButton(
-                  onPressed: _selectRange,
+                  onPressed: selectingRange ? null : _selectRange,
                   child: Text(tr(context, 'financePayoutSelectRange')),
                 ),
             ],
           ),
-          if (rangeTooLarge) Text(tr(context, 'financePayoutBatchBound')),
+          if (selectingRange) const LinearProgressIndicator(),
+          if (rangeTooLarge)
+            Text('${tr(context, 'financePayoutBatchBound')} ($batchLimit)'),
           if (skipped != null)
             Text(
               '${tr(context, 'financePayoutSkipped')} $skipped · '
@@ -398,7 +438,9 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                     onPressed: () => setState(() {
                       for (final row in page.rows) {
                         if (selection.length >= batchLimit) break;
-                        if (row['remaining'] == 0) continue;
+                        if (row['remaining'] == 0 || row['disputed'] != 0) {
+                          continue;
+                        }
                         selection[(
                               row['entry_id'] as String,
                               row['leg'] as String,
@@ -417,17 +459,21 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                       row['leg'] as String,
                     )),
                     title: Text(
-                      moneyLabel(
+                      _payoutSource(
                         context,
-                        row['remaining'] as int,
-                        currency: currency,
+                        row,
+                        widget.provider['name'] as String,
                       ),
                     ),
                     subtitle: Text(
                       row['disputed'] != 0
-                          ? tr(context, 'financePayoutDisputed')
+                          ? '${tr(context, 'financePayoutDisputed')} · ${moneyLabel(context, row['remaining'] as int, currency: currency)}'
                           : [
-                              '${row['method_id'] ?? tr(context, 'financeOpening')}',
+                              moneyLabel(
+                                context,
+                                row['remaining'] as int,
+                                currency: currency,
+                              ),
                               tr(
                                 context,
                                 row['remaining'] == 0
@@ -445,7 +491,10 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                                 '${tr(context, 'financePayoutEstimated')} ${moneyLabel(context, amount, currency: currency)}',
                             ].join(' · '),
                     ),
-                    onChanged: !canPost || row['remaining'] == 0
+                    onChanged:
+                        !canPost ||
+                            row['remaining'] == 0 ||
+                            row['hard_disputed'] == 1
                         ? null
                         : (checked) => setState(() {
                             final key = (
@@ -590,6 +639,8 @@ class _PayoutFormState extends State<_PayoutForm> {
     at,
   );
   final deductions = <(String, int?), SettlementDeduction>{};
+  static const _allocationPageSize = 25;
+  int allocationPage = 0;
   late final destinations = widget.data.summary.accounts
       .where(
         (row) =>
@@ -678,6 +729,9 @@ class _PayoutFormState extends State<_PayoutForm> {
             ),
         ],
       );
+      if (!request.fitsDurablePayload) {
+        throw const AppError('financePayoutPayloadBound');
+      }
       final explained =
           request.net +
           (request.mdr ?? 0) +
@@ -781,6 +835,68 @@ class _PayoutFormState extends State<_PayoutForm> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> _selectDeduction(Map<String, Object?> row, bool selected) async {
+    final key = (row['refund_id'] as String, row['fee_revision'] as int?);
+    if (!selected) {
+      setState(() => deductions.remove(key));
+      return;
+    }
+    final maximum = row['amount'] as int;
+    int? amount = maximum;
+    if (key.$2 == null && app.finance.settlementRefinementEnabled) {
+      final codec = moneyCodec(context, currency: currency);
+      final controller = MoneyEditingController(
+        text: codec.format(
+          Money(maximum, currency.code, currency.scale),
+          label: false,
+        ),
+      );
+      try {
+        amount = await showDialog<int>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(tr(context, 'financePayoutPostedRefund')),
+            content: MoneyField(
+              controller: controller,
+              currency: currency,
+              label: tr(context, 'financePayoutAllocated'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(tr(context, 'cancel')),
+              ),
+              FilledButton(
+                onPressed: () {
+                  try {
+                    final value = codec.parse(controller.text).amountMinor;
+                    Navigator.pop(
+                      context,
+                      value > 0 && value <= maximum ? value : -1,
+                    );
+                  } on FormatException {
+                    Navigator.pop(context, -1);
+                  }
+                },
+                child: Text(tr(context, 'save')),
+              ),
+            ],
+          ),
+        );
+      } finally {
+        controller.dispose();
+      }
+    }
+    if (!mounted || amount == null) return;
+    final value = amount;
+    setState(() {
+      error = value < 1 ? const AppError('financeInvalid') : null;
+      if (value > 0) {
+        deductions[key] = (refund: key.$1, feeRevision: key.$2, amount: value);
+      }
+    });
   }
 
   Future<bool> _reviewPrior(List<Map<String, Object?>> rows) async {
@@ -900,10 +1016,39 @@ class _PayoutFormState extends State<_PayoutForm> {
             enabled: !busy,
             label: tr(context, key),
           ),
-        for (final (index, row) in widget.receipts.indexed)
+        if (widget.receipts.length > _allocationPageSize)
+          Row(
+            children: [
+              IconButton(
+                tooltip: tr(context, 'financePreviousPage'),
+                onPressed: allocationPage == 0 || busy
+                    ? null
+                    : () => setState(() => allocationPage--),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Text(
+                '${allocationPage + 1} / ${(widget.receipts.length + _allocationPageSize - 1) ~/ _allocationPageSize}',
+              ),
+              IconButton(
+                tooltip: tr(context, 'loadMore'),
+                onPressed:
+                    (allocationPage + 1) * _allocationPageSize >=
+                            widget.receipts.length ||
+                        busy
+                    ? null
+                    : () => setState(() => allocationPage++),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+        for (final (index, row)
+            in widget.receipts.indexed
+                .skip(allocationPage * _allocationPageSize)
+                .take(_allocationPageSize))
           ListTile(
+            key: ValueKey((row['entry_id'], row['leg'])),
             title: Text(
-              '${row['entry_id']} · ${row['method_id'] ?? tr(context, 'financeOpening')}',
+              _payoutSource(context, row, widget.provider['name'] as String),
             ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -949,7 +1094,10 @@ class _PayoutFormState extends State<_PayoutForm> {
                         ),
                       ),
                       subtitle: Text(
-                        '${moneyLabel(context, row['amount'] as int, currency: currency)} · ${row['refund_id'].toString().substring(0, 8)}',
+                        '${row['refund_id'].toString().substring(0, 8)} · '
+                        '${moneyLabel(context, row['amount'] as int, currency: currency)}'
+                        '${row['kind'] == 'refund' && row['original_amount'] is int ? ' / ${moneyLabel(context, row['original_amount'] as int, currency: currency)}' : ''}'
+                        '${deductions.containsKey((row['refund_id'], row['fee_revision'])) ? ' · ${moneyLabel(context, deductions[(row['refund_id'], row['fee_revision'])]!.amount, currency: currency)}' : ''}',
                       ),
                       value: deductions.containsKey((
                         row['refund_id'] as String,
@@ -957,21 +1105,8 @@ class _PayoutFormState extends State<_PayoutForm> {
                       )),
                       onChanged: busy
                           ? null
-                          : (selected) => setState(() {
-                              final key = (
-                                row['refund_id'] as String,
-                                row['fee_revision'] as int?,
-                              );
-                              if (selected == true) {
-                                deductions[key] = (
-                                  refund: key.$1,
-                                  feeRevision: key.$2,
-                                  amount: row['amount'] as int,
-                                );
-                              } else {
-                                deductions.remove(key);
-                              }
-                            }),
+                          : (selected) =>
+                                _selectDeduction(row, selected == true),
                     ),
                 ],
               ),
@@ -1803,11 +1938,12 @@ class _AccountReconciliationState extends State<_AccountReconciliation> {
                                     ),
                                   ),
                               ],
-                              if (widget.data.flags &
-                                      FinanceSettlementCapability
-                                          .matching
-                                          .bit !=
-                                  0)
+                              if (app.finance.settlementRefinementEnabled ||
+                                  widget.data.flags &
+                                          FinanceSettlementCapability
+                                              .matching
+                                              .bit !=
+                                      0)
                                 ListTile(
                                   title: Text(
                                     tr(context, 'financeReconciliationLink'),
@@ -1817,6 +1953,20 @@ class _AccountReconciliationState extends State<_AccountReconciliation> {
                                     _StatementScreen(
                                       widget.account,
                                       observation: row['id'] as String,
+                                      allowNew:
+                                          widget.data.flags &
+                                                  FinanceSettlementCapability
+                                                      .matching
+                                                      .bit !=
+                                              0 ||
+                                          row['recorded_micros'] is String &&
+                                              row['recorded_micros'] !=
+                                                  (BigInt.from(
+                                                            row['actual']
+                                                                as int,
+                                                          ) *
+                                                          _microsUnit)
+                                                      .toString(),
                                     ),
                                   ),
                                 ),

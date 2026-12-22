@@ -9896,7 +9896,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financePayoutDependent =>
-      'Periksa dan balik pencairan berikutnya untuk penerimaan ini terlebih dahulu.';
+      'Koreksi dulu pencairan atau penggunaan kredit penyedia yang bergantung, mulai dari yang terbaru.';
 
   @override
   String get financePayoutBatch => 'Pencairan beberapa pembayaran';
@@ -10088,7 +10088,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financePayoutBatchBound =>
-      'Maksimum 250 penerimaan. Jika pencairan mencakup lebih banyak penerimaan, biarkan tertunda untuk ditinjau.';
+      'Pencairan melebihi batas penerimaan. Jangan catat dulu dan simpan bukti mutasi untuk ditinjau.';
+
+  @override
+  String get financePayoutPayloadBound =>
+      'Pencairan melebihi batas ukuran pengiriman. Jangan catat dulu dan simpan bukti mutasi untuk ditinjau.';
+
+  @override
+  String get financeFeeOffsetHistory => 'Riwayat penggunaan kredit penyedia';
+
+  @override
+  String get financeFeeOffsetUndo => 'Koreksi penggunaan kredit penyedia';
+
+  @override
+  String get financeFeeSettled => 'Biaya selesai';
+
+  @override
+  String get financePreviousPage => 'Halaman sebelumnya';
 
   @override
   String get financePayoutSelected => 'Penerimaan terpilih';

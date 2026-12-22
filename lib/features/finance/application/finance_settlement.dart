@@ -26,6 +26,9 @@ typedef SettlementAllocation = ({
 });
 typedef SettlementCursor = ({int at, int sequence, String leg});
 typedef SettlementDeduction = ({String refund, int? feeRevision, int amount});
+typedef ProviderFeeCursor = ({int at, String id});
+
+enum ProviderFeeStatus { payable, recoverable, unknown, settled }
 
 /// Persist the normalized request before the owner-confirmed writer runs.
 final class FinanceSettlementRequest {
@@ -115,6 +118,9 @@ final class FinanceSettlementRequest {
   final List<SettlementAllocation> allocations;
   final List<SettlementDeduction> deductions;
 
+  bool get fitsDurablePayload =>
+      _payload.length <= financeSettlementPayloadLimit;
+
   String get _payload => jsonEncode(
     reverses != null
         ? ['reverse', reverses, evidence.trim()]
@@ -152,6 +158,13 @@ extension FinanceSettlementService on FinanceService {
       access.database.schemaVersion >= financeSettlementVersion;
   bool get settlementAuditEnabled =>
       access.database.schemaVersion >= financeSettlementAuditVersion;
+  bool get settlementRefinementEnabled =>
+      access.database.schemaVersion >= financeSettlementRefinementVersion;
+  int get settlementBatchLimit => settlementRefinementEnabled
+      ? financeSettlementRefinementBatchLimit
+      : settlementAuditEnabled
+      ? financeSettlementBatchLimit
+      : 100;
 
   Future<int> _settlementFlagsOn(DatabaseExecutor db) async {
     if (!_settlement) return 0;
@@ -185,6 +198,10 @@ extension FinanceSettlementService on FinanceService {
     if (!_settlement) return [];
     return db.rawQuery(
       '''SELECT p.*,a.name,a.archived,b.name AS destination_name,
+      ${settlementRefinementEnabled ? '''EXISTS(SELECT 1 FROM finance_settlement_remaining r
+        WHERE r.provider_id=p.account_id AND r.remaining>0 AND r.hard_disputed=0) AS has_obligation,
+        EXISTS(SELECT 1 FROM finance_settlements s WHERE s.provider_id=p.account_id)
+          OR EXISTS(SELECT 1 FROM finance_remaining_refund f WHERE f.provider_id=p.account_id) AS has_history,''' : ''}
       b.archived AS destination_archived FROM finance_providers p
       JOIN finance_accounts a ON a.id=p.account_id JOIN finance_accounts b ON b.id=p.destination_id
       ORDER BY a.archived,a.normalized_name,a.id''',
@@ -251,7 +268,8 @@ extension FinanceSettlementService on FinanceService {
   }) => _read((db) async {
     if (!_settlement || limit < 1 || limit > 100) throw _invalid;
     final rows = await db.rawQuery(
-      '''SELECT * FROM finance_settlement_remaining
+      '''SELECT r.* ${settlementRefinementEnabled ? _receiptLabels : ''}
+      FROM finance_settlement_remaining r
       WHERE provider_id=? AND (? OR remaining>0)
         AND source_at BETWEEN ? AND ?
         ${after == null ? '' : 'AND (source_at,sequence,leg)<(?,?,?)'}
@@ -278,6 +296,11 @@ extension FinanceSettlementService on FinanceService {
           : null,
     );
   });
+
+  static const _receiptLabels = ''',
+    (SELECT e.source_id FROM finance_entries e WHERE e.id=r.entry_id AND e.kind='sale') AS sale_id,
+    (SELECT p.method_name FROM payment_events p WHERE p.payment_id=r.payment_id
+      AND r.leg='instrument:'||p.ordinal) AS method_name''';
 
   Future<List<Map<String, Object?>>> settlementHistory(
     String provider, {
@@ -311,48 +334,54 @@ extension FinanceSettlementService on FinanceService {
   Future<
     ({List<Map<String, Object?>> eligible, int skipped, bool exceedsLimit})
   >
-  previewSettlementBatch(String provider, int from, int through) => _read((
-    db,
-  ) async {
-    if (!settlementAuditEnabled ||
-        from < 0 ||
-        through < from ||
-        through - from > const Duration(days: 366).inMilliseconds) {
-      throw _invalid;
-    }
-    final eligible = await db.query(
-      'finance_settlement_remaining',
-      where:
-          'provider_id=? AND source_at BETWEEN ? AND ? AND remaining>0 AND disputed=0',
-      whereArgs: [provider, from, through],
-      orderBy: 'source_at DESC,sequence DESC,leg DESC',
-      limit: financeSettlementBatchLimit + 1,
-    );
-    final skipped = Sqflite.firstIntValue(
-      await db.rawQuery(
-        '''SELECT COUNT(*)
+  previewSettlementBatch(String provider, int from, int through) =>
+      _read((db) async {
+        if (!settlementAuditEnabled ||
+            from < 0 ||
+            through < from ||
+            through - from > const Duration(days: 366).inMilliseconds) {
+          throw _invalid;
+        }
+        final eligible = await db.rawQuery(
+          '''SELECT r.* ${settlementRefinementEnabled ? _receiptLabels : ''}
+      FROM finance_settlement_remaining r WHERE provider_id=? AND source_at BETWEEN ? AND ?
+        AND remaining>0 AND disputed=0
+      ORDER BY source_at DESC,sequence DESC,leg DESC LIMIT ?''',
+          [provider, from, through, settlementBatchLimit + 1],
+        );
+        final skipped = Sqflite.firstIntValue(
+          await db.rawQuery(
+            '''SELECT COUNT(*)
       FROM finance_settlement_remaining WHERE provider_id=? AND source_at BETWEEN ? AND ?
         AND (remaining<=0 OR disputed<>0)''',
-        [provider, from, through],
-      ),
-    )!;
-    return (
-      eligible: eligible.take(financeSettlementBatchLimit).toList(),
-      skipped: skipped,
-      exceedsLimit: eligible.length > financeSettlementBatchLimit,
-    );
-  });
+            [provider, from, through],
+          ),
+        )!;
+        return (
+          eligible: eligible.take(settlementBatchLimit).toList(),
+          skipped: skipped,
+          exceedsLimit: eligible.length > settlementBatchLimit,
+        );
+      });
 
-  Future<({int count, BigInt amount, int unsupported})> settlementDifferences({
-    String? provider,
-  }) => _read((db) async {
+  Future<
+    ({int count, BigInt amount, int unsupported, BigInt unsupportedAmount})
+  >
+  settlementDifferences({String? provider}) => _read((db) async {
     if (!settlementAuditEnabled) {
-      return (count: 0, amount: BigInt.zero, unsupported: 0);
+      return (
+        count: 0,
+        amount: BigInt.zero,
+        unsupported: 0,
+        unsupportedAmount: BigInt.zero,
+      );
     }
     final row = (await db.rawQuery(
       '''SELECT COALESCE(SUM(open_gap>0),0) AS count,
       COALESCE(SUM(open_gap/1000000),0) AS blocks,COALESCE(SUM(open_gap%1000000),0) AS minor,
-      COALESCE(SUM(unsupported_gross>0 AND reversed_by IS NULL),0) AS unsupported
+      COALESCE(SUM(unsupported_gross>0 AND reversed_by IS NULL),0) AS unsupported,
+      COALESCE(SUM(CASE WHEN reversed_by IS NULL THEN unsupported_gross/1000000 ELSE 0 END),0) AS unsupported_blocks,
+      COALESCE(SUM(CASE WHEN reversed_by IS NULL THEN unsupported_gross%1000000 ELSE 0 END),0) AS unsupported_minor
       FROM finance_settlement_open_difference ${provider == null ? '' : 'WHERE provider_id=?'}''',
       [?provider],
     )).single;
@@ -362,6 +391,9 @@ extension FinanceSettlementService on FinanceService {
           BigInt.from(row['blocks'] as int) * _unit +
           BigInt.from(row['minor'] as int),
       unsupported: row['unsupported'] as int,
+      unsupportedAmount:
+          BigInt.from(row['unsupported_blocks'] as int) * _unit +
+          BigInt.from(row['unsupported_minor'] as int),
     );
   });
 
@@ -468,26 +500,120 @@ extension FinanceSettlementService on FinanceService {
     await access.audit(db, settlementReviewAudit, entityId: id);
   }, proof: proof);
 
+  /// Preserve the original offset and its exact fee lineage. Both sides are
+  /// checked against the revisions shown to the owner before appending an undo.
+  Future<void> reverseProviderFeeOffset({
+    required String id,
+    required String provider,
+    required String original,
+    required int creditRevision,
+    required int payableRevision,
+    required String reason,
+    required int generation,
+    required FreshActionProof proof,
+  }) => _write(generation, (db) async {
+    if (!settlementRefinementEnabled ||
+        id.length != 36 ||
+        reason.trim().isEmpty ||
+        reason.trim().length > 1000) {
+      throw _invalid;
+    }
+    final values = {
+      'original_id': original,
+      'provider_id': provider,
+      'credit_revision': creditRevision,
+      'payable_revision': payableRevision,
+      'reason': reason.trim(),
+    };
+    final previous = (await db.query(
+      'finance_provider_offset_reversals',
+      where: 'id=?',
+      whereArgs: [id],
+    )).singleOrNull;
+    if (previous != null) {
+      if (values.entries.any((row) => previous[row.key] != row.value)) {
+        throw _stale;
+      }
+      return;
+    }
+    final offset = (await db.rawQuery(
+      '''SELECT o.*,
+      (SELECT MAX(revision) FROM refund_fee_observations WHERE refund_id=o.credit_refund) AS current_credit,
+      (SELECT MAX(revision) FROM refund_fee_observations WHERE refund_id=o.payable_refund) AS current_payable
+      FROM finance_provider_offsets o WHERE o.id=? AND o.provider_id=? AND NOT EXISTS(
+        SELECT 1 FROM finance_provider_offset_reversals r WHERE r.original_id=o.id)''',
+      [original, provider],
+    )).singleOrNull;
+    if (offset == null ||
+        offset['current_credit'] != creditRevision ||
+        offset['current_payable'] != payableRevision) {
+      throw _stale;
+    }
+    try {
+      await db.insert('finance_provider_offset_reversals', {
+        'id': id,
+        ...values,
+        'offset_boundary': Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT MAX(sequence) FROM finance_provider_offsets',
+          ),
+        ),
+        'payout_boundary': Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COALESCE(MAX(sequence),0) FROM finance_settlements',
+          ),
+        ),
+        'recorded_at': access.clock.milliseconds,
+      });
+    } on DatabaseException catch (error) {
+      if (error.toString().contains('finance_provider_offset_dependency')) {
+        throw const AppError('financePayoutDependent');
+      }
+      rethrow;
+    }
+    await access.audit(db, financeProviderOffsetReversalAudit, entityId: id);
+  }, proof: proof);
+
+  Future<List<Map<String, Object?>>> providerFeeOffsets(
+    String provider, {
+    int? before,
+  }) => _read((db) async {
+    if (!settlementRefinementEnabled) return [];
+    return db.rawQuery(
+      '''SELECT o.*,r.reason AS reversal_reason,
+      (SELECT MAX(revision) FROM refund_fee_observations WHERE refund_id=o.credit_refund) AS current_credit,
+      (SELECT MAX(revision) FROM refund_fee_observations WHERE refund_id=o.payable_refund) AS current_payable
+      FROM finance_provider_offsets o LEFT JOIN finance_provider_offset_reversals r ON r.original_id=o.id
+      WHERE o.provider_id=? ${before == null ? '' : 'AND o.sequence<?'}
+      ORDER BY o.sequence DESC LIMIT 25''',
+      [provider, ?before],
+    );
+  });
+
   Future<List<Map<String, Object?>>> settlementDeductionOptions(
     String provider,
     int at,
   ) => _read((db) async {
     if (!_settlement) throw _invalid;
     if (settlementAuditEnabled) {
+      final refundOptions = settlementRefinementEnabled
+          ? '''SELECT r.id AS refund_id,r.source_at,NULL AS fee_revision,r.remaining AS amount,'refund' AS kind,
+            r.amount_minor AS original_amount FROM finance_remaining_refund r
+            WHERE r.provider_id=? AND r.source_at<=? AND r.remaining>0'''
+          : '''SELECT r.id,r.source_at,NULL,r.amount_minor,'refund',r.amount_minor
+            FROM finance_settlement_refund_evidence r WHERE r.provider_id=? AND r.source_at<=?
+              AND NOT EXISTS(SELECT 1 FROM finance_settlement_deductions d WHERE d.refund_id=r.id AND d.kind='refund'
+                AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=d.payout_id))''';
       return db.rawQuery(
-        '''WITH options AS (
-        SELECT r.id AS refund_id,r.source_at,NULL AS fee_revision,r.amount_minor AS amount,'refund' AS kind
-        FROM finance_settlement_refund_evidence r WHERE r.provider_id=? AND r.source_at<=?
-          AND NOT EXISTS(SELECT 1 FROM finance_settlement_deductions d
-            WHERE d.refund_id=r.id AND d.kind='refund'
-              AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=d.payout_id))
+        '''WITH options(refund_id,source_at,fee_revision,amount,kind,original_amount) AS (
+        $refundOptions
         UNION ALL SELECT r.id,e.source_at,f.revision,f.amount_minor-COALESCE((
           SELECT SUM(d.amount) FROM finance_settlement_deductions d JOIN finance_settlements p ON p.id=d.payout_id
           WHERE d.refund_id=r.id AND d.kind='observedFee' AND p.source_at<=?
             AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=p.id)),0)
           +COALESCE((SELECT SUM(x.delta) FROM finance_provider_offset_effects x
-            JOIN finance_provider_offsets o ON o.sequence=x.sequence WHERE x.refund_id=r.id AND o.recorded_at<=?),0),
-          'observedFee'
+            ${settlementRefinementEnabled ? 'WHERE x.refund_id=r.id AND x.recorded_at<=?' : 'JOIN finance_provider_offsets o ON o.sequence=x.sequence WHERE x.refund_id=r.id AND o.recorded_at<=?'}),0),
+          'observedFee',f.amount_minor
         FROM finance_settlement_refund_evidence r JOIN refund_fee_observations f ON f.refund_id=r.id
         JOIN finance_entries e ON e.id='refundFee:'||f.audit_id
         WHERE r.provider_id=? AND e.source_at<=? AND f.revision=(SELECT MAX(x.revision)
@@ -517,21 +643,37 @@ extension FinanceSettlementService on FinanceService {
 
   /// Signed fee obligation after the provider's evidenced deductions. A
   /// negative remainder is a recoverable position while no recovery is proven.
-  Future<List<Map<String, Object?>>> settlementFeePositions(String provider) =>
-      _read((db) async {
-        if (!settlementAuditEnabled) return [];
-        return db.rawQuery(
-          '''SELECT r.id AS refund_id,f.revision,f.amount_minor AS confirmed,
+  Future<List<Map<String, Object?>>> settlementFeePositions(
+    String provider, {
+    ProviderFeeCursor? before,
+    ProviderFeeStatus? status,
+  }) => _read((db) async {
+    if (!settlementAuditEnabled) return [];
+    final statusFilter = switch (status) {
+      ProviderFeeStatus.payable => 'AND confirmed-deducted+offset_delta>0',
+      ProviderFeeStatus.recoverable => 'AND confirmed-deducted+offset_delta<0',
+      ProviderFeeStatus.unknown => 'AND confirmed IS NULL',
+      ProviderFeeStatus.settled => 'AND confirmed-deducted+offset_delta=0',
+      null => '',
+    };
+    return db.rawQuery(
+      '''SELECT * FROM (SELECT r.id AS refund_id,r.source_at,r.method_id,
+      (SELECT e.source_at FROM finance_entries e WHERE e.id='sale:'||r.sale_transaction_id) AS sold_at,
+      r.sale_transaction_id,f.revision,f.amount_minor AS confirmed,
       COALESCE((SELECT SUM(d.amount) FROM finance_settlement_deductions d
         WHERE d.refund_id=r.id AND d.kind='observedFee' AND NOT EXISTS(
           SELECT 1 FROM finance_settlements v WHERE v.reverses=d.payout_id)),0) AS deducted,
       COALESCE((SELECT SUM(x.delta) FROM finance_provider_offset_effects x WHERE x.refund_id=r.id),0) AS offset_delta
       FROM finance_settlement_refund_evidence r JOIN refund_fee_observations f ON f.refund_id=r.id
       WHERE r.provider_id=? AND f.revision=(SELECT MAX(x.revision) FROM refund_fee_observations x WHERE x.refund_id=r.id)
-      ORDER BY r.source_at DESC,r.id LIMIT 25''',
-          [provider],
-        );
-      });
+        ${before == null ? '' : 'AND (r.source_at,r.id)<(?,?)'}) WHERE 1 $statusFilter
+      ORDER BY source_at DESC,refund_id DESC LIMIT 25''',
+      [
+        provider,
+        if (before != null) ...[before.at, before.id],
+      ],
+    );
+  });
 
   /// A proven provider credit offsets a confirmed fee without changing cash
   /// or the total clearing balance. Both obligations retain their lineage.
@@ -678,9 +820,8 @@ extension FinanceSettlementService on FinanceService {
   }) => _write(generation, (db) async {
     if (!_settlement ||
         request.id.length != 36 ||
-        request._payload.length > 32768 ||
-        request.allocations.length >
-            (settlementAuditEnabled ? financeSettlementBatchLimit : 100) ||
+        !request.fitsDurablePayload ||
+        request.allocations.length > settlementBatchLimit ||
         request.deductions.length > 100 ||
         request.evidence.trim().isEmpty ||
         request.evidence.length > 1000 ||
@@ -737,16 +878,36 @@ extension FinanceSettlementService on FinanceService {
       throw _invalid;
     }
     final flags = await _settlementFlagsOn(db);
-    if (!settlementAuditEnabled &&
-        ((flags & FinanceSettlementCapability.settlement.bit) == 0 ||
-            request.allocations.length > 1 &&
-                (flags & FinanceSettlementCapability.batch.bit) == 0)) {
+    final restricted =
+        settlementRefinementEnabled &&
+        (flags & FinanceSettlementCapability.settlement.bit == 0 ||
+            flags & FinanceSettlementCapability.batch.bit == 0 &&
+                request.allocations.length > 1 ||
+            flags & FinanceSettlementCapability.partial.bit == 0 &&
+                request.allocations.any((row) => row.amount < row.remaining));
+    if ((!settlementAuditEnabled &&
+            (flags & FinanceSettlementCapability.settlement.bit == 0 ||
+                request.allocations.length > 1 &&
+                    flags & FinanceSettlementCapability.batch.bit == 0)) ||
+        (restricted && request.allocations.isEmpty)) {
       throw _invalid;
     }
     var refund = BigInt.zero, previousFee = BigInt.zero;
+    final deductionKeys = <(String, bool)>{};
     for (final row in request.deductions) {
       if (row.amount < 1 || row.amount > manualFinanceLimit) throw _invalid;
+      if (!deductionKeys.add((row.refund, row.feeRevision == null))) {
+        throw _invalid;
+      }
       if (row.feeRevision == null) {
+        if (settlementRefinementEnabled &&
+            (await db.rawQuery(
+              '''SELECT 1 FROM finance_remaining_refund
+          WHERE id=? AND provider_id=? AND source_at<=? AND remaining>=?''',
+              [row.refund, request.provider, request.at, row.amount],
+            )).isEmpty) {
+          throw _stale;
+        }
         refund += BigInt.from(row.amount);
       } else {
         if (settlementAuditEnabled) {
@@ -851,6 +1012,7 @@ extension FinanceSettlementService on FinanceService {
           allocation.amount <= 0 ||
           allocation.amount > allocation.remaining ||
           (receipt!['source_at'] as int) > request.at ||
+          settlementRefinementEnabled && receipt['hard_disputed'] != 0 ||
           !settlementAuditEnabled &&
               allocation.amount < allocation.remaining &&
               receipt['remaining'] == receipt['gross'] &&
@@ -905,8 +1067,16 @@ extension FinanceSettlementService on FinanceService {
       '''SELECT 1 FROM finance_settlement_allocations a
       JOIN finance_settlement_allocations b ON b.entry_id=a.entry_id AND b.leg=a.leg
       JOIN finance_settlements p ON p.id=b.payout_id WHERE a.payout_id=? AND p.sequence>?
-        AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=p.id) LIMIT 1''',
-      [id, original['sequence']],
+        AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=p.id)
+      ${settlementRefinementEnabled ? '''UNION ALL SELECT 1 FROM finance_settlement_deductions a
+        JOIN finance_settlement_deductions b ON b.refund_id=a.refund_id AND b.kind='refund'
+        JOIN finance_settlements p ON p.id=b.payout_id WHERE a.payout_id=? AND a.kind='refund' AND p.sequence>?
+        AND NOT EXISTS(SELECT 1 FROM finance_settlements v WHERE v.reverses=p.id)''' : ''} LIMIT 1''',
+      [
+        id,
+        original['sequence'],
+        if (settlementRefinementEnabled) ...[id, original['sequence']],
+      ],
     );
     if (dependent.isNotEmpty ||
         settlementAuditEnabled &&
@@ -915,6 +1085,7 @@ extension FinanceSettlementService on FinanceService {
       SELECT 1 FROM finance_settlement_deductions d JOIN finance_provider_offsets o
         ON d.refund_id IN(o.credit_refund,o.payable_refund)
       WHERE d.payout_id=? AND d.kind='observedFee' AND o.payout_boundary>=?
+        ${settlementRefinementEnabled ? 'AND NOT EXISTS(SELECT 1 FROM finance_provider_offset_reversals r WHERE r.original_id=o.id)' : ''}
       LIMIT 1''',
               [id, original['sequence']],
             )).isNotEmpty) {

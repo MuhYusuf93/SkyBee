@@ -9865,7 +9865,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financePayoutDependent =>
-      'Review and reverse later payouts on these receipts first.';
+      'Correct dependent payouts or provider credit offsets first, starting with the most recent.';
 
   @override
   String get financePayoutBatch => 'Batch payouts';
@@ -10055,7 +10055,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financePayoutBatchBound =>
-      'Maximum 250 receipts. If more receipts belong to this payout, leave it pending for review.';
+      'This payout exceeds the receipt limit. Keep it unposted and retain the statement for review.';
+
+  @override
+  String get financePayoutPayloadBound =>
+      'This payout exceeds the saved request limit. Keep it unposted and retain the statement for review.';
+
+  @override
+  String get financeFeeOffsetHistory => 'Provider credit history';
+
+  @override
+  String get financeFeeOffsetUndo => 'Correct a provider credit offset';
+
+  @override
+  String get financeFeeSettled => 'Settled fee';
+
+  @override
+  String get financePreviousPage => 'Previous page';
 
   @override
   String get financePayoutSelected => 'Selected receipts';
