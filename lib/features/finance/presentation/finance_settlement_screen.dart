@@ -5,6 +5,32 @@ typedef _SettlementOverview = ({
   int flags,
   List<Map<String, Object?>> providers,
 });
+typedef _PayoutDifferences = ({int count, BigInt amount, int unsupported});
+
+class _PayoutDifferenceTile extends StatelessWidget {
+  const _PayoutDifferenceTile(this.data, this.currency, {this.onTap});
+  final Future<_PayoutDifferences> data;
+  final CurrencyPolicy currency;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => _financeLoaded(data, (value) {
+    if (value.count == 0 && value.unsupported == 0)
+      return const SizedBox.shrink();
+    return ListTile(
+      title: Text(tr(context, 'financePayoutOpenDifference')),
+      subtitle: Text(
+        [
+          if (value.count > 0)
+            '${value.count} · ${_balance(context, value.amount * _microsUnit, currency)}',
+          if (value.unsupported > 0)
+            '${tr(context, 'financePayoutUnsupported')} · ${value.unsupported}',
+        ].join('\n'),
+      ),
+      onTap: onTap,
+    );
+  });
+}
 
 Future<int?> _financeTime(
   BuildContext context,
@@ -78,6 +104,7 @@ class _SettlementScreen extends StatefulWidget {
 class _SettlementScreenState extends State<_SettlementScreen> {
   late final app = context.read<AppServices>();
   late Future<_SettlementOverview> overview = _settlementOverview(app);
+  late var differences = app.finance.settlementDifferences();
 
   @override
   Widget build(BuildContext context) => _financeWorkspace(
@@ -92,6 +119,8 @@ class _SettlementScreenState extends State<_SettlementScreen> {
             Text(tr(context, 'financeSetupHint')),
           if (data.flags & FinanceSettlementCapability.settlement.bit == 0)
             Text(tr(context, 'financeManualUnavailable')),
+          if (app.finance.settlementAuditEnabled)
+            _PayoutDifferenceTile(differences, data.summary.currency),
           for (final provider in data.providers)
             ListTile(
               title: Text(provider['name'] as String),
@@ -109,7 +138,10 @@ class _SettlementScreenState extends State<_SettlementScreen> {
               onTap: () async {
                 await _open<void>(context, _ProviderPayouts(data, provider));
                 if (mounted) {
-                  setState(() => overview = _settlementOverview(app));
+                  setState(() {
+                    overview = _settlementOverview(app);
+                    differences = app.finance.settlementDifferences();
+                  });
                 }
               },
             ),
@@ -475,6 +507,7 @@ class _ProviderPayoutsState extends State<_ProviderPayouts> {
                           tr(context, 'financeStatusReversal')
                         else if ((row['open_gap'] as int) > 0)
                           '${tr(context, 'financePayoutDifference')} ${moneyLabel(context, row['open_gap'] as int, currency: currency)}',
+                        row['destination_name'] as String,
                         row['evidence'] as String,
                       ].join('\n'),
                     ),
@@ -1583,6 +1616,7 @@ class _ReconciliationScreen extends StatefulWidget {
 class _ReconciliationScreenState extends State<_ReconciliationScreen> {
   late final app = context.read<AppServices>();
   late final info = _settlementOverview(app);
+  late var differences = app.finance.settlementDifferences();
 
   @override
   Widget build(BuildContext context) => _financeWorkspace(
@@ -1603,6 +1637,18 @@ class _ReconciliationScreenState extends State<_ReconciliationScreen> {
                 onTap: () =>
                     _open<void>(context, _AccountReconciliation(data, account)),
               ),
+          if (app.finance.settlementAuditEnabled)
+            _PayoutDifferenceTile(
+              differences,
+              data.summary.currency,
+              onTap: () async {
+                await _open<void>(context, const _SettlementScreen());
+                if (mounted)
+                  setState(
+                    () => differences = app.finance.settlementDifferences(),
+                  );
+              },
+            ),
           ListTile(
             title: Text(tr(context, 'financePayoutPolicy')),
             onTap: () => _open<void>(context, const _SettlementSettings()),

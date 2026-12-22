@@ -94,6 +94,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
   Future<List<Map<String, Object?>>>? _methods;
   Future<FinanceOpeningPreview>? _opening;
   Future<ManualFinancePolicy>? _policy;
+  Future<_PayoutDifferences>? _payoutDifferences;
   bool _compact = true;
 
   AppServices get _app => context.read<AppServices>();
@@ -125,6 +126,11 @@ class _FinanceScreenState extends State<FinanceScreen> {
         ? app.finance.mappings()
         : null;
     _opening = null;
+    _payoutDifferences =
+        widget.section == FinanceSection.summary &&
+            app.finance.settlementAuditEnabled
+        ? app.finance.settlementDifferences()
+        : null;
   }
 
   void _refresh() => setState(_load);
@@ -419,6 +425,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
               if (amount != BigInt.zero)
                 _balanceRow(_name(context, key), amount, data.currency),
           if (data.coverage != 0) ..._coverage(context, data.coverage),
+          if (_payoutDifferences case final pending?)
+            _PayoutDifferenceTile(
+              pending,
+              data.currency,
+              onTap: () => _navigate(FinanceSection.payouts),
+            ),
         ],
         if (_policy != null) _manualActions(data),
         _ManualRecoveryControl(onFinished: _refresh),
