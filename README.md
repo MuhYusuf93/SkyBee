@@ -1,8 +1,9 @@
 # SkyBee Kasir
 
 M5.15.5 **CLOSED** pada **0.5.15+71 / skema 82**. Investor & Kemitraan
-opsional lulus penerimaan pada DV8910, Realme C11 dan Poco F6.
-[Penerimaan dan verifikasi](docs/M5155_ACCEPTANCE.md).
+opsional lulus penerimaan pada DV8910, Realme C11 dan Poco F6. Satu
+pembaruan mandiri dipasang pada Poco F6 setelah penutupan.
+[Penerimaan](docs/M5155_ACCEPTANCE.md) · [Bukti pemasangan](docs/evidence/m5155/poco-rollout.json).
 
 Penyempurnaan terarah M5.15.4 **CLOSED** pada **0.5.15+70 / skema 81**.
 Rasio, perbandingan kategori dan ekspor lulus uji terarah ketiga perangkat.

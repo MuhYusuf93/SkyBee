@@ -6,8 +6,14 @@ Rilis `0.5.15+71 / V82` diterima pada 24 Desember 2026. Windows, Chromium
 terisolasi, DV8910, Realme C11, dan Poco F6 lulus verifikasi terarah. Pada
 ketiga perangkat, uji mencakup migrasi, buka ulang, restore sederhana
 dan aman, akses Pemilik, PDF/CSV melalui pemilih dokumen dan privasi laporan
-individual. Satu pembaruan mandiri Poco F6 akan dipasang sesudah
-penutupan tercatat di `main`. [Penerimaan](M5155_ACCEPTANCE.md).
+individual. [Penerimaan](M5155_ACCEPTANCE.md).
+
+Poco F6 menerima satu pembaruan mandiri in-place dari `0.5.15+70 / V81`
+ke `0.5.15+71 / V82` setelah penutupan `e978570` tercatat di `main`.
+Checkpoint terenkripsi, sertifikat, UID, sidik jari 150 berkas sebelum
+startup, migrasi, integritas data dan navigasi Investor & Kemitraan
+terverifikasi. Audit migrasi memeriksa 201 tabel sumber dan 6 berkas
+paket biasa tetap sama. [Bukti pemasangan](evidence/m5155/poco-rollout.json).
 
 ## Penyempurnaan terarah M5.15.4 · CLOSED
 

@@ -27,7 +27,12 @@ Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibag
 | DV8910 / AX810 / DV8947-KIX | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik PDF/CSV setelah dua konfirmasi Pemilik pada MiXplorer. Nilai stay-awake tetap sama. [Bukti](evidence/m5155/dv8910.json). |
 | Realme C11 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. [Bukti](evidence/m5155/realme-c11.json). |
 | Poco F6 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. Percobaan ulang menunggu jendela fixture kembali fokus setelah pemilih Android. Sidik jari paket biasa dan mandiri cocok. [Bukti](evidence/m5155/poco-f6.json). |
-| Mandiri Poco F6 | +70/V81. APK +71 lolos pemeriksaan paket, versi, sertifikat, ABI dan alignment sebelum pemasangan. Pembaruan final mengikuti penutupan. [Bukti APK](evidence/m5155/standalone-apk.json). |
+| Mandiri Poco F6 | **LULUS**. Satu pembaruan in-place setelah penutupan ke +71/V82. Checkpoint terenkripsi, paket, sertifikat, UID, data, startup, migrasi dan navigasi Investor & Kemitraan terverifikasi. [Bukti APK](evidence/m5155/standalone-apk.json) · [Bukti pemasangan](evidence/m5155/poco-rollout.json). |
+
+Pada Poco F6, Pemilik memakai preset Berkembang dan membuka Investor &
+Kemitraan dari Pengaturan Investor & Kemitraan melalui Pencarian Cepat.
+Layar menampilkan prasyarat aktivasi Keuangan dan opsi toko. Verifikasi
+dilakukan tanpa mengubah pengaturan atau mencatat transaksi di toko.
 
 Fixture menggunakan empat peran. Rp100 juta modal lama dialokasikan
 Rp50 juta, Rp30 juta, dan Rp20 juta tanpa posting baru. Kepemilikan
