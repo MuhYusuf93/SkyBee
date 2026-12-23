@@ -2,6 +2,7 @@ part of 'finance_service.dart';
 
 const _investmentUnavailable = AppError('investorUnavailable');
 const _investmentDependency = AppError('investorDependency');
+const _investmentHistory = AppError('investorHistoricalUnsupported');
 
 extension InvestorFinance on FinanceService {
   bool get investorsSupported =>
@@ -624,23 +625,45 @@ extension InvestorFinance on FinanceService {
           row['participant'] as String: row['bps'] as int,
       });
     }
-    final profiles = await _investorEligibleProfiles(
-      db,
-      allocations.keys,
-      input.day,
+    final people = await db.query(
+      'finance_investor_current_profiles',
+      where:
+          'participant IN(${List.filled(allocations.length, '?').join(',')})',
+      whereArgs: allocations.keys.toList(),
     );
-    final names = await db.rawQuery(
-      'SELECT participant,name FROM finance_investor_current_profiles '
-      'WHERE participant IN(${List.filled(profiles.length, '?').join(',')})',
-      profiles.keys.toList(),
-    );
+    if (people.length != allocations.length) throw _stale;
+    final revisions = <String, int>{};
+    final historical = <String, String>{};
+    final names = <String, String>{};
+    for (final person in people) {
+      final id = person['participant'] as String;
+      names[id] = person['name'] as String;
+      if (_investorEquity(person, input.day)) {
+        revisions[id] = person['revision'] as int;
+        continue;
+      }
+      final agreement = input.agreement;
+      if (agreement == null) throw _investmentHistory;
+      final right = await investorHistoricalRight(
+        db,
+        agreement: agreement,
+        participant: id,
+        firstDay: input.period.first.iso,
+        periodStart: report.start,
+        periodEnd: report.end,
+        zone: report.zone,
+        confirmedAt: now,
+      );
+      if (right == null) throw _investmentHistory;
+      revisions[id] = right.revision;
+      historical[id] = right.changedDay;
+    }
     return (
       input: input,
       allocations: allocations,
-      names: {
-        for (final row in names)
-          row['participant'] as String: row['name'] as String,
-      },
+      names: Map<String, String>.unmodifiable(names),
+      profileRevisions: Map<String, int>.unmodifiable(revisions),
+      historicalChanges: Map<String, String>.unmodifiable(historical),
       report: report,
       suggestedMinor: suggestion,
       committed:
@@ -654,8 +677,9 @@ extension InvestorFinance on FinanceService {
 
   Future<void> determineInvestorDistribution(
     InvestorDecisionPreview preview,
-    FreshActionProof proof,
-  ) {
+    FreshActionProof proof, {
+    bool acknowledgeHistoricalRights = false,
+  }) {
     final input = preview.input, write = preview.write;
     return _investorCommand(
       write,
@@ -675,21 +699,38 @@ extension InvestorFinance on FinanceService {
         input.evidence.trim(),
         input.agreement,
         _investorSorted(input.manual),
+        if (preview.historicalChanges.isNotEmpty)
+          [
+            'historical',
+            acknowledgeHistoricalRights,
+            _investorSorted({
+              for (final id in preview.historicalChanges.keys)
+                id: preview.profileRevisions[id]!,
+            }),
+          ],
       ],
       (db, now) async {
         final confirmed = await _reviewInvestorDecision(db, input, write);
         if (!confirmed.available ||
             _investorReviewedFacts(confirmed.report) !=
                 _investorReviewedFacts(preview.report) ||
-            !_investorSameAmounts(confirmed.allocations, preview.allocations)) {
+            !_investorSameAmounts(confirmed.allocations, preview.allocations) ||
+            !_investorSameAmounts(
+              confirmed.profileRevisions,
+              preview.profileRevisions,
+            ) ||
+            confirmed.historicalChanges.length !=
+                preview.historicalChanges.length ||
+            confirmed.historicalChanges.entries.any(
+              (entry) => preview.historicalChanges[entry.key] != entry.value,
+            )) {
           throw _investmentDependency;
         }
+        if (confirmed.historicalChanges.isNotEmpty &&
+            !acknowledgeHistoricalRights) {
+          throw _investmentHistory;
+        }
         final report = confirmed.report;
-        final profiles = await _investorEligibleProfiles(
-          db,
-          confirmed.allocations.keys,
-          input.day,
-        );
         await db.insert('finance_investor_decisions', {
           'id': write.id,
           'first_day': input.period.first.iso,
@@ -713,7 +754,7 @@ extension InvestorFinance on FinanceService {
           batch.insert('finance_investor_allocations', {
             'decision': write.id,
             'participant': row.key,
-            'profile_revision': profiles[row.key],
+            'profile_revision': confirmed.profileRevisions[row.key],
             'amount': row.value,
           });
         }
@@ -935,12 +976,15 @@ extension InvestorFinance on FinanceService {
 }
 
 void _requireInvestorEquity(Map<String, Object?> profile, CalendarDate day) {
-  if (profile['archived'] == 1 ||
-      (profile['roles'] as int) & InvestorRole.equityRoles == 0 ||
-      (profile['joined'] as String).compareTo(day.iso) > 0) {
+  if (!_investorEquity(profile, day)) {
     throw _investmentDependency;
   }
 }
+
+bool _investorEquity(Map<String, Object?> profile, CalendarDate day) =>
+    profile['archived'] == 0 &&
+    (profile['roles'] as int) & InvestorRole.equityRoles != 0 &&
+    (profile['joined'] as String).compareTo(day.iso) <= 0;
 
 Future<void> _requireInvestorCapitalPrefix(
   DatabaseExecutor db,

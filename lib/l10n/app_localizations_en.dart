@@ -37,6 +37,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Investors & Partnerships requires finance activation and the appropriate store option.';
 
   @override
+  String get investorHistoricalUnsupported =>
+      'Use a documented agreement for a period that ended before the recorded archive or role change. Review the agreement and dates before continuing.';
+
+  @override
+  String get investorHistoricalConfirm =>
+      'I confirm these participants are included only to settle rights under the selected agreement for this historical period.';
+
+  @override
+  String get investorProfileRightsWarning =>
+      'Review unpaid decisions and applicable agreements before saving. Archiving or changing roles leaves recorded obligations and unsuperseded agreements in place. An undetermined share is not yet payable.';
+
+  @override
+  String get investorDetailStatus =>
+      'Detail rows by current participant status';
+
+  @override
+  String get investorWholeBusinessTotals =>
+      'Whole-business totals and any charts include all participants at the selected cutoff.';
+
+  @override
+  String get investorIndividualTotals =>
+      'Totals and details are for the selected participant at the report cutoff.';
+
+  @override
   String get investorDependency =>
       'Review the evidence, balances, dates, or linked records before continuing.';
 

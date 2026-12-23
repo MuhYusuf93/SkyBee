@@ -152,6 +152,42 @@ abstract class AppLocalizations {
   /// **'Investors & Partnerships requires finance activation and the appropriate store option.'**
   String get investorUnavailable;
 
+  /// No description provided for @investorHistoricalUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a documented agreement for a period that ended before the recorded archive or role change. Review the agreement and dates before continuing.'**
+  String get investorHistoricalUnsupported;
+
+  /// No description provided for @investorHistoricalConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm these participants are included only to settle rights under the selected agreement for this historical period.'**
+  String get investorHistoricalConfirm;
+
+  /// No description provided for @investorProfileRightsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Review unpaid decisions and applicable agreements before saving. Archiving or changing roles leaves recorded obligations and unsuperseded agreements in place. An undetermined share is not yet payable.'**
+  String get investorProfileRightsWarning;
+
+  /// No description provided for @investorDetailStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail rows by current participant status'**
+  String get investorDetailStatus;
+
+  /// No description provided for @investorWholeBusinessTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole-business totals and any charts include all participants at the selected cutoff.'**
+  String get investorWholeBusinessTotals;
+
+  /// No description provided for @investorIndividualTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals and details are for the selected participant at the report cutoff.'**
+  String get investorIndividualTotals;
+
   /// No description provided for @investorDependency.
   ///
   /// In en, this message translates to:

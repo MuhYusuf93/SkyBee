@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/value_types.dart';
 import '../../../core/time/store_clock.dart';
+import '../../../data/database/investor_schema.dart';
+import 'investor_history.dart';
 import 'investor_models.dart';
 
 /// Independent semantic audit used before an archive can replace the active
@@ -123,6 +127,8 @@ abstract final class InvestorValidation {
       throw invalid;
     }
 
+    await _validateManualDecisions(db, invalid);
+    await _validateHistoricalDecisions(db, invalid);
     final clock = StoreClock();
     for (final row in await db.query('finance_investor_agreements')) {
       final date = CalendarDate(row['day'] as String);
@@ -183,5 +189,159 @@ abstract final class InvestorValidation {
         throw invalid;
       }
     }
+  }
+
+  static Future<void> _validateHistoricalDecisions(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final rows = await db.rawQuery('''
+      SELECT d.*,c.recorded_at,c.request,l.participant,l.profile_revision,
+        p.archived AS archived_at_review,p.roles AS roles_at_review
+      FROM finance_investor_decisions d
+      JOIN finance_investor_commands c ON c.id=d.id
+      LEFT JOIN finance_investor_allocations l ON l.decision=d.id
+      LEFT JOIN finance_investor_profiles p ON p.participant=l.participant AND p.revision=(
+        SELECT max(n.revision) FROM finance_investor_profiles n
+        JOIN finance_investor_commands nc ON nc.id=n.operation
+        WHERE n.participant=l.participant AND (nc.recorded_at<c.recorded_at
+          OR nc.recorded_at=c.recorded_at AND nc.rowid<c.rowid))
+      WHERE d.agreement IS NOT NULL AND d.reverses IS NULL
+      ORDER BY d.sequence,l.participant
+      ''');
+    String? decision;
+    final expected = <String, int>{};
+    for (final row in rows) {
+      if (row['id'] != decision) {
+        if (expected.isNotEmpty) throw invalid;
+        decision = row['id'] as String;
+        final request = jsonDecode(row['request'] as String);
+        if (request is! List) throw invalid;
+        if (request.length == 15) {
+          if (request[0] != 'decision' ||
+              request[12] != row['agreement'] ||
+              request[5] != row['method'] ||
+              request[1] != row['first_day'] ||
+              request[2] != row['last_day']) {
+            throw invalid;
+          }
+          if (request.last case [
+            'historical',
+            true,
+            final List entries,
+          ] when entries.isNotEmpty && entries.length <= 250) {
+            for (final entry in entries) {
+              if (entry case [
+                final String id,
+                final int revision,
+              ] when revision > 0 && !expected.containsKey(id)) {
+                expected[id] = revision;
+              } else {
+                throw invalid;
+              }
+            }
+          } else {
+            throw invalid;
+          }
+        } else if (request.length != 14) {
+          throw invalid;
+        }
+      }
+      final roles = row['roles_at_review'];
+      final person = row['participant'];
+      if (roles is! int || person is! String) throw invalid;
+      if (row['archived_at_review'] == 0 &&
+          roles & InvestorRole.equityRoles != 0) {
+        continue;
+      }
+      final revision = expected.remove(person);
+      if (revision == null || revision != row['profile_revision']) {
+        throw invalid;
+      }
+      final right = await investorHistoricalRight(
+        db,
+        agreement: row['agreement'] as String,
+        participant: person,
+        firstDay: row['first_day'] as String,
+        periodStart: row['period_start'] as int,
+        periodEnd: row['period_end'] as int,
+        zone: row['time_zone'] as String,
+        confirmedAt: row['recorded_at'] as int,
+      );
+      if (right?.revision != revision) throw invalid;
+    }
+    if (expected.isNotEmpty) throw invalid;
+  }
+
+  /// A balanced set of rows can still contradict the owner's exact decision.
+  static Future<void> _validateManualDecisions(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final rows = await db.rawQuery('''
+      SELECT d.*,c.request,l.participant,l.amount
+      FROM finance_investor_decisions d
+      JOIN finance_investor_commands c ON c.id=d.id
+      LEFT JOIN finance_investor_allocations l ON l.decision=d.id
+      WHERE d.method='manual' AND d.reverses IS NULL
+      ORDER BY d.sequence,l.participant
+      ''');
+    String? decision;
+    var expected = <String, int>{};
+    for (final row in rows) {
+      if (row['id'] != decision) {
+        if (expected.isNotEmpty) throw invalid;
+        decision = row['id'] as String;
+        final raw = row['request'] as String;
+        final request = jsonDecode(raw);
+        if (request is! List ||
+            request.length != 14 ||
+            jsonEncode(request) != raw ||
+            request[0] != 'decision' ||
+            request[1] != row['first_day'] ||
+            request[2] != row['last_day'] ||
+            request[3] !=
+                StoreClock()
+                    .dateAt(
+                      row['effective_at'] as int,
+                      row['time_zone'] as String,
+                    )
+                    .iso ||
+            request[4] != row['basis'] ||
+            request[5] != 'manual' ||
+            request[6] is! int ||
+            request[6] != row['approved'] ||
+            request[7] is! int ||
+            request[7] != row['retained'] ||
+            request[8] != row['currency_code'] ||
+            request[9] is! int ||
+            request[9] != row['currency_scale'] ||
+            request[10] is! String ||
+            normalizeName(request[10] as String) != row['source'] ||
+            request[11] != row['evidence'] ||
+            request[12] != null ||
+            request[13] is! List) {
+          throw invalid;
+        }
+        final entries = request[13] as List;
+        if (entries.isEmpty || entries.length > 250) throw invalid;
+        String? prior;
+        for (final entry in entries) {
+          if (entry case [final String id, final int amount]
+              when id.length == 36 &&
+                  amount > 0 &&
+                  amount <= investorLimit &&
+                  (prior == null || prior.compareTo(id) < 0)) {
+            expected[id] = amount;
+            prior = id;
+          } else {
+            throw invalid;
+          }
+        }
+      }
+      final id = row['participant'];
+      if (id is! String || expected.remove(id) != row['amount']) throw invalid;
+    }
+    if (expected.isNotEmpty) throw invalid;
   }
 }

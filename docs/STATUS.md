@@ -1,5 +1,12 @@
 # Status proyek
 
+## Penyempurnaan terarah M5.15.5 · OPEN
+
+Kandidat `0.5.15+72 / V82` menargetkan hak historis setelah arsip,
+validasi alokasi manual saat restore, cakupan filter rincian, serta uji
+laci dan akses peran. Pemasangan final menunggu penutupan penyempurnaan.
+[Checkpoint verifikasi](M5155_REFINEMENT_ACCEPTANCE.md).
+
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
 Rilis `0.5.15+71 / V82` diterima pada 24 Desember 2026. Windows, Chromium

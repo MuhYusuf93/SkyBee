@@ -23,6 +23,7 @@ import '../../reports/domain/report_models.dart';
 import '../../reports/domain/report_profit.dart';
 import 'business_analytics_models.dart';
 import 'business_report_models.dart';
+import 'investor_history.dart';
 import 'investor_models.dart';
 
 part 'finance_opening.dart';

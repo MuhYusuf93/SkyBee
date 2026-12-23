@@ -101,6 +101,8 @@ typedef InvestorDecisionPreview = ({
   InvestorDecision input,
   Map<String, int> allocations,
   Map<String, String> names,
+  Map<String, int> profileRevisions,
+  Map<String, String> historicalChanges,
   BusinessReportSnapshot report,
   int? suggestedMinor,
   BigInt committed,

@@ -11,6 +11,21 @@ final class InvestorText {
 
   String t(String key) => localizedMessage(labels, key);
   String get title => t('investorReport_${snapshot.scope.name}');
+  bool get individual => snapshot.scope == InvestorReport.individual;
+  String get totalScope => t(
+    individual ? 'investorIndividualTotals' : 'investorWholeBusinessTotals',
+  );
+  String get detailStatus => switch (snapshot.archived) {
+    true => 'archived',
+    false => 'active',
+    null => 'all',
+  };
+  String get detailScope =>
+      '${t('investorDetailStatus')} · ${t(switch (snapshot.archived) {
+        true => 'investorStatusArchived',
+        false => 'investorStatusActive',
+        null => 'investorStatusAll',
+      })}';
   String money(BigInt minor) => businessAmount(
     minor * BigInt.from(1000000),
     snapshot.currency,
@@ -40,11 +55,11 @@ final class InvestorText {
     'cutover_utc': snapshot.cutover == null ? null : utc(snapshot.cutover!),
     'zone': snapshot.zone,
     'coverage': coverage,
-    'detail_status_filter': snapshot.archived == null
-        ? null
-        : snapshot.archived!
-        ? 'archived'
-        : 'active',
+    'cutoff_total_scope': individual
+        ? 'selected_participant'
+        : 'all_participants',
+    if (!individual) 'detail_status_filter': detailStatus,
+    if (!individual) 'detail_status_basis': 'current_participant_status',
     if (snapshot.count != null) 'active_participants': snapshot.count,
   };
 
@@ -55,6 +70,7 @@ final class InvestorText {
     yield '${t('businessReportGenerated')} ${clock.displayTime(snapshot.generated, snapshot.zone)}';
     yield '${t('businessReportEndExclusive')} ${utc(snapshot.end)}';
     yield coverage;
+    yield totalScope;
     if (snapshot.count case final count?) {
       yield '${t('investorActiveCount')} $count';
     }

@@ -132,6 +132,7 @@ final class BusinessReportExporter {
         final lines = <ReceiptLine>[
           ReceiptLine(text.title, bold: true, large: true),
           for (final line in text.header) ReceiptLine(line),
+          if (!text.individual) ReceiptLine(text.detailScope, bold: true),
         ];
         await rows((row) {
           if (lines.length >= 2000) throw const AppError('m59FileLimit');
@@ -158,6 +159,11 @@ final class BusinessReportExporter {
             'row_type': 'metadata',
             'metric': row.key,
             'value': row.value,
+            'label': switch (row.key) {
+              'cutoff_total_scope' => text.totalScope,
+              'detail_status_filter' => text.detailScope,
+              _ => null,
+            },
           });
         }
         for (final row in snapshot.amounts.entries) {

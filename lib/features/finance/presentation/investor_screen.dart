@@ -682,6 +682,7 @@ class _InvestorReportsState extends State<_InvestorReports> {
                           kind: kind,
                           shares: shares[kind] ?? const [],
                         ),
+                    if (!text.individual) Text(text.detailScope),
                   ],
                 ],
               );

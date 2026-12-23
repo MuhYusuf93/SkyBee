@@ -192,6 +192,11 @@ class _InvestorProfileFormState
                 : (value) => setState(() => archived = value),
             title: Text(tr(context, 'investorArchive')),
           ),
+        if (person != null &&
+            (archived && person['archived'] == 0 ||
+                selected.fold(0, (mask, role) => mask | role.bit) !=
+                    person['roles']))
+          Text(tr(context, 'investorProfileRightsWarning')),
         FilledButton(
           onPressed: busy
               ? null
@@ -636,6 +641,7 @@ class _InvestorDecisionFormState
   InvestorAllocationMethod method = InvestorAllocationMethod.profit;
   Map<String, Object?>? agreement;
   InvestorDecisionPreview? review;
+  bool historicalConfirmed = false;
   final people = <String, String>{};
 
   BusinessPeriod get period => (
@@ -700,7 +706,12 @@ class _InvestorDecisionFormState
           : const {},
     );
     final result = await finance.previewInvestorDecision(request);
-    if (mounted) setState(() => review = result);
+    if (mounted) {
+      setState(() {
+        review = result;
+        historicalConfirmed = false;
+      });
+    }
   });
 
   List<Widget> _review(
@@ -742,6 +753,20 @@ class _InvestorDecisionFormState
             moneyLabel(context, row.value, currency: options.currency),
           ),
         ),
+      if (selection.historicalChanges.isNotEmpty)
+        CheckboxListTile(
+          title: Text(tr(context, 'investorHistoricalConfirm')),
+          subtitle: Text(
+            [
+              for (final entry in selection.historicalChanges.entries)
+                '${selection.names[entry.key]} · ${entry.value}',
+            ].join('\n'),
+          ),
+          value: historicalConfirmed,
+          onChanged: busy
+              ? null
+              : (value) => setState(() => historicalConfirmed = value ?? false),
+        ),
       if (!selection.available) Text(tr(context, 'investorDependency')),
       Wrap(
         spacing: 8,
@@ -751,13 +776,18 @@ class _InvestorDecisionFormState
             child: Text(tr(context, 'cancel')),
           ),
           FilledButton(
-            onPressed: busy || !selection.available
+            onPressed:
+                busy ||
+                    !selection.available ||
+                    selection.historicalChanges.isNotEmpty &&
+                        !historicalConfirmed
                 ? null
                 : () => run(() async {
                     await commit(
                       (proof) => finance.determineInvestorDistribution(
                         selection,
                         proof,
+                        acknowledgeHistoricalRights: historicalConfirmed,
                       ),
                     );
                   }),

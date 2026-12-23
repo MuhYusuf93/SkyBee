@@ -37,6 +37,29 @@ class AppLocalizationsId extends AppLocalizations {
       'Investor & Kemitraan memerlukan aktivasi Keuangan dan opsi toko yang sesuai.';
 
   @override
+  String get investorHistoricalUnsupported =>
+      'Gunakan kesepakatan terdokumentasi untuk periode yang berakhir sebelum tanggal arsip atau perubahan peran tercatat. Periksa versi kesepakatan dan tanggalnya sebelum melanjutkan.';
+
+  @override
+  String get investorHistoricalConfirm =>
+      'Saya mengonfirmasi peserta ini disertakan hanya untuk menyelesaikan hak pada periode historis berdasarkan kesepakatan yang dipilih.';
+
+  @override
+  String get investorProfileRightsWarning =>
+      'Periksa penetapan yang belum lunas dan kesepakatan yang berlaku sebelum menyimpan. Arsip atau perubahan peran mempertahankan kewajiban tercatat dan kesepakatan yang belum diganti. Bagian yang belum ditetapkan belum menjadi kewajiban.';
+
+  @override
+  String get investorDetailStatus => 'Rincian menurut status peserta saat ini';
+
+  @override
+  String get investorWholeBusinessTotals =>
+      'Total usaha dan grafik mencakup semua peserta pada tanggal batas laporan.';
+
+  @override
+  String get investorIndividualTotals =>
+      'Total dan rincian mencakup peserta yang dipilih pada tanggal batas laporan.';
+
+  @override
   String get investorDependency =>
       'Periksa bukti, saldo, tanggal, atau catatan tertaut sebelum melanjutkan.';
 
