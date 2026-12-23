@@ -129,7 +129,9 @@ void main() {
         final income = find.byKey(const ValueKey('business-report-income'));
         await _wait(tester, income);
         await tester.tap(income);
-        final category = find.text('Kategori').last;
+        final category = find.byKey(
+          const PageStorageKey('business-income-groups'),
+        );
         await _scroll(tester, category);
         await tester.tap(category);
         final noAccount = find.text('— · 2\nIDR 2.000');
@@ -139,10 +141,10 @@ void main() {
         expect(find.textContaining('Sumber '), findsNWidgets(2));
         expect(find.textContaining('IDR 3.000'), findsOneWidget);
         expect(find.textContaining('IDR 7.000'), findsNothing);
-        await tester.pageBack();
+        await tester.binding.handlePopRoute();
         await tester.pump(const Duration(milliseconds: 350));
         final overview = find.byKey(const ValueKey('business-report-overview'));
-        await _scroll(tester, overview);
+        await _scroll(tester, overview, delta: -175);
         await tester.tap(overview);
         final overviewList = find.byKey(
           const PageStorageKey('business-report-overview'),
@@ -200,10 +202,19 @@ Future<void> _scroll(
   WidgetTester tester,
   Finder finder, {
   String report = 'income',
+  double delta = 175,
 }) async {
-  await _wait(tester, find.byKey(PageStorageKey('business-report-$report')));
+  final list = find.byKey(PageStorageKey('business-report-$report'));
+  await _wait(tester, list);
   if (finder.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(finder, 175, maxScrolls: 18);
+    await tester.scrollUntilVisible(
+      finder,
+      delta,
+      maxScrolls: 18,
+      scrollable: find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .first,
+    );
   }
   await tester.ensureVisible(finder);
   await tester.pump(const Duration(milliseconds: 350));

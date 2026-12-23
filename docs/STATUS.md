@@ -2,19 +2,20 @@
 
 ## M5.15.3 · Laporan Keuangan Usaha · OPEN
 
-Penyempurnaan terarah 9.1–9.3 sedang diverifikasi. Perubahan laporan tetap
-memakai V80. Realme C11 dilepas sementara dengan pemberitahuan Pemilik.
-Gerbang penutupan mencakup pengujian Realme sesudah disambungkan kembali
-dan verifikasi penyimpanan PDF/CSV DV8910.
+Penyempurnaan terarah 9.1–9.3 tetap memakai V80. Windows, Chromium, dan
+Poco F6 lulus pemeriksaan terarah untuk kelompok dan saldo. Realme C11
+belum tersedia sesuai pemberitahuan Pemilik. Gerbang penutupan mencakup
+pengujian Realme sesudah disambungkan kembali dan verifikasi penulisan
+serta pembacaan kembali PDF/CSV DV8910.
 
 Kandidat `0.5.15+68 / V80` menambahkan enam laporan Pemilik, filter tanggal,
 rincian, konfigurasi profil, Pencarian Cepat dan ekspor PDF/CSV. Skema
 menambah satu kolom konfigurasi opsional pada kebijakan toko. Windows,
 Chromium, Poco F6 dan Realme C11 lulus pemeriksaan terarah. DV8910 lulus
 alur laporan, restore dan migrasi. Penyimpanan melalui pemilih Android pada
-DV8910 menunggu bukti penyimpanan dan pembacaan kembali. Pemilik telah
-menyatakan dialog persetujuan MiXplorer diterima di perangkat.
-Kandidat lama telah diverifikasi secara offline. Versi mandiri Poco F6 tetap
+DV8910 menunggu bukti penyimpanan dan pembacaan kembali. MiXplorer kembali
+menampilkan dialog privasi saat uji terbaru.
+APK penyempurnaan telah diverifikasi secara offline. Versi mandiri Poco F6 tetap
 `0.5.15+67 / V79` selama tahap ini OPEN. [Matriks bukti](M5153_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE

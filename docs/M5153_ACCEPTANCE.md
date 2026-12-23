@@ -16,9 +16,24 @@ Dasar peninjauan `3d1b232`. Penyempurnaan mempertahankan kandidat
 
 Pemeriksaan Windows menjalankan lima uji terarah, termasuk fixture historis,
 CSV bertanda, paginasi, saldo campuran, sidik jari fakta dan angka utama
-M5.15.3. Bukti sebelumnya di bawah tetap berlaku untuk jalur migrasi,
-restore dan pemilih Realme/Poco yang tidak diubah. Hasil perangkat
-penyempurnaan dicatat terpisah sebelum penutupan.
+M5.15.3. Analisis statis bersih. Chromium mengulang pemeriksaan nilai,
+ekspor PDF/CSV, dan kesamaan sidik jari jurnal. SQLCipher Android menolak
+NULL sebagai argumen kueri. Predikat akhir memakai `IS NULL` untuk kunci
+kosong dan parameter untuk nilai lainnya.
+[Bukti Chromium](evidence/m5153/refinement-chromium.json).
+
+| Perangkat | Bukti penyempurnaan baru |
+| --- | --- |
+| Poco F6 | PASS untuk detail kelompok Rp2.000 dari dua kaki bertanda, rincian saldo pada Ringkasan, PDF/CSV, dan retensi seluruh sidik jari paket biasa serta mandiri. [Fixture](evidence/m5153/poco-refinement.json). |
+| Realme C11 | PENDING. Pemilik menyatakan perangkat belum tersedia sementara dan mewajibkan uji saat tersedia kembali. |
+| DV8910 | PENDING untuk penulisan dan pembacaan kembali. Kandidat terbaru mencapai pemilih dengan snapshot koreksi. MiXplorer kembali menampilkan “By proceeding, you agree with Privacy Policy” sehingga tidak ada tujuan yang dipilih. [Percobaan pemilih](evidence/m5153/dv-refinement-picker-pending.json). |
+
+APK penyempurnaan diperiksa offline dengan sertifikat dan identitas paket
+yang sama. Tidak ada pemasangan mandiri selama status OPEN.
+[Bukti APK](evidence/m5153/refinement-standalone-apk.json).
+
+Penerimaan dasar di bawah tetap berlaku untuk jalur migrasi, restore, dan
+pemilih Android pada Realme/Poco yang tidak diubah.
 
 ## Pemetaan sumber
 
