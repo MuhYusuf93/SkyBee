@@ -245,10 +245,21 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
                     _load();
                   }),
                 ),
-                for (final note in text.report.notes) Text(note),
                 if (view == AnalyticsView.overview && s.insights.isNotEmpty)
                   ..._insights(text),
                 for (final metric in text.metrics) _metric(text, metric),
+                if (text.report.notes.isNotEmpty)
+                  ExpansionTile(
+                    title: Text(label('scopeNotes')),
+                    tilePadding: EdgeInsets.zero,
+                    children: [
+                      for (final note in text.report.notes)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(note),
+                        ),
+                    ],
+                  ),
                 for (final ratio in text.ratios)
                   ListTile(
                     title: Text(ratio.label),

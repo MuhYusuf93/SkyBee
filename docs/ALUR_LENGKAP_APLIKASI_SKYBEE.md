@@ -1896,6 +1896,8 @@ Rentang khusus. Rentang pembanding ditampilkan bersama zona dan pilihan
 tahun sebelumnya. Perbandingan periode berjalan memakai tanggal lokal
 yang selesai. Batang tren memiliki nilai teks yang sama dan membuka laporan
 sesuai periode titik yang dipilih.
+Penjelasan batas cakupan dan sumber tersedia pada bagian yang dapat dibuka
+setelah indikator utama.
 
 Sederhana menampilkan ringkasan dan insight dasar. Profil Berkembang,
 Operasional Lanjutan dan Custom membuka profitabilitas, pengeluaran,

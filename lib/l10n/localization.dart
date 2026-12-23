@@ -105,6 +105,7 @@ String localizedMessage(AppLocalizations l, String key) {
       'analyticsOverdueSuppliers' => l.analyticsOverdueSuppliers,
       'analyticsDiscrepancy' => l.analyticsDiscrepancy,
       'analyticsCoverage' => l.analyticsCoverage,
+      'analyticsScopeNotes' => l.analyticsScopeNotes,
       'analyticsBudget' => l.analyticsBudget,
       'analyticsSourceUnavailable' => l.analyticsSourceUnavailable,
       'analyticsExportSummary' => l.analyticsExportSummary,

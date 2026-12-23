@@ -84,6 +84,7 @@
   "analyticsOverdueSuppliers": "Ada tagihan pemasok yang terlambat",
   "analyticsDiscrepancy": "Ada selisih pencairan yang didukung bukti",
   "analyticsCoverage": "Sebagian hasil memiliki cakupan terbatas",
+  "analyticsScopeNotes": "Cakupan dan sumber angka",
   "analyticsBudget": "Pengeluaran melampaui batas yang ditetapkan",
   "analyticsSourceUnavailable": "Pilihan laporan toko membatasi rincian sumber ini.",
   "analyticsExportSummary": "Ekspor ringkasan analitik",

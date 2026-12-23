@@ -1,5 +1,14 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 81
+
+Snapshot V81 menyertakan pilihan analitik pada kebijakan toko dan target
+bulanan per identitas toko, mata uang, bulan, dan metrik. Arsip V80
+menyimpan pilihan laporan yang ada. Migrasi V80→V81 membiarkan opsi
+analitik mengikuti profil dan tabel target baru kosong. Restore V81
+mempertahankan target yang disimpan tanpa membuat fakta keuangan baru.
+[Matriks penerimaan V81](M5154_ACCEPTANCE.md).
+
 ## Penambahan skema 72
 
 Arsip utuh membawa profil, penetapan, fakta transaksi dan retur pajak.

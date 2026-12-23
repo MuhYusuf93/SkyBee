@@ -284,6 +284,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get analyticsCoverage => 'Sebagian hasil memiliki cakupan terbatas';
 
   @override
+  String get analyticsScopeNotes => 'Cakupan dan sumber angka';
+
+  @override
   String get analyticsBudget => 'Pengeluaran melampaui batas yang ditetapkan';
 
   @override

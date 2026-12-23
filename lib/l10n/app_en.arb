@@ -84,6 +84,7 @@
   "analyticsOverdueSuppliers": "Supplier bills are overdue",
   "analyticsDiscrepancy": "A settlement discrepancy is supported by recorded evidence",
   "analyticsCoverage": "Some results have limited coverage",
+  "analyticsScopeNotes": "Coverage and sources",
   "analyticsBudget": "Expenses exceeded the configured limit",
   "analyticsSourceUnavailable": "Store report options limit access to this source detail.",
   "analyticsExportSummary": "Export analytics summary",

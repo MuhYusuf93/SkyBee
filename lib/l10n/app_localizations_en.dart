@@ -284,6 +284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsCoverage => 'Some results have limited coverage';
 
   @override
+  String get analyticsScopeNotes => 'Coverage and sources';
+
+  @override
   String get analyticsBudget => 'Expenses exceeded the configured limit';
 
   @override

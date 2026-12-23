@@ -608,6 +608,12 @@ abstract class AppLocalizations {
   /// **'Some results have limited coverage'**
   String get analyticsCoverage;
 
+  /// No description provided for @analyticsScopeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage and sources'**
+  String get analyticsScopeNotes;
+
   /// No description provided for @analyticsBudget.
   ///
   /// In en, this message translates to:

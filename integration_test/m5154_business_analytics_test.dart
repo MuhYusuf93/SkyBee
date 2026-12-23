@@ -39,6 +39,7 @@ void main() {
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   const run = String.fromEnvironment('KASIR_ANALYTICS_FIXTURE');
   const skipPicker = bool.fromEnvironment('KASIR_ANALYTICS_SKIP_PICKER');
+  const layoutOnly = bool.fromEnvironment('KASIR_ANALYTICS_LAYOUT_ONLY');
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
       !RegExp(r'^[0-9]{10,20}$').hasMatch(run)) {
@@ -104,6 +105,14 @@ void main() {
         root = await Directory(
           '${await databaseFactory.getDatabasesPath()}/analytics-$run',
         ).create();
+        if (layoutOnly) {
+          database = open('main');
+          app = services(database);
+          await seedBusinessReports(app, (next) => now = next);
+          await enableFixtureAnalytics(app);
+          now = DateTime.utc(2026, 12, 26, 2);
+          return;
+        }
         final legacy = open('legacy', 80);
         try {
           final old = services(legacy);
@@ -258,6 +267,29 @@ void main() {
           find.byKey(const ValueKey('analytics-view-overview')),
           findsOneWidget,
         );
+        if (layoutOnly) {
+          final notes = find.text('Cakupan dan sumber angka');
+          expect(
+            find.textContaining('Jurnal mulai dicatat pada'),
+            findsNothing,
+          );
+          await tester.scrollUntilVisible(
+            notes,
+            260,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.tap(notes);
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Jurnal mulai dicatat pada'),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          debugPrint(
+            'M5154_LAYOUT_RESULT ${jsonEncode({'schema': Schema.version, 'progressiveDisclosure': true, 'width': tester.view.physicalSize.width, 'height': tester.view.physicalSize.height})}',
+          );
+          return;
+        }
         await tester.tap(find.byKey(const ValueKey('analytics-view-cash')));
         await tester.pumpAndSettle();
         expect(find.text('Arus kas'), findsOneWidget);
