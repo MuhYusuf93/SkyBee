@@ -59,12 +59,15 @@ Rp2.263.000. Piutang tetap Rp300.000 dan dana tertunda menjadi nol.
 
 | Lingkungan | Status dan lingkup |
 | --- | --- |
-| Windows | 44 uji terarah lulus, termasuk angka kanonis, HPP parsial, pajak, regresi koreksi, kontrak ekspor, dan penolakan sesi usang. |
+| Windows | 47 uji terarah lulus. Suite utama berisi 44 uji angka kanonis, HPP parsial, pajak, koreksi, ekspor, dan sesi usang. Dua uji metadata memverifikasi versi rilis/arsip. Satu uji antarmuka pencairan memeriksa selisih pokok Rp3.000, rincian tertaut, serta pengamatan terpisah tanpa gerakan dana. `flutter analyze --no-pub` bersih. |
 | Chromium | Backup dan restore workspace, muat ulang, hitung ulang, PDF, CSV dan sidik jari fakta lulus pada fixture terisolasi. [Bukti](evidence/m5153/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | PENDING. |
-| Realme C11 | PENDING. |
+| DV8910 / AX810 / DV8947-KIX | PENDING. Percobaan melanjutkan fixture yang dijeda gagal karena database uji sudah V80 sementara langkah awal meminta V79. Uji diulang dengan identitas fixture baru. |
+| Realme C11 | PENDING. Assertion laporan berhasil pada fixture lanjutan. Sidik jari sandbox untuk putaran tersebut berubah karena fixture itu dibuka kembali. Uji diulang dengan identitas fixture baru. Pemilih dokumen sempat terbuka, lalu batas waktu konfirmasi tersentuh. |
 | Poco F6 | PASS. Uji angka, V79→V80, restore SQLCipher, restart, navigasi dan detail, izin, pemilih dokumen PDF/CSV serta retensi paket terlindungi. Beban 10.000 kaki jurnal mencatat muat 120 ms, filter 112 ms, detail 104 ms, dan CSV 3.742 ms. [Fixture](evidence/m5153/poco-report.json) · [Pemilih dokumen](evidence/m5153/poco-document-picker.json). |
 
 Printer fisik, scanner, katalog foto, Drive aktual dan suite perangkat keras
 historis berada di luar dampak. Tidak ada pemasangan ke paket mandiri
 `.skybee` selama milestone OPEN.
+
+Kandidat mandiri telah dibangun untuk verifikasi offline. Identitas paket,
+versi, sertifikat dan alignment 16 KiB cocok. [Bukti APK](evidence/m5153/standalone-apk.json).
