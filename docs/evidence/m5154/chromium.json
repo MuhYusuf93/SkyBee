@@ -1,1 +1,16 @@
-{"pass":true,"schema":81,"restored":true,"pdf":true,"csv":true,"readOnly":true,"marginChangeBasisPoints":-300}
+{
+  "pass": true,
+  "schema": 81,
+  "restored": true,
+  "pdf": true,
+  "csv": true,
+  "readOnly": true,
+  "marginChangeBasisPoints": -300,
+  "screen": {
+    "view": true,
+    "width": 420,
+    "height": 820
+  },
+  "sourceCommit": "9201cd687212d8aa767b97eb281273515828fc05",
+  "layoutReviewed": true
+}

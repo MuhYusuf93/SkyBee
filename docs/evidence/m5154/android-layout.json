@@ -1,0 +1,90 @@
+{
+  "sourceCommit": "9201cd687212d8aa767b97eb281273515828fc05",
+  "fixtures": {
+    "dv": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 2237,
+      "candidateSha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+      "priorApkSha256": "fa1f6012753bef92f94904e447cbd356e23231e2527d0d96b5d02d3ca72be8f0",
+      "facts": {
+        "schema": 81,
+        "progressiveDisclosure": true,
+        "width": 1920.0,
+        "height": 1080.0
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": false,
+      "candidateRetained": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    "realme": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 740,
+      "candidateSha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+      "priorApkSha256": "376fe15f33a485a5913e06aedd7c0ab4d804279894f887e652e012d68be43a5d",
+      "facts": {
+        "schema": 81,
+        "progressiveDisclosure": true,
+        "width": 720.0,
+        "height": 1512.0
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": false,
+      "candidateRetained": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    "poco": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 2453,
+      "candidateSha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+      "priorApkSha256": "fa1f6012753bef92f94904e447cbd356e23231e2527d0d96b5d02d3ca72be8f0",
+      "facts": {
+        "schema": 81,
+        "progressiveDisclosure": true,
+        "width": 1220.0,
+        "height": 2712.0
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": false,
+      "candidateRetained": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 147,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        }
+      },
+      "protectedIdentitiesUnchanged": true
+    }
+  },
+  "dvPower": {
+    "dreaming": false,
+    "changed": false,
+    "before": "0",
+    "during": null,
+    "after": "0"
+  }
+}

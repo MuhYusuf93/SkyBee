@@ -1,0 +1,17 @@
+{
+  "host": "Windows",
+  "pass": true,
+  "analyticsTests": 6,
+  "m5153RegressionTests": 5,
+  "total": 11,
+  "durationSeconds": 145,
+  "sourceCommit": "f4947ffb417fa0875b8059b2c3e6b41749c32412",
+  "suites": [
+    "test/m5154_business_analytics_test.dart",
+    "test/m5153_business_reports_test.dart",
+    "test/m5153_refinement_test.dart"
+  ],
+  "analyzePassed": true,
+  "layoutSourceCommit": "9201cd687212d8aa767b97eb281273515828fc05",
+  "layoutAnalyzePassed": true
+}

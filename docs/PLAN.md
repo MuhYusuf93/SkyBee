@@ -8,6 +8,7 @@
    dan ekspor. Pertahankan keamanan dan pengaturan tahap sebelumnya.
 3. Verifikasi angka, batas waktu, cakupan, migrasi V80→V81, pemulihan,
    kinerja dan antarmuka pada Windows, Chromium dan ketiga perangkat.
+   Uji tulis dan pembacaan kembali lewat pemilih dokumen DV8910 masih dijeda.
 4. Tutup setelah [penerimaan](M5154_ACCEPTANCE.md) lengkap. Pasang satu
    pembaruan mandiri secara in-place di Poco F6 setelah penutupan.
 

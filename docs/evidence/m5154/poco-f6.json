@@ -1,0 +1,75 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2429,
+  "candidateSha256": "376fe15f33a485a5913e06aedd7c0ab4d804279894f887e652e012d68be43a5d",
+  "priorApkSha256": "5ff95f480eb884cdbac05dc069e70cc4ca1f3b712045a1f04eee59a600b816db",
+  "restarts": 1,
+  "facts": {
+    "v80Migration": true,
+    "overviewMs": 162,
+    "allViewsMs": 827,
+    "salesMicros": "12000000000000",
+    "resultMicros": "1500000000000",
+    "marginChangeBasisPoints": -300,
+    "readOnly": true,
+    "reopen": true,
+    "restore": true,
+    "loadOverviewMs": 703,
+    "loadFilterMs": 636,
+    "loadDrillMs": 164,
+    "loadPostingLegs": 10000,
+    "layout": [
+      "1220x2712"
+    ],
+    "pdfPrepareMs": 138,
+    "pdfBytes": 53996,
+    "csvPrepareMs": 70,
+    "csvBytes": 8570,
+    "schema": 81,
+    "picker": true,
+    "ownerOnly": true,
+    "restart": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 147,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "output": {
+    "pdf": {
+      "bytes": 53996,
+      "sha256": "b36aea695ebf6436b46d4e3ce9212e857e5cdc36e23b8b1c366bd7fb70b05959"
+    },
+    "csv": {
+      "bytes": 8570,
+      "sha256": "f78183cd3161c803aecc101ee6fa8ed9e10663e9be1c3f11b6eea503afaa07ee"
+    }
+  },
+  "syntheticOutputRemoved": true,
+  "renderedPdfFirstPage": {
+    "salesMinor": 12000000,
+    "grossMinor": 3000000,
+    "resultMinor": 1500000,
+    "hppCoverageTenths": 1000
+  },
+  "sourceCommit": "f4947ffb417fa0875b8059b2c3e6b41749c32412"
+}

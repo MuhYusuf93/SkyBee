@@ -33,14 +33,29 @@ margin. Maksimum lima insight muncul sesuai bukti, tanpa dugaan penyebab.
 
 | Lingkungan | Status |
 | --- | --- |
-| Windows | Enam uji analitik dan lima regresi M5.15.3 lulus melalui pemeriksaan terarah. Analisis statis bersih. Uji cakupan, target dan proyeksi dijalankan kembali setelah koreksi pengaturan fixture HPP. |
-| Chromium | PASS untuk restore workspace V81, muat ulang, retensi target, margin −3 poin persentase, pembuatan PDF/CSV, dan sidik jari fakta tetap. [Bukti](evidence/m5154/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | Pemilih dokumen PDF/CSV dijeda atas arahan Pemilik. Penerimaan selain pemilih memakai paket integrasi. |
-| Realme C11 | Menunggu penerimaan paket integrasi. |
-| Poco F6 | Menunggu penerimaan paket integrasi. |
+| Windows | Enam uji analitik dan lima regresi M5.15.3 lulus dalam satu eksekusi terarah. Analisis statis bersih. [Bukti](evidence/m5154/host.json). |
+| Chromium | PASS untuk restore workspace V81, muat ulang, retensi target, margin −3 poin persentase, pembuatan PDF/CSV, dan sidik jari fakta tetap. Ringkasan diperiksa pada viewport 420×820. [Bukti](evidence/m5154/chromium.json). |
+| DV8910 / AX810 / DV8947-KIX | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik, ekspor sintetis, dan retensi fixture. Pemilih dokumen PDF/CSV dijeda atas arahan Pemilik. Beban 10.000 kaki jurnal mencatat ringkasan 2.450 ms, filter 2.285 ms dan rincian 597 ms. [Bukti](evidence/m5154/dv8910-core.json) · [Stay-awake](evidence/m5154/dv8910-power.json). |
+| Realme C11 | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik, pemilih PDF/CSV dan retensi fixture. Beban 10.000 kaki jurnal mencatat ringkasan 3.090 ms, filter 2.831 ms dan rincian 715 ms. [Bukti](evidence/m5154/realme-c11.json). |
+| Poco F6 | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik dan pemilih PDF/CSV. Sidik jari enam berkas ordinary dan 147 berkas mandiri tetap. Beban 10.000 kaki jurnal mencatat ringkasan 703 ms, filter 636 ms dan rincian 164 ms. [Bukti](evidence/m5154/poco-f6.json). |
 
-Pemasangan mandiri kandidat +69 menunggu penutupan resmi. Bukti M5.15.3
-tetap menjadi catatan tahap sebelumnya.
+Fixture inti menguji sumber `f4947ff`. Perubahan berikutnya merapikan
+letak catatan cakupan tanpa mengubah kueri, penyimpanan atau ekspor.
+Pemeriksaan baru pada sumber `9201cd6` memastikan catatan dapat dibuka
+tanpa konflik posisi gulir di DV8910, Realme C11 dan Poco F6. Tidak ada
+ANR pada PID fixture yang diperiksa. Hasil inti tetap berlaku pada jalur
+yang sama. Pemilih DV8910 masih menjadi gerbang penutupan dan tetap
+dijeda sampai Pemilik meminta dilanjutkan. [Bukti tata letak Android](evidence/m5154/android-layout.json).
+
+Pengujian M5.15.3 yang terkait dijalankan sebagai regresi lima kasus.
+Printer, pemindai, Drive aktif dan rangkaian historis lain berada di luar
+dampak kode. Eksperimen foto produk M5.13.2 tetap pada worktree terpisah.
+
+APK mandiri kandidat +69 diverifikasi secara offline. Paket, versi,
+sertifikat, SHA-256, ABI dan alignment 16 KiB sesuai. Pemasangan mandiri
+menunggu penutupan resmi. Paket terpasang di Poco F6 cocok dengan APK +68
+yang diterima pada M5.15.3. [Bukti APK](evidence/m5154/standalone-apk.json) ·
+[Versi terpasang](evidence/m5154/poco-standalone-baseline.json).
 
 Angka uji pembanding mencakup penjualan Rp10 juta → Rp12 juta (+20%),
 laba kotor Rp2,8 juta → Rp3 juta (+7,14%), biaya Rp1,1 juta → Rp1,5 juta
@@ -49,5 +64,8 @@ dan subtotal tren penjualan Rp22 juta. HPP campuran menghasilkan laba
 parsial Rp2 juta dengan cakupan 80%. Aktual Rp12 juta terhadap target
 Rp15 juta menghasilkan 80% dengan sisa Rp3 juta. Ilustrasi penjualan 20
 dari 30 hari dengan aktual Rp12 juta menghasilkan Rp18 juta. Uji PDF
-memeriksa model baris yang dirender dan tanda pengenal format. Uji CSV
-memeriksa nilai integer dan tipe baris.
+memeriksa model baris dan tanda pengenal format pada fixture. Halaman
+pertama PDF hasil pemilih Poco F6 juga dirender dan diperiksa secara
+visual untuk penjualan, laba kotor, hasil tercatat dan cakupan HPP. Uji CSV
+memeriksa nilai integer dan tipe baris. Berkas sintetis Poco F6 dan Realme
+C11 dibersihkan sesudah pembacaan ulang dan verifikasi SHA-256.

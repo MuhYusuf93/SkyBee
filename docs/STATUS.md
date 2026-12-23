@@ -2,11 +2,15 @@
 
 ## M5.15.4 · Analitik Keuangan Lanjutan · OPEN
 
-Kandidat pengembangan `0.5.15+69 / V81` berbasis `e6f4b24`. Pemeriksaan
-terarah dan penerimaan perangkat dicatat di [laporan penerimaan](M5154_ACCEPTANCE.md).
-Pemilik meminta pemilih PDF/CSV DV8910 dijeda. Pemeriksaan DV8910 lain
-dapat berjalan melalui paket integrasi terisolasi. Tahap tetap OPEN.
-Versi mandiri terakhir terverifikasi di Poco F6 adalah `0.5.15+68 / V80`.
+Kandidat `0.5.15+69 / V81` berbasis `e6f4b24`. Sebelas uji host, analisis
+statis, restore Chromium, analitik dan tata letak Android lulus. Poco F6
+dan Realme C11 juga lulus pemilih PDF/CSV. DV8910 lulus pembuatan PDF/CSV
+melalui paket integrasi. Pemilik menjeda uji tulis dan pembacaan kembali
+melalui pemilih dokumen DV8910. Gerbang tersebut membuat tahap tetap OPEN.
+[Penerimaan dan bukti](M5154_ACCEPTANCE.md).
+
+APK mandiri +69 dari `9201cd6` diverifikasi offline. Versi mandiri
+terpasang di Poco F6 terverifikasi `0.5.15+68 / V80`.
 
 ## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
