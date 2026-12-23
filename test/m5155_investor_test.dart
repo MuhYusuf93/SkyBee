@@ -19,6 +19,7 @@ import 'package:kasir_app/features/reports/application/report_export_service.dar
 import 'package:kasir_app/features/settings/application/settings_search_index.dart';
 import 'package:kasir_app/l10n/app_localizations_en.dart';
 import 'package:kasir_app/l10n/app_localizations_id.dart';
+import 'package:kasir_app/l10n/localization.dart' show localizedMessage;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m515_correction_fixture.dart';
@@ -38,6 +39,21 @@ void main() {
         databasePath: inMemoryDatabasePath,
       );
       try {
+        expect(
+          localizedMessage(AppLocalizationsId(), 'investorTitle'),
+          'Investor & Kemitraan',
+        );
+        expect(
+          localizedMessage(AppLocalizationsEn(), 'investorReport_individual'),
+          'Individual investor statement',
+        );
+        expect(
+          localizedMessage(
+            AppLocalizationsEn(),
+            'businessReportMetric_investorDistributionPayable',
+          ),
+          'Profit distribution payable',
+        );
         expect(
           [
             for (final profile in ['simple', 'growing', 'advanced', 'custom'])
@@ -152,6 +168,12 @@ void main() {
                 expect(csv, contains('"39000000000000"'));
                 expect(csv, contains('"1750000000000"'));
                 expect(csv, contains('"source_first_day"'));
+                expect(
+                  csv,
+                  contains(
+                    localizedMessage(labels, 'investorRow_determination'),
+                  ),
+                );
                 expect(csv, isNot(contains('Synthetic Partner B')));
                 expect(csv, isNot(contains('synthetic-b@example.invalid')));
                 expect(csv, isNot(contains('Synthetic private note')));

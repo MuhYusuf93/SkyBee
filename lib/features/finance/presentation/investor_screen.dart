@@ -120,6 +120,7 @@ class _InvestorHomeState extends State<_InvestorHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    key: const ValueKey('investor-home'),
     appBar: AppBar(
       title: Text(tr(context, 'investorTitle')),
       actions: [
@@ -192,6 +193,7 @@ class _InvestorHomeState extends State<_InvestorHome> {
                 leading: Icon(icon),
                 title: Text(tr(context, label)),
                 trailing: const Icon(Icons.chevron_right),
+                key: ValueKey(label),
                 onTap: () => _open<void>(context, page),
               ),
           ],

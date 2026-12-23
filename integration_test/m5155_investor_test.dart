@@ -111,56 +111,6 @@ void main() {
             participant: fixture.first,
           );
           expect(resumed.amounts['unpaid'], BigInt.from(1750000));
-          final restored = services(restoredDb);
-          await restored.management.configure(
-            'Synthetic investor restore',
-            correctionPin,
-            correctionPin,
-          );
-          await restored.management.unlock(correctionPin);
-          watch.reset();
-          await app.backups.selectMode(BackupMode.simple, acknowledged: true);
-          final archive = await app.backups.create();
-          final inspection = await restored.backups.inspect(archive.file, '');
-          await restored.management.reauthenticate(correctionPin, 'restore');
-          await restored.backups.restore(
-            inspection,
-            confirmReplaceAndDrafts: true,
-          );
-          await restored.management.unlock(correctionPin);
-          final recovered = await restored.finance.investorReport(
-            InvestorReport.individual,
-            investorPeriod(24, 29),
-            participant: fixture.first,
-          );
-          expect(recovered.amounts, resumed.amounts);
-          expect(await businessFacts(restored), accepted);
-          await restoredDb.exclusive(DatabaseValidation.integrity);
-          fixture.timings['restoreMs'] = watch.elapsedMilliseconds;
-          watch.reset();
-          final code = BackupService.newRecoveryCode();
-          final safe = await app.backups.create(
-            mode: BackupMode.safe,
-            code: code,
-          );
-          final checked = await restored.backups.inspect(safe.file, code);
-          await restored.management.reauthenticate(correctionPin, 'restore');
-          await restored.backups.restore(
-            checked,
-            confirmReplaceAndDrafts: true,
-          );
-          await restored.management.unlock(correctionPin);
-          expect(
-            (await restored.finance.investorReport(
-              InvestorReport.individual,
-              investorPeriod(24, 29),
-              participant: fixture.first,
-            )).amounts,
-            resumed.amounts,
-          );
-          fixture.timings['safeRestoreMs'] = watch.elapsedMilliseconds;
-          // Restore authenticates the destination workspace separately.
-          // Refresh the source owner grant immediately before its UI check.
           await app.management.unlock(correctionPin);
           expect(app.management.isUnlocked, isTrue);
           debugPrint('M5155_NATIVE_READY');
@@ -184,6 +134,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final route = find.byKey(const ValueKey('investor-home'));
+        if (route.evaluate().isEmpty) {
+          final gate = find.byType(InvestorScreen, skipOffstage: false);
+          final session = tester
+              .element(gate)
+              .read<ManagementSessionProvider>();
+          debugPrint(
+            'M5155_UI lifecycle=${binding.lifecycleState?.name} unlocked=${session.unlocked} obscured=${session.obscured} role=${session.service.lastRole.name}',
+          );
+        }
+        expect(route, findsOneWidget);
         expect(find.text('Investor & Kemitraan'), findsOneWidget);
         expect(
           find.text(
@@ -191,7 +152,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await tester.tap(find.text('Ringkasan kemitraan'));
+        await tester.tap(find.byKey(const ValueKey('investorReport_summary')));
         await tester.pumpAndSettle();
         expect(
           find.textContaining('Modal tercatat neto teratribusi'),
@@ -209,6 +170,63 @@ void main() {
           if (!app.management.isUnlocked) {
             await app.management.unlock(correctionPin);
           }
+          final watch = Stopwatch();
+          final factsBeforeRestore = await businessFacts(app);
+          final individualBeforeRestore = await app.finance.investorReport(
+            InvestorReport.individual,
+            investorPeriod(24, 29),
+            participant: fixture.first,
+          );
+          final restored = services(restoredDb);
+          await restored.management.configure(
+            'Synthetic investor restore',
+            correctionPin,
+            correctionPin,
+          );
+          await restored.management.unlock(correctionPin);
+          watch
+            ..reset()
+            ..start();
+          await app.backups.selectMode(BackupMode.simple, acknowledged: true);
+          final archive = await app.backups.create();
+          final inspection = await restored.backups.inspect(archive.file, '');
+          await restored.management.reauthenticate(correctionPin, 'restore');
+          await restored.backups.restore(
+            inspection,
+            confirmReplaceAndDrafts: true,
+          );
+          await restored.management.unlock(correctionPin);
+          final recovered = await restored.finance.investorReport(
+            InvestorReport.individual,
+            investorPeriod(24, 29),
+            participant: fixture.first,
+          );
+          expect(recovered.amounts, individualBeforeRestore.amounts);
+          expect(await businessFacts(restored), factsBeforeRestore);
+          await restoredDb.exclusive(DatabaseValidation.integrity);
+          fixture.timings['restoreMs'] = watch.elapsedMilliseconds;
+          watch.reset();
+          final code = BackupService.newRecoveryCode();
+          final safe = await app.backups.create(
+            mode: BackupMode.safe,
+            code: code,
+          );
+          final checked = await restored.backups.inspect(safe.file, code);
+          await restored.management.reauthenticate(correctionPin, 'restore');
+          await restored.backups.restore(
+            checked,
+            confirmReplaceAndDrafts: true,
+          );
+          await restored.management.unlock(correctionPin);
+          expect(
+            (await restored.finance.investorReport(
+              InvestorReport.individual,
+              investorPeriod(24, 29),
+              participant: fixture.first,
+            )).amounts,
+            individualBeforeRestore.amounts,
+          );
+          fixture.timings['safeRestoreMs'] = watch.elapsedMilliseconds;
           final facts = await businessFacts(app);
           final individual = await app.finance.investorReport(
             InvestorReport.individual,

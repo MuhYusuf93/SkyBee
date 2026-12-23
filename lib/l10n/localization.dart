@@ -17,23 +17,10 @@ String tr(BuildContext context, String key) {
 /// Groups semantic keys so debug JIT compilation does not have to optimize
 /// a single control-flow graph containing every localized message.
 String localizedMessage(AppLocalizations l, String key) {
-  if (key.startsWith('analytics')) {
+  if (key.startsWith('investor') ||
+      key.startsWith('financeName_investor') ||
+      key == 'businessReportMetric_investorDistributionPayable') {
     return switch (key) {
-      'analyticsCreditNumerator' => l.analyticsCreditNumerator,
-      'analyticsCreditDenominator' => l.analyticsCreditDenominator,
-      'analyticsCreditCutover' => l.analyticsCreditCutover,
-      'analyticsCreditReturns' => l.analyticsCreditReturns,
-      'analyticsCreditUnsupported' => l.analyticsCreditUnsupported,
-      'analyticsCreditBasis' => l.analyticsCreditBasis,
-      'analyticsFeeRecorded' => l.analyticsFeeRecorded,
-      'analyticsFeeNumerator' => l.analyticsFeeNumerator,
-      'analyticsFeeDenominator' => l.analyticsFeeDenominator,
-      'analyticsFeeExcluded' => l.analyticsFeeExcluded,
-      'analyticsCurrent' => l.analyticsCurrent,
-      'analyticsProfitGrouping' => l.analyticsProfitGrouping,
-      'analyticsProfitRank' => l.analyticsProfitRank,
-      'analyticsProfitSearch' => l.analyticsProfitSearch,
-      'analyticsProfitSummaryScope' => l.analyticsProfitSummaryScope,
       'investorTitle' => l.investorTitle,
       'investorStart' => l.investorStart,
       'investorEnd' => l.investorEnd,
@@ -146,6 +133,26 @@ String localizedMessage(AppLocalizations l, String key) {
         l.financeName_investorDetermination,
       'financeName_investorDecisionReversal' =>
         l.financeName_investorDecisionReversal,
+      _ => key,
+    };
+  }
+  if (key.startsWith('analytics')) {
+    return switch (key) {
+      'analyticsCreditNumerator' => l.analyticsCreditNumerator,
+      'analyticsCreditDenominator' => l.analyticsCreditDenominator,
+      'analyticsCreditCutover' => l.analyticsCreditCutover,
+      'analyticsCreditReturns' => l.analyticsCreditReturns,
+      'analyticsCreditUnsupported' => l.analyticsCreditUnsupported,
+      'analyticsCreditBasis' => l.analyticsCreditBasis,
+      'analyticsFeeRecorded' => l.analyticsFeeRecorded,
+      'analyticsFeeNumerator' => l.analyticsFeeNumerator,
+      'analyticsFeeDenominator' => l.analyticsFeeDenominator,
+      'analyticsFeeExcluded' => l.analyticsFeeExcluded,
+      'analyticsCurrent' => l.analyticsCurrent,
+      'analyticsProfitGrouping' => l.analyticsProfitGrouping,
+      'analyticsProfitRank' => l.analyticsProfitRank,
+      'analyticsProfitSearch' => l.analyticsProfitSearch,
+      'analyticsProfitSummaryScope' => l.analyticsProfitSummaryScope,
       'analyticsTitle' => l.analyticsTitle,
       'analyticsSettings' => l.analyticsSettings,
       'analyticsUnavailable' => l.analyticsUnavailable,
