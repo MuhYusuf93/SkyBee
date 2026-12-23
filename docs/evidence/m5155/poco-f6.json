@@ -1,0 +1,88 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2568,
+  "candidateSha256": "326d43ffacbeb600173a67d8cb331e8ed0ded63fcfe0031d5d42940e2545ad2d",
+  "priorApkSha256": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+  "facts": {
+    "schema": 82,
+    "migration": true,
+    "restore": true,
+    "reopen": true,
+    "ownerOnly": true,
+    "capital": 109000000,
+    "distributed": 7000000,
+    "unpaidIndividual": 1750000,
+    "paid": 3000000,
+    "picker": true,
+    "layout": true,
+    "readOnly": true,
+    "timings": {
+      "decisionPreviewMs": 84,
+      "determineMs": 1470,
+      "paymentMs": 1205,
+      "sixReportsMs": 251,
+      "migrationMs": 2133,
+      "restoreMs": 24877,
+      "safeRestoreMs": 25569,
+      "distributionspdfMs": 164,
+      "distributionscsvMs": 74,
+      "individualpdfMs": 134,
+      "individualcsvMs": 67
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 150,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "c5f2cbf1e36171f5aa33a5f83336441a6a548cec",
+  "versionCode": 71,
+  "versionName": "0.5.15",
+  "output": {
+    "individual": {
+      "pdf": {
+        "bytes": 56825,
+        "sha256": "8479ddabf0bc09491dd11f1f9898423f56e6c28010093b860d8c3b58adc1092f"
+      },
+      "csv": {
+        "bytes": 8271,
+        "sha256": "6fd3e0c9cab83a67453a1a3f394dd1da397a25f1d1f3a77b97e5489b27551a45"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    },
+    "distributions": {
+      "pdf": {
+        "bytes": 83998,
+        "sha256": "48b8db7e9d21c40546a0e5ce43bc61947ff63a2896a75f1ee026d270ca6f1579"
+      },
+      "csv": {
+        "bytes": 15262,
+        "sha256": "36369b915b21247499b82e29a49e7e8a10038583259f1a0a62066be1cf35ec02"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    }
+  },
+  "pickerReadbackMatches": true,
+  "syntheticOutputRemoved": true
+}

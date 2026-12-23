@@ -1,0 +1,73 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 801,
+  "candidateSha256": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+  "priorApkSha256": "b49bbc09f071d582a685333a6237775936e6d684036b072dcaf950302c99f976",
+  "facts": {
+    "schema": 82,
+    "migration": true,
+    "restore": true,
+    "reopen": true,
+    "ownerOnly": true,
+    "capital": 109000000,
+    "distributed": 7000000,
+    "unpaidIndividual": 1750000,
+    "paid": 3000000,
+    "picker": true,
+    "layout": true,
+    "readOnly": true,
+    "timings": {
+      "decisionPreviewMs": 260,
+      "determineMs": 3550,
+      "paymentMs": 3314,
+      "sixReportsMs": 424,
+      "migrationMs": 5981,
+      "restoreMs": 59378,
+      "safeRestoreMs": 60928,
+      "distributionspdfMs": 489,
+      "distributionscsvMs": 167,
+      "individualpdfMs": 364,
+      "individualcsvMs": 208
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "3435289b71d715448619fb48971a619083671d40",
+  "versionCode": 71,
+  "versionName": "0.5.15",
+  "output": {
+    "individual": {
+      "pdf": {
+        "bytes": 56469,
+        "sha256": "f296312bde5b2089da4fbd2a9e4a939d6a913754c07e7a7f0457946365457867"
+      },
+      "csv": {
+        "bytes": 8271,
+        "sha256": "4ddb614ddccb65f6ef3add046b0320f9ee2cf80d964afbc831a8e63119544eae"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    },
+    "distributions": {
+      "pdf": {
+        "bytes": 85775,
+        "sha256": "2a850860ed96d49d94efcba4e175cb1f676a374f1fb5ff932b9018dc4239cc43"
+      },
+      "csv": {
+        "bytes": 15262,
+        "sha256": "a522a7e712f4b480a1997e184b3c9afed806e29f920882e992bfa7058b9e94e1"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    }
+  },
+  "pickerReadbackMatches": true,
+  "syntheticOutputRemoved": true
+}

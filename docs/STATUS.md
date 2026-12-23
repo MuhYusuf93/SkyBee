@@ -2,9 +2,9 @@
 
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · OPEN
 
-Kandidat `0.5.15+71 / V82` sedang diverifikasi. Penutupan menunggu
-pengujian terarah, termasuk migrasi dan pemulihan, serta paket integrasi
-pada DV8910, Realme C11 dan Poco F6. [Penerimaan](M5155_ACCEPTANCE.md).
+Kandidat `0.5.15+71 / V82` lulus pengujian terarah pada Windows, Chromium,
+Realme C11 dan Poco F6. Penutupan menunggu penyelesaian uji pemilih dokumen
+pada DV8910. [Penerimaan](M5155_ACCEPTANCE.md).
 
 ## Penyempurnaan terarah M5.15.4 · CLOSED
 

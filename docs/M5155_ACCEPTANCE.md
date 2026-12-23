@@ -24,7 +24,29 @@ Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibag
 | --- | --- |
 | Windows | Dua uji baru, dua regresi laporan M5.15.3 dan satu regresi analitik M5.15.4 lulus pada sumber aplikasi `20e375d`. Analisis statis bersih. [Bukti](evidence/m5155/host.json). |
 | Chromium | Migrasi V81→V82, pemulihan workspace sintetis, laporan individual, PDF/CSV dan isolasi fakta lulus. Tidak ada deployment Web. [Bukti](evidence/m5155/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | Verifikasi paket integrasi sedang berjalan. |
-| Realme C11 | Verifikasi paket integrasi sedang berjalan. |
-| Poco F6 | Uji mencapai pemilih PDF/CSV setelah pemeriksaan keuangan dan restore. Percobaan belum lulus karena penulisan CSV dimulai sebelum jendela fixture kembali fokus. |
+| DV8910 / AX810 / DV8947-KIX | Pengujian ulang pemilih dokumen dijalankan setelah kedua ponsel. Percobaan sebelumnya mencapai pemilih PDF dan melewati batas waktu saat langkah manual ditahan atas permintaan Pemilik. |
+| Realme C11 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. [Bukti](evidence/m5155/realme-c11.json). |
+| Poco F6 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. Percobaan ulang menunggu jendela fixture kembali fokus setelah pemilih Android. Sidik jari paket biasa dan mandiri cocok. [Bukti](evidence/m5155/poco-f6.json). |
 | Mandiri Poco F6 | +70/V81. APK +71 lolos pemeriksaan paket, versi, sertifikat, ABI dan alignment sebelum pemasangan. Pembaruan final mengikuti penutupan. [Bukti APK](evidence/m5155/standalone-apk.json). |
+
+Fixture menggunakan empat peran. Rp100 juta modal lama dialokasikan
+Rp50 juta, Rp30 juta, dan Rp20 juta tanpa posting baru. Kepemilikan
+50/30/20 dan hak bagi hasil 60/25/15 diuji sebagai versi terpisah. Dari
+Rp10 juta yang disetujui, Rp3 juta ditahan dan Rp7 juta ditetapkan sebagai
+Rp4,2 juta, Rp1,75 juta, dan Rp1,05 juta. Pada penetapan Rp3 juta yang
+terpisah, pembayaran Rp1 juta menyisakan Rp2 juta. Pembayaran Rp2 juta
+berikutnya melunasinya. Uji juga meliputi pembalikan sah dan pembayaran
+kembali. Setelah setoran serta pengembalian aktual, modal tercatat bersih
+Rp109 juta. Ekspor individual memuat modal Rp39 juta dan kewajiban belum
+dibayar Rp1,75 juta, dengan identitas dan angka peserta terkait saja.
+
+| Perangkat | Simulasi | Penetapan | Pembayaran | Enam laporan | Restore sederhana / aman |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Realme C11 | 260 ms | 3.550 ms | 3.314 ms | 424 ms | 59.378 / 60.928 ms |
+| Poco F6 | 84 ms | 1.470 ms | 1.205 ms | 251 ms | 24.877 / 25.569 ms |
+
+Durasi berasal dari satu eksekusi fixture per perangkat. Lingkup regresi
+baru meliputi laporan keuangan, analitik/ekspor, migrasi dan arsip yang
+menggunakan jalur terdampak. Bukti penerimaan lama untuk fitur lain tetap
+berlaku. Printer, scanner, promo, loyalitas dan foto produk tidak termasuk
+uji ini karena jalurnya tidak terdampak.
