@@ -278,6 +278,14 @@ void main() {
                     .choose(xlsx: false, filename: name, mime: format.mime)
                     .timeout(const Duration(minutes: 4));
                 expect(token, isNotNull);
+                // The picker result can precede window focus on Android.
+                // The report UI waits for the user to confirm after returning.
+                final focusDeadline = Stopwatch()..start();
+                do {
+                  await Future<void>.delayed(const Duration(milliseconds: 100));
+                } while (binding.lifecycleState != AppLifecycleState.resumed &&
+                    focusDeadline.elapsed < const Duration(seconds: 5));
+                expect(binding.lifecycleState, AppLifecycleState.resumed);
                 if (!app.management.isUnlocked) {
                   await app.management.unlock(correctionPin);
                 }

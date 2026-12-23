@@ -22,9 +22,9 @@ Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibag
 
 | Lingkungan | Status |
 | --- | --- |
-| Windows | Dua uji baru dan tiga regresi terarah lulus pada sumber aplikasi `3d7ddcd`. Analisis statis bersih. [Bukti](evidence/m5155/host.json). |
+| Windows | Dua uji baru, dua regresi laporan M5.15.3 dan satu regresi analitik M5.15.4 lulus pada sumber aplikasi `20e375d`. Analisis statis bersih. [Bukti](evidence/m5155/host.json). |
 | Chromium | Migrasi V81→V82, pemulihan workspace sintetis, laporan individual, PDF/CSV dan isolasi fakta lulus. Tidak ada deployment Web. [Bukti](evidence/m5155/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | Menunggu kandidat paket integrasi. |
-| Realme C11 | Menunggu kandidat paket integrasi. |
-| Poco F6 | Menunggu kandidat paket integrasi. |
-| Mandiri Poco F6 | +70/V81. Pembaruan final mengikuti penutupan. |
+| DV8910 / AX810 / DV8947-KIX | Verifikasi paket integrasi sedang berjalan. |
+| Realme C11 | Verifikasi paket integrasi sedang berjalan. |
+| Poco F6 | Uji mencapai pemilih PDF/CSV setelah pemeriksaan keuangan dan restore. Percobaan belum lulus karena penulisan CSV dimulai sebelum jendela fixture kembali fokus. |
+| Mandiri Poco F6 | +70/V81. APK +71 lolos pemeriksaan paket, versi, sertifikat, ABI dan alignment sebelum pemasangan. Pembaruan final mengikuti penutupan. [Bukti APK](evidence/m5155/standalone-apk.json). |

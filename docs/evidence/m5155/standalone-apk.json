@@ -11,9 +11,9 @@
     "x86_64"
   ],
   "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
-  "apkSha256": "114d3859446a6f7ccac5ac0fca052d8ca964fbd20d4d5a613b60678b9de4239f",
+  "apkSha256": "65d21435a6a35c9047c62be8500e731002345d0f19df52eff673ccef5d3d9a14",
   "alignment16KiBVerified": true,
   "startupAuditEnabled": true,
   "installed": false,
-  "sourceCommit": "3d7ddcd04f894af7e264e2d032f61aa9cc2df625"
+  "sourceCommit": "20e375dab2983d13e864150cb27fa41440d4ffb3"
 }
