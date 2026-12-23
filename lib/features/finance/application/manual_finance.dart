@@ -197,57 +197,61 @@ extension ManualFinanceService on FinanceService {
   }) {
     Future<ManualFinanceOptions> read(DatabaseExecutor db) async {
       await _requireManualKind(db, kind, cashier: cashier);
-      if (await FinanceService._opening(db) == null) {
-        throw const AppError('financeManualUnavailable');
-      }
-      final settings = await FinanceService._settings(db);
-      final drawer = await _mappedDrawer(db);
-      final zone = settings['time_zone'] as String;
-      final tracking = (await CashDrawerLedger.operationalPolicyOn(
-        db,
-        _cashStore,
-      )).active;
-      final accounts = await db.query(
-        'finance_accounts',
-        columns: ['id', 'name', 'kind'],
-        where: "archived=0 AND kind<>'pending'${cashier ? ' AND id=?' : ''}",
-        whereArgs: cashier ? [drawer] : null,
-        orderBy: 'normalized_name,id',
-      );
-      final session = !tracking || drawer == null
-          ? null
-          : (await db.rawQuery(
-                  '''SELECT s.id FROM cash_drawer_sessions s
-          WHERE s.store_day=? AND s.time_zone=? AND s.currency_code=? AND
-          NOT EXISTS(SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id)''',
-                  [
-                    access.clock.today(zone).iso,
-                    zone,
-                    settings['currency_code'],
-                  ],
-                )).singleOrNull?['id']
-                as String?;
-      return (
-        currency: CurrencyPolicy.forCode(settings['currency_code'] as String),
-        accounts: accounts,
-        categories: kind.categorized
-            ? await db.query(
-                'finance_manual_categories',
-                columns: ['id', 'name', 'seed'],
-                where: 'kind=? AND archived=0',
-                whereArgs: [kind.name],
-                orderBy: 'seed IS NULL,normalized,id',
-              )
-            : const <Map<String, Object?>>[],
-        zone: zone,
-        drawer: drawer,
-        drawerTracking: tracking,
-        session: session,
-        generation: access.database.generation,
-      );
+      return _manualOptionsOn(db, kind, cashier: cashier);
     }
 
     return cashier ? _cashStore.read(access.database, read) : _read(read);
+  }
+
+  Future<ManualFinanceOptions> _manualOptionsOn(
+    DatabaseExecutor db,
+    ManualFinanceKind kind, {
+    bool cashier = false,
+  }) async {
+    if (await FinanceService._opening(db) == null) {
+      throw const AppError('financeManualUnavailable');
+    }
+    final settings = await FinanceService._settings(db);
+    final drawer = await _mappedDrawer(db);
+    final zone = settings['time_zone'] as String;
+    final tracking = (await CashDrawerLedger.operationalPolicyOn(
+      db,
+      _cashStore,
+    )).active;
+    final accounts = await db.query(
+      'finance_accounts',
+      columns: ['id', 'name', 'kind'],
+      where: "archived=0 AND kind<>'pending'${cashier ? ' AND id=?' : ''}",
+      whereArgs: cashier ? [drawer] : null,
+      orderBy: 'normalized_name,id',
+    );
+    final session = !tracking || drawer == null
+        ? null
+        : (await db.rawQuery(
+                '''SELECT s.id FROM cash_drawer_sessions s
+          WHERE s.store_day=? AND s.time_zone=? AND s.currency_code=? AND
+          NOT EXISTS(SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id)''',
+                [access.clock.today(zone).iso, zone, settings['currency_code']],
+              )).singleOrNull?['id']
+              as String?;
+    return (
+      currency: CurrencyPolicy.forCode(settings['currency_code'] as String),
+      accounts: accounts,
+      categories: kind.categorized
+          ? await db.query(
+              'finance_manual_categories',
+              columns: ['id', 'name', 'seed'],
+              where: 'kind=? AND archived=0',
+              whereArgs: [kind.name],
+              orderBy: 'seed IS NULL,normalized,id',
+            )
+          : const <Map<String, Object?>>[],
+      zone: zone,
+      drawer: drawer,
+      drawerTracking: tracking,
+      session: session,
+      generation: access.database.generation,
+    );
   }
 
   Future<(BigInt value, bool known)> _manualBalance(

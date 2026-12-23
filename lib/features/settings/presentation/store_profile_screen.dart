@@ -364,6 +364,16 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                         Text(
                           '${tr(context, kind.flag == 32 ? 'financeSpecial' : 'financeName_${kind.name}')} · ${(finance.after & kind.flag) == 0 ? 'OFF' : 'ON'}',
                         ),
+                  if (preview.investors case final investors?)
+                    if (investors.before != investors.after)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(tr(context, 'investorTitle')),
+                        trailing: Icon(
+                          investors.after ? Icons.check : Icons.remove,
+                        ),
+                      ),
                   Text(
                     '${tr(context, 'm581Groups')} · ${preview.impact.groups}',
                   ),

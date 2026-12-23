@@ -98,6 +98,636 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @investorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Investors & Partnerships'**
+  String get investorTitle;
+
+  /// No description provided for @investorStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Period start date'**
+  String get investorStart;
+
+  /// No description provided for @investorEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Period end date'**
+  String get investorEnd;
+
+  /// No description provided for @investorState_determined.
+  ///
+  /// In en, this message translates to:
+  /// **'Determined'**
+  String get investorState_determined;
+
+  /// No description provided for @investorState_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get investorState_partial;
+
+  /// No description provided for @investorState_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get investorState_paid;
+
+  /// No description provided for @investorState_reversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get investorState_reversed;
+
+  /// No description provided for @investorSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Investor & Partnership Settings'**
+  String get investorSettings;
+
+  /// No description provided for @investorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Investors & Partnerships requires finance activation and the appropriate store option.'**
+  String get investorUnavailable;
+
+  /// No description provided for @investorDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the evidence, balances, dates, or linked records before continuing.'**
+  String get investorDependency;
+
+  /// No description provided for @investorOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up only what you need. Capital, ownership, and profit rights are recorded separately.'**
+  String get investorOptional;
+
+  /// No description provided for @investorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'New entries are disabled. History and settlement of existing records are available.'**
+  String get investorOff;
+
+  /// No description provided for @investorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use store profile default'**
+  String get investorDefault;
+
+  /// No description provided for @investorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable option'**
+  String get investorOn;
+
+  /// No description provided for @investorDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable option'**
+  String get investorDisable;
+
+  /// No description provided for @investorParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Investors and partners'**
+  String get investorParticipants;
+
+  /// No description provided for @investorCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital & ownership'**
+  String get investorCapital;
+
+  /// No description provided for @investorDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distribution'**
+  String get investorDecisions;
+
+  /// No description provided for @investorPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment and history'**
+  String get investorPayments;
+
+  /// No description provided for @investorReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Investor reports'**
+  String get investorReports;
+
+  /// No description provided for @investorAddProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add investor or partner'**
+  String get investorAddProfile;
+
+  /// No description provided for @investorEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get investorEditProfile;
+
+  /// No description provided for @investorRole_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Business owner'**
+  String get investorRole_owner;
+
+  /// No description provided for @investorRole_capitalPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital partner'**
+  String get investorRole_capitalPartner;
+
+  /// No description provided for @investorRole_managingPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Managing partner'**
+  String get investorRole_managingPartner;
+
+  /// No description provided for @investorRole_lender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lender'**
+  String get investorRole_lender;
+
+  /// No description provided for @investorJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining date'**
+  String get investorJoined;
+
+  /// No description provided for @investorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get investorName;
+
+  /// No description provided for @investorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional phone'**
+  String get investorPhone;
+
+  /// No description provided for @investorEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional email'**
+  String get investorEmail;
+
+  /// No description provided for @investorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note'**
+  String get investorNote;
+
+  /// No description provided for @investorArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive profile'**
+  String get investorArchive;
+
+  /// No description provided for @investorDuplicateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical names are allowed. Check identity to avoid duplicates.'**
+  String get investorDuplicateHint;
+
+  /// No description provided for @investorSelectPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Select participant'**
+  String get investorSelectPerson;
+
+  /// No description provided for @investorSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search participant names'**
+  String get investorSearch;
+
+  /// No description provided for @investorStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get investorStatusAll;
+
+  /// No description provided for @investorStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get investorStatusActive;
+
+  /// No description provided for @investorStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get investorStatusArchived;
+
+  /// No description provided for @investorAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute Existing Capital'**
+  String get investorAttribution;
+
+  /// No description provided for @investorAttributionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an actual capital source. Attribution creates no funds movement.'**
+  String get investorAttributionHelp;
+
+  /// No description provided for @investorLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Open loans and principal in Finance'**
+  String get investorLoans;
+
+  /// No description provided for @investorAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm percentages'**
+  String get investorAgreement;
+
+  /// No description provided for @investorAgreementSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the applicable agreement version'**
+  String get investorAgreementSelect;
+
+  /// No description provided for @investorProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose from recorded capital'**
+  String get investorProposal;
+
+  /// No description provided for @investorPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage in basis points (10000 = 100%)'**
+  String get investorPercent;
+
+  /// No description provided for @investorAddAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add participant allocation'**
+  String get investorAddAllocation;
+
+  /// No description provided for @investorDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation and determination'**
+  String get investorDecision;
+
+  /// No description provided for @investorPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review simulation'**
+  String get investorPreview;
+
+  /// No description provided for @investorDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation creates no obligation or funds movement.'**
+  String get investorDraft;
+
+  /// No description provided for @investorConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Determine distribution'**
+  String get investorConfirm;
+
+  /// No description provided for @investorPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision / allocation pool reference'**
+  String get investorPool;
+
+  /// No description provided for @investorEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason and evidence'**
+  String get investorEvidence;
+
+  /// No description provided for @investorAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get investorAmount;
+
+  /// No description provided for @investorDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get investorDate;
+
+  /// No description provided for @investorAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded available funds'**
+  String get investorAvailable;
+
+  /// No description provided for @investorBasis_recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on recorded business result'**
+  String get investorBasis_recorded;
+
+  /// No description provided for @investorBasis_external.
+  ///
+  /// In en, this message translates to:
+  /// **'Documented external decision'**
+  String get investorBasis_external;
+
+  /// No description provided for @investorExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a documented external basis when business-result coverage is incomplete.'**
+  String get investorExternal;
+
+  /// No description provided for @investorMethod_ownership.
+  ///
+  /// In en, this message translates to:
+  /// **'By agreed ownership'**
+  String get investorMethod_ownership;
+
+  /// No description provided for @investorMethod_profit.
+  ///
+  /// In en, this message translates to:
+  /// **'By profit-sharing agreement'**
+  String get investorMethod_profit;
+
+  /// No description provided for @investorMethod_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual allocation'**
+  String get investorMethod_manual;
+
+  /// No description provided for @investorCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked correction'**
+  String get investorCorrection;
+
+  /// No description provided for @investorReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Record reversal'**
+  String get investorReverse;
+
+  /// No description provided for @investorActual.
+  ///
+  /// In en, this message translates to:
+  /// **'The actual funds movement took place and supporting evidence has been checked'**
+  String get investorActual;
+
+  /// No description provided for @investorReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a reversal only when funds actually moved back.'**
+  String get investorReturned;
+
+  /// No description provided for @investorConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this record reflects an actual decision or event.'**
+  String get investorConfirmed;
+
+  /// No description provided for @investorUnknownOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual opening capital is unknown. Amounts cover supported facts only.'**
+  String get investorUnknownOpening;
+
+  /// No description provided for @investorCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital totals use supported contributions and attribution. Unverified opening capital is not estimated.'**
+  String get investorCoverage;
+
+  /// No description provided for @investorPreCutover.
+  ///
+  /// In en, this message translates to:
+  /// **'This period ends before the finance journal was active. Balances are unavailable.'**
+  String get investorPreCutover;
+
+  /// No description provided for @investorActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active participants at cutoff'**
+  String get investorActiveCount;
+
+  /// No description provided for @investorReport_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Partnership summary'**
+  String get investorReport_summary;
+
+  /// No description provided for @investorReport_capital.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital history'**
+  String get investorReport_capital;
+
+  /// No description provided for @investorReport_ownership.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership and rights history'**
+  String get investorReport_ownership;
+
+  /// No description provided for @investorReport_distributions.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distributions'**
+  String get investorReport_distributions;
+
+  /// No description provided for @investorReport_unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid distributions'**
+  String get investorReport_unpaid;
+
+  /// No description provided for @investorReport_individual.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual investor statement'**
+  String get investorReport_individual;
+
+  /// No description provided for @investorMetric_capital.
+  ///
+  /// In en, this message translates to:
+  /// **'Net attributed recorded capital'**
+  String get investorMetric_capital;
+
+  /// No description provided for @investorMetric_initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded initial contribution'**
+  String get investorMetric_initial;
+
+  /// No description provided for @investorMetric_additional.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded additional contribution'**
+  String get investorMetric_additional;
+
+  /// No description provided for @investorMetric_capitalReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed net capital returns'**
+  String get investorMetric_capitalReturn;
+
+  /// No description provided for @investorMetric_attributed.
+  ///
+  /// In en, this message translates to:
+  /// **'Net historical attribution'**
+  String get investorMetric_attributed;
+
+  /// No description provided for @investorMetric_unallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Unallocated legacy capital'**
+  String get investorMetric_unallocated;
+
+  /// No description provided for @investorMetric_determined.
+  ///
+  /// In en, this message translates to:
+  /// **'Determined amount at cutoff'**
+  String get investorMetric_determined;
+
+  /// No description provided for @investorMetric_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at cutoff'**
+  String get investorMetric_paid;
+
+  /// No description provided for @investorMetric_unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid at cutoff'**
+  String get investorMetric_unpaid;
+
+  /// No description provided for @investorMetric_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved allocation pool'**
+  String get investorMetric_approved;
+
+  /// No description provided for @investorMetric_retained.
+  ///
+  /// In en, this message translates to:
+  /// **'Retained in the business'**
+  String get investorMetric_retained;
+
+  /// No description provided for @investorCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Already determined within the related scope'**
+  String get investorCommitted;
+
+  /// No description provided for @investorRow_share_ownership.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed ownership'**
+  String get investorRow_share_ownership;
+
+  /// No description provided for @investorRow_share_profit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit-sharing rights'**
+  String get investorRow_share_profit;
+
+  /// No description provided for @investorRow_capital_initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial capital contribution'**
+  String get investorRow_capital_initial;
+
+  /// No description provided for @investorRow_capital_additional.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional capital contribution'**
+  String get investorRow_capital_additional;
+
+  /// No description provided for @investorRow_capital_capitalReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return of capital'**
+  String get investorRow_capital_capitalReturn;
+
+  /// No description provided for @investorRow_capital_attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital attribution without funds movement'**
+  String get investorRow_capital_attribution;
+
+  /// No description provided for @investorRow_payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution payment'**
+  String get investorRow_payment;
+
+  /// No description provided for @investorRow_determination.
+  ///
+  /// In en, this message translates to:
+  /// **'Determined allocation'**
+  String get investorRow_determination;
+
+  /// No description provided for @investorRow_participant.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant capital at cutoff'**
+  String get investorRow_participant;
+
+  /// No description provided for @businessReportMetric_investorDistributionPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distribution payable'**
+  String get businessReportMetric_investorDistributionPayable;
+
+  /// No description provided for @financeName_investorDistributionPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distribution payable'**
+  String get financeName_investorDistributionPayable;
+
+  /// No description provided for @financeName_investorEquityDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Equity distribution'**
+  String get financeName_investorEquityDistribution;
+
+  /// No description provided for @financeName_investorCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant capital contribution'**
+  String get financeName_investorCapital;
+
+  /// No description provided for @financeName_investorCapitalReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return of participant capital'**
+  String get financeName_investorCapitalReturn;
+
+  /// No description provided for @financeName_investorPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distribution payment'**
+  String get financeName_investorPayment;
+
+  /// No description provided for @financeName_investorDetermination.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit distribution determination'**
+  String get financeName_investorDetermination;
+
+  /// No description provided for @financeName_investorDecisionReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal of a distribution decision'**
+  String get financeName_investorDecisionReversal;
+
   /// No description provided for @analyticsProfitSummaryScope.
   ///
   /// In en, this message translates to:

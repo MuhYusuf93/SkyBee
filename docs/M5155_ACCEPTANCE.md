@@ -1,0 +1,30 @@
+# M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan
+
+**OPEN.** Dasar `6d7d7c1`, versi mandiri `0.5.15+70 / V81`.
+Kandidat `0.5.15+71 / V82` memakai migrasi aditif.
+
+| Peristiwa | Fakta sumber dan dampak |
+| --- | --- |
+| Setoran dan pengembalian aktual | Sumber manual yang disegel dengan tautan peserta. Mutasi dana dan pasangan modal tercatat sekali. Sesi serta denominasi laci mengikuti kebijakan yang berlaku. |
+| Alokasi fakta modal lama | Atribusi dari sumber setoran manual yang didukung. Sisa sumber tetap tersedia dan pembalikan sumber dengan tautan aktif ditolak. Saldo awal umum dan prive tidak otomatis dianggap modal individual. |
+| Kesepakatan | Versi bertanggal dari struktur kepemilikan dan hak bagi hasil yang independen. Basis kepemilikan dari modal memerlukan pilihan dan verifikasi. |
+| Simulasi | Pembagian tepat dengan sisa terbesar dan tie-break ID peserta. Jumlah yang ditahan tetap di usaha. Tidak ada posting atau kewajiban sebelum penetapan. |
+| Penetapan | Keputusan efektif satu kali untuk periode/sumber yang diperiksa, dengan alokasi dan versi tercatat. Jurnal menambahkan kewajiban dan distribusi ekuitas. |
+| Pembayaran | Pergerakan dana aktual mengurangi kewajiban sampai batas hak. Pembalikan pembayaran memerlukan pergerakan balik yang nyata. Penetapan baru dapat dibalik setelah semua pembayaran efektif diselesaikan. |
+| Laporan | Total cutoff, fakta periode, identitas sumber dan status cakupan dibedakan. Laporan individual menyaring sejak kueri dan tidak menyertakan bukti pribadi atau angka peserta lain. |
+
+Opsi aktif secara bawaan pada Operasional Lanjutan dan Custom. Pencarian
+ID/EN membuka pengaturan yang sama. Pengelolaan merupakan pekerjaan
+Pemilik. Tidak ada langkah onboarding wajib atau akses investor terpisah.
+Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibagi.
+
+## Gerbang
+
+| Lingkungan | Status |
+| --- | --- |
+| Windows | Pengujian terarah berlangsung. |
+| Chromium | Workspace sintetis lokal sedang diverifikasi. |
+| DV8910 / AX810 / DV8947-KIX | Menunggu kandidat paket integrasi. |
+| Realme C11 | Menunggu kandidat paket integrasi. |
+| Poco F6 | Menunggu kandidat paket integrasi. |
+| Mandiri Poco F6 | +70/V81. Pembaruan final mengikuti penutupan. |

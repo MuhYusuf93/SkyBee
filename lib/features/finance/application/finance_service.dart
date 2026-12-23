@@ -15,6 +15,7 @@ import '../../cash_drawer/application/cash_drawer_ledger.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
+import '../../../data/database/investor_schema.dart';
 import '../../../data/database/schema.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
@@ -22,6 +23,7 @@ import '../../reports/domain/report_models.dart';
 import '../../reports/domain/report_profit.dart';
 import 'business_analytics_models.dart';
 import 'business_report_models.dart';
+import 'investor_models.dart';
 
 part 'finance_opening.dart';
 part 'finance_account_opening.dart';
@@ -33,6 +35,8 @@ part 'business_reports.dart';
 part 'business_report_queries.dart';
 part 'business_analytics.dart';
 part 'business_analytics_queries.dart';
+part 'investors.dart';
+part 'investor_reports.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});

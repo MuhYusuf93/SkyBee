@@ -288,6 +288,8 @@ extension BusinessReports on FinanceService {
             add,
             cutover: cutoff,
             start: s,
+            partnership:
+                investorsSupported && byKey.containsKey(investorPayable),
           );
         }
       }
@@ -492,6 +494,7 @@ void _appendPosition(
   _AddBusinessMetric add, {
   required int cutover,
   required int start,
+  required bool partnership,
 }) {
   final funds = balances.where((b) => businessAvailableFundsKind(b.kind));
   final pending = balances.where((b) => b.kind == 'pending');
@@ -532,23 +535,29 @@ void _appendPosition(
   }
   if (report == BusinessReport.cash) return;
   final metrics = report == BusinessReport.overview
-      ? const [BusinessMetric.receivable, BusinessMetric.supplierPayable]
+      ? [
+          BusinessMetric.receivable,
+          BusinessMetric.supplierPayable,
+          if (partnership) BusinessMetric.investorDistributionPayable,
+        ]
       : report == BusinessReport.obligations
-      ? const [
+      ? [
           BusinessMetric.receivable,
           BusinessMetric.supplierPayable,
           BusinessMetric.supplierCredit,
           BusinessMetric.loan,
           BusinessMetric.refundPayable,
+          if (partnership) BusinessMetric.investorDistributionPayable,
           BusinessMetric.providerClearing,
           BusinessMetric.tax,
         ]
-      : const [
+      : [
           BusinessMetric.receivable,
           BusinessMetric.supplierPayable,
           BusinessMetric.supplierCredit,
           BusinessMetric.loan,
           BusinessMetric.refundPayable,
+          if (partnership) BusinessMetric.investorDistributionPayable,
           BusinessMetric.providerClearing,
           BusinessMetric.inventory,
           BusinessMetric.businessAsset,
@@ -613,10 +622,11 @@ void _appendPosition(
           BusinessMetric.inventory,
           BusinessMetric.businessAsset,
         ].fold(BigInt.zero, (sum, metric) => sum + totals[metric]!);
-    final liabilities = const [
+    final liabilities = [
       BusinessMetric.supplierPayable,
       BusinessMetric.loan,
       BusinessMetric.refundPayable,
+      if (partnership) BusinessMetric.investorDistributionPayable,
     ].fold(BigInt.zero, (sum, metric) => sum + totals[metric]!);
     add(BusinessMetric.recordedResources, assets, partial: true);
     add(BusinessMetric.recordedObligations, liabilities, partial: true);

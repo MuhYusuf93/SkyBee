@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../../data/database/database_gate.dart';
+import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../../printer/application/receipt_layout.dart';
 import '../../printer/application/receipt_pdf.dart';
@@ -16,6 +17,8 @@ import 'business_analytics_text.dart';
 import 'business_report_models.dart';
 import 'business_report_text.dart';
 import 'finance_service.dart';
+import 'investor_models.dart';
+import 'investor_text.dart';
 
 enum BusinessReportFormat { pdf, csv }
 
@@ -61,9 +64,10 @@ final class BusinessReportExporter {
   ) {
     final text = BusinessReportText(labels, finance.access.clock, snapshot);
     return _prepareArtifact(
-      snapshot,
       format,
       control,
+      session: snapshot.session,
+      generation: snapshot.generation,
       authorize: () =>
           finance.requireBusinessSnapshot(snapshot, exporting: true),
       pdf: () => _pdf(text),
@@ -79,9 +83,10 @@ final class BusinessReportExporter {
   ) {
     final text = AnalyticsText(labels, finance.access.clock, snapshot);
     return _prepareArtifact(
-      snapshot.current,
       format,
       control,
+      session: snapshot.current.session,
+      generation: snapshot.current.generation,
       authorize: () =>
           finance.requireAnalyticsSnapshot(snapshot, exporting: true),
       pdf: () => renderDocumentPdf(
@@ -96,10 +101,132 @@ final class BusinessReportExporter {
     );
   }
 
+  /// Investor statements share the financial export destination and sandbox.
+  /// Each cursor page uses the same permission and frozen revision.
+  Future<ReportArtifact> prepareInvestor(
+    InvestorReportSnapshot snapshot,
+    BusinessReportFormat format,
+    AppLocalizations labels,
+    ReportExportControl control,
+  ) {
+    final text = InvestorText(labels, finance.access.clock, snapshot);
+    Future<void> rows(void Function(Map<String, Object?>) visit) async {
+      InvestorReportCursor? cursor;
+      do {
+        control.check();
+        final page = await finance.investorReportPage(snapshot, after: cursor);
+        for (final row in page.rows) {
+          visit(row);
+        }
+        cursor = page.next;
+      } while (cursor != null);
+    }
+
+    return _prepareArtifact(
+      format,
+      control,
+      session: snapshot.session,
+      generation: snapshot.generation,
+      authorize: () => finance.requireInvestorReport(snapshot, exporting: true),
+      pdf: () async {
+        final lines = <ReceiptLine>[
+          ReceiptLine(text.title, bold: true, large: true),
+          for (final line in text.header) ReceiptLine(line),
+        ];
+        await rows((row) {
+          if (lines.length >= 2000) throw const AppError('m59FileLimit');
+          lines.add(ReceiptLine(text.row(row)));
+        });
+        return renderDocumentPdf(
+          lines,
+          width: 595,
+          height: 842,
+          margin: 40,
+          continuationHeader: text.title,
+        );
+      },
+      csv: (writer) async {
+        await writer.start('investors');
+        void write(Map<String, Object?> row) => writer.add({
+          'currency': snapshot.currency.code,
+          'minor_scale': snapshot.currency.scale,
+          'amount_scale': snapshot.currency.scale + 6,
+          ...row,
+        });
+        for (final row in text.metadata.entries) {
+          write({
+            'row_type': 'metadata',
+            'metric': row.key,
+            'value': row.value,
+          });
+        }
+        for (final row in snapshot.amounts.entries) {
+          write({
+            'row_type': 'cutoff_total',
+            'metric': row.key,
+            'label': text.t('investorMetric_${row.key}'),
+            'amount_micros': row.value * BigInt.from(1000000),
+            'state': 'recorded',
+          });
+        }
+        await rows((row) {
+          write({
+            'row_type': row['role'],
+            'metric': row['name'],
+            'label': text.t('investorRow_${row['role']}'),
+            'amount_micros': row['bps'] == null
+                ? BigInt.from(row['amount'] as int) * BigInt.from(1000000)
+                : null,
+            'value': row['bps'],
+            'reference_id': row['role'] == 'payment'
+                ? row['id']
+                : row['source'],
+            'related_id':
+                row['reverses'] ??
+                (row['role'] == 'payment' ? row['source'] : null),
+            'effective_utc': _utc(row['at'] as int),
+            'account_name': row['account'],
+            'source_kind': row['method'],
+            'state': row['basis'],
+            'status': text.allocationStatus(row),
+          });
+          for (final detail in ['paid', 'unpaid', 'approved', 'retained']) {
+            if (row[detail] case final int amount) {
+              write({
+                'row_type': 'allocation_$detail',
+                'metric': row['name'],
+                'label': text.t('investorMetric_$detail'),
+                'amount_micros': BigInt.from(amount) * BigInt.from(1000000),
+                'reference_id': row['source'],
+              });
+            }
+          }
+          for (final detail in [
+            'first_day',
+            'last_day',
+            'evidence',
+            'agreement',
+          ]) {
+            if (row[detail] case final String value) {
+              write({
+                'row_type': 'source_$detail',
+                'metric': row['name'],
+                'value': value,
+                'reference_id': row['source'],
+              });
+            }
+          }
+        });
+        await writer.endSheet();
+      },
+    );
+  }
+
   Future<ReportArtifact> _prepareArtifact(
-    BusinessReportSnapshot snapshot,
     BusinessReportFormat format,
     ReportExportControl control, {
+    required int session,
+    required int generation,
     required Future<void> Function() authorize,
     required Future<Uint8List> Function() pdf,
     required Future<void> Function(ReportFileWriter) csv,
@@ -145,14 +272,14 @@ final class BusinessReportExporter {
       return dir == null
           ? ReportArtifact.browser(
               bytes!,
-              accessGeneration: snapshot.session,
-              databaseGeneration: snapshot.generation,
+              accessGeneration: session,
+              databaseGeneration: generation,
             )
           : ReportArtifact(
               dir,
               file!,
-              accessGeneration: snapshot.session,
-              databaseGeneration: snapshot.generation,
+              accessGeneration: session,
+              databaseGeneration: generation,
             );
     } finally {
       if (!success) {

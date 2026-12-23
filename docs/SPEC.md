@@ -1,5 +1,24 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan
+
+Pemilik membuka Investor & Kemitraan melalui Pengelolaan → Keuangan.
+Setelah aktivasi Keuangan, opsi ini aktif secara bawaan pada Operasional
+Lanjutan dan Custom. Sederhana dan Berkembang dapat mengaktifkannya
+secara eksplisit. Profil, setoran aktual, atribusi modal historis, hak
+kepemilikan, dan hak bagi hasil disimpan terpisah. Penonaktifan tetap
+mengizinkan riwayat, pembayaran kewajiban lalu, dan koreksi yang didukung.
+
+Simulasi menampilkan cakupan hasil usaha dan saldo dana. Penetapan
+membutuhkan keputusan, periode, dasar, versi kesepakatan atau alokasi
+manual dan autentikasi segar. Pembulatan persentase menggunakan sisa
+terbesar dengan ID stabil. Penetapan membentuk kewajiban distribusi.
+Pembayaran aktual mengurangi kewajiban dan dana tanpa menambah biaya.
+Pemasukan, biaya, pinjaman dan prive mempertahankan kontraknya sendiri.
+Ringkasan, riwayat modal, riwayat kepemilikan/hak, pembagian, kewajiban
+dan laporan individual mengikuti cutoff lokal dan izin Pemilik.
+Ekspor individual memuat data sesuai peserta dan izin ekspor keuangan.
+
 ## M5.15.4 · Analitik Keuangan Lanjutan
 
 Pemilik membuka **Pengelolaan → Laporan → Analitik Keuangan Usaha**.

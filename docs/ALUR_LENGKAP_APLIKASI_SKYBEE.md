@@ -1,6 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+67 · skema 79 · M5.15.2 CLOSED.** Panduan memakai label UI Indonesia.
+**SkyBee 0.5.15+70 · skema 81 · M5.15.4 CLOSED.** M5.15.5 sedang diuji
+pada kandidat +71/V82. Panduan memakai label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -1887,6 +1888,27 @@ ditandai. Dana menunggu pencairan ditampilkan terpisah. Bila suatu saldo
 belum diketahui, perubahan periode yang terdokumentasi tetap dapat dilihat.
 Di **Pemasukan & Pengeluaran**, subtotal kategori membuka tepat kelompok
 akun dan kategori historis yang dipilih.
+
+#### Investor & Kemitraan
+
+**FIN24–28.** Dari **Pengelolaan → Keuangan → Investor & Kemitraan**,
+Pemilik dapat membuka Ringkasan kemitraan, Daftar investor dan mitra,
+Modal & kepemilikan, Pembagian keuntungan, Riwayat dan pembayaran serta
+Laporan investor. **Pengaturan Investor & Kemitraan** tersedia melalui
+Pencarian Cepat ID/EN. Operasional Lanjutan dan Custom menyediakan opsi
+ini secara bawaan setelah aktivasi eksplisit Keuangan. Sederhana dan
+Berkembang dapat memilih untuk mengaktifkannya.
+
+Pemilik memilih peserta, mencatat setoran/pengembalian aktual atau
+mengatribusikan modal yang sudah tercatat. Versi kepemilikan dan bagi hasil
+ditentukan terpisah. Pada simulasi, pilih periode, dasar, jumlah disetujui,
+jumlah ditahan, dan alokasi. Penetapan memerlukan autentikasi segar.
+Pembayaran aktual dapat dilakukan bertahap hingga lunas. Profil arsip
+tetap dapat menerima penyelesaian kewajiban yang tercatat.
+
+Laporan individual memakai identitas dan fakta peserta yang dipilih.
+Pemilik memilih ekspor PDF/CSV melalui izin laporan keuangan. Android
+memakai pemilih dokumen dan konfirmasi simpan. [Kontrak dan bukti](M5155_ACCEPTANCE.md).
 
 #### Analitik Keuangan Usaha
 

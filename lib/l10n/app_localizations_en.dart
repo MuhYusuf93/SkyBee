@@ -9,6 +9,343 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get investorTitle => 'Investors & Partnerships';
+
+  @override
+  String get investorStart => 'Period start date';
+
+  @override
+  String get investorEnd => 'Period end date';
+
+  @override
+  String get investorState_determined => 'Determined';
+
+  @override
+  String get investorState_partial => 'Partially paid';
+
+  @override
+  String get investorState_paid => 'Paid';
+
+  @override
+  String get investorState_reversed => 'Reversed';
+
+  @override
+  String get investorSettings => 'Investor & Partnership Settings';
+
+  @override
+  String get investorUnavailable =>
+      'Investors & Partnerships requires finance activation and the appropriate store option.';
+
+  @override
+  String get investorDependency =>
+      'Review the evidence, balances, dates, or linked records before continuing.';
+
+  @override
+  String get investorOptional =>
+      'Set up only what you need. Capital, ownership, and profit rights are recorded separately.';
+
+  @override
+  String get investorOff =>
+      'New entries are disabled. History and settlement of existing records are available.';
+
+  @override
+  String get investorDefault => 'Use store profile default';
+
+  @override
+  String get investorOn => 'Enable option';
+
+  @override
+  String get investorDisable => 'Disable option';
+
+  @override
+  String get investorParticipants => 'Investors and partners';
+
+  @override
+  String get investorCapital => 'Capital & ownership';
+
+  @override
+  String get investorDecisions => 'Profit distribution';
+
+  @override
+  String get investorPayments => 'Payment and history';
+
+  @override
+  String get investorReports => 'Investor reports';
+
+  @override
+  String get investorAddProfile => 'Add investor or partner';
+
+  @override
+  String get investorEditProfile => 'Edit profile';
+
+  @override
+  String get investorRole_owner => 'Business owner';
+
+  @override
+  String get investorRole_capitalPartner => 'Capital partner';
+
+  @override
+  String get investorRole_managingPartner => 'Managing partner';
+
+  @override
+  String get investorRole_lender => 'Lender';
+
+  @override
+  String get investorJoined => 'Joining date';
+
+  @override
+  String get investorName => 'Name';
+
+  @override
+  String get investorPhone => 'Optional phone';
+
+  @override
+  String get investorEmail => 'Optional email';
+
+  @override
+  String get investorNote => 'Optional note';
+
+  @override
+  String get investorArchive => 'Archive profile';
+
+  @override
+  String get investorDuplicateHint =>
+      'Identical names are allowed. Check identity to avoid duplicates.';
+
+  @override
+  String get investorSelectPerson => 'Select participant';
+
+  @override
+  String get investorSearch => 'Search participant names';
+
+  @override
+  String get investorStatusAll => 'All statuses';
+
+  @override
+  String get investorStatusActive => 'Active';
+
+  @override
+  String get investorStatusArchived => 'Archived';
+
+  @override
+  String get investorAttribution => 'Attribute Existing Capital';
+
+  @override
+  String get investorAttributionHelp =>
+      'Select an actual capital source. Attribution creates no funds movement.';
+
+  @override
+  String get investorLoans => 'Open loans and principal in Finance';
+
+  @override
+  String get investorAgreement => 'Confirm percentages';
+
+  @override
+  String get investorAgreementSelect =>
+      'Select the applicable agreement version';
+
+  @override
+  String get investorProposal => 'Propose from recorded capital';
+
+  @override
+  String get investorPercent => 'Percentage in basis points (10000 = 100%)';
+
+  @override
+  String get investorAddAllocation => 'Add participant allocation';
+
+  @override
+  String get investorDecision => 'Simulation and determination';
+
+  @override
+  String get investorPreview => 'Review simulation';
+
+  @override
+  String get investorDraft =>
+      'Simulation creates no obligation or funds movement.';
+
+  @override
+  String get investorConfirm => 'Determine distribution';
+
+  @override
+  String get investorPool => 'Decision / allocation pool reference';
+
+  @override
+  String get investorEvidence => 'Reason and evidence';
+
+  @override
+  String get investorAmount => 'Amount';
+
+  @override
+  String get investorDate => 'Effective date';
+
+  @override
+  String get investorAvailable => 'Recorded available funds';
+
+  @override
+  String get investorBasis_recorded => 'Based on recorded business result';
+
+  @override
+  String get investorBasis_external => 'Documented external decision';
+
+  @override
+  String get investorExternal =>
+      'Use a documented external basis when business-result coverage is incomplete.';
+
+  @override
+  String get investorMethod_ownership => 'By agreed ownership';
+
+  @override
+  String get investorMethod_profit => 'By profit-sharing agreement';
+
+  @override
+  String get investorMethod_manual => 'Manual allocation';
+
+  @override
+  String get investorCorrection => 'Linked correction';
+
+  @override
+  String get investorReverse => 'Record reversal';
+
+  @override
+  String get investorActual =>
+      'The actual funds movement took place and supporting evidence has been checked';
+
+  @override
+  String get investorReturned =>
+      'Record a reversal only when funds actually moved back.';
+
+  @override
+  String get investorConfirmed =>
+      'Confirm this record reflects an actual decision or event.';
+
+  @override
+  String get investorUnknownOpening =>
+      'Individual opening capital is unknown. Amounts cover supported facts only.';
+
+  @override
+  String get investorCoverage =>
+      'Capital totals use supported contributions and attribution. Unverified opening capital is not estimated.';
+
+  @override
+  String get investorPreCutover =>
+      'This period ends before the finance journal was active. Balances are unavailable.';
+
+  @override
+  String get investorActiveCount => 'Active participants at cutoff';
+
+  @override
+  String get investorReport_summary => 'Partnership summary';
+
+  @override
+  String get investorReport_capital => 'Capital history';
+
+  @override
+  String get investorReport_ownership => 'Ownership and rights history';
+
+  @override
+  String get investorReport_distributions => 'Profit distributions';
+
+  @override
+  String get investorReport_unpaid => 'Unpaid distributions';
+
+  @override
+  String get investorReport_individual => 'Individual investor statement';
+
+  @override
+  String get investorMetric_capital => 'Net attributed recorded capital';
+
+  @override
+  String get investorMetric_initial => 'Recorded initial contribution';
+
+  @override
+  String get investorMetric_additional => 'Recorded additional contribution';
+
+  @override
+  String get investorMetric_capitalReturn => 'Signed net capital returns';
+
+  @override
+  String get investorMetric_attributed => 'Net historical attribution';
+
+  @override
+  String get investorMetric_unallocated => 'Unallocated legacy capital';
+
+  @override
+  String get investorMetric_determined => 'Determined amount at cutoff';
+
+  @override
+  String get investorMetric_paid => 'Paid at cutoff';
+
+  @override
+  String get investorMetric_unpaid => 'Unpaid at cutoff';
+
+  @override
+  String get investorMetric_approved => 'Approved allocation pool';
+
+  @override
+  String get investorMetric_retained => 'Retained in the business';
+
+  @override
+  String get investorCommitted => 'Already determined within the related scope';
+
+  @override
+  String get investorRow_share_ownership => 'Agreed ownership';
+
+  @override
+  String get investorRow_share_profit => 'Profit-sharing rights';
+
+  @override
+  String get investorRow_capital_initial => 'Initial capital contribution';
+
+  @override
+  String get investorRow_capital_additional =>
+      'Additional capital contribution';
+
+  @override
+  String get investorRow_capital_capitalReturn => 'Return of capital';
+
+  @override
+  String get investorRow_capital_attribution =>
+      'Capital attribution without funds movement';
+
+  @override
+  String get investorRow_payment => 'Distribution payment';
+
+  @override
+  String get investorRow_determination => 'Determined allocation';
+
+  @override
+  String get investorRow_participant => 'Participant capital at cutoff';
+
+  @override
+  String get businessReportMetric_investorDistributionPayable =>
+      'Profit distribution payable';
+
+  @override
+  String get financeName_investorDistributionPayable =>
+      'Profit distribution payable';
+
+  @override
+  String get financeName_investorEquityDistribution => 'Equity distribution';
+
+  @override
+  String get financeName_investorCapital => 'Participant capital contribution';
+
+  @override
+  String get financeName_investorCapitalReturn =>
+      'Return of participant capital';
+
+  @override
+  String get financeName_investorPayment => 'Profit distribution payment';
+
+  @override
+  String get financeName_investorDetermination =>
+      'Profit distribution determination';
+
+  @override
+  String get financeName_investorDecisionReversal =>
+      'Reversal of a distribution decision';
+
+  @override
   String get analyticsProfitSummaryScope =>
       'Totals cover the whole period. View selections provide context. Filtered breakdown rows are omitted.';
 

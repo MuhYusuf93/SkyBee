@@ -11,6 +11,8 @@ import '../../../data/database/finance_settlement_refinement_schema.dart';
 import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
+import '../../../data/database/investor_schema.dart';
+import 'investor_validation.dart';
 
 /// Shared by native and Web staged restores. Checks fail before promotion.
 abstract final class FinanceValidation {
@@ -44,10 +46,13 @@ abstract final class FinanceValidation {
         for (final sql in financeSettlementAuditSchema) name(sql): sql,
       if (version >= financeSettlementRefinementVersion)
         for (final sql in financeSettlementRefinementSchema) name(sql): sql,
+      if (version >= investorVersion)
+        for (final sql in investorSchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
     }
+    if (version >= investorVersion) await InvestorValidation.validate(db);
     if ((await db.rawQuery('''
       SELECT 1 FROM finance_entries e LEFT JOIN finance_opening o ON o.id=1
       WHERE o.id IS NULL OR e.currency_code<>o.currency_code OR e.currency_scale<>o.currency_scale

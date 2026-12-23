@@ -12,7 +12,8 @@ const _cashRole =
       'paymentReversal','refund','supplierPayment','supplierPaymentReversal',
       'supplierRefund','supplierRefundReversal') THEN 'operating'
   WHEN e.kind='asset' THEN 'investing'
-  WHEN e.kind IN('loan','principal','capital','withdrawal') THEN 'financing'
+  WHEN e.kind IN('loan','principal','capital','withdrawal',
+    'investorCapital','investorCapitalReturn','investorPayment') THEN 'financing'
   WHEN e.kind='transfer' AND src.kind IN($_fundKinds)
     AND dst.kind IN($_fundKinds) THEN 'transfer'
   WHEN e.kind='transfer' THEN 'boundaryTransfer'
@@ -68,6 +69,7 @@ String? _metricKey(BusinessMetric metric) => switch (metric) {
   BusinessMetric.supplierPayable ||
   BusinessMetric.supplierCredit ||
   BusinessMetric.refundPayable ||
+  BusinessMetric.investorDistributionPayable ||
   BusinessMetric.providerClearing ||
   BusinessMetric.businessAsset ||
   BusinessMetric.tax ||
@@ -81,6 +83,7 @@ bool _creditNormal(BusinessMetric metric) => const {
   BusinessMetric.income,
   BusinessMetric.supplierPayable,
   BusinessMetric.refundPayable,
+  BusinessMetric.investorDistributionPayable,
   BusinessMetric.providerClearing,
   BusinessMetric.loan,
   BusinessMetric.tax,
@@ -182,7 +185,7 @@ Future<List<Map<String, Object?>>> _reportPositions(
     $_journalFrom
     WHERE e.source_at<? AND (l.account_id IS NOT NULL OR l.account_key IN(
       'unassigned','receivable','supplierPayable','supplierCredit','refundPayable',
-      'loanPrincipal','businessAsset','inventory','providerClearing','tax'))
+      'loanPrincipal','businessAsset','inventory','providerClearing','tax','$investorPayable'))
   ) SELECT account_key,kind,segment,role,COUNT(*) AS n,
     MAX(coverage&1) AS cost_unknown,MAX(coverage&2) AS tax_unknown,$_splitSum
     FROM facts WHERE visible GROUP BY account_key,kind,segment,role''',

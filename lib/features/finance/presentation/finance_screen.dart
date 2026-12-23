@@ -19,6 +19,8 @@ import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cashier/presentation/sale_return_detail_screen.dart';
 import '../../cashier/domain/cashier_models.dart';
 import '../../management/presentation/fresh_authentication.dart';
+import '../../management/application/management_service.dart'
+    show FreshActionProof;
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/management_session_provider.dart';
@@ -37,6 +39,8 @@ import '../application/business_report_models.dart';
 import '../application/business_analytics_models.dart';
 import '../application/business_analytics_text.dart';
 import '../application/business_report_text.dart';
+import '../application/investor_models.dart';
+import '../application/investor_text.dart';
 
 part 'finance_forms.dart';
 part 'finance_history.dart';
@@ -48,6 +52,8 @@ part 'finance_statement_screen.dart';
 part 'business_report_screen.dart';
 part 'business_report_actions.dart';
 part 'business_analytics_screen.dart';
+part 'investor_screen.dart';
+part 'investor_forms.dart';
 
 enum FinanceSection {
   summary,
@@ -107,6 +113,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
   Future<List<Map<String, Object?>>>? _methods;
   Future<FinanceOpeningPreview>? _opening;
   Future<ManualFinancePolicy>? _policy;
+  Future<InvestorPolicy>? _investorPolicy;
   Future<_PayoutDifferences>? _payoutDifferences;
   bool _compact = true;
 
@@ -120,6 +127,11 @@ class _FinanceScreenState extends State<FinanceScreen> {
 
   void _load() {
     final app = _app;
+    _investorPolicy =
+        widget.section == FinanceSection.summary &&
+            app.finance.investorsSupported
+        ? app.finance.investorPolicy()
+        : null;
     _policy =
         app.database.schemaVersion >= manualFinanceVersion &&
             (widget.section == FinanceSection.summary ||
@@ -366,6 +378,26 @@ class _FinanceScreenState extends State<FinanceScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (_investorPolicy case final policy?)
+          FutureBuilder<InvestorPolicy>(
+            future: policy,
+            builder: (context, result) {
+              final settings = result.data;
+              if (settings == null ||
+                  !settings.enabled && !settings.hasHistory) {
+                return const SizedBox.shrink();
+              }
+              return ListTile(
+                leading: const Icon(Icons.groups_outlined),
+                title: Text(tr(context, 'investorTitle')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await _open<void>(context, const InvestorScreen());
+                  if (mounted) _refresh();
+                },
+              );
+            },
+          ),
         if (_app.finance.businessReportsSupported)
           ListTile(
             leading: const Icon(Icons.assessment_outlined),

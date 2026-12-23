@@ -280,11 +280,19 @@ class _BusinessReportSettingsState extends State<_BusinessReportSettings> {
 
 class _BusinessExport extends StatelessWidget {
   const _BusinessExport(BusinessReportSnapshot this.report, this.format)
-    : analytics = null;
+    : analytics = null,
+      investor = null;
   const _BusinessExport.analytics(AnalyticsSnapshot this.analytics, this.format)
-    : report = null;
+    : report = null,
+      investor = null;
+  const _BusinessExport.investor(
+    InvestorReportSnapshot this.investor,
+    this.format,
+  ) : report = null,
+      analytics = null;
   final BusinessReportSnapshot? report;
   final AnalyticsSnapshot? analytics;
+  final InvestorReportSnapshot? investor;
   BusinessReportSnapshot get snapshot => report ?? analytics!.current;
   final BusinessReportFormat format;
 
@@ -311,9 +319,16 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
   bool busy = false;
 
   String get filename =>
-      'skybee-finance-${request.analytics?.view.name ?? request.snapshot.report.name}-${request.snapshot.period.last.iso}.${request.format.name}';
+      'skybee-finance-${request.investor?.scope.name ?? request.analytics?.view.name ?? request.snapshot.report.name}-${(request.investor?.period ?? request.snapshot.period).last.iso}.${request.format.name}';
 
   Future<void> _authorize({bool staged = false}) {
+    if (request.investor case final investor?) {
+      return app.finance.requireInvestorReport(
+        investor,
+        exporting: true,
+        staged: staged,
+      );
+    }
     if (request.analytics case final analytics?) {
       return app.finance.requireAnalyticsSnapshot(
         analytics,
@@ -350,7 +365,10 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
       final labels = AppLocalizations.of(context)!;
       final exporter = BusinessReportExporter(app.finance, app.reportGate);
       final analytics = request.analytics;
-      final result = await (analytics == null
+      final investor = request.investor;
+      final result = await (investor != null
+          ? exporter.prepareInvestor(investor, request.format, labels, control)
+          : analytics == null
           ? exporter.prepare(request.snapshot, request.format, labels, control)
           : exporter.prepareAnalytics(
               analytics,
@@ -414,11 +432,14 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final text = BusinessReportText(
-      AppLocalizations.of(context)!,
-      app.management.clock,
-      request.snapshot,
-    );
+    final investor = request.investor;
+    final text = investor == null
+        ? BusinessReportText(
+            AppLocalizations.of(context)!,
+            app.management.clock,
+            request.snapshot,
+          )
+        : null;
     final label = tr(
       context,
       request.format == BusinessReportFormat.pdf
@@ -431,12 +452,18 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            request.analytics == null
-                ? text.title
+            investor != null
+                ? tr(context, 'investorReport_${investor.scope.name}')
+                : request.analytics == null
+                ? text!.title
                 : tr(context, 'analyticsExportSummary'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          Text('${text.period} · ${request.snapshot.zone}'),
+          Text(
+            investor != null
+                ? '${investor.period.first.iso} – ${investor.period.last.iso} · ${investor.zone}'
+                : '${text!.period} · ${request.snapshot.zone}',
+          ),
           if (busy) const LinearProgressIndicator(),
           if (message != null) Text(tr(context, message!)),
           FilledButton(

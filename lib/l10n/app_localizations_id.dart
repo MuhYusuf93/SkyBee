@@ -9,6 +9,342 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get investorTitle => 'Investor & Kemitraan';
+
+  @override
+  String get investorStart => 'Tanggal awal periode';
+
+  @override
+  String get investorEnd => 'Tanggal akhir periode';
+
+  @override
+  String get investorState_determined => 'Ditetapkan';
+
+  @override
+  String get investorState_partial => 'Dibayar sebagian';
+
+  @override
+  String get investorState_paid => 'Lunas';
+
+  @override
+  String get investorState_reversed => 'Dibalik';
+
+  @override
+  String get investorSettings => 'Pengaturan Investor & Kemitraan';
+
+  @override
+  String get investorUnavailable =>
+      'Investor & Kemitraan memerlukan aktivasi Keuangan dan opsi toko yang sesuai.';
+
+  @override
+  String get investorDependency =>
+      'Periksa bukti, saldo, tanggal, atau catatan tertaut sebelum melanjutkan.';
+
+  @override
+  String get investorOptional =>
+      'Siapkan data sesuai kebutuhan. Hak modal, kepemilikan, dan bagi hasil dicatat terpisah.';
+
+  @override
+  String get investorOff =>
+      'Entri baru dinonaktifkan. Riwayat dan penyelesaian catatan lama tersedia.';
+
+  @override
+  String get investorDefault => 'Ikuti profil toko';
+
+  @override
+  String get investorOn => 'Aktifkan opsi';
+
+  @override
+  String get investorDisable => 'Nonaktifkan opsi';
+
+  @override
+  String get investorParticipants => 'Daftar investor dan mitra';
+
+  @override
+  String get investorCapital => 'Modal & kepemilikan';
+
+  @override
+  String get investorDecisions => 'Pembagian keuntungan';
+
+  @override
+  String get investorPayments => 'Riwayat dan pembayaran';
+
+  @override
+  String get investorReports => 'Laporan investor';
+
+  @override
+  String get investorAddProfile => 'Tambah investor atau mitra';
+
+  @override
+  String get investorEditProfile => 'Edit profil';
+
+  @override
+  String get investorRole_owner => 'Pemilik usaha';
+
+  @override
+  String get investorRole_capitalPartner => 'Mitra pemodal';
+
+  @override
+  String get investorRole_managingPartner => 'Mitra pengelola';
+
+  @override
+  String get investorRole_lender => 'Pemberi pinjaman';
+
+  @override
+  String get investorJoined => 'Tanggal bergabung';
+
+  @override
+  String get investorName => 'Nama';
+
+  @override
+  String get investorPhone => 'Telepon opsional';
+
+  @override
+  String get investorEmail => 'Email opsional';
+
+  @override
+  String get investorNote => 'Catatan opsional';
+
+  @override
+  String get investorArchive => 'Arsipkan profil';
+
+  @override
+  String get investorDuplicateHint =>
+      'Nama yang sama diperbolehkan. Periksa identitas agar tidak menduplikasi orang yang sama.';
+
+  @override
+  String get investorSelectPerson => 'Pilih peserta';
+
+  @override
+  String get investorSearch => 'Cari nama peserta';
+
+  @override
+  String get investorStatusAll => 'Semua status';
+
+  @override
+  String get investorStatusActive => 'Aktif';
+
+  @override
+  String get investorStatusArchived => 'Arsip';
+
+  @override
+  String get investorAttribution => 'Alokasi Modal yang Sudah Tercatat';
+
+  @override
+  String get investorAttributionHelp =>
+      'Pilih sumber modal aktual. Alokasi tidak membuat mutasi dana.';
+
+  @override
+  String get investorLoans => 'Buka pinjaman dan pokok pada Keuangan';
+
+  @override
+  String get investorAgreement => 'Tetapkan persentase';
+
+  @override
+  String get investorAgreementSelect => 'Pilih versi kesepakatan yang berlaku';
+
+  @override
+  String get investorProposal => 'Usulkan dari modal tercatat';
+
+  @override
+  String get investorPercent => 'Persentase dalam basis poin (10000 = 100%)';
+
+  @override
+  String get investorAddAllocation => 'Tambah alokasi peserta';
+
+  @override
+  String get investorDecision => 'Simulasi dan penetapan';
+
+  @override
+  String get investorPreview => 'Tinjau simulasi';
+
+  @override
+  String get investorDraft =>
+      'Simulasi belum membuat kewajiban atau mutasi dana.';
+
+  @override
+  String get investorConfirm => 'Tetapkan pembagian';
+
+  @override
+  String get investorPool => 'Referensi keputusan / sumber dana';
+
+  @override
+  String get investorEvidence => 'Alasan dan bukti';
+
+  @override
+  String get investorAmount => 'Nominal';
+
+  @override
+  String get investorDate => 'Tanggal efektif';
+
+  @override
+  String get investorAvailable => 'Dana tersedia tercatat';
+
+  @override
+  String get investorBasis_recorded => 'Berdasarkan hasil usaha tercatat';
+
+  @override
+  String get investorBasis_external => 'Keputusan eksternal terdokumentasi';
+
+  @override
+  String get investorExternal =>
+      'Gunakan dasar eksternal yang terdokumentasi bila cakupan hasil usaha tidak lengkap.';
+
+  @override
+  String get investorMethod_ownership => 'Berdasarkan kepemilikan';
+
+  @override
+  String get investorMethod_profit => 'Berdasarkan kesepakatan bagi hasil';
+
+  @override
+  String get investorMethod_manual => 'Alokasi manual';
+
+  @override
+  String get investorCorrection => 'Koreksi tertaut';
+
+  @override
+  String get investorReverse => 'Catat pembalikan';
+
+  @override
+  String get investorActual =>
+      'Gerakan dana sudah terjadi dan bukti telah diperiksa';
+
+  @override
+  String get investorReturned =>
+      'Pembalikan hanya untuk pengembalian dana yang benar-benar terjadi.';
+
+  @override
+  String get investorConfirmed =>
+      'Konfirmasi catatan ini sebagai keputusan atau peristiwa yang sebenarnya.';
+
+  @override
+  String get investorUnknownOpening =>
+      'Saldo awal modal individual belum diketahui. Angka hanya mencakup fakta yang didukung.';
+
+  @override
+  String get investorCoverage =>
+      'Subtotal modal memakai kontribusi dan atribusi yang didukung. Saldo awal yang tidak terbukti tidak diperkirakan.';
+
+  @override
+  String get investorPreCutover =>
+      'Periode berakhir sebelum jurnal Keuangan aktif. Saldo tidak tersedia.';
+
+  @override
+  String get investorActiveCount => 'Jumlah peserta aktif pada cutoff';
+
+  @override
+  String get investorReport_summary => 'Ringkasan kemitraan';
+
+  @override
+  String get investorReport_capital => 'Riwayat modal';
+
+  @override
+  String get investorReport_ownership => 'Riwayat kepemilikan dan hak';
+
+  @override
+  String get investorReport_distributions => 'Pembagian keuntungan';
+
+  @override
+  String get investorReport_unpaid => 'Kewajiban pembagian keuntungan';
+
+  @override
+  String get investorReport_individual => 'Laporan individual investor';
+
+  @override
+  String get investorMetric_capital => 'Modal tercatat neto teratribusi';
+
+  @override
+  String get investorMetric_initial => 'Setoran awal tercatat';
+
+  @override
+  String get investorMetric_additional => 'Setoran tambahan tercatat';
+
+  @override
+  String get investorMetric_capitalReturn => 'Pengembalian modal neto bertanda';
+
+  @override
+  String get investorMetric_attributed => 'Atribusi historis neto';
+
+  @override
+  String get investorMetric_unallocated => 'Modal lama belum teralokasi';
+
+  @override
+  String get investorMetric_determined => 'Bagian ditetapkan pada cutoff';
+
+  @override
+  String get investorMetric_paid => 'Dibayar pada cutoff';
+
+  @override
+  String get investorMetric_unpaid => 'Belum dibayar pada cutoff';
+
+  @override
+  String get investorMetric_approved => 'Jumlah disetujui untuk alokasi';
+
+  @override
+  String get investorMetric_retained => 'Ditahan di usaha';
+
+  @override
+  String get investorCommitted =>
+      'Jumlah yang sudah ditetapkan pada cakupan terkait';
+
+  @override
+  String get investorRow_share_ownership =>
+      'Kepemilikan berdasarkan kesepakatan';
+
+  @override
+  String get investorRow_share_profit => 'Hak pembagian keuntungan';
+
+  @override
+  String get investorRow_capital_initial => 'Setoran awal modal';
+
+  @override
+  String get investorRow_capital_additional => 'Setoran tambahan modal';
+
+  @override
+  String get investorRow_capital_capitalReturn => 'Pengembalian modal';
+
+  @override
+  String get investorRow_capital_attribution =>
+      'Atribusi modal tanpa gerakan dana';
+
+  @override
+  String get investorRow_payment => 'Pembayaran pembagian keuntungan';
+
+  @override
+  String get investorRow_determination => 'Bagian yang ditetapkan';
+
+  @override
+  String get investorRow_participant => 'Modal peserta pada cutoff';
+
+  @override
+  String get businessReportMetric_investorDistributionPayable =>
+      'Kewajiban pembagian keuntungan';
+
+  @override
+  String get financeName_investorDistributionPayable =>
+      'Kewajiban pembagian keuntungan';
+
+  @override
+  String get financeName_investorEquityDistribution => 'Distribusi ekuitas';
+
+  @override
+  String get financeName_investorCapital => 'Kontribusi modal peserta';
+
+  @override
+  String get financeName_investorCapitalReturn => 'Pengembalian modal peserta';
+
+  @override
+  String get financeName_investorPayment => 'Pembayaran pembagian keuntungan';
+
+  @override
+  String get financeName_investorDetermination =>
+      'Penetapan pembagian keuntungan';
+
+  @override
+  String get financeName_investorDecisionReversal =>
+      'Pembalikan penetapan pembagian';
+
+  @override
   String get analyticsProfitSummaryScope =>
       'Total mencakup seluruh periode. Pilihan tampilan dicantumkan sebagai konteks. Rincian kelompok tersaring tidak disertakan.';
 

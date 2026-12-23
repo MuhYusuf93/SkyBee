@@ -1,5 +1,17 @@
 # Matriks persyaratan
 
+## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · OPEN
+
+| ID | Kontrak |
+| --- | --- |
+| FIN24 | Profil Pemilik, pemodal, pengelola dan pemberi pinjaman tetap terpisah dari autentikasi. Riwayat dan hak terdokumentasi bertahan setelah arsip. |
+| FIN25 | Setoran dan pengembalian modal memakai posting aktual kanonis. Atribusi historis hanya menautkan modal sah, tanpa memindahkan dana. |
+| FIN26 | Kepemilikan dan hak bagi hasil memiliki versi efektif independen. Persentase lengkap harus tepat 100%. |
+| FIN27 | Simulasi tanpa posting. Penetapan, pembayaran sebagian/penuh dan pembalikan bergantung pada sumber unik, batas hak, cutoff, dan bukti. |
+| FIN28 | Enam cakupan laporan, ekspor PDF/CSV, filter, privasi individual, akses Pemilik, migrasi V82 dan validasi arsip. |
+
+[Penerimaan dan bukti](M5155_ACCEPTANCE.md).
+
 ## Penyempurnaan terarah M5.15.4 · CLOSED
 
 | ID | Kontrak koreksi |

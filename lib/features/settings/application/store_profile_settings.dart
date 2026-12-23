@@ -101,10 +101,39 @@ extension StoreProfileSettings on SettingsService {
         impact: await _profileImpactOn(db, values),
         generation: database.generation,
         manualFinance: manualFinance,
+        investors:
+            database.schemaVersion >= investorVersion &&
+                (template != null || reset) &&
+                changes == null
+            ? await _investorPresetPreview(db, current.origin, origin)
+            : null,
       );
       await access.authorize(db);
       return preview;
     });
+  }
+
+  Future<({int? override, bool before, bool after})> _investorPresetPreview(
+    DatabaseExecutor db,
+    StoreProfileTemplate? before,
+    StoreProfileTemplate? after,
+  ) async {
+    final enabled =
+        (await db.query(
+              'store_feature_policy',
+              columns: ['investor_enabled'],
+              where: 'id=1',
+            )).single['investor_enabled']
+            as int?;
+    return (
+      override: enabled,
+      before: enabled == null
+          ? investorDefaultEnabled(before?.name)
+          : enabled == 1,
+      after: enabled == null
+          ? investorDefaultEnabled(after?.name)
+          : enabled == 1,
+    );
   }
 
   Future<void> applyStoreProfile(
