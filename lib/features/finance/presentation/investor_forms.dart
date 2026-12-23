@@ -384,6 +384,8 @@ class _InvestorMovementFormState
                         );
                   final day = CalendarDate(field('investorDate').text.trim());
                   final evidence = field('investorEvidence').text;
+                  final preview =
+                      '${moneyLabel(context, money.amountMinor, currency: data.currency)} · ${day.iso}\n$evidence';
                   final write = await finance.investorWrite();
                   if (!mounted) return;
                   await commit(
@@ -402,8 +404,7 @@ class _InvestorMovementFormState
                       session: drawer ? data.session : null,
                       pieces: drawer ? pieces : null,
                     ),
-                    preview:
-                        '${moneyLabel(context, money.amountMinor, currency: data.currency)} · ${day.iso}\n$evidence',
+                    preview: preview,
                   );
                 }),
           child: Text(tr(context, 'save')),
@@ -469,8 +470,6 @@ class _InvestorAttributionFormState
         onPressed: busy || participant == null
             ? null
             : () => run(() async {
-                final write = await finance.investorWrite();
-                if (!mounted) return;
                 final amount = fixed == null
                     ? moneyField('amount').parseMoney(finish: true)
                     : Money.fromStoredMinor(
@@ -479,6 +478,10 @@ class _InvestorAttributionFormState
                         options.currency.scale,
                       );
                 final day = CalendarDate(field('investorDate').text.trim());
+                final preview =
+                    '${tr(context, 'investorAttributionHelp')}\n${moneyLabel(context, amount.amountMinor, currency: options.currency)} · ${day.iso}';
+                final write = await finance.investorWrite();
+                if (!mounted) return;
                 await commit(
                   (proof) => finance.attributeInvestorCapital(
                     write,
@@ -494,8 +497,7 @@ class _InvestorAttributionFormState
                         ? widget.source['id'] as String
                         : null,
                   ),
-                  preview:
-                      '${tr(context, 'investorAttributionHelp')}\n${moneyLabel(context, amount.amountMinor, currency: options.currency)} · ${day.iso}',
+                  preview: preview,
                 );
               }),
         child: Text(tr(context, 'save')),
