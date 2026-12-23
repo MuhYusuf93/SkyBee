@@ -334,6 +334,19 @@ extension BusinessReportDetails on FinanceService {
       final sign = _creditNormal(metric) ? -BigInt.one : BigInt.one;
       // Use the same as-of category and status predicates as the grouped view.
       final filter = snapshot.filter;
+      final dimensions = [
+        if (group != null) ...[
+          (_activityAccount, group.account),
+          (_category, group.category),
+          (_categoryName, group.name),
+          (_categorySeed, group.seed),
+        ],
+      ];
+      // The Android SQLCipher adapter rejects NULL in raw-query bind lists.
+      // These expressions are fixed SQL. Every non-null selection is bound.
+      final groupPredicates = dimensions
+          .map((d) => 'AND (${d.$1}) ${d.$2 == null ? 'IS NULL' : '=?'}')
+          .join('\n');
       final rows = await db.rawQuery(
         '''SELECT e.source_at AS at,e.id,l.leg,e.source_id AS source,
           e.related_id AS related,e.kind,$_activityAccount AS account,
@@ -344,9 +357,7 @@ extension BusinessReportDetails on FinanceService {
         WHERE e.source_at<? AND ($predicate)
           ${_periodDetail.contains(metric) ? 'AND e.source_at>=?' : ''}
           ${account == null ? '' : 'AND ($_activityAccount)=?'}
-          ${group == null ? '' : '''
-            AND ($_activityAccount) IS ? AND ($_category) IS ?
-            AND ($_categoryName) IS ? AND ($_categorySeed) IS ?'''}
+          $groupPredicates
           ${metric == BusinessMetric.funds || metric == BusinessMetric.pending ? '''
             AND (${account != null ? '1' : "EXISTS(SELECT 1 FROM finance_entries o JOIN finance_lines v ON v.entry_id=o.id WHERE o.id='opening:'||a.id AND o.source_at<$end AND v.leg='position' AND v.account_id=a.id)"})''' : ''}
           ${_filterSql(filter)}
@@ -356,12 +367,7 @@ extension BusinessReportDetails on FinanceService {
           end,
           if (_periodDetail.contains(metric)) start,
           ?account,
-          if (group != null) ...[
-            group.account,
-            group.category,
-            group.name,
-            group.seed,
-          ],
+          for (final dimension in dimensions) ?dimension.$2,
           ..._filterArgs(filter),
           if (after != null) ...[after.at, after.id, after.leg],
           limit,
