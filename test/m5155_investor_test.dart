@@ -22,6 +22,8 @@ import 'package:kasir_app/l10n/app_localizations_id.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m515_correction_fixture.dart';
+import 'support/m515_finance_fixture.dart';
+import 'support/m5151_manual_fixture.dart';
 import 'support/m5153_business_report_fixture.dart';
 import 'support/m5155_investor_fixture.dart';
 
@@ -36,6 +38,13 @@ void main() {
         databasePath: inMemoryDatabasePath,
       );
       try {
+        expect(
+          [
+            for (final profile in ['simple', 'growing', 'advanced', 'custom'])
+              investorDefaultEnabled(profile),
+          ],
+          [false, false, true, true],
+        );
         await db.read((sql) async {
           final installed = {
             for (final row in await sql.rawQuery(
@@ -144,6 +153,33 @@ void main() {
           }
         }
         expect(await businessFacts(app), facts);
+        await app.finance.saveInvestorPolicy(
+          await app.finance.investorWrite(),
+          true,
+          await manualProof(app),
+        );
+        InvestorDecision historical(InvestorBasis basis) => InvestorDecision(
+          period: investorPeriod(22, 23),
+          day: investorDay(29),
+          basis: basis,
+          method: InvestorAllocationMethod.manual,
+          approved: financeMoney(100),
+          retained: financeMoney(0),
+          source: 'Synthetic earlier period',
+          evidence: 'Synthetic external approval evidence',
+          manual: {result.owner: 100},
+        );
+        await expectLater(
+          app.finance.previewInvestorDecision(
+            historical(InvestorBasis.recorded),
+          ),
+          throwsA(isA<AppError>()),
+        );
+        final external = await app.finance.previewInvestorDecision(
+          historical(InvestorBasis.external),
+        );
+        expect(external.suggestedMinor, isNull);
+        expect(external.allocations[result.owner], 100);
         app.management.lock();
         await expectLater(
           app.finance.investorPolicy(),
@@ -159,19 +195,26 @@ void main() {
           throwsA(isA<AppError>()),
         );
         await current.close();
-        final reopened = AppServices(current, clock: clock);
-        await reopened.management.unlock(correctionPin);
-        expect(
-          (await reopened.finance.investorReport(
-            InvestorReport.individual,
-            investorPeriod(24, 29),
-            participant: result.first,
-          )).amounts['unpaid'],
-          BigInt.from(1750000),
+        final restarted = DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: path,
         );
-        await current.read(InvestorValidation.validate);
+        try {
+          final reopened = AppServices(restarted, clock: clock);
+          await reopened.management.unlock(correctionPin);
+          expect(
+            (await reopened.finance.investorReport(
+              InvestorReport.individual,
+              investorPeriod(24, 29),
+              participant: result.first,
+            )).amounts['unpaid'],
+            BigInt.from(1750000),
+          );
+          await restarted.read(InvestorValidation.validate);
+        } finally {
+          await restarted.close();
+        }
         final staged = '${folder.path}/invalid.db';
-        await current.close();
         await File(path).copy(staged);
         final tampered = await databaseFactoryFfi.openDatabase(staged);
         try {

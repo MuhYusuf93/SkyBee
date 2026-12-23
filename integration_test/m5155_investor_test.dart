@@ -74,8 +74,9 @@ void main() {
         'main',
         Schema.businessAnalyticsVersion,
       );
-      final db = coordinator('main'), restoredDb = coordinator('restored');
-      final app = services(db);
+      var db = coordinator('main');
+      final restoredDb = coordinator('restored');
+      var app = services(db);
       try {
         final fixture = (await tester.runAsync(() async {
           final baseline = services(beforeUpgrade);
@@ -100,6 +101,8 @@ void main() {
           fixture.timings['migrationMs'] = migrationMs;
           final accepted = await businessFacts(app);
           await db.close();
+          db = coordinator('main');
+          app = services(db);
           await app.management.unlock(correctionPin);
           expect(await businessFacts(app), accepted);
           final resumed = await app.finance.investorReport(
