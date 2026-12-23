@@ -385,6 +385,7 @@ class _InvestorMovementFormState
                   final day = CalendarDate(field('investorDate').text.trim());
                   final evidence = field('investorEvidence').text;
                   final write = await finance.investorWrite();
+                  if (!mounted) return;
                   await commit(
                     (proof) => finance.postInvestorMovement(
                       write,
@@ -469,6 +470,7 @@ class _InvestorAttributionFormState
             ? null
             : () => run(() async {
                 final write = await finance.investorWrite();
+                if (!mounted) return;
                 final amount = fixed == null
                     ? moneyField('amount').parseMoney(finish: true)
                     : Money.fromStoredMinor(

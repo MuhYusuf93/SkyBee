@@ -36,25 +36,25 @@ extension InvestorReporting on FinanceService {
       '''
       WITH totals(role,amount) AS (
         SELECT 'capital',f.minor FROM finance_investor_capital_facts f
-          WHERE f.effective_at<?1 AND f.posted_at<?1 AND (?2 IS NULL OR f.participant=?2)
+          WHERE f.effective_at<?1 AND f.posted_at<?1 AND (?2='' OR f.participant=?2)
         UNION ALL SELECT CASE f.kind
           WHEN 'attribution' THEN 'attributed' WHEN 'initial' THEN 'initial'
           WHEN 'additional' THEN 'additional' ELSE 'capitalReturn' END,f.minor
           FROM finance_investor_capital_facts f WHERE f.effective_at<?1 AND f.posted_at<?1
-          AND (?2 IS NULL OR f.participant=?2)
+          AND (?2='' OR f.participant=?2)
         UNION ALL SELECT 'determined',a.amount
           FROM finance_investor_allocations a JOIN finance_investor_decisions d ON d.id=a.decision
           JOIN finance_investor_commands c ON c.id=d.id
-          WHERE d.effective_at<?1 AND c.recorded_at<?1 AND (?2 IS NULL OR a.participant=?2)
+          WHERE d.effective_at<?1 AND c.recorded_at<?1 AND (?2='' OR a.participant=?2)
             AND NOT EXISTS(SELECT 1 FROM finance_investor_decisions r
               JOIN finance_investor_commands rc ON rc.id=r.id
               WHERE r.reverses=d.id AND r.effective_at<?1 AND rc.recorded_at<?1)
         UNION ALL SELECT 'paid',p.minor FROM finance_investor_payment_facts p
-          WHERE p.effective_at<?1 AND p.posted_at<?1 AND (?2 IS NULL OR p.participant=?2)
+          WHERE p.effective_at<?1 AND p.posted_at<?1 AND (?2='' OR p.participant=?2)
         UNION ALL SELECT 'unallocated',t.amount-coalesce((SELECT sum(CASE WHEN a.reverses IS NULL THEN a.amount ELSE -a.amount END)
           FROM finance_investor_attributions a JOIN finance_investor_commands c ON c.id=a.id
           WHERE a.source=t.id AND a.effective_at<?1 AND c.recorded_at<?1),0)
-          FROM finance_manual_transactions t WHERE ?2 IS NULL AND t.kind='capital' AND t.actor='owner'
+          FROM finance_manual_transactions t WHERE ?2='' AND t.kind='capital' AND t.actor='owner'
           AND t.effective_at<?1 AND t.posted_at<?1 AND t.reverses IS NULL
           AND NOT EXISTS(SELECT 1 FROM finance_investor_movements m WHERE m.source=t.id)
           AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions r
@@ -62,7 +62,7 @@ extension InvestorReporting on FinanceService {
       )
       SELECT role,sum(amount/1000000) AS high,sum(amount%1000000) AS low FROM totals GROUP BY role
       ''',
-      [end, participant],
+      [end, participant ?? ''],
     );
     final amounts = <String, BigInt>{
       for (final key in [
@@ -179,7 +179,7 @@ extension InvestorReporting on FinanceService {
         FROM finance_investor_profiles p JOIN finance_investor_commands c ON c.id=p.operation
         LEFT JOIN (SELECT participant,sum(minor) AS total FROM finance_investor_capital_facts
           WHERE effective_at<?2 AND posted_at<?2 GROUP BY participant) k ON k.participant=p.participant
-        WHERE ?1<?2 AND ?3 IS NULL AND c.recorded_at<?2 AND NOT EXISTS(
+        WHERE ?1<?2 AND ?3='' AND c.recorded_at<?2 AND NOT EXISTS(
           SELECT 1 FROM finance_investor_profiles n JOIN finance_investor_commands nc ON nc.id=n.operation
           WHERE n.participant=p.participant AND n.revision>p.revision AND nc.recorded_at<?2)''',
       if (historical || individual || snapshot.scope == InvestorReport.summary)
@@ -190,7 +190,7 @@ extension InvestorReporting on FinanceService {
         FROM finance_investor_agreements a JOIN finance_investor_commands c ON c.id=a.id
         JOIN finance_investor_shares s ON s.agreement=a.id
         JOIN finance_investor_profiles p ON p.participant=s.participant AND p.revision=s.profile_revision
-        WHERE a.effective_at<?2 AND c.recorded_at<?2 AND (?3 IS NULL OR s.participant=?3)
+        WHERE a.effective_at<?2 AND c.recorded_at<?2 AND (?3='' OR s.participant=?3)
           ${historical ? 'AND a.effective_at>=?1' : '''AND NOT EXISTS(
             SELECT 1 FROM finance_investor_agreements n JOIN finance_investor_commands nc ON nc.id=n.id
             WHERE n.kind=a.kind AND n.effective_at>a.effective_at AND n.effective_at<?2 AND nc.recorded_at<?2)'''}''',
@@ -199,7 +199,7 @@ extension InvestorReporting on FinanceService {
           NULL,NULL,${individual ? 'NULL,NULL' : 'a.name,f.note'},NULL,NULL,NULL,NULL,f.reverses,NULL
         FROM finance_investor_capital_facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
         LEFT JOIN finance_accounts a ON a.id=f.account_id
-        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3 IS NULL OR f.participant=?3)''',
+        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3='' OR f.participant=?3)''',
       if (individual ||
           snapshot.scope == InvestorReport.distributions ||
           snapshot.scope == InvestorReport.unpaid)
@@ -214,7 +214,7 @@ extension InvestorReporting on FinanceService {
         JOIN finance_investor_commands c ON c.id=d.id
         JOIN finance_investor_profiles p ON p.participant=a.participant AND p.revision=a.profile_revision
         LEFT JOIN finance_investor_decisions r ON r.reverses=d.id AND r.effective_at<?2
-        WHERE d.effective_at<?2 AND c.recorded_at<?2 AND (?3 IS NULL OR a.participant=?3)
+        WHERE d.effective_at<?2 AND c.recorded_at<?2 AND (?3='' OR a.participant=?3)
           ${snapshot.scope == InvestorReport.unpaid ? '' : 'AND d.effective_at>=?1'}''',
       if (individual ||
           snapshot.scope == InvestorReport.unpaid ||
@@ -223,14 +223,14 @@ extension InvestorReporting on FinanceService {
           NULL,NULL,${individual ? 'NULL,NULL' : 'a.name,f.note'},NULL,NULL,NULL,NULL,f.reverses,NULL
         FROM finance_investor_payment_facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
         LEFT JOIN finance_accounts a ON a.id=f.account_id
-        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3 IS NULL OR f.participant=?3)''',
+        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3='' OR f.participant=?3)''',
     ];
     final rows = await db.rawQuery(
       '''
       WITH facts(at,role,id,participant,name,source,amount,bps,paid,unpaid,first_day,last_day,account,evidence,
         approved,retained,method,basis,reverses,agreement) AS (${branches.join(' UNION ALL ')})
       SELECT f.* FROM facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
-      WHERE (?4 IS NULL OR p.archived=?4)
+      WHERE (?4=-1 OR p.archived=?4)
       ${snapshot.scope == InvestorReport.unpaid ? "AND (f.role<>'determination' OR f.unpaid>0)" : ''}
       ${after == null ? '' : 'AND (f.at,f.role,f.id)<(?5,?6,?7)'}
       ORDER BY f.at DESC,f.role DESC,f.id DESC LIMIT 41
@@ -238,9 +238,9 @@ extension InvestorReporting on FinanceService {
       [
         snapshot.start,
         snapshot.end,
-        snapshot.participant,
+        snapshot.participant ?? '',
         snapshot.archived == null
-            ? null
+            ? -1
             : snapshot.archived!
             ? 1
             : 0,

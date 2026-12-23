@@ -28,6 +28,7 @@ class _InvestorSettingsState extends State<_InvestorSettings> {
 
   Future<void> _change(bool? enabled) async {
     final command = await app.finance.investorWrite();
+    if (!mounted) return;
     if (!await _confirmManual(
           context,
           tr(context, 'investorSettings'),

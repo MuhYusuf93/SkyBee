@@ -29,8 +29,9 @@ void _result(Map<String, Object?> facts) => web.document.documentElement
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!const bool.fromEnvironment('KASIR_M5155_WEB'))
+  if (!const bool.fromEnvironment('KASIR_M5155_WEB')) {
     throw StateError('Isolated investor workspace required');
+  }
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: _workspace),
   );
@@ -119,8 +120,9 @@ Future<void> main() async {
           final content = utf8.decode(bytes);
           if (!content.contains('39000000000000') ||
               content.contains('Synthetic Partner B') ||
-              content.contains('synthetic-b@example.invalid'))
+              content.contains('synthetic-b@example.invalid')) {
             throw StateError('Individual export scope or figures differ');
+          }
         } else {
           verifyInvestor('%PDF-1.4', ascii.decode(bytes.take(8).toList()));
         }
