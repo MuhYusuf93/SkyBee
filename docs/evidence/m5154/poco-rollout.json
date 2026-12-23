@@ -1,0 +1,38 @@
+{
+  "package": "com.example.kasir_app.skybee",
+  "device": "Poco F6",
+  "installed": true,
+  "startup": "PASS",
+  "completionCommit": "126f5715c75f557ab5d36a7c567991d415c68778",
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "previousVersionCode": 68,
+  "previousApkSha256": "82288ba338010f16546121f75b9b895143bafa36141b49318fae7ee87e4c8a87",
+  "apkSha256": "27ff987c08214d68f90ad6ddde48fa655e7391906fdcc0c25660783a2fe5410d",
+  "encryptedCheckpointVerified": true,
+  "encryptedCheckpointFiles": 1,
+  "installedAtUtc": "2026-12-24T02:49:59.268542+07:00",
+  "uidUnchanged": true,
+  "unchangedFilesBeforeStartup": 147,
+  "versionCode": 69,
+  "migrationVerifiedTableCount": 200,
+  "schema": 81,
+  "schemaBefore": 80,
+  "allExistingFactsMatch": true,
+  "foreignKeysValid": true,
+  "quickCheck": "ok",
+  "startupVerifiedTableCount": 201,
+  "fatalMarkers": 0,
+  "ordinaryUnchanged": true,
+  "ordinaryFilesCompared": 6,
+  "analyticsScreen": {
+    "status": "PASS",
+    "observedState": "analytics_unavailable_check_finance_activation_and_store_options",
+    "method": "read_only_ui_label_match",
+    "verifiedAtUtc": "2026-12-24T02:50:58.680167+07:00",
+    "menuPath": [
+      "Kelola",
+      "Laporan",
+      "Analitik Keuangan Usaha"
+    ]
+  }
+}

@@ -1,8 +1,9 @@
 # SkyBee Kasir
 
 M5.15.4 **CLOSED** pada **0.5.15+69 / skema 81**. Analitik keuangan dan
-ekspor PDF/CSV lulus penerimaan ketiga perangkat.
-[Analitik Keuangan Lanjutan](docs/M5154_ACCEPTANCE.md).
+ekspor PDF/CSV lulus penerimaan ketiga perangkat. Poco F6 menerima satu
+pembaruan mandiri in-place sesudah penutupan.
+[Penerimaan](docs/M5154_ACCEPTANCE.md) · [Bukti pemasangan](docs/evidence/m5154/poco-rollout.json).
 
 M5.15.3 **CLOSED** pada **0.5.15+68 / skema 80**. Enam laporan keuangan
 Pemilik dan ekspor PDF/CSV lulus penerimaan tiga perangkat. Pembaruan mandiri

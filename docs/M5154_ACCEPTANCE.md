@@ -58,12 +58,6 @@ Pengujian M5.15.3 yang terkait dijalankan sebagai regresi lima kasus.
 Printer, pemindai, Drive aktif dan rangkaian historis lain berada di luar
 dampak kode. Eksperimen foto produk M5.13.2 tetap pada worktree terpisah.
 
-APK mandiri kandidat +69 diverifikasi secara offline. Paket, versi,
-sertifikat, SHA-256, ABI dan alignment 16 KiB sesuai. Pemasangan mandiri
-menunggu koneksi Poco F6. Paket terakhir yang terverifikasi cocok dengan APK +68
-yang diterima pada M5.15.3. [Bukti APK](evidence/m5154/standalone-apk.json) ·
-[Versi terpasang](evidence/m5154/poco-standalone-baseline.json).
-
 Angka uji pembanding mencakup penjualan Rp10 juta → Rp12 juta (+20%),
 laba kotor Rp2,8 juta → Rp3 juta (+7,14%), biaya Rp1,1 juta → Rp1,5 juta
 (+36,36%) dan hasil Rp1,7 juta → Rp1,5 juta (−11,76%). Margin 28% → 25%
@@ -76,3 +70,21 @@ pertama PDF hasil pemilih Poco F6 juga dirender dan diperiksa secara
 visual untuk penjualan, laba kotor, hasil tercatat dan cakupan HPP. Uji CSV
 memeriksa nilai integer dan tipe baris. Berkas sintetis Poco F6 dan Realme
 C11 dibersihkan sesudah pembacaan ulang dan verifikasi SHA-256.
+
+## Pemasangan mandiri Poco F6
+
+APK `com.example.kasir_app.skybee` dari `9201cd6` lulus pemeriksaan paket,
+versi, sertifikat, SHA-256, ABI dan alignment 16 KiB. Poco F6 menerima satu
+pembaruan in-place dari +68/V80 ke +69/V81 pada 24 Desember 2026 sesudah
+commit penutupan `126f571` tercatat di `main`.
+
+Checkpoint terenkripsi diverifikasi sebelum pemasangan. Sertifikat dan
+UID cocok. Sidik jari 147 berkas mandiri tetap sama sebelum startup.
+Migrasi mempertahankan fakta pada 200 tabel sumber. Startup V81 memeriksa
+201 tabel, foreign key valid dan `quick_check` menghasilkan `ok`. Enam
+berkas paket ordinary tetap sama. Pemilik membuka Analitik Keuangan Usaha
+di Poco F6. Layar menampilkan bahwa analitik belum tersedia dan mengarahkan
+Pemilik ke aktivasi Keuangan atau opsi toko. Pemeriksaan memakai label
+layar. Angka analitik diuji pada fixture terisolasi.
+[Bukti APK](evidence/m5154/standalone-apk.json) ·
+[Bukti pemasangan](evidence/m5154/poco-rollout.json).

@@ -11,9 +11,13 @@ Berkas serta folder sintetis telah dibersihkan.
 Penerimaan submilestone ini menyelesaikan seri Manajemen Keuangan Usaha M5.15.
 [Penerimaan dan bukti](M5154_ACCEPTANCE.md).
 
-APK mandiri +69 dari `9201cd6` diverifikasi offline. Versi mandiri
-terakhir terverifikasi di Poco F6 adalah `0.5.15+68 / V80`. Pemasangan
-in-place +69 menunggu koneksi Poco F6 sesudah penutupan resmi.
+Poco F6 menerima satu pembaruan mandiri in-place ke `0.5.15+69 / V81`
+sesudah commit penutupan `126f571` tercatat di `main`. Checkpoint
+terenkripsi, sertifikat, UID, sidik jari 147 berkas mandiri sebelum startup,
+migrasi V80→V81, dan fakta pada 200 tabel sumber terverifikasi. Enam
+berkas paket ordinary tetap sama. Jalur Analitik Keuangan Usaha terbuka
+pada APK terpasang dan menampilkan status analitik belum tersedia untuk
+pengaturan saat ini. [Bukti pemasangan](evidence/m5154/poco-rollout.json).
 
 ## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
