@@ -25,8 +25,8 @@ kosong dan parameter untuk nilai lainnya.
 | Perangkat | Bukti penyempurnaan baru |
 | --- | --- |
 | Poco F6 | PASS untuk detail kelompok Rp2.000 dari dua kaki bertanda, rincian saldo pada Ringkasan, PDF/CSV, dan retensi seluruh sidik jari paket biasa serta mandiri. [Fixture](evidence/m5153/poco-refinement.json). |
-| Realme C11 | PENDING. Pemilik menyatakan perangkat belum tersedia sementara dan mewajibkan uji saat tersedia kembali. |
-| DV8910 | PASS untuk rincian kelompok, Ringkasan, pembuatan PDF/CSV, dan retensi fakta/sandbox pada ARM32. PENDING untuk penulisan dan pembacaan kembali. Kandidat terbaru mencapai pemilih dengan snapshot koreksi. MiXplorer kembali menampilkan “By proceeding, you agree with Privacy Policy” sehingga tidak ada tujuan yang dipilih. Folder uji kosong telah dibersihkan dan nilai stay-awake diverifikasi. [Fixture](evidence/m5153/dv-refinement.json) · [Percobaan pemilih](evidence/m5153/dv-refinement-picker-pending.json). |
+| Realme C11 | PASS pada 23 Desember 2026 setelah perangkat tersedia kembali. Fixture ARM32 yang sama dengan DV8910 memverifikasi rincian kelompok Rp2.000 dari dua kaki bertanda, subtotal dana diketahui Rp1.000.000 dan mutasi Rp100.000, PDF 43.538 byte, CSV 6.972 byte, serta kesamaan sidik jari fakta dan data fixture sebelumnya. [Fixture](evidence/m5153/realme-refinement.json). |
+| DV8910 | PASS untuk rincian kelompok, Ringkasan, pembuatan PDF/CSV, dan retensi fakta/sandbox pada ARM32. Penulisan dan pembacaan kembali melalui pemilih dokumen PENDING atas arahan Pemilik. Percobaan sebelumnya mencapai pemilih dengan snapshot koreksi. MiXplorer kembali menampilkan “By proceeding, you agree with Privacy Policy” sehingga tujuan belum dipilih. Folder uji kosong telah dibersihkan dan nilai stay-awake diverifikasi. [Fixture](evidence/m5153/dv-refinement.json) · [Percobaan pemilih](evidence/m5153/dv-refinement-picker-pending.json). |
 
 APK penyempurnaan diperiksa offline dengan sertifikat dan identitas paket
 yang sama. Tidak ada pemasangan mandiri selama status OPEN.

@@ -3,10 +3,10 @@
 ## M5.15.3 · Laporan Keuangan Usaha · OPEN
 
 Penyempurnaan terarah 9.1–9.3 tetap memakai V80. Windows, Chromium,
-Poco F6, serta DV8910 lulus pemeriksaan kelompok dan saldo. Realme C11
-belum tersedia sesuai pemberitahuan Pemilik. Gerbang penutupan mencakup
-pengujian Realme sesudah disambungkan kembali dan verifikasi penulisan
-serta pembacaan kembali PDF/CSV DV8910.
+Poco F6, DV8910, dan Realme C11 lulus pemeriksaan kelompok dan saldo.
+Pemilik meminta penundaan verifikasi penulisan dan pembacaan kembali
+PDF/CSV melalui pemilih dokumen DV8910. Verifikasi tersebut masih menjadi
+gerbang penutupan M5.15.3.
 
 Kandidat `0.5.15+68 / V80` menambahkan enam laporan Pemilik, filter tanggal,
 rincian, konfigurasi profil, Pencarian Cepat dan ekspor PDF/CSV. Skema
