@@ -105,6 +105,28 @@ void main() {
           isEmpty,
         );
         final result = await exerciseInvestor(app, (time) => now = time, store);
+        final summary = await app.finance.investorReport(
+          InvestorReport.summary,
+          investorPeriod(24, 29),
+        );
+        final charts = await app.finance.investorSummaryShares(summary);
+        expect(
+          charts[InvestorAgreementKind.ownership]!.map((r) => r.basisPoints),
+          [4500, 3500, 2000],
+        );
+        expect(
+          charts[InvestorAgreementKind.profit]!.map((r) => r.basisPoints),
+          [7000, 2000, 1000],
+        );
+        final archived = await app.finance.investorReport(
+          InvestorReport.summary,
+          investorPeriod(24, 29),
+          archived: true,
+        );
+        final archivedPage = await app.finance.investorReportPage(archived);
+        expect(archivedPage.rows.map((r) => r['participant']).toSet(), {
+          result.first,
+        });
         final snapshot = await app.finance.investorReport(
           InvestorReport.individual,
           investorPeriod(24, 29),

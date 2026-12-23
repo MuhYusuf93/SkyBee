@@ -439,6 +439,8 @@ class _InvestorReports extends StatefulWidget {
 }
 
 class _InvestorReportsState extends State<_InvestorReports> {
+  Map<InvestorAgreementKind, List<InvestorShare>> shares = {};
+  bool? archived;
   late final app = context.read<AppServices>();
   late final finance = app.finance;
   late InvestorReport scope = widget.initial;
@@ -486,11 +488,16 @@ class _InvestorReportsState extends State<_InvestorReports> {
             participant: scope == InvestorReport.individual
                 ? participant
                 : null,
+            archived: scope == InvestorReport.individual ? null : archived,
           );
+      final chart = reset && scope == InvestorReport.summary
+          ? await finance.investorSummaryShares(selection)
+          : shares;
       final page = await finance.investorReportPage(selection, after: cursor);
       if (mounted) {
         setState(() {
           snapshot = selection;
+          shares = chart;
           cursor = page.next;
           rows.addAll(page.rows);
         });
@@ -646,6 +653,33 @@ class _InvestorReportsState extends State<_InvestorReports> {
                         padding: const EdgeInsets.only(bottom: 3),
                         child: Text(line),
                       ),
+                    if (widget.selector && scope != InvestorReport.individual)
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final (status, label) in <(bool?, String)>[
+                            (null, 'investorStatusAll'),
+                            (false, 'investorStatusActive'),
+                            (true, 'investorStatusArchived'),
+                          ])
+                            ChoiceChip(
+                              selected: archived == status,
+                              label: Text(tr(context, label)),
+                              onSelected: busy
+                                  ? null
+                                  : (_) {
+                                      archived = status;
+                                      _load(reset: true);
+                                    },
+                            ),
+                        ],
+                      ),
+                    if (scope == InvestorReport.summary)
+                      for (final kind in InvestorAgreementKind.values)
+                        _InvestorShareChart(
+                          kind: kind,
+                          shares: shares[kind] ?? const [],
+                        ),
                   ],
                 ],
               );
@@ -713,6 +747,67 @@ class _InvestorReportsState extends State<_InvestorReports> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _InvestorShareChart extends StatelessWidget {
+  const _InvestorShareChart({required this.kind, required this.shares});
+  final InvestorAgreementKind kind;
+  final List<InvestorShare> shares;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = tr(context, 'investorRow_share_${kind.name}');
+    if (shares.fold<int>(0, (sum, row) => sum + row.basisPoints) != 10000) {
+      return ListTile(
+        title: Text(title),
+        subtitle: Text(tr(context, 'businessReportState_unknown')),
+      );
+    }
+    final colors = Theme.of(context).colorScheme;
+    final palette = [
+      colors.primary,
+      colors.secondary,
+      colors.tertiary,
+      colors.outline,
+      colors.inversePrimary,
+    ];
+    return ExpansionTile(
+      title: Text(title),
+      subtitle: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(5),
+          child: SizedBox(
+            height: 10,
+            child: Row(
+              children: [
+                for (final (index, row) in shares.indexed)
+                  if (row.basisPoints > 0)
+                    Expanded(
+                      flex: row.basisPoints,
+                      child: ColoredBox(color: palette[index % palette.length]),
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      children: [
+        for (final (index, row) in shares.indexed)
+          ListTile(
+            dense: true,
+            leading: Icon(
+              Icons.circle,
+              size: 12,
+              color: palette[index % palette.length],
+            ),
+            title: Text(row.name),
+            trailing: Text(
+              '${row.basisPoints ~/ 100}${Localizations.localeOf(context).languageCode == 'id' ? ',' : '.'}${(row.basisPoints % 100).toString().padLeft(2, '0')}%',
+            ),
+          ),
+      ],
     );
   }
 }

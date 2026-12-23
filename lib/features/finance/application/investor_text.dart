@@ -40,6 +40,11 @@ final class InvestorText {
     'cutover_utc': snapshot.cutover == null ? null : utc(snapshot.cutover!),
     'zone': snapshot.zone,
     'coverage': coverage,
+    'detail_status_filter': snapshot.archived == null
+        ? null
+        : snapshot.archived!
+        ? 'archived'
+        : 'active',
     if (snapshot.count != null) 'active_participants': snapshot.count,
   };
 

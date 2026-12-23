@@ -161,12 +161,14 @@ final class BusinessReportExporter {
           });
         }
         for (final row in snapshot.amounts.entries) {
+          final covered =
+              snapshot.cutover != null && snapshot.cutover! < snapshot.end;
           write({
             'row_type': 'cutoff_total',
             'metric': row.key,
             'label': text.t('investorMetric_${row.key}'),
-            'amount_micros': row.value * BigInt.from(1000000),
-            'state': 'recorded',
+            'amount_micros': covered ? row.value * BigInt.from(1000000) : null,
+            'state': covered ? 'recorded' : 'unknown',
           });
         }
         await rows((row) {

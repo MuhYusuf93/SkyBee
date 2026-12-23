@@ -50,6 +50,7 @@ typedef InvestorReportPage = ({
   List<Map<String, Object?>> rows,
   InvestorReportCursor? next,
 });
+typedef InvestorShare = ({String id, String name, int basisPoints});
 typedef InvestorReportSnapshot = ({
   InvestorReport scope,
   BusinessPeriod period,

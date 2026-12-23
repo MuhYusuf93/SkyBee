@@ -259,4 +259,38 @@ extension InvestorReporting on FinanceService {
             ),
     );
   });
+
+  Future<Map<InvestorAgreementKind, List<InvestorShare>>> investorSummaryShares(
+    InvestorReportSnapshot snapshot,
+  ) => _read((db) async {
+    await _requireInvestorReportOn(db, snapshot, exporting: false);
+    if (snapshot.scope != InvestorReport.summary) throw _invalid;
+    final rows = await db.rawQuery(
+      '''
+      SELECT a.kind,s.participant,p.name,s.bps FROM finance_investor_agreements a
+      JOIN finance_investor_commands c ON c.id=a.id
+      JOIN finance_investor_shares s ON s.agreement=a.id
+      JOIN finance_investor_profiles p ON p.participant=s.participant AND p.revision=s.profile_revision
+      WHERE a.effective_at<CAST(?1 AS INTEGER) AND c.recorded_at<CAST(?1 AS INTEGER)
+        AND NOT EXISTS(SELECT 1 FROM finance_investor_agreements n
+          JOIN finance_investor_commands nc ON nc.id=n.id
+          WHERE n.kind=a.kind AND n.effective_at>a.effective_at
+            AND n.effective_at<CAST(?1 AS INTEGER) AND nc.recorded_at<CAST(?1 AS INTEGER))
+      ORDER BY a.kind,s.bps DESC,s.participant LIMIT 501
+      ''',
+      [snapshot.end],
+    );
+    return {
+      for (final kind in InvestorAgreementKind.values)
+        kind: [
+          for (final row in rows)
+            if (row['kind'] == kind.name)
+              (
+                id: row['participant'] as String,
+                name: row['name'] as String,
+                basisPoints: row['bps'] as int,
+              ),
+        ],
+    };
+  });
 }
