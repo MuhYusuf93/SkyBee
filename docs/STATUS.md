@@ -14,9 +14,13 @@ SHA-256, nilai CSV dan retensi fixture terverifikasi. Kedua berkas sintetis
 dan folder khusus telah dihapus. [Matriks bukti](M5153_ACCEPTANCE.md) ·
 [Pemilih DV8910](evidence/m5153/dv-refinement-document-picker.json).
 
-APK mandiri diverifikasi offline. Versi mandiri terakhir yang terverifikasi
-di Poco F6 adalah `0.5.15+67 / V79`. Pemasangan in-place +68 menunggu
-Poco F6 tersambung sesudah penutupan ini.
+Poco F6 menerima satu pembaruan mandiri in-place dari `0.5.15+67 / V79`
+ke `0.5.15+68 / V80` sesudah commit penutupan `2f3e6e5` tercatat di `main`.
+Checkpoint terenkripsi, identitas APK, startup, integritas migrasi,
+kesamaan fakta dari 200 tabel dan retensi paket ordinary terverifikasi.
+Ringkasan Keuangan Usaha terbuka pada versi terpasang dan menampilkan
+keadaan belum ada cakupan jurnal pada tanggal yang dipilih.
+[Bukti pemasangan](evidence/m5153/poco-rollout.json).
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 

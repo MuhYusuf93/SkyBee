@@ -114,4 +114,15 @@ historis berada di luar dampak. Tidak ada pemasangan ke paket mandiri
 Kandidat mandiri telah dibangun untuk verifikasi offline. Identitas paket,
 versi, sertifikat dan alignment 16 KiB cocok. [Bukti APK](evidence/m5153/standalone-apk.json).
 
-Pemasangan in-place +68 menunggu Poco F6 tersambung sesudah penutupan.
+## Pemasangan mandiri Poco F6
+
+Satu pembaruan in-place `com.example.kasir_app.skybee` dari +67/V79 ke
++68/V80 selesai pada 24 Desember 2026, sesudah commit penutupan `2f3e6e5`
+tercatat di `main`. Sertifikat, SHA-256 dan UID cocok. Checkpoint terenkripsi
+dibuat dan diverifikasi sebelum pemasangan. Sidik jari 145 berkas mandiri
+sama sebelum startup. Startup dan migrasi mempertahankan fakta dari 200
+tabel, foreign key valid dan `quick_check` menghasilkan `ok`. Enam berkas
+paket ordinary juga tetap sama. Ringkasan Keuangan Usaha terbuka pada
+aplikasi terpasang dan menampilkan keadaan belum ada cakupan jurnal pada
+tanggal yang dipilih. Pemeriksaan ini memakai label layar. Angka laporan
+diverifikasi melalui fixture terisolasi. [Bukti pemasangan](evidence/m5153/poco-rollout.json).

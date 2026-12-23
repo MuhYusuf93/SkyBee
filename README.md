@@ -1,8 +1,9 @@
 # SkyBee Kasir
 
 M5.15.3 **CLOSED** pada **0.5.15+68 / skema 80**. Enam laporan keuangan
-Pemilik dan ekspor PDF/CSV lulus penerimaan tiga perangkat.
-[Penerimaan dan cakupan data](docs/M5153_ACCEPTANCE.md).
+Pemilik dan ekspor PDF/CSV lulus penerimaan tiga perangkat. Pembaruan mandiri
+terpasang in-place di Poco F6 sesudah penutupan.
+[Penerimaan](docs/M5153_ACCEPTANCE.md) · [Bukti pemasangan](docs/evidence/m5153/poco-rollout.json).
 
 Penyempurnaan akhir M5.15.2 **COMPLETE** pada **0.5.15+67 / skema 79**.
 Semua perangkat uji lulus. Satu pembaruan mandiri terpasang in-place pada
