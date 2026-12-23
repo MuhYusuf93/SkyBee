@@ -1,0 +1,65 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2239,
+  "candidateSha256": "c2e9026aa371e758d6f5551b1723f43af6b697f87636673cd4ba62022ad7e6a9",
+  "priorApkSha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+  "restarts": 1,
+  "facts": {
+    "v80Migration": true,
+    "overviewMs": 482,
+    "allViewsMs": 3290,
+    "salesMicros": "12000000000000",
+    "resultMicros": "1500000000000",
+    "marginChangeBasisPoints": -300,
+    "readOnly": true,
+    "reopen": true,
+    "restore": true,
+    "loadOverviewMs": 2459,
+    "loadFilterMs": 2301,
+    "loadDrillMs": 565,
+    "loadPostingLegs": 10000,
+    "layout": [
+      "1920x1080"
+    ],
+    "pdfPrepareMs": 272,
+    "pdfBytes": 53487,
+    "csvPrepareMs": 73,
+    "csvBytes": 8570,
+    "schema": 81,
+    "picker": true,
+    "ownerOnly": true,
+    "restart": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "fixture": "1798054902",
+  "sourceCommit": "ae7fe818e88468df082d513eee457ddb5e20746a",
+  "picker": "MiXplorer",
+  "ownerSelection": true,
+  "nativeReadBackVerified": true,
+  "output": {
+    "pdf": {
+      "bytes": 53487,
+      "sha256": "6239efe7b8cd1581a870ebd0eb0195fe97a379fea26ba4a88aa85dbde54e695d"
+    },
+    "csv": {
+      "bytes": 8570,
+      "sha256": "f78183cd3161c803aecc101ee6fa8ed9e10663e9be1c3f11b6eea503afaa07ee"
+    }
+  },
+  "syntheticOutputRemoved": true,
+  "power": {
+    "dreaming": false,
+    "changed": false,
+    "before": "0",
+    "during": null,
+    "after": "0"
+  }
+}

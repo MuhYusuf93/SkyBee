@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.15.4 · Analitik Keuangan Lanjutan · OPEN
+## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 
 | ID | Kontrak |
 | --- | --- |
@@ -9,7 +9,7 @@
 | FIN20 | Pengeluaran dan aktual biaya penyedia memakai kelompok historis dan basis rasio yang didukung. Arus kas memisahkan dana tertunda, transfer, saldo dan mutasi. |
 | FIN21 | Kewajiban dan pencairan memakai sisa dan cutoff, tanggal yang didukung serta rasio biaya tertaut. |
 | FIN22 | Pemilik dapat mengatur preset, target, batas biaya dan proyeksi. Jurnal tidak berubah. |
-| FIN23 | Analitik dan ekspor PDF/CSV menjaga izin Pemilik, konsistensi snapshot, dan presisi. Migrasi serta penerimaan tiga perangkat wajib sebelum penutupan. |
+| FIN23 | Analitik dan ekspor PDF/CSV menjaga izin Pemilik, konsistensi snapshot, dan presisi. Migrasi serta penerimaan tiga perangkat, termasuk pemilih PDF/CSV, lulus. |
 
 [Pemetaan dan bukti penerimaan](M5154_ACCEPTANCE.md).
 

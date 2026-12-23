@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.15.4 · Analitik Keuangan Lanjutan · OPEN
+## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 
 1. Gunakan fakta laporan kanonis untuk ringkasan, tren, perbandingan,
    profitabilitas, pengeluaran, arus kas, kewajiban dan pencairan.
@@ -8,9 +8,9 @@
    dan ekspor. Pertahankan keamanan dan pengaturan tahap sebelumnya.
 3. Verifikasi angka, batas waktu, cakupan, migrasi V80→V81, pemulihan,
    kinerja dan antarmuka pada Windows, Chromium dan ketiga perangkat.
-   Uji tulis dan pembacaan kembali lewat pemilih dokumen DV8910 masih dijeda.
-4. Tutup setelah [penerimaan](M5154_ACCEPTANCE.md) lengkap. Pasang satu
-   pembaruan mandiri secara in-place di Poco F6 setelah penutupan.
+   Uji tulis dan pembacaan kembali lewat pemilih dokumen DV8910 lulus.
+4. [Penerimaan](M5154_ACCEPTANCE.md) selesai pada 24 Desember 2026.
+   Pemasangan mandiri in-place di Poco F6 dilakukan sesudah penutupan.
 
 ## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 

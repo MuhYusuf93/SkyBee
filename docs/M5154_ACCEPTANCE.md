@@ -1,8 +1,7 @@
 # M5.15.4 · Analitik Keuangan Lanjutan
 
-**OPEN.** Kandidat `0.5.15+69 / V81`. Dasar `e6f4b24` mencakup
-penutupan M5.15.3 pada `2f3e6e5` dan pemasangan `0.5.15+68 / V80`.
-Penerimaan dan pemasangan perangkat diisi dari hasil aktual.
+**CLOSED, 24 Desember 2026.** Rilis `0.5.15+69 / V81`. Dasar `e6f4b24`
+mencakup penutupan M5.15.3 pada `2f3e6e5` dan pemasangan `0.5.15+68 / V80`.
 
 ## Sumber, cakupan dan batas waktu
 
@@ -35,7 +34,7 @@ margin. Maksimum lima insight muncul sesuai bukti, tanpa dugaan penyebab.
 | --- | --- |
 | Windows | Enam uji analitik dan lima regresi M5.15.3 lulus dalam satu eksekusi terarah. Analisis statis bersih. [Bukti](evidence/m5154/host.json). |
 | Chromium | PASS untuk restore workspace V81, muat ulang, retensi target, margin −3 poin persentase, pembuatan PDF/CSV, dan sidik jari fakta tetap. Ringkasan diperiksa pada viewport 420×820. [Bukti](evidence/m5154/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik, ekspor sintetis, dan retensi fixture. Pemilih dokumen PDF/CSV dijeda atas arahan Pemilik. Beban 10.000 kaki jurnal mencatat ringkasan 2.450 ms, filter 2.285 ms dan rincian 597 ms. [Bukti](evidence/m5154/dv8910-core.json) · [Stay-awake](evidence/m5154/dv8910-power.json). |
+| DV8910 / AX810 / DV8947-KIX | PASS untuk analitik, migrasi V80→V81, restore, restart, akses Pemilik, serta tulis dan baca kembali PDF/CSV melalui MiXplorer. Beban 10.000 kaki jurnal mencatat ringkasan 2.459 ms, filter 2.301 ms dan rincian 565 ms. [Bukti akhir](evidence/m5154/dv8910-document-picker.json) · [Fixture inti terdahulu](evidence/m5154/dv8910-core.json). |
 | Realme C11 | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik, pemilih PDF/CSV dan retensi fixture. Beban 10.000 kaki jurnal mencatat ringkasan 3.090 ms, filter 2.831 ms dan rincian 715 ms. [Bukti](evidence/m5154/realme-c11.json). |
 | Poco F6 | PASS untuk analitik, migrasi V80→V81, restore, restart proses, akses Pemilik dan pemilih PDF/CSV. Sidik jari enam berkas ordinary dan 147 berkas mandiri tetap. Beban 10.000 kaki jurnal mencatat ringkasan 703 ms, filter 636 ms dan rincian 164 ms. [Bukti](evidence/m5154/poco-f6.json). |
 
@@ -44,8 +43,16 @@ letak catatan cakupan tanpa mengubah kueri, penyimpanan atau ekspor.
 Pemeriksaan baru pada sumber `9201cd6` memastikan catatan dapat dibuka
 tanpa konflik posisi gulir di DV8910, Realme C11 dan Poco F6. Tidak ada
 ANR pada PID fixture yang diperiksa. Hasil inti tetap berlaku pada jalur
-yang sama. Pemilih DV8910 masih menjadi gerbang penutupan dan tetap
-dijeda sampai Pemilik meminta dilanjutkan. [Bukti tata letak Android](evidence/m5154/android-layout.json).
+yang sama. [Bukti tata letak Android](evidence/m5154/android-layout.json).
+
+Sesudah Pemilik meminta pengujian dilanjutkan, DV8910 menguji paket
+integrasi dari `ae7fe81` yang memakai kode aplikasi `9201cd6`. Pemilik
+memilih tujuan lokal khusus melalui MiXplorer. PDF 53.487 byte dan CSV
+8.570 byte lulus pembacaan kembali oleh penulis Android dan verifikasi
+SHA-256. CSV memuat penjualan kini Rp12 juta, pembanding Rp10 juta,
+hasil tercatat Rp1,5 juta dan pergeseran margin −3 poin persentase.
+Berkas dan folder sintetis telah dibersihkan. Stay-awake bernilai `0`
+sebelum dan sesudah uji. [Bukti pemilih DV8910](evidence/m5154/dv8910-document-picker.json).
 
 Pengujian M5.15.3 yang terkait dijalankan sebagai regresi lima kasus.
 Printer, pemindai, Drive aktif dan rangkaian historis lain berada di luar
@@ -53,7 +60,7 @@ dampak kode. Eksperimen foto produk M5.13.2 tetap pada worktree terpisah.
 
 APK mandiri kandidat +69 diverifikasi secara offline. Paket, versi,
 sertifikat, SHA-256, ABI dan alignment 16 KiB sesuai. Pemasangan mandiri
-menunggu penutupan resmi. Paket terpasang di Poco F6 cocok dengan APK +68
+menunggu koneksi Poco F6. Paket terakhir yang terverifikasi cocok dengan APK +68
 yang diterima pada M5.15.3. [Bukti APK](evidence/m5154/standalone-apk.json) ·
 [Versi terpasang](evidence/m5154/poco-standalone-baseline.json).
 
