@@ -268,9 +268,7 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
                   ),
                 for (final row in text.combinedCosts)
                   ListTile(title: Text(row.label), subtitle: Text(row.display)),
-                if (view == AnalyticsView.cash ||
-                    view == AnalyticsView.obligations)
-                  Text(label('creditShareNote')),
+                if (text.creditScope) Text(label('creditShareNote')),
                 for (final fact in s.extra.entries)
                   ListTile(
                     title: Text(label(fact.key)),
@@ -460,23 +458,6 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
 
   List<Widget> _expenses(AnalyticsText text) {
     final s = text.snapshot;
-    final groups = s.current.groups;
-    final previous = {
-      for (final g in s.prior?.groups ?? const <BusinessGroup>[])
-        (g.metric, g.account, g.category, g.name, g.seed): g,
-    };
-    final current = {
-      for (final g in groups)
-        (g.metric, g.account, g.category, g.name, g.seed): g,
-    };
-    final selected = {...previous, ...current}.values.toList();
-    BigInt change(BusinessGroup g) {
-      final key = (g.metric, g.account, g.category, g.name, g.seed);
-      return (current[key]?.micros ?? BigInt.zero) -
-          (previous[key]?.micros ?? BigInt.zero);
-    }
-
-    selected.sort((a, b) => change(b).abs().compareTo(change(a).abs()));
     return [
       DropdownButton<String>(
         value: filter.account ?? '',
@@ -520,41 +501,45 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
           _load();
         }),
       ),
-      for (final group in selected)
+      for (final item in s.groupComparisons)
         ListTile(
-          title: Text(
-            '${text.report.metric(group.metric)} · ${text.report.category(group.name, group.seed)}',
-          ),
+          title: Text(text.groupLabel(item.group)),
           subtitle: Text(
-            [
-              ?s.current.accounts[group.account],
-              text.money(
-                current[(
-                          group.metric,
-                          group.account,
-                          group.category,
-                          group.name,
-                          group.seed,
-                        )]
-                        ?.micros ??
-                    BigInt.zero,
-              ),
-              if (s.prior?.activeAtCutoff == true &&
-                  !s.current.crossesCutover &&
-                  !s.prior!.crossesCutover)
-                '${label('change')} ${text.money(change(group))}',
-            ].join('\n'),
+            text
+                .groupRows(item)
+                .map((row) {
+                  final suffix = switch (row.kind) {
+                    'group_total' => label('current'),
+                    'group_prior' => label('prior'),
+                    _ => label('change'),
+                  };
+                  return '$suffix · ${row.display}';
+                })
+                .join('\n'),
           ),
-          onTap:
-              current.containsKey((
-                group.metric,
-                group.account,
-                group.category,
-                group.name,
-                group.seed,
-              ))
-              ? () => _source(s, group.metric, group: group)
-              : null,
+          onTap: item.currentGroup != null
+              ? () => _source(s, item.group.metric, group: item.currentGroup)
+              : item.priorGroup == null
+              ? null
+              : () {
+                  if (!BusinessReports.enabled(
+                    BusinessReport.income,
+                    s.current.flags,
+                  )) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(label('sourceUnavailable'))),
+                    );
+                    return;
+                  }
+                  _open<void>(
+                    context,
+                    _BusinessDetails(
+                      s.prior!,
+                      item.group.metric,
+                      group: item.priorGroup,
+                    ),
+                  );
+                },
         ),
     ];
   }
@@ -579,47 +564,8 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
         key: PageStorageKey(('analytics-provider', provider.key)),
         title: Text(provider.name),
         children: [
-          ListTile(
-            title: Text(text.report.metric(BusinessMetric.pending)),
-            subtitle: Text(
-              text.money(provider.pendingKnown ? provider.pending : null),
-            ),
-          ),
-          ListTile(
-            title: Text(text.report.metric(BusinessMetric.payout)),
-            subtitle: Text(text.money(provider.received)),
-          ),
-          ListTile(
-            title: Text(text.report.metric(BusinessMetric.fee)),
-            subtitle: Text(text.money(provider.fees)),
-          ),
-          ListTile(
-            title: Text(label('feeRatio')),
-            subtitle: Text(
-              text.percent(
-                analyticsPercent(
-                  provider.supportedFees,
-                  provider.supportedFeeBasis,
-                ),
-              ),
-            ),
-          ),
-          ListTile(
-            title: Text(label('delay')),
-            subtitle: Text(
-              provider.delayTenthsDays == null
-                  ? text.report.state(BusinessValueState.unknown)
-                  : text.fraction(provider.delayTenthsDays!, 1),
-            ),
-          ),
-          ListTile(
-            title: Text(label('pendingWithoutDate')),
-            subtitle: Text(
-              text.money(
-                provider.pendingKnown ? provider.expectedDateUnknown : null,
-              ),
-            ),
-          ),
+          for (final row in text.providerRows(provider, inline: true))
+            ListTile(title: Text(row.label), subtitle: Text(row.display)),
         ],
       ),
     Text(label('feeUnsupported')),

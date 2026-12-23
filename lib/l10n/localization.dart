@@ -19,6 +19,21 @@ String tr(BuildContext context, String key) {
 String localizedMessage(AppLocalizations l, String key) {
   if (key.startsWith('analytics')) {
     return switch (key) {
+      'analyticsCreditNumerator' => l.analyticsCreditNumerator,
+      'analyticsCreditDenominator' => l.analyticsCreditDenominator,
+      'analyticsCreditCutover' => l.analyticsCreditCutover,
+      'analyticsCreditReturns' => l.analyticsCreditReturns,
+      'analyticsCreditUnsupported' => l.analyticsCreditUnsupported,
+      'analyticsCreditBasis' => l.analyticsCreditBasis,
+      'analyticsFeeRecorded' => l.analyticsFeeRecorded,
+      'analyticsFeeNumerator' => l.analyticsFeeNumerator,
+      'analyticsFeeDenominator' => l.analyticsFeeDenominator,
+      'analyticsFeeExcluded' => l.analyticsFeeExcluded,
+      'analyticsCurrent' => l.analyticsCurrent,
+      'analyticsProfitGrouping' => l.analyticsProfitGrouping,
+      'analyticsProfitRank' => l.analyticsProfitRank,
+      'analyticsProfitSearch' => l.analyticsProfitSearch,
+      'analyticsProfitSummaryScope' => l.analyticsProfitSummaryScope,
       'analyticsTitle' => l.analyticsTitle,
       'analyticsSettings' => l.analyticsSettings,
       'analyticsUnavailable' => l.analyticsUnavailable,

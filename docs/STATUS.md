@@ -1,5 +1,12 @@
 # Status proyek
 
+## Penyempurnaan terarah M5.15.4 · OPEN
+
+Koreksi rasio kredit dan biaya penyedia, perbandingan kategori, serta
+konteks ekspor dikerjakan sebagai satu batch `0.5.15+70 / V81`.
+Penerimaan historis +69 tercatat di bawah. Pemasangan +70 mengikuti
+penutupan setelah pengujian terarah tiga perangkat selesai.
+
 ## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 
 Rilis `0.5.15+69 / V81` diterima pada 24 Desember 2026. Sebelas uji host,

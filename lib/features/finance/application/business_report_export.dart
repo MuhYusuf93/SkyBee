@@ -216,8 +216,8 @@ final class BusinessReportExporter {
         '${text.name('targets')} · ${text.datePeriod(s.periods.selected)}',
       );
     }
-    if (s.view == AnalyticsView.cash || s.view == AnalyticsView.obligations) {
-      yield ReceiptLine(text.name('creditShareNote'));
+    for (final entry in text.exportContext) {
+      yield ReceiptLine('${entry.label} · ${entry.display}');
     }
     if (s.current.filter != emptyBusinessFilter) {
       yield ReceiptLine(
@@ -250,6 +250,14 @@ final class BusinessReportExporter {
         'row_type': 'metadata',
         'metric': entry.key,
         'value': entry.value,
+      });
+    }
+    for (final entry in text.exportContext) {
+      write({
+        'row_type': 'metadata',
+        'metric': entry.key,
+        'label': entry.label,
+        'value': entry.exact,
       });
     }
     for (final note in text.report.notes) {

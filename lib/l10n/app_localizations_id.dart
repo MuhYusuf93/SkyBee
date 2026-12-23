@@ -9,6 +9,59 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get analyticsProfitSummaryScope =>
+      'Total mencakup seluruh periode. Pilihan tampilan dicantumkan sebagai konteks. Rincian kelompok tersaring tidak disertakan.';
+
+  @override
+  String get analyticsProfitSearch => 'Pencarian pada tampilan';
+
+  @override
+  String get analyticsProfitRank => 'Peringkat tampilan';
+
+  @override
+  String get analyticsProfitGrouping => 'Pengelompokan tampilan';
+
+  @override
+  String get analyticsCurrent => 'Periode saat ini';
+
+  @override
+  String get analyticsFeeExcluded => 'Pencairan yang tidak masuk basis rasio';
+
+  @override
+  String get analyticsFeeDenominator =>
+      'Basis pencairan terkonfirmasi dalam rasio';
+
+  @override
+  String get analyticsFeeNumerator => 'Biaya terkonfirmasi dalam rasio';
+
+  @override
+  String get analyticsFeeRecorded => 'Biaya pencairan tercatat';
+
+  @override
+  String get analyticsCreditBasis =>
+      'Basis bruto atau porsi kredit bersih tidak dapat dibandingkan';
+
+  @override
+  String get analyticsCreditUnsupported =>
+      'Bukti tender atau pembalikan dalam periode ini tidak lengkap';
+
+  @override
+  String get analyticsCreditReturns =>
+      'Retur dalam periode ini tidak memiliki alokasi ke porsi kredit penjualan awal';
+
+  @override
+  String get analyticsCreditCutover =>
+      'Periode belum sepenuhnya tercakup oleh jurnal keuangan';
+
+  @override
+  String get analyticsCreditDenominator =>
+      'Bruto transaksi penjualan yang didukung';
+
+  @override
+  String get analyticsCreditNumerator =>
+      'Kredit bersih pada transaksi yang didukung';
+
+  @override
   String get analyticsTitle => 'Analitik Keuangan Usaha';
 
   @override
@@ -97,11 +150,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get analyticsResultRatio => 'Margin hasil usaha tercatat';
 
   @override
-  String get analyticsFeeRatio => 'Rasio biaya aktual dari pencairan tertaut';
+  String get analyticsFeeRatio =>
+      'Rasio biaya terkonfirmasi atas pencairan yang didukung';
 
   @override
   String get analyticsFeeUnsupported =>
-      'Biaya tanpa basis tertaut tetap dicatat. Rasionya tidak tersedia.';
+      'Rasio memakai biaya pencairan yang dikonfirmasi dan alokasi terkait. Biaya nol yang dikonfirmasi ikut dihitung. Biaya tak diketahui serta revisi fee refund terpisah.';
 
   @override
   String get analyticsCosts => 'Biaya operasional dan biaya penyedia tercatat';
@@ -174,11 +228,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get analyticsCreditShare =>
-      'Porsi piutang baru terhadap penjualan barang neto';
+      'Porsi kredit dari bruto transaksi penjualan';
 
   @override
   String get analyticsCreditShareNote =>
-      'Pembilang memakai piutang yang diposting. Nilainya dapat mencakup pajak, berbeda dari penjualan barang neto.';
+      'Bruto transaksi mencakup pajak dan administrasi. Kredit berasal dari transaksi yang sama. Pelunasan piutang tidak dihitung.';
 
   @override
   String get analyticsSupplierAging =>

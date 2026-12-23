@@ -112,6 +112,7 @@ extension BusinessAnalytics on FinanceService {
             analytics: true,
           );
     final extra = <String, BigInt?>{};
+    AnalyticsCreditShare? creditShare;
     var trend = const <AnalyticsTrendPoint>[];
     if (enabled && current.activeAtCutoff) {
       if (view == AnalyticsView.overview || view == AnalyticsView.cash) {
@@ -150,6 +151,7 @@ extension BusinessAnalytics on FinanceService {
         extra.addAll(
           await _analyticsPositionActivity(db, current.start, current.end),
         );
+        creditShare = await _analyticsCreditShare(db, current);
       }
     }
     final month =
@@ -204,6 +206,7 @@ extension BusinessAnalytics on FinanceService {
       projection: projection,
       aging: aging,
       providers: providers,
+      creditShare: creditShare,
       extra: Map.unmodifiable(extra),
       profit: profit,
       grouping: grouping,

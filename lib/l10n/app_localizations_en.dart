@@ -9,6 +9,56 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get analyticsProfitSummaryScope =>
+      'Totals cover the whole period. View selections provide context. Filtered breakdown rows are omitted.';
+
+  @override
+  String get analyticsProfitSearch => 'View search';
+
+  @override
+  String get analyticsProfitRank => 'View ranking';
+
+  @override
+  String get analyticsProfitGrouping => 'View grouping';
+
+  @override
+  String get analyticsCurrent => 'Current period';
+
+  @override
+  String get analyticsFeeExcluded => 'Payouts excluded from the ratio basis';
+
+  @override
+  String get analyticsFeeDenominator => 'Confirmed payout basis in the ratio';
+
+  @override
+  String get analyticsFeeNumerator => 'Confirmed fees in the ratio';
+
+  @override
+  String get analyticsFeeRecorded => 'Recorded payout fees';
+
+  @override
+  String get analyticsCreditBasis =>
+      'The net gross basis or credit share is unsuitable';
+
+  @override
+  String get analyticsCreditUnsupported =>
+      'Tender or reversal evidence for this period is incomplete';
+
+  @override
+  String get analyticsCreditReturns =>
+      'Returns in this period cannot be allocated to the original credit share';
+
+  @override
+  String get analyticsCreditCutover =>
+      'The finance journal does not cover the full period';
+
+  @override
+  String get analyticsCreditDenominator => 'Supported gross checkout sales';
+
+  @override
+  String get analyticsCreditNumerator => 'Net credit on supported checkouts';
+
+  @override
   String get analyticsTitle => 'Business Financial Analytics';
 
   @override
@@ -96,11 +146,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsResultRatio => 'Recorded business result margin';
 
   @override
-  String get analyticsFeeRatio => 'Actual fee ratio on linked payouts';
+  String get analyticsFeeRatio => 'Confirmed fee ratio on supported payouts';
 
   @override
   String get analyticsFeeUnsupported =>
-      'Fees without a linked basis remain recorded. Their ratio is unavailable.';
+      'The ratio uses confirmed payout fees and their linked allocations. Confirmed zero fees count. Unknown fees and refund fee revisions are separate.';
 
   @override
   String get analyticsCosts => 'Recorded operating expenses and provider fees';
@@ -172,12 +222,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsSupplierPaid => 'Net supplier payments';
 
   @override
-  String get analyticsCreditShare =>
-      'New receivables as a share of net merchandise sales';
+  String get analyticsCreditShare => 'Credit share of gross checkout sales';
 
   @override
   String get analyticsCreditShareNote =>
-      'The numerator uses posted receivables and may include tax, unlike net merchandise sales.';
+      'Gross checkout totals include tax and administration. Credit comes from the same sales. Debt collections are excluded.';
 
   @override
   String get analyticsSupplierAging =>

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/time/store_clock.dart';
 import '../../../l10n/localization.dart';
 import 'business_analytics_models.dart';
@@ -46,14 +48,15 @@ final class AnalyticsText {
     return changeText(snapshot.change(metric));
   }
 
-  String changeText(AnalyticsChange value) {
+  String changeText(AnalyticsChange value, {bool showSign = false}) {
+    final amount =
+        '${showSign && (value.absolute?.sign ?? 0) > 0 ? '+' : ''}${money(value.absolute)}';
+    final percentage =
+        '${showSign && (value.basisPoints?.sign ?? 0) > 0 ? '+' : ''}${percent(value.basisPoints)}';
     return switch (value.state) {
-      AnalyticsChangeState.comparable =>
-        '${money(value.absolute)} · ${percent(value.basisPoints)}',
-      AnalyticsChangeState.zeroBase =>
-        '${money(value.absolute)} · ${name('zeroBase')}',
-      AnalyticsChangeState.signed =>
-        '${money(value.absolute)} · ${name('signed')}',
+      AnalyticsChangeState.comparable => '$amount · $percentage',
+      AnalyticsChangeState.zeroBase => '$amount · ${name('zeroBase')}',
+      AnalyticsChangeState.signed => '$amount · ${name('signed')}',
       AnalyticsChangeState.incomplete => name('noComparison'),
     };
   }
@@ -79,13 +82,23 @@ final class AnalyticsText {
     metric: metric,
   );
 
-  AnalyticsTextRow ratio(String key, BigInt? basis, {String? label}) => (
-    kind: 'basis_points',
+  AnalyticsTextRow ratio(
+    String key,
+    BigInt? basis, {
+    String? label,
+    String kind = 'basis_points',
+    bool partial = false,
+  }) => (
+    kind: kind,
     key: key,
     label: label ?? name(key),
     display: percent(basis),
     micros: null,
-    state: basis == null ? 'unknown' : 'recorded',
+    state: basis == null
+        ? 'unknown'
+        : partial
+        ? 'partial'
+        : 'recorded',
     exact: basis,
     metric: null,
   );
@@ -198,18 +211,235 @@ final class AnalyticsText {
       );
       yield ratio('resultRatio', snapshot.ratio(BusinessMetric.result));
     }
-    if (snapshot.view == AnalyticsView.cash ||
-        snapshot.view == AnalyticsView.obligations) {
-      final credit = snapshot.extra['creditSales'];
-      final sales = snapshot.row(BusinessMetric.sales)?.micros;
-      yield ratio(
-        'creditShare',
-        snapshot.current.crossesCutover ||
-                credit == null ||
-                sales == null ||
-                credit.isNegative
-            ? null
-            : analyticsPercent(credit, sales),
+    if (creditScope) {
+      yield* creditRows;
+    }
+  }
+
+  bool get creditScope =>
+      snapshot.view == AnalyticsView.cash ||
+      snapshot.view == AnalyticsView.obligations;
+
+  Iterable<AnalyticsTextRow> get creditRows sync* {
+    final basis = snapshot.creditShare;
+    final state = basis?.state ?? AnalyticsCreditState.cutover;
+    final share = state == AnalyticsCreditState.supported
+        ? analyticsShare(basis?.credit, basis?.gross)
+        : null;
+    final row = ratio('creditShare', share);
+    yield state == AnalyticsCreditState.supported
+        ? row
+        : (
+            kind: row.kind,
+            key: row.key,
+            label: row.label,
+            display:
+                '${row.display} · ${name('credit${state.name[0].toUpperCase()}${state.name.substring(1)}')}',
+            micros: row.micros,
+            state: row.state,
+            exact: row.exact,
+            metric: row.metric,
+          );
+    yield value(
+      'ratio_numerator',
+      'creditShare',
+      name('creditNumerator'),
+      basis?.credit,
+    );
+    yield value(
+      'ratio_denominator',
+      'creditShare',
+      name('creditDenominator'),
+      basis?.gross,
+    );
+  }
+
+  String groupLabel(BusinessGroup group) {
+    final account =
+        snapshot.current.accounts[group.account] ??
+        snapshot.prior?.accounts[group.account];
+    return [
+      report.metric(group.metric),
+      report.category(group.name, group.seed),
+      ?account,
+    ].join(' · ');
+  }
+
+  /// The JSON tuple preserves NULL and exact historical group identity even
+  /// when two labels or the current catalog name happen to match.
+  Iterable<AnalyticsTextRow> groupRows(AnalyticsGroupComparison item) sync* {
+    final g = item.group;
+    final key = jsonEncode([
+      g.metric.name,
+      g.account,
+      g.category,
+      g.name,
+      g.seed,
+    ]);
+    final label = groupLabel(g);
+    yield value(
+      'group_total',
+      key,
+      '$label · ${name('current')}',
+      item.current?.micros,
+      state: item.current?.state,
+    );
+    yield value(
+      'group_prior',
+      key,
+      '$label · ${name('prior')}',
+      item.prior?.micros,
+      state: item.prior?.state,
+    );
+    yield (
+      kind: 'group_change',
+      key: key,
+      label: '$label · ${name('change')}',
+      display: changeText(item.change, showSign: true),
+      micros: item.change.absolute,
+      state: item.change.state.name,
+      exact: item.change.basisPoints,
+      metric: null,
+    );
+  }
+
+  Iterable<AnalyticsTextRow> providerRows(
+    AnalyticsProvider provider, {
+    bool inline = false,
+  }) sync* {
+    String label(String metric) =>
+        inline ? metric : '${provider.name} · $metric';
+    final key = provider.key;
+    yield value(
+      'provider_pending',
+      key,
+      label(report.metric(BusinessMetric.pending)),
+      provider.pendingKnown ? provider.pending : null,
+    );
+    yield value(
+      'provider_received',
+      key,
+      label(report.metric(BusinessMetric.payout)),
+      provider.received,
+    );
+    yield value('provider_fee', key, label(name('feeRecorded')), provider.fees);
+    yield value(
+      'provider_fee_numerator',
+      key,
+      label(name('feeNumerator')),
+      provider.supportedFees,
+    );
+    yield value(
+      'provider_fee_basis',
+      key,
+      label(name('feeDenominator')),
+      provider.supportedFeeBasis,
+    );
+    yield ratio(
+      key,
+      analyticsShare(provider.supportedFees, provider.supportedFeeBasis),
+      label: label(name('feeRatio')),
+      partial: provider.excludedPayouts > 0,
+    );
+    yield (
+      kind: 'provider_fee_excluded',
+      key: key,
+      label: label(name('feeExcluded')),
+      display: provider.excludedPayouts.toString(),
+      micros: null,
+      state: 'recorded',
+      exact: provider.excludedPayouts,
+      metric: null,
+    );
+    yield (
+      kind: 'provider_delay',
+      key: key,
+      label: label(name('delay')),
+      display: provider.delayTenthsDays == null
+          ? report.state(BusinessValueState.unknown)
+          : fraction(provider.delayTenthsDays!, 1),
+      micros: null,
+      state: provider.delayTenthsDays == null ? 'unknown' : 'recorded',
+      exact: provider.delayTenthsDays,
+      metric: null,
+    );
+    yield value(
+      'provider_pending_no_date',
+      key,
+      label(name('pendingWithoutDate')),
+      provider.pendingKnown ? provider.expectedDateUnknown : null,
+    );
+  }
+
+  Iterable<({String key, String label, String display, String exact})>
+  get exportContext sync* {
+    if (creditScope) {
+      yield (
+        key: 'credit_share_basis',
+        label: name('creditShare'),
+        display: name('creditShareNote'),
+        exact: name('creditShareNote'),
+      );
+      final state = snapshot.creditShare?.state ?? AnalyticsCreditState.cutover;
+      if (state != AnalyticsCreditState.supported) {
+        yield (
+          key: 'credit_share_availability',
+          label: name('creditShare'),
+          display: name(
+            'credit${state.name[0].toUpperCase()}${state.name.substring(1)}',
+          ),
+          exact: state.name,
+        );
+      }
+    }
+    if (snapshot.view == AnalyticsView.obligations) {
+      yield (
+        key: 'provider_fee_scope',
+        label: name('feeRatio'),
+        display: name('feeUnsupported'),
+        exact: name('feeUnsupported'),
+      );
+    }
+    if (snapshot.view != AnalyticsView.profitability) return;
+    yield (
+      key: 'profit_summary_scope',
+      label: name('exportSummary'),
+      display: name('profitSummaryScope'),
+      exact: 'whole_period_unfiltered',
+    );
+    yield (
+      key: 'profit_grouping',
+      label: name('profitGrouping'),
+      display: name(snapshot.grouping.name),
+      exact: snapshot.grouping.name,
+    );
+    yield (
+      key: 'profit_rank',
+      label: name('profitRank'),
+      display: name('${snapshot.rank.name}Rank'),
+      exact: snapshot.rank.name,
+    );
+    yield (
+      key: 'profit_search',
+      label: name('profitSearch'),
+      display: snapshot.search.isEmpty ? '—' : snapshot.search,
+      exact: snapshot.search,
+    );
+    if (snapshot.rank == AnalyticsRank.quantity) {
+      final unit = snapshot.unit ?? 'pcs';
+      yield (
+        key: 'profit_base_unit',
+        label: name('unitFilter'),
+        display: unit,
+        exact: unit,
+      );
+    }
+    if (snapshot.grouping != AnalyticsGrouping.product) {
+      yield (
+        key: 'profit_classification',
+        label: name('profitGrouping'),
+        display: name('currentClassification'),
+        exact: 'current_catalog',
       );
     }
   }
@@ -381,40 +611,12 @@ final class AnalyticsText {
       }
     }
     if (snapshot.view == AnalyticsView.expenses) {
-      for (final group in snapshot.current.groups) {
-        yield value(
-          'group_total',
-          '${group.metric.name}/${group.account ?? ''}/${group.category ?? ''}/${group.seed ?? ''}',
-          '${report.metric(group.metric)} · ${report.category(group.name, group.seed)} · ${snapshot.current.accounts[group.account] ?? '—'}',
-          group.micros,
-        );
+      for (final comparison in snapshot.groupComparisons) {
+        yield* groupRows(comparison);
       }
     }
     for (final provider in snapshot.providers) {
-      yield value(
-        'provider_pending',
-        provider.key,
-        provider.name,
-        provider.pendingKnown ? provider.pending : null,
-      );
-      yield value(
-        'provider_received',
-        provider.key,
-        provider.name,
-        provider.received,
-      );
-      yield value('provider_fee', provider.key, provider.name, provider.fees);
-      yield value(
-        'provider_fee_basis',
-        provider.key,
-        provider.name,
-        provider.supportedFeeBasis,
-      );
-      yield ratio(
-        provider.key,
-        analyticsPercent(provider.supportedFees, provider.supportedFeeBasis),
-        label: '${provider.name} · ${name('feeRatio')}',
-      );
+      yield* providerRows(provider);
     }
   }
 }

@@ -98,6 +98,96 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @analyticsProfitSummaryScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals cover the whole period. View selections provide context. Filtered breakdown rows are omitted.'**
+  String get analyticsProfitSummaryScope;
+
+  /// No description provided for @analyticsProfitSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'View search'**
+  String get analyticsProfitSearch;
+
+  /// No description provided for @analyticsProfitRank.
+  ///
+  /// In en, this message translates to:
+  /// **'View ranking'**
+  String get analyticsProfitRank;
+
+  /// No description provided for @analyticsProfitGrouping.
+  ///
+  /// In en, this message translates to:
+  /// **'View grouping'**
+  String get analyticsProfitGrouping;
+
+  /// No description provided for @analyticsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period'**
+  String get analyticsCurrent;
+
+  /// No description provided for @analyticsFeeExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts excluded from the ratio basis'**
+  String get analyticsFeeExcluded;
+
+  /// No description provided for @analyticsFeeDenominator.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed payout basis in the ratio'**
+  String get analyticsFeeDenominator;
+
+  /// No description provided for @analyticsFeeNumerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed fees in the ratio'**
+  String get analyticsFeeNumerator;
+
+  /// No description provided for @analyticsFeeRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded payout fees'**
+  String get analyticsFeeRecorded;
+
+  /// No description provided for @analyticsCreditBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'The net gross basis or credit share is unsuitable'**
+  String get analyticsCreditBasis;
+
+  /// No description provided for @analyticsCreditUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Tender or reversal evidence for this period is incomplete'**
+  String get analyticsCreditUnsupported;
+
+  /// No description provided for @analyticsCreditReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns in this period cannot be allocated to the original credit share'**
+  String get analyticsCreditReturns;
+
+  /// No description provided for @analyticsCreditCutover.
+  ///
+  /// In en, this message translates to:
+  /// **'The finance journal does not cover the full period'**
+  String get analyticsCreditCutover;
+
+  /// No description provided for @analyticsCreditDenominator.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported gross checkout sales'**
+  String get analyticsCreditDenominator;
+
+  /// No description provided for @analyticsCreditNumerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Net credit on supported checkouts'**
+  String get analyticsCreditNumerator;
+
   /// No description provided for @analyticsTitle.
   ///
   /// In en, this message translates to:
@@ -263,13 +353,13 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsFeeRatio.
   ///
   /// In en, this message translates to:
-  /// **'Actual fee ratio on linked payouts'**
+  /// **'Confirmed fee ratio on supported payouts'**
   String get analyticsFeeRatio;
 
   /// No description provided for @analyticsFeeUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'Fees without a linked basis remain recorded. Their ratio is unavailable.'**
+  /// **'The ratio uses confirmed payout fees and their linked allocations. Confirmed zero fees count. Unknown fees and refund fee revisions are separate.'**
   String get analyticsFeeUnsupported;
 
   /// No description provided for @analyticsCosts.
@@ -407,13 +497,13 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsCreditShare.
   ///
   /// In en, this message translates to:
-  /// **'New receivables as a share of net merchandise sales'**
+  /// **'Credit share of gross checkout sales'**
   String get analyticsCreditShare;
 
   /// No description provided for @analyticsCreditShareNote.
   ///
   /// In en, this message translates to:
-  /// **'The numerator uses posted receivables and may include tax, unlike net merchandise sales.'**
+  /// **'Gross checkout totals include tax and administration. Credit comes from the same sales. Debt collections are excluded.'**
   String get analyticsCreditShareNote;
 
   /// No description provided for @analyticsSupplierAging.

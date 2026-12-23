@@ -1,5 +1,21 @@
 # M5.15.4 · Analitik Keuangan Lanjutan
 
+## Penyempurnaan terarah 9.1–9.3 · OPEN
+
+Kandidat `0.5.15+70 / V81` berbasis `e416418`. Penerimaan dan pemasangan
++69 tetap tercatat sebagai bukti historis.
+
+| Temuan | Kontrak |
+| --- | --- |
+| 9.1 | Pembilang memakai saldo kredit asli yang diposting, cocok dengan bruto checkout dikurangi pembayaran checkout tertaut. Penyebut memakai bruto dari dokumen yang sama, termasuk pajak dan administrasi. Void dalam kohort mengurangkan kedua nilai asli. Void di luar kohort, retur tanpa atribusi tender awal, cakupan sebelum aktivasi, dan basis bersih yang tidak layak tidak menghasilkan persentase. Penjualan neto, kredit baru, pelunasan dan saldo piutang mempertahankan definisinya. |
+| 9.2 | Pencairan masuk basis bila nilai biaya langsung diisi secara eksplisit pada kolom MDR atau biaya lain, termasuk nol, dan pokok teralokasi cocok dengan komponen yang didukung. Dua biaya kosong tidak menetapkan nol. Pembalikan tertaut mengambil nilai asli dan menguranginya sesudah terlihat pada cutoff. Revisi biaya refund yang terpisah tidak mempunyai basis rasio biaya pencairan. |
+| 9.3 | Perbandingan kelompok menyatukan akun, kategori, nama historis dan seed, termasuk NULL, dari kedua periode. Aktivitas yang absen bernilai nol hanya pada periode tercakup. Basis nol, nilai bertanda, rentang tidak sebanding dan cakupan tidak lengkap meniadakan persentase. Ekspor menyediakan baris saat ini, pembanding, dan perubahan. Label penyedia menyebut jenis angka. Ringkasan profitabilitas menyatakan total seluruh periode dan menyertakan konteks pilihan tanpa rincian kelompok tersaring. |
+
+Penyempurnaan membaca fakta kanonis. Skema, arsip, dan aturan penulisan
+transaksi tetap V81. Pengujian difokuskan pada jalur yang berubah.
+
+## Penerimaan awal +69
+
 **CLOSED, 24 Desember 2026.** Rilis `0.5.15+69 / V81`. Dasar `e6f4b24`
 mencakup penutupan M5.15.3 pada `2f3e6e5` dan pemasangan `0.5.15+68 / V80`.
 

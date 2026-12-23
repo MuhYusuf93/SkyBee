@@ -192,9 +192,71 @@ Future<Map<AnalyticsAging, BigInt>> _supplierAnalyticsAging(
   });
 }
 
-/// Fee ratios include only the directly recorded payout fee against its
-/// allocated actual receipt basis. Unpaired refund/fee revisions remain in
-/// the report's expense total without entering this ratio.
+/// Gross checkout totals and the original posted debt share one immutable
+/// document. A void in the cohort removes both original amounts. Returns do
+/// not persist a refund allocation to the original tender mix after collection.
+Future<AnalyticsCreditShare> _analyticsCreditShare(
+  DatabaseExecutor db,
+  BusinessReportSnapshot snapshot,
+) async {
+  AnalyticsCreditShare unavailable(AnalyticsCreditState state) =>
+      (credit: null, gross: null, state: state);
+  if (snapshot.crossesCutover) return unavailable(AnalyticsCreditState.cutover);
+  final row = (await db.rawQuery(
+    '''WITH bounds(start_at,end_at,code,scale) AS (VALUES(?,?,?,?)),
+    events AS (
+      SELECT e.kind,s.total_rupiah AS gross,coalesce(l.minor,0) AS credit,
+        e.currency_code=b.code AND e.currency_scale=b.scale AND s.currency_code=b.code
+          AND s.currency_scale=b.scale AND coalesce(l.minor,0)=s.total_rupiah-coalesce(p.amount_rupiah,0)
+          AND (p.id IS NULL OR p.currency_code=b.code AND p.currency_scale=b.scale)
+          AND (x.payment_id IS NULL OR p.id IS NOT NULL)
+          AND (t.sale_transaction_id IS NULL OR t.debt_minor=coalesce(l.minor,0))
+          AND coalesce(l.residual,0)=0 AND coalesce(l.minor,0) BETWEEN 0 AND s.total_rupiah
+          AND o.source_at>=b.start_at AS supported
+      FROM bounds b CROSS JOIN finance_entries e
+      LEFT JOIN finance_entries o ON o.id=CASE e.kind WHEN 'sale' THEN e.id ELSE 'sale:'||e.related_id END
+      LEFT JOIN sale_transactions s ON s.id=o.source_id
+      LEFT JOIN checkout_payment_links x ON x.sale_transaction_id=s.id
+      LEFT JOIN payments p ON p.id=x.payment_id
+      LEFT JOIN checkout_tenders t ON t.sale_transaction_id=s.id
+      LEFT JOIN finance_lines l ON l.entry_id=o.id AND l.leg='debt' AND l.account_key='receivable'
+      WHERE e.source_at>=b.start_at AND e.source_at<b.end_at AND e.kind IN('sale','saleReversal','saleReturn')
+    ), signed AS (
+      SELECT *,CASE kind WHEN 'sale' THEN 1 ELSE -1 END AS sign FROM events
+    ) SELECT max(kind='saleReturn') AS has_return, max(coalesce(supported,0)=0) AS unsupported,
+      coalesce(sum(sign*(gross/1000000)),0) AS gross_high,coalesce(sum(sign*(gross%1000000)),0) AS gross_low,
+      coalesce(sum(sign*(credit/1000000)),0) AS credit_high,coalesce(sum(sign*(credit%1000000)),0) AS credit_low
+    FROM signed''',
+    [
+      snapshot.start,
+      snapshot.end,
+      snapshot.currency.code,
+      snapshot.currency.scale,
+    ],
+  )).single;
+  if (row['has_return'] == 1) return unavailable(AnalyticsCreditState.returns);
+  if (row['unsupported'] == 1) {
+    return unavailable(AnalyticsCreditState.unsupported);
+  }
+  final credit = _analyticsMinor(row, 'credit') * _unit;
+  final gross = _analyticsMinor(row, 'gross') * _unit;
+  return (
+    credit: credit,
+    gross: gross,
+    state: analyticsShare(credit, gross) == null
+        ? AnalyticsCreditState.basis
+        : AnalyticsCreditState.supported,
+  );
+}
+
+BigInt _analyticsMinor(Map<String, Object?> row, String part) =>
+    BigInt.from(row['${part}_high'] as int? ?? 0) * _unit +
+    BigInt.from(row['${part}_low'] as int? ?? 0);
+
+/// Payout fields preserve explicit zero independently of tender estimates
+/// and refund fee observations. Reversals carry the original fee fields and
+/// signed basis once visible at the cutoff. Refund fee revisions stay outside
+/// this direct payout cohort because their denominator is a different event.
 Future<List<AnalyticsProvider>> _analyticsProviders(
   DatabaseExecutor db,
   BusinessReportSnapshot snapshot,
@@ -209,18 +271,21 @@ Future<List<AnalyticsProvider>> _analyticsProviders(
       FROM selected s JOIN finance_settlement_allocations a ON a.payout_id=s.original
       GROUP BY s.id
     ), linked AS (
-      SELECT s.provider_id,s.net,s.fee,a.allocated,g.claimed<=g.supported AND
-        a.allocated=s.net+s.fee+s.prior_refund+s.prior_fee AS supported,
+      SELECT s.provider_id,s.net,s.fee,a.allocated,s.recorded_at<? AS visible,
+        (o.mdr IS NOT NULL OR o.other_fee IS NOT NULL) AND g.claimed<=g.supported AND
+        a.allocated=s.net+s.fee+s.prior_refund+s.prior_fee AS confirmed,
         CASE WHEN s.outbound THEN 1 ELSE -1 END AS sign
       FROM selected s LEFT JOIN allocations a ON a.id=s.id
+      JOIN finance_settlements o ON o.id=s.original
       LEFT JOIN finance_settlement_gross_check g ON g.id=s.original
     ), payout AS (
       SELECT provider_id,SUM(sign*(net/1000000)) AS net_high,SUM(sign*(net%1000000)) AS net_low,
         SUM(sign*(fee/1000000)) AS fee_high,SUM(sign*(fee%1000000)) AS fee_low,
-        SUM(CASE WHEN supported AND fee>0 THEN sign*(allocated/1000000) ELSE 0 END) AS base_high,
-        SUM(CASE WHEN supported AND fee>0 THEN sign*(allocated%1000000) ELSE 0 END) AS base_low,
-        SUM(CASE WHEN supported THEN sign*(fee/1000000) ELSE 0 END) AS linked_high,
-        SUM(CASE WHEN supported THEN sign*(fee%1000000) ELSE 0 END) AS linked_low
+        SUM(CASE WHEN visible AND confirmed THEN sign*(allocated/1000000) ELSE 0 END) AS base_high,
+        SUM(CASE WHEN visible AND confirmed THEN sign*(allocated%1000000) ELSE 0 END) AS base_low,
+        SUM(CASE WHEN visible AND confirmed THEN sign*(fee/1000000) ELSE 0 END) AS linked_high,
+        SUM(CASE WHEN visible AND confirmed THEN sign*(fee%1000000) ELSE 0 END) AS linked_low,
+        SUM(CASE WHEN visible AND NOT coalesce(confirmed,0) THEN sign ELSE 0 END) AS excluded
       FROM linked GROUP BY provider_id
     ), delay AS (
       SELECT s.provider_id,SUM(a.amount/1000000) AS weight_high,SUM(a.amount%1000000) AS weight_low,
@@ -235,11 +300,8 @@ Future<List<AnalyticsProvider>> _analyticsProviders(
     ) SELECT a.id,a.name,p.*,d.* FROM finance_providers f JOIN finance_accounts a ON a.id=f.account_id
       LEFT JOIN payout p ON p.provider_id=a.id LEFT JOIN delay d ON d.provider_id=a.id
       WHERE a.created_at<? ORDER BY a.normalized_name,a.id''',
-    [snapshot.start, snapshot.end, snapshot.end, snapshot.end],
+    [snapshot.start, snapshot.end, snapshot.end, snapshot.end, snapshot.end],
   );
-  BigInt exact(Map<String, Object?> row, String part) =>
-      BigInt.from(row['${part}_high'] as int? ?? 0) * _unit +
-      BigInt.from(row['${part}_low'] as int? ?? 0);
   final balances = {
     for (final balance in snapshot.balances) balance.key: balance,
   };
@@ -247,11 +309,11 @@ Future<List<AnalyticsProvider>> _analyticsProviders(
     rows.map((row) {
       final key = row['id'] as String;
       final balance = balances[key];
-      final weight = exact(row, 'weight');
+      final weight = _analyticsMinor(row, 'weight');
       final pending = balance?.closing ?? BigInt.zero;
       final delay = weight == BigInt.zero
           ? null
-          : exact(row, 'minutes') *
+          : _analyticsMinor(row, 'minutes') *
                 BigInt.from(10) ~/
                 (weight * BigInt.from(1440));
       return (
@@ -259,10 +321,11 @@ Future<List<AnalyticsProvider>> _analyticsProviders(
         name: row['name'] as String,
         pending: pending,
         pendingKnown: balance?.closingKnown ?? false,
-        received: exact(row, 'net') * _unit,
-        fees: exact(row, 'fee') * _unit,
-        supportedFeeBasis: exact(row, 'base') * _unit,
-        supportedFees: exact(row, 'linked') * _unit,
+        received: _analyticsMinor(row, 'net') * _unit,
+        fees: _analyticsMinor(row, 'fee') * _unit,
+        supportedFeeBasis: _analyticsMinor(row, 'base') * _unit,
+        supportedFees: _analyticsMinor(row, 'linked') * _unit,
+        excludedPayouts: row['excluded'] as int? ?? 0,
         delayTenthsDays: delay,
         expectedDateUnknown: pending.isNegative ? BigInt.zero : pending,
       );

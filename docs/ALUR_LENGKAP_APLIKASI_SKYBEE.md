@@ -1906,6 +1906,23 @@ juga membuka target/batas biaya. Gunakan **Pengaturan Analitik Keuangan**
 di Pajak & Keuangan atau Pencarian Cepat ID/EN untuk pilihan independen.
 Aktivasi Keuangan tetap dilakukan dari menu Keuangan.
 
+Pada Arus Kas dan Piutang, porsi Kasbon membagi kredit baru dengan total
+checkout bruto termasuk pajak dan administrasi pada transaksi yang sama.
+Penjualan barang neto, koleksi piutang lama dan saldo piutang tampil
+terpisah. Retur tanpa alokasi kredit yang didukung, pembatalan dengan
+penjualan asli di luar periode dan cakupan yang tidak sebanding menghasilkan
+rasio tidak tersedia. Pada Pencairan, biaya langsung terkonfirmasi dibagi
+dengan alokasi bruto yang mendukung payout yang sama. Konfirmasi nol ikut
+dalam basis, biaya yang belum diketahui dikecualikan, dan layar serta ekspor
+menunjukkan cakupannya.
+
+Pada Pengeluaran, kategori dan akun menampilkan nilai kini, sebelumnya,
+selisih bertanda dan persentase saat pembanding sebanding. Pengguna dapat
+membuka rincian pada masing-masing periode. PDF dan CSV mencakup kelompok
+yang hanya muncul pada salah satu periode. Ekspor Profitabilitas merangkum
+seluruh periode dan mencatat pengelompokan, pencarian, peringkat serta
+satuan dasar sebagai konteks tampilan.
+
 Target dan batas mengikuti bulan serta mata uang yang ditampilkan. Pemilik
 memasukkan atau menghapus nominal melalui autentikasi segar. Saldo dan
 laba parsial membatasi informasi pencapaian. Proyeksi opsional hanya

@@ -211,6 +211,31 @@ BigInt? analyticsPercent(BigInt numerator, BigInt denominator) {
 
 enum AnalyticsChangeState { comparable, zeroBase, signed, incomplete }
 
+enum AnalyticsCreditState { supported, cutover, returns, unsupported, basis }
+
+typedef AnalyticsCreditShare = ({
+  BigInt? credit,
+  BigInt? gross,
+  AnalyticsCreditState state,
+});
+
+BigInt? analyticsShare(BigInt? numerator, BigInt? denominator) =>
+    numerator == null ||
+        denominator == null ||
+        numerator < BigInt.zero ||
+        numerator > denominator
+    ? null
+    : analyticsPercent(numerator, denominator);
+
+typedef AnalyticsGroupComparison = ({
+  BusinessGroup group,
+  BusinessGroup? currentGroup,
+  BusinessGroup? priorGroup,
+  BusinessMetricRow? current,
+  BusinessMetricRow? prior,
+  AnalyticsChange change,
+});
+
 typedef AnalyticsChange = ({
   BigInt? absolute,
   BigInt? basisPoints,
@@ -319,6 +344,7 @@ typedef AnalyticsProvider = ({
   BigInt fees,
   BigInt supportedFeeBasis,
   BigInt supportedFees,
+  int excludedPayouts,
   BigInt? delayTenthsDays,
   BigInt expectedDateUnknown,
 });
@@ -359,6 +385,7 @@ final class AnalyticsSnapshot {
     required this.projection,
     required this.aging,
     required this.providers,
+    required this.creditShare,
     required this.extra,
     required this.profit,
     required this.grouping,
@@ -380,6 +407,7 @@ final class AnalyticsSnapshot {
   final AnalyticsProjection? projection;
   final Map<AnalyticsAging, BigInt> aging;
   final List<AnalyticsProvider> providers;
+  final AnalyticsCreditShare? creditShare;
   final Map<String, BigInt?> extra;
   final AnalyticsProfitPage? profit;
   final AnalyticsGrouping grouping;
@@ -387,6 +415,59 @@ final class AnalyticsSnapshot {
   final String search;
   final String? unit;
   final bool enabled;
+
+  Iterable<AnalyticsGroupComparison> get groupComparisons {
+    (BusinessMetric, String?, String?, String?, String?) key(BusinessGroup g) =>
+        (g.metric, g.account, g.category, g.name, g.seed);
+    final previous = {
+      for (final g in prior?.groups ?? const <BusinessGroup>[]) key(g): g,
+    };
+    final present = {for (final g in current.groups) key(g): g};
+    BusinessMetricRow? amount(
+      BusinessReportSnapshot? report,
+      BusinessMetric metric,
+      BusinessGroup? group,
+    ) {
+      if (report?.activeAtCutoff != true) return null;
+      final partial = report!.crossesCutover;
+      return (
+        metric: metric,
+        micros: group?.micros ?? (partial ? null : BigInt.zero),
+        count: group?.count ?? 0,
+        state: partial
+            ? BusinessValueState.partial
+            : group == null
+            ? BusinessValueState.empty
+            : BusinessValueState.recorded,
+      );
+    }
+
+    final comparisons = <AnalyticsGroupComparison>[];
+    for (final entry in {...previous, ...present}.entries) {
+      final g = entry.value;
+      final currentGroup = present[entry.key], priorGroup = previous[entry.key];
+      final a = amount(current, g.metric, currentGroup),
+          b = amount(prior, g.metric, priorGroup);
+      comparisons.add((
+        group: g,
+        currentGroup: currentGroup,
+        priorGroup: priorGroup,
+        current: a,
+        prior: b,
+        change: analyticsChange(a, periods.unequalCalendarPeriods ? null : b),
+      ));
+    }
+    // Sort the largest supported changes first. SQL's stable group order is
+    // retained for rows with the same change magnitude.
+    final ordered = comparisons.indexed.toList();
+    ordered.sort((a, b) {
+      final magnitude = (b.$2.change.absolute?.abs() ?? BigInt.zero).compareTo(
+        a.$2.change.absolute?.abs() ?? BigInt.zero,
+      );
+      return magnitude == 0 ? a.$1.compareTo(b.$1) : magnitude;
+    });
+    return ordered.map((item) => item.$2);
+  }
 
   BusinessMetricRow? row(BusinessMetric metric, {bool previous = false}) {
     final snapshot = previous ? prior : current;

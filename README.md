@@ -1,5 +1,8 @@
 # SkyBee Kasir
 
+Penyempurnaan terarah M5.15.4 **OPEN** pada kandidat **0.5.15+70 / skema 81**.
+[Kontrak dan penerimaan](docs/M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--open).
+
 M5.15.4 **CLOSED** pada **0.5.15+69 / skema 81**. Analitik keuangan dan
 ekspor PDF/CSV lulus penerimaan ketiga perangkat. Poco F6 menerima satu
 pembaruan mandiri in-place sesudah penutupan.

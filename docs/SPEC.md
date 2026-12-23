@@ -25,6 +25,19 @@ Skema 81 menambah satu konfigurasi opsional dan tabel target lokal per
 toko, mata uang, bulan dan metrik. Perubahan memakai autentikasi segar.
 [Penerimaan dan definisi](M5154_ACCEPTANCE.md).
 
+Rasio kredit memakai bruto checkout termasuk pajak dan administrasi
+beserta pokok kredit yang diposting pada transaksi yang sama. Pembalikan
+dalam kohort mengurangkan keduanya. Pelunasan dicatat terpisah. Periode
+berisi retur tanpa atribusi ke pembiayaan awal, cakupan tidak lengkap atau
+basis bersih tidak layak menampilkan status tidak tersedia.
+
+Rasio biaya penyedia memakai biaya pencairan yang secara eksplisit
+terkonfirmasi, termasuk nol, dan pokok alokasi terkait pada cutoff.
+Perbandingan kategori pada layar, PDF, dan CSV memakai identitas kelompok
+dan aturan perubahan yang sama. Ekspor profitabilitas berisi total
+seluruh periode dengan pengelompokan, pencarian, peringkat dan satuan
+sebagai konteks pilihan layar.
+
 ## M5.15.3 · Laporan Keuangan Usaha
 
 Pemilik membuka laporan melalui **Pengelolaan → Laporan → Laporan Keuangan
