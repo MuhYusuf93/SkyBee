@@ -271,7 +271,8 @@ void main() {
                 }
                 await artifact.file.copy('${root.path}/$scope.${format.name}');
                 if (scope != 'individual') continue;
-                final name = 'skybee-investor-fixture-$nonce.${format.name}';
+                final name =
+                    'skybee-finance-investor-fixture-$nonce.${format.name}';
                 debugPrint('M5155_PICKER_READY $name');
                 token = await picker
                     .choose(xlsx: false, filename: name, mime: format.mime)
