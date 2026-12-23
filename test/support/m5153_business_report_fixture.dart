@@ -20,6 +20,38 @@ import 'm5151_manual_fixture.dart';
 final businessDay = CalendarDate('2026-12-24');
 final businessPeriod = (first: businessDay, last: businessDay);
 
+/// Bulk inserts in the disposable load database follow the canonical manual
+/// posting trigger. Functional acceptance uses the public service separately.
+Future<Map<String, Object?>> seedBusinessReportLoad(
+  AppServices app,
+  int count,
+) async {
+  final seed = await app.database.read(
+    (db) async => (await db.query(
+      'finance_manual_transactions',
+      where: "kind='income'",
+    )).single,
+  );
+  await app.database.transaction((db) async {
+    final row = Map<String, Object?>.from(seed)..remove('sequence');
+    final batch = db.batch();
+    for (var n = 0; n < count; n++) {
+      final id = '51530000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+      batch.insert('finance_manual_transactions', {...row, 'id': id});
+      batch.rawInsert(
+        'INSERT INTO finance_manual_lines SELECT * FROM $manualFinanceLegs WHERE id=?',
+        [id],
+      );
+      batch.insert('finance_manual_postings', {
+        'id': id,
+        'time_zone': 'Asia/Jakarta',
+      });
+    }
+    await batch.apply(noResult: true);
+  });
+  return seed;
+}
+
 void _equal(Object? actual, Object? expected, {String? reason}) {
   if (actual != expected) {
     throw StateError(

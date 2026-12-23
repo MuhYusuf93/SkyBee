@@ -1,5 +1,8 @@
 # SkyBee Kasir
 
+M5.15.4 **OPEN**. Kandidat **0.5.15+69 / skema 81** sedang diverifikasi.
+[Analitik Keuangan Lanjutan](docs/M5154_ACCEPTANCE.md).
+
 M5.15.3 **CLOSED** pada **0.5.15+68 / skema 80**. Enam laporan keuangan
 Pemilik dan ekspor PDF/CSV lulus penerimaan tiga perangkat. Pembaruan mandiri
 terpasang in-place di Poco F6 sesudah penutupan.

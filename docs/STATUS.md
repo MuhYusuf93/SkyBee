@@ -1,5 +1,13 @@
 # Status proyek
 
+## M5.15.4 · Analitik Keuangan Lanjutan · OPEN
+
+Kandidat pengembangan `0.5.15+69 / V81` berbasis `e6f4b24`. Pemeriksaan
+terarah dan penerimaan perangkat dicatat di [laporan penerimaan](M5154_ACCEPTANCE.md).
+Pemilik meminta pemilih PDF/CSV DV8910 dijeda. Pemeriksaan DV8910 lain
+dapat berjalan melalui paket integrasi terisolasi. Tahap tetap OPEN.
+Versi mandiri terakhir terverifikasi di Poco F6 adalah `0.5.15+68 / V80`.
+
 ## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
 Rilis `0.5.15+68 / V80` diterima pada 24 Desember 2026. Enam laporan
@@ -86,7 +94,7 @@ di Poco F6 setelah CLOSED. Checkpoint terenkripsi, identitas dan 133
 sidik jari sebelum startup cocok. Migrasi V72→V73 dan pemeriksaan layar
 Kasir lulus pada build terpasang. [Bukti rollout](evidence/m515/poco-final-rollout.json).
 Kebijakan satu instalasi final per instruksi berlaku permanen.
-M5.13.2 tetap dijeda dan terisolasi. M5.15.4 belum dimulai.
+M5.13.2 tetap dijeda dan terisolasi. Pekerjaan M5.15.4 dicatat di bagian atas.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

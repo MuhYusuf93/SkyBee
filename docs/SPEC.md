@@ -1,5 +1,30 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15.4 · Analitik Keuangan Lanjutan
+
+Pemilik membuka **Pengelolaan → Laporan → Analitik Keuangan Usaha**.
+Ringkasan, perbandingan, profitabilitas, pengeluaran, arus kas, piutang,
+kewajiban, pencairan, target dan proyeksi membaca sumber laporan kanonis.
+Analitik keuangan memerlukan aktivasi Keuangan secara eksplisit. Akses ke
+laporan operasional tetap tersedia melalui jalur sebelumnya.
+
+Tren memakai kelompok hari, minggu, atau bulan dengan batas jumlah titik.
+Perbandingan periode berjalan memakai hari lokal yang telah selesai.
+Tampilkan kedua rentang, batas cutoff dan status cakupan. Cakupan HPP
+parsial membaca kohort biaya diketahui. Saldo diketahui, mutasi dana dan
+dana tertunda ditampilkan terpisah. Posisi pemasok memakai kewajiban dan
+tanggal jatuh tempo yang didukung pada cutoff. Piutang tanpa alokasi jatuh
+tempo yang didukung tidak diklasifikasikan sebagai terlambat.
+
+Sederhana menyediakan ringkasan dan insight dasar. Berkembang menambah
+analisis terperinci. Operasional Lanjutan dan Custom juga membuka target
+dan batas pengeluaran. Proyeksi penjualan dapat diaktifkan secara eksplisit.
+Proyeksi hanya memakai setidaknya tujuh hari penuh bulan berjalan dengan
+cakupan yang didukung. PDF/CSV mengikuti izin ekspor laporan keuangan.
+Skema 81 menambah satu konfigurasi opsional dan tabel target lokal per
+toko, mata uang, bulan dan metrik. Perubahan memakai autentikasi segar.
+[Penerimaan dan definisi](M5154_ACCEPTANCE.md).
+
 ## M5.15.3 · Laporan Keuangan Usaha
 
 Pemilik membuka laporan melalui **Pengelolaan → Laporan → Laporan Keuangan

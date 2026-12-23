@@ -108,6 +108,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. V79. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-13–17 | Pengelolaan → Laporan → Laporan Keuangan Usaha atau Keuangan → Buka Laporan Keuangan. | Pemilik. Cakupan jurnal dan pilihan profil sesuai laporan. V80. | [Laporan Keuangan Usaha](#laporan-keuangan-usaha) |
+| FIN-18–23 | Pengelolaan → Laporan → Analitik Keuangan Usaha. | Pemilik. Aktivasi Keuangan eksplisit, opsi toko dan skema 81. | [Analitik Keuangan Usaha](#analitik-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1887,6 +1888,29 @@ belum diketahui, perubahan periode yang terdokumentasi tetap dapat dilihat.
 Di **Pemasukan & Pengeluaran**, subtotal kategori membuka tepat kelompok
 akun dan kategori historis yang dipilih.
 
+#### Analitik Keuangan Usaha
+
+Pemilik membuka **Pengelolaan → Laporan → Analitik Keuangan Usaha**.
+Pilih Hari ini, Kemarin, Minggu ini, Bulan ini, Bulan lalu, Tahun ini atau
+Rentang khusus. Rentang pembanding ditampilkan bersama zona dan pilihan
+tahun sebelumnya. Perbandingan periode berjalan memakai tanggal lokal
+yang selesai. Batang tren memiliki nilai teks yang sama dan membuka laporan
+sesuai periode titik yang dipilih.
+
+Sederhana menampilkan ringkasan dan insight dasar. Profil Berkembang,
+Operasional Lanjutan dan Custom membuka profitabilitas, pengeluaran,
+arus kas, piutang, kewajiban dan pencairan. Operasional Lanjutan dan Custom
+juga membuka target/batas biaya. Gunakan **Pengaturan Analitik Keuangan**
+di Pajak & Keuangan atau Pencarian Cepat ID/EN untuk pilihan independen.
+Aktivasi Keuangan tetap dilakukan dari menu Keuangan.
+
+Target dan batas mengikuti bulan serta mata uang yang ditampilkan. Pemilik
+memasukkan atau menghapus nominal melalui autentikasi segar. Saldo dan
+laba parsial membatasi informasi pencapaian. Proyeksi opsional hanya
+memakai hari penuh bulan berjalan dengan cakupan yang didukung. Ekspor
+ringkasan melalui PDF/CSV mengikuti izin laporan keuangan dan pemilih
+dokumen Android atau unduhan Web. [Definisi dan penerimaan](M5154_ACCEPTANCE.md).
+
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
 Keuangan → Manajemen Keuangan Usaha**. Pencarian Android V77 memuat 165 ID
 yang berlaku. V77 menambah empat tujuan pencarian,
@@ -2515,6 +2539,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, pembukaan akun individual, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
 | FIN-09–12 | Pencairan individual dan batch, sisa pokok serta selisih, pengamatan saldo, tautan yang perlu ditinjau, dan pemulihan Pemilik. |
 | FIN-13–17 | Pilihan profil, batas waktu, laba parsial, arus kas, posisi, rincian, Pencarian Cepat serta ekspor PDF/CSV oleh Pemilik. |
+| FIN-18–23 | Perbandingan, grafik dan teks, analisis kelompok, sisa tagihan, insight, target dan proyeksi, serta ekspor ringkasan Pemilik. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

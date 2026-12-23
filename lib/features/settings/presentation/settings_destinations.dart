@@ -45,6 +45,7 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.quickCash => const QuickCashSettingsScreen(owner: true),
     SettingsTarget.methods => const PaymentSettingsScreen(),
     SettingsTarget.taxes => const TaxSettingsScreen(),
+    SettingsTarget.businessAnalytics => const BusinessAnalyticsSettingsScreen(),
     SettingsTarget.businessReports => BusinessReportSettingsScreen(
       focus: switch (entry.id) {
         'finance.businessReports.details' => BusinessReportOption.details,

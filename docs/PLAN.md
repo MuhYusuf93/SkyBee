@@ -1,5 +1,16 @@
 # Rencana milestone
 
+## M5.15.4 · Analitik Keuangan Lanjutan · OPEN
+
+1. Gunakan fakta laporan kanonis untuk ringkasan, tren, perbandingan,
+   profitabilitas, pengeluaran, arus kas, kewajiban dan pencairan.
+2. Integrasikan preset, pencarian ID/EN, insight, target bulanan, proyeksi
+   dan ekspor. Pertahankan keamanan dan pengaturan tahap sebelumnya.
+3. Verifikasi angka, batas waktu, cakupan, migrasi V80→V81, pemulihan,
+   kinerja dan antarmuka pada Windows, Chromium dan ketiga perangkat.
+4. Tutup setelah [penerimaan](M5154_ACCEPTANCE.md) lengkap. Pasang satu
+   pembaruan mandiri secara in-place di Poco F6 setelah penutupan.
+
 ## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
 1. Bangun enam laporan berbasis snapshot penjualan dan jurnal. Bedakan
@@ -78,7 +89,7 @@ koreksi tercatat CLOSED dan terintegrasi. [Penerimaan](M515_POST_CLOSURE_CORRECT
    in-place dengan checkpoint terenkripsi. Jika gerbang penerimaan
    tertunda, tahap tetap OPEN dan pemasangan menunggu.
 
-M5.15.4 Analitik Keuangan Lanjutan tetap direncanakan terpisah.
+M5.15.4 Analitik Keuangan Lanjutan dikerjakan pada tahap tersendiri di atas.
 [Laporan penerimaan](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

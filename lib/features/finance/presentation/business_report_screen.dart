@@ -32,15 +32,23 @@ BusinessPeriod _businessPeriod(CalendarDate today, _BusinessDate preset) {
 }
 
 class BusinessReportScreen extends StatelessWidget {
-  const BusinessReportScreen({super.key});
+  const BusinessReportScreen({
+    super.key,
+    this.report = BusinessReport.overview,
+    this.period,
+  });
+  final BusinessReport report;
+  final BusinessPeriod? period;
 
   @override
   Widget build(BuildContext context) =>
-      const ManagementGate(child: _BusinessReportPage());
+      ManagementGate(child: _BusinessReportPage(report, period));
 }
 
 class _BusinessReportPage extends StatefulWidget {
-  const _BusinessReportPage();
+  const _BusinessReportPage(this.report, this.period);
+  final BusinessReport report;
+  final BusinessPeriod? period;
 
   @override
   State<_BusinessReportPage> createState() => _BusinessReportPageState();
@@ -49,9 +57,11 @@ class _BusinessReportPage extends StatefulWidget {
 class _BusinessReportPageState extends State<_BusinessReportPage> {
   late final app = context.read<AppServices>();
   late Future<BusinessReportSnapshot> _data;
-  BusinessReport _report = BusinessReport.overview;
-  _BusinessDate _preset = _BusinessDate.month;
-  BusinessPeriod? _period;
+  late BusinessReport _report = widget.report;
+  late _BusinessDate _preset = widget.period == null
+      ? _BusinessDate.month
+      : _BusinessDate.custom;
+  late BusinessPeriod? _period = widget.period;
   BusinessFilter _filter = emptyBusinessFilter;
   int? _session;
   bool _showFilters = false;

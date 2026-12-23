@@ -51,7 +51,8 @@ import '../../core/domain/contact_validation.dart';
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
   static const businessReportsVersion = 80;
-  static const version = businessReportsVersion;
+  static const businessAnalyticsVersion = 81;
+  static const version = businessAnalyticsVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -237,6 +238,21 @@ final class Schema {
           'ALTER TABLE store_feature_policy ADD COLUMN business_report_flags INTEGER '
               "CHECK(business_report_flags IS NULL OR typeof(business_report_flags)='integer' "
               'AND business_report_flags BETWEEN 0 AND 7)',
+        ],
+        businessAnalyticsVersion => const [
+          'ALTER TABLE store_feature_policy ADD COLUMN business_analytics_flags INTEGER '
+              "CHECK(business_analytics_flags IS NULL OR typeof(business_analytics_flags)='integer' "
+              'AND business_analytics_flags BETWEEN 0 AND 31)',
+          '''CREATE TABLE business_monthly_targets (
+            store_id TEXT NOT NULL,
+            month TEXT NOT NULL CHECK(month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND substr(month,6,2) BETWEEN '01' AND '12'),
+            currency TEXT NOT NULL CHECK(currency IN ('IDR','USD','MYR','EUR')),
+            metric TEXT NOT NULL CHECK(metric IN ('sales','gross','expenses','funds')),
+            minor INTEGER NOT NULL CHECK(typeof(minor)='integer' AND minor BETWEEN 0 AND 9000000000000
+              AND (minor>0 OR metric IN ('expenses','funds'))),
+            updated_at INTEGER NOT NULL,
+            PRIMARY KEY(store_id,month,currency,metric)
+          )''',
         ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {

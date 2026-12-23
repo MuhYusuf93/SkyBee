@@ -34,6 +34,8 @@ import '../../suppliers/presentation/supplier_invoice_screen.dart';
 import '../application/finance_service.dart';
 import '../application/business_report_export.dart';
 import '../application/business_report_models.dart';
+import '../application/business_analytics_models.dart';
+import '../application/business_analytics_text.dart';
 import '../application/business_report_text.dart';
 
 part 'finance_forms.dart';
@@ -45,6 +47,7 @@ part 'finance_provider_fee_screen.dart';
 part 'finance_statement_screen.dart';
 part 'business_report_screen.dart';
 part 'business_report_actions.dart';
+part 'business_analytics_screen.dart';
 
 enum FinanceSection {
   summary,

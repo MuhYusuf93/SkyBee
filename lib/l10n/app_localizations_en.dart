@@ -9,6 +9,291 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get analyticsTitle => 'Business Financial Analytics';
+
+  @override
+  String get analyticsSettings => 'Financial Analytics Settings';
+
+  @override
+  String get analyticsUnavailable =>
+      'Analytics is unavailable. Check finance activation and store options.';
+
+  @override
+  String get analyticsOverview => 'Overview & comparison';
+
+  @override
+  String get analyticsProfitability => 'Profitability';
+
+  @override
+  String get analyticsExpenses => 'Expenses & efficiency';
+
+  @override
+  String get analyticsCash => 'Cash flow';
+
+  @override
+  String get analyticsObligations => 'Receivables, obligations & settlements';
+
+  @override
+  String get analyticsTargets => 'Targets & projection';
+
+  @override
+  String get analyticsDetailsOption => 'Detailed analyses and trends';
+
+  @override
+  String get analyticsTargetsOption => 'Monthly business targets';
+
+  @override
+  String get analyticsBudgetOption => 'Monthly operating expense limit';
+
+  @override
+  String get analyticsProjectionOption => 'Simple monthly sales projection';
+
+  @override
+  String get analyticsHiddenOption => 'Turn off financial analytics';
+
+  @override
+  String get analyticsPrior => 'Comparison period';
+
+  @override
+  String get analyticsPriorYear => 'Compare with the prior year';
+
+  @override
+  String get analyticsCompletedDays =>
+      'Comparison uses completed local calendar days.';
+
+  @override
+  String get analyticsNoComparison =>
+      'A comparison with equivalent coverage is unavailable.';
+
+  @override
+  String get analyticsUnequalCalendarPeriods =>
+      'These full calendar months have different lengths.';
+
+  @override
+  String get analyticsChange => 'Change';
+
+  @override
+  String get analyticsZeroBase => 'Previous base is zero';
+
+  @override
+  String get analyticsSigned => 'Signed amount change';
+
+  @override
+  String get analyticsGrossMargin => 'Gross margin';
+
+  @override
+  String get analyticsPartialGrossMargin =>
+      'Gross margin on sales with known costs';
+
+  @override
+  String get analyticsMarginPoints => 'Percentage-point change';
+
+  @override
+  String get analyticsExpenseRatio =>
+      'Operating expense ratio, excluding provider fees';
+
+  @override
+  String get analyticsResultRatio => 'Recorded business result margin';
+
+  @override
+  String get analyticsFeeRatio => 'Actual fee ratio on linked payouts';
+
+  @override
+  String get analyticsFeeUnsupported =>
+      'Fees without a linked basis remain recorded. Their ratio is unavailable.';
+
+  @override
+  String get analyticsCosts => 'Recorded operating expenses and provider fees';
+
+  @override
+  String get analyticsTrend => 'Period trend';
+
+  @override
+  String get analyticsChartAmount =>
+      'Bars show magnitude from zero. Exact values are listed below.';
+
+  @override
+  String get analyticsCurrentClassification =>
+      'Categories and groups use the current catalog classification.';
+
+  @override
+  String get analyticsFilteredProfit => 'Gross profit contribution';
+
+  @override
+  String get analyticsQuantity => 'Net quantity in base units';
+
+  @override
+  String get analyticsUnitFilter => 'Base unit for quantity ranking';
+
+  @override
+  String get analyticsProduct => 'Product';
+
+  @override
+  String get analyticsCategory => 'Category';
+
+  @override
+  String get analyticsProductGroup => 'Product group';
+
+  @override
+  String get analyticsSalesRank => 'Sales';
+
+  @override
+  String get analyticsQuantityRank => 'Quantity';
+
+  @override
+  String get analyticsGrossRank => 'Gross profit contribution';
+
+  @override
+  String get analyticsMarginRank => 'Margin';
+
+  @override
+  String get analyticsLossRank => 'Negative gross result';
+
+  @override
+  String get analyticsCashIn => 'Recorded cash inflow';
+
+  @override
+  String get analyticsCashOut => 'Recorded cash outflow';
+
+  @override
+  String get analyticsCashNet => 'Recorded net cash movement';
+
+  @override
+  String get analyticsCreditSales => 'New receivables from sales';
+
+  @override
+  String get analyticsCollections => 'Net receivable collections';
+
+  @override
+  String get analyticsReceivableAdjustments =>
+      'Receivable corrections and returns';
+
+  @override
+  String get analyticsSupplierPaid => 'Net supplier payments';
+
+  @override
+  String get analyticsCreditShare =>
+      'New receivables as a share of net merchandise sales';
+
+  @override
+  String get analyticsCreditShareNote =>
+      'The numerator uses posted receivables and may include tax, unlike net merchandise sales.';
+
+  @override
+  String get analyticsSupplierAging =>
+      'Supplier bill aging by recorded due date';
+
+  @override
+  String get analyticsFuture => 'Due in more than 7 days';
+
+  @override
+  String get analyticsDueWithinWeek => 'Due in 1–7 days';
+
+  @override
+  String get analyticsDueToday => 'Due on the cutoff date';
+
+  @override
+  String get analyticsLateWeek => 'Overdue 1–7 days';
+
+  @override
+  String get analyticsLateMonth => 'Overdue 8–30 days';
+
+  @override
+  String get analyticsLateOlder => 'Overdue more than 30 days';
+
+  @override
+  String get analyticsMissing => 'No due date';
+
+  @override
+  String get analyticsReceivableAgeNote =>
+      'The remaining customer receivable balance has no verified due-date allocation.';
+
+  @override
+  String get analyticsDelay => 'Average days for linked payouts';
+
+  @override
+  String get analyticsPendingWithoutDate =>
+      'Pending funds without a supported expected payout date';
+
+  @override
+  String get analyticsTargetSales => 'Monthly net sales target';
+
+  @override
+  String get analyticsTargetGross => 'Monthly gross profit target';
+
+  @override
+  String get analyticsTargetExpenses => 'Monthly operating expense limit';
+
+  @override
+  String get analyticsTargetFunds => 'Minimum available-funds target';
+
+  @override
+  String get analyticsTargetRemaining => 'Remaining to target or limit';
+
+  @override
+  String get analyticsTargetExceeded => 'Above target or limit';
+
+  @override
+  String get analyticsSetTarget => 'Set monthly amount';
+
+  @override
+  String get analyticsTargetUnset => 'Not set';
+
+  @override
+  String get analyticsTargetMonthOnly =>
+      'Choose a full calendar month or this month to see targets.';
+
+  @override
+  String get analyticsProjectionNote => 'If average sales stay the same.';
+
+  @override
+  String get analyticsProjectionUnavailable =>
+      'Projection requires at least seven fully covered days of the current month.';
+
+  @override
+  String get analyticsProjectionDays => 'Completed days / days in month';
+
+  @override
+  String get analyticsInsights => 'Business Insights';
+
+  @override
+  String get analyticsRisingSalesFallingResult =>
+      'Sales rose as recorded result or margin fell';
+
+  @override
+  String get analyticsSalesChange => 'Recorded sales changed';
+
+  @override
+  String get analyticsMarginDecline => 'Gross margin fell';
+
+  @override
+  String get analyticsExpenseIncrease => 'Recorded operating expenses rose';
+
+  @override
+  String get analyticsOperatingCash =>
+      'Recorded operating cash flow was negative';
+
+  @override
+  String get analyticsOverdueSuppliers => 'Supplier bills are overdue';
+
+  @override
+  String get analyticsDiscrepancy =>
+      'A settlement discrepancy is supported by recorded evidence';
+
+  @override
+  String get analyticsCoverage => 'Some results have limited coverage';
+
+  @override
+  String get analyticsBudget => 'Expenses exceeded the configured limit';
+
+  @override
+  String get analyticsSourceUnavailable =>
+      'Store report options limit access to this source detail.';
+
+  @override
+  String get analyticsExportSummary => 'Export analytics summary';
+
+  @override
   String get businessReportFundsBreakdown => 'Available funds breakdown';
 
   @override

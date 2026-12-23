@@ -141,6 +141,21 @@ class _ReportsBodyState extends State<_ReportsBody> {
                         if (context
                             .read<AppServices>()
                             .finance
+                            .businessAnalyticsSupported)
+                          ListTile(
+                            key: const ValueKey('reports-open-analytics'),
+                            leading: const Icon(Icons.insights_outlined),
+                            title: Text(tr(context, 'analyticsTitle')),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const BusinessAnalyticsScreen(),
+                              ),
+                            ),
+                          ),
+                        if (context
+                            .read<AppServices>()
+                            .finance
                             .businessReportsSupported)
                           ListTile(
                             key: const ValueKey('reports-open-business'),

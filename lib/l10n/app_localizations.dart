@@ -98,6 +98,534 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Financial Analytics'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Analytics Settings'**
+  String get analyticsSettings;
+
+  /// No description provided for @analyticsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics is unavailable. Check finance activation and store options.'**
+  String get analyticsUnavailable;
+
+  /// No description provided for @analyticsOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview & comparison'**
+  String get analyticsOverview;
+
+  /// No description provided for @analyticsProfitability.
+  ///
+  /// In en, this message translates to:
+  /// **'Profitability'**
+  String get analyticsProfitability;
+
+  /// No description provided for @analyticsExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses & efficiency'**
+  String get analyticsExpenses;
+
+  /// No description provided for @analyticsCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get analyticsCash;
+
+  /// No description provided for @analyticsObligations.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables, obligations & settlements'**
+  String get analyticsObligations;
+
+  /// No description provided for @analyticsTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets & projection'**
+  String get analyticsTargets;
+
+  /// No description provided for @analyticsDetailsOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed analyses and trends'**
+  String get analyticsDetailsOption;
+
+  /// No description provided for @analyticsTargetsOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly business targets'**
+  String get analyticsTargetsOption;
+
+  /// No description provided for @analyticsBudgetOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly operating expense limit'**
+  String get analyticsBudgetOption;
+
+  /// No description provided for @analyticsProjectionOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple monthly sales projection'**
+  String get analyticsProjectionOption;
+
+  /// No description provided for @analyticsHiddenOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off financial analytics'**
+  String get analyticsHiddenOption;
+
+  /// No description provided for @analyticsPrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison period'**
+  String get analyticsPrior;
+
+  /// No description provided for @analyticsPriorYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with the prior year'**
+  String get analyticsPriorYear;
+
+  /// No description provided for @analyticsCompletedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison uses completed local calendar days.'**
+  String get analyticsCompletedDays;
+
+  /// No description provided for @analyticsNoComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'A comparison with equivalent coverage is unavailable.'**
+  String get analyticsNoComparison;
+
+  /// No description provided for @analyticsUnequalCalendarPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'These full calendar months have different lengths.'**
+  String get analyticsUnequalCalendarPeriods;
+
+  /// No description provided for @analyticsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get analyticsChange;
+
+  /// No description provided for @analyticsZeroBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous base is zero'**
+  String get analyticsZeroBase;
+
+  /// No description provided for @analyticsSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed amount change'**
+  String get analyticsSigned;
+
+  /// No description provided for @analyticsGrossMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross margin'**
+  String get analyticsGrossMargin;
+
+  /// No description provided for @analyticsPartialGrossMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross margin on sales with known costs'**
+  String get analyticsPartialGrossMargin;
+
+  /// No description provided for @analyticsMarginPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage-point change'**
+  String get analyticsMarginPoints;
+
+  /// No description provided for @analyticsExpenseRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating expense ratio, excluding provider fees'**
+  String get analyticsExpenseRatio;
+
+  /// No description provided for @analyticsResultRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded business result margin'**
+  String get analyticsResultRatio;
+
+  /// No description provided for @analyticsFeeRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual fee ratio on linked payouts'**
+  String get analyticsFeeRatio;
+
+  /// No description provided for @analyticsFeeUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees without a linked basis remain recorded. Their ratio is unavailable.'**
+  String get analyticsFeeUnsupported;
+
+  /// No description provided for @analyticsCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded operating expenses and provider fees'**
+  String get analyticsCosts;
+
+  /// No description provided for @analyticsTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Period trend'**
+  String get analyticsTrend;
+
+  /// No description provided for @analyticsChartAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars show magnitude from zero. Exact values are listed below.'**
+  String get analyticsChartAmount;
+
+  /// No description provided for @analyticsCurrentClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories and groups use the current catalog classification.'**
+  String get analyticsCurrentClassification;
+
+  /// No description provided for @analyticsFilteredProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit contribution'**
+  String get analyticsFilteredProfit;
+
+  /// No description provided for @analyticsQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Net quantity in base units'**
+  String get analyticsQuantity;
+
+  /// No description provided for @analyticsUnitFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Base unit for quantity ranking'**
+  String get analyticsUnitFilter;
+
+  /// No description provided for @analyticsProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get analyticsProduct;
+
+  /// No description provided for @analyticsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get analyticsCategory;
+
+  /// No description provided for @analyticsProductGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Product group'**
+  String get analyticsProductGroup;
+
+  /// No description provided for @analyticsSalesRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get analyticsSalesRank;
+
+  /// No description provided for @analyticsQuantityRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get analyticsQuantityRank;
+
+  /// No description provided for @analyticsGrossRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit contribution'**
+  String get analyticsGrossRank;
+
+  /// No description provided for @analyticsMarginRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get analyticsMarginRank;
+
+  /// No description provided for @analyticsLossRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative gross result'**
+  String get analyticsLossRank;
+
+  /// No description provided for @analyticsCashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded cash inflow'**
+  String get analyticsCashIn;
+
+  /// No description provided for @analyticsCashOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded cash outflow'**
+  String get analyticsCashOut;
+
+  /// No description provided for @analyticsCashNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded net cash movement'**
+  String get analyticsCashNet;
+
+  /// No description provided for @analyticsCreditSales.
+  ///
+  /// In en, this message translates to:
+  /// **'New receivables from sales'**
+  String get analyticsCreditSales;
+
+  /// No description provided for @analyticsCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Net receivable collections'**
+  String get analyticsCollections;
+
+  /// No description provided for @analyticsReceivableAdjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivable corrections and returns'**
+  String get analyticsReceivableAdjustments;
+
+  /// No description provided for @analyticsSupplierPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Net supplier payments'**
+  String get analyticsSupplierPaid;
+
+  /// No description provided for @analyticsCreditShare.
+  ///
+  /// In en, this message translates to:
+  /// **'New receivables as a share of net merchandise sales'**
+  String get analyticsCreditShare;
+
+  /// No description provided for @analyticsCreditShareNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The numerator uses posted receivables and may include tax, unlike net merchandise sales.'**
+  String get analyticsCreditShareNote;
+
+  /// No description provided for @analyticsSupplierAging.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bill aging by recorded due date'**
+  String get analyticsSupplierAging;
+
+  /// No description provided for @analyticsFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in more than 7 days'**
+  String get analyticsFuture;
+
+  /// No description provided for @analyticsDueWithinWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in 1–7 days'**
+  String get analyticsDueWithinWeek;
+
+  /// No description provided for @analyticsDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due on the cutoff date'**
+  String get analyticsDueToday;
+
+  /// No description provided for @analyticsLateWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 1–7 days'**
+  String get analyticsLateWeek;
+
+  /// No description provided for @analyticsLateMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue 8–30 days'**
+  String get analyticsLateMonth;
+
+  /// No description provided for @analyticsLateOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue more than 30 days'**
+  String get analyticsLateOlder;
+
+  /// No description provided for @analyticsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get analyticsMissing;
+
+  /// No description provided for @analyticsReceivableAgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The remaining customer receivable balance has no verified due-date allocation.'**
+  String get analyticsReceivableAgeNote;
+
+  /// No description provided for @analyticsDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average days for linked payouts'**
+  String get analyticsDelay;
+
+  /// No description provided for @analyticsPendingWithoutDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending funds without a supported expected payout date'**
+  String get analyticsPendingWithoutDate;
+
+  /// No description provided for @analyticsTargetSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly net sales target'**
+  String get analyticsTargetSales;
+
+  /// No description provided for @analyticsTargetGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly gross profit target'**
+  String get analyticsTargetGross;
+
+  /// No description provided for @analyticsTargetExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly operating expense limit'**
+  String get analyticsTargetExpenses;
+
+  /// No description provided for @analyticsTargetFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum available-funds target'**
+  String get analyticsTargetFunds;
+
+  /// No description provided for @analyticsTargetRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining to target or limit'**
+  String get analyticsTargetRemaining;
+
+  /// No description provided for @analyticsTargetExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Above target or limit'**
+  String get analyticsTargetExceeded;
+
+  /// No description provided for @analyticsSetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set monthly amount'**
+  String get analyticsSetTarget;
+
+  /// No description provided for @analyticsTargetUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get analyticsTargetUnset;
+
+  /// No description provided for @analyticsTargetMonthOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a full calendar month or this month to see targets.'**
+  String get analyticsTargetMonthOnly;
+
+  /// No description provided for @analyticsProjectionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If average sales stay the same.'**
+  String get analyticsProjectionNote;
+
+  /// No description provided for @analyticsProjectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Projection requires at least seven fully covered days of the current month.'**
+  String get analyticsProjectionUnavailable;
+
+  /// No description provided for @analyticsProjectionDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed days / days in month'**
+  String get analyticsProjectionDays;
+
+  /// No description provided for @analyticsInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Insights'**
+  String get analyticsInsights;
+
+  /// No description provided for @analyticsRisingSalesFallingResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales rose as recorded result or margin fell'**
+  String get analyticsRisingSalesFallingResult;
+
+  /// No description provided for @analyticsSalesChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded sales changed'**
+  String get analyticsSalesChange;
+
+  /// No description provided for @analyticsMarginDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross margin fell'**
+  String get analyticsMarginDecline;
+
+  /// No description provided for @analyticsExpenseIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded operating expenses rose'**
+  String get analyticsExpenseIncrease;
+
+  /// No description provided for @analyticsOperatingCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded operating cash flow was negative'**
+  String get analyticsOperatingCash;
+
+  /// No description provided for @analyticsOverdueSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bills are overdue'**
+  String get analyticsOverdueSuppliers;
+
+  /// No description provided for @analyticsDiscrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'A settlement discrepancy is supported by recorded evidence'**
+  String get analyticsDiscrepancy;
+
+  /// No description provided for @analyticsCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some results have limited coverage'**
+  String get analyticsCoverage;
+
+  /// No description provided for @analyticsBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses exceeded the configured limit'**
+  String get analyticsBudget;
+
+  /// No description provided for @analyticsSourceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Store report options limit access to this source detail.'**
+  String get analyticsSourceUnavailable;
+
+  /// No description provided for @analyticsExportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Export analytics summary'**
+  String get analyticsExportSummary;
+
   /// No description provided for @businessReportFundsBreakdown.
   ///
   /// In en, this message translates to:

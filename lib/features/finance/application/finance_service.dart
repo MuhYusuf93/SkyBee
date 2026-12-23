@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
@@ -18,6 +19,8 @@ import '../../../data/database/schema.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
 import '../../reports/domain/report_models.dart';
+import '../../reports/domain/report_profit.dart';
+import 'business_analytics_models.dart';
 import 'business_report_models.dart';
 
 part 'finance_opening.dart';
@@ -28,6 +31,8 @@ part 'finance_settlement.dart';
 part 'finance_reconciliation.dart';
 part 'business_reports.dart';
 part 'business_report_queries.dart';
+part 'business_analytics.dart';
+part 'business_analytics_queries.dart';
 
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});

@@ -279,8 +279,13 @@ class _BusinessReportSettingsState extends State<_BusinessReportSettings> {
 }
 
 class _BusinessExport extends StatelessWidget {
-  const _BusinessExport(this.snapshot, this.format);
-  final BusinessReportSnapshot snapshot;
+  const _BusinessExport(BusinessReportSnapshot this.report, this.format)
+    : analytics = null;
+  const _BusinessExport.analytics(AnalyticsSnapshot this.analytics, this.format)
+    : report = null;
+  final BusinessReportSnapshot? report;
+  final AnalyticsSnapshot? analytics;
+  BusinessReportSnapshot get snapshot => report ?? analytics!.current;
   final BusinessReportFormat format;
 
   @override
@@ -306,7 +311,23 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
   bool busy = false;
 
   String get filename =>
-      'skybee-finance-${request.snapshot.report.name}-${request.snapshot.period.last.iso}.${request.format.name}';
+      'skybee-finance-${request.analytics?.view.name ?? request.snapshot.report.name}-${request.snapshot.period.last.iso}.${request.format.name}';
+
+  Future<void> _authorize({bool staged = false}) {
+    if (request.analytics case final analytics?) {
+      return app.finance.requireAnalyticsSnapshot(
+        analytics,
+        exporting: true,
+        staged: staged,
+      );
+    }
+    return staged
+        ? app.finance.authorizeBusinessExportRelease(request.snapshot)
+        : app.finance.requireBusinessSnapshot(
+            request.snapshot,
+            exporting: true,
+          );
+  }
 
   Future<void> _clear() async {
     final previous = token;
@@ -327,10 +348,16 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
     });
     try {
       final labels = AppLocalizations.of(context)!;
-      final result = await BusinessReportExporter(
-        app.finance,
-        app.reportGate,
-      ).prepare(request.snapshot, request.format, labels, control);
+      final exporter = BusinessReportExporter(app.finance, app.reportGate);
+      final analytics = request.analytics;
+      final result = await (analytics == null
+          ? exporter.prepare(request.snapshot, request.format, labels, control)
+          : exporter.prepareAnalytics(
+              analytics,
+              request.format,
+              labels,
+              control,
+            ));
       if (!mounted) {
         await result.dispose();
         return;
@@ -338,10 +365,7 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
       artifact = result;
       if (result.browserCsv case final bytes?) {
         try {
-          await app.finance.requireBusinessSnapshot(
-            request.snapshot,
-            exporting: true,
-          );
+          await _authorize();
           if (!mounted) return;
           result.requireCurrent(app.management);
           downloadBrowserFile(filename, request.format.mime, bytes);
@@ -369,7 +393,7 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
   Future<void> _write() async {
     setState(() => busy = true);
     try {
-      await app.finance.authorizeBusinessExportRelease(request.snapshot);
+      await _authorize(staged: true);
       if (!mounted) return;
       await destination.write(token!, artifact!);
       message = 'm51ExportVerified';
@@ -406,7 +430,12 @@ class _BusinessExportPageState extends State<_BusinessExportPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(text.title, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            request.analytics == null
+                ? text.title
+                : tr(context, 'analyticsExportSummary'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           Text('${text.period} · ${request.snapshot.zone}'),
           if (busy) const LinearProgressIndicator(),
           if (message != null) Text(tr(context, message!)),

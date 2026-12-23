@@ -66,9 +66,17 @@ extension BusinessReports on FinanceService {
     BusinessReport report,
     BusinessPeriod period, {
     BusinessFilter filter = emptyBusinessFilter,
-  }) => _read((db) async {
+  }) => _read((db) => _businessReportOn(db, report, period, filter: filter));
+
+  Future<BusinessReportSnapshot> _businessReportOn(
+    DatabaseExecutor db,
+    BusinessReport report,
+    BusinessPeriod period, {
+    BusinessFilter filter = emptyBusinessFilter,
+    bool analytics = false,
+  }) async {
     final policy = await _businessPolicyOn(db);
-    if (!enabled(report, policy.flags)) throw _reportDisabled;
+    if (!analytics && !enabled(report, policy.flags)) throw _reportDisabled;
     if (report != BusinessReport.income && filter != emptyBusinessFilter) {
       throw _invalid;
     }
@@ -388,7 +396,7 @@ extension BusinessReports on FinanceService {
       coverage: coverage,
       matchedTransfers: matchedTransfers,
     );
-  });
+  }
 
   Future<void> requireBusinessSnapshot(
     BusinessReportSnapshot snapshot, {

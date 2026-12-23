@@ -4,6 +4,7 @@ import '../../core/domain/app_error.dart';
 import '../../core/domain/value_types.dart';
 import '../../core/pagination/page.dart';
 import '../../features/cashier/application/cashier_store.dart';
+import '../../features/finance/application/business_analytics_models.dart';
 import '../../features/reports/domain/report_models.dart';
 import '../../features/reports/domain/report_profit.dart';
 import '../../features/reports/domain/grouped_profit.dart';
@@ -41,6 +42,7 @@ SqlQuery _reportProfitEvents(
   required bool saleReturns,
   List<ReportProfitRange>? buckets,
   bool includeProducts = false,
+  bool includeQuantities = false,
   bool administration = false,
   bool taxes = false,
   bool postedFinance = false,
@@ -84,12 +86,14 @@ SqlQuery _reportProfitEvents(
         CASE e.kind WHEN 0 THEN i.cost_micros ELSE -i.cost_micros END AS cost,
         $lineComplete AS complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',i.product_id,i.quantity AS sold_quantity' : ''}
+        ${includeQuantities ? ',(CASE e.kind WHEN 0 THEN i.quantity ELSE -i.quantity END) AS net_quantity,i.base_unit_snapshot AS base_unit' : ''}
       FROM events e CROSS JOIN sale_transaction_items i ON i.sale_transaction_id=e.document_id
       WHERE e.kind IN (0,1)
       ${saleReturns ? '''UNION ALL
       SELECT e.bucket,i.sale_transaction_item_id,e.event_id,-(${taxes ? _returnedNet : "i.net_minor"}),-i.cost_micros,
         i.cost_complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',sold.product_id,sold.quantity' : ''}
+        ${includeQuantities ? ',-i.quantity,sold.base_unit_snapshot' : ''}
       FROM events e CROSS JOIN sale_return_items i ON i.sale_return_id=e.document_id
       ${includeProducts ? 'JOIN sale_transaction_items sold ON sold.id=i.sale_transaction_item_id' : ''}
       WHERE e.kind=2''' : ''}
@@ -154,11 +158,34 @@ typedef BusinessSalesTotals = ({
   BigInt? writeDown,
 });
 
+String _exactSalesSum(String name, String column) =>
+    'COALESCE(SUM(($column)/$_activityRadix),0) AS ${name}_high,'
+    'COALESCE(SUM(($column)%$_activityRadix),0) AS ${name}_low';
+
+BigInt _exactSalesValue(Map<String, Object?> row, String key) =>
+    BigInt.from(row['${key}_high'] as int? ?? 0) * BigInt.from(_activityRadix) +
+    BigInt.from(row['${key}_low'] as int? ?? 0);
+
 Future<BusinessSalesTotals> businessSalesTotalsOn(
   DatabaseExecutor db,
   ReportFilter filter,
   CurrencyPolicy currency, {
   required bool postedFinance,
+}) async => (await businessSalesBucketsOn(
+  db,
+  filter,
+  currency,
+  postedFinance: postedFinance,
+)).single;
+
+/// Groups the same indexed signed events used by the report, with one result
+/// per requested interval, including empty intervals.
+Future<List<BusinessSalesTotals>> businessSalesBucketsOn(
+  DatabaseExecutor db,
+  ReportFilter filter,
+  CurrencyPolicy currency, {
+  required bool postedFinance,
+  List<ReportProfitRange>? buckets,
 }) async {
   final events = _reportProfitEvents(
     filter,
@@ -167,54 +194,187 @@ Future<BusinessSalesTotals> businessSalesTotalsOn(
     administration: true,
     taxes: true,
     postedFinance: postedFinance,
+    buckets: buckets,
   );
-  String exact(String name, String column) =>
-      'COALESCE(SUM(($column)/$_activityRadix),0) AS ${name}_high,'
-      'COALESCE(SUM(($column)%$_activityRadix),0) AS ${name}_low';
-  final headers = (await db.rawQuery(
-    '''${events.sql} SELECT COUNT(*) AS n,
+  final headerRows = await db.rawQuery(
+    '''${events.sql} SELECT bucket,COUNT(*) AS n,
       COALESCE(MAX(currency_code<>? OR currency_scale<>?),0) AS mismatch,
       COALESCE(MAX(cost_complete=0),0) AS incomplete,
       COALESCE(MAX(unknown_write_down),0) AS unknown_write_down,
-      ${exact('net', 'revenue')},${exact('cost', 'cost')},${exact('write_down', 'write_down')}
-    FROM events''',
+      ${_exactSalesSum('net', 'revenue')},${_exactSalesSum('cost', 'cost')},${_exactSalesSum('write_down', 'write_down')}
+    FROM events GROUP BY bucket''',
     [...events.arguments, currency.code, currency.scale],
-  )).single;
-  if (headers['mismatch'] != 0) throw const AppError('reportCurrencyMismatch');
-  final lines = postedFinance
-      ? (await db.rawQuery('''${events.sql} SELECT
+  );
+  if (headerRows.any((row) => row['mismatch'] != 0)) {
+    throw const AppError('reportCurrencyMismatch');
+  }
+  final lineRows = postedFinance
+      ? await db.rawQuery('''${events.sql} SELECT bucket,
       COALESCE(SUM(complete=1),0) AS known_lines,COALESCE(SUM(complete=0),0) AS unknown_lines,
-      ${exact('known_sales', 'CASE WHEN complete=1 THEN revenue END')},
-      ${exact('unknown_sales', 'CASE WHEN complete=0 THEN revenue END')},
-      ${exact('known_cost', 'CASE WHEN complete=1 THEN cost END')},
-      ${exact('known_activity', 'CASE WHEN complete=1 THEN abs(revenue) END')},
-      ${exact('activity', 'abs(revenue)')}
-      FROM line_events''', events.arguments)).single
-      : const <String, Object?>{};
-  BigInt amount(Map<String, Object?> row, String key) =>
-      BigInt.from(row['${key}_high'] as int? ?? 0) *
-          BigInt.from(_activityRadix) +
-      BigInt.from(row['${key}_low'] as int? ?? 0);
+      ${_exactSalesSum('known_sales', 'CASE WHEN complete=1 THEN revenue END')},
+      ${_exactSalesSum('unknown_sales', 'CASE WHEN complete=0 THEN revenue END')},
+      ${_exactSalesSum('known_cost', 'CASE WHEN complete=1 THEN cost END')},
+      ${_exactSalesSum('known_activity', 'CASE WHEN complete=1 THEN abs(revenue) END')},
+      ${_exactSalesSum('activity', 'abs(revenue)')}
+      FROM line_events GROUP BY bucket''', events.arguments)
+      : const <Map<String, Object?>>[];
+  final headers = {for (final row in headerRows) row['bucket']: row};
+  final lines = {for (final row in lineRows) row['bucket']: row};
+  return [
+    for (var i = 0; i < (buckets?.length ?? 1); i++)
+      _businessSalesTotal(headers[i] ?? const {}, lines[i] ?? const {}),
+  ];
+}
+
+BusinessSalesTotals _businessSalesTotal(
+  Map<String, Object?> headers,
+  Map<String, Object?> lines,
+) {
   final known = lines['known_lines'] as int? ?? 0;
   final unknown = lines['unknown_lines'] as int? ?? 0;
   return (
-    count: headers['n'] as int,
+    count: headers['n'] as int? ?? 0,
     knownLines: known,
     unknownLines: unknown,
-    net: amount(headers, 'net'),
-    knownSales: amount(lines, 'known_sales'),
-    unknownSales: amount(lines, 'unknown_sales'),
-    knownActivity: amount(lines, 'known_activity'),
-    activity: amount(lines, 'activity'),
-    cost: unknown == 0 && headers['incomplete'] == 0
-        ? amount(headers, 'cost')
+    net: _exactSalesValue(headers, 'net'),
+    knownSales: _exactSalesValue(lines, 'known_sales'),
+    unknownSales: _exactSalesValue(lines, 'unknown_sales'),
+    knownActivity: _exactSalesValue(lines, 'known_activity'),
+    activity: _exactSalesValue(lines, 'activity'),
+    cost: unknown == 0 && (headers['incomplete'] ?? 0) == 0
+        ? _exactSalesValue(headers, 'cost')
         : known > 0
-        ? amount(lines, 'known_cost')
+        ? _exactSalesValue(lines, 'known_cost')
         : null,
-    writeDown: headers['unknown_write_down'] == 0
-        ? amount(headers, 'write_down')
+    writeDown: (headers['unknown_write_down'] ?? 0) == 0
+        ? _exactSalesValue(headers, 'write_down')
         : null,
   );
+}
+
+/// Presentation ranks use the grouped SQL values and stable keys. Exact
+/// amounts and margins are reconstructed from integer sums for display.
+Future<AnalyticsProfitPage> businessProfitPageOn(
+  DatabaseExecutor db,
+  ReportFilter filter,
+  CurrencyPolicy currency, {
+  required AnalyticsGrouping grouping,
+  required AnalyticsRank rank,
+  String search = '',
+  String? unit,
+  AnalyticsProfitCursor? after,
+}) async {
+  final events = _reportProfitEvents(
+    filter,
+    costKnowledge: true,
+    saleReturns: true,
+    includeProducts: true,
+    includeQuantities: true,
+    administration: true,
+    taxes: true,
+    postedFinance: true,
+  );
+  final (key, label, join) = switch (grouping) {
+    AnalyticsGrouping.product => ('p.id', 'p.name', ''),
+    AnalyticsGrouping.category => (
+      'c.id',
+      'c.name',
+      'LEFT JOIN categories c ON c.id=p.category_id',
+    ),
+    AnalyticsGrouping.productGroup => (
+      'g.id',
+      'g.name',
+      'LEFT JOIN product_groups g ON g.id=p.product_group_id',
+    ),
+  };
+  const net = '(net_high*1000000000.0+net_low)';
+  const cohort = '(known_sales_high*1000000000.0+known_sales_low)';
+  const profit =
+      '($cohort*1000000.0-(known_cost_high*1000000000.0+known_cost_low))';
+  final order = switch (rank) {
+    AnalyticsRank.sales => net,
+    AnalyticsRank.quantity => 'quantity',
+    AnalyticsRank.gross => 'CASE WHEN known_lines>0 THEN $profit END',
+    AnalyticsRank.margin =>
+      'CASE WHEN known_lines>0 AND $cohort>0 THEN $profit/$cohort END',
+    AnalyticsRank.loss =>
+      'CASE WHEN known_lines>0 AND $profit<0 THEN -$profit END',
+  };
+  const limit = 24;
+  final records = await db.rawQuery(
+    '''${events.sql}, groups AS (
+      SELECT coalesce($key,'') AS group_key,$label AS label,
+        CASE WHEN count(base_unit)=count(*) AND count(DISTINCT base_unit)=1 THEN min(base_unit) END AS unit,
+        CASE WHEN count(base_unit)=count(*) AND count(DISTINCT base_unit)=1 THEN sum(net_quantity) END AS quantity,
+        max(e.currency_code<>? OR e.currency_scale<>?) AS mismatch,
+        sum(e.complete=1) AS known_lines,sum(e.complete=0) AS unknown_lines,
+        ${_exactSalesSum('net', 'revenue')},
+        ${_exactSalesSum('known_sales', 'CASE WHEN e.complete=1 THEN revenue END')},
+        ${_exactSalesSum('known_cost', 'CASE WHEN e.complete=1 THEN cost END')},
+        ${_exactSalesSum('known_activity', 'CASE WHEN e.complete=1 THEN abs(revenue) END')},
+        ${_exactSalesSum('activity', 'abs(revenue)')}
+      FROM line_events e JOIN products p ON p.id=e.product_id $join
+      GROUP BY $key,$label
+    ), ranked AS (
+      SELECT *,CASE WHEN ($order) IS NULL THEN 1 ELSE 0 END AS missing,
+        COALESCE(-($order),0) AS rank_key FROM groups
+      WHERE (?='' OR instr(lower(coalesce(label,'')),?)>0)
+      ${rank == AnalyticsRank.quantity ? 'AND unit=?' : ''}
+      ${rank == AnalyticsRank.loss ? 'AND known_lines>0 AND $profit<0' : ''}
+    ) SELECT * FROM ranked
+      ${after == null ? '' : 'WHERE (missing,rank_key,group_key COLLATE BINARY)>(?,?,?)'}
+      ORDER BY missing,rank_key,group_key COLLATE BINARY LIMIT ?''',
+    [
+      ...events.arguments,
+      currency.code,
+      currency.scale,
+      search,
+      search,
+      if (rank == AnalyticsRank.quantity) unit ?? 'pcs',
+      if (after != null) ...[after.missing, after.rank, after.key],
+      limit + 1,
+    ],
+  );
+  if (records.any((row) => row['mismatch'] != 0)) {
+    throw const AppError('reportCurrencyMismatch');
+  }
+  final rows = <AnalyticsProfitRow>[];
+  for (final row in records.take(limit)) {
+    final unit = BigInt.from(CostAmount.scale);
+    final knownSales = _exactSalesValue(row, 'known_sales') * unit;
+    final knownCost = row['known_lines'] == 0
+        ? null
+        : _exactSalesValue(row, 'known_cost');
+    final gross = knownCost == null ? null : knownSales - knownCost;
+    rows.add((
+      key: row['group_key'] as String,
+      label: row['label'] as String?,
+      unit: row['unit'] as String?,
+      quantity: row['quantity'] == null
+          ? null
+          : BigInt.from(row['quantity'] as int),
+      sales: _exactSalesValue(row, 'net') * unit,
+      knownSales: knownSales,
+      knownCost: knownCost,
+      gross: gross,
+      partial: row['unknown_lines'] != 0,
+      coverageTenths: ReportCostCoverage.activityTenths(
+        _exactSalesValue(row, 'known_activity'),
+        _exactSalesValue(row, 'activity'),
+      ),
+      margin: gross == null ? null : analyticsPercent(gross, knownSales),
+    ));
+  }
+  AnalyticsProfitCursor? next;
+  if (records.length > limit) {
+    final last = records[limit - 1];
+    next = (
+      missing: last['missing'] as int,
+      rank: last['rank_key'] as num,
+      key: last['group_key'] as String,
+    );
+  }
+  return (rows: List<AnalyticsProfitRow>.unmodifiable(rows), next: next);
 }
 
 Future<List<Map<String, Object?>>> businessSalesDetailsOn(

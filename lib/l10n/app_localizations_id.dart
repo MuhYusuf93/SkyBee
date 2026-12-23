@@ -9,6 +9,291 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get analyticsTitle => 'Analitik Keuangan Usaha';
+
+  @override
+  String get analyticsSettings => 'Pengaturan Analitik Keuangan';
+
+  @override
+  String get analyticsUnavailable =>
+      'Analitik tidak tersedia. Periksa aktivasi Keuangan dan opsi toko.';
+
+  @override
+  String get analyticsOverview => 'Ringkasan & perbandingan';
+
+  @override
+  String get analyticsProfitability => 'Profitabilitas';
+
+  @override
+  String get analyticsExpenses => 'Pengeluaran & efisiensi';
+
+  @override
+  String get analyticsCash => 'Arus kas';
+
+  @override
+  String get analyticsObligations => 'Piutang, kewajiban & pencairan';
+
+  @override
+  String get analyticsTargets => 'Target & proyeksi';
+
+  @override
+  String get analyticsDetailsOption => 'Analisis terperinci dan tren';
+
+  @override
+  String get analyticsTargetsOption => 'Target usaha bulanan';
+
+  @override
+  String get analyticsBudgetOption => 'Batas pengeluaran operasional bulanan';
+
+  @override
+  String get analyticsProjectionOption =>
+      'Proyeksi penjualan bulanan sederhana';
+
+  @override
+  String get analyticsHiddenOption => 'Nonaktifkan analitik keuangan';
+
+  @override
+  String get analyticsPrior => 'Periode pembanding';
+
+  @override
+  String get analyticsPriorYear => 'Bandingkan dengan tahun sebelumnya';
+
+  @override
+  String get analyticsCompletedDays =>
+      'Perbandingan hanya memakai hari lokal yang sudah selesai.';
+
+  @override
+  String get analyticsNoComparison =>
+      'Belum tersedia pembanding dengan cakupan yang setara.';
+
+  @override
+  String get analyticsUnequalCalendarPeriods =>
+      'Bulan kalender penuh memiliki jumlah hari yang berbeda.';
+
+  @override
+  String get analyticsChange => 'Perubahan';
+
+  @override
+  String get analyticsZeroBase => 'Basis sebelumnya nol';
+
+  @override
+  String get analyticsSigned => 'Perubahan nominal bertanda';
+
+  @override
+  String get analyticsGrossMargin => 'Margin kotor';
+
+  @override
+  String get analyticsPartialGrossMargin =>
+      'Margin kotor dari penjualan dengan HPP diketahui';
+
+  @override
+  String get analyticsMarginPoints => 'Perubahan poin persentase';
+
+  @override
+  String get analyticsExpenseRatio =>
+      'Rasio biaya operasional, di luar biaya penyedia';
+
+  @override
+  String get analyticsResultRatio => 'Margin hasil usaha tercatat';
+
+  @override
+  String get analyticsFeeRatio => 'Rasio biaya aktual dari pencairan tertaut';
+
+  @override
+  String get analyticsFeeUnsupported =>
+      'Biaya tanpa basis tertaut tetap dicatat. Rasionya tidak tersedia.';
+
+  @override
+  String get analyticsCosts => 'Biaya operasional dan biaya penyedia tercatat';
+
+  @override
+  String get analyticsTrend => 'Tren periode';
+
+  @override
+  String get analyticsChartAmount =>
+      'Batang melukiskan besaran relatif terhadap titik nol. Nilai tepat tersedia di bawah.';
+
+  @override
+  String get analyticsCurrentClassification =>
+      'Kategori dan kelompok mengikuti klasifikasi katalog saat ini.';
+
+  @override
+  String get analyticsFilteredProfit => 'Kontribusi laba kotor';
+
+  @override
+  String get analyticsQuantity => 'Kuantitas bersih dalam satuan dasar';
+
+  @override
+  String get analyticsUnitFilter => 'Satuan dasar untuk peringkat kuantitas';
+
+  @override
+  String get analyticsProduct => 'Produk';
+
+  @override
+  String get analyticsCategory => 'Kategori';
+
+  @override
+  String get analyticsProductGroup => 'Kelompok produk';
+
+  @override
+  String get analyticsSalesRank => 'Penjualan';
+
+  @override
+  String get analyticsQuantityRank => 'Kuantitas';
+
+  @override
+  String get analyticsGrossRank => 'Kontribusi laba kotor';
+
+  @override
+  String get analyticsMarginRank => 'Margin';
+
+  @override
+  String get analyticsLossRank => 'Hasil kotor negatif';
+
+  @override
+  String get analyticsCashIn => 'Dana masuk tercatat';
+
+  @override
+  String get analyticsCashOut => 'Dana keluar tercatat';
+
+  @override
+  String get analyticsCashNet => 'Mutasi bersih dana tercatat';
+
+  @override
+  String get analyticsCreditSales => 'Piutang baru dari penjualan';
+
+  @override
+  String get analyticsCollections => 'Pelunasan piutang bersih';
+
+  @override
+  String get analyticsReceivableAdjustments =>
+      'Koreksi dan pengembalian piutang';
+
+  @override
+  String get analyticsSupplierPaid => 'Pembayaran tagihan bersih';
+
+  @override
+  String get analyticsCreditShare =>
+      'Porsi piutang baru terhadap penjualan barang neto';
+
+  @override
+  String get analyticsCreditShareNote =>
+      'Pembilang memakai piutang yang diposting. Nilainya dapat mencakup pajak, berbeda dari penjualan barang neto.';
+
+  @override
+  String get analyticsSupplierAging =>
+      'Umur tagihan pemasok menurut tanggal sah';
+
+  @override
+  String get analyticsFuture => 'Jatuh tempo lebih dari 7 hari lagi';
+
+  @override
+  String get analyticsDueWithinWeek => 'Jatuh tempo dalam 1–7 hari';
+
+  @override
+  String get analyticsDueToday => 'Jatuh tempo pada tanggal batas';
+
+  @override
+  String get analyticsLateWeek => 'Terlambat 1–7 hari';
+
+  @override
+  String get analyticsLateMonth => 'Terlambat 8–30 hari';
+
+  @override
+  String get analyticsLateOlder => 'Terlambat lebih dari 30 hari';
+
+  @override
+  String get analyticsMissing => 'Tanpa tanggal jatuh tempo';
+
+  @override
+  String get analyticsReceivableAgeNote =>
+      'Sisa piutang pelanggan tidak memiliki alokasi jatuh tempo yang dapat dipastikan.';
+
+  @override
+  String get analyticsDelay => 'Rata-rata hari pencairan tertaut';
+
+  @override
+  String get analyticsPendingWithoutDate =>
+      'Dana tertunda tanpa tanggal pencairan yang didukung';
+
+  @override
+  String get analyticsTargetSales => 'Target penjualan bersih bulanan';
+
+  @override
+  String get analyticsTargetGross => 'Target laba kotor bulanan';
+
+  @override
+  String get analyticsTargetExpenses => 'Batas pengeluaran operasional bulanan';
+
+  @override
+  String get analyticsTargetFunds => 'Target minimum dana tersedia';
+
+  @override
+  String get analyticsTargetRemaining => 'Selisih terhadap target atau batas';
+
+  @override
+  String get analyticsTargetExceeded => 'Melebihi target atau batas';
+
+  @override
+  String get analyticsSetTarget => 'Tetapkan nilai bulanan';
+
+  @override
+  String get analyticsTargetUnset => 'Belum ditetapkan';
+
+  @override
+  String get analyticsTargetMonthOnly =>
+      'Pilih satu bulan kalender penuh atau bulan ini untuk melihat target.';
+
+  @override
+  String get analyticsProjectionNote => 'Jika rata-rata penjualan tetap sama.';
+
+  @override
+  String get analyticsProjectionUnavailable =>
+      'Proyeksi memerlukan minimal tujuh hari penuh bulan berjalan dengan cakupan penjualan yang didukung.';
+
+  @override
+  String get analyticsProjectionDays => 'Hari selesai / hari dalam bulan';
+
+  @override
+  String get analyticsInsights => 'Insight Usaha';
+
+  @override
+  String get analyticsRisingSalesFallingResult =>
+      'Penjualan naik saat hasil tercatat atau margin turun';
+
+  @override
+  String get analyticsSalesChange => 'Penjualan tercatat berubah';
+
+  @override
+  String get analyticsMarginDecline => 'Margin kotor turun';
+
+  @override
+  String get analyticsExpenseIncrease => 'Biaya operasional tercatat naik';
+
+  @override
+  String get analyticsOperatingCash => 'Arus kas operasional tercatat negatif';
+
+  @override
+  String get analyticsOverdueSuppliers => 'Ada tagihan pemasok yang terlambat';
+
+  @override
+  String get analyticsDiscrepancy =>
+      'Ada selisih pencairan yang didukung bukti';
+
+  @override
+  String get analyticsCoverage => 'Sebagian hasil memiliki cakupan terbatas';
+
+  @override
+  String get analyticsBudget => 'Pengeluaran melampaui batas yang ditetapkan';
+
+  @override
+  String get analyticsSourceUnavailable =>
+      'Pilihan laporan toko membatasi rincian sumber ini.';
+
+  @override
+  String get analyticsExportSummary => 'Ekspor ringkasan analitik';
+
+  @override
   String get businessReportFundsBreakdown => 'Rincian dana tersedia';
 
   @override

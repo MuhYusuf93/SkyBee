@@ -18,8 +18,7 @@ const _cashRole =
   WHEN e.kind='transfer' THEN 'boundaryTransfer'
   ELSE 'adjustment' END''';
 
-const _journalFrom = '''FROM finance_journal_entries e
-  JOIN finance_journal_lines l ON l.entry_id=e.id
+const _journalJoins = '''JOIN finance_journal_lines l ON l.entry_id=e.id
   LEFT JOIN finance_accounts a ON a.id=l.account_id
   LEFT JOIN finance_entries origin ON e.kind='cashCorrection' AND origin.id=e.related_id
   LEFT JOIN finance_manual_transactions m ON e.id='manual:'||e.source_id AND m.id=e.source_id
@@ -28,6 +27,7 @@ const _journalFrom = '''FROM finance_journal_entries e
   LEFT JOIN finance_settlements ps ON e.kind IN('settlement','settlementReversal')
     AND e.id='settlement:'||ps.id AND ps.id=e.source_id
   LEFT JOIN finance_accounts paid ON paid.id=ps.destination_id''';
+const _journalFrom = 'FROM finance_journal_entries e $_journalJoins';
 
 const _activityAccount =
     'COALESCE(l.account_id,m.account_id,ps.destination_id)';

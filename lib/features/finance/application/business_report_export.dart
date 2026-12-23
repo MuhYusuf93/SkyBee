@@ -11,6 +11,8 @@ import '../../printer/application/receipt_layout.dart';
 import '../../printer/application/receipt_pdf.dart';
 import '../../reports/application/report_export_service.dart';
 import '../../reports/application/report_file_writer.dart';
+import 'business_analytics_models.dart';
+import 'business_analytics_text.dart';
 import 'business_report_models.dart';
 import 'business_report_text.dart';
 import 'finance_service.dart';
@@ -56,10 +58,54 @@ final class BusinessReportExporter {
     BusinessReportFormat format,
     AppLocalizations labels,
     ReportExportControl control,
-  ) => gate.run(() async {
-    await finance.requireBusinessSnapshot(snapshot, exporting: true);
-    control.check();
+  ) {
     final text = BusinessReportText(labels, finance.access.clock, snapshot);
+    return _prepareArtifact(
+      snapshot,
+      format,
+      control,
+      authorize: () =>
+          finance.requireBusinessSnapshot(snapshot, exporting: true),
+      pdf: () => _pdf(text),
+      csv: (writer) => _csv(text, writer, control),
+    );
+  }
+
+  Future<ReportArtifact> prepareAnalytics(
+    AnalyticsSnapshot snapshot,
+    BusinessReportFormat format,
+    AppLocalizations labels,
+    ReportExportControl control,
+  ) {
+    final text = AnalyticsText(labels, finance.access.clock, snapshot);
+    return _prepareArtifact(
+      snapshot.current,
+      format,
+      control,
+      authorize: () =>
+          finance.requireAnalyticsSnapshot(snapshot, exporting: true),
+      pdf: () => renderDocumentPdf(
+        analyticsPdfLines(text),
+        width: 595,
+        height: 842,
+        margin: 40,
+        continuationHeader:
+            '${text.name(snapshot.view.name)} · ${text.report.period}',
+      ),
+      csv: (writer) => _analyticsCsv(text, writer, control),
+    );
+  }
+
+  Future<ReportArtifact> _prepareArtifact(
+    BusinessReportSnapshot snapshot,
+    BusinessReportFormat format,
+    ReportExportControl control, {
+    required Future<void> Function() authorize,
+    required Future<Uint8List> Function() pdf,
+    required Future<void> Function(ReportFileWriter) csv,
+  }) => gate.run(() async {
+    await authorize();
+    control.check();
     final dir = kIsWeb
         ? null
         : await Directory(
@@ -74,7 +120,7 @@ final class BusinessReportExporter {
     var success = false;
     try {
       if (format == BusinessReportFormat.pdf) {
-        bytes = await _pdf(text);
+        bytes = await pdf();
         if (dir != null) {
           file = await File(
             p.join(dir.path, 'report.pdf'),
@@ -86,14 +132,14 @@ final class BusinessReportExporter {
         writer = dir == null
             ? ReportFileWriter.browserCsv(fieldKeys: csvColumns)
             : ReportFileWriter(dir, false, fieldKeys: csvColumns);
-        await _csv(text, writer, control);
+        await csv(writer);
         if (dir == null) {
           bytes = writer.browserBytes();
         } else {
           file = await writer.finish();
         }
       }
-      await finance.requireBusinessSnapshot(snapshot, exporting: true);
+      await authorize();
       control.check();
       success = true;
       return dir == null
@@ -118,6 +164,110 @@ final class BusinessReportExporter {
       }
     }
   });
+
+  static Map<String, Object?> _analyticsMeta(AnalyticsText text) {
+    final s = text.snapshot;
+    return {
+      ..._meta(text.report),
+      'report': text.name(s.view.name),
+      'scope': 'analytics_summary',
+      'previous_period_local': s.periods.prior == null
+          ? null
+          : text.datePeriod(s.periods.prior!),
+      'previous_start_utc': s.prior == null ? null : _utc(s.prior!.start),
+      'previous_end_exclusive_utc': s.prior == null ? null : _utc(s.prior!.end),
+      'completed_days_only': s.periods.excludedToday,
+      'unequal_calendar_periods': s.periods.unequalCalendarPeriods,
+      'target_month': s.targetMonth,
+      'target_period_local': s.targetMonth == null
+          ? null
+          : text.datePeriod(s.periods.selected),
+    };
+  }
+
+  static Iterable<ReceiptLine> analyticsPdfLines(AnalyticsText text) sync* {
+    final s = text.snapshot;
+    yield ReceiptLine(text.name('title'), large: true, bold: true);
+    yield ReceiptLine(
+      '${text.name(s.view.name)} · ${text.name('exportSummary')}',
+      bold: true,
+    );
+    if (s.current.store.isNotEmpty) yield ReceiptLine(s.current.store);
+    yield ReceiptLine(
+      '${text.report.period} · ${s.current.zone} · ${s.current.currency.code}',
+    );
+    yield ReceiptLine(
+      '${text.t('businessReportGenerated')} ${text.report.generated}',
+    );
+    yield ReceiptLine(
+      '${text.t('businessReportEndExclusive')} ${_utc(s.current.end)}',
+    );
+    if (s.prior case final prior?) {
+      yield ReceiptLine(
+        '${text.name('prior')} ${text.datePeriod(prior.period)} · ${_utc(prior.end)}',
+      );
+    }
+    if (s.periods.excludedToday) yield ReceiptLine(text.name('completedDays'));
+    if (s.periods.unequalCalendarPeriods) {
+      yield ReceiptLine(text.name('unequalCalendarPeriods'));
+    }
+    if (s.targetMonth != null) {
+      yield ReceiptLine(
+        '${text.name('targets')} · ${text.datePeriod(s.periods.selected)}',
+      );
+    }
+    if (s.view == AnalyticsView.cash || s.view == AnalyticsView.obligations) {
+      yield ReceiptLine(text.name('creditShareNote'));
+    }
+    if (s.current.filter != emptyBusinessFilter) {
+      yield ReceiptLine(
+        '${text.t('businessReportFilters')} ${[?s.current.filter.account, ?s.current.filter.category, ?s.current.filter.kind, ?s.current.filter.status].join(' · ')}',
+      );
+    }
+    for (final note in text.report.notes) {
+      yield ReceiptLine(note);
+    }
+    for (final row in text.exportRows) {
+      yield ReceiptLine('${row.label}   ${row.display}');
+    }
+  }
+
+  static Future<void> _analyticsCsv(
+    AnalyticsText text,
+    ReportFileWriter writer,
+    ReportExportControl control,
+  ) async {
+    final currency = text.snapshot.current.currency;
+    await writer.start('analytics');
+    void write(Map<String, Object?> row) => writer.add({
+      'currency': currency.code,
+      'minor_scale': currency.scale,
+      'amount_scale': currency.scale + 6,
+      ...row,
+    });
+    for (final entry in _analyticsMeta(text).entries) {
+      write({
+        'row_type': 'metadata',
+        'metric': entry.key,
+        'value': entry.value,
+      });
+    }
+    for (final note in text.report.notes) {
+      write({'row_type': 'coverage_note', 'value': note});
+    }
+    for (final row in text.exportRows) {
+      control.check();
+      write({
+        'row_type': row.kind,
+        'metric': row.key,
+        'label': row.label,
+        'state': row.state,
+        'amount_micros': row.micros,
+        'value': row.exact,
+      });
+    }
+    await writer.endSheet();
+  }
 
   static String _utc(int millis) => DateTime.fromMillisecondsSinceEpoch(
     millis,
