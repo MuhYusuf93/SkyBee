@@ -469,13 +469,7 @@ class _BusinessGroupsState extends State<_BusinessGroups> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _open<void>(
               context,
-              _BusinessDetails(
-                data,
-                group.metric,
-                account: group.account,
-                category: group.category,
-                categoryName: group.name,
-              ),
+              _BusinessDetails(data, group.metric, group: group),
             ),
           ),
         if (_limit < data.groups.length)
@@ -506,14 +500,13 @@ class _BusinessBalancesState extends State<_BusinessBalances> {
       key: const PageStorageKey('business-account-balances'),
       tilePadding: EdgeInsets.zero,
       title: Text(
-        tr(
-          context,
-          text.snapshot.report == BusinessReport.obligations
-              ? 'businessReport_obligations'
-              : 'businessReportAccount',
-        ),
+        tr(context, switch (text.snapshot.report) {
+          BusinessReport.overview => 'businessReportFundsBreakdown',
+          BusinessReport.obligations => 'businessReport_obligations',
+          _ => 'businessReportAccount',
+        }),
       ),
-      initiallyExpanded: true,
+      initiallyExpanded: text.snapshot.report != BusinessReport.overview,
       children: [
         for (final balance in balances.take(_limit))
           Builder(
@@ -528,14 +521,7 @@ class _BusinessBalancesState extends State<_BusinessBalances> {
                   : BusinessMetric.funds;
               return ListTile(
                 title: Text(text.account(balance)),
-                subtitle: Text(
-                  text.snapshot.report == BusinessReport.position
-                      ? text.balanceAmount(
-                          balance.closing,
-                          balance.closingKnown,
-                        )
-                      : text.balanceLines(balance).join('\n'),
-                ),
+                subtitle: Text(text.balanceLines(balance).join('\n')),
                 onTap:
                     balance.kind == 'other' ||
                         !businessDrillMetrics.contains(metric)

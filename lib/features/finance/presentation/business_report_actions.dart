@@ -5,13 +5,13 @@ class _BusinessDetails extends StatelessWidget {
     this.snapshot,
     this.metric, {
     this.account,
-    this.category,
-    this.categoryName,
+    this.group,
   });
 
   final BusinessReportSnapshot snapshot;
   final BusinessMetric metric;
-  final String? account, category, categoryName;
+  final String? account;
+  final BusinessGroup? group;
 
   @override
   Widget build(BuildContext context) =>
@@ -52,8 +52,7 @@ class _BusinessDetailPageState extends State<_BusinessDetailPage> {
         selection.metric,
         after: cursor,
         account: selection.account,
-        category: selection.category,
-        categoryName: selection.categoryName,
+        group: selection.group,
       );
       if (mounted) {
         setState(() {

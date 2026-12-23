@@ -58,9 +58,6 @@ const _splitSum = '''
 BigInt _reportSum(Map<String, Object?> row) =>
     BigInt.from(row['blocks'] as int) * _unit * _unit + _micros(row);
 
-bool _fundKind(String kind) =>
-    const {'drawer', 'reserve', 'bank', 'wallet'}.contains(kind);
-
 String? _metricKey(BusinessMetric metric) => switch (metric) {
   BusinessMetric.administration => 'admin',
   BusinessMetric.income => 'otherIncome',
@@ -247,6 +244,7 @@ const _periodDetail = {
   BusinessMetric.expense,
   BusinessMetric.fee,
   BusinessMetric.payout,
+  BusinessMetric.netMovement,
   ..._cashMetrics,
 };
 
@@ -259,14 +257,18 @@ extension BusinessReportDetails on FinanceService {
     BusinessMetric metric, {
     BusinessDetailCursor? after,
     String? account,
-    String? category,
-    String? categoryName,
+    BusinessGroup? group,
     bool exporting = false,
   }) => _read((db) async {
     await _requireBusinessSnapshotOn(db, snapshot, exporting: exporting);
     if (!businessDrillMetrics.contains(metric) ||
         !snapshot.rows.any((r) => r.metric == metric) ||
-        account != null && !snapshot.accounts.containsKey(account)) {
+        account != null && !snapshot.accounts.containsKey(account) ||
+        group != null &&
+            (account != null ||
+                group.metric != metric ||
+                snapshot.report != BusinessReport.income ||
+                !snapshot.groups.contains(group))) {
       throw _invalid;
     }
     final limit = exporting ? 251 : 26;
@@ -322,6 +324,8 @@ extension BusinessReportDetails on FinanceService {
         BusinessMetric.pending => "a.kind='pending'",
         BusinessMetric.payout =>
           "e.kind IN('settlement','settlementReversal') AND l.leg='funds'",
+        BusinessMetric.netMovement =>
+          "($_cashRole)<>'transfer' AND e.kind<>'opening'",
         BusinessMetric.unassigned => '($_unassigned)',
         _ when _cashMetrics.contains(metric) =>
           "($_cashRole)='${metric.name}' AND e.kind<>'opening'",
@@ -340,7 +344,9 @@ extension BusinessReportDetails on FinanceService {
         WHERE e.source_at<? AND ($predicate)
           ${_periodDetail.contains(metric) ? 'AND e.source_at>=?' : ''}
           ${account == null ? '' : 'AND ($_activityAccount)=?'}
-          ${category == null ? '' : 'AND ($_category)=? AND ($_categoryName) IS ?'}
+          ${group == null ? '' : '''
+            AND ($_activityAccount) IS ? AND ($_category) IS ?
+            AND ($_categoryName) IS ? AND ($_categorySeed) IS ?'''}
           ${metric == BusinessMetric.funds || metric == BusinessMetric.pending ? '''
             AND (${account != null ? '1' : "EXISTS(SELECT 1 FROM finance_entries o JOIN finance_lines v ON v.entry_id=o.id WHERE o.id='opening:'||a.id AND o.source_at<$end AND v.leg='position' AND v.account_id=a.id)"})''' : ''}
           ${_filterSql(filter)}
@@ -350,7 +356,12 @@ extension BusinessReportDetails on FinanceService {
           end,
           if (_periodDetail.contains(metric)) start,
           ?account,
-          if (category != null) ...[category, categoryName],
+          if (group != null) ...[
+            group.account,
+            group.category,
+            group.name,
+            group.seed,
+          ],
           ..._filterArgs(filter),
           if (after != null) ...[after.at, after.id, after.leg],
           limit,

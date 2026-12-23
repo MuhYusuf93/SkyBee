@@ -9,6 +9,17 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get businessReportFundsBreakdown => 'Rincian dana tersedia';
+
+  @override
+  String get businessReportPeriodMovement =>
+      'Perubahan dana pada periode terpilih';
+
+  @override
+  String get businessReportFundsCoverageHelp =>
+      'Subtotal saldo hanya mencakup saldo yang diketahui. Jika saldo belum diketahui, perubahan pada periode terpilih tetap dapat ditampilkan.';
+
+  @override
   String get businessReportMetric_payout => 'Pencairan bersih diterima';
 
   @override

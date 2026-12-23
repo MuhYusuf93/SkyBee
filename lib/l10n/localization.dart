@@ -19,6 +19,9 @@ String tr(BuildContext context, String key) {
 String localizedMessage(AppLocalizations l, String key) {
   if (key.startsWith('businessReport')) {
     return switch (key) {
+      'businessReportFundsBreakdown' => l.businessReportFundsBreakdown,
+      'businessReportPeriodMovement' => l.businessReportPeriodMovement,
+      'businessReportFundsCoverageHelp' => l.businessReportFundsCoverageHelp,
       'businessReportMetric_payout' => l.businessReportMetric_payout,
       'businessReportTitle' => l.businessReportTitle,
       'businessReportShortcut' => l.businessReportShortcut,

@@ -11,6 +11,7 @@ import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/features/finance/application/business_report_export.dart';
 import 'package:kasir_app/features/finance/application/business_report_models.dart';
+import 'package:kasir_app/features/finance/application/business_report_text.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/reports/application/report_destination_service.dart';
@@ -21,11 +22,13 @@ import 'package:sqflite/sqflite.dart';
 
 import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m5153_business_report_fixture.dart';
+import '../test/support/m5153_refinement_fixture.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   const run = String.fromEnvironment('KASIR_BUSINESS_REPORT_FIXTURE');
+  const refinement = bool.fromEnvironment('KASIR_M5153_REFINEMENT');
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
       !RegExp(r'^[0-9]{10,20}$').hasMatch(run)) {
@@ -65,7 +68,12 @@ void main() {
         final picker = ReportDestinationService(app.management);
         final output = <String, Object?>{};
         try {
-          await seedBusinessReports(app, (value) => now = value);
+          if (refinement) {
+            final ids = await seedReportRefinement(app, (value) => now = value);
+            await verifyRefinement(app, ids);
+          } else {
+            await seedBusinessReports(app, (value) => now = value);
+          }
           final before = await businessFacts(app);
           for (final format in BusinessReportFormat.values) {
             final snapshot = await app.finance.businessReport(
@@ -85,6 +93,37 @@ void main() {
             String? token;
             try {
               final name = 'skybee-finance-fixture-$run.${format.name}';
+              if (refinement) {
+                final text = BusinessReportText(
+                  AppLocalizationsId(),
+                  app.management.clock,
+                  snapshot,
+                );
+                final total = snapshot.rows.singleWhere(
+                  (r) => r.metric == BusinessMetric.funds,
+                );
+                expect(text.row(total), 'IDR 1.000.000 · Cakupan sebagian');
+                if (format == BusinessReportFormat.csv) {
+                  final csv = await artifact.file.readAsString();
+                  expect(
+                    csv,
+                    contains(
+                      '"funds","Dana tersedia tercatat","partial","1000000000000"',
+                    ),
+                  );
+                  expect(
+                    csv,
+                    contains(
+                      '"net_movement","Laci kasir · Unknown drawer","recorded","100000000000"',
+                    ),
+                  );
+                } else {
+                  expect(
+                    await artifact.file.openRead(0, 8).first,
+                    '%PDF-1.4'.codeUnits,
+                  );
+                }
+              }
               debugPrint('M5153_PICKER_READY $name');
               token = await picker
                   .choose(xlsx: false, filename: name, mime: format.mime)
@@ -104,7 +143,7 @@ void main() {
           }
           expect(await businessFacts(app), before);
           debugPrint(
-            'M5153_PICKER_RESULT ${jsonEncode({...output, 'readOnly': true})}',
+            'M5153_PICKER_RESULT ${jsonEncode({...output, 'readOnly': true, 'refinement': refinement})}',
           );
         } finally {
           session.dispose();

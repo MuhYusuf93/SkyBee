@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @businessReportFundsBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Available funds breakdown'**
+  String get businessReportFundsBreakdown;
+
+  /// No description provided for @businessReportPeriodMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded change in the selected period'**
+  String get businessReportPeriodMovement;
+
+  /// No description provided for @businessReportFundsCoverageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance subtotals include only known balances. Recorded change in the selected period can still be shown when a balance is unknown.'**
+  String get businessReportFundsCoverageHelp;
+
   /// No description provided for @businessReportMetric_payout.
   ///
   /// In en, this message translates to:

@@ -24,6 +24,12 @@ PDF menampilkan ringkasan, saldo dan kelompok yang sama. CSV juga memuat
 rincian sumber berpaginasi dari revisi data yang sama. Laporan, rincian dan
 ekspor memakai otorisasi Pemilik. [Pemetaan dan penerimaan](M5153_ACCEPTANCE.md).
 
+Rincian kelompok Pemasukan & Pengeluaran mengikuti akun, identitas kategori,
+nama historis dan label bawaan kelompok yang dipilih, termasuk nilai kosong.
+Ringkasan menyediakan rincian saldo dana tersedia per akun pada cutoff,
+termasuk pada profil Sederhana. Saldo parsial berisi subtotal yang diketahui.
+Perubahan dana periode dan konfirmasi saldo awal disajikan terpisah.
+
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi
 
 Pencairan yang telah terjadi memindahkan pokok terbukti dari akun dana belum

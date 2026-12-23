@@ -114,6 +114,9 @@ typedef BusinessGroup = ({
   BigInt micros,
 });
 
+bool businessAvailableFundsKind(String kind) =>
+    const {'drawer', 'reserve', 'bank', 'wallet'}.contains(kind);
+
 typedef BusinessDetailCursor = ({int at, String id, String leg});
 typedef BusinessDetail = ({
   BusinessDetailCursor cursor,
@@ -147,6 +150,7 @@ const businessDrillMetrics = {
   BusinessMetric.transfer,
   BusinessMetric.boundaryTransfer,
   BusinessMetric.adjustment,
+  BusinessMetric.netMovement,
   BusinessMetric.receivable,
   BusinessMetric.supplierPayable,
   BusinessMetric.pending,

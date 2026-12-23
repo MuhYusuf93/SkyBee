@@ -1,4 +1,7 @@
 {
+  "businessReportFundsBreakdown": "Available funds breakdown",
+  "businessReportPeriodMovement": "Recorded change in the selected period",
+  "businessReportFundsCoverageHelp": "Balance subtotals include only known balances. Recorded change in the selected period can still be shown when a balance is unknown.",
   "businessReportMetric_payout": "Net payouts received",
   "businessReportTitle": "Business Financial Reports",
   "businessReportShortcut": "Open Financial Reports",

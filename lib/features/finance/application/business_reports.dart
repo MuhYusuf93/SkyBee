@@ -253,7 +253,9 @@ extension BusinessReports on FinanceService {
           for (final account in accountRows) {
             final key = account['id'] as String;
             final kind = account['kind'] as String;
-            if (!_fundKind(kind) && kind != 'pending' && kind != 'other') {
+            if (!businessAvailableFundsKind(kind) &&
+                kind != 'pending' &&
+                kind != 'other') {
               continue;
             }
             final at = account['opening_at'] as int?;
@@ -296,6 +298,7 @@ extension BusinessReports on FinanceService {
       if (report == BusinessReport.cash) {
         final cash = await _reportCashTotals(db, s, e);
         var net = BigInt.zero;
+        var movements = 0;
         for (final metric in _cashMetrics) {
           final row = cash.where((r) => r['role'] == metric.name).firstOrNull;
           final value = row == null ? BigInt.zero : _reportSum(row);
@@ -307,9 +310,17 @@ extension BusinessReports on FinanceService {
             });
           }
           add(metric, value, count: row?['n'] as int? ?? 0, empty: row == null);
-          if (metric != BusinessMetric.transfer) net += value;
+          if (metric != BusinessMetric.transfer) {
+            net += value;
+            movements += row?['n'] as int? ?? 0;
+          }
         }
-        add(BusinessMetric.netMovement, net, empty: cash.isEmpty);
+        add(
+          BusinessMetric.netMovement,
+          net,
+          count: movements,
+          empty: movements == 0,
+        );
       }
       if (report == BusinessReport.overview ||
           report == BusinessReport.obligations) {
@@ -474,7 +485,7 @@ void _appendPosition(
   required int cutover,
   required int start,
 }) {
-  final funds = balances.where((b) => _fundKind(b.kind));
+  final funds = balances.where((b) => businessAvailableFundsKind(b.kind));
   final pending = balances.where((b) => b.kind == 'pending');
   BigInt sumKnown(Iterable<BusinessBalance> accounts) => accounts
       .where((b) => b.closingKnown)

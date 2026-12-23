@@ -4,6 +4,13 @@ import '../../../core/time/store_clock.dart';
 import '../../../l10n/localization.dart';
 import 'business_report_models.dart';
 
+typedef BusinessBalanceComponent = ({
+  String field,
+  String label,
+  BusinessValueState state,
+  BigInt? micros,
+});
+
 bool businessAsOfMetric(BusinessMetric metric) =>
     metric.index >= BusinessMetric.funds.index &&
     !const {
@@ -55,27 +62,85 @@ final class BusinessReportText {
 
   String account(BusinessBalance balance) => balance.kind == 'position'
       ? metric(BusinessMetric.values.firstWhere((x) => x.name == balance.name))
-      : balance.archived
-      ? '${balance.name} · ${t('financeArchived')}'
-      : balance.name;
+      : [
+          if (snapshot.report == BusinessReport.overview)
+            t('financeName_${balance.kind}'),
+          balance.name,
+          if (balance.archived) t('financeArchived'),
+        ].join(' · ');
 
-  String balanceAmount(BigInt value, bool known) => known
-      ? amount(value)
-      : '${state(BusinessValueState.unknown)} · ${t('businessReportKnownMovement')} ${amount(value)}';
+  Iterable<BusinessBalance> get _eligibleFunds =>
+      snapshot.balances.where((b) => businessAvailableFundsKind(b.kind));
+
+  /// The screen and exports use the same values and coverage. Unknown
+  /// balances have no numeric value. Recorded period movements are independent.
+  List<BusinessBalanceComponent> balanceComponents(BusinessBalance b) {
+    final aggregate = b.kind == 'aggregate';
+    final openingPartial =
+        aggregate && _eligibleFunds.any((a) => !a.openingKnown);
+    final closingPartial =
+        aggregate &&
+        snapshot.rows
+                .singleWhere((r) => r.metric == BusinessMetric.funds)
+                .state ==
+            BusinessValueState.partial;
+    final compact =
+        snapshot.report == BusinessReport.position ||
+        snapshot.report == BusinessReport.overview;
+    BusinessBalanceComponent component(
+      String field,
+      String key,
+      BigInt? value, {
+      bool partial = false,
+    }) => (
+      field: field,
+      label: t(key),
+      micros: value,
+      state: value == null
+          ? BusinessValueState.unknown
+          : partial
+          ? BusinessValueState.partial
+          : BusinessValueState.recorded,
+    );
+    final movement = b.inflow - b.outflow;
+    return [
+      if (!compact) ...[
+        component(
+          'opening',
+          'businessReportOpening',
+          b.openingKnown ? b.opening : null,
+          partial: openingPartial,
+        ),
+        component('increase', 'businessReportIncrease', b.inflow),
+        component('decrease', 'businessReportDecrease', b.outflow),
+      ],
+      if (b.adjustment != BigInt.zero && (!compact || !b.closingKnown))
+        component(
+          'opening_adjustment',
+          'businessReportOpeningAdjustment',
+          b.adjustment,
+        ),
+      component(
+        'closing',
+        'businessReportClosing',
+        b.closingKnown ? b.closing : null,
+        partial: closingPartial,
+      ),
+      if (!compact ||
+          !b.closingKnown &&
+              (b.inflow != BigInt.zero || b.outflow != BigInt.zero))
+        component('net_movement', 'businessReportPeriodMovement', movement),
+    ];
+  }
 
   List<String> balanceLines(BusinessBalance b) => [
-    if (snapshot.report != BusinessReport.position) ...[
-      '${t('businessReportOpening')} ${balanceAmount(b.opening, b.openingKnown)}',
-      '${t('businessReportIncrease')} ${amount(b.inflow)}',
-      '${t('businessReportDecrease')} ${amount(b.outflow)}',
-      if (b.adjustment != BigInt.zero)
-        '${t('businessReportOpeningAdjustment')} ${amount(b.adjustment)}',
-      '${t('businessReportKnownMovement')} ${amount(b.inflow - b.outflow)}',
-    ],
-    '${t('businessReportClosing')} ${balanceAmount(b.closing, b.closingKnown)}',
+    for (final component in balanceComponents(b))
+      '${component.label} ${amount(component.micros)}'
+          '${component.state == BusinessValueState.partial ? ' · ${state(component.state)}' : ''}',
   ];
 
   List<BusinessBalance> get shownBalances => switch (snapshot.report) {
+    BusinessReport.overview => _eligibleFunds.toList(growable: false),
     BusinessReport.cash => [
       ?aggregateFunds,
       ...snapshot.balances.where(
@@ -91,9 +156,7 @@ final class BusinessReportText {
   };
 
   BusinessBalance? get aggregateFunds {
-    final accounts = snapshot.balances.where(
-      (b) => const {'drawer', 'reserve', 'bank', 'wallet'}.contains(b.kind),
-    );
+    final accounts = _eligibleFunds;
     if (accounts.isEmpty) return null;
     final closing = snapshot.rows.singleWhere(
       (r) => r.metric == BusinessMetric.funds,
@@ -106,13 +169,13 @@ final class BusinessReportText {
       kind: 'aggregate',
       name: metric(BusinessMetric.funds),
       archived: false,
-      openingKnown: accounts.every((a) => a.openingKnown),
-      closingKnown: closing.state == BusinessValueState.recorded,
-      opening: sum((a) => a.opening),
+      openingKnown: accounts.any((a) => a.openingKnown),
+      closingKnown: closing.micros != null,
+      opening: sum((a) => a.openingKnown ? a.opening : BigInt.zero),
       inflow: sum((a) => a.inflow) - paired,
       outflow: sum((a) => a.outflow) - paired,
       adjustment: sum((a) => a.adjustment),
-      closing: sum((a) => a.closing),
+      closing: closing.micros ?? BigInt.zero,
     );
   }
 
@@ -132,8 +195,15 @@ final class BusinessReportText {
     ],
     if (snapshot.activeAtCutoff) ...[
       if (snapshot.report == BusinessReport.overview ||
-          snapshot.report == BusinessReport.position)
+          snapshot.report == BusinessReport.position) ...[
         t('businessReportFundsHelp'),
+      ],
+      if (snapshot.rows.any(
+        (r) =>
+            r.metric == BusinessMetric.funds &&
+            r.state != BusinessValueState.recorded,
+      ))
+        t('businessReportFundsCoverageHelp'),
       t(switch (snapshot.report) {
         BusinessReport.overview ||
         BusinessReport.profit => 'businessReportProfitHelp',

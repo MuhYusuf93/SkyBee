@@ -9,7 +9,9 @@
 3. Periksa angka, data, akses, ekspor dan beban relevan pada host, Chromium,
    DV8910, Realme C11 serta Poco F6. Catat bukti pada
    [penerimaan M5.15.3](M5153_ACCEPTANCE.md).
-4. Tutup setelah seluruh gerbang wajib terpenuhi. Pasang satu pembaruan
+4. Verifikasi koreksi keanggotaan rincian kelompok, cakupan saldo, dan
+   penulisan PDF/CSV melalui pemilih dokumen DV8910.
+5. Tutup setelah seluruh gerbang wajib terpenuhi. Pasang satu pembaruan
    mandiri di Poco F6 sesudah penutupan resmi.
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE

@@ -241,22 +241,13 @@ final class BusinessReportExporter {
       });
     }
     for (final b in text.shownBalances) {
-      for (final (field, amount, known) in [
-        if (s.report != BusinessReport.position) ...[
-          ('opening', b.opening, b.openingKnown),
-          ('increase', b.inflow, true),
-          ('decrease', b.outflow, true),
-          ('opening_adjustment', b.adjustment, true),
-        ],
-        ('closing', b.closing, b.closingKnown),
-      ]) {
+      for (final component in text.balanceComponents(b)) {
         write({
           'row_type': 'balance_component',
-          'metric': field,
+          'metric': component.field,
           'label': text.account(b),
-          'state': known ? 'recorded' : 'unknown',
-          'amount_micros': known ? amount : null,
-          'value': known ? null : amount,
+          'state': component.state.name,
+          'amount_micros': component.micros,
           'account_id': b.key,
           'source_kind': b.kind,
         });

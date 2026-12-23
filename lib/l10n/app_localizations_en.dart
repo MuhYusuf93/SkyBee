@@ -9,6 +9,17 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get businessReportFundsBreakdown => 'Available funds breakdown';
+
+  @override
+  String get businessReportPeriodMovement =>
+      'Recorded change in the selected period';
+
+  @override
+  String get businessReportFundsCoverageHelp =>
+      'Balance subtotals include only known balances. Recorded change in the selected period can still be shown when a balance is unknown.';
+
+  @override
   String get businessReportMetric_payout => 'Net payouts received';
 
   @override

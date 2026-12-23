@@ -3,6 +3,23 @@
 **OPEN.** Kandidat `0.5.15+68 / V80`. Dasar `f6583be`, versi
 `0.5.15+67 / V79`. M5.15.2 dan penyempurnaan akhirnya tetap selesai.
 
+## Penyempurnaan terarah 9.1–9.3
+
+Dasar peninjauan `3d1b232`. Penyempurnaan mempertahankan kandidat
+`0.5.15+68 / V80` dan migrasi aditif yang sudah diterima.
+
+| Temuan | Kontrak verifikasi |
+| --- | --- |
+| 9.1 | Pilihan kelompok membawa kunci akun, kategori, nama historis dan label bawaan secara utuh. Dua kelompok biaya aktual menghasilkan Rp7.000 dan Rp2.000. Rincian tanpa pilihan kelompok menghasilkan Rp9.000. Kategori historis 27 kaki tetap berjumlah Rp25.000 setelah pembalikan dan pergantian halaman. |
+| 9.2 | Ringkasan Sederhana membuka saldo akun cutoff, termasuk akun arsip. Bank Rp1.000.000 masuk subtotal diketahui. Saldo laci belum diketahui, sedangkan perubahan Rp100.000 tetap terlihat. Dompet nol terkonfirmasi dan dana belum cair Rp50.000 terpisah. Layar dan ekspor mengambil komponen saldo yang sama. |
+| 9.3 | DV8910 menjalankan penulisan dan pembacaan kembali PDF/CSV melalui pemilih Android pada paket integrasi. Izin MiXplorer terbatas pada folder lokal pengujian dan dua berkas sintetis. |
+
+Pemeriksaan Windows menjalankan lima uji terarah, termasuk fixture historis,
+CSV bertanda, paginasi, saldo campuran, sidik jari fakta dan angka utama
+M5.15.3. Bukti sebelumnya di bawah tetap berlaku untuk jalur migrasi,
+restore dan pemilih Realme/Poco yang tidak diubah. Hasil perangkat
+penyempurnaan dicatat terpisah sebelum penutupan.
+
 ## Pemetaan sumber
 
 | Angka | Jenis | Sumber dan batas |

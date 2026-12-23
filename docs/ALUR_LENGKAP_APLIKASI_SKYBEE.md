@@ -1880,6 +1880,13 @@ saldo diketahui dan pengamatan terpisah. Pemilik memilih ekspor PDF/CSV
 secara eksplisit. Android memakai pemilih dokumen dan tindakan Simpan
 laporan sesudah kembali. Web memakai unduhan lokal. [Kontrak data](M5153_ACCEPTANCE.md).
 
+Pada Ringkasan, buka **Rincian dana tersedia** untuk melihat saldo laci,
+cadangan, bank, dan dompet digital pada tanggal batas. Akun arsip
+ditandai. Dana menunggu pencairan ditampilkan terpisah. Bila suatu saldo
+belum diketahui, perubahan periode yang terdokumentasi tetap dapat dilihat.
+Di **Pemasukan & Pengeluaran**, subtotal kategori membuka tepat kelompok
+akun dan kategori historis yang dipilih.
+
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
 Keuangan → Manajemen Keuangan Usaha**. Pencarian Android V77 memuat 165 ID
 yang berlaku. V77 menambah empat tujuan pencarian,

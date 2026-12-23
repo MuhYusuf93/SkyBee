@@ -1,4 +1,7 @@
 {
+  "businessReportFundsBreakdown": "Rincian dana tersedia",
+  "businessReportPeriodMovement": "Perubahan dana pada periode terpilih",
+  "businessReportFundsCoverageHelp": "Subtotal saldo hanya mencakup saldo yang diketahui. Jika saldo belum diketahui, perubahan pada periode terpilih tetap dapat ditampilkan.",
   "businessReportMetric_payout": "Pencairan bersih diterima",
   "businessReportTitle": "Laporan Keuangan Usaha",
   "businessReportShortcut": "Buka Laporan Keuangan",
