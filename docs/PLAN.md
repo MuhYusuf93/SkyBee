@@ -1,13 +1,14 @@
 # Rencana milestone
 
-## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · OPEN
+## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
 1. Tambahkan identitas, modal teratribusi dan versi kesepakatan independen pada V82.
 2. Gunakan jurnal kanonis untuk penetapan, pembayaran aktual dan pembalikan
    yang didukung. Simulasi dan alokasi fakta lama tidak menambah mutasi.
-3. Verifikasi laporan dan privasi PDF/CSV, migrasi dan pemulihan terarah,
-   serta uji paket integrasi DV8910, Realme C11 dan Poco F6. Pemasangan
-   mandiri dilakukan sekali setelah penutupan.
+3. Verifikasi laporan, PDF/CSV dan privasi, migrasi serta pemulihan.
+   Uji paket integrasi DV8910, Realme C11 dan Poco F6 lulus pada +71/V82.
+   Pemasangan mandiri dilakukan sekali setelah penutupan.
+   [Penerimaan](M5155_ACCEPTANCE.md).
 
 ## Penyempurnaan terarah M5.15.4 · CLOSED
 

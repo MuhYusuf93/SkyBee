@@ -1,10 +1,13 @@
 # Status proyek
 
-## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · OPEN
+## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
-Kandidat `0.5.15+71 / V82` lulus pengujian terarah pada Windows, Chromium,
-Realme C11 dan Poco F6. Penutupan menunggu penyelesaian uji pemilih dokumen
-pada DV8910. [Penerimaan](M5155_ACCEPTANCE.md).
+Rilis `0.5.15+71 / V82` diterima pada 24 Desember 2026. Windows, Chromium
+terisolasi, DV8910, Realme C11, dan Poco F6 lulus verifikasi terarah. Pada
+ketiga perangkat, uji mencakup migrasi, buka ulang, restore sederhana
+dan aman, akses Pemilik, PDF/CSV melalui pemilih dokumen dan privasi laporan
+individual. Satu pembaruan mandiri Poco F6 akan dipasang sesudah
+penutupan tercatat di `main`. [Penerimaan](M5155_ACCEPTANCE.md).
 
 ## Penyempurnaan terarah M5.15.4 · CLOSED
 

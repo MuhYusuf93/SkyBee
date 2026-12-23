@@ -1,7 +1,8 @@
 # SkyBee Kasir
 
-M5.15.5 **OPEN**. Kandidat **0.5.15+71 / skema 82** menambah Investor &
-Kemitraan opsional melalui Keuangan. [Penerimaan dan verifikasi](docs/M5155_ACCEPTANCE.md).
+M5.15.5 **CLOSED** pada **0.5.15+71 / skema 82**. Investor & Kemitraan
+opsional lulus penerimaan pada DV8910, Realme C11 dan Poco F6.
+[Penerimaan dan verifikasi](docs/M5155_ACCEPTANCE.md).
 
 Penyempurnaan terarah M5.15.4 **CLOSED** pada **0.5.15+70 / skema 81**.
 Rasio, perbandingan kategori dan ekspor lulus uji terarah ketiga perangkat.

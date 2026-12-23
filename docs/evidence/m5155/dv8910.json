@@ -1,0 +1,83 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2373,
+  "candidateSha256": "326d43ffacbeb600173a67d8cb331e8ed0ded63fcfe0031d5d42940e2545ad2d",
+  "priorApkSha256": "e347da254f2773f38959e2715d9af4eeb22a0380aa2bccd05247349a02816f86",
+  "facts": {
+    "schema": 82,
+    "migration": true,
+    "restore": true,
+    "reopen": true,
+    "ownerOnly": true,
+    "capital": 109000000,
+    "distributed": 7000000,
+    "unpaidIndividual": 1750000,
+    "paid": 3000000,
+    "picker": true,
+    "layout": true,
+    "readOnly": true,
+    "timings": {
+      "decisionPreviewMs": 231,
+      "determineMs": 2970,
+      "paymentMs": 2855,
+      "sixReportsMs": 408,
+      "migrationMs": 5026,
+      "restoreMs": 49957,
+      "safeRestoreMs": 51192,
+      "distributionspdfMs": 324,
+      "distributionscsvMs": 110,
+      "individualpdfMs": 264,
+      "individualcsvMs": 102
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "stayAwake": {
+    "dreaming": false,
+    "changed": false,
+    "before": "0",
+    "during": null,
+    "after": "0"
+  },
+  "sourceCommit": "c5f2cbf1e36171f5aa33a5f83336441a6a548cec",
+  "versionCode": 71,
+  "versionName": "0.5.15",
+  "output": {
+    "individual": {
+      "pdf": {
+        "bytes": 57566,
+        "sha256": "d3b681a9e1de4749232f2d39895c37636eb2bc0cd9a4a28eaac2d60979ffd395"
+      },
+      "csv": {
+        "bytes": 8271,
+        "sha256": "ec843eeac7d89c94117696d0f1ca608dac41b1afba957c2a6445d8b8333a76a4"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    },
+    "distributions": {
+      "pdf": {
+        "bytes": 86048,
+        "sha256": "1f6b7196ed7d1fc03a80a3c5367df0f64b737504124cdc0934b6cd57c3233e16"
+      },
+      "csv": {
+        "bytes": 15262,
+        "sha256": "8d3fd878ef91226a2f1d8864d93c7736ab591b2831a986078e0002fbdebce49f"
+      },
+      "pdfContentReviewed": true,
+      "csvValuesAndPrivacyVerified": true
+    }
+  },
+  "pickerReadbackMatches": true,
+  "syntheticOutputRemoved": true,
+  "pickerDestination": [
+    "Download/SkyBee-investor-test-1798061776"
+  ]
+}

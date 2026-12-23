@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · OPEN
+## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
 | ID | Kontrak |
 | --- | --- |

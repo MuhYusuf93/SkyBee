@@ -1,7 +1,7 @@
 # M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan
 
-**OPEN.** Dasar `6d7d7c1`, versi mandiri `0.5.15+70 / V81`.
-Kandidat `0.5.15+71 / V82` memakai migrasi aditif.
+**CLOSED pada 24 Desember 2026.** Dasar `6d7d7c1`. Rilis
+`0.5.15+71 / V82` memakai migrasi aditif dari `0.5.15+70 / V81`.
 
 | Peristiwa | Fakta sumber dan dampak |
 | --- | --- |
@@ -24,7 +24,7 @@ Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibag
 | --- | --- |
 | Windows | Dua uji baru, dua regresi laporan M5.15.3 dan satu regresi analitik M5.15.4 lulus pada sumber aplikasi `20e375d`. Analisis statis bersih. [Bukti](evidence/m5155/host.json). |
 | Chromium | Migrasi V81→V82, pemulihan workspace sintetis, laporan individual, PDF/CSV dan isolasi fakta lulus. Tidak ada deployment Web. [Bukti](evidence/m5155/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | Pengujian ulang pemilih dokumen dijalankan setelah kedua ponsel. Percobaan sebelumnya mencapai pemilih PDF dan melewati batas waktu saat langkah manual ditahan atas permintaan Pemilik. |
+| DV8910 / AX810 / DV8947-KIX | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik PDF/CSV setelah dua konfirmasi Pemilik pada MiXplorer. Nilai stay-awake tetap sama. [Bukti](evidence/m5155/dv8910.json). |
 | Realme C11 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. [Bukti](evidence/m5155/realme-c11.json). |
 | Poco F6 | **LULUS**. Migrasi, buka ulang database, restore sederhana dan aman, tampilan, otorisasi, serta baca balik pemilih PDF/CSV. Percobaan ulang menunggu jendela fixture kembali fokus setelah pemilih Android. Sidik jari paket biasa dan mandiri cocok. [Bukti](evidence/m5155/poco-f6.json). |
 | Mandiri Poco F6 | +70/V81. APK +71 lolos pemeriksaan paket, versi, sertifikat, ABI dan alignment sebelum pemasangan. Pembaruan final mengikuti penutupan. [Bukti APK](evidence/m5155/standalone-apk.json). |
@@ -42,6 +42,7 @@ dibayar Rp1,75 juta, dengan identitas dan angka peserta terkait saja.
 
 | Perangkat | Simulasi | Penetapan | Pembayaran | Enam laporan | Restore sederhana / aman |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| DV8910 | 231 ms | 2.970 ms | 2.855 ms | 408 ms | 49.957 / 51.192 ms |
 | Realme C11 | 260 ms | 3.550 ms | 3.314 ms | 424 ms | 59.378 / 60.928 ms |
 | Poco F6 | 84 ms | 1.470 ms | 1.205 ms | 251 ms | 24.877 / 25.569 ms |
 

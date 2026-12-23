@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+70 · skema 81 · M5.15.4 CLOSED.** M5.15.5 sedang diuji
-pada kandidat +71/V82. Panduan memakai label UI Indonesia.
+**SkyBee 0.5.15+71 · skema 82 · M5.15.5 CLOSED.** Panduan memakai
+label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -110,6 +110,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. V79. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-13–17 | Pengelolaan → Laporan → Laporan Keuangan Usaha atau Keuangan → Buka Laporan Keuangan. | Pemilik. Cakupan jurnal dan pilihan profil sesuai laporan. V80. | [Laporan Keuangan Usaha](#laporan-keuangan-usaha) |
 | FIN-18–23 | Pengelolaan → Laporan → Analitik Keuangan Usaha. | Pemilik. Aktivasi Keuangan eksplisit, opsi toko dan skema 81. | [Analitik Keuangan Usaha](#analitik-keuangan-usaha) |
+| FIN24–28 | Pengelolaan → Keuangan → Investor & Kemitraan, atau Pengaturan toko → Pencarian Cepat → Pengaturan Investor & Kemitraan. | Pemilik lokal, aktivasi Keuangan dan skema 82. Opsi toko mengatur entri baru. | [Investor & Kemitraan](#investor-kemitraan) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -156,6 +157,8 @@ flowchart TD
   I --> IP[Promo dan Harga adaptif]
   I --> IC[Impor dan ekspor katalog]
   M --> O[Member / Riwayat / Laporan / Pengaturan]
+  M -->|Pemilik| FN[Keuangan]
+  FN -->|Opsi atau riwayat tersedia| IV[Investor dan Kemitraan]
   O --> H[Host LAN]
   O --> BAK[Backup dan jadwal Drive]
   K --> BAKD[Dialog backup yang sudah berizin]
@@ -1889,6 +1892,8 @@ belum diketahui, perubahan periode yang terdokumentasi tetap dapat dilihat.
 Di **Pemasukan & Pengeluaran**, subtotal kategori membuka tepat kelompok
 akun dan kategori historis yang dipilih.
 
+<a id="investor-kemitraan"></a>
+
 #### Investor & Kemitraan
 
 **FIN24–28.** Dari **Pengelolaan → Keuangan → Investor & Kemitraan**,
@@ -1909,6 +1914,16 @@ tetap dapat menerima penyelesaian kewajiban yang tercatat.
 Laporan individual memakai identitas dan fakta peserta yang dipilih.
 Pemilik memilih ekspor PDF/CSV melalui izin laporan keuangan. Android
 memakai pemilih dokumen dan konfirmasi simpan. [Kontrak dan bukti](M5155_ACCEPTANCE.md).
+
+```mermaid
+flowchart LR
+  K[Keuangan aktif] --> I[Investor dan Kemitraan]
+  I --> C[Modal dan kesepakatan]
+  I --> S[Simulasi pembagian]
+  S -->|Pemilik mengesahkan| P[Penetapan kewajiban]
+  P -->|Pembayaran aktual| B[Bayar sebagian atau lunas]
+  I --> L[Laporan dan ekspor berizin]
+```
 
 #### Analitik Keuangan Usaha
 
@@ -2428,6 +2443,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/management/presentation/managed_text_field.dart`](../lib/features/management/presentation/managed_text_field.dart) | [SEC-01–05](#alur-keamanan) | Komponen/helper induk: `ManagedTextField` |
 | [`lib/features/management/presentation/management_gate.dart`](../lib/features/management/presentation/management_gate.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ManagementGate` |
 | [`lib/features/management/presentation/management_navigation.dart`](../lib/features/management/presentation/management_navigation.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk |
+| [`lib/features/finance/presentation/investor_screen.dart`](../lib/features/finance/presentation/investor_screen.dart) | [FIN24–28](#investor-kemitraan) | `InvestorScreen`, `InvestorSettingsScreen`, laporan dan grafik |
+| [`lib/features/finance/presentation/investor_forms.dart`](../lib/features/finance/presentation/investor_forms.dart) | [FIN24–27](#investor-kemitraan) | Form peserta, modal, kesepakatan, keputusan dan pembayaran |
+| [`lib/features/finance/application/investors.dart`](../lib/features/finance/application/investors.dart) dan [`investor_reports.dart`](../lib/features/finance/application/investor_reports.dart) | [FIN24–28](#investor-kemitraan) | Operasi berizin, jurnal kanonis dan enam cakupan laporan |
 | [`lib/features/management/presentation/management_role_picker.dart`](../lib/features/management/presentation/management_role_picker.dart) | [SEC-01](#alur-keamanan) | Komponen/helper induk |
 | [`lib/features/management/presentation/management_screen.dart`](../lib/features/management/presentation/management_screen.dart) | [SEC-01](#alur-keamanan) / [SETUP-07](#alur-startup) | `ManagementScreen` |
 | [`lib/features/management/presentation/operating_model_tour.dart`](../lib/features/management/presentation/operating_model_tour.dart) | [SETUP-07](#alur-startup) / [SEC-01](#alur-keamanan) | Komponen/helper induk: `OperatingModelCoachMark` |
@@ -2581,6 +2599,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | FIN-09–12 | Pencairan individual dan batch, sisa pokok serta selisih, pengamatan saldo, tautan yang perlu ditinjau, dan pemulihan Pemilik. |
 | FIN-13–17 | Pilihan profil, batas waktu, laba parsial, arus kas, posisi, rincian, Pencarian Cepat serta ekspor PDF/CSV oleh Pemilik. |
 | FIN-18–23 | Perbandingan, grafik dan teks, analisis kelompok, sisa tagihan, insight, target dan proyeksi, serta ekspor ringkasan Pemilik. |
+| FIN24–28 | Pengaturan opsional, grafik dan tabel hak, atribusi modal sintetis, simulasi dan penetapan, pembayaran bertahap, serta laporan individual dengan privasi. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

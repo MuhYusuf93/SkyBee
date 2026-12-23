@@ -18,6 +18,7 @@ Pemasukan, biaya, pinjaman dan prive mempertahankan kontraknya sendiri.
 Ringkasan, riwayat modal, riwayat kepemilikan/hak, pembagian, kewajiban
 dan laporan individual mengikuti cutoff lokal dan izin Pemilik.
 Ekspor individual memuat data sesuai peserta dan izin ekspor keuangan.
+Kontrak V82 diterima pada versi `0.5.15+71`. [Bukti penerimaan](M5155_ACCEPTANCE.md).
 
 ## M5.15.4 · Analitik Keuangan Lanjutan
 
