@@ -250,6 +250,7 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
                 for (final metric in text.metrics) _metric(text, metric),
                 if (text.report.notes.isNotEmpty)
                   ExpansionTile(
+                    key: const PageStorageKey('analytics-scope-notes'),
                     title: Text(label('scopeNotes')),
                     tilePadding: EdgeInsets.zero,
                     children: [
@@ -561,6 +562,7 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
   List<Widget> _obligations(AnalyticsText text) => [
     Text(label('receivableAgeNote')),
     ExpansionTile(
+      key: const PageStorageKey('analytics-supplier-aging'),
       title: Text(label('supplierAging')),
       children: [
         for (final bucket in AnalyticsAging.values)
@@ -574,6 +576,7 @@ class _AnalyticsPageState extends State<_AnalyticsPage> {
     ),
     for (final provider in text.snapshot.providers)
       ExpansionTile(
+        key: PageStorageKey(('analytics-provider', provider.key)),
         title: Text(provider.name),
         children: [
           ListTile(
@@ -785,6 +788,7 @@ class _AnalyticsProfitRowsState extends State<_AnalyticsProfitRows> {
         if (rows.isEmpty) Text(text.t('businessReportState_empty')),
         for (final row in rows)
           ExpansionTile(
+            key: PageStorageKey(('analytics-group', row.key)),
             title: Text(row.label ?? '—'),
             subtitle: Text(
               '${text.money(row.sales)} · ${text.money(row.gross)}',
@@ -852,6 +856,7 @@ class _AnalyticsTrend extends StatelessWidget {
     });
     final theme = Theme.of(context);
     return ExpansionTile(
+      key: const PageStorageKey('analytics-trend'),
       title: Text(text.name('trend')),
       initiallyExpanded: true,
       children: [
