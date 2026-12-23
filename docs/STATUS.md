@@ -4,10 +4,12 @@
 
 Kandidat `0.5.15+68 / V80` menambahkan enam laporan Pemilik, filter tanggal,
 rincian, konfigurasi profil, Pencarian Cepat dan ekspor PDF/CSV. Skema
-menambah satu kolom konfigurasi opsional pada kebijakan toko. Penerimaan
-perangkat, verifikasi kandidat dan penutupan masih berjalan. Lihat
-[matriks bukti](M5153_ACCEPTANCE.md). Versi mandiri Poco F6 tetap
-`0.5.15+67 / V79` selama tahap ini OPEN.
+menambah satu kolom konfigurasi opsional pada kebijakan toko. Windows,
+Chromium, Poco F6 dan Realme C11 lulus pemeriksaan terarah. DV8910 lulus
+alur laporan, restore dan migrasi. Penyimpanan melalui pemilih Android pada
+DV8910 menunggu tanggapan Pemilik atas dialog persetujuan MiXplorer.
+APK final telah diverifikasi secara offline. Versi mandiri Poco F6 tetap
+`0.5.15+67 / V79` selama tahap ini OPEN. [Matriks bukti](M5153_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 
