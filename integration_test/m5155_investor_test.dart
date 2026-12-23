@@ -159,6 +159,11 @@ void main() {
             resumed.amounts,
           );
           fixture.timings['safeRestoreMs'] = watch.elapsedMilliseconds;
+          // Restore authenticates the destination workspace separately.
+          // Refresh the source owner grant immediately before its UI check.
+          await app.management.unlock(correctionPin);
+          expect(app.management.isUnlocked, isTrue);
+          debugPrint('M5155_NATIVE_READY');
           return fixture;
         }))!;
 
