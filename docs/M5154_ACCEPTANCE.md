@@ -49,8 +49,17 @@ terarah dicatat per perangkat. Bukti migrasi, restore dan fungsi hardware
 historis tetap berlaku untuk jalur yang tidak terdampak.
 
 APK mandiri lulus pemeriksaan paket, versi, sertifikat, SHA-256, tiga ABI
-dan alignment 16 KiB. Pemasangan final di Poco F6 mengikuti penutupan pada
-`main`. [Bukti kandidat](evidence/m5154-refinement/standalone-apk.json).
+dan alignment 16 KiB. Poco F6 menerima satu pembaruan in-place dari +69 ke
++70 setelah penutupan `577c821` tercatat pada `main`, pada 24 Desember
+2026 pukul 03:24:41 WIB. Paket dan sertifikat cocok serta UID tetap.
+Checkpoint terenkripsi terverifikasi. Sidik jari 149 berkas mandiri
+sebelum startup dan enam berkas ordinary cocok. Audit startup V81
+mencocokkan fakta pada 201 tabel, dengan foreign key valid dan
+`quick_check` menghasilkan `ok`. Pemilik membuka Analitik Keuangan Usaha.
+Layar menampilkan panduan aktivasi atau opsi toko sesuai konfigurasi
+perangkat. Angka dan ekspor diperiksa melalui fixture terisolasi.
+[Bukti kandidat](evidence/m5154-refinement/standalone-apk.json) ·
+[Bukti pemasangan](evidence/m5154-refinement/poco-rollout.json).
 
 ## Penerimaan awal +69
 

@@ -6,8 +6,10 @@ Kandidat `0.5.15+70 / V81` lulus analisis statis, sepuluh uji Windows,
 uji Chromium dan uji terarah terisolasi pada DV8910, Realme C11, serta
 Poco F6. Rasio, perubahan kategori, konteks ekspor dan isi PDF/CSV
 diverifikasi. Penutupan menyelesaikan seri Manajemen Keuangan Usaha M5.15.
-Pemasangan mandiri +70 menunggu koneksi Poco F6.
-[Penerimaan dan bukti](M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed).
+Poco F6 menerima satu pemasangan mandiri in-place sesudah penutupan,
+dengan checkpoint terenkripsi, audit V81 dan navigasi terverifikasi.
+[Penerimaan](M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed) ·
+[Bukti pemasangan](evidence/m5154-refinement/poco-rollout.json).
 
 ## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 

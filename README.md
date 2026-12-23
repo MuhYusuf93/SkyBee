@@ -2,9 +2,11 @@
 
 Penyempurnaan terarah M5.15.4 **CLOSED** pada **0.5.15+70 / skema 81**.
 Rasio, perbandingan kategori dan ekspor lulus uji terarah ketiga perangkat.
-[Penerimaan dan bukti](docs/M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed).
+Poco F6 menerima satu pembaruan mandiri in-place sesudah penutupan.
+[Penerimaan](docs/M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed) ·
+[Bukti pemasangan](docs/evidence/m5154-refinement/poco-rollout.json).
 
-M5.15.4 **CLOSED** pada **0.5.15+69 / skema 81**. Analitik keuangan dan
+Penerimaan awal M5.15.4 **CLOSED** pada **0.5.15+69 / skema 81**. Analitik keuangan dan
 ekspor PDF/CSV lulus penerimaan ketiga perangkat. Poco F6 menerima satu
 pembaruan mandiri in-place sesudah penutupan.
 [Penerimaan](docs/M5154_ACCEPTANCE.md) · [Bukti pemasangan](docs/evidence/m5154/poco-rollout.json).
