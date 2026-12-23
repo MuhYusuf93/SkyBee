@@ -1,5 +1,17 @@
 # Matriks persyaratan
 
+## M5.15.3 · Laporan Keuangan Usaha · OPEN
+
+| ID | Kontrak |
+| --- | --- |
+| FIN13 | Ringkasan dan Laba Rugi memakai penjualan, HPP dan jurnal biaya aktual dengan cakupan parsial dan cutover. |
+| FIN14 | Arus Kas dan Posisi Keuangan membedakan dana aktual, mutasi, saldo cutoff, serta aset dan kewajiban yang didukung. |
+| FIN15 | Pemasukan & Pengeluaran dan Rincian Piutang, Kewajiban & Settlement menyediakan pengelompokan, filter dan sumber tertaut. |
+| FIN16 | Pemilik mengelola pilihan laporan dan ekspor dalam profil toko. Pencarian Cepat ID/EN membuka pengaturan terkait. |
+| FIN17 | PDF/CSV mengambil snapshot layar, menjaga presisi dan menolak akses atau revisi usang. Verifikasi mencakup V79→V80, arsip dan tiga perangkat. |
+
+[Pemetaan sumber dan status penerimaan](M5153_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir pascapenutupan M5.15.2
 
 | ID | Kontrak V79 |

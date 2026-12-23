@@ -21,12 +21,20 @@ import '../../cashier/domain/cashier_models.dart';
 import '../../management/presentation/fresh_authentication.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../management/presentation/management_session_provider.dart';
+import '../../reports/application/report_destination_service.dart';
+import '../../reports/application/report_export_service.dart';
+import '../../reports/presentation/financial_filters.dart';
+import '../../../core/platform/browser_tools.dart';
 import '../../sale_history/presentation/sale_detail_screen.dart';
 import '../../settings/application/settings_service.dart';
 import '../../settings/domain/store_profile.dart';
 import '../../suppliers/presentation/supplier_credits_screen.dart';
 import '../../suppliers/presentation/supplier_invoice_screen.dart';
 import '../application/finance_service.dart';
+import '../application/business_report_export.dart';
+import '../application/business_report_models.dart';
+import '../application/business_report_text.dart';
 
 part 'finance_forms.dart';
 part 'finance_history.dart';
@@ -35,6 +43,8 @@ part 'manual_finance_recovery_screen.dart';
 part 'finance_settlement_screen.dart';
 part 'finance_provider_fee_screen.dart';
 part 'finance_statement_screen.dart';
+part 'business_report_screen.dart';
+part 'business_report_actions.dart';
 
 enum FinanceSection {
   summary,
@@ -323,6 +333,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
             data.opening!['time_zone'] as String,
           );
     final controls = [
+      if (_app.finance.businessReportsSupported)
+        ListTile(
+          title: Text(tr(context, 'businessReportSettings')),
+          onTap: () =>
+              _open<void>(context, const BusinessReportSettingsScreen()),
+        ),
       ListTile(
         leading: const Icon(Icons.account_balance_wallet_outlined),
         title: Text(tr(context, 'financeAccounts')),
@@ -347,6 +363,13 @@ class _FinanceScreenState extends State<FinanceScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (_app.finance.businessReportsSupported)
+          ListTile(
+            leading: const Icon(Icons.assessment_outlined),
+            title: Text(tr(context, 'businessReportShortcut')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _open<void>(context, const BusinessReportScreen()),
+          ),
         if (displayFrom == null)
           ListTile(
             title: Text(tr(context, 'financeSetup')),

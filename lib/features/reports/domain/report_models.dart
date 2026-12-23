@@ -21,13 +21,19 @@ final class ReportCostCoverage {
     required this.knownCostMicros,
     required this.knownActivityMinor,
     required this.activityMinor,
-  }) : status = !hasActivity
-           ? ReportProfitStatus.noActivity
-           : knownLines == 0
-           ? ReportProfitStatus.unknown
-           : unknownLines == 0
-           ? ReportProfitStatus.complete
-           : ReportProfitStatus.partial;
+  }) : status = statusOf(hasActivity, knownLines, unknownLines);
+
+  static ReportProfitStatus statusOf(
+    bool hasActivity,
+    int knownLines,
+    int unknownLines,
+  ) => !hasActivity
+      ? ReportProfitStatus.noActivity
+      : knownLines == 0
+      ? ReportProfitStatus.unknown
+      : unknownLines == 0
+      ? ReportProfitStatus.complete
+      : ReportProfitStatus.partial;
 
   final ReportProfitStatus status;
   final int knownSalesMinor, unknownSalesMinor;
@@ -39,7 +45,9 @@ final class ReportCostCoverage {
       : null;
 
   /// Rounded to a tenth of a percent. Reserve 100% for full monetary coverage.
-  int? get coverageTenths {
+  int? get coverageTenths => activityTenths(knownActivityMinor, activityMinor);
+
+  static int? activityTenths(BigInt knownActivityMinor, BigInt activityMinor) {
     if (activityMinor == BigInt.zero) return null;
     if (knownActivityMinor == activityMinor) return 1000;
     final rounded =

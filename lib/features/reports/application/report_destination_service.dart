@@ -14,14 +14,18 @@ final class ReportDestinationService {
   Future<String?> choose({
     required bool xlsx,
     String? filename,
+    String? mime,
   }) => access.systemInteraction(
     () => platform.callNullable<String>('chooseReportExport', {
       'displayName':
           filename ??
           'kasir_report_${DateTime.now().millisecondsSinceEpoch}.${xlsx ? 'xlsx' : 'csv'}',
-      'mime': xlsx
-          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          : 'text/csv',
+      'mime':
+          mime ??
+          (xlsx
+              ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              : 'text/csv'),
+      if (mime == 'application/pdf') 'reportPdf': true,
     }),
     discard: (token) async {
       if (token != null) await cancel(token);

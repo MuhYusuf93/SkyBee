@@ -70,18 +70,19 @@ final class ReportDocumentExport {
         BARRIER.resume(token);ownedPause=null;
     }}
     private static boolean paused(){return BARRIER.paused();}
-    void choose(MethodChannel.Result result,String name,String mime){
+    void choose(MethodChannel.Result result,String name,String mime,boolean reportPdf){
         boolean csv="text/csv".equals(mime), xlsx="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".equals(mime);
-        boolean recovery="application/pdf".equals(mime);
+        boolean pdf="application/pdf".equals(mime);
         if(paused()||activity==null||pending!=null||!targets.isEmpty()||!activity.hasWindowFocus()){
             result.error("report_unavailable","Report picker unavailable.",null);return;
         }
         if(name==null||name.length()>(xlsx?160:100)||!name.matches("[A-Za-z0-9_-]+\\.(csv|xlsx|pdf)")||
-                (!csv&&!xlsx&&!recovery)||!name.endsWith(csv?".csv":xlsx?".xlsx":".pdf")){
+                (!csv&&!xlsx&&!pdf)||!name.endsWith(csv?".csv":xlsx?".xlsx":".pdf")||
+                (reportPdf&&(!pdf||!name.startsWith("skybee-finance-")))){
             result.error("report_name_invalid","Report name invalid.",null);return;
         }
         pending=result;
-        pendingRecovery=recovery;
+        pendingRecovery=pdf&&!reportPdf;
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,name);
         try{activity.startActivityForResult(intent,REQUEST);}catch(Exception error){pending=null;result.error("report_unavailable","Report picker unavailable.",null);}
     }

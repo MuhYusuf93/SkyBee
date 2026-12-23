@@ -1,5 +1,29 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.15.3 · Laporan Keuangan Usaha
+
+Pemilik membuka laporan melalui **Pengelolaan → Laporan → Laporan Keuangan
+Usaha** atau **Keuangan → Buka Laporan Keuangan**. Pilihan mencakup Ringkasan,
+Laba Rugi, Arus Kas, Posisi Keuangan, Pemasukan & Pengeluaran, serta Rincian
+Piutang, Kewajiban & Settlement. Laporan hanya membaca jurnal kanonis dan
+snapshot penjualan. Aktivasi keuangan tetap eksplisit.
+
+Periode mengikuti zona toko, dari tengah malam pertama sampai tengah malam
+sesudah tanggal terakhir secara eksklusif. Posisi memakai batas akhir yang
+dipilih. Penjualan operasional sebelum atau lintas cutover muncul terpisah.
+HPP parsial memakai kohort biaya diketahui dengan cakupan berdasarkan nilai
+aktivitas absolut. Dana tersedia, dana tertunda, pengamatan dan selisih
+rekonsiliasi disajikan terpisah.
+
+Sederhana memperoleh ringkasan. Berkembang juga memperoleh rincian dan
+ekspor. Operasional Lanjutan dan Custom juga memperoleh posisi. Pemilik
+boleh mengganti pilihan tersebut. Skema 80 menyimpan satu override opsional
+pada kebijakan toko dan mempertahankan seluruh fakta keuangan.
+
+PDF menampilkan ringkasan, saldo dan kelompok yang sama. CSV juga memuat
+rincian sumber berpaginasi dari revisi data yang sama. Laporan, rincian dan
+ekspor memakai otorisasi Pemilik. [Pemetaan dan penerimaan](M5153_ACCEPTANCE.md).
+
 ## M5.15.2 · Pencairan Dana & Rekonsiliasi
 
 Pencairan yang telah terjadi memindahkan pokok terbukti dari akun dana belum

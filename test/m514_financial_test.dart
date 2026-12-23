@@ -14,6 +14,7 @@ import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
+import 'package:kasir_app/features/finance/application/business_report_models.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/loyalty/domain/loyalty_models.dart';
 import 'package:kasir_app/features/members/domain/member_models.dart';
@@ -160,6 +161,17 @@ void main() {
       expect(summary.salesMinor, 100000);
       expect(summary.paymentFees!.adminNet, 1001);
       expect(summary.paymentsMinor, 112111);
+      final clock = app.management.clock;
+      final business = await app.finance
+          .businessReport(BusinessReport.overview, (
+            first: clock.dateAt(filter.start.milliseconds, 'Asia/Jakarta'),
+            last: clock.dateAt(filter.end.milliseconds - 1, 'Asia/Jakarta'),
+          ));
+      BigInt? reportValue(BusinessMetric metric) =>
+          business.rows.singleWhere((row) => row.metric == metric).micros;
+      expect(reportValue(BusinessMetric.sales), asLedger(100000));
+      expect(reportValue(BusinessMetric.administration), asLedger(1001));
+      expect(reportValue(BusinessMetric.gross), asLedger(30000));
       final ledger = (await app.finance.summary()).balance;
       expect(ledger['goods'], asLedger(-100000));
       expect(ledger['admin'], asLedger(-1001));

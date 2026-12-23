@@ -107,6 +107,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | FIN-01–03 | Pengelolaan → Keuangan → Akun keuangan / Saldo awal / Riwayat keuangan, atau Pengaturan toko → Pajak & Keuangan → Manajemen Keuangan Usaha | Pemilik, skema 73 atau lebih baru. Sederhana menampilkan kontrol akun dan pembayaran yang terlipat. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-04–08 | Pengelolaan → Keuangan → Pemasukan / Pengeluaran / Transfer / Transaksi keuangan lainnya / Riwayat / Kategori / Pengaturan. Kasir → Lainnya untuk izin input terbatas. | Pemilik atau kasir dengan izin eksplisit sesuai jenis. Koreksi keterangan dan pemulihan mulai V76. | [Keuangan](#alur-keuangan-usaha) |
 | FIN-09–12 | Pengelolaan → Keuangan → Pencairan dana / Rekonsiliasi / Pengaturan pencairan dan rekonsiliasi / Pemulihan transaksi keuangan. | Pemilik. Aktivasi keuangan eksplisit sebelum posting. V79. | [Keuangan](#alur-keuangan-usaha) |
+| FIN-13–17 | Pengelolaan → Laporan → Laporan Keuangan Usaha atau Keuangan → Buka Laporan Keuangan. | Pemilik. Cakupan jurnal dan pilihan profil sesuai laporan. V80. | [Laporan Keuangan Usaha](#laporan-keuangan-usaha) |
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
@@ -1856,6 +1857,29 @@ Struk dan detail retur memakai fakta transaksi asal.
   metode pembayaran tetap ada di **Tujuan metode pembayaran**. Histori V76
   memakai mapping epoch saat posting. Lihat [status kandidat](M5152_ACCEPTANCE.md).
 
+<a id="laporan-keuangan-usaha"></a>
+
+**FIN-13–17 · Laporan Keuangan Usaha.** Pemilik membuka **Pengelolaan →
+Laporan → Laporan Keuangan Usaha** atau **Keuangan → Buka Laporan Keuangan**.
+Pilihan laporan mencakup Ringkasan, Laba Rugi, Arus Kas, Posisi Keuangan,
+Pemasukan & Pengeluaran, serta Rincian Piutang, Kewajiban & Settlement.
+Pilih Hari ini, Kemarin, Minggu ini, Bulan ini, Bulan lalu, Tahun ini atau
+Rentang khusus. Posisi hanya memerlukan tanggal batas. Pemasukan &
+Pengeluaran menyediakan filter akun, kategori, jenis dan status.
+
+Ringkasan tersedia pada setiap profil. Berkembang, Operasional Lanjutan
+dan Custom membuka rincian dan ekspor. Posisi Keuangan mulai aktif pada
+Operasional Lanjutan dan Custom. **Pengaturan toko → Pajak & Keuangan →
+Pengaturan Laporan Keuangan** menyediakan pilihan independen. Hasil
+Pencarian Cepat untuk laba rugi, arus kas, posisi atau ekspor membuka
+pengaturan yang sama. Aktivasi hanya dilakukan di Manajemen Keuangan Usaha.
+
+Pilih angka yang mempunyai sumber untuk membaca kontribusinya dan buka
+dokumen terkait. Laporan memberi tanggal awal cakupan, status biaya,
+saldo diketahui dan pengamatan terpisah. Pemilik memilih ekspor PDF/CSV
+secara eksplisit. Android memakai pemilih dokumen dan tindakan Simpan
+laporan sesudah kembali. Web memakai unduhan lokal. [Kontrak data](M5153_ACCEPTANCE.md).
+
 Pemilik juga membuka editor yang sama di **Pengaturan toko → Pajak &
 Keuangan → Manajemen Keuangan Usaha**. Pencarian Android V77 memuat 165 ID
 yang berlaku. V77 menambah empat tujuan pencarian,
@@ -2483,6 +2507,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | --- | --- |
 | FIN-01–03 | Saldo tercatat dan belum diketahui, cutoff, pembukaan akun individual, akun sejenis, pemetaan, dana menunggu pencairan, dan detail sumber. Gunakan data sintetis. |
 | FIN-09–12 | Pencairan individual dan batch, sisa pokok serta selisih, pengamatan saldo, tautan yang perlu ditinjau, dan pemulihan Pemilik. |
+| FIN-13–17 | Pilihan profil, batas waktu, laba parsial, arus kas, posisi, rincian, Pencarian Cepat serta ekspor PDF/CSV oleh Pemilik. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |

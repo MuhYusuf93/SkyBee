@@ -43,7 +43,11 @@ SqlQuery _reportProfitEvents(
   bool includeProducts = false,
   bool administration = false,
   bool taxes = false,
+  bool postedFinance = false,
 }) {
+  String posted(String kind, String id) => postedFinance
+      ? "AND EXISTS(SELECT 1 FROM finance_entries f WHERE f.id='$kind:'||$id)"
+      : '';
   final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
   final ranges = [
     if (buckets == null)
@@ -65,24 +69,25 @@ SqlQuery _reportProfitEvents(
       VALUES ${[for (var i = 0; i < ranges.length; i++) '($i,?,?)'].join(',')}
     ), events AS NOT MATERIALIZED (
       SELECT b.bucket,s.id AS document_id,$merchandise AS revenue,s.cost_micros AS cost,0 AS kind,$complete AS cost_complete,
+        s.id AS event_id,NULL AS related_id,s.created_at AS at,
         0 AS write_down,0 AS unknown_write_down,s.currency_code,s.currency_scale
-        FROM buckets b CROSS JOIN sale_transactions s WHERE s.created_at>=b.start_at AND s.created_at<b.end_at $customer
-      UNION ALL SELECT b.bucket,s.id,-$merchandise,-s.cost_micros,1,$complete,0,0,s.currency_code,s.currency_scale
+        FROM buckets b CROSS JOIN sale_transactions s WHERE s.created_at>=b.start_at AND s.created_at<b.end_at $customer ${posted('sale', 's.id')}
+      UNION ALL SELECT b.bucket,s.id,-$merchandise,-s.cost_micros,1,$complete,r.id,s.id,r.created_at,0,0,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_transaction_reversals r JOIN sale_transactions s ON s.id=r.sale_transaction_id
-        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer
+        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer ${posted('saleReversal', 'r.id')}
       ${saleReturns ? '''UNION ALL SELECT b.bucket,r.id,-$merchandiseReturn,-r.cost_micros,2,r.cost_complete,
-        r.write_down_micros,$_unknownWriteDown,s.currency_code,s.currency_scale
+        r.id,s.id,r.created_at,r.write_down_micros,$_unknownWriteDown,s.currency_code,s.currency_scale
         FROM buckets b CROSS JOIN sale_returns r JOIN sale_transactions s ON s.id=r.sale_transaction_id
-        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer''' : ''}
+        WHERE r.created_at>=b.start_at AND r.created_at<b.end_at $customer ${posted('saleReturn', 'r.id')}''' : ''}
     ), line_events AS (
-      SELECT e.bucket,i.id,(CASE e.kind WHEN 0 THEN 1 ELSE -1 END)*(${taxes ? _soldNet : "i.total_rupiah"}) AS revenue,
+      SELECT e.bucket,i.id,e.event_id,(CASE e.kind WHEN 0 THEN 1 ELSE -1 END)*(${taxes ? _soldNet : "i.total_rupiah"}) AS revenue,
         CASE e.kind WHEN 0 THEN i.cost_micros ELSE -i.cost_micros END AS cost,
         $lineComplete AS complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',i.product_id,i.quantity AS sold_quantity' : ''}
       FROM events e CROSS JOIN sale_transaction_items i ON i.sale_transaction_id=e.document_id
       WHERE e.kind IN (0,1)
       ${saleReturns ? '''UNION ALL
-      SELECT e.bucket,i.sale_transaction_item_id,-(${taxes ? _returnedNet : "i.net_minor"}),-i.cost_micros,
+      SELECT e.bucket,i.sale_transaction_item_id,e.event_id,-(${taxes ? _returnedNet : "i.net_minor"}),-i.cost_micros,
         i.cost_complete,e.currency_code,e.currency_scale
         ${includeProducts ? ',sold.product_id,sold.quantity' : ''}
       FROM events e CROSS JOIN sale_return_items i ON i.sale_return_id=e.document_id
@@ -133,6 +138,125 @@ ReportCostCoverage _costCoverage(
 
 bool _hasSalesActivity(Map<String, Object?> row) =>
     row['sales'] != 0 || row['returns'] != 0;
+
+/// Financial reports use the same signed sale snapshots as operational
+/// reports. Recorded P&L requires a matching committed journal header.
+typedef BusinessSalesTotals = ({
+  int count,
+  int knownLines,
+  int unknownLines,
+  BigInt net,
+  BigInt knownSales,
+  BigInt unknownSales,
+  BigInt knownActivity,
+  BigInt activity,
+  BigInt? cost,
+  BigInt? writeDown,
+});
+
+Future<BusinessSalesTotals> businessSalesTotalsOn(
+  DatabaseExecutor db,
+  ReportFilter filter,
+  CurrencyPolicy currency, {
+  required bool postedFinance,
+}) async {
+  final events = _reportProfitEvents(
+    filter,
+    costKnowledge: true,
+    saleReturns: true,
+    administration: true,
+    taxes: true,
+    postedFinance: postedFinance,
+  );
+  String exact(String name, String column) =>
+      'COALESCE(SUM(($column)/$_activityRadix),0) AS ${name}_high,'
+      'COALESCE(SUM(($column)%$_activityRadix),0) AS ${name}_low';
+  final headers = (await db.rawQuery(
+    '''${events.sql} SELECT COUNT(*) AS n,
+      COALESCE(MAX(currency_code<>? OR currency_scale<>?),0) AS mismatch,
+      COALESCE(MAX(cost_complete=0),0) AS incomplete,
+      COALESCE(MAX(unknown_write_down),0) AS unknown_write_down,
+      ${exact('net', 'revenue')},${exact('cost', 'cost')},${exact('write_down', 'write_down')}
+    FROM events''',
+    [...events.arguments, currency.code, currency.scale],
+  )).single;
+  if (headers['mismatch'] != 0) throw const AppError('reportCurrencyMismatch');
+  final lines = postedFinance
+      ? (await db.rawQuery('''${events.sql} SELECT
+      COALESCE(SUM(complete=1),0) AS known_lines,COALESCE(SUM(complete=0),0) AS unknown_lines,
+      ${exact('known_sales', 'CASE WHEN complete=1 THEN revenue END')},
+      ${exact('unknown_sales', 'CASE WHEN complete=0 THEN revenue END')},
+      ${exact('known_cost', 'CASE WHEN complete=1 THEN cost END')},
+      ${exact('known_activity', 'CASE WHEN complete=1 THEN abs(revenue) END')},
+      ${exact('activity', 'abs(revenue)')}
+      FROM line_events''', events.arguments)).single
+      : const <String, Object?>{};
+  BigInt amount(Map<String, Object?> row, String key) =>
+      BigInt.from(row['${key}_high'] as int? ?? 0) *
+          BigInt.from(_activityRadix) +
+      BigInt.from(row['${key}_low'] as int? ?? 0);
+  final known = lines['known_lines'] as int? ?? 0;
+  final unknown = lines['unknown_lines'] as int? ?? 0;
+  return (
+    count: headers['n'] as int,
+    knownLines: known,
+    unknownLines: unknown,
+    net: amount(headers, 'net'),
+    knownSales: amount(lines, 'known_sales'),
+    unknownSales: amount(lines, 'unknown_sales'),
+    knownActivity: amount(lines, 'known_activity'),
+    activity: amount(lines, 'activity'),
+    cost: unknown == 0 && headers['incomplete'] == 0
+        ? amount(headers, 'cost')
+        : known > 0
+        ? amount(lines, 'known_cost')
+        : null,
+    writeDown: headers['unknown_write_down'] == 0
+        ? amount(headers, 'write_down')
+        : null,
+  );
+}
+
+Future<List<Map<String, Object?>>> businessSalesDetailsOn(
+  DatabaseExecutor db,
+  ReportFilter filter, {
+  required bool postedFinance,
+  required String component,
+  required int limit,
+  (int, String)? after,
+}) {
+  final events = _reportProfitEvents(
+    filter,
+    costKnowledge: true,
+    saleReturns: true,
+    administration: true,
+    taxes: true,
+    postedFinance: postedFinance,
+  );
+  final amount = switch (component) {
+    'sales' || 'operationalSales' => 'p.revenue',
+    'writeDown' => 'CASE WHEN p.unknown_write_down=0 THEN p.write_down END',
+    'cost' =>
+      '(SELECT SUM(l.cost) FROM line_events l WHERE l.event_id=p.event_id AND l.complete=1)',
+    'knownSales' || 'unknownSales' =>
+      '(SELECT SUM(l.revenue) FROM line_events l WHERE l.event_id=p.event_id AND l.complete=${component == 'knownSales' ? 1 : 0})',
+    _ => throw ArgumentError.value(component),
+  };
+  return db.rawQuery(
+    '''${events.sql}, page AS MATERIALIZED (
+      SELECT * FROM events
+      ${after == null ? '' : 'WHERE (at,event_id COLLATE BINARY)<(?,?)'}
+      ORDER BY at DESC,event_id COLLATE BINARY DESC LIMIT ?
+    ), components AS MATERIALIZED (
+      SELECT p.at,p.event_id,p.related_id,p.kind,$amount AS amount FROM page p
+    ) SELECT * FROM components ORDER BY at DESC,event_id COLLATE BINARY DESC''',
+    [
+      ...events.arguments,
+      if (after != null) ...[after.$1, after.$2],
+      limit,
+    ],
+  );
+}
 
 /// Summary and trends use the same signed headers and immutable line events.
 SqlQuery reportSalesTotalsQuery(

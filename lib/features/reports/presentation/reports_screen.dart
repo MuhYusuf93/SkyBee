@@ -21,6 +21,8 @@ import 'report_export_screen.dart';
 import 'report_profit_section.dart';
 import 'report_profit_value.dart';
 import 'operational_reports_screen.dart';
+import '../../finance/presentation/finance_screen.dart';
+import '../../finance/application/finance_service.dart';
 
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
@@ -136,6 +138,21 @@ class _ReportsBodyState extends State<_ReportsBody> {
                   slivers: [
                     SliverList.list(
                       children: [
+                        if (context
+                            .read<AppServices>()
+                            .finance
+                            .businessReportsSupported)
+                          ListTile(
+                            key: const ValueKey('reports-open-business'),
+                            leading: const Icon(Icons.assessment_outlined),
+                            title: Text(tr(context, 'businessReportTitle')),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const BusinessReportScreen(),
+                              ),
+                            ),
+                          ),
                         const SetupHintCard(
                           hint: SetupHint.reports,
                           message: 'storeProfileReportTip',

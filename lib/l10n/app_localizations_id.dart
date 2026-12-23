@@ -9,6 +9,353 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get businessReportMetric_payout => 'Pencairan bersih diterima';
+
+  @override
+  String get businessReportTitle => 'Laporan Keuangan Usaha';
+
+  @override
+  String get businessReportShortcut => 'Buka Laporan Keuangan';
+
+  @override
+  String get businessReportSettings => 'Pengaturan Laporan Keuangan';
+
+  @override
+  String get businessReportSettingsHint =>
+      'Pilihan laporan mengikuti profil toko sampai Anda menyimpan pilihan sendiri. Aktivasi keuangan tetap terpisah.';
+
+  @override
+  String get businessReportOption_details => 'Laporan keuangan terperinci';
+
+  @override
+  String get businessReportOption_position => 'Posisi Keuangan Usaha';
+
+  @override
+  String get businessReportOption_export =>
+      'Ekspor laporan keuangan PDF dan CSV';
+
+  @override
+  String get businessReportUsePreset => 'Ikuti profil toko';
+
+  @override
+  String get businessReport_overview => 'Ringkasan Keuangan Usaha';
+
+  @override
+  String get businessReport_profit => 'Laba Rugi';
+
+  @override
+  String get businessReport_cash => 'Arus Kas';
+
+  @override
+  String get businessReport_position => 'Posisi Keuangan Usaha';
+
+  @override
+  String get businessReport_income => 'Pemasukan & Pengeluaran';
+
+  @override
+  String get businessReport_obligations =>
+      'Rincian Piutang, Kewajiban & Settlement';
+
+  @override
+  String get businessReportDisabled =>
+      'Laporan ini dinonaktifkan pada pengaturan toko.';
+
+  @override
+  String get businessReportChanged =>
+      'Data atau sesi berubah. Muat ulang laporan untuk melanjutkan.';
+
+  @override
+  String get businessReportInactive =>
+      'Belum ada cakupan jurnal keuangan pada tanggal ini. Aktivasi dilakukan dari menu Keuangan.';
+
+  @override
+  String get businessReportCutover => 'Jurnal mulai dicatat pada';
+
+  @override
+  String get businessReportCutoverGap =>
+      'Periode ini mencakup tanggal sebelum aktivasi. Penjualan operasional ditampilkan terpisah.';
+
+  @override
+  String get businessReportCostHelp =>
+      'HPP adalah harga pokok penjualan. Laba parsial hanya memakai penjualan dengan HPP diketahui. Cakupan diukur dari nilai aktivitas absolut termasuk retur dan pembalikan.';
+
+  @override
+  String get businessReportCoverage => 'Cakupan HPP';
+
+  @override
+  String get businessReportFundsHelp =>
+      'Dana tercatat mencakup laci, cadangan, bank dan dompet digital yang terpetakan. Saldo belum diamati dapat berbeda dari catatan. Dana belum cair terpisah.';
+
+  @override
+  String get businessReportPositionHelp =>
+      'Posisi bersih memakai subtotal yang didukung. Persediaan memakai nilai jurnal pada batas waktu. Aset memakai perolehan tercatat. Pajak dipungut dan kliring provider ditampilkan terpisah karena catatannya tidak menetapkan seluruh utang yang masih harus dibayar.';
+
+  @override
+  String get businessReportCashHelp =>
+      'Arus kas memakai kaki akun dana aktual. Pencairan masuk sebesar setoran bersih. Transfer internal terlihat per akun dan netral pada perubahan total. Saldo awal yang dikonfirmasi ditampilkan sebagai penyesuaian pembukaan.';
+
+  @override
+  String get businessReportObligationHelp =>
+      'Saldo awal dan akhir memakai cakupan jurnal. Selisih yang didukung, klaim bruto eksternal dan pengamatan rekonsiliasi ditampilkan terpisah dari gerakan dana.';
+
+  @override
+  String get businessReportIncomeHelp =>
+      'Kelompok ini mengikuti kategori historis dan koreksi yang berlaku pada tanggal batas. Filter hanya memengaruhi Pemasukan & Pengeluaran.';
+
+  @override
+  String get businessReportProfitHelp =>
+      'Hasil usaha memakai penjualan, HPP, pemasukan, biaya dan biaya penyedia aktual yang tercatat. Estimasi MDR, modal, prive, pinjaman dan transfer tidak termasuk.';
+
+  @override
+  String get businessReportExact =>
+      'Nominal ditampilkan hingga sepersejuta unit minor. Laporan ini untuk penggunaan internal.';
+
+  @override
+  String get businessReportPeriod => 'Hasil periode';
+
+  @override
+  String get businessReportAsOf => 'Posisi per tanggal';
+
+  @override
+  String get businessReportEndExclusive => 'Batas akhir eksklusif';
+
+  @override
+  String get businessReportGenerated => 'Dibuat pada';
+
+  @override
+  String get businessReportTimeZone => 'Zona waktu toko';
+
+  @override
+  String get businessReportDate_today => 'Hari ini';
+
+  @override
+  String get businessReportDate_yesterday => 'Kemarin';
+
+  @override
+  String get businessReportDate_week => 'Minggu ini';
+
+  @override
+  String get businessReportDate_month => 'Bulan ini';
+
+  @override
+  String get businessReportDate_previousMonth => 'Bulan lalu';
+
+  @override
+  String get businessReportDate_year => 'Tahun ini';
+
+  @override
+  String get businessReportDate_custom => 'Rentang khusus';
+
+  @override
+  String get businessReportDate_asOf => 'Pilih tanggal posisi';
+
+  @override
+  String get businessReportState_empty => 'Belum ada catatan';
+
+  @override
+  String get businessReportState_partial => 'Cakupan sebagian';
+
+  @override
+  String get businessReportState_unknown => 'Belum diketahui';
+
+  @override
+  String get businessReportState_recorded => 'Tercatat';
+
+  @override
+  String get businessReportKnownMovement => 'Perubahan tercatat';
+
+  @override
+  String get businessReportOpening => 'Saldo awal';
+
+  @override
+  String get businessReportClosing => 'Saldo akhir';
+
+  @override
+  String get businessReportIncrease => 'Penambahan';
+
+  @override
+  String get businessReportDecrease => 'Pengurangan';
+
+  @override
+  String get businessReportCount => 'Jumlah catatan';
+
+  @override
+  String get businessReportSource => 'Sumber';
+
+  @override
+  String get businessReportRelated => 'Referensi asal/koreksi';
+
+  @override
+  String get businessReportFilters => 'Filter';
+
+  @override
+  String get businessReportClear => 'Reset filter';
+
+  @override
+  String get businessReportAll => 'Semua';
+
+  @override
+  String get businessReportType => 'Jenis';
+
+  @override
+  String get businessReportStatus => 'Status';
+
+  @override
+  String get businessReportAccount => 'Akun';
+
+  @override
+  String get businessReportCategory => 'Kategori';
+
+  @override
+  String get businessReportMore => 'Muat berikutnya';
+
+  @override
+  String get businessReportSourceOpen => 'Buka sumber';
+
+  @override
+  String get businessReportExportPdf => 'Ekspor PDF';
+
+  @override
+  String get businessReportExportCsv => 'Ekspor CSV';
+
+  @override
+  String get businessReportSaveFile => 'Simpan laporan';
+
+  @override
+  String get businessReportExportFailed =>
+      'Laporan gagal diekspor. Muat ulang dan coba lagi.';
+
+  @override
+  String get businessReportOpeningAdjustment => 'Penyesuaian pembukaan';
+
+  @override
+  String get businessReportMetric_operationalSales =>
+      'Penjualan bersih operasional';
+
+  @override
+  String get businessReportMetric_sales => 'Penjualan bersih tercatat';
+
+  @override
+  String get businessReportMetric_knownSales =>
+      'Penjualan dengan HPP diketahui';
+
+  @override
+  String get businessReportMetric_unknownSales =>
+      'Penjualan dengan HPP belum diketahui';
+
+  @override
+  String get businessReportMetric_cost => 'HPP tercatat';
+
+  @override
+  String get businessReportMetric_writeDown => 'Kerugian barang retur';
+
+  @override
+  String get businessReportMetric_gross => 'Laba Kotor';
+
+  @override
+  String get businessReportPartialGross => 'Laba Kotor Parsial';
+
+  @override
+  String get businessReportMetric_administration =>
+      'Pendapatan biaya administrasi';
+
+  @override
+  String get businessReportMetric_income => 'Pemasukan usaha lain';
+
+  @override
+  String get businessReportMetric_expense => 'Pengeluaran operasional';
+
+  @override
+  String get businessReportMetric_fee => 'Biaya penyedia aktual';
+
+  @override
+  String get businessReportMetric_result =>
+      'Hasil Usaha Setelah Biaya Tercatat';
+
+  @override
+  String get businessReportMetric_funds => 'Dana tersedia tercatat';
+
+  @override
+  String get businessReportMetric_operating => 'Arus operasional';
+
+  @override
+  String get businessReportMetric_investing => 'Arus investasi';
+
+  @override
+  String get businessReportMetric_financing => 'Arus pendanaan';
+
+  @override
+  String get businessReportMetric_transfer => 'Transfer internal';
+
+  @override
+  String get businessReportMetric_boundaryTransfer =>
+      'Transfer melalui akun di luar dana tersedia';
+
+  @override
+  String get businessReportMetric_adjustment => 'Penyesuaian dana lain';
+
+  @override
+  String get businessReportMetric_netMovement => 'Perubahan bersih dana';
+
+  @override
+  String get businessReportMetric_receivable => 'Piutang pelanggan';
+
+  @override
+  String get businessReportMetric_supplierPayable => 'Tagihan supplier';
+
+  @override
+  String get businessReportMetric_pending => 'Dana menunggu pencairan';
+
+  @override
+  String get businessReportMetric_supplierCredit => 'Kredit supplier tercatat';
+
+  @override
+  String get businessReportMetric_loan => 'Pokok pinjaman tercatat';
+
+  @override
+  String get businessReportMetric_refundPayable => 'Kewajiban refund tercatat';
+
+  @override
+  String get businessReportMetric_providerClearing =>
+      'Posisi kliring biaya penyedia tercatat';
+
+  @override
+  String get businessReportMetric_businessAsset =>
+      'Perolehan aset usaha tercatat';
+
+  @override
+  String get businessReportMetric_tax => 'Pajak dipungut tercatat';
+
+  @override
+  String get businessReportMetric_inventory => 'Nilai persediaan tercatat';
+
+  @override
+  String get businessReportMetric_unassigned => 'Gerakan belum terpetakan';
+
+  @override
+  String get businessReportMetric_recordedResources =>
+      'Subtotal sumber daya tercatat';
+
+  @override
+  String get businessReportMetric_recordedObligations =>
+      'Subtotal kewajiban tercatat';
+
+  @override
+  String get businessReportMetric_recordedPosition =>
+      'Posisi Bersih Berdasarkan Catatan';
+
+  @override
+  String get businessReportMetric_supportedDifference =>
+      'Selisih pokok yang didukung';
+
+  @override
+  String get businessReportMetric_unsupportedGross =>
+      'Bruto eksternal belum didukung';
+
+  @override
+  String get businessReportMetric_observed => 'Pengamatan rekonsiliasi';
+
+  @override
   String get m511Units => 'Multisatuan';
 
   @override

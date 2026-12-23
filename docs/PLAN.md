@@ -1,5 +1,17 @@
 # Rencana milestone
 
+## M5.15.3 · Laporan Keuangan Usaha · OPEN
+
+1. Bangun enam laporan berbasis snapshot penjualan dan jurnal. Bedakan
+   nilai periode, saldo cutoff, cakupan parsial dan pengamatan.
+2. Sambungkan navigasi, preset, Pencarian Cepat ID/EN, rincian sumber dan
+   PDF/CSV. Simpan pilihan kustom melalui migrasi aditif kebijakan toko.
+3. Periksa angka, data, akses, ekspor dan beban relevan pada host, Chromium,
+   DV8910, Realme C11 serta Poco F6. Catat bukti pada
+   [penerimaan M5.15.3](M5153_ACCEPTANCE.md).
+4. Tutup setelah seluruh gerbang wajib terpenuhi. Pasang satu pembaruan
+   mandiri di Poco F6 sesudah penutupan resmi.
+
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 
 Verifikasi penyelesaian saat opsi nonaktif, koreksi penggunaan kredit,
@@ -64,8 +76,7 @@ koreksi tercatat CLOSED dan terintegrasi. [Penerimaan](M515_POST_CLOSURE_CORRECT
    in-place dengan checkpoint terenkripsi. Jika gerbang penerimaan
    tertunda, tahap tetap OPEN dan pemasangan menunggu.
 
-M5.15.3 Laporan Keuangan Usaha dan M5.15.4 Analitik Keuangan Lanjutan
-tetap direncanakan terpisah.
+M5.15.4 Analitik Keuangan Lanjutan tetap direncanakan terpisah.
 [Laporan penerimaan](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

@@ -1,5 +1,14 @@
 # Status proyek
 
+## M5.15.3 · Laporan Keuangan Usaha · OPEN
+
+Kandidat `0.5.15+68 / V80` menambahkan enam laporan Pemilik, filter tanggal,
+rincian, konfigurasi profil, Pencarian Cepat dan ekspor PDF/CSV. Skema
+menambah satu kolom konfigurasi opsional pada kebijakan toko. Penerimaan
+perangkat, verifikasi kandidat dan penutupan masih berjalan. Lihat
+[matriks bukti](M5153_ACCEPTANCE.md). Versi mandiri Poco F6 tetap
+`0.5.15+67 / V79` selama tahap ini OPEN.
+
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 
 Penyempurnaan `0.5.15+67 / V79` selesai pada 23 Desember 2026. M5.15.2
@@ -64,7 +73,7 @@ di Poco F6 setelah CLOSED. Checkpoint terenkripsi, identitas dan 133
 sidik jari sebelum startup cocok. Migrasi V72→V73 dan pemeriksaan layar
 Kasir lulus pada build terpasang. [Bukti rollout](evidence/m515/poco-final-rollout.json).
 Kebijakan satu instalasi final per instruksi berlaku permanen.
-M5.13.2 tetap dijeda dan terisolasi. M5.15.3–M5.15.4 belum dimulai.
+M5.13.2 tetap dijeda dan terisolasi. M5.15.4 belum dimulai.
 [Status gerbang dan bukti](M515_ACCEPTANCE.md).
 
 ## M5.14 · Manajemen Pajak · CLOSED

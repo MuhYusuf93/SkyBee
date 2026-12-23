@@ -50,7 +50,8 @@ import '../../core/domain/contact_validation.dart';
 /// Ordered, non-destructive migrations. V1 establishes relational storage;
 /// V2 adds query/FK indexes. Both fresh install and upgrade use this same path.
 final class Schema {
-  static const version = financeSettlementRefinementVersion;
+  static const businessReportsVersion = 80;
+  static const version = businessReportsVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -232,6 +233,11 @@ final class Schema {
         financeSettlementAuditVersion => financeSettlementAuditMigration,
         financeSettlementRefinementVersion =>
           financeSettlementRefinementMigration,
+        businessReportsVersion => const [
+          'ALTER TABLE store_feature_policy ADD COLUMN business_report_flags INTEGER '
+              "CHECK(business_report_flags IS NULL OR typeof(business_report_flags)='integer' "
+              'AND business_report_flags BETWEEN 0 AND 7)',
+        ],
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

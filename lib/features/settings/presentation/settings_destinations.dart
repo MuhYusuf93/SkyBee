@@ -1,4 +1,5 @@
 import '../../../data/database/manual_finance_schema.dart';
+import '../../finance/application/business_report_models.dart';
 import '../../finance/presentation/finance_screen.dart';
 import '../../tax/presentation/tax_settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +45,14 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.quickCash => const QuickCashSettingsScreen(owner: true),
     SettingsTarget.methods => const PaymentSettingsScreen(),
     SettingsTarget.taxes => const TaxSettingsScreen(),
+    SettingsTarget.businessReports => BusinessReportSettingsScreen(
+      focus: switch (entry.id) {
+        'finance.businessReports.details' => BusinessReportOption.details,
+        'finance.businessReports.position' => BusinessReportOption.position,
+        'finance.businessReports.export' => BusinessReportOption.export,
+        _ => null,
+      },
+    ),
     SettingsTarget.finance => FinanceScreen(
       section: switch (entry.id) {
         'finance.accounts' => FinanceSection.accounts,

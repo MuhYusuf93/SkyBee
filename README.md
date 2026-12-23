@@ -1,5 +1,8 @@
 # SkyBee Kasir
 
+M5.15.3 **OPEN**. Kandidat **0.5.15+68 / skema 80** menambahkan enam laporan
+keuangan Pemilik dan ekspor PDF/CSV. [Penerimaan dan cakupan data](docs/M5153_ACCEPTANCE.md).
+
 Penyempurnaan akhir M5.15.2 **COMPLETE** pada **0.5.15+67 / skema 79**.
 Semua perangkat uji lulus. Satu pembaruan mandiri terpasang in-place pada
 Poco F6 sesudah penyelesaian.

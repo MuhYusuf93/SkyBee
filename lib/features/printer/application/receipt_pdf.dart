@@ -11,10 +11,16 @@ import 'receipt_layout.dart';
 /// Renders one page at a time so long receipts and Unicode text work offline
 /// with the same glyph fallback as the app. The PDF only contains pixels and
 /// fixed numeric page metadata.
-Future<Uint8List> renderReceiptPdf(ReceiptLayout layout) async {
-  const width = 384;
-  const height = 590;
-  const margin = 8.0;
+Future<Uint8List> renderReceiptPdf(ReceiptLayout layout) =>
+    renderDocumentPdf(layout.lines, width: 384, height: 590, margin: 8);
+
+Future<Uint8List> renderDocumentPdf(
+  Iterable<ReceiptLine> lines, {
+  required int width,
+  required int height,
+  required double margin,
+  String? continuationHeader,
+}) async {
   final pages = <List<int>>[];
   var recorder = ui.PictureRecorder();
   var canvas = ui.Canvas(recorder);
@@ -49,10 +55,29 @@ Future<Uint8List> renderReceiptPdf(ReceiptLayout layout) async {
     recorder = ui.PictureRecorder();
     canvas = ui.Canvas(recorder);
     y = margin;
+    if (continuationHeader != null) {
+      final header = TextPainter(
+        text: TextSpan(
+          text: continuationHeader,
+          style: const TextStyle(
+            color: ui.Color(0xff000000),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: ui.TextDirection.ltr,
+      )..layout(maxWidth: width - margin * 2);
+      try {
+        header.paint(canvas, ui.Offset(margin, y));
+        y += header.height + 10;
+      } finally {
+        header.dispose();
+      }
+    }
   }
 
   try {
-    for (final line in layout.lines) {
+    for (final line in lines) {
       final painter = TextPainter(
         text: TextSpan(
           text: line.text,

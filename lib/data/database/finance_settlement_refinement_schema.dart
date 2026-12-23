@@ -104,6 +104,13 @@ final _difference = _v78('finance_settlement_open_difference')
           -CASE WHEN g.claimed>g.supported THEN MIN($_supportedGap,$_legacyDischarge) ELSE 0 END END AS open_gap''',
     );
 
+/// Reuses the V79 interpretation with reviews, payouts and reversals visible
+/// only at the requested cutoff. Capacity at original posting is immutable.
+String get financeSettlementReportDifferences => _difference
+    .substring('CREATE VIEW finance_settlement_open_difference AS'.length)
+    .replaceAll('finance_settlements ', 'report_payouts ')
+    .replaceAll('finance_settlement_reviews ', 'report_reviews ');
+
 final _reviewGuard = _v78('finance_settlement_review_guard').replaceFirst(
   '''    OR EXISTS(SELECT 1 FROM finance_settlement_gross_check g WHERE g.id=NEW.original_id
       AND g.claimed>g.supported AND NEW.followup_id IS NOT NULL)

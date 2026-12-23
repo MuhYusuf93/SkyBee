@@ -98,6 +98,642 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @businessReportMetric_payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Net payouts received'**
+  String get businessReportMetric_payout;
+
+  /// No description provided for @businessReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Financial Reports'**
+  String get businessReportTitle;
+
+  /// No description provided for @businessReportShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Financial Reports'**
+  String get businessReportShortcut;
+
+  /// No description provided for @businessReportSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Report Settings'**
+  String get businessReportSettings;
+
+  /// No description provided for @businessReportSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Report options follow the store profile until you save your own choices. Finance activation is separate.'**
+  String get businessReportSettingsHint;
+
+  /// No description provided for @businessReportOption_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed financial reports'**
+  String get businessReportOption_details;
+
+  /// No description provided for @businessReportOption_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Position'**
+  String get businessReportOption_position;
+
+  /// No description provided for @businessReportOption_export.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF and CSV financial report export'**
+  String get businessReportOption_export;
+
+  /// No description provided for @businessReportUsePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use store profile defaults'**
+  String get businessReportUsePreset;
+
+  /// No description provided for @businessReport_overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Financial Overview'**
+  String get businessReport_overview;
+
+  /// No description provided for @businessReport_profit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit and Loss'**
+  String get businessReport_profit;
+
+  /// No description provided for @businessReport_cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Flow'**
+  String get businessReport_cash;
+
+  /// No description provided for @businessReport_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Position'**
+  String get businessReport_position;
+
+  /// No description provided for @businessReport_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Income & Expenses'**
+  String get businessReport_income;
+
+  /// No description provided for @businessReport_obligations.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables, Obligations & Settlement'**
+  String get businessReport_obligations;
+
+  /// No description provided for @businessReportDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This report is disabled in store settings.'**
+  String get businessReportDisabled;
+
+  /// No description provided for @businessReportChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The data or session changed. Refresh the report to continue.'**
+  String get businessReportChanged;
+
+  /// No description provided for @businessReportInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The finance journal has no coverage at this date. Activate finance from its own menu.'**
+  String get businessReportInactive;
+
+  /// No description provided for @businessReportCutover.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal coverage begins'**
+  String get businessReportCutover;
+
+  /// No description provided for @businessReportCutoverGap.
+  ///
+  /// In en, this message translates to:
+  /// **'This period includes time before activation. Operational sales are shown separately.'**
+  String get businessReportCutoverGap;
+
+  /// No description provided for @businessReportCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'COGS is the cost of goods sold. Partial gross profit uses only sales with known costs. Coverage uses absolute activity, including returns and reversals.'**
+  String get businessReportCostHelp;
+
+  /// No description provided for @businessReportCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'COGS coverage'**
+  String get businessReportCoverage;
+
+  /// No description provided for @businessReportFundsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded funds cover mapped drawers, reserves, banks and wallets. Actual balances may differ from the records. Pending funds are separate.'**
+  String get businessReportFundsHelp;
+
+  /// No description provided for @businessReportPositionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded net position uses supported subtotals. Inventory uses the journal at the cutoff. Assets use recorded acquisition cost. Tax collected and provider clearing are separate because their records do not establish all outstanding liabilities.'**
+  String get businessReportPositionHelp;
+
+  /// No description provided for @businessReportCashHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow uses the actual funds account legs. Payouts enter at net deposit. Internal transfers are visible per account and neutral in the aggregate. Confirmed starting balances appear as opening adjustments.'**
+  String get businessReportCashHelp;
+
+  /// No description provided for @businessReportObligationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening and closing balances use journal coverage. Supported differences, external gross claims and reconciliation observations are listed separately from movements.'**
+  String get businessReportObligationHelp;
+
+  /// No description provided for @businessReportIncomeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups use historical categories and corrections effective at the cutoff. Filters apply to Income & Expenses.'**
+  String get businessReportIncomeHelp;
+
+  /// No description provided for @businessReportProfitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The result uses recorded sales, COGS, income, expenses and actual provider fees. Estimated fees, capital, withdrawals, loans and transfers are excluded.'**
+  String get businessReportProfitHelp;
+
+  /// No description provided for @businessReportExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts show up to one millionth of a minor unit. This report is for internal use.'**
+  String get businessReportExact;
+
+  /// No description provided for @businessReportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period activity'**
+  String get businessReportPeriod;
+
+  /// No description provided for @businessReportAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Position as of'**
+  String get businessReportAsOf;
+
+  /// No description provided for @businessReportEndExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive end'**
+  String get businessReportEndExclusive;
+
+  /// No description provided for @businessReportGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated'**
+  String get businessReportGenerated;
+
+  /// No description provided for @businessReportTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Store time zone'**
+  String get businessReportTimeZone;
+
+  /// No description provided for @businessReportDate_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get businessReportDate_today;
+
+  /// No description provided for @businessReportDate_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get businessReportDate_yesterday;
+
+  /// No description provided for @businessReportDate_week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get businessReportDate_week;
+
+  /// No description provided for @businessReportDate_month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get businessReportDate_month;
+
+  /// No description provided for @businessReportDate_previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get businessReportDate_previousMonth;
+
+  /// No description provided for @businessReportDate_year.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get businessReportDate_year;
+
+  /// No description provided for @businessReportDate_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get businessReportDate_custom;
+
+  /// No description provided for @businessReportDate_asOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose position date'**
+  String get businessReportDate_asOf;
+
+  /// No description provided for @businessReportState_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records'**
+  String get businessReportState_empty;
+
+  /// No description provided for @businessReportState_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial coverage'**
+  String get businessReportState_partial;
+
+  /// No description provided for @businessReportState_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get businessReportState_unknown;
+
+  /// No description provided for @businessReportState_recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get businessReportState_recorded;
+
+  /// No description provided for @businessReportKnownMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded change'**
+  String get businessReportKnownMovement;
+
+  /// No description provided for @businessReportOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get businessReportOpening;
+
+  /// No description provided for @businessReportClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get businessReportClosing;
+
+  /// No description provided for @businessReportIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increases'**
+  String get businessReportIncrease;
+
+  /// No description provided for @businessReportDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decreases'**
+  String get businessReportDecrease;
+
+  /// No description provided for @businessReportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Record count'**
+  String get businessReportCount;
+
+  /// No description provided for @businessReportSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get businessReportSource;
+
+  /// No description provided for @businessReportRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Original or correction reference'**
+  String get businessReportRelated;
+
+  /// No description provided for @businessReportFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get businessReportFilters;
+
+  /// No description provided for @businessReportClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get businessReportClear;
+
+  /// No description provided for @businessReportAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get businessReportAll;
+
+  /// No description provided for @businessReportType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get businessReportType;
+
+  /// No description provided for @businessReportStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get businessReportStatus;
+
+  /// No description provided for @businessReportAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get businessReportAccount;
+
+  /// No description provided for @businessReportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get businessReportCategory;
+
+  /// No description provided for @businessReportMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get businessReportMore;
+
+  /// No description provided for @businessReportSourceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get businessReportSourceOpen;
+
+  /// No description provided for @businessReportExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get businessReportExportPdf;
+
+  /// No description provided for @businessReportExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get businessReportExportCsv;
+
+  /// No description provided for @businessReportSaveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save report'**
+  String get businessReportSaveFile;
+
+  /// No description provided for @businessReportExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be exported. Refresh and try again.'**
+  String get businessReportExportFailed;
+
+  /// No description provided for @businessReportOpeningAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening adjustment'**
+  String get businessReportOpeningAdjustment;
+
+  /// No description provided for @businessReportMetric_operationalSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Net operational sales'**
+  String get businessReportMetric_operationalSales;
+
+  /// No description provided for @businessReportMetric_sales.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded net sales'**
+  String get businessReportMetric_sales;
+
+  /// No description provided for @businessReportMetric_knownSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales with known COGS'**
+  String get businessReportMetric_knownSales;
+
+  /// No description provided for @businessReportMetric_unknownSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales with unknown COGS'**
+  String get businessReportMetric_unknownSales;
+
+  /// No description provided for @businessReportMetric_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded COGS'**
+  String get businessReportMetric_cost;
+
+  /// No description provided for @businessReportMetric_writeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned inventory loss'**
+  String get businessReportMetric_writeDown;
+
+  /// No description provided for @businessReportMetric_gross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get businessReportMetric_gross;
+
+  /// No description provided for @businessReportPartialGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial Gross Profit'**
+  String get businessReportPartialGross;
+
+  /// No description provided for @businessReportMetric_administration.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration charge income'**
+  String get businessReportMetric_administration;
+
+  /// No description provided for @businessReportMetric_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Other operating income'**
+  String get businessReportMetric_income;
+
+  /// No description provided for @businessReportMetric_expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating expenses'**
+  String get businessReportMetric_expense;
+
+  /// No description provided for @businessReportMetric_fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual provider fees'**
+  String get businessReportMetric_fee;
+
+  /// No description provided for @businessReportMetric_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Result After Recorded Costs'**
+  String get businessReportMetric_result;
+
+  /// No description provided for @businessReportMetric_funds.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded available funds'**
+  String get businessReportMetric_funds;
+
+  /// No description provided for @businessReportMetric_operating.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating cash flow'**
+  String get businessReportMetric_operating;
+
+  /// No description provided for @businessReportMetric_investing.
+  ///
+  /// In en, this message translates to:
+  /// **'Investing cash flow'**
+  String get businessReportMetric_investing;
+
+  /// No description provided for @businessReportMetric_financing.
+  ///
+  /// In en, this message translates to:
+  /// **'Financing cash flow'**
+  String get businessReportMetric_financing;
+
+  /// No description provided for @businessReportMetric_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal transfers'**
+  String get businessReportMetric_transfer;
+
+  /// No description provided for @businessReportMetric_boundaryTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers across the available funds boundary'**
+  String get businessReportMetric_boundaryTransfer;
+
+  /// No description provided for @businessReportMetric_adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Other funds adjustments'**
+  String get businessReportMetric_adjustment;
+
+  /// No description provided for @businessReportMetric_netMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Net change in funds'**
+  String get businessReportMetric_netMovement;
+
+  /// No description provided for @businessReportMetric_receivable.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer receivables'**
+  String get businessReportMetric_receivable;
+
+  /// No description provided for @businessReportMetric_supplierPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bills'**
+  String get businessReportMetric_supplierPayable;
+
+  /// No description provided for @businessReportMetric_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Funds awaiting settlement'**
+  String get businessReportMetric_pending;
+
+  /// No description provided for @businessReportMetric_supplierCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded supplier credits'**
+  String get businessReportMetric_supplierCredit;
+
+  /// No description provided for @businessReportMetric_loan.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded loan principal'**
+  String get businessReportMetric_loan;
+
+  /// No description provided for @businessReportMetric_refundPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded refund obligations'**
+  String get businessReportMetric_refundPayable;
+
+  /// No description provided for @businessReportMetric_providerClearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded provider fee clearing'**
+  String get businessReportMetric_providerClearing;
+
+  /// No description provided for @businessReportMetric_businessAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded business asset acquisitions'**
+  String get businessReportMetric_businessAsset;
+
+  /// No description provided for @businessReportMetric_tax.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded tax collected'**
+  String get businessReportMetric_tax;
+
+  /// No description provided for @businessReportMetric_inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded inventory value'**
+  String get businessReportMetric_inventory;
+
+  /// No description provided for @businessReportMetric_unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned movements'**
+  String get businessReportMetric_unassigned;
+
+  /// No description provided for @businessReportMetric_recordedResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded resources subtotal'**
+  String get businessReportMetric_recordedResources;
+
+  /// No description provided for @businessReportMetric_recordedObligations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded obligations subtotal'**
+  String get businessReportMetric_recordedObligations;
+
+  /// No description provided for @businessReportMetric_recordedPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Position Based on Records'**
+  String get businessReportMetric_recordedPosition;
+
+  /// No description provided for @businessReportMetric_supportedDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported principal difference'**
+  String get businessReportMetric_supportedDifference;
+
+  /// No description provided for @businessReportMetric_unsupportedGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported external gross'**
+  String get businessReportMetric_unsupportedGross;
+
+  /// No description provided for @businessReportMetric_observed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciliation observations'**
+  String get businessReportMetric_observed;
+
   /// No description provided for @m511Units.
   ///
   /// In en, this message translates to:

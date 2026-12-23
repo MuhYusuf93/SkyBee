@@ -9,6 +9,351 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get businessReportMetric_payout => 'Net payouts received';
+
+  @override
+  String get businessReportTitle => 'Business Financial Reports';
+
+  @override
+  String get businessReportShortcut => 'Open Financial Reports';
+
+  @override
+  String get businessReportSettings => 'Financial Report Settings';
+
+  @override
+  String get businessReportSettingsHint =>
+      'Report options follow the store profile until you save your own choices. Finance activation is separate.';
+
+  @override
+  String get businessReportOption_details => 'Detailed financial reports';
+
+  @override
+  String get businessReportOption_position => 'Financial Position';
+
+  @override
+  String get businessReportOption_export =>
+      'PDF and CSV financial report export';
+
+  @override
+  String get businessReportUsePreset => 'Use store profile defaults';
+
+  @override
+  String get businessReport_overview => 'Business Financial Overview';
+
+  @override
+  String get businessReport_profit => 'Profit and Loss';
+
+  @override
+  String get businessReport_cash => 'Cash Flow';
+
+  @override
+  String get businessReport_position => 'Financial Position';
+
+  @override
+  String get businessReport_income => 'Income & Expenses';
+
+  @override
+  String get businessReport_obligations =>
+      'Receivables, Obligations & Settlement';
+
+  @override
+  String get businessReportDisabled =>
+      'This report is disabled in store settings.';
+
+  @override
+  String get businessReportChanged =>
+      'The data or session changed. Refresh the report to continue.';
+
+  @override
+  String get businessReportInactive =>
+      'The finance journal has no coverage at this date. Activate finance from its own menu.';
+
+  @override
+  String get businessReportCutover => 'Journal coverage begins';
+
+  @override
+  String get businessReportCutoverGap =>
+      'This period includes time before activation. Operational sales are shown separately.';
+
+  @override
+  String get businessReportCostHelp =>
+      'COGS is the cost of goods sold. Partial gross profit uses only sales with known costs. Coverage uses absolute activity, including returns and reversals.';
+
+  @override
+  String get businessReportCoverage => 'COGS coverage';
+
+  @override
+  String get businessReportFundsHelp =>
+      'Recorded funds cover mapped drawers, reserves, banks and wallets. Actual balances may differ from the records. Pending funds are separate.';
+
+  @override
+  String get businessReportPositionHelp =>
+      'Recorded net position uses supported subtotals. Inventory uses the journal at the cutoff. Assets use recorded acquisition cost. Tax collected and provider clearing are separate because their records do not establish all outstanding liabilities.';
+
+  @override
+  String get businessReportCashHelp =>
+      'Cash flow uses the actual funds account legs. Payouts enter at net deposit. Internal transfers are visible per account and neutral in the aggregate. Confirmed starting balances appear as opening adjustments.';
+
+  @override
+  String get businessReportObligationHelp =>
+      'Opening and closing balances use journal coverage. Supported differences, external gross claims and reconciliation observations are listed separately from movements.';
+
+  @override
+  String get businessReportIncomeHelp =>
+      'Groups use historical categories and corrections effective at the cutoff. Filters apply to Income & Expenses.';
+
+  @override
+  String get businessReportProfitHelp =>
+      'The result uses recorded sales, COGS, income, expenses and actual provider fees. Estimated fees, capital, withdrawals, loans and transfers are excluded.';
+
+  @override
+  String get businessReportExact =>
+      'Amounts show up to one millionth of a minor unit. This report is for internal use.';
+
+  @override
+  String get businessReportPeriod => 'Period activity';
+
+  @override
+  String get businessReportAsOf => 'Position as of';
+
+  @override
+  String get businessReportEndExclusive => 'Exclusive end';
+
+  @override
+  String get businessReportGenerated => 'Generated';
+
+  @override
+  String get businessReportTimeZone => 'Store time zone';
+
+  @override
+  String get businessReportDate_today => 'Today';
+
+  @override
+  String get businessReportDate_yesterday => 'Yesterday';
+
+  @override
+  String get businessReportDate_week => 'This week';
+
+  @override
+  String get businessReportDate_month => 'This month';
+
+  @override
+  String get businessReportDate_previousMonth => 'Last month';
+
+  @override
+  String get businessReportDate_year => 'This year';
+
+  @override
+  String get businessReportDate_custom => 'Custom range';
+
+  @override
+  String get businessReportDate_asOf => 'Choose position date';
+
+  @override
+  String get businessReportState_empty => 'No records';
+
+  @override
+  String get businessReportState_partial => 'Partial coverage';
+
+  @override
+  String get businessReportState_unknown => 'Unknown';
+
+  @override
+  String get businessReportState_recorded => 'Recorded';
+
+  @override
+  String get businessReportKnownMovement => 'Recorded change';
+
+  @override
+  String get businessReportOpening => 'Opening balance';
+
+  @override
+  String get businessReportClosing => 'Closing balance';
+
+  @override
+  String get businessReportIncrease => 'Increases';
+
+  @override
+  String get businessReportDecrease => 'Decreases';
+
+  @override
+  String get businessReportCount => 'Record count';
+
+  @override
+  String get businessReportSource => 'Source';
+
+  @override
+  String get businessReportRelated => 'Original or correction reference';
+
+  @override
+  String get businessReportFilters => 'Filters';
+
+  @override
+  String get businessReportClear => 'Reset filters';
+
+  @override
+  String get businessReportAll => 'All';
+
+  @override
+  String get businessReportType => 'Type';
+
+  @override
+  String get businessReportStatus => 'Status';
+
+  @override
+  String get businessReportAccount => 'Account';
+
+  @override
+  String get businessReportCategory => 'Category';
+
+  @override
+  String get businessReportMore => 'Load more';
+
+  @override
+  String get businessReportSourceOpen => 'Open source';
+
+  @override
+  String get businessReportExportPdf => 'Export PDF';
+
+  @override
+  String get businessReportExportCsv => 'Export CSV';
+
+  @override
+  String get businessReportSaveFile => 'Save report';
+
+  @override
+  String get businessReportExportFailed =>
+      'The report could not be exported. Refresh and try again.';
+
+  @override
+  String get businessReportOpeningAdjustment => 'Opening adjustment';
+
+  @override
+  String get businessReportMetric_operationalSales => 'Net operational sales';
+
+  @override
+  String get businessReportMetric_sales => 'Recorded net sales';
+
+  @override
+  String get businessReportMetric_knownSales => 'Sales with known COGS';
+
+  @override
+  String get businessReportMetric_unknownSales => 'Sales with unknown COGS';
+
+  @override
+  String get businessReportMetric_cost => 'Recorded COGS';
+
+  @override
+  String get businessReportMetric_writeDown => 'Returned inventory loss';
+
+  @override
+  String get businessReportMetric_gross => 'Gross Profit';
+
+  @override
+  String get businessReportPartialGross => 'Partial Gross Profit';
+
+  @override
+  String get businessReportMetric_administration =>
+      'Administration charge income';
+
+  @override
+  String get businessReportMetric_income => 'Other operating income';
+
+  @override
+  String get businessReportMetric_expense => 'Operating expenses';
+
+  @override
+  String get businessReportMetric_fee => 'Actual provider fees';
+
+  @override
+  String get businessReportMetric_result =>
+      'Business Result After Recorded Costs';
+
+  @override
+  String get businessReportMetric_funds => 'Recorded available funds';
+
+  @override
+  String get businessReportMetric_operating => 'Operating cash flow';
+
+  @override
+  String get businessReportMetric_investing => 'Investing cash flow';
+
+  @override
+  String get businessReportMetric_financing => 'Financing cash flow';
+
+  @override
+  String get businessReportMetric_transfer => 'Internal transfers';
+
+  @override
+  String get businessReportMetric_boundaryTransfer =>
+      'Transfers across the available funds boundary';
+
+  @override
+  String get businessReportMetric_adjustment => 'Other funds adjustments';
+
+  @override
+  String get businessReportMetric_netMovement => 'Net change in funds';
+
+  @override
+  String get businessReportMetric_receivable => 'Customer receivables';
+
+  @override
+  String get businessReportMetric_supplierPayable => 'Supplier bills';
+
+  @override
+  String get businessReportMetric_pending => 'Funds awaiting settlement';
+
+  @override
+  String get businessReportMetric_supplierCredit => 'Recorded supplier credits';
+
+  @override
+  String get businessReportMetric_loan => 'Recorded loan principal';
+
+  @override
+  String get businessReportMetric_refundPayable =>
+      'Recorded refund obligations';
+
+  @override
+  String get businessReportMetric_providerClearing =>
+      'Recorded provider fee clearing';
+
+  @override
+  String get businessReportMetric_businessAsset =>
+      'Recorded business asset acquisitions';
+
+  @override
+  String get businessReportMetric_tax => 'Recorded tax collected';
+
+  @override
+  String get businessReportMetric_inventory => 'Recorded inventory value';
+
+  @override
+  String get businessReportMetric_unassigned => 'Unassigned movements';
+
+  @override
+  String get businessReportMetric_recordedResources =>
+      'Recorded resources subtotal';
+
+  @override
+  String get businessReportMetric_recordedObligations =>
+      'Recorded obligations subtotal';
+
+  @override
+  String get businessReportMetric_recordedPosition =>
+      'Net Position Based on Records';
+
+  @override
+  String get businessReportMetric_supportedDifference =>
+      'Supported principal difference';
+
+  @override
+  String get businessReportMetric_unsupportedGross =>
+      'Unsupported external gross';
+
+  @override
+  String get businessReportMetric_observed => 'Reconciliation observations';
+
+  @override
   String get m511Units => 'Multiple units';
 
   @override

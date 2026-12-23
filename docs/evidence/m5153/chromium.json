@@ -1,0 +1,12 @@
+{
+  "web": "Chromium",
+  "restored": true,
+  "pdf": true,
+  "csv": true,
+  "readOnly": true,
+  "schema": 80,
+  "gross": 400000,
+  "result": 313000,
+  "operatingCash": 613000,
+  "entrypoint": "integration_test/m5153_business_reports_web_flow.dart"
+}
