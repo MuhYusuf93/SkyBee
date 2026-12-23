@@ -1,11 +1,13 @@
 # Status proyek
 
-## Penyempurnaan terarah M5.15.4 · OPEN
+## Penyempurnaan terarah M5.15.4 · CLOSED
 
-Koreksi rasio kredit dan biaya penyedia, perbandingan kategori, serta
-konteks ekspor dikerjakan sebagai satu batch `0.5.15+70 / V81`.
-Penerimaan historis +69 tercatat di bawah. Pemasangan +70 mengikuti
-penutupan setelah pengujian terarah tiga perangkat selesai.
+Kandidat `0.5.15+70 / V81` lulus analisis statis, sepuluh uji Windows,
+uji Chromium dan uji terarah terisolasi pada DV8910, Realme C11, serta
+Poco F6. Rasio, perubahan kategori, konteks ekspor dan isi PDF/CSV
+diverifikasi. Penutupan menyelesaikan seri Manajemen Keuangan Usaha M5.15.
+Pemasangan mandiri +70 menunggu koneksi Poco F6.
+[Penerimaan dan bukti](M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed).
 
 ## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 

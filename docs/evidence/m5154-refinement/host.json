@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "3b2320f558dc0eeda41366ec1374b0327dace063",
+  "versionCode": 70,
+  "schema": 81,
+  "analyzePassed": true,
+  "total": 10,
+  "refinementPassed": 1,
+  "m5154AnalyticsRegressionsPassed": 6,
+  "m5153ReportRegressionsPassed": 2,
+  "m5152FeeWithdrawalRegressionPassed": 1,
+  "settlementRetry": "Lulus setelah mengulang dengan batas empat menit. Eksekusi awal mencapai batas 30 detik.",
+  "fixture": {
+    "creditBps": 10000,
+    "mixedCreditBps": 5000,
+    "oldCreditCollectionMinor": 20000,
+    "feeBps": 35,
+    "confirmedZeroBps": 0,
+    "unknownFeeUnavailable": true,
+    "bankDepositMinor": 993000,
+    "expenseDeltaMinor": 25000,
+    "expenseBps": 2500,
+    "fourSummaryPdfCsvPairsGenerated": true,
+    "ownerOnly": true,
+    "readOnly": true
+  }
+}

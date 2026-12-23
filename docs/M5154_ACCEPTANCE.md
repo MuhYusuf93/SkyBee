@@ -1,9 +1,9 @@
 # M5.15.4 · Analitik Keuangan Lanjutan
 
-## Penyempurnaan terarah 9.1–9.3 · OPEN
+## Penyempurnaan terarah 9.1–9.3 · CLOSED
 
-Kandidat `0.5.15+70 / V81` berbasis `e416418`. Penerimaan dan pemasangan
-+69 tetap tercatat sebagai bukti historis.
+Kandidat `0.5.15+70 / V81` dari `3b2320f` diterima pada 24 Desember 2026.
+Penerimaan dan pemasangan +69 tetap tercatat sebagai bukti historis.
 
 | Temuan | Kontrak |
 | --- | --- |
@@ -13,6 +13,44 @@ Kandidat `0.5.15+70 / V81` berbasis `e416418`. Penerimaan dan pemasangan
 
 Penyempurnaan membaca fakta kanonis. Skema, arsip, dan aturan penulisan
 transaksi tetap V81. Pengujian difokuskan pada jalur yang berubah.
+
+Fixture `3b2320f` memposting penjualan neto Rp100.000 dengan pajak
+sintetis Rp10.000. Kredit Rp110.000 menghasilkan porsi 100% dan kredit
+campuran Rp55.000 menghasilkan 50% dengan bruto yang sama. Koleksi lama
+Rp20.000 tetap terpisah. Retur dan void di luar kohort menghasilkan status
+tidak tersedia. Biaya Rp7.000 atas dua pencairan yang didukung dengan basis
+Rp2.000.000 menghasilkan 0,35%. Konfirmasi nol sendiri menghasilkan 0%,
+biaya kosong tidak menghasilkan rasio, dan pembalikan tercatat belakangan
+baru mengurangi pembilang serta penyebut setelah cutoff mencakupnya. Saldo
+bank bertambah Rp993.000 saat pencairan Rp1.000.000 diposting dengan
+potongan Rp7.000.
+
+Kelompok Bunga pinjaman mempertahankan identitas akun dan membandingkan
+Rp100.000 dengan Rp125.000, menghasilkan +Rp25.000 dan +25%. Fixture
+memeriksa kelompok khusus periode pembanding dan periode kini, kategori
+NULL pada biaya penyedia, basis nol, koreksi dan cakupan tidak lengkap.
+Ringkasan profitabilitas mencantumkan klasifikasi katalog saat ini,
+pengelompokan kategori, peringkat kuantitas, pencarian `=synthetic` dan
+satuan `pcs`. Angka ringkasan mencakup seluruh periode. CSV mengamankan
+awalan formula pada pencarian.
+
+| Lingkungan | Hasil penyempurnaan |
+| --- | --- |
+| Windows | Sepuluh uji terarah lulus, termasuk empat pasang PDF/CSV pada fixture koreksi dan regresi pencabutan konfirmasi fee refund. Analisis statis bersih. [Bukti](evidence/m5154-refinement/host.json). |
+| Chromium | Kueri dan ekspor pada workspace IndexedDB terisolasi lulus, fakta tetap cocok. [Bukti](evidence/m5154-refinement/chromium.json). |
+| DV8910 / AX810 / DV8947-KIX | PASS pada Android 11 melalui `192.168.0.102:5555`. Rasio, perbandingan layar, empat PDF/CSV, pemilihan tujuan oleh Pemilik melalui MiXplorer, pembacaan balik, pembersihan dan isolasi terverifikasi. Saat perangkat dreaming, stay-awake sementara berubah dari `0` ke `7` dan pulih ke `0`. [Bukti](evidence/m5154-refinement/dv8910.json). |
+| Realme C11 | PASS. Rasio, perbandingan layar, empat PDF/CSV, pembacaan balik pemilih dokumen, akses Pemilik, sidik jari fixture dan pembersihan berkas sintetis terverifikasi. [Bukti](evidence/m5154-refinement/realme-c11.json). |
+| Poco F6 | PASS. Cakupan yang sama, dengan enam berkas ordinary dan 149 berkas mandiri tetap cocok. [Bukti](evidence/m5154-refinement/poco-f6.json). |
+
+PDF diperiksa pada halaman yang memuat nilai rasio, identitas dan nilai
+kelompok, label QRIS serta konteks profitabilitas. CSV diperiksa menurut
+tipe baris, identitas tetap, unit, nilai integer, dan cakupan. Waktu kueri
+terarah dicatat per perangkat. Bukti migrasi, restore dan fungsi hardware
+historis tetap berlaku untuk jalur yang tidak terdampak.
+
+APK mandiri lulus pemeriksaan paket, versi, sertifikat, SHA-256, tiga ABI
+dan alignment 16 KiB. Pemasangan final di Poco F6 mengikuti penutupan pada
+`main`. [Bukti kandidat](evidence/m5154-refinement/standalone-apk.json).
 
 ## Penerimaan awal +69
 

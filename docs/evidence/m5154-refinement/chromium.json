@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "schema": 81,
+  "creditBps": 10000,
+  "mixedCreditBps": 5000,
+  "feeBps": 35,
+  "confirmedZero": true,
+  "unknownUnavailable": true,
+  "expenseBps": 2500,
+  "pdf": true,
+  "csv": true,
+  "readOnly": true,
+  "sourceCommit": "3b2320f558dc0eeda41366ec1374b0327dace063"
+}

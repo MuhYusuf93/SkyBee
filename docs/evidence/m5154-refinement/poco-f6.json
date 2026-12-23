@@ -1,0 +1,112 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2455,
+  "candidateSha256": "6acf0635b075f6b33ed6ad5da19efc030a81a2f0946d4e1c227cb9442c68cc24",
+  "priorApkSha256": "80f3a8a6e35fb57fe58c7f09f6d95a4b85a2255e7301e4391bdb72f916432640",
+  "facts": {
+    "schema": 81,
+    "creditBps": 10000,
+    "mixedCreditBps": 5000,
+    "feeBps": 35,
+    "zeroFeeBps": 0,
+    "unknownFee": true,
+    "expenseBps": 2500,
+    "expenseDeltaMinor": 25000,
+    "picker": true,
+    "ui": true,
+    "readOnly": true,
+    "ownerOnly": true,
+    "timings": {
+      "creditMs": 206,
+      "providerMs": 227,
+      "expenseMs": 117,
+      "cashpdfMs": 203,
+      "cashcsvMs": 49,
+      "expensespdfMs": 114,
+      "expensescsvMs": 39,
+      "profitabilitypdfMs": 61,
+      "profitabilitycsvMs": 32,
+      "obligationspdfMs": 90,
+      "obligationscsvMs": 66
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 149,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "3b2320f558dc0eeda41366ec1374b0327dace063",
+  "versionCode": 70,
+  "versionName": "0.5.15",
+  "output": {
+    "cash": {
+      "pdf": {
+        "bytes": 75015,
+        "sha256": "8898de5200b9936d295e5a1ec6a64e887f9536cdd5c0d233fb16f86c5e324894"
+      },
+      "csv": {
+        "bytes": 12625,
+        "sha256": "06f7121199fb2c93a4135bec71cc52e20642a3cdf71b7e323dbd153de6146c0e"
+      },
+      "pdfLabelsAndValuesVerified": true,
+      "csvRolesAndValuesVerified": true
+    },
+    "expenses": {
+      "pdf": {
+        "bytes": 57186,
+        "sha256": "9c6072eb682d331bf01a01c98d6e4ca0174d487afcd1ec3f9bb31461806d9d42"
+      },
+      "csv": {
+        "bytes": 11235,
+        "sha256": "11868090582511ec5d9d157890d3fec097a84c2659badd220176023ab065638f"
+      },
+      "pdfLabelsAndValuesVerified": true,
+      "csvRolesAndValuesVerified": true
+    },
+    "profitability": {
+      "pdf": {
+        "bytes": 35128,
+        "sha256": "ac40bafef3cba98b0e086aed2816c4f87f9e77ed6b29a233c475f771950fe55c"
+      },
+      "csv": {
+        "bytes": 5704,
+        "sha256": "a7fb946884da569dad6c70b236925ac4e7575c69ec552dee32b4c7660a3e53d1"
+      },
+      "pdfLabelsAndValuesVerified": true,
+      "csvRolesAndValuesVerified": true
+    },
+    "obligations": {
+      "pdf": {
+        "bytes": 63794,
+        "sha256": "22180efd0c0cdd30dca940f244e26704da7da4258db78e895a6d5f76de835906"
+      },
+      "csv": {
+        "bytes": 9427,
+        "sha256": "b049bc8551f380fa0863b2ca96770908020dde49e49aaf384dd039d662cb80ad"
+      },
+      "pdfLabelsAndValuesVerified": true,
+      "csvRolesAndValuesVerified": true
+    }
+  },
+  "pickerReadbackMatches": true,
+  "syntheticOutputRemoved": true
+}

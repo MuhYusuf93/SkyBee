@@ -1,11 +1,13 @@
 # Matriks persyaratan
 
-## Penyempurnaan terarah M5.15.4 · OPEN
+## Penyempurnaan terarah M5.15.4 · CLOSED
 
 | ID | Kontrak koreksi |
 | --- | --- |
 | FIN20.1 | Rasio kredit memakai bruto dan kredit dari transaksi yang sama. Rasio biaya memakai biaya terkonfirmasi dan basis alokasi, termasuk biaya nol eksplisit. |
 | FIN23.1 | Perbandingan kelompok memakai periode dan identitas historis yang sama pada layar dan ekspor. PDF/CSV membedakan metrik penyedia dan menyebut ruang lingkup ringkasan profitabilitas. |
+
+[Hasil uji dan bukti tiga perangkat](M5154_ACCEPTANCE.md#penyempurnaan-terarah-9193--closed).
 
 ## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 

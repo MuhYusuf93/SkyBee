@@ -1,10 +1,10 @@
 # Rencana milestone
 
-## Penyempurnaan terarah M5.15.4 · OPEN
+## Penyempurnaan terarah M5.15.4 · CLOSED
 
-Koreksi rasio kredit dan biaya penyedia serta selaraskan perbandingan
-kategori dan konteks ekspor. Kandidat +70 memakai V81. Tutup batch sesudah
-uji terarah ketiga perangkat lulus, lalu pasang satu pembaruan mandiri.
+Koreksi rasio kredit dan biaya penyedia, perbandingan kategori serta
+konteks ekspor diterima pada +70/V81 setelah uji terarah ketiga perangkat
+lulus. Satu pembaruan mandiri mengikuti penutupan.
 
 ## M5.15.4 · Analitik Keuangan Lanjutan · CLOSED
 
