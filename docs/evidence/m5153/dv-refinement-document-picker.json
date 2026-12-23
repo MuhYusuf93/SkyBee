@@ -1,0 +1,44 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2190,
+  "candidateSha256": "ee8688cbf2ffcfdbc383510422dcf998622e528d3c6e6eacb5832f146c5a3c2e",
+  "priorApkSha256": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
+  "facts": {
+    "pdf": 43538,
+    "csv": 6972,
+    "readOnly": true,
+    "refinement": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "fixture": "1798050870",
+  "picker": "MiXplorer",
+  "ownerSelection": true,
+  "pickerTimeoutSeconds": 180,
+  "nativeReadBackVerified": true,
+  "output": {
+    "pdf": {
+      "bytes": 43538,
+      "sha256": "a661ed7c99ec24e4b2968bcc155a9f5b13baafe20238517286afbea625840b52"
+    },
+    "csv": {
+      "bytes": 6972,
+      "sha256": "dc447ae061f7380a91766fea3b74f9f29f7983054213fa9840d3ccc1911bd903"
+    }
+  },
+  "syntheticOutputFolderRemoved": true,
+  "power": {
+    "dreaming": false,
+    "changed": false,
+    "before": "0",
+    "during": null,
+    "after": "0"
+  }
+}

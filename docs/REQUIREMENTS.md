@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.15.3 · Laporan Keuangan Usaha · OPEN
+## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
 | ID | Kontrak |
 | --- | --- |
@@ -8,7 +8,7 @@
 | FIN14 | Arus Kas dan Posisi Keuangan membedakan dana aktual, mutasi, saldo cutoff, serta aset dan kewajiban yang didukung. |
 | FIN15 | Pemasukan & Pengeluaran dan Rincian Piutang, Kewajiban & Settlement menyediakan pengelompokan, filter dan sumber tertaut. |
 | FIN16 | Pemilik mengelola pilihan laporan dan ekspor dalam profil toko. Pencarian Cepat ID/EN membuka pengaturan terkait. |
-| FIN17 | PDF/CSV mengambil snapshot layar, menjaga presisi dan menolak akses atau revisi usang. Verifikasi mencakup V79→V80, arsip dan tiga perangkat. |
+| FIN17 | PDF/CSV mengambil snapshot layar, menjaga presisi dan menolak akses atau revisi usang. V79→V80, arsip dan pemilih PDF/CSV lulus pada tiga perangkat. |
 | FIN15.1 | Rincian menyamai subtotal kelompok, termasuk akun/kategori kosong, nama historis dan koreksi bertanda. |
 | FIN14.1 | Ringkasan, arus kas, posisi dan ekspor memisahkan saldo diketahui, saldo belum diketahui, dana belum cair, serta mutasi periode. |
 

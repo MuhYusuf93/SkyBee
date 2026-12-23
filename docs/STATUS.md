@@ -1,22 +1,22 @@
 # Status proyek
 
-## M5.15.3 · Laporan Keuangan Usaha · OPEN
+## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
-Penyempurnaan terarah 9.1–9.3 tetap memakai V80. Windows, Chromium,
-Poco F6, DV8910, dan Realme C11 lulus pemeriksaan kelompok dan saldo.
-Pemilik meminta penundaan verifikasi penulisan dan pembacaan kembali
-PDF/CSV melalui pemilih dokumen DV8910. Verifikasi tersebut masih menjadi
-gerbang penutupan M5.15.3.
+Rilis `0.5.15+68 / V80` diterima pada 24 Desember 2026. Enam laporan
+Pemilik mencakup filter tanggal, rincian, konfigurasi profil, Pencarian
+Cepat dan ekspor PDF/CSV. Windows dan Chromium lulus pemeriksaan terarah.
+DV8910, Realme C11 dan Poco F6 lulus pengujian laporan, penyempurnaan,
+migrasi, restore dan pemilih dokumen dalam cakupan masing-masing.
 
-Kandidat `0.5.15+68 / V80` menambahkan enam laporan Pemilik, filter tanggal,
-rincian, konfigurasi profil, Pencarian Cepat dan ekspor PDF/CSV. Skema
-menambah satu kolom konfigurasi opsional pada kebijakan toko. Windows,
-Chromium, Poco F6 dan Realme C11 lulus pemeriksaan terarah. DV8910 lulus
-alur laporan, restore dan migrasi. Penyimpanan melalui pemilih Android pada
-DV8910 menunggu bukti penyimpanan dan pembacaan kembali. MiXplorer kembali
-menampilkan dialog privasi saat uji terbaru.
-APK penyempurnaan telah diverifikasi secara offline. Versi mandiri Poco F6 tetap
-`0.5.15+67 / V79` selama tahap ini OPEN. [Matriks bukti](M5153_ACCEPTANCE.md).
+Pemilik mengonfirmasi dua tujuan di MiXplorer pada DV8910. Aplikasi
+menulis dan membaca kembali PDF 43.538 byte dan CSV 6.972 byte. Ukuran,
+SHA-256, nilai CSV dan retensi fixture terverifikasi. Kedua berkas sintetis
+dan folder khusus telah dihapus. [Matriks bukti](M5153_ACCEPTANCE.md) ·
+[Pemilih DV8910](evidence/m5153/dv-refinement-document-picker.json).
+
+APK mandiri diverifikasi offline. Versi mandiri terakhir yang terverifikasi
+di Poco F6 adalah `0.5.15+67 / V79`. Pemasangan in-place +68 menunggu
+Poco F6 tersambung sesudah penutupan ini.
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 

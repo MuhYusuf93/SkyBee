@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.15.3 · Laporan Keuangan Usaha · OPEN
+## M5.15.3 · Laporan Keuangan Usaha · CLOSED
 
 1. Bangun enam laporan berbasis snapshot penjualan dan jurnal. Bedakan
    nilai periode, saldo cutoff, cakupan parsial dan pengamatan.
@@ -11,8 +11,8 @@
    [penerimaan M5.15.3](M5153_ACCEPTANCE.md).
 4. Verifikasi koreksi keanggotaan rincian kelompok, cakupan saldo, dan
    penulisan PDF/CSV melalui pemilih dokumen DV8910.
-5. Tutup setelah seluruh gerbang wajib terpenuhi. Pasang satu pembaruan
-   mandiri di Poco F6 sesudah penutupan resmi.
+5. Tutup setelah seluruh gerbang wajib terpenuhi. Penerimaan selesai pada
+   24 Desember 2026. Pemasangan mandiri di Poco F6 mengikuti penutupan resmi.
 
 ## Penyempurnaan akhir pascapenutupan M5.15.2 · COMPLETE
 

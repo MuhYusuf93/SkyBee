@@ -1,0 +1,46 @@
+[
+  {
+    "fixture": "1798050068",
+    "device": "DV8910",
+    "candidateSha256": "b93a1319197a81450126806eace6e4ecd53579a66afdf7431a66945f18c58a2c",
+    "pass": false,
+    "picker": "MiXplorer",
+    "pdfSelectionTimeoutSeconds": 60,
+    "csvOpened": false,
+    "verifiedPdfWrite": false,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protectedIdentitiesUnchanged": true,
+    "power": {
+      "dreaming": false,
+      "changed": false,
+      "before": "0",
+      "during": null,
+      "after": "0"
+    },
+    "cleanup": "emptyFolderRemoved",
+    "observation": "Pemilik dapat menelusuri folder."
+  },
+  {
+    "fixture": "1798050466",
+    "device": "DV8910",
+    "candidateSha256": "4fffde37409d9dd43e763c42324a4d76839aaf0d5c39d3f8a640eb8706a42d60",
+    "pass": false,
+    "picker": "MiXplorer",
+    "pdfSelectionTimeoutSeconds": 180,
+    "csvOpened": false,
+    "verifiedPdfWrite": false,
+    "priorFixtureFilesMatch": true,
+    "uidUnchanged": true,
+    "protectedIdentitiesUnchanged": true,
+    "power": {
+      "dreaming": false,
+      "changed": false,
+      "before": "0",
+      "during": null,
+      "after": "0"
+    },
+    "cleanup": "zeroBytePlaceholderAndEmptyFolderRemoved",
+    "observation": "Tangkapan layar menunjukkan folder uji dan ikon centang. Pemilik menekan centang setelah batas waktu dan MiXplorer membuat placeholder PDF 0 byte."
+  }
+]

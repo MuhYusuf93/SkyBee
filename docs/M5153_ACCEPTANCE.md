@@ -1,7 +1,7 @@
 # M5.15.3 · Laporan Keuangan Usaha
 
-**OPEN.** Kandidat `0.5.15+68 / V80`. Dasar `f6583be`, versi
-`0.5.15+67 / V79`. M5.15.2 dan penyempurnaan akhirnya tetap selesai.
+**CLOSED, 24 Desember 2026.** Rilis `0.5.15+68 / V80`. Dasar `f6583be`,
+versi `0.5.15+67 / V79`. M5.15.2 dan penyempurnaan akhirnya tetap selesai.
 
 ## Penyempurnaan terarah 9.1–9.3
 
@@ -26,7 +26,17 @@ kosong dan parameter untuk nilai lainnya.
 | --- | --- |
 | Poco F6 | PASS untuk detail kelompok Rp2.000 dari dua kaki bertanda, rincian saldo pada Ringkasan, PDF/CSV, dan retensi seluruh sidik jari paket biasa serta mandiri. [Fixture](evidence/m5153/poco-refinement.json). |
 | Realme C11 | PASS pada 23 Desember 2026 setelah perangkat tersedia kembali. Fixture ARM32 yang sama dengan DV8910 memverifikasi rincian kelompok Rp2.000 dari dua kaki bertanda, subtotal dana diketahui Rp1.000.000 dan mutasi Rp100.000, PDF 43.538 byte, CSV 6.972 byte, serta kesamaan sidik jari fakta dan data fixture sebelumnya. [Fixture](evidence/m5153/realme-refinement.json). |
-| DV8910 | PASS untuk rincian kelompok, Ringkasan, pembuatan PDF/CSV, dan retensi fakta/sandbox pada ARM32. Penulisan dan pembacaan kembali melalui pemilih dokumen PENDING atas arahan Pemilik. Percobaan sebelumnya mencapai pemilih dengan snapshot koreksi. MiXplorer kembali menampilkan “By proceeding, you agree with Privacy Policy” sehingga tujuan belum dipilih. Folder uji kosong telah dibersihkan dan nilai stay-awake diverifikasi. [Fixture](evidence/m5153/dv-refinement.json) · [Percobaan pemilih](evidence/m5153/dv-refinement-picker-pending.json). |
+| DV8910 | PASS untuk rincian kelompok, Ringkasan, pembuatan PDF/CSV, retensi fakta/sandbox pada ARM32, serta penulisan dan pembacaan kembali lewat pemilih Android. Pemilik memilih dua tujuan di folder uji dengan ikon centang MiXplorer. PDF 43.538 byte dan CSV 6.972 byte lulus pembacaan ulang, verifikasi SHA-256 dan isi fixture. [Fixture](evidence/m5153/dv-refinement.json) · [Pemilih dokumen](evidence/m5153/dv-refinement-document-picker.json). |
+
+Percobaan sebelumnya berhenti di dialog privasi atau batas waktu pemilih.
+Pemilik dapat menelusuri folder pada percobaan lanjutan. Mode bantuan
+memberikan tiga menit per pemilihan dalam paket integrasi. Setelah
+percobaan yang melewati batas waktu, MiXplorer membuat placeholder PDF
+0 byte yang kemudian dibersihkan. Percobaan lulus hanya menggunakan dua
+berkas sintetis dalam folder lokal khusus. Tidak diperlukan izin akses
+seluruh berkas. Kedua berkas dan folder telah dibersihkan. Pengaturan
+stay-awake tetap bernilai awal `0`.
+[Riwayat batas waktu](evidence/m5153/dv-refinement-picker-assisted-timeouts.json).
 
 APK penyempurnaan diperiksa offline dengan sertifikat dan identitas paket
 yang sama. Tidak ada pemasangan mandiri selama status OPEN.
@@ -93,7 +103,7 @@ Rp2.263.000. Piutang tetap Rp300.000 dan dana tertunda menjadi nol.
 | --- | --- |
 | Windows | 47 uji terarah lulus. Suite utama berisi 44 uji angka kanonis, HPP parsial, pajak, koreksi, ekspor, dan sesi usang. Dua uji metadata memverifikasi versi rilis/arsip. Satu uji antarmuka pencairan memeriksa selisih pokok Rp3.000, rincian tertaut, serta pengamatan terpisah tanpa gerakan dana. `flutter analyze --no-pub` bersih. |
 | Chromium | Backup dan restore workspace, muat ulang, hitung ulang, PDF, CSV dan sidik jari fakta lulus pada fixture terisolasi. [Bukti](evidence/m5153/chromium.json). |
-| DV8910 / AX810 / DV8947-KIX | PASS untuk angka, V79→V80, restore SQLCipher, restart, navigasi/detail lanskap 960×540, izin, pembuatan PDF/CSV dan retensi sandbox. Beban 10.000 kaki jurnal mencatat muat 861 ms, filter 878 ms, detail 742 ms, dan CSV 18.299 ms. Pemilih Android terbuka dan meneruskan permintaan ke MiXplorer yang meminta persetujuan kebijakan privasi. Penyimpanan dan pembacaan kembali menunggu keputusan Pemilik. [Fixture](evidence/m5153/dv-report.json) · [Percobaan pemilih](evidence/m5153/dv-picker-pending.json). |
+| DV8910 / AX810 / DV8947-KIX | PASS untuk angka, V79→V80, restore SQLCipher, restart, navigasi/detail lanskap 960×540, izin, pembuatan PDF/CSV dan retensi sandbox. Beban 10.000 kaki jurnal mencatat muat 861 ms, filter 878 ms, detail 742 ms, dan CSV 18.299 ms. Percobaan pemilih dasar menampilkan dialog privasi MiXplorer. Penyempurnaan di atas menyelesaikan penulisan dan pembacaan kembali pada kandidat akhir. [Fixture](evidence/m5153/dv-report.json) · [Percobaan awal pemilih](evidence/m5153/dv-picker-pending.json). |
 | Realme C11 | PASS untuk angka, V79→V80, restore SQLCipher, restart, navigasi/detail 360×756, izin, PDF/CSV melalui pemilih Android dan retensi sandbox. Beban 10.000 kaki jurnal mencatat muat 965 ms, filter 999 ms, detail 866 ms, dan CSV 21.470 ms. Android membaca kembali 32.024 byte PDF dan 10.130 byte CSV untuk memverifikasi penulisan. [Fixture](evidence/m5153/realme-report.json) · [Pemilih dokumen](evidence/m5153/realme-document-picker.json). |
 | Poco F6 | PASS. Uji angka, V79→V80, restore SQLCipher, restart, navigasi dan detail, izin, pemilih dokumen PDF/CSV serta retensi paket terlindungi. Beban 10.000 kaki jurnal mencatat muat 120 ms, filter 112 ms, detail 104 ms, dan CSV 3.742 ms. [Fixture](evidence/m5153/poco-report.json) · [Pemilih dokumen](evidence/m5153/poco-document-picker.json). |
 
@@ -103,3 +113,5 @@ historis berada di luar dampak. Tidak ada pemasangan ke paket mandiri
 
 Kandidat mandiri telah dibangun untuk verifikasi offline. Identitas paket,
 versi, sertifikat dan alignment 16 KiB cocok. [Bukti APK](evidence/m5153/standalone-apk.json).
+
+Pemasangan in-place +68 menunggu Poco F6 tersambung sesudah penutupan.

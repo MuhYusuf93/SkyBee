@@ -29,6 +29,8 @@ void main() {
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   const run = String.fromEnvironment('KASIR_BUSINESS_REPORT_FIXTURE');
   const refinement = bool.fromEnvironment('KASIR_M5153_REFINEMENT');
+  const assisted = bool.fromEnvironment('KASIR_M5153_ASSISTED_PICKER');
+  const pickerTimeout = Duration(minutes: assisted ? 3 : 1);
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
       !RegExp(r'^[0-9]{10,20}$').hasMatch(run)) {
@@ -127,7 +129,7 @@ void main() {
               debugPrint('M5153_PICKER_READY $name');
               token = await picker
                   .choose(xlsx: false, filename: name, mime: format.mime)
-                  .timeout(const Duration(minutes: 1));
+                  .timeout(pickerTimeout);
               expect(token, isNotNull);
               if (!app.management.isUnlocked) {
                 await app.management.unlock(correctionPin);
