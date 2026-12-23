@@ -144,6 +144,11 @@ class _InvestorProfileFormState
     widget.profile == null ? 'investorAddProfile' : 'investorEditProfile',
     (options) {
       final person = widget.profile;
+      final changesRights =
+          person != null &&
+          (archived && person['archived'] == 0 ||
+              selected.fold(0, (mask, role) => mask | role.bit) !=
+                  person['roles']);
       return [
         Text(tr(context, 'investorDuplicateHint')),
         input('investorName', initial: person?['name'] as String?, max: 96),
@@ -192,11 +197,7 @@ class _InvestorProfileFormState
                 : (value) => setState(() => archived = value),
             title: Text(tr(context, 'investorArchive')),
           ),
-        if (person != null &&
-            (archived && person['archived'] == 0 ||
-                selected.fold(0, (mask, role) => mask | role.bit) !=
-                    person['roles']))
-          Text(tr(context, 'investorProfileRightsWarning')),
+        if (changesRights) Text(tr(context, 'investorProfileRightsWarning')),
         FilledButton(
           onPressed: busy
               ? null
@@ -205,6 +206,21 @@ class _InvestorProfileFormState
                   final joined = CalendarDate(
                     field('investorJoined').text.trim(),
                   );
+                  String? warning;
+                  if (changesRights) {
+                    final rights = await finance.investorProfileRights(
+                      person['participant'] as String,
+                    );
+                    if (!context.mounted) return;
+                    if (rights.unpaid || rights.applicableAgreement) {
+                      warning = [
+                        if (rights.unpaid)
+                          tr(context, 'investorUnpaidProfileWarning'),
+                        if (rights.applicableAgreement)
+                          tr(context, 'investorCurrentAgreementWarning'),
+                      ].join('\n\n');
+                    }
+                  }
                   await commit(
                     (proof) => finance.saveInvestorProfile(
                       command,
@@ -219,6 +235,7 @@ class _InvestorProfileFormState
                       email: field('investorEmail').text,
                       note: field('investorNote').text,
                     ),
+                    preview: warning,
                   );
                 }),
           child: Text(tr(context, 'save')),
@@ -758,6 +775,7 @@ class _InvestorDecisionFormState
           title: Text(tr(context, 'investorHistoricalConfirm')),
           subtitle: Text(
             [
+              '${tr(context, 'investorEvidence')} · ${selection.input.evidence}',
               for (final entry in selection.historicalChanges.entries)
                 '${selection.names[entry.key]} · ${entry.value}',
             ].join('\n'),

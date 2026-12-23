@@ -45,6 +45,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Saya mengonfirmasi peserta ini disertakan hanya untuk menyelesaikan hak pada periode historis berdasarkan kesepakatan yang dipilih.';
 
   @override
+  String get investorUnpaidProfileWarning =>
+      'Peserta ini memiliki pembagian keuntungan yang belum lunas. Pembayaran tetap dapat diselesaikan sesudah arsip atau perubahan peran.';
+
+  @override
+  String get investorCurrentAgreementWarning =>
+      'Kesepakatan yang berlaku masih memuat hak peserta ini. Tinjau atau ganti kesepakatan tersebut secara terpisah. Hak yang belum ditetapkan belum menjadi kewajiban.';
+
+  @override
   String get investorProfileRightsWarning =>
       'Periksa penetapan yang belum lunas dan kesepakatan yang berlaku sebelum menyimpan. Arsip atau perubahan peran mempertahankan kewajiban tercatat dan kesepakatan yang belum diganti. Bagian yang belum ditetapkan belum menjadi kewajiban.';
 

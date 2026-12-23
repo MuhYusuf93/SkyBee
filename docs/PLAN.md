@@ -1,5 +1,15 @@
 # Rencana milestone
 
+## Penyempurnaan terarah M5.15.5 · OPEN
+
+1. Verifikasi penetapan hak historis, batas periode, pembayaran dan
+   validasi arsip terhadap perintah persetujuan pada kandidat +72/V82.
+2. Verifikasi cakupan status pada laporan UI, PDF dan CSV, serta posting
+   laci dan penolakan akses Kasir/Gudang.
+3. Catat hasil Windows, Chromium terisolasi dan ketiga perangkat fisik.
+   Realme C11 menunggu kabar ketersediaan dari Pemilik. Pemasangan mendatang
+   mengikuti penutupan resmi. [Penerimaan](M5155_REFINEMENT_ACCEPTANCE.md).
+
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
 1. Tambahkan identitas, modal teratribusi dan versi kesepakatan independen pada V82.

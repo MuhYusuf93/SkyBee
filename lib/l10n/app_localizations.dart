@@ -164,6 +164,18 @@ abstract class AppLocalizations {
   /// **'I confirm these participants are included only to settle rights under the selected agreement for this historical period.'**
   String get investorHistoricalConfirm;
 
+  /// No description provided for @investorUnpaidProfileWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This participant has unpaid distributions. They can still be settled after archiving or changing the role.'**
+  String get investorUnpaidProfileWarning;
+
+  /// No description provided for @investorCurrentAgreementWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A current agreement still records rights for this participant. Review or supersede that agreement separately. Undetermined rights are not yet payable.'**
+  String get investorCurrentAgreementWarning;
+
   /// No description provided for @investorProfileRightsWarning.
   ///
   /// In en, this message translates to:

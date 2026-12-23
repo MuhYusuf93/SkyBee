@@ -197,9 +197,15 @@ abstract final class InvestorValidation {
   ) async {
     final rows = await db.rawQuery('''
       SELECT d.*,c.recorded_at,c.request,l.participant,l.profile_revision,
-        p.archived AS archived_at_review,p.roles AS roles_at_review
+        p.archived AS archived_at_review,p.roles AS roles_at_review,
+        EXISTS(SELECT 1 FROM finance_investor_agreements n
+          JOIN finance_investor_commands nc ON nc.id=n.id
+          WHERE n.kind=a.kind AND n.effective_at>a.effective_at AND n.effective_at<=d.period_start
+            AND (nc.recorded_at<c.recorded_at OR nc.recorded_at=c.recorded_at AND nc.rowid<c.rowid)
+        ) AS superseded_at_review
       FROM finance_investor_decisions d
       JOIN finance_investor_commands c ON c.id=d.id
+      JOIN finance_investor_agreements a ON a.id=d.agreement
       LEFT JOIN finance_investor_allocations l ON l.decision=d.id
       LEFT JOIN finance_investor_profiles p ON p.participant=l.participant AND p.revision=(
         SELECT max(n.revision) FROM finance_investor_profiles n
@@ -211,6 +217,7 @@ abstract final class InvestorValidation {
       ''');
     String? decision;
     final expected = <String, int>{};
+    final clock = StoreClock();
     for (final row in rows) {
       if (row['id'] != decision) {
         if (expected.isNotEmpty) throw invalid;
@@ -218,11 +225,10 @@ abstract final class InvestorValidation {
         final request = jsonDecode(row['request'] as String);
         if (request is! List) throw invalid;
         if (request.length == 15) {
-          if (request[0] != 'decision' ||
-              request[12] != row['agreement'] ||
-              request[5] != row['method'] ||
-              request[1] != row['first_day'] ||
-              request[2] != row['last_day']) {
+          if (!_matchesConfirmedHeader(request, row, clock) ||
+              request[13] is! List ||
+              (request[13] as List).isNotEmpty ||
+              row['superseded_at_review'] == 1) {
             throw invalid;
           }
           if (request.last case [
@@ -250,11 +256,12 @@ abstract final class InvestorValidation {
       final roles = row['roles_at_review'];
       final person = row['participant'];
       if (roles is! int || person is! String) throw invalid;
+      final revision = expected.remove(person);
       if (row['archived_at_review'] == 0 &&
-          roles & InvestorRole.equityRoles != 0) {
+          roles & InvestorRole.equityRoles != 0 &&
+          revision == null) {
         continue;
       }
-      final revision = expected.remove(person);
       if (revision == null || revision != row['profile_revision']) {
         throw invalid;
       }
@@ -287,7 +294,8 @@ abstract final class InvestorValidation {
       ORDER BY d.sequence,l.participant
       ''');
     String? decision;
-    var expected = <String, int>{};
+    final expected = <String, int>{};
+    final clock = StoreClock();
     for (final row in rows) {
       if (row['id'] != decision) {
         if (expected.isNotEmpty) throw invalid;
@@ -297,29 +305,7 @@ abstract final class InvestorValidation {
         if (request is! List ||
             request.length != 14 ||
             jsonEncode(request) != raw ||
-            request[0] != 'decision' ||
-            request[1] != row['first_day'] ||
-            request[2] != row['last_day'] ||
-            request[3] !=
-                StoreClock()
-                    .dateAt(
-                      row['effective_at'] as int,
-                      row['time_zone'] as String,
-                    )
-                    .iso ||
-            request[4] != row['basis'] ||
-            request[5] != 'manual' ||
-            request[6] is! int ||
-            request[6] != row['approved'] ||
-            request[7] is! int ||
-            request[7] != row['retained'] ||
-            request[8] != row['currency_code'] ||
-            request[9] is! int ||
-            request[9] != row['currency_scale'] ||
-            request[10] is! String ||
-            normalizeName(request[10] as String) != row['source'] ||
-            request[11] != row['evidence'] ||
-            request[12] != null ||
+            !_matchesConfirmedHeader(request, row, clock) ||
             request[13] is! List) {
           throw invalid;
         }
@@ -344,4 +330,30 @@ abstract final class InvestorValidation {
     }
     if (expected.isNotEmpty) throw invalid;
   }
+
+  static bool _matchesConfirmedHeader(
+    List<Object?> request,
+    Map<String, Object?> row,
+    StoreClock clock,
+  ) =>
+      request[0] == 'decision' &&
+      request[1] == row['first_day'] &&
+      request[2] == row['last_day'] &&
+      request[3] ==
+          clock
+              .dateAt(row['effective_at'] as int, row['time_zone'] as String)
+              .iso &&
+      request[4] == row['basis'] &&
+      request[5] == row['method'] &&
+      request[6] is int &&
+      request[6] == row['approved'] &&
+      request[7] is int &&
+      request[7] == row['retained'] &&
+      request[8] == row['currency_code'] &&
+      request[9] is int &&
+      request[9] == row['currency_scale'] &&
+      request[10] is String &&
+      normalizeName(request[10] as String) == row['source'] &&
+      request[11] == row['evidence'] &&
+      request[12] == row['agreement'];
 }

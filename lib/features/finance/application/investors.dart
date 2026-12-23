@@ -42,6 +42,35 @@ extension InvestorFinance on FinanceService {
 
   Future<InvestorPolicy> investorPolicy() => _read(_investorPolicyOn);
 
+  /// A profile change leaves confirmed payables and agreement history intact.
+  Future<({bool unpaid, bool applicableAgreement})> investorProfileRights(
+    String participant,
+  ) => _read((db) async {
+    await _requireInvestor(db);
+    final now = access.clock.milliseconds;
+    final flags = (await db.rawQuery(
+      '''
+      SELECT EXISTS(SELECT 1 FROM finance_investor_allocations l
+        JOIN finance_investor_decisions d ON d.id=l.decision
+        WHERE l.participant=?1 AND NOT EXISTS(
+          SELECT 1 FROM finance_investor_decisions r WHERE r.reverses=d.id)
+        AND l.amount>coalesce((SELECT sum(p.minor) FROM finance_investor_payment_facts p
+          WHERE p.decision=d.id AND p.participant=l.participant),0)) AS unpaid,
+      EXISTS(SELECT 1 FROM finance_investor_shares s
+        JOIN finance_investor_agreements a ON a.id=s.agreement
+        WHERE s.participant=?1 AND s.bps>0 AND a.effective_at<=CAST(?2 AS INTEGER)
+        AND NOT EXISTS(SELECT 1 FROM finance_investor_agreements n
+          WHERE n.kind=a.kind AND n.effective_at>a.effective_at
+          AND n.effective_at<=CAST(?2 AS INTEGER))) AS current_agreement
+      ''',
+      [participant, now],
+    )).single;
+    return (
+      unpaid: flags['unpaid'] == 1,
+      applicableAgreement: flags['current_agreement'] == 1,
+    );
+  });
+
   Future<ManualFinanceOptions> investorFundsOptions() => _read((db) async {
     await _requireInvestor(db);
     final options = await _manualOptionsOn(db, ManualFinanceKind.capital);
@@ -625,11 +654,16 @@ extension InvestorFinance on FinanceService {
           row['participant'] as String: row['bps'] as int,
       });
     }
-    final people = await db.query(
-      'finance_investor_current_profiles',
-      where:
-          'participant IN(${List.filled(allocations.length, '?').join(',')})',
-      whereArgs: allocations.keys.toList(),
+    final people = await db.rawQuery(
+      '''
+      SELECT p.*,EXISTS(SELECT 1 FROM finance_investor_profiles n
+        WHERE n.participant=p.participant AND n.revision>s.profile_revision
+        AND (n.archived=1 OR n.roles&7=0)) AS interrupted
+      FROM finance_investor_current_profiles p
+      LEFT JOIN finance_investor_shares s ON s.participant=p.participant AND s.agreement=?
+      WHERE p.participant IN(${List.filled(allocations.length, '?').join(',')})
+      ''',
+      [input.agreement, ...allocations.keys],
     );
     if (people.length != allocations.length) throw _stale;
     final revisions = <String, int>{};
@@ -638,7 +672,9 @@ extension InvestorFinance on FinanceService {
     for (final person in people) {
       final id = person['participant'] as String;
       names[id] = person['name'] as String;
-      if (_investorEquity(person, input.day)) {
+      // Reactivating a profile cannot extend an earlier agreement past a
+      // recorded interruption. A new period needs a version that covers it.
+      if (_investorEquity(person, input.day) && person['interrupted'] == 0) {
         revisions[id] = person['revision'] as int;
         continue;
       }

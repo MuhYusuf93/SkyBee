@@ -45,6 +45,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'I confirm these participants are included only to settle rights under the selected agreement for this historical period.';
 
   @override
+  String get investorUnpaidProfileWarning =>
+      'This participant has unpaid distributions. They can still be settled after archiving or changing the role.';
+
+  @override
+  String get investorCurrentAgreementWarning =>
+      'A current agreement still records rights for this participant. Review or supersede that agreement separately. Undetermined rights are not yet payable.';
+
+  @override
   String get investorProfileRightsWarning =>
       'Review unpaid decisions and applicable agreements before saving. Archiving or changing roles leaves recorded obligations and unsuperseded agreements in place. An undetermined share is not yet payable.';
 

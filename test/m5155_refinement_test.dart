@@ -1,18 +1,24 @@
 @Timeout(Duration(minutes: 5))
 library;
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/investor_schema.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
+import 'package:kasir_app/features/finance/application/business_report_export.dart';
 import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/finance/application/investor_models.dart';
 import 'package:kasir_app/features/finance/application/investor_validation.dart';
+import 'package:kasir_app/features/reports/application/report_export_service.dart';
+import 'package:kasir_app/l10n/app_localizations_en.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m5151_manual_fixture.dart';
+import 'support/m515_correction_fixture.dart';
 import 'support/m515_finance_fixture.dart';
 import 'support/m5153_business_report_fixture.dart';
 import 'support/m5155_investor_fixture.dart';
@@ -108,6 +114,37 @@ void main() {
       decision(agreement: agreement.id),
     );
     expect(preview.allocations, {first: 750000, second: 2250000});
+    await finance.saveInvestorProfile(
+      await finance.investorWrite(),
+      await manualProof(app),
+      participant: first,
+      profileRevision: 2,
+      name: 'Synthetic A',
+      roles: {InvestorRole.capitalPartner},
+      joined: investorDay(24),
+    );
+    expect(
+      (await finance.previewInvestorDecision(
+        decision(agreement: agreement.id),
+      )).historicalChanges[first],
+      '2026-12-28',
+    );
+    await rejectInvestor(
+      () => finance.previewInvestorDecision(
+        InvestorDecision(
+          period: investorPeriod(28, 28),
+          day: investorDay(28),
+          basis: InvestorBasis.external,
+          method: InvestorAllocationMethod.profit,
+          approved: financeMoney(3000000),
+          retained: financeMoney(0),
+          source: 'Synthetic post-exit period',
+          evidence: 'Synthetic external approval',
+          agreement: agreement.id,
+        ),
+      ),
+      key: 'investorHistoricalUnsupported',
+    );
   });
 
   test('same-total manual amount and identity changes are invalid', () async {
@@ -148,6 +185,132 @@ void main() {
         throwsA(same(rollback)),
       );
     }
+    await expectLater(
+      db.transaction<void>((sql) async {
+        const trigger = 'finance_investor_commands_no_update';
+        final ddl = investorSchema.singleWhere(
+          (sql) => sql.startsWith('CREATE TRIGGER $trigger '),
+        );
+        final original =
+            (await sql.query(
+                  'finance_investor_commands',
+                  where: 'id=?',
+                  whereArgs: [review.write.id],
+                )).single['request']
+                as String;
+        final command = jsonDecode(original) as List;
+        final entries = command[13] as List;
+        command[13] = [entries.first, entries.first];
+        await sql.execute('DROP TRIGGER $trigger');
+        await sql.update(
+          'finance_investor_commands',
+          {'request': jsonEncode(command)},
+          where: 'id=?',
+          whereArgs: [review.write.id],
+        );
+        await sql.execute(ddl);
+        await expectLater(
+          InvestorValidation.validate(sql),
+          throwsFormatException,
+        );
+        throw rollback;
+      }),
+      throwsA(same(rollback)),
+    );
+  });
+
+  test('archived CSV includes filtered detail across every page', () async {
+    // The pagination fixture adds recorded profiles on each side of the
+    // cutoff. Profile creation and archival themselves are tested above.
+    await db.transaction((sql) async {
+      final batch = sql.batch();
+      for (var index = 0; index < 43; index++) {
+        final id = correctionId();
+        final archive = correctionId();
+        final name = 'Synthetic pagination $index';
+        for (final (operation, revision, archived, day) in [
+          (id, 1, false, 25),
+          (archive, 2, true, 28),
+        ]) {
+          batch.insert('finance_investor_commands', {
+            'id': operation,
+            'request': jsonEncode([
+              'profile',
+              id,
+              archived ? 1 : null,
+              name,
+              2,
+              '2026-12-24',
+              null,
+              null,
+              '',
+              archived,
+            ]),
+            'recorded_at': DateTime.utc(
+              2026,
+              12,
+              day,
+              4,
+            ).millisecondsSinceEpoch,
+          });
+          if (!archived)
+            batch.insert('finance_investor_participants', {'id': id});
+          batch.insert('finance_investor_profiles', {
+            'participant': id,
+            'revision': revision,
+            'operation': operation,
+            'name': name,
+            'normalized': name.toLowerCase(),
+            'roles': 2,
+            'joined': '2026-12-24',
+            'note': '',
+            'archived': archived ? 1 : 0,
+          });
+        }
+      }
+      await batch.commit(noResult: true);
+    });
+    now = DateTime.utc(2026, 12, 28, 4);
+    final finance = app.finance;
+    final archived = await finance.investorReport(
+      InvestorReport.summary,
+      investorPeriod(24, 26),
+      archived: true,
+    );
+    final all = await finance.investorReport(
+      InvestorReport.summary,
+      investorPeriod(24, 26),
+    );
+    expect(archived.amounts, all.amounts);
+    expect(archived.count, 46);
+    final firstPage = await finance.investorReportPage(archived);
+    expect(firstPage.rows, hasLength(40));
+    expect(firstPage.next, isNotNull);
+    final lastPage = await finance.investorReportPage(
+      archived,
+      after: firstPage.next,
+    );
+    expect(lastPage.rows, hasLength(3));
+    expect(lastPage.next, isNull);
+    final artifact = await BusinessReportExporter(finance, app.reportGate)
+        .prepareInvestor(
+          archived,
+          BusinessReportFormat.csv,
+          AppLocalizationsEn(),
+          ReportExportControl(),
+        );
+    try {
+      final csv = await artifact.file.readAsString();
+      expect(
+        RegExp(r'^"participant",', multiLine: true).allMatches(csv),
+        hasLength(43),
+      );
+      expect(csv, contains('current_participant_status'));
+      expect(csv, contains('all_participants'));
+      expect(csv, isNot(contains('Synthetic C')));
+    } finally {
+      await artifact.dispose();
+    }
   });
 
   test(
@@ -158,7 +321,7 @@ void main() {
         (time) => now = time,
         bank,
       );
-      await verifyInvestorNonOwner(app, fixture);
+      await verifyInvestorNonOwner(app, fixture, drawer);
       await verifyInvestorDrawer(app, drawer, fixture.second);
       await db.read(BackupValidation.validateWeb);
       final rollback = Object();

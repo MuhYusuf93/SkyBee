@@ -2,6 +2,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/investor_schema.dart';
+import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/finance/application/business_report_models.dart';
@@ -82,6 +83,10 @@ Future<InvestorRefinement> exerciseInvestorRefinement(
     points: {first: 2500, second: 7500},
     evidence: 'Synthetic historical agreement',
   );
+  verifyInvestor((
+    unpaid: false,
+    applicableAgreement: true,
+  ), await finance.investorProfileRights(first));
   clock(DateTime.utc(2026, 12, 28, 4));
   await finance.saveInvestorProfile(
     await finance.investorWrite(),
@@ -145,6 +150,10 @@ Future<InvestorRefinement> exerciseInvestorRefinement(
     acknowledgeHistoricalRights: true,
   );
   final elapsed = watch.elapsedMilliseconds;
+  verifyInvestor((
+    unpaid: true,
+    applicableAgreement: true,
+  ), await finance.investorProfileRights(first));
   verifyInvestor(
     false,
     (await finance.previewInvestorDecision(request(25, 26))).available,
@@ -189,6 +198,10 @@ Future<InvestorRefinement> exerciseInvestorRefinement(
   verifyInvestor(BigInt.from(500000), (await individual()).amounts['unpaid']);
   await pay(500000);
   verifyInvestor(BigInt.zero, (await individual()).amounts['unpaid']);
+  verifyInvestor((
+    unpaid: false,
+    applicableAgreement: true,
+  ), await finance.investorProfileRights(first));
   verifyInvestor(
     1,
     (await finance.investorParticipants(
@@ -213,6 +226,40 @@ Future<InvestorRefinement> exerciseInvestorRefinement(
       'Archived detail filter did not isolate the archived participant',
     );
   }
+  final summary = await finance.investorReport(
+    InvestorReport.summary,
+    investorPeriod(24, 28),
+    archived: true,
+  );
+  final shares = (await finance.investorSummaryShares(
+    summary,
+  ))[InvestorAgreementKind.profit]!;
+  verifyInvestor(2, shares.length);
+  verifyInvestor(
+    2500,
+    shares.singleWhere((share) => share.id == first).basisPoints,
+  );
+  verifyInvestor(
+    7500,
+    shares.singleWhere((share) => share.id == second).basisPoints,
+  );
+  final nextAgreement = await finance.investorWrite();
+  await finance.confirmInvestorAgreement(
+    nextAgreement,
+    await manualProof(app),
+    kind: InvestorAgreementKind.profit,
+    day: investorDay(28),
+    points: {second: 10000},
+    evidence: 'Synthetic subsequent agreement',
+  );
+  verifyInvestor((
+    unpaid: false,
+    applicableAgreement: false,
+  ), await finance.investorProfileRights(first));
+  verifyInvestor(
+    BigInt.from(750000),
+    (await individual()).amounts['determined'],
+  );
   return (
     first: first,
     second: second,
@@ -238,6 +285,7 @@ Future<void> swapRefinementAmounts(Transaction db, String decision) async {
 Future<void> verifyInvestorNonOwner(
   AppServices app,
   InvestorRefinement fixture,
+  String drawer,
 ) async {
   final finance = app.finance;
   await enableManual(app, cashier: 1);
@@ -254,8 +302,22 @@ Future<void> verifyInvestorNonOwner(
     InvestorReport.summary,
     investorPeriod(24, 28),
   );
-  final facts = await businessFacts(app);
   app.management.lock();
+  final income = manualInput(ManualFinanceKind.income, drawer, amount: 10000);
+  await finance.postManual(
+    income,
+    generation: app.database.generation,
+    cashier: true,
+  );
+  await app.database.read((db) async {
+    final posted = (await db.query(
+      'finance_manual_transactions',
+      where: 'id=?',
+      whereArgs: [income.operation],
+    )).single;
+    verifyInvestor('cashier', posted['actor']);
+  });
+  final facts = await businessFacts(app);
   for (final warehouse in [false, true]) {
     if (warehouse) {
       await app.management.unlock(
@@ -293,6 +355,11 @@ Future<void> verifyInvestorDrawer(
   final cash = app.cashDrawer;
   final currency = CurrencyPolicy.forCode('IDR');
   final pieces = CashPieces(currency, {10000: 1});
+  final reportPeriod = investorPeriod(24, 28);
+  final businessBefore = await finance.businessReport(
+    BusinessReport.overview,
+    reportPeriod,
+  );
   Future<void> move(
     InvestorWrite write,
     InvestorMovement kind, {
@@ -319,8 +386,17 @@ Future<void> verifyInvestorDrawer(
   final count = await eventCount();
   final baseline = (await finance.summary()).balance[drawer]!;
   verifyInvestor(false, (await finance.investorFundsOptions()).drawerTracking);
-  await move(await finance.investorWrite(), InvestorMovement.additional);
+  final off = await finance.investorWrite();
+  await move(off, InvestorMovement.additional);
   verifyInvestor(count, await eventCount());
+  await app.database.read((db) async {
+    final posting = (await db.query(
+      'finance_manual_postings',
+      where: 'id=?',
+      whereArgs: [off.id],
+    )).single;
+    verifyInvestor(null, posting['drawer_event']);
+  });
   verifyInvestor(
     baseline + financeMicros(10000),
     (await finance.summary()).balance[drawer],
@@ -347,6 +423,34 @@ Future<void> verifyInvestorDrawer(
     final write = await finance.investorWrite();
     await move(write, kind, session: session);
     await move(write, kind, session: session);
+    await app.database.read((db) async {
+      final row = (await db.rawQuery(
+        '''
+        SELECT e.session_id,e.source_id,e.cash_in_minor,e.cash_out_minor
+        FROM finance_manual_postings p JOIN cash_drawer_events e ON e.id=p.drawer_event
+        WHERE p.id=?
+        ''',
+        [write.id],
+      )).single;
+      verifyInvestor(write.id, row['source_id']);
+      verifyInvestor(session, row['session_id']);
+      verifyInvestor(
+        kind == InvestorMovement.additional ? 10000 : 0,
+        row['cash_in_minor'],
+      );
+      verifyInvestor(
+        kind == InvestorMovement.capitalReturn ? 10000 : 0,
+        row['cash_out_minor'],
+      );
+      verifyInvestor(
+        1,
+        (await db.query(
+          'finance_journal_entries',
+          where: 'source_id=?',
+          whereArgs: [write.id],
+        )).length,
+      );
+    });
   }
   verifyInvestor(before + 2, await eventCount());
   verifyInvestor(
@@ -357,4 +461,18 @@ Future<void> verifyInvestorDrawer(
     baseline + financeMicros(10000),
     (await finance.summary()).balance[drawer],
   );
+  final businessAfter = await finance.businessReport(
+    BusinessReport.overview,
+    reportPeriod,
+  );
+  for (final metric in [
+    BusinessMetric.sales,
+    BusinessMetric.cost,
+    BusinessMetric.result,
+  ]) {
+    verifyInvestor(
+      businessValue(businessBefore, metric),
+      businessValue(businessAfter, metric),
+    );
+  }
 }

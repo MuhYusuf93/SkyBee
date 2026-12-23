@@ -8,6 +8,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
+import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
@@ -67,6 +68,7 @@ void main() {
     final donor = open('source'), target = open('target');
     final watch = Stopwatch()..start();
     Future<void> show(AppServices app) async {
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         MultiProvider(
           providers: [
@@ -94,7 +96,7 @@ void main() {
           (value) => now = value,
           store.bank,
         );
-        await verifyInvestorNonOwner(donor, fixture);
+        await verifyInvestorNonOwner(donor, fixture, store.drawer);
         await verifyInvestorDrawer(donor, store.drawer, fixture.second);
         await donor.backups.selectMode(BackupMode.simple, acknowledged: true);
         final valid = await donor.backups.create();
@@ -115,6 +117,9 @@ void main() {
         );
         expect(restored.amounts['paid'], BigInt.from(750000));
         final before = await businessFacts(target);
+        final beforeFingerprint = await target.database.read(
+          DatabaseValidation.fingerprint,
+        );
         await donor.database.transaction(
           (db) => swapRefinementAmounts(db, fixture.manual),
         );
@@ -130,6 +135,10 @@ void main() {
           ),
         );
         expect(await businessFacts(target), before);
+        expect(
+          await target.database.read(DatabaseValidation.fingerprint),
+          beforeFingerprint,
+        );
         final snapshot = await target.finance.investorReport(
           InvestorReport.distributions,
           investorPeriod(24, 28),
@@ -181,12 +190,25 @@ void main() {
       target.management.lock();
       await tester.runAsync(() => target.management.unlock(correctionPin));
       await show(target);
-      await tester.tap(find.byKey(const ValueKey('investorReport_summary')));
+      final reports = find.byKey(const ValueKey('investorReports'));
+      await tester.ensureVisible(reports);
+      await tester.tap(reports);
       await tester.pumpAndSettle();
-      expect(
-        find.text(AppLocalizationsId().investorWholeBusinessTotals),
-        findsOneWidget,
+      final labels = AppLocalizationsId();
+      expect(find.text(labels.investorWholeBusinessTotals), findsOneWidget);
+      final archived = find.widgetWithText(
+        ChoiceChip,
+        labels.investorStatusArchived,
       );
+      final scroll = find.byType(Scrollable).last;
+      await tester.scrollUntilVisible(archived, 220, scrollable: scroll);
+      await tester.tap(archived);
+      await tester.pumpAndSettle();
+      final detailScope = find.text(
+        '${labels.investorDetailStatus} · ${labels.investorStatusArchived}',
+      );
+      await tester.scrollUntilVisible(detailScope, 220, scrollable: scroll);
+      expect(detailScope, findsOneWidget);
       expect(tester.takeException(), isNull);
       debugPrint(
         'M5155R_RESULT ${jsonEncode({'schema': Schema.version, 'historicalMinor': 750000, 'historicalMs': fixture.historicalMs, 'totalMs': watch.elapsedMilliseconds, 'validRestore': true, 'equalTotalRejected': true, 'activePreserved': true, 'drawerOnOff': true, 'nonOwnerDenied': true, 'scope': true})}',

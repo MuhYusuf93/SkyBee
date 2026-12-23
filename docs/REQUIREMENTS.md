@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## Penyempurnaan terarah M5.15.5 · OPEN
+
+| ID | Kontrak verifikasi |
+| --- | --- |
+| FIN26.1 | Hak historis peserta yang kemudian tidak memenuhi syarat mengikuti revisi profil, versi kesepakatan, batas hari lokal dan konfirmasi Pemilik. Penyelesaian kewajiban yang sudah tercatat tetap tersedia. |
+| FIN27.1 | Restore mencocokkan ID serta nominal alokasi manual satu per satu dengan perintah penetapan sebelum promosi. |
+| FIN28.1 | Status peserta saat ini menyaring rincian UI, PDF dan CSV. Cakupan total/grafik usaha dan laporan individual ditulis eksplisit. |
+| FIN25.1 | Mutasi aktual laci mengikuti kebijakan pelacakan dan hanya terbentuk sekali. Kasir dan Gudang tidak dapat membaca, mengubah atau mengekspor data Investor. |
+
+[Penerimaan dan gerbang perangkat](M5155_REFINEMENT_ACCEPTANCE.md).
+
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
 | ID | Kontrak |

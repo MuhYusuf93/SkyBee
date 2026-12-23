@@ -20,6 +20,20 @@ dan laporan individual mengikuti cutoff lokal dan izin Pemilik.
 Ekspor individual memuat data sesuai peserta dan izin ekspor keuangan.
 Kontrak V82 diterima pada versi `0.5.15+71`. [Bukti penerimaan](M5155_ACCEPTANCE.md).
 
+Penyempurnaan V82 menautkan penetapan historis ke versi kesepakatan dan
+revisi peserta yang memenuhi syarat. Periode historis berakhir sebelum
+hari lokal arsip atau hilangnya kelayakan karena perubahan peran. Pemilik
+meninjau hak dan alasan, mengonfirmasi secara eksplisit, lalu memakai
+autentikasi segar. Pengaktifan kembali profil tidak memperpanjang versi
+kesepakatan yang terputus. Kewajiban yang sudah ditetapkan tetap dapat
+dibayar, termasuk saat opsi Investor & Kemitraan dinonaktifkan.
+
+Sebelum promosi restore, setiap alokasi manual harus cocok dengan
+pasangan ID peserta dan nominal satuan minor pada perintah penetapan.
+Filter status kini berlaku pada rincian. Total serta grafik usaha tetap
+mencakup semua peserta pada cutoff. PDF dan CSV mencatat cakupan tersebut.
+[Penyempurnaan terarah](M5155_REFINEMENT_ACCEPTANCE.md).
+
 ## M5.15.4 · Analitik Keuangan Lanjutan
 
 Pemilik membuka **Pengelolaan → Laporan → Analitik Keuangan Usaha**.

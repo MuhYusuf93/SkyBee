@@ -32,6 +32,8 @@ String localizedMessage(AppLocalizations l, String key) {
       'investorUnavailable' => l.investorUnavailable,
       'investorHistoricalUnsupported' => l.investorHistoricalUnsupported,
       'investorHistoricalConfirm' => l.investorHistoricalConfirm,
+      'investorUnpaidProfileWarning' => l.investorUnpaidProfileWarning,
+      'investorCurrentAgreementWarning' => l.investorCurrentAgreementWarning,
       'investorProfileRightsWarning' => l.investorProfileRightsWarning,
       'investorDetailStatus' => l.investorDetailStatus,
       'investorWholeBusinessTotals' => l.investorWholeBusinessTotals,

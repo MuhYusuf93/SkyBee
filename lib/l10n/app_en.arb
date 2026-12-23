@@ -10,6 +10,8 @@
   "investorUnavailable": "Investors & Partnerships requires finance activation and the appropriate store option.",
   "investorHistoricalUnsupported": "Use a documented agreement for a period that ended before the recorded archive or role change. Review the agreement and dates before continuing.",
   "investorHistoricalConfirm": "I confirm these participants are included only to settle rights under the selected agreement for this historical period.",
+  "investorUnpaidProfileWarning": "This participant has unpaid distributions. They can still be settled after archiving or changing the role.",
+  "investorCurrentAgreementWarning": "A current agreement still records rights for this participant. Review or supersede that agreement separately. Undetermined rights are not yet payable.",
   "investorProfileRightsWarning": "Review unpaid decisions and applicable agreements before saving. Archiving or changing roles leaves recorded obligations and unsuperseded agreements in place. An undetermined share is not yet payable.",
   "investorDetailStatus": "Detail rows by current participant status",
   "investorWholeBusinessTotals": "Whole-business totals and any charts include all participants at the selected cutoff.",

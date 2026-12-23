@@ -1,5 +1,9 @@
 # SkyBee Kasir
 
+Penyempurnaan terarah M5.15.5 **OPEN** pada kandidat **0.5.15+72 / skema 82**.
+Pembaruan mandiri menunggu pengujian perangkat dan penutupan resmi.
+[Penerimaan penyempurnaan](docs/M5155_REFINEMENT_ACCEPTANCE.md).
+
 M5.15.5 **CLOSED** pada **0.5.15+71 / skema 82**. Investor & Kemitraan
 opsional lulus penerimaan pada DV8910, Realme C11 dan Poco F6. Satu
 pembaruan mandiri dipasang pada Poco F6 setelah penutupan.

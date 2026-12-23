@@ -10,6 +10,8 @@
   "investorUnavailable": "Investor & Kemitraan memerlukan aktivasi Keuangan dan opsi toko yang sesuai.",
   "investorHistoricalUnsupported": "Gunakan kesepakatan terdokumentasi untuk periode yang berakhir sebelum tanggal arsip atau perubahan peran tercatat. Periksa versi kesepakatan dan tanggalnya sebelum melanjutkan.",
   "investorHistoricalConfirm": "Saya mengonfirmasi peserta ini disertakan hanya untuk menyelesaikan hak pada periode historis berdasarkan kesepakatan yang dipilih.",
+  "investorUnpaidProfileWarning": "Peserta ini memiliki pembagian keuntungan yang belum lunas. Pembayaran tetap dapat diselesaikan sesudah arsip atau perubahan peran.",
+  "investorCurrentAgreementWarning": "Kesepakatan yang berlaku masih memuat hak peserta ini. Tinjau atau ganti kesepakatan tersebut secara terpisah. Hak yang belum ditetapkan belum menjadi kewajiban.",
   "investorProfileRightsWarning": "Periksa penetapan yang belum lunas dan kesepakatan yang berlaku sebelum menyimpan. Arsip atau perubahan peran mempertahankan kewajiban tercatat dan kesepakatan yang belum diganti. Bagian yang belum ditetapkan belum menjadi kewajiban.",
   "investorDetailStatus": "Rincian menurut status peserta saat ini",
   "investorWholeBusinessTotals": "Total usaha dan grafik mencakup semua peserta pada tanggal batas laporan.",

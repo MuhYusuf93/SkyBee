@@ -1911,16 +1911,29 @@ jumlah ditahan, dan alokasi. Penetapan memerlukan autentikasi segar.
 Pembayaran aktual dapat dilakukan bertahap hingga lunas. Profil arsip
 tetap dapat menerima penyelesaian kewajiban yang tercatat.
 
+Pada kandidat penyempurnaan +72, sebelum mengarsipkan atau mengganti
+peran, Pemilik mendapat konfirmasi khusus bila masih ada pembayaran atau
+kesepakatan berlaku. Untuk hak historis, pilih periode dan versi yang
+berlaku, tinjau alasan, peserta dan nominal, lalu konfirmasi hak tersebut
+sebelum mengesahkan penetapan. Periode yang menyentuh hari lokal arsip
+atau hilangnya kelayakan memerlukan peninjauan dasar dan kesepakatan.
+
 Laporan individual memakai identitas dan fakta peserta yang dipilih.
 Pemilik memilih ekspor PDF/CSV melalui izin laporan keuangan. Android
 memakai pemilih dokumen dan konfirmasi simpan. [Kontrak dan bukti](M5155_ACCEPTANCE.md).
+Filter **Semua status**, **Aktif**, atau **Arsip** pada kandidat mengatur
+rincian menurut status peserta saat ini. Total dan grafik tetap mencakup
+semua peserta pada cutoff. PDF dan CSV mencatat cakupan yang dipilih.
+[Penerimaan penyempurnaan](M5155_REFINEMENT_ACCEPTANCE.md).
 
 ```mermaid
 flowchart LR
   K[Keuangan aktif] --> I[Investor dan Kemitraan]
   I --> C[Modal dan kesepakatan]
   I --> S[Simulasi pembagian]
+  S -->|Hak historis| R[Tinjau versi, periode dan hak]
   S -->|Pemilik mengesahkan| P[Penetapan kewajiban]
+  R -->|Pemilik mengonfirmasi| P
   P -->|Pembayaran aktual| B[Bayar sebagian atau lunas]
   I --> L[Laporan dan ekspor berizin]
 ```
@@ -2446,6 +2459,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/finance/presentation/investor_screen.dart`](../lib/features/finance/presentation/investor_screen.dart) | [FIN24–28](#investor-kemitraan) | `InvestorScreen`, `InvestorSettingsScreen`, laporan dan grafik |
 | [`lib/features/finance/presentation/investor_forms.dart`](../lib/features/finance/presentation/investor_forms.dart) | [FIN24–27](#investor-kemitraan) | Form peserta, modal, kesepakatan, keputusan dan pembayaran |
 | [`lib/features/finance/application/investors.dart`](../lib/features/finance/application/investors.dart) dan [`investor_reports.dart`](../lib/features/finance/application/investor_reports.dart) | [FIN24–28](#investor-kemitraan) | Operasi berizin, jurnal kanonis dan enam cakupan laporan |
+| [`lib/features/finance/application/investor_history.dart`](../lib/features/finance/application/investor_history.dart) dan [`investor_validation.dart`](../lib/features/finance/application/investor_validation.dart) | [FIN26.1 / FIN27.1](#investor-kemitraan) | Hak historis dan pencocokan alokasi saat restore |
 | [`lib/features/management/presentation/management_role_picker.dart`](../lib/features/management/presentation/management_role_picker.dart) | [SEC-01](#alur-keamanan) | Komponen/helper induk |
 | [`lib/features/management/presentation/management_screen.dart`](../lib/features/management/presentation/management_screen.dart) | [SEC-01](#alur-keamanan) / [SETUP-07](#alur-startup) | `ManagementScreen` |
 | [`lib/features/management/presentation/operating_model_tour.dart`](../lib/features/management/presentation/operating_model_tour.dart) | [SETUP-07](#alur-startup) / [SEC-01](#alur-keamanan) | Komponen/helper induk: `OperatingModelCoachMark` |
@@ -2600,6 +2614,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | FIN-13–17 | Pilihan profil, batas waktu, laba parsial, arus kas, posisi, rincian, Pencarian Cepat serta ekspor PDF/CSV oleh Pemilik. |
 | FIN-18–23 | Perbandingan, grafik dan teks, analisis kelompok, sisa tagihan, insight, target dan proyeksi, serta ekspor ringkasan Pemilik. |
 | FIN24–28 | Pengaturan opsional, grafik dan tabel hak, atribusi modal sintetis, simulasi dan penetapan, pembayaran bertahap, serta laporan individual dengan privasi. |
+| FIN26.1 / FIN28.1 | Tinjau peringatan arsip dan konfirmasi hak historis. Ambil filter rincian aktif/arsip bersama cakupan total dan grafik usaha. |
 | BOOT-01 | Startup loading/error retry; jangan menciptakan error pada DB yang dipakai hanya untuk foto |
 | SETUP-01–07 | Pilihan toko baru/lama, alamat opsional, empat mode, simulasi dan perbandingan offline, PIN sekarang atau nanti, tinjauan dapat diedit, pilih arsip dan pratinjau kompatibel. Keamanan memakai contoh DISP-02. |
 | KAS-01 | Empat kombinasi pintasan dan kedua tujuan Lainnya pada katalog kosong/terisi; produk DEMO stok cukup, panel saran, hasil lanjut, saran typo, loading/empty/error, dan posisi keranjang serta Bayar |
