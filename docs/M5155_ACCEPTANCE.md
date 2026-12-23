@@ -22,8 +22,8 @@ Data tidak menyatakan kepemilikan legal atau hasil yang secara hukum boleh dibag
 
 | Lingkungan | Status |
 | --- | --- |
-| Windows | Pengujian terarah berlangsung. |
-| Chromium | Workspace sintetis lokal sedang diverifikasi. |
+| Windows | Dua uji baru dan tiga regresi terarah lulus pada sumber aplikasi `3d7ddcd`. Analisis statis bersih. [Bukti](evidence/m5155/host.json). |
+| Chromium | Migrasi V81→V82, pemulihan workspace sintetis, laporan individual, PDF/CSV dan isolasi fakta lulus. Tidak ada deployment Web. [Bukti](evidence/m5155/chromium.json). |
 | DV8910 / AX810 / DV8947-KIX | Menunggu kandidat paket integrasi. |
 | Realme C11 | Menunggu kandidat paket integrasi. |
 | Poco F6 | Menunggu kandidat paket integrasi. |

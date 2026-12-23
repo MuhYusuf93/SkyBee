@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "3d7ddcd04f894af7e264e2d032f61aa9cc2df625",
+  "versionCode": 71,
+  "schema": 82,
+  "analyzePassed": true,
+  "total": 5,
+  "newInvestorTests": 2,
+  "m5153ReportRegressions": 2,
+  "m5154RatioAndExportRegressions": 1,
+  "fixtures": {
+    "legacyAttributionMinor": 100000000,
+    "legacySourceSplitMinor": [50000000, 30000000, 20000000],
+    "legacyAttributionJournalEffectMinor": 0,
+    "netAttributedCapitalMinor": 109000000,
+    "originalOwnershipBasisPoints": [5000, 3000, 2000],
+    "originalProfitBasisPoints": [6000, 2500, 1500],
+    "approvedMinor": 10000000,
+    "retainedMinor": 3000000,
+    "distributionMinor": [4200000, 1750000, 1050000],
+    "partialPaymentMinor": 1000000,
+    "remainingAfterPartialMinor": 2000000,
+    "remainingAfterFullMinor": 0,
+    "individualCapitalMinor": 39000000,
+    "individualUnpaidMinor": 1750000,
+    "canonicalResultAndCostsUnchanged": true,
+    "invalidAllocationArchiveRejected": true,
+    "individualCsvPrivacyVerified": true
+  }
+}

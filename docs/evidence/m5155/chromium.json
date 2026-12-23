@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "schema": 82,
+  "migration": true,
+  "restored": true,
+  "individualCapital": 39000000,
+  "individualUnpaid": 1750000,
+  "privacy": true,
+  "pdf": true,
+  "csv": true,
+  "readOnly": true,
+  "sourceCommit": "3d7ddcd04f894af7e264e2d032f61aa9cc2df625"
+}
