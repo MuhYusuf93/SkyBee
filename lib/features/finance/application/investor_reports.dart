@@ -36,29 +36,29 @@ extension InvestorReporting on FinanceService {
       '''
       WITH totals(role,amount) AS (
         SELECT 'capital',f.minor FROM finance_investor_capital_facts f
-          WHERE f.effective_at<?1 AND f.posted_at<?1 AND (?2='' OR f.participant=?2)
+          WHERE f.effective_at<CAST(?1 AS INTEGER) AND f.posted_at<CAST(?1 AS INTEGER) AND (?2='' OR f.participant=?2)
         UNION ALL SELECT CASE f.kind
           WHEN 'attribution' THEN 'attributed' WHEN 'initial' THEN 'initial'
           WHEN 'additional' THEN 'additional' ELSE 'capitalReturn' END,f.minor
-          FROM finance_investor_capital_facts f WHERE f.effective_at<?1 AND f.posted_at<?1
+          FROM finance_investor_capital_facts f WHERE f.effective_at<CAST(?1 AS INTEGER) AND f.posted_at<CAST(?1 AS INTEGER)
           AND (?2='' OR f.participant=?2)
         UNION ALL SELECT 'determined',a.amount
           FROM finance_investor_allocations a JOIN finance_investor_decisions d ON d.id=a.decision
           JOIN finance_investor_commands c ON c.id=d.id
-          WHERE d.effective_at<?1 AND c.recorded_at<?1 AND (?2='' OR a.participant=?2)
+          WHERE d.effective_at<CAST(?1 AS INTEGER) AND c.recorded_at<CAST(?1 AS INTEGER) AND (?2='' OR a.participant=?2)
             AND NOT EXISTS(SELECT 1 FROM finance_investor_decisions r
               JOIN finance_investor_commands rc ON rc.id=r.id
-              WHERE r.reverses=d.id AND r.effective_at<?1 AND rc.recorded_at<?1)
+              WHERE r.reverses=d.id AND r.effective_at<CAST(?1 AS INTEGER) AND rc.recorded_at<CAST(?1 AS INTEGER))
         UNION ALL SELECT 'paid',p.minor FROM finance_investor_payment_facts p
-          WHERE p.effective_at<?1 AND p.posted_at<?1 AND (?2='' OR p.participant=?2)
+          WHERE p.effective_at<CAST(?1 AS INTEGER) AND p.posted_at<CAST(?1 AS INTEGER) AND (?2='' OR p.participant=?2)
         UNION ALL SELECT 'unallocated',t.amount-coalesce((SELECT sum(CASE WHEN a.reverses IS NULL THEN a.amount ELSE -a.amount END)
           FROM finance_investor_attributions a JOIN finance_investor_commands c ON c.id=a.id
-          WHERE a.source=t.id AND a.effective_at<?1 AND c.recorded_at<?1),0)
+          WHERE a.source=t.id AND a.effective_at<CAST(?1 AS INTEGER) AND c.recorded_at<CAST(?1 AS INTEGER)),0)
           FROM finance_manual_transactions t WHERE ?2='' AND t.kind='capital' AND t.actor='owner'
-          AND t.effective_at<?1 AND t.posted_at<?1 AND t.reverses IS NULL
+          AND t.effective_at<CAST(?1 AS INTEGER) AND t.posted_at<CAST(?1 AS INTEGER) AND t.reverses IS NULL
           AND NOT EXISTS(SELECT 1 FROM finance_investor_movements m WHERE m.source=t.id)
           AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions r
-             WHERE r.reverses=t.id AND r.effective_at<?1 AND r.posted_at<?1)
+             WHERE r.reverses=t.id AND r.effective_at<CAST(?1 AS INTEGER) AND r.posted_at<CAST(?1 AS INTEGER))
       )
       SELECT role,sum(amount/1000000) AS high,sum(amount%1000000) AS low FROM totals GROUP BY role
       ''',
@@ -178,10 +178,10 @@ extension InvestorReporting on FinanceService {
           NULL AS approved,NULL AS retained,NULL AS method,NULL AS basis,NULL AS reverses,NULL AS agreement
         FROM finance_investor_profiles p JOIN finance_investor_commands c ON c.id=p.operation
         LEFT JOIN (SELECT participant,sum(minor) AS total FROM finance_investor_capital_facts
-          WHERE effective_at<?2 AND posted_at<?2 GROUP BY participant) k ON k.participant=p.participant
-        WHERE ?1<?2 AND ?3='' AND c.recorded_at<?2 AND NOT EXISTS(
+          WHERE effective_at<CAST(?2 AS INTEGER) AND posted_at<CAST(?2 AS INTEGER) GROUP BY participant) k ON k.participant=p.participant
+        WHERE CAST(?1 AS INTEGER)<CAST(?2 AS INTEGER) AND ?3='' AND c.recorded_at<CAST(?2 AS INTEGER) AND NOT EXISTS(
           SELECT 1 FROM finance_investor_profiles n JOIN finance_investor_commands nc ON nc.id=n.operation
-          WHERE n.participant=p.participant AND n.revision>p.revision AND nc.recorded_at<?2)''',
+          WHERE n.participant=p.participant AND n.revision>p.revision AND nc.recorded_at<CAST(?2 AS INTEGER))''',
       if (historical || individual || snapshot.scope == InvestorReport.summary)
         '''SELECT a.effective_at AS at,'share_'||a.kind AS role,s.participant||':'||a.id AS id,
           s.participant,p.name,a.id AS source,0 AS amount,s.bps AS bps,NULL AS paid,NULL AS unpaid,
@@ -190,32 +190,32 @@ extension InvestorReporting on FinanceService {
         FROM finance_investor_agreements a JOIN finance_investor_commands c ON c.id=a.id
         JOIN finance_investor_shares s ON s.agreement=a.id
         JOIN finance_investor_profiles p ON p.participant=s.participant AND p.revision=s.profile_revision
-        WHERE a.effective_at<?2 AND c.recorded_at<?2 AND (?3='' OR s.participant=?3)
-          ${historical ? 'AND a.effective_at>=?1' : '''AND NOT EXISTS(
+        WHERE a.effective_at<CAST(?2 AS INTEGER) AND c.recorded_at<CAST(?2 AS INTEGER) AND (?3='' OR s.participant=?3)
+          ${historical ? 'AND a.effective_at>=CAST(?1 AS INTEGER)' : '''AND NOT EXISTS(
             SELECT 1 FROM finance_investor_agreements n JOIN finance_investor_commands nc ON nc.id=n.id
-            WHERE n.kind=a.kind AND n.effective_at>a.effective_at AND n.effective_at<?2 AND nc.recorded_at<?2)'''}''',
+            WHERE n.kind=a.kind AND n.effective_at>a.effective_at AND n.effective_at<CAST(?2 AS INTEGER) AND nc.recorded_at<CAST(?2 AS INTEGER))'''}''',
       if (individual || snapshot.scope == InvestorReport.capital)
         '''SELECT f.effective_at,'capital_'||f.kind,f.id,f.participant,p.name,f.source,f.minor,NULL,NULL,NULL,
           NULL,NULL,${individual ? 'NULL,NULL' : 'a.name,f.note'},NULL,NULL,NULL,NULL,f.reverses,NULL
         FROM finance_investor_capital_facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
         LEFT JOIN finance_accounts a ON a.id=f.account_id
-        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3='' OR f.participant=?3)''',
+        WHERE f.effective_at>=CAST(?1 AS INTEGER) AND f.effective_at<CAST(?2 AS INTEGER) AND f.posted_at<CAST(?2 AS INTEGER) AND (?3='' OR f.participant=?3)''',
       if (individual ||
           snapshot.scope == InvestorReport.distributions ||
           snapshot.scope == InvestorReport.unpaid)
         '''SELECT d.effective_at,'determination',a.participant||':'||d.id,a.participant,p.name,d.id,a.amount,NULL,
           coalesce((SELECT sum(f.minor) FROM finance_investor_payment_facts f
-            WHERE f.decision=d.id AND f.participant=a.participant AND f.effective_at<?2 AND f.posted_at<?2),0),
+            WHERE f.decision=d.id AND f.participant=a.participant AND f.effective_at<CAST(?2 AS INTEGER) AND f.posted_at<CAST(?2 AS INTEGER)),0),
           CASE WHEN r.id IS NULL THEN a.amount-coalesce((SELECT sum(f.minor) FROM finance_investor_payment_facts f
-            WHERE f.decision=d.id AND f.participant=a.participant AND f.effective_at<?2 AND f.posted_at<?2),0)
+            WHERE f.decision=d.id AND f.participant=a.participant AND f.effective_at<CAST(?2 AS INTEGER) AND f.posted_at<CAST(?2 AS INTEGER)),0)
             ELSE 0 END,d.first_day,d.last_day,NULL,${individual ? 'NULL,NULL,NULL' : 'd.evidence,d.approved,d.retained'},
           d.method,d.basis,r.id,d.agreement
         FROM finance_investor_allocations a JOIN finance_investor_decisions d ON d.id=a.decision
         JOIN finance_investor_commands c ON c.id=d.id
         JOIN finance_investor_profiles p ON p.participant=a.participant AND p.revision=a.profile_revision
-        LEFT JOIN finance_investor_decisions r ON r.reverses=d.id AND r.effective_at<?2
-        WHERE d.effective_at<?2 AND c.recorded_at<?2 AND (?3='' OR a.participant=?3)
-          ${snapshot.scope == InvestorReport.unpaid ? '' : 'AND d.effective_at>=?1'}''',
+        LEFT JOIN finance_investor_decisions r ON r.reverses=d.id AND r.effective_at<CAST(?2 AS INTEGER)
+        WHERE d.effective_at<CAST(?2 AS INTEGER) AND c.recorded_at<CAST(?2 AS INTEGER) AND (?3='' OR a.participant=?3)
+          ${snapshot.scope == InvestorReport.unpaid ? '' : 'AND d.effective_at>=CAST(?1 AS INTEGER)'}''',
       if (individual ||
           snapshot.scope == InvestorReport.unpaid ||
           snapshot.scope == InvestorReport.distributions)
@@ -223,16 +223,16 @@ extension InvestorReporting on FinanceService {
           NULL,NULL,${individual ? 'NULL,NULL' : 'a.name,f.note'},NULL,NULL,NULL,NULL,f.reverses,NULL
         FROM finance_investor_payment_facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
         LEFT JOIN finance_accounts a ON a.id=f.account_id
-        WHERE f.effective_at>=?1 AND f.effective_at<?2 AND f.posted_at<?2 AND (?3='' OR f.participant=?3)''',
+        WHERE f.effective_at>=CAST(?1 AS INTEGER) AND f.effective_at<CAST(?2 AS INTEGER) AND f.posted_at<CAST(?2 AS INTEGER) AND (?3='' OR f.participant=?3)''',
     ];
     final rows = await db.rawQuery(
       '''
       WITH facts(at,role,id,participant,name,source,amount,bps,paid,unpaid,first_day,last_day,account,evidence,
         approved,retained,method,basis,reverses,agreement) AS (${branches.join(' UNION ALL ')})
       SELECT f.* FROM facts f JOIN finance_investor_current_profiles p ON p.participant=f.participant
-      WHERE (?4=-1 OR p.archived=?4)
+      WHERE (?4='' OR p.archived=CAST(?4 AS INTEGER))
       ${snapshot.scope == InvestorReport.unpaid ? "AND (f.role<>'determination' OR f.unpaid>0)" : ''}
-      ${after == null ? '' : 'AND (f.at,f.role,f.id)<(?5,?6,?7)'}
+      ${after == null ? '' : 'AND (f.at,f.role,f.id)<(CAST(?5 AS INTEGER),?6,?7)'}
       ORDER BY f.at DESC,f.role DESC,f.id DESC LIMIT 41
       ''',
       [
@@ -240,10 +240,10 @@ extension InvestorReporting on FinanceService {
         snapshot.end,
         snapshot.participant ?? '',
         snapshot.archived == null
-            ? -1
+            ? ''
             : snapshot.archived!
-            ? 1
-            : 0,
+            ? '1'
+            : '0',
         if (after != null) ...[after.time, after.role, after.id],
       ],
     );
