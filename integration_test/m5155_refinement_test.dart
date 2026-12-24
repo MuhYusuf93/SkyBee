@@ -194,8 +194,17 @@ void main() {
       target.management.lock();
       await tester.runAsync(() => target.management.unlock(correctionPin));
       await show(target);
+      final home = find.byKey(const ValueKey('investor-home'));
+      expect(home, findsOneWidget);
       final reports = find.byKey(const ValueKey('investorReports'));
-      await tester.ensureVisible(reports);
+      await tester.scrollUntilVisible(
+        reports,
+        180,
+        scrollable: find.descendant(
+          of: home,
+          matching: find.byType(Scrollable),
+        ),
+      );
       await tester.tap(reports);
       await tester.pumpAndSettle();
       final labels = AppLocalizationsId();
