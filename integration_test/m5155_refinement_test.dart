@@ -220,13 +220,20 @@ void main() {
         labels.investorStatusArchived,
       );
       final scroll = find.byType(Scrollable).last;
-      await tester.scrollUntilVisible(archived, 220, scrollable: scroll);
-      await tester.tap(archived);
+      // The report header can be taller than the TV viewport. A built chip
+      // can still sit outside the visible area of its scrollable ancestor.
+      final reachable = archived.hitTestable();
+      for (var step = 0; step < 20 && reachable.evaluate().isEmpty; step++) {
+        await tester.drag(scroll, const Offset(0, -110));
+        await tester.pumpAndSettle();
+      }
+      expect(reachable, findsOneWidget);
+      await tester.tap(reachable);
       await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(archived).selected, isTrue);
       final detailScope = find.text(
         '${labels.investorDetailStatus} · ${labels.investorStatusArchived}',
       );
-      await tester.scrollUntilVisible(detailScope, 220, scrollable: scroll);
       expect(detailScope, findsOneWidget);
       expect(tester.takeException(), isNull);
       debugPrint(
