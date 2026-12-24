@@ -67,8 +67,22 @@ void main() {
 
     final donor = open('source'), target = open('target');
     final watch = Stopwatch()..start();
-    Future<void> show(AppServices app) async {
+    Future<void> show(AppServices app, {ManagementRole? role}) async {
+      // Disposing the old provider locks its session. Dispose it before
+      // authenticating the role for the next route assertion.
       await tester.pumpWidget(const SizedBox.shrink());
+      if (role != null) {
+        await tester.runAsync(
+          () => app.management.unlock(
+            role == ManagementRole.owner
+                ? correctionPin
+                : refinementWarehousePin,
+            role: role,
+          ),
+        );
+        expect(app.management.isUnlocked, isTrue);
+        expect(app.management.role, role);
+      }
       await tester.pumpWidget(
         MultiProvider(
           providers: [
@@ -183,17 +197,9 @@ void main() {
       }))!;
       await show(target);
       expect(find.byKey(const ValueKey('investor-home')), findsNothing);
-      await tester.runAsync(
-        () => target.management.unlock(
-          refinementWarehousePin,
-          role: ManagementRole.warehouse,
-        ),
-      );
-      await show(target);
+      await show(target, role: ManagementRole.warehouse);
       expect(find.byKey(const ValueKey('investor-home')), findsNothing);
-      target.management.lock();
-      await tester.runAsync(() => target.management.unlock(correctionPin));
-      await show(target);
+      await show(target, role: ManagementRole.owner);
       final home = find.byKey(const ValueKey('investor-home'));
       expect(home, findsOneWidget);
       final reports = find.byKey(const ValueKey('investorReports'));
