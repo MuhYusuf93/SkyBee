@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## Penyempurnaan terarah M5.15.5 · OPEN
+## Penyempurnaan terarah M5.15.5 · CLOSED
 
 | ID | Kontrak verifikasi |
 | --- | --- |

@@ -1,0 +1,65 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2643,
+  "candidateSha256": "0110ce08637ddb9571164863cf1c05cf29db026746936aa4e26389c4b03bcde4",
+  "priorApkSha256": "f2a2a32327ced6ce6d958b77e68d301857d441c2b8996362d5ad4b03182cf67c",
+  "facts": {
+    "schema": 82,
+    "historicalMinor": 750000,
+    "historicalMs": 2030,
+    "totalMs": 89209,
+    "validRestore": true,
+    "equalTotalRejected": true,
+    "activePreserved": true,
+    "drawerOnOff": true,
+    "nonOwnerDenied": true,
+    "scope": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 152,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "06b22c5533f991fdb0bbdea53b7e1c21280f4a06",
+  "versionCode": 72,
+  "output": {
+    "archived-id.pdf": {
+      "bytes": 33087,
+      "sha256": "29354b236b8e0e535be260e7d2186ea8769580b6390078bc9cfe9746a5a891c3"
+    },
+    "archived-id.csv": {
+      "bytes": 5666,
+      "sha256": "31f42be90fec0007029f8a940607d829bbc6377996ddd3ecb0ab8aa1d80e4e63"
+    },
+    "archived-en.pdf": {
+      "bytes": 31774,
+      "sha256": "797b0aad38542aac56a874ebc525df2683ab49865fec2552dad1261cff1ebbc0"
+    },
+    "archived-en.csv": {
+      "bytes": 5638,
+      "sha256": "aa21c6999410265cedca3f8d64b85cda9733620ac60768348af4d089a36bbf5f"
+    }
+  },
+  "syntheticReportCopiesRemoved": true,
+  "renderedPdfReviewed": true,
+  "exactCsvVerified": true
+}

@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "e4a68d2d9366b3a20d9f07eb89920c8521cb70b6",
+  "schema": 82,
+  "analyzePassed": true,
+  "total": 6,
+  "refinementTests": 4,
+  "originalInvestorRegressions": 2,
+  "historicalMinor": 750000,
+  "reopenedLegacyFormat": true,
+  "rejectedCorruptions": [
+    "equal_total_amount_swap",
+    "equal_total_participant_reassignment",
+    "duplicate_command_participant"
+  ],
+  "filteredDetailRows": 43,
+  "filteredPages": [
+    40,
+    3
+  ],
+  "stagingValidationPassed": true,
+  "drawerOnOff": true,
+  "nonOwnerDenied": true
+}

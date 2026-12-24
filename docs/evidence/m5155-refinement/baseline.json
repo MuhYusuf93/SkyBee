@@ -1,0 +1,8 @@
+{
+  "sourceCommit": "0d4cd6cd4463076fe43cec23bc21e9d87fb9acc2",
+  "historicalReviewRejectedAfterArchival": true,
+  "manualAllocationChangedWithSameTotalAccepted": true,
+  "fixtureTriggerRestored": true,
+  "fixtureForeignKeysValid": true,
+  "initialCorrectionCheckpoint": "e0feb1223dd08d1f17824521c1227c7a25fb481b"
+}

@@ -1,0 +1,58 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2448,
+  "candidateSha256": "2ebb4601ce724af578d43d663eee660b299910c425d1b5e8077f9f0a6df18e31",
+  "priorApkSha256": "0110ce08637ddb9571164863cf1c05cf29db026746936aa4e26389c4b03bcde4",
+  "facts": {
+    "schema": 82,
+    "historicalMinor": 750000,
+    "historicalMs": 6148,
+    "totalMs": 230952,
+    "validRestore": true,
+    "equalTotalRejected": true,
+    "activePreserved": true,
+    "drawerOnOff": true,
+    "nonOwnerDenied": true,
+    "scope": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "stayAwake": {
+    "dreaming": false,
+    "changed": false,
+    "before": "0",
+    "during": null,
+    "after": "0"
+  },
+  "sourceCommit": "1e0f37b80e880479fea7ef172e2ddd24ffb7c8b6",
+  "versionCode": 72,
+  "output": {
+    "archived-id.pdf": {
+      "bytes": 32906,
+      "sha256": "44b55092c5a8f240309e0b35a11f6651334940b21ed135189c9a5b1fed43663f"
+    },
+    "archived-id.csv": {
+      "bytes": 5666,
+      "sha256": "fe43ca90df1effc392dc4c7d87cba50fe69f2afb2499eb8d3bec362527ee7cae"
+    },
+    "archived-en.pdf": {
+      "bytes": 31665,
+      "sha256": "652569ff783c8f3e660ce9a1a1dfc8eaa616da2e58f2b6f4ca2044fa4bdb4875"
+    },
+    "archived-en.csv": {
+      "bytes": 5638,
+      "sha256": "98e955d38596348a0e2497f352f58756dced53bc1843a5adbed128911e151262"
+    }
+  },
+  "syntheticReportCopiesRemoved": true,
+  "renderedPdfReviewed": true,
+  "exactCsvVerified": true,
+  "endpoint": "192.168.0.102:5555"
+}

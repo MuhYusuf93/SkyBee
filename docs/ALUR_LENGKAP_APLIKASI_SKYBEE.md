@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+71 · skema 82 · M5.15.5 CLOSED.** Panduan memakai
+**SkyBee 0.5.15+72 · skema 82 · Penyempurnaan M5.15.5 CLOSED.** Panduan memakai
 label UI Indonesia.
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -1911,7 +1911,7 @@ jumlah ditahan, dan alokasi. Penetapan memerlukan autentikasi segar.
 Pembayaran aktual dapat dilakukan bertahap hingga lunas. Profil arsip
 tetap dapat menerima penyelesaian kewajiban yang tercatat.
 
-Pada kandidat penyempurnaan +72, sebelum mengarsipkan atau mengganti
+Pada +72, sebelum mengarsipkan atau mengganti
 peran, Pemilik mendapat konfirmasi khusus bila masih ada pembayaran atau
 kesepakatan berlaku. Untuk hak historis, pilih periode dan versi yang
 berlaku, tinjau alasan, peserta dan nominal, lalu konfirmasi hak tersebut
@@ -1921,7 +1921,7 @@ atau hilangnya kelayakan memerlukan peninjauan dasar dan kesepakatan.
 Laporan individual memakai identitas dan fakta peserta yang dipilih.
 Pemilik memilih ekspor PDF/CSV melalui izin laporan keuangan. Android
 memakai pemilih dokumen dan konfirmasi simpan. [Kontrak dan bukti](M5155_ACCEPTANCE.md).
-Filter **Semua status**, **Aktif**, atau **Arsip** pada kandidat mengatur
+Filter **Semua status**, **Aktif**, atau **Arsip** mengatur
 rincian menurut status peserta saat ini. Total dan grafik tetap mencakup
 semua peserta pada cutoff. PDF dan CSV mencatat cakupan yang dipilih.
 [Penerimaan penyempurnaan](M5155_REFINEMENT_ACCEPTANCE.md).

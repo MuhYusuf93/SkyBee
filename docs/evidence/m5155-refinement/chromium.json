@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "schema": 82,
+  "historical": true,
+  "equalTotalRejected": true,
+  "activePreserved": true,
+  "restored": true,
+  "filteredCsv": true,
+  "sourceCommit": "e4a68d2d9366b3a20d9f07eb89920c8521cb70b6",
+  "isolatedLocalWorkspace": true
+}

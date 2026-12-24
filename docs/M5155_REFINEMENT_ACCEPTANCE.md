@@ -1,59 +1,52 @@
-# Penyempurnaan terarah M5.15.5 · OPEN
+# Penyempurnaan terarah M5.15.5 · CLOSED
 
-Dasar `0d4cd6c` pada `main`. Penerimaan awal M5.15.5 tercatat terpisah
-pada versi `0.5.15+71 / V82`. Kandidat penyempurnaan `0.5.15+72 / V82`
-memakai skema yang sama. Bukti awal tersedia di [penerimaan M5.15.5](M5155_ACCEPTANCE.md).
+Penyempurnaan ini berangkat dari `0d4cd6c` pada `main`. Penerimaan
+awal dan pemasangan versi `0.5.15+71 / V82` tetap tercatat di laporan
+[M5.15.5](M5155_ACCEPTANCE.md). Rilis penyempurnaan pada 24 Desember 2026 adalah
+`0.5.15+72 / V82`.
 
-| Bagian | Cakupan dan keadaan |
+| Bagian | Perilaku dan bukti |
 | --- | --- |
-| 9.1 | Gunakan versi kesepakatan dan revisi profil yang tercatat untuk hak historis. Periode harus berakhir sebelum hari lokal arsip atau perubahan peran terkait. Pemilik meninjau dan mengonfirmasi hak tersebut secara eksplisit. Verifikasi masih berjalan. |
-| 9.2 | Kontrak restore membandingkan identitas serta satuan minor alokasi manual dengan perintah asli. Kasus sintetis mengubah jumlah per peserta atau mengganti identitas sambil mempertahankan total. Verifikasi penolakan sebelum promosi masih berjalan. |
-| 9.3 | Status peserta saat ini menyaring rincian. Total dan grafik usaha tetap memakai seluruh peserta pada cutoff. Laporan individual memakai peserta yang dipilih. Verifikasi UI, PDF dan CSV masih berjalan. |
-| 9.4 | Skenario laci fisik aktif dan nonaktif serta Kasir/Gudang belum dinyatakan lulus. |
+| 9.1 · Hak historis | Pemilik memilih versi kesepakatan, mencocokkan periode dan profil, lalu mengonfirmasi hak dan alasan dengan autentikasi segar. Periode yang menyentuh hari lokal arsip atau hilangnya kelayakan tidak lolos jalur historis. Profil yang diaktifkan kembali memerlukan versi yang mendukung periode baru. Dialog perubahan profil menyatakan kewajiban belum lunas dan kesepakatan yang masih berlaku jika ditemukan. |
+| 9.2 · Restore | Validator membandingkan header penetapan, ID dan setiap nominal satuan minor dengan perintah yang dikonfirmasi. Swap Rp2 juta/Rp1 juta, penggantian ID dan entri ganda ditolak. Fixture arsip mempertahankan skema, trigger dan foreign key. |
+| 9.3 · Cakupan laporan | Status peserta saat ini menyaring rincian. Total dan grafik usaha mencakup seluruh peserta pada cutoff. Laporan individual mencakup peserta yang dipilih. UI, PDF dan CSV memberi label cakupan. Fixture Windows memuat 43 rincian arsip dalam dua halaman. |
+| 9.4 · Laci dan peran | Kontribusi dan pengembalian aktual memakai posting kanonis. Saat pelacakan aktif, setiap mutasi menautkan satu event laci sesuai arah dan sesi, termasuk setelah retry. Saat nonaktif, mutasi tetap tercatat pada akun tanpa event fisik. Kasir berizin mencatat pendapatan biasa dan ditolak oleh layanan Investor, demikian pula Gudang dan sesi terkunci. |
+
+Versi historis memberi A hak 25% dari Rp3 juta (Rp750.000). A tetap
+diarsipkan. Pembayaran Rp250.000 menyisakan Rp500.000, lalu pembayaran
+akhir melunasi bagian A. Penetapan mempertahankan saldo dana, penjualan,
+HPP dan hasil usaha. Fixture terpisah menambah penetapan manual Rp3 juta
+sehingga total cutoff usaha menjadi Rp6 juta. Filter arsip masih
+menampilkan Rp6 juta di bagian total. Bagian rincian hanya memuat A.
 
 ## Gerbang penyelesaian
 
 | Lingkungan | Keadaan |
 | --- | --- |
-| Windows dan analisis statis | Empat uji terarah lulus, termasuk reproduksi perbaikan 9.1 serta penolakan perubahan jumlah/identitas dengan total tetap di 9.2. Uji gabungan tambahan sedang berjalan. Analisis awal menghasilkan dua temuan gaya yang sudah diperbaiki dan perlu diperiksa ulang. |
-| Chromium terisolasi | Menunggu pengujian perilaku bersama dan restore. |
-| DV8910 / AX810 / DV8947-KIX | Terdeteksi pada pemeriksaan awal. Uji kandidat belum dijalankan. |
-| Realme C11 | Terdeteksi pada pemeriksaan awal. Uji kandidat belum dijalankan. |
-| Poco F6 | Terdeteksi. Paket mandiri melaporkan `0.5.15+71`. Uji kandidat belum dijalankan. |
-| Mandiri Poco F6 | Pemasangan final menunggu penutupan. |
+| Windows dan analisis statis | **LULUS** enam uji, termasuk empat uji penyempurnaan dan dua regresi Investor. Analisis statis bersih. [Bukti](evidence/m5155-refinement/host.json). |
+| Chromium terisolasi | **LULUS** penetapan historis, restore arsip sah, penolakan alokasi dengan jumlah tetap sebelum promosi dan ekspor terfilter. [Bukti](evidence/m5155-refinement/chromium.json). |
+| DV8910 / AX810 / DV8947-KIX | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 6.148 ms. [Bukti](evidence/m5155-refinement/dv8910.json). |
+| Realme C11 | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 7.294 ms. [Bukti](evidence/m5155-refinement/realme-c11.json). |
+| Poco F6 | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 2.030 ms. [Bukti](evidence/m5155-refinement/poco-f6.json). |
+| Mandiri Poco F6 | APK +72/V82 lulus verifikasi versi, paket, sertifikat, ABI, SHA-256 dan alignment. Pemasangan menunggu commit penutupan pada `main`. [Bukti APK](evidence/m5155-refinement/standalone-apk.json). |
 
-## Checkpoint pelanjutan
+## Riwayat verifikasi
 
-Cabang `codex/m5155-targeted-refinement`, berdasarkan `main` pada
-`0d4cd6c`. Batas penggunaan lima jam tersisa sekitar 3% saat checkpoint.
-`main` masih memuat penutupan awal dan pemasangan versi +71. Belum ada
-pemasangan mandiri +72 atau promosi kandidat.
+Baseline `0d4cd6c` menolak peninjauan peserta yang baru diarsipkan
+dan menerima perubahan alokasi manual yang mempertahankan total.
+Checkpoint pertama `e0feb12` merekam reproduksi dan perbaikan awal.
+Setelah hak historis diperketat, kandidat `a69d21a` menemukan perbedaan
+adapter native dalam mengikat argumen kosong pada query alokasi manual.
+Koreksi `e4a68d2` memakai ID kosong sebagai nilai yang tidak akan cocok
+dengan ID kesepakatan yang sah. Bukti sebelum koreksi disimpan terpisah
+dari hasil kandidat final. Fixture `06b22c5` membuka sesi uji sesudah
+provider lama dilepas agar pemeriksaan UI menggunakan peran yang benar.
+Fixture `1e0f37b` menggulir pilihan status hingga dapat menerima input pada
+viewport DV8910. Sumber aplikasi untuk kedua fixture sama dengan `e4a68d2`.
 
-- Reproduksi pada baseline terpisah mengembalikan `investorDependency`
-  sesudah peserta diarsipkan dan menerima korupsi manual yang mengubah
-  bagian per peserta dengan jumlah total tetap. Log lokal `build/m5155-refinement/baseline-reproduction.log`.
-- Empat uji Windows lulus pada verifikasi awal dengan perintah
-  `flutter test --no-pub test/m5155_refinement_test.dart test/m5155_investor_test.dart`.
-  Log `build/m5155-refinement/host.log`. Uji baru bernama `historical settlement, archive staging validation, drawer and roles`
-  dijalankan terpisah. Baca `build/m5155-refinement/host-combined.log`
-  untuk hasil terminal sebelum menyatakan lulus.
-- Susun ulang APK integrasi sebelum menguji perangkat. APK yang sudah
-  disiapkan di `build/m5155-refinement/integration.apk` mendahului koreksi
-  penyiapan peran Gudang pada fixture. Gunakan `tools/test_android.ps1`
-  dengan `-PrepareOnly -BuildMode profile`, target
-  `integration_test/m5155_refinement_test.dart`, definisi
-  `SKYBEE_REFINEMENT_FIXTURE` dengan angka 10 digit baru dan
-  `KASIR_FIXTURE_BACKGROUND_PAUSED=true`. Jalankan runner ADB in-place
-  terisolasi `tools/run_m510_android.py` dengan versi 72, nama versi
-  `0.5.15`, penanda `M5155R_RESULT` dan `--require-inactive-protected`.
-  Pemilik telah mengonfirmasi force-stop Poco F6 untuk pengujian ini.
-- Entrypoint Chromium `integration_test/m5155_refinement_web_flow.dart`
-  memakai `SKYBEE_REFINEMENT_WEB=true` dan atribut hasil
-  `data-m5155r-result`. Bangun ke direktori sementara dan gunakan origin
-  lokal serta profil Chromium baru. `build/m5155/verify-web.mjs` dapat
-  dipakai sebagai pola runner. Verifikasi PDF/CSV asli pada perangkat,
-  termasuk isi dan privasi, serta cek pemulihan sebelum menutup pekerjaan.
-- Tinjau ulang analisis dan skenario gabungan, perbaiki kegagalan yang
-  ditemukan, lalu lengkapi laporan hasil, spesifikasi, rencana, matriks
-  dan alur aplikasi. Gerbang Chromium, ketiga perangkat, verifikasi APK
-  mandiri, penutupan dan pemasangan final masih terbuka.
+Lingkup yang terdampak meliputi Investor, laporan keuangan yang
+dipakai dalam penetapan, posting laci dan jalur validasi arsip. Bukti
+penerimaan lama dipakai untuk alur yang tidak terdampak, termasuk
+perangkat printer, stok, foto produk dan pemilih tujuan dokumen.
+Kandidat diperiksa dengan ekspor asli di paket integrasi. Pengujian
+Chromium memakai origin lokal dan workspace sintetis sendiri.
