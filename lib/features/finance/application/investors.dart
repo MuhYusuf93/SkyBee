@@ -663,7 +663,9 @@ extension InvestorFinance on FinanceService {
       LEFT JOIN finance_investor_shares s ON s.participant=p.participant AND s.agreement=?
       WHERE p.participant IN(${List.filled(allocations.length, '?').join(',')})
       ''',
-      [input.agreement, ...allocations.keys],
+      // SQLCipher's raw-query driver requires non-null arguments. An empty
+      // agreement ID cannot match a stored agreement for a manual decision.
+      [input.agreement ?? '', ...allocations.keys],
     );
     if (people.length != allocations.length) throw _stale;
     final revisions = <String, int>{};

@@ -253,8 +253,9 @@ void main() {
               4,
             ).millisecondsSinceEpoch,
           });
-          if (!archived)
+          if (!archived) {
             batch.insert('finance_investor_participants', {'id': id});
+          }
           batch.insert('finance_investor_profiles', {
             'participant': id,
             'revision': revision,

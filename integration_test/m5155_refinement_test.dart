@@ -96,8 +96,10 @@ void main() {
           (value) => now = value,
           store.bank,
         );
+        debugPrint('M5155R_STAGE historical settlement');
         await verifyInvestorNonOwner(donor, fixture, store.drawer);
         await verifyInvestorDrawer(donor, store.drawer, fixture.second);
+        debugPrint('M5155R_STAGE authorization and drawer');
         await donor.backups.selectMode(BackupMode.simple, acknowledged: true);
         final valid = await donor.backups.create();
         await target.management.configure(
@@ -116,6 +118,7 @@ void main() {
           participant: fixture.first,
         );
         expect(restored.amounts['paid'], BigInt.from(750000));
+        debugPrint('M5155R_STAGE valid archive restored');
         final before = await businessFacts(target);
         final beforeFingerprint = await target.database.read(
           DatabaseValidation.fingerprint,
@@ -139,6 +142,7 @@ void main() {
           await target.database.read(DatabaseValidation.fingerprint),
           beforeFingerprint,
         );
+        debugPrint('M5155R_STAGE inconsistent archive rejected');
         final snapshot = await target.finance.investorReport(
           InvestorReport.distributions,
           investorPeriod(24, 28),
