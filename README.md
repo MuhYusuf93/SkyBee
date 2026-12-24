@@ -2,7 +2,8 @@
 
 Penyempurnaan terarah M5.15.5 **CLOSED** pada **0.5.15+72 / skema 82**.
 Windows, Chromium terisolasi, DV8910, Realme C11 dan Poco F6 lulus penerimaan.
-[Penerimaan penyempurnaan](docs/M5155_REFINEMENT_ACCEPTANCE.md).
+Pembaruan mandiri dipasang sekali pada Poco F6 sesudah penutupan.
+[Penerimaan penyempurnaan](docs/M5155_REFINEMENT_ACCEPTANCE.md) · [Pemasangan](docs/evidence/m5155-refinement/poco-rollout.json).
 
 M5.15.5 **CLOSED** pada **0.5.15+71 / skema 82**. Investor & Kemitraan
 opsional lulus penerimaan pada DV8910, Realme C11 dan Poco F6. Satu

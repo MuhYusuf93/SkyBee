@@ -28,7 +28,11 @@ menampilkan Rp6 juta di bagian total. Bagian rincian hanya memuat A.
 | DV8910 / AX810 / DV8947-KIX | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 6.148 ms. [Bukti](evidence/m5155-refinement/dv8910.json). |
 | Realme C11 | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 7.294 ms. [Bukti](evidence/m5155-refinement/realme-c11.json). |
 | Poco F6 | **LULUS** hak historis, pemulihan sah/ditolak, laci ON/OFF, penolakan peran, filter UI dan PDF/CSV. Peninjauan dan penetapan historis 2.030 ms. [Bukti](evidence/m5155-refinement/poco-f6.json). |
-| Mandiri Poco F6 | APK +72/V82 lulus verifikasi versi, paket, sertifikat, ABI, SHA-256 dan alignment. Pemasangan menunggu commit penutupan pada `main`. [Bukti APK](evidence/m5155-refinement/standalone-apk.json). |
+| Mandiri Poco F6 | **LULUS** pemasangan satu kali sesudah penutupan, dari +71/V82 ke +72/V82. Checkpoint terenkripsi, sertifikat, UID, berkas, integritas V82 dan navigasi diperiksa. [Bukti APK](evidence/m5155-refinement/standalone-apk.json) · [Bukti pemasangan](evidence/m5155-refinement/poco-rollout.json). |
+
+Pada APK terpasang, Pemilik membuka Investor & Kemitraan melalui
+Pencarian Cepat. Layar menampilkan prasyarat aktivasi Keuangan dan opsi
+toko sesuai keadaan saat pemeriksaan. Pemeriksaan bersifat baca saja.
 
 ## Riwayat verifikasi
 

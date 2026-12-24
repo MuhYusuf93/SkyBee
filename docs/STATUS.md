@@ -4,8 +4,15 @@
 
 Rilis `0.5.15+72 / V82` lulus hak historis, penolakan perubahan alokasi
 manual saat restore, cakupan filter, laci dan akses peran pada Windows,
-Chromium terisolasi dan ketiga perangkat fisik. Pemasangan mandiri
-mengikuti penutupan resmi. [Penerimaan](M5155_REFINEMENT_ACCEPTANCE.md).
+Chromium terisolasi dan ketiga perangkat fisik.
+[Penerimaan](M5155_REFINEMENT_ACCEPTANCE.md).
+
+Poco F6 menerima satu pembaruan mandiri in-place dari +71/V82 ke +72/V82
+sesudah penutupan `2628bf7` tercatat di `main`.
+Checkpoint terenkripsi, sertifikat, UID 10384, sidik jari
+152 berkas, audit 210 tabel saat startup
+dan navigasi Investor & Kemitraan terverifikasi. Skema tetap V82.
+[Bukti pemasangan](evidence/m5155-refinement/poco-rollout.json).
 
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan · CLOSED
 
