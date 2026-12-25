@@ -240,5 +240,17 @@ penerimaan. Snapshot menyimpan ringkasan dan cakupan. Rincian akun dan sumber
 dibaca dari laporan terkini. Setoran pajak internal memakai komponen asal
 yang diketahui, dan saldo awal yang kurang bukti tetap parsial.
 
-Pemasangan mandiri `com.example.kasir_app.skybee` melalui satu pembaruan
-in-place sesudah commit penutupan. Bukti pemasangan dicatat setelah verifikasi.
+## Pemasangan mandiri Poco F6
+
+Satu pembaruan `com.example.kasir_app.skybee` dipasang in-place pada
+26 Desember 2026 sesudah commit penutupan
+`c52308072d7f0ad75ff127f7e30b7cd4fd3becf4`. APK terpasang cocok dengan
+artefak `d192d83f20625541bdabf476bd20f5f0bb9829a70640c165e67fe8ab816fb72e`.
+Sertifikat cocok dengan versi sebelumnya dan UID tetap `10384`.
+Checkpoint basis data terenkripsi cocok dengan sidik jari sumber. Sebelum
+startup, sidik jari 153 berkas mandiri cocok setelah pemasangan. Setelah
+startup, verifikasi migrasi V82→V83 menjaga fakta lama, foreign key valid
+dan `quick_check` berhasil. Audit startup memeriksa 216 tabel dan layar
+Kasir terbuka. Enam berkas dari paket biasa juga cocok.
+[Bukti identitas APK](evidence/m5161/standalone-apk.json) ·
+[bukti pemasangan](evidence/m5161/poco-rollout.json).

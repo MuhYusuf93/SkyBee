@@ -15,7 +15,10 @@ Realme C11 dan Poco F6 lulus migrasi, pemulihan Sederhana dan Aman,
 penjualan setelah restore dan pencadangan lanjutan. Rekonsiliasi Windows
 mencakup penerimaan kredit, retur, promo, kemasan, loyalitas dan pembayaran
 terbagi. Perbandingan beban native mencatat waktu V83 dan pembanding V80.
-Pemasangan mandiri menunggu verifikasi pembaruan setelah penutupan.
+Poco F6 menerima satu pembaruan mandiri in-place dari `+72 / V82` ke
+`+73 / V83`. Identitas, checkpoint terenkripsi, kecocokan 153 berkas
+sebelum startup, audit migrasi, `quick_check` dan layar Kasir terverifikasi.
+[Bukti pemasangan](evidence/m5161/poco-rollout.json).
 [Pemetaan dan penerimaan](M5161_ACCEPTANCE.md).
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED
