@@ -146,6 +146,21 @@ mandiri dan 6 berkas paket biasa cocok.
   beban sebelumnya Rp12.000 dan modal barang Rp8.000 mendanai penerimaan
   berikutnya dan tidak membentuk arus keluar kedua. Arsip dengan sebab
   stok yang bertentangan dengan arah selisih ditolak.
+- Putaran Windows berikutnya lulus sembilan uji rekonsiliasi, metadata
+  backup dan audit migrasi mandiri dalam 1 menit 31 detik. Dalam toko
+  yang sama, satu penjualan barang satuan berpromo dan satu kemasan
+  mengenakan Rp50.800 termasuk pajak Rp4.618, dibayar Rp20.800 tunai
+  dan Rp30.000 QRIS. Laporan merekonsiliasi penjualan neto Rp46.182,
+  HPP Rp20.000 dan laba kotor Rp26.182. Saldo anggota bertambah empat
+  poin dan sisa empat unit kemasan bernilai Rp32.000. Pengujian metadata
+  memastikan konstanta versi, label aplikasi dan versi arsip mengikuti
+  `0.5.16+73`. Bukti Android sebelumnya memakai APK +73 dengan konstanta
+  versi Dart +72. Perbedaannya ada pada label dan metadata versi.
+- Uji batas laporan stok Windows memverifikasi satu nilai sah
+  `6000000000000000000` mikro. Dua nilai menghasilkan subtotal matematis
+  `12000000000000000000` mikro. Antarmuka integer lama mengembalikan
+  `reportAmountOutOfRange` secara eksplisit. Fixture lintas platform juga
+  menguji jumlah bertanda `18446744073709551610` terhadap oracle `BigInt`.
 - APK debug biasa `com.example.kasir_app` versi `0.5.16+73` berhasil
   dibangun untuk verifikasi identitas paket lokal dengan SHA-256
   `9033753ba6fe9ecd44586c4a5fb8e81781d905542a900c8c13148c5abcd7397f`.
@@ -166,7 +181,15 @@ panggilan Ringkasan setelah pemulihan.
 
 | Perangkat | Rekonsiliasi awal | Total fixture | P95 Ringkasan | P95 antre/lease | P95 eksekusi |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX · Android 11 | 222.028 ms | 453.189 ms | 620 ms | 20 ms | 580 ms |
+| Realme C11 | 228.031 ms | 455.091 ms | 583 ms | 17 ms | 549 ms |
 | Poco F6 | 146.224 ms | 312.489 ms | 551 ms | 17 ms | 518 ms |
+
+Ketiga perangkat lulus tanpa ANR yang teramati pada fixture ini. DV8910
+tetap menggunakan sesi pengujian biasa dengan `stay_on_while_plugged_in=0`.
+[Bukti DV8910](evidence/m5161/dv-acceptance.json) ·
+[status daya](evidence/m5161/dv-power.json) ·
+[bukti Realme C11](evidence/m5161/realme-acceptance.json).
 
 Pada Poco F6, identitas kedua paket terlindungi dan UID fixture cocok.
 Runner mengonfirmasi kecocokan 153 berkas mandiri, 6 berkas biasa dan
@@ -181,7 +204,8 @@ yang membatalkan posting, retry dan arsip dengan alokasi sebab yang
 dimanipulasi. Panduan [alur](ALUR_LENGKAP_APLIKASI_SKYBEE.md) dan
 [skema](SCHEMA.md) menjelaskan dampak peran dan sumber.
 
-Penerimaan masih OPEN. Bukti pemulihan Aman pada DV8910 dan Realme C11
-sedang dilengkapi. Kombinasi promo, kemasan dan loyalitas dalam oracle yang
-sama masih terbuka. Pengukuran antre/lease sejauh ini mencakup fixture kecil.
+Penerimaan masih OPEN. Migrasi dan pemulihan lulus pada ketiga perangkat.
+Rekonsiliasi menjalankan promo, kemasan, loyalitas, pajak dan pembayaran
+terbagi pada toko yang sama. Pengukuran antre/lease mencakup fixture kecil.
+Pembanding 10.000 kaki jurnal pada perangkat kelas rendah sedang berjalan.
 Pemasangan mandiri `com.example.kasir_app.skybee` menunggu penutupan resmi.

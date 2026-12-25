@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -7,6 +8,7 @@ import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'package:kasir_app/features/backup/application/backup_validation.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
 import 'package:kasir_app/features/cashier/domain/sale_refund_models.dart';
 import 'package:kasir_app/features/cashier/domain/sale_return_models.dart';
 import 'package:kasir_app/features/cashier/domain/tender_draft.dart';
@@ -15,6 +17,7 @@ import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
+import 'package:kasir_app/features/loyalty/domain/loyalty_models.dart';
 import 'package:kasir_app/features/suppliers/application/supplier_service.dart';
 import 'package:kasir_app/features/suppliers/domain/supplier_invoice.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -101,6 +104,8 @@ void main() {
       await _verifyReturnsAndReports(app);
       await _verifySupplierCreditOnSameStore(app);
       await _verifyPreviouslyPaidAndCapital(app);
+      now = DateTime.utc(2026, 12, 27, 3);
+      await _verifyPackPromoAndMemberOnSameStore(app);
       const reviewTrigger = 'finance_stock_cause_reviews_no_update';
       await expectLater(
         db.transaction<void>((sql) async {
@@ -130,6 +135,162 @@ void main() {
       await db.read(BackupValidation.validateWeb);
     },
     timeout: const Timeout(Duration(minutes: 5)),
+  );
+  test('inventory summary reports an exact integer range error', () async {
+    final db = DatabaseCoordinator(
+      factory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    );
+    addTearDown(db.close);
+    final app = AppServices(
+      db,
+      clock: StoreClock(now: () => DateTime.utc(2026, 12, 28, 3)),
+    );
+    await app.management.configure(
+      'Synthetic aggregate range',
+      correctionPin,
+      correctionPin,
+    );
+    await app.management.unlock(correctionPin);
+    final day = CalendarDate('2026-12-28');
+    final period = await app.reports.period(day, day);
+    const perProduct = 6000000000000000000;
+    for (var i = 1; i <= 2; i++) {
+      await app.inventory.create(
+        ProductInput(
+          name: 'Synthetic range SKU $i',
+          sellingPrice: financeMoney(perProduct ~/ CostAmount.scale + 1),
+        ),
+        initialQuantity: 1,
+        unitCost: CostAmount(perProduct, currencyCode: 'IDR', currencyScale: 0),
+      );
+      if (i == 1) {
+        expect((await app.reports.summary(period)).inventoryMicros, perProduct);
+      }
+    }
+    await expectLater(
+      app.reports.summary(period),
+      throwsA(
+        isA<AppError>().having(
+          (error) => error.message,
+          'message',
+          'reportAmountOutOfRange',
+        ),
+      ),
+    );
+  });
+}
+
+Future<void> _verifyPackPromoAndMemberOnSameStore(AppServices app) async {
+  final base = await app.inventory.create(
+    ProductInput(
+      name: 'Synthetic promoted base SKU',
+      sellingPrice: financeMoney(12000),
+    ),
+    initialQuantity: 2,
+    unitCost: CostAmount.fromMoney(financeMoney(4000)),
+  );
+  await app.promotions.save(
+    product: base,
+    name: 'Synthetic ten percent discount',
+    minimum: 1,
+    basisPoints: 1000,
+    active: true,
+  );
+  final packed = await app.inventory.create(
+    ProductInput(
+      name: 'Synthetic pack SKU',
+      sellingPrice: financeMoney(20000),
+      units: [ProductUnitInput(label: 'Pack', factor: 2, barcode: '00051612')],
+    ),
+    initialQuantity: 2,
+    unitCost: CostAmount.fromMoney(financeMoney(6000)),
+  );
+  await app.inventory.receive(
+    packed,
+    4,
+    CostAmount.fromMoney(financeMoney(9000)),
+    operationKey: correctionId(),
+  );
+  final pack = (await app.inventory.detail(packed)).units.single;
+  await app.loyalty.save(
+    0,
+    const PointRules(enabled: true, step: 11000, allowPromo: true),
+    const TierRules(),
+  );
+  final member = EntityId(
+    (await app.database.read(
+          (db) => db.query(
+            'customers',
+            columns: ['id'],
+            where: 'name=?',
+            whereArgs: ['Synthetic member'],
+            limit: 1,
+          ),
+        )).single['id']
+        as String,
+  );
+  final beforePoints = (await app.loyalty.profile(member)).member!.balance;
+  final currency = CurrencyPolicy.forCode('IDR');
+  final drawer = await app.cashDrawer.open(
+    operationKey: correctionId(),
+    expected: await app.cashDrawer.context(),
+    opening: CashPieces(currency, {}),
+    reason: 'Synthetic split sale',
+    acceptPending: true,
+  );
+  var cart = await app.cart.open();
+  if (cart.completedId != null) cart = await app.cart.next(cart.id);
+  cart = await app.cart.selectMember(cart.id, CustomerChoice(id: member));
+  cart = await app.cart.add(cart.id, base);
+  cart = await app.cart.add(cart.id, packed, selectedUnit: pack);
+  expect(cart.total.amountMinor, 50800);
+  final qris = (await app.checkout.paymentMethods()).singleWhere(
+    (method) => method.id == 'qris',
+  );
+  final tender = TenderDraft(currency)
+    ..replaceCounts({20000: 1, 500: 1, 200: 1, 100: 1});
+  final recorded = await app.checkout.submit(
+    cart.id,
+    cart.revision,
+    CheckoutInput(
+      cash: true,
+      tender: tender.money,
+      tenderRaw: tender.raw,
+      tenderDetails: tender.snapshot,
+      drawerSessionId: drawer,
+      nonCash: NonCashTender(
+        NonCashMethod.qris,
+        financeMoney(30000),
+        instrumentId: qris.id,
+        instrumentRevision: qris.revision,
+      ).confirm(cart.id, cart.revision, 50800, 50800, 0),
+      taxReview: cart.tax!.review,
+      memberIntent: true,
+      customer: CustomerChoice(id: member),
+    ),
+  );
+  expect(recorded.total.amountMinor, 50800);
+  expect((await app.loyalty.profile(member)).member!.balance - beforePoints, 4);
+  expect((await app.inventory.detail(packed)).quantity, 4);
+  expect((await app.inventory.detail(packed)).valueMicros, 32000000000);
+  final day = CalendarDate('2026-12-27');
+  final report = await app.finance.businessReport(BusinessReport.overview, (
+    first: day,
+    last: day,
+  ));
+  expect(businessValue(report, BusinessMetric.sales), financeMicros(46182));
+  expect(businessValue(report, BusinessMetric.cost), financeMicros(20000));
+  expect(businessValue(report, BusinessMetric.gross), financeMicros(26182));
+  expect(
+    (await app.cashDrawer.context()).session!.balance.pieces.total.amountMinor,
+    20800,
+  );
+  expect(
+    (await app.finance.recordedTaxSources())
+        .where((source) => source.sale == recorded.id.value)
+        .fold(0, (sum, source) => sum + source.remaining),
+    4618,
   );
 }
 

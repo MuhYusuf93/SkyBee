@@ -4,14 +4,14 @@
 
 | ID | Persyaratan | Bukti |
 | --- | --- | --- |
-| M5161-01 | Pendanaan penerimaan, utang dan pembayaran aktual atomik dan dapat ditelusuri. | Alokasi terbagi dan rollback alokasi berlebih lulus. Rekonsiliasi pemasok dalam fixture gabungan masih terbuka. |
+| M5161-01 | Pendanaan penerimaan, utang dan pembayaran aktual atomik dan dapat ditelusuri. | Alokasi terbagi, rollback, pembayaran awal dan penuh, bukti pembayaran terdahulu dan modal barang lulus pada fixture gabungan. |
 | M5161-02 | Penyebab dan pembagian selisih stok terstruktur, kerugian diakui satu kali. | Rugi Rp75.000 dan revisi sesudah konfirmasi lulus uji terarah Windows dan Chromium. |
 | M5161-03 | Hasil tercatat, cakupan parsial, posisi dan ekspor memakai fakta kanonis. | Angka dasar, hasil setelah koreksi dan basis ekspor lulus uji terarah. |
 | M5161-04 | Setoran pajak internal menurunkan kewajiban dan dana dengan alokasi sah. | Setoran sebagian, pelunasan, pembalikan serta satu posting per gerakan laci terverifikasi. |
 | M5161-05 | Agregat uang tepat pada batas yang didukung dan lintas platform. | Oracle integer bertanda lulus pada fixture terarah. Pengukuran pembanding tercatat di penerimaan. |
 | M5161-06 | Snapshot tutup periode opsional, historis dan dapat dipulihkan. | Snapshot tetap sesudah perubahan pendapatan dan revisi sebab. Restore Chromium terverifikasi. |
 | M5161-07 | Kesepakatan mencakup seluruh periode, dengan hak dan keputusan historis terjaga. | Uji batas V83 dan bukti historis V82 lulus di Windows. |
-| M5161-08 | Rekonsiliasi independen, izin, migrasi, restore dan pengujian setiap perangkat. | Gerbang kandidat akhir OPEN. Rincian bukti dan cakupan sisa tersedia di laporan penerimaan. |
+| M5161-08 | Rekonsiliasi independen, izin, migrasi, restore dan pengujian setiap perangkat. | Rekonsiliasi Windows, restore Chromium dan pemulihan pada tiga perangkat lulus. Perbandingan kinerja dilaporkan terpisah. |
 
 [Pemetaan dan penerimaan](M5161_ACCEPTANCE.md).
 
