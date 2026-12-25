@@ -2,16 +2,20 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-M5.16.1 (Integritas Bisnis dan Keuangan) adalah tahap aktif dengan baseline
-`7c93f8dc0bc61ef4064e6b9658ad66b3a063aeb8`, `0.5.15+72 / V82`.
-Kandidat `0.5.16+73 / V83` mencakup pendanaan, penyebab stok, agregat tepat,
-setoran pajak, snapshot periode dan batas kesepakatan Investor. Penerimaan
-tahap aktif masih terbuka. Uji terarah Windows dan Chromium telah
-memverifikasi revisi penyebab stok serta laporan historis. DV8910,
+M5.16.2–M5.16.4 tetap direncanakan.
+
+## M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED
+
+Rilis `0.5.16+73 / V83` diterima pada 26 Desember 2026 dari baseline
+`7c93f8dc0bc61ef4064e6b9658ad66b3a063aeb8`, `0.5.15+72 / V82`. Rilis
+mencakup pendanaan, penyebab stok, agregat tepat, setoran pajak, snapshot
+periode dan batas kesepakatan Investor. Windows dan Chromium memverifikasi
+revisi penyebab stok serta laporan historis. DV8910,
 Realme C11 dan Poco F6 lulus migrasi, pemulihan Sederhana dan Aman,
 penjualan setelah restore dan pencadangan lanjutan. Rekonsiliasi Windows
 mencakup penerimaan kredit, retur, promo, kemasan, loyalitas dan pembayaran
-terbagi. Pemasangan mandiri menunggu gerbang penutupan.
+terbagi. Perbandingan beban native mencatat waktu V83 dan pembanding V80.
+Pemasangan mandiri menunggu verifikasi pembaruan setelah penutupan.
 [Pemetaan dan penerimaan](M5161_ACCEPTANCE.md).
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED

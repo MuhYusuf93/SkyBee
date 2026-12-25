@@ -2,7 +2,7 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-1. **M5.16.1 · OPEN.** Integrasikan pendanaan penerimaan dan penyebab selisih
+1. **M5.16.1 · CLOSED.** Integrasikan pendanaan penerimaan dan penyebab selisih
    stok. Perluas cakupan laporan, pembayaran pajak internal dan agregat tepat.
    Tambahkan penutupan opsional dan perketat penetapan Investor. Rekonsiliasi
    fakta lintas modul, migrasi dan pemulihan. Periksa Windows, Chromium dan

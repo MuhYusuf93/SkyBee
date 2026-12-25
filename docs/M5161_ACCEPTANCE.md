@@ -1,4 +1,4 @@
-# M5.16.1 · Integritas Bisnis dan Keuangan · OPEN
+# M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED
 
 Baseline audit dan HEAD awal `7c93f8dc0bc61ef4064e6b9658ad66b3a063aeb8`
 di `main`, dengan pohon kerja bersih, versi `0.5.15+72`, skema 82.
@@ -131,6 +131,8 @@ mandiri dan 6 berkas paket biasa cocok.
   fakta sebelum revisi. Retry, revisi usang dan arah sebab yang keliru diuji.
 - Chromium lulus pada skema 83 dengan pemulihan slot browser. Pemeriksaan
   sesudah reload 640 ms. [Bukti Chromium](evidence/m5161/chromium.json).
+  Pengulangan dengan metadata aplikasi +73 juga lulus. Pemeriksaan
+  sesudah reload 358 ms. [Bukti Chromium +73](evidence/m5161/chromium-v73.json).
 - Regresi Windows pada V83 lulus 49 uji dalam 4 menit 17 detik. Suite
   mencakup retur pelanggan, pendanaan dan retur pemasok, pajak, laporan,
   analitik, Investor dan widget opname. Uji retur lama mencakup kesalahan
@@ -195,6 +197,26 @@ Pada Poco F6, identitas kedua paket terlindungi dan UID fixture cocok.
 Runner mengonfirmasi kecocokan 153 berkas mandiri, 6 berkas biasa dan
 berkas fixture lama. [Bukti Poco F6](evidence/m5161/poco-acceptance.json).
 
+## Regresi beban laporan 10.000 kaki jurnal
+
+Fixture M5.15.3 yang sama menjalankan 5.000 posting sintetis pada V83.
+Runner lulus migrasi V79→V83, restore, restart, izin Pemilik, detail native,
+serta pembuatan PDF/CSV. Pengukuran tunggal di bawah dipisahkan dari P95
+ringkasan kecil. Angka pembanding berasal dari penerimaan awal V80.
+
+| Perangkat | Muat V80 → V83 | Filter V80 → V83 | Detail V80 → V83 | CSV V80 → V83 |
+| --- | ---: | ---: | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX | 861 → 943 ms | 878 → 953 ms | 742 → 821 ms | 18.299 → 21.019 ms |
+| Realme C11 | 965 → 1.066 ms | 999 → 1.096 ms | 866 → 934 ms | 21.470 → 24.233 ms |
+
+Kedua perangkat menunjukkan waktu lebih tinggi pada sampel V83. Hasil
+angka, navigasi dan ekspor lulus. Perbandingan tidak mengukur variasi antar
+putaran dan belum memisahkan antre/lease untuk beban besar. Tidak ada
+ambang numerik untuk fixture ini pada penerimaan sebelumnya.
+[Pembanding V80](M5153_ACCEPTANCE.md#penerimaan) ·
+[Bukti DV8910](evidence/m5161/dv-report-load.json) ·
+[bukti Realme C11](evidence/m5161/realme-report-load.json).
+
 ## Gerbang penutupan
 
 Rekonsiliasi gabungan mencakup penjualan tunai/dompet/kasbon, pencairan,
@@ -204,8 +226,19 @@ yang membatalkan posting, retry dan arsip dengan alokasi sebab yang
 dimanipulasi. Panduan [alur](ALUR_LENGKAP_APLIKASI_SKYBEE.md) dan
 [skema](SCHEMA.md) menjelaskan dampak peran dan sumber.
 
-Penerimaan masih OPEN. Migrasi dan pemulihan lulus pada ketiga perangkat.
-Rekonsiliasi menjalankan promo, kemasan, loyalitas, pajak dan pembayaran
-terbagi pada toko yang sama. Pengukuran antre/lease mencakup fixture kecil.
-Pembanding 10.000 kaki jurnal pada perangkat kelas rendah sedang berjalan.
-Pemasangan mandiri `com.example.kasir_app.skybee` menunggu penutupan resmi.
+Penerimaan ditutup pada 26 Desember 2026 untuk `0.5.16+73 / V83`. Sumber
+aplikasi dan fixture Windows berada pada `47acce974dbc8f06a2dede5b110a784ad9a8862e`.
+Analisis statis dan pemeriksaan pasangan 45 kunci katalog ID/EN lulus.
+Migrasi dan pemulihan lulus pada ketiga perangkat. Implementasi dan
+dependensi printer, perangkat pemindai, dan Google Drive tidak berubah.
+Pemeriksaan hardware printer dan akun Drive lama tidak diulang.
+
+Tinjauan penyebab lanjutan berlaku untuk satu operasi bersih. Selisih
+antarbatch yang berimbang tetap terlihat di bukti opname. Pendanaan
+penerimaan langsung dengan beberapa kelompok ditinjau dari riwayat per
+penerimaan. Snapshot menyimpan ringkasan dan cakupan. Rincian akun dan sumber
+dibaca dari laporan terkini. Setoran pajak internal memakai komponen asal
+yang diketahui, dan saldo awal yang kurang bukti tetap parsial.
+
+Pemasangan mandiri `com.example.kasir_app.skybee` melalui satu pembaruan
+in-place sesudah commit penutupan. Bukti pemasangan dicatat setelah verifikasi.

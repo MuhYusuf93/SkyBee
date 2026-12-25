@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.16.1 · Integritas Bisnis dan Keuangan · OPEN
+## M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED
 
 | ID | Persyaratan | Bukti |
 | --- | --- | --- |
