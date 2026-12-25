@@ -6,6 +6,8 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
+import '../../../data/database/business_integrity_schema.dart';
+import '../../../data/database/exact_sql_sum.dart';
 import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
 import '../../../data/database/finance_settlement_refinement_schema.dart';
@@ -33,6 +35,8 @@ part 'manual_finance_recovery.dart';
 part 'finance_settlement.dart';
 part 'finance_reconciliation.dart';
 part 'business_reports.dart';
+part 'business_period_close.dart';
+part 'tax_settlement.dart';
 part 'business_report_queries.dart';
 part 'business_analytics.dart';
 part 'business_analytics_queries.dart';
@@ -42,9 +46,10 @@ part 'investor_reports.dart';
 typedef FinancePosition = ({String key, BigInt value, int coverage});
 typedef AccountOpening = ({String operation, int? minor});
 typedef FinanceCursor = ({int at, int sequence});
+typedef FinanceJournalCursor = ({int at, int sequence, String id});
 typedef FinancePage = ({
   List<Map<String, Object?>> entries,
-  FinanceCursor? next,
+  FinanceJournalCursor? next,
   int generation,
 });
 
@@ -52,6 +57,12 @@ final _unit = BigInt.from(CostAmount.scale);
 const _invalid = AppError('financeInvalid');
 const _stale = AppError('financeChanged');
 const financePurpose = 'finance-configuration';
+
+Future<String?> financeMappedDrawerOn(DatabaseExecutor db) async =>
+    (await db.rawQuery(
+          "SELECT account_id FROM finance_mappings WHERE method_id='cash' ORDER BY epoch DESC LIMIT 1",
+        )).singleOrNull?['account_id']
+        as String?;
 
 BigInt _micros(Map<String, Object?> row) =>
     BigInt.from(row['minor'] as int) * _unit +
@@ -123,7 +134,7 @@ final class FinanceService {
 
   /// A page is keyed by effective time and sequence within a workspace.
   Future<FinancePage> journal({
-    FinanceCursor? after,
+    FinanceJournalCursor? after,
     int? generation,
     FinanceHistoryFilter filter = const FinanceHistoryFilter(),
   }) => _read((db) async {
@@ -144,7 +155,7 @@ final class FinanceService {
         ? null
         : (await _settings(db))['time_zone'] as String;
     final predicates = <String>[
-      if (after != null) '(e.source_at,e.sequence)<(?,?)',
+      if (after != null) '(e.source_at,e.sequence,e.id COLLATE BINARY)<(?,?,?)',
       if (filter.from != null) 'e.source_at>=?',
       if (filter.through != null) 'e.source_at<?',
       if (filter.kind != null) 'e.kind=?',
@@ -166,6 +177,8 @@ final class FinanceService {
       WHEN 'saleReturn' THEN l.leg IN('debt','refund_due')
       WHEN 'refundFee' THEN l.leg='debit'
       WHEN 'stock' THEN l.leg='value'
+      WHEN 'receiptFunding' THEN l.leg='funding'
+      WHEN 'receiptFundingReversal' THEN l.leg='funding'
       ELSE l.leg IN('funds','debit') END''';
     final rows = await db.rawQuery(
       '''WITH page AS (SELECT e.* ${_manual ? ''',${_durableManual ? 'm.effective_category_name AS category_name,m.effective_category_seed AS category_seed,m.metadata_revision' : 'm.category_name,m.category_seed,0 AS metadata_revision'},m.actor,
@@ -179,13 +192,13 @@ final class FinanceService {
           LEFT JOIN finance_accounts a ON a.id=m.account_id
           LEFT JOIN finance_accounts b ON b.id=m.destination_id''' : ''}
         ${predicates.isEmpty ? '' : 'WHERE ${predicates.join(' AND ')}'}
-        ORDER BY e.source_at DESC,e.sequence DESC LIMIT 26)
+        ORDER BY e.source_at DESC,e.sequence DESC,e.id COLLATE BINARY DESC LIMIT 26)
       SELECT page.*,
         (SELECT SUM(l.minor) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_minor,
         (SELECT SUM(l.residual) FROM $_lines l WHERE l.entry_id=page.id AND ($displayLeg)) AS display_residual
-      FROM page ORDER BY page.source_at DESC,page.sequence DESC''',
+      FROM page ORDER BY page.source_at DESC,page.sequence DESC,page.id COLLATE BINARY DESC''',
       [
-        if (after != null) ...[after.at, after.sequence],
+        if (after != null) ...[after.at, after.sequence, after.id],
         if (filter.from case final day?)
           access.clock.dayStart(day, zone!).milliseconds,
         if (filter.through case final day?)
@@ -205,6 +218,7 @@ final class FinanceService {
           : (
               at: page.last['source_at'] as int,
               sequence: page.last['sequence'] as int,
+              id: page.last['id'] as String,
             ),
       generation: workspace,
     );

@@ -27,6 +27,9 @@ enum BusinessMetric {
   unknownSales,
   cost,
   writeDown,
+  stockLoss,
+  unclassifiedStock,
+  unresolvedReceiptFunding,
   gross,
   administration,
   income,
@@ -140,6 +143,9 @@ const businessDrillMetrics = {
   BusinessMetric.unknownSales,
   BusinessMetric.cost,
   BusinessMetric.writeDown,
+  BusinessMetric.stockLoss,
+  BusinessMetric.unclassifiedStock,
+  BusinessMetric.unresolvedReceiptFunding,
   BusinessMetric.administration,
   BusinessMetric.income,
   BusinessMetric.expense,
@@ -193,6 +199,7 @@ final class BusinessReportSnapshot {
     required this.accounts,
     required this.coverage,
     required this.matchedTransfers,
+    this.closeId,
   });
 
   final BusinessReport report;
@@ -208,6 +215,7 @@ final class BusinessReportSnapshot {
   final Map<String, String> categories, accounts;
   final BusinessCoverage? coverage;
   final BigInt matchedTransfers;
+  final String? closeId;
 
   bool get activeAtCutoff => cutover != null && cutover! < end;
   bool get crossesCutover => activeAtCutoff && start < cutover!;

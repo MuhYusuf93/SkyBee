@@ -41,6 +41,13 @@ import '../domain/receipt_draft.dart';
 import '../domain/receipt_line_input.dart';
 import '../domain/receipt_photo.dart';
 import '../domain/stocktake_draft.dart';
+import '../../../data/database/business_integrity_schema.dart';
+import '../../../data/database/exact_sql_sum.dart';
+import '../../finance/application/finance_service.dart'
+    show financePurpose, financeMappedDrawerOn;
+import '../../cash_drawer/application/cash_drawer_ledger.dart';
+import '../../cash_drawer/domain/cash_pieces.dart';
+import '../../cashier/application/cashier_store.dart';
 import '../../suppliers/domain/supplier_return.dart';
 import '../../suppliers/domain/supplier_return_preparation.dart';
 
@@ -59,6 +66,8 @@ part 'receipt_photo_service.dart';
 part 'purchase_history_service.dart';
 part 'stocktake_service.dart';
 part 'stocktake_posting.dart';
+part 'stock_cause_review.dart';
+part 'receipt_funding.dart';
 part 'supplier_returns.dart';
 part 'supplier_return_posting.dart';
 part 'supplier_return_preparation_service.dart';
@@ -184,12 +193,15 @@ final class InventoryService {
   /// A capability checked before queueing can expire while waiting for SQL.
   /// Recheck at execution and after IO so protected values never escape a
   /// revoked session, even if the route's visibility guard has already closed.
-  Future<T> _read<T>(Future<T> Function(Database db) operation) {
-    access.requireAccess(capability: ManagementCapability.inventory);
+  Future<T> _read<T>(
+    Future<T> Function(Database db) operation, {
+    ManagementCapability capability = ManagementCapability.inventory,
+  }) {
+    access.requireAccess(capability: capability);
     return database.read((db) async {
-      await access.authorize(db, capability: ManagementCapability.inventory);
+      await access.authorize(db, capability: capability);
       final value = await operation(db);
-      await access.authorize(db, capability: ManagementCapability.inventory);
+      await access.authorize(db, capability: capability);
       return value;
     });
   }
@@ -1187,31 +1199,50 @@ final class InventoryService {
     bool confirmedFree = false,
     int? expectedRevision,
     int? expectedStockRevision,
-  }) => cost != null
-      ? receivePurchase(
-          id,
-          StockPurchase(input, cost),
-          operationKey: operationKey,
-          supplierId: supplierId,
-          expiry: expiry,
-          confirmedFree: confirmedFree,
-          expectedRevision: expectedRevision,
-          expectedStockRevision: expectedStockRevision,
-        )
-      : _write(
-          (dbTxn) => _receive(
+    List<ReceiptFundingInput> funding = const [],
+    FreshActionProof? fundingProof,
+  }) async {
+    try {
+      final allocations = _confirmedFunding(funding, fundingProof);
+      final purchase = cost == null ? null : StockPurchase(input, cost);
+      return await _write(
+        (dbTxn) async {
+          final receipt = await _receive(
             dbTxn,
             id,
             input.quantityBase,
-            null,
+            purchase?.unitCost,
             operationKey: operationKey,
             supplierId: supplierId,
             expiry: expiry,
-            unknownInput: input,
+            purchase: purchase,
+            confirmedFree: confirmedFree,
+            unknownInput: cost == null ? input : null,
             expectedRevision: expectedRevision,
             expectedStockRevision: expectedStockRevision,
-          ),
-        );
+            fundingFingerprint: allocations.isEmpty
+                ? null
+                : [
+                    for (final allocation in allocations)
+                      allocation.fingerprint,
+                  ],
+          );
+          for (final allocation in allocations) {
+            await _recordReceiptFundingOn(dbTxn, receipt, allocation);
+          }
+          return receipt;
+        },
+        capability: allocations.isEmpty
+            ? ManagementCapability.inventory
+            : ManagementCapability.owner,
+        requireIntent: fundingProof == null
+            ? null
+            : () => access.requireClaim(fundingProof, financePurpose),
+      );
+    } finally {
+      if (fundingProof != null) access.releaseClaim(fundingProof);
+    }
+  }
 
   /// Count conversion changes no master config and follows existing valuation.
   Future<void> adjustInput(
@@ -1221,6 +1252,7 @@ final class InventoryService {
     required String reason,
     CostAmount? unitCost,
     bool confirmedFree = false,
+    StocktakeCause? cause,
   }) => adjust(
     id,
     input.quantityBase,
@@ -1228,6 +1260,7 @@ final class InventoryService {
     reason: reason,
     unitCost: unitCost,
     confirmedFree: confirmedFree,
+    cause: cause,
   );
 
   Future<EntityId> receive(
@@ -1383,6 +1416,7 @@ final class InventoryService {
     int? expectedStockRevision,
     _ReceiptDocumentContext? document,
     ManagementRole? auditRole,
+    List<Object?>? fundingFingerprint,
   }) async {
     Quantity.positive(quantity);
     final inputSnapshot = purchase?.input ?? unknownInput;
@@ -1424,6 +1458,7 @@ final class InventoryService {
         inputSnapshot!.productUnitId!.value,
         inputSnapshot.productUnitRevision,
       ],
+      if (fundingFingerprint != null) ['financialFunding', fundingFingerprint],
     ]);
     final retry = await _retry(dbTxn, operationKey, hash);
     if (retry != null) return EntityId(retry['stock_receipt_id'] as String);
@@ -1697,6 +1732,16 @@ final class InventoryService {
       if (entireDocument) 'entire_document',
     ]);
     if (await _retry(dbTxn, operationKey, hash) != null) return;
+    if (database.schemaVersion >= businessIntegrityVersion &&
+        (await dbTxn.query(
+          'finance_receipt_funding_current',
+          columns: ['id'],
+          where: 'receipt_id=?',
+          whereArgs: [receipt.value],
+          limit: 1,
+        )).isNotEmpty) {
+      throw _invalidReceiptFunding;
+    }
     if (database.schemaVersion >= 31 &&
         (await dbTxn.query(
           'supplier_invoices',
@@ -1818,6 +1863,7 @@ final class InventoryService {
     required String reason,
     CostAmount? unitCost,
     bool confirmedFree = false,
+    StocktakeCause? cause,
   }) => _adjust(
     id,
     counted,
@@ -1825,6 +1871,7 @@ final class InventoryService {
     reason: reason,
     unitCost: unitCost,
     confirmedFree: confirmedFree,
+    cause: cause,
   );
   Future<void> _adjust(
     EntityId id,
@@ -1833,6 +1880,7 @@ final class InventoryService {
     required String reason,
     CostAmount? unitCost,
     bool confirmedFree = false,
+    StocktakeCause? cause,
   }) => _write((dbTxn) async {
     Quantity(counted);
     if (unitCost != null) await _costCurrency(dbTxn, unitCost);
@@ -1845,6 +1893,7 @@ final class InventoryService {
       counted,
       reason.trim(),
       unitCost?.micros,
+      if (cause != null) cause.name,
     ]);
     if (await _retry(dbTxn, operationKey, hash) != null) return;
     final old = await _product(dbTxn, id);
@@ -1856,6 +1905,11 @@ final class InventoryService {
     final delta = counted - quantity;
     if (delta == 0) {
       throw const AppError('physicalQuantityAlreadyMatchesTheRecord');
+    }
+    if (cause != null &&
+        (database.schemaVersion < businessIntegrityVersion ||
+            (cause == StocktakeCause.found) != (delta > 0))) {
+      throw const AppError('stocktakeCauseAllocation');
     }
     if (delta > 0 && quantity == 0) {
       await _purchaseCost(dbTxn, unitCost, confirmedFree: confirmedFree);
@@ -1965,6 +2019,18 @@ final class InventoryService {
       complete: delta > 0 && quantity == 0 ? unitCost != null : _complete(old),
     );
     await access.audit(dbTxn, 'stock_adjusted', entityId: id.value);
+    if (cause != null) {
+      final known = delta > 0 && quantity == 0
+          ? unitCost != null
+          : _complete(old);
+      await _recordDirectStockCause(
+        dbTxn,
+        operation,
+        cause,
+        delta.abs(),
+        known ? (nextValue - value).abs() : null,
+      );
+    }
   });
 
   /// Waste uses a selected batch (including expired); never removes it merely
@@ -1974,12 +2040,24 @@ final class InventoryService {
     int quantity, {
     required String operationKey,
     required String reason,
+    StocktakeCause? cause,
   }) => _write((dbTxn) async {
     Quantity.positive(quantity);
     if (reason.trim().isEmpty) {
       throw const AppError('stockRemovalReasonIsRequired');
     }
-    final hash = await _hash(['waste', batch.value, quantity, reason.trim()]);
+    if (cause != null &&
+        (database.schemaVersion < businessIntegrityVersion ||
+            cause == StocktakeCause.found)) {
+      throw const AppError('stocktakeCauseAllocation');
+    }
+    final hash = await _hash([
+      'waste',
+      batch.value,
+      quantity,
+      reason.trim(),
+      if (cause != null) cause.name,
+    ]);
     if (await _retry(dbTxn, operationKey, hash) != null) return;
     final rows = await dbTxn.query(
       'stock_batches',
@@ -2026,7 +2104,33 @@ final class InventoryService {
       complete: _complete(old),
     );
     await access.audit(dbTxn, 'stock_wasted', entityId: id.value);
+    if (cause != null) {
+      await _recordDirectStockCause(
+        dbTxn,
+        operation,
+        cause,
+        quantity,
+        _complete(old) ? cost : null,
+      );
+    }
   });
+
+  Future<void> _recordDirectStockCause(
+    Transaction db,
+    EntityId operation,
+    StocktakeCause cause,
+    int quantity,
+    int? value,
+  ) async {
+    await db.insert('finance_stock_causes', {
+      'operation_id': operation.value,
+      'cause': cause.name,
+      'quantity': quantity,
+      'value_micros': value,
+      'position': 0,
+      'actor': access.role!.name,
+    });
+  }
 
   /// Establishes the entire current pool from explicit evidence. This is an
   /// append-only valuation adjustment, never a rewrite of historical sale HPP.
@@ -2609,6 +2713,20 @@ final class InventoryService {
                       if (after != null) ...[after.createdAt, after.id.value],
                     ],
                   ))
+          : kind == ChangeKind.stock &&
+                database.schemaVersion >= businessIntegrityVersion
+          ? await db.rawQuery(
+              '''
+              SELECT h.*,EXISTS(SELECT 1 FROM finance_stock_review_source s
+                WHERE s.id=h.inventory_operation_id AND s.delta<>0) AS can_review_cause
+              FROM stock_history h WHERE h.product_id=?
+              ${after == null ? '' : 'AND (h.created_at,h.id)<(?,?)'}
+              ORDER BY h.created_at DESC,h.id COLLATE BINARY DESC LIMIT 51''',
+              [
+                id.value,
+                if (after != null) ...[after.createdAt, after.id.value],
+              ],
+            )
           : await db.query(
               table,
               where:

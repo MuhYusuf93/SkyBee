@@ -530,15 +530,21 @@ extension InvestorFinance on FinanceService {
     bool applicableOnly = false,
   }) => _read((db) async {
     await _requireInvestor(db);
+    final settings = await FinanceService._settings(db);
+    final zone = settings['time_zone'] as String;
+    final start = access.clock.dayStart(period.first, zone).milliseconds;
+    final end = access.clock
+        .dayStart(period.last, zone, nextDay: true)
+        .milliseconds;
+    if (start >= end) throw _invalid;
     return db.rawQuery(
       '''
       SELECT a.*,c.recorded_at FROM finance_investor_agreements a
-      JOIN finance_investor_commands c ON c.id=a.id WHERE a.day<=?
-      ${applicableOnly ? '''AND NOT EXISTS(SELECT 1 FROM finance_investor_agreements n
-        WHERE n.kind=a.kind AND n.day>a.day AND n.day<=?)''' : ''}
+      JOIN finance_investor_commands c ON c.id=a.id
+      WHERE ${applicableOnly ? _agreementCoversPeriod('?1', '?2') : 'a.effective_at<CAST(?2 AS INTEGER)'}
       ORDER BY a.effective_at DESC,a.id LIMIT 100
       ''',
-      [period.last.iso, if (applicableOnly) period.first.iso],
+      [start, end],
     );
   });
 
@@ -636,12 +642,11 @@ extension InvestorFinance on FinanceService {
       final agreement = (await db.rawQuery(
         '''
         SELECT a.day FROM finance_investor_agreements a WHERE a.id=? AND a.kind=?
-          AND a.effective_at<? AND NOT EXISTS(SELECT 1 FROM finance_investor_agreements n
-            WHERE n.kind=a.kind AND n.effective_at>a.effective_at AND n.effective_at<=?)
+          AND ${_agreementCoversPeriod('?', '?')}
         ''',
-        [input.agreement, input.method.name, report.end, report.start],
+        [input.agreement, input.method.name, report.start, report.end],
       )).singleOrNull;
-      if (agreement == null) throw _investmentDependency;
+      if (agreement == null) throw const AppError('investorAgreementCoverage');
       agreementDay = agreement['day'] as String;
       final shares = await db.query(
         'finance_investor_shares',
@@ -696,6 +701,21 @@ extension InvestorFinance on FinanceService {
       revisions[id] = right.revision;
       historical[id] = right.changedDay;
     }
+    final prior = access.database.schemaVersion >= businessIntegrityVersion
+        ? (await db.query(
+            'finance_period_closes',
+            columns: ['first_day', 'last_day', 'snapshot'],
+            where: 'period_end<=?',
+            whereArgs: [report.start],
+            orderBy: 'period_end DESC',
+            limit: 1,
+          )).singleOrNull
+        : null;
+    final priorResult = prior == null
+        ? null
+        : decodeBusinessClose(
+            prior['snapshot'] as String,
+          ).$1.firstWhere((row) => row.metric == BusinessMetric.result);
     return (
       input: input,
       allocations: allocations,
@@ -710,8 +730,23 @@ extension InvestorFinance on FinanceService {
       available: conflicts['n'] == 0,
       write: write,
       agreementDay: agreementDay,
+      priorClose: prior == null
+          ? null
+          : (
+              first: prior['first_day'] as String,
+              last: prior['last_day'] as String,
+              result: priorResult!,
+            ),
     );
   }
+
+  /// Agreement versions apply from their effective instant up to the next
+  /// version of the same kind. A successor at the exclusive end is valid.
+  static String _agreementCoversPeriod(String start, String end) =>
+      '''
+    a.effective_at<=CAST($start AS INTEGER) AND NOT EXISTS(
+      SELECT 1 FROM finance_investor_agreements n WHERE n.kind=a.kind
+        AND n.effective_at>a.effective_at AND n.effective_at<CAST($end AS INTEGER))''';
 
   Future<void> determineInvestorDistribution(
     InvestorDecisionPreview preview,
@@ -797,6 +832,14 @@ extension InvestorFinance on FinanceService {
           });
         }
         await batch.commit(noResult: true);
+        if (input.agreement != null &&
+            access.database.schemaVersion >= businessIntegrityVersion) {
+          await access.audit(
+            db,
+            'finance_investor_period_confirmed',
+            entityId: write.id,
+          );
+        }
       },
       creating: true,
     );

@@ -38,7 +38,11 @@ typedef AnalyticsProfitRow = ({
   BigInt? margin,
 });
 
-typedef AnalyticsProfitCursor = ({int missing, num rank, String key});
+typedef AnalyticsProfitCursor = ({
+  BigInt? numerator,
+  BigInt denominator,
+  String key,
+});
 typedef AnalyticsProfitPage = ({
   List<AnalyticsProfitRow> rows,
   AnalyticsProfitCursor? next,

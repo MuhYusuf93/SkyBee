@@ -3,6 +3,11 @@ import 'stock_input.dart';
 import 'product_unit.dart';
 import 'stock_rules.dart';
 
+/// Signed direction is validated against the confirmed net stock difference.
+enum StocktakeCause { damaged, expired, missing, shortage, found }
+
+typedef StocktakeCausePortion = ({StocktakeCause cause, int quantity});
+
 final class StocktakeLine {
   StocktakeLine(Map<String, Object?> row) : row = Map.unmodifiable(row);
   final Map<String, Object?> row;

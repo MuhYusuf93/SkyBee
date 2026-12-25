@@ -206,6 +206,276 @@ abstract class AppLocalizations {
   /// **'Review the evidence, balances, dates, or linked records before continuing.'**
   String get investorDependency;
 
+  /// No description provided for @investorAgreementCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a period covered by one agreement version, or use a confirmed manual allocation.'**
+  String get investorAgreementCoverage;
+
+  /// No description provided for @reportAmountOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'A total exceeds the supported range for this report. Choose a smaller range when the total is period-based.'**
+  String get reportAmountOutOfRange;
+
+  /// No description provided for @stocktakeCauseAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole quantities that add up to the confirmed difference for each classified product.'**
+  String get stocktakeCauseAllocation;
+
+  /// No description provided for @stocktakeCauseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand a changed product to assign quantities by cause. Confirmed shortages use their recorded cost and do not move funds. Leave the causes blank if they are unresolved.'**
+  String get stocktakeCauseHelp;
+
+  /// No description provided for @stocktakeCauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for stock change'**
+  String get stocktakeCauseTitle;
+
+  /// No description provided for @stocktakeCauseApplySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply cause to selected shortages'**
+  String get stocktakeCauseApplySelected;
+
+  /// No description provided for @stocktakeCause_damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged and unusable'**
+  String get stocktakeCause_damaged;
+
+  /// No description provided for @stocktakeCause_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired and removed'**
+  String get stocktakeCause_expired;
+
+  /// No description provided for @stocktakeCause_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed missing'**
+  String get stocktakeCause_missing;
+
+  /// No description provided for @stocktakeCause_shortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed shortage, cause unknown'**
+  String get stocktakeCause_shortage;
+
+  /// No description provided for @stocktakeCause_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods found'**
+  String get stocktakeCause_found;
+
+  /// No description provided for @stocktakeCause_unclassified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclassified'**
+  String get stocktakeCause_unclassified;
+
+  /// No description provided for @stockCauseReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review stock change cause'**
+  String get stockCauseReviewTitle;
+
+  /// No description provided for @stockCauseReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This review applies to the entire confirmed difference. It updates current reports from the recorded cost. Stock, funds, and closed reports stay as recorded.'**
+  String get stockCauseReviewHelp;
+
+  /// No description provided for @stockCauseReviewReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for changing the classification'**
+  String get stockCauseReviewReason;
+
+  /// No description provided for @stockCauseReviewInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an applicable cause and enter a reason. Reopen the stock history if the change was already reviewed.'**
+  String get stockCauseReviewInvalid;
+
+  /// No description provided for @businessReportMetric_stockLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded stock loss'**
+  String get businessReportMetric_stockLoss;
+
+  /// No description provided for @businessReportMetric_unclassifiedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclassified stock changes'**
+  String get businessReportMetric_unclassifiedStock;
+
+  /// No description provided for @businessPeriodClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close period'**
+  String get businessPeriodClose;
+
+  /// No description provided for @businessPeriodAtClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported at close'**
+  String get businessPeriodAtClose;
+
+  /// No description provided for @businessPeriodCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current report'**
+  String get businessPeriodCurrent;
+
+  /// No description provided for @businessReportFeePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Some provider fees are unresolved. The reported result uses only fees that have been recorded.'**
+  String get businessReportFeePending;
+
+  /// No description provided for @businessPeriodCloseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the reported amounts and coverage for this period. Transactions and authorized corrections can continue.'**
+  String get businessPeriodCloseHelp;
+
+  /// No description provided for @businessPeriodCloseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh the report and choose a completed period that does not overlap an existing close.'**
+  String get businessPeriodCloseInvalid;
+
+  /// No description provided for @financeTaxSettlementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded tax payments'**
+  String get financeTaxSettlementTitle;
+
+  /// No description provided for @financeTaxSettlementHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Record actual payments against recognized tax from a sale. Amounts shown exclude any unverified opening obligations.'**
+  String get financeTaxSettlementHelp;
+
+  /// No description provided for @financeTaxSettlementHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Show payment history'**
+  String get financeTaxSettlementHistory;
+
+  /// No description provided for @financeTaxSettlementReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse payment'**
+  String get financeTaxSettlementReverse;
+
+  /// No description provided for @financeTaxSettlementReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment or correction reference'**
+  String get financeTaxSettlementReference;
+
+  /// No description provided for @financeTaxSettlementInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the recorded tax balance, dates, amount and funding account.'**
+  String get financeTaxSettlementInvalid;
+
+  /// No description provided for @financeName_taxSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded tax payment'**
+  String get financeName_taxSettlement;
+
+  /// No description provided for @financeName_taxSettlementReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax payment reversal'**
+  String get financeName_taxSettlementReversal;
+
+  /// No description provided for @receiptFundingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt funding'**
+  String get receiptFundingTitle;
+
+  /// No description provided for @receiptFundingAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add funding allocation'**
+  String get receiptFundingAdd;
+
+  /// No description provided for @receiptFundingUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Record stock only · funding unresolved'**
+  String get receiptFundingUnknown;
+
+  /// No description provided for @receiptFundingPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase · paid now'**
+  String get receiptFundingPaid;
+
+  /// No description provided for @receiptFundingPrior.
+  ///
+  /// In en, this message translates to:
+  /// **'Link payment already recorded as an expense'**
+  String get receiptFundingPrior;
+
+  /// No description provided for @receiptFundingCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution of goods as capital'**
+  String get receiptFundingCapital;
+
+  /// No description provided for @receiptFundingReclassify.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the recorded payment and enter its evidenced allocation. Linking it corrects the recorded expense and creates no second payment.'**
+  String get receiptFundingReclassify;
+
+  /// No description provided for @receiptFundingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the receipt value, linked evidence, amount and funding account. Reverse linked funding before reversing the receipt.'**
+  String get receiptFundingInvalid;
+
+  /// No description provided for @financeName_receiptFunding.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt funding'**
+  String get financeName_receiptFunding;
+
+  /// No description provided for @financeName_receiptFundingReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt funding reversal'**
+  String get financeName_receiptFundingReversal;
+
+  /// No description provided for @businessReportMetric_unresolvedReceiptFunding.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts with unresolved funding'**
+  String get businessReportMetric_unresolvedReceiptFunding;
+
+  /// No description provided for @investorPriorClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Result at the preceding recorded close'**
+  String get investorPriorClose;
+
+  /// No description provided for @investorLiquidityWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This allocation exceeds recorded available funds. Review the obligations and funding before paying it.'**
+  String get investorLiquidityWarning;
+
   /// No description provided for @investorOptional.
   ///
   /// In en, this message translates to:

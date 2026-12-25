@@ -362,6 +362,7 @@ void main() {
       final upgraded = DatabaseCoordinator(
         factory: databaseFactoryFfi,
         databasePath: path,
+        schemaVersion: 81,
       );
       var now = DateTime.utc(2026, 12, 23);
       AppServices services(DatabaseCoordinator db) => AppServices(

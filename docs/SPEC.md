@@ -1,5 +1,23 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.16.1 · Integritas Bisnis dan Keuangan
+
+Stok masuk membawa bukti kuantitas dan nilai yang diketahui. Pendanaan dari
+pembayaran aktual, tagihan pemasok, pembayaran sebelumnya, setoran barang
+atau sumber yang belum diketahui dicatat terpisah menurut bukti yang sah.
+Klasifikasi sebab selisih stok terpisah dari jenis operasi dan catatan bebas.
+Pemilik dapat meninjau ulang penyebab pada selisih yang telah diposting.
+Revisi menaut ke operasi asal, menyimpan alasan dan jejak audit, serta
+memakai kembali jumlah dan biaya dari sumber tersebut.
+Hasil usaha menggunakan biaya diakui yang diketahui dan menandai cakupan
+parsial. Penyelesaian pajak internal mengurangi kewajiban yang tercatat.
+Agregat uang tetap tepat pada platform yang didukung.
+
+Pemilik dapat menyimpan snapshot periode opsional. Koreksi sah tetap dapat
+diposting dan laporan terkini mempertahankan riwayat snapshot. Penetapan
+Investor berbasis kesepakatan memerlukan satu versi yang mencakup seluruh
+periode lokal. Keputusan historis yang sah mempertahankan kontraknya.
+
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan
 
 Pemilik membuka Investor & Kemitraan melalui Pengelolaan → Keuangan.

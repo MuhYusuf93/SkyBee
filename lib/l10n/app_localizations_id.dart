@@ -72,6 +72,162 @@ class AppLocalizationsId extends AppLocalizations {
       'Periksa bukti, saldo, tanggal, atau catatan tertaut sebelum melanjutkan.';
 
   @override
+  String get investorAgreementCoverage =>
+      'Pilih periode yang tercakup oleh satu versi kesepakatan, atau gunakan alokasi manual dengan konfirmasi.';
+
+  @override
+  String get reportAmountOutOfRange =>
+      'Total melampaui rentang yang didukung laporan ini. Pilih periode lebih pendek untuk total berbasis periode.';
+
+  @override
+  String get stocktakeCauseAllocation =>
+      'Masukkan jumlah bulat yang sesuai dengan selisih terkonfirmasi setiap produk yang diklasifikasikan.';
+
+  @override
+  String get stocktakeCauseHelp =>
+      'Buka produk yang berubah untuk membagi jumlah berdasarkan penyebab. Kekurangan terkonfirmasi memakai biaya tercatat tanpa mutasi dana. Biarkan kosong jika penyebab belum diketahui.';
+
+  @override
+  String get stocktakeCauseTitle => 'Penyebab perubahan stok';
+
+  @override
+  String get stocktakeCauseApplySelected =>
+      'Terapkan penyebab ke kekurangan terpilih';
+
+  @override
+  String get stocktakeCause_damaged => 'Rusak dan tidak dapat digunakan';
+
+  @override
+  String get stocktakeCause_expired => 'Kedaluwarsa dan dikeluarkan';
+
+  @override
+  String get stocktakeCause_missing => 'Terkonfirmasi hilang';
+
+  @override
+  String get stocktakeCause_shortage =>
+      'Kekurangan terkonfirmasi, penyebab belum diketahui';
+
+  @override
+  String get stocktakeCause_found => 'Barang ditemukan';
+
+  @override
+  String get stocktakeCause_unclassified => 'Belum terklasifikasi';
+
+  @override
+  String get stockCauseReviewTitle => 'Tinjau penyebab selisih stok';
+
+  @override
+  String get stockCauseReviewHelp =>
+      'Tinjauan berlaku untuk seluruh selisih yang dikonfirmasi. Laporan terkini diperbarui berdasarkan biaya tercatat. Stok, dana, dan laporan saat tutup periode tetap sesuai catatan.';
+
+  @override
+  String get stockCauseReviewReason => 'Alasan perubahan klasifikasi';
+
+  @override
+  String get stockCauseReviewInvalid =>
+      'Pilih penyebab yang sesuai dan isi alasan. Buka ulang riwayat stok jika perubahan sudah ditinjau.';
+
+  @override
+  String get businessReportMetric_stockLoss => 'Kerugian stok tercatat';
+
+  @override
+  String get businessReportMetric_unclassifiedStock =>
+      'Perubahan stok belum diklasifikasikan';
+
+  @override
+  String get businessPeriodClose => 'Tutup periode';
+
+  @override
+  String get businessPeriodAtClose => 'Laporan saat tutup periode';
+
+  @override
+  String get businessPeriodCurrent => 'Laporan terkini';
+
+  @override
+  String get businessReportFeePending =>
+      'Sebagian biaya penyedia belum diketahui. Hasil laporan memakai biaya yang sudah tercatat.';
+
+  @override
+  String get businessPeriodCloseHelp =>
+      'Simpan nilai dan cakupan yang dilaporkan untuk periode ini. Transaksi dan koreksi berizin tetap dapat berjalan.';
+
+  @override
+  String get businessPeriodCloseInvalid =>
+      'Muat ulang laporan dan pilih periode yang sudah berakhir serta tidak bertumpang tindih dengan penutupan yang ada.';
+
+  @override
+  String get financeTaxSettlementTitle => 'Setoran pajak tercatat';
+
+  @override
+  String get financeTaxSettlementHelp =>
+      'Catat setoran aktual atas pajak penjualan yang telah diakui. Nilai yang ditampilkan tidak mencakup kewajiban awal yang belum terverifikasi.';
+
+  @override
+  String get financeTaxSettlementHistory => 'Tampilkan riwayat setoran';
+
+  @override
+  String get financeTaxSettlementReverse => 'Balikkan setoran';
+
+  @override
+  String get financeTaxSettlementReference => 'Referensi setoran atau koreksi';
+
+  @override
+  String get financeTaxSettlementInvalid =>
+      'Periksa saldo pajak tercatat, tanggal, nominal dan akun dana.';
+
+  @override
+  String get financeName_taxSettlement => 'Setoran pajak tercatat';
+
+  @override
+  String get financeName_taxSettlementReversal => 'Pembalikan setoran pajak';
+
+  @override
+  String get receiptFundingTitle => 'Pendanaan barang masuk';
+
+  @override
+  String get receiptFundingAdd => 'Tambah alokasi pendanaan';
+
+  @override
+  String get receiptFundingUnknown =>
+      'Hanya catat stok · pendanaan belum diketahui';
+
+  @override
+  String get receiptFundingPaid => 'Pembelian · dibayar sekarang';
+
+  @override
+  String get receiptFundingPrior =>
+      'Tautkan pembayaran yang sudah dicatat sebagai beban';
+
+  @override
+  String get receiptFundingCapital => 'Barang dari setoran modal';
+
+  @override
+  String get receiptFundingReclassify =>
+      'Pilih pembayaran yang sudah tercatat dan masukkan alokasi sesuai bukti. Tautan mengoreksi beban tercatat tanpa membuat pembayaran kedua.';
+
+  @override
+  String get receiptFundingInvalid =>
+      'Periksa nilai penerimaan, bukti tertaut, nominal dan akun dana. Balikkan pendanaan tertaut sebelum membalikkan penerimaan.';
+
+  @override
+  String get financeName_receiptFunding => 'Pendanaan barang masuk';
+
+  @override
+  String get financeName_receiptFundingReversal =>
+      'Pembalikan pendanaan barang masuk';
+
+  @override
+  String get businessReportMetric_unresolvedReceiptFunding =>
+      'Penerimaan dengan pendanaan belum diketahui';
+
+  @override
+  String get investorPriorClose => 'Hasil pada penutupan tercatat sebelumnya';
+
+  @override
+  String get investorLiquidityWarning =>
+      'Alokasi melampaui dana tersedia yang tercatat. Tinjau kewajiban dan sumber dana sebelum membayar.';
+
+  @override
   String get investorOptional =>
       'Siapkan data sesuai kebutuhan. Hak modal, kepemilikan, dan bagi hasil dicatat terpisah.';
 

@@ -1,4 +1,6 @@
 import 'package:sqflite/sqflite.dart';
+import '../../../core/domain/value_types.dart' show checkedReportInteger;
+import '../../../data/database/exact_sql_sum.dart';
 import '../../reports/domain/report_models.dart';
 import 'tax_store.dart';
 
@@ -41,25 +43,52 @@ abstract final class TaxReport {
   static Future<List<TaxRow>> summary(
     DatabaseExecutor db,
     ReportFilter filter,
-  ) {
+  ) async {
     final args = <Object?>[];
-    return db.rawQuery("""${_source(filter, args)}
-    SELECT currency,scale,classification,revision,rule_id,window_start,label,bps,numerator,denominator,
-    SUM(CASE WHEN component='admin' THEN 0 ELSE sign*net END) AS merchandise,
-    SUM(CASE WHEN component='admin' THEN sign*net ELSE 0 END) AS admin,
-    SUM(CASE WHEN component<>'admin' THEN sign*net_before_rounding END) AS merchandise_before_rounding,
-    SUM(CASE WHEN component<>'admin' THEN sign*rounding END) AS merchandise_rounding,
-    SUM(CASE WHEN component<>'admin' THEN sign*proceeds ELSE 0 END) AS merchandise_proceeds,
-    SUM(CASE WHEN component='admin' THEN sign*net_before_rounding END) AS admin_before_rounding,
-    SUM(CASE WHEN component='admin' THEN sign*rounding END) AS admin_rounding,
-    SUM(CASE WHEN component='admin' THEN sign*proceeds ELSE 0 END) AS admin_proceeds,
-    SUM(sign*payable) AS payable,
-    SUM(sign*dpp) AS dpp,SUM(sign*included) AS included,SUM(sign*added) AS added,
-    SUM(CASE WHEN sign=1 THEN included+added ELSE 0 END) AS gross,
-    SUM(CASE WHEN sign=-1 THEN included+added ELSE 0 END) AS corrections,
-    SUM(sign*(included+added)) AS recorded,SUM(sign*rounding) AS rounding
-    FROM events GROUP BY currency,scale,classification,revision,rule_id,window_start
+    const fields = {
+      'merchandise': "CASE WHEN component='admin' THEN 0 ELSE sign*net END",
+      'admin': "CASE WHEN component='admin' THEN sign*net ELSE 0 END",
+      'merchandise_before_rounding':
+          "CASE WHEN component<>'admin' THEN sign*net_before_rounding END",
+      'merchandise_rounding':
+          "CASE WHEN component<>'admin' THEN sign*rounding END",
+      'merchandise_proceeds':
+          "CASE WHEN component<>'admin' THEN sign*proceeds ELSE 0 END",
+      'admin_before_rounding':
+          "CASE WHEN component='admin' THEN sign*net_before_rounding END",
+      'admin_rounding': "CASE WHEN component='admin' THEN sign*rounding END",
+      'admin_proceeds':
+          "CASE WHEN component='admin' THEN sign*proceeds ELSE 0 END",
+      'payable': 'sign*payable',
+      'dpp': 'sign*dpp',
+      'included': 'sign*included',
+      'added': 'sign*added',
+      'gross': 'CASE WHEN sign=1 THEN included+added ELSE 0 END',
+      'corrections': 'CASE WHEN sign=-1 THEN included+added ELSE 0 END',
+      'recorded': 'sign*(included+added)',
+      'rounding': 'sign*rounding',
+    };
+    const group =
+        'currency,scale,classification,revision,rule_id,window_start,label,bps,numerator,denominator';
+    final sums = fields.entries
+        .map(
+          (entry) =>
+              '${exactSqlSum(entry.key, entry.value)}, COUNT(${entry.value}) AS ${entry.key}_known',
+        )
+        .join(',');
+    final rows = await db.rawQuery("""${_source(filter, args)}
+    SELECT $group,$sums FROM events GROUP BY currency,scale,classification,revision,rule_id,window_start
     ORDER BY currency,classification,revision,rule_id,window_start""", args);
+    return [
+      for (final row in rows)
+        {
+          for (final key in group.split(',')) key: row[key],
+          for (final key in fields.keys)
+            key: row['${key}_known'] == 0
+                ? null
+                : checkedReportInteger(readExactSqlSum(row, key)),
+        },
+    ];
   }
 
   static Future<List<TaxRow>> page(

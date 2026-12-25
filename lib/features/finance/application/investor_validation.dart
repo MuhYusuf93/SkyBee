@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/investor_schema.dart';
+import '../../../data/database/business_integrity_schema.dart';
 import 'investor_history.dart';
 import 'investor_models.dart';
 
@@ -14,6 +15,12 @@ import 'investor_models.dart';
 abstract final class InvestorValidation {
   static Future<void> validate(DatabaseExecutor db) async {
     const invalid = FormatException('backupFinanceInvalid');
+    final version = Sqflite.firstIntValue(
+      await db.rawQuery('PRAGMA user_version'),
+    )!;
+    if (version >= businessIntegrityVersion) {
+      await _validateAgreementPeriods(db, invalid);
+    }
     if ((await db.rawQuery(r'''
       SELECT 1 FROM finance_investor_commands c
       WHERE NOT EXISTS(SELECT 1 FROM audit_log a WHERE a.entity_id=c.id AND
@@ -186,6 +193,64 @@ abstract final class InvestorValidation {
                   .iso
                   .compareTo(last.iso) <
               0) {
+        throw invalid;
+      }
+    }
+  }
+
+  /// Validate against the agreement history visible when the owner made the
+  /// decision. A later agreement cannot retroactively invalidate a snapshot.
+  static Future<void> _validateAgreementPeriods(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    if ((await db.rawQuery('''
+      SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM finance_investor_period_boundary)
+      UNION ALL
+      SELECT 1 FROM finance_investor_period_boundary b
+      WHERE b.last_sequence>0 AND NOT EXISTS(
+        SELECT 1 FROM finance_investor_decisions d WHERE d.sequence=b.last_sequence)
+      UNION ALL SELECT 1 FROM audit_log l WHERE l.action='finance_investor_period_confirmed'
+        AND NOT EXISTS(SELECT 1 FROM finance_investor_decisions d
+          WHERE d.id=l.entity_id AND d.agreement IS NOT NULL AND d.reverses IS NULL
+            AND d.sequence>(SELECT last_sequence FROM finance_investor_period_boundary))
+      LIMIT 1
+      ''')).isNotEmpty) {
+      throw invalid;
+    }
+    final clock = StoreClock();
+    for (final row in await db.rawQuery('''
+      SELECT d.*,c.request,a.effective_at AS agreement_start,
+        ac.rowid>=c.rowid AS agreement_added_late,
+        (SELECT count(*) FROM audit_log l WHERE l.entity_id=d.id
+          AND l.action='finance_investor_period_confirmed' AND l.actor_role='owner'
+          AND l.mode='management' AND l.created_at>=c.recorded_at) AS approvals,
+        EXISTS(SELECT 1 FROM finance_investor_agreements n
+          JOIN finance_investor_commands nc ON nc.id=n.id
+          WHERE n.kind=a.kind AND n.effective_at>a.effective_at
+            AND n.effective_at<d.period_end AND nc.rowid<c.rowid) AS successor,
+        EXISTS(SELECT 1 FROM finance_investor_shares s
+          WHERE s.agreement=a.id AND NOT EXISTS(SELECT 1
+            FROM finance_investor_allocations l
+            WHERE l.decision=d.id AND l.participant=s.participant)) AS missing_share
+      FROM finance_investor_decisions d
+      JOIN finance_investor_commands c ON c.id=d.id
+      JOIN finance_investor_agreements a ON a.id=d.agreement
+      JOIN finance_investor_commands ac ON ac.id=a.id
+      WHERE d.reverses IS NULL AND d.sequence>(
+        SELECT last_sequence FROM finance_investor_period_boundary)
+      ''')) {
+      final request = jsonDecode(row['request'] as String);
+      if ((row['agreement_start'] as int) > (row['period_start'] as int) ||
+          row['agreement_added_late'] == 1 ||
+          row['successor'] == 1 ||
+          row['missing_share'] == 1 ||
+          row['approvals'] != 1 ||
+          request is! List ||
+          (request.length != 14 && request.length != 15) ||
+          !_matchesConfirmedHeader(request, row, clock) ||
+          request[13] is! List ||
+          (request[13] as List).isNotEmpty) {
         throw invalid;
       }
     }

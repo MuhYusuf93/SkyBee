@@ -450,20 +450,38 @@ extension ReceiptDocuments on InventoryService {
     int revision, {
     SupplierInvoiceInput? billing,
     SupplierPaymentInput? initialPayment,
-  }) => _write(
-    (db) => _confirmReceiptDraftOn(
-      db,
-      id,
-      revision,
-      billing: billing,
-      initialPayment: initialPayment,
-    ),
-    capability: initialPayment == null
-        ? ManagementCapability.inventory
-        : database.schemaVersion >= 45
-        ? ManagementCapability.receiptSupplierPayment
-        : ManagementCapability.owner,
-  );
+    List<ReceiptFundingInput> funding = const [],
+    FreshActionProof? fundingProof,
+  }) async {
+    try {
+      final allocations = _confirmedFunding(funding, fundingProof);
+      if (allocations.isNotEmpty && billing != null) {
+        throw _invalidReceiptFunding;
+      }
+      return await _write(
+        (db) => _confirmReceiptDraftOn(
+          db,
+          id,
+          revision,
+          billing: billing,
+          initialPayment: initialPayment,
+          funding: allocations,
+        ),
+        requireIntent: fundingProof == null
+            ? null
+            : () => access.requireClaim(fundingProof, financePurpose),
+        capability: allocations.isNotEmpty
+            ? ManagementCapability.owner
+            : initialPayment == null
+            ? ManagementCapability.inventory
+            : database.schemaVersion >= 45
+            ? ManagementCapability.receiptSupplierPayment
+            : ManagementCapability.owner,
+      );
+    } finally {
+      if (fundingProof != null) access.releaseClaim(fundingProof);
+    }
+  }
 
   Future<EntityId> _confirmReceiptDraftOn(
     Transaction db,
@@ -472,6 +490,7 @@ extension ReceiptDocuments on InventoryService {
     SupplierInvoiceInput? billing,
     SupplierPaymentInput? initialPayment,
     ManagementRole? auditRole,
+    List<ReceiptFundingInput> funding = const [],
   }) async {
     final current = await _receiptDraftOn(db, id);
     if (current.status == 'posted') {
@@ -498,6 +517,17 @@ extension ReceiptDocuments on InventoryService {
         }
       } else if (billing != null || initialPayment != null) {
         throw const AppError('m53SupplierInputInvalid');
+      }
+      for (final allocation in funding) {
+        final receipt = current.receiptId!;
+        final rows = await db.query(
+          'finance_receipt_funding',
+          columns: ['id'],
+          where: 'id=? AND receipt_id=?',
+          whereArgs: [allocation.operation, receipt.value],
+        );
+        if (rows.isEmpty) throw _invalidReceiptFunding;
+        await _recordReceiptFundingOn(db, receipt, allocation);
       }
       return current.receiptId!;
     }
@@ -595,6 +625,9 @@ extension ReceiptDocuments on InventoryService {
           initialPayment?.fingerprint,
         ]),
       });
+    }
+    for (final allocation in funding) {
+      await _recordReceiptFundingOn(db, receipt, allocation);
     }
     await _bumpReceiptOn(db, doc, {
       'status': 'posted',

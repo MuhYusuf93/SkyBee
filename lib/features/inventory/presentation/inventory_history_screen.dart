@@ -9,6 +9,9 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/paged_controller.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/change_record.dart';
+import 'receipt_funding_fields.dart';
+import 'stock_cause_review_screen.dart';
+import '../../../data/database/business_integrity_schema.dart';
 
 class InventoryHistoryScreen extends StatelessWidget {
   const InventoryHistoryScreen({super.key, required this.productId});
@@ -113,6 +116,22 @@ class InventoryHistoryScreen extends StatelessWidget {
                               '\n${tr(context, 'm31ReceiptValue')}: ${operationalMoneyCostLabel(context, receipt['cost_complete'] == 0 ? null : receipt['total_cost_micros'] as int, currency: currency)}';
                         }
                       }
+                      final app = context.read<AppServices>();
+                      final receiptId = row['stock_receipt_id'] as String?;
+                      final operationId =
+                          row['inventory_operation_id'] as String?;
+                      final canReviewStock =
+                          operationId != null &&
+                          row['can_review_cause'] == 1 &&
+                          app.management.role == ManagementRole.owner &&
+                          app.database.schemaVersion >=
+                              businessIntegrityVersion;
+                      final canReview =
+                          receiptId != null &&
+                          row['kind'] == 'receipt' &&
+                          app.management.role == ManagementRole.owner &&
+                          app.database.schemaVersion >=
+                              businessIntegrityVersion;
                       return ListTile(
                         title: Text(
                           row['reason_key'] == null
@@ -123,6 +142,40 @@ class InventoryHistoryScreen extends StatelessWidget {
                           '${record.localTime}\n$detail$receiptInfo',
                         ),
                         isThreeLine: true,
+                        trailing: canReviewStock
+                            ? IconButton(
+                                icon: const Icon(Icons.rule_outlined),
+                                tooltip: AppLocalizations.of(
+                                  context,
+                                )!.stockCauseReviewTitle,
+                                onPressed: () =>
+                                    Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (_) => StockCauseReviewScreen(
+                                          operation: EntityId(operationId),
+                                        ),
+                                      ),
+                                    ),
+                              )
+                            : !canReview
+                            ? null
+                            : IconButton(
+                                icon: const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                ),
+                                tooltip: AppLocalizations.of(
+                                  context,
+                                )!.receiptFundingTitle,
+                                onPressed: () =>
+                                    Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            ReceiptFundingHistoryScreen(
+                                              receipt: EntityId(receiptId),
+                                            ),
+                                      ),
+                                    ),
+                              ),
                       );
                     },
                   ),

@@ -7,7 +7,8 @@ const _cashRole =
   WHEN NOT ($_actualFund) OR a.kind IS NULL THEN NULL
   WHEN e.kind IN('sale','collection','paymentReversal','refund','supplierPayment',
     'supplierPaymentReversal','supplierRefund','supplierRefundReversal',
-    'income','expense','settlement','settlementReversal')
+    'income','expense','settlement','settlementReversal','taxSettlement','taxSettlementReversal',
+    'receiptFunding','receiptFundingReversal')
     OR e.kind='cashCorrection' AND origin.kind IN('sale','collection',
       'paymentReversal','refund','supplierPayment','supplierPaymentReversal',
       'supplierRefund','supplierRefundReversal') THEN 'operating'
@@ -51,13 +52,162 @@ String _manualHistory(int end) =>
   LEFT JOIN finance_manual_transactions reversed ON reversed.reverses=m.id AND reversed.effective_at<$end
   LEFT JOIN finance_manual_transactions replacement ON replacement.replaces=m.id AND replacement.effective_at<$end''';
 
-const _splitSum = '''
-  COALESCE(SUM(minor/1000000),0) AS blocks,
-  COALESCE(SUM(minor%1000000),0) AS minor,
-  COALESCE(SUM(residual),0) AS residual''';
+final _splitSum =
+    '${exactSqlSum('minor', 'minor')},${exactSqlSum('residual', 'residual')}';
 
-BigInt _reportSum(Map<String, Object?> row) =>
-    BigInt.from(row['blocks'] as int) * _unit * _unit + _micros(row);
+BigInt _reportSum(Map<String, Object?> row, {String prefix = ''}) =>
+    readExactSqlSum(row, '${prefix}minor') * _unit +
+    readExactSqlSum(row, '${prefix}residual');
+
+/// An unknown instrument fee stays unresolved until a confirmed allocation
+/// covers its principal, or the related refund fee has an observed value.
+Future<int> _unknownReportFees(DatabaseExecutor db, int start, int end) async =>
+    (await db.rawQuery(
+          '''SELECT count(*) AS n FROM finance_entries e
+      WHERE e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER) AND e.coverage&$financeUnknownFee<>0
+      AND (e.kind IN('sale','collection') AND EXISTS(
+        SELECT 1 FROM payment_events p
+        WHERE p.payment_id=CASE WHEN e.kind='sale' THEN e.related_id ELSE e.source_id END
+          AND p.fee_status='unknown' AND p.amount_minor>coalesce((
+            SELECT sum(a.amount) FROM finance_settlement_allocations a
+            JOIN finance_settlements s ON s.id=a.payout_id
+            WHERE a.entry_id=e.id AND a.leg='instrument:'||p.ordinal AND s.reverses IS NULL
+              AND s.mdr IS NOT NULL AND s.net+coalesce(s.mdr,0)+coalesce(s.other_fee,0)+s.prior_refund+s.prior_fee=s.declared
+              AND s.source_at<CAST(?2 AS INTEGER) AND s.recorded_at<CAST(?2 AS INTEGER)
+              AND NOT EXISTS(SELECT 1 FROM finance_settlements x WHERE x.reverses=s.id
+                AND x.source_at<CAST(?2 AS INTEGER) AND x.recorded_at<CAST(?2 AS INTEGER))),0))
+      OR e.kind='refund' AND (SELECT o.amount_minor FROM refund_fee_observations o
+        JOIN audit_log a ON a.id=o.audit_id WHERE o.refund_id=e.source_id AND a.created_at<CAST(?2 AS INTEGER)
+        ORDER BY o.revision DESC LIMIT 1) IS NULL)''',
+          [start, end],
+        )).single['n']
+        as int;
+
+/// Waste is explicit disposal in the immutable operation kind. Counted losses
+/// use confirmed cause allocations. Sales quarantine and supplier returns
+/// have different source kinds and retain their own posting semantics.
+Future<({BigInt known, int classified, int unknown, int unclassified})>
+_stockLossOn(DatabaseExecutor db, int start, int end) async {
+  final row = (await db.rawQuery(
+    '''
+    WITH history AS MATERIALIZED (
+      SELECT h.* FROM finance_entries e JOIN stock_history h ON e.source_id=h.id
+      WHERE e.kind='stock' AND e.source_at>=? AND e.source_at<?
+        AND h.kind IN('waste','adjustment')
+    ), losses AS (
+      SELECT CASE WHEN cost_complete=1 THEN -value_delta_micros END AS loss
+      FROM history h WHERE kind='waste' AND quantity_delta<0 AND NOT EXISTS(
+        SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
+      UNION ALL
+      SELECT c.value_micros FROM finance_stock_causes_effective c
+      WHERE c.cause NOT IN('found','unclassified') AND EXISTS(
+        SELECT 1 FROM history h WHERE h.inventory_operation_id=c.operation_id)
+    ) SELECT ${exactSqlSum('known', 'loss')}, count(loss) AS known_count,
+      count(*) AS classified, count(*)-count(loss) AS unknown,
+      (SELECT count(DISTINCT h.inventory_operation_id) FROM history h
+        WHERE h.quantity_delta<>0 AND (h.kind='adjustment' AND NOT EXISTS(
+          SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
+          OR EXISTS(SELECT 1 FROM finance_stock_causes_effective c
+            WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified'))) AS unclassified
+      FROM losses
+    ''',
+    [start, end],
+  )).single;
+  return (
+    known: readExactSqlSum(row, 'known'),
+    classified: row['known_count'] as int,
+    unknown: row['unknown'] as int,
+    unclassified: row['unclassified'] as int,
+  );
+}
+
+/// A posted supplier invoice establishes the document's creditor. Direct
+/// funding consumes only recognized inventory value, leaving any remainder
+/// and unknown cost discoverable independently of actual fund movements.
+Future<List<Map<String, Object?>>> _receiptCoverageOn(
+  DatabaseExecutor db,
+  int start,
+  int end, {
+  (int, String)? after,
+  bool page = false,
+}) => db.rawQuery(
+  '''
+    WITH receipts AS (
+      SELECT r.id,r.created_at AS at,MAX(h.cost_complete=0) AS unknown,
+        ${exactSqlSum('value', 'h.value_delta_micros')}
+      FROM finance_entries e JOIN stock_history h ON h.id=e.source_id
+      JOIN inventory_operations o ON o.id=h.inventory_operation_id AND o.kind='receipt'
+      JOIN stock_receipts r ON r.id=h.stock_receipt_id
+      WHERE e.kind='stock' AND e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER)
+        ${after == null ? '' : 'AND (r.created_at,r.id COLLATE BINARY)<(CAST(?3 AS INTEGER),?4)'}
+        AND NOT EXISTS(SELECT 1 FROM inventory_operations x
+          WHERE x.reverses_operation_id=o.id AND x.created_at<CAST(?2 AS INTEGER))
+        AND NOT EXISTS(SELECT 1 FROM supplier_invoices i JOIN finance_entries j ON j.id='supplierInvoice:'||i.id
+          WHERE i.receipt_id=r.id AND j.source_at<CAST(?2 AS INTEGER) AND NOT EXISTS(
+            SELECT 1 FROM finance_entries v WHERE v.kind='supplierVoid'
+              AND v.related_id=i.id AND v.source_at<CAST(?2 AS INTEGER)))
+      GROUP BY r.id
+    ) SELECT r.*,${exactSqlSum('funded', 'CASE WHEN f.reverses IS NULL THEN f.amount ELSE -f.amount END')}
+      FROM receipts r LEFT JOIN finance_receipt_funding f ON f.receipt_id=r.id
+        AND f.recorded_at<CAST(?2 AS INTEGER) GROUP BY r.id
+        ${page ? 'ORDER BY r.at DESC,r.id COLLATE BINARY DESC LIMIT 80' : ''}
+    ''',
+  [
+    start,
+    end,
+    if (after != null) ...[after.$1, after.$2],
+  ],
+);
+
+BigInt? _receiptFundingGap(Map<String, Object?> row) => row['unknown'] != 0
+    ? null
+    : readExactSqlSum(row, 'value') - readExactSqlSum(row, 'funded') * _unit;
+
+Future<int> _unresolvedReceiptsOn(
+  DatabaseExecutor db,
+  int start,
+  int end,
+) async => (await _receiptCoverageOn(
+  db,
+  start,
+  end,
+)).where((row) => _receiptFundingGap(row) != BigInt.zero).length;
+
+Future<List<Map<String, Object?>>> _receiptFundingDetailsOn(
+  DatabaseExecutor db,
+  int start,
+  int end,
+  int limit,
+  BusinessDetailCursor? after,
+) async {
+  final results = <Map<String, Object?>>[];
+  var cursor = after == null ? null : (after.at, after.id);
+  while (results.length < limit) {
+    final page = await _receiptCoverageOn(
+      db,
+      start,
+      end,
+      after: cursor,
+      page: true,
+    );
+    for (final row in page) {
+      final gap = _receiptFundingGap(row);
+      if (gap == BigInt.zero) continue;
+      results.add({
+        ...row,
+        'source': row['id'],
+        'kind': 'receiptFunding',
+        'leg': 'unresolved',
+        'status': 'active',
+        'micros': gap,
+      });
+      if (results.length == limit) break;
+    }
+    if (page.length < 80) break;
+    cursor = (page.last['at'] as int, page.last['id'] as String);
+  }
+  return results;
+}
 
 String? _metricKey(BusinessMetric metric) => switch (metric) {
   BusinessMetric.administration => 'admin',
@@ -105,7 +255,7 @@ const _unassigned = '''l.account_key='unassigned' AND e.kind<>'cashCorrection'
     WHERE c.origin_id=l.entry_id AND c.origin_leg=l.leg)''';
 
 const _status = '''CASE WHEN m.id IS NOT NULL THEN $_manualStatus
-  WHEN e.kind IN('saleReversal','paymentReversal','settlementReversal',
+  WHEN e.kind IN('saleReversal','paymentReversal','settlementReversal','taxSettlementReversal','receiptFundingReversal',
     'supplierPaymentReversal','supplierVoid','supplierCreditReversal',
     'supplierAllocationReversal','supplierRefundReversal') THEN 'reversal'
   ELSE 'active' END''';
@@ -201,9 +351,8 @@ Future<List<Map<String, Object?>>> _reportCashTotals(
     SELECT $_cashRole AS role,l.minor,l.residual $_journalFrom
     WHERE e.source_at>=? AND e.source_at<? AND e.kind<>'opening' AND ($_actualFund)
   ) SELECT role,COUNT(*) AS n,$_splitSum,
-    SUM(CASE WHEN minor>0 THEN minor/1000000 ELSE 0 END) AS inflow_blocks,
-    SUM(CASE WHEN minor>0 THEN minor%1000000 ELSE 0 END) AS inflow_minor,
-    SUM(CASE WHEN residual>0 THEN residual ELSE 0 END) AS inflow_residual
+    ${exactSqlSum('inflow_minor', 'CASE WHEN minor>0 THEN minor END')},
+    ${exactSqlSum('inflow_residual', 'CASE WHEN residual>0 THEN residual END')}
     FROM cash GROUP BY role''',
   [start, end],
 );
@@ -315,6 +464,11 @@ extension BusinessReportDetails on FinanceService {
                 : BigInt.from(row['amount'] as int) * _unit,
           },
       ];
+    } else if (metric == BusinessMetric.stockLoss ||
+        metric == BusinessMetric.unclassifiedStock) {
+      data = await _stockReportDetails(db, metric, start, end, limit, after);
+    } else if (metric == BusinessMetric.unresolvedReceiptFunding) {
+      data = await _receiptFundingDetailsOn(db, start, end, limit, after);
     } else if (const {
       BusinessMetric.supportedDifference,
       BusinessMetric.unsupportedGross,
@@ -405,6 +559,62 @@ extension BusinessReportDetails on FinanceService {
       next: data.length == limit ? results.last.cursor : null,
     );
   });
+}
+
+Future<List<Map<String, Object?>>> _stockReportDetails(
+  DatabaseExecutor db,
+  BusinessMetric metric,
+  int start,
+  int end,
+  int limit,
+  BusinessDetailCursor? after,
+) async {
+  final losses = metric == BusinessMetric.stockLoss;
+  final rows = await db.rawQuery(
+    '''
+    WITH history AS MATERIALIZED (
+      SELECT h.*,e.source_at AS at FROM finance_entries e JOIN stock_history h ON h.id=e.source_id
+      WHERE e.kind='stock' AND e.source_at>=? AND e.source_at<? AND h.kind IN('adjustment','waste')
+    ), detail AS (${losses ? '''
+      SELECT h.id,h.at,h.product_id,'waste' AS leg,
+        CASE WHEN h.cost_complete=1 THEN -h.value_delta_micros END AS amount
+      FROM history h WHERE h.kind='waste' AND h.quantity_delta<0 AND NOT EXISTS(
+        SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
+      UNION ALL SELECT c.operation_id,max(h.at),max(h.product_id),c.cause,c.value_micros
+      FROM finance_stock_causes_effective c JOIN history h ON h.inventory_operation_id=c.operation_id
+      WHERE c.cause NOT IN('found','unclassified') GROUP BY c.operation_id,c.cause
+      ''' : '''
+      SELECT h.inventory_operation_id AS id,max(h.at) AS at,max(h.product_id) AS product_id,
+        'unclassified' AS leg,NULL AS amount
+      FROM history h WHERE h.quantity_delta<>0 AND h.inventory_operation_id IS NOT NULL
+        AND (h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM finance_stock_causes_effective c
+          WHERE c.operation_id=h.inventory_operation_id) OR EXISTS(SELECT 1 FROM finance_stock_causes_effective c
+          WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified'))
+      GROUP BY h.inventory_operation_id
+      '''}) SELECT d.*,p.name AS name FROM detail d JOIN products p ON p.id=d.product_id
+      ${after == null ? '' : 'WHERE (d.at,d.id COLLATE BINARY,d.leg COLLATE BINARY)<(?,?,?)'}
+      ORDER BY d.at DESC,d.id COLLATE BINARY DESC,d.leg COLLATE BINARY DESC LIMIT ?''',
+    [
+      start,
+      end,
+      if (after != null) ...[after.at, after.id, after.leg],
+      limit,
+    ],
+  );
+  return [
+    for (final row in rows)
+      {
+        ...row,
+        'source': row['id'],
+        'related': row['product_id'],
+        'kind': 'stock',
+        'status': 'active',
+        'category_name': row['name'],
+        'micros': row['amount'] == null
+            ? null
+            : BigInt.from(row['amount'] as int),
+      },
+  ];
 }
 
 Future<List<Map<String, Object?>>> _observationDetails(

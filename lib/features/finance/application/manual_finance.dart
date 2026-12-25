@@ -162,11 +162,8 @@ extension ManualFinanceService on FinanceService {
     await access.audit(db, 'finance_manual_category', entityId: id);
   });
 
-  Future<String?> _mappedDrawer(DatabaseExecutor db) async =>
-      (await db.rawQuery(
-            "SELECT account_id FROM finance_mappings WHERE method_id='cash' ORDER BY epoch DESC LIMIT 1",
-          )).singleOrNull?['account_id']
-          as String?;
+  Future<String?> _mappedDrawer(DatabaseExecutor db) =>
+      financeMappedDrawerOn(db);
 
   Future<void> _requireManualKind(
     DatabaseExecutor db,

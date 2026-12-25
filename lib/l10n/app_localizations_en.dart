@@ -73,6 +73,158 @@ class AppLocalizationsEn extends AppLocalizations {
       'Review the evidence, balances, dates, or linked records before continuing.';
 
   @override
+  String get investorAgreementCoverage =>
+      'Choose a period covered by one agreement version, or use a confirmed manual allocation.';
+
+  @override
+  String get reportAmountOutOfRange =>
+      'A total exceeds the supported range for this report. Choose a smaller range when the total is period-based.';
+
+  @override
+  String get stocktakeCauseAllocation =>
+      'Enter whole quantities that add up to the confirmed difference for each classified product.';
+
+  @override
+  String get stocktakeCauseHelp =>
+      'Expand a changed product to assign quantities by cause. Confirmed shortages use their recorded cost and do not move funds. Leave the causes blank if they are unresolved.';
+
+  @override
+  String get stocktakeCauseTitle => 'Reason for stock change';
+
+  @override
+  String get stocktakeCauseApplySelected => 'Apply cause to selected shortages';
+
+  @override
+  String get stocktakeCause_damaged => 'Damaged and unusable';
+
+  @override
+  String get stocktakeCause_expired => 'Expired and removed';
+
+  @override
+  String get stocktakeCause_missing => 'Confirmed missing';
+
+  @override
+  String get stocktakeCause_shortage => 'Confirmed shortage, cause unknown';
+
+  @override
+  String get stocktakeCause_found => 'Goods found';
+
+  @override
+  String get stocktakeCause_unclassified => 'Unclassified';
+
+  @override
+  String get stockCauseReviewTitle => 'Review stock change cause';
+
+  @override
+  String get stockCauseReviewHelp =>
+      'This review applies to the entire confirmed difference. It updates current reports from the recorded cost. Stock, funds, and closed reports stay as recorded.';
+
+  @override
+  String get stockCauseReviewReason => 'Reason for changing the classification';
+
+  @override
+  String get stockCauseReviewInvalid =>
+      'Choose an applicable cause and enter a reason. Reopen the stock history if the change was already reviewed.';
+
+  @override
+  String get businessReportMetric_stockLoss => 'Recorded stock loss';
+
+  @override
+  String get businessReportMetric_unclassifiedStock =>
+      'Unclassified stock changes';
+
+  @override
+  String get businessPeriodClose => 'Close period';
+
+  @override
+  String get businessPeriodAtClose => 'Reported at close';
+
+  @override
+  String get businessPeriodCurrent => 'Current report';
+
+  @override
+  String get businessReportFeePending =>
+      'Some provider fees are unresolved. The reported result uses only fees that have been recorded.';
+
+  @override
+  String get businessPeriodCloseHelp =>
+      'Save the reported amounts and coverage for this period. Transactions and authorized corrections can continue.';
+
+  @override
+  String get businessPeriodCloseInvalid =>
+      'Refresh the report and choose a completed period that does not overlap an existing close.';
+
+  @override
+  String get financeTaxSettlementTitle => 'Recorded tax payments';
+
+  @override
+  String get financeTaxSettlementHelp =>
+      'Record actual payments against recognized tax from a sale. Amounts shown exclude any unverified opening obligations.';
+
+  @override
+  String get financeTaxSettlementHistory => 'Show payment history';
+
+  @override
+  String get financeTaxSettlementReverse => 'Reverse payment';
+
+  @override
+  String get financeTaxSettlementReference => 'Payment or correction reference';
+
+  @override
+  String get financeTaxSettlementInvalid =>
+      'Check the recorded tax balance, dates, amount and funding account.';
+
+  @override
+  String get financeName_taxSettlement => 'Recorded tax payment';
+
+  @override
+  String get financeName_taxSettlementReversal => 'Tax payment reversal';
+
+  @override
+  String get receiptFundingTitle => 'Receipt funding';
+
+  @override
+  String get receiptFundingAdd => 'Add funding allocation';
+
+  @override
+  String get receiptFundingUnknown => 'Record stock only · funding unresolved';
+
+  @override
+  String get receiptFundingPaid => 'Purchase · paid now';
+
+  @override
+  String get receiptFundingPrior =>
+      'Link payment already recorded as an expense';
+
+  @override
+  String get receiptFundingCapital => 'Contribution of goods as capital';
+
+  @override
+  String get receiptFundingReclassify =>
+      'Choose the recorded payment and enter its evidenced allocation. Linking it corrects the recorded expense and creates no second payment.';
+
+  @override
+  String get receiptFundingInvalid =>
+      'Check the receipt value, linked evidence, amount and funding account. Reverse linked funding before reversing the receipt.';
+
+  @override
+  String get financeName_receiptFunding => 'Receipt funding';
+
+  @override
+  String get financeName_receiptFundingReversal => 'Receipt funding reversal';
+
+  @override
+  String get businessReportMetric_unresolvedReceiptFunding =>
+      'Receipts with unresolved funding';
+
+  @override
+  String get investorPriorClose => 'Result at the preceding recorded close';
+
+  @override
+  String get investorLiquidityWarning =>
+      'This allocation exceeds recorded available funds. Review the obligations and funding before paying it.';
+
+  @override
   String get investorOptional =>
       'Set up only what you need. Capital, ownership, and profit rights are recorded separately.';
 

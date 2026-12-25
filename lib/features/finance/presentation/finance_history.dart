@@ -36,9 +36,9 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
       .read<AppServices>()
       .finance
       .journal();
-  final _anchors = <FinanceCursor?>[null];
+  final _anchors = <FinanceJournalCursor?>[null];
 
-  void _go(FinanceCursor? next, int generation, {bool back = false}) {
+  void _go(FinanceJournalCursor? next, int generation, {bool back = false}) {
     if (back) {
       _anchors.removeLast();
     } else {

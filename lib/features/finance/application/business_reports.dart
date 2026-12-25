@@ -143,6 +143,10 @@ extension BusinessReports on FinanceService {
       );
     }
     if (active) {
+      final unresolvedFees =
+          profit && access.database.schemaVersion >= businessIntegrityVersion
+          ? await _unknownReportFees(db, s, e)
+          : 0;
       if (profit || report == BusinessReport.income) {
         groups = await _incomeGroups(db, s, e, filter);
         for (final metric in const [
@@ -152,10 +156,20 @@ extension BusinessReports on FinanceService {
           BusinessMetric.fee,
         ]) {
           final matching = groups.where((g) => g.metric == metric);
+          final unknownFee = metric == BusinessMetric.fee && unresolvedFees > 0;
           add(
             metric,
-            matching.fold<BigInt>(BigInt.zero, (sum, g) => sum + g.micros),
-            count: matching.fold(0, (sum, g) => sum + g.count),
+            unknownFee && matching.isEmpty
+                ? null
+                : matching.fold<BigInt>(
+                    BigInt.zero,
+                    (sum, g) => sum + g.micros,
+                  ),
+            count: matching.fold(
+              unknownFee ? unresolvedFees : 0,
+              (sum, g) => sum + g.count,
+            ),
+            partial: unknownFee,
             empty: matching.isEmpty,
           );
         }
@@ -223,19 +237,56 @@ extension BusinessReports on FinanceService {
         if (writeDown != BigInt.zero) {
           add(BusinessMetric.writeDown, writeDown, count: sales.count);
         }
+        final stock = access.database.schemaVersion >= businessIntegrityVersion
+            ? await _stockLossOn(db, s, e)
+            : (known: BigInt.zero, classified: 0, unknown: 0, unclassified: 0);
+        if (stock.classified + stock.unknown > 0) {
+          add(
+            BusinessMetric.stockLoss,
+            stock.classified > 0 ? stock.known : null,
+            count: stock.classified + stock.unknown,
+            partial: stock.unknown > 0,
+          );
+        }
+        if (stock.unclassified > 0) {
+          add(
+            BusinessMetric.unclassifiedStock,
+            null,
+            count: stock.unclassified,
+          );
+        }
+        if (access.database.schemaVersion >= businessIntegrityVersion) {
+          final unresolved = await _unresolvedReceiptsOn(db, s, e);
+          if (unresolved > 0) {
+            add(
+              BusinessMetric.unresolvedReceiptFunding,
+              null,
+              count: unresolved,
+            );
+          }
+        }
         final other = rows.fold(
           BigInt.zero,
           (sum, row) => switch (row.metric) {
             BusinessMetric.income ||
             BusinessMetric.administration => sum + row.micros!,
-            BusinessMetric.expense || BusinessMetric.fee => sum - row.micros!,
+            BusinessMetric.expense ||
+            BusinessMetric.fee => sum - (row.micros ?? BigInt.zero),
             _ => sum,
           },
         );
         add(
           BusinessMetric.result,
-          gross == null ? null : gross + other - (writeDown ?? BigInt.zero),
-          partial: partial || s < cutoff || writeDown == null,
+          gross == null
+              ? null
+              : gross + other - (writeDown ?? BigInt.zero) - stock.known,
+          partial:
+              partial ||
+              s < cutoff ||
+              writeDown == null ||
+              unresolvedFees > 0 ||
+              stock.unknown > 0 ||
+              stock.unclassified > 0,
         );
       }
       if (positions || report == BusinessReport.income) {
@@ -313,11 +364,7 @@ extension BusinessReports on FinanceService {
           final row = cash.where((r) => r['role'] == metric.name).firstOrNull;
           final value = row == null ? BigInt.zero : _reportSum(row);
           if (metric == BusinessMetric.transfer && row != null) {
-            matchedTransfers = _reportSum({
-              'blocks': row['inflow_blocks'],
-              'minor': row['inflow_minor'],
-              'residual': row['inflow_residual'],
-            });
+            matchedTransfers = _reportSum(row, prefix: 'inflow_');
           }
           add(metric, value, count: row?['n'] as int? ?? 0, empty: row == null);
           if (metric != BusinessMetric.transfer) {
@@ -432,8 +479,15 @@ extension BusinessReports on FinanceService {
       throw _reportDisabled;
     }
     if (snapshot.generation != access.database.generation ||
-        snapshot.session != access.generation ||
-        checkRevision && snapshot.revision != access.database.revision) {
+        snapshot.session != access.generation) {
+      throw _reportChanged;
+    }
+    if (snapshot.closeId case final id?) {
+      final close = await _periodCloseOn(db, snapshot.start, snapshot.end);
+      if (close?['id'] != id || close?['snapshot'] != _encodeClose(snapshot)) {
+        throw _reportChanged;
+      }
+    } else if (checkRevision && snapshot.revision != access.database.revision) {
       throw _reportChanged;
     }
   }
@@ -538,6 +592,9 @@ void _appendPosition(
       ? [
           BusinessMetric.receivable,
           BusinessMetric.supplierPayable,
+          BusinessMetric.refundPayable,
+          BusinessMetric.tax,
+          BusinessMetric.loan,
           if (partnership) BusinessMetric.investorDistributionPayable,
         ]
       : report == BusinessReport.obligations

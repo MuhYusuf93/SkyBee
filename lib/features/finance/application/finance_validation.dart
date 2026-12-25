@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/time/store_clock.dart';
@@ -12,7 +14,10 @@ import '../../../data/database/finance_sources.dart';
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/manual_finance_recovery_schema.dart';
 import '../../../data/database/investor_schema.dart';
+import '../../../data/database/business_integrity_schema.dart';
+import '../../../data/database/exact_sql_sum.dart';
 import 'investor_validation.dart';
+import 'finance_service.dart' show decodeBusinessClose;
 
 /// Shared by native and Web staged restores. Checks fail before promotion.
 abstract final class FinanceValidation {
@@ -48,11 +53,19 @@ abstract final class FinanceValidation {
         for (final sql in financeSettlementRefinementSchema) name(sql): sql,
       if (version >= investorVersion)
         for (final sql in investorSchema) name(sql): sql,
+      if (version >= businessIntegrityVersion)
+        for (final sql in businessIntegritySchema) name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
     }
     if (version >= investorVersion) await InvestorValidation.validate(db);
+    if (version >= businessIntegrityVersion) {
+      await _validateStockCauses(db, invalid);
+      await _validatePeriodCloses(db, invalid);
+      await _validateTaxSettlements(db, invalid);
+      await _validateReceiptFunding(db, invalid);
+    }
     if ((await db.rawQuery('''
       SELECT 1 FROM finance_entries e LEFT JOIN finance_opening o ON o.id=1
       WHERE o.id IS NULL OR e.currency_code<>o.currency_code OR e.currency_scale<>o.currency_scale
@@ -117,7 +130,12 @@ abstract final class FinanceValidation {
       }
       return;
     }
-    await _validateCorrected(db, invalid, manual: manual);
+    await _validateCorrected(
+      db,
+      invalid,
+      manual: manual,
+      integrity: version >= businessIntegrityVersion,
+    );
     if (manual) await _validateManual(db, invalid, clock);
     if (version >= manualFinanceRecoveryVersion) {
       await _validateRecovery(db, invalid);
@@ -159,6 +177,332 @@ abstract final class FinanceValidation {
         UNION ALL SELECT 1 FROM audit_log a WHERE a.action='$financeProviderOffsetReversalAudit'
           AND NOT EXISTS(SELECT 1 FROM finance_provider_offset_reversals r WHERE r.id=a.entity_id)
         LIMIT 1''')).isNotEmpty) {
+      throw invalid;
+    }
+  }
+
+  static Future<void> _validateReceiptFunding(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final rows = await db.rawQuery('''
+      SELECT f.*,r.created_at,r.currency_code AS receipt_currency,r.currency_scale AS receipt_scale,
+        o.cutoff_at,a.kind AS account_kind,a.currency_code AS fund_currency,
+        a.currency_scale AS fund_scale,p.sequence AS prior_sequence,p.reverses AS prior_reverse,
+        p.kind AS prior_kind,p.amount AS prior_amount,p.receipt_id AS prior_receipt,
+        p.account_id AS prior_account,p.expense_id AS prior_expense,
+        p.recorded_at AS prior_time,d.operation_key,d.source_id,d.source_kind,d.session_id,
+        d.cash_in_minor,d.cash_out_minor,s.currency_code AS drawer_currency,s.currency_scale AS drawer_scale,
+        EXISTS(SELECT 1 FROM finance_receipt_funding_current c WHERE c.id=f.id) AS active,
+        (SELECT count(*) FROM audit_log l WHERE l.entity_id=f.id AND l.action='finance_receipt_funded'
+          AND l.actor_role='owner' AND l.mode='management' AND l.created_at>=f.recorded_at) AS approvals
+      FROM finance_receipt_funding f JOIN stock_receipts r ON r.id=f.receipt_id
+      LEFT JOIN finance_opening o ON o.id=1 LEFT JOIN finance_accounts a ON a.id=f.account_id
+      LEFT JOIN finance_receipt_funding p ON p.id=f.reverses
+      LEFT JOIN cash_drawer_events d ON d.id=f.drawer_event
+      LEFT JOIN cash_drawer_sessions s ON s.id=d.session_id
+      ORDER BY f.sequence
+      ''');
+    final receiptUsed = <String, BigInt>{}, expenseUsed = <String, BigInt>{};
+    final receiptCaps = <String, BigInt>{};
+    final clock = StoreClock();
+    for (final row in rows) {
+      final receipt = row['receipt_id'] as String,
+          expense = row['expense_id'] as String?;
+      final reversing = row['reverses'] != null, paid = row['kind'] == 'paid';
+      final request = jsonDecode(row['request'] as String);
+      clock.validateZone(row['time_zone'] as String);
+      if (row['cutoff_at'] == null ||
+          (row['created_at'] as int) < (row['cutoff_at'] as int) ||
+          (row['recorded_at'] as int) < (row['created_at'] as int) ||
+          row['approvals'] != 1 ||
+          row['currency_code'] != row['receipt_currency'] ||
+          row['currency_scale'] != row['receipt_scale'] ||
+          paid &&
+              (!const {
+                    'drawer',
+                    'reserve',
+                    'bank',
+                    'wallet',
+                  }.contains(row['account_kind']) ||
+                  row['fund_currency'] != row['currency_code'] ||
+                  row['fund_scale'] != row['currency_scale']) ||
+          request is! List ||
+          request.length != 12 ||
+          request[0] != receipt ||
+          request[1] != row['id'] ||
+          request[2] != row['kind'] ||
+          request[3] != row['amount'] ||
+          request[4] != row['currency_code'] ||
+          request[5] != row['currency_scale'] ||
+          request[6] != row['reference'] ||
+          request[7] != row['account_id'] ||
+          request[8] != expense ||
+          request[11] != row['reverses']) {
+        throw invalid;
+      }
+      if (reversing &&
+          (row['prior_sequence'] == null ||
+              (row['prior_sequence'] as int) >= (row['sequence'] as int) ||
+              (row['prior_time'] as int) > (row['recorded_at'] as int) ||
+              row['prior_reverse'] != null ||
+              row['prior_kind'] != row['kind'] ||
+              row['prior_amount'] != row['amount'] ||
+              row['prior_receipt'] != receipt ||
+              row['prior_account'] != row['account_id'] ||
+              row['prior_expense'] != expense)) {
+        throw invalid;
+      }
+      if (row['drawer_event'] != null) {
+        if (row['source_id'] != row['id'] ||
+            row['session_id'] != request[9] ||
+            row['account_kind'] != 'drawer' ||
+            row['drawer_currency'] != row['currency_code'] ||
+            row['drawer_scale'] != row['currency_scale'] ||
+            row['operation_key'] != 'finance-receipt/${row['id']}' ||
+            row['source_kind'] != (reversing ? 'journal_in' : 'journal_out') ||
+            row[reversing ? 'cash_in_minor' : 'cash_out_minor'] !=
+                row['amount']) {
+          throw invalid;
+        }
+      } else if (request[9] != null || request[10] != null) {
+        throw invalid;
+      }
+      final amount =
+          BigInt.from(row['amount'] as int) *
+          (reversing ? -BigInt.one : BigInt.one);
+      final allocated = (receiptUsed[receipt] ?? BigInt.zero) + amount;
+      receiptUsed[receipt] = allocated;
+      if (!receiptCaps.containsKey(receipt)) {
+        final cap = (await db.rawQuery(
+          '''SELECT ${exactSqlSum('amount', 'h.value_delta_micros')},
+          max(h.cost_complete=0) AS incomplete FROM finance_entries e JOIN stock_history h ON h.id=e.source_id
+          JOIN inventory_operations o ON o.id=h.inventory_operation_id
+          WHERE e.kind='stock' AND o.kind='receipt' AND h.stock_receipt_id=? AND h.quantity_delta>0''',
+          [receipt],
+        )).single;
+        if (cap['incomplete'] != 0) throw invalid;
+        receiptCaps[receipt] = readExactSqlSum(cap, 'amount');
+      }
+      if (allocated < BigInt.zero ||
+          allocated * BigInt.from(CostAmount.scale) > receiptCaps[receipt]!) {
+        throw invalid;
+      }
+      if (expense != null) {
+        final used = (expenseUsed[expense] ?? BigInt.zero) + amount;
+        expenseUsed[expense] = used;
+        final prior = (await db.rawQuery(
+          '''SELECT t.amount,t.effective_at,t.currency_code,t.currency_scale,
+          EXISTS(SELECT 1 FROM finance_manual_transactions x WHERE x.reverses=t.id) AS reversed
+          FROM finance_manual_transactions t JOIN finance_manual_postings p ON p.id=t.id
+          WHERE t.id=? AND t.kind='expense' AND t.reverses IS NULL''',
+          [expense],
+        )).singleOrNull;
+        if (prior == null ||
+            prior['currency_code'] != row['currency_code'] ||
+            prior['currency_scale'] != row['currency_scale'] ||
+            (prior['effective_at'] as int) > (row['created_at'] as int) ||
+            (row['active'] == 1 && prior['reversed'] == 1) ||
+            used < BigInt.zero ||
+            used > BigInt.from(prior['amount'] as int)) {
+          throw invalid;
+        }
+      }
+    }
+    if ((await db.rawQuery(
+      '''SELECT 1 FROM finance_receipt_funding_current f
+      WHERE EXISTS(SELECT 1 FROM supplier_invoices i WHERE i.receipt_id=f.receipt_id AND i.status='posted')
+         OR EXISTS(SELECT 1 FROM inventory_operations o JOIN inventory_operations x ON x.reverses_operation_id=o.id
+           WHERE o.stock_receipt_id=f.receipt_id)
+      UNION ALL SELECT 1 FROM cash_drawer_events e WHERE e.operation_key LIKE 'finance-receipt/%'
+        AND NOT EXISTS(SELECT 1 FROM finance_receipt_funding f WHERE f.drawer_event=e.id) LIMIT 1''',
+    )).isNotEmpty) {
+      throw invalid;
+    }
+  }
+
+  static Future<void> _validateTaxSettlements(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    const rows = r'''
+      SELECT t.* FROM finance_tax_settlements t
+      JOIN finance_accounts a ON a.id=t.account_id
+      LEFT JOIN finance_entries e ON e.kind='sale' AND e.source_id=t.sale_id
+      LEFT JOIN finance_tax_settlements p ON p.id=t.reverses
+      LEFT JOIN cash_drawer_events d ON d.id=t.drawer_event
+      LEFT JOIN cash_drawer_sessions s ON s.id=d.session_id
+      LEFT JOIN finance_opening o ON o.id=1
+      WHERE e.id IS NULL OR t.effective_at<e.source_at OR o.id IS NULL OR t.effective_at<o.cutoff_at
+        OR a.kind NOT IN('drawer','bank','wallet','reserve')
+        OR t.currency_code<>a.currency_code OR t.currency_scale<>a.currency_scale
+        OR t.currency_code<>e.currency_code OR t.currency_scale<>e.currency_scale
+        OR (t.reverses IS NOT NULL AND (p.reverses IS NOT NULL OR p.sequence>=t.sequence
+          OR p.effective_at>t.effective_at OR p.sale_id<>t.sale_id OR p.component<>t.component
+          OR p.account_id<>t.account_id OR p.amount<>t.amount))
+        OR (t.drawer_event IS NOT NULL AND (a.kind<>'drawer' OR d.source_id<>t.id
+          OR d.operation_key<>'finance-tax/'||t.id OR s.currency_code<>t.currency_code
+          OR s.currency_scale<>t.currency_scale OR d.session_id IS NOT json_extract(t.request,'$[10]')
+          OR (t.reverses IS NULL AND (d.source_kind<>'journal_out' OR d.cash_out_minor<>t.amount))
+          OR (t.reverses IS NOT NULL AND (d.source_kind<>'journal_in' OR d.cash_in_minor<>t.amount))))
+        OR (t.drawer_event IS NULL AND (json_type(t.request,'$[10]')<>'null' OR json_type(t.request,'$[11]')<>'null'))
+        OR (SELECT count(*) FROM audit_log l WHERE l.entity_id=t.id AND l.action='finance_tax_settled'
+          AND l.actor_role='owner' AND l.mode='management' AND l.created_at>=t.recorded_at)<>1
+      UNION ALL SELECT t.* FROM finance_tax_settlements t
+      JOIN sale_taxes a ON a.sale_transaction_id=t.sale_id AND a.component=t.component
+      WHERE t.reverses IS NULL AND t.amount+COALESCE((
+        SELECT SUM(CASE WHEN p.reverses IS NULL THEN p.amount ELSE -p.amount END)
+        FROM finance_tax_settlements p WHERE p.sale_id=t.sale_id AND p.component=t.component
+          AND p.sequence<t.sequence AND p.effective_at<=t.effective_at),0)>
+        a.added+a.included-COALESCE((SELECT SUM(r.included+r.added) FROM return_taxes r
+          JOIN finance_entries e ON e.kind='saleReturn' AND e.source_id=r.sale_return_id
+          WHERE r.sale_transaction_id=t.sale_id AND r.component=t.component
+            AND e.source_at<=t.effective_at),0)
+        - CASE WHEN EXISTS(SELECT 1 FROM finance_entries e WHERE e.kind='saleReversal'
+            AND e.related_id=t.sale_id AND e.source_at<=t.effective_at) THEN a.added+a.included ELSE 0 END
+      LIMIT 1''';
+    if ((await db.rawQuery(rows)).isNotEmpty ||
+        (await db.rawQuery(
+          '''
+      SELECT 1 FROM cash_drawer_events d WHERE d.operation_key LIKE 'finance-tax/%'
+      AND NOT EXISTS(SELECT 1 FROM finance_tax_settlements t WHERE t.drawer_event=d.id) LIMIT 1''',
+        )).isNotEmpty) {
+      throw invalid;
+    }
+    final clock = StoreClock();
+    for (final row in await db.query('finance_tax_settlements')) {
+      final request = jsonDecode(row['request'] as String);
+      if (request is! List ||
+          request.length != 12 ||
+          request[0] != row['sale_id'] ||
+          request[1] != row['component'] ||
+          request[2] != row['account_id'] ||
+          request[3] != row['amount'] ||
+          request[4] != row['currency_code'] ||
+          request[5] != row['currency_scale'] ||
+          request[6] !=
+              clock
+                  .dateAt(
+                    row['effective_at'] as int,
+                    row['time_zone'] as String,
+                  )
+                  .iso ||
+          request[7] != row['reference'] ||
+          request[8] != row['reason'] ||
+          request[9] != row['reverses']) {
+        throw invalid;
+      }
+    }
+  }
+
+  static Future<void> _validatePeriodCloses(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final clock = StoreClock();
+    int? priorEnd;
+    for (final row in await db.rawQuery('''
+      SELECT c.*,o.cutoff_at,s.currency_code AS store_currency,s.currency_scale AS store_scale,
+        (SELECT count(*) FROM audit_log a WHERE a.entity_id=c.id
+          AND a.action='finance_period_closed' AND a.actor_role='owner'
+          AND a.mode='management' AND a.created_at>=c.recorded_at) AS authorizations
+      FROM finance_period_closes c CROSS JOIN store_settings s
+      LEFT JOIN finance_opening o ON o.id=1 WHERE s.id=1 ORDER BY c.period_start
+      ''')) {
+      final zone = row['time_zone'] as String;
+      final start = row['period_start'] as int, end = row['period_end'] as int;
+      if (row['cutover'] != row['cutoff_at'] ||
+          row['currency_code'] != row['store_currency'] ||
+          row['currency_scale'] != row['store_scale'] ||
+          row['authorizations'] != 1 ||
+          (priorEnd != null && start < priorEnd) ||
+          clock
+                  .dayStart(CalendarDate(row['first_day'] as String), zone)
+                  .milliseconds !=
+              start ||
+          clock
+                  .dayStart(
+                    CalendarDate(row['last_day'] as String),
+                    zone,
+                    nextDay: true,
+                  )
+                  .milliseconds !=
+              end) {
+        throw invalid;
+      }
+      decodeBusinessClose(row['snapshot'] as String);
+      priorEnd = end;
+    }
+  }
+
+  static Future<void> _validateStockCauses(
+    DatabaseExecutor db,
+    FormatException invalid,
+  ) async {
+    final rows = await db.rawQuery('''
+      WITH history AS (
+        SELECT h.inventory_operation_id AS operation,sum(h.quantity_delta) AS delta,
+          sum(h.value_delta_micros) AS value,min(h.cost_complete) AS known
+        FROM stock_history h WHERE EXISTS(SELECT 1 FROM finance_stock_causes c
+          WHERE c.operation_id=h.inventory_operation_id) GROUP BY h.inventory_operation_id
+      ) SELECT c.*,
+        CASE WHEN l.id IS NULL THEN o.kind IN('adjustment','waste') AND EXISTS(
+          SELECT 1 FROM audit_log a WHERE a.entity_id=o.product_id AND a.actor_role=c.actor
+            AND a.mode='management' AND a.created_at>=o.created_at
+            AND a.action=CASE o.kind WHEN 'waste' THEN 'stock_wasted' ELSE 'stock_adjusted' END)
+          ELSE d.status='posted' AND d.actor_role=c.actor END AS valid_source,
+        CASE WHEN l.id IS NULL THEN h.delta ELSE l.final_quantity-l.baseline_quantity END AS delta,
+        CASE WHEN l.id IS NULL THEN h.value ELSE l.final_value_micros-l.baseline_value_micros END AS value,
+        CASE WHEN l.id IS NULL THEN h.known ELSE l.baseline_complete=1 AND l.final_complete=1 END AS known
+      FROM finance_stock_causes c
+      JOIN inventory_operations o ON o.id=c.operation_id
+      JOIN history h ON h.operation=c.operation_id
+      LEFT JOIN stocktake_lines l ON l.operation_id=c.operation_id
+      LEFT JOIN stocktake_drafts d ON d.id=l.draft_id
+      ORDER BY c.operation_id,c.position
+      ''');
+    String? operation;
+    var remaining = BigInt.zero, value = BigInt.zero, position = 0;
+    for (final row in rows) {
+      if (row['valid_source'] != 1) {
+        throw invalid;
+      }
+      final delta = row['delta'] as int;
+      final known = row['known'] == 1;
+      if (operation != row['operation_id']) {
+        if (remaining != BigInt.zero) throw invalid;
+        operation = row['operation_id'] as String;
+        remaining = BigInt.from(delta.abs());
+        value = BigInt.from(row['value'] as int).abs();
+        position = 0;
+      }
+      final quantity = BigInt.from(row['quantity'] as int);
+      if (quantity <= BigInt.zero ||
+          quantity > remaining ||
+          row['position'] != position++ ||
+          (row['cause'] == 'found') != (delta > 0)) {
+        throw invalid;
+      }
+      final portion = known
+          ? (value * quantity + remaining ~/ BigInt.two) ~/ remaining
+          : null;
+      if (row['value_micros'] != portion?.toInt()) throw invalid;
+      if (portion != null) value -= portion;
+      remaining -= quantity;
+    }
+    if (remaining != BigInt.zero) throw invalid;
+    if ((await db.rawQuery('''
+      SELECT 1 FROM finance_stock_cause_reviews r
+      LEFT JOIN finance_stock_review_source s ON s.id=r.operation_id
+      WHERE s.delta IS NULL OR s.delta=0 OR r.recorded_at<s.created_at
+        OR (r.cause<>'unclassified' AND (r.cause='found')<>(s.delta>0))
+        OR (r.revision>1 AND NOT EXISTS(SELECT 1 FROM finance_stock_cause_reviews p
+          WHERE p.operation_id=r.operation_id AND p.revision=r.revision-1
+          AND p.recorded_at<=r.recorded_at))
+        OR 1<>(SELECT count(*) FROM audit_log a WHERE a.entity_id=r.id
+          AND a.action='stock_cause_reviewed' AND a.actor_role='owner'
+          AND a.mode='management' AND a.created_at>=r.recorded_at)
+      LIMIT 1''')).isNotEmpty) {
       throw invalid;
     }
   }
@@ -295,6 +639,7 @@ abstract final class FinanceValidation {
     DatabaseExecutor db,
     FormatException invalid, {
     required bool manual,
+    required bool integrity,
   }) async {
     const legacy =
         'e.sequence<=(SELECT legacy_last_sequence FROM finance_boundary WHERE id=1)';
@@ -371,8 +716,8 @@ abstract final class FinanceValidation {
     }
     final activated = (await db.rawQuery('SELECT 1 WHERE $active')).isNotEmpty;
     for (final source in financeSources) {
-      final current = manual && source.kind == "drawer"
-          ? manualDrawerSource
+      final current = source.kind == 'drawer' && manual
+          ? (integrity ? integrityDrawerSource : manualDrawerSource)
           : source.corrected;
       if ((await db.rawQuery(source.invalidEntriesFor(legacy))).isNotEmpty ||
           (await db.rawQuery(

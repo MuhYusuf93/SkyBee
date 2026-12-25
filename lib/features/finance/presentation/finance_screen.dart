@@ -22,6 +22,9 @@ import '../../management/presentation/fresh_authentication.dart';
 import '../../management/application/management_service.dart'
     show FreshActionProof;
 import '../../management/presentation/managed_text_field.dart';
+import '../../management/presentation/protected_dialog.dart';
+import '../../inventory/presentation/inventory_history_screen.dart';
+import '../../inventory/presentation/receipt_funding_fields.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/management_session_provider.dart';
 import '../../reports/application/report_destination_service.dart';
@@ -51,6 +54,7 @@ part 'finance_provider_fee_screen.dart';
 part 'finance_statement_screen.dart';
 part 'business_report_screen.dart';
 part 'business_report_actions.dart';
+part 'tax_settlement_screen.dart';
 part 'business_analytics_screen.dart';
 part 'investor_screen.dart';
 part 'investor_forms.dart';

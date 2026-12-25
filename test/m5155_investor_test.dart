@@ -37,6 +37,7 @@ void main() {
       final db = DatabaseCoordinator(
         factory: databaseFactoryFfi,
         databasePath: inMemoryDatabasePath,
+        schemaVersion: investorVersion,
       );
       try {
         expect(
@@ -105,7 +106,7 @@ void main() {
         );
         expect(migrated['allExistingFactsMatch'], true);
         await app.management.unlock(correctionPin);
-        expect(Schema.version, 82);
+        expect(await current.read((db) => db.getVersion()), Schema.version);
         final entry = SettingsSearchIndex()
             .search(
               'profit sharing',

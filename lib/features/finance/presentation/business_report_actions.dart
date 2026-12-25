@@ -69,6 +69,17 @@ class _BusinessDetailPageState extends State<_BusinessDetailPage> {
   }
 
   Widget? _source(BusinessDetail detail) {
+    if (selection.metric == BusinessMetric.unresolvedReceiptFunding) {
+      return ReceiptFundingHistoryScreen(receipt: EntityId(detail.source));
+    }
+    if (detail.kind == 'stock' &&
+        detail.related != null &&
+        const {
+          BusinessMetric.stockLoss,
+          BusinessMetric.unclassifiedStock,
+        }.contains(selection.metric)) {
+      return InventoryHistoryScreen(productId: EntityId(detail.related!));
+    }
     if (detail.kind == 'observation') {
       return const FinanceScreen(section: FinanceSection.reconciliation);
     }
@@ -141,6 +152,9 @@ class _BusinessDetailPageState extends State<_BusinessDetailPage> {
                 if (detail.accountName != null) detail.accountName!,
                 if (detail.categoryName != null)
                   text.category(detail.categoryName, detail.categorySeed),
+                if (selection.metric == BusinessMetric.stockLoss &&
+                    detail.cursor.leg != 'waste')
+                  text.t('stocktakeCause_${detail.cursor.leg}'),
                 '${text.t('businessReportSource')} ${detail.source}',
                 if (detail.related != null)
                   '${text.t('businessReportRelated')} ${detail.related}',

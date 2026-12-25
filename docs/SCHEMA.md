@@ -1,5 +1,32 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 83 · Kandidat integritas bisnis dan keuangan
+
+- `finance_receipt_funding` menautkan bukti dana atau modal ke penerimaan
+  dan membatasi alokasi pada nilai persediaan yang diketahui. Tautan beban
+  sebelumnya mengurangi beban pada jurnal dengan kaki `inventoryFunding`.
+  Pembalikan dan batas dependensi menjaga histori pembayaran dan tagihan.
+- `finance_stock_causes` menyimpan penyebab, urutan, jumlah dan nilai mikro
+  penyebab opname. Nilai tidak diketahui disimpan sebagai `NULL`. Sisa
+  pembulatan tetap mengikuti biaya yang dilepas oleh operasi asli.
+- `finance_stock_cause_reviews` menambah revisi penyebab per operasi yang
+  sudah diposting. Setiap revisi memerlukan jejak audit Pemilik. Laporan
+  terkini mengambil revisi terbaru dan nilai operasi asal, sedangkan
+  snapshot yang telah ditutup membaca ringkasan yang dibekukan.
+- `finance_tax_settlements` mengalokasikan pembayaran aktual ke pasangan
+  penjualan dan komponen pajak. Jurnal mendebit akun `tax` dan mengkredit
+  akun dana. Peristiwa laci bertaut dikecualikan dari posting laci generik.
+- `finance_period_closes` menyimpan batas periode, zona, pelaku dan data
+  ringkasan tetap. Nominal agregat diserialkan sebagai teks desimal. Trigger
+  menolak penutupan tumpang tindih dan perubahan fakta.
+- `finance_investor_period_boundary` mencatat batas urutan historis V82.
+  Validasi V83 menilai kesepakatan untuk seluruh periode berdasarkan versi
+  yang telah tercatat saat keputusan dibuat.
+
+Migrasi menambah struktur dan memperluas proyeksi jurnal. Fakta V82
+dipertahankan. Penerimaan dan bukti uji tercatat pada
+[M5.16.1](M5161_ACCEPTANCE.md).
+
 ## Skema 72 · Profil dan fakta pajak
 
 V71→V72 menambah flag independen pada kebijakan toko, revisi pajak opsional

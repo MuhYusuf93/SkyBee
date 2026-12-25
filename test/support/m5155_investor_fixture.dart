@@ -208,11 +208,25 @@ exerciseInvestor(
     second: 2000,
   });
   verifyInvestor(
-    2,
+    0,
     (await finance.investorAgreements(
       investorPeriod(25, 26),
       applicableOnly: true,
     )).where((v) => v['kind'] == 'ownership').length,
+  );
+  verifyInvestor(
+    ownership,
+    (await finance.investorAgreements(
+      investorPeriod(25, 25),
+      applicableOnly: true,
+    )).singleWhere((v) => v['kind'] == 'ownership')['id'],
+  );
+  verifyInvestor(
+    0,
+    (await finance.investorAgreements(
+      investorPeriod(24, 25),
+      applicableOnly: true,
+    )).where((v) => v['kind'] == 'profit').length,
   );
   final old = await finance.investorReport(
     InvestorReport.individual,
@@ -247,7 +261,7 @@ exerciseInvestor(
     int approved = 10000000,
     int retained = 3000000,
   }) => InvestorDecision(
-    period: period ?? investorPeriod(24, 26),
+    period: period ?? investorPeriod(25, 26),
     day: date ?? investorDay(27),
     basis: basis,
     method: method,
@@ -261,6 +275,11 @@ exerciseInvestor(
     manual: amounts,
   );
   watch.start();
+  await _reject(
+    () => finance.previewInvestorDecision(
+      request(period: investorPeriod(24, 26)),
+    ),
+  );
   final draft = await finance.previewInvestorDecision(request());
   timings['decisionPreviewMs'] = watch.elapsedMilliseconds;
   verifyInvestor(4200000, draft.allocations[owner]);

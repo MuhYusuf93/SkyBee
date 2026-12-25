@@ -33,6 +33,7 @@ extension StocktakePosting on InventoryService {
     EntityId id,
     int revision, {
     required String reason,
+    Map<String, List<StocktakeCausePortion>> causes = const {},
   }) => _write((db) async {
     final note = reason.trim();
     if (note.isEmpty || note.length > 300) {
@@ -41,7 +42,8 @@ extension StocktakePosting on InventoryService {
     final current = await _stocktakeOn(db, id);
     if (current.status == 'posted') {
       if (current.row['confirmed_revision'] != revision ||
-          current.row['reason'] != note) {
+          current.row['reason'] != note ||
+          !await _sameStocktakeCauses(db, current, causes)) {
         throw const AppError('m53StocktakeChanged');
       }
       return current;
@@ -50,6 +52,13 @@ extension StocktakePosting on InventoryService {
     if (!doc.allCounted ||
         doc.lines.any((l) => l.row['observation_count'] == 0)) {
       throw const AppError('m53StocktakeIncomplete');
+    }
+    if (causes.isNotEmpty &&
+        (database.schemaVersion < businessIntegrityVersion ||
+            causes.keys.any(
+              (key) => !doc.lines.any((line) => line.id.value == key),
+            ))) {
+      throw const AppError('stocktakeCauseAllocation');
     }
     final settings = (await db.query(
       'store_settings',
@@ -101,6 +110,9 @@ extension StocktakePosting on InventoryService {
       final counted = line.counted!,
           beforeValue = product['inventory_value_micros'] as int,
           delta = counted - line.baselineQuantity;
+      if (causes[line.id.value] case final portions?) {
+        _validateStocktakeCauses(portions, delta);
+      }
       Quantity(counted);
       var value = beforeValue, complete = _complete(product);
       if (line.baselineQuantity == 0 && counted > 0) {
@@ -150,6 +162,7 @@ extension StocktakePosting on InventoryService {
         nextValues[line.id.value]!,
         nextComplete[line.id.value]!,
         note,
+        causes[line.id.value] ?? const [],
       );
     }
     await _bumpStocktakeOn(db, doc, {
@@ -163,6 +176,58 @@ extension StocktakePosting on InventoryService {
     return _stocktakeOn(db, id);
   });
 
+  void _validateStocktakeCauses(
+    List<StocktakeCausePortion> portions,
+    int delta,
+  ) {
+    if (delta == 0 ||
+        portions.isEmpty ||
+        portions.map((item) => item.cause).toSet().length != portions.length ||
+        portions.any(
+          (item) =>
+              item.quantity <= 0 ||
+              (item.cause == StocktakeCause.found) != (delta > 0),
+        ) ||
+        portions.fold(
+              BigInt.zero,
+              (sum, item) => sum + BigInt.from(item.quantity),
+            ) !=
+            BigInt.from(delta.abs())) {
+      throw const AppError('stocktakeCauseAllocation');
+    }
+  }
+
+  Future<bool> _sameStocktakeCauses(
+    DatabaseExecutor db,
+    StocktakeDraft doc,
+    Map<String, List<StocktakeCausePortion>> requested,
+  ) async {
+    if (database.schemaVersion < businessIntegrityVersion) {
+      return requested.isEmpty;
+    }
+    final rows = await db.rawQuery(
+      '''
+      SELECT l.id,c.cause,c.quantity FROM stocktake_lines l
+      JOIN finance_stock_causes c ON c.operation_id=l.operation_id
+      WHERE l.draft_id=? ORDER BY l.id,c.position
+      ''',
+      [doc.id.value],
+    );
+    final stored = <String, List<List<Object?>>>{};
+    for (final row in rows) {
+      (stored[row['id'] as String] ??= []).add([row['cause'], row['quantity']]);
+    }
+    return requested.length == stored.length &&
+        requested.entries.every(
+          (entry) =>
+              jsonEncode(stored[entry.key]) ==
+              jsonEncode([
+                for (final item in entry.value)
+                  [item.cause.name, item.quantity],
+              ]),
+        );
+  }
+
   Future<void> _postStocktakeLineOn(
     Transaction db,
     StocktakeDraft doc,
@@ -171,6 +236,7 @@ extension StocktakePosting on InventoryService {
     int finalValue,
     bool complete,
     String reason,
+    List<StocktakeCausePortion> causes,
   ) async {
     final operation = InventoryService._ids.next(),
         valueDelta = finalValue - (product['inventory_value_micros'] as int);
@@ -306,5 +372,29 @@ extension StocktakePosting on InventoryService {
       where: 'id=?',
       whereArgs: [line.id.value],
     );
+    if (causes.isNotEmpty) {
+      var quantity = line.delta!.abs(), value = valueDelta.abs();
+      final batch = db.batch();
+      for (final (position, item) in causes.indexed) {
+        final portion = valuationKnown
+            ? removalCost(
+                quantity: quantity,
+                valueMicros: value,
+                remove: item.quantity,
+              )
+            : null;
+        batch.insert('finance_stock_causes', {
+          'operation_id': operation.value,
+          'cause': item.cause.name,
+          'position': position,
+          'actor': access.role!.name,
+          'quantity': item.quantity,
+          'value_micros': portion,
+        });
+        quantity -= item.quantity;
+        value -= portion ?? 0;
+      }
+      await batch.commit(noResult: true);
+    }
   }
 }

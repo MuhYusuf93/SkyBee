@@ -961,6 +961,14 @@ seluruh posting. Baris/detail memisahkan hitungan quantity dan penyesuaian nilai
 Batalkan draft tidak menghapus jejak yang sudah diposting. Quantity fisik nol
 dibedakan dari belum dihitung. Reopen/retry menggunakan identitas dokumen sama.
 
+Pemilik membuka **Gudang → Detail barang → Riwayat produk → Stok → Tinjau
+penyebab selisih stok** untuk operasi yang memiliki selisih bersih. Tinjau
+jumlah dan biaya asal, pilih penyebab, isi alasan dan autentikasi ulang.
+Satu tinjauan berlaku untuk seluruh selisih operasi. Pilihan **Belum
+terklasifikasi** menandai kembali bukti yang belum memadai. Laporan terkini
+memakai revisi terakhir, sementara bukti asal dan snapshot saat tutup
+periode masih dapat dibaca.
+
 **INV-10. Arsip.** Produk tanpa saldo/dependensi yang menghalangi dapat
 diarsipkan/restore dengan konfirmasi; laporan historis tetap ada. Pemilih arsip
 dan pratinjau purge tersedia untuk pemilik dengan PIN baru-baru ini. Tinjau
@@ -1127,13 +1135,21 @@ flowchart TD
   C --> D[Simpan baris draft: stok belum berubah]
   D --> E{Nota / pembayaran awal?}
   E -->|Ya| F[Tinjau tagihan / sumber uang / pecahan]
-  E -->|Tidak| G[Tinjau seluruh baris]
+  E -->|Tidak| G[Tinjau seluruh baris dan pendanaan bila aktif]
   F --> G
   G --> H{Revisi seluruh baris sah?}
   H -->|Tidak| I[Draft dipertahankan / review data]
   I --> C
   H -->|Ya| J[Commit atomik penerimaan / batch / nilai / keuangan terkait]
 ```
+
+Pada kandidat M5.16.1, formulir konfirmasi Pemilik dengan Keuangan aktif
+menawarkan **Pendanaan barang masuk**, termasuk bayar sekarang, tautan ke
+pembayaran yang telah dicatat sebagai beban dan setoran modal berupa barang.
+**Hanya catat stok** tersedia tanpa mutasi dana. Tagihan atau pembayaran
+awal pemasok menggunakan alur nota yang sudah ada. Tautan ke beban lama
+memerlukan nominal dan bukti. Pemilik dapat membuka pendanaan dari dokumen
+terposting atau riwayat stok untuk melengkapi dan membalikkan alokasi.
 
 **REC-01.** **Kasir → Kelola → Pengelolaan → Gudang → Draft barang masuk** →
 **Buat draft barang masuk** atau buka dokumen tersimpan. Pilih supplier
@@ -1775,6 +1791,14 @@ Struk dan detail retur memakai fakta transaksi asal.
 <a id="alur-keuangan-usaha"></a>
 
 ### FIN-01–08 · Keuangan usaha
+
+Pada kandidat M5.16.1, **Laporan Keuangan Usaha → Ringkasan → Tutup periode**
+menyimpan hasil dan cakupan untuk periode yang telah berakhir. Ringkasan
+menawarkan basis **Laporan saat tutup periode** dan **Laporan terkini**.
+Ekspor mencatat basis yang dipilih. Di **Piutang, Kewajiban & Settlement**,
+Pemilik dapat membuka **Setoran pajak tercatat** untuk pembayaran sebagian
+atau penuh atas komponen pajak penjualan yang memiliki bukti jurnal dan
+untuk pembalikan yang didukung bukti. Alur ini mencatat dana aktual.
 
 - **FIN-01.** Buka **Pengelolaan → Keuangan** untuk saldo tersedia
   tercatat, dana menunggu pencairan, mutasi dan cakupan saldo.

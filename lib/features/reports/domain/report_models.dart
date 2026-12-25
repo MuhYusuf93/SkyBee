@@ -171,25 +171,29 @@ final class PaymentFeeSummary {
   bool get hasRefundFees =>
       refundFeesTracked && methods.any((method) => method.refunds > 0);
   int get confirmedRefundFees =>
-      methods.fold(0, (total, method) => total + method.confirmedRefundFees);
+      _sum((method) => BigInt.from(method.confirmedRefundFees));
   int get unknownRefundFees =>
-      methods.fold(0, (total, method) => total + method.unknownRefundFees);
-  int get adminNet => adminCharged - adminReduced;
+      _sum((method) => BigInt.from(method.unknownRefundFees));
+  int get adminNet => checkedReportInteger(
+    BigInt.from(adminCharged) - BigInt.from(adminReduced),
+  );
   bool get hasItemizedFees =>
       hasRefundFees ||
       adminCharged != 0 ||
       adminReduced != 0 ||
       methods.any((method) => method.id != null && method.id != 'cash');
-  int get estimatedFee =>
-      methods.fold(0, (total, method) => total + method.estimatedFee);
-  int get unknownGross =>
-      methods.fold(0, (total, method) => total + method.unknownGross);
+  int get estimatedFee => _sum((method) => BigInt.from(method.estimatedFee));
+  int get unknownGross => _sum((method) => BigInt.from(method.unknownGross));
   int? get estimatedNet => unknownGross > 0
       ? null
-      : methods.fold<int>(
-          0,
-          (total, method) => total + method.gross - method.estimatedFee,
+      : _sum(
+          (method) =>
+              BigInt.from(method.gross) - BigInt.from(method.estimatedFee),
         );
+
+  int _sum(BigInt Function(PaymentMethodTotal) select) => checkedReportInteger(
+    methods.fold(BigInt.zero, (total, method) => total + select(method)),
+  );
 }
 
 final class PaymentMethodTotal {

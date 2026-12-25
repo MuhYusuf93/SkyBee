@@ -39,6 +39,9 @@ final class BusinessReportText {
       ? snapshot.period.last.iso
       : '${snapshot.period.first.iso} – ${snapshot.period.last.iso}';
   String get generated => clock.displayTime(snapshot.generated, snapshot.zone);
+  String get basis => snapshot.closeId == null
+      ? labels.businessPeriodCurrent
+      : '${labels.businessPeriodAtClose} · $generated';
   String metric(BusinessMetric metric, {BusinessValueState? state}) =>
       metric == BusinessMetric.gross && state == BusinessValueState.partial
       ? t('businessReportPartialGross')
@@ -49,6 +52,10 @@ final class BusinessReportText {
       ? state(BusinessValueState.unknown)
       : businessAmount(value, snapshot.currency, labels.localeName);
   String row(BusinessMetricRow row) {
+    if (row.metric == BusinessMetric.unclassifiedStock ||
+        row.metric == BusinessMetric.unresolvedReceiptFunding) {
+      return '${row.count}';
+    }
     final value = row.metric == BusinessMetric.observed
         ? row.count.toString()
         : amount(row.micros);
@@ -192,6 +199,13 @@ final class BusinessReportText {
       if (coverage.coverageTenths case final n?)
         '${t('businessReportCoverage')} ${n ~/ 10}${labels.localeName == 'id' ? ',' : '.'}${n % 10}%',
       t('businessReportCostHelp'),
+      if (snapshot.rows.any(
+        (row) =>
+            row.metric == BusinessMetric.fee &&
+            (row.state == BusinessValueState.partial ||
+                row.state == BusinessValueState.unknown),
+      ))
+        labels.businessReportFeePending,
     ],
     if (snapshot.activeAtCutoff) ...[
       if (snapshot.report == BusinessReport.overview ||

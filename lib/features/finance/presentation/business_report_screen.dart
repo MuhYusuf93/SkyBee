@@ -57,6 +57,7 @@ class _BusinessReportPage extends StatefulWidget {
 class _BusinessReportPageState extends State<_BusinessReportPage> {
   late final app = context.read<AppServices>();
   late Future<BusinessReportSnapshot> _data;
+  late Future<BusinessReportSnapshot?> _closed;
   late BusinessReport _report = widget.report;
   late _BusinessDate _preset = widget.period == null
       ? _BusinessDate.month
@@ -64,7 +65,8 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
   late BusinessPeriod? _period = widget.period;
   BusinessFilter _filter = emptyBusinessFilter;
   int? _session;
-  bool _showFilters = false;
+  bool _showFilters = false, _showClose = false, _closing = false;
+  Object? _closeError;
 
   @override
   void didChangeDependencies() {
@@ -77,6 +79,8 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
   }
 
   void _load() {
+    _showClose = false;
+    _closeError = null;
     final report = _report, preset = _preset, filter = _filter;
     final period = _period;
     _data = app.finance.businessReportContext().then((info) {
@@ -89,6 +93,66 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
         filter: filter,
       );
     });
+    _closed = _data.then(
+      app.finance.closedBusinessPeriod,
+      onError: (Object _) => null,
+    );
+  }
+
+  Future<void> _closePeriod(BusinessReportSnapshot data) async {
+    if (_closing) return;
+    setState(() {
+      _closing = true;
+      _closeError = null;
+    });
+    try {
+      final labels = AppLocalizations.of(context)!;
+      final confirmed = await showManagedDialog<bool>(
+        context: context,
+        builder: (dialog) => ProtectedDialog(
+          child: AlertDialog(
+            title: Text(labels.businessPeriodClose),
+            content: Text(
+              '${data.period.first.iso} – ${data.period.last.iso}\n${data.zone}\n\n${labels.businessPeriodCloseHelp}',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(labels.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(labels.m5Confirm),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (confirmed != true ||
+          !mounted ||
+          !await freshAuthentication(
+            context,
+            financePurpose,
+            waitForExit: true,
+          ) ||
+          !mounted) {
+        return;
+      }
+      await app.finance.closeBusinessPeriod(
+        data,
+        app.management.claimFresh(financePurpose),
+      );
+      if (mounted) {
+        setState(() {
+          _load();
+          _showClose = true;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _closeError = e);
+    } finally {
+      if (mounted) setState(() => _closing = false);
+    }
   }
 
   void _select(BusinessReport report) => setState(() {
@@ -181,18 +245,37 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
                   ),
                 );
               }
-              final data = result.requireData;
-              final text = BusinessReportText(
-                AppLocalizations.of(context)!,
-                app.management.clock,
-                data,
+              final current = result.requireData;
+              return FutureBuilder(
+                future: _closed,
+                builder: (context, close) {
+                  final frozen = close.data;
+                  final data = _showClose && frozen != null ? frozen : current;
+                  final text = BusinessReportText(
+                    AppLocalizations.of(context)!,
+                    app.management.clock,
+                    data,
+                  );
+                  return _reportBody(
+                    text,
+                    current,
+                    frozen,
+                    checkedClose:
+                        close.connectionState == ConnectionState.done &&
+                        !close.hasError,
+                  );
+                },
               );
-              return _reportBody(text);
             },
           ),
   );
 
-  Widget _reportBody(BusinessReportText text) {
+  Widget _reportBody(
+    BusinessReportText text,
+    BusinessReportSnapshot current,
+    BusinessReportSnapshot? frozen, {
+    required bool checkedClose,
+  }) {
     final d = text.snapshot;
     final rows = text.rows;
     return Align(
@@ -256,6 +339,34 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
                     icon: const Icon(Icons.filter_list),
                     label: Text(tr(context, 'businessReportFilters')),
                   ),
+                if (d.activeAtCutoff &&
+                    d.report == BusinessReport.obligations &&
+                    app.finance.periodClosingSupported)
+                  OutlinedButton(
+                    onPressed: () async {
+                      await _open<void>(context, const _TaxSettlementScreen());
+                      if (mounted) setState(_load);
+                    },
+                    child: Text(text.labels.financeTaxSettlementTitle),
+                  ),
+                if (frozen != null)
+                  OutlinedButton(
+                    onPressed: () => setState(() => _showClose = !_showClose),
+                    child: Text(
+                      d.closeId == null
+                          ? text.labels.businessPeriodAtClose
+                          : text.labels.businessPeriodCurrent,
+                    ),
+                  )
+                else if (checkedClose &&
+                    app.finance.periodClosingSupported &&
+                    d.report == BusinessReport.overview &&
+                    d.activeAtCutoff &&
+                    d.end <= d.generated)
+                  OutlinedButton(
+                    onPressed: _closing ? null : () => _closePeriod(current),
+                    child: Text(text.labels.businessPeriodClose),
+                  ),
                 if (d.exportEnabled && d.activeAtCutoff)
                   for (final format in BusinessReportFormat.values)
                     OutlinedButton.icon(
@@ -275,8 +386,11 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('${text.period} · ${d.zone} · ${d.currency.code}'),
+              child: Text(
+                '${text.period} · ${d.zone} · ${d.currency.code}\n${text.basis}',
+              ),
             ),
+            if (_closeError != null) Text(_error(context, _closeError)),
             if (_showFilters && d.activeAtCutoff) _filters(d),
             for (final note in text.notes.take(d.activeAtCutoff ? 0 : 1))
               Padding(
@@ -301,12 +415,14 @@ class _BusinessReportPageState extends State<_BusinessReportPage> {
                       key: ValueKey('business-metric-${row.metric.name}'),
                     ),
                     trailing:
-                        businessDrillMetrics.contains(row.metric) &&
+                        d.closeId == null &&
+                            businessDrillMetrics.contains(row.metric) &&
                             row.count > 0
                         ? const Icon(Icons.chevron_right)
                         : null,
                     onTap:
-                        businessDrillMetrics.contains(row.metric) &&
+                        d.closeId == null &&
+                            businessDrillMetrics.contains(row.metric) &&
                             row.count > 0
                         ? () => _open<void>(
                             context,

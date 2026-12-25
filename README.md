@@ -1,5 +1,8 @@
 # SkyBee Kasir
 
+Kandidat **M5.16.1 · OPEN** memakai **0.5.16+73 / skema 83**. Cakupan
+dan pemeriksaan kandidat aktif tercatat pada [penerimaan M5.16.1](docs/M5161_ACCEPTANCE.md).
+
 Penyempurnaan terarah M5.15.5 **CLOSED** pada **0.5.15+72 / skema 82**.
 Windows, Chromium terisolasi, DV8910, Realme C11 dan Poco F6 lulus penerimaan.
 Pembaruan mandiri dipasang sekali pada Poco F6 sesudah penutupan.

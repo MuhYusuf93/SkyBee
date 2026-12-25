@@ -681,7 +681,8 @@ class _InvestorDecisionFormState
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (relevant.isEmpty) Text(tr(dialog, 'businessReportState_empty')),
+            if (relevant.isEmpty)
+              Text(AppLocalizations.of(dialog)!.investorAgreementCoverage),
             for (final row in relevant)
               ListTile(
                 title: Text(row['day'] as String),
@@ -741,6 +742,15 @@ class _InvestorDecisionFormState
       app.management.clock,
       report,
     );
+    final funds = report.rows
+        .where((row) => row.metric == BusinessMetric.funds)
+        .firstOrNull;
+    final payable =
+        BigInt.from(
+          selection.input.approved.amountMinor -
+              selection.input.retained.amountMinor,
+        ) *
+        _microsUnit;
     return [
       Text(tr(context, 'investorDraft')),
       Text('${text.period} · ${report.zone}'),
@@ -750,6 +760,9 @@ class _InvestorDecisionFormState
         BusinessMetric.pending,
         BusinessMetric.receivable,
         BusinessMetric.supplierPayable,
+        BusinessMetric.refundPayable,
+        BusinessMetric.tax,
+        BusinessMetric.loan,
         BusinessMetric.investorDistributionPayable,
       ])
         for (final row in report.rows.where((r) => r.metric == metric))
@@ -758,6 +771,16 @@ class _InvestorDecisionFormState
             subtitle: Text(text.row(row)),
           ),
       for (final note in text.notes) Text(note),
+      if (selection.priorClose case final close?)
+        ListTile(
+          title: Text(
+            '${text.labels.investorPriorClose} · ${close.first} – ${close.last}',
+          ),
+          subtitle: Text(text.row(close.result)),
+        ),
+      if (funds?.state == BusinessValueState.recorded &&
+          funds!.micros! < payable)
+        Text(text.labels.investorLiquidityWarning),
       Text(
         '${tr(context, 'investorCommitted')} · ${_balance(context, selection.committed * _microsUnit, options.currency)}',
       ),

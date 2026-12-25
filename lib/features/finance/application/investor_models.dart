@@ -109,6 +109,7 @@ typedef InvestorDecisionPreview = ({
   bool available,
   InvestorWrite write,
   String? agreementDay,
+  ({String first, String last, BusinessMetricRow result})? priorClose,
 });
 
 /// Largest remainder in minor units. Stable participant IDs break exact ties.

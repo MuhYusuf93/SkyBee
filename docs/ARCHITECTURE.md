@@ -1,5 +1,25 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## M5.16.1 · Kandidat integritas bisnis dan keuangan
+
+Penerimaan dan opname memakai transaksi `InventoryService` yang sama
+untuk fakta stok, alokasi dan bukti audit. Izin Pemilik dan bukti autentikasi
+diperiksa sebelum dan sesudah penulisan pendanaan. Pencatatan stok biasa
+tetap memakai kemampuan Gudang. Tagihan serta pembayaran awal tetap memakai
+layanan pemasok di dalam transaksi konfirmasi dokumen.
+
+Tinjauan penyebab mencatat revisi berurutan pada operasi yang sudah terjadi.
+Laporan membaca klasifikasi efektif dan menghitung efeknya sekali dari
+biaya sumber. Validasi restore memeriksa arah selisih, rantai revisi dan
+audit Pemilik secara terpisah dari perhitungan laporan.
+
+`FinanceService` memakai jurnal kanonis untuk setoran pajak, pendanaan,
+posisi dan laporan. Snapshot ringkasan bersifat opsional dan menyimpan basis
+hasil tanpa mengunci sumber operasional. Adapter agregasi SQL membagi
+integer menjadi potongan kecil, mengirim hasilnya sebagai teks, dan
+menggabungkannya dengan `BigInt`. Peringkat analitik membandingkan rasio
+tepat dengan perkalian silang dan memakai kursor stabil.
+
 ## M5.14 · Mesin pajak dan komposisi tagihan
 
 `AdaptiveTaxEngine` menyelesaikan aturan, mode dan nominal secara murni.

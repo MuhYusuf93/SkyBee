@@ -21,6 +21,9 @@ import '../domain/inventory_models.dart';
 import '../domain/receipt_draft.dart';
 import 'product_form.dart';
 import 'receipt_line_editor.dart';
+import 'receipt_funding_fields.dart';
+import '../../management/presentation/fresh_authentication.dart';
+import '../../finance/application/finance_service.dart' show financePurpose;
 import 'receipt_product_picker.dart';
 import 'receipt_photo_screen.dart';
 import 'relation_field.dart';
@@ -217,6 +220,9 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
   bool busy = false, started = false;
   bool billingCosts = false;
   bool allowsSupplierFinance = false;
+  late final fundingChoices = receiptFundingOptions(
+    context.read<AppServices>(),
+  );
   int generation = 0;
   MasterRecord? get supplier => doc?.supplierId == null
       ? null
@@ -285,7 +291,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
 
   Future<void> load() =>
       run(() => context.read<AppServices>().inventory.receiptDraft(widget.id));
-  Future<bool> ask(String title, String message) async =>
+  Future<bool> ask(String title, String message, {Widget? fields}) async =>
       await showManagedDialog<bool>(
         context: context,
         builder: (_) => ProtectedDialog(
@@ -293,7 +299,12 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
           child: AlertDialog(
             scrollable: true,
             title: Text(tr(context, title)),
-            content: Text(tr(context, message)),
+            content: fields == null
+                ? Text(tr(context, message))
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Text(tr(context, message)), fields],
+                  ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -557,16 +568,56 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
 
   Future<void> confirm() async {
     if (busy || doc == null) return;
-    if (!await ask('m53ReceiptDraftConfirm', 'm53ReceiptDraftConfirmHelp') ||
-        !mounted) {
-      return;
+    final snapshot = doc!, app = context.read<AppServices>();
+    final fields = ReceiptFundingFieldsController();
+    try {
+      final choices = snapshot.totalMicros == null
+          ? null
+          : await receiptFundingOptions(app);
+      if (!mounted ||
+          !await ask(
+            'm53ReceiptDraftConfirm',
+            'm53ReceiptDraftConfirmHelp',
+            fields: choices == null
+                ? null
+                : ReceiptFundingFields(
+                    app: app,
+                    options: choices,
+                    controller: fields,
+                    enabled: true,
+                    allowsMultiple: true,
+                  ),
+          ) ||
+          !mounted) {
+        return;
+      }
+      final funding = fields.readPlan();
+      if (funding.isNotEmpty &&
+          (!await freshAuthentication(
+                context,
+                financePurpose,
+                waitForExit: true,
+              ) ||
+              !mounted)) {
+        return;
+      }
+      await run(() async {
+        await app.inventory.confirmReceiptDraft(
+          widget.id,
+          snapshot.revision,
+          funding: funding,
+          fundingProof: funding.isEmpty
+              ? null
+              : app.management.claimFresh(financePurpose),
+        );
+        return app.inventory.receiptDraft(widget.id);
+      });
+      if (mounted && doc?.status == 'posted') code.clear();
+    } catch (e) {
+      if (mounted) setState(() => error = safeError(e));
+    } finally {
+      fields.dispose();
     }
-    final app = context.read<AppServices>(), revision = doc!.revision;
-    await run(() async {
-      await app.inventory.confirmReceiptDraft(widget.id, revision);
-      return app.inventory.receiptDraft(widget.id);
-    });
-    if (mounted && doc?.status == 'posted') code.clear();
   }
 
   Future<void> confirmWithInvoice() async {
@@ -779,6 +830,27 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
                   ),
                 ],
                 if (doc?.status == 'posted' && doc?.reversed != true) ...[
+                  if (doc?.receiptId case final receipt?)
+                    FutureBuilder(
+                      future: fundingChoices,
+                      builder: (context, result) {
+                        if (result.data == null) return const SizedBox.shrink();
+                        return TextButton(
+                          onPressed: working
+                              ? null
+                              : () => Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) => ReceiptFundingHistoryScreen(
+                                      receipt: receipt,
+                                    ),
+                                  ),
+                                ),
+                          child: Text(
+                            AppLocalizations.of(context)!.receiptFundingTitle,
+                          ),
+                        );
+                      },
+                    ),
                   TextButton(
                     onPressed: working ? null : openInvoice,
                     child: Text(tr(context, 'm53SupplierInvoices')),

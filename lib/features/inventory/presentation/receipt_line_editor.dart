@@ -25,6 +25,12 @@ import 'receipt_price_state.dart';
 import 'relation_field.dart';
 import 'stock_input_fields.dart';
 import 'stock_acquisition_editor.dart';
+import 'receipt_funding_fields.dart';
+import '../application/inventory_service.dart';
+import '../../management/application/management_service.dart'
+    show FreshActionProof;
+import '../../management/presentation/fresh_authentication.dart';
+import '../../finance/application/finance_service.dart' show financePurpose;
 
 /// The same guarded editor can save a receiving operation or a document draft
 /// line through its callback. Widgets never post SQL or duplicate valuation.
@@ -38,9 +44,16 @@ class ReceiptLineEditor extends StatefulWidget {
     this.supplierLocked = false,
     this.forceCost = false,
     this.allowAdditionalParts = false,
+    this.onSaveFunded,
   });
   final InventoryProduct product;
   final Future<void> Function(ReceiptLineInput input) onSave;
+  final Future<void> Function(
+    ReceiptLineInput,
+    List<ReceiptFundingInput>,
+    FreshActionProof,
+  )?
+  onSaveFunded;
   final ReceiptDraftLine? initialLine;
   final MasterRecord? draftSupplier;
   final bool supplierLocked;
@@ -66,6 +79,10 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
       expiryKey = GlobalKey();
   final operationKey = const IdGenerator().next().value;
   final additional = <StockAcquisitionPart>[];
+  final funding = ReceiptFundingFieldsController();
+  late final fundingOptions = receiptFundingOptions(
+    context.read<AppServices>(),
+  );
   late final inputs = Listenable.merge([
     stock.quantity,
     stock.size,
@@ -339,20 +356,39 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
       if (context.read<AppServices>().database.generation != generation) {
         throw const AppError('m3DraftChanged');
       }
-      await widget.onSave(
-        ReceiptLineInput(
-          productId: widget.product.id,
-          expectedRevision: widget.product.revision,
-          expectedStockRevision: widget.product.stockRevision,
-          operationKey: operationKey,
-          stock: entered!,
-          cost: cost,
-          confirmedFree: free,
-          supplierId: supplier?.id,
-          expiry: date,
-          additionalParts: List.unmodifiable(additional),
-        ),
+      final line = ReceiptLineInput(
+        productId: widget.product.id,
+        expectedRevision: widget.product.revision,
+        expectedStockRevision: widget.product.stockRevision,
+        operationKey: operationKey,
+        stock: entered!,
+        cost: cost,
+        confirmedFree: free,
+        supplierId: supplier?.id,
+        expiry: date,
+        additionalParts: List.unmodifiable(additional),
       );
+      final funded = funding.readPlan();
+      if (funded.isEmpty) {
+        await widget.onSave(line);
+      } else {
+        if (additional.isNotEmpty || widget.onSaveFunded == null) {
+          throw const AppError('receiptFundingInvalid');
+        }
+        if (!await freshAuthentication(
+              context,
+              financePurpose,
+              waitForExit: true,
+            ) ||
+            !mounted) {
+          return;
+        }
+        await widget.onSaveFunded!(
+          line,
+          funded,
+          context.read<AppServices>().management.claimFresh(financePurpose),
+        );
+      }
       if (!mounted) return;
       final route = ModalRoute.of(context);
       if (route != null && route.isActive) {
@@ -394,6 +430,7 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
 
   @override
   void dispose() {
+    funding.dispose();
     hintRequest++;
     stock.size.removeListener(basisChanged);
     stock.dispose();
@@ -577,6 +614,21 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                       },
                     ),
                   if (error != null) Text(tr(context, error!)),
+                  if (widget.onSaveFunded != null && additional.isEmpty)
+                    FutureBuilder(
+                      future: fundingOptions,
+                      builder: (context, result) {
+                        final options = result.data;
+                        if (options == null) return const SizedBox.shrink();
+                        return ReceiptFundingFields(
+                          app: context.read<AppServices>(),
+                          options: options,
+                          controller: funding,
+                          enabled: fieldsEnabled,
+                          allowsMultiple: true,
+                        );
+                      },
+                    ),
                   FilledButton(
                     key: const ValueKey('receipt-line-save'),
                     onPressed: busy || loading || hintPending ? null : save,

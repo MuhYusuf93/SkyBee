@@ -1,5 +1,17 @@
 # Rencana milestone
 
+## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
+
+1. **M5.16.1 · OPEN.** Integrasikan pendanaan penerimaan dan penyebab selisih
+   stok. Perluas cakupan laporan, pembayaran pajak internal dan agregat tepat.
+   Tambahkan penutupan opsional dan perketat penetapan Investor. Rekonsiliasi
+   fakta lintas modul, migrasi dan pemulihan. Periksa Windows, Chromium dan
+   ketiga perangkat sebelum penutupan dan satu pemasangan mandiri.
+   [Pemetaan dan penerimaan](M5161_ACCEPTANCE.md).
+2. **M5.16.2 · Direncanakan.** Logika operasional dan pengalaman pengguna.
+3. **M5.16.3 · Direncanakan.** Arsitektur, lokalisasi dan kinerja.
+4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.
+
 ## Penyempurnaan terarah M5.15.5 · CLOSED
 
 1. Verifikasi penetapan hak historis, batas periode, pembayaran dan

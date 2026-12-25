@@ -420,6 +420,8 @@ final class BusinessReportExporter {
   static Map<String, Object?> _meta(BusinessReportText text) {
     final s = text.snapshot;
     return {
+      'report_basis': s.closeId == null ? 'current' : 'at_close_v1',
+      if (s.closeId != null) 'period_close_id': s.closeId,
       'report': text.title,
       'store': s.store,
       'zone': s.zone,
@@ -444,6 +446,7 @@ final class BusinessReportExporter {
     yield ReceiptLine(text.title, large: true, bold: true);
     if (s.store.isNotEmpty) yield ReceiptLine(s.store, bold: true);
     yield ReceiptLine('${text.period} · ${s.zone} · ${s.currency.code}');
+    yield ReceiptLine(text.basis);
     yield ReceiptLine('${text.t('businessReportGenerated')} ${text.generated}');
     yield ReceiptLine('${text.t('businessReportEndExclusive')} ${_utc(s.end)}');
     if (s.filter != emptyBusinessFilter) {
@@ -560,6 +563,7 @@ final class BusinessReportExporter {
         });
       }
     }
+    if (s.closeId != null) return;
     for (final row in text.rows.where(
       (row) => businessDrillMetrics.contains(row.metric),
     )) {

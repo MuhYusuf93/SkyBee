@@ -18,6 +18,8 @@ import '../../management/presentation/protected_dialog.dart';
 import '../domain/inventory_models.dart';
 import '../domain/stock_rules.dart';
 import '../domain/stock_input.dart';
+import '../domain/stocktake_draft.dart';
+import '../../../data/database/business_integrity_schema.dart';
 import 'stock_input_fields.dart';
 import 'confirm_free_cost.dart';
 import 'product_detail_provider.dart';
@@ -72,6 +74,20 @@ class _DetailBody extends StatelessWidget {
           builder: (_) => ReceiptLineEditor(
             product: state.product!,
             allowAdditionalParts: true,
+            onSaveFunded: (line, funding, proof) =>
+                services.inventory.receiveInput(
+                  line.productId,
+                  line.stock,
+                  line.cost,
+                  expectedRevision: line.expectedRevision,
+                  expectedStockRevision: line.expectedStockRevision,
+                  operationKey: line.operationKey,
+                  confirmedFree: line.confirmedFree,
+                  supplierId: line.supplierId,
+                  expiry: line.expiry,
+                  funding: funding,
+                  fundingProof: proof,
+                ),
             onSave: (line) async {
               if (line.additionalParts.isNotEmpty) {
                 await services.inventory.receiveParts(
@@ -124,6 +140,19 @@ class _DetailBody extends StatelessWidget {
         reason = TextEditingController();
     String? error;
     bool busy = false;
+    StocktakeCause? cause;
+    final canClassify =
+        parent.read<AppServices>().database.schemaVersion >=
+        businessIntegrityVersion;
+    int change() {
+      if (kind != 'count') return -(int.tryParse(quantity.text) ?? 0);
+      try {
+        return stockInput.parse().quantityBase - state.product!.quantity;
+      } catch (_) {
+        return 0;
+      }
+    }
+
     final key = const IdGenerator().next().value;
     await showManagedDialog<void>(
       context: parent,
@@ -175,6 +204,47 @@ class _DetailBody extends StatelessWidget {
                       labelText: tr(context, 'correctionReason'),
                     ),
                   ),
+                  if (canClassify && kind != 'reverse')
+                    ValueListenableBuilder(
+                      valueListenable: kind == 'count'
+                          ? stockInput.quantity
+                          : quantity,
+                      builder: (context, _, _) {
+                        final delta = change();
+                        if (delta == 0) return const SizedBox.shrink();
+                        final options = StocktakeCause.values.where(
+                          (cause) =>
+                              (cause == StocktakeCause.found) == (delta > 0),
+                        );
+                        return DropdownButtonFormField<StocktakeCause>(
+                          key: ValueKey(delta.isNegative),
+                          initialValue: options.contains(cause) ? cause : null,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(
+                              context,
+                            )!.stocktakeCauseTitle,
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              child: Text(
+                                tr(context, 'businessReportState_unknown'),
+                              ),
+                            ),
+                            for (final option in options)
+                              DropdownMenuItem(
+                                value: option,
+                                child: Text(
+                                  tr(context, 'stocktakeCause_${option.name}'),
+                                ),
+                              ),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (value) => setState(() => cause = value),
+                        );
+                      },
+                    ),
                   if (kind == 'reverse')
                     Text(tr(context, 'aReceiptCanBeReversedOnlyIf')),
                   if (error != null) Text(message(context, error!)),
@@ -221,6 +291,11 @@ class _DetailBody extends StatelessWidget {
                                 reason: reason.text,
                                 unitCost: enteredCost,
                                 confirmedFree: confirmedFree,
+                                cause:
+                                    (cause == StocktakeCause.found) ==
+                                        (change() > 0)
+                                    ? cause
+                                    : null,
                               );
                             case 'reverse':
                               await service.reverseReceipt(
@@ -237,6 +312,7 @@ class _DetailBody extends StatelessWidget {
                                 ),
                                 operationKey: key,
                                 reason: reason.text,
+                                cause: cause,
                               );
                           }
                         });

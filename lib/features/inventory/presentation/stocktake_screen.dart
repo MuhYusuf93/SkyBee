@@ -264,11 +264,7 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
 
   Future<void> load() =>
       run(() => context.read<AppServices>().inventory.stocktake(widget.id));
-  Future<bool> ask(
-    String title,
-    String message, {
-    bool summary = false,
-  }) async =>
+  Future<bool> ask(String title, String message) async =>
       await showManagedDialog<bool>(
         context: context,
         builder: (dialog) => ProtectedDialog(
@@ -281,14 +277,6 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(tr(dialog, message)),
-                if (summary)
-                  for (final line in doc!.lines)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        '${line.name}\n${stocktakeLineLabel(dialog, line, currency: doc!.currency)}',
-                      ),
-                    ),
                 TextButton(
                   onPressed: () => Navigator.pop(dialog, false),
                   child: Text(tr(dialog, 'cancel')),
@@ -497,19 +485,24 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
-    if (!await ask(
-          'm53StocktakeFinalize',
-          'm53StocktakeFinalizeHelp',
-          summary: true,
-        ) ||
-        !mounted) {
+    final reviewed = doc!;
+    final causes =
+        await showManagedDialog<Map<String, List<StocktakeCausePortion>>>(
+          context: context,
+          builder: (_) => ProtectedDialog(
+            capability: ManagementCapability.inventory,
+            child: _StocktakeConfirmation(reviewed),
+          ),
+        );
+    if (causes == null || !mounted) {
       return;
     }
     if (await run(
       () => context.read<AppServices>().inventory.confirmStocktake(
-        doc!.id,
-        doc!.revision,
+        reviewed.id,
+        reviewed.revision,
         reason: reason.text,
+        causes: causes,
       ),
     )) {
       code.clear();
@@ -696,6 +689,147 @@ String stocktakeLineLabel(
     '${tr(context, 'm53StocktakePhysical')}: ${line.counted?.toString() ?? '${tr(context, 'm53StocktakeUncounted')} (${line.partialCount}; ${line.pendingBatches})'}\n'
     '${tr(context, 'm53StocktakeDifference')}: ${line.delta?.toString() ?? '—'}'
     '${currency == null ? '' : '\n${tr(context, 'm53StocktakeValueDifference')}: ${line.estimatedValueDelta == null ? tr(context, 'm53CostIncomplete') : '${line.estimatedValueDelta! < 0 ? '−' : '+'}${operationalMoneyCostLabel(context, line.estimatedValueDelta!.abs(), currency: currency)}'}'}';
+
+class _StocktakeConfirmation extends StatefulWidget {
+  const _StocktakeConfirmation(this.draft);
+  final StocktakeDraft draft;
+
+  @override
+  State<_StocktakeConfirmation> createState() => _StocktakeConfirmationState();
+}
+
+class _StocktakeConfirmationState extends State<_StocktakeConfirmation> {
+  final selected = <String>{};
+  final amounts = <String, Map<StocktakeCause, String>>{};
+  var editRevision = 0;
+  String? error;
+
+  void confirm() {
+    final result = <String, List<StocktakeCausePortion>>{};
+    for (final line in widget.draft.lines) {
+      final values = amounts[line.id.value];
+      if (values == null) continue;
+      final portions = <StocktakeCausePortion>[];
+      var total = BigInt.zero;
+      for (final entry in values.entries) {
+        if (entry.value.trim().isEmpty) continue;
+        final quantity = int.tryParse(entry.value);
+        if (quantity == null || quantity < 0) {
+          setState(() => error = 'stocktakeCauseAllocation');
+          return;
+        }
+        if (quantity == 0) continue;
+        portions.add((cause: entry.key, quantity: quantity));
+        total += BigInt.from(quantity);
+      }
+      if (portions.isEmpty) continue;
+      if (total != BigInt.from(line.delta!.abs())) {
+        setState(() => error = 'stocktakeCauseAllocation');
+        return;
+      }
+      result[line.id.value] = portions;
+    }
+    Navigator.pop(context, result);
+  }
+
+  String label(StocktakeCause cause) =>
+      tr(context, 'stocktakeCause_${cause.name}');
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = widget.draft.lines;
+    final losses = lines.where((line) => (line.delta ?? 0) < 0);
+    final lossCauses = StocktakeCause.values.where(
+      (c) => c != StocktakeCause.found,
+    );
+    return AlertDialog(
+      scrollable: true,
+      title: Text(tr(context, 'm53StocktakeFinalize')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(tr(context, 'm53StocktakeFinalizeHelp')),
+          if (lines.any((line) => (line.delta ?? 0) != 0))
+            Text(tr(context, 'stocktakeCauseHelp')),
+          if (losses.length > 1)
+            PopupMenuButton<StocktakeCause>(
+              enabled: selected.isNotEmpty,
+              onSelected: (cause) => setState(() {
+                for (final line in losses.where(
+                  (line) => selected.contains(line.id.value),
+                )) {
+                  amounts[line.id.value] = {cause: '${line.delta!.abs()}'};
+                }
+                editRevision++;
+              }),
+              itemBuilder: (_) => [
+                for (final cause in lossCauses)
+                  PopupMenuItem(value: cause, child: Text(label(cause))),
+              ],
+              child: Text(tr(context, 'stocktakeCauseApplySelected')),
+            ),
+          for (final line in lines)
+            if ((line.delta ?? 0) == 0)
+              ListTile(
+                title: Text(line.name),
+                subtitle: Text(
+                  stocktakeLineLabel(
+                    context,
+                    line,
+                    currency: widget.draft.currency,
+                  ),
+                ),
+              )
+            else
+              ExpansionTile(
+                leading: losses.length > 1 && line.delta! < 0
+                    ? Checkbox(
+                        value: selected.contains(line.id.value),
+                        onChanged: (checked) => setState(() {
+                          if (checked == true) {
+                            selected.add(line.id.value);
+                          } else {
+                            selected.remove(line.id.value);
+                          }
+                        }),
+                      )
+                    : null,
+                title: Text(line.name),
+                subtitle: Text(
+                  stocktakeLineLabel(
+                    context,
+                    line,
+                    currency: widget.draft.currency,
+                  ),
+                ),
+                children: [
+                  for (final cause
+                      in line.delta! < 0 ? lossCauses : [StocktakeCause.found])
+                    TextFormField(
+                      key: ValueKey((line.id.value, cause, editRevision)),
+                      initialValue: amounts[line.id.value]?[cause],
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: label(cause)),
+                      onChanged: (value) =>
+                          (amounts[line.id.value] ??= {})[cause] = value,
+                    ),
+                ],
+              ),
+          if (error != null) Text(tr(context, error!)),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr(context, 'cancel')),
+          ),
+          FilledButton(
+            onPressed: confirm,
+            child: Text(tr(context, 'm5Confirm')),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class StocktakeLineScreen extends StatefulWidget {
   const StocktakeLineScreen({
