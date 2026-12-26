@@ -9,8 +9,10 @@ M5.16.2–M5.16.4 tetap direncanakan.
 Baseline `9be1433a2b1d83afc3e7bd117bacb80438cecd10`, `0.5.16+73 / V83`.
 Rilis `0.5.16+74 / V84` menangani temuan 9.1–9.7. Windows, Chromium,
 DV8910, Realme C11 dan Poco F6 lulus pemeriksaan terarah dan pemulihan.
-Setoran kolektif dan alokasi diuji pada 1.284 sumber. Pembaruan mandiri
-menunggu verifikasi identitas APK dan pemasangan setelah penutupan.
+Setoran kolektif dan alokasi diuji pada 1.284 sumber. Poco F6 menerima satu
+pembaruan mandiri in-place dari `+73 / V83` ke `+74 / V84`. Checkpoint
+terenkripsi, 155 berkas sebelum startup, UID, migrasi dan layar Kasir
+terverifikasi. [Bukti pemasangan](evidence/m5161-final/poco-rollout.json).
 [Pemetaan dan penerimaan penyempurnaan](M5161_FINAL_REFINEMENT.md).
 
 ## M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED

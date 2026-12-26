@@ -2,7 +2,7 @@
 
 **SkyBee 0.5.16+74 · skema 84 · Penyempurnaan akhir M5.16.1 CLOSED.** Panduan
 memakai label UI Indonesia. Bukti pemasangan terakhir tersedia pada
-[rilis +73/V83](M5161_ACCEPTANCE.md#pemasangan-mandiri-poco-f6).
+[rilis +74/V84](M5161_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -25,7 +25,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +73/V83 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +73](evidence/m5161/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +74/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +74](evidence/m5161-final/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |

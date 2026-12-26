@@ -129,5 +129,18 @@ Penerimaan tiga perangkat dan dua moda backup terpenuhi pada 26 Desember
 2026. Runner Poco F6 sempat
 berhenti sebelum pemasangan karena paket mandiri aktif. Pemilik kemudian
 mengizinkan penghentian sementara paket SkyBee saja dan pengujian dilanjutkan
-dengan paket integrasi. Pembaruan mandiri dilakukan sekali setelah commit
-penutupan. Bukti instalasi dicatat setelah verifikasi.
+dengan paket integrasi. Penutupan dan sumber APK final berada pada commit
+`f87756d20a2317c680aee11322772f1418485698` di `main`.
+
+## Pemasangan mandiri Poco F6
+
+Poco F6 menerima satu pembaruan in-place `com.example.kasir_app.skybee`
+dari `0.5.16+73 / V83` ke `0.5.16+74 / V84` pada 26 Desember 2026.
+Sertifikat publik dan UID `10384` cocok. Checkpoint SQLCipher terenkripsi
+dicocokkan dengan hash basis data sumber. Sebanyak 155 berkas mandiri cocok
+sebelum startup dan enam berkas paket biasa cocok sesudah verifikasi.
+Audit migrasi membandingkan fakta lama. Audit startup memeriksa 222 tabel,
+foreign key dan `quick_check`; layar Kasir terlihat. APK terpasang memiliki
+SHA-256 `e0f7419207300b29d7842ec0debf0d32a2595dcb70ed5374b1c92d0e93fa55e0`.
+[Identitas APK](evidence/m5161-final/standalone-apk.json) ·
+[Bukti pemasangan](evidence/m5161-final/poco-rollout.json).
