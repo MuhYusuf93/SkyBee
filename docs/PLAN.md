@@ -12,10 +12,10 @@
    laporan dan atribusi biaya, kronologi/setoran pajak kolektif, bukti koreksi
    stok, konfirmasi periode, dan pengujian tiga perangkat.
    [Penerimaan penyempurnaan](M5161_FINAL_REFINEMENT.md).
-2. **M5.16.2 · OPEN.** Verifikasi pemulihan checkout, koordinasi snapshot
-   backup, dan alur transaksi lintas modul. Perjelas status pembayaran,
-   tinjauan harga dan simulasi retur. Tuntaskan penerimaan pada tiga
-   perangkat sebelum penutupan dan satu pemasangan mandiri.
+2. **M5.16.2 · CLOSED.** Pemulihan checkout, koordinasi snapshot backup,
+   alur transaksi lintas modul, tinjauan harga dan retur terverifikasi.
+   Tiga perangkat lulus sebelum penutupan. Satu pemasangan mandiri final
+   menunggu verifikasi.
    [Penerimaan](M5162_ACCEPTANCE.md).
 3. **M5.16.3 · Direncanakan.** Arsitektur, lokalisasi dan kinerja.
 4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.

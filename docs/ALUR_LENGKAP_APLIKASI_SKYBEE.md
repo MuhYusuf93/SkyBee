@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**Kandidat SkyBee 0.5.16+75 · skema 84 · M5.16.2 OPEN.** Panduan memakai
+**SkyBee 0.5.16+75 · skema 84 · M5.16.2 CLOSED.** Panduan memakai
 label UI Indonesia. Bukti pemasangan mandiri terakhir tersedia pada
 [rilis +74/V84](M5161_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).

@@ -1,10 +1,8 @@
 # SkyBee Kasir
 
-**M5.16.2 · OPEN** memakai kandidat **0.5.16+75 / skema 84**.
-[Cakupan dan gerbang penerimaan](docs/M5162_ACCEPTANCE.md).
-
-Rilis mandiri **0.5.16+74 / skema 84** mengikuti penyempurnaan akhir
-**M5.16.1 · CLOSED**. [Penerimaan rilis mandiri](docs/M5161_FINAL_REFINEMENT.md).
+**M5.16.2 · CLOSED** pada **0.5.16+75 / skema 84**. Windows, Chromium,
+DV8910, Realme C11 dan Poco F6 lulus pemeriksaan terarah. Pemasangan mandiri
+final menunggu verifikasi. [Penerimaan](docs/M5162_ACCEPTANCE.md).
 
 Penyempurnaan terarah M5.15.5 **CLOSED** pada **0.5.15+72 / skema 82**.
 Windows, Chromium terisolasi, DV8910, Realme C11 dan Poco F6 lulus penerimaan.

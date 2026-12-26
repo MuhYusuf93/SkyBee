@@ -1,11 +1,11 @@
 # Penerimaan M5.16.2 · Keandalan operasional dan UX
 
-**Status OPEN.** Basis `aaebb0745700c6894923089bed8f35f929b62cc9`
+**Status CLOSED.** Basis `aaebb0745700c6894923089bed8f35f929b62cc9`
 berasal dari `main`, versi `0.5.16+74 / V84` sesudah penyempurnaan
-M5.16.1 CLOSED. Kandidat berada pada `codex/m5162-operational-reliability`,
-versi `0.5.16+75 / V84`. Skema tetap V84. Realme C11 menunggu kabar
-ketersediaan dari Pemilik dan tetap menjadi gerbang penutupan. Pemasangan
-mandiri final menunggu penutupan. Tahap induk M5.16 tetap OPEN.
+M5.16.1 CLOSED. Kode dari `codex/m5162-operational-reliability`
+ditutup pada `main` sebagai `0.5.16+75 / V84`. Skema tetap V84.
+Realme C11 menyelesaikan gerbang perangkat terakhir pada 27 Desember 2026
+waktu host. Tahap induk M5.16 tetap OPEN.
 
 ## Kontrak, perubahan dan bukti
 
@@ -54,23 +54,24 @@ Waktu skenario pertama 1.266 ms dan pembukaan kembali 259 ms, satu sampel
 masing-masing. Putaran memakai profil Chromium sintetis.
 [Bukti Chromium](evidence/m5162/chromium.json).
 
-| Perangkat | Bukti saat checkpoint |
+| Perangkat | Bukti penerimaan |
 | --- | --- |
 | DV8910 / AX810 / DV8947-KIX, Android 11 | Backup V84, pemulihan checkout dan UI kasir lulus. Salin APK pada percobaan awal melewati batas waktu. Retry memakai salinan lokal yang hash-nya cocok. Uji proses memulihkan penjualan asal sesudah dua penghentian terencana. UI memverifikasi fokus pencarian, tombol Filter/Scan Camera dan tinjauan Rp165.000 → Rp176.000. P95 tambah barang 181.252 µs (20 sampel), tinjauan ke Bayar 288.586 µs (satu sampel). Tidak ada ANR atau exit tak terduga pada proses terminal. Nilai stay-awake 0 terverifikasi tanpa perubahan. |
-| Realme C11 / RMX3231 | Menunggu perangkat tersedia. Uji fisik masih wajib. |
+| Realme C11 / RMX3231, Android 11 ARM32 | Backup V84, pemulihan checkout dan UI kasir lulus dengan hash APK yang sama seperti dua perangkat lain. Backup memverifikasi arsip Aman dan Sederhana serta dua checkout. Dua penghentian proses terencana membuktikan rollback dan pemulihan satu penjualan asal. Pemulihan SQL dan rekonsiliasi akhir 6.527 ms sesudah proses dibuka kembali (satu sampel). UI membuktikan perubahan lebar fokus, tombol Filter/Scan Camera, satu tinjauan untuk ketukan berulang dan Rp165.000 → Rp176.000. P95 tambah barang 279.692 µs (20 sampel), scan tepat ke keranjang 358.382 µs dan tinjauan ke Bayar 385.121 µs (masing-masing satu sampel). UID dan data fixture awal cocok. Tidak ada ANR atau exit tak terduga pada proses terminal. [Backup](evidence/m5162/realme-backup.json) · [Pemulihan](evidence/m5162/realme-recovery.json) · [UI kasir](evidence/m5162/realme-cashier-ui.json) |
 | Poco F6 / peridot, Android 16 | Backup V84, pemulihan checkout, dan UI kasir lulus. Dua penghentian terencana memverifikasi rollback dan pemulihan satu penjualan Rp125.000, HPP Rp50.000, stok 3 → 2. Tinjauan menampilkan Rp165.000 → Rp176.000 dengan selisih Rp11.000. P95 tambah barang 122.465 µs (20 sampel), tinjauan ke Bayar 163.124 µs (satu sampel). UID dan kedua paket terlindungi terverifikasi. Tidak ada ANR atau exit tak terduga pada proses terminal fixture. |
 
 Fixture proses Android memakai `m5162_checkout_recovery_test.dart`, dengan
 dua marker penghentian yang ditangani runner ADB khusus paket integrasi
-`com.example.kasir_app.integration`. App mandiri Poco F6 yang terakhir
-terverifikasi memakai +74/V84. Hasil UI Android memakai input sintetis.
+`com.example.kasir_app.integration`. Hasil UI Android memakai input sintetis.
 TalkBack, scanner fisik, pencetak kertas dan jaringan Drive pemilik
 merupakan observasi perangkat terpisah dan belum diklaim di sini.
 
-P95 UI lama Realme C11 sebesar 218.916 µs untuk 20 penambahan ada pada
-[bukti M5.10](evidence/m510/acceptance.json). Angka historis itu belum
-memberi perbandingan pada kandidat ini karena perangkat Realme belum diuji.
-P95 ringkasan laporan dari M5.16.1 mengukur jalur lain.
+P95 UI Realme C11 yang terukur pada kandidat adalah 279.692 µs. Angka
+historis 218.916 µs pada fixture 20 penambahan memakai build dan skema
+M5.10 yang lebih lama. Jalur penambahan barang dan jumlah query di
+dalamnya tetap sama dalam M5.16.2. Perbandingan lintas build ini belum
+mengisolasi penyebab selisih. P95 ringkasan laporan M5.16.1 mengukur jalur
+lain. [Bukti M5.10](evidence/m510/acceptance.json).
 
 Artefak dan hasil terpilih dicatat pada [bukti sintetis](evidence/m5162).
 Backup dan pemulihan proses memakai build dari checkpoint `c5a3234`.
@@ -89,10 +90,9 @@ sidik jari paket terlindungi. Untuk uji proses gunakan marker hasil
 `M5162_RECOVERY_RESULT` dan marker restart berurutan
 `M5162_INTERRUPT_BEFORE_COMMIT`, `M5162_INTERRUPT_AFTER_COMMIT`.
 
-## Kelanjutan
+## Pemasangan mandiri Poco F6
 
-Jalankan fixture backup, pemulihan proses dan UI kasir pada Realme C11 ketika
-Pemilik menyatakan siap. Penutupan menunggu hasil Realme yang sebanding
-dengan DV8910 dan Poco F6. Sesudah CLOSED, lakukan satu pembaruan in-place Poco F6
-dengan verifikasi identitas, checkpoint terenkripsi, data dan startup.
-M5.16.3 dan M5.16.4 belum dimulai.
+Status pemasangan final menunggu verifikasi. Setelah commit penutupan pada
+`main`, lakukan satu pembaruan in-place dari +74/V84 ke +75/V84 dengan
+verifikasi identitas, checkpoint terenkripsi, data dan startup. M5.16.3 dan
+M5.16.4 belum dimulai.

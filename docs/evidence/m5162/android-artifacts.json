@@ -24,8 +24,10 @@
   },
   "realme": {
     "model": "RMX3231",
-    "status": "BLOCKED",
-    "reason": "Perangkat belum tersedia berdasarkan pemberitahuan Pemilik",
+    "androidRelease": 11,
+    "abi": "armeabi-v7a",
+    "status": "PASS",
+    "suites": ["backup", "checkoutRecovery", "cashierUi"],
     "closureGate": true
   },
   "standalone": {
