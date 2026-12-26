@@ -2,9 +2,11 @@
 
 **Penyempurnaan akhir M5.16.2 · CLOSED** pada `0.5.16+76 / skema 84`.
 Uji Windows, Chromium, DV8910, Realme C11 dan Poco F6 lulus.
-[Penerimaan penyempurnaan](docs/M5162_FINAL_REFINEMENT.md).
+Poco F6 menerima satu pembaruan mandiri in-place yang terverifikasi.
+[Penerimaan penyempurnaan](docs/M5162_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan +76](docs/evidence/m5162-final/poco-rollout.json).
 
-**M5.16.2 · CLOSED** pada **0.5.16+75 / skema 84**. Windows, Chromium,
+Penerimaan awal M5.16.2 **CLOSED** pada **0.5.16+75 / skema 84**. Windows, Chromium,
 DV8910, Realme C11 dan Poco F6 lulus pemeriksaan terarah. Satu pembaruan
 mandiri in-place pada Poco F6 lulus verifikasi.
 [Penerimaan](docs/M5162_ACCEPTANCE.md) · [Bukti pemasangan](docs/evidence/m5162/poco-rollout.json).

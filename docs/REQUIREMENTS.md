@@ -12,7 +12,9 @@
 | 9.6 | Bandingkan jalur yang terdampak pada fixture dan kondisi yang sama, dengan ambang overlap yang telah ditetapkan. |
 
 Windows, Chromium dan ketiga perangkat lulus uji yang berlaku untuk +76/V84.
-[Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
+Pemasangan mandiri pada Poco F6 terverifikasi setelah penutupan.
+[Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan +76](evidence/m5162-final/poco-rollout.json).
 
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED
 

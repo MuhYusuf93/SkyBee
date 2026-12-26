@@ -19,7 +19,8 @@
    [Penerimaan](M5162_ACCEPTANCE.md).
    Penyempurnaan akhir 9.1–9.6 **CLOSED** pada +76/V84. Tinjauan,
    pemulihan, oracle terintegrasi, perbandingan kinerja, dan penerimaan
-   tiga perangkat lulus. Pemasangan mandiri mengikuti penutupan.
+   tiga perangkat lulus. Satu pemasangan mandiri +76 pada Poco F6
+   terverifikasi setelah penutupan.
    [Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
 3. **M5.16.3 · Direncanakan.** Arsitektur, lokalisasi dan kinerja.
 4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.

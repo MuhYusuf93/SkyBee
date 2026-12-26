@@ -160,8 +160,20 @@ operasional tetap cocok. `stay-awake` DV8910 terverifikasi tetap 0.
 [Realme](evidence/m5162-final/realme-native-final.json) ·
 [Poco](evidence/m5162-final/poco-native-final.json).
 
-APK biasa dan mandiri dibangun serta diverifikasi secara lokal. Pemasangan
-mandiri in-place mengikuti commit penutupan. M5.16.1 tetap CLOSED. M5.16
-tetap OPEN. M5.16.3 dan M5.16.4 belum dimulai.
+APK biasa dan mandiri dibangun serta diverifikasi secara lokal.
 [Identitas APK biasa](evidence/m5162-final/ordinary-apk.json) ·
 [Identitas APK mandiri](evidence/m5162-final/standalone-apk.json).
+
+## Pemasangan mandiri Poco F6
+
+Satu pembaruan in-place `com.example.kasir_app.skybee` dari +75 ke +76
+dipasang pada 27 Desember 2026 setelah commit penutupan `86c1496`
+terverifikasi pada `origin/main`. Skema tetap V84. APK terpasang cocok
+dengan artefak bertanda tangan yang sama, dan UID `10384` tetap cocok.
+Checkpoint basis data terenkripsi dan hash 158 berkas mandiri cocok
+sebelum startup. Layar Kasir terbuka. Audit startup memeriksa fakta pada
+222 tabel, foreign key dan `quick_check=ok`. Enam berkas paket operasional
+terverifikasi cocok dan tidak ada penjualan uji pada data Pemilik.
+[Bukti pemasangan](evidence/m5162-final/poco-rollout.json).
+
+M5.16.1 tetap CLOSED dan M5.16 tetap OPEN. M5.16.3 dan M5.16.4 belum dimulai.

@@ -9,9 +9,12 @@ Kandidat `0.5.16+76 / V84` dari `14b3781` lulus pemeriksaan Windows,
 Chromium dan SQLCipher pada DV8910, Realme C11, dan Poco F6. Satu APK
 menjalankan pemulihan dengan restart, UI kasir, serta revalidasi sesudah
 lease snapshot pada ketiganya. Gerbang kinerja saat Global aktif terpenuhi.
-Penerimaan awal tetap berlaku untuk rilis +75. Pemasangan mandiri +76
-menunggu verifikasi in-place setelah penutupan resmi.
-[Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
+Penerimaan awal tetap berlaku untuk rilis +75. Poco F6 menerima satu
+pembaruan mandiri in-place +75/V84 → +76/V84 sesudah penutupan `86c1496`.
+Sertifikat, UID, checkpoint terenkripsi, 158 berkas sebelum startup dan
+fakta pada 222 tabel terverifikasi. Pemeriksaan foreign key dan quick_check
+lulus. [Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan](evidence/m5162-final/poco-rollout.json).
 
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED
 
