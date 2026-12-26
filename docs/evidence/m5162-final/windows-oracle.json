@@ -1,0 +1,17 @@
+{
+  "draft": "e8ea929d-d87a-434c-a320-5a25ad22321d",
+  "sale": "f072d315-d193-4801-8183-df35c493f0b5",
+  "netMerchandise": 36000,
+  "tax": 3600,
+  "admin": 2000,
+  "paid": 41600,
+  "cashApplied": 21600,
+  "externalApplied": 20000,
+  "change": 400,
+  "stockAfterSale": 6,
+  "stockAfterReturn": 8,
+  "cogs": 12000,
+  "earnedPoints": 3,
+  "pointsAfterReturn": 1,
+  "refund": 19800
+}

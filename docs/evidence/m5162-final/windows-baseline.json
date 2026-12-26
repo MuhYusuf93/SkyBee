@@ -1,0 +1,25 @@
+{
+  "source": "ec4a22de608e68cb968d0cc951aa64106db13c0c",
+  "version": "0.5.16+75",
+  "schema": 84,
+  "environment": "Windows SQLite FFI",
+  "scenarios": {
+    "9.1": {
+      "entered": 10000,
+      "proposed": 11000,
+      "expectedAccepted": true,
+      "observedAccepted": false
+    },
+    "9.2": {
+      "expectedTenderRaw": "10000",
+      "previousTotal": 10000,
+      "updatedTotal": 12000,
+      "observedTenderRaw": ""
+    },
+    "9.3": {
+      "returnedReceipt": null,
+      "reportedError": "m3OperationFailed",
+      "failurePoint": "typed error after SQL commit"
+    }
+  }
+}

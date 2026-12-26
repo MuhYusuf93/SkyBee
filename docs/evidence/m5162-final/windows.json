@@ -1,0 +1,31 @@
+{
+  "sourceCommit": "4a16e5ba1300e98952082cefb97c76997ab21317",
+  "schema": 84,
+  "staticAnalysis": "PASS",
+  "windowsBatch": {
+    "passed": 117,
+    "timedOut": 1,
+    "elapsedSeconds": 180,
+    "timedOutCase": "category archive reprices the same draft and warehouse cannot edit",
+    "cases": [
+      "m5162_refinement_test",
+      "cashier_layout_test",
+      "cashier_sql_test",
+      "m510_pricing_test",
+      "m5_checkout_test",
+      "m51_cash_test",
+      "m5101_backup_scheduler_test",
+      "m510_pricing_stress_test",
+      "m513_payment_test",
+      "m514_financial_test",
+      "m512_loyalty_test",
+      "m53_receipt_policy_test"
+    ]
+  },
+  "isolatedReplay": {
+    "passed": 1,
+    "elapsedSeconds": 26,
+    "sameSource": true
+  },
+  "oracle": "windows-oracle.json"
+}

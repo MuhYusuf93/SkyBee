@@ -42,11 +42,15 @@ data lama memakai skema dan aturan restore yang sama.
 
 - Windows memakai `test/m5162_refinement_test.dart` dan regresi SQL,
   UI Kasir, mesin harga, settlement, struk, pajak, loyalitas dan scheduler
-  yang relevan. Pengujian injeksi selalu memakai database sintetis.
+  yang relevan. Putaran gabungan mencatat 117 lulus dan satu timeout.
+  Skenario arsip kategori dan akses Gudang yang timeout lulus saat diulang
+  sendiri dalam 26 detik pada sumber yang sama. Analisis statis bersih.
+  [Baseline](evidence/m5162-final/windows-baseline.json) ·
+  [Regresi dan uji ulang](evidence/m5162-final/windows.json) ·
+  [Oracle transaksi](evidence/m5162-final/windows-oracle.json).
 - Chromium memakai `integration_test/m5162_checkout_web_flow.dart` dengan
-  `SKYBEE_M5162_WEB_FIXTURE=true`. Putaran awal memverifikasi rollback,
-  dua kegagalan baca, hasil asli dan reload V84. Waktu 1.700 ms dan
-  355 ms merupakan masing-masing satu sampel.
+  `SKYBEE_M5162_WEB_FIXTURE=true`. Rollback, dua kegagalan baca, hasil asli
+  dan reload V84 lulus. [Bukti](evidence/m5162-final/chromium.json).
 - Android memakai `tools/test_android.ps1 -PrepareOnly -BuildMode profile`
   untuk paket `com.example.kasir_app.integration`. Runner ADB memasang
   in-place dan memeriksa kembali aplikasi terlindungi. Pengujian proses
@@ -60,6 +64,35 @@ data lama memakai skema dan aturan restore yang sama.
   yang sudah memiliki nominal tepat sampai struk. Umpan balik mengukur
   kemunculan skeleton pertama hanya pada putaran yang menampilkannya.
   Ambang yang berlaku tercantum pada [panduan aplikasi](ALUR_LENGKAP_APLIKASI_SKYBEE.md).
+
+## Pemeriksaan Android terarah
+
+Ketiga perangkat memulihkan tepat satu penjualan Rp125.000 dengan tender
+yang sama, HPP Rp50.000 dan stok 3 → 2. Dua penghentian terencana menguji
+rollback dan pembukaan ulang setelah commit dengan dua pembacaan hasil yang
+gagal. Tidak ada ANR atau crash terminal pada putaran tersebut. Putaran UI
+menampilkan fokus pencarian dan tombol Filter/Scan Camera sesuai keadaan,
+satu dialog tinjauan grosir Rp165.000 → Rp176.000, serta tinjauan harga dasar
+Rp10.000 → Rp11.000 sampai commit. Indikator tertunda muncul saat pengajuan
+ditahan dan hilang sesudah struk.
+
+| Perangkat | Pulih sesudah restart, satu pengukuran | P95 tambah dan hitung ulang, 20 sampel | Konfirmasi tinjauan grosir hingga Bayar, satu pengukuran |
+| --- | ---: | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX, Android 11 | 6.094 ms | 182.853 µs | 300.971 µs |
+| Realme C11 | 6.544 ms | 251.634 µs | 429.873 µs |
+| Poco F6 | 3.199 ms | 120.021 µs | 211.468 µs |
+
+P95 tambah/hitung ulang +75 memakai 20 sampel pada skenario yang sama,
+181.252 µs di DV8910, 279.692 µs di Realme dan 122.465 µs di Poco. Jalur
+ini mengukur tampilan keranjang dan kutipan harga. Gerbang checkout aktif
+Global ditentukan oleh benchmark terpisah. Uji UI memakai input sintetis.
+
+Pada tiga perangkat, perubahan harga Rp10.000 → Rp11.000 yang masuk antrean
+sebelum checkout membuat penawaran lama ditolak. Draf lama mempertahankan
+Rp10.000 yang sudah dimasukkan. Checkout dengan penawaran baru selesai
+ketika verifikasi setelah lease snapshot masih ditahan. Arsip Aman berisi
+penjualan pertama saja. Workspace berisi dua penjualan. Arsip Sederhana
+juga lulus inspeksi, dan pengulangan scheduler tetap menghasilkan satu backup.
 
 Penerimaan akhir perangkat, perbandingan kinerja, dan pemasangan versi
 mandiri masih mengikuti hasil pengujian kandidat. M5.16.1 tetap CLOSED.

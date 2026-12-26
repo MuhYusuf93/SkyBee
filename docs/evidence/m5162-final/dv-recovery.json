@@ -1,0 +1,27 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2666,
+  "candidateSha256": "085bd4ae332058d1de22bedfaa69f98494fdb1625391a9ba425065cb933449f0",
+  "priorApkSha256": "1a259c2bb8492d87dd5ea9ac7be06628e6b624f63399a45be0a250ea8abfbe12",
+  "restarts": 2,
+  "facts": {
+    "schema": 84,
+    "beforeCommitRolledBack": true,
+    "afterCommitRecovered": true,
+    "sameDraftAndSaleOnRetry": true,
+    "repeatedReadFailure": true,
+    "recordedCashMinor": 125000,
+    "sales": 1,
+    "repairMs": 3298,
+    "recoverMs": 6094
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}
