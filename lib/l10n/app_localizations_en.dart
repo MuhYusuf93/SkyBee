@@ -11438,4 +11438,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financePayoutFeeOffset => 'Apply a confirmed provider credit';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get reportCurrencyMismatch =>
+      'Report data contains different currencies. Review the records included in this period.';
 }

@@ -58,7 +58,7 @@
   "@financeTaxBatchEligible": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}, "excluded": {"type": "int"}}},
   "financeTaxOverpayment": "Lebih setor tercatat atau pemulihan belum pasti: {amount}. Tinjau sumber sebelum mencatat koreksi.",
   "businessReportMetric_taxOverpaid": "Lebih setor pajak atau pemulihan belum pasti",
-  "@financeTaxOverpayment": {"placeholders": {"amount": {"type": "String"}}},
+  "@financeTaxOverpayment": {"description": "Nominal lebih setor pajak yang masih perlu ditinjau. Amount sudah diformat sebagai uang.", "placeholders": {"amount": {"type": "String"}}},
   "financeTaxSettlementHelp": "Catat setoran aktual atas pajak penjualan yang telah diakui. Nilai yang ditampilkan tidak mencakup kewajiban awal yang belum terverifikasi.",
   "financeTaxSettlementHistory": "Tampilkan riwayat setoran",
   "financeTaxSettlementReverse": "Balikkan setoran",
@@ -10070,5 +10070,18 @@
   "financePayoutEstimatedShare": "Perkiraan MDR untuk bagian yang dipilih",
   "financePayoutEstimatePartial": "Cakupan perkiraan belum lengkap",
   "financePayoutEstimateDifference": "MDR aktual dikurangi perkiraan",
-  "financePayoutFeeOffset": "Gunakan kredit penyedia yang telah dikonfirmasi"
+  "financePayoutFeeOffset": "Gunakan kredit penyedia yang telah dikonfirmasi",
+  "clear": "Bersihkan",
+  "@clear": {"description": "Perintah untuk mengosongkan kolom input atau kueri pencarian."},
+  "edit": "Ubah",
+  "@edit": {"description": "Perintah untuk membuka editor dari ringkasan pengaturan toko."},
+  "remove": "Hapus",
+  "@remove": {"description": "Tindakan pada baris pilihan, aturan harga, atau penukaran poin."},
+  "quantity": "Jumlah",
+  "@quantity": {"description": "Label jumlah unit barang pada koreksi penyebab stok."},
+  "reportCurrencyMismatch": "Mata uang pada data laporan berbeda. Periksa data yang termasuk dalam periode ini.",
+  "@reportCurrencyMismatch": {"description": "Pesan saat agregasi laporan menemukan metadata mata uang yang berbeda."},
+  "@receiptFundingReclassify": {"description": "Keterangan pemilihan pembayaran yang sudah dicatat pada penerimaan barang."},
+  "@businessPeriodCloseHelp": {"description": "Keterangan untuk menyimpan snapshot laporan periode usaha."},
+  "@checkoutExternalDiscrepancy": {"description": "Peringatan saat nominal nontunai yang dimasukkan melebihi tagihan."}
 }

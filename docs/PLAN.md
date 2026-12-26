@@ -22,7 +22,9 @@
    tiga perangkat lulus. Satu pemasangan mandiri +76 pada Poco F6
    terverifikasi setelah penutupan.
    [Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
-3. **M5.16.3 · Direncanakan.** Arsitektur, lokalisasi dan kinerja.
+3. **M5.16.3 · OPEN.** Karakterisasi dan generator lokalisasi, komposisi
+   domain dan skema, pemisahan presentasi, pengukuran lease dan progres,
+   lalu impor, laporan dan loyalitas pada data besar. [Matriks](M5163_ACCEPTANCE.md).
 4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED

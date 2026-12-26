@@ -18,6 +18,22 @@ Instruksi pengguna 12 Oktober 2026 memperluas bahasa dan mata uang setelah M2. P
 
 `lib/l10n/app_id.arb`, `app_en.arb`, `l10n.yaml`, `flutter gen-l10n` adalah sumber resmi. File `app_localizations*.dart` dihasilkan generator, jangan diedit manual. Key semantik, metadata, placeholder dan ICU plural digunakan. `localization.dart` menerjemahkan key pesan service saat render; tidak membaca SQL. `LocalizedNotice` memperbarui teks dan Undo pada snackbar yang masih tampil. Error tidak meneruskan SQL/PIN/data pribadi.
 
+M5.16.3 menyimpan dispatcher hasil generator di `localization_messages.g.dart`.
+Jalankan `flutter gen-l10n`, lalu `python tools/audit_localization.py --write`
+setelah mengubah ARB. Jalankan `python tools/audit_localization.py` untuk
+memeriksa keluaran stale, dan `python -m unittest tools.test_audit_localization`
+untuk fixture validator. Audit memanggil parser ICU Flutter di direktori
+sementara. Aplikasi hanya memakai fungsi Dart hasil generate.
+
+Setiap getter ARB tersedia melalui `tr`, `message` dan `localizedMessage`.
+Metode dengan placeholder memakai API tipenya. Encoding historis
+`retryAfterSeconds:<jumlah>` tetap ditangani `tr`. Teks bebas dan key
+tak dikenal tetap diteruskan apa adanya. Key diurutkan dan dibagi maksimal
+56 cabang per fungsi. Pencarian biner memilih kelompok tanpa memuat map
+pesan maupun kedua locale saat startup. `localization_contract.json`
+mencatat keluarga dinamis, alias historis yang perlu dijaga, dan konteks
+terjemahan wajib untuk istilah terpilih.
+
 Saat belum dipilih, bahasa perangkat `id`/`en` diikuti dan bahasa lain fallback `en`. Pilihan tersimpan mengalahkan perangkat. Number locale **secara eksplisit** mengikuti bahasa: `id_ID` atau `en_US`. Currency dan zona waktu IANA tetap terpisah. Bahasa Inggris tidak memilih USD. Nama barang/master, alamat, kontak, footer dan alasan koreksi pengguna tidak diterjemahkan; reason_key mengidentifikasi alasan bawaan pada ledger lama/baru.
 
 ## Unit dan batas angka

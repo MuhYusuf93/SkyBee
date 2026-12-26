@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// **'Some provider fees are unresolved. The reported result uses only fees that have been recorded.'**
   String get businessReportFeePending;
 
-  /// No description provided for @businessPeriodCloseHelp.
+  /// Help for freezing a business period report snapshot.
   ///
   /// In en, this message translates to:
   /// **'Save the reported amounts and coverage for this period. Transactions and authorized corrections can continue.'**
@@ -434,7 +434,7 @@ abstract class AppLocalizations {
   /// **'Eligible: {amount} across {count} components. {excluded} recorded balances cannot be allocated on this date.'**
   String financeTaxBatchEligible(String amount, int count, int excluded);
 
-  /// No description provided for @financeTaxOverpayment.
+  /// Unresolved recorded tax overpayment. Amount is preformatted money.
   ///
   /// In en, this message translates to:
   /// **'Recorded overpayment or unresolved recovery: {amount}. Review the source before recording a correction.'**
@@ -524,7 +524,7 @@ abstract class AppLocalizations {
   /// **'Contribution of goods as capital'**
   String get receiptFundingCapital;
 
-  /// No description provided for @receiptFundingReclassify.
+  /// Help for selecting a previously recorded payment as receipt funding.
   ///
   /// In en, this message translates to:
   /// **'Choose the recorded payment and enter its evidenced allocation. Linking it corrects the recorded expense and creates no second payment.'**
@@ -4676,7 +4676,7 @@ abstract class AppLocalizations {
   /// **'Amount above the bill'**
   String get checkoutExternalExcess;
 
-  /// No description provided for @checkoutExternalDiscrepancy.
+  /// Warning for a recorded noncash amount that exceeds the bill.
   ///
   /// In en, this message translates to:
   /// **'Reconcile the extra amount before saving. SkyBee has not refunded it. Enter the amount actually applied to this sale.'**
@@ -20785,6 +20785,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply a confirmed provider credit'**
   String get financePayoutFeeOffset;
+
+  /// Action to clear the current text field or search query.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// Action that opens an editor from the store setup summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// Action on a selected row, pricing rule, or point redemption.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// Label for the number of inventory units in a stock cause correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// Shown when a report encounters facts with different currency metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Report data contains different currencies. Review the records included in this period.'**
+  String get reportCurrencyMismatch;
 }
 
 class _AppLocalizationsDelegate

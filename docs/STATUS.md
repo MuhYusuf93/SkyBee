@@ -2,6 +2,12 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
+## M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
+
+Baseline lokal dan remote `f9ccb1b` memakai sumber produksi `14b3781`,
+rilis `0.5.16+76 / V84`. Pekerjaan dimulai dari karakterisasi dan generator
+lokalisasi. [Matriks implementasi dan penerimaan](M5163_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir M5.16.2 · CLOSED
 
 Baseline `ec4a22de` (`0.5.16+75 / V84`) cocok dengan `origin/main`.
@@ -29,7 +35,7 @@ checkpoint terenkripsi, 157 berkas sebelum startup dan integritas
 222 tabel saat startup terverifikasi.
 [Penerimaan](M5162_ACCEPTANCE.md) · [Bukti pemasangan](evidence/m5162/poco-rollout.json).
 
-M5.16.3 dan M5.16.4 tetap direncanakan.
+M5.16.4 tetap direncanakan.
 
 ## Penyempurnaan akhir M5.16.1 · CLOSED
 

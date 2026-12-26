@@ -1,0 +1,42 @@
+{
+  "aliases": {},
+  "encoded": {"retryAfterSeconds": ["count", "int"]},
+  "requiredDescriptions": [
+    "retryAfterSeconds", "receiptFundingReclassify", "businessPeriodCloseHelp",
+    "checkoutExternalDiscrepancy", "financeTaxOverpayment"
+  ],
+  "families": {
+    "analytics": {"source": "business_analytics_screen report and metric variants"},
+    "businessReportDate_": {"source": "business report and analytics date options"},
+    "businessReportMetric_": {"source": "BusinessMetric in business_report_text"},
+    "businessReportOption_": {"source": "business_report_actions export options"},
+    "businessReport_": {"source": "BusinessReport in business_report_screen"},
+    "financeName_": {"source": "finance account and journal kinds in cashier, reports and finance screens"},
+    "financeSeed_": {"source": "manual_finance_screen account seeds"},
+    "financeStatus": {"source": "business_report_screen entry and fee status"},
+    "investorBasis_": {"source": "investor_forms agreement basis"},
+    "investorMethod_": {"source": "investor_forms payment methods"},
+    "investorReport_": {"source": "investor_screen and business_report_actions report variants"},
+    "investorRole_": {"source": "investor_forms and investor_screen participant roles"},
+    "investorRow_": {"source": "investor_screen journal and agreement rows"},
+    "investorRow_capital_": {"source": "investor_screen capital rows"},
+    "investorRow_share_": {"source": "investor_screen share rows"},
+    "m510": {"source": "adaptive_promotions_screen rule descriptors"},
+    "m513": {"source": "payment_settings_screen instrument and fee kinds"},
+    "m51Space_": {"source": "backup maintenance status and persisted reason suffixes"},
+    "m53CreditDestination": {"source": "supplier_credits_screen and supplier_credit_money_screen credit destinations"},
+    "m53CreditSummary": {"source": "supplier_credits_screen credit totals"},
+    "m53Label": {"source": "product_label_screen label configurations"},
+    "m53Pattern": {"source": "onboarding_screen and task_pattern_screen task patterns", "suffixes": ["1", "2", "3"]},
+    "m53ReturnList": {"source": "supplier_returns_screen list scope"},
+    "m53ReturnStatus": {"source": "supplier_return_screen document status"},
+    "m53Stock": {"source": "feature_settings_screen, onboarding_screen and settings_screen stock controls"},
+    "m53SupplierFilter": {"source": "supplier_invoices_screen history filters"},
+    "m53SupplierSource": {"source": "supplier_invoice_screen and supplier_payment_screen settlement sources"},
+    "m53SupplierStatus": {"source": "supplier_invoice_screen and supplier_invoices_screen invoice statuses"},
+    "m53VisitStatus": {"source": "supplier_schedules_screen visit statuses"},
+    "m572OwnerRecovery": {"source": "owner_pin_recovery recovery steps and authorization"},
+    "stocktakeCause_": {"source": "StocktakeCause and effective stock history causes", "suffixes": ["damaged", "expired", "missing", "shortage", "found", "unclassified"]},
+    "tax": {"source": "tax_settings_screen tax kinds and reporting configuration"}
+  }
+}

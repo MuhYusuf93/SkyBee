@@ -58,7 +58,7 @@
   "@financeTaxBatchEligible": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}, "excluded": {"type": "int"}}},
   "financeTaxOverpayment": "Recorded overpayment or unresolved recovery: {amount}. Review the source before recording a correction.",
   "businessReportMetric_taxOverpaid": "Recorded tax overpayment or unresolved recovery",
-  "@financeTaxOverpayment": {"placeholders": {"amount": {"type": "String"}}},
+  "@financeTaxOverpayment": {"description": "Unresolved recorded tax overpayment. Amount is preformatted money.", "placeholders": {"amount": {"type": "String"}}},
   "financeTaxSettlementHelp": "Record actual payments against recognized tax from a sale. Amounts shown exclude any unverified opening obligations.",
   "financeTaxSettlementHistory": "Show payment history",
   "financeTaxSettlementReverse": "Reverse payment",
@@ -10070,5 +10070,18 @@
   "financePayoutEstimatedShare": "Estimated MDR for the selected share",
   "financePayoutEstimatePartial": "Estimate has incomplete coverage",
   "financePayoutEstimateDifference": "Actual MDR minus estimate",
-  "financePayoutFeeOffset": "Apply a confirmed provider credit"
+  "financePayoutFeeOffset": "Apply a confirmed provider credit",
+  "clear": "Clear",
+  "@clear": {"description": "Action to clear the current text field or search query."},
+  "edit": "Edit",
+  "@edit": {"description": "Action that opens an editor from the store setup summary."},
+  "remove": "Remove",
+  "@remove": {"description": "Action on a selected row, pricing rule, or point redemption."},
+  "quantity": "Quantity",
+  "@quantity": {"description": "Label for the number of inventory units in a stock cause correction."},
+  "reportCurrencyMismatch": "Report data contains different currencies. Review the records included in this period.",
+  "@reportCurrencyMismatch": {"description": "Shown when a report encounters facts with different currency metadata."},
+  "@receiptFundingReclassify": {"description": "Help for selecting a previously recorded payment as receipt funding."},
+  "@businessPeriodCloseHelp": {"description": "Help for freezing a business period report snapshot."},
+  "@checkoutExternalDiscrepancy": {"description": "Warning for a recorded noncash amount that exceeds the bill."}
 }

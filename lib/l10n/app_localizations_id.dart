@@ -11483,4 +11483,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get financePayoutFeeOffset =>
       'Gunakan kredit penyedia yang telah dikonfirmasi';
+
+  @override
+  String get clear => 'Bersihkan';
+
+  @override
+  String get edit => 'Ubah';
+
+  @override
+  String get remove => 'Hapus';
+
+  @override
+  String get quantity => 'Jumlah';
+
+  @override
+  String get reportCurrencyMismatch =>
+      'Mata uang pada data laporan berbeda. Periksa data yang termasuk dalam periode ini.';
 }
