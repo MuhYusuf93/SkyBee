@@ -1,0 +1,73 @@
+{
+  "source": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c",
+  "device": "dv",
+  "package": "com.example.kasir_app.integration",
+  "pass": false,
+  "candidateSha256": "7db9f233eeb54aee259e33ee9a122fe32a7f27bf25b55ed89d2815eff339b2c3",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "protectedPackages": {},
+  "failedTests": [
+    "Bilingual status visible delayed status in id at narrow width and 2\u00d7 text"
+  ],
+  "M5163_L10N_RESULT": [
+    {
+      "baseline": false,
+      "mode": "debug",
+      "warmups": 2,
+      "lookupsPerSample": 4800,
+      "mismatches": [],
+      "mounted_idUs": 239845,
+      "first_idUs": 60671,
+      "warm_idUs": [
+        23161,
+        21479,
+        19673,
+        13036,
+        8604,
+        10944,
+        7439,
+        10591,
+        6232,
+        5972,
+        8703,
+        5336,
+        5455,
+        7756,
+        4539,
+        4876,
+        4562,
+        7330,
+        4038,
+        4009
+      ],
+      "mounted_enUs": 785560,
+      "first_enUs": 1598,
+      "warm_enUs": [
+        27482,
+        21028,
+        20699,
+        52765,
+        8368,
+        11263,
+        6978,
+        7003,
+        9776,
+        5843,
+        6106,
+        8204,
+        5186,
+        5408,
+        7609,
+        4592,
+        4529,
+        7304,
+        4054,
+        4140
+      ]
+    }
+  ]
+}

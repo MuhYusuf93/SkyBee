@@ -82,6 +82,18 @@ selector tidak diambil karena belum ada bukti bahwa mengurangi langganan
 itu memperbaiki frame tanpa meninggalkan harga atau stok usang. Form Produk,
 Pengaturan Backup dan Grup Produk tetap memakai lifecycle yang ada.
 
+Pengukuran frame terarah mencakup input kode dan Enter, gulir dan penambahan
+barang dengan perubahan harga grosir, perluasan fokus, tinjauan harga dan
+pembayaran yang menunggu database. DV8910 mencatat p95 penambahan dan reprice
+180,374 → 181,820 ms. Poco F6 mencatat 118,372 → 98,250 ms dalam satu pasangan
+putaran. Kedua versi menjaga kontrol Filter dan Scan Kamera, hasil harga
+grosir 176.000 setelah ditinjau, serta satu checkout tunai dengan harga dasar
+11.000. Sampel tidak menetapkan peningkatan dari perubahan kode Kasir.
+[DV8910 +77](evidence/m5163-final/cashier-frames-dv-77.json) ·
+[DV8910 +78](evidence/m5163-final/cashier-frames-dv-78.json) ·
+[Poco F6 +77](evidence/m5163-final/cashier-frames-poco-77.json) ·
+[Poco F6 +78](evidence/m5163-final/cashier-frames-poco-78.json).
+
 ## 9.5 · Definisi profil
 
 Fixture runtime menjalankan `KasirApp` dengan database SQLCipher sintetis
@@ -146,15 +158,17 @@ mentah. [DV8910 +77](evidence/m5163-final/runtime-dv-77.json) ·
 | Perangkat +78 | Barcode p95 (ms) | Quick p95 | Scoped p95 | Checkout p95 / maks | Penerimaan p95 | Umpan balik Global |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | DV8910 | 354,139 | 342,095 | 322,852 | 583,541 / 587,286 | 479,087 | n=20, p95 190,911, maks 194,197 ms |
-| Realme C11 | 481,922 | 458,909 | 429,895 | 803,859 / 807,165 | 835,646 | n=20, p95 204,858, maks 206,369 ms. Pengulangan terarah diperlukan. |
+| Realme C11 | 481,922 | 458,909 | 429,895 | 803,859 / 807,165 | 835,646 | Gabungan n=20, p95 204,858, maks 206,369 ms. Pengulangan n=20, p95 197,176, maks 198,423 ms. |
 | Poco F6 | 167,353 | 133,602 | 118,038 | 355,030 / 359,879 | 281,232 | n=5, maks 192,495 ms. Kecukupan p95 terbatas. |
 
 DV8910 +78 kembali di rentang pengulangan +77. Sampel lebih lambat dari
 putaran gabungan +77 tetap tersimpan. Pengujian Realme yang melewati batas
 menjalankan pencarian sesudah beban laporan. Pengulangan memakai fixture
-pencarian terpisah untuk memeriksa apakah hasil tersebut berulang.
+pencarian terpisah dengan dua pemanasan, katalog yang sama dan tanpa
+mengubah timer skeleton. Pengulangan tidak mereproduksi pelanggaran.
 [Profil DV8910](evidence/m5163-final/profile-dv-78.json) ·
 [Profil Realme C11](evidence/m5163-final/profile-realme-78.json) ·
+[Pengulangan Realme C11](evidence/m5163-final/search-replay-realme-78.json) ·
 [Profil Poco F6](evidence/m5163-final/profile-poco-78.json).
 
 | Perangkat +78 | CSV 10.000 penjualan, dua sampel (detik) | Checkout bersama agregasi (ms) | Tunggu proses / gate pada checkout bersama agregasi (ms) |
@@ -172,6 +186,39 @@ menambah beban 50.000 penjualan karena 10.000 sudah mengungkap lease panjang
 dan histori Windows 100.000/250.000 telah tersedia. Fixture lintas modul
 terdahulu tetap menutup fakta pembalikan/retur dan penautan yang tidak
 diulang pada skala ini.
+
+## Verifikasi regresi dan artefak
+
+Windows memeriksa 3.473 pesan ID/EN, seluruh 27 metode bertipe dan 245 ID
+R-series. Uji gate mencakup 18 fixture positif dan negatif. Analisis Flutter,
+uji layout, stok, file tujuan dan verifikasi keadaan sesudah pembatalan
+selesai pada cakupan yang direkam. Putaran fokus finansial dan checkout
+M5.16.1/M5.16.2 lulus 17 kasus, termasuk migrasi V83→V84, konservasi retur,
+tender yang sama saat retry dan penolakan hasil dari database yang diganti.
+Chromium terisolasi memproses sumber
+5.000 baris dengan duplikat lintas halaman, penyimpanan satu baris sebelum
+berhenti, 98 baris tersisa sesudah tinjau ulang dan ekspor 127 baris.
+[Windows](evidence/m5163-final/windows.json) ·
+[Chromium](evidence/m5163-final/chromium-staging.json).
+
+APK biasa dan mandiri +78/V84 dibangun dari `03ff3d1`. Tiga ABI, identitas
+paket, sertifikat dan penjajaran 16 KiB terverifikasi. Poco F6 lulus debug
+dan profil. Pengujian fixture mencocokkan isi 160 berkas SkyBee mandiri dan
+enam berkas paket biasa, serta identitas kedua paket. Pada Realme C11 dan
+DV8910 runner tidak menemukan paket yang dilindungi selain fixture.
+[APK biasa](evidence/m5163-final/ordinary-apk.json) ·
+[APK mandiri](evidence/m5163-final/standalone-apk.json) ·
+[Poco F6 debug](evidence/m5163-final/debug-poco-78.json).
+
+Percobaan debug Realme selesai dengan 25 lulus dan satu assertion semantik
+fixture saat ukuran layar dipaksa. DV8910 sempat kehilangan respons
+`pidof` saat kampanye debug. Pengulangan yang ditargetkan pada indikator
+memakai viewport eksplisit di view pengujian. Pengulangan lengkap DV8910
+memakai APK ARM32 agar transfer LAN lebih kecil. CCTV, data pengguna dan
+pengaturan perangkat Android tidak dipakai sebagai fixture.
+[Realme awal](evidence/m5163-final/debug-realme-78-first-attempt.json) ·
+[DV8910 awal](evidence/m5163-final/debug-dv-78-first-attempt.json) ·
+[DV8910 indikator](evidence/m5163-final/status-replay-dv-78.json).
 
 ## Reproduksi
 

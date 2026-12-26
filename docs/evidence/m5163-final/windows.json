@@ -17,6 +17,11 @@
   "requirementIdsVerified": 245,
   "localizedMessages": 3473,
   "typedMethods": 27,
+  "validatorCases": 18,
+  "legacyFinancialAndCheckoutRerun": {
+    "pass": true,
+    "cases": 17
+  },
   "beforeAfterRebuilds": {
     "AppBar": [
       0,
