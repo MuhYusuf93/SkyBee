@@ -93,6 +93,10 @@ dan dikembalikan dengan PID yang sama. Frame dilaporkan dengan refresh rate
 yang dibaca dari display. RSS adalah memori resident proses Dart/Flutter,
 termasuk alokasi native, dan tidak dipakai menyimpulkan kebocoran heap.
 
+DV8910 melaporkan model AX810 dan device DV8947-KIX, Android 11/ARM32.
+Realme C11 melaporkan model dan device RMX3231, Android 11/ARM32.
+Poco F6 melaporkan model 24069PC21G dan device peridot, Android 16/ARM64.
+
 Fixture laporan memakai 250 barang, 10.000 transaksi dan item penjualan,
 10.000 alokasi batch dan mutasi penjualan, 600 pembayaran checkout atau
 pelunasan beserta link, dan saldo kasbon. Riwayat serta detail memakai cursor,

@@ -154,7 +154,8 @@ def check_references(root, messages, contract):
             suffixes.update(values)
         for literals in family.get("literals", []):
             variants = set(literal_members(parsed.get(literals["path"], ()), literals["first"],
-                                           mapping=literals.get("map", False)))
+                                           mapping=literals.get("map", False),
+                                           number=literals.get("number", False), loop=literals.get("loop")))
             need(variants, f"Missing literal list starting {literals['first']} for {prefix}")
             suffixes.update(variants)
         for enum in family.get("enums", []):

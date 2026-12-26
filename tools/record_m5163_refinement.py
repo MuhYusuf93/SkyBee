@@ -13,6 +13,7 @@ LABELS = (
     "M5163_RUNTIME_RESULT", "M5163_REPORT_QUERY", "M5163_REPORT_PLAN", "M5163_REPORT_HISTORY",
     "M5163_REPORT_LEASE", "M5163_REPORT_EXPORT", "M5162_PERF_RESULT", "M5163_RECEIVING",
     "M5163_CASHIER_FRAME_PHASE", "M5163_CASHIER_FRAME_BATCH", "M510_PRICING_RESULT",
+    "M5163_L10N_RESULT", "M5163_STATUS_RESULT", "M5163_REFINEMENT_RESULT",
 )
 CHECKOUT_METRICS = ("barcode", "quick", "scoped", "checkout", "feedback")
 
@@ -38,13 +39,24 @@ def evidence(path, device, source):
     result = {"source": source, "device": device, "package": "com.example.kasir_app.integration"}
     for key in ("pass", "candidateSha256", "priorFixtureFilesMatch", "uidUnchanged",
                 "protectedIdentitiesUnchanged", "candidateExitReasonsBeforeCleanup",
-                "candidateAnrEventsBeforeCleanup", "restarts", "resumedSameProcess", "androidLaunch"):
+                "candidateAnrEventsBeforeCleanup", "restarts", "resumedSameProcess", "androidLaunch",
+                "pidReadTimeouts", "logcatTimeouts"):
         if key in local:
             result[key] = local[key]
     result["protectedPackages"] = {
         package: {"fileCount": facts["files"], "fingerprintsMatch": facts["match"]}
         for package, facts in local.get("protected", {}).items()
     }
+    if "facts" in local:
+        facts = local["facts"]
+        result["facts"] = {key: facts[key] for key in ("profile", "suites", "languages") if key in facts}
+    failed_tests = re.findall(r"\+\d+(?: -\d+)?: ([^\n]+) \[E\]", log)
+    terminal = re.findall(r"\+(\d+)(?: -(\d+))?: (?:All tests passed!|Some tests failed\.)", log)
+    if terminal:
+        passed, failed = terminal[-1]
+        result["testSummary"] = {"passed": int(passed), "failed": int(failed or 0)}
+    if failed_tests:
+        result["failedTests"] = failed_tests
     for label in LABELS:
         samples = [json.loads(value) for value in re.findall(r"\b" + label + r" (\{[^\n]+\})", log)]
         if samples:

@@ -184,6 +184,28 @@ class LocalizationAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(LocalizationError, "Missing dynamic message family_newPersistedReason"):
             self.run_audit(write=True)
 
+    def test_numeric_choice_list_is_bound_to_its_producing_loop(self):
+        self.contract["families"]["family_"]["literals"] = [
+            {"path": "lib/example.dart", "first": "1", "number": True, "loop": "choice"},
+        ]
+        self.write("localization_contract.json", self.contract)
+        for language, catalog in self.catalogs.items():
+            catalog.update(family_1="One", family_2="Two")
+            self.save_locale(language)
+        api = self.directory / "app_localizations.dart"
+        api.write_text(api.read_text(encoding="utf-8") + "  String get family_1;\n  String get family_2;\n", encoding="utf-8")
+        self.source.write_text(
+            "final steps = [1, 3, 4]; final labels = [for (final choice in [1, 2]) tr(ctx(), 'family_$choice')];",
+            encoding="utf-8",
+        )
+        self.run_audit(write=True)
+        self.source.write_text(
+            "final steps = [1, 3, 4]; final labels = [for (final choice in [1, 2, 5]) tr(ctx(), 'family_$choice')];",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(LocalizationError, "Missing dynamic message family_5"):
+            self.run_audit(write=True)
+
     def test_invalid_alias_and_missing_manifest_variant(self):
         self.contract["aliases"]["oldName"] = "missing"
         self.write("localization_contract.json", self.contract)

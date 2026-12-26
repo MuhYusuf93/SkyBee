@@ -437,6 +437,20 @@
         "1",
         "2",
         "3"
+      ],
+      "literals": [
+        {
+          "path": "lib/features/management/presentation/task_pattern_screen.dart",
+          "first": "1",
+          "number": true,
+          "loop": "value"
+        },
+        {
+          "path": "lib/features/onboarding/presentation/onboarding_screen.dart",
+          "first": "1",
+          "number": true,
+          "loop": "role"
+        }
       ]
     },
     "m53ReturnList": {

@@ -157,8 +157,16 @@ def verify_device(role, args, tools, activity, candidate_abis):
             launch("initial")
             deadline = time.monotonic() + args.deadline_seconds
             while time.monotonic() < deadline:
-                state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
-                                       capture_output=True, timeout=10)
+                try:
+                    state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
+                                           capture_output=True, timeout=25)
+                except subprocess.TimeoutExpired:
+                    # The test has already started. Retain its data and use
+                    # the existing session deadline before treating a slow
+                    # single LAN status read as an interrupted run.
+                    report["pidReadTimeouts"] = report.get("pidReadTimeouts", 0) + 1
+                    time.sleep(2)
+                    continue
                 pids = state.stdout.split()
                 if len(pids) == 1 and pids[0].isdigit():
                     candidate_pid = pids[0].decode()

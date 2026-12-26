@@ -191,16 +191,20 @@ def enum_members(tokens, name, argument=None):
     return []
 
 
-def literal_members(tokens, first, *, mapping=False):
+def literal_members(tokens, first, *, mapping=False, number=False, loop=None):
     """Extract a source list or literal map keys using its first member."""
-    for token in tokens:
+    def is_literal(token):
+        return token.kind == "code" and token.value.isdecimal() if number else token.kind == "string"
+
+    for index, token in enumerate(tokens):
         if not token.children:
             continue
         opening = "{" if mapping else "["
         children = token.children
-        if token.kind == "group" and token.value == opening and children[0].kind == "string" and children[0].value == first:
+        selected = loop is None or (index >= 3 and [item.value for item in tokens[index - 3:index]] == ["final", loop, "in"])
+        if selected and token.kind == "group" and token.value == opening and is_literal(children[0]) and children[0].value == first:
             for entry in comma_fields(children):
-                if entry and entry[0].kind == "string" and (mapping or len(entry) == 1):
+                if entry and is_literal(entry[0]) and (mapping or len(entry) == 1):
                     yield entry[0].value
         else:
-            yield from literal_members(children, first, mapping=mapping)
+            yield from literal_members(children, first, mapping=mapping, number=number, loop=loop)
