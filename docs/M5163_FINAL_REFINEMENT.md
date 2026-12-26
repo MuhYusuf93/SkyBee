@@ -13,8 +13,9 @@
 | 9.5 | Baseline historis memakai mount lokalisasi, belum launch normal. Histori Android lebih kecil daripada Windows. | Profil launch, resume, frame, RSS dan laporan SQLCipher dengan fixture yang sama pada tiga perangkat. |
 
 Kandidat `0.5.16+78 / V84` bersumber dari `03ff3d1`. Gerbang implementasi
-dan penerimaan pada ketiga perangkat selesai. Pemasangan mandiri dicatat
-sesudah penutupan. M5.16.1 dan M5.16.2 tetap CLOSED. M5.16.4 belum dimulai.
+dan penerimaan pada ketiga perangkat selesai. Penutupan tercatat pada
+`c385e10`, diikuti satu pemasangan mandiri terverifikasi. M5.16.1 dan
+M5.16.2 tetap CLOSED. M5.16.4 belum dimulai.
 
 ## 9.1 · Lokalisasi dan matriks
 
@@ -236,6 +237,16 @@ pengaturan perangkat Android tidak dipakai sebagai fixture.
 Pemeriksaan final fixture tidak menemukan ANR atau crash pada tiga
 perangkat. Uji perangkat keras dan soak rilis yang lebih luas masih di
 M5.16.4. Paket Android biasa diverifikasi sebagai artefak build.
+
+## Pemasangan mandiri Poco F6
+
+Sesudah penutupan, satu pembaruan in-place memasang
+`com.example.kasir_app.skybee` +77/V84 → +78/V84. Sertifikat, UID dan hash
+APK terpasang cocok dengan catatan. Checkpoint database terenkripsi
+dicocokkan dengan sidik jari perangkat sebelum pemasangan. Sebanyak 160
+berkas terproteksi cocok sebelum startup. Kasir terbuka dan audit startup
+mencocokkan fakta lama pada 222 tabel. Foreign key dan `quick_check` lulus.
+Enam berkas paket biasa dan identitasnya cocok. [Bukti pemasangan](evidence/m5163-final/rollout-poco-78.json).
 
 ## Reproduksi
 

@@ -8,8 +8,10 @@ Baseline `99f5c87` / +77 / V84 dibandingkan dengan kandidat +78 / V84.
 Perbaikan audit dan progres ada di `03ff3d1`. Windows, Chromium dan
 penerimaan debug serta profile pada DV8910, Realme C11 dan Poco F6 selesai.
 Pengulangan Realme C11 memenuhi ambang umpan balik 200 ms. Satu pembaruan
-mandiri +78 pada Poco F6 mengikuti penutupan. M5.16 tetap OPEN dan M5.16.4
-belum dimulai.
+mandiri +78/V84 pada Poco F6 terverifikasi sesudah penutupan `c385e10`.
+Checkpoint terenkripsi, startup, fakta 222 tabel, dan paket biasa lulus
+verifikasi. M5.16 tetap OPEN dan M5.16.4 belum dimulai.
+[Bukti pemasangan](evidence/m5163-final/rollout-poco-78.json).
 [Matriks implementasi dan gerbang](M5163_FINAL_REFINEMENT.md).
 
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
