@@ -1,0 +1,439 @@
+{
+  "source": "29b39745f88a31989530d47627f4c39b1419f058",
+  "device": "realme",
+  "package": "com.example.kasir_app.integration",
+  "pass": false,
+  "candidateSha256": "545b4f504ed17e933a8565ea00e10e9b65938dbbd079784590d7cf31faee630f",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "protectedPackages": {},
+  "M5163_REPORT_PLAN": [
+    {
+      "query": "history_deep",
+      "step": "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)"
+    },
+    {
+      "query": "report_first",
+      "step": "MERGE (UNION ALL)"
+    },
+    {
+      "query": "report_first",
+      "step": "LEFT"
+    },
+    {
+      "query": "report_first",
+      "step": "CO-ROUTINE (subquery-2)"
+    },
+    {
+      "query": "report_first",
+      "step": "SEARCH s USING INDEX sale_transactions_history (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "report_first",
+      "step": "CORRELATED SCALAR SUBQUERY 1"
+    },
+    {
+      "query": "report_first",
+      "step": "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)"
+    },
+    {
+      "query": "report_first",
+      "step": "SCAN (subquery-2)"
+    },
+    {
+      "query": "report_first",
+      "step": "USE TEMP B-TREE FOR ORDER BY"
+    },
+    {
+      "query": "report_first",
+      "step": "RIGHT"
+    },
+    {
+      "query": "report_first",
+      "step": "CO-ROUTINE (subquery-5)"
+    },
+    {
+      "query": "report_first",
+      "step": "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "report_first",
+      "step": "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)"
+    },
+    {
+      "query": "report_first",
+      "step": "CORRELATED SCALAR SUBQUERY 4"
+    },
+    {
+      "query": "report_first",
+      "step": "SCAN (subquery-5)"
+    },
+    {
+      "query": "report_deep",
+      "step": "MERGE (UNION ALL)"
+    },
+    {
+      "query": "report_deep",
+      "step": "LEFT"
+    },
+    {
+      "query": "report_deep",
+      "step": "CO-ROUTINE (subquery-2)"
+    },
+    {
+      "query": "report_deep",
+      "step": "SEARCH s USING INDEX sale_transactions_history (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "report_deep",
+      "step": "CORRELATED SCALAR SUBQUERY 1"
+    },
+    {
+      "query": "report_deep",
+      "step": "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)"
+    },
+    {
+      "query": "report_deep",
+      "step": "SCAN (subquery-2)"
+    },
+    {
+      "query": "report_deep",
+      "step": "USE TEMP B-TREE FOR ORDER BY"
+    },
+    {
+      "query": "report_deep",
+      "step": "RIGHT"
+    },
+    {
+      "query": "report_deep",
+      "step": "CO-ROUTINE (subquery-5)"
+    },
+    {
+      "query": "report_deep",
+      "step": "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "report_deep",
+      "step": "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)"
+    },
+    {
+      "query": "report_deep",
+      "step": "CORRELATED SCALAR SUBQUERY 4"
+    },
+    {
+      "query": "report_deep",
+      "step": "SCAN (subquery-5)"
+    },
+    {
+      "query": "report_deep",
+      "step": "USE TEMP B-TREE FOR ORDER BY"
+    },
+    {
+      "query": "search_common",
+      "step": "CO-ROUTINE candidates"
+    },
+    {
+      "query": "search_common",
+      "step": "COMPOUND QUERY"
+    },
+    {
+      "query": "search_common",
+      "step": "LEFT-MOST SUBQUERY"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH products USING INDEX sqlite_autoindex_products_3 (barcode=?)"
+    },
+    {
+      "query": "search_common",
+      "step": "UNION ALL"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH products USING INDEX sqlite_autoindex_products_2 (sku=?)"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH products USING COVERING INDEX products_catalog (is_deleted=? AND normalized_name=?)"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH cashier_search_terms USING COVERING INDEX cashier_terms_prefix (term>? AND term<?)"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH p USING COVERING INDEX products_catalog (is_deleted=?)"
+    },
+    {
+      "query": "search_common",
+      "step": "SEARCH c USING AUTOMATIC COVERING INDEX (product_id=?)"
+    },
+    {
+      "query": "search_common",
+      "step": "USE TEMP B-TREE FOR GROUP BY"
+    },
+    {
+      "query": "search_common",
+      "step": "USE TEMP B-TREE FOR ORDER BY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CO-ROUTINE headers"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CO-ROUTINE events"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "COMPOUND QUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "LEFT-MOST SUBQUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "MATERIALIZE buckets"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN CONSTANT ROW"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN b"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "UNION ALL"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CORRELATED SCALAR SUBQUERY 4"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN e"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "MATERIALIZE lines"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CO-ROUTINE line_events"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "COMPOUND QUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "LEFT-MOST SUBQUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CO-ROUTINE events"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN b"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "UNION ALL"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CORRELATED SCALAR SUBQUERY 4"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN e"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH i USING INDEX sale_transaction_items_parent (sale_transaction_id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "UNION ALL"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CO-ROUTINE events"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "COMPOUND QUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "LEFT-MOST SUBQUERY"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN b"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "CORRELATED SCALAR SUBQUERY 4"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN e"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN e"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN h"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "SCAN l LEFT-JOIN"
+    },
+    {
+      "query": "monthly_sales",
+      "step": "USE TEMP B-TREE FOR ORDER BY"
+    }
+  ],
+  "M5163_REPORT_HISTORY": [
+    {
+      "platform": "Android SQLCipher",
+      "mode": "Android profile (AOT)",
+      "fixture_products": 250,
+      "fixture_sales": 10000,
+      "sale_items": 10000,
+      "stock_sale_ledger_rows": 10000,
+      "payments": 600,
+      "seed_ms": 86015,
+      "search_index_build_ms": 1516,
+      "sample_policy": "1 warmup + 5 timed per query, seeding/anchors outside samples",
+      "far_cursor_policy": "primary-key lookup of known synthetic anchor, no OFFSET",
+      "metadata": {
+        "sqlite_version": "3.53.4",
+        "journal_mode": "delete",
+        "page_count": 6769,
+        "page_size": "4096"
+      },
+      "salesMinor": 120000,
+      "costMicros": 90000000000,
+      "receivablesMinor": 112800,
+      "inventoryQuantity": 15000
+    }
+  ],
+  "M5163_REPORT_LEASE": [
+    {
+      "operation": "historyCsv",
+      "n": 1,
+      "wallUs": 66300872,
+      "processWaitUs": 172,
+      "gateWaitUs": 64251,
+      "heldUs": 66144209,
+      "leases": 4,
+      "queuedAhead": 0
+    },
+    {
+      "operation": "checkoutWithSummary",
+      "n": 1,
+      "wallUs": 1100368,
+      "processWaitUs": 98600,
+      "gateWaitUs": 16998,
+      "heldUs": 966238,
+      "leases": 1,
+      "queuedAhead": 1
+    },
+    {
+      "operation": "summaryWithCheckout",
+      "n": 1,
+      "wallUs": 4060323,
+      "processWaitUs": 1000902,
+      "gateWaitUs": 98950,
+      "heldUs": 2861397,
+      "leases": 6,
+      "queuedAhead": 1
+    }
+  ],
+  "M5163_REPORT_EXPORT": [
+    {
+      "n": 1,
+      "lines": 31128,
+      "rows": 31127,
+      "bytes": 15834178,
+      "rssBefore": 194387968,
+      "rssAfter": 200474624,
+      "peakRss": 201146368
+    }
+  ]
+}

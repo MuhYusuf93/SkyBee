@@ -1,5 +1,14 @@
 # Matriks persyaratan
 
+## Penyempurnaan akhir M5.16.3 · OPEN
+
+| Temuan | Kontrak dan bukti |
+| --- | --- |
+| 9.1 | Varian dinamis lengkap, jumlah ID R-series kanonis tetap 245 sebagai baseline, dan penambahan ID sah diizinkan. Audit dan uji negatif masuk preflight. |
+| 9.2 | Progres tampil setelah jeda. Impor mengakui baris sesudah commit dan rekonsiliasi bukti kelompok saat tinjau ulang. Android mengonfirmasi hasil ekspor hanya sesudah verifikasi tujuan. |
+| 9.3 | Rekaman +77 DV8910/Poco ditemukan dan ditautkan bersama hasil gabungan. |
+| 9.4–9.5 | Bukti profil startup, frame, memori, dan laporan berskala tetap menjadi gerbang kandidat pada tiga perangkat. [Laporan](M5163_FINAL_REFINEMENT.md). |
+
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
 | ID | Kontrak | Pemetaan dan bukti |
@@ -489,7 +498,7 @@ startup Kasir lulus. Hasil pemasangan dicatat di [status proyek](STATUS.md#draft
 
 | ID | Kebutuhan | Bukti/status |
 | --- | --- | --- |
-| R06-004 | Satu kiriman barcode untuk menambah satu unit, termasuk jika akhiran Enter terkirim dua kali. Pengiriman ulang kode yang sama menambah satu unit lagi. | Regresi widget Kasir dan Draft barang masuk lulus. Kasir mempertahankan pencarian nama. Draft memverifikasi jumlah tanpa mengubah stok sebelum konfirmasi. Uji pengguna dengan Cashcow 4208B pada Poco F6 lulus di Kasir dan draft barang masuk. |
+| Pengujian lanjutan R06-004 | Satu kiriman barcode untuk menambah satu unit, termasuk jika akhiran Enter terkirim dua kali. Pengiriman ulang kode yang sama menambah satu unit lagi. | Regresi widget Kasir dan Draft barang masuk lulus. Kasir mempertahankan pencarian nama. Draft memverifikasi jumlah tanpa mengubah stok sebelum konfirmasi. Uji pengguna dengan Cashcow 4208B pada Poco F6 lulus di Kasir dan draft barang masuk. |
 
 ## Tambahan M5.5 · Wi-Fi Direct Android
 

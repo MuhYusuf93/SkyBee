@@ -10095,5 +10095,22 @@
   "@reportCurrencyMismatch": {"description": "Pesan saat agregasi laporan menemukan metadata mata uang yang berbeda."},
   "@receiptFundingReclassify": {"description": "Keterangan pemilihan pembayaran yang sudah dicatat pada penerimaan barang."},
   "@businessPeriodCloseHelp": {"description": "Keterangan untuk menyimpan snapshot laporan periode usaha."},
-  "@checkoutExternalDiscrepancy": {"description": "Peringatan saat nominal nontunai yang dimasukkan melebihi tagihan."}
+  "@checkoutExternalDiscrepancy": {"description": "Peringatan saat nominal nontunai yang dimasukkan melebihi tagihan."},
+  "operationPreparingReport": "Menyiapkan laporan…",
+  "operationWritingReport": "Menulis dan memverifikasi file laporan…",
+  "operationWorkingOnReceipt": "Memproses dokumen penerimaan…",
+  "operationWorkingOnStocktake": "Memproses opname…",
+  "m59PreparingReview": "Menyiapkan baris untuk diperiksa…",
+  "m59PreparingFile": "Menyiapkan file katalog…",
+  "m59VerifyingFile": "Menulis dan memverifikasi file katalog…",
+  "m59BackingUpChanges": "Membuat backup sebelum memperbarui data…",
+  "m59WaitingToSave": "Menunggu penyimpanan kelompok berikutnya…",
+  "m59ValidatingGroup": "Memeriksa kelompok berikutnya dengan data terkini…",
+  "m59SavingGroup": "Menyimpan baris yang disetujui…",
+  "m59PreviouslyStored": "Sudah tersimpan di halaman ini",
+  "m59SkippedFromPosting": "Baris dilewati pada kelompok yang masih diperiksa",
+  "m59StoredOnPage": "Baru tersimpan / disetujui di halaman ini",
+  "m59FailedOnPage": "Baris dengan kegagalan tulis yang diketahui",
+  "m59PendingOnPage": "Baris disetujui yang masih tertunda",
+  "m59PostingInterrupted": "Periksa kembali halaman ini sebelum melanjutkan. Kelompok yang sudah disimpan tetap tersimpan."
 }

@@ -2,6 +2,12 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
+## Penyempurnaan akhir M5.16.3 · OPEN
+
+Temuan 9.1–9.5 dari audit independen sedang diverifikasi pada baseline
+`99f5c87` / +77 / V84. Paket +77 tetap menjadi rilis mandiri terakhir.
+[Matriks implementasi dan gerbang](M5163_FINAL_REFINEMENT.md).
+
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
 Kandidat `0.5.16+77 / V84` lulus Windows, Chromium dan SQLCipher pada

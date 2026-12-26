@@ -1,16 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/repositories/keyset_queries.dart';
 import 'package:kasir_app/data/repositories/sqlite_product_repository.dart';
 import 'package:kasir_app/data/repositories/sqlite_sale_transaction_repository.dart';
 import 'package:kasir_app/data/repositories/sqlite_reports_repository.dart';
 import 'package:kasir_app/features/catalog/domain/product_repository.dart';
 import 'package:kasir_app/features/cashier/application/product_search_service.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/reports/application/report_export_service.dart';
 import 'package:kasir_app/features/reports/domain/grouped_profit.dart';
 import 'package:kasir_app/features/reports/domain/report_models.dart';
 import 'package:kasir_app/features/reports/domain/report_profit.dart';
@@ -26,6 +32,7 @@ void m4PerformanceSuite(
   String platform, {
   int products = 10000,
   int sales = 100000,
+  bool nativeReportProfile = false,
 }) {
   if (products < 250 ||
       products % 250 != 0 ||
@@ -41,7 +48,16 @@ void m4PerformanceSuite(
     'M4 benchmark $products products / $sales sales with items, batches and ledger',
     () async {
       final path = await newPath();
-      final db = DatabaseCoordinator(factory: factory, databasePath: path);
+      const leaseKey = #syntheticReportProfile;
+      final db = DatabaseCoordinator(
+        factory: factory,
+        databasePath: path,
+        gate: nativeReportProfile ? const AndroidDatabaseGate() : null,
+        onLeaseBreakdown: nativeReportProfile
+            ? (timing) => (Zone.current[leaseKey] as List<DatabaseLeaseTiming>?)
+                  ?.add(timing)
+            : null,
+      );
       final clock = StoreClock(
         now: () => DateTime.utc(2026, 10, 14),
         elapsedMilliseconds: () => 1000,
@@ -386,7 +402,7 @@ void m4PerformanceSuite(
         );
         final result = {
           'platform': platform,
-          'mode': 'debug test (not release/profile)',
+          'mode': kProfileMode ? 'Android profile (AOT)' : 'debug test (JIT)',
           'fixture_products': products,
           'fixture_sales': sales,
           'sale_items': sales,
@@ -402,9 +418,125 @@ void m4PerformanceSuite(
           'latency': latency,
           'plans': plans,
         };
-        // Metadata and timings only, never PIN, customer payload, or app data.
-        // ignore: avoid_print
-        print('M4_BENCHMARK ${jsonEncode(result)}');
+        if (!nativeReportProfile) {
+          _rawProfile('M4_BENCHMARK', result);
+          return;
+        }
+        // Android logcat limits line length. Keep individual series and query
+        // plan rows intact so each admitted sample can be recomputed later.
+        for (final MapEntry(:key, :value) in latency.entries) {
+          _rawProfile('M5163_REPORT_QUERY', {
+            'operation': key,
+            'timing': value,
+          });
+        }
+        for (final MapEntry(:key, :value) in plans.entries) {
+          for (final step in value! as List) {
+            _rawProfile('M5163_REPORT_PLAN', {'query': key, 'step': step});
+          }
+        }
+        _rawProfile('M5163_REPORT_HISTORY', {
+          ...result
+            ..remove('latency')
+            ..remove('plans'),
+          'salesMinor': summary.salesMinor,
+          'costMicros': summary.costMicros,
+          'receivablesMinor': summary.receivablesMinor,
+          'inventoryQuantity': summary.inventoryQuantity,
+        });
+        Future<T> observe<T>(
+          String operation,
+          int sample,
+          Future<T> Function() work,
+        ) async {
+          final leases = <DatabaseLeaseTiming>[];
+          final start = Stopwatch()..start();
+          final result = await runZoned(work, zoneValues: {leaseKey: leases});
+          _rawProfile('M5163_REPORT_LEASE', {
+            'operation': operation,
+            'n': sample,
+            'wallUs': start.elapsedMicroseconds,
+            'processWaitUs': leases.fold<int>(
+              0,
+              (sum, t) => sum + t.processWait.inMicroseconds,
+            ),
+            'gateWaitUs': leases.fold<int>(
+              0,
+              (sum, t) => sum + t.gateWait.inMicroseconds,
+            ),
+            'heldUs': leases.fold<int>(
+              0,
+              (sum, t) => sum + t.held.inMicroseconds,
+            ),
+            'leases': leases.length,
+            'queuedAhead': leases.fold<int>(
+              0,
+              (maximum, t) => maximum < t.queuedAhead ? t.queuedAhead : maximum,
+            ),
+          });
+          return result;
+        }
+
+        for (var repetition = 1; repetition <= 2; repetition++) {
+          final control = ReportExportControl();
+          final rssBefore = ProcessInfo.currentRss;
+          final output = await observe(
+            'historyCsv',
+            repetition,
+            () =>
+                services.reportExport.create(rf, xlsx: false, control: control),
+          );
+          try {
+            expect(control.rows, greaterThanOrEqualTo(sales * 2 + 600));
+            final rows = await output.file
+                .openRead()
+                .transform(utf8.decoder)
+                .transform(const LineSplitter())
+                .length;
+            expect(rows, greaterThanOrEqualTo(control.rows));
+            _rawProfile('M5163_REPORT_EXPORT', {
+              'n': repetition,
+              'lines': rows,
+              'rows': control.rows,
+              'bytes': await output.file.length(),
+              'rssBefore': rssBefore,
+              'rssAfter': ProcessInfo.currentRss,
+              'peakRss': ProcessInfo.maxRss,
+            });
+          } finally {
+            await output.dispose();
+          }
+          var draft = await services.cart.open();
+          draft = await services.cart.add(
+            draft.id,
+            EntityId(fixtureId(repetition)),
+          );
+          final reading = observe(
+            'summaryWithCheckout',
+            repetition,
+            () => services.reports.summary(rf),
+          );
+          final sale = await observe(
+            'checkoutWithSummary',
+            repetition,
+            () => services.checkout.submit(
+              draft.id,
+              draft.revision,
+              const CheckoutInput(),
+            ),
+          );
+          expect(sale.total.amountMinor, 12);
+          // Summary can reacquire the lease before or after the foreground
+          // checkout. Its totals must describe one complete aggregate.
+          final observed = await reading;
+          expect(
+            observed.saleCount,
+            inInclusiveRange(sales + repetition - 1, sales + repetition),
+          );
+          expect(observed.salesMinor, observed.saleCount * 12);
+          await services.cart.next(draft.id);
+        }
+        expect((await services.reports.summary(rf)).saleCount, sales + 2);
       } finally {
         await db.close();
         await factory.deleteDatabase(path);
@@ -413,4 +545,10 @@ void m4PerformanceSuite(
     skip: enabled ? false : 'Opt-in: KASIR_PERFORMANCE_FIXTURE=true',
     timeout: const Timeout(Duration(minutes: 20)),
   );
+}
+
+void _rawProfile(String label, Map<String, Object?> values) {
+  // Metadata and timings only. The fixture never logs customer or row data.
+  // ignore: avoid_print
+  print('$label ${jsonEncode(values)}');
 }

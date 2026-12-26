@@ -109,6 +109,81 @@ class LocalizationAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(LocalizationError, "Unbound dynamic message prefix unbound_"):
             self.run_audit(write=True)
 
+    def test_nested_context_condition_and_interpolated_callback(self):
+        self.contract["callbacks"] = {"lib/example.dart": {"t": 0}}
+        self.write("localization_contract.json", self.contract)
+        self.source.write_text(
+            '''// tr(context, 'ignoredComment');
+            Text("${t('family_${values['source']}')}");
+            tr(current(scope()), active ? 'known_name' : ('missingNested'));
+            ''', encoding="utf-8",
+        )
+        with self.assertRaisesRegex(LocalizationError, "Unbound semantic message missingNested"):
+            self.run_audit(write=True)
+        self.source.write_text("Text(\"${value.t('undeclared_${data['key']}')}\");", encoding="utf-8")
+        with self.assertRaisesRegex(LocalizationError, "Unbound dynamic message prefix undeclared_"):
+            self.run_audit(write=True)
+
+    def test_callback_enum_and_literal_members_remain_required(self):
+        self.contract["families"]["family_"] = {
+            "source": "Fixture domains",
+            "enums": [{"path": "lib/example.dart", "name": "SomeKind"}],
+            "literals": [{"path": "lib/example.dart", "first": "one"}],
+        }
+        self.write("localization_contract.json", self.contract)
+        for code, missing in [
+            ("enum SomeKind { one, newEnum } const variants = ['one'];", "newEnum"),
+            ("enum SomeKind { one(1); const SomeKind(this.id); final int id; } const variants = ['one', 'newList'];", "newList"),
+        ]:
+            self.source.write_text(code, encoding="utf-8")
+            with self.assertRaisesRegex(LocalizationError, f"Missing dynamic message family_{missing}"):
+                self.run_audit(write=True)
+
+    def test_removing_same_persisted_variant_from_both_locales_fails(self):
+        for language, catalog in self.catalogs.items():
+            del catalog["family_one"]
+            self.save_locale(language)
+        api = self.directory / "app_localizations.dart"
+        api.write_text(api.read_text(encoding="utf-8").replace("  String get family_one;\n", ""), encoding="utf-8")
+        with self.assertRaisesRegex(LocalizationError, "Missing dynamic message family_one"):
+            self.run_audit(write=True)
+
+    def test_persisted_reason_and_switch_branch_are_checked(self):
+        for usage in (
+            "final row = {'reason_key': 'missingReason'};",
+            "final row = {'reason_key': active ? 'missingReason' : 'known_name'};",
+            "localizedMessage(labels(), switch (kind) { 1 => 'missingReason', _ => 'known_name' });",
+            "AppError(ok ? 'known_name' : 'missingReason');",
+        ):
+            self.source.write_text(usage, encoding="utf-8")
+            with self.assertRaisesRegex(LocalizationError, "Unbound semantic message missingReason"):
+                self.run_audit(write=True)
+
+    def test_requirements_allow_additions_and_reject_renaming_or_duplication(self):
+        self.contract["originalRequirementIds"] = {"01": [[1, 2]]}
+        self.write("localization_contract.json", self.contract)
+        docs = self.root / "docs"
+        docs.mkdir()
+        table = docs / "REQUIREMENTS.md"
+        valid = "| R01-001 | Seed |\n| R01-002 | Legacy |\n| R01-003 | Added |\n"
+        table.write_text(valid, encoding="utf-8")
+        self.assertIn("2 original requirement IDs", self.run_audit(write=True))
+        table.write_text(valid.replace("R01-002", "R01-004"), encoding="utf-8")
+        with self.assertRaisesRegex(LocalizationError, "Missing original requirement IDs"):
+            self.run_audit()
+        table.write_text(valid + "| R01-003 | Duplicate |\n", encoding="utf-8")
+        with self.assertRaisesRegex(LocalizationError, "Duplicate requirement IDs"):
+            self.run_audit()
+
+    def test_maintenance_producer_variant_needs_translation(self):
+        self.contract["families"]["family_"]["producers"] = [
+            {"path": "lib/example.dart", "call": "finish", "argument": 1},
+        ]
+        self.write("localization_contract.json", self.contract)
+        self.source.write_text("finish('failed', 'newPersistedReason');", encoding="utf-8")
+        with self.assertRaisesRegex(LocalizationError, "Missing dynamic message family_newPersistedReason"):
+            self.run_audit(write=True)
+
     def test_invalid_alias_and_missing_manifest_variant(self):
         self.contract["aliases"]["oldName"] = "missing"
         self.write("localization_contract.json", self.contract)

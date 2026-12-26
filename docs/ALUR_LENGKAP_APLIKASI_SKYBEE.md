@@ -1018,7 +1018,11 @@ pada Android. Verifikasi dan token akses ditinjau ulang sebelum posting.
 Tinjau maksimal 100 baris per halaman. Pada +77, duplikat diperiksa
 di seluruh sumber. Pindah halaman memakai indeks dari pemetaan yang sama dan
 memeriksa ulang kondisi database. Ganti sumber atau pemetaan untuk
-meninjau input baru. Jumlah tercatat bertambah setelah kelompok tersimpan.
+meninjau input baru. Status setelah jeda membedakan antrean, pemeriksaan,
+penyimpanan dan backup yang diperlukan. Pratinjau memisahkan jumlah sudah
+tersimpan, dilewati pada kelompok yang masih diperiksa, dan baru tersimpan
+dari yang disetujui pada halaman itu. Jumlah baru bertambah sesudah commit.
+Baris yang gagal ditulis dapat ditampilkan terpisah dari baris tertunda.
 Aplikasi menyimpan dalam kelompok
 atomik hingga dua baris. Jika pencatatan terhenti, kelompok yang selesai
 tetap tersimpan. Tinjau halaman yang sama untuk melanjutkan. Untuk relasi
@@ -1517,7 +1521,9 @@ dan `base_unit`, dengan `stock_pcs` dipertahankan untuk pembaca lama.
 Contoh 2 dus × 24 + 1 botol tercatat 49 botol dasar. Untuk merekonsiliasi
 saldo, gabungkan penerimaan, penjualan, penyesuaian, dan retur efektif
 menurut satuan dasar. Barang tanpa pelacakan mempunyai status tersendiri.
-[Penulis laporan](../lib/features/reports/application/report_export_service.dart).
+Status setelah jeda membedakan penyiapan laporan dan penulisan serta
+verifikasi file. Bila pembuatan belum selesai, aplikasi dapat menampilkan
+jumlah baris yang telah disiapkan. [Penulis laporan](../lib/features/reports/application/report_export_service.dart).
 Batal file picker tidak
 menandai file telah disimpan. Akses berakhir/IO gagal → error/retry, tanpa
 mutasi stok/uang. Tidak ada upload otomatis laporan ke pihak ketiga.
@@ -2550,7 +2556,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/address/presentation/store_address_card.dart`](../lib/features/address/presentation/store_address_card.dart) | [SETUP-01](#alur-startup) / [CFG-01](#alur-pengaturan) | `StoreAddressCard` dan pilihan wilayah yang dapat dicari |
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
 | [`lib/features/inventory/application/inventory_service.dart`](../lib/features/inventory/application/inventory_service.dart) | [Penerimaan dan opname](#alur-penerimaan) / [Supplier](#alur-supplier) | Fasad komposisi, layanan draf dan posting kanonis |
-| [`lib/features/catalog_transfer/application/catalog_import_service.dart`](../lib/features/catalog_transfer/application/catalog_import_service.dart) | [Gudang dan produk](#alur-gudang) | Preview berhalaman, pemeriksaan duplikat lintas halaman dan commit kelompok |
+| [`lib/features/catalog_transfer/application/catalog_import_service.dart`](../lib/features/catalog_transfer/application/catalog_import_service.dart) | [Gudang dan produk](#alur-gudang) | Preview berhalaman, pemeriksaan duplikat lintas halaman, commit kelompok, dan hitungan halaman berbasis bukti penyimpanan |
 | [`lib/core/presentation/delayed_operation_status.dart`](../lib/core/presentation/delayed_operation_status.dart) | [Penerimaan](#alur-penerimaan) / [Laporan](#alur-laporan) | Indikator tertunda untuk operasi yang benar-benar masih berjalan |
 | [`lib/features/printer/presentation/cashier_printer_button.dart`](../lib/features/printer/presentation/cashier_printer_button.dart) | [PRINT-01](#alur-printer) / [KAS-01](#alur-kasir) | Indikator registrasi, koneksi terpilih dan navigasi pengelolaan |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |

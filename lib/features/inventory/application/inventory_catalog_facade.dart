@@ -38,12 +38,14 @@ extension CatalogImport on InventoryService {
     bool Function()? stillOpen,
     void Function(int row)? progress,
     void Function(int count)? committed,
+    void Function(CatalogPostingProgress status)? postingStatus,
   }) => catalogImport.postCatalog(
     plan,
     backup: backup,
     stillOpen: stillOpen,
     progress: progress,
     committed: committed,
+    postingStatus: postingStatus,
   );
 }
 

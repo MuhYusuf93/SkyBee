@@ -41,6 +41,18 @@ def verify_device(role, args, tools, activity, candidate_abis):
     def adb(*command, timeout=180):
         return run(args.adb, "-s", serial, *command, timeout=timeout)
 
+    def launch(phase):
+        command = ["shell", "am", "start", "--user", 0, "-n", f"{FIXTURE}/{activity}"]
+        if not args.startup_timing:
+            adb(*command)
+            return
+        command.insert(3, "-W")
+        output = adb(*command).decode(errors="replace")
+        timings = {key: int(value) for key, value in re.findall(r"^(ThisTime|TotalTime|WaitTime): (\d+)$", output, re.M)}
+        if state := re.search(r"^LaunchState: ([A-Z_]+)\s*$", output, re.M):
+            timings["LaunchState"] = state[1]
+        report.setdefault("androidLaunch", []).append({"phase": phase, **timings})
+
     def packages():
         return set(adb("shell", "pm", "list", "packages", "--user", 0,
                        "com.example.kasir_app").decode().splitlines())
@@ -136,12 +148,13 @@ def verify_device(role, args, tools, activity, candidate_abis):
         candidate_pid = None
         restart_index = 0
         restart_pids = []
+        resume_pid = None
         try:
             result = adb("install", "-r", "--user", 0, "--no-incremental", args.apk, timeout=300)
             assert b"Success" in result
             assert apk_hash() == report["candidateSha256"]
             assert uid() == before_uid and before == fingerprints(FIXTURE)
-            adb("shell", "am", "start", "--user", 0, "-n", f"{FIXTURE}/{activity}")
+            launch("initial")
             deadline = time.monotonic() + args.deadline_seconds
             while time.monotonic() < deadline:
                 state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
@@ -169,12 +182,18 @@ def verify_device(role, args, tools, activity, candidate_abis):
                         if marker in log and candidate_pid not in restart_pids:
                             restart_pids.append(candidate_pid)
                             adb("shell", "am", "force-stop", "--user", 0, FIXTURE)
-                            adb("shell", "am", "start", "--user", 0, "-n",
-                                f"{FIXTURE}/{activity}")
+                            launch("cold")
                             restart_index += 1
                             continue
+                    if args.resume_marker and resume_pid is None and args.resume_marker in log:
+                        resume_pid = candidate_pid
+                        launch("resume")
+                        continue
                     if "All tests passed!" in transcript:
                         assert restart_index == len(args.restart_marker), "Missing fixture restart"
+                        if args.resume_marker:
+                            assert resume_pid == candidate_pid, "Warm resume changed the fixture PID"
+                            report["resumedSameProcess"] = True
                         if restart_pids:
                             assert candidate_pid not in restart_pids
                             report["restarts"] = len(restart_pids)
@@ -266,6 +285,8 @@ def main():
     parser.add_argument("--result-marker", default="M510_PRICING_RESULT")
     parser.add_argument("--restart-marker", action="append", default=[],
                         help="Restart only the isolated fixture at each ordered marker")
+    parser.add_argument("--resume-marker", help="Bring the backgrounded fixture task back once")
+    parser.add_argument("--startup-timing", action="store_true", help="Collect Android activity launch timing alongside fixture timings")
     parser.add_argument("--deadline-seconds", type=int, default=180)
     parser.add_argument("--require-inactive-protected", action="store_true")
     parser.add_argument("--retain-candidate", action="store_true",

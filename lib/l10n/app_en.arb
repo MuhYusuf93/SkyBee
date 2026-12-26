@@ -10095,5 +10095,22 @@
   "@reportCurrencyMismatch": {"description": "Shown when a report encounters facts with different currency metadata."},
   "@receiptFundingReclassify": {"description": "Help for selecting a previously recorded payment as receipt funding."},
   "@businessPeriodCloseHelp": {"description": "Help for freezing a business period report snapshot."},
-  "@checkoutExternalDiscrepancy": {"description": "Warning for a recorded noncash amount that exceeds the bill."}
+  "@checkoutExternalDiscrepancy": {"description": "Warning for a recorded noncash amount that exceeds the bill."},
+  "operationPreparingReport": "Preparing report…",
+  "operationWritingReport": "Writing and verifying report file…",
+  "operationWorkingOnReceipt": "Processing receiving document…",
+  "operationWorkingOnStocktake": "Processing stocktake…",
+  "m59PreparingReview": "Preparing rows for review…",
+  "m59PreparingFile": "Preparing catalog file…",
+  "m59VerifyingFile": "Writing and verifying catalog file…",
+  "m59BackingUpChanges": "Creating the backup required for updates…",
+  "m59WaitingToSave": "Waiting to save the next group…",
+  "m59ValidatingGroup": "Checking the next group against current data…",
+  "m59SavingGroup": "Saving reviewed rows…",
+  "m59PreviouslyStored": "Already saved on this page",
+  "m59SkippedFromPosting": "Skipped rows in groups still under review",
+  "m59StoredOnPage": "Newly saved / approved on this page",
+  "m59FailedOnPage": "Rows with a confirmed write error",
+  "m59PendingOnPage": "Approved rows still pending",
+  "m59PostingInterrupted": "Review this page again before resuming. Groups already saved will be kept."
 }

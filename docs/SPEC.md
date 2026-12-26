@@ -17,11 +17,16 @@
   validasi ulang SQL per halaman. Simpan tetap per kelompok. Laporan
   mempertahankan snapshot konsisten dan aritmetika eksak, dan evaluasi
   loyalitas mempertahankan penelusuran fakta historis.
+- Audit memeriksa setiap anggota keluarga pesan yang diproduksi enum,
+  daftar atau status historis. Indikator impor memisahkan baris baru yang
+  tersimpan, baris menunggu dan kegagalan teridentifikasi. Ekspor menandai
+  file Android sukses sesudah verifikasi tujuan selesai.
 - Verifikasi host, Chromium dan tiga perangkat fisik dibutuhkan sebelum
   penutupan, termasuk ambang kinerja yang telah berlaku. Satu pemasangan
   mandiri in-place hanya mengikuti keputusan penutupan.
 
-[Penerimaan M5.16.3](M5163_ACCEPTANCE.md).
+[Penerimaan M5.16.3](M5163_ACCEPTANCE.md) ·
+[Penyempurnaan](M5163_FINAL_REFINEMENT.md).
 
 ## M5.16.2 · Keandalan operasional dan UX
 

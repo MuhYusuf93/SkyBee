@@ -15,6 +15,12 @@ tetap CLOSED. M5.16 tetap OPEN dan M5.16.4 belum dimulai.
 
 [Pembanding +76](M5162_FINAL_REFINEMENT.md) · [Bukti mentah +76](evidence/m5162-final).
 
+Tindak lanjut dicatat di [Penyempurnaan akhir](M5163_FINAL_REFINEMENT.md).
+Rekaman lokal pengulangan +77 yang ditelusuri ulang tersedia untuk
+[DV8910](evidence/m5163-final/replay-dv-77.json) dan
+[Poco F6](evidence/m5163-final/replay-poco-77.json). Hasil putaran gabungan
+tetap tersedia di bawah.
+
 ## A · Karakterisasi dan lokalisasi
 
 Uji exhaustif awal menemukan 63 getter tanpa hasil terjemahan di setiap

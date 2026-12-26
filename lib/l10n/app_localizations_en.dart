@@ -11463,4 +11463,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportCurrencyMismatch =>
       'Report data contains different currencies. Review the records included in this period.';
+
+  @override
+  String get operationPreparingReport => 'Preparing report…';
+
+  @override
+  String get operationWritingReport => 'Writing and verifying report file…';
+
+  @override
+  String get operationWorkingOnReceipt => 'Processing receiving document…';
+
+  @override
+  String get operationWorkingOnStocktake => 'Processing stocktake…';
+
+  @override
+  String get m59PreparingReview => 'Preparing rows for review…';
+
+  @override
+  String get m59PreparingFile => 'Preparing catalog file…';
+
+  @override
+  String get m59VerifyingFile => 'Writing and verifying catalog file…';
+
+  @override
+  String get m59BackingUpChanges => 'Creating the backup required for updates…';
+
+  @override
+  String get m59WaitingToSave => 'Waiting to save the next group…';
+
+  @override
+  String get m59ValidatingGroup =>
+      'Checking the next group against current data…';
+
+  @override
+  String get m59SavingGroup => 'Saving reviewed rows…';
+
+  @override
+  String get m59PreviouslyStored => 'Already saved on this page';
+
+  @override
+  String get m59SkippedFromPosting =>
+      'Skipped rows in groups still under review';
+
+  @override
+  String get m59StoredOnPage => 'Newly saved / approved on this page';
+
+  @override
+  String get m59FailedOnPage => 'Rows with a confirmed write error';
+
+  @override
+  String get m59PendingOnPage => 'Approved rows still pending';
+
+  @override
+  String get m59PostingInterrupted =>
+      'Review this page again before resuming. Groups already saved will be kept.';
 }

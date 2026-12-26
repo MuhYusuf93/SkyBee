@@ -11508,4 +11508,59 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get reportCurrencyMismatch =>
       'Mata uang pada data laporan berbeda. Periksa data yang termasuk dalam periode ini.';
+
+  @override
+  String get operationPreparingReport => 'Menyiapkan laporan…';
+
+  @override
+  String get operationWritingReport =>
+      'Menulis dan memverifikasi file laporan…';
+
+  @override
+  String get operationWorkingOnReceipt => 'Memproses dokumen penerimaan…';
+
+  @override
+  String get operationWorkingOnStocktake => 'Memproses opname…';
+
+  @override
+  String get m59PreparingReview => 'Menyiapkan baris untuk diperiksa…';
+
+  @override
+  String get m59PreparingFile => 'Menyiapkan file katalog…';
+
+  @override
+  String get m59VerifyingFile => 'Menulis dan memverifikasi file katalog…';
+
+  @override
+  String get m59BackingUpChanges => 'Membuat backup sebelum memperbarui data…';
+
+  @override
+  String get m59WaitingToSave => 'Menunggu penyimpanan kelompok berikutnya…';
+
+  @override
+  String get m59ValidatingGroup =>
+      'Memeriksa kelompok berikutnya dengan data terkini…';
+
+  @override
+  String get m59SavingGroup => 'Menyimpan baris yang disetujui…';
+
+  @override
+  String get m59PreviouslyStored => 'Sudah tersimpan di halaman ini';
+
+  @override
+  String get m59SkippedFromPosting =>
+      'Baris dilewati pada kelompok yang masih diperiksa';
+
+  @override
+  String get m59StoredOnPage => 'Baru tersimpan / disetujui di halaman ini';
+
+  @override
+  String get m59FailedOnPage => 'Baris dengan kegagalan tulis yang diketahui';
+
+  @override
+  String get m59PendingOnPage => 'Baris disetujui yang masih tertunda';
+
+  @override
+  String get m59PostingInterrupted =>
+      'Periksa kembali halaman ini sebelum melanjutkan. Kelompok yang sudah disimpan tetap tersimpan.';
 }

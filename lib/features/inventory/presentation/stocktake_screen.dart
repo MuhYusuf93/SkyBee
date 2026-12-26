@@ -543,7 +543,7 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
               children: [
                 DelayedOperationStatus(
                   active: busy,
-                  label: tr(context, 'loading'),
+                  label: tr(context, 'operationWorkingOnStocktake'),
                 ),
                 if (doc != null)
                   Text(tr(context, stocktakeStatus(doc!.status))),

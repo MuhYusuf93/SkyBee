@@ -417,13 +417,14 @@ void m51ReportExportSuite(DatabaseFactory factory, {Timeout? caseTimeout}) {
     'report destination selection is not a write; locked session cannot release report',
     () async {
       var writes = 0, cancels = 0;
+      var verified = true;
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       Future<Object?> destinationOnly(MethodCall call) async {
         if (call.method == 'chooseReportExport') return 'PUBLIC-token';
         if (call.method == 'writeReportExport') {
           writes++;
-          return true;
+          return verified;
         }
         if (call.method == 'cancelReportExport') {
           cancels++;
@@ -460,6 +461,18 @@ void m51ReportExportSuite(DatabaseFactory factory, {Timeout? caseTimeout}) {
           control: ReportExportControl(),
         );
         try {
+          verified = false;
+          messenger.setMockMethodCallHandler(
+            KasirPlatform.channel,
+            destinationOnly,
+          );
+          await expectLater(
+            destination.write('PUBLIC-unverified-token', bound),
+            throwsStateError,
+          );
+          expect(writes, 1);
+          expect(cancels, 2);
+          messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
           app.management.lock();
           await app.management.unlock('0001');
           messenger.setMockMethodCallHandler(
@@ -470,8 +483,8 @@ void m51ReportExportSuite(DatabaseFactory factory, {Timeout? caseTimeout}) {
             destination.write('PUBLIC-new-token', bound),
             throwsA(anything),
           );
-          expect(writes, 0);
-          expect(cancels, 2);
+          expect(writes, 1);
+          expect(cancels, 3);
         } finally {
           messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
           await bound.dispose();

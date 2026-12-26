@@ -12,6 +12,10 @@ memakai indeks penjualan per pelanggan yang tersedia.
 
 [Pemeriksaan instalasi, migrasi dan restore](M5163_ACCEPTANCE.md).
 
+Penyempurnaan impor memakai `audit_log` yang sama. Bukti kelompok menyimpan
+jumlah baris dari transaksi atomik agar halaman dapat ditinjau lagi.
+Kandidat `0.5.16+78` tetap memakai V84.
+
 ## Skema 84 · Penyempurnaan akhir integritas bisnis dan keuangan
 
 - `finance_tax_legacy_boundary` membedakan setoran V83 dan setoran baru.

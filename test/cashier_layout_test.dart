@@ -590,16 +590,37 @@ void main() {
       final focus = tester.widget<TextField>(input).focusNode;
       final cart = tester.element(field).read<CartProvider>();
       final line = cart.snapshot!.lines.single;
-      final changed = cart.quantity(line.product.id, line.quantity + 1);
-      await waitFor(
-        tester,
-        () =>
-            !cart.busy &&
-            cart.snapshot!.lines.single.quantity == line.quantity + 1,
-        'Commit the cashier quantity change',
-      );
-      expect(await changed, isTrue);
-      await tester.pumpAndSettle();
+      const measured = {
+        'AppBar',
+        '_SearchPane',
+        '_Basket',
+        '_CashierCartRow',
+        '_CashierPaymentActions',
+      };
+      final rebuilds = {for (final label in measured) label: 0};
+      final previousObserver = debugOnRebuildDirtyWidget;
+      debugOnRebuildDirtyWidget = (element, built) {
+        previousObserver?.call(element, built);
+        final name = element.widget.runtimeType.toString();
+        if (rebuilds.containsKey(name)) rebuilds[name] = rebuilds[name]! + 1;
+      };
+      try {
+        final changed = cart.quantity(line.product.id, line.quantity + 1);
+        await waitFor(
+          tester,
+          () =>
+              !cart.busy &&
+              cart.snapshot!.lines.single.quantity == line.quantity + 1,
+          'Commit the cashier quantity change',
+        );
+        expect(await changed, isTrue);
+        await tester.pumpAndSettle();
+      } finally {
+        debugOnRebuildDirtyWidget = previousObserver;
+      }
+      if (const bool.fromEnvironment('KASIR_M5163_REBUILD_TRACE')) {
+        debugPrint('M5163_CASHIER_REBUILDS $rebuilds');
+      }
       expect(cart.snapshot!.lines.single.quantity, line.quantity + 1);
       final routeRebuilt = !identical(
         tester.widget<AppBar>(find.byType(AppBar)),

@@ -148,6 +148,10 @@ Panduan pemeliharaan: [SQLCipher/migration/key](docs/DATABASE_ENCRYPTION_AND_MIG
 
 Native integration wajib `tools/test_android.ps1 -DeviceId <confirmed-id> -AndroidSdkRoot <sdk> -TestFiles @('integration_test/<suite>.dart')`; skrip memverifikasi sandbox APK dan memakai --no-uninstall. Untuk artefak manual gunakan PrepareOnly, verifikasi hash/package sebelum direct install-r. Jangan menjalankan bare integration test pada package ordinary atau clear/uninstall untuk memperbaiki data. `flutter analyze`, `flutter test test`, `python tools/audit_localization.py` dan `python tools/audit_pin_crypto.py` merupakan pemeriksaan host. Setelah perubahan ARB, jalankan `flutter gen-l10n` lalu `python tools/audit_localization.py --write` dan simpan keluaran generator. Build ordinary `flutter build apk --release` hanya menghasilkan APK; instalasi operasional bukan bagian tes fixture.
 
+Jalankan `python -m unittest tools.test_audit_localization` untuk regresi
+kontrak lokalisasi. Audit standar memeriksa varian dari sumber Dart dan
+menjaga ID lama dalam matriks. [Penyempurnaan akhir M5.16.3](docs/M5163_FINAL_REFINEMENT.md).
+
 Checkpoint berikut dipertahankan sebagai histori tahap sebelum M5.
 
 Checkpoint M4 **0.4.0+6 / skema 7** meliputi laporan seluruh periode,

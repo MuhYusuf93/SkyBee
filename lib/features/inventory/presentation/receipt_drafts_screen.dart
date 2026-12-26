@@ -729,7 +729,7 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
               children: [
                 DelayedOperationStatus(
                   active: working,
-                  label: tr(context, 'loading'),
+                  label: tr(context, 'operationWorkingOnReceipt'),
                 ),
                 Text(
                   tr(

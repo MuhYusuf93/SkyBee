@@ -33,30 +33,42 @@ class ReportExportScreen extends StatefulWidget {
 }
 
 class _ReportExportState extends State<ReportExportScreen> {
-  final control = ReportExportControl();
+  ReportExportControl? control;
   ReportArtifact? artifact;
   ReportDestinationService? destination;
   String? token, message;
-  bool busy = false, xlsx = !kIsWeb;
+  bool busy = false, xlsx = !kIsWeb, writing = false;
   int rows = 0;
   void cancel() {
-    control.cancel();
+    control?.cancel();
     final selected = token;
     if (selected != null) unawaited(destination!.cancel(selected));
   }
 
   Future<void> generate() async {
-    if (busy) return;
+    if (busy || artifact != null) return;
+    final job = ReportExportControl();
     setState(() {
+      control = job;
       busy = true;
       message = null;
+      rows = 0;
     });
     final app = context.read<AppServices>();
+    final generation = app.database.generation;
+    final session = app.management.generation;
     final language = Localizations.localeOf(context).languageCode;
     if (!kIsWeb) destination = ReportDestinationService(app.management);
     try {
       void progress(int n) {
-        if (mounted) setState(() => rows = n);
+        if (mounted &&
+            !job.cancelled &&
+            ModalRoute.isCurrentOf(context) != false &&
+            app.database.generation == generation &&
+            app.management.generation == session &&
+            n != rows) {
+          setState(() => rows = n);
+        }
       }
 
       final result = widget.operational != null
@@ -64,7 +76,7 @@ class _ReportExportState extends State<ReportExportScreen> {
               widget.operational!,
               xlsx: xlsx,
               language: language,
-              control: control,
+              control: job,
               progress: progress,
             )
           : await app.reportExport.create(
@@ -73,12 +85,16 @@ class _ReportExportState extends State<ReportExportScreen> {
               language: language,
               profitPeriod: widget.profitPeriod,
               grouped: widget.grouped,
-              control: control,
+              control: job,
               progress: progress,
             );
       if (!mounted) {
         await result.dispose();
         return;
+      }
+      if (job.cancelled) {
+        await result.dispose();
+        throw const ReportExportCancelled();
       }
       if (result.browserCsv case final bytes?) {
         result.requireCurrent(app.management);
@@ -100,35 +116,55 @@ class _ReportExportState extends State<ReportExportScreen> {
         await result.dispose();
         return;
       }
-      message = token == null ? 'm5Cancelled' : 'm51ExportSelected';
+      if (token == null || job.cancelled) {
+        await _discardArtifact();
+        message = 'm5Cancelled';
+        return;
+      }
+      message = 'm51ExportSelected';
     } on ReportExportCancelled {
       message = 'm5Cancelled';
     } on Object {
+      await _discardArtifact();
       message = 'm51ExportFailed';
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
+  Future<void> _discardArtifact() async {
+    final selected = token;
+    final staged = artifact;
+    token = null;
+    artifact = null;
+    try {
+      if (selected != null) await destination!.cancel(selected);
+    } finally {
+      await staged?.dispose();
+    }
+  }
+
   Future<void> write() async {
     if (busy || token == null || artifact == null) return;
-    setState(() => busy = true);
+    setState(() => busy = writing = true);
     try {
       await destination!.write(token!, artifact!);
-      message = control.cancelled ? 'm5Cancelled' : 'm51ExportVerified';
+      // The destination service has verified the completed write. A late
+      // cancel request cannot cancel bytes that have already been confirmed.
+      message = 'm51ExportVerified';
     } on Object {
-      message = control.cancelled ? 'm5Cancelled' : 'm51ExportFailed';
+      message = control?.cancelled == true ? 'm5Cancelled' : 'm51ExportFailed';
     } finally {
       token = null;
       await artifact?.dispose();
       artifact = null;
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => busy = writing = false);
     }
   }
 
   @override
   void dispose() {
-    control.cancel();
+    control?.cancel();
     if (token != null) unawaited(destination!.cancel(token!));
     if (!busy) unawaited(artifact?.dispose() ?? Future<void>.value());
     super.dispose();
@@ -156,20 +192,28 @@ class _ReportExportState extends State<ReportExportScreen> {
             ),
           DelayedOperationStatus(
             active: busy,
-            label: tr(context, 'm51Export'),
-            detail: Text('${tr(context, 'm51ExportRows')}: $rows'),
+            label: tr(
+              context,
+              writing ? 'operationWritingReport' : 'operationPreparingReport',
+            ),
+            detail: rows == 0
+                ? null
+                : Text('${tr(context, 'm51ExportRows')}: $rows'),
           ),
           if (busy)
-            TextButton(onPressed: cancel, child: Text(tr(context, 'cancel'))),
+            TextButton(
+              onPressed: control?.cancelled == true
+                  ? null
+                  : () => setState(cancel),
+              child: Text(tr(context, 'cancel')),
+            ),
           if (message != null)
             Text(
               tr(context, message!),
               key: const ValueKey('report-export-status'),
             ),
           FilledButton(
-            onPressed: busy || artifact != null || control.cancelled
-                ? null
-                : generate,
+            onPressed: busy || artifact != null ? null : generate,
             child: Text(tr(context, kIsWeb ? 'm56WebCsv' : 'm51ExportCreate')),
           ),
           if (token != null)
@@ -180,10 +224,7 @@ class _ReportExportState extends State<ReportExportScreen> {
           if (artifact != null && !busy)
             TextButton(
               onPressed: () async {
-                if (token != null) await destination!.cancel(token!);
-                token = null;
-                await artifact!.dispose();
-                artifact = null;
+                await _discardArtifact();
                 if (mounted) setState(() => message = 'm5Cancelled');
               },
               child: Text(tr(context, 'cancel')),

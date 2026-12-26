@@ -385,16 +385,32 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
         'Name,SKU,Selling price\nZ,Z1,1000\nY,Y1,2000',
       );
       var active = true;
+      final statuses = <CatalogPostingProgress>[];
       await expectLater(
         app.inventory.postCatalog(
           fresh,
           stillOpen: () => active,
           progress: (_) => active = false,
+          postingStatus: statuses.add,
         ),
         _failure,
       );
       expect(await app.inventory.lookupCode('Z1'), isNull);
       expect(await app.inventory.lookupCode('Y1'), isNull);
+      expect(statuses.map((status) => status.phase), [
+        CatalogPostingPhase.waiting,
+        CatalogPostingPhase.validating,
+        CatalogPostingPhase.writing,
+        CatalogPostingPhase.stopped,
+      ]);
+      expect(statuses.last, (
+        phase: CatalogPostingPhase.stopped,
+        approved: 2,
+        stored: 0,
+        failed: 0,
+        failedRow: null,
+        remaining: 2,
+      ));
       expect(await app.inventory.postCatalog(fresh), 2);
       final update = await preview(
         'Name,SKU,Selling price\nOther,A1,3000',
@@ -423,10 +439,12 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
           'C,ITEM-C,3000\nD,ITEM-D,4000\nE,ITEM-E,5000';
       final plan = await preview(source);
       final receipts = <int>[];
+      final statuses = <CatalogPostingProgress>[];
       Future<void>? checkout;
       await expectLater(
         app.inventory.postCatalog(
           plan,
+          postingStatus: statuses.add,
           committed: (count) {
             receipts.add(count);
             checkout ??= app.checkout
@@ -438,13 +456,33 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
       );
       await checkout;
       expect(receipts, [2]);
+      expect(statuses.last, (
+        phase: CatalogPostingPhase.stopped,
+        approved: 5,
+        stored: 2,
+        failed: 0,
+        failedRow: null,
+        remaining: 3,
+      ));
       expect(await app.inventory.lookupCode('ITEM-A'), isNotNull);
       expect(await app.inventory.lookupCode('ITEM-B'), isNotNull);
       expect(await app.inventory.lookupCode('ITEM-C'), isNull);
       final resumed = await preview(source);
       expect(resumed.alreadyPosted, 2);
+      expect(resumed.skippedInOpenGroups, 0);
       expect(resumed.count(CatalogDisposition.add), 3);
-      expect(await app.inventory.postCatalog(resumed), 3);
+      expect(
+        await app.inventory.postCatalog(resumed, postingStatus: statuses.add),
+        3,
+      );
+      expect(statuses.last, (
+        phase: CatalogPostingPhase.finished,
+        approved: 3,
+        stored: 3,
+        failed: 0,
+        failedRow: null,
+        remaining: 0,
+      ));
       expect((await preview(source)).alreadyPosted, 5);
     },
     timeout: fixtureTimeout,

@@ -1,0 +1,15 @@
+{
+  "engine": "Chromium headless with a new local profile",
+  "pass": true,
+  "schema": 84,
+  "artifactJsSha256": "8ea93a21c8f772d2692515531b5f79391a091125771d3f5daface8d758e1064b",
+  "catalog": {
+    "rows": 5000,
+    "posted": 99,
+    "partialStored": 1,
+    "partialPending": 98,
+    "reportRows": 127,
+    "localeId": true,
+    "localeEn": true
+  }
+}

@@ -56,15 +56,14 @@ class _DelayedOperationStatusState extends State<DelayedOperationStatus> {
     if (!_visible || ModalRoute.isCurrentOf(context) == false) {
       return const SizedBox.shrink();
     }
-    return Semantics(
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LinearProgressIndicator(semanticsLabel: widget.label),
-          ?widget.detail,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(liveRegion: true, child: Text(widget.label)),
+        if (!MediaQuery.disableAnimationsOf(context))
+          const ExcludeSemantics(child: LinearProgressIndicator()),
+        ?widget.detail,
+      ],
     );
   }
 }

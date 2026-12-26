@@ -18,6 +18,13 @@ Instruksi pengguna 12 Oktober 2026 memperluas bahasa dan mata uang setelah M2. P
 
 `lib/l10n/app_id.arb`, `app_en.arb`, `l10n.yaml`, `flutter gen-l10n` adalah sumber resmi. File `app_localizations*.dart` dihasilkan generator, jangan diedit manual. Key semantik, metadata, placeholder dan ICU plural digunakan. `localization.dart` menerjemahkan key pesan service saat render; tidak membaca SQL. `LocalizedNotice` memperbarui teks dan Undo pada snackbar yang masih tampil. Error tidak meneruskan SQL/PIN/data pribadi.
 
+`localization_contract.json` menunjuk enum, daftar, peta, callback dan
+produsen alasan yang menghasilkan kunci dinamis. Sufiks data lama tetap
+dicatat jika tidak lagi berasal dari enum aktif. Preflight memeriksa anggota
+lengkap, argumen bertingkat dan 245 ID persyaratan R-series yang sudah ada.
+Uji metode bertipe mencocokkan teks lengkap dalam kedua bahasa dan cabang
+plural, termasuk `retryAfterSeconds`.
+
 M5.16.3 menyimpan dispatcher hasil generator di `localization_messages.g.dart`.
 Jalankan `flutter gen-l10n`, lalu `python tools/audit_localization.py --write`
 setelah mengubah ARB. Jalankan `python tools/audit_localization.py` untuk

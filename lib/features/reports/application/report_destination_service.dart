@@ -38,12 +38,13 @@ final class ReportDestinationService {
       await access.authorizeCurrent();
       artifact.requireCurrent(access);
       final generation = access.generation;
-      await platform
+      final verified = await platform
           .call<bool>('writeReportExport', {
             'token': token,
             'path': artifact.file.path,
           })
           .timeout(const Duration(minutes: 2));
+      if (!verified) throw StateError('reportWriteUnverified');
       if (generation != access.generation) {
         throw StateError('reportSessionChanged');
       }

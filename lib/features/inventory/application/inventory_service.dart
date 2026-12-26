@@ -71,6 +71,8 @@ export '../../catalog_transfer/application/catalog_import_service.dart'
         CatalogDisposition,
         CatalogImportOptions,
         CatalogImportPlan,
+        CatalogPostingPhase,
+        CatalogPostingProgress,
         CatalogPreviewSession,
         CatalogPreviewRow,
         CatalogUpdateBackup;

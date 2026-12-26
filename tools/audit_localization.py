@@ -12,6 +12,11 @@ import shutil
 import subprocess
 import tempfile
 
+if __package__:
+    from .dart_message_sources import Scanner, enum_members, literal_members, references as message_references
+else:
+    from dart_message_sources import Scanner, enum_members, literal_members, references as message_references
+
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTIFIER = r"[a-z][A-Za-z0-9_]*"
@@ -92,10 +97,7 @@ def check_api(path, expected):
         need(not args or list(actual) == list(args), f"Flutter parameter order differs: {key}")
 
 
-LITERAL = re.compile(r"\b(?:tr|message|localizedMessage)\(\s*[^,()]+,\s*['\"](" + IDENTIFIER + r")[\"']")
-ERROR = re.compile(r"\bAppError\(\s*['\"](" + IDENTIFIER + r")[\"']")
-REASON = re.compile(r"(?:['\"]reason_key['\"]\s*:\s*['\"]|reason_key=')(" + IDENTIFIER + r")[\"']")
-DYNAMIC = re.compile(r"\b(?:tr|message|localizedMessage)\(\s*[^,()]+,\s*['\"](" + IDENTIFIER + r")\$")
+REQUIREMENT_ROW = re.compile(r"^\|\s*(R\d+-\d+)\s*\|", re.M)
 
 
 def aliases_for(contract, messages):
@@ -116,24 +118,81 @@ def check_references(root, messages, contract):
     getters = {key for key, args in messages.items() if not args} | aliases.keys()
     references = set()
     families = set()
+    parsed = {}
     for source in sorted((root / "lib").rglob("*.dart")):
         if "l10n" in source.parts:
             continue
+        relative = source.relative_to(root).as_posix()
         source_text = source.read_text(encoding="utf-8")
-        for pattern in (LITERAL, ERROR, REASON):
-            for key in pattern.findall(source_text):
-                need(key in getters or (pattern == ERROR and key in encoded),
-                     f"Unbound semantic message {key} in {source.relative_to(root)}")
+        try:
+            tokens = tuple(Scanner(source_text).tokens())
+        except ValueError as error:
+            raise LocalizationError(f"Cannot scan {relative}: {error}") from error
+        parsed[relative] = tokens
+        callbacks = contract.get("callbacks", {}).get(relative, {})
+        for call, value in message_references(tokens, callbacks):
+            key = value.value
+            if not re.fullmatch(IDENTIFIER, key):
+                continue
+            if value.kind == "dynamic":
+                need(key in contract["families"], f"Unbound dynamic message prefix {key} in {relative}")
+                families.add(key)
+            else:
+                need(key in getters or (call == "AppError" and key in encoded),
+                     f"Unbound semantic message {key} in {relative}")
                 references.add(key)
-        for prefix in DYNAMIC.findall(source_text):
-            need(prefix in contract["families"], f"Unbound dynamic message prefix {prefix} in {source.relative_to(root)}")
-            families.add(prefix)
+    for relative in contract.get("callbacks", {}):
+        need(relative in parsed, f"Missing callback source {relative}")
     for prefix, family in contract["families"].items():
-        need(any(key.startswith(prefix) for key in getters), f"Empty dynamic family {prefix}")
         need(family.get("source"), f"Missing dynamic family source for {prefix}")
-        for suffix in family.get("suffixes", []):
+        suffixes = set(family.get("suffixes", []))
+        for producer in family.get("producers", []):
+            values = {value.value for call, value in message_references(
+                parsed.get(producer["path"], ()), {producer["call"]: producer["argument"]})
+                if call == producer["call"] and value.kind == "string"}
+            need(values, f"Missing producer {producer['call']} for {prefix}")
+            suffixes.update(values)
+        for literals in family.get("literals", []):
+            variants = set(literal_members(parsed.get(literals["path"], ()), literals["first"],
+                                           mapping=literals.get("map", False)))
+            need(variants, f"Missing literal list starting {literals['first']} for {prefix}")
+            suffixes.update(variants)
+        for enum in family.get("enums", []):
+            try:
+                variants = enum_members(parsed.get(enum["path"], ()), enum["name"], enum.get("argument"))
+            except ValueError as error:
+                raise LocalizationError(f"Malformed enum for {prefix}: {error}") from error
+            need(variants, f"Missing enum {enum['name']} for {prefix}")
+            excluded = set(enum.get("exclude", []))
+            need(excluded <= set(variants), f"Unknown excluded enum member for {prefix}: {excluded - set(variants)}")
+            for variant in variants:
+                if variant in excluded:
+                    continue
+                if enum.get("capitalize"):
+                    variant = variant[0].upper() + variant[1:]
+                suffixes.add(enum.get("before", "") + variant + enum.get("after", ""))
+        need(suffixes, f"Dynamic family {prefix} has no finite variants")
+        for suffix in sorted(suffixes):
             need(prefix + suffix in getters, f"Missing dynamic message {prefix}{suffix}")
     return len(references), len(families)
+
+
+def check_requirements(root, groups):
+    if not groups:
+        return 0
+    required = set()
+    for section, ranges in groups.items():
+        for first, last in ranges:
+            required.update(f"R{section}-{number:03d}" for number in range(first, last + 1))
+    ids = REQUIREMENT_ROW.findall((root / "docs/REQUIREMENTS.md").read_text(encoding="utf-8"))
+    seen, duplicates = set(), set()
+    for identifier in ids:
+        if identifier in seen:
+            duplicates.add(identifier)
+        seen.add(identifier)
+    need(not duplicates, f"Duplicate requirement IDs: {sorted(duplicates)}")
+    need(required <= seen, f"Missing original requirement IDs: {sorted(required - seen)}")
+    return len(required)
 
 
 def generate(messages, aliases):
@@ -215,6 +274,7 @@ def audit(root, *, write=False, run_flutter=True):
         for catalog in (english, indonesian):
             need(catalog.get("@" + key, {}).get("description"), f"Required translator context missing: {key}")
     references, families = check_references(root, messages, contract)
+    requirements = check_requirements(root, contract.get("originalRequirementIds", {}))
     check_api(directory / "app_localizations.dart", messages)
     if run_flutter:
         flutter_icu_check(root, directory, messages)
@@ -227,7 +287,8 @@ def audit(root, *, write=False, run_flutter=True):
         need(output.exists() and output.read_text(encoding="utf-8").encode() == generated,
              "Stale/missing dynamic lookup. Run python tools/audit_localization.py --write.")
     typed = sum(bool(args) for args in messages.values())
-    return f"{len(messages)} bilingual messages, {typed} typed, {references} static references, {families} dynamic prefixes"
+    return (f"{len(messages)} bilingual messages, {typed} typed, {references} static references, "
+            f"{families} dynamic prefixes, {requirements} original requirement IDs")
 
 
 def main():

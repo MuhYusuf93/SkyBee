@@ -21,6 +21,11 @@ class IntegrationActivity : MainActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "kasir_app/fixture_lifecycle").setMethodCallHandler { call, result ->
+            if (call.method == "background" && packageName == "com.example.kasir_app.integration") {
+                result.success(moveTaskToBack(true))
+            } else result.notImplemented()
+        }
         MethodChannel(messenger, "kasir_app/fixture_anr_probe",
             StandardMethodCodec.INSTANCE, messenger.makeBackgroundTaskQueue()
         ).setMethodCallHandler { call, result ->

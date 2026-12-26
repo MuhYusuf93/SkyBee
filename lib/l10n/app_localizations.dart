@@ -20833,6 +20833,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report data contains different currencies. Review the records included in this period.'**
   String get reportCurrencyMismatch;
+
+  /// No description provided for @operationPreparingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing report…'**
+  String get operationPreparingReport;
+
+  /// No description provided for @operationWritingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing and verifying report file…'**
+  String get operationWritingReport;
+
+  /// No description provided for @operationWorkingOnReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing receiving document…'**
+  String get operationWorkingOnReceipt;
+
+  /// No description provided for @operationWorkingOnStocktake.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing stocktake…'**
+  String get operationWorkingOnStocktake;
+
+  /// No description provided for @m59PreparingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing rows for review…'**
+  String get m59PreparingReview;
+
+  /// No description provided for @m59PreparingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing catalog file…'**
+  String get m59PreparingFile;
+
+  /// No description provided for @m59VerifyingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing and verifying catalog file…'**
+  String get m59VerifyingFile;
+
+  /// No description provided for @m59BackingUpChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating the backup required for updates…'**
+  String get m59BackingUpChanges;
+
+  /// No description provided for @m59WaitingToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to save the next group…'**
+  String get m59WaitingToSave;
+
+  /// No description provided for @m59ValidatingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the next group against current data…'**
+  String get m59ValidatingGroup;
+
+  /// No description provided for @m59SavingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving reviewed rows…'**
+  String get m59SavingGroup;
+
+  /// No description provided for @m59PreviouslyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved on this page'**
+  String get m59PreviouslyStored;
+
+  /// No description provided for @m59SkippedFromPosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped rows in groups still under review'**
+  String get m59SkippedFromPosting;
+
+  /// No description provided for @m59StoredOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly saved / approved on this page'**
+  String get m59StoredOnPage;
+
+  /// No description provided for @m59FailedOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows with a confirmed write error'**
+  String get m59FailedOnPage;
+
+  /// No description provided for @m59PendingOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved rows still pending'**
+  String get m59PendingOnPage;
+
+  /// No description provided for @m59PostingInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this page again before resuming. Groups already saved will be kept.'**
+  String get m59PostingInterrupted;
 }
 
 class _AppLocalizationsDelegate

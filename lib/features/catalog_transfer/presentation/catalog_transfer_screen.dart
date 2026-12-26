@@ -45,8 +45,9 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   var _dates = CatalogDateOrder.review;
   var _language = 'id';
   var _delimiter = '';
-  var _sheetIndex = 0, _columnPage = 0, _posted = 0;
-  int? _workingRow;
+  var _sheetIndex = 0, _columnPage = 0;
+  var _workLabel = 'loading';
+  CatalogPostingProgress? _posting;
   bool _busy = false, _cancel = false, _problems = false, _pagePosted = false;
   bool _pickerActive = false, _exportVerified = false, _pageNeedsReview = false;
   bool _opening = false,
@@ -83,7 +84,6 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       _bytes = null;
       _book = null;
       _selectHeader(null);
-      _posted = 0;
       _error = null;
       _exportVerified = false;
     });
@@ -129,13 +129,14 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   Future<void> _run(
     Future<void> Function() action, {
     String? platformError,
+    String label = 'loading',
   }) async {
     if (_busy) return;
     setState(() {
       _busy = true;
       _cancel = false;
       _error = null;
-      _workingRow = null;
+      _workLabel = label;
       _exportVerified = false;
     });
     try {
@@ -190,7 +191,6 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       _bytes = book.delimiter == null ? null : bytes;
       _book = book;
       _delimiter = '';
-      _posted = 0;
       _sheetIndex = _suggestSheet(book);
       _resetHeader();
     });
@@ -260,6 +260,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
           );
     _mapping = Map.of(_suggestions);
     _plan = null;
+    _posting = null;
     _pagePosted = false;
     _pageNeedsReview = false;
   }
@@ -302,12 +303,13 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
     if (!_open) return;
     setState(() {
       _plan = plan;
+      _posting = null;
       _pagePosted = false;
       _pageNeedsReview = false;
       _problems = false;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
-  });
+  }, label: 'm59PreparingReview');
 
   Future<void> _post(CatalogImportPlan plan) async {
     final updates = plan.count(CatalogDisposition.update);
@@ -324,7 +326,12 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
             Text(tr(dialog, 'm59CommitGroups')),
             if (updates > 0) Text(tr(dialog, 'm59ConfirmBackup')),
             for (final state in CatalogDisposition.values)
-              Text('${tr(dialog, _status(state))} · ${plan.count(state)}'),
+              if (state != CatalogDisposition.skip)
+                Text('${tr(dialog, _status(state))} · ${plan.count(state)}'),
+            if (plan.skippedInOpenGroups > 0)
+              Text(
+                '${tr(dialog, 'm59SkippedFromPosting')} · ${plan.skippedInOpenGroups}',
+              ),
             Wrap(
               children: [
                 TextButton(
@@ -342,41 +349,56 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       ),
     );
     if (confirm != true || !mounted || !identical(plan, _plan)) return;
-    await _run(() async {
-      final app = _app;
-      final backup = updates == 0
-          ? null
-          : await app.inventory.backupCatalogUpdate(
-              plan,
-              app.backups,
-              stillOpen: () => _open,
-            );
-      try {
-        await app.inventory.postCatalog(
-          plan,
-          backup: backup,
-          stillOpen: () => _open,
-          progress: (row) {
-            if (mounted && identical(_plan, plan)) {
-              setState(() => _workingRow = row);
-            }
-          },
-          committed: (count) {
-            if (mounted && identical(_plan, plan)) {
-              setState(() => _posted += count);
-            }
-          },
-        );
-        if (mounted && identical(_plan, plan)) {
-          setState(() => _pagePosted = true);
+    await _run(
+      () async {
+        final app = _app;
+        final grant = app.management.generation;
+        final generation = app.database.generation;
+        bool sameContext() =>
+            mounted &&
+            identical(_plan, plan) &&
+            grant == app.management.generation &&
+            generation == app.database.generation;
+        try {
+          final backup = updates == 0
+              ? null
+              : await app.inventory.backupCatalogUpdate(
+                  plan,
+                  app.backups,
+                  stillOpen: () => _open,
+                );
+          await app.inventory.postCatalog(
+            plan,
+            backup: backup,
+            stillOpen: () => _open,
+            postingStatus: (status) {
+              if (sameContext() && status != _posting) {
+                setState(() {
+                  _posting = status;
+                  _workLabel = switch (status.phase) {
+                    CatalogPostingPhase.waiting => 'm59WaitingToSave',
+                    CatalogPostingPhase.validating => 'm59ValidatingGroup',
+                    CatalogPostingPhase.writing => 'm59SavingGroup',
+                    CatalogPostingPhase.stopped ||
+                    CatalogPostingPhase.finished => _workLabel,
+                  };
+                });
+              }
+            },
+          );
+          if (sameContext()) {
+            setState(() => _pagePosted = true);
+          }
+        } catch (_) {
+          if (sameContext()) {
+            setState(() => _pageNeedsReview = true);
+          }
+          rethrow;
         }
-      } catch (_) {
-        if (mounted && identical(_plan, plan)) {
-          setState(() => _pageNeedsReview = true);
-        }
-        rethrow;
-      }
-    }, platformError: 'm59FailedRow');
+      },
+      platformError: 'm59FailedRow',
+      label: updates > 0 ? 'm59BackingUpChanges' : 'm59WaitingToSave',
+    );
   }
 
   Future<void> _export(bool template) => _run(() async {
@@ -389,7 +411,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       stillOpen: () => _open,
     );
     if (_open) await _save(artifact);
-  });
+  }, label: 'm59PreparingFile');
 
   Future<void> _issues(CatalogImportPlan plan) => _run(() async {
     final day = _app.management.clock.now
@@ -436,15 +458,19 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
     });
   }
 
-  Future<void> _writeSelection() => _run(() async {
-    final target = _target!;
-    try {
-      await _app.catalogTransferIo.write(target, stillOpen: () => _open);
-      if (_open) setState(() => _exportVerified = true);
-    } finally {
-      if (mounted) setState(_discardSelection);
-    }
-  }, platformError: 'm59FileWriteFailed');
+  Future<void> _writeSelection() => _run(
+    () async {
+      final target = _target!;
+      try {
+        await _app.catalogTransferIo.write(target, stillOpen: () => _open);
+        if (_open) setState(() => _exportVerified = true);
+      } finally {
+        if (mounted) setState(_discardSelection);
+      }
+    },
+    platformError: 'm59FileWriteFailed',
+    label: 'm59VerifyingFile',
+  );
 
   String _status(CatalogDisposition status) => switch (status) {
     CatalogDisposition.add => 'm59NewRow',
@@ -717,9 +743,8 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
 
   List<Widget> _previewControls(CatalogImportPlan plan) {
     final problems = plan.count(CatalogDisposition.problem);
-    final writes =
-        plan.count(CatalogDisposition.add) +
-        plan.count(CatalogDisposition.update);
+    final writes = plan.approvedWrites;
+    final posting = _posting;
     final lang = Localizations.localeOf(context).languageCode;
     return [
       Text(
@@ -731,14 +756,26 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
         '${plan.nextOffset - plan.rows.length + 1}–${plan.nextOffset} / ${plan.total}',
       ),
       for (final status in CatalogDisposition.values)
-        Text('${tr(context, _status(status))} · ${plan.count(status)}'),
-      Text('${tr(context, 'm59PostedRows')} · $_posted'),
-      if (_pagePosted || plan.alreadyPosted > 0)
+        if (status != CatalogDisposition.skip)
+          Text('${tr(context, _status(status))} · ${plan.count(status)}'),
+      if (plan.alreadyPosted > 0)
+        Text('${tr(context, 'm59PreviouslyStored')} · ${plan.alreadyPosted}'),
+      if (plan.skippedInOpenGroups > 0)
         Text(
-          _pagePosted
-              ? tr(context, 'm59Added')
-              : '${tr(context, 'm59PostedRows')} · ${plan.alreadyPosted}',
+          '${tr(context, 'm59SkippedFromPosting')} · ${plan.skippedInOpenGroups}',
         ),
+      if (posting != null) ...[
+        Text(
+          '${tr(context, 'm59StoredOnPage')} · ${posting.stored} / ${posting.approved}',
+        ),
+        if (posting.failed > 0)
+          Text('${tr(context, 'm59FailedOnPage')} · ${posting.failed}'),
+        if (posting.failedRow case final row?)
+          Text('${tr(context, 'm59Row')} $row'),
+        if (posting.remaining > 0)
+          Text('${tr(context, 'm59PendingOnPage')} · ${posting.remaining}'),
+      ],
+      if (_pageNeedsReview) Text(tr(context, 'm59PostingInterrupted')),
       Wrap(
         spacing: 8,
         runSpacing: 6,
@@ -827,10 +864,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
           children: [
             DelayedOperationStatus(
               active: _busy,
-              label: tr(context, _workingRow == null ? 'loading' : 'saving'),
-              detail: _workingRow == null
-                  ? null
-                  : Text('${tr(context, 'm59Row')} ${_workingRow!}'),
+              label: tr(context, _workLabel),
             ),
             if (_busy)
               TextButton(

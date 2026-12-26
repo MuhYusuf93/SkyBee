@@ -1,42 +1,690 @@
 {
   "aliases": {},
-  "encoded": {"retryAfterSeconds": ["count", "int"]},
+  "encoded": {
+    "retryAfterSeconds": [
+      "count",
+      "int"
+    ]
+  },
   "requiredDescriptions": [
-    "retryAfterSeconds", "receiptFundingReclassify", "businessPeriodCloseHelp",
-    "checkoutExternalDiscrepancy", "financeTaxOverpayment"
+    "retryAfterSeconds",
+    "receiptFundingReclassify",
+    "businessPeriodCloseHelp",
+    "checkoutExternalDiscrepancy",
+    "financeTaxOverpayment"
   ],
   "families": {
-    "analytics": {"source": "business_analytics_screen report and metric variants"},
-    "businessReportDate_": {"source": "business report and analytics date options"},
-    "businessReportMetric_": {"source": "BusinessMetric in business_report_text"},
-    "businessReportOption_": {"source": "business_report_actions export options"},
-    "businessReport_": {"source": "BusinessReport in business_report_screen"},
-    "financeName_": {"source": "finance account and journal kinds in cashier, reports and finance screens"},
-    "financeSeed_": {"source": "manual_finance_screen account seeds"},
-    "financeStatus": {"source": "business_report_screen entry and fee status"},
-    "investorBasis_": {"source": "investor_forms agreement basis"},
-    "investorMethod_": {"source": "investor_forms payment methods"},
-    "investorReport_": {"source": "investor_screen and business_report_actions report variants"},
-    "investorRole_": {"source": "investor_forms and investor_screen participant roles"},
-    "investorRow_": {"source": "investor_screen journal and agreement rows"},
-    "investorRow_capital_": {"source": "investor_screen capital rows"},
-    "investorRow_share_": {"source": "investor_screen share rows"},
-    "m510": {"source": "adaptive_promotions_screen rule descriptors"},
-    "m513": {"source": "payment_settings_screen instrument and fee kinds"},
-    "m51Space_": {"source": "backup maintenance status and persisted reason suffixes"},
-    "m53CreditDestination": {"source": "supplier_credits_screen and supplier_credit_money_screen credit destinations"},
-    "m53CreditSummary": {"source": "supplier_credits_screen credit totals"},
-    "m53Label": {"source": "product_label_screen label configurations"},
-    "m53Pattern": {"source": "onboarding_screen and task_pattern_screen task patterns", "suffixes": ["1", "2", "3"]},
-    "m53ReturnList": {"source": "supplier_returns_screen list scope"},
-    "m53ReturnStatus": {"source": "supplier_return_screen document status"},
-    "m53Stock": {"source": "feature_settings_screen, onboarding_screen and settings_screen stock controls"},
-    "m53SupplierFilter": {"source": "supplier_invoices_screen history filters"},
-    "m53SupplierSource": {"source": "supplier_invoice_screen and supplier_payment_screen settlement sources"},
-    "m53SupplierStatus": {"source": "supplier_invoice_screen and supplier_invoices_screen invoice statuses"},
-    "m53VisitStatus": {"source": "supplier_schedules_screen visit statuses"},
-    "m572OwnerRecovery": {"source": "owner_pin_recovery recovery steps and authorization"},
-    "stocktakeCause_": {"source": "StocktakeCause and effective stock history causes", "suffixes": ["damaged", "expired", "missing", "shortage", "found", "unclassified"]},
-    "tax": {"source": "tax_settings_screen tax kinds and reporting configuration"}
+    "analytics": {
+      "source": "business_analytics_screen report and metric variants",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsView",
+          "capitalize": true
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsGrouping",
+          "capitalize": true
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsRank",
+          "capitalize": true,
+          "after": "Rank"
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsOption",
+          "capitalize": true,
+          "after": "Option"
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsTarget",
+          "capitalize": true,
+          "before": "Target"
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsAging",
+          "capitalize": true
+        },
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsInsight",
+          "capitalize": true
+        }
+      ],
+      "suffixes": [
+        "CreditBasis",
+        "CreditUnsupported",
+        "CreditReturns",
+        "CreditCutover",
+        "CreditDenominator",
+        "CreditNumerator",
+        "Current",
+        "Change",
+        "ZeroBase",
+        "Signed"
+      ]
+    },
+    "businessReportDate_": {
+      "source": "business report and analytics date options",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_analytics_models.dart",
+          "name": "AnalyticsDate"
+        },
+        {
+          "path": "lib/features/finance/presentation/business_report_screen.dart",
+          "name": "_BusinessDate"
+        }
+      ],
+      "suffixes": [
+        "asOf"
+      ]
+    },
+    "businessReportMetric_": {
+      "source": "BusinessMetric in business_report_text",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_report_models.dart",
+          "name": "BusinessMetric"
+        }
+      ]
+    },
+    "businessReportOption_": {
+      "source": "business_report_actions export options",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_report_models.dart",
+          "name": "BusinessReportOption"
+        }
+      ]
+    },
+    "businessReportState_": {
+      "source": "BusinessValueState display",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_report_models.dart",
+          "name": "BusinessValueState"
+        }
+      ]
+    },
+    "businessReport_": {
+      "source": "BusinessReport in business_report_screen",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/business_report_models.dart",
+          "name": "BusinessReport"
+        }
+      ]
+    },
+    "financeName_": {
+      "source": "finance account and journal kinds in cashier, reports and finance screens",
+      "suffixes": [
+        "taxSettlement",
+        "taxSettlementReversal",
+        "receiptFunding",
+        "receiptFundingReversal",
+        "investorDistributionPayable",
+        "investorEquityDistribution",
+        "investorCapital",
+        "investorCapitalReturn",
+        "investorPayment",
+        "investorDetermination",
+        "investorDecisionReversal",
+        "drawer",
+        "reserve",
+        "bank",
+        "wallet",
+        "pending",
+        "other",
+        "unassigned",
+        "receivable",
+        "inventory",
+        "supplierPayable",
+        "supplierCredit",
+        "refundPayable",
+        "tax",
+        "goods",
+        "admin",
+        "cogs",
+        "costBasis",
+        "inventoryFunding",
+        "stockAdjustment",
+        "providerCost",
+        "providerClearing",
+        "drawerCounterpart",
+        "openingOffset",
+        "sale",
+        "collection",
+        "paymentReversal",
+        "saleReversal",
+        "saleReturn",
+        "refund",
+        "refundFee",
+        "stock",
+        "supplierInvoice",
+        "supplierVoid",
+        "supplierPayment",
+        "supplierPaymentReversal",
+        "supplierCreditReversal",
+        "supplierAllocation",
+        "supplierAllocationReversal",
+        "supplierRefund",
+        "supplierRefundReversal",
+        "cashCorrection",
+        "income",
+        "expense",
+        "capital",
+        "withdrawal",
+        "transfer",
+        "asset",
+        "loan",
+        "principal",
+        "otherIncome",
+        "operatingExpense",
+        "ownerCapital",
+        "ownerWithdrawal",
+        "businessAsset",
+        "loanPrincipal",
+        "settlement",
+        "settlementReversal"
+      ],
+      "literals": [
+        {
+          "path": "lib/data/database/finance_schema.dart",
+          "first": "drawer"
+        },
+        {
+          "path": "lib/data/database/finance_schema.dart",
+          "first": "unassigned"
+        }
+      ]
+    },
+    "financeSeed_": {
+      "source": "manual_finance_screen account seeds",
+      "suffixes": [
+        "commission",
+        "services",
+        "rentIncome",
+        "incentive",
+        "interestIncome",
+        "otherIncome",
+        "utilities",
+        "wages",
+        "rentExpense",
+        "transport",
+        "supplies",
+        "maintenance",
+        "marketing",
+        "cleaning",
+        "administration",
+        "interestExpense",
+        "otherExpense"
+      ],
+      "literals": [
+        {
+          "path": "lib/data/database/manual_finance_schema.dart",
+          "first": "commission"
+        },
+        {
+          "path": "lib/data/database/manual_finance_schema.dart",
+          "first": "utilities"
+        }
+      ]
+    },
+    "financeStatus": {
+      "source": "business_report_screen entry and fee status",
+      "suffixes": [
+        "Active",
+        "Reversed",
+        "Corrected",
+        "Reversal"
+      ]
+    },
+    "investorBasis_": {
+      "source": "investor_forms agreement basis",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorBasis"
+        }
+      ]
+    },
+    "investorMethod_": {
+      "source": "investor_forms payment methods",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorAllocationMethod"
+        }
+      ]
+    },
+    "investorMetric_": {
+      "source": "Investor report totals and detail slots in investors and investor_text",
+      "suffixes": [
+        "capital",
+        "initial",
+        "additional",
+        "capitalReturn",
+        "attributed",
+        "unallocated",
+        "determined",
+        "paid",
+        "unpaid",
+        "approved",
+        "retained"
+      ]
+    },
+    "investorReport_": {
+      "source": "investor_screen and business_report_actions report variants",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorReport"
+        }
+      ]
+    },
+    "investorRole_": {
+      "source": "investor_forms and investor_screen participant roles",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorRole"
+        }
+      ]
+    },
+    "investorRow_": {
+      "source": "investor_screen journal and agreement rows",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorMovement",
+          "exclude": [
+            "payment"
+          ],
+          "before": "capital_"
+        },
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorAgreementKind",
+          "before": "share_"
+        }
+      ],
+      "suffixes": [
+        "capital_attribution",
+        "payment",
+        "determination",
+        "participant"
+      ]
+    },
+    "investorRow_capital_": {
+      "source": "investor_screen capital rows",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorMovement",
+          "exclude": [
+            "payment"
+          ]
+        }
+      ],
+      "suffixes": [
+        "attribution"
+      ]
+    },
+    "investorRow_share_": {
+      "source": "investor_screen share rows",
+      "enums": [
+        {
+          "path": "lib/features/finance/application/investor_models.dart",
+          "name": "InvestorAgreementKind"
+        }
+      ]
+    },
+    "investorState_": {
+      "source": "Persisted investor allocation statuses in investor_text",
+      "suffixes": [
+        "determined",
+        "partial",
+        "paid",
+        "reversed"
+      ]
+    },
+    "m510": {
+      "source": "adaptive_promotions_screen rule descriptors",
+      "literals": [
+        {
+          "path": "lib/features/pricing/presentation/adaptive_promotions_screen.dart",
+          "first": "Mon"
+        }
+      ]
+    },
+    "m513": {
+      "source": "payment_settings_screen instrument and fee kinds",
+      "enums": [
+        {
+          "path": "lib/features/payments/domain/payment_rules.dart",
+          "name": "PaymentKind"
+        }
+      ]
+    },
+    "m51Space_": {
+      "source": "backup maintenance status and persisted reason suffixes",
+      "suffixes": [
+        "databaseBusy",
+        "none",
+        "pending",
+        "running",
+        "success",
+        "skipped",
+        "error",
+        "cooldown",
+        "interrupted",
+        "lowBenefit",
+        "insufficientSpace",
+        "deviceInUse",
+        "compacted",
+        "maintenanceFailed"
+      ],
+      "producers": [
+        {
+          "path": "lib/features/backup/application/space_maintenance_service.dart",
+          "call": "finish",
+          "argument": 0
+        },
+        {
+          "path": "lib/features/backup/application/space_maintenance_service.dart",
+          "call": "finish",
+          "argument": 1
+        }
+      ]
+    },
+    "m53CreditDestination": {
+      "source": "supplier_credits_screen and supplier_credit_money_screen credit destinations",
+      "enums": [
+        {
+          "path": "lib/features/suppliers/domain/supplier_invoice.dart",
+          "name": "SupplierPaymentSource"
+        }
+      ]
+    },
+    "m53CreditSummary": {
+      "source": "supplier_credits_screen credit totals",
+      "literals": [
+        {
+          "path": "lib/features/suppliers/presentation/supplier_credits_screen.dart",
+          "first": "approved"
+        }
+      ]
+    },
+    "m53Label": {
+      "source": "product_label_screen label configurations",
+      "literals": [
+        {
+          "path": "lib/features/labels/presentation/product_label_screen.dart",
+          "first": "widthMm",
+          "map": true
+        }
+      ]
+    },
+    "m53Pattern": {
+      "source": "onboarding_screen and task_pattern_screen task patterns",
+      "suffixes": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "m53ReturnList": {
+      "source": "supplier_returns_screen list scope",
+      "literals": [
+        {
+          "path": "lib/features/suppliers/presentation/supplier_returns_screen.dart",
+          "first": "drafts"
+        }
+      ]
+    },
+    "m53ReturnStatus": {
+      "source": "supplier_return_screen document status",
+      "suffixes": [
+        "draft",
+        "posted",
+        "cancelled"
+      ]
+    },
+    "m53Stock": {
+      "source": "feature_settings_screen, onboarding_screen and settings_screen stock controls",
+      "enums": [
+        {
+          "path": "lib/features/settings/domain/store_feature_policy.dart",
+          "name": "StockMode"
+        }
+      ]
+    },
+    "m53SupplierFilter": {
+      "source": "supplier_invoices_screen history filters",
+      "literals": [
+        {
+          "path": "lib/features/suppliers/presentation/supplier_invoices_screen.dart",
+          "first": "all"
+        }
+      ]
+    },
+    "m53SupplierSource": {
+      "source": "supplier_invoice_screen and supplier_payment_screen settlement sources",
+      "enums": [
+        {
+          "path": "lib/features/suppliers/domain/supplier_invoice.dart",
+          "name": "SupplierPaymentSource"
+        }
+      ]
+    },
+    "m53SupplierStatus": {
+      "source": "supplier_invoice_screen and supplier_invoices_screen invoice statuses",
+      "suffixes": [
+        "unpaid",
+        "partial",
+        "paid",
+        "voided"
+      ]
+    },
+    "m53VisitStatus": {
+      "source": "supplier_schedules_screen visit statuses",
+      "literals": [
+        {
+          "path": "lib/features/suppliers/presentation/supplier_schedules_screen.dart",
+          "first": "planned"
+        }
+      ]
+    },
+    "m572OwnerRecovery": {
+      "source": "owner_pin_recovery recovery steps and authorization",
+      "enums": [
+        {
+          "path": "lib/features/management/presentation/owner_pin_recovery.dart",
+          "name": "_Output",
+          "argument": 0
+        }
+      ]
+    },
+    "stocktakeCause_": {
+      "source": "StocktakeCause and effective stock history causes",
+      "suffixes": [
+        "unclassified"
+      ],
+      "enums": [
+        {
+          "path": "lib/features/inventory/domain/stocktake_draft.dart",
+          "name": "StocktakeCause"
+        }
+      ]
+    },
+    "tax": {
+      "source": "tax_settings_screen tax kinds and reporting configuration",
+      "enums": [
+        {
+          "path": "lib/features/tax/domain/adaptive_tax_engine.dart",
+          "name": "TaxKind",
+          "capitalize": true,
+          "exclude": [
+            "ppn",
+            "fullPpn",
+            "pbjt"
+          ]
+        }
+      ]
+    }
+  },
+  "callbacks": {
+    "lib/features/finance/application/business_analytics_text.dart": {
+      "t": 0
+    },
+    "lib/features/finance/application/business_report_export.dart": {
+      "t": 0
+    },
+    "lib/features/finance/application/business_report_text.dart": {
+      "t": 0
+    },
+    "lib/features/finance/application/investor_text.dart": {
+      "t": 0
+    },
+    "lib/features/finance/presentation/business_analytics_screen.dart": {
+      "t": 0
+    },
+    "lib/features/finance/presentation/business_report_actions.dart": {
+      "t": 0
+    },
+    "lib/features/reports/application/operational_reports_service.dart": {
+      "t": 0
+    },
+    "lib/features/reports/application/report_export_service.dart": {
+      "t": 0
+    },
+    "lib/features/reports/application/report_workbook.dart": {
+      "t": 0
+    },
+    "lib/features/reports/presentation/report_profit_section.dart": {
+      "t": 0
+    },
+    "lib/features/tax/presentation/tax_report_screen.dart": {
+      "t": 0
+    },
+    "lib/features/tax/presentation/tax_settings_screen.dart": {
+      "t": 0
+    }
+  },
+  "originalRequirementIds": {
+    "00": [
+      [
+        1,
+        5
+      ]
+    ],
+    "01": [
+      [
+        1,
+        7
+      ]
+    ],
+    "02": [
+      [
+        1,
+        31
+      ]
+    ],
+    "03": [
+      [
+        1,
+        12
+      ]
+    ],
+    "04": [
+      [
+        1,
+        9
+      ]
+    ],
+    "05": [
+      [
+        1,
+        13
+      ]
+    ],
+    "06": [
+      [
+        1,
+        18
+      ]
+    ],
+    "07": [
+      [
+        1,
+        9
+      ]
+    ],
+    "08": [
+      [
+        1,
+        15
+      ]
+    ],
+    "09": [
+      [
+        1,
+        10
+      ]
+    ],
+    "10": [
+      [
+        1,
+        10
+      ]
+    ],
+    "11": [
+      [
+        1,
+        11
+      ]
+    ],
+    "12": [
+      [
+        1,
+        7
+      ]
+    ],
+    "13": [
+      [
+        1,
+        17
+      ]
+    ],
+    "14": [
+      [
+        1,
+        24
+      ]
+    ],
+    "15": [
+      [
+        1,
+        12
+      ]
+    ],
+    "16": [
+      [
+        1,
+        25
+      ]
+    ],
+    "17": [
+      [
+        1,
+        10
+      ]
+    ]
   }
 }

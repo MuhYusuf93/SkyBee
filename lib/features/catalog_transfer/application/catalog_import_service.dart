@@ -78,6 +78,19 @@ abstract interface class CatalogInventoryWrites {
 
 enum CatalogDisposition { add, skip, update, problem }
 
+enum CatalogPostingPhase { waiting, validating, writing, stopped, finished }
+
+/// Counts for the approved page. The receipts from earlier attempts are
+/// reported separately from this attempt's write set.
+typedef CatalogPostingProgress = ({
+  CatalogPostingPhase phase,
+  int approved,
+  int stored,
+  int failed,
+  int? failedRow,
+  int remaining,
+});
+
 final class CatalogImportOptions {
   const CatalogImportOptions({
     this.numbers = CatalogNumberStyle.review,
@@ -122,18 +135,21 @@ final class CatalogImportPlan {
     this._revision,
     this._commits,
     this.alreadyPosted,
+    this.skippedInOpenGroups,
   );
   final CatalogImportService _service;
   final _CatalogRequest _request;
   final List<CatalogPreviewRow> _preview;
   final int _generation, _grant, _revision;
   final List<_CatalogCommit> _commits;
-  final int alreadyPosted;
+  final int alreadyPosted, skippedInOpenGroups;
   bool _posted = false;
 
   List<CatalogPreviewRow> get rows => _preview;
   int get total => _request.total;
   int get nextOffset => _request.offset + _request.sources.length;
+  int get approvedWrites =>
+      count(CatalogDisposition.add) + count(CatalogDisposition.update);
   int count(CatalogDisposition value) =>
       rows.where((row) => row.disposition == value).length;
 }
@@ -371,6 +387,13 @@ final class CatalogImportService {
       revision,
       List.unmodifiable(commits),
       posted,
+      preview.indexed
+          .where(
+            (entry) =>
+                !savedRows.contains(entry.$1) &&
+                entry.$2.disposition == CatalogDisposition.skip,
+          )
+          .length,
     );
   }
 
@@ -592,6 +615,7 @@ final class CatalogImportService {
     bool Function()? stillOpen,
     void Function(int row)? progress,
     void Function(int count)? committed,
+    void Function(CatalogPostingProgress status)? postingStatus,
   }) async {
     if (!identical(plan._service, this) || plan._posted) {
       throw const AppError('m59ReviewAgain');
@@ -602,6 +626,16 @@ final class CatalogImportService {
     }
     var revision = backup?._revision ?? plan._revision;
     var posted = 0;
+    int? failedRow;
+    final approved = plan.approvedWrites;
+    void publish(CatalogPostingPhase phase) => postingStatus?.call((
+      phase: phase,
+      approved: approved,
+      stored: posted,
+      failed: failedRow == null ? 0 : 1,
+      failedRow: failedRow,
+      remaining: approved - posted - (failedRow == null ? 0 : 1),
+    ));
     void requireIntent() =>
         _catalogCurrent(plan._generation, plan._grant, revision, stillOpen);
     for (final batch in plan._commits) {
@@ -612,47 +646,66 @@ final class CatalogImportService {
             index,
       ];
       if (actionable.isEmpty) continue;
+      publish(CatalogPostingPhase.waiting);
       await database.allowQueuedContinuations();
-      final count = await _transactions.write(
-        (dbTxn) async {
-          if ((await _catalogReceipts(dbTxn, {batch.event.value})).isNotEmpty) {
-            throw const AppError('m59ReviewAgain');
-          }
-          final setup = await _catalogContext(dbTxn);
-          final changes = <_CatalogChange>[];
-          for (final index in actionable) {
-            final reviewed = plan.rows[index];
-            final change = await _catalogPlanRow(
-              dbTxn,
-              plan._request,
-              plan._request.sources[index],
-              setup,
-            );
-            if (change.preview.disposition != reviewed.disposition ||
-                !mapEquals(change.preview.before, reviewed.before) ||
-                !mapEquals(change.preview.after, reviewed.after) ||
-                change.write == null) {
+      final int count;
+      try {
+        count = await _transactions.write(
+          (dbTxn) async {
+            publish(CatalogPostingPhase.validating);
+            if ((await _catalogReceipts(dbTxn, {
+              batch.event.value,
+            })).isNotEmpty) {
               throw const AppError('m59ReviewAgain');
             }
-            changes.add(change);
-          }
-          for (final change in changes) {
-            requireIntent();
-            await change.write!(dbTxn);
-            progress?.call(change.preview.row);
-          }
-          await access.audit(
-            dbTxn,
-            'catalog_import_posted',
-            eventId: batch.event,
-            entityId: changes.length.toString(),
-          );
-          return changes.length;
-        },
-        capability: ManagementCapability.owner,
-        requireIntent: requireIntent,
-        inventoryChanged: plan._request.data != CatalogData.members,
-      );
+            final setup = await _catalogContext(dbTxn);
+            final changes = <_CatalogChange>[];
+            for (final index in actionable) {
+              final reviewed = plan.rows[index];
+              final change = await _catalogPlanRow(
+                dbTxn,
+                plan._request,
+                plan._request.sources[index],
+                setup,
+              );
+              if (change.preview.disposition != reviewed.disposition ||
+                  !mapEquals(change.preview.before, reviewed.before) ||
+                  !mapEquals(change.preview.after, reviewed.after) ||
+                  change.write == null) {
+                throw const AppError('m59ReviewAgain');
+              }
+              changes.add(change);
+            }
+            publish(CatalogPostingPhase.writing);
+            for (final change in changes) {
+              requireIntent();
+              try {
+                await change.write!(dbTxn);
+              } on AppError {
+                // An identifiable writer rejection is a row failure. A
+                // conflict, cancellation, or ambiguous I/O failure leaves rows
+                // pending, and a rolled-back group never contributes to stored.
+                failedRow = change.preview.row;
+                rethrow;
+              }
+              progress?.call(change.preview.row);
+            }
+            await access.audit(
+              dbTxn,
+              'catalog_import_posted',
+              eventId: batch.event,
+              entityId: changes.length.toString(),
+            );
+            return changes.length;
+          },
+          capability: ManagementCapability.owner,
+          requireIntent: requireIntent,
+          inventoryChanged: plan._request.data != CatalogData.members,
+        );
+      } catch (_) {
+        publish(CatalogPostingPhase.stopped);
+        rethrow;
+      }
       // This transaction advances exactly one revision. Reading the current
       // counter here could accidentally accept a concurrent checkout revision.
       revision++;
@@ -663,6 +716,7 @@ final class CatalogImportService {
       throw AppError(plan.alreadyPosted > 0 ? 'm59ReviewAgain' : 'm59NoRows');
     }
     plan._posted = true;
+    publish(CatalogPostingPhase.finished);
     return posted;
   }
 

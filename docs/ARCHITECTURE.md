@@ -19,6 +19,13 @@ keranjang dan aksi pembayaran. Controller ukuran dan unit tetap dimiliki
 Form Produk. Impor memelihara satu indeks source per layar; izin dan revisi
 database divalidasi kembali pada setiap pratinjau dan commit.
 
+Fasad impor meneruskan fase dan hitungan sesi halaman dari layanan. Hitungan
+baru direkonsiliasi sesudah transaksi, dengan bukti kelompok untuk percobaan
+ulang. Route menyaring pembaruan berdasarkan pratinjau, generasi database,
+dan sesi Kelola. Status tunda dimiliki route dan menghormati preferensi
+pengurangan animasi. Ekspor memisahkan pembentukan snapshot dari verifikasi
+file tujuan Android.
+
 [Pemetaan, pengukuran dan bukti](M5163_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.16.1
