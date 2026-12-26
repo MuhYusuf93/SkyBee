@@ -20,6 +20,35 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   test(
+    'checkout recovery, price review and return keys resolve in ID and EN',
+    () async {
+      final id = await AppLocalizations.delegate.load(const Locale('id'));
+      final en = await AppLocalizations.delegate.load(const Locale('en'));
+      for (final key in [
+        'checkoutBeforeCashRounding',
+        'checkoutPreviousTotal',
+        'checkoutUpdatedTotal',
+        'checkoutPriceDifference',
+        'checkoutReviewReceivedPayment',
+        'returnDebtBefore',
+        'returnDebtAfter',
+        'returnRefundAfterSave',
+        'checkoutValidating',
+        'checkoutSaving',
+        'checkoutCheckingResult',
+        'checkoutCheckResult',
+        'checkoutResultUnknown',
+        'checkoutNotRecorded',
+      ]) {
+        final indonesian = localizedMessage(id, key);
+        final english = localizedMessage(en, key);
+        expect(indonesian, isNot(key));
+        expect(english, isNot(key));
+        expect(indonesian, isNot(english));
+      }
+    },
+  );
+  test(
     'device resolver Indonesia English unsupported fallback and saved priority',
     () {
       expect(

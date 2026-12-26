@@ -81,6 +81,7 @@ final class CheckoutProvider extends ChangeNotifier {
   bool _reviewingPrices = false;
 
   Future<void> reviewPrices(Future<void> Function() review) async {
+    if (_reviewingPrices || submitting || outcomeUncertain) return;
     _reviewingPrices = true;
     try {
       await review();

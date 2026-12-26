@@ -111,6 +111,7 @@ class _CashierBodyState extends State<_CashierBody>
   String? receiptError;
   bool recovering = false;
   bool _initialFocusScheduled = false;
+  bool _openingPayment = false;
   final searchFocus = FocusNode();
   bool _favoritesExpanded = false;
 
@@ -480,6 +481,49 @@ class _CashierBodyState extends State<_CashierBody>
     ],
   );
 
+  Future<void> _openPayment(CartProvider cart) async {
+    if (_openingPayment || cart.busy) return;
+    _openingPayment = true;
+    final route = ModalRoute.of(context);
+    try {
+      if (!await cart.refresh() || !mounted || route?.isCurrent == false) {
+        return;
+      }
+      final draft = cart.snapshot!;
+      final error = draft.taxBlocked
+          ? 'taxReviewRequired'
+          : draft.hasArchivedProducts
+          ? 'productIsArchivedRestoreItFirst'
+          : draft.missingWholesale
+          ? 'm31WholesaleUnavailable'
+          : null;
+      if (error != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tr(context, error))));
+        return;
+      }
+      if (draft.priceChanged && !await reviewCheckoutPrices(context, cart)) {
+        return;
+      }
+      if (!mounted || route?.isCurrent == false || cart.snapshot!.unavailable) {
+        return;
+      }
+      final result = await Navigator.push<SaleReceipt>(
+        context,
+        MaterialPageRoute(builder: (_) => CheckoutScreen(cart: cart)),
+      );
+      if (result != null && mounted) {
+        setState(() {
+          receipt = result;
+          receiptWasRecovered = false;
+        });
+      }
+    } finally {
+      _openingPayment = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
@@ -683,71 +727,7 @@ class _CashierBodyState extends State<_CashierBody>
                                   snapshot.unavailable ||
                                   snapshot.taxBlocked
                               ? null
-                              : () async {
-                                  await cart.refresh();
-                                  if (!context.mounted) return;
-                                  if (cart.snapshot!.taxBlocked) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          tr(context, 'taxReviewRequired'),
-                                        ),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (cart.snapshot!.hasArchivedProducts) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          tr(
-                                            context,
-                                            'productIsArchivedRestoreItFirst',
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (cart.snapshot!.missingWholesale) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          tr(
-                                            context,
-                                            'm31WholesaleUnavailable',
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (cart.snapshot!.priceChanged &&
-                                      !await reviewCheckoutPrices(
-                                        context,
-                                        cart,
-                                      )) {
-                                    return;
-                                  }
-                                  if (cart.snapshot!.unavailable ||
-                                      !context.mounted) {
-                                    return;
-                                  }
-                                  final result =
-                                      await Navigator.push<SaleReceipt>(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              CheckoutScreen(cart: cart),
-                                        ),
-                                      );
-                                  if (result != null && mounted) {
-                                    setState(() {
-                                      receipt = result;
-                                      receiptWasRecovered = false;
-                                    });
-                                  }
-                                },
+                              : () => _openPayment(cart),
                           child: Text(
                             tr(context, cart.busy ? 'loading' : 'pay'),
                           ),

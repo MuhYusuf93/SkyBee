@@ -123,10 +123,14 @@ void main() {
         expect(cart.snapshot!.lines.single.quantity, 1);
         expect(cart.snapshot!.total.amountMinor, 10000);
         final samples = <int>[];
+        final itemTitle = find.descendant(
+          of: item,
+          matching: find.text('Synthetic priced SKU'),
+        );
         for (var units = 2; units <= 22; units++) {
           final watch = Stopwatch()..start();
-          await tester.ensureVisible(item);
-          await tester.tap(item);
+          await tester.ensureVisible(itemTitle);
+          await tester.tap(itemTitle);
           await ready(
             () => !cart.busy && cart.snapshot!.lines.single.quantity == units,
             'Resolve and render quantity $units',
@@ -169,7 +173,9 @@ void main() {
           expect(previous, 165000);
           final pay = find.widgetWithText(FilledButton, 'Pay');
           await tester.ensureVisible(pay);
-          await tester.tap(pay);
+          final payPosition = tester.getCenter(pay);
+          await tester.tapAt(payPosition);
+          await tester.tapAt(payPosition);
           final accept = find.widgetWithText(
             FilledButton,
             'Accept latest prices',
@@ -178,12 +184,17 @@ void main() {
             () => accept.evaluate().isNotEmpty,
             'Render price review',
           );
-          expect(
-            find.textContaining('Previous total Rp. 165.000'),
-            findsOneWidget,
-          );
-          expect(find.textContaining('New total Rp. 176.000'), findsOneWidget);
-          expect(find.textContaining('Difference +Rp. 11.000'), findsOneWidget);
+          final dialog = find.byType(AlertDialog);
+          expect(dialog, findsOneWidget);
+          final copy = tester
+              .widgetList<Text>(
+                find.descendant(of: dialog, matching: find.byType(Text)),
+              )
+              .map((widget) => widget.data)
+              .toList();
+          expect(copy, contains('Previous total Rp. 165.000'));
+          expect(copy, contains('New total Rp. 176.000'));
+          expect(copy, contains('Difference +Rp. 11.000'));
           final acceptTimer = Stopwatch()..start();
           await tester.tap(accept);
           await ready(

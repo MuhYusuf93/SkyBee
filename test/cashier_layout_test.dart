@@ -452,6 +452,64 @@ void main() {
     expect(cart.snapshot?.lines.single.quantity, 1);
   });
 
+  layoutTest('Repeated Pay opens one stale-price review with old and new totals', (
+    tester,
+  ) async {
+    final previous = snapshot.total.amountMinor;
+    final updated = previous + 1000;
+    await tester.runAsync(
+      () => db.transaction(
+        (sql) => sql.update(
+          'products',
+          {'selling_price_rupiah': updated, 'revision': 1},
+          where: 'id=?',
+          whereArgs: [fixtureId(1)],
+        ),
+      ),
+    );
+    await tester.pumpWidget(app(const CashierScreen(), 'en'));
+    final pay = find.widgetWithText(FilledButton, 'Pay');
+    await waitFor(
+      tester,
+      () => pay.hitTestable().evaluate().isNotEmpty,
+      'Open cashier',
+    );
+    await tester.tap(pay);
+    await tester.tap(pay, warnIfMissed: false);
+    final dialog = find.byType(AlertDialog);
+    await waitFor(
+      tester,
+      () => dialog.evaluate().isNotEmpty,
+      'Show price review',
+    );
+    expect(dialog, findsOneWidget);
+    final copy = tester
+        .widgetList<Text>(
+          find.descendant(of: dialog, matching: find.byType(Text)),
+        )
+        .map((widget) => widget.data)
+        .toList();
+    final context = tester.element(dialog);
+    expect(
+      copy,
+      contains(
+        'Previous total ${operationalMoneyLabel(context, previous, currency: snapshot.currency)}',
+      ),
+    );
+    expect(
+      copy,
+      contains(
+        'New total ${operationalMoneyLabel(context, updated, currency: snapshot.currency)}',
+      ),
+    );
+    expect(copy, contains('Difference +Rp. 1.000'));
+    final cancel = find.descendant(of: dialog, matching: find.text('Cancel'));
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.byType(CheckoutScreen), findsNothing);
+  });
+
   for (final size in [
     const Size(320, 568),
     const Size(1024, 768),

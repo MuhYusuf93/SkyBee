@@ -10,6 +10,7 @@ import 'package:kasir_app/features/cashier/application/cart_service.dart';
 import 'package:kasir_app/features/cashier/application/checkout_service.dart';
 import 'package:kasir_app/features/cashier/application/product_search_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/domain/checkout_settlement.dart';
 import 'package:kasir_app/features/receivables/application/receivables_service.dart';
 import 'database_contract_suite.dart';
 
@@ -297,6 +298,20 @@ void cashierSuite(
     () async {
       await seed();
       final draft = await basket(1);
+      final external = NonCashTender(
+        NonCashMethod.transfer,
+        Money(10000, 'IDR', 0),
+      ).confirm(draft.id, draft.revision, 12000, 12000, 0);
+      await cart.saveInput(
+        draft.id,
+        draft.revision,
+        CheckoutInput(
+          cash: true,
+          tender: Money(2000, 'IDR', 0),
+          tenderRaw: '2000',
+          nonCash: external,
+        ),
+      );
       await db.transaction(
         (dbTxn) => dbTxn.update(
           'products',
@@ -333,6 +348,18 @@ void cashierSuite(
         reviewed: updated,
       );
       expect(accepted.total.amountMinor, 16000);
+      expect(accepted.input.tender?.amountMinor, 2000);
+      expect(accepted.input.nonCash?.amount.amountMinor, 10000);
+      expect(
+        accepted.input.nonCash?.matches(
+          draft.id,
+          accepted.revision,
+          16000,
+          16000,
+          0,
+        ),
+        false,
+      );
       await expectLater(
         checkout.submit(draft.id, draft.revision, const CheckoutInput()),
         throwsA(isA<AppError>()),
