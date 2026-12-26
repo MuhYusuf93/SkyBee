@@ -74,6 +74,7 @@ final class SaleReturnQuote {
     required this.saleId,
     required this.selections,
     required this.net,
+    required this.debtBefore,
     required this.debtReduction,
     required this.refundDue,
     required this.requiresOwner,
@@ -82,7 +83,8 @@ final class SaleReturnQuote {
   });
   final EntityId saleId;
   final List<SaleReturnSelection> selections;
-  final Money net, debtReduction, refundDue;
+  final Money net, debtBefore, debtReduction, refundDue;
+  Money get debtAfter => debtBefore - debtReduction;
   final bool requiresOwner;
   final String fingerprint;
   final List<Map<String, Object?>> taxes;

@@ -21,6 +21,67 @@ void m5CheckoutSuite(
   Future<String> Function() newPath,
 ) {
   test(
+    'lost response after commit resolves on the original draft',
+    () async {
+      final path = await newPath();
+      final database = DatabaseCoordinator(
+        factory: factory,
+        databasePath: path,
+      );
+      final app = AppServices(database);
+      final cart = CartProvider(app.cart);
+      CheckoutProvider? form;
+      try {
+        await app.management.configure('Synthetic recovery', '0001', '0001');
+        await app.management.unlock('0001');
+        final item = await app.inventory.create(
+          ProductInput(
+            name: 'Recovery item',
+            sellingPrice: Money(125000, 'IDR', 0),
+          ),
+          initialQuantity: 3,
+          unitCost: CostAmount.fromMoney(Money(50000, 'IDR', 0)),
+        );
+        await cart.open();
+        await cart.add(item);
+        final draft = cart.snapshot!;
+        final checkout = CheckoutService(
+          database,
+          app.checkout.store,
+          testStage: (stage) async {
+            if (stage == 'committed') {
+              throw StateError('Synthetic lost response');
+            }
+          },
+        );
+        form = CheckoutProvider(cart, app.cart, checkout);
+        await form.exact();
+        final recovered = await form.submit();
+        expect(recovered, isNotNull);
+        expect(cart.snapshot!.completedId, recovered!.id);
+        expect(recovered.total.amountMinor, 125000);
+        expect(recovered.paid.amountMinor, 125000);
+        await database.read((db) async {
+          final sale = (await db.query('sale_transactions')).single;
+          expect(sale['checkout_key'], draft.id.value);
+          expect(sale['id'], recovered.id.value);
+          expect(
+            (await db.query('sale_transaction_items')).single['cost_micros'],
+            50000000000,
+          );
+          expect((await db.query('products')).single['stock_quantity'], 2);
+          expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        });
+      } finally {
+        form?.dispose();
+        cart.dispose();
+        await database.close();
+        await factory.deleteDatabase(path);
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+  test(
     'pending submit guard plus lost-response retry and reopen preserve one financial result',
     () async {
       final path = await newPath();

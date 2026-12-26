@@ -2502,6 +2502,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'This code matches more than one product. Choose a search result.';
 
   @override
+  String get checkoutBeforeCashRounding => 'Totals before cash rounding';
+
+  @override
+  String get checkoutPreviousTotal => 'Previous total';
+
+  @override
+  String get checkoutUpdatedTotal => 'New total';
+
+  @override
+  String get checkoutPriceDifference => 'Difference';
+
+  @override
+  String get checkoutReviewReceivedPayment =>
+      'Reconcile the amount actually received against the new total before completing the sale.';
+
+  @override
+  String get returnDebtBefore => 'Outstanding debt before return';
+
+  @override
+  String get returnDebtAfter => 'Outstanding debt after return';
+
+  @override
+  String get returnRefundAfterSave => 'Refund owed after saving';
+
+  @override
+  String get checkoutValidating => 'Checking basket and payment…';
+
+  @override
+  String get checkoutSaving => 'Saving sale…';
+
+  @override
+  String get checkoutCheckingResult => 'Checking the original sale…';
+
+  @override
+  String get checkoutCheckResult => 'Check sale status';
+
+  @override
+  String get checkoutResultUnknown =>
+      'Sale status is unclear. Check the original sale before taking another payment.';
+
+  @override
+  String get checkoutNotRecorded =>
+      'No sale was saved. Verify any money already received before continuing with this basket.';
+
+  @override
   String get m3OperationFailed =>
       'The operation failed. Try again; your basket remains saved.';
 

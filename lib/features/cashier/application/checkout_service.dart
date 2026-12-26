@@ -82,6 +82,36 @@ final class CheckoutService {
   Future<SaleReceipt> receipt(EntityId id) =>
       database.read((db) => store.receipt(db, id));
 
+  /// A null result proves that this draft is still active and has no sale.
+  /// An unavailable or replaced workspace does not establish an outcome.
+  Future<SaleReceipt?> checkoutResult(EntityId draftId, int generation) =>
+      store.read(database, (db) async {
+        if (database.generation != generation) {
+          throw const AppError('m3DraftUnavailable');
+        }
+        final draft = await store.draft(db, draftId, active: false);
+        final existing = (await db.query(
+          'sale_transactions',
+          columns: ['id', 'draft_id'],
+          where: 'checkout_key=?',
+          whereArgs: [draftId.value],
+          limit: 1,
+        )).singleOrNull;
+        final completed = draft['completed_sale_transaction_id'];
+        if (draft['state'] == 'active' &&
+            existing == null &&
+            completed == null) {
+          return null;
+        }
+        if (draft['state'] != 'completed' ||
+            existing == null ||
+            existing['draft_id'] != draftId.value ||
+            existing['id'] != completed) {
+          throw const AppError('m3DraftUnavailable');
+        }
+        return store.receipt(db, EntityId(completed as String));
+      });
+
   /// Scanning resolves a committed local sale without producing an inventory
   /// or financial mutation. A lock transition invalidates the pending read.
   Future<SaleReceipt> receiptFromReference(String code) =>
@@ -231,11 +261,12 @@ final class CheckoutService {
   Future<SaleReceipt> submit(
     EntityId draftId,
     int revision,
-    CheckoutInput input,
-  ) async {
+    CheckoutInput input, {
+    void Function()? onSaving,
+  }) async {
     final generation = database.generation;
     final hash = await _hash(draftId, revision, input);
-    return store.write(
+    final receipt = await store.write(
       database,
       (dbTxn) async {
         final existing = await dbTxn.query(
@@ -507,6 +538,7 @@ final class CheckoutService {
           }
           reviewedPricing = true;
         }
+        onSaving?.call();
         await _stage('validated');
         EntityId? customerId;
         String? customerName, customerPhone;
@@ -955,5 +987,7 @@ final class CheckoutService {
       inventoryChanged: true,
       expectedGeneration: generation,
     );
+    await _stage('committed');
+    return receipt;
   }
 }

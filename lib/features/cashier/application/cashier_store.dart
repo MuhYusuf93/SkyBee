@@ -379,6 +379,7 @@ final class CashierStore {
     EntityId id, {
     int? at,
     bool acceptAdaptive = false,
+    bool previewPrices = false,
     int? expectedActiveRevision,
     Map<String, Object?>? storeSettings,
   }) async {
@@ -566,7 +567,7 @@ final class CashierStore {
         whereArgs: [id.value],
       );
     }
-    final accepted = acceptAdaptive ? live : priorQuote;
+    final accepted = acceptAdaptive || previewPrices ? live : priorQuote;
     // A previously accepted retail-only basket can enter adaptive mode with
     // identical commercial facts. Any member, legacy mode, or changed price
     // still requires the normal review and payment invalidation.
@@ -608,6 +609,18 @@ final class CashierStore {
             unitsChanged: line.unitsChanged,
             adaptiveFacts:
                 acceptedLines?[line.product.id.value] as Map<String, dynamic>?,
+          )
+        else if (previewPrices)
+          CartLine(
+            line.product,
+            line.quantity,
+            line.currentPrice ??
+                (throw const AppError('m31WholesaleUnavailable')),
+            pricingMode: line.pricingMode,
+            priceChoice: line.priceChoice,
+            acceptedPromoJson: line.currentPromotion?.snapshot,
+            unitSelections: line.unitSelections,
+            unitsChanged: line.unitsChanged,
           )
         else
           line,

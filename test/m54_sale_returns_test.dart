@@ -245,7 +245,9 @@ void m54SaleReturnsSuite(DatabaseFactory factory) {
           SaleReturnSelection(item.id, 4, SaleReturnCondition.quarantine),
         ]);
         expect(first.net.amountMinor, 6000);
+        expect(first.debtBefore.amountMinor, 20000);
         expect(first.debtReduction.amountMinor, 6000);
+        expect(first.debtAfter.amountMinor, 14000);
         expect(first.refundDue.amountMinor, 0);
         final beforeFault = await facts(ledgerTables);
         final broken = SaleReturnsService(
@@ -310,7 +312,9 @@ void m54SaleReturnsSuite(DatabaseFactory factory) {
           SaleReturnSelection(item.id, 4, SaleReturnCondition.quarantine),
         ]);
         expect(second.net.amountMinor, 24000);
+        expect(second.debtBefore.amountMinor, 14000);
         expect(second.debtReduction.amountMinor, 14000);
+        expect(second.debtAfter.amountMinor, 0);
         expect(second.refundDue.amountMinor, 10000);
         final damaged = await app.saleReturns.post(
           second,

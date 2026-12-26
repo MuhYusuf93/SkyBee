@@ -352,6 +352,7 @@ final class SaleReturnsService {
         saleId: id,
         selections: List.unmodifiable(sorted),
         net: _money(currency, amount),
+        debtBefore: _money(currency, outstanding),
         debtReduction: _money(currency, debt),
         refundDue: _money(currency, due),
         requiresOwner: owner,

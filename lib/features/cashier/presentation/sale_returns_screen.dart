@@ -539,12 +539,21 @@ class _SaleReturnsScreenState extends State<SaleReturnsScreen> {
                     Text(
                       '${tr(context, 'm54ReturnAmount')} ${money(review.net)}',
                     ),
-                    Text(
-                      '${tr(context, 'm54ReturnDebtReduction')} ${money(review.debtReduction)}',
-                    ),
-                    Text(
-                      '${tr(context, 'm54RefundPending')} ${money(review.refundDue)}',
-                    ),
+                    if (review.debtBefore.amountMinor > 0) ...[
+                      Text(
+                        '${tr(context, 'returnDebtBefore')} ${money(review.debtBefore)}',
+                      ),
+                      Text(
+                        '${tr(context, 'm54ReturnDebtReduction')} ${money(review.debtReduction)}',
+                      ),
+                      Text(
+                        '${tr(context, 'returnDebtAfter')} ${money(review.debtAfter)}',
+                      ),
+                    ],
+                    if (review.refundDue.amountMinor > 0)
+                      Text(
+                        '${tr(context, 'returnRefundAfterSave')} ${money(review.refundDue)}',
+                      ),
                     if (review.requiresOwner)
                       Text(tr(context, 'm54ReturnOwnerRequired')),
                     FilledButton(

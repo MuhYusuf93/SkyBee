@@ -150,13 +150,14 @@ final class CartProvider extends ChangeNotifier {
     if (identical(selected, undoToken)) undoToken = null;
     return result;
   });
-  Future<bool> acceptPrices() async {
+  Future<bool> acceptPrices({CartSnapshot? reviewed}) async {
     final current = snapshot!;
     final accepted = await _run(
       () => service.acceptPrices(
         current.id,
         current.revision,
         expectedQuote: current.currentQuoteJson,
+        reviewed: reviewed,
       ),
     );
     if (!accepted && error == 'm3PricesChanged') await refresh();

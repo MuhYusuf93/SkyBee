@@ -1491,6 +1491,20 @@
   "@m3AmbiguousCode": {
     "description": "M3 cashier/debt message: m3AmbiguousCode"
   },
+  "checkoutBeforeCashRounding": "Totals before cash rounding",
+  "checkoutPreviousTotal": "Previous total",
+  "checkoutUpdatedTotal": "New total",
+  "checkoutPriceDifference": "Difference",
+  "checkoutReviewReceivedPayment": "Reconcile the amount actually received against the new total before completing the sale.",
+  "returnDebtBefore": "Outstanding debt before return",
+  "returnDebtAfter": "Outstanding debt after return",
+  "returnRefundAfterSave": "Refund owed after saving",
+  "checkoutValidating": "Checking basket and payment…",
+  "checkoutSaving": "Saving sale…",
+  "checkoutCheckingResult": "Checking the original sale…",
+  "checkoutCheckResult": "Check sale status",
+  "checkoutResultUnknown": "Sale status is unclear. Check the original sale before taking another payment.",
+  "checkoutNotRecorded": "No sale was saved. Verify any money already received before continuing with this basket.",
   "m3OperationFailed": "The operation failed. Try again; your basket remains saved.",
   "@m3OperationFailed": {
     "description": "M3 cashier/debt message: m3OperationFailed"

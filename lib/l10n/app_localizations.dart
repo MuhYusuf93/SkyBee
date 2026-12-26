@@ -4586,6 +4586,90 @@ abstract class AppLocalizations {
   /// **'This code matches more than one product. Choose a search result.'**
   String get m3AmbiguousCode;
 
+  /// No description provided for @checkoutBeforeCashRounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals before cash rounding'**
+  String get checkoutBeforeCashRounding;
+
+  /// No description provided for @checkoutPreviousTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous total'**
+  String get checkoutPreviousTotal;
+
+  /// No description provided for @checkoutUpdatedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New total'**
+  String get checkoutUpdatedTotal;
+
+  /// No description provided for @checkoutPriceDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get checkoutPriceDifference;
+
+  /// No description provided for @checkoutReviewReceivedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile the amount actually received against the new total before completing the sale.'**
+  String get checkoutReviewReceivedPayment;
+
+  /// No description provided for @returnDebtBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debt before return'**
+  String get returnDebtBefore;
+
+  /// No description provided for @returnDebtAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debt after return'**
+  String get returnDebtAfter;
+
+  /// No description provided for @returnRefundAfterSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund owed after saving'**
+  String get returnRefundAfterSave;
+
+  /// No description provided for @checkoutValidating.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking basket and payment…'**
+  String get checkoutValidating;
+
+  /// No description provided for @checkoutSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving sale…'**
+  String get checkoutSaving;
+
+  /// No description provided for @checkoutCheckingResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the original sale…'**
+  String get checkoutCheckingResult;
+
+  /// No description provided for @checkoutCheckResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Check sale status'**
+  String get checkoutCheckResult;
+
+  /// No description provided for @checkoutResultUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale status is unclear. Check the original sale before taking another payment.'**
+  String get checkoutResultUnknown;
+
+  /// No description provided for @checkoutNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No sale was saved. Verify any money already received before continuing with this basket.'**
+  String get checkoutNotRecorded;
+
   /// M3 cashier/debt message: m3OperationFailed
   ///
   /// In en, this message translates to:

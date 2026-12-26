@@ -722,40 +722,12 @@ class _CashierBodyState extends State<_CashierBody>
                                     );
                                     return;
                                   }
-                                  if (cart.snapshot!.priceChanged) {
-                                    final accept = await showDialog<bool>(
-                                      context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: Text(
-                                          tr(context, 'm3PricesChanged'),
-                                        ),
-                                        content: Text(
-                                          tr(
-                                            context,
-                                            'm3AcceptPricesExplanation',
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context, false),
-                                            child: Text(tr(context, 'cancel')),
-                                          ),
-                                          FilledButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context, true),
-                                            child: Text(
-                                              tr(context, 'm3AcceptPrices'),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (accept != true ||
-                                        !await cart.acceptPrices() ||
-                                        !context.mounted) {
-                                      return;
-                                    }
+                                  if (cart.snapshot!.priceChanged &&
+                                      !await reviewCheckoutPrices(
+                                        context,
+                                        cart,
+                                      )) {
+                                    return;
                                   }
                                   if (cart.snapshot!.unavailable ||
                                       !context.mounted) {

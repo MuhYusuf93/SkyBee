@@ -434,6 +434,7 @@ void main() {
           basket.id,
           basket.revision,
           expectedQuote: changed.currentQuoteJson,
+          reviewed: await app.cart.previewPrices(basket.id, basket.revision),
         );
         expect(reconfirmed.total.amountMinor, 10000);
         expect(reconfirmed.revision, greaterThan(basket.revision));

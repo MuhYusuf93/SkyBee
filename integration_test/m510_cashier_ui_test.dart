@@ -10,6 +10,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
@@ -142,9 +143,66 @@ void main() {
           );
         }
         samples.sort();
+        Map<String, Object?> operational = const {};
+        if (const bool.fromEnvironment('KASIR_M5162_CASHIER_UI')) {
+          final filter = find.byKey(const ValueKey('cashier-filter'));
+          final camera = find.byKey(const ValueKey('cashier-camera'));
+          final focus = tester.widget<EditableText>(search).focusNode;
+          focus.unfocus();
+          await tester.pump();
+          expect(filter, findsOneWidget);
+          expect(camera, findsOneWidget);
+          final compact = tester.getSize(search).width;
+          focus.requestFocus();
+          await tester.pump();
+          expect(filter, findsNothing);
+          expect(camera, findsNothing);
+          expect(tester.getSize(search).width, greaterThan(compact));
+          focus.unfocus();
+
+          await app.pricing.saveTiers(
+            id,
+            (await app.inventory.detail(id)).revision,
+            [const PricingTier(5, 8500), const PricingTier(10, 8000)],
+          );
+          final previous = cart.snapshot!.total.amountMinor;
+          expect(previous, 165000);
+          final pay = find.widgetWithText(FilledButton, 'Pay');
+          await tester.ensureVisible(pay);
+          await tester.tap(pay);
+          final accept = find.widgetWithText(
+            FilledButton,
+            'Accept latest prices',
+          );
+          await ready(
+            () => accept.evaluate().isNotEmpty,
+            'Render price review',
+          );
+          expect(
+            find.textContaining('Previous total Rp. 165.000'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('New total Rp. 176.000'), findsOneWidget);
+          expect(find.textContaining('Difference +Rp. 11.000'), findsOneWidget);
+          final acceptTimer = Stopwatch()..start();
+          await tester.tap(accept);
+          await ready(
+            () =>
+                find.byType(CheckoutScreen).evaluate().isNotEmpty &&
+                cart.snapshot!.total.amountMinor == 176000,
+            'Review the new payable amount',
+          );
+          operational = {
+            'schema': coordinator.schemaVersion,
+            'focusHidesControls': true,
+            'previous': previous,
+            'reviewed': cart.snapshot!.total.amountMinor,
+            'acceptToPaymentUs': acceptTimer.elapsedMicroseconds,
+          };
+        }
         expect(tester.takeException(), isNull);
         debugPrint(
-          'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP95us': samples[18], 'units': 22, 'total': cart.snapshot!.total.amountMinor})}',
+          'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP95us': samples[18], 'units': 22, 'total': cart.snapshot!.total.amountMinor, ...operational})}',
         );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

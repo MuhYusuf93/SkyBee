@@ -27,6 +27,88 @@ import '../domain/cashier_models.dart';
 import '../domain/tender_draft.dart';
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../backup/presentation/automatic_backup_status.dart';
+import '../../../core/domain/app_error.dart';
+
+/// The same review is used from the basket and a stale payment form.
+Future<bool> reviewCheckoutPrices(
+  BuildContext context,
+  CartProvider cart,
+) async {
+  final previous = cart.snapshot!;
+  final CartSnapshot proposed;
+  try {
+    proposed = await cart.service.previewPrices(previous.id, previous.revision);
+  } on Object catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr(context, safeError(error)))));
+    }
+    return false;
+  }
+  if (!context.mounted) return false;
+  final oldRules = previous.lines.expand((line) => line.adaptiveLabels).toSet();
+  final newRules = proposed.lines.expand((line) => line.adaptiveLabels).toSet();
+  final changedRules = {
+    ...oldRules.difference(newRules),
+    ...newRules.difference(oldRules),
+  };
+  String money(int minor) =>
+      operationalMoneyLabel(context, minor, currency: previous.currency);
+  final delta = proposed.total.amountMinor - previous.total.amountMinor;
+  final accept = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(tr(dialog, 'm3PricesChanged')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr(dialog, 'checkoutBeforeCashRounding')),
+            Text(
+              '${tr(dialog, 'checkoutPreviousTotal')} ${money(previous.total.amountMinor)}',
+            ),
+            Text(
+              '${tr(dialog, 'checkoutUpdatedTotal')} ${money(proposed.total.amountMinor)}',
+            ),
+            Text(
+              '${tr(dialog, 'checkoutPriceDifference')} ${delta < 0
+                  ? '−'
+                  : delta > 0
+                  ? '+'
+                  : ''}${money(delta.abs())}',
+            ),
+            if (changedRules.isNotEmpty) Text(changedRules.join(' · ')),
+            if (proposed.taxIssue case final issue?)
+              Text('${issue.label} · ${tr(dialog, issue.message)}')
+            else if (proposed.taxBlocked)
+              Text(tr(dialog, 'taxReviewRequired')),
+            Text(tr(dialog, 'm3AcceptPricesExplanation')),
+            if (previous.input.externalPayments.isNotEmpty ||
+                (previous.input.tender?.amountMinor ?? 0) > 0)
+              Text(tr(dialog, 'checkoutReviewReceivedPayment')),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(tr(dialog, 'cancel')),
+        ),
+        FilledButton(
+          onPressed: proposed.taxBlocked
+              ? null
+              : () => Navigator.pop(dialog, true),
+          child: Text(tr(dialog, 'm3AcceptPrices')),
+        ),
+      ],
+    ),
+  );
+  return accept == true &&
+      context.mounted &&
+      await cart.acceptPrices(reviewed: proposed);
+}
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key, required this.cart});
@@ -564,7 +646,14 @@ class _CheckoutFormState extends State<_CheckoutForm>
     _initialize(form);
     final showCashEntry = !_allDebt && (_split || form.nonCashMethod == null);
     final blocker = form.paymentBlocker;
-    final saleError = cart.hasArchivedProducts
+    final submitStatus = form.submitting
+        ? context.watch<AutomaticBackupStatus?>()?.snapshot == true
+              ? 'scheduledBackupCheckoutWaiting'
+              : form.submitStatus
+        : null;
+    final saleError = form.outcomeUncertain
+        ? 'checkoutResultUnknown'
+        : cart.hasArchivedProducts
         ? 'productIsArchivedRestoreItFirst'
         : cart.lines.any((line) => line.unitsChanged)
         ? 'm511UnitChanged'
@@ -584,223 +673,232 @@ class _CheckoutFormState extends State<_CheckoutForm>
           actions: const [CashierLockButton(), LanguageButton()],
         ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (form.submitting &&
-                    context.watch<AutomaticBackupStatus?>()?.snapshot == true)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(tr(context, 'scheduledBackupCheckoutWaiting')),
-                  ),
-                if (form.calculation case final calculation?
-                    when calculation.rounding.amountMinor > 0) ...[
-                  Text(
-                    '${tr(context, 'm54BeforeRounding')} ${operationalMoneyLabel(context, total.amountMinor)}',
-                  ),
-                  Text(
-                    '${tr(context, 'm54CashRounding')} ${operationalMoneyLabel(context, calculation.rounding.amountMinor)}',
-                  ),
-                ],
-                if (cart.tax case final tax?) TaxSummaryView(tax),
-                if (cart.adminCharge case final charge?)
-                  Text(
-                    '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
-                  ),
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      '${tr(context, 'total')}: ${operationalMoneyLabel(context, form.calculation?.total.amountMinor ?? total.amountMinor)}',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onPrimaryContainer,
-                          ),
-                    ),
-                  ),
-                ),
-                if (context.read<AppServices>().database.schemaVersion >= 44)
-                  externalPayment(form),
-                if (!form.roundingReady || form.error == 'm54RoundingChanged')
-                  TextButton(
-                    onPressed: form.loadRounding,
-                    child: Text(tr(context, 'tryAgain')),
-                  ),
-                if (_split && !form.quickMode && !form.cashRecordingActive)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      tr(
-                        context,
-                        _externalTarget ? 'm56ExternalTarget' : 'm56CashTarget',
+          child: ExcludeFocus(
+            excluding: form.outcomeUncertain,
+            child: IgnorePointer(
+              ignoring: form.outcomeUncertain,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (submitStatus != null)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(tr(context, submitStatus)),
                       ),
-                    ),
-                  ),
-                CashPad(
-                  form: form,
-                  showCashEntry: showCashEntry,
-                  amountField: showCashEntry && !form.cashRecordingActive
-                      ? _cashField(form)
-                      : null,
-                  externalTarget:
-                      form.nonCashMethod != null &&
-                      (!_split || _externalTarget),
-                  showExternalKeys:
-                      form.nonCashMethod != null &&
-                      !_split &&
-                      !form.cashRecordingActive,
-                  onExternalKey: (key) => _externalKey(form, key),
-                ),
-                if (form.externalShortfall && form.canRecordExternalDebt)
-                  CheckboxListTile(
-                    key: const ValueKey('checkout-record-shortfall'),
-                    value: form.allowExternalDebt,
-                    onChanged: form.submitting
-                        ? null
-                        : (value) => form.setAllowExternalDebt(value!),
-                    title: Text(tr(context, 'm56AllowDebt')),
-                    subtitle: Text(
-                      operationalMoneyLabel(
-                        context,
-                        form.calculation!.debt.amountMinor,
+                    if (form.calculation case final calculation?
+                        when calculation.rounding.amountMinor > 0) ...[
+                      Text(
+                        '${tr(context, 'm54BeforeRounding')} ${operationalMoneyLabel(context, total.amountMinor)}',
                       ),
-                    ),
-                  ),
-                if (cart.showMemberPicker ||
-                    form.shortcuts.member ||
-                    form.needsMember)
-                  CheckboxListTile(
-                    key: const ValueKey('checkout-use-member'),
-                    value: form.needsMember,
-                    onChanged: form.submitting || form.memberRequired
-                        ? null
-                        : (value) {
-                            memberQuery.clear();
-                            clearMemberSuggestions();
-                            form.setUseMember(value!);
-                          },
-                    title: Text(tr(context, 'm53UseMember')),
-                    subtitle: Text(
-                      tr(
-                        context,
-                        form.shortcuts.mandatoryMember
-                            ? 'm571MemberLocked'
-                            : 'm53GuestHelp',
+                      Text(
+                        '${tr(context, 'm54CashRounding')} ${operationalMoneyLabel(context, calculation.rounding.amountMinor)}',
                       ),
-                    ),
-                  ),
-                if (form.needsCustomer)
-                  const SetupHintCard(
-                    hint: SetupHint.debt,
-                    message: 'storeProfileDebtTip',
-                  ),
-                if (form.needsMember) ...[
-                  if ((cart.showMemberPicker || cart.adaptive) &&
-                      !form.hasMemberChoice)
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.person_search),
-                      label: Text(tr(context, 'm510MemberChoose')),
-                      onPressed: form.submitting || form.linkingMember
-                          ? null
-                          : () async {
-                              final choice = await pickCashierMember(
-                                context,
-                                cart,
-                              );
-                              if (choice != null && context.mounted) {
-                                await form.linkChoice(choice);
-                              }
-                            },
-                    ),
-                  if (!cart.showMemberPicker &&
-                      !cart.adaptive &&
-                      !form.hasMemberChoice)
-                    ManagedTextField(
-                      key: const ValueKey('checkout-member-search'),
-                      controller: memberQuery,
-                      enabled: !form.submitting,
-                      onChanged: search,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'm53MemberSearch'),
+                    ],
+                    if (cart.tax case final tax?) TaxSummaryView(tax),
+                    if (cart.adminCharge case final charge?)
+                      Text(
+                        '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
                       ),
-                    )
-                  else ...[
-                    ListTile(
-                      title: Text(form.name.text),
-                      subtitle: Text(
-                        tr(
-                          context,
-                          form.memberPrepared
-                              ? 'm571MemberPrepared'
-                              : 'm53MemberSelected',
-                        ),
-                      ),
-                    ),
-                    if (form.phoneError case final error?)
-                      Text(tr(context, error)),
-                  ],
-                  if (suggestions.isNotEmpty && !form.hasMemberChoice) ...[
-                    Text(tr(context, 'm3ChooseCustomer')),
-                    for (final person in suggestions)
-                      ListTile(
-                        title: Text(person.name),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (person.phone == null)
-                              Text(tr(context, 'm3NoPhone'))
-                            else
-                              ContactOutputLink.phone(person.phone!),
-                            Text(
-                              '${tr(context, 'm53MemberVisits')}: ${person.visits}',
-                            ),
-                            if (person.needsReview)
-                              Text(
-                                tr(
+                    Card(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          '${tr(context, 'total')}: ${operationalMoneyLabel(context, form.calculation?.total.amountMinor ?? total.amountMinor)}',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: Theme.of(
                                   context,
-                                  person.restrictedCredit
-                                      ? 'm53MemberRepairRequired'
-                                      : 'storeProfileLegacyMember',
-                                ),
+                                ).colorScheme.onPrimaryContainer,
                               ),
-                          ],
                         ),
-                        onTap: form.submitting
-                            ? null
-                            : () {
-                                form.customer(person);
-                                clearMemberSuggestions();
-                              },
                       ),
-                  ],
-                  if (form.hasMemberChoice)
-                    TextButton(
-                      onPressed: form.submitting
-                          ? null
-                          : () {
-                              memberQuery.clear();
-                              clearMemberSuggestions();
-                              form.newCustomer(clearFields: true);
-                            },
-                      child: Text(tr(context, 'm571ChangeMember')),
                     ),
-                  OutlinedButton(
-                    key: const ValueKey('checkout-create-member'),
-                    onPressed: form.submitting
-                        ? null
-                        : () => _createMember(form),
-                    child: Text(tr(context, 'm571CreateMember')),
-                  ),
-                ],
-                CashierRedemption(
-                  disabled: form.submitting || form.linkingMember,
+                    if (context.read<AppServices>().database.schemaVersion >=
+                        44)
+                      externalPayment(form),
+                    if (!form.roundingReady ||
+                        form.error == 'm54RoundingChanged')
+                      TextButton(
+                        onPressed: form.loadRounding,
+                        child: Text(tr(context, 'tryAgain')),
+                      ),
+                    if (_split && !form.quickMode && !form.cashRecordingActive)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          tr(
+                            context,
+                            _externalTarget
+                                ? 'm56ExternalTarget'
+                                : 'm56CashTarget',
+                          ),
+                        ),
+                      ),
+                    CashPad(
+                      form: form,
+                      showCashEntry: showCashEntry,
+                      amountField: showCashEntry && !form.cashRecordingActive
+                          ? _cashField(form)
+                          : null,
+                      externalTarget:
+                          form.nonCashMethod != null &&
+                          (!_split || _externalTarget),
+                      showExternalKeys:
+                          form.nonCashMethod != null &&
+                          !_split &&
+                          !form.cashRecordingActive,
+                      onExternalKey: (key) => _externalKey(form, key),
+                    ),
+                    if (form.externalShortfall && form.canRecordExternalDebt)
+                      CheckboxListTile(
+                        key: const ValueKey('checkout-record-shortfall'),
+                        value: form.allowExternalDebt,
+                        onChanged: form.submitting
+                            ? null
+                            : (value) => form.setAllowExternalDebt(value!),
+                        title: Text(tr(context, 'm56AllowDebt')),
+                        subtitle: Text(
+                          operationalMoneyLabel(
+                            context,
+                            form.calculation!.debt.amountMinor,
+                          ),
+                        ),
+                      ),
+                    if (cart.showMemberPicker ||
+                        form.shortcuts.member ||
+                        form.needsMember)
+                      CheckboxListTile(
+                        key: const ValueKey('checkout-use-member'),
+                        value: form.needsMember,
+                        onChanged: form.submitting || form.memberRequired
+                            ? null
+                            : (value) {
+                                memberQuery.clear();
+                                clearMemberSuggestions();
+                                form.setUseMember(value!);
+                              },
+                        title: Text(tr(context, 'm53UseMember')),
+                        subtitle: Text(
+                          tr(
+                            context,
+                            form.shortcuts.mandatoryMember
+                                ? 'm571MemberLocked'
+                                : 'm53GuestHelp',
+                          ),
+                        ),
+                      ),
+                    if (form.needsCustomer)
+                      const SetupHintCard(
+                        hint: SetupHint.debt,
+                        message: 'storeProfileDebtTip',
+                      ),
+                    if (form.needsMember) ...[
+                      if ((cart.showMemberPicker || cart.adaptive) &&
+                          !form.hasMemberChoice)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.person_search),
+                          label: Text(tr(context, 'm510MemberChoose')),
+                          onPressed: form.submitting || form.linkingMember
+                              ? null
+                              : () async {
+                                  final choice = await pickCashierMember(
+                                    context,
+                                    cart,
+                                  );
+                                  if (choice != null && context.mounted) {
+                                    await form.linkChoice(choice);
+                                  }
+                                },
+                        ),
+                      if (!cart.showMemberPicker &&
+                          !cart.adaptive &&
+                          !form.hasMemberChoice)
+                        ManagedTextField(
+                          key: const ValueKey('checkout-member-search'),
+                          controller: memberQuery,
+                          enabled: !form.submitting,
+                          onChanged: search,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'm53MemberSearch'),
+                          ),
+                        )
+                      else ...[
+                        ListTile(
+                          title: Text(form.name.text),
+                          subtitle: Text(
+                            tr(
+                              context,
+                              form.memberPrepared
+                                  ? 'm571MemberPrepared'
+                                  : 'm53MemberSelected',
+                            ),
+                          ),
+                        ),
+                        if (form.phoneError case final error?)
+                          Text(tr(context, error)),
+                      ],
+                      if (suggestions.isNotEmpty && !form.hasMemberChoice) ...[
+                        Text(tr(context, 'm3ChooseCustomer')),
+                        for (final person in suggestions)
+                          ListTile(
+                            title: Text(person.name),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (person.phone == null)
+                                  Text(tr(context, 'm3NoPhone'))
+                                else
+                                  ContactOutputLink.phone(person.phone!),
+                                Text(
+                                  '${tr(context, 'm53MemberVisits')}: ${person.visits}',
+                                ),
+                                if (person.needsReview)
+                                  Text(
+                                    tr(
+                                      context,
+                                      person.restrictedCredit
+                                          ? 'm53MemberRepairRequired'
+                                          : 'storeProfileLegacyMember',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            onTap: form.submitting
+                                ? null
+                                : () {
+                                    form.customer(person);
+                                    clearMemberSuggestions();
+                                  },
+                          ),
+                      ],
+                      if (form.hasMemberChoice)
+                        TextButton(
+                          onPressed: form.submitting
+                              ? null
+                              : () {
+                                  memberQuery.clear();
+                                  clearMemberSuggestions();
+                                  form.newCustomer(clearFields: true);
+                                },
+                          child: Text(tr(context, 'm571ChangeMember')),
+                        ),
+                      OutlinedButton(
+                        key: const ValueKey('checkout-create-member'),
+                        onPressed: form.submitting
+                            ? null
+                            : () => _createMember(form),
+                        child: Text(tr(context, 'm571CreateMember')),
+                      ),
+                    ],
+                    CashierRedemption(
+                      disabled: form.submitting || form.linkingMember,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -811,13 +909,13 @@ class _CheckoutFormState extends State<_CheckoutForm>
             children: [
               if (saleError != null && !form.submitting)
                 BottomActionMessage(tr(context, saleError)),
-              if (cart.priceChanged && cart.adaptive)
+              if (cart.priceChanged && !form.outcomeUncertain)
                 OutlinedButton(
                   onPressed: form.submitting
                       ? null
-                      : () async {
-                          await form.cart.acceptPrices();
-                        },
+                      : () => form.reviewPrices(() async {
+                          await reviewCheckoutPrices(context, form.cart);
+                        }),
                   child: Text(tr(context, 'm510UpdatePrice')),
                 ),
               FilledButton(
@@ -825,9 +923,10 @@ class _CheckoutFormState extends State<_CheckoutForm>
                 onPressed:
                     form.submitting ||
                         form.linkingMember ||
-                        cart.priceChanged ||
-                        cart.unavailable ||
-                        blocker != null
+                        !form.outcomeUncertain &&
+                            (cart.priceChanged ||
+                                cart.unavailable ||
+                                blocker != null)
                     ? null
                     : () async {
                         FocusScope.of(context).unfocus();
@@ -864,7 +963,14 @@ class _CheckoutFormState extends State<_CheckoutForm>
                         }
                       },
                 child: Text(
-                  tr(context, form.submitting ? 'loading' : 'm3ConfirmSale'),
+                  tr(
+                    context,
+                    form.submitting
+                        ? 'loading'
+                        : form.outcomeUncertain
+                        ? 'checkoutCheckResult'
+                        : 'm3ConfirmSale',
+                  ),
                 ),
               ),
             ],

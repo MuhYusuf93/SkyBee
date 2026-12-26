@@ -2513,6 +2513,52 @@ class AppLocalizationsId extends AppLocalizations {
       'Kode cocok dengan lebih dari satu barang. Pilih barang dari hasil pencarian.';
 
   @override
+  String get checkoutBeforeCashRounding => 'Total sebelum pembulatan tunai';
+
+  @override
+  String get checkoutPreviousTotal => 'Total sebelumnya';
+
+  @override
+  String get checkoutUpdatedTotal => 'Total baru';
+
+  @override
+  String get checkoutPriceDifference => 'Selisih';
+
+  @override
+  String get checkoutReviewReceivedPayment =>
+      'Cocokkan kembali pembayaran yang benar-benar diterima dengan total baru sebelum menyelesaikan penjualan.';
+
+  @override
+  String get returnDebtBefore => 'Sisa piutang sebelum retur';
+
+  @override
+  String get returnDebtAfter => 'Sisa piutang setelah retur';
+
+  @override
+  String get returnRefundAfterSave =>
+      'Pengembalian dana yang harus dibayar setelah disimpan';
+
+  @override
+  String get checkoutValidating => 'Memeriksa keranjang dan pembayaran…';
+
+  @override
+  String get checkoutSaving => 'Menyimpan penjualan…';
+
+  @override
+  String get checkoutCheckingResult => 'Memeriksa hasil penjualan semula…';
+
+  @override
+  String get checkoutCheckResult => 'Periksa status penjualan';
+
+  @override
+  String get checkoutResultUnknown =>
+      'Status penjualan belum jelas. Periksa penjualan semula sebelum menerima pembayaran lagi.';
+
+  @override
+  String get checkoutNotRecorded =>
+      'Penjualan belum tersimpan. Cocokkan uang yang sudah diterima sebelum melanjutkan keranjang ini.';
+
+  @override
   String get m3OperationFailed =>
       'Operasi gagal. Coba kembali; data belanja tetap tersimpan.';
 

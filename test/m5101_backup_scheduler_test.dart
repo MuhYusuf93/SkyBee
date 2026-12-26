@@ -3,15 +3,21 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/application/backup_retry_store.dart';
 import 'package:kasir_app/features/backup/application/backup_scheduler.dart';
 import 'package:kasir_app/features/backup/application/drive_rest.dart';
 import 'package:kasir_app/features/backup/application/scheduled_backup_signals.dart';
 import 'package:kasir_app/features/backup/presentation/automatic_backup_status.dart';
+import 'package:kasir_app/features/cashier/application/checkout_service.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/application/management_service.dart';
 import 'package:kasir_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -170,6 +176,39 @@ void main() {
     },
   );
 
+  for (final hours in [1, 2, 3]) {
+    test(
+      'owner-configured ${hours}h limit clips and runs at the deadline',
+      () async {
+        final owner = ManagementService(db, clock);
+        await owner.configure('Synthetic schedule', '0001', '0001');
+        await owner.unlock('0001');
+        await scheduler().configure(
+          owner,
+          dailyMinute: 21 * 60,
+          snoozeHours: hours,
+        );
+        now = at(14 + hours - 1, 30);
+        final due = (await scheduler().currentOccurrence())!;
+        expect(due.target, us(at(14)));
+        expect(due.deadline, us(at(14 + hours)));
+        expect(due.snoozeEnd, due.deadline);
+        expect(await scheduler().choose(due, postpone: true), isNotNull);
+        await db.close();
+        db = open();
+        boot++;
+        expect((await scheduler().currentOccurrence())?.deferred, true);
+        now = at(14 + hours);
+        final expired = (await scheduler().currentOccurrence())!;
+        expect(expired.expired, true);
+        expect(await scheduler().choose(expired, postpone: true), isNull);
+        expect(await scheduler().executeDue(), true);
+        expect(await scheduler().executeDue(), true);
+        expect(drive.calls, 1);
+      },
+    );
+  }
+
   test('a missed deadline stays expired after the next daily target', () async {
     final due = (await scheduler().currentOccurrence())!;
     await scheduler().choose(due, postpone: true);
@@ -235,6 +274,87 @@ void main() {
       expect(upload.calls, 1);
       expect(await signals.source.tryRun(() async {}), true);
       expect(await scheduler().executeDue(), true);
+    },
+  );
+
+  test(
+    'a V84 checkout in its SQL transaction can cross the backup deadline',
+    () async {
+      await db.close();
+      db = open(schema: Schema.version);
+      final app = AppServices(db, clock: clock);
+      await app.management.configure(
+        'Synthetic checkout scheduler',
+        '0001',
+        '0001',
+      );
+      await app.management.unlock('0001');
+      final item = await app.inventory.create(
+        ProductInput(
+          name: 'Synthetic scheduled item',
+          sellingPrice: Rupiah(125000),
+        ),
+        initialQuantity: 3,
+        unitCost: CostAmount.fromRupiah(Rupiah(50000)),
+      );
+      final draft = await app.cart.add((await app.cart.open()).id, item);
+      final upload = HeldUpload()..failure = null;
+      drive = upload;
+      now = at(16, 30);
+      final due = (await scheduler().currentOccurrence())!;
+      expect(await scheduler().choose(due, postpone: true), isNotNull);
+      final atAudit = Completer<void>(), allowCommit = Completer<void>();
+      final service = CheckoutService(
+        db,
+        app.checkout.store,
+        testStage: (stage) async {
+          if (stage == 'audit') {
+            atAudit.complete();
+            await allowCommit.future;
+          }
+        },
+      );
+      final active = signals.payment.run(
+        () => service.submit(draft.id, draft.revision, const CheckoutInput()),
+      );
+      Future<bool>? worker;
+      try {
+        await Future.any<void>([
+          atAudit.future,
+          active.then(
+            (_) => fail('Checkout ended before the transaction barrier'),
+          ),
+        ]).timeout(const Duration(seconds: 15));
+        now = at(17);
+        worker = scheduler().executeDue();
+        await Future<void>.delayed(Duration.zero);
+        expect(await signals.execution.tryRun(() async {}), false);
+        expect(upload.started.isCompleted, false);
+        allowCommit.complete();
+        final receipt = await active;
+        await upload.started.future.timeout(const Duration(seconds: 15));
+        expect(receipt.total.amountMinor, 125000);
+        expect(
+          (await service.checkoutResult(draft.id, db.generation))?.id,
+          receipt.id,
+        );
+        await db.read((sql) async {
+          expect(await sql.query('sale_transactions'), hasLength(1));
+          expect((await sql.query('products')).single['stock_quantity'], 2);
+          expect(
+            (await sql.query('sale_transaction_items')).single['cost_micros'],
+            50000000000,
+          );
+        });
+        upload.finish.complete();
+        expect(await worker, true);
+        expect(upload.calls, 1);
+      } finally {
+        if (!allowCommit.isCompleted) allowCommit.complete();
+        if (!upload.finish.isCompleted) upload.finish.complete();
+        await active;
+        await worker;
+      }
     },
   );
 

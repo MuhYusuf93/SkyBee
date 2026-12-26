@@ -12,6 +12,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/application/backup_retry_store.dart';
 import 'package:kasir_app/features/backup/application/backup_scheduler.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
@@ -97,6 +98,8 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('Isolated backup scheduling fixture required');
   }
+  const currentSchema = bool.fromEnvironment('KASIR_M5162_BACKUP');
+  const targetSchema = currentSchema ? Schema.version : 67;
 
   test(
     'M5101 two scheduler engines honor snooze and preserve checkout and SQLCipher snapshot',
@@ -108,21 +111,22 @@ void main() {
         fixtureNamespace: 'test-m51-${DateTime.now().microsecondsSinceEpoch}',
       );
       final path = '${root.path}/fixture.db';
-      DatabaseCoordinator open({int schema = 67}) => DatabaseCoordinator(
-        factory: databaseFactory,
-        databasePath: path,
-        schemaVersion: schema,
-        encryption: EncryptedDatabase(
-          path,
-          platform: platform,
-          keyName: 'm5101-db',
-        ),
-        gate: AndroidDatabaseGate(platform),
-      );
+      DatabaseCoordinator open({int schema = targetSchema}) =>
+          DatabaseCoordinator(
+            factory: databaseFactory,
+            databasePath: path,
+            schemaVersion: schema,
+            encryption: EncryptedDatabase(
+              path,
+              platform: platform,
+              keyName: 'm5101-db',
+            ),
+            gate: AndroidDatabaseGate(platform),
+          );
 
       var clockTime = DateTime.utc(2026, 12, 17, 14);
       final clock = StoreClock(now: () => clockTime);
-      final legacy = open(schema: 66);
+      final legacy = open(schema: currentSchema ? targetSchema : 66);
       try {
         final previous = AppServices(
           legacy,
@@ -305,7 +309,7 @@ void main() {
         await live.read((db) async {
           await DatabaseValidation.integrity(db);
           expect((await db.query('sale_transactions')).length, 2);
-          expect(await db.getVersion(), 67);
+          expect(await db.getVersion(), targetSchema);
         });
         await app.management.unlock('0001');
         expect((await app.reports.reconcile()).consistent, true);
@@ -316,7 +320,7 @@ void main() {
         expect(inspected.manifest.id, simple.manifest.id);
         await inspected.dispose();
         debugPrint(
-          'M510_PRICING_RESULT ${jsonEncode({'schema': 67, 'fixture': 'scheduled-backup', 'safeArchiveVerified': true, 'simpleArchiveVerified': true, 'checkoutCount': 2, 'snoozeHonored': true, 'duplicatePrevented': true, 'driveTransport': 'synthetic'})}',
+          'M510_PRICING_RESULT ${jsonEncode({'schema': targetSchema, 'fixture': 'scheduled-backup', 'safeArchiveVerified': true, 'simpleArchiveVerified': true, 'checkoutCount': 2, 'snoozeHonored': true, 'duplicatePrevented': true, 'driveTransport': 'synthetic'})}',
         );
       } finally {
         if (!releasePayment.isCompleted) releasePayment.complete();

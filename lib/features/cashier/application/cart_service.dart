@@ -98,6 +98,7 @@ final class CartService {
     EntityId id,
     int revision, {
     required bool resetCash,
+    bool resetChange = false,
   }) async {
     await db.update(
       'cart_drafts',
@@ -114,8 +115,9 @@ final class CartService {
             'tender_raw': '',
           },
           if (database.schemaVersion >= 21) 'tender_details_json': null,
-          if (database.schemaVersion >= 24) 'change_counts_json': null,
         },
+        if ((resetCash || resetChange) && database.schemaVersion >= 24)
+          'change_counts_json': null,
       },
       where: 'id=?',
       whereArgs: [id.value],
@@ -518,10 +520,24 @@ final class CartService {
         // accompany the draft, and checkout always revalidates independently.
         return store.cart(dbTxn, token.draftId);
       });
+
+  /// Show the same merchandise, administration and tax calculation used by
+  /// acceptance without changing the draft or authorizing a payment.
+  Future<CartSnapshot> previewPrices(EntityId id, int revision) => store.read(
+    database,
+    (db) => store.cart(
+      db,
+      id,
+      previewPrices: true,
+      expectedActiveRevision: revision,
+    ),
+  );
+
   Future<CartSnapshot> acceptPrices(
     EntityId id,
     int expectedRevision, {
     String? expectedQuote,
+    CartSnapshot? reviewed,
   }) => store.write(database, (dbTxn) async {
     final draft = await store.draft(dbTxn, id);
     if (draft['revision'] != expectedRevision) {
@@ -553,14 +569,26 @@ final class CartService {
       await store.acceptLinePromo(dbTxn, id, line.product.id);
     }
 
-    if (current.adaptive && current.priceChanged) {
-      await _changed(dbTxn, id, current.revision, resetCash: true);
-    } else {
-      await _afterEdit(dbTxn, current);
-    }
     final result = await store.cart(dbTxn, id, acceptAdaptive: true);
-    result.total;
-    return result;
+    if (reviewed != null &&
+        (reviewed.revision != expectedRevision ||
+            !reviewed.hasSameBasket(result) ||
+            reviewed.currency != result.currency ||
+            reviewed.total.amountMinor != result.total.amountMinor ||
+            result.taxBlocked)) {
+      throw const AppError('m3PricesChanged');
+    }
+    if (!current.priceChanged && current.hasSameBasket(result)) return result;
+    // Tender is evidence entered by the cashier. The new revision invalidates
+    // old external review; change composition belongs to the previous total.
+    await _changed(
+      dbTxn,
+      id,
+      current.revision,
+      resetCash: false,
+      resetChange: true,
+    );
+    return store.cart(dbTxn, id);
   });
 
   /// Preserve the identity on the existing draft and reprice before payment.

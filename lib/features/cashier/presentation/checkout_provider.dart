@@ -62,7 +62,6 @@ final class CheckoutProvider extends ChangeNotifier {
     methodId = nonCash?.id;
     additionalPayments = input.additionalPayments;
     if (input.taxReview != _basket.tax?.review) {
-      digits.clear();
       changePieces = null;
       nonCash = nonCash?.unconfirmed;
       additionalPayments = additionalPayments
@@ -79,13 +78,23 @@ final class CheckoutProvider extends ChangeNotifier {
   }
   late CartSnapshot _basket;
   int cashEditGeneration = 0;
+  bool _reviewingPrices = false;
+
+  Future<void> reviewPrices(Future<void> Function() review) async {
+    _reviewingPrices = true;
+    try {
+      await review();
+    } finally {
+      _reviewingPrices = false;
+    }
+  }
 
   void _basketChanged() {
     final next = cart.snapshot!;
     final changed = !_basket.hasSameBasket(next);
     _basket = next;
     if (!changed || next.completedId != null) return;
-    digits.clear();
+    if (!_reviewingPrices) digits.clear();
     pricingWarning = null;
     changePieces = null;
     nonCash = nonCash?.unconfirmed;
@@ -593,6 +602,7 @@ final class CheckoutProvider extends ChangeNotifier {
   }
 
   Future<void> persist() {
+    if (outcomeUncertain) return _saveTail;
     final snapshot = cart.snapshot!;
     final saved = input;
     final generation = service.database.generation;
@@ -756,6 +766,45 @@ final class CheckoutProvider extends ChangeNotifier {
   late PaymentMode mode;
   EntityId? selected;
   bool submitting = false;
+  Timer? _submitDelay;
+  bool _showSubmitStage = false;
+  String? _submitStage;
+  String? get submitStatus => _showSubmitStage ? _submitStage : null;
+  ({EntityId draft, int generation})? _uncertain;
+  bool get outcomeUncertain => _uncertain != null;
+
+  void _setSubmitStage(String stage) {
+    _submitStage = stage;
+    if (_showSubmitStage && !_disposed) notifyListeners();
+  }
+
+  Future<SaleReceipt?> _checkOriginalResult() async {
+    final attempt = _uncertain!;
+    _setSubmitStage('checkoutCheckingResult');
+    try {
+      final result = await service.checkoutResult(
+        attempt.draft,
+        attempt.generation,
+      );
+      _uncertain = null;
+      if (result == null) {
+        error = 'checkoutNotRecorded';
+        await cart.refresh();
+      } else {
+        await _showCommitted(result);
+      }
+      return result;
+    } on Object {
+      error = 'checkoutResultUnknown';
+      return null;
+    }
+  }
+
+  Future<void> _showCommitted(SaleReceipt receipt) async {
+    cart.feedback?.checkout(receipt.id.value);
+    await cart.refresh();
+  }
+
   bool _disposed = false;
   bool _settingCustomer = false;
   String? error;
@@ -876,6 +925,11 @@ final class CheckoutProvider extends ChangeNotifier {
     submitting = true;
     final generation = service.database.generation;
     error = null;
+    _setSubmitStage('checkoutValidating');
+    _submitDelay = Timer(const Duration(milliseconds: 400), () {
+      _showSubmitStage = true;
+      if (!_disposed) notifyListeners();
+    });
     notifyListeners();
     Future<SaleReceipt> commit() async {
       if (!drawerReady) throw const AppError('m3OperationFailed');
@@ -905,17 +959,28 @@ final class CheckoutProvider extends ChangeNotifier {
       if (generation != service.database.generation) {
         throw const AppError('m3OperationFailed');
       }
-      final result = await service.submit(
-        snapshot.id,
-        snapshot.revision,
-        savedInput,
-      );
-      cart.feedback?.checkout(result.id.value);
-      await cart.refresh();
-      return result;
+      _uncertain = (draft: snapshot.id, generation: generation);
+      try {
+        final result = await service.submit(
+          snapshot.id,
+          snapshot.revision,
+          savedInput,
+          onSaving: () => _setSubmitStage('checkoutSaving'),
+        );
+        _uncertain = null;
+        await _showCommitted(result);
+        return result;
+      } on AppError {
+        _uncertain = null;
+        rethrow;
+      } on FormatException {
+        _uncertain = null;
+        rethrow;
+      }
     }
 
     try {
+      if (outcomeUncertain) return await _checkOriginalResult();
       return await (paymentActivity?.run(commit) ?? commit());
     } on AppError catch (e) {
       error = e.message;
@@ -944,10 +1009,13 @@ final class CheckoutProvider extends ChangeNotifier {
       error = 'm3InvalidPayment';
       return null;
     } on Object {
+      if (outcomeUncertain) return await _checkOriginalResult();
       error = 'm3OperationFailed';
       return null;
     } finally {
       cart.endCheckout();
+      _submitDelay?.cancel();
+      _showSubmitStage = false;
       submitting = false;
       if (!_disposed) notifyListeners();
     }
@@ -956,6 +1024,7 @@ final class CheckoutProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _submitDelay?.cancel();
     _drawerGeneration++;
     cart.removeListener(_basketChanged);
     name.removeListener(_customerEdited);

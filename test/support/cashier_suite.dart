@@ -310,8 +310,29 @@ void cashierSuite(
         checkout.submit(draft.id, draft.revision, const CheckoutInput()),
         throwsA(isA<AppError>()),
       );
-      final accepted = await cart.acceptPrices(draft.id, draft.revision);
-      expect(accepted.total.amountMinor, 15000);
+      final review = await cart.previewPrices(draft.id, draft.revision);
+      expect(review.total.amountMinor, 15000);
+      expect((await cart.read(draft.id)).total.amountMinor, 12000);
+      await db.transaction(
+        (dbTxn) => dbTxn.update(
+          'products',
+          {'selling_price_rupiah': 16000, 'revision': 2},
+          where: 'id=?',
+          whereArgs: [productId.value],
+        ),
+      );
+      await expectLater(
+        cart.acceptPrices(draft.id, draft.revision, reviewed: review),
+        throwsA(isA<AppError>()),
+      );
+      expect((await cart.read(draft.id)).total.amountMinor, 12000);
+      final updated = await cart.previewPrices(draft.id, draft.revision);
+      final accepted = await cart.acceptPrices(
+        draft.id,
+        draft.revision,
+        reviewed: updated,
+      );
+      expect(accepted.total.amountMinor, 16000);
       await expectLater(
         checkout.submit(draft.id, draft.revision, const CheckoutInput()),
         throwsA(isA<AppError>()),

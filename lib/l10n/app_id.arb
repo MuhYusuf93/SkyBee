@@ -1491,6 +1491,20 @@
   "@m3AmbiguousCode": {
     "description": "M3 cashier/debt message: m3AmbiguousCode"
   },
+  "checkoutBeforeCashRounding": "Total sebelum pembulatan tunai",
+  "checkoutPreviousTotal": "Total sebelumnya",
+  "checkoutUpdatedTotal": "Total baru",
+  "checkoutPriceDifference": "Selisih",
+  "checkoutReviewReceivedPayment": "Cocokkan kembali pembayaran yang benar-benar diterima dengan total baru sebelum menyelesaikan penjualan.",
+  "returnDebtBefore": "Sisa piutang sebelum retur",
+  "returnDebtAfter": "Sisa piutang setelah retur",
+  "returnRefundAfterSave": "Pengembalian dana yang harus dibayar setelah disimpan",
+  "checkoutValidating": "Memeriksa keranjang dan pembayaran…",
+  "checkoutSaving": "Menyimpan penjualan…",
+  "checkoutCheckingResult": "Memeriksa hasil penjualan semula…",
+  "checkoutCheckResult": "Periksa status penjualan",
+  "checkoutResultUnknown": "Status penjualan belum jelas. Periksa penjualan semula sebelum menerima pembayaran lagi.",
+  "checkoutNotRecorded": "Penjualan belum tersimpan. Cocokkan uang yang sudah diterima sebelum melanjutkan keranjang ini.",
   "m3OperationFailed": "Operasi gagal. Coba kembali; data belanja tetap tersimpan.",
   "@m3OperationFailed": {
     "description": "M3 cashier/debt message: m3OperationFailed"
