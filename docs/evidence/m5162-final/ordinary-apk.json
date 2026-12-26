@@ -1,0 +1,9 @@
+{
+  "package": "com.example.kasir_app",
+  "versionName": "0.5.16",
+  "versionCode": 76,
+  "schema": 84,
+  "buildMode": "debug",
+  "sourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468",
+  "sha256": "b9941213b4c3ae02d82e384c97d47e7601b2de5f584819a708276a013c053fad"
+}

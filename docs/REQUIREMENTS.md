@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## Penyempurnaan akhir M5.16.2 · OPEN
+## Penyempurnaan akhir M5.16.2 · CLOSED
 
 | Temuan | Kontrak |
 | --- | --- |
@@ -11,6 +11,7 @@
 | 9.5 | Oracle operasional memeriksa fakta lintas transaksi. Checkout yang menunggu melakukan validasi pada saat lease tersedia. |
 | 9.6 | Bandingkan jalur yang terdampak pada fixture dan kondisi yang sama, dengan ambang overlap yang telah ditetapkan. |
 
+Windows, Chromium dan ketiga perangkat lulus uji yang berlaku untuk +76/V84.
 [Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
 
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED

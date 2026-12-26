@@ -1,0 +1,80 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2837,
+  "candidateSha256": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+  "priorApkSha256": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+  "facts": {
+    "sourceBuild": "0.5.16+76",
+    "schema": 84,
+    "catalog": 10001,
+    "activeGlobal": "kopi",
+    "warmups": 2,
+    "columns": "n,p50us,p95us,maxus",
+    "barcode": [
+      20,
+      147895,
+      175434,
+      184843
+    ],
+    "quick": [
+      20,
+      126510,
+      134142,
+      142225
+    ],
+    "scoped": [
+      20,
+      117952,
+      127426,
+      134616
+    ],
+    "checkout": [
+      20,
+      277182,
+      372435,
+      383031
+    ],
+    "checkoutQueue": [
+      20,
+      97435,
+      107966,
+      113321
+    ],
+    "checkoutExecution": [
+      20,
+      176026,
+      257931,
+      268095
+    ],
+    "feedback": [
+      5,
+      171425,
+      190296,
+      190296
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 158,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

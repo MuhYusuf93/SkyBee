@@ -1,0 +1,53 @@
+{
+  "package": "com.example.kasir_app.integration",
+  "versionName": "0.5.16",
+  "versionCode": 76,
+  "schema": 84,
+  "buildMode": "profile",
+  "verifiedSourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468",
+  "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "fixtures": {
+    "recovery": {
+      "entrypoint": "integration_test/m5162_checkout_recovery_test.dart",
+      "sha256": "085bd4ae332058d1de22bedfaa69f98494fdb1625391a9ba425065cb933449f0",
+      "earlierScopedRun": true
+    },
+    "ui": {
+      "entrypoint": "integration_test/m510_cashier_ui_test.dart",
+      "sha256": "27b4f7a31b0743039bcb38ec9e4b947007d6be6f472e9b33ec4df71b1e1f6d9e",
+      "earlierScopedRun": true
+    },
+    "snapshot": {
+      "entrypoint": "integration_test/m5101_scheduled_backup_test.dart",
+      "sha256": "24282314f138ea0228206b03334e417a012c0dd2a0e0d8f0ccdabdd61b5ff68c",
+      "earlierScopedRun": true
+    },
+    "snapshot-unchanged": {
+      "entrypoint": "integration_test/m5101_scheduled_backup_test.dart",
+      "sha256": "483ea57c38cddb53360eb1bbcb934f544f6f562bd73f250b4ef29a97ef4dc7fe",
+      "earlierScopedRun": true
+    },
+    "perf-74": {
+      "entrypoint": "integration_test/m5162_checkout_performance_test.dart",
+      "sha256": "4bc8e516fae993b85cbfed7cc3559a770c5e5d88cdb8b3e7214b4c8247e1e028",
+      "sourceCommit": "aaebb0745700c6894923089bed8f35f929b62cc9",
+      "sourceVersion": "0.5.16+74"
+    },
+    "perf-75": {
+      "entrypoint": "integration_test/m5162_checkout_performance_test.dart",
+      "sha256": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+      "sourceCommit": "ec4a22de608e68cb968d0cc951aa64106db13c0c",
+      "sourceVersion": "0.5.16+75"
+    },
+    "perf-76": {
+      "entrypoint": "integration_test/m5162_checkout_performance_test.dart",
+      "sha256": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+      "sourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468"
+    },
+    "native-final": {
+      "entrypoint": "integration_test/m5162_final_acceptance_test.dart",
+      "sha256": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+      "sourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468"
+    }
+  }
+}

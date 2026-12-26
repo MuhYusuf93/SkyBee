@@ -1,0 +1,65 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2676,
+  "candidateSha256": "8a79e98a568cb35a325863481dbef52fa1ef14226da8d14c50d1e809b76e9545",
+  "priorApkSha256": "483ea57c38cddb53360eb1bbcb934f544f6f562bd73f250b4ef29a97ef4dc7fe",
+  "facts": {
+    "sourceBuild": "0.5.16+75",
+    "schema": 84,
+    "catalog": 10001,
+    "activeGlobal": "kopi",
+    "warmups": 2,
+    "columns": "n,p50us,p95us,maxus",
+    "barcode": [
+      20,
+      349057,
+      358549,
+      360377
+    ],
+    "quick": [
+      20,
+      331938,
+      340568,
+      348127
+    ],
+    "scoped": [
+      20,
+      311816,
+      321044,
+      325322
+    ],
+    "checkout": [
+      20,
+      565890,
+      581158,
+      584732
+    ],
+    "checkoutQueue": [
+      20,
+      277260,
+      279668,
+      286826
+    ],
+    "checkoutExecution": [
+      20,
+      284639,
+      297935,
+      301937
+    ],
+    "feedback": [
+      20,
+      163893,
+      187762,
+      190492
+    ]
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

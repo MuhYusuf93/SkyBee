@@ -1,0 +1,63 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2679,
+  "candidateSha256": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+  "priorApkSha256": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+  "restarts": 2,
+  "facts": {
+    "schema": 84,
+    "suites": 3
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "scenarios": {
+    "recovery": {
+      "schema": 84,
+      "beforeCommitRolledBack": true,
+      "afterCommitRecovered": true,
+      "sameDraftAndSaleOnRetry": true,
+      "repeatedReadFailure": true,
+      "recordedCashMinor": 125000,
+      "sales": 1,
+      "repairMs": 3292,
+      "recoverMs": 6012
+    },
+    "cashierUi": {
+      "exactSkuToCartUs": 272178,
+      "uiAddSamples": 20,
+      "uiAddRepriceP50us": 175528,
+      "uiAddRepriceP95us": 188186,
+      "uiAddRepriceMaxUs": 194901,
+      "units": 22,
+      "schema": 84,
+      "focusHidesControls": true,
+      "previous": 165000,
+      "reviewed": 176000,
+      "acceptToPaymentUs": 338739,
+      "baseReviewMinor": 11000,
+      "delayedIndicator": true,
+      "paidMinor": 11000
+    },
+    "snapshot": {
+      "schema": 84,
+      "fixture": "scheduled-backup",
+      "safeArchiveVerified": true,
+      "simpleArchiveVerified": true,
+      "checkoutCount": 2,
+      "queuedPriceChangeRejected": true,
+      "secondPaidMinor": 11000,
+      "completedBeforeArchiveVerification": true,
+      "snoozeHonored": true,
+      "duplicatePrevented": true,
+      "driveTransport": "synthetic"
+    }
+  },
+  "terminalSeconds": 85
+}

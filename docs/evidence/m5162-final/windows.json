@@ -27,5 +27,16 @@
     "elapsedSeconds": 26,
     "sameSource": true
   },
-  "oracle": "windows-oracle.json"
+  "oracle": "windows-oracle.json",
+  "focusedCandidate": {
+    "sourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468",
+    "passed": 22,
+    "elapsedSeconds": 112,
+    "cases": [
+      "m5162_refinement_test",
+      "cashier_layout_test"
+    ],
+    "workspaceReplacementDuringPaymentActivityRelease": true
+  },
+  "staticAnalysisSourceCommit": "14b3781237c4ec051fa7c9209dccf46c1f230468"
 }

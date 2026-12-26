@@ -1,0 +1,78 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2831,
+  "candidateSha256": "7b31618463ca0f361476d6baab8bd53d293277581da5473598bf564482fbd748",
+  "priorApkSha256": "eda53b120f53dc39268fe4175ac75013b5c3376c4c02241992244325d03bb6aa",
+  "restarts": 2,
+  "facts": {
+    "schema": 84,
+    "suites": 3
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 158,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "scenarios": {
+    "recovery": {
+      "schema": 84,
+      "beforeCommitRolledBack": true,
+      "afterCommitRecovered": true,
+      "sameDraftAndSaleOnRetry": true,
+      "repeatedReadFailure": true,
+      "recordedCashMinor": 125000,
+      "sales": 1,
+      "repairMs": 2411,
+      "recoverMs": 3194
+    },
+    "cashierUi": {
+      "exactSkuToCartUs": 166216,
+      "uiAddSamples": 20,
+      "uiAddRepriceP50us": 112848,
+      "uiAddRepriceP95us": 136202,
+      "uiAddRepriceMaxUs": 150342,
+      "units": 22,
+      "schema": 84,
+      "focusHidesControls": true,
+      "previous": 165000,
+      "reviewed": 176000,
+      "acceptToPaymentUs": 154198,
+      "baseReviewMinor": 11000,
+      "delayedIndicator": true,
+      "paidMinor": 11000
+    },
+    "snapshot": {
+      "schema": 84,
+      "fixture": "scheduled-backup",
+      "safeArchiveVerified": true,
+      "simpleArchiveVerified": true,
+      "checkoutCount": 2,
+      "queuedPriceChangeRejected": true,
+      "secondPaidMinor": 11000,
+      "completedBeforeArchiveVerification": true,
+      "snoozeHonored": true,
+      "duplicatePrevented": true,
+      "driveTransport": "synthetic"
+    }
+  },
+  "terminalSeconds": 40
+}

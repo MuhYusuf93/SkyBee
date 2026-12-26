@@ -2,14 +2,16 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-## Penyempurnaan akhir M5.16.2 · OPEN
+## Penyempurnaan akhir M5.16.2 · CLOSED
 
 Baseline `ec4a22de` (`0.5.16+75 / V84`) cocok dengan `origin/main`.
-Enam temuan audit mencakup konsistensi tinjauan harga, bukti nominal
-pembayaran, pemulihan hasil, status tertunda, oracle lintas layanan dan
-pengukuran kinerja yang sebanding. Penerimaan awal tetap berlaku untuk
-rilis +75. Kandidat akhir menunggu verifikasi terarah, tiga perangkat dan
-gerbang pemasangan mandiri.
+Kandidat `0.5.16+76 / V84` dari `14b3781` lulus pemeriksaan Windows,
+Chromium dan SQLCipher pada DV8910, Realme C11, dan Poco F6. Satu APK
+menjalankan pemulihan dengan restart, UI kasir, serta revalidasi sesudah
+lease snapshot pada ketiganya. Gerbang kinerja saat Global aktif terpenuhi.
+Penerimaan awal tetap berlaku untuk rilis +75. Pemasangan mandiri +76
+menunggu verifikasi in-place setelah penutupan resmi.
+[Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
 
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED
 
