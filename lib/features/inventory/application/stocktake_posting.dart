@@ -1,8 +1,8 @@
-part of 'inventory_service.dart';
+part of 'stocktake_service.dart';
 
 /// Finalize a physical count against its frozen stock/batch vector. The product
 /// remains a moving-average pool; observed batches do not acquire FIFO costs.
-extension StocktakePosting on InventoryService {
+extension StocktakePosting on StocktakeService {
   Future<void> _validateStocktakeVectorOn(
     Transaction db,
     StocktakeLine line,
@@ -34,7 +34,7 @@ extension StocktakePosting on InventoryService {
     int revision, {
     required String reason,
     Map<String, List<StocktakeCausePortion>> causes = const {},
-  }) => _write((db) async {
+  }) => _transactions.write((db) async {
     final note = reason.trim();
     if (note.isEmpty || note.length > 300) {
       throw const AppError('stockCountReasonIsRequired');
@@ -70,7 +70,7 @@ extension StocktakePosting on InventoryService {
     final products = <String, Map<String, Object?>>{};
     final nextValues = <String, int>{}, nextComplete = <String, bool>{};
     for (final line in doc.lines) {
-      final product = await _product(db, line.productId);
+      final product = await _posting.product(db, line.productId);
       if (product['stock_tracking_enabled'] == 0) {
         throw const AppError('m53StocktakeUntracked');
       }
@@ -79,7 +79,8 @@ extension StocktakePosting on InventoryService {
           product['stock_quantity'] != line.baselineQuantity ||
           product['inventory_value_micros'] !=
               line.row['baseline_value_micros'] ||
-          (_complete(product) ? 1 : 0) != line.row['baseline_complete']) {
+          (_posting.complete(product) ? 1 : 0) !=
+              line.row['baseline_complete']) {
         throw const AppError('m53StocktakeConflict');
       }
       if (product['currency_code'] != doc.currency.code ||
@@ -103,7 +104,7 @@ extension StocktakePosting on InventoryService {
             throw const AppError('m53StocktakeConflict');
           }
           for (final component in components) {
-            await _requirePurchaseUnitOn(db, line.productId, component);
+            await _posting.requirePurchaseUnitOn(db, line.productId, component);
           }
         }
       }
@@ -114,7 +115,7 @@ extension StocktakePosting on InventoryService {
         _validateStocktakeCauses(portions, delta);
       }
       Quantity(counted);
-      var value = beforeValue, complete = _complete(product);
+      var value = beforeValue, complete = _posting.complete(product);
       if (line.baselineQuantity == 0 && counted > 0) {
         final micros = line.row['empty_pool_total_micros'] as int?;
         if (micros != null && line.row['valuation_quantity'] != counted) {
@@ -130,7 +131,7 @@ extension StocktakePosting on InventoryService {
         if (total == null && (await SettingsService.policyOn(db)).cost) {
           throw const AppError('m53StocktakeValueRequired');
         }
-        await _purchaseCost(
+        await _posting.purchaseCost(
           db,
           total,
           confirmedFree: line.row['confirmed_free'] == 1,
@@ -138,7 +139,7 @@ extension StocktakePosting on InventoryService {
         value = micros ?? 0;
         complete = micros != null;
       } else if (delta < 0) {
-        value = beforeValue - _removal(product, -delta);
+        value = beforeValue - _posting.removal(product, -delta);
         complete = counted == 0 || complete;
       } else if (delta > 0) {
         final unit = complete
@@ -238,16 +239,16 @@ extension StocktakePosting on InventoryService {
     String reason,
     List<StocktakeCausePortion> causes,
   ) async {
-    final operation = InventoryService._ids.next(),
+    final operation = _ids.next(),
         valueDelta = finalValue - (product['inventory_value_micros'] as int);
-    final hash = await _hash([
+    final hash = await _posting.hash([
       'stocktake',
       doc.id.value,
       line.id.value,
       doc.revision,
       reason,
     ]);
-    await _operation(
+    await _posting.operation(
       db,
       operation,
       line.productId,
@@ -268,8 +269,9 @@ extension StocktakePosting on InventoryService {
         : totals[valueDelta > 0 ? 'gains' : 'losses'] as int;
     var valueLeft = valueDelta.abs();
     List<Object?>? cursor;
-    final currency = await _currency(db), now = access.clock.milliseconds;
-    final valuationKnown = _complete(product) && complete;
+    final currency = await _posting.currency(db),
+        now = access.clock.milliseconds;
+    final valuationKnown = _posting.complete(product) && complete;
     while (true) {
       final rows = await db.query(
         'stocktake_observations',
@@ -303,7 +305,7 @@ extension StocktakePosting on InventoryService {
         if (delta > 0) {
           // Do not rewrite an original receipt's received_quantity or pretend
           // extra found units were bought on it. Add an adjustment-only batch.
-          result = InventoryService._ids.next();
+          result = _ids.next();
           final expiry = original == null
               ? observation['observed_expiry']
               : observation['baseline_expiry'];
@@ -333,7 +335,7 @@ extension StocktakePosting on InventoryService {
         );
         if (delta != 0) {
           batch.insert('stock_history', {
-            'id': InventoryService._ids.next().value,
+            'id': _ids.next().value,
             ...currency,
             'product_id': line.productId.value,
             'stock_batch_id': result!.value,
@@ -353,7 +355,7 @@ extension StocktakePosting on InventoryService {
     if (quantityLeft != 0 || valueLeft != 0) {
       throw const AppError('batchReconciliationRequired');
     }
-    await _stock(
+    await _posting.stock(
       db,
       line.productId,
       product,

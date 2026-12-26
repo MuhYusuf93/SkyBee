@@ -68,9 +68,10 @@ abstract final class LoyaltyTiers {
     final start = math.max(lower, rules.history ? 0 : rules.start);
     var spent = BigInt.zero;
     var sales = 0;
-    final days = <String>{};
+    final days = <int>{};
     int? afterAt;
     String? afterId;
+    var pageSize = 200;
     // Page walks an index on the member's original sale time. Compute distinct
     // days in the configured zone, including DST, only during evaluation.
     final taxRevenue = await TaxRevenue.onDatabase(db);
@@ -83,12 +84,13 @@ abstract final class LoyaltyTiers {
           AND s.outstanding=0
           AND s.currency_code=(SELECT currency_code FROM store_settings WHERE id=1)
           ${afterAt == null ? '' : 'AND (s.created_at,s.id)>(?,?)'}
-          ORDER BY s.created_at,s.id LIMIT 200''',
+          ORDER BY s.created_at,s.id LIMIT ?''',
         [
           member,
           start,
           at,
           if (afterAt != null) ...[afterAt, afterId],
+          pageSize,
         ],
       );
       for (final row in rows) {
@@ -97,11 +99,16 @@ abstract final class LoyaltyTiers {
         spent += BigInt.from(net);
         sales++;
         final bought = local(row['created_at'] as int, zone);
-        days.add('${bought.year}-${bought.month}-${bought.day}');
+        // Keep distinct civil dates even across a clock change that moves a
+        // timestamp to the previous local date, without allocating strings.
+        days.add(bought.year * 512 + bought.month * 32 + bought.day);
       }
-      if (rows.length < 200) break;
+      if (rows.length < pageSize) break;
       afterAt = rows.last['created_at'] as int;
       afterId = rows.last['id'] as String;
+      // Most histories fit the first page. A longer history uses bounded
+      // wider pages to reduce platform round trips within the same snapshot.
+      pageSize = 400;
     }
     return (
       spent: pricingInteger(

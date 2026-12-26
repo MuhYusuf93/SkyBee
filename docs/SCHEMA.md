@@ -1,5 +1,17 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## M5.16.3 · Organisasi DDL V84
+
+`warehouse_browse_schema.dart` memuat penambahan ukuran ons (V25) dan
+indeks browsing gudang (V26). `lan_warehouse_schema.dart` memuat tabel
+perangkat dan operasi Gudang LAN (V55). `Schema.migrate` memanggil
+definisi dalam urutan versi semula. Kontrak SQL, tipe, pemeriksaan,
+referensi, kunci dan indeks sesuai definisi historis, sehingga skema
+tetap V84. Indeks preview impor hidup di memori route. Pembacaan loyalitas
+memakai indeks penjualan per pelanggan yang tersedia.
+
+[Pemeriksaan instalasi, migrasi dan restore](M5163_ACCEPTANCE.md).
+
 ## Skema 84 · Penyempurnaan akhir integritas bisnis dan keuangan
 
 - `finance_tax_legacy_boundary` membedakan setoran V83 dan setoran baru.

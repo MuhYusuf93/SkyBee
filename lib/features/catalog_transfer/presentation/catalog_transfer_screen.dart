@@ -1,3 +1,4 @@
+import '../../../core/presentation/delayed_operation_status.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   Uint8List? _bytes;
   CatalogRow? _header;
   CatalogImportPlan? _plan;
+  final _previewSource = CatalogPreviewSession();
   var _suggestions = <int, CatalogField>{};
   var _mapping = <int, CatalogField>{};
   var _data = CatalogData.products;
@@ -245,6 +247,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
   }
 
   void _selectHeader(CatalogRow? selected) {
+    _previewSource.clear();
     _header = selected;
     _headerNumber.text = selected?.number.toString() ?? '';
     _columnPage = 0;
@@ -293,6 +296,7 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
       ),
       delimited: _book!.delimiter != null,
       offset: offset,
+      session: _previewSource,
       stillOpen: () => _open,
     );
     if (!_open) return;
@@ -821,17 +825,20 @@ class _CatalogTransferScreenState extends State<CatalogTransferScreen> {
           controller: _scroll,
           padding: const EdgeInsets.all(16),
           children: [
-            if (_busy) ...[
-              const LinearProgressIndicator(),
-              if (_workingRow != null)
-                Text('${tr(context, 'm59Row')} ${_workingRow!}'),
+            DelayedOperationStatus(
+              active: _busy,
+              label: tr(context, _workingRow == null ? 'loading' : 'saving'),
+              detail: _workingRow == null
+                  ? null
+                  : Text('${tr(context, 'm59Row')} ${_workingRow!}'),
+            ),
+            if (_busy)
               TextButton(
                 onPressed: _cancel
                     ? null
                     : () => setState(() => _cancel = true),
                 child: Text(tr(context, 'm59CancelJob')),
               ),
-            ],
             if (_error case final message?)
               Text(
                 tr(context, message),

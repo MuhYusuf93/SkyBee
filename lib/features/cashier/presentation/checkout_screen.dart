@@ -681,7 +681,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
     final waitingForSnapshot =
         context.watch<AutomaticBackupStatus?>()?.snapshot == true;
     final submitStatus =
-        form.submitStatus == 'checkoutValidating' && waitingForSnapshot
+        form.submitStatus == 'checkoutWaitingDatabase' && waitingForSnapshot
         ? 'scheduledBackupCheckoutWaiting'
         : form.submitStatus;
     final saleError = recovering

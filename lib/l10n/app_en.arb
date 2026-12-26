@@ -1499,6 +1499,18 @@
   "returnDebtBefore": "Outstanding debt before return",
   "returnDebtAfter": "Outstanding debt after return",
   "returnRefundAfterSave": "Refund owed after saving",
+  "checkoutWaitingDatabase": "Waiting for database access…",
+  "@checkoutWaitingDatabase": {
+    "description": "Checkout status before a queued database or payment activity lease is acquired"
+  },
+  "checkoutSavingTender": "Saving payment input…",
+  "@checkoutSavingTender": {
+    "description": "Checkout status while saving recoverable payment input to the original draft"
+  },
+  "checkoutPreparingBasket": "Preparing basket for payment…",
+  "@checkoutPreparingBasket": {
+    "description": "Checkout status while earlier cashier changes finish and payment preparation continues"
+  },
   "checkoutValidating": "Checking basket and payment…",
   "checkoutSaving": "Saving sale…",
   "checkoutCheckingResult": "Checking the original sale…",

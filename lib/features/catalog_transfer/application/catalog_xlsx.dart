@@ -135,15 +135,10 @@ abstract final class CatalogXlsx {
           }
           if (cells.any((cell) => cell != null)) {
             if (rows.length >= CatalogLimits.rows) catalogLimit();
-            rows.add(CatalogRow(rowNumber, List.unmodifiable(cells)));
+            rows.add(CatalogRow(rowNumber, cells));
           }
         }
-        result.add(
-          CatalogSheet(
-            sheet.getAttribute('name') ?? '',
-            List.unmodifiable(rows),
-          ),
-        );
+        result.add(CatalogSheet(sheet.getAttribute('name') ?? '', rows));
       }
       return CatalogWorkbook(List.unmodifiable(result));
     } on AppError {

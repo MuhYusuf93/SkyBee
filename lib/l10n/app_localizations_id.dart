@@ -2539,6 +2539,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengembalian dana yang harus dibayar setelah disimpan';
 
   @override
+  String get checkoutWaitingDatabase => 'Menunggu akses database…';
+
+  @override
+  String get checkoutSavingTender => 'Menyimpan masukan pembayaran…';
+
+  @override
+  String get checkoutPreparingBasket => 'Menyiapkan keranjang untuk membayar…';
+
+  @override
   String get checkoutValidating => 'Memeriksa keranjang dan pembayaran…';
 
   @override

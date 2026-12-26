@@ -61,8 +61,9 @@ void main() {
       );
       evidence['first_${language}Us'] = first.elapsedMicroseconds;
       for (final entry in expected.entries) {
-        if (actual[entry.key] != entry.value)
+        if (actual[entry.key] != entry.value) {
           failures.add('$language:${entry.key}');
+        }
       }
       final warm = <int>[];
       for (var run = -2; run < 20; run++) {

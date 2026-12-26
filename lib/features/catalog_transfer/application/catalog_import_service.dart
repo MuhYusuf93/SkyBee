@@ -1,4 +1,80 @@
-part of '../../inventory/application/inventory_service.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' as hashes;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
+import 'package:sqflite/sqflite.dart';
+
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/contact_validation.dart';
+import '../../../core/domain/product_label_code.dart';
+import '../../../core/domain/sale_receipt_code.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/security/recovery_mnemonic.dart';
+import '../../../data/database/database_coordinator.dart';
+import '../../../data/repositories/product_code_resolver.dart';
+import '../../backup/application/backup_service.dart';
+import '../../inventory/application/inventory_transactions.dart';
+import '../../inventory/domain/inventory_models.dart';
+import '../../inventory/domain/product_entry_rules.dart';
+import '../../inventory/domain/product_group.dart';
+import '../../inventory/domain/stock_input.dart';
+import '../../management/application/management_service.dart';
+import '../../members/application/member_rules.dart';
+import '../../members/domain/member_models.dart';
+import '../../settings/domain/store_feature_policy.dart';
+import '../../settings/domain/store_profile.dart';
+import '../../settings/domain/store_ui_preferences.dart';
+import 'catalog_document.dart';
+import 'catalog_mapping.dart';
+
+/// The import owns the plan and batch receipts. Product operations use the
+/// same inventory policy as the interactive editors on the acquired executor.
+abstract interface class CatalogInventoryWrites {
+  Future<void> insertGroup(
+    Transaction dbTxn,
+    EntityId id,
+    String name,
+    String? attribute,
+  );
+  Future<void> insertMaster(
+    Transaction dbTxn,
+    MasterKind kind,
+    String name, {
+    required EntityId id,
+    String? contact,
+    String? email,
+    String? website,
+  });
+  Future<Map<String, Object?>> product(DatabaseExecutor db, EntityId id);
+  Future<Map<String, Object?>> validateProduct(
+    DatabaseExecutor db,
+    ProductInput input,
+    EntityId? previous,
+  );
+  Future<void> editProduct(
+    Transaction dbTxn,
+    EntityId id,
+    ProductInput input,
+    int revision, {
+    CostAmount? referenceCost,
+    required bool confirmedFree,
+    CalendarDate? referenceExpiry,
+  });
+  Future<void> createProduct(
+    Transaction dbTxn,
+    ProductInput input, {
+    int? initialQuantity,
+    StockPurchase? initialPurchase,
+    CostAmount? unitCost,
+    CostAmount? referenceCost,
+    required bool stockTracking,
+    CalendarDate? expiry,
+    required bool confirmedFree,
+    EntityId? group,
+    required ProductGroupChoice choice,
+  });
+}
 
 enum CatalogDisposition { add, skip, update, problem }
 
@@ -47,7 +123,7 @@ final class CatalogImportPlan {
     this._commits,
     this.alreadyPosted,
   );
-  final InventoryService _service;
+  final CatalogImportService _service;
   final _CatalogRequest _request;
   final List<CatalogPreviewRow> _preview;
   final int _generation, _grant, _revision;
@@ -73,6 +149,26 @@ typedef _CatalogSource = ({
   Map<CatalogField, String> values,
   Set<CatalogField> numericCells,
   String? error,
+});
+
+/// One import screen can keep one source index. It contains immutable input
+/// identity and row positions only. SQL previews always take a new revision.
+final class CatalogPreviewSession {
+  _CatalogSourceIndex? _index;
+
+  void clear() => _index = null;
+}
+
+typedef _CatalogSourceIndex = ({
+  CatalogSheet sheet,
+  CatalogRow header,
+  CatalogData data,
+  Map<int, CatalogField> mapping,
+  bool cachedCells,
+  bool officialCsv,
+  Uint32List positions,
+  Uint8List duplicates,
+  int total,
 });
 
 typedef _CatalogRequest = ({
@@ -103,8 +199,23 @@ final class _CatalogChange {
 /// Owner-only catalog I/O reuses the same SQL transaction, validation and
 /// opening receipt paths as the editors. Each published group is atomic and
 /// independently recorded. A plan stops when another writer changes its revision.
-extension CatalogImport on InventoryService {
+final class CatalogImportService {
+  CatalogImportService(
+    this._transactions,
+    this._inventory, {
+    this.catalogCommitRows,
+  });
+
+  final InventoryTransactions _transactions;
+  final CatalogInventoryWrites _inventory;
+  final int? catalogCommitRows;
+  DatabaseCoordinator get database => _transactions.database;
+  ManagementService get access => _transactions.access;
+  static const _ids = IdGenerator();
   static const pageSize = 100;
+
+  static String? _optional(String? value) =>
+      value == null || value.trim().isEmpty ? null : value.trim();
 
   Future<CatalogImportPlan> previewCatalog({
     required CatalogData data,
@@ -114,6 +225,7 @@ extension CatalogImport on InventoryService {
     required CatalogImportOptions options,
     required bool delimited,
     int offset = 0,
+    CatalogPreviewSession? session,
     bool Function()? stillOpen,
   }) async {
     await access.authorizeCurrent();
@@ -129,96 +241,57 @@ extension CatalogImport on InventoryService {
       throw const AppError('m59Missing');
     }
     final official = CatalogMapping.official(data, header);
-    final body = sheet.rows.skipWhile((row) => row.number <= header.number);
-    final sources = <_CatalogSource>[];
-    final duplicates = <String, int>{};
-    final claims = <int, Set<String>>{};
-    var total = 0;
-    for (final row in body) {
-      if (total % 240 == 0) {
-        await Future<void>(() {});
-        _catalogCurrent(generation, grant, revision, stillOpen);
-      }
-      final values = <CatalogField, String>{};
-      final numeric = <CatalogField>{};
-      String? error;
-      for (final entry in mapping.entries) {
-        final cell = row.at(entry.key);
-        try {
-          final value = CatalogMapping.value(
-            cell,
-            entry.value,
-            allowCached: options.allowCached,
-            officialCsv: official && delimited,
+    // Mapping order is meaningful when a row contains more than one error.
+    final prior = session?._index;
+    final sameInput =
+        prior != null &&
+        identical(prior.sheet, sheet) &&
+        identical(prior.header, header) &&
+        prior.data == data &&
+        prior.cachedCells == options.allowCached &&
+        prior.officialCsv == (official && delimited) &&
+        mapEquals(prior.mapping, mapping) &&
+        listEquals(prior.mapping.keys.toList(), mapping.keys.toList());
+    final input = sameInput
+        ? prior
+        : await _indexSources(
+            sheet,
+            header,
+            data,
+            Map.unmodifiable(mapping),
+            options.allowCached,
+            official && delimited,
+            () => _catalogCurrent(generation, grant, revision, stillOpen),
           );
-          if (value != null) values[entry.value] = value;
-          if (cell?.kind == CatalogCellKind.number) numeric.add(entry.value);
-        } on AppError catch (failure) {
-          error ??= failure.message;
-        }
-      }
-      if (values.isEmpty && error == null) continue;
-      List<ProductUnitInput> fileUnits = const [];
-      if (values[CatalogField.multipleUnits] case final encoded?) {
-        try {
-          fileUnits = _decodeCatalogUnits(encoded, 'IDR', 0);
-        } on Object {
-          error ??= 'm511UnitInvalid';
-        }
-      }
-      final keyValues = data == CatalogData.products
-          ? [
-              values[CatalogField.sku],
-              values[CatalogField.barcode],
-              values[CatalogField.unitBarcode],
-              ...fileUnits.map((unit) => unit.barcode),
-            ]
-          : [
-              values[CatalogField.recordId],
-              if (data != CatalogData.members ||
-                  values[CatalogField.phone] == null)
-                normalizeName(values[CatalogField.name] ?? '')
-              else
-                values[CatalogField.phone]!.replaceAll(RegExp(r'[\s()-]'), ''),
-            ];
-      final keys = keyValues
-          .whereType<String>()
-          .where((value) => value.isNotEmpty)
-          .toSet();
-      if (total >= offset && sources.length < pageSize) {
-        claims[row.number] = keys;
-        sources.add((
-          row: row.number,
-          values: Map.unmodifiable(values),
-          numericCells: Set.unmodifiable(numeric),
-          error: error,
-        ));
-      }
-      for (final key in keys) {
-        duplicates.update(key, (value) => value + 1, ifAbsent: () => 1);
-      }
-      total++;
+    _catalogCurrent(generation, grant, revision, stillOpen);
+    if (session != null) session._index = input;
+    if (offset >= input.total) throw const AppError('m59NoRows');
+    final end = (offset + pageSize).clamp(0, input.total);
+    final sources = <_CatalogSource>[];
+    for (var position = offset; position < end; position++) {
+      final row = _normalizeSource(
+        input.sheet.rows[input.positions[position]],
+        input.data,
+        input.mapping,
+        input.cachedCells,
+        input.officialCsv,
+        findKeys: false,
+      )!.source;
+      sources.add((
+        row: row.row,
+        values: Map.unmodifiable(row.values),
+        numericCells: Set.unmodifiable(row.numericCells),
+        error: input.duplicates[position] == 1 ? 'm59FileDuplicate' : row.error,
+      ));
     }
-    if (sources.isEmpty) throw const AppError('m59NoRows');
     final request = (
       data: data,
       invariant: official,
       unitLabels: official && header.at(0)?.value == CatalogMapping.unitsMarker,
       options: options,
       offset: offset,
-      total: total,
-      sources: List<_CatalogSource>.unmodifiable(
-        sources.map(
-          (source) => claims[source.row]!.any((key) => duplicates[key]! > 1)
-              ? (
-                  row: source.row,
-                  values: source.values,
-                  numericCells: source.numericCells,
-                  error: 'm59FileDuplicate',
-                )
-              : source,
-        ),
-      ),
+      total: input.total,
+      sources: List<_CatalogSource>.unmodifiable(sources),
     );
     final preview = <CatalogPreviewRow>[];
     final legacyEvent = _catalogEvent(request);
@@ -298,6 +371,127 @@ extension CatalogImport on InventoryService {
       revision,
       List.unmodifiable(commits),
       posted,
+    );
+  }
+
+  /// Keep at most five bytes per source row after indexing. Discard the
+  /// temporary key map and materialize normalized content only for one page.
+  static Future<_CatalogSourceIndex> _indexSources(
+    CatalogSheet sheet,
+    CatalogRow header,
+    CatalogData data,
+    Map<int, CatalogField> mapping,
+    bool cachedCells,
+    bool officialCsv,
+    void Function() requireCurrent,
+  ) async {
+    if (sheet.rows.length > CatalogLimits.rows) catalogLimit();
+    final positions = Uint32List(sheet.rows.length);
+    final duplicates = Uint8List(sheet.rows.length);
+    final firstOccurrence = <String, int>{};
+    var inBody = false;
+    var total = 0;
+    for (final (index, row) in sheet.rows.indexed) {
+      if (index % 240 == 0) {
+        await Future<void>(() {});
+        requireCurrent();
+      }
+      inBody = inBody || row.number > header.number;
+      if (!inBody) continue;
+      final normalized = _normalizeSource(
+        row,
+        data,
+        mapping,
+        cachedCells,
+        officialCsv,
+      );
+      if (normalized == null) continue;
+      positions[total] = index;
+      for (final key in normalized.keys) {
+        final first = firstOccurrence.putIfAbsent(key, () => total);
+        if (first == total) continue;
+        duplicates[first] = 1;
+        duplicates[total] = 1;
+      }
+      total++;
+    }
+    return (
+      sheet: sheet,
+      header: header,
+      data: data,
+      mapping: mapping,
+      cachedCells: cachedCells,
+      officialCsv: officialCsv,
+      positions: positions,
+      duplicates: duplicates,
+      total: total,
+    );
+  }
+
+  static ({_CatalogSource source, Set<String> keys})? _normalizeSource(
+    CatalogRow row,
+    CatalogData data,
+    Map<int, CatalogField> mapping,
+    bool cachedCells,
+    bool officialCsv, {
+    bool findKeys = true,
+  }) {
+    final values = <CatalogField, String>{};
+    final numeric = <CatalogField>{};
+    String? error;
+    for (final entry in mapping.entries) {
+      final cell = row.at(entry.key);
+      try {
+        final value = CatalogMapping.value(
+          cell,
+          entry.value,
+          allowCached: cachedCells,
+          officialCsv: officialCsv,
+        );
+        if (value != null) values[entry.value] = value;
+        if (cell?.kind == CatalogCellKind.number) numeric.add(entry.value);
+      } on AppError catch (failure) {
+        error ??= failure.message;
+      }
+    }
+    if (values.isEmpty && error == null) return null;
+    List<ProductUnitInput> fileUnits = const [];
+    if (values[CatalogField.multipleUnits] case final encoded?) {
+      try {
+        fileUnits = _decodeCatalogUnits(encoded, 'IDR', 0);
+      } on Object {
+        error ??= 'm511UnitInvalid';
+      }
+    }
+    final keyValues = !findKeys
+        ? const <String?>[]
+        : data == CatalogData.products
+        ? [
+            values[CatalogField.sku],
+            values[CatalogField.barcode],
+            values[CatalogField.unitBarcode],
+            ...fileUnits.map((unit) => unit.barcode),
+          ]
+        : [
+            values[CatalogField.recordId],
+            if (data != CatalogData.members ||
+                values[CatalogField.phone] == null)
+              normalizeName(values[CatalogField.name] ?? '')
+            else
+              values[CatalogField.phone]!.replaceAll(RegExp(r'[\s()-]'), ''),
+          ];
+    final keys = keyValues
+        .whereType<String>()
+        .where((value) => value.isNotEmpty)
+        .toSet();
+    return (
+      source: (
+        row: row.number,
+        values: values,
+        numericCells: numeric,
+        error: error,
+      ),
+      keys: keys,
     );
   }
 
@@ -419,7 +613,7 @@ extension CatalogImport on InventoryService {
       ];
       if (actionable.isEmpty) continue;
       await database.allowQueuedContinuations();
-      final count = await _write(
+      final count = await _transactions.write(
         (dbTxn) async {
           if ((await _catalogReceipts(dbTxn, {batch.event.value})).isNotEmpty) {
             throw const AppError('m59ReviewAgain');
@@ -544,7 +738,7 @@ extension CatalogImport on InventoryService {
     final name = values[CatalogField.name];
     if (name == null || name.length > 200) throw const AppError('m59Missing');
     final sourceId = _catalogId(values[CatalogField.recordId]);
-    final id = sourceId ?? InventoryService._ids.next();
+    final id = sourceId ?? _ids.next();
     _CatalogChange change(
       CatalogDisposition state, [
       Future<void> Function(Transaction)? write,
@@ -606,7 +800,7 @@ extension CatalogImport on InventoryService {
       );
       if (existing != null) return change(CatalogDisposition.skip);
       return change(CatalogDisposition.add, (txn) async {
-        await _insertGroupOn(txn, id, group, attribute);
+        await _inventory.insertGroup(txn, id, group, attribute);
         await access.audit(txn, 'product_group_created', entityId: id.value);
       });
     }
@@ -645,11 +839,11 @@ extension CatalogImport on InventoryService {
       throw const AppError('m51AttributesInvalid');
     }
     return change(CatalogDisposition.add, (txn) async {
-      await _saveMasterOn(
+      await _inventory.insertMaster(
         txn,
         kind,
         name,
-        creationId: id,
+        id: id,
         contact: phone,
         email: email,
         website: website,
@@ -727,7 +921,7 @@ extension CatalogImport on InventoryService {
     final existingId = matches.singleOrNull;
     final old = existingId == null
         ? null
-        : await _product(db, EntityId(existingId), active: false);
+        : await _inventory.product(db, EntityId(existingId));
     if (old != null &&
         (old['is_deleted'] == 1 ||
             (sku != null && old['sku'] != sku) ||
@@ -1020,10 +1214,7 @@ extension CatalogImport on InventoryService {
             ],
     );
     final oldId = existingId == null ? null : EntityId(existingId);
-    final newColumns = await _input(db, input, exclude: oldId);
-    if (input.warrantyMonths != null) {
-      await _requireWarrantyOn(db, input.warrantyMonths);
-    }
+    final newColumns = await _inventory.validateProduct(db, input, oldId);
     final trackText = get(CatalogField.tracking);
     final explicitTracking = trackText == null
         ? null
@@ -1133,7 +1324,7 @@ extension CatalogImport on InventoryService {
       return _CatalogChange(
         preview,
         write: (txn) async {
-          await _editOn(
+          await _inventory.editProduct(
             txn,
             oldId,
             input,
@@ -1141,7 +1332,6 @@ extension CatalogImport on InventoryService {
             referenceCost: baseCost,
             confirmedFree: options.confirmFree,
             referenceExpiry: expiry,
-            updateReferenceExpiry: expiry != null,
           );
         },
       );
@@ -1167,7 +1357,7 @@ extension CatalogImport on InventoryService {
     return _CatalogChange(
       preview,
       write: (txn) async {
-        await _createOn(
+        await _inventory.createProduct(
           txn,
           input,
           initialQuantity: purchase == null ? quantity : null,
@@ -1177,17 +1367,17 @@ extension CatalogImport on InventoryService {
           stockTracking: tracking,
           expiry: expiry,
           confirmedFree: options.confirmFree,
-          groupValues: await _groupValues(
-            txn,
-            group,
-            ProductGroupChoice(variant: variant, distinction: distinction),
+          group: group,
+          choice: ProductGroupChoice(
+            variant: variant,
+            distinction: distinction,
           ),
         );
       },
     );
   }
 
-  List<ProductUnitInput> _decodeCatalogUnits(
+  static List<ProductUnitInput> _decodeCatalogUnits(
     String text,
     String currency,
     int scale,

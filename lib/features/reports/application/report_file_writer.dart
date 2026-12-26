@@ -28,6 +28,7 @@ final class ReportFileWriter {
   bool _filter = false;
   IOSink? _sink;
   int _row = 0;
+  List<String> _sheetColumns = const [];
   static const columns = [
     'section',
     'event_id',
@@ -110,19 +111,21 @@ final class ReportFileWriter {
     'tax_proceeds_minor',
     'tax_payable_minor',
   ];
+  static final _csvFormula = RegExp(r'^[\s\x00-\x1f]*[=+\-@]|^[\t\r\n]');
+  static final _xmlControl = RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f]');
+
   static String csv(Object? value) {
     var text = value?.toString() ?? '';
     // CSV has no cell types. Neutralize leading formula/control characters;
     // consumers must import identifier/money columns as text to retain zeros.
-    if (value is String &&
-        RegExp(r'^[\s\x00-\x1f]*[=+\-@]|^[\t\r\n]').hasMatch(text)) {
+    if (value is String && _csvFormula.hasMatch(text)) {
       text = "'$text";
     }
     return '"${text.replaceAll('"', '""')}"';
   }
 
   static String xml(String value) => value
-      .replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f]'), '\uFFFD')
+      .replaceAll(_xmlControl, '\uFFFD')
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
@@ -146,6 +149,10 @@ final class ReportFileWriter {
       _table = table;
       _filter = table != null && filter;
       _row = 0;
+      _sheetColumns = List.generate(
+        table?.length ?? fieldKeys.length,
+        (index) => _columnName(index + 1),
+      );
       _sink = File(
         p.join(directory!.path, 'sheet${sheets.length}.xml'),
       ).openWrite();
@@ -205,26 +212,29 @@ final class ReportFileWriter {
     if (++_row > 1048576) {
       throw StateError('reportSheetLimit');
     }
-    _sink!.write('<row r="$_row">');
+    // One bounded row per sink write avoids re-encoding and scheduling I/O
+    // for each XML cell while keeping the protected snapshot paged.
+    final line = StringBuffer('<row r="$_row">');
     for (var n = 0; n < values.length; n++) {
-      final col = _columnName(n + 1);
+      final col = _sheetColumns[n];
       final value = values[n];
       if (value is ReportNumber) {
-        _sink!.write(
+        line.write(
           '<c r="$col$_row" s="${value.style}" t="n"><v>${value.value}</v></c>',
         );
       } else if (value is int && value.abs() <= 999999999999999) {
-        _sink!.write('<c r="$col$_row" t="n"><v>$value</v></c>');
+        line.write('<c r="$col$_row" t="n"><v>$value</v></c>');
       } else if (value == null && _table != null) {
         continue;
       } else {
         final style = _table != null && _row == 1 ? ' s="4"' : '';
-        _sink!.write(
+        line.write(
           '<c r="$col$_row"$style t="inlineStr"><is><t xml:space="preserve">${xml(value?.toString() ?? '')}</t></is></c>',
         );
       }
     }
-    _sink!.write('</row>');
+    line.write('</row>');
+    _sink!.write(line.toString());
   }
 
   Future<void> flush() async => _sink?.flush();

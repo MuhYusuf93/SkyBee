@@ -1,15 +1,57 @@
-part of 'inventory_service.dart';
+import '../../suppliers/application/supplier_service.dart';
+import 'package:sqflite/sqflite.dart';
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/pagination/page.dart';
+import '../../../data/database/database_coordinator.dart';
+import '../../management/application/management_service.dart';
+import 'inventory_transactions.dart';
+import '../../settings/application/settings_service.dart';
+import '../../suppliers/domain/supplier_return.dart';
+
+import '../../settings/domain/store_profile.dart';
+import 'inventory_stock_posting.dart';
+
+part 'supplier_return_posting.dart';
 
 /// Supplier returns remove physical stock using the same average-value writer.
 /// They are not sales, purchase reversals, approved credits or cash refunds.
-extension SupplierReturns on InventoryService {
+abstract interface class SupplierReturnPostingPort
+    implements InventoryStockPosting {
+  Future<void> history(
+    DatabaseExecutor db,
+    EntityId product,
+    EntityId operation,
+    int quantity,
+    int value,
+    String kind,
+    String reason, {
+    EntityId? batch,
+    EntityId? receipt,
+    EntityId? reverses,
+    bool complete = true,
+    int? recordedAt,
+  });
+  int removal(Map<String, Object?> row, int count);
+}
+
+/// Owns supplier return eligibility, source quantities, posting and compensating operations.
+final class SupplierReturnService {
+  const SupplierReturnService(this._transactions, this._posting);
+
+  final InventoryTransactions _transactions;
+  final SupplierReturnPostingPort _posting;
+  DatabaseCoordinator get database => _transactions.database;
+  ManagementService get access => _transactions.access;
+  IdGenerator get _ids => const IdGenerator();
+
   /// The normal branch seeks the existing receipt/supplier index. A separate
   /// union branch admits only explicitly reconciled historical NULL suppliers.
   Future<Page<Map<String, Object?>, SupplierReturnReceiptCursor>>
   supplierReturnReceipts(
     EntityId supplier, {
     SupplierReturnReceiptCursor? after,
-  }) => _read((db) async {
+  }) => _transactions.read((db) async {
     if (after != null &&
         (after.supplier != supplier ||
             after.generation != database.generation ||
@@ -197,7 +239,7 @@ extension SupplierReturns on InventoryService {
   }
 
   Future<SupplierReturnDraft> supplierReturnDraft(EntityId id) =>
-      _read((db) => _returnDraftOn(db, id));
+      _transactions.read((db) => _returnDraftOn(db, id));
   Future<SupplierReturnDraft> _editableReturnOn(
     DatabaseExecutor db,
     EntityId id,
@@ -236,7 +278,7 @@ extension SupplierReturns on InventoryService {
   }
 
   Future<SupplierReturnDraft> createSupplierReturnDraft(EntityId receipt) =>
-      _write((db) async {
+      _transactions.write((db) async {
         if (!await SettingsService.profileAllowsOn(
           db,
           database.schemaVersion,
@@ -244,8 +286,7 @@ extension SupplierReturns on InventoryService {
         )) {
           throw const AppError('storeProfileFeatureDisabled');
         }
-        final source = await _returnReceiptOn(db, receipt),
-            id = InventoryService._ids.next();
+        final source = await _returnReceiptOn(db, receipt), id = _ids.next();
         final supplier = await SupplierService.termsOn(
           db,
           EntityId(source['return_supplier'] as String),
@@ -273,7 +314,7 @@ extension SupplierReturns on InventoryService {
   supplierReturnSources(
     EntityId receipt, {
     SupplierReturnSourceCursor? after,
-  }) => _read((db) async {
+  }) => _transactions.read((db) async {
     await _returnReceiptOn(db, receipt);
     if (after != null &&
         (after.receipt != receipt ||
@@ -314,7 +355,7 @@ extension SupplierReturns on InventoryService {
     int revision,
     EntityId item, {
     int quantity = 1,
-  }) => _write((db) async {
+  }) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision);
     final matches = doc.lines.where((line) => line.item == item);
     if (matches.isNotEmpty) throw const AppError('m53ReturnLineExists');
@@ -335,7 +376,7 @@ extension SupplierReturns on InventoryService {
         ) +
         1;
     await db.insert('supplier_return_draft_lines', {
-      'id': InventoryService._ids.next().value,
+      'id': _ids.next().value,
       'draft_id': id.value,
       'receipt_item_id': item.value,
       'product_id': source['product_id'],
@@ -356,7 +397,7 @@ extension SupplierReturns on InventoryService {
     int revision,
     EntityId line,
     int quantity,
-  ) => _write((db) async {
+  ) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision);
     final current = doc.lines.where((value) => value.id == line);
     if (current.length != 1) throw const AppError('m53ReturnChanged');
@@ -384,7 +425,7 @@ extension SupplierReturns on InventoryService {
     EntityId id,
     int revision,
     EntityId line,
-  ) => _write((db) async {
+  ) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision);
     if (await db.delete(
           'supplier_return_draft_lines',
@@ -402,7 +443,7 @@ extension SupplierReturns on InventoryService {
     EntityId id,
     int revision,
     String reason,
-  ) => _write((db) async {
+  ) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision), note = reason.trim();
     if (note.length > 300) throw const AppError('m53SupplierInputInvalid');
     await _bumpReturnOn(db, doc, reason: note);
@@ -414,7 +455,7 @@ extension SupplierReturns on InventoryService {
   Future<SupplierReturnDraft> reviewSupplierReturnDraft(
     EntityId id,
     int revision,
-  ) => _write((db) async {
+  ) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision);
     await _returnReceiptOn(db, doc.receipt);
     for (final line in doc.lines) {
@@ -448,7 +489,7 @@ extension SupplierReturns on InventoryService {
     EntityId id,
     int revision, {
     String? reason,
-  }) => _write((db) async {
+  }) => _transactions.write((db) async {
     final doc = await _editableReturnOn(db, id, revision);
     final note = reason?.trim();
     if (note != null && note.length > 300) {
@@ -490,13 +531,13 @@ extension SupplierReturns on InventoryService {
   }
 
   Future<SupplierReturnDocument> supplierReturnDocument(EntityId id) =>
-      _read((db) => _returnDocumentOn(db, id));
+      _transactions.read((db) => _returnDocumentOn(db, id));
 
   Future<Page<Map<String, Object?>, SupplierReturnCursor>> supplierReturns(
     EntityId supplier, {
     bool drafts = false,
     SupplierReturnCursor? after,
-  }) => _read((db) async {
+  }) => _transactions.read((db) async {
     if (after != null &&
         (after.supplier != supplier ||
             after.drafts != drafts ||

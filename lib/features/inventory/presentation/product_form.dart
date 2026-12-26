@@ -36,6 +36,8 @@ import '../../../core/money/money_field.dart';
 import '../../settings/presentation/language_button.dart';
 import '../../settings/domain/store_feature_policy.dart';
 
+part 'product_form_attributes.dart';
+
 enum ProductFormAction { receive }
 
 /// Form expanded only as needed. Stock/value cannot be edited in master fields.
@@ -1613,122 +1615,44 @@ class _ProductFormState extends State<ProductForm> {
                 if (_allows(StoreProfileFeature.singleSize) ||
                     size.text.isNotEmpty ||
                     _policy.packaging)
-                  ExpansionTile(
-                    key: const ValueKey('product-attributes'),
+                  _ProductFormAttributes(
                     controller: _attributesTile,
-                    initiallyExpanded: _attributesExpanded || _compactNew,
-                    onExpansionChanged: (v) => _attributesExpanded = v,
-                    title: Text(tr(context, 'm56SizePackaging')),
-                    tilePadding: EdgeInsets.zero,
-                    children: [
-                      if (_allows(StoreProfileFeature.singleSize) ||
-                          size.text.isNotEmpty) ...[
-                        _tracked(
-                          size,
-                          ManagedTextField(
-                            controller: size,
-                            key: const ValueKey('product-size-input'),
-                            inputFormatters: [
-                              SizeInputFormatter(_sizeLanguage!),
-                            ],
-                            enabled: !busy,
-                            focusNode: _focus(size),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
+                    expanded: _attributesExpanded || _compactNew,
+                    onExpansionChanged: (value) => _attributesExpanded = value,
+                    sizeFields:
+                        _allows(StoreProfileFeature.singleSize) ||
+                            size.text.isNotEmpty
+                        ? _ProductSizeFields(
+                            anchor: _anchor(size),
+                            size: size,
+                            sizeFocus: _focus(size),
+                            language: _sizeLanguage!,
+                            sizeUnit: sizeUnit,
+                            sizeError: _fieldError(size),
+                            busy: busy,
+                            onSizeUnitChanged: (value) =>
+                                setState(() => sizeUnit = value),
+                          )
+                        : null,
+                    unitFields: _showUnits
+                        ? _ProductUnitFields(
+                            baseUnit: baseUnit,
+                            units: units,
+                            busy: busy,
+                            onBaseUnitChanged: (_) => _baseUnitEdited = true,
+                            editUnit: _editUnit,
+                          )
+                        : null,
+                    packaging: _policy.packaging
+                        ? [
+                            field(packLabel, tr(context, 'm31PackLabel')),
+                            field(
+                              packSize,
+                              tr(context, 'm31PackSize'),
+                              number: true,
                             ),
-                            decoration: InputDecoration(
-                              label: Text(tr(context, 'm51Size'), maxLines: 2),
-                              helperText: tr(context, 'm51SizeHelp'),
-                              errorText: _fieldError(size),
-                            ),
-                          ),
-                        ),
-                        DropdownButtonFormField<String>(
-                          initialValue: sizeUnit,
-                          isExpanded: true,
-                          itemHeight: null,
-                          key: const ValueKey('product-size-unit'),
-                          decoration: InputDecoration(
-                            labelText: tr(context, 'm51Unit'),
-                          ),
-                          items: [
-                            DropdownMenuItem<String>(
-                              value: null,
-                              child: Text(
-                                tr(context, 'm51NoUnit'),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            for (final unit in ProductAttributes.units)
-                              DropdownMenuItem(
-                                value: unit,
-                                child: Text(
-                                  unit == 'l'
-                                      ? tr(context, 'm51Liter')
-                                      : unit == 'ons'
-                                      ? tr(context, 'm53Ons')
-                                      : unit,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: busy
-                              ? null
-                              : (value) => setState(() => sizeUnit = value),
-                        ),
-                      ],
-                      if (_showUnits) ...[
-                        const SizedBox(height: 16),
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: Text(tr(context, 'm511Units')),
-                          children: [
-                            ManagedTextField(
-                              controller: baseUnit,
-                              enabled: !busy,
-                              maxLength: 80,
-                              decoration: InputDecoration(
-                                labelText: tr(context, 'm511BaseUnit'),
-                              ),
-                              onChanged: (_) => _baseUnitEdited = true,
-                            ),
-                            for (var i = 0; i < units.length; i++)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(units[i].label),
-                                subtitle: Text(
-                                  '1 ${units[i].label} = ${units[i].factor} ${baseUnit.text}',
-                                ),
-                                trailing: units[i].active
-                                    ? const Icon(Icons.edit_outlined)
-                                    : Text(tr(context, 'm511InactiveUnit')),
-                                onTap: busy ? null : () => _editUnit(i),
-                              ),
-                            TextButton.icon(
-                              onPressed: busy ? null : () => _editUnit(null),
-                              icon: const Icon(Icons.add),
-                              label: Text(tr(context, 'm511AddUnit')),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (_policy.packaging) ...[
-                        const SizedBox(height: 16),
-                        field(packLabel, tr(context, 'm31PackLabel')),
-                        field(
-                          packSize,
-                          tr(context, 'm31PackSize'),
-                          number: true,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(tr(context, 'm31PackConfigHelp')),
-                        ),
-                      ],
-                      Text(tr(context, 'm51AttributesHelp')),
-                    ],
+                          ]
+                        : const [],
                   ),
                 if (!_compactNew)
                   ExpansionTile(

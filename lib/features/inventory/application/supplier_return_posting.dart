@@ -1,6 +1,6 @@
-part of 'inventory_service.dart';
+part of 'supplier_return_service.dart';
 
-extension SupplierReturnPosting on InventoryService {
+extension SupplierReturnPosting on SupplierReturnService {
   Map<String, Object?> _returnProduct(Map<String, Object?> source) => {
     'stock_tracking_enabled': source['tracked'],
     'stock_quantity': source['stock_quantity'],
@@ -36,7 +36,7 @@ extension SupplierReturnPosting on InventoryService {
       throw const AppError('m53ReturnQuantityInvalid');
     }
     await db.insert('supplier_return_source_events', {
-      'id': InventoryService._ids.next().value,
+      'id': _ids.next().value,
       'receipt_item_id': source['receipt_item_id'],
       'sequence': (source['source_revision'] as int) + 1,
       'returned_before': source['returned_quantity'],
@@ -55,7 +55,7 @@ extension SupplierReturnPosting on InventoryService {
     int revision, {
     required String reason,
     required String operationKey,
-  }) => _write((db) async {
+  }) => _transactions.write((db) async {
     SupplierService.key(operationKey);
     final note = SupplierService.optional(reason, 300);
     if (note == null) throw const AppError('stockRemovalReasonIsRequired');
@@ -94,7 +94,7 @@ extension SupplierReturnPosting on InventoryService {
             header['source_invoice_id'] != doc.row['source_invoice_id'])) {
       throw const AppError('m53ReturnSourceUnavailable');
     }
-    final currency = await _currency(db);
+    final currency = await _posting.currency(db);
     if (currency['currency_code'] != doc.currency.code ||
         currency['currency_scale'] != doc.currency.scale) {
       throw const AppError('currencyMismatch');
@@ -159,17 +159,19 @@ extension SupplierReturnPosting on InventoryService {
       if (line.tracked && (before['stock_quantity'] as int) < line.quantity) {
         throw const AppError('m53ReturnStockUnavailable');
       }
-      final removed = line.tracked ? _removal(before, line.quantity) : 0;
+      final removed = line.tracked
+          ? _posting.removal(before, line.quantity)
+          : 0;
       final nextQuantity = line.tracked
               ? (before['stock_quantity'] as int) - line.quantity
               : 999,
           nextValue = line.tracked
               ? (before['inventory_value_micros'] as int) - removed
               : 0;
-      final complete = nextQuantity == 0 || _complete(before),
-          operation = InventoryService._ids.next(),
-          item = InventoryService._ids.next();
-      await _operation(
+      final complete = nextQuantity == 0 || _posting.complete(before),
+          operation = _ids.next(),
+          item = _ids.next();
+      await _posting.operation(
         db,
         operation,
         line.product,
@@ -193,7 +195,7 @@ extension SupplierReturnPosting on InventoryService {
               1) {
         throw const AppError('m53ReturnConflict');
       }
-      await _stock(
+      await _posting.stock(
         db,
         line.product,
         before,
@@ -203,7 +205,7 @@ extension SupplierReturnPosting on InventoryService {
         recordedAt: recordedAt,
       );
       if (line.tracked) {
-        await _history(
+        await _posting.history(
           db,
           line.product,
           operation,
@@ -213,7 +215,7 @@ extension SupplierReturnPosting on InventoryService {
           note,
           batch: line.batch,
           receipt: doc.receipt,
-          complete: _complete(before),
+          complete: _posting.complete(before),
           recordedAt: recordedAt,
         );
       }
@@ -240,7 +242,7 @@ extension SupplierReturnPosting on InventoryService {
         'after_quantity': nextQuantity,
         'before_value_micros': before['inventory_value_micros'],
         'after_value_micros': nextValue,
-        'before_complete': _complete(before) ? 1 : 0,
+        'before_complete': _posting.complete(before) ? 1 : 0,
         'after_complete': complete ? 1 : 0,
         'removed_value_micros': removed,
         'stock_revision_after': (before['stock_revision'] as int) + 1,
@@ -280,7 +282,7 @@ extension SupplierReturnPosting on InventoryService {
     EntityId id, {
     required String reason,
     required String operationKey,
-  }) => _write((db) async {
+  }) => _transactions.write((db) async {
     SupplierService.key(operationKey);
     final note = SupplierService.optional(reason, 300);
     if (note == null) throw const AppError('stockRemovalReasonIsRequired');
@@ -315,11 +317,11 @@ extension SupplierReturnPosting on InventoryService {
     final ordered = doc.lines.reversed.toList();
     for (final line in ordered) {
       if (!products.containsKey(line.product.value)) {
-        final old = await _product(db, line.product);
+        final old = await _posting.product(db, line.product);
         if (old['stock_revision'] != line.row['stock_revision_after'] ||
             old['stock_quantity'] != line.row['after_quantity'] ||
             old['inventory_value_micros'] != line.row['after_value_micros'] ||
-            (_complete(old) ? 1 : 0) != line.row['after_complete'] ||
+            (_posting.complete(old) ? 1 : 0) != line.row['after_complete'] ||
             (old['stock_tracking_enabled'] == 1) != line.tracked) {
           throw const AppError('m53ReturnReversalDependency');
         }
@@ -342,8 +344,7 @@ extension SupplierReturnPosting on InventoryService {
         }
       }
     }
-    final reversal = InventoryService._ids.next(),
-        recordedAt = access.clock.milliseconds;
+    final reversal = _ids.next(), recordedAt = access.clock.milliseconds;
     await db.insert('supplier_return_reversals', {
       'id': reversal.value,
       'return_id': id.value,
@@ -357,15 +358,14 @@ extension SupplierReturnPosting on InventoryService {
       final before = products[line.product.value]!;
       if (before['stock_quantity'] != line.row['after_quantity'] ||
           before['inventory_value_micros'] != line.row['after_value_micros'] ||
-          (_complete(before) ? 1 : 0) != line.row['after_complete']) {
+          (_posting.complete(before) ? 1 : 0) != line.row['after_complete']) {
         throw const AppError('m53ReturnReversalDependency');
       }
-      final operation = InventoryService._ids.next(),
-          link = InventoryService._ids.next();
+      final operation = _ids.next(), link = _ids.next();
       final nextQuantity = line.row['before_quantity'] as int,
           nextValue = line.row['before_value_micros'] as int,
           complete = line.row['before_complete'] == 1;
-      await _operation(
+      await _posting.operation(
         db,
         operation,
         line.product,
@@ -394,7 +394,7 @@ extension SupplierReturnPosting on InventoryService {
           limit: 2,
         );
         if (history.length != 1) throw const AppError('m4InconsistentData');
-        await _history(
+        await _posting.history(
           db,
           line.product,
           operation,
@@ -409,7 +409,7 @@ extension SupplierReturnPosting on InventoryService {
           recordedAt: recordedAt,
         );
       }
-      await _stock(
+      await _posting.stock(
         db,
         line.product,
         before,

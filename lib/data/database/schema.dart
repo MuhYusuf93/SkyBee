@@ -16,6 +16,8 @@ import 'refund_instrument_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'cash_drawer_schema.dart';
 import 'receipt_draft_schema.dart';
+import 'lan_warehouse_schema.dart';
+import 'warehouse_browse_schema.dart';
 import 'stocktake_schema.dart';
 import 'supplier_terms_schema.dart';
 import 'supplier_finance_schema.dart';
@@ -65,49 +67,6 @@ final class Schema {
     (pack_size IS NOT NULL AND (typeof(pack_size)<>'integer' OR pack_size<=0 OR
       pack_label IS NULL OR typeof(pack_label)<>'text' OR length(trim(pack_label))=0))''';
 
-  // Scoped to the current installation. Restored rows remain historical and
-  // cannot authenticate or answer retries for the restored host generation.
-  static const _lan = [
-    """CREATE TABLE lan_warehouse_devices(
-      authority TEXT PRIMARY KEY REFERENCES installation_metadata(id),
-      device_id TEXT NOT NULL,
-      token_hash TEXT NOT NULL,
-      access_epoch TEXT NOT NULL)""",
-    """CREATE TABLE lan_receipt_operations(
-      authority TEXT NOT NULL REFERENCES installation_metadata(id),
-      device_id TEXT NOT NULL,
-      id TEXT NOT NULL CHECK(length(id)=36),
-      request_hash TEXT NOT NULL CHECK(length(request_hash)=64),
-      receipt_id TEXT REFERENCES stock_receipts(id),
-      rejection TEXT,
-      CHECK(receipt_id IS NULL OR rejection IS NULL),
-      PRIMARY KEY(authority,device_id,id)) WITHOUT ROWID""",
-    'CREATE INDEX lan_operation_id ON lan_receipt_operations(id)',
-    'CREATE INDEX lan_operation_receipt ON lan_receipt_operations(receipt_id)',
-  ];
-
-  // A receipt's supplier is a transaction fact, not the master relationship.
-  // Legacy products deliberately keep NULL rather than inferring a supplier.
-  static const _warehouseBrowse = [
-    'ALTER TABLE products ADD COLUMN master_supplier_id TEXT REFERENCES suppliers(id) ON DELETE RESTRICT',
-    'CREATE INDEX products_warehouse_created ON products(is_deleted,created_at DESC,id COLLATE BINARY DESC)',
-    'CREATE INDEX products_warehouse_supplier ON products(master_supplier_id,is_deleted,created_at DESC,id COLLATE BINARY DESC)',
-    'CREATE INDEX products_warehouse_shelf ON products(shelf_id,is_deleted,created_at DESC,id COLLATE BINARY DESC)',
-    'CREATE INDEX products_warehouse_category ON products(category_id,is_deleted,created_at DESC,id COLLATE BINARY DESC)',
-  ];
-
-  // Keep the original unit CHECK and all populated columns unchanged. The
-  // mutually exclusive addition works for products and immutable sale facts.
-  static final _onsMetadata = [
-    for (final suffix in ['', '_snapshot'])
-      '''ALTER TABLE ${suffix.isEmpty ? 'products' : 'sale_transaction_items'}
-      ADD COLUMN size_ons_milli$suffix INTEGER CHECK(
-        size_ons_milli$suffix IS NULL OR
-        (typeof(size_ons_milli$suffix)='integer' AND
-         size_ons_milli$suffix BETWEEN 1 AND 999999999999 AND
-         size_milli$suffix IS NULL AND size_unit$suffix IS NULL))''',
-  ];
-
   static Future<void> migrate(
     Database db,
     int oldVersion,
@@ -142,8 +101,8 @@ final class Schema {
         22 => _members,
         23 => _productSearch,
         24 => cashDrawerSchema,
-        25 => _onsMetadata,
-        26 => _warehouseBrowse,
+        25 => warehouseOnsSchema,
+        26 => warehouseBrowseSchema,
         27 => receiptDraftSchema,
         28 => const [
           // NULL means the old draft did not capture a stock baseline. Only
@@ -178,7 +137,7 @@ final class Schema {
           'CREATE INDEX audit_log_entity ON audit_log(entity_id,action)',
         ],
         54 => supplierDispatchCreditSchema,
-        55 => _lan,
+        55 => lanWarehouseSchema,
         56 => productSelectionSchema,
         57 => const [
           '''ALTER TABLE receipt_drafts ADD COLUMN supplier_locked INTEGER NOT NULL DEFAULT 0

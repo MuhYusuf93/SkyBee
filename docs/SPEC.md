@@ -1,5 +1,28 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.16.3 · Arsitektur, lokalisasi dan kinerja
+
+- ARB Indonesia/Inggris dan API Flutter menjadi sumber terjemahan. Dispatch
+  dibangkitkan deterministik, termasuk resolusi kunci histori dan reason.
+  Parameter bertipe mengikuti kontrak API. Validator menolak metadata,
+  duplikat, kunci dan keluaran yang tidak konsisten.
+- Impor, opname, penerimaan dan retur pemasok memiliki batas layanan. Semua
+  penulisan otoritatif tetap memakai executor, aturan stok dan otorisasi
+  yang sama. Skema V84 mempertahankan struktur dan urutan migrasi.
+- Kasir dan Form Produk mempertahankan kepemilikan lifecycle dan fokus.
+  Indikator operasi memakai kemajuan yang teramati. Bayar menampilkan
+  status setelah sekitar 400 ms dan membedakan akses SQL dari aktivitas
+  snapshot backup.
+- Pratinjau sumber impor stabil memakai indeks duplikat seluruh file dan
+  validasi ulang SQL per halaman. Simpan tetap per kelompok. Laporan
+  mempertahankan snapshot konsisten dan aritmetika eksak, dan evaluasi
+  loyalitas mempertahankan penelusuran fakta historis.
+- Verifikasi host, Chromium dan tiga perangkat fisik dibutuhkan sebelum
+  penutupan, termasuk ambang kinerja yang telah berlaku. Satu pemasangan
+  mandiri in-place hanya mengikuti keputusan penutupan.
+
+[Penerimaan M5.16.3](M5163_ACCEPTANCE.md).
+
 ## M5.16.2 · Keandalan operasional dan UX
 
 - Simpan hasil checkout melalui commit atomik yang mengikat draf asal.

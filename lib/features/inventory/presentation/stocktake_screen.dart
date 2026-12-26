@@ -1,3 +1,4 @@
+import '../../../core/presentation/delayed_operation_status.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
@@ -540,7 +541,10 @@ class _StocktakeScreenState extends State<StocktakeScreen> {
               controller: scroll,
               padding: const EdgeInsets.all(16),
               children: [
-                if (busy) const LinearProgressIndicator(),
+                DelayedOperationStatus(
+                  active: busy,
+                  label: tr(context, 'loading'),
+                ),
                 if (doc != null)
                   Text(tr(context, stocktakeStatus(doc!.status))),
                 if (error != null)

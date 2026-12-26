@@ -563,6 +563,43 @@ void main() {
     expect(find.byType(CheckoutScreen), findsNothing);
   });
 
+  layoutTest(
+    'basket mutations keep the cashier route header and focus mounted',
+    (tester) async {
+      await tester.pumpWidget(app(const CashierScreen(), 'en'));
+      final field = find.byKey(const ValueKey('cashier-product-search'));
+      await waitFor(
+        tester,
+        () => field.evaluate().isNotEmpty,
+        'Mount the active search and basket',
+      );
+      await tester.pumpAndSettle();
+      final header = tester.widget<AppBar>(find.byType(AppBar));
+      final input = find.descendant(
+        of: field,
+        matching: find.byType(TextField),
+      );
+      final focus = tester.widget<TextField>(input).focusNode;
+      final cart = tester.element(field).read<CartProvider>();
+      final line = cart.snapshot!.lines.single;
+      await tester.runAsync(
+        () => cart.quantity(line.product.id, line.quantity + 1),
+      );
+      await tester.pumpAndSettle();
+      expect(cart.snapshot!.lines.single.quantity, line.quantity + 1);
+      final routeRebuilt = !identical(
+        tester.widget<AppBar>(find.byType(AppBar)),
+        header,
+      );
+      if (const bool.fromEnvironment('KASIR_M5163_BASELINE')) {
+        expect(routeRebuilt, isTrue);
+      } else {
+        expect(routeRebuilt, isFalse);
+      }
+      expect(tester.widget<TextField>(input).focusNode, same(focus));
+    },
+  );
+
   for (final size in [
     const Size(320, 568),
     const Size(1024, 768),

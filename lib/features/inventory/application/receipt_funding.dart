@@ -1,45 +1,5 @@
 part of 'inventory_service.dart';
 
-const _invalidReceiptFunding = AppError('receiptFundingInvalid');
-
-enum ReceiptFundingKind { paid, priorExpense, capital }
-
-/// A receipt can carry multiple independently evidenced allocations over time.
-/// Missing allocations remain visible as unresolved coverage.
-final class ReceiptFundingInput {
-  const ReceiptFundingInput({
-    required this.operation,
-    required this.kind,
-    required this.amount,
-    required this.reference,
-    this.account,
-    this.expense,
-    this.session,
-    this.pieces,
-    this.reverses,
-  });
-
-  final String operation, reference;
-  final ReceiptFundingKind kind;
-  final Money amount;
-  final String? account, expense, session, reverses;
-  final CashPieces? pieces;
-
-  List<Object?> get fingerprint => [
-    operation,
-    kind.name,
-    amount.amountMinor,
-    amount.currencyCode,
-    amount.scale,
-    reference.trim(),
-    account,
-    expense,
-    session,
-    pieces?.encode(),
-    reverses,
-  ];
-}
-
 extension ReceiptFundingPosting on InventoryService {
   List<ReceiptFundingInput> _confirmedFunding(
     List<ReceiptFundingInput> inputs,
@@ -50,7 +10,7 @@ extension ReceiptFundingPosting on InventoryService {
         allocations.any((entry) => entry.reverses != null) ||
         allocations.map((entry) => entry.operation).toSet().length !=
             allocations.length) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
     return allocations;
   }
@@ -118,7 +78,7 @@ extension ReceiptFundingPosting on InventoryService {
         (input.account != null) != (input.kind == ReceiptFundingKind.paid) ||
         (input.expense != null) !=
             (input.kind == ReceiptFundingKind.priorExpense)) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
     final request = jsonEncode([receipt.value, ...input.fingerprint]);
     final prior = (await db.query(
@@ -128,7 +88,7 @@ extension ReceiptFundingPosting on InventoryService {
       whereArgs: [input.operation],
     )).singleOrNull;
     if (prior != null) {
-      if (prior['request'] != request) throw _invalidReceiptFunding;
+      if (prior['request'] != request) throw invalidReceiptFunding;
       return;
     }
     await _money(db, input.amount);
@@ -154,7 +114,7 @@ extension ReceiptFundingPosting on InventoryService {
         source['reversed'] == 1 ||
         (source['created_at'] as int) < (source['cutoff_at'] as int) ||
         now < (source['created_at'] as int)) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
     if (input.reverses case final reversal?) {
       final original = (await db.query(
@@ -168,7 +128,7 @@ extension ReceiptFundingPosting on InventoryService {
           original['account_id'] != input.account ||
           original['expense_id'] != input.expense ||
           (original['recorded_at'] as int) > now) {
-        throw _invalidReceiptFunding;
+        throw invalidReceiptFunding;
       }
     } else {
       await _requireReceiptAllocation(db, receipt, amount);
@@ -192,7 +152,7 @@ extension ReceiptFundingPosting on InventoryService {
             (row['effective_at'] as int) > (source['created_at'] as int) ||
             readExactSqlSum(used, 'used') + BigInt.from(amount) >
                 BigInt.from(row['amount'] as int)) {
-          throw _invalidReceiptFunding;
+          throw invalidReceiptFunding;
         }
       }
     }
@@ -212,7 +172,7 @@ extension ReceiptFundingPosting on InventoryService {
             'wallet',
           }.contains(fund['kind']) ||
           (input.reverses == null && fund['archived'] == 1)) {
-        throw _invalidReceiptFunding;
+        throw invalidReceiptFunding;
       }
       final store = CashierStore(clock);
       final drawer =
@@ -240,12 +200,12 @@ extension ReceiptFundingPosting on InventoryService {
           reason: input.reference.trim(),
           operationKey: 'finance-receipt/${input.operation}',
         ))?.value;
-        if (drawerEvent == null) throw _invalidReceiptFunding;
+        if (drawerEvent == null) throw invalidReceiptFunding;
       }
     }
     if (drawerEvent == null &&
         (input.session != null || input.pieces != null)) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
     await db.insert('finance_receipt_funding', {
       'id': input.operation,
@@ -290,7 +250,7 @@ extension ReceiptFundingPosting on InventoryService {
         BigInt.from(CostAmount.scale);
     if (received['unknown'] == 1 ||
         allocated > readExactSqlSum(received, 'value')) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
   }
 }

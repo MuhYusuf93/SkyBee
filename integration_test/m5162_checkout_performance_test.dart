@@ -20,7 +20,9 @@ import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/deep_cashier_search_screen.dart';
 import 'package:kasir_app/features/catalog/domain/deep_search.dart';
 import 'package:kasir_app/features/catalog/presentation/live_product_overlay.dart';
+import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/domain/stock_input.dart';
 import 'package:kasir_app/features/pricing/domain/pricing_models.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
@@ -49,6 +51,7 @@ void main() {
     (tester) async {
       const measured = 20;
       const catalogSize = 10000;
+      const detailed = bool.fromEnvironment('KASIR_M5163_MEASURE');
       const leaseSample = #m5162LeaseSample;
       final series = <String, List<int>>{};
       void record(String key, int value) => (series[key] ??= []).add(value);
@@ -75,6 +78,18 @@ void main() {
             sample[1] += held.inMicroseconds;
           }
         },
+        onLeaseBreakdown: detailed
+            ? (timing) {
+                final sample = Zone.current[leaseSample] as List<int>?;
+                if (sample != null) {
+                  sample[2] += timing.processWait.inMicroseconds;
+                  sample[3] += timing.gateWait.inMicroseconds;
+                  if (timing.queuedAhead > sample[4]) {
+                    sample[4] = timing.queuedAhead;
+                  }
+                }
+              }
+            : null,
       );
       final app = AppServices(db, backupPlatform: platform);
       final cart = CartProvider(app.cart);
@@ -191,7 +206,7 @@ void main() {
                 }
               }),
             ]);
-            final lease = [0, 0];
+            final lease = List<int>.filled(5, 0);
             final watch = Stopwatch()..start();
             final result = await runZoned(
               operation,
@@ -202,6 +217,11 @@ void main() {
               if (label == 'checkout') {
                 record('checkoutQueue', lease[0]);
                 record('checkoutExecution', lease[1]);
+                if (detailed) {
+                  record('checkoutProcessWait', lease[2]);
+                  record('checkoutFileGateWait', lease[3]);
+                  record('checkoutMaxQueuedAhead', lease[4]);
+                }
               }
             }
             expect((await pending).items, isNotEmpty);
@@ -276,6 +296,47 @@ void main() {
         debugPrint(
           'M5162_PERF_RESULT ${jsonEncode({'sourceBuild': appVersion, 'schema': db.schemaVersion, 'catalog': catalogSize + 1, 'activeGlobal': 'kopi', 'warmups': 2, 'columns': 'n,p50us,p95us,maxus', for (final metric in series.entries) metric.key: _statistics(metric.value)})}',
         );
+        if (detailed) {
+          for (final metric in series.entries) {
+            debugPrint(
+              'M5163_PERF_RAW ${metric.key} ${jsonEncode(metric.value)}',
+            );
+          }
+        }
+        if (const bool.fromEnvironment('KASIR_M5163_RECEIVING')) {
+          await app.management.unlock('0001');
+          for (var i = -2; i < measured; i++) {
+            var draft = await app.inventory.createReceiptDraft();
+            draft = await app.inventory.addReceiptDraftProduct(
+              draft.id,
+              draft.revision,
+              sku,
+            );
+            draft = await app.inventory.updateReceiptDraftLine(
+              draft.id,
+              draft.revision,
+              draft.lines.single.id,
+              input: StockInput(1),
+              cost: CostAmount.fromRupiah(Rupiah(4000)),
+            );
+            final id = await overlap(
+              'receiving',
+              () => app.inventory.confirmReceiptDraft(draft.id, draft.revision),
+              sample: i >= 0,
+            );
+            expect((await app.inventory.receiptDraft(draft.id)).receiptId, id);
+          }
+          final received = await app.inventory.detail(sku);
+          expect(received.quantity, 30);
+          expect(
+            received.valueMicros,
+            CostAmount.fromRupiah(Rupiah(4000)).micros * 30,
+          );
+          await db.read(DatabaseValidation.integrity);
+          debugPrint(
+            'M5163_RECEIVING ${jsonEncode({'catalog': catalogSize + 1, 'warmups': 2, 'samplesUs': series['receiving'], 'quantity': received.quantity, 'valueMicros': received.valueMicros})}',
+          );
+        }
       } finally {
         CashierSearchTrace.onPhase = null;
         await tester.pumpWidget(const SizedBox.shrink());

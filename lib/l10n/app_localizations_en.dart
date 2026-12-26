@@ -2527,6 +2527,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnRefundAfterSave => 'Refund owed after saving';
 
   @override
+  String get checkoutWaitingDatabase => 'Waiting for database access…';
+
+  @override
+  String get checkoutSavingTender => 'Saving payment input…';
+
+  @override
+  String get checkoutPreparingBasket => 'Preparing basket for payment…';
+
+  @override
   String get checkoutValidating => 'Checking basket and payment…';
 
   @override

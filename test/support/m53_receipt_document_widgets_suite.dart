@@ -558,6 +558,7 @@ void m53ReceiptDocumentWidgetsSuite(DatabaseFactory factory) {
           await reveal(t, confirm);
           expectSync(t.widget<FilledButton>(confirm).onPressed, isNotNull);
           await tap(t, confirm);
+          await wait(t, () => find.byType(AlertDialog).evaluate().isNotEmpty);
           final button = find.descendant(
             of: find.byType(AlertDialog),
             matching: find.text(

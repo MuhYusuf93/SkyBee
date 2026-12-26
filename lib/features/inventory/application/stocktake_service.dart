@@ -1,4 +1,25 @@
-part of 'inventory_service.dart';
+import 'dart:convert';
+import '../../../data/repositories/product_code_resolver.dart';
+import '../../../data/repositories/product_group_labels.dart';
+import 'package:sqflite/sqflite.dart';
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/pagination/page.dart';
+import '../../../data/database/database_coordinator.dart';
+import '../../management/application/management_service.dart';
+import '../domain/inventory_models.dart';
+import '../domain/stock_rules.dart';
+import '../domain/stock_valuation.dart';
+import 'inventory_transactions.dart';
+import '../domain/stock_input.dart';
+import '../../settings/application/settings_service.dart';
+import '../domain/stocktake_draft.dart';
+import '../../../data/database/business_integrity_schema.dart';
+
+import '../../settings/domain/store_profile.dart';
+import 'inventory_stock_posting.dart';
+
+part 'stocktake_posting.dart';
 
 const _stocktakeCountFields = [
   'counted_quantity',
@@ -12,7 +33,37 @@ const _stocktakeUnitsField = 'unit_counts_json';
 
 /// A scoped stocktake owns immutable per-product/batch baselines and draft-only
 /// observations. NULL remains uncounted; scan/undo never write physical stock.
-extension StocktakeDraftOperations on InventoryService {
+abstract interface class StocktakePostingPort implements InventoryStockPosting {
+  Future<void> costCurrency(DatabaseExecutor db, CostAmount amount);
+  Future<String> hash(List<Object?> payload);
+  Future<void> purchaseCost(
+    DatabaseExecutor db,
+    CostAmount? amount, {
+    bool confirmedFree = false,
+  });
+  Future<ProductUnit> purchaseUnitOn(
+    DatabaseExecutor db,
+    EntityId product,
+    EntityId id,
+  );
+  int removal(Map<String, Object?> row, int count);
+  Future<void> requirePurchaseUnitOn(
+    DatabaseExecutor db,
+    EntityId product,
+    StockInput input,
+  );
+}
+
+/// Owns stocktake sessions, count evidence, discrepancy review and posting.
+final class StocktakeService {
+  const StocktakeService(this._transactions, this._posting);
+
+  final InventoryTransactions _transactions;
+  final StocktakePostingPort _posting;
+  DatabaseCoordinator get database => _transactions.database;
+  ManagementService get access => _transactions.access;
+  IdGenerator get _ids => const IdGenerator();
+
   Future<StocktakeDraft> _stocktakeOn(DatabaseExecutor db, EntityId id) async {
     final rows = await db.query(
       'stocktake_drafts',
@@ -34,12 +85,12 @@ extension StocktakeDraftOperations on InventoryService {
   }
 
   Future<StocktakeDraft> stocktake(EntityId id) =>
-      _read((db) => _stocktakeOn(db, id));
+      _transactions.read((db) => _stocktakeOn(db, id));
 
   /// Read-only review identifies affected lines with one indexed query. This is
   /// guidance only: finalization revalidates the complete vector in its dbTxn.
   Future<Map<EntityId, String>> reviewStocktake(EntityId id) =>
-      _read((db) async {
+      _transactions.read((db) async {
         final doc = await _stocktakeOn(db, id);
         if (doc.status != 'draft') throw const AppError('m53StocktakeChanged');
         final conflicts = await db.rawQuery(
@@ -91,7 +142,7 @@ extension StocktakeDraftOperations on InventoryService {
     if (doc.status != 'draft' || doc.revision != revision) {
       throw const AppError('m53StocktakeChanged');
     }
-    final currency = await _currency(db);
+    final currency = await _posting.currency(db);
     if (doc.currency.code != currency['currency_code'] ||
         doc.currency.scale != currency['currency_scale']) {
       throw const AppError('currencyMismatch');
@@ -119,32 +170,33 @@ extension StocktakeDraftOperations on InventoryService {
     }
   }
 
-  Future<StocktakeDraft> createStocktake() => _draftWrite((db) async {
-    if (!await SettingsService.profileAllowsOn(
-      db,
-      database.schemaVersion,
-      StoreProfileFeature.advancedStocktake,
-    )) {
-      throw const AppError('storeProfileFeatureDisabled');
-    }
-    final id = InventoryService._ids.next(), now = access.clock.milliseconds;
-    final settings = (await db.query(
-      'store_settings',
-      columns: ['time_zone'],
-    )).single;
-    await db.insert('stocktake_drafts', {
-      'id': id.value,
-      ...await _currency(db),
-      'time_zone': settings['time_zone'],
-      'created_at': now,
-      'updated_at': now,
-    });
-    return _stocktakeOn(db, id);
-  });
+  Future<StocktakeDraft> createStocktake() =>
+      _transactions.writeDraft((db) async {
+        if (!await SettingsService.profileAllowsOn(
+          db,
+          database.schemaVersion,
+          StoreProfileFeature.advancedStocktake,
+        )) {
+          throw const AppError('storeProfileFeatureDisabled');
+        }
+        final id = _ids.next(), now = access.clock.milliseconds;
+        final settings = (await db.query(
+          'store_settings',
+          columns: ['time_zone'],
+        )).single;
+        await db.insert('stocktake_drafts', {
+          'id': id.value,
+          ...await _posting.currency(db),
+          'time_zone': settings['time_zone'],
+          'created_at': now,
+          'updated_at': now,
+        });
+        return _stocktakeOn(db, id);
+      });
   Future<Page<Map<String, Object?>, StocktakeCursor>> stocktakes({
     String status = 'draft',
     StocktakeCursor? after,
-  }) => _read((db) async {
+  }) => _transactions.read((db) async {
     if (!['draft', 'posted', 'cancelled'].contains(status) ||
         after != null &&
             (after.status != status ||
@@ -218,7 +270,7 @@ extension StocktakeDraftOperations on InventoryService {
       for (final row in rows) {
         total += BigInt.from(row['remaining_quantity'] as int);
         batch.insert('stocktake_observations', {
-          'id': InventoryService._ids.next().value,
+          'id': _ids.next().value,
           'line_id': line.value,
           'position': position++,
           'baseline_batch_id': row['id'],
@@ -236,7 +288,7 @@ extension StocktakeDraftOperations on InventoryService {
     }
     if (position == 0) {
       await db.insert('stocktake_observations', {
-        'id': InventoryService._ids.next().value,
+        'id': _ids.next().value,
         'line_id': line.value,
         'position': 0,
         'baseline_quantity': 0,
@@ -254,8 +306,7 @@ extension StocktakeDraftOperations on InventoryService {
         .firstOrNull;
     if (existing != null) return existing.id;
     if (doc.lines.length >= 100) throw const AppError('m53StocktakeLineLimit');
-    final product = await _product(db, productId),
-        line = InventoryService._ids.next();
+    final product = await _posting.product(db, productId), line = _ids.next();
     if (product['stock_tracking_enabled'] == 0) {
       throw const AppError('m53StocktakeUntracked');
     }
@@ -274,7 +325,7 @@ extension StocktakeDraftOperations on InventoryService {
       'stock_revision': product['stock_revision'],
       'baseline_quantity': product['stock_quantity'],
       'baseline_value_micros': product['inventory_value_micros'],
-      'baseline_complete': _complete(product) ? 1 : 0,
+      'baseline_complete': _posting.complete(product) ? 1 : 0,
       'captured_at': access.clock.milliseconds,
     });
     await _captureStocktakeLineOn(db, line, product, refresh: false);
@@ -286,7 +337,7 @@ extension StocktakeDraftOperations on InventoryService {
     int revision,
     EntityId product, {
     void Function()? requireIntent,
-  }) => _draftWrite((db) async {
+  }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     await _includeStocktakeProductOn(db, doc, product);
     await _bumpStocktakeOn(db, doc);
@@ -295,7 +346,7 @@ extension StocktakeDraftOperations on InventoryService {
 
   Future<Page<StocktakeObservation, StocktakeObservationCursor>>
   stocktakeObservations(EntityId lineId, {StocktakeObservationCursor? after}) =>
-      _read((db) async {
+      _transactions.read((db) async {
         final lines = await db.query(
           'stocktake_lines',
           columns: ['id', 'baseline_epoch'],
@@ -364,7 +415,7 @@ extension StocktakeDraftOperations on InventoryService {
         if ((component.packLabel?.length ?? 0) > 80) {
           throw const AppError('m511UnitInvalid');
         }
-        await _requirePurchaseUnitOn(db, line.productId, component);
+        await _posting.requirePurchaseUnitOn(db, line.productId, component);
       }
       input = StockInput(StockInput.totalBase(components));
     } else if (input?.productUnitId != null) {
@@ -403,7 +454,7 @@ extension StocktakeDraftOperations on InventoryService {
       whereArgs: [observation.value],
     );
     await db.insert('stocktake_draft_events', {
-      'id': InventoryService._ids.next().value,
+      'id': _ids.next().value,
       'draft_id': doc.id.value,
       'observation_id': observation.value,
       'created_revision': doc.revision + 1,
@@ -435,7 +486,7 @@ extension StocktakeDraftOperations on InventoryService {
     CalendarDate? expiry,
     bool clearExpiry = false,
     List<StockInput> components = const [],
-  }) => _draftWrite((db) async {
+  }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     await _setStocktakeCountOn(
       db,
@@ -458,7 +509,7 @@ extension StocktakeDraftOperations on InventoryService {
     String input, {
     EntityId? observationId,
     void Function()? requireIntent,
-  }) => _draftWrite((db) async {
+  }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision),
         code = input.trim();
     if (code.isEmpty || code.length > 256) {
@@ -475,7 +526,7 @@ extension StocktakeDraftOperations on InventoryService {
     final unitId = products.single['unit_id'] as String?;
     final suggested = unitId == null
         ? null
-        : await _purchaseUnitOn(db, product, EntityId(unitId));
+        : await _posting.purchaseUnitOn(db, product, EntityId(unitId));
     final line = await _includeStocktakeProductOn(db, doc, product);
     final rows = await db.query(
       'stocktake_observations',
@@ -529,7 +580,7 @@ extension StocktakeDraftOperations on InventoryService {
     int revision,
     EntityId lineId, {
     CalendarDate? expiry,
-  }) => _draftWrite((db) async {
+  }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     if (!doc.lines.any((l) => l.id == lineId)) {
       throw const AppError('m53StocktakeChanged');
@@ -543,7 +594,7 @@ extension StocktakeDraftOperations on InventoryService {
       limit: 1,
     );
     await db.insert('stocktake_observations', {
-      'id': InventoryService._ids.next().value,
+      'id': _ids.next().value,
       'line_id': lineId.value,
       'position': last.isEmpty
           ? 0
@@ -563,7 +614,7 @@ extension StocktakeDraftOperations on InventoryService {
     EntityId lineId,
     CostAmount? total, {
     bool confirmedFree = false,
-  }) => _draftWrite((db) async {
+  }) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     final line = doc.lines.where((l) => l.id == lineId).firstOrNull;
     if (line == null ||
@@ -573,7 +624,7 @@ extension StocktakeDraftOperations on InventoryService {
       throw const AppError('m53StocktakeValueScope');
     }
     if (total != null) {
-      await _costCurrency(db, total);
+      await _posting.costCurrency(db, total);
       if (total.micros % CostAmount.scale != 0) {
         throw const AppError('m53ReceiptCostInvalid');
       }
@@ -595,7 +646,7 @@ extension StocktakeDraftOperations on InventoryService {
   });
 
   Future<StocktakeDraft> undoStocktake(EntityId id, int revision) =>
-      _draftWrite((db) async {
+      _transactions.writeDraft((db) async {
         final doc = await _editableStocktakeOn(db, id, revision);
         final events = await db.query(
           'stocktake_draft_events',
@@ -668,11 +719,11 @@ extension StocktakeDraftOperations on InventoryService {
     EntityId id,
     int revision,
     EntityId lineId,
-  ) => _draftWrite((db) async {
+  ) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision),
         line = doc.lines.where((l) => l.id == lineId).firstOrNull;
     if (line == null) throw const AppError('m53StocktakeChanged');
-    final product = await _product(db, line.productId);
+    final product = await _posting.product(db, line.productId);
     await _captureStocktakeLineOn(db, lineId, product, refresh: true);
     await db.update(
       'stocktake_lines',
@@ -683,7 +734,7 @@ extension StocktakeDraftOperations on InventoryService {
         'base_unit': product['base_unit_label'],
         'baseline_quantity': product['stock_quantity'],
         'baseline_value_micros': product['inventory_value_micros'],
-        'baseline_complete': _complete(product) ? 1 : 0,
+        'baseline_complete': _posting.complete(product) ? 1 : 0,
         'baseline_epoch': line.baselineEpoch + 1,
         'captured_at': access.clock.milliseconds,
         'empty_pool_total_micros': null,
@@ -704,7 +755,7 @@ extension StocktakeDraftOperations on InventoryService {
     EntityId id,
     int revision,
     EntityId line,
-  ) => _draftWrite((db) async {
+  ) => _transactions.writeDraft((db) async {
     final doc = await _editableStocktakeOn(db, id, revision);
     if (await db.delete(
           'stocktake_lines',
@@ -718,7 +769,7 @@ extension StocktakeDraftOperations on InventoryService {
     return _stocktakeOn(db, id);
   });
   Future<void> cancelStocktake(EntityId id, int revision) =>
-      _draftWrite((db) async {
+      _transactions.writeDraft((db) async {
         final doc = await _stocktakeOn(db, id);
         if (doc.status != 'draft' || doc.revision != revision) {
           throw const AppError('m53StocktakeChanged');

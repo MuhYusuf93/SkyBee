@@ -1,3 +1,4 @@
+import '../../../core/presentation/delayed_operation_status.dart';
 import '../../settings/domain/store_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -726,7 +727,10 @@ class _ReceiptDraftScreenState extends State<ReceiptDraftScreen>
               key: ValueKey('receipt-document-${doc?.status ?? 'loading'}'),
               padding: const EdgeInsets.all(16),
               children: [
-                if (working) const LinearProgressIndicator(),
+                DelayedOperationStatus(
+                  active: working,
+                  label: tr(context, 'loading'),
+                ),
                 Text(
                   tr(
                     context,

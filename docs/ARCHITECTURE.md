@@ -1,5 +1,26 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## M5.16.3 · Komposisi operasi dan presentasi
+
+`InventoryService` merangkai `CatalogImportService`, `StocktakeService`,
+`ReceiptDraftService` dan `SupplierReturnService`. Fasad menyediakan
+kontrak pemanggil sebelumnya. `InventoryTransactions` memeriksa sesi dan
+kapabilitas pada saat eksekusi serta sebelum commit. Port posting menerima
+executor aktif. Post LAN memakai executor host dari transaksi asal.
+Penghitungan dan pencatatan produk, stok, harga beli dan saldo pemasok
+menggunakan implementasi kanonis. DDL historis V25, V26 dan V55 memiliki
+modul domain sesuai urutan migrasi di `Schema`.
+
+`DatabaseCoordinator` tetap menguasai FIFO, gate lintas proses dan
+generasi database. Pengukuran fixture membedakan antrean proses, gate dan
+durasi kerja. Status pembayaran beralih setelah akuisisi executor yang
+sebenarnya. Kasir memiliki langganan terpisah untuk tahap rute, pencarian,
+keranjang dan aksi pembayaran. Controller ukuran dan unit tetap dimiliki
+Form Produk. Impor memelihara satu indeks source per layar; izin dan revisi
+database divalidasi kembali pada setiap pratinjau dan commit.
+
+[Pemetaan, pengukuran dan bukti](M5163_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir M5.16.1
 
 Dimensi rekonsiliasi beban berasal dari transaksi manual yang dirujuk

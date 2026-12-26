@@ -1,14 +1,108 @@
-part of 'inventory_service.dart';
+import 'dart:convert';
+import '../../../data/repositories/product_code_resolver.dart';
+import '../../../data/repositories/product_group_labels.dart';
+import '../../suppliers/application/supplier_service.dart';
+import '../../suppliers/domain/supplier_invoice.dart';
+import 'package:sqflite/sqflite.dart';
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/pagination/page.dart';
+import '../../../data/database/database_coordinator.dart';
+import '../../management/application/management_service.dart';
+import '../domain/inventory_models.dart';
+import '../domain/stock_valuation.dart';
+import 'inventory_transactions.dart';
+import '../domain/stock_input.dart';
+import '../domain/product_entry_rules.dart';
+import '../domain/receipt_draft.dart';
+import '../domain/receipt_line_input.dart';
+import '../../finance/application/finance_service.dart' show financePurpose;
 
-final class _ReceiptDocumentContext {
-  const _ReceiptDocumentContext(this.receipt, this.item);
+import 'inventory_stock_posting.dart';
+import '../domain/receipt_funding_input.dart';
+
+/// Identity carried into canonical receipt and stock posting.
+final class ReceiptDocumentContext {
+  const ReceiptDocumentContext(this.receipt, this.item);
   final EntityId receipt, item;
 }
 
-/// Durable receiving drafts are bounded input, never a second purchase ledger.
-/// All mutations share the inventory capability/transaction boundary. Posting
-/// reuses _receive so cost knowledge, currency, batches and audit stay unified.
-extension ReceiptDocuments on InventoryService {
+/// Shares receiving and costing rules with the inventory posting path.
+abstract interface class ReceiptDraftPostingPort
+    implements InventoryStockPosting {
+  List<ReceiptFundingInput> confirmedFunding(
+    List<ReceiptFundingInput> inputs,
+    FreshActionProof? proof,
+  );
+  Future<void> costCurrency(DatabaseExecutor db, CostAmount amount);
+  Future<void> history(
+    DatabaseExecutor db,
+    EntityId product,
+    EntityId operation,
+    int quantity,
+    int value,
+    String kind,
+    String reason, {
+    EntityId? batch,
+    EntityId? receipt,
+    EntityId? reverses,
+    bool complete = true,
+    int? recordedAt,
+  });
+  Future<ProductUnit> purchaseUnitOn(
+    DatabaseExecutor db,
+    EntityId product,
+    EntityId id,
+  );
+  Future<EntityId> receive(
+    DatabaseExecutor dbTxn,
+    EntityId id,
+    int quantity,
+    CostAmount? unitCost, {
+    bool confirmedFree = false,
+    required String operationKey,
+    EntityId? supplierId,
+    CalendarDate? expiry,
+    bool initial = false,
+    bool existingTrackingExpiry = false,
+    StockPurchase? purchase,
+    StockInput? unknownInput,
+    int? expectedRevision,
+    int? expectedStockRevision,
+    ReceiptDocumentContext? document,
+    ManagementRole? auditRole,
+    List<Object?>? fundingFingerprint,
+  });
+  Future<void> recordReceiptFundingOn(
+    Transaction db,
+    EntityId receipt,
+    ReceiptFundingInput input,
+  );
+  Future<void> receiptReferenceOn(
+    DatabaseExecutor db,
+    EntityId product,
+    Map<String, Object?> before,
+    CostAmount? cost, {
+    EntityId? item,
+  });
+  Future<void> relation(DatabaseExecutor db, String table, EntityId? id);
+  Future<void> requirePurchaseUnitOn(
+    DatabaseExecutor db,
+    EntityId product,
+    StockInput input,
+  );
+}
+
+/// Owns receiving drafts and atomic receiving, including LAN callers with an executor.
+final class ReceiptDraftService {
+  const ReceiptDraftService(this._transactions, this._posting);
+
+  final InventoryTransactions _transactions;
+  final ReceiptDraftPostingPort _posting;
+  DatabaseCoordinator get database => _transactions.database;
+  ManagementService get access => _transactions.access;
+  IdGenerator get _ids => const IdGenerator();
+
   Future<ReceiptDraft> _receiptDraftOn(DatabaseExecutor db, EntityId id) async {
     final headers = await db.rawQuery(
       '''SELECT d.*,EXISTS(SELECT 1 FROM inventory_operations v WHERE v.stock_receipt_id=d.receipt_id AND v.kind='reversal') AS is_reversed,
@@ -34,12 +128,12 @@ extension ReceiptDocuments on InventoryService {
   }
 
   Future<ReceiptDraft> receiptDraft(EntityId id) =>
-      _read((db) => _receiptDraftOn(db, id));
+      _transactions.read((db) => _receiptDraftOn(db, id));
 
   Future<Page<Map<String, Object?>, ReceiptDraftCursor>> receiptDrafts({
     ReceiptDraftCursor? after,
     String status = 'draft',
-  }) => _read((db) async {
+  }) => _transactions.read((db) async {
     if (!['draft', 'posted', 'cancelled'].contains(status) ||
         (after != null &&
             (after.status != status ||
@@ -76,19 +170,21 @@ extension ReceiptDocuments on InventoryService {
   });
 
   Future<ReceiptDraft> createReceiptDraft({EntityId? supplierId}) =>
-      _write((db) => _createReceiptDraftOn(db, supplierId));
+      _transactions.write((db) => _createReceiptDraftOn(db, supplierId));
 
   /// The shortcut binds the active supplier during the same write as creation.
   Future<ReceiptDraft> createSupplierReceiptDraft(EntityId supplierId) =>
-      _write((db) => _createReceiptDraftOn(db, supplierId, lockSupplier: true));
+      _transactions.write(
+        (db) => _createReceiptDraftOn(db, supplierId, lockSupplier: true),
+      );
 
   Future<ReceiptDraft> _createReceiptDraftOn(
     Transaction db,
     EntityId? supplierId, {
     bool lockSupplier = false,
   }) async {
-    await _relation(db, 'suppliers', supplierId);
-    final id = InventoryService._ids.next(), now = access.clock.milliseconds;
+    await _posting.relation(db, 'suppliers', supplierId);
+    final id = _ids.next(), now = access.clock.milliseconds;
     final settings = (await db.query(
       'store_settings',
       columns: ['time_zone'],
@@ -97,7 +193,7 @@ extension ReceiptDocuments on InventoryService {
       'id': id.value,
       'supplier_id': supplierId?.value,
       if (lockSupplier) 'supplier_locked': 1,
-      ...await _currency(db),
+      ...await _posting.currency(db),
       'time_zone': settings['time_zone'],
       'created_at': now,
       'updated_at': now,
@@ -105,7 +201,7 @@ extension ReceiptDocuments on InventoryService {
     return _receiptDraftOn(db, id);
   }
 
-  Future<ReceiptDraft> _editableReceiptOn(
+  Future<ReceiptDraft> editableReceiptOn(
     DatabaseExecutor db,
     EntityId id,
     int revision, {
@@ -115,7 +211,7 @@ extension ReceiptDocuments on InventoryService {
     if (doc.status != 'draft' || doc.revision != revision) {
       throw const AppError('m53ReceiptDraftChanged');
     }
-    final currency = await _currency(db);
+    final currency = await _posting.currency(db);
     if (checkCurrency &&
         (currency['currency_code'] != doc.currency.code ||
             currency['currency_scale'] != doc.currency.scale)) {
@@ -124,7 +220,7 @@ extension ReceiptDocuments on InventoryService {
     return doc;
   }
 
-  Future<void> _bumpReceiptOn(
+  Future<void> bumpReceiptOn(
     DatabaseExecutor db,
     ReceiptDraft doc, [
     Map<String, Object?> values = const {},
@@ -146,13 +242,13 @@ extension ReceiptDocuments on InventoryService {
     EntityId id,
     int revision,
     EntityId? supplier,
-  ) => _write((db) async {
-    final doc = await _editableReceiptOn(db, id, revision);
+  ) => _transactions.write((db) async {
+    final doc = await editableReceiptOn(db, id, revision);
     if (doc.supplierLocked) {
       throw const AppError('m56ReceiptSupplierLocked');
     }
-    await _relation(db, 'suppliers', supplier);
-    await _bumpReceiptOn(db, doc, {'supplier_id': supplier?.value});
+    await _posting.relation(db, 'suppliers', supplier);
+    await bumpReceiptOn(db, doc, {'supplier_id': supplier?.value});
     return _receiptDraftOn(db, id);
   });
 
@@ -166,7 +262,7 @@ extension ReceiptDocuments on InventoryService {
     ProductUnit? pack,
   }) async {
     Quantity.positive(quantity);
-    final master = await _product(db, product);
+    final master = await _posting.product(db, product);
     final candidates = doc.lines
         .where(
           (l) =>
@@ -183,7 +279,9 @@ extension ReceiptDocuments on InventoryService {
     }
     if (!separateLine && candidates.isNotEmpty) {
       final line = candidates.single;
-      if (pack != null) await _requirePurchaseUnitOn(db, product, line.input);
+      if (pack != null) {
+        await _posting.requirePurchaseUnitOn(db, product, line.input);
+      }
       final next = checkedNonNegative(
         BigInt.from(line.input.count) + BigInt.from(quantity),
       );
@@ -204,7 +302,7 @@ extension ReceiptDocuments on InventoryService {
               BigInt.from(doc.lines.last.row['position'] as int) + BigInt.one,
             );
       await db.insert('receipt_draft_lines', {
-        'id': InventoryService._ids.next().value,
+        'id': _ids.next().value,
         'draft_id': doc.id.value,
         'product_id': product.value,
         'product_revision': master['revision'],
@@ -222,7 +320,7 @@ extension ReceiptDocuments on InventoryService {
         },
       });
     }
-    await _bumpReceiptOn(db, doc);
+    await bumpReceiptOn(db, doc);
     return _receiptDraftOn(db, doc.id);
   }
 
@@ -234,10 +332,10 @@ extension ReceiptDocuments on InventoryService {
     bool separateLine = false,
     EntityId? targetLine,
     void Function()? requireIntent,
-  }) => _draftWrite(
+  }) => _transactions.writeDraft(
     (db) async => _addReceiptProductOn(
       db,
-      await _editableReceiptOn(db, id, revision),
+      await editableReceiptOn(db, id, revision),
       product,
       quantity: quantity,
       separateLine: separateLine,
@@ -255,8 +353,8 @@ extension ReceiptDocuments on InventoryService {
     EntityId? targetLine,
     bool separateLine = false,
     void Function()? requireIntent,
-  }) => _draftWrite((db) async {
-    final doc = await _editableReceiptOn(db, id, revision), code = input.trim();
+  }) => _transactions.writeDraft((db) async {
+    final doc = await editableReceiptOn(db, id, revision), code = input.trim();
     if (code.isEmpty || code.length > 256) {
       throw const AppError('m53CameraInvalidCode');
     }
@@ -277,7 +375,7 @@ extension ReceiptDocuments on InventoryService {
       separateLine: separateLine,
       pack: unitId == null
           ? null
-          : await _purchaseUnitOn(db, product, EntityId(unitId)),
+          : await _posting.purchaseUnitOn(db, product, EntityId(unitId)),
     );
   }, requireIntent: requireIntent);
 
@@ -289,13 +387,13 @@ extension ReceiptDocuments on InventoryService {
     CostAmount? cost,
     bool confirmedFree = false,
     CalendarDate? expiry,
-  }) => _write((db) async {
-    final doc = await _editableReceiptOn(db, id, revision);
+  }) => _transactions.write((db) async {
+    final doc = await editableReceiptOn(db, id, revision);
     final line = doc.lines.where((line) => line.id == lineId).firstOrNull;
     if (line == null) {
       throw const AppError('m53ReceiptDraftChanged');
     }
-    await _requirePurchaseUnitOn(db, line.productId, input);
+    await _posting.requirePurchaseUnitOn(db, line.productId, input);
     await _validateReceiptLineOn(
       db,
       doc.currency,
@@ -322,7 +420,7 @@ extension ReceiptDocuments on InventoryService {
       where: 'id=?',
       whereArgs: [lineId.value],
     );
-    await _bumpReceiptOn(db, doc);
+    await bumpReceiptOn(db, doc);
     return _receiptDraftOn(db, id);
   });
 
@@ -343,7 +441,7 @@ extension ReceiptDocuments on InventoryService {
         throw const AppError('m53ReceiptCostInvalid');
       }
       cost.roundToMoney(currency);
-      await _costCurrency(db, cost);
+      await _posting.costCurrency(db, cost);
       StockPurchase(input, cost).totalMicros;
       PurchaseCostInput.known(cost, confirmedFree: confirmedFree);
     }
@@ -358,8 +456,8 @@ extension ReceiptDocuments on InventoryService {
     EntityId lineId, {
     required bool undoDecrease,
     required void Function() requireIntent,
-  }) => _draftWrite((db) async {
-    final doc = await _editableReceiptOn(db, id, revision);
+  }) => _transactions.writeDraft((db) async {
+    final doc = await editableReceiptOn(db, id, revision);
     final line = doc.lines.where((item) => item.id == lineId).firstOrNull;
     if (line == null) throw const AppError('m53ReceiptDraftChanged');
     final count = checkedNonNegative(
@@ -376,7 +474,7 @@ extension ReceiptDocuments on InventoryService {
       where: 'id=?',
       whereArgs: [lineId.value],
     );
-    await _bumpReceiptOn(db, doc);
+    await bumpReceiptOn(db, doc);
     return _receiptDraftOn(db, id);
   }, requireIntent: requireIntent);
 
@@ -384,8 +482,8 @@ extension ReceiptDocuments on InventoryService {
     EntityId id,
     int revision,
     EntityId line,
-  ) => _write((db) async {
-    final doc = await _editableReceiptOn(db, id, revision);
+  ) => _transactions.write((db) async {
+    final doc = await editableReceiptOn(db, id, revision);
     if (await db.delete(
           'receipt_draft_lines',
           where: 'id=? AND draft_id=?',
@@ -394,17 +492,17 @@ extension ReceiptDocuments on InventoryService {
         1) {
       throw const AppError('m53ReceiptDraftChanged');
     }
-    await _bumpReceiptOn(db, doc);
+    await bumpReceiptOn(db, doc);
     return _receiptDraftOn(db, id);
   });
 
   /// Explicit review of current master/stock revisions; input survives. The UI
   /// presents the refreshed document before requiring another confirmation.
   Future<ReceiptDraft> reviewReceiptDraft(EntityId id, int revision) =>
-      _write((db) async {
-        final doc = await _editableReceiptOn(db, id, revision);
+      _transactions.write((db) async {
+        final doc = await editableReceiptOn(db, id, revision);
         for (final line in doc.lines) {
-          final master = await _product(db, line.productId);
+          final master = await _posting.product(db, line.productId);
           await db.update(
             'receipt_draft_lines',
             {
@@ -421,13 +519,13 @@ extension ReceiptDocuments on InventoryService {
           'store_settings',
           columns: ['time_zone'],
         )).single;
-        await _bumpReceiptOn(db, doc, {'time_zone': settings['time_zone']});
+        await bumpReceiptOn(db, doc, {'time_zone': settings['time_zone']});
         return _receiptDraftOn(db, id);
       });
 
   Future<void> cancelReceiptDraft(EntityId id, int revision) =>
-      _write((db) async {
-        final doc = await _editableReceiptOn(
+      _transactions.write((db) async {
+        final doc = await editableReceiptOn(
           db,
           id,
           revision,
@@ -440,7 +538,7 @@ extension ReceiptDocuments on InventoryService {
             whereArgs: [id.value],
           );
         }
-        await _bumpReceiptOn(db, doc, {'status': 'cancelled'});
+        await bumpReceiptOn(db, doc, {'status': 'cancelled'});
       });
 
   /// Whole-document atomic commit. Validate every baseline before the first
@@ -454,11 +552,11 @@ extension ReceiptDocuments on InventoryService {
     FreshActionProof? fundingProof,
   }) async {
     try {
-      final allocations = _confirmedFunding(funding, fundingProof);
+      final allocations = _posting.confirmedFunding(funding, fundingProof);
       if (allocations.isNotEmpty && billing != null) {
-        throw _invalidReceiptFunding;
+        throw invalidReceiptFunding;
       }
-      return await _write(
+      return await _transactions.write(
         (db) => _confirmReceiptDraftOn(
           db,
           id,
@@ -526,8 +624,8 @@ extension ReceiptDocuments on InventoryService {
           where: 'id=? AND receipt_id=?',
           whereArgs: [allocation.operation, receipt.value],
         );
-        if (rows.isEmpty) throw _invalidReceiptFunding;
-        await _recordReceiptFundingOn(db, receipt, allocation);
+        if (rows.isEmpty) throw invalidReceiptFunding;
+        await _posting.recordReceiptFundingOn(db, receipt, allocation);
       }
       return current.receiptId!;
     }
@@ -538,7 +636,7 @@ extension ReceiptDocuments on InventoryService {
         (database.schemaVersion < 31 || billing.historicalTotal != null)) {
       throw const AppError('m53SupplierInputInvalid');
     }
-    final doc = await _editableReceiptOn(db, id, revision);
+    final doc = await editableReceiptOn(db, id, revision);
     if (doc.lines.isEmpty) throw const AppError('m53ReceiptDraftEmpty');
     final settings = (await db.query(
       'store_settings',
@@ -547,9 +645,9 @@ extension ReceiptDocuments on InventoryService {
     if (settings['time_zone'] != doc.row['time_zone']) {
       throw const AppError('m53ReceiptDraftChanged');
     }
-    await _relation(db, 'suppliers', doc.supplierId);
+    await _posting.relation(db, 'suppliers', doc.supplierId);
     for (final line in doc.lines) {
-      final master = await _product(db, line.productId);
+      final master = await _posting.product(db, line.productId);
       if (master['revision'] != line.productRevision ||
           (database.schemaVersion >= 28 &&
               (line.stockRevision == null ||
@@ -557,10 +655,10 @@ extension ReceiptDocuments on InventoryService {
         throw const AppError('productChangedReloadFirst');
       }
     }
-    final receipt = InventoryService._ids.next();
+    final receipt = _ids.next();
     await db.insert('stock_receipts', {
       'id': receipt.value,
-      ...await _currency(db),
+      ...await _posting.currency(db),
       'supplier_id': doc.supplierId?.value,
       'operation_key': 'receipt-draft/${id.value}',
       'created_at': access.clock.milliseconds,
@@ -569,7 +667,7 @@ extension ReceiptDocuments on InventoryService {
       final purchase = line.cost == null
           ? null
           : StockPurchase(line.input, line.cost!);
-      await _receive(
+      await _posting.receive(
         db,
         line.productId,
         line.input.quantityBase,
@@ -580,7 +678,7 @@ extension ReceiptDocuments on InventoryService {
         supplierId: doc.supplierId,
         expiry: line.expiry,
         operationKey: 'receipt-draft-line/${line.id.value}',
-        document: _ReceiptDocumentContext(receipt, line.id),
+        document: ReceiptDocumentContext(receipt, line.id),
         auditRole: auditRole,
       );
     }
@@ -627,9 +725,9 @@ extension ReceiptDocuments on InventoryService {
       });
     }
     for (final allocation in funding) {
-      await _recordReceiptFundingOn(db, receipt, allocation);
+      await _posting.recordReceiptFundingOn(db, receipt, allocation);
     }
-    await _bumpReceiptOn(db, doc, {
+    await bumpReceiptOn(db, doc, {
       'status': 'posted',
       'receipt_id': receipt.value,
       'confirmed_revision': revision,
@@ -662,8 +760,8 @@ extension ReceiptDocuments on InventoryService {
       throw const AppError('m53ReceiptDraftChanged');
     }
     for (final (position, line) in lines.indexed) {
-      final product = await _product(db, line.productId);
-      await _requirePurchaseUnitOn(db, line.productId, line.stock);
+      final product = await _posting.product(db, line.productId);
+      await _posting.requirePurchaseUnitOn(db, line.productId, line.stock);
       await _validateReceiptLineOn(
         db,
         doc.currency,
@@ -673,7 +771,7 @@ extension ReceiptDocuments on InventoryService {
         line.expiry,
       );
       await db.insert('receipt_draft_lines', {
-        'id': InventoryService._ids.next().value,
+        'id': _ids.next().value,
         'draft_id': doc.id.value,
         'product_id': line.productId.value,
         'product_revision': line.expectedRevision,
@@ -702,88 +800,7 @@ extension ReceiptDocuments on InventoryService {
   }
 
   /// Uses the warehouse snapshot and its reservation-aware saleable balance.
-  Future<Page<InventoryProduct, CatalogCursor>> lanCatalogOn(
-    DatabaseExecutor db,
-    CatalogFilter filter,
-    CatalogCursor? after,
-    String day, {
-    String? adaptiveQuery,
-    bool suggestions = false,
-    int? typoLimit,
-  }) async {
-    await validateSelectionOn(db, filter.selection, database.schemaVersion);
-    final limit = suggestions ? 10 : 25;
-    final query = catalogQuery(
-      filter,
-      after,
-      limit,
-      adaptiveQuery: adaptiveQuery,
-      suggestions: suggestions,
-      structuredSize: database.schemaVersion >= 56,
-      groupMetadata: database.schemaVersion >= 58,
-      groupAliases: database.schemaVersion >= 60,
-      typoLimit: typoLimit,
-    );
-    final rows = await db.rawQuery(query.sql, query.arguments);
-    final selected = rows.take(limit).toList();
-    if (selected.isEmpty) return Page(items: [], nextCursor: null);
-    final ids = selected.map((row) => row['id']).toList();
-    final full = await db.rawQuery(
-      'SELECT * FROM products WHERE id IN(${List.filled(ids.length, '?').join(',')})',
-      ids,
-    );
-    final byId = {for (final row in full) row['id']: row};
-    final items = await warehouseProductsOn(
-      db,
-      [for (final id in ids) byId[id]!],
-      day,
-      reserveStock: true,
-      groupChoices: suggestions && database.schemaVersion >= 60,
-    );
-    return Page(
-      items: items,
-      nextCursor: suggestions || rows.length <= limit
-          ? null
-          : CatalogCursor(
-              normalizedName: selected.last['normalized_name'] as String,
-              id: EntityId(selected.last['id'] as String),
-              filter: filter,
-            ),
-    );
-  }
-
-  Future<void> _receiptReferenceOn(
-    DatabaseExecutor db,
-    EntityId product,
-    Map<String, Object?> before,
-    CostAmount? cost, {
-    EntityId? item,
-  }) async {
-    final changed = await db.update(
-      'products',
-      {
-        'reference_cost_micros': cost?.micros,
-        'cost_complete': cost == null ? 0 : 1,
-        'revision': (before['revision'] as int) + 1,
-        'stock_revision': (before['stock_revision'] as int) + 1,
-        'updated_at': access.clock.milliseconds,
-      },
-      where: 'id=? AND stock_revision=?',
-      whereArgs: [product.value, before['stock_revision']],
-    );
-    if (changed != 1) throw const AppError('stockChangedRetryWithCurrentData');
-    await db.insert('reference_cost_history', {
-      'id': InventoryService._ids.next().value,
-      'product_id': product.value,
-      'before_micros': before['reference_cost_micros'],
-      'after_micros': cost?.micros ?? 0,
-      'cost_complete': cost == null ? 0 : 1,
-      'created_at': access.clock.milliseconds,
-      'stock_receipt_item_id': item?.value,
-    });
-  }
-
-  Future<void> _reverseReceiptDocumentOn(
+  Future<void> reverseReceiptDocumentOn(
     Transaction db,
     EntityId receipt,
     String key,
@@ -813,7 +830,7 @@ extension ReceiptDocuments on InventoryService {
       }
       final pid = source['product_id'] as String;
       if (checked.add(pid)) {
-        final old = await _product(db, EntityId(pid));
+        final old = await _posting.product(db, EntityId(pid));
         if (old['stock_revision'] != source['stock_revision_after']) {
           throw const AppError('stockDependencyBlocksReversal');
         }
@@ -822,9 +839,8 @@ extension ReceiptDocuments on InventoryService {
     for (var index = 0; index < sources.length; index++) {
       final source = sources[index],
           product = EntityId(sources[index]['product_id'] as String);
-      final old = await _product(db, product),
-          operation = InventoryService._ids.next();
-      await _operation(
+      final old = await _posting.product(db, product), operation = _ids.next();
+      await _posting.operation(
         db,
         operation,
         product,
@@ -838,7 +854,7 @@ extension ReceiptDocuments on InventoryService {
       );
       if (old['stock_tracking_enabled'] == 0) {
         final reference = source['before_reference_cost_micros'] as int?;
-        await _receiptReferenceOn(
+        await _posting.receiptReferenceOn(
           db,
           product,
           old,
@@ -864,7 +880,7 @@ extension ReceiptDocuments on InventoryService {
             where: 'id=?',
             whereArgs: [history['stock_batch_id']],
           );
-          await _history(
+          await _posting.history(
             db,
             product,
             operation,
@@ -875,10 +891,10 @@ extension ReceiptDocuments on InventoryService {
             batch: EntityId(history['stock_batch_id'] as String),
             receipt: receipt,
             reverses: EntityId(history['id'] as String),
-            complete: _complete(history),
+            complete: _posting.complete(history),
           );
         }
-        await _stock(
+        await _posting.stock(
           db,
           product,
           old,

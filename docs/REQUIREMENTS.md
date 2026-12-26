@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
+
+| ID | Kontrak | Pemetaan dan bukti |
+| --- | --- | --- |
+| M5163-01 | Dispatch ID/EN deterministik dan cakupan reason historis serta placeholder. | ARB, generator dan audit, karakterisasi Windows serta debug/profile Android. |
+| M5163-02 | Layanan dokumen dengan fasad stabil, executor yang sama, validasi peran dan ledger atomik. | Impor, opname, draf penerimaan dan retur pemasok. Uji SQL/fasad/LAN dan rollback. |
+| M5163-03 | Form dan kasir mempertahankan fokus dan revisi input. Umpan balik lambat mengikuti antrean, lease dan hasil sebenarnya. | Selektor Kasir, bagian Form Produk, indikator lokal dan uji transisi. |
+| M5163-04 | V84 ekuivalen untuk instalasi, migrasi, restore dan posting setelahnya. | Modul DDL V25/V26/V55, oracle integritas dan suite migrasi. |
+| M5163-05 | Pratinjau dan commit data besar, ekspor serta loyalitas mempertahankan fakta, hasil eksak dan ruang kerja aman. | Indeks sumber satu sesi, snapshot ekspor, halaman riwayat loyalitas dan pengujian skala. |
+| M5163-06 | Verifikasi Windows, Chromium, tiga perangkat serta kinerja dengan fixture yang sebanding. | [Matriks dan hasil penerimaan](M5163_ACCEPTANCE.md). Pemasangan mandiri mengikuti CLOSED. |
+
 ## Penyempurnaan akhir M5.16.2 · CLOSED
 
 | Temuan | Kontrak |

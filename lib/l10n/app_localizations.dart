@@ -4634,6 +4634,24 @@ abstract class AppLocalizations {
   /// **'Refund owed after saving'**
   String get returnRefundAfterSave;
 
+  /// Checkout status before a queued database or payment activity lease is acquired
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for database access…'**
+  String get checkoutWaitingDatabase;
+
+  /// Checkout status while saving recoverable payment input to the original draft
+  ///
+  /// In en, this message translates to:
+  /// **'Saving payment input…'**
+  String get checkoutSavingTender;
+
+  /// Checkout status while earlier cashier changes finish and payment preparation continues
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing basket for payment…'**
+  String get checkoutPreparingBasket;
+
   /// No description provided for @checkoutValidating.
   ///
   /// In en, this message translates to:

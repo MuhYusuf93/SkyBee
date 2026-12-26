@@ -10,6 +10,18 @@ import 'package:kasir_platform/kasir_platform.dart';
 
 enum DatabaseReplacementReason { restore, reset, replace }
 
+/// Opt-in fixture timings from the same operation. No record contents are
+/// captured and normal application builds leave this observer disabled.
+typedef DatabaseLeaseTiming = ({
+  Duration processWait,
+  Duration gateWait,
+  Duration held,
+  int queuedAhead,
+  int generation,
+  int revision,
+  bool rejectedByReplacement,
+});
+
 final class DatabaseReplacement {
   const DatabaseReplacement(
     this.generation,
@@ -34,6 +46,7 @@ final class DatabaseCoordinator {
     this.closeAfterOperation = false,
     this.singleInstance = false,
     this.onLeaseTiming,
+    this.onLeaseBreakdown,
     // ignore: prefer_initializing_formals
   }) : _factory = factory,
        _path = databasePath;
@@ -48,6 +61,7 @@ final class DatabaseCoordinator {
   /// Optional synthetic-fixture telemetry for queue and ownership duration.
   /// This receives no database content or operation arguments.
   final void Function(Duration wait, Duration held)? onLeaseTiming;
+  final void Function(DatabaseLeaseTiming)? onLeaseBreakdown;
   bool _bootstrapped = false;
   String get databasePath => _path;
   Database? _database;
@@ -88,6 +102,7 @@ final class DatabaseCoordinator {
     bool headless = false,
     String databaseName = androidDatabaseName,
     void Function(Duration wait, Duration held)? onLeaseTiming,
+    void Function(DatabaseLeaseTiming)? onLeaseBreakdown,
   }) async {
     // Retained integration packages can contain old periodic work. Domain-only
     // campaigns must not let that work open/migrate their legacy default DB.
@@ -123,6 +138,9 @@ final class DatabaseCoordinator {
       onLeaseTiming: const bool.fromEnvironment('KASIR_INTEGRATION_TEST')
           ? onLeaseTiming
           : null,
+      onLeaseBreakdown: const bool.fromEnvironment('KASIR_INTEGRATION_TEST')
+          ? onLeaseBreakdown
+          : null,
     );
   }
 
@@ -130,28 +148,62 @@ final class DatabaseCoordinator {
     Future<T> Function() action, {
     bool acceptReplacement = false,
     int? generation,
+    void Function()? onLeaseAcquired,
   }) {
     final expectedGeneration = generation ?? _generation;
-    final timing = onLeaseTiming == null ? null : (Stopwatch()..start());
+    final observe = onLeaseBreakdown;
+    final timing = onLeaseTiming == null && observe == null
+        ? null
+        : (Stopwatch()..start());
+    final queuedAhead = _operations;
+    var processWait = Duration.zero;
     Future<T> perform() async {
-      if (!acceptReplacement && expectedGeneration != _generation) {
+      final queued = timing?.elapsed;
+      final rejected = !acceptReplacement && expectedGeneration != _generation;
+      if (rejected) {
+        if (observe != null) {
+          observe((
+            processWait: processWait,
+            gateWait: queued! - processWait,
+            held: Duration.zero,
+            queuedAhead: queuedAhead,
+            generation: _generation,
+            revision: _revision,
+            rejectedByReplacement: true,
+          ));
+        }
         throw StateError('databaseReplacedRetry');
       }
-      final queued = timing?.elapsed;
       try {
+        onLeaseAcquired?.call();
         return await action();
       } finally {
         if (closeAfterOperation) {
           await _database?.close();
           _database = null;
         }
-        if (queued != null) onLeaseTiming!(queued, timing!.elapsed - queued);
+        if (queued != null) {
+          final held = timing!.elapsed - queued;
+          onLeaseTiming?.call(queued, held);
+          observe?.call((
+            processWait: processWait,
+            gateWait: queued - processWait,
+            held: held,
+            queuedAhead: queuedAhead,
+            generation: _generation,
+            revision: _revision,
+            rejectedByReplacement: false,
+          ));
+        }
       }
     }
 
     _operations++;
     final result = _tail
-        .then((_) => gate == null ? perform() : gate!.run(perform))
+        .then((_) {
+          if (observe != null) processWait = timing!.elapsed;
+          return gate == null ? perform() : gate!.run(perform);
+        })
         .whenComplete(() => _operations--);
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
@@ -219,15 +271,20 @@ final class DatabaseCoordinator {
     bool Function(T result)? inventoryChangedWhen,
     bool supplierChanged = false,
     int? expectedGeneration,
-  }) => _serialize(() async {
-    final result = await (await _open()).transaction(operation);
-    _commits.add(++_revision);
-    if (inventoryChanged || (inventoryChangedWhen?.call(result) ?? false)) {
-      _inventoryChanges.add(_revision);
-    }
-    if (supplierChanged) _supplierChanges.add(_revision);
-    return result;
-  }, generation: expectedGeneration);
+    void Function()? onLeaseAcquired,
+  }) => _serialize(
+    () async {
+      final result = await (await _open()).transaction(operation);
+      _commits.add(++_revision);
+      if (inventoryChanged || (inventoryChangedWhen?.call(result) ?? false)) {
+        _inventoryChanges.add(_revision);
+      }
+      if (supplierChanged) _supplierChanges.add(_revision);
+      return result;
+    },
+    generation: expectedGeneration,
+    onLeaseAcquired: onLeaseAcquired,
+  );
 
   /// Gates ordinary readers/writers, including queued operations, for future
   /// maintenance. This is a boundary, not a backup implementation.

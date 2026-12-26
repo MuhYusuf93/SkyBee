@@ -822,8 +822,9 @@ final class CheckoutProvider extends ChangeNotifier {
   bool get outcomeUncertain => cart.checkoutAttempt != null;
 
   void _setSubmitStage(String stage) {
+    if (_submitStage == stage || _disposed) return;
     _submitStage = stage;
-    if (_showSubmitStage && !_disposed) notifyListeners();
+    if (_showSubmitStage) notifyListeners();
   }
 
   Future<SaleReceipt?> _checkOriginalResult({Object? submitError}) async {
@@ -977,7 +978,7 @@ final class CheckoutProvider extends ChangeNotifier {
     submitting = true;
     final generation = service.database.generation;
     error = null;
-    _setSubmitStage('checkoutValidating');
+    _setSubmitStage('checkoutPreparingBasket');
     _submitDelay = Timer(const Duration(milliseconds: 400), () {
       _showSubmitStage = true;
       if (!_disposed) notifyListeners();
@@ -1012,7 +1013,13 @@ final class CheckoutProvider extends ChangeNotifier {
       if (phoneError != null) throw AppError(phoneError!);
       if (nameError != null) throw AppError(nameError!);
       final savedInput = input;
-      await drafts.saveInput(snapshot.id, snapshot.revision, savedInput);
+      _setSubmitStage('checkoutWaitingDatabase');
+      await drafts.saveInput(
+        snapshot.id,
+        snapshot.revision,
+        savedInput,
+        onLeaseAcquired: () => _setSubmitStage('checkoutSavingTender'),
+      );
       _savedInputKey = _inputKey(savedInput);
       if (generation != service.database.generation) {
         throw const AppError('m3OperationFailed');
@@ -1020,10 +1027,14 @@ final class CheckoutProvider extends ChangeNotifier {
       cart.checkoutAttempt = (draft: snapshot.id, generation: generation);
       final SaleReceipt result;
       try {
+        _setSubmitStage('checkoutValidating');
         result = await service.submit(
           snapshot.id,
           snapshot.revision,
           savedInput,
+          onWaitingForDatabase: () =>
+              _setSubmitStage('checkoutWaitingDatabase'),
+          onLeaseAcquired: () => _setSubmitStage('checkoutValidating'),
           onSaving: () => _setSubmitStage('checkoutSaving'),
         );
       } on Object catch (failure) {
@@ -1040,7 +1051,11 @@ final class CheckoutProvider extends ChangeNotifier {
       if (activity == null) return await commit();
       SaleReceipt? committed;
       try {
-        await activity.run(() async => committed = await commit());
+        _setSubmitStage('checkoutWaitingDatabase');
+        await activity.run(() async {
+          _setSubmitStage('checkoutPreparingBasket');
+          return committed = await commit();
+        });
       } on Object {
         // Releasing the payment activity can fail after a proven commit.
         // Report its receipt while the same workspace is still current.

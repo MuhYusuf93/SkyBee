@@ -51,6 +51,7 @@ final class CashierStore {
     bool inventoryChanged = false,
     int? expectedGeneration,
     void Function()? requireIntent,
+    void Function()? onLeaseAcquired,
   }) => database.transaction(
     (dbTxn) async {
       final proof = await CashierLockService.beginOn(dbTxn, cashierAccess);
@@ -62,6 +63,7 @@ final class CashierStore {
     },
     inventoryChanged: inventoryChanged,
     expectedGeneration: expectedGeneration,
+    onLeaseAcquired: onLeaseAcquired,
   );
   static const ids = IdGenerator();
 

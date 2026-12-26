@@ -1499,6 +1499,18 @@
   "returnDebtBefore": "Sisa piutang sebelum retur",
   "returnDebtAfter": "Sisa piutang setelah retur",
   "returnRefundAfterSave": "Pengembalian dana yang harus dibayar setelah disimpan",
+  "checkoutWaitingDatabase": "Menunggu akses database…",
+  "@checkoutWaitingDatabase": {
+    "description": "Checkout status before a queued database or payment activity lease is acquired"
+  },
+  "checkoutSavingTender": "Menyimpan masukan pembayaran…",
+  "@checkoutSavingTender": {
+    "description": "Checkout status while saving recoverable payment input to the original draft"
+  },
+  "checkoutPreparingBasket": "Menyiapkan keranjang untuk membayar…",
+  "@checkoutPreparingBasket": {
+    "description": "Checkout status while earlier cashier changes finish and payment preparation continues"
+  },
   "checkoutValidating": "Memeriksa keranjang dan pembayaran…",
   "checkoutSaving": "Menyimpan penjualan…",
   "checkoutCheckingResult": "Memeriksa hasil penjualan semula…",

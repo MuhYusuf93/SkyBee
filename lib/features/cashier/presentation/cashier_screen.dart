@@ -56,6 +56,9 @@ import '../../catalog/domain/deep_search.dart';
 import 'deep_cashier_search_screen.dart';
 import '../../backup/presentation/automatic_backup_status.dart';
 
+part 'cashier_basket.dart';
+part 'cashier_payment_actions.dart';
+
 /// Cashier flow owns Cart and Search for its lifetime. Payment/history/debts
 /// create their own scoped state; public cashier never displays purchase cost.
 class CashierScreen extends StatelessWidget {
@@ -79,13 +82,14 @@ class CashierScreen extends StatelessWidget {
     ],
     child: Builder(
       builder: (context) {
-        final cart = context.watch<CartProvider>();
-        return AutomaticBackupPrompt(
-          available:
+        final ready = context.select<CartProvider, bool>(
+          (cart) =>
               cart.snapshot != null &&
               cart.snapshot!.completedId == null &&
-              !cart.busy &&
-              !context.read<AppServices>().cashierLock.locked,
+              !cart.busy,
+        );
+        return AutomaticBackupPrompt(
+          available: ready && !context.read<AppServices>().cashierLock.locked,
           child: const _CashierBody(),
         );
       },
@@ -535,9 +539,24 @@ class _CashierBodyState extends State<_CashierBody>
 
   @override
   Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>();
+    final cart = context.read<CartProvider>();
+    // Search layout and focus follow the route stage. Cart contents and
+    // mutation status belong to the basket and payment controls below.
+    final showingReceipt = receipt != null;
+    final stage = context.select((CartProvider cart) {
+      final draft = cart.snapshot;
+      final completed = draft?.completedId;
+      return (
+        ready: draft != null,
+        completed: completed,
+        error: draft == null || completed != null || showingReceipt
+            ? cart.error
+            : null,
+        busy: (completed != null || showingReceipt) && cart.busy,
+      );
+    });
     final snapshot = cart.snapshot;
-    if (snapshot?.completedId != null &&
+    if (stage.completed != null &&
         receipt == null &&
         receiptError == null &&
         !recovering &&
@@ -546,7 +565,7 @@ class _CashierBodyState extends State<_CashierBody>
         if (mounted) _recover(snapshot!);
       });
     }
-    if (snapshot?.completedId != null || receipt != null) {
+    if (stage.completed != null || receipt != null) {
       return Scaffold(
         appBar: AppBar(
           title: Text(name ?? tr(context, 'myStore')),
@@ -575,7 +594,7 @@ class _CashierBodyState extends State<_CashierBody>
                   digitalOutput: true,
                   operationalCurrency: true,
                   receipt: receipt!,
-                  nextError: cart.error,
+                  nextError: stage.error,
                   guidance: SetupHintCard(
                     hint: SetupHint.receipt,
                     message: kIsWeb
@@ -596,7 +615,7 @@ class _CashierBodyState extends State<_CashierBody>
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: cart.busy
+                    onPressed: stage.busy
                         ? null
                         : () async {
                             if (cart.snapshot?.completedId != receipt?.id &&
@@ -615,21 +634,21 @@ class _CashierBodyState extends State<_CashierBody>
               ),
       );
     }
-    if (snapshot != null && !_initialFocusScheduled) {
+    if (stage.ready && !_initialFocusScheduled) {
       _initialFocusScheduled = true;
       _focusSearch();
     }
     return Scaffold(
       appBar: header(),
       body: SafeArea(
-        child: snapshot == null
+        child: !stage.ready
             ? Center(
-                child: cart.error == null
+                child: stage.error == null
                     ? const CircularProgressIndicator()
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(tr(context, cart.error!)),
+                          Text(tr(context, stage.error!)),
                           FilledButton(
                             onPressed: cart.open,
                             child: Text(tr(context, 'tryAgain')),
@@ -664,7 +683,7 @@ class _CashierBodyState extends State<_CashierBody>
                               _shortcuts(),
                               if (!split) ...[
                                 const SizedBox(height: 16),
-                                _Basket(snapshot),
+                                const _Basket(),
                               ],
                             ],
                           ),
@@ -673,7 +692,7 @@ class _CashierBodyState extends State<_CashierBody>
                           const SizedBox(width: 24),
                           Expanded(
                             child: SingleChildScrollView(
-                              child: _Basket(snapshot),
+                              child: const _Basket(),
                             ),
                           ),
                         ],
@@ -683,97 +702,9 @@ class _CashierBodyState extends State<_CashierBody>
                 },
               ),
       ),
-      bottomNavigationBar: snapshot == null
-          ? null
-          : BottomActionBar(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (cart.error != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        tr(context, cart.error!),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final widgets = <Widget>[
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (snapshot.taxIssue case final issue?)
-                              Text(
-                                '${issue.label} · ${tr(context, issue.message)}',
-                              )
-                            else if (snapshot.taxBlocked)
-                              Text(tr(context, 'taxReviewRequired')),
-                            if (snapshot.tax case final tax?)
-                              TaxSummaryView(tax),
-                            if (snapshot.adminCharge case final charge?)
-                              Text(
-                                '${charge.rule.label}  ${operationalMoneyLabel(context, charge.amount)}',
-                              ),
-                            Text(tr(context, 'total')),
-                            // Keep the chosen text scale and exact digits. Very
-                            // long amounts can scroll horizontally, not shrink.
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Text(
-                                operationalMoneyLabel(
-                                  context,
-                                  snapshot.total.amountMinor,
-                                ),
-                                softWrap: false,
-                                style: const TextStyle(fontSize: 28),
-                              ),
-                            ),
-                          ],
-                        ),
-                        FilledButton(
-                          onPressed:
-                              cart.busy ||
-                                  (cart.checkoutAttempt == null &&
-                                      (snapshot.lines.isEmpty ||
-                                          snapshot.unavailable ||
-                                          snapshot.taxBlocked))
-                              ? null
-                              : () => _openPayment(cart),
-                          child: Text(
-                            tr(
-                              context,
-                              cart.busy
-                                  ? 'loading'
-                                  : cart.checkoutAttempt != null
-                                  ? 'checkoutCheckResult'
-                                  : 'pay',
-                            ),
-                          ),
-                        ),
-                      ];
-                      return constraints.maxWidth >= 275 &&
-                              MediaQuery.textScalerOf(context).scale(16) <= 28
-                          ? Row(
-                              children: [
-                                Expanded(child: widgets.first),
-                                const SizedBox(width: 16),
-                                widgets.last,
-                              ],
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: widgets,
-                            );
-                    },
-                  ),
-                ],
-              ),
-            ),
+      bottomNavigationBar: stage.ready
+          ? _CashierPaymentActions(onPay: () => _openPayment(cart))
+          : null,
     );
   }
 }
@@ -1219,8 +1150,10 @@ class _SearchPaneState extends State<_SearchPane> {
   @override
   Widget build(BuildContext context) {
     final search = context.watch<ProductSearchProvider>();
-    final cart = context.watch<CartProvider>();
-    final draft = cart.snapshot;
+    final cart = context.read<CartProvider>();
+    final (draft, busy) = context.select(
+      (CartProvider cart) => (cart.snapshot, cart.busy),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1239,7 +1172,7 @@ class _SearchPaneState extends State<_SearchPane> {
                   key: const ValueKey('cashier-camera'),
                   style: _cashierControl(context),
                   tooltip: tr(context, 'm53CameraScan'),
-                  onPressed: cart.busy ? null : camera,
+                  onPressed: busy ? null : camera,
                   icon: const Icon(Icons.qr_code_scanner),
                 ),
                 const SizedBox(width: 4),
@@ -1263,7 +1196,7 @@ class _SearchPaneState extends State<_SearchPane> {
                     context,
                     search.filter.active ? 'selectionActive' : 'selectionTitle',
                   ),
-                  onPressed: cart.snapshot == null
+                  onPressed: draft == null
                       ? null
                       : () async {
                           FocusScope.of(context).unfocus();
@@ -1279,7 +1212,7 @@ class _SearchPaneState extends State<_SearchPane> {
                                 ? UnitSelectionUse.sale
                                 : null,
                             current: search.filter,
-                            currency: cart.snapshot!.currency,
+                            currency: draft.currency,
                             loadMasters: app.search.filterMasters,
                           );
                           if (mounted && selected != null) {
@@ -1385,7 +1318,7 @@ class _SearchPaneState extends State<_SearchPane> {
             onToggle: widget.toggleFavorites,
             load: context.read<AppServices>().search.favoriteSelection,
             changes: context.read<AppServices>().search.invalidations,
-            onAdd: cart.busy
+            onAdd: busy
                 ? null
                 : (product) {
                     focus.unfocus();
@@ -1407,94 +1340,6 @@ ButtonStyle _cashierControl(BuildContext context, {bool selected = false}) {
       borderRadius: BorderRadius.all(Radius.circular(12)),
     ),
   );
-}
-
-class _CartPriceLabel extends StatelessWidget {
-  const _CartPriceLabel({
-    required this.line,
-    required this.cart,
-    required this.provider,
-    this.style,
-  });
-  final CartLine line;
-  final CartSnapshot cart;
-  final CartProvider provider;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final wholesale =
-        cart.legacyWholesale && line.product.wholesalePrice != null;
-    final priced = cart.adaptiveQuote?.lines[line.product.id.value];
-    final hasMenu =
-        cart.supportsPriceChoice &&
-        (wholesale ||
-            cart.adaptiveQuote?.category != null ||
-            line.priceChoice != CartPriceChoice.automatic ||
-            (priced?.discount ?? 0) > 0 ||
-            (priced?.item.tiers.isNotEmpty ?? false) ||
-            line.unitSelections.any((part) => part.unit.priceMinor != null) ||
-            line.product.promotion != null ||
-            cart.giftSuggestions.any(
-              (gift) => gift.sku == line.product.id.value,
-            ));
-    final active = switch (line.priceChoice) {
-      CartPriceChoice.general => tr(context, 'm512General'),
-      CartPriceChoice.retail => tr(context, 'm512Retail'),
-      CartPriceChoice.automatic
-          when line.pricingMode == PricingMode.wholesale =>
-        tr(context, 'm31Wholesale'),
-      CartPriceChoice.automatic
-          when line.adaptiveSources.contains(AdaptivePriceSource.category) =>
-        cart.adaptiveQuote?.category?.name ?? tr(context, 'm512Automatic'),
-      CartPriceChoice.automatic
-          when line.adaptiveSources.contains(AdaptivePriceSource.wholesale) =>
-        tr(context, 'm510TieredWholesale'),
-      CartPriceChoice.automatic => tr(context, 'm512Automatic'),
-    };
-    final label = line.unitSelections.isNotEmpty
-        ? line.unitSummary
-        : '${line.quantity} × ${operationalMoneyLabel(context, line.adaptive ? line.product.price.amountMinor : line.acceptedPrice.amountMinor, currency: cart.currency)}';
-    if (!hasMenu) return Text(label, style: style);
-    return PopupMenuButton<({CartPriceChoice choice, bool wholesale})>(
-      key: ValueKey('cart-price-choice-${line.product.id.value}'),
-      enabled: !provider.busy,
-      tooltip: tr(context, 'm512PriceChoice'),
-      onSelected: (option) => provider.priceChoice(
-        line.product.id,
-        option.choice,
-        wholesale: option.wholesale,
-      ),
-      itemBuilder: (context) => [
-        for (final (choice, key) in [
-          (CartPriceChoice.automatic, 'm512Automatic'),
-          (CartPriceChoice.general, 'm512General'),
-          (CartPriceChoice.retail, 'm512Retail'),
-        ])
-          PopupMenuItem(
-            value: (choice: choice, wholesale: false),
-            child: Text(tr(context, key)),
-          ),
-        if (wholesale)
-          PopupMenuItem(
-            value: (choice: CartPriceChoice.automatic, wholesale: true),
-            child: Text(tr(context, 'm31Wholesale')),
-          ),
-        if (cart.loyalty?.program.points.enabled == true)
-          PopupMenuItem(
-            enabled: false,
-            child: Text(tr(context, 'm512RetailHelp')),
-          ),
-      ],
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: Text('$label · $active', style: style)),
-          const Icon(Icons.arrow_drop_down),
-        ],
-      ),
-    );
-  }
 }
 
 class _RackInfo extends StatelessWidget {
@@ -1521,406 +1366,5 @@ class _RackInfo extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _Basket extends StatelessWidget {
-  const _Basket(this.cart);
-  final CartSnapshot cart;
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.read<CartProvider>();
-    Future<void> remove({CartLine? line}) async {
-      if (line == null) {
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(tr(context, 'm3ClearCart')),
-            content: Text(tr(context, 'm3ClearCartExplanation')),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(tr(context, 'cancel')),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(tr(context, 'm3ClearCart')),
-              ),
-            ],
-          ),
-        );
-        if (confirmed != true) return;
-      }
-      if (await provider.remove(productId: line?.product.id) &&
-          context.mounted) {
-        final removedToken = provider.undoToken;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 5),
-            content: LocalizedNotice(
-              messageKey: 'm3CartRemoved',
-              onUndo: removedToken == null
-                  ? null
-                  : () => provider.undo(token: removedToken),
-              undoChanges: provider,
-              canUndo: removedToken == null
-                  ? null
-                  : () => provider.canUndo(removedToken),
-              expiresIn: removedToken == null
-                  ? null
-                  : provider.undoRemaining(removedToken),
-            ),
-          ),
-        );
-      }
-    }
-
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final detailStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                tr(context, 'shoppingList'),
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            if (cart.lines.isNotEmpty)
-              TextButton(
-                onPressed: provider.busy ? null : () => remove(),
-                child: Text(tr(context, 'm3ClearCart')),
-              ),
-          ],
-        ),
-        if (cart.showMemberPicker || !cart.supportsPriceChoice && cart.adaptive)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              icon: const Icon(Icons.person_outline),
-              label: Text(
-                [
-                  cart.input.customer.id == null && !cart.input.memberPrepared
-                      ? tr(context, 'm510MemberChoose')
-                      : cart.input.customer.name,
-                  ?cart.adaptiveQuote?.category?.name,
-                  ?cart.loyalty?.member?.tier?.tier?.name,
-                  if (cart.loyalty?.program.points.enabled == true &&
-                      cart.loyalty?.member != null)
-                    '${tr(context, 'm512Available')} ${cart.loyalty!.member!.balance.clamp(0, 9007199254740991)}',
-                ].join(' · '),
-              ),
-              onPressed: provider.busy
-                  ? null
-                  : () async {
-                      final choice = await pickCashierMember(context, cart);
-                      if (choice != null && context.mounted) {
-                        await provider.selectMember(choice);
-                      }
-                    },
-            ),
-          ),
-        if (cart.adaptive) ...[
-          if (cart.adaptiveQuote case final quote? when cart.priceChanged)
-            Text(
-              '${tr(context, 'm510UpdatePrice')} · ${operationalMoneyLabel(context, quote.net, currency: cart.currency)}',
-            ),
-          for (final suggestion in cart.giftSuggestions)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                icon: const Icon(Icons.card_giftcard),
-                label: Text(
-                  '${tr(context, 'm510AddGift')} · ${suggestion.units} × ${suggestion.product} · ${suggestion.label}',
-                ),
-                onPressed: provider.busy
-                    ? null
-                    : () => provider.gift(
-                        EntityId(suggestion.sku),
-                        suggestion.units,
-                      ),
-              ),
-            ),
-        ],
-        if (cart.lines.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(tr(context, 'm56EmptyBasket'), style: detailStyle),
-          ),
-        for (final line in cart.lines)
-          Card(
-            margin: const EdgeInsets.only(top: 8),
-            child: InkWell(
-              key: ValueKey('cart-row-${line.product.id.value}'),
-              borderRadius: BorderRadius.circular(15),
-              onTap: provider.busy ? null : () => provider.add(line.product.id),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          line.product.displayName,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          operationalMoneyLabel(
-                            context,
-                            line.total.amountMinor,
-                            currency: cart.currency,
-                          ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    ProductAttributesView(
-                      currency: cart.currency,
-                      attributes: line.product.attributes,
-                      showShelf: false,
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CartPriceLabel(
-                            line: line,
-                            cart: cart,
-                            provider: provider,
-                            style: detailStyle,
-                          ),
-                        ),
-                        _RackInfo(line.product),
-                      ],
-                    ),
-                    if (line.adaptive && line.discountMinor > 0)
-                      Text(
-                        [
-                          ...line.adaptiveLabels,
-                          if (line.adaptiveSources.contains(
-                            AdaptivePriceSource.wholesale,
-                          ))
-                            tr(context, 'm510TieredWholesale'),
-                          '${tr(context, 'm510Savings')} ${operationalMoneyLabel(context, line.discountMinor, currency: cart.currency)}',
-                        ].join(' · '),
-                        style: detailStyle?.copyWith(color: colors.primary),
-                      ),
-                    if (line.acceptedPromotion case final promotion?)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '${promotion.name} · ${tr(context, 'm52Gross')} ${operationalMoneyLabel(context, line.gross.amountMinor, currency: cart.currency)} · ${tr(context, 'm52Discount')} ${operationalMoneyLabel(context, line.discountMinor, currency: cart.currency)}',
-                          style: detailStyle?.copyWith(color: colors.primary),
-                        ),
-                      ),
-                    if (line.missingWholesale) ...[
-                      Text(tr(context, 'm31WholesaleUnavailable')),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          onPressed: provider.busy
-                              ? null
-                              : () => cart.supportsPriceChoice
-                                    ? provider.priceChoice(
-                                        line.product.id,
-                                        CartPriceChoice.retail,
-                                      )
-                                    : provider.pricing(
-                                        line.product.id,
-                                        PricingMode.retail,
-                                      ),
-                          child: Text(tr(context, 'm31UseRetail')),
-                        ),
-                      ),
-                    ] else if (line.priceChanged)
-                      Text(
-                        '${tr(context, 'm3PricesChanged')}: ${operationalMoneyLabel(context, line.currentPrice!.amountMinor, currency: cart.currency)}',
-                      ),
-                    if (line.product.archived)
-                      Text(tr(context, 'productIsArchivedRestoreItFirst'))
-                    else if (line.unitsChanged)
-                      Text(tr(context, 'm511UnitChanged'))
-                    else if (line.unavailable)
-                      Text(tr(context, 'insufficientSaleableStock')),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (!cart.supportsPriceChoice &&
-                            !line.adaptive &&
-                            line.product.wholesalePrice != null)
-                          Tooltip(
-                            message: tr(context, 'm31WholesalePerBase'),
-                            child: FilterChip(
-                              label: Text(tr(context, 'm31Wholesale')),
-                              selected:
-                                  line.pricingMode == PricingMode.wholesale,
-                              onSelected: provider.busy
-                                  ? null
-                                  : (selected) => provider.pricing(
-                                      line.product.id,
-                                      selected
-                                          ? PricingMode.wholesale
-                                          : PricingMode.retail,
-                                    ),
-                            ),
-                          ),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (line.unitSelections.isEmpty)
-                              IconButton(
-                                tooltip: tr(context, 'm3Decrease'),
-                                onPressed: provider.busy
-                                    ? null
-                                    : () {
-                                        if (line.quantity == 1) {
-                                          remove(line: line);
-                                        } else {
-                                          provider.quantity(
-                                            line.product.id,
-                                            line.quantity - 1,
-                                          );
-                                        }
-                                      },
-                                icon: const Icon(Icons.remove),
-                              ),
-                            TextButton(
-                              onPressed: provider.busy
-                                  ? null
-                                  : () async {
-                                      final units = line.product.saleUnits;
-                                      if (units.isNotEmpty ||
-                                          line.unitSelections.isNotEmpty) {
-                                        final mix =
-                                            await showDialog<CashierUnitMix>(
-                                              context: context,
-                                              builder: (_) =>
-                                                  CashierUnitMixEditor(
-                                                    line: line,
-                                                    units: units,
-                                                  ),
-                                            );
-                                        if (mix != null) {
-                                          await provider.setComposition(
-                                            line.product.id,
-                                            cart.revision,
-                                            mix.base,
-                                            mix.selections,
-                                          );
-                                        }
-                                        return;
-                                      }
-                                      final value = await showDialog<int>(
-                                        context: context,
-                                        builder: (_) =>
-                                            _QuantityDialog(line.quantity),
-                                      );
-                                      if (value != null) {
-                                        await provider.quantity(
-                                          line.product.id,
-                                          value,
-                                        );
-                                      }
-                                    },
-                              child: Text(
-                                line.product.saleUnits.isNotEmpty ||
-                                        line.unitSelections.isNotEmpty
-                                    ? tr(context, 'm511EditUnit')
-                                    : line.quantity.toString(),
-                              ),
-                            ),
-                            if (line.unitSelections.isEmpty)
-                              IconButton(
-                                tooltip: tr(context, 'm3Increase'),
-                                onPressed: provider.busy
-                                    ? null
-                                    : () => provider.quantity(
-                                        line.product.id,
-                                        line.quantity + 1,
-                                      ),
-                                icon: const Icon(Icons.add),
-                              ),
-                            TextButton(
-                              onPressed: provider.busy
-                                  ? null
-                                  : () => remove(line: line),
-                              child: Text(tr(context, 'delete')),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _QuantityDialog extends StatefulWidget {
-  const _QuantityDialog(this.quantity);
-  final int quantity;
-  @override
-  State<_QuantityDialog> createState() => _QuantityDialogState();
-}
-
-class _QuantityDialogState extends State<_QuantityDialog> {
-  late final controller = TextEditingController(
-    text: widget.quantity.toString(),
-  );
-  String? error;
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(tr(context, 'm3Quantity')),
-    content: ManagedTextField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(
-        labelText: tr(context, 'm3Quantity'),
-        errorText: error == null ? null : tr(context, error!),
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(tr(context, 'cancel')),
-      ),
-      FilledButton(
-        onPressed: () {
-          final quantity = int.tryParse(controller.text);
-          if (quantity != null && quantity > 0) {
-            Navigator.pop(context, quantity);
-          } else {
-            setState(() => error = 'checkQuantityAmountAndDateUseWhole');
-          }
-        },
-        child: Text(tr(context, 'save')),
-      ),
-    ],
   );
 }

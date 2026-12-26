@@ -9,8 +9,7 @@ import '../../suppliers/domain/supplier_invoice.dart';
 import '../../../core/domain/contact_validation.dart';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
-import 'package:crypto/crypto.dart' as hashes;
-import 'package:flutter/foundation.dart' show listEquals, mapEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:sqflite/sqflite.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
@@ -26,6 +25,7 @@ import '../domain/product_group.dart';
 import '../domain/stock_rules.dart';
 import '../domain/stock_valuation.dart';
 import 'stock_tracking_service.dart';
+import 'inventory_transactions.dart';
 import 'warehouse_query.dart';
 import 'purchase_cost_hints.dart';
 import '../domain/purchase_cost_hint.dart';
@@ -54,26 +54,37 @@ import '../../suppliers/domain/supplier_return_preparation.dart';
 
 import '../../settings/domain/store_profile.dart';
 import '../../settings/domain/store_ui_preferences.dart';
+import '../../catalog_transfer/application/catalog_import_service.dart';
 import '../../catalog_transfer/application/catalog_document.dart';
 import '../../catalog_transfer/application/catalog_mapping.dart';
-import '../../members/application/member_rules.dart';
-import '../../members/domain/member_models.dart';
 import '../../backup/application/backup_service.dart';
 
-part 'receipt_draft_service.dart';
+import 'stocktake_service.dart';
+import 'receipt_draft_service.dart';
+import 'supplier_return_service.dart';
+import '../domain/receipt_funding_input.dart';
+
+export '../domain/receipt_funding_input.dart'
+    show ReceiptFundingInput, ReceiptFundingKind;
+export '../../catalog_transfer/application/catalog_import_service.dart'
+    show
+        CatalogDisposition,
+        CatalogImportOptions,
+        CatalogImportPlan,
+        CatalogPreviewSession,
+        CatalogPreviewRow,
+        CatalogUpdateBackup;
+
+part 'inventory_workflow_facade.dart';
 part 'product_group_service.dart';
 part 'product_unit_configuration.dart';
 part 'receipt_photo_service.dart';
 part 'purchase_history_service.dart';
-part 'stocktake_service.dart';
-part 'stocktake_posting.dart';
 part 'stock_cause_review.dart';
 part 'stock_cause_evidence.dart';
 part 'receipt_funding.dart';
-part 'supplier_returns.dart';
-part 'supplier_return_posting.dart';
 part 'supplier_return_preparation_service.dart';
-part '../../catalog_transfer/application/catalog_import_service.dart';
+part 'inventory_catalog_facade.dart';
 
 /// Protected master/stock use cases. Every write runs in one dbTxn and checks
 /// access at execution AND before commit. Screen state has no SQL/valuation.
@@ -84,6 +95,25 @@ final class InventoryService {
 
   /// Optional fixture override for exercising native commit sizes on the host.
   final int? catalogCommitRows;
+  late final _transactions = InventoryTransactions(database, access);
+  late final _workflowPosting = _InventoryWorkflowPosting(this);
+  late final stocktakeService = StocktakeService(
+    _transactions,
+    _workflowPosting,
+  );
+  late final receiptDraftService = ReceiptDraftService(
+    _transactions,
+    _workflowPosting,
+  );
+  late final supplierReturnService = SupplierReturnService(
+    _transactions,
+    _workflowPosting,
+  );
+  late final catalogImport = CatalogImportService(
+    _transactions,
+    _CatalogInventoryWrites(this),
+    catalogCommitRows: catalogCommitRows,
+  );
   Future<Map<String, Object?>> _currency(DatabaseExecutor db) async {
     final row = (await db.query(
       'store_settings',
@@ -151,36 +181,12 @@ final class InventoryService {
     bool inventoryChanged = true,
     ManagementCapability capability = ManagementCapability.inventory,
     void Function()? requireIntent,
-  }) {
-    final generation = access.generation;
-    return database
-        .transaction((dbTxn) async {
-          await access.authorize(dbTxn, capability: capability);
-          if (access.generation != generation) {
-            throw const AppError('m53SupplierAccessChanged');
-          }
-          // Input cancellation supplements the persisted role proof; a stale route
-          // cannot publish or commit a draft merely because a lookup finished late.
-          requireIntent?.call();
-          final result = await operation(dbTxn);
-          await access.authorize(dbTxn, capability: capability);
-          if (access.generation != generation) {
-            throw const AppError('m53SupplierAccessChanged');
-          }
-          requireIntent?.call();
-          access.touch();
-          return result;
-        }, inventoryChanged: inventoryChanged)
-        .onError<DatabaseException>((error, stack) {
-          if (error.toString().contains('products_group_combination')) {
-            throw const AppError('m581DuplicateCombination');
-          }
-          if (error.toString().contains('m54StockReservedForSupplier')) {
-            throw const AppError('m54StockReservedForSupplier');
-          }
-          Error.throwWithStackTrace(error, stack);
-        });
-  }
+  }) => _transactions.write(
+    operation,
+    inventoryChanged: inventoryChanged,
+    capability: capability,
+    requireIntent: requireIntent,
+  );
 
   /// Durable input does not invalidate underlying catalogue pages after every
   /// scan. Actual finalization still emits the single inventory-change event.
@@ -192,21 +198,10 @@ final class InventoryService {
   String? _optional(String? value) =>
       value == null || value.trim().isEmpty ? null : value.trim();
 
-  /// A capability checked before queueing can expire while waiting for SQL.
-  /// Recheck at execution and after IO so protected values never escape a
-  /// revoked session, even if the route's visibility guard has already closed.
   Future<T> _read<T>(
     Future<T> Function(Database db) operation, {
     ManagementCapability capability = ManagementCapability.inventory,
-  }) {
-    access.requireAccess(capability: capability);
-    return database.read((db) async {
-      await access.authorize(db, capability: capability);
-      final value = await operation(db);
-      await access.authorize(db, capability: capability);
-      return value;
-    });
-  }
+  }) => _transactions.read(operation, capability: capability);
 
   Future<Map<String, Object?>> _product(
     DatabaseExecutor db,
@@ -1416,7 +1411,7 @@ final class InventoryService {
     StockInput? unknownInput,
     int? expectedRevision,
     int? expectedStockRevision,
-    _ReceiptDocumentContext? document,
+    ReceiptDocumentContext? document,
     ManagementRole? auditRole,
     List<Object?>? fundingFingerprint,
   }) async {
@@ -1616,6 +1611,37 @@ final class InventoryService {
     return receipt;
   }
 
+  Future<void> _receiptReferenceOn(
+    DatabaseExecutor db,
+    EntityId product,
+    Map<String, Object?> before,
+    CostAmount? cost, {
+    EntityId? item,
+  }) async {
+    final changed = await db.update(
+      'products',
+      {
+        'reference_cost_micros': cost?.micros,
+        'cost_complete': cost == null ? 0 : 1,
+        'revision': (before['revision'] as int) + 1,
+        'stock_revision': (before['stock_revision'] as int) + 1,
+        'updated_at': access.clock.milliseconds,
+      },
+      where: 'id=? AND stock_revision=?',
+      whereArgs: [product.value, before['stock_revision']],
+    );
+    if (changed != 1) throw const AppError('stockChangedRetryWithCurrentData');
+    await db.insert('reference_cost_history', {
+      'id': _ids.next().value,
+      'product_id': product.value,
+      'before_micros': before['reference_cost_micros'],
+      'after_micros': cost?.micros ?? 0,
+      'cost_complete': cost == null ? 0 : 1,
+      'created_at': access.clock.milliseconds,
+      'stock_receipt_item_id': item?.value,
+    });
+  }
+
   Future<void> _operation(
     DatabaseExecutor db,
     EntityId operation,
@@ -1742,7 +1768,7 @@ final class InventoryService {
           whereArgs: [receipt.value],
           limit: 1,
         )).isNotEmpty) {
-      throw _invalidReceiptFunding;
+      throw invalidReceiptFunding;
     }
     if (database.schemaVersion >= 31 &&
         (await dbTxn.query(

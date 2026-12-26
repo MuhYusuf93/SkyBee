@@ -17,7 +17,8 @@ final class CatalogCell {
 }
 
 final class CatalogRow {
-  const CatalogRow(this.number, this.cells);
+  CatalogRow(this.number, List<CatalogCell?> cells)
+    : cells = List.unmodifiable(cells);
   final int number;
   final List<CatalogCell?> cells;
 
@@ -25,7 +26,8 @@ final class CatalogRow {
 }
 
 final class CatalogSheet {
-  const CatalogSheet(this.name, this.rows);
+  CatalogSheet(this.name, List<CatalogRow> rows)
+    : rows = List.unmodifiable(rows);
   final String name;
   final List<CatalogRow> rows;
 }
@@ -130,7 +132,7 @@ abstract final class CatalogDelimited {
       cell();
       if (fields.any((value) => value?.value.trim().isNotEmpty == true)) {
         if (result.length >= CatalogLimits.rows) catalogLimit();
-        result.add(CatalogRow(rowLine, List.unmodifiable(fields)));
+        result.add(CatalogRow(rowLine, fields));
       }
       fields = <CatalogCell?>[];
     }

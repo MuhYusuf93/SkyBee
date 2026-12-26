@@ -284,7 +284,7 @@ void main() {
               () => find.byType(CheckoutPendingStatus).evaluate().isNotEmpty,
               'Show delayed indeterminate checkout indicator',
             );
-            expect(find.text('Checking basket and payment…'), findsOneWidget);
+            expect(find.text('Waiting for database access…'), findsOneWidget);
             expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
             expect(form.submitting, isTrue);
           } finally {

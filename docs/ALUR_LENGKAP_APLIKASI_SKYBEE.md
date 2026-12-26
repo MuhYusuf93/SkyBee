@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
 **SkyBee 0.5.16+76 · skema 84 · Penyempurnaan M5.16.2 CLOSED.** Panduan memakai
-label UI Indonesia. [Bukti pemasangan mandiri +76/V84](M5162_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
+label UI Indonesia. Perubahan kandidat +77/V84 ditandai di alur terkait. [Penerimaan kandidat](M5163_ACCEPTANCE.md) · [Bukti pemasangan mandiri +76/V84](M5162_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -24,7 +24,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +74/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +74](evidence/m5161-final/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +76/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +76](evidence/m5162-final/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -544,6 +544,10 @@ Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.d
 Sejak penyempurnaan +76, bila pembayaran masih berjalan setelah
 sekitar 400 ms, **Bayar** menampilkan indikator tak tentu dengan tahap
 validasi, penyimpanan, pemeriksaan hasil, atau menunggu snapshot backup.
+Pada kandidat +77, **Menunggu akses database…** mengikuti antrean sebelum
+lease tersedia. Setelah akses tersedia, status mengikuti penyimpanan
+masukan pembayaran atau pemeriksaan transaksi. Penyimpanan yang singkat
+selesai tanpa menampilkan indikator.
 Jika tanggapan hilang, aplikasi mencari hasil berdasarkan draf asal. Jika
 hasil sudah tersimpan, layar hasil memakai penjualan dan struk asal. Jika
 rollback terverifikasi, draf bisa dilanjutkan setelah penerimaan dicocokkan.
@@ -1011,7 +1015,11 @@ ambigu dan field wajib. Gunakan **Unduh laporan masalah** untuk memperbaiki
 sumber sebelum **Catat impor**. Barang cocok dilewati secara bawaan.
 **Perbarui atribut produk yang cocok** meminta cadangan lokal terverifikasi
 pada Android. Verifikasi dan token akses ditinjau ulang sebelum posting.
-Tinjau maksimal 100 baris per halaman. Aplikasi menyimpan dalam kelompok
+Tinjau maksimal 100 baris per halaman. Pada kandidat +77, duplikat diperiksa
+di seluruh sumber. Pindah halaman memakai indeks dari pemetaan yang sama dan
+memeriksa ulang kondisi database. Ganti sumber atau pemetaan untuk
+meninjau input baru. Jumlah tercatat bertambah setelah kelompok tersimpan.
+Aplikasi menyimpan dalam kelompok
 atomik hingga dua baris. Jika pencatatan terhenti, kelompok yang selesai
 tetap tersimpan. Tinjau halaman yang sama untuk melanjutkan. Untuk relasi
 lintas toko, proses lembar master sebelum barang.
@@ -2541,6 +2549,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/settings/presentation/store_mode_comparison.dart`](../lib/features/settings/presentation/store_mode_comparison.dart) | [PROF-01](#alur-profil) / [SETUP-05](#alur-startup) | `StoreModeComparison` dan tautan website |
 | [`lib/features/address/presentation/store_address_card.dart`](../lib/features/address/presentation/store_address_card.dart) | [SETUP-01](#alur-startup) / [CFG-01](#alur-pengaturan) | `StoreAddressCard` dan pilihan wilayah yang dapat dicari |
 | [`lib/features/printer/presentation/printer_settings_screen.dart`](../lib/features/printer/presentation/printer_settings_screen.dart) | [PRINT-01–03](#alur-printer) / [PAY-04](#alur-bayar) | `PrinterSettingsScreen` |
+| [`lib/features/inventory/application/inventory_service.dart`](../lib/features/inventory/application/inventory_service.dart) | [Penerimaan dan opname](#alur-penerimaan) / [Supplier](#alur-supplier) | Fasad komposisi, layanan draf dan posting kanonis |
+| [`lib/features/catalog_transfer/application/catalog_import_service.dart`](../lib/features/catalog_transfer/application/catalog_import_service.dart) | [Gudang dan produk](#alur-gudang) | Preview berhalaman, pemeriksaan duplikat lintas halaman dan commit kelompok |
+| [`lib/core/presentation/delayed_operation_status.dart`](../lib/core/presentation/delayed_operation_status.dart) | [Penerimaan](#alur-penerimaan) / [Laporan](#alur-laporan) | Indikator tertunda untuk operasi yang benar-benar masih berjalan |
 | [`lib/features/printer/presentation/cashier_printer_button.dart`](../lib/features/printer/presentation/cashier_printer_button.dart) | [PRINT-01](#alur-printer) / [KAS-01](#alur-kasir) | Indikator registrasi, koneksi terpilih dan navigasi pengelolaan |
 | [`lib/features/printer/presentation/receipt_exception_screen.dart`](../lib/features/printer/presentation/receipt_exception_screen.dart) | [PAY-04](#alur-bayar) | `ReceiptExceptionScreen` |
 | [`lib/features/printer/presentation/digital_receipt_action.dart`](../lib/features/printer/presentation/digital_receipt_action.dart) | [PAY-06](#alur-bayar) / [HIST-02](#alur-laporan) | `DigitalReceiptAction` |

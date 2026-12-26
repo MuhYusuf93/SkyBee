@@ -263,10 +263,13 @@ final class CheckoutService {
     EntityId draftId,
     int revision,
     CheckoutInput input, {
+    void Function()? onWaitingForDatabase,
+    void Function()? onLeaseAcquired,
     void Function()? onSaving,
   }) async {
     final generation = database.generation;
     final hash = await _hash(draftId, revision, input);
+    onWaitingForDatabase?.call();
     final receipt = await store.write(
       database,
       (dbTxn) async {
@@ -987,6 +990,7 @@ final class CheckoutService {
       },
       inventoryChanged: true,
       expectedGeneration: generation,
+      onLeaseAcquired: onLeaseAcquired,
     );
     await _stage('committed');
     return receipt;

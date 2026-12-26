@@ -4,9 +4,14 @@
 
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
 
-Baseline lokal dan remote `f9ccb1b` memakai sumber produksi `14b3781`,
-rilis `0.5.16+76 / V84`. Pekerjaan dimulai dari karakterisasi dan generator
-lokalisasi. [Matriks implementasi dan penerimaan](M5163_ACCEPTANCE.md).
+Baseline `f9ccb1b` memakai sumber produksi `14b3781`, rilis
+`0.5.16+76 / V84`. Kandidat +77 tetap V84. Generator, pemisahan domain,
+indikator operasi, indeks preview sumber, pencatatan XLSX dan paging
+loyalitas sedang diverifikasi. Bukti karakterisasi ID/EN tersedia pada
+debug dan profile untuk ketiga perangkat. Gerbang kandidat lengkap dan
+pemasangan final tetap mengikuti penerimaan milestone.
+
+[Matriks implementasi dan penerimaan](M5163_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.16.2 · CLOSED
 

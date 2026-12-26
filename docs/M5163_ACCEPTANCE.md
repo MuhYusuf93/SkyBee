@@ -23,4 +23,110 @@ yang belum ditautkan. Lima label/error yang sudah dipakai belum memiliki
 entri katalog, sehingga entri ID/EN ditambahkan. Versi kandidat +77 tetap
 V84. Keluaran generator mencakup 3.426 getter dan memisahkan 27 metode
 berparameter. Pengujian host ID/EN, pencarian pengaturan, akses PIN, locale
-hidup dan Undo mencatat 17 lulus. Pengukuran Android masih berlangsung.
+hidup dan Undo mencatat 17 lulus pada tahap A.
+
+
+### Karakterisasi Android tahap A
+
+| Perangkat | Mode | p95 ID, ms | p95 EN, ms | Ketidakcocokan 12 getter ID/EN |
+| --- | --- | ---: | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX | debug | 83.04 → 17.57 | 66.83 → 17.16 | 10 → 0 |
+| DV8910 / AX810 / DV8947-KIX | profile | 34.20 → 7.65 | 31.45 → 6.56 | 10 → 0 |
+| Realme C11 | debug | 70.70 → 19.32 | 68.87 → 19.35 | 10 → 0 |
+| Realme C11 | profile | 38.62 → 14.24 | 37.22 → 6.72 | 10 → 0 |
+| Poco F6 | debug | 25.05 → 4.30 | 17.14 → 3.43 | 10 → 0 |
+| Poco F6 | profile | 4.35 → 0.80 | 4.02 → 0.73 | 10 → 0 |
+
+Pembanding menggunakan sumber `f9ccb1b`, dengan fixture yang sama dan 2
+pemanasan serta 20 sampel per bahasa. Satu sampel berisi 4.800 pemanggilan.
+p95 mengambil observasi ke-19 dari 20 yang diurutkan. Pengukuran
+`mounted_idUs` dan `mounted_enUs` merupakan waktu kumulatif di dalam
+fixture untuk mount MaterialApp dan locale switch. Metrik itu tidak
+mengukur startup aplikasi mandiri. Pengukuran awal dan semua sampel
+disimpan di [bukti mentah](evidence/m5163). Pada Poco F6 runner membuktikan
+berkas dan identitas dua paket terlindungi tetap cocok sebelum/sesudah.
+
+## B · Kepemilikan domain dan skema
+
+| Alur | Sebelum | Pemilik baru dan batas transaksi |
+| --- | --- | --- |
+| Impor | Ekstensi dengan akses privat langsung ke inventori | `CatalogImportService` memiliki rencana, pratinjau, posting kelompok dan receipt idempotensi. `CatalogInventoryWrites` meneruskan executor ke kebijakan pencatatan produk. |
+| Opname | Draf, vektor dan posting menjadi bagian pustaka inventori | `StocktakeService` memiliki sesi, observasi, sebab selisih dan finalisasi. Operasi stok kanonis dipanggil lewat port dengan executor yang sama. |
+| Penerimaan | Draf, LAN, pencatatan dan reversal berbagi ruang privat | `ReceiptDraftService` memiliki siklus draf, posting lokal/LAN, pembiayaan dan reversal dokumen. Penulisan stok, HPP, histori biaya dan pembiayaan tetap memakai implementasi kanonis. |
+| Retur pemasok | Eligibilitas, reservasi dan posting berbagi ruang privat | `SupplierReturnService` memiliki eligibilitas sumber, reservasi draf, kredit/pengembalian dan reversal. Alur persiapan pengiriman memakai dokumen dan kontrak terpisah yang sudah ada. |
+
+```text
+Sebelum
+Pemanggil → InventoryService dan seluruh ekstensi → akses privat bersama
+
+Sesudah
+Pemanggil → fasad InventoryService → layanan dokumen → InventoryTransactions
+                                                          |
+                                                          v
+                                   executor yang sama → port pencatatan kanonis
+```
+
+`InventoryTransactions` menjaga otorisasi sebelum/sesudah SQL, generasi
+sesi, validasi maksud dan peristiwa perubahan persediaan. Fasad menyediakan
+signature lama selama perpindahan. Kelompok/satuan mempertahankan CAS
+produk dan konfigurasi historis. `FinanceService` dan `ManagementService`
+tetap menjadi pemilik kontrak pencatatan serta otorisasi. Audit arsitektur
+mempertahankan modul terkait yang telah mempunyai batas transaksi; pemisahan
+yang hanya memindahkan SQL atau menggandakan aturan tidak diperlukan.
+
+DDL V25/V26/V55 dipindahkan ke modul ukuran/gudang dan Gudang LAN. Urutan
+dispatch dan teks SQL tetap. V84 tetap menjadi versi skema. Suite host
+lintas domain mencatat 88 lulus, termasuk V83 berisi data, migrasi gagal dan
+retry, LAN response-loss/replay, penerimaan, opname, retur pemasok dan impor.
+Uji langsung menyuntikkan kegagalan pada finalisasi draf setelah penulisan
+stok dan membuktikan rollback, replay yang sama lewat fasad, izin ditolak
+serta kecocokan objek SQLite antara pembuatan awal dan jalur bertahap.
+
+## C–E · Tampilan, lease dan status operasi
+
+Kasir memiliki langganan tahap rute, pencarian, keranjang dan aksi Bayar
+yang terpisah. Tombol Bayar memakai proyeksi terkait total dan guard. Baris
+produk memiliki kunci stabil; pemilihan anggota, kotak harga dan
+promo tetap menerima konteks kutipan yang sama. Form Produk memakai widget
+atribut ukuran dan unit yang menerima controller dan callback dari form.
+Lifecycle fokus, scroll, input belum disimpan dan validasi tetap milik
+form induk. Uji tahap arsitektur mencatat 19 lulus termasuk layout ID/EN,
+harga diterima, pencarian grup dan lebar layar kecil dengan teks 2x.
+
+FIFO dan gate asli tetap dipakai. Telemetri opt-in memisahkan antrian
+di dalam proses, akses gate, kepemilikan executor, kedalaman saat masuk
+dan penolakan karena generasi. Waktu dalam gate mencakup open/SQL dan
+penutupan yang diperlukan. Callback akuisisi Checkout berasal dari
+koordinator setelah cek generasi. Sekitar 400 ms tetap menjadi jeda
+tampilan; status membedakan penyiapan keranjang, menunggu database/backup,
+menyimpan masukan pembayaran, validasi, commit dan pemeriksaan hasil asal.
+Penerimaan, opname, impor dan ekspor memakai indikator tertunda yang
+hapus saat berakhir atau layar ditutup. Pembatalan/guard berfungsi segera.
+Impor menyebut baris yang ditangani dan jumlah tersimpan berdasarkan
+callback sesudah commit.
+
+## F · Jalur data besar
+
+Sesi layar Transfer Katalog menyimpan satu indeks dari sumber immutable,
+header, urutan pemetaan dan aturan normalisasi yang relevan. Referensi
+sumber berperan sebagai identitas sepanjang satu hasil decode; mengganti
+sumber menghasilkan identitas baru. Posisi dan tanda duplikat memerlukan
+lima byte per baris sumber. Peta kerja dibuang setelah indeks terbentuk.
+Preview halaman berikut mematerialisasi paling banyak 100 baris, memeriksa
+ulang otorisasi dan revisi SQL, serta membaca ulang status commit. Uji 10.000
+baris memeriksa duplikat pada halaman pertama/terakhir, identitas input
+yang berubah, pemetaan ulang dan rencana lama yang harus ditolak.
+
+XLSX menulis satu baris XML lengkap per panggilan sink dengan koordinat
+kolom yang dipakai ulang. Query, snapshot, urutan output, teks dan tipe
+kolom tetap sama. CSV mempertahankan neutralisasi formula dan batas Web.
+Loyalitas memakai keyset yang sama dan halaman lanjutan 400 setelah
+halaman pertama penuh (200), dengan kunci hari lokal integer. Penyimpanan
+status tier dan invalidasi mengikuti model yang sudah ada. Skema baru
+untuk cache tidak diperlukan.
+
+## G · Penerimaan kandidat
+
+Kandidat `0.5.16+77 / V84` sedang diuji melalui paket fixture yang terisolasi.
+Status tetap OPEN selama gerbang perlu diselesaikan. Paket mandiri
+terverifikasi terakhir adalah +76/V84.

@@ -689,169 +689,182 @@ final class CartService {
   Future<void> saveInput(
     EntityId id,
     int revision,
-    CheckoutInput input,
-  ) => store.write(database, (dbTxn) async {
-    final draft = await store.draft(dbTxn, id, active: false);
-    if (draft['revision'] != revision) throw const AppError('m3DraftChanged');
-    if (draft['state'] == 'completed') return;
-    if (draft['state'] != 'active') throw const AppError('m3DraftUnavailable');
+    CheckoutInput input, {
+    void Function()? onLeaseAcquired,
+  }) => store.write(
+    database,
+    (dbTxn) async {
+      final draft = await store.draft(dbTxn, id, active: false);
+      if (draft['revision'] != revision) throw const AppError('m3DraftChanged');
+      if (draft['state'] == 'completed') return;
+      if (draft['state'] != 'active') {
+        throw const AppError('m3DraftUnavailable');
+      }
 
-    final previousMember = draft['customer_id'] as String?;
-    final nextMember = input.customer.id?.value;
-    String? updatedQuote;
-    if (draft['adaptive_quote_json'] case final String saved
-        when previousMember != nextMember) {
-      if ((draft['redeem_points'] as int? ?? 0) > 0 ||
-          (jsonDecode(saved) as Map)['loyalty'] != null ||
-          (database.schemaVersion >= 69 &&
-              nextMember != null &&
-              await LoyaltyService.programOn(
-                dbTxn,
-              ).then((p) => p.points.enabled || p.tiers.enabled)) ||
-          await PricingRead.memberCategoryOn(dbTxn, previousMember) != null ||
-          await PricingRead.memberCategoryOn(dbTxn, nextMember) != null) {
-        throw const AppError('m3PricesChanged');
+      final previousMember = draft['customer_id'] as String?;
+      final nextMember = input.customer.id?.value;
+      String? updatedQuote;
+      if (draft['adaptive_quote_json'] case final String saved
+          when previousMember != nextMember) {
+        if ((draft['redeem_points'] as int? ?? 0) > 0 ||
+            (jsonDecode(saved) as Map)['loyalty'] != null ||
+            (database.schemaVersion >= 69 &&
+                nextMember != null &&
+                await LoyaltyService.programOn(
+                  dbTxn,
+                ).then((p) => p.points.enabled || p.tiers.enabled)) ||
+            await PricingRead.memberCategoryOn(dbTxn, previousMember) != null ||
+            await PricingRead.memberCategoryOn(dbTxn, nextMember) != null) {
+          throw const AppError('m3PricesChanged');
+        }
+        // A general member does not affect totals or allocation. Retain the
+        // accepted commercial facts for legacy callers that save payment input.
+        final facts = jsonDecode(saved) as Map<String, dynamic>;
+        updatedQuote = jsonEncode({...facts, 'customer': nextMember});
       }
-      // A general member does not affect totals or allocation. Retain the
-      // accepted commercial facts for legacy callers that save payment input.
-      final facts = jsonDecode(saved) as Map<String, dynamic>;
-      updatedQuote = jsonEncode({...facts, 'customer': nextMember});
-    }
-    final policy = store.policy(draft);
-    final parts = input.externalPayments;
-    if (parts.length > 8 ||
-        parts.length > 1 && input.nonCash == null ||
-        parts.any(
-          (part) =>
-              part.amount.currencyCode != policy.code ||
-              part.amount.scale != policy.scale ||
-              part.amount.amountMinor <= 0,
-        ) ||
-        database.schemaVersion < 70 &&
-            (parts.length > 1 ||
-                parts.any((part) => part.instrumentId != null))) {
-      throw const AppError('m3InvalidPayment');
-    }
-    final external = input.nonCash;
-    if (database.schemaVersion >= 70 &&
-        parts.any((part) => part.method == NonCashMethod.qris) &&
-        !(await PaymentStore.capabilities(dbTxn)).qris) {
-      final previous = NonCashTender.decode(
-        draft['payment_events_json'],
-        policy,
-      );
-      final sameLegacy =
-          parts.length == 1 &&
-          external?.id == 'qris' &&
-          (previous.length == 1 &&
-                  previous.single.id == 'qris' &&
-                  previous.single.amount.amountMinor ==
-                      external?.amount.amountMinor ||
-              draft['noncash_method'] == 'qris' &&
-                  draft['noncash_minor'] == external?.amount.amountMinor);
-      if (!sameLegacy) throw paymentChanged;
-    }
-    if (external != null &&
-        (!input.cash ||
-            database.schemaVersion < 44 ||
-            external.amount.currencyCode != policy.code ||
-            external.amount.scale != policy.scale ||
-            external.amount.amountMinor <= 0)) {
-      throw const AppError('m3InvalidPayment');
-    }
-    if (database.schemaVersion >= 22 &&
-        (input.customer.address.length > 4096 ||
-            input.customer.phone.length > 128 ||
-            input.customer.name.length > 200)) {
-      throw const AppError('m53MemberFieldsInvalid');
-    }
-    if (input.paid != null &&
-        (input.paid!.currencyCode != policy.code ||
-            input.paid!.scale != policy.scale)) {
-      throw const AppError('currencyMismatch');
-    }
-    if (input.cash) {
-      final digits = TenderDigits(policy, input.tenderRaw);
-      if (input.tender != null &&
-          (input.tender!.currencyCode != policy.code ||
-              input.tender!.scale != policy.scale ||
-              digits.money?.amountMinor != input.tender!.amountMinor)) {
+      final policy = store.policy(draft);
+      final parts = input.externalPayments;
+      if (parts.length > 8 ||
+          parts.length > 1 && input.nonCash == null ||
+          parts.any(
+            (part) =>
+                part.amount.currencyCode != policy.code ||
+                part.amount.scale != policy.scale ||
+                part.amount.amountMinor <= 0,
+          ) ||
+          database.schemaVersion < 70 &&
+              (parts.length > 1 ||
+                  parts.any((part) => part.instrumentId != null))) {
         throw const AppError('m3InvalidPayment');
       }
-    }
-    if (input.tenderDetails != null) {
-      final details = input.tenderDetails!;
-      if (!input.cash ||
-          details.currency.code != policy.code ||
-          details.currency.scale != policy.scale ||
-          details.raw != input.tenderRaw ||
-          details.money?.amountMinor != input.tender?.amountMinor) {
+      final external = input.nonCash;
+      if (database.schemaVersion >= 70 &&
+          parts.any((part) => part.method == NonCashMethod.qris) &&
+          !(await PaymentStore.capabilities(dbTxn)).qris) {
+        final previous = NonCashTender.decode(
+          draft['payment_events_json'],
+          policy,
+        );
+        final sameLegacy =
+            parts.length == 1 &&
+            external?.id == 'qris' &&
+            (previous.length == 1 &&
+                    previous.single.id == 'qris' &&
+                    previous.single.amount.amountMinor ==
+                        external?.amount.amountMinor ||
+                draft['noncash_method'] == 'qris' &&
+                    draft['noncash_minor'] == external?.amount.amountMinor);
+        if (!sameLegacy) throw paymentChanged;
+      }
+      if (external != null &&
+          (!input.cash ||
+              database.schemaVersion < 44 ||
+              external.amount.currencyCode != policy.code ||
+              external.amount.scale != policy.scale ||
+              external.amount.amountMinor <= 0)) {
         throw const AppError('m3InvalidPayment');
       }
-    }
-    if (input.changePieces != null) {
-      if (!input.cash) throw const AppError('m3InvalidPayment');
-      Money(0, policy.code, policy.scale).compatible(input.changePieces!.total);
-    }
-    if (input.drawerSessionId != null && !input.cash) {
-      throw const AppError('m3InvalidPayment');
-    }
-    if (input.drawerSessionId != null && database.schemaVersion >= 24) {
-      final rows = await dbTxn.query(
-        'cash_drawer_sessions',
-        columns: ['currency_code', 'currency_scale'],
-        where: 'id=?',
-        whereArgs: [input.drawerSessionId!.value],
-        limit: 2,
-      );
-      if (rows.length != 1 ||
-          rows.single['currency_code'] != policy.code ||
-          rows.single['currency_scale'] != policy.scale) {
+      if (database.schemaVersion >= 22 &&
+          (input.customer.address.length > 4096 ||
+              input.customer.phone.length > 128 ||
+              input.customer.name.length > 200)) {
+        throw const AppError('m53MemberFieldsInvalid');
+      }
+      if (input.paid != null &&
+          (input.paid!.currencyCode != policy.code ||
+              input.paid!.scale != policy.scale)) {
         throw const AppError('currencyMismatch');
       }
-    }
-    await dbTxn.update(
-      'cart_drafts',
-      {
-        'adaptive_quote_json': ?updatedQuote,
-        if (database.schemaVersion >= 72) 'tax_review': input.taxReview,
-        if (database.schemaVersion >= 70)
-          'payment_events_json': NonCashTender.encode(parts),
-        if (database.schemaVersion >= 44) ...{
-          'noncash_method': external?.instrumentId == null && parts.length == 1
-              ? external?.method.name
-              : null,
-          'noncash_minor': external?.instrumentId == null && parts.length == 1
-              ? external?.amount.amountMinor
-              : null,
+      if (input.cash) {
+        final digits = TenderDigits(policy, input.tenderRaw);
+        if (input.tender != null &&
+            (input.tender!.currencyCode != policy.code ||
+                input.tender!.scale != policy.scale ||
+                digits.money?.amountMinor != input.tender!.amountMinor)) {
+          throw const AppError('m3InvalidPayment');
+        }
+      }
+      if (input.tenderDetails != null) {
+        final details = input.tenderDetails!;
+        if (!input.cash ||
+            details.currency.code != policy.code ||
+            details.currency.scale != policy.scale ||
+            details.raw != input.tenderRaw ||
+            details.money?.amountMinor != input.tender?.amountMinor) {
+          throw const AppError('m3InvalidPayment');
+        }
+      }
+      if (input.changePieces != null) {
+        if (!input.cash) throw const AppError('m3InvalidPayment');
+        Money(
+          0,
+          policy.code,
+          policy.scale,
+        ).compatible(input.changePieces!.total);
+      }
+      if (input.drawerSessionId != null && !input.cash) {
+        throw const AppError('m3InvalidPayment');
+      }
+      if (input.drawerSessionId != null && database.schemaVersion >= 24) {
+        final rows = await dbTxn.query(
+          'cash_drawer_sessions',
+          columns: ['currency_code', 'currency_scale'],
+          where: 'id=?',
+          whereArgs: [input.drawerSessionId!.value],
+          limit: 2,
+        );
+        if (rows.length != 1 ||
+            rows.single['currency_code'] != policy.code ||
+            rows.single['currency_scale'] != policy.scale) {
+          throw const AppError('currencyMismatch');
+        }
+      }
+      await dbTxn.update(
+        'cart_drafts',
+        {
+          'adaptive_quote_json': ?updatedQuote,
+          if (database.schemaVersion >= 72) 'tax_review': input.taxReview,
+          if (database.schemaVersion >= 70)
+            'payment_events_json': NonCashTender.encode(parts),
+          if (database.schemaVersion >= 44) ...{
+            'noncash_method':
+                external?.instrumentId == null && parts.length == 1
+                ? external?.method.name
+                : null,
+            'noncash_minor': external?.instrumentId == null && parts.length == 1
+                ? external?.amount.amountMinor
+                : null,
+          },
+          if (database.schemaVersion >= 21)
+            'tender_details_json': input.tenderDetails?.encode(),
+          if (database.schemaVersion >= 24) ...{
+            'drawer_session_id': input.drawerSessionId?.value,
+            'change_counts_json': input.changePieces?.encode(),
+          },
+          if (database.schemaVersion >= 22) ...{
+            'member_intent': input.memberIntent ? 1 : 0,
+            'member_opt_in': (input.memberOptIn ?? input.memberIntent) ? 1 : 0,
+            'customer_address': input.customer.address.trim(),
+            if (database.schemaVersion >= 62)
+              'member_prepared': input.memberPrepared ? 1 : 0,
+          },
+          if (database.schemaVersion >= 12) ...{
+            'cash_input': input.cash ? 1 : 0,
+            'tender_minor': input.tender?.amountMinor,
+            'tender_raw': input.tenderRaw,
+            'tender_input_mode': input.quickMode ? 'quick' : 'numpad',
+          },
+          'payment_mode': input.mode.name,
+          'paid_minor': input.paid?.amountMinor,
+          'customer_id': input.customer.id?.value,
+          'customer_name': input.customer.name.trim(),
+          'customer_phone': input.customer.phone.trim(),
         },
-        if (database.schemaVersion >= 21)
-          'tender_details_json': input.tenderDetails?.encode(),
-        if (database.schemaVersion >= 24) ...{
-          'drawer_session_id': input.drawerSessionId?.value,
-          'change_counts_json': input.changePieces?.encode(),
-        },
-        if (database.schemaVersion >= 22) ...{
-          'member_intent': input.memberIntent ? 1 : 0,
-          'member_opt_in': (input.memberOptIn ?? input.memberIntent) ? 1 : 0,
-          'customer_address': input.customer.address.trim(),
-          if (database.schemaVersion >= 62)
-            'member_prepared': input.memberPrepared ? 1 : 0,
-        },
-        if (database.schemaVersion >= 12) ...{
-          'cash_input': input.cash ? 1 : 0,
-          'tender_minor': input.tender?.amountMinor,
-          'tender_raw': input.tenderRaw,
-          'tender_input_mode': input.quickMode ? 'quick' : 'numpad',
-        },
-        'payment_mode': input.mode.name,
-        'paid_minor': input.paid?.amountMinor,
-        'customer_id': input.customer.id?.value,
-        'customer_name': input.customer.name.trim(),
-        'customer_phone': input.customer.phone.trim(),
-      },
-      where: 'id=?',
-      whereArgs: [id.value],
-    );
-  }, expectedGeneration: _storeGeneration);
+        where: 'id=?',
+        whereArgs: [id.value],
+      );
+    },
+    expectedGeneration: _storeGeneration,
+    onLeaseAcquired: onLeaseAcquired,
+  );
 }

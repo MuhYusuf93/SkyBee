@@ -1,3 +1,4 @@
+import '../../../core/presentation/delayed_operation_status.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/platform/browser_tools.dart';
@@ -153,11 +154,13 @@ class _ReportExportState extends State<ReportExportScreen> {
                   ? null
                   : (v) => setState(() => xlsx = v.single),
             ),
-          if (busy) ...[
-            const LinearProgressIndicator(),
-            Text('${tr(context, 'm51ExportRows')}: $rows'),
+          DelayedOperationStatus(
+            active: busy,
+            label: tr(context, 'm51Export'),
+            detail: Text('${tr(context, 'm51ExportRows')}: $rows'),
+          ),
+          if (busy)
             TextButton(onPressed: cancel, child: Text(tr(context, 'cancel'))),
-          ],
           if (message != null)
             Text(
               tr(context, message!),
