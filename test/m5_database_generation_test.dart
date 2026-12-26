@@ -12,9 +12,11 @@ void main() {
     () async {
       final path =
           '${Directory.systemTemp.path}/kasir_generation_${DateTime.now().microsecondsSinceEpoch}.db';
+      final timing = <DatabaseLeaseTiming>[];
       final db = DatabaseCoordinator(
         factory: databaseFactoryFfi,
         databasePath: path,
+        onLeaseBreakdown: timing.add,
       );
       final entered = Completer<void>(), release = Completer<void>();
       try {
@@ -24,13 +26,20 @@ void main() {
           await release.future;
         });
         await entered.future;
+        var acquired = false;
         final stale = db.transaction(
           (sql) => sql.update('store_settings', {'name': 'stale'}),
+          onLeaseAcquired: () => acquired = true,
         );
         final assertion = expectLater(stale, throwsStateError);
         release.complete();
         await maintenance;
         await assertion;
+        expect(acquired, isFalse);
+        expect(timing.last.rejectedByReplacement, isTrue);
+        expect(timing.last.held, Duration.zero);
+        expect(timing.last.queuedAhead, 1);
+        expect(timing.last.generation, 1);
         await expectLater(
           db.transaction(
             (sql) =>

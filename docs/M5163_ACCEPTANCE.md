@@ -81,6 +81,10 @@ retry, LAN response-loss/replay, penerimaan, opname, retur pemasok dan impor.
 Uji langsung menyuntikkan kegagalan pada finalisasi draf setelah penulisan
 stok dan membuktikan rollback, replay yang sama lewat fasad, izin ditolak
 serta kecocokan objek SQLite antara pembuatan awal dan jalur bertahap.
+Baseline dan kandidat masing-masing menghasilkan 1.212 objek SQLite
+dengan digest skema normalisasi yang sama. Pemeriksaan foreign key kosong
+dan `quick_check` mengembalikan `ok` pada kedua sumber.
+[Bukti kesetaraan skema](evidence/m5163/schema-v84-equivalence.json).
 
 ## C–E · Tampilan, lease dan status operasi
 
@@ -120,6 +124,15 @@ yang berubah, pemetaan ulang dan rencana lama yang harus ditolak.
 XLSX menulis satu baris XML lengkap per panggilan sink dengan koordinat
 kolom yang dipakai ulang. Query, snapshot, urutan output, teks dan tipe
 kolom tetap sama. CSV mempertahankan neutralisasi formula dan batas Web.
+Pada Windows, preview halaman 100 dari sumber 50.000 baris mencatat median
+258 ms saat indeks dibuat ulang dan 158 ms ketika indeks yang sama dipakai.
+p95 tercatat 328 ms dan 202 ms dari 20 sampel tiap kondisi. Pada 10.000
+baris, median 498 ms dan 444 ms. Metrik mencakup validasi SQL dan overhead
+host. Urutan A/B bergantian, pada kandidat yang sama, sehingga isolasi
+pengaruh indeks tidak bergantung pada refaktor lainnya. Uji tunggal
+decoding 50.000 baris memerlukan 288 ms. Angka 5.000 baris memperlihatkan
+noise host yang lebih besar. [Sampel katalog](evidence/m5163/host-catalog-preview.json).
+
 Loyalitas memakai keyset yang sama dan halaman lanjutan 400 setelah
 halaman pertama penuh (200), dengan kunci hari lokal integer. Penyimpanan
 status tier dan invalidasi mengikuti model yang sudah ada. Skema baru
@@ -136,6 +149,15 @@ tetap `com.example.kasir_app` dan APK untuk Poco tetap
 alignment 16 KiB. Kedua APK produksi belum dipasang.
 
 ### Bukti Windows dan Chromium
+
+Suite regresi terarah akhir lulus 67 uji. Uji tambahan koordinator
+membuktikan callback akuisisi tidak dipanggil dan tidak ada SQL lama yang
+masuk setelah pergantian generasi. Fixture histori 100.000 dan 250.000
+penjualan lulus ekspektasi eksak penjualan, HPP, kasbon, pembayaran,
+persediaan dan ledger. Masing-masing query memiliki satu pemanasan dan
+lima sampel. Ringkasan bulanan membaca seluruh periode dan diukur terpisah
+dari halaman detail. [100.000 penjualan](evidence/m5163/host-history-100000.json) ·
+[250.000 penjualan](evidence/m5163/host-history-250000.json).
 
 - Analisis lengkap bersih. Audit tahapan akhir mengenali 3.456 pesan ID/EN
   dan 27 metode bertipe, 1.889 referensi statis dan 31 keluarga dinamis
@@ -166,6 +188,42 @@ alignment 16 KiB. Kedua APK produksi belum dipasang.
   mandiri dengan profil baru. [Checkout](evidence/m5163/chromium-checkout.json) ·
   [Pratinjau](evidence/m5163/chromium-staging.json) ·
   [Arsip](evidence/m5163/chromium-archive.json).
+
+### Profil perangkat dan ambang kinerja
+
+| Perangkat | Barcode p95, ms | Quick p95, ms | Scoped p95, ms | Checkout p95, ms | Feedback p95, ms (n) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX | 410,736 | 404,596 | 383,341 | 673,079 | 194,211 (20) |
+| Realme C11 | 473,640 | 453,167 | 429,731 | 793,884 | 191,046 (20) |
+| Poco F6 | 147,483 | 119,465 | 91,102 | 294,684 | 172,628 (2) |
+
+Profil SQLCipher memakai 10.001 SKU, satu promo aktif, query Global
+`kopi`, dua pemanasan dan 20 operasi utama per jenis. p95 memakai
+nearest rank. Belum cukup sampel untuk p99. Umpan balik mengukur
+skeleton rute Global pertama yang sungguh tampil. Maksimum Poco di atas
+merupakan observasi kedua dari dua. Replay Poco merekam sembilan
+observasi umpan balik dengan maksimum 189,318 ms.
+Gerbang p95 untuk barcode, Quick dan Scoped adalah 1.000 ms di ARM32
+dan 800 ms di Poco. Checkout dan penerimaan memakai 1.200 dan 1.000 ms.
+Umpan balik memakai 200 ms di kedua kelas perangkat. Seluruh metrik
+profil di tabel lulus. Sasaran aspiratif belum tercapai untuk DV8910 dan
+Realme C11. Pada putaran Poco di tabel, Scoped dan checkout mencapai
+sasaran aspiratif.
+
+DV8910 memperlihatkan satu maksimum checkout 1.200,019 ms dan p95
+673,079 ms pada putaran gabungan. Empat bagian SQL Global dan antre
+lease dapat menghasilkan waktu yang berbeda antar putaran. Replay
+isolasi beban yang sama menghasilkan p95 barcode/Quick/Scoped/checkout
+360,081/341,219/321,710/576,109 ms dan maksimum checkout 590,833 ms.
+P95 checkout pembanding +76 adalah 576,023 ms. Putaran pertama dipertahankan
+dalam evidence. Replay tidak mengulang pergeseran tail putaran gabungan.
+
+Hasil debug dipakai untuk memeriksa JIT, UI dan domain. Angka skeleton
+JIT ditampilkan di evidence dan tidak digunakan sebagai perbandingan
+gate profile. Pengukuran antre/eksekusi/penghitung lain disimpan per operasi;
+p95 fase tidak dijumlah. [DV8910](evidence/m5163/native-dv-profile.json) ·
+[Realme C11](evidence/m5163/native-realme-profile.json) ·
+[Poco F6](evidence/m5163/native-poco-profile.json).
 
 ### Reproduksi
 

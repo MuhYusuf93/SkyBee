@@ -1,0 +1,24 @@
+{
+  "platform": "Windows Flutter JIT, sqflite FFI",
+  "source": "29b39745f88a31989530d47627f4c39b1419f058",
+  "staticAnalysis": "PASS",
+  "format": "PASS",
+  "localizationAudit": true,
+  "localizationNegativeTests": 11,
+  "checkpointDomainTests": 88,
+  "checkpointDirectAndUiTests": 19,
+  "targetedRegressionTests": 67,
+  "headerRebuild": {
+    "baseline": true,
+    "candidate": false,
+    "focusPreserved": true
+  },
+  "windowsExportAndTierComparisons": true,
+  "scalePreviewAndHistory": true,
+  "testsNotes": [
+    "Checkpoint counts overlap and are not additive.",
+    "Focused replay waits for the async funding dialog and uses a 120 second host harness timeout.",
+    "An exploratory combined Chromium fixture, an untyped XLSX stress probe and early timing assertions failed and were replaced by recorded covered reruns."
+  ],
+  "leaseAndGenerationTests": 3
+}

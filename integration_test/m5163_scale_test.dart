@@ -37,8 +37,16 @@ void main() {
 
   m5163CatalogStagingSuite(open);
   m5163LargeDataSuite(open, spreadsheetRows: 5000, spreadsheetSamples: 3);
-  m51ReportExportSuite(factory);
-  m53StocktakeWidgetsSuite(factory);
+  // Native SQLCipher and the PIN KDF also run during fixture setup. Use a
+  // watchdog for the full case and keep the measured workload limits separate.
+  group(
+    'Native report export',
+    () => m51ReportExportSuite(
+      factory,
+      caseTimeout: const Timeout(Duration(minutes: 5)),
+    ),
+  );
+  group('Native stocktake UI', () => m53StocktakeWidgetsSuite(factory));
   test('emit isolated data and presentation campaign marker', () {
     debugPrint(
       'M5163_SCALE_RESULT {"schema":84,"stagingRows":10000,'

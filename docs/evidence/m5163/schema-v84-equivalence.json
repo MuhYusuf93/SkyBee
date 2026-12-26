@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "version": 84,
+    "objects": 1212,
+    "normalizedSchemaSha256": "6f8ff03e6347d60d38dec2256564c7dd6b3d41089276ba85e41ce3446e872f57"
+  },
+  "candidate": {
+    "version": 84,
+    "objects": 1212,
+    "normalizedSchemaSha256": "6f8ff03e6347d60d38dec2256564c7dd6b3d41089276ba85e41ce3446e872f57"
+  },
+  "source": {
+    "baseline": "f9ccb1b",
+    "candidate": "29b3974"
+  },
+  "platform": "Windows sqflite FFI 3.53.4",
+  "pragma": {
+    "foreign_key_check": "empty",
+    "quick_check": "ok"
+  }
+}

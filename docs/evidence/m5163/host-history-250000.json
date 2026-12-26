@@ -1,0 +1,320 @@
+{
+  "platform": "Windows sqflite FFI",
+  "mode": "debug test (not release/profile)",
+  "fixture_products": 10000,
+  "fixture_sales": 250000,
+  "sale_items": 250000,
+  "stock_sale_ledger_rows": 250000,
+  "payments": 600,
+  "seed_ms": 187042,
+  "search_index_build_ms": 2578,
+  "sample_policy": "1 warmup + 5 timed per query, seeding/anchors outside samples",
+  "far_cursor_policy": "primary-key lookup of known synthetic anchor, no OFFSET",
+  "metadata": {
+    "sqlite_version": "3.53.4",
+    "journal_mode": "delete",
+    "page_count": 148694,
+    "page_size": 4096
+  },
+  "latency": {
+    "catalog_first": {
+      "samples_us": [
+        699,
+        645,
+        580,
+        519,
+        504
+      ],
+      "median_us": 580,
+      "max_us": 699
+    },
+    "catalog_continuation": {
+      "samples_us": [
+        736,
+        677,
+        726,
+        749,
+        866
+      ],
+      "median_us": 736,
+      "max_us": 866
+    },
+    "catalog_deep": {
+      "samples_us": [
+        776,
+        647,
+        671,
+        676,
+        532
+      ],
+      "median_us": 671,
+      "max_us": 776
+    },
+    "history_first": {
+      "samples_us": [
+        731,
+        832,
+        771,
+        743,
+        688
+      ],
+      "median_us": 743,
+      "max_us": 832
+    },
+    "history_continuation": {
+      "samples_us": [
+        716,
+        753,
+        879,
+        762,
+        972
+      ],
+      "median_us": 762,
+      "max_us": 972
+    },
+    "history_deep_187500": {
+      "samples_us": [
+        699,
+        682,
+        657,
+        725,
+        787
+      ],
+      "median_us": 699,
+      "max_us": 787
+    },
+    "report_detail_first": {
+      "samples_us": [
+        4545,
+        4415,
+        4301,
+        4657,
+        4258
+      ],
+      "median_us": 4415,
+      "max_us": 4657
+    },
+    "report_detail_continuation": {
+      "samples_us": [
+        4044,
+        4489,
+        4654,
+        4269,
+        4309
+      ],
+      "median_us": 4309,
+      "max_us": 4654
+    },
+    "report_detail_deep_187500": {
+      "samples_us": [
+        5020,
+        4166,
+        4558,
+        4690,
+        4969
+      ],
+      "median_us": 4690,
+      "max_us": 5020
+    },
+    "search_common": {
+      "samples_us": [
+        31925,
+        28605,
+        30389,
+        28934,
+        29191
+      ],
+      "median_us": 29191,
+      "max_us": 31925
+    },
+    "monthly_summary": {
+      "samples_us": [
+        1702306,
+        1841862,
+        1865508,
+        1831202,
+        1772899
+      ],
+      "median_us": 1831202,
+      "max_us": 1865508
+    },
+    "profit_product_page": {
+      "samples_us": [
+        1115106,
+        1061561,
+        1013985,
+        1051432,
+        1000163
+      ],
+      "median_us": 1051432,
+      "max_us": 1115106
+    },
+    "profit_day_page": {
+      "samples_us": [
+        1140879,
+        1168973,
+        1149251,
+        1297994,
+        1376718
+      ],
+      "median_us": 1168973,
+      "max_us": 1376718
+    },
+    "profit_week_page": {
+      "samples_us": [
+        1305772,
+        1258676,
+        1246390,
+        1504400,
+        1139777
+      ],
+      "median_us": 1258676,
+      "max_us": 1504400
+    },
+    "profit_month_page": {
+      "samples_us": [
+        923011,
+        919678,
+        940439,
+        927079,
+        944845
+      ],
+      "median_us": 927079,
+      "max_us": 944845
+    }
+  },
+  "plans": {
+    "catalog_first": [
+      "SEARCH products USING INDEX products_catalog (is_deleted=?)"
+    ],
+    "catalog_deep": [
+      "SEARCH products USING INDEX products_catalog (is_deleted=? AND (normalized_name,id)>(?,?))"
+    ],
+    "history_first": [
+      "SEARCH sale_transactions USING INDEX sale_transactions_history (created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)"
+    ],
+    "history_deep": [
+      "SEARCH sale_transactions USING INDEX sale_transactions_history (created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)"
+    ],
+    "report_first": [
+      "MERGE (UNION ALL)",
+      "LEFT",
+      "CO-ROUTINE (subquery-2)",
+      "SEARCH s USING INDEX sale_transactions_history (created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "SCAN (subquery-2)",
+      "USE TEMP B-TREE FOR ORDER BY",
+      "RIGHT",
+      "CO-ROUTINE (subquery-5)",
+      "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "SCAN (subquery-5)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "report_deep": [
+      "MERGE (UNION ALL)",
+      "LEFT",
+      "CO-ROUTINE (subquery-2)",
+      "SEARCH s USING INDEX sale_transactions_history (created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "SCAN (subquery-2)",
+      "USE TEMP B-TREE FOR ORDER BY",
+      "RIGHT",
+      "CO-ROUTINE (subquery-5)",
+      "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH x USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "SCAN (subquery-5)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "search_common": [
+      "CO-ROUTINE candidates",
+      "COMPOUND QUERY",
+      "LEFT-MOST SUBQUERY",
+      "SEARCH products USING INDEX sqlite_autoindex_products_3 (barcode=?)",
+      "UNION ALL",
+      "SEARCH products USING INDEX sqlite_autoindex_products_2 (sku=?)",
+      "UNION ALL",
+      "SEARCH products USING COVERING INDEX products_catalog (is_deleted=? AND normalized_name=?)",
+      "UNION ALL",
+      "SEARCH cashier_search_terms USING COVERING INDEX cashier_terms_prefix (term>? AND term<?)",
+      "SEARCH p USING COVERING INDEX products_catalog (is_deleted=?)",
+      "SEARCH c USING AUTOMATIC COVERING INDEX (product_id=?)",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "monthly_sales": [
+      "CO-ROUTINE headers",
+      "CO-ROUTINE events",
+      "COMPOUND QUERY",
+      "LEFT-MOST SUBQUERY",
+      "MATERIALIZE buckets",
+      "SCAN CONSTANT ROW",
+      "SCAN b",
+      "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)",
+      "SCAN e",
+      "MATERIALIZE lines",
+      "CO-ROUTINE line_events",
+      "COMPOUND QUERY",
+      "LEFT-MOST SUBQUERY",
+      "CO-ROUTINE events",
+      "COMPOUND QUERY",
+      "LEFT-MOST SUBQUERY",
+      "SCAN b",
+      "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)",
+      "SCAN e",
+      "SEARCH i USING INDEX sale_transaction_items_parent (sale_transaction_id=?)",
+      "UNION ALL",
+      "CO-ROUTINE events",
+      "COMPOUND QUERY",
+      "LEFT-MOST SUBQUERY",
+      "SCAN b",
+      "SEARCH s USING INDEX sale_transactions_receipt_reference (created_at>? AND created_at<?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_reversals_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "UNION ALL",
+      "SCAN b",
+      "SEARCH r USING INDEX sale_returns_period (created_at>? AND created_at<?)",
+      "SEARCH s USING INDEX sqlite_autoindex_sale_transactions_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)",
+      "SCAN e",
+      "SEARCH i USING INDEX sqlite_autoindex_sale_return_items_2 (sale_return_id=?)",
+      "SCAN e",
+      "SCAN h",
+      "SCAN l LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  }
+}

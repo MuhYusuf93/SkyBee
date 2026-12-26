@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -19,7 +20,9 @@ import 'package:kasir_app/features/reports/application/report_destination_servic
 import 'package:kasir_app/features/reports/domain/report_models.dart';
 import 'package:kasir_app/features/reports/domain/report_profit.dart';
 
-void m51ReportExportSuite(DatabaseFactory factory) {
+void m51ReportExportSuite(DatabaseFactory factory, {Timeout? caseTimeout}) {
+  void exportTest(String name, FutureOr<void> Function() body) =>
+      test(name, body, timeout: caseTimeout);
   late Directory directory;
   late DatabaseCoordinator db;
   late AppServices app;
@@ -109,7 +112,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
     );
   }
 
-  test(
+  exportTest(
     'export whole snapshot paginates, preserves exact data and changes no database facts',
     () async {
       final filter = await seed();
@@ -157,7 +160,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
       }
     },
   );
-  test(
+  exportTest(
     'business workbook keeps the customer filter and a unique export name',
     () async {
       await seed();
@@ -218,156 +221,167 @@ void m51ReportExportSuite(DatabaseFactory factory) {
     },
   );
 
-  test('M54 profit buckets seek indexed ranges and export all pages', () async {
-    final zone = await app.reports.timeZone();
-    final clock = app.management.clock;
-    final today = clock.today(zone);
-    final from = CalendarDate(
-      DateTime.parse(
-        today.iso,
-      ).subtract(const Duration(days: 25)).toIso8601String().substring(0, 10),
-    );
-    final id = await app.inventory.create(
-      ProductInput(
-        name: 'PUBLIC cost unknown',
-        sellingPrice: Money(12000, 'IDR', 0),
-      ),
-      stockTracking: false,
-      referenceCost: CostAmount.fromMoney(Money(5000, 'IDR', 0)),
-    );
-    // Simulate a migrated untracked master that predates mandatory reference cost.
-    await db.exclusive(
-      (sql) => sql.update(
-        'products',
-        {'reference_cost_micros': null, 'cost_complete': 0},
-        where: 'id=?',
-        whereArgs: [id.value],
-      ),
-    );
-    final cart = await app.cart.open();
-    final filled = await app.cart.add(cart.id, id);
-    await app.checkout.submit(
-      filled.id,
-      filled.revision,
-      const CheckoutInput(),
-    );
-    final filter = await app.reports.period(from, today);
-    final calendar = ReportProfitCalendar(
-      filter,
-      ReportProfitPeriod.day,
-      clock,
-      zone,
-    );
-    final initial = await app.reports.profit(filter, ReportProfitPeriod.day, 0);
-    final tail = await app.reports.profit(filter, ReportProfitPeriod.day, 1);
-    expect(initial.buckets, hasLength(24));
-    expect(
-      initial.buckets.every((b) => b.grossProfitMicros == BigInt.zero),
-      isTrue,
-    );
-    expect(tail.buckets, hasLength(2));
-    expect(tail.buckets.last.salesMinor, 12000);
-    expect(tail.buckets.last.costMicros, isNull);
-    expect(tail.buckets.last.grossProfitMicros, isNull);
-    expect(tail.buckets.last.writeDownMicros, 0);
-    expect((await app.reports.summary(filter)).grossProfitMicros, isNull);
-    final query = reportSalesTotalsQuery(
-      filter,
-      tail.currency,
-      buckets: calendar.page(1),
-      costKnowledge: true,
-      saleReturns: true,
-    );
-    final plan = await db.read(
-      (sql) => sql.rawQuery('EXPLAIN QUERY PLAN ${query.sql}', query.arguments),
-    );
-    for (final alias in ['s', 'r']) {
-      expect(
-        plan.any((row) {
-          final line = row['detail'].toString();
-          return line.contains('SEARCH $alias USING') &&
-              line.contains('created_at>? AND created_at<?');
-        }),
-        isTrue,
-        reason: plan.toString(),
+  exportTest(
+    'M54 profit buckets seek indexed ranges and export all pages',
+    () async {
+      final zone = await app.reports.timeZone();
+      final clock = app.management.clock;
+      final today = clock.today(zone);
+      final from = CalendarDate(
+        DateTime.parse(
+          today.iso,
+        ).subtract(const Duration(days: 25)).toIso8601String().substring(0, 10),
       );
-    }
-    for (final xlsx in [false, true]) {
-      final result = await app.reportExport.create(
+      final id = await app.inventory.create(
+        ProductInput(
+          name: 'PUBLIC cost unknown',
+          sellingPrice: Money(12000, 'IDR', 0),
+        ),
+        stockTracking: false,
+        referenceCost: CostAmount.fromMoney(Money(5000, 'IDR', 0)),
+      );
+      // Simulate a migrated untracked master that predates mandatory reference cost.
+      await db.exclusive(
+        (sql) => sql.update(
+          'products',
+          {'reference_cost_micros': null, 'cost_complete': 0},
+          where: 'id=?',
+          whereArgs: [id.value],
+        ),
+      );
+      final cart = await app.cart.open();
+      final filled = await app.cart.add(cart.id, id);
+      await app.checkout.submit(
+        filled.id,
+        filled.revision,
+        const CheckoutInput(),
+      );
+      final filter = await app.reports.period(from, today);
+      final calendar = ReportProfitCalendar(
         filter,
-        xlsx: xlsx,
-        profitPeriod: ReportProfitPeriod.day,
-        control: ReportExportControl(),
+        ReportProfitPeriod.day,
+        clock,
+        zone,
       );
-      try {
-        final bytes = await result.file.readAsBytes();
-        if (xlsx) {
-          final archive = ZipDecoder().decodeBytes(bytes);
-          final sheet = archive.findFile('xl/worksheets/sheet2.xml')!;
-          final text = utf8.decode(sheet.content);
-          expect(RegExp(r'<row r=').allMatches(text), hasLength(27));
-          expect(text, contains('s="3" t="n"'));
-          expect(text, contains('<autoFilter ref="A1:P27"'));
-          expect(text, contains('state="frozen"'));
-        } else {
-          final rows = const LineSplitter()
-              .convert(utf8.decode(bytes))
-              .where((line) => line.startsWith('"gross_profit",'))
-              .toList();
-          expect(rows, hasLength(26));
-          expect(rows.first, contains('"0","0","0"'));
-          expect(rows.last, contains('"12000","12000","","unknown"'));
-        }
-      } finally {
-        await result.dispose();
+      final initial = await app.reports.profit(
+        filter,
+        ReportProfitPeriod.day,
+        0,
+      );
+      final tail = await app.reports.profit(filter, ReportProfitPeriod.day, 1);
+      expect(initial.buckets, hasLength(24));
+      expect(
+        initial.buckets.every((b) => b.grossProfitMicros == BigInt.zero),
+        isTrue,
+      );
+      expect(tail.buckets, hasLength(2));
+      expect(tail.buckets.last.salesMinor, 12000);
+      expect(tail.buckets.last.costMicros, isNull);
+      expect(tail.buckets.last.grossProfitMicros, isNull);
+      expect(tail.buckets.last.writeDownMicros, 0);
+      expect((await app.reports.summary(filter)).grossProfitMicros, isNull);
+      final query = reportSalesTotalsQuery(
+        filter,
+        tail.currency,
+        buckets: calendar.page(1),
+        costKnowledge: true,
+        saleReturns: true,
+      );
+      final plan = await db.read(
+        (sql) =>
+            sql.rawQuery('EXPLAIN QUERY PLAN ${query.sql}', query.arguments),
+      );
+      for (final alias in ['s', 'r']) {
+        expect(
+          plan.any((row) {
+            final line = row['detail'].toString();
+            return line.contains('SEARCH $alias USING') &&
+                line.contains('created_at>? AND created_at<?');
+          }),
+          isTrue,
+          reason: plan.toString(),
+        );
       }
-    }
-  });
+      for (final xlsx in [false, true]) {
+        final result = await app.reportExport.create(
+          filter,
+          xlsx: xlsx,
+          profitPeriod: ReportProfitPeriod.day,
+          control: ReportExportControl(),
+        );
+        try {
+          final bytes = await result.file.readAsBytes();
+          if (xlsx) {
+            final archive = ZipDecoder().decodeBytes(bytes);
+            final sheet = archive.findFile('xl/worksheets/sheet2.xml')!;
+            final text = utf8.decode(sheet.content);
+            expect(RegExp(r'<row r=').allMatches(text), hasLength(27));
+            expect(text, contains('s="3" t="n"'));
+            expect(text, contains('<autoFilter ref="A1:P27"'));
+            expect(text, contains('state="frozen"'));
+          } else {
+            final rows = const LineSplitter()
+                .convert(utf8.decode(bytes))
+                .where((line) => line.startsWith('"gross_profit",'))
+                .toList();
+            expect(rows, hasLength(26));
+            expect(rows.first, contains('"0","0","0"'));
+            expect(rows.last, contains('"12000","12000","","unknown"'));
+          }
+        } finally {
+          await result.dispose();
+        }
+      }
+    },
+  );
 
-  test('M54 calendar clips month and week at year and DST boundaries', () {
-    final clock = app.management.clock;
-    const zone = 'America/New_York';
-    ReportFilter selection(String from, String through) => ReportFilter(
-      start: clock.dayStart(CalendarDate(from), zone),
-      end: clock.dayStart(CalendarDate(through), zone, nextDay: true),
-    );
-    final year = selection('2026-12-30', '2027-01-05');
-    final monthly = ReportProfitCalendar(
-      year,
-      ReportProfitPeriod.month,
-      clock,
-      zone,
-    );
-    final weekly = ReportProfitCalendar(
-      year,
-      ReportProfitPeriod.week,
-      clock,
-      zone,
-    );
-    expect(monthly.page(0).map((r) => (r.first.iso, r.last.iso)), [
-      ('2026-12-30', '2026-12-31'),
-      ('2027-01-01', '2027-01-05'),
-    ]);
-    expect(weekly.page(0).map((r) => (r.first.iso, r.last.iso)), [
-      ('2026-12-30', '2027-01-03'),
-      ('2027-01-04', '2027-01-05'),
-    ]);
-    final spring = selection('2027-03-13', '2027-03-15');
-    final daily = ReportProfitCalendar(
-      spring,
-      ReportProfitPeriod.day,
-      clock,
-      zone,
-    );
-    expect(
-      daily
-          .page(0)
-          .map((r) => r.end.dateTime.difference(r.start.dateTime).inHours),
-      [24, 23, 24],
-    );
-  });
+  exportTest(
+    'M54 calendar clips month and week at year and DST boundaries',
+    () {
+      final clock = app.management.clock;
+      const zone = 'America/New_York';
+      ReportFilter selection(String from, String through) => ReportFilter(
+        start: clock.dayStart(CalendarDate(from), zone),
+        end: clock.dayStart(CalendarDate(through), zone, nextDay: true),
+      );
+      final year = selection('2026-12-30', '2027-01-05');
+      final monthly = ReportProfitCalendar(
+        year,
+        ReportProfitPeriod.month,
+        clock,
+        zone,
+      );
+      final weekly = ReportProfitCalendar(
+        year,
+        ReportProfitPeriod.week,
+        clock,
+        zone,
+      );
+      expect(monthly.page(0).map((r) => (r.first.iso, r.last.iso)), [
+        ('2026-12-30', '2026-12-31'),
+        ('2027-01-01', '2027-01-05'),
+      ]);
+      expect(weekly.page(0).map((r) => (r.first.iso, r.last.iso)), [
+        ('2026-12-30', '2027-01-03'),
+        ('2027-01-04', '2027-01-05'),
+      ]);
+      final spring = selection('2027-03-13', '2027-03-15');
+      final daily = ReportProfitCalendar(
+        spring,
+        ReportProfitPeriod.day,
+        clock,
+        zone,
+      );
+      expect(
+        daily
+            .page(0)
+            .map((r) => r.end.dateTime.difference(r.start.dateTime).inHours),
+        [24, 23, 24],
+      );
+    },
+  );
 
-  test(
+  exportTest(
     'cancel, IO fault and authorization revocation remove only own staged export',
     () async {
       final filter = await seed();
@@ -399,7 +413,7 @@ void m51ReportExportSuite(DatabaseFactory factory) {
       }
     },
   );
-  test(
+  exportTest(
     'report destination selection is not a write; locked session cannot release report',
     () async {
       var writes = 0, cancels = 0;
