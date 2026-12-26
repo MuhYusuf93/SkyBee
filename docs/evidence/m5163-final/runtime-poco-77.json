@@ -1659,5 +1659,20 @@
       "max": 31292,
       "p95": 15726
     }
+  },
+  "frameBudget": {
+    "us": 16666.665607028604,
+    "buildUs": {
+      "count": 0,
+      "frames": 254
+    },
+    "rasterUs": {
+      "count": 0,
+      "frames": 254
+    },
+    "totalUs": {
+      "count": 7,
+      "frames": 254
+    }
   }
 }

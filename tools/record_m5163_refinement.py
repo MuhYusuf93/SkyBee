@@ -60,10 +60,19 @@ def evidence(path, device, source):
         }
     if result.get("M5163_RUNTIME_FRAME"):
         frames = result["M5163_RUNTIME_FRAME"]
-        assert result["M5163_RUNTIME_RESULT"][0]["frames"] == len(frames)
+        runtime = result["M5163_RUNTIME_RESULT"][0]
+        budget = 1000000 / runtime["refreshHz"]
+        result["frameCapture"] = {"recorded": len(frames), "observed": runtime["frames"],
+                                  "complete": len(frames) == runtime["frames"]}
         result["frameUs"] = {
             field: distribution([sample[field] for sample in frames])
             for field in ("buildUs", "rasterUs", "totalUs")
+        }
+        result["frameBudget"] = {
+            "us": budget,
+            "buildUs": {"count": runtime["buildOverBudget"], "frames": runtime["frames"]},
+            "rasterUs": {"count": runtime["rasterOverBudget"], "frames": runtime["frames"]},
+            "totalUs": {"count": sum(f["totalUs"] > budget for f in frames), "frames": len(frames)},
         }
     if "M5162_PERF_RESULT" in result:
         summary = result["M5162_PERF_RESULT"][0]

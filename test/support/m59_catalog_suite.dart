@@ -706,7 +706,7 @@ void m59CatalogDatabaseSuite(DatabaseFactory factory, {bool widgets = false}) {
         messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
           switch (call.method) {
             case 'screenSecurityState':
-              return null;
+              return {'locked': false, 'interactive': true, 'generation': 0};
             case 'pickCatalogFile':
               management.backgrounded();
               expect(management.isUnlocked, isFalse);

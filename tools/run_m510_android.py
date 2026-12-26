@@ -48,7 +48,7 @@ def verify_device(role, args, tools, activity, candidate_abis):
             return
         command.insert(3, "-W")
         output = adb(*command).decode(errors="replace")
-        timings = {key: int(value) for key, value in re.findall(r"^(ThisTime|TotalTime|WaitTime): (\d+)$", output, re.M)}
+        timings = {key: int(value) for key, value in re.findall(r"^(ThisTime|TotalTime|WaitTime): (\d+)\s*$", output, re.M)}
         if state := re.search(r"^LaunchState: ([A-Z_]+)\s*$", output, re.M):
             timings["LaunchState"] = state[1]
         report.setdefault("androidLaunch", []).append({"phase": phase, **timings})

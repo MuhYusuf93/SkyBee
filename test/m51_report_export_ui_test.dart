@@ -115,6 +115,8 @@ void main() {
           find.text('Laporan ditulis dan diverifikasi kembali.'),
           findsNothing,
         );
+        final retry = find.ancestor(of: prepare, matching: find.byType(FilledButton));
+        expect(tester.widget<FilledButton>(retry).onPressed, isNotNull);
         expect(tester.takeException(), isNull);
       } finally {
         if (writing.isCompleted && !finish.isCompleted) {

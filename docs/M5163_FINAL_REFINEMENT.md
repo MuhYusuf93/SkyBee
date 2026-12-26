@@ -69,3 +69,45 @@ p95 yang stabil.
 [Pengulangan Poco F6](evidence/m5163-final/replay-poco-77.json) ·
 [Gabungan DV8910](evidence/m5163/native-dv-profile.json) ·
 [Gabungan Poco F6](evidence/m5163/native-poco-profile.json).
+
+## 9.4 · State Kasir dan rebuild
+
+Pada perubahan kuantitas satu item, hook rebuild Flutter di Windows
+mencatat jumlah identik untuk +77 dan +78. `AppBar` 0, panel pencarian 2,
+keranjang 2, baris 2 dan aksi pembayaran 2. Fokus tetap menggunakan node
+yang sama. Langganan keranjang masih diperlukan oleh tampilan harga,
+member dan aturan promo. Konsumen pencarian memakai kuantitas di keranjang
+untuk stok bebas, akses aksi/scan, mata uang filter dan favorit. Perubahan
+selector tidak diambil karena belum ada bukti bahwa mengurangi langganan
+itu memperbaiki frame tanpa meninggalkan harga atau stok usang. Form Produk,
+Pengaturan Backup dan Grup Produk tetap memakai lifecycle yang ada.
+
+## 9.5 · Definisi profil
+
+Fixture runtime menjalankan `KasirApp` dengan database SQLCipher sintetis
+yang telah disiapkan dan satu proses baru per sampel dingin. Tiga sampel
+memisahkan frame Flutter pertama, rute Kasir terlihat, dan draf yang siap
+dipakai. Jam internal mulai di entrypoint Dart. Android memeriksa mode
+launch saat datanya tersedia. Resume memakai activity yang dibawa ke latar
+dan dikembalikan dengan PID yang sama. Frame dilaporkan dengan refresh rate
+yang dibaca dari display. RSS adalah memori resident proses Dart/Flutter,
+termasuk alokasi native, dan tidak dipakai menyimpulkan kebocoran heap.
+
+Fixture laporan memakai 250 barang, 10.000 transaksi dan item penjualan,
+10.000 alokasi batch dan mutasi penjualan, 600 pembayaran checkout atau
+pelunasan beserta link, dan saldo kasbon. Riwayat serta detail memakai cursor,
+dan ringkasan menghitung cakupan periode penuh. Uji memeriksa omzet 120.000,
+HPP 90.000.000.000 mikro, piutang 112.800 dan stok 15.000. Sampel CSV awal
+pada ketiga perangkat memuat 31.127 baris dan 15.834.178 byte. Snapshot CSV
+menahan executor sepanjang pembacaan dan penyusunan output. Overlap
+checkout diukur dengan ringkasan, dengan antrean proses dan gate terpisah.
+
+Percobaan awal profil laporan +77 menyelesaikan query, satu CSV dan satu
+overlap di masing-masing perangkat. Pemeriksaan fixture keliru mengharuskan
+ringkasan menang sebelum checkout. Semua perangkat mengamati hasil utuh
+sesudah penjualan masuk. Fixture diperbaiki untuk menerima kedua urutan yang
+sah dan tetap mengharuskan jumlah serta omzet persis cocok.
+
+[Sampel awal DV8910](evidence/m5163-final/report-dv-77-first-attempt.json) ·
+[Realme C11](evidence/m5163-final/report-realme-77-first-attempt.json) ·
+[Poco F6](evidence/m5163-final/report-poco-77-first-attempt.json).

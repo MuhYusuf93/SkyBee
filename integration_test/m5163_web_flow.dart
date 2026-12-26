@@ -8,7 +8,6 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/catalog_transfer/application/catalog_mapping.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/reports/application/report_export_service.dart';
-import 'package:kasir_app/features/reports/domain/report_models.dart';
 import 'package:kasir_app/features/settings/domain/store_feature_policy.dart';
 import 'package:kasir_app/l10n/app_localizations_en.dart';
 import 'package:kasir_app/l10n/app_localizations_id.dart';
