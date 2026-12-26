@@ -24,10 +24,25 @@ void main() {
   sqfliteFfiInit();
   const enabled = bool.fromEnvironment('KASIR_M5163_BENCHMARK');
 
+  m5163LargeDataSuite(
+    () async => DatabaseCoordinator(
+      factory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    ),
+    skip: !enabled,
+  );
+}
+
+void m5163LargeDataSuite(
+  Future<DatabaseCoordinator> Function() database, {
+  int spreadsheetRows = 10000,
+  int spreadsheetSamples = 5,
+  bool skip = false,
+}) {
   test(
     'large spreadsheet payload is complete and typed',
     () async {
-      const rows = 10000, measured = 5;
+      final rows = spreadsheetRows, measured = spreadsheetSamples;
       final payloadTimes = <int>[], completeTimes = <int>[];
       final root = await Directory.systemTemp.createTemp('skybee_m5163_xlsx_');
       addTearDown(() => root.delete(recursive: true));
@@ -78,7 +93,10 @@ void main() {
           final data = XmlDocument.parse(utf8.decode(xml));
           final entries = data.findAllElements('row');
           expect(entries.length, rows + 1);
-          expect(entries.last.innerText, contains('Synthetic item &9999'));
+          expect(
+            entries.last.innerText,
+            contains('Synthetic item &${rows - 1}'),
+          );
           expect(entries.last.innerText, contains('8999999999999991'));
           expect(entries.first.innerText, contains('amount_minor'));
         }
@@ -89,7 +107,7 @@ void main() {
         'M5163_XLSX ${jsonEncode({'rows': rows, 'warmups': 2, 'payloadUs': payloadTimes, 'totalUs': completeTimes, 'xmlSha256': checksum, 'rssBefore': beforeRss, 'maxRssProcess': ProcessInfo.maxRss})}',
       );
     },
-    skip: !enabled,
+    skip: skip,
     timeout: const Timeout(Duration(minutes: 5)),
   );
 
@@ -97,10 +115,7 @@ void main() {
     'long-history loyalty sums settled positive sales independently',
     () async {
       const sales = 1200, measured = 20;
-      final db = DatabaseCoordinator(
-        factory: databaseFactoryFfi,
-        databasePath: inMemoryDatabasePath,
-      );
+      final db = await database();
       addTearDown(db.close);
       final app = AppServices(db);
       await app.management.configure('Synthetic tier workload', '0001', '0001');
@@ -210,7 +225,7 @@ void main() {
         'M5163_LOYALTY ${jsonEncode({'history': sales, 'eligible': eligible, 'distinctDays': eligibleDays.length, 'warmups': 2, 'samplesUs': samples, 'queryPlan': plan})}',
       );
     },
-    skip: !enabled,
+    skip: skip,
     timeout: const Timeout(Duration(minutes: 3)),
   );
 }

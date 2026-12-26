@@ -129,4 +129,65 @@ untuk cache tidak diperlukan.
 
 Kandidat `0.5.16+77 / V84` sedang diuji melalui paket fixture yang terisolasi.
 Status tetap OPEN selama gerbang perlu diselesaikan. Paket mandiri
-terverifikasi terakhir adalah +76/V84.
+terverifikasi terakhir adalah +76/V84. APK +77 disiapkan dari sumber
+`29b39745f88a31989530d47627f4c39b1419f058`. Paket operasional APK biasa
+tetap `com.example.kasir_app` dan APK untuk Poco tetap
+`com.example.kasir_app.skybee`. Keduanya lulus verifikasi signature dan
+alignment 16 KiB. Kedua APK produksi belum dipasang.
+
+### Bukti Windows dan Chromium
+
+- Analisis lengkap bersih. Audit tahapan akhir mengenali 3.456 pesan ID/EN
+  dan 27 metode bertipe, 1.889 referensi statis dan 31 keluarga dinamis
+  langsung. Pemeriksaan checkout menambah tiga label untuk fase aktual.
+  Pembangkitan dan audit memakai `flutter gen-l10n` lalu
+  `python tools/audit_localization.py`.
+- Uji perubahan jumlah memvalidasi fokus yang sama. Setelah header
+  selesai dimuat, pembanding membangun ulang header sedangkan kandidat
+  mempertahankan instansinya. Ini observasi widget terkontrol, tanpa
+  klaim angka build/raster seluruh aplikasi.
+- Uji XLSX berukuran 10.000 baris, 2 pemanasan dan 5 pengukuran, menghasilkan
+  checksum XML yang sama. Median penulisan payload 7.773 ms pada baseline
+  dan 1.235 ms pada kandidat, di proses Windows terpisah. RSS puncak
+  proses sekitar 430 dan 432 MiB, termasuk runner, dekompresi dan parsing
+  verifikasi. Sejumlah kondisi beban host tidak dikontrol.
+- Uji loyalitas 1.200 transaksi menghasilkan 1.167 transaksi lunas
+  dan 150 hari unik pada kedua sumber. Query plan menggunakan indeks
+  pelanggan/waktu, alokasi pembayaran dan retur. Median berada sekitar
+  7,3 ms pada kedua sumber. p95 tercatat 9,21 ms dan 10,12 ms. Selisih
+  kurang dari 1 ms pada pengukuran host ini belum membuktikan percepatan.
+  Halaman riwayat berkurang dari enam menjadi empat untuk fixture ini.
+  [Data mentah XLSX dan loyalitas](evidence/m5163/host-large-workloads.json).
+- Chromium dengan profil terisolasi lulus checkout dan reload draf, indeks
+  impor 5.000 baris dengan 99 baris tercatat dan receipt retry, lokalisasi
+  ID/EN, serta restore arsip dan pembacaan hasil pajak/periode. Uji
+  gabungan awal berbagi pengelolaan fixture IndexedDB pada satu bootstrap
+  dan gagal membuka PIN setelah reload. Uji ulang memakai tiga entrypoint
+  mandiri dengan profil baru. [Checkout](evidence/m5163/chromium-checkout.json) ·
+  [Pratinjau](evidence/m5163/chromium-staging.json) ·
+  [Arsip](evidence/m5163/chromium-archive.json).
+
+### Reproduksi
+
+`tools/test_android.ps1 -PrepareOnly` membuat satu APK paket integrasi
+untuk `integration_test/m5163_native_test.dart`. Flag fixture
+`KASIR_FIXTURE_BACKGROUND_PAUSED`, `KASIR_M511_SEARCH_TRACE`,
+`KASIR_M5163_MEASURE`, `KASIR_M59_CHECKOUT_OVERLAP`,
+`KASIR_M5162_REFINEMENT_UI`, `KASIR_M5162_CASHIER_UI`,
+`KASIR_M5162_BACKUP` dan `KASIR_M5162_SNAPSHOT_REVIEW` bernilai `true`.
+Tetapkan nonce `SKYBEE_INTEGRITY_FIXTURE` sepuluh digit yang baru untuk
+setiap kampanye. Gunakan `tools/run_m510_android.py` dengan
+`--require-inactive-protected --retain-candidate`, versi 77 dan marker
+`M5163_NATIVE_RESULT`, serta kedua marker restart
+`M5162_INTERRUPT_BEFORE_COMMIT` dan `M5162_INTERRUPT_AFTER_COMMIT`.
+Mode profile terpisah memakai `integration_test/m5162_checkout_performance_test.dart`
+dengan `KASIR_M5163_RECEIVING=true` untuk menerima barang dengan Global
+Search aktif. Marker hasil `M5163_RECEIVING` memuat 20 sampel.
+
+Uji host XLSX dan loyalitas menggunakan
+`flutter test --dart-define=KASIR_M5163_BENCHMARK=true test/m5163_large_data_benchmark_test.dart`.
+Benchmark preview memakai flag sama di
+`test/m5163_catalog_staging_test.dart`. Benchmark histori penuh memakai
+`flutter test --dart-define=KASIR_PERFORMANCE_FIXTURE=true test/m4_performance_test.dart`.
+Aset APK, backup terenkripsi dan log mentah bertahan di direktori build
+lokal. Evidence Git hanya memuat hasil sintetis dan identitas artefak.

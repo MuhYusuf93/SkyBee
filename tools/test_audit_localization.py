@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -75,6 +76,16 @@ class LocalizationAuditTest(unittest.TestCase):
         self.save_locale("id")
         with self.assertRaisesRegex(LocalizationError, "Incompatible placeholders"):
             self.run_audit(write=True)
+
+    @unittest.skipUnless(shutil.which("flutter"), "Flutter ICU parser unavailable")
+    def test_malformed_icu_reaches_flutter_validation(self):
+        for language in self.catalogs:
+            self.catalogs[language]["retryAfterSeconds"] = "{count, plural, other{broken}"
+            self.save_locale(language)
+        configuration = Path(__file__).resolve().parents[1] / "l10n.yaml"
+        shutil.copyfile(configuration, self.root / "l10n.yaml")
+        with self.assertRaisesRegex(LocalizationError, "Flutter ICU validation failed"):
+            audit(self.root, write=True)
 
     def test_orphan_metadata(self):
         self.catalogs["id"]["@obsolete"] = {"description": "Orphan"}

@@ -1,0 +1,129 @@
+{
+  "baseline": {
+    "xlsx": {
+      "rows": 10000,
+      "warmups": 2,
+      "payloadUs": [
+        5156637,
+        6447987,
+        7874328,
+        7773302,
+        13292225
+      ],
+      "totalUs": [
+        5353894,
+        6608986,
+        8041730,
+        7887843,
+        13437331
+      ],
+      "xmlSha256": "50195f235652643ae5abc9147442a1175f5854b2862a7107c092ff0a47e62b06",
+      "rssBefore": 238268416,
+      "maxRssProcess": 450887680
+    },
+    "loyalty": {
+      "history": 1200,
+      "eligible": 1167,
+      "distinctDays": 150,
+      "warmups": 2,
+      "samplesUs": [
+        9255,
+        8689,
+        9209,
+        7357,
+        8029,
+        7672,
+        7052,
+        7075,
+        7129,
+        6855,
+        7388,
+        7352,
+        7177,
+        7385,
+        6876,
+        7057,
+        6692,
+        7057,
+        7678,
+        7042
+      ],
+      "queryPlan": [
+        "SEARCH s USING INDEX sale_transactions_customer_history (customer_id=? AND created_at>? AND created_at<?)",
+        "CORRELATED SCALAR SUBQUERY 5",
+        "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH a USING INDEX payment_allocations_sale_transaction (sale_transaction_id=?)",
+        "SEARCH p USING INDEX sqlite_autoindex_payments_1 (id=?)",
+        "CORRELATED SCALAR SUBQUERY 4",
+        "SEARCH r USING INDEX sale_returns_sale (sale_transaction_id=?)"
+      ]
+    }
+  },
+  "candidate": {
+    "xlsx": {
+      "rows": 10000,
+      "warmups": 2,
+      "payloadUs": [
+        1719166,
+        1094949,
+        1235025,
+        1312796,
+        992414
+      ],
+      "totalUs": [
+        1946648,
+        1262301,
+        1405341,
+        1475470,
+        1190261
+      ],
+      "xmlSha256": "50195f235652643ae5abc9147442a1175f5854b2862a7107c092ff0a47e62b06",
+      "rssBefore": 237522944,
+      "maxRssProcess": 453332992
+    },
+    "loyalty": {
+      "history": 1200,
+      "eligible": 1167,
+      "distinctDays": 150,
+      "warmups": 2,
+      "samplesUs": [
+        10118,
+        9749,
+        10413,
+        8065,
+        7917,
+        7530,
+        7425,
+        7205,
+        7439,
+        7206,
+        7173,
+        7486,
+        7376,
+        7053,
+        7224,
+        6693,
+        6637,
+        6919,
+        6923,
+        7013
+      ],
+      "queryPlan": [
+        "SEARCH s USING INDEX sale_transactions_customer_history (customer_id=? AND created_at>? AND created_at<?)",
+        "CORRELATED SCALAR SUBQUERY 5",
+        "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH a USING INDEX payment_allocations_sale_transaction (sale_transaction_id=?)",
+        "SEARCH p USING INDEX sqlite_autoindex_payments_1 (id=?)",
+        "CORRELATED SCALAR SUBQUERY 4",
+        "SEARCH r USING INDEX sale_returns_sale (sale_transaction_id=?)"
+      ]
+    }
+  },
+  "platform": "Windows Flutter test JIT, sqflite FFI",
+  "sources": {
+    "baseline": "f9ccb1b",
+    "candidate": "29b3974"
+  }
+}

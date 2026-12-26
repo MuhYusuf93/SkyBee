@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "schema": 84,
+  "catalog": {
+    "rows": 5000,
+    "posted": 99,
+    "localeId": true,
+    "localeEn": true
+  },
+  "platform": "Chromium local, fresh profile"
+}

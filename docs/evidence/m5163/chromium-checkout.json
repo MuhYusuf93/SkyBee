@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "schema": 84,
+  "rollback": true,
+  "committedResponseRecovered": true,
+  "reload": true,
+  "repeatedResultReadFailure": true,
+  "sales": 1,
+  "firstMs": 4038,
+  "reopenMs": 450,
+  "platform": "Chromium local, fresh profile"
+}

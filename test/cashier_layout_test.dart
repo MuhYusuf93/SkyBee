@@ -566,11 +566,19 @@ void main() {
   layoutTest(
     'basket mutations keep the cashier route header and focus mounted',
     (tester) async {
+      const storeName = 'Synthetic rebuild fixture store';
+      await tester.runAsync(
+        () => db.transaction(
+          (sql) => sql.update('store_settings', {'name': storeName}),
+        ),
+      );
       await tester.pumpWidget(app(const CashierScreen(), 'en'));
       final field = find.byKey(const ValueKey('cashier-product-search'));
       await waitFor(
         tester,
-        () => field.evaluate().isNotEmpty,
+        () =>
+            field.evaluate().isNotEmpty &&
+            find.text(storeName).evaluate().isNotEmpty,
         'Mount the active search and basket',
       );
       await tester.pumpAndSettle();
@@ -582,9 +590,15 @@ void main() {
       final focus = tester.widget<TextField>(input).focusNode;
       final cart = tester.element(field).read<CartProvider>();
       final line = cart.snapshot!.lines.single;
-      await tester.runAsync(
-        () => cart.quantity(line.product.id, line.quantity + 1),
+      final changed = cart.quantity(line.product.id, line.quantity + 1);
+      await waitFor(
+        tester,
+        () =>
+            !cart.busy &&
+            cart.snapshot!.lines.single.quantity == line.quantity + 1,
+        'Commit the cashier quantity change',
       );
+      expect(await changed, isTrue);
       await tester.pumpAndSettle();
       expect(cart.snapshot!.lines.single.quantity, line.quantity + 1);
       final routeRebuilt = !identical(
