@@ -7,6 +7,7 @@
   "apkSha256": "d91f163eb7f95ea3d81e6b3114f8a1404768f57d67cb97682d7054cf3e36b43e",
   "alignment16KiBVerified": true,
   "startupAuditEnabled": true,
-  "installed": false,
-  "sourceCommit": "29b39745f88a31989530d47627f4c39b1419f058"
+  "installed": true,
+  "sourceCommit": "29b39745f88a31989530d47627f4c39b1419f058",
+  "installedAtUtc": "2026-12-26T20:24:34.861209+00:00"
 }

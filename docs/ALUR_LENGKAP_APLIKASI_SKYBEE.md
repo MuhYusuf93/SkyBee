@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.16+76 · skema 84 · Penyempurnaan M5.16.2 CLOSED.** Panduan memakai
-label UI Indonesia. Perubahan kandidat +77/V84 ditandai di alur terkait. [Penerimaan kandidat](M5163_ACCEPTANCE.md) · [Bukti pemasangan mandiri +76/V84](M5162_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
+**SkyBee 0.5.16+77 · skema 84 · M5.16.3 CLOSED.** Panduan memakai
+label UI Indonesia. [Penerimaan](M5163_ACCEPTANCE.md) · [Bukti pemasangan +77/V84](evidence/m5163/poco-rollout.json).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -24,7 +24,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +76/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +76](evidence/m5162-final/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +77/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +77](evidence/m5163/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -544,7 +544,7 @@ Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.d
 Sejak penyempurnaan +76, bila pembayaran masih berjalan setelah
 sekitar 400 ms, **Bayar** menampilkan indikator tak tentu dengan tahap
 validasi, penyimpanan, pemeriksaan hasil, atau menunggu snapshot backup.
-Pada kandidat +77, **Menunggu akses database…** mengikuti antrean sebelum
+Pada +77, **Menunggu akses database…** mengikuti antrean sebelum
 lease tersedia. Setelah akses tersedia, status mengikuti penyimpanan
 masukan pembayaran atau pemeriksaan transaksi. Penyimpanan yang singkat
 selesai tanpa menampilkan indikator.
@@ -1015,7 +1015,7 @@ ambigu dan field wajib. Gunakan **Unduh laporan masalah** untuk memperbaiki
 sumber sebelum **Catat impor**. Barang cocok dilewati secara bawaan.
 **Perbarui atribut produk yang cocok** meminta cadangan lokal terverifikasi
 pada Android. Verifikasi dan token akses ditinjau ulang sebelum posting.
-Tinjau maksimal 100 baris per halaman. Pada kandidat +77, duplikat diperiksa
+Tinjau maksimal 100 baris per halaman. Pada +77, duplikat diperiksa
 di seluruh sumber. Pindah halaman memakai indeks dari pemetaan yang sama dan
 memeriksa ulang kondisi database. Ganti sumber atau pemetaan untuk
 meninjau input baru. Jumlah tercatat bertambah setelah kelompok tersimpan.

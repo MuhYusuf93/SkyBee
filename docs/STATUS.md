@@ -8,8 +8,8 @@ Kandidat `0.5.16+77 / V84` lulus Windows, Chromium dan SQLCipher pada
 DV8910, Realme C11, dan Poco F6 dalam debug dan profile. Gerbang p95
 profil lulus untuk barcode, Quick, Scoped, checkout, penerimaan dan
 umpan balik. Skema tetap V84.
-Kandidat terverifikasi. Pemasangan mandiri +77 pada Poco F6 masih
-menunggu eksekusi setelah penutupan teknis ini.
+Satu pemasangan mandiri +77 pada Poco F6 lulus verifikasi sesudah
+penutupan. [Bukti pemasangan](evidence/m5163/poco-rollout.json).
 
 [Penerimaan dan bukti](M5163_ACCEPTANCE.md).
 

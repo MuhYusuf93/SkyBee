@@ -152,8 +152,12 @@ APK biasa tetap sebagai artefak build.
 
 ### Pemasangan mandiri Poco F6
 
-Penerimaan teknis CLOSED. Pemasangan +77 belum dilakukan dan mengikuti
-commit penutupan. Paket mandiri terverifikasi terakhir +76/V84.
+Pembaruan in-place +76 ke +77 dilakukan satu kali setelah penutupan.
+Checkpoint terenkripsi cocok dengan sidik jari perangkat sebelum
+pemasangan. Sertifikat, UID dan data historis dipertahankan. Startup
+lulus di V84, dengan fakta yang sama, foreign keys valid dan
+`quick_check` OK. Paket operasional biasa ikut diverifikasi.
+[Bukti pemasangan](evidence/m5163/poco-rollout.json).
 
 ### Bukti Windows dan Chromium
 

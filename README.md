@@ -3,7 +3,8 @@
 **M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED.** Kandidat
 `0.5.16+77 / skema 84` lulus Windows, Chromium, DV8910, Realme C11
 dan Poco F6. [Matriks dan bukti](docs/M5163_ACCEPTANCE.md).
-Pemasangan mandiri pada Poco F6 mengikuti penutupan teknis.
+Pemasangan mandiri +77 pada Poco F6 lulus verifikasi.
+[Bukti pemasangan](docs/evidence/m5163/poco-rollout.json).
 
 **Penyempurnaan akhir M5.16.2 · CLOSED** pada `0.5.16+76 / skema 84`.
 Uji Windows, Chromium, DV8910, Realme C11 dan Poco F6 lulus.
