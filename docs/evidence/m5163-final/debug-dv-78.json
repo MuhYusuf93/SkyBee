@@ -1,0 +1,84 @@
+{
+  "source": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c",
+  "device": "dv",
+  "package": "com.example.kasir_app.integration",
+  "pass": true,
+  "candidateSha256": "79c3e3710cfe74bbbfff43fc048eced0fb71660e1ed2624cb980a0b4ab2a47ab",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "protectedPackages": {},
+  "facts": {
+    "profile": false,
+    "suites": 5
+  },
+  "testSummary": {
+    "passed": 26,
+    "failed": 0
+  },
+  "M5163_L10N_RESULT": [
+    {
+      "baseline": false,
+      "mode": "debug",
+      "warmups": 2,
+      "lookupsPerSample": 4800,
+      "mismatches": [],
+      "mounted_idUs": 220787,
+      "first_idUs": 65755,
+      "warm_idUs": [
+        27540,
+        22949,
+        18819,
+        19664,
+        10489,
+        6160,
+        9046,
+        5752,
+        5511,
+        8433,
+        4971,
+        5001,
+        4738,
+        7189,
+        4525,
+        4153,
+        4206,
+        4327,
+        4299,
+        4169
+      ],
+      "mounted_enUs": 805678,
+      "first_enUs": 1660,
+      "warm_enUs": [
+        24912,
+        22003,
+        20576,
+        15063,
+        10474,
+        6241,
+        6038,
+        8458,
+        5494,
+        5258,
+        7518,
+        4500,
+        4806,
+        4510,
+        6861,
+        4062,
+        4177,
+        4046,
+        4034,
+        4231
+      ]
+    }
+  ],
+  "M5163_REFINEMENT_RESULT": [
+    {
+      "profile": false,
+      "suites": 5
+    }
+  ]
+}

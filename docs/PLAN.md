@@ -25,8 +25,8 @@
 3. **M5.16.3 · CLOSED.** Karakterisasi dan generator lokalisasi, komposisi
    domain dan skema, pemisahan presentasi, pengukuran lease dan progres,
    lalu impor, laporan dan loyalitas pada data besar. Lulus pada +77/V84. [Penerimaan](M5163_ACCEPTANCE.md).
-   Penyempurnaan akhir 9.1–9.5 masih OPEN dan mencakup audit varian,
-   status progres, pengulangan autentik serta profil runtime lintas perangkat.
+   Penyempurnaan akhir 9.1–9.5 CLOSED pada +78/V84. Audit varian,
+   status progres, pengulangan autentik dan profil tiga perangkat tuntas.
    [Penyempurnaan](M5163_FINAL_REFINEMENT.md).
 4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.
 

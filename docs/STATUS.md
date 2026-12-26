@@ -2,13 +2,14 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-## Penyempurnaan akhir M5.16.3 · OPEN
+## Penyempurnaan akhir M5.16.3 · CLOSED
 
 Baseline `99f5c87` / +77 / V84 dibandingkan dengan kandidat +78 / V84.
-Perbaikan audit dan progres ada di `03ff3d1`. Windows, Chromium, dan
-profil checkout/penerimaan kandidat diuji. Pengulangan umpan balik Realme
-dan penyelesaian uji perangkat masih berlangsung. Paket +77 menjadi
-rilis mandiri terakhir pada Poco F6.
+Perbaikan audit dan progres ada di `03ff3d1`. Windows, Chromium dan
+penerimaan debug serta profile pada DV8910, Realme C11 dan Poco F6 selesai.
+Pengulangan Realme C11 memenuhi ambang umpan balik 200 ms. Satu pembaruan
+mandiri +78 pada Poco F6 mengikuti penutupan. M5.16 tetap OPEN dan M5.16.4
+belum dimulai.
 [Matriks implementasi dan gerbang](M5163_FINAL_REFINEMENT.md).
 
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED

@@ -1,0 +1,25 @@
+{
+  "source": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c",
+  "device": "realme",
+  "package": "com.example.kasir_app.integration",
+  "pass": true,
+  "candidateSha256": "948ef9d42830a3208b2d3bc40a75881d30a351488b327cee473e828be8c537e3",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "protectedPackages": {},
+  "facts": {
+    "languages": 2
+  },
+  "testSummary": {
+    "passed": 4,
+    "failed": 0
+  },
+  "M5163_STATUS_RESULT": [
+    {
+      "languages": 2
+    }
+  ]
+}

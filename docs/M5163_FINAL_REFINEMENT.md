@@ -1,4 +1,4 @@
-# Penyempurnaan akhir M5.16.3 · OPEN
+# Penyempurnaan akhir M5.16.3 · CLOSED
 
 `main` lokal dan remote dimulai dari `99f5c87`. Sumber produksi
 `29b3974` menghasilkan +77/V84 dan sudah terpasang di Poco F6.
@@ -12,7 +12,9 @@
 | 9.4 | Header Kasir terisolasi. Pencarian dan baris masih memerlukan penelusuran dependensi kutipan. | Ukur rebuild dan frame dari baseline, lalu batasi perubahan pada jalur yang terbukti. |
 | 9.5 | Baseline historis memakai mount lokalisasi, belum launch normal. Histori Android lebih kecil daripada Windows. | Profil launch, resume, frame, RSS dan laporan SQLCipher dengan fixture yang sama pada tiga perangkat. |
 
-Gerbang penutupan dan satu pemasangan berikutnya menunggu bukti sumber akhir.
+Kandidat `0.5.16+78 / V84` bersumber dari `03ff3d1`. Gerbang implementasi
+dan penerimaan pada ketiga perangkat selesai. Pemasangan mandiri dicatat
+sesudah penutupan. M5.16.1 dan M5.16.2 tetap CLOSED. M5.16.4 belum dimulai.
 
 ## 9.1 · Lokalisasi dan matriks
 
@@ -85,12 +87,15 @@ Pengaturan Backup dan Grup Produk tetap memakai lifecycle yang ada.
 Pengukuran frame terarah mencakup input kode dan Enter, gulir dan penambahan
 barang dengan perubahan harga grosir, perluasan fokus, tinjauan harga dan
 pembayaran yang menunggu database. DV8910 mencatat p95 penambahan dan reprice
-180,374 → 181,820 ms. Poco F6 mencatat 118,372 → 98,250 ms dalam satu pasangan
-putaran. Kedua versi menjaga kontrol Filter dan Scan Kamera, hasil harga
+180,374 → 181,820 ms. Realme C11 mencatat 234,679 → 251,660 ms dengan p50
+hampir sama, 232,756 → 232,658 ms. Poco F6 mencatat 118,372 → 98,250 ms dalam
+satu pasangan putaran. Kedua versi menjaga kontrol Filter dan Scan Kamera, hasil harga
 grosir 176.000 setelah ditinjau, serta satu checkout tunai dengan harga dasar
 11.000. Sampel tidak menetapkan peningkatan dari perubahan kode Kasir.
 [DV8910 +77](evidence/m5163-final/cashier-frames-dv-77.json) ·
 [DV8910 +78](evidence/m5163-final/cashier-frames-dv-78.json) ·
+[Realme C11 +77](evidence/m5163-final/cashier-frames-realme-77.json) ·
+[Realme C11 +78](evidence/m5163-final/cashier-frames-realme-78.json) ·
 [Poco F6 +77](evidence/m5163-final/cashier-frames-poco-77.json) ·
 [Poco F6 +78](evidence/m5163-final/cashier-frames-poco-78.json).
 
@@ -217,8 +222,20 @@ memakai viewport eksplisit di view pengujian. Pengulangan lengkap DV8910
 memakai APK ARM32 agar transfer LAN lebih kecil. CCTV, data pengguna dan
 pengaturan perangkat Android tidak dipakai sebagai fixture.
 [Realme awal](evidence/m5163-final/debug-realme-78-first-attempt.json) ·
+[Realme indikator lulus](evidence/m5163-final/status-replay-realme-78.json) ·
 [DV8910 awal](evidence/m5163-final/debug-dv-78-first-attempt.json) ·
-[DV8910 indikator](evidence/m5163-final/status-replay-dv-78.json).
+[DV8910 indikator](evidence/m5163-final/status-replay-dv-78.json) ·
+[DV8910 debug akhir](evidence/m5163-final/debug-dv-78.json).
+
+| Perangkat | Hasil akhir debug | Hasil akhir profil |
+| --- | --- | --- |
+| DV8910 / AX810 / DV8947-KIX | Pengulangan ARM32 menyelesaikan 26 kasus. | Startup, frame, RSS, laporan, checkout, penerimaan dan umpan balik lulus pemeriksaan. |
+| Realme C11 | Putaran utama 25 kasus lulus. Satu kegagalan semantik fixture teratasi pada uji ulang ID/EN. | Startup, frame, RSS, laporan, checkout dan penerimaan tuntas. Umpan balik lulus pada pengulangan terarah. |
+| Poco F6 | Lima suite lulus, berkas dan identitas paket terlindung cocok. | Semua ambang terukur terpenuhi. Sinyal Global tercatat lima kali. |
+
+Pemeriksaan final fixture tidak menemukan ANR atau crash pada tiga
+perangkat. Uji perangkat keras dan soak rilis yang lebih luas masih di
+M5.16.4. Paket Android biasa diverifikasi sebagai artefak build.
 
 ## Reproduksi
 

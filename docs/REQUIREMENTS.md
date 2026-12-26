@@ -1,13 +1,13 @@
 # Matriks persyaratan
 
-## Penyempurnaan akhir M5.16.3 · OPEN
+## Penyempurnaan akhir M5.16.3 · CLOSED
 
 | Temuan | Kontrak dan bukti |
 | --- | --- |
 | 9.1 | Varian dinamis lengkap, jumlah ID R-series kanonis tetap 245 sebagai baseline, dan penambahan ID sah diizinkan. Audit dan uji negatif masuk preflight. |
 | 9.2 | Progres tampil setelah jeda. Impor mengakui baris sesudah commit dan rekonsiliasi bukti kelompok saat tinjau ulang. Android mengonfirmasi hasil ekspor hanya sesudah verifikasi tujuan. |
 | 9.3 | Rekaman +77 DV8910/Poco ditemukan dan ditautkan bersama hasil gabungan. |
-| 9.4–9.5 | Bukti profil startup, frame, memori, dan laporan berskala tetap menjadi gerbang kandidat pada tiga perangkat. [Laporan](M5163_FINAL_REFINEMENT.md). |
+| 9.4–9.5 | Profil startup, frame, memori, laporan berskala dan checkout tuntas pada tiga perangkat, termasuk pengulangan umpan balik Realme C11. [Laporan](M5163_FINAL_REFINEMENT.md). |
 
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
