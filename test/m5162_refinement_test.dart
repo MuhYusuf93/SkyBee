@@ -44,6 +44,18 @@ final class _ReleaseFailure implements DatabaseGate {
   }
 }
 
+final class _HeldRelease implements DatabaseGate {
+  final entered = Completer<void>(), release = Completer<void>();
+
+  @override
+  Future<T> run<T>(Future<T> Function() action) async {
+    final result = await action();
+    entered.complete();
+    await release.future;
+    return result;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
@@ -807,6 +819,37 @@ void main() {
       expect(
         await app.database.read((db) => db.query('sale_transactions')),
         isEmpty,
+      );
+    },
+  );
+
+  test(
+    'workspace replacement during activity release discards stale receipt delivery',
+    () async {
+      final gate = _HeldRelease();
+      final form = CheckoutProvider(
+        cart,
+        app.cart,
+        app.checkout,
+        paymentActivity: gate,
+      );
+      addTearDown(() {
+        if (!gate.release.isCompleted) gate.release.complete();
+        form.dispose();
+      });
+      await form.exact();
+      final pending = form.submit();
+      await gate.entered.future.timeout(const Duration(seconds: 10));
+      final original = cart.snapshot!.completedId;
+      expect(original, isNotNull);
+      await app.database.maintenance((_) async {});
+      gate.release.complete();
+      expect(await pending, isNull);
+      final current = AppServices(app.database);
+      expect((await current.cart.open()).completedId, original);
+      expect(
+        await app.database.read((db) => db.query('sale_transactions')),
+        hasLength(1),
       );
     },
   );

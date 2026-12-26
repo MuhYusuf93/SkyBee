@@ -1046,7 +1046,7 @@ final class CheckoutProvider extends ChangeNotifier {
         // Report its receipt while the same workspace is still current.
         if (committed == null || !sameDraft) rethrow;
       }
-      return committed;
+      return sameDraft ? committed : null;
     } on AppError catch (e) {
       error = e.message;
       pricingWarning = e.arguments['challenge'] as String?;
