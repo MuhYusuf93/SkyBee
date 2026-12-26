@@ -105,9 +105,14 @@ Future<bool> reviewCheckoutPrices(
       ],
     ),
   );
-  return accept == true &&
-      context.mounted &&
-      await cart.acceptPrices(reviewed: proposed);
+  if (accept != true || !context.mounted) return false;
+  final accepted = await cart.acceptPrices(reviewed: proposed);
+  if (cart.error case final message? when !accepted && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(tr(context, message))));
+  }
+  return accepted;
 }
 
 class CheckoutScreen extends StatelessWidget {
@@ -157,6 +162,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
   bool _split = false, _externalTarget = false, _allDebt = false;
   ({int? minor, String locale})? _cashDisplay;
   bool _initialized = false;
+  String? _automaticReceiptCheck;
   Future<Uint8List?>? qrImage;
   bool amountLoaded = false;
   final memberQuery = TextEditingController();
@@ -174,8 +180,10 @@ class _CheckoutFormState extends State<_CheckoutForm>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      context.read<CheckoutProvider>().loadDrawerContext();
-      context.read<CheckoutProvider>().loadRounding();
+      final form = context.read<CheckoutProvider>();
+      if (!form.submitting) unawaited(form.cart.refresh());
+      form.loadDrawerContext();
+      form.loadRounding();
     }
   }
 
@@ -541,8 +549,16 @@ class _CheckoutFormState extends State<_CheckoutForm>
                 form.editNonCash(method, amount);
               },
             ),
-          if (over && !form.quickMode && !form.cashRecordingActive)
-            Text(tr(context, 'm54NonCashTooLarge')),
+          if (over) ...[
+            Text(
+              '${tr(context, 'checkoutExternalEntered')} '
+              '${operationalMoneyLabel(context, form.externalMinor)}',
+            ),
+            Text(
+              '${tr(context, 'checkoutExternalExcess')} '
+              '${operationalMoneyLabel(context, form.externalExcessMinor)}',
+            ),
+          ],
           if (method == NonCashMethod.qris)
             FutureBuilder<Uint8List?>(
               future: qrImage ??= context
@@ -644,14 +660,31 @@ class _CheckoutFormState extends State<_CheckoutForm>
     final cart = context.watch<CartProvider>().snapshot!;
     final total = cart.total;
     _initialize(form);
+    final completed = cart.completedId?.value;
+    final route = ModalRoute.of(context);
+    if (completed != null &&
+        _automaticReceiptCheck != completed &&
+        !form.submitting &&
+        route?.isCurrent == true) {
+      _automaticReceiptCheck = completed;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || route?.isCurrent != true) return;
+        final result = await form.submit();
+        if (result != null && mounted && route!.isActive) {
+          Navigator.of(this.context).removeRoute(route, result);
+        }
+      });
+    }
+    final recovering = form.outcomeUncertain || completed != null;
     final showCashEntry = !_allDebt && (_split || form.nonCashMethod == null);
     final blocker = form.paymentBlocker;
-    final submitStatus = form.submitting
-        ? context.watch<AutomaticBackupStatus?>()?.snapshot == true
-              ? 'scheduledBackupCheckoutWaiting'
-              : form.submitStatus
-        : null;
-    final saleError = form.outcomeUncertain
+    final waitingForSnapshot =
+        context.watch<AutomaticBackupStatus?>()?.snapshot == true;
+    final submitStatus =
+        form.submitStatus == 'checkoutValidating' && waitingForSnapshot
+        ? 'scheduledBackupCheckoutWaiting'
+        : form.submitStatus;
+    final saleError = recovering
         ? 'checkoutResultUnknown'
         : cart.hasArchivedProducts
         ? 'productIsArchivedRestoreItFirst'
@@ -674,19 +707,16 @@ class _CheckoutFormState extends State<_CheckoutForm>
         ),
         body: SafeArea(
           child: ExcludeFocus(
-            excluding: form.outcomeUncertain,
+            excluding: recovering,
             child: IgnorePointer(
-              ignoring: form.outcomeUncertain,
+              ignoring: recovering,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (submitStatus != null)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(tr(context, submitStatus)),
-                      ),
+                    if (form.paymentContextChanged && !recovering)
+                      Text(tr(context, 'checkoutReviewReceivedPayment')),
                     if (form.calculation case final calculation?
                         when calculation.rounding.amountMinor > 0) ...[
                       Text(
@@ -907,9 +937,11 @@ class _CheckoutFormState extends State<_CheckoutForm>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (submitStatus != null)
+                CheckoutPendingStatus(tr(context, submitStatus)),
               if (saleError != null && !form.submitting)
                 BottomActionMessage(tr(context, saleError)),
-              if (cart.priceChanged && !form.outcomeUncertain)
+              if (cart.priceChanged && !recovering)
                 OutlinedButton(
                   onPressed: form.submitting
                       ? null
@@ -923,7 +955,8 @@ class _CheckoutFormState extends State<_CheckoutForm>
                 onPressed:
                     form.submitting ||
                         form.linkingMember ||
-                        !form.outcomeUncertain &&
+                        !form.sameDraft ||
+                        !recovering &&
                             (cart.priceChanged ||
                                 cart.unavailable ||
                                 blocker != null)
@@ -967,7 +1000,7 @@ class _CheckoutFormState extends State<_CheckoutForm>
                     context,
                     form.submitting
                         ? 'loading'
-                        : form.outcomeUncertain
+                        : recovering
                         ? 'checkoutCheckResult'
                         : 'm3ConfirmSale',
                   ),
@@ -979,6 +1012,31 @@ class _CheckoutFormState extends State<_CheckoutForm>
       ),
     );
   }
+}
+
+/// A single live announcement with an indeterminate indicator. The checkout
+/// form mounts it only after the current operation crosses its delay.
+class CheckoutPendingStatus extends StatelessWidget {
+  const CheckoutPendingStatus(this.status, {super.key});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Row(
+      children: [
+        const ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(status)),
+      ],
+    ),
+  );
 }
 
 String _methodName(BuildContext context, PaymentInstrument method) =>

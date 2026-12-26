@@ -89,6 +89,7 @@ final class CheckoutService {
         if (database.generation != generation) {
           throw const AppError('m3DraftUnavailable');
         }
+        await _stage('checkingResult');
         final draft = await store.draft(db, draftId, active: false);
         final existing = (await db.query(
           'sale_transactions',

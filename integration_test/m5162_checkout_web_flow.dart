@@ -17,7 +17,7 @@ Future<void> main() async {
   if (!const bool.fromEnvironment('SKYBEE_M5162_WEB_FIXTURE')) {
     throw StateError('Isolated Web fixture required');
   }
-  const namespace = 'm5162-synthetic-recovery';
+  const namespace = 'm5162-synthetic-refinement';
   final database = DatabaseCoordinator(
     factory: createDatabaseFactoryFfiWeb(
       options: SqfliteFfiWebOptions(indexedDbName: namespace),
@@ -48,6 +48,7 @@ Future<void> main() async {
       await cart.add(item);
       final draft = cart.snapshot!;
       var interruptBeforeCommit = true;
+      var remainingReadFailures = 0;
       final checkout = CheckoutService(
         database,
         app.checkout.store,
@@ -55,7 +56,13 @@ Future<void> main() async {
           if (interruptBeforeCommit && name == 'audit') {
             throw StateError('Synthetic precommit failure');
           }
-          if (name == 'committed') throw StateError('Synthetic lost response');
+          if (name == 'committed') {
+            throw const FormatException('Synthetic lost response');
+          }
+          if (name == 'checkingResult' && remainingReadFailures > 0) {
+            remainingReadFailures--;
+            throw StateError('Synthetic result read failure');
+          }
         },
       );
       form = CheckoutProvider(cart, app.cart, checkout);
@@ -73,6 +80,15 @@ Future<void> main() async {
         }
       });
       interruptBeforeCommit = false;
+      remainingReadFailures = 2;
+      if (await form.submit() != null ||
+          await form.submit() != null ||
+          !form.outcomeUncertain ||
+          form.tender?.amountMinor != 125000) {
+        throw StateError('Uncertain result did not retain original intent');
+      }
+      form.dispose();
+      form = CheckoutProvider(cart, app.cart, checkout);
       final result = await form.submit();
       if (result?.paid.amountMinor != 125000 ||
           cart.snapshot?.completedId != result?.id) {
@@ -120,6 +136,7 @@ Future<void> main() async {
       'rollback': true,
       'committedResponseRecovered': true,
       'reload': true,
+      'repeatedResultReadFailure': true,
       'sales': 1,
       'firstMs': int.parse(storage.getItem('$namespace-first-ms')!),
       'reopenMs': stopwatch.elapsedMilliseconds,

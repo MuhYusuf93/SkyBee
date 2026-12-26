@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -252,27 +253,99 @@ void main() {
         cart = await app.cart.next(first.id);
         cart = await app.cart.add(cart.id, product);
         final second = cart;
+        const changePrice = bool.fromEnvironment('KASIR_M5162_SNAPSHOT_REVIEW');
+        final input = changePrice
+            ? CheckoutInput(
+                cash: true,
+                tender: Rupiah(10000),
+                tenderRaw: '10000',
+              )
+            : const CheckoutInput();
+        if (changePrice) {
+          await app.management.unlock('0001');
+          await app.cart.saveInput(second.id, second.revision, input);
+        }
         releasePayment.complete();
         await activePayment;
         await sourceHeld.future.timeout(const Duration(seconds: 35));
         expect(await frontSignals.source.tryRun(() async {}), false);
+        // Queue an authorized edit ahead of checkout on the same coordinator.
+        // Neither operation can write through the held source lease.
+        final previousProduct = second.lines.single.product;
+        final priceEdit = changePrice
+            ? app.inventory.edit(
+                product,
+                ProductInput(
+                  name: previousProduct.name,
+                  sku: 'SCHED1',
+                  sellingPrice: Rupiah(11000),
+                ),
+                previousProduct.revision,
+              )
+            : null;
         var settled = false;
         final queued = app.checkout
-            .submit(second.id, second.revision, const CheckoutInput())
+            .submit(second.id, second.revision, input)
             .whenComplete(() => settled = true);
+        final staleRejection = changePrice
+            ? expectLater(
+                queued,
+                throwsA(
+                  isA<AppError>().having(
+                    (error) => error.message,
+                    'message',
+                    'm3PricesChanged',
+                  ),
+                ),
+              )
+            : null;
         expect(settled, false);
         allowExport.complete();
         await outside.future.timeout(const Duration(seconds: 55));
         expect(await workerSignals.source.tryRun(() async {}), true);
         expect(await frontSignals.running.tryRun(() async {}), false);
-        final sale = await queued;
+        final SaleReceipt sale;
+        var accepted = second;
+        var finalInput = input;
+        if (changePrice) {
+          await priceEdit;
+          await staleRejection;
+          expect(
+            await app.checkout.checkoutResult(second.id, live.generation),
+            isNull,
+          );
+          final preview = await app.cart.previewPrices(
+            second.id,
+            second.revision,
+          );
+          expect(preview.total.amountMinor, 11000);
+          accepted = await app.cart.acceptPrices(
+            second.id,
+            second.revision,
+            reviewed: preview,
+          );
+          expect(accepted.total.amountMinor, 11000);
+          expect(accepted.input.tenderRaw, '10000');
+          finalInput = CheckoutInput(
+            cash: true,
+            tender: Rupiah(11000),
+            tenderRaw: '11000',
+          );
+          sale = await app.checkout.submit(
+            second.id,
+            accepted.revision,
+            finalInput,
+          );
+        } else {
+          sale = await queued;
+        }
         final replay = await app.checkout.submit(
           second.id,
-          second.revision,
-          const CheckoutInput(),
+          accepted.revision,
+          finalInput,
         );
         expect(sale.id, replay.id);
-        expect(sale.total.amountMinor, 10000);
+        expect(sale.total.amountMinor, changePrice ? 11000 : 10000);
         finishArchive.complete();
         expect(await pending, true);
         expect(await headless.executeDue(), true);
@@ -320,7 +393,7 @@ void main() {
         expect(inspected.manifest.id, simple.manifest.id);
         await inspected.dispose();
         debugPrint(
-          'M510_PRICING_RESULT ${jsonEncode({'schema': targetSchema, 'fixture': 'scheduled-backup', 'safeArchiveVerified': true, 'simpleArchiveVerified': true, 'checkoutCount': 2, 'snoozeHonored': true, 'duplicatePrevented': true, 'driveTransport': 'synthetic'})}',
+          'M510_PRICING_RESULT ${jsonEncode({'schema': targetSchema, 'fixture': 'scheduled-backup', 'safeArchiveVerified': true, 'simpleArchiveVerified': true, 'checkoutCount': 2, 'queuedPriceChangeRejected': changePrice, 'secondPaidMinor': sale.paid.amountMinor, 'completedBeforeArchiveVerification': true, 'snoozeHonored': true, 'duplicatePrevented': true, 'driveTransport': 'synthetic'})}',
         );
       } finally {
         if (!releasePayment.isCompleted) releasePayment.complete();

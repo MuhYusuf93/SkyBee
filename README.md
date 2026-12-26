@@ -1,5 +1,9 @@
 # SkyBee Kasir
 
+**Penyempurnaan akhir M5.16.2 · OPEN.** Kandidat `0.5.16+76` memakai
+skema 84. Penerimaan awal di bawah berlaku untuk rilis +75.
+[Penerimaan penyempurnaan](docs/M5162_FINAL_REFINEMENT.md).
+
 **M5.16.2 · CLOSED** pada **0.5.16+75 / skema 84**. Windows, Chromium,
 DV8910, Realme C11 dan Poco F6 lulus pemeriksaan terarah. Satu pembaruan
 mandiri in-place pada Poco F6 lulus verifikasi.

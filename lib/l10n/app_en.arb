@@ -1504,6 +1504,9 @@
   "checkoutCheckingResult": "Checking the original sale…",
   "checkoutCheckResult": "Check sale status",
   "checkoutResultUnknown": "Sale status is unclear. Check the original sale before taking another payment.",
+  "checkoutExternalEntered": "Entered noncash payment",
+  "checkoutExternalExcess": "Amount above the bill",
+  "checkoutExternalDiscrepancy": "Reconcile the extra amount before saving. SkyBee has not refunded it. Enter the amount actually applied to this sale.",
   "checkoutNotRecorded": "No sale was saved. Verify any money already received before continuing with this basket.",
   "m3OperationFailed": "The operation failed. Try again; your basket remains saved.",
   "@m3OperationFailed": {

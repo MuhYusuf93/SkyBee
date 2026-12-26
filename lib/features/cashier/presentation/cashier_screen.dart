@@ -486,10 +486,15 @@ class _CashierBodyState extends State<_CashierBody>
     _openingPayment = true;
     final route = ModalRoute.of(context);
     try {
-      if (!await cart.refresh() || !mounted || route?.isCurrent == false) {
+      final refreshed = await cart.refresh();
+      if ((!refreshed && cart.checkoutAttempt == null) ||
+          !mounted ||
+          route?.isCurrent == false) {
         return;
       }
       final draft = cart.snapshot!;
+      final checking = cart.checkoutAttempt != null;
+      if (draft.completedId != null) return;
       final error = draft.taxBlocked
           ? 'taxReviewRequired'
           : draft.hasArchivedProducts
@@ -497,16 +502,20 @@ class _CashierBodyState extends State<_CashierBody>
           : draft.missingWholesale
           ? 'm31WholesaleUnavailable'
           : null;
-      if (error != null) {
+      if (error != null && !checking) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(tr(context, error))));
         return;
       }
-      if (draft.priceChanged && !await reviewCheckoutPrices(context, cart)) {
+      if (!checking &&
+          draft.priceChanged &&
+          !await reviewCheckoutPrices(context, cart)) {
         return;
       }
-      if (!mounted || route?.isCurrent == false || cart.snapshot!.unavailable) {
+      if (!mounted ||
+          route?.isCurrent == false ||
+          (!checking && cart.snapshot!.unavailable)) {
         return;
       }
       final result = await Navigator.push<SaleReceipt>(
@@ -537,7 +546,7 @@ class _CashierBodyState extends State<_CashierBody>
         if (mounted) _recover(snapshot!);
       });
     }
-    if (snapshot?.completedId != null) {
+    if (snapshot?.completedId != null || receipt != null) {
       return Scaffold(
         appBar: AppBar(
           title: Text(name ?? tr(context, 'myStore')),
@@ -590,7 +599,13 @@ class _CashierBodyState extends State<_CashierBody>
                     onPressed: cart.busy
                         ? null
                         : () async {
-                            if (await cart.next() && mounted) {
+                            if (cart.snapshot?.completedId != receipt?.id &&
+                                !await cart.refresh()) {
+                              return;
+                            }
+                            if (cart.snapshot?.completedId == receipt?.id &&
+                                await cart.next() &&
+                                mounted) {
                               setState(() => receipt = null);
                             }
                           },
@@ -723,13 +738,21 @@ class _CashierBodyState extends State<_CashierBody>
                         FilledButton(
                           onPressed:
                               cart.busy ||
-                                  snapshot.lines.isEmpty ||
-                                  snapshot.unavailable ||
-                                  snapshot.taxBlocked
+                                  (cart.checkoutAttempt == null &&
+                                      (snapshot.lines.isEmpty ||
+                                          snapshot.unavailable ||
+                                          snapshot.taxBlocked))
                               ? null
                               : () => _openPayment(cart),
                           child: Text(
-                            tr(context, cart.busy ? 'loading' : 'pay'),
+                            tr(
+                              context,
+                              cart.busy
+                                  ? 'loading'
+                                  : cart.checkoutAttempt != null
+                                  ? 'checkoutCheckResult'
+                                  : 'pay',
+                            ),
                           ),
                         ),
                       ];

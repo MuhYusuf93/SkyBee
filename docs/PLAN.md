@@ -17,6 +17,10 @@
    Tiga perangkat lulus sebelum penutupan. Satu pemasangan mandiri final
    in-place pada Poco F6 lulus verifikasi.
    [Penerimaan](M5162_ACCEPTANCE.md).
+   Penyempurnaan akhir 9.1–9.6 **OPEN**. Kandidat +76/V84 memerlukan
+   bukti tinjauan dan pemulihan, oracle terintegrasi, perbandingan kinerja,
+   penerimaan tiga perangkat, dan satu pemasangan setelah penutupan.
+   [Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
 3. **M5.16.3 · Direncanakan.** Arsitektur, lokalisasi dan kinerja.
 4. **M5.16.4 · Direncanakan.** Regresi menyeluruh dan kesiapan rilis.
 

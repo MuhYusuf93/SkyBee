@@ -2543,6 +2543,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sale status is unclear. Check the original sale before taking another payment.';
 
   @override
+  String get checkoutExternalEntered => 'Entered noncash payment';
+
+  @override
+  String get checkoutExternalExcess => 'Amount above the bill';
+
+  @override
+  String get checkoutExternalDiscrepancy =>
+      'Reconcile the extra amount before saving. SkyBee has not refunded it. Enter the amount actually applied to this sale.';
+
+  @override
   String get checkoutNotRecorded =>
       'No sale was saved. Verify any money already received before continuing with this basket.';
 

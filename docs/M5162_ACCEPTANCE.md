@@ -1,5 +1,8 @@
 # Penerimaan M5.16.2 · Keandalan operasional dan UX
 
+Hasil berikut merupakan penerimaan awal +75. Bukti kandidat berikutnya
+berada di [penerimaan penyempurnaan akhir](M5162_FINAL_REFINEMENT.md).
+
 **Status CLOSED.** Basis `aaebb0745700c6894923089bed8f35f929b62cc9`
 berasal dari `main`, versi `0.5.16+74 / V84` sesudah penyempurnaan
 M5.16.1 CLOSED. Kode dari `codex/m5162-operational-reliability`

@@ -600,7 +600,9 @@ final class CashierStore {
           CartLine(
             line.product,
             line.quantity,
-            line.acceptedPrice,
+            previewPrices
+                ? line.reviewedBasePrice(adaptive: true)
+                : line.acceptedPrice,
             pricingMode: line.pricingMode,
             priceChoice: line.priceChoice,
             acceptedPromoJson: accepted == null ? line.acceptedPromoJson : null,
@@ -614,8 +616,7 @@ final class CashierStore {
           CartLine(
             line.product,
             line.quantity,
-            line.currentPrice ??
-                (throw const AppError('m31WholesaleUnavailable')),
+            line.reviewedBasePrice(adaptive: false),
             pricingMode: line.pricingMode,
             priceChoice: line.priceChoice,
             acceptedPromoJson: line.currentPromotion?.snapshot,

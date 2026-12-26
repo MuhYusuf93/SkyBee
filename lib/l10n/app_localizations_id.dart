@@ -2555,6 +2555,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Status penjualan belum jelas. Periksa penjualan semula sebelum menerima pembayaran lagi.';
 
   @override
+  String get checkoutExternalEntered => 'Pembayaran nontunai yang dimasukkan';
+
+  @override
+  String get checkoutExternalExcess => 'Nominal di atas tagihan';
+
+  @override
+  String get checkoutExternalDiscrepancy =>
+      'Cocokkan kelebihan nominal sebelum menyimpan. SkyBee belum mengembalikan dana. Masukkan nominal yang benar-benar digunakan untuk penjualan ini.';
+
+  @override
   String get checkoutNotRecorded =>
       'Penjualan belum tersimpan. Cocokkan uang yang sudah diterima sebelum melanjutkan keranjang ini.';
 

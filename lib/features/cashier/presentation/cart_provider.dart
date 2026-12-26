@@ -22,6 +22,10 @@ final class CartProvider extends ChangeNotifier {
   bool saving = false;
   bool get busy => _pending > 0 || saving;
 
+  /// Keep an unresolved intent when Pay closes. On process reopen the
+  /// canonical draft/receipt pointer is the durable source of truth.
+  ({EntityId draft, int generation})? checkoutAttempt;
+
   /// Lock before draining scanner mutations, so checkout sees their final revision.
   Future<void> beginCheckout() async {
     saving = true;
@@ -44,7 +48,9 @@ final class CartProvider extends ChangeNotifier {
     bool Function()? addition,
   }) {
     if (_disposed) return Future.value(false);
-    if (saving && !readOnly) return Future.value(false);
+    if ((saving || checkoutAttempt != null) && !readOnly) {
+      return Future.value(false);
+    }
     _pending++;
     final generation = service.database.generation;
     error = null;
@@ -56,6 +62,11 @@ final class CartProvider extends ChangeNotifier {
           throw const AppError('m3OperationFailed');
         }
         snapshot = await action();
+        if (snapshot!.completedId != null &&
+            checkoutAttempt?.draft == snapshot!.id &&
+            checkoutAttempt?.generation == generation) {
+          checkoutAttempt = null;
+        }
         if (adding) feedback?.emit(OperationFeedback.added);
         return true;
       } on AppError catch (e) {
@@ -133,6 +144,7 @@ final class CartProvider extends ChangeNotifier {
   bool canUndo(CartUndo token) =>
       !_disposed &&
       !busy &&
+      checkoutAttempt == null &&
       identical(undoToken, token) &&
       snapshot?.id == token.draftId &&
       snapshot?.completedId == null &&
@@ -156,11 +168,18 @@ final class CartProvider extends ChangeNotifier {
       () => service.acceptPrices(
         current.id,
         current.revision,
-        expectedQuote: current.currentQuoteJson,
+        expectedQuote: reviewed == null
+            ? current.currentQuoteJson
+            : reviewed.currentQuoteJson,
         reviewed: reviewed,
       ),
     );
-    if (!accepted && error == 'm3PricesChanged') await refresh();
+    if (!accepted && error == 'm3PricesChanged') {
+      final rejection = error;
+      await refresh();
+      error = rejection;
+      _notify();
+    }
     return accepted;
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,8 +9,10 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/theme.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/cashier_screen.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
@@ -21,6 +24,19 @@ import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
 
 import 'support/encrypted_fixture_factory.dart';
+
+/// Holds the next operation before any SQL, letting the real payment widget
+/// cross its delay without sleeping or changing the test database.
+final class _PaymentBarrier implements DatabaseGate {
+  Completer<void>? pending;
+
+  @override
+  Future<T> run<T>(Future<T> Function() action) async {
+    final wait = pending;
+    if (wait != null) await wait.future;
+    return action();
+  }
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -37,9 +53,12 @@ void main() {
         await factory.getDatabasesPath(),
       ).createTemp('m510_cashier_ui_');
       final path = '${root.path}/m5_regression_510_2.db';
+      const refinement = bool.fromEnvironment('KASIR_M5162_REFINEMENT_UI');
+      final barrier = _PaymentBarrier();
       final coordinator = DatabaseCoordinator(
         factory: factory,
         databasePath: path,
+        gate: refinement ? barrier : null,
       );
       final app = AppServices(coordinator);
       try {
@@ -211,9 +230,90 @@ void main() {
             'acceptToPaymentUs': acceptTimer.elapsedMicroseconds,
           };
         }
+        if (refinement) {
+          final payment = find.byType(CheckoutScreen);
+          Navigator.of(tester.element(payment)).pop();
+          await tester.pumpAndSettle();
+          expect(await cart.quantity(id, 1), isTrue);
+          expect(cart.snapshot!.total.amountMinor, 10000);
+          await app.inventory.edit(
+            id,
+            ProductInput(
+              name: 'Synthetic priced SKU',
+              sku: '51049',
+              sellingPrice: Rupiah(11000),
+            ),
+            (await app.inventory.detail(id)).revision,
+          );
+          await tester.pump();
+          final pay = find.widgetWithText(FilledButton, 'Pay');
+          await tester.ensureVisible(pay);
+          await tester.tap(pay);
+          final accept = find.widgetWithText(
+            FilledButton,
+            'Accept latest prices',
+          );
+          await ready(
+            () => accept.evaluate().isNotEmpty,
+            'Review base-price edit',
+          );
+          expect(find.text('Previous total Rp. 10.000'), findsOneWidget);
+          expect(find.text('New total Rp. 11.000'), findsOneWidget);
+          expect(find.text('Difference +Rp. 1.000'), findsOneWidget);
+          await tester.tap(accept);
+          final confirm = find.byKey(const ValueKey('checkout-confirm'));
+          await ready(
+            () => confirm.evaluate().isNotEmpty,
+            'Open reviewed payment',
+          );
+          final form = tester.element(confirm).read<CheckoutProvider>();
+          await ready(
+            () => form.roundingReady && form.drawerReady,
+            'Load payment policies',
+          );
+          await form.exact();
+          await tester.pump();
+          expect(form.tender?.amountMinor, 11000);
+          final release = barrier.pending = Completer<void>();
+          try {
+            await tester.tap(confirm);
+            await tester.pump();
+            expect(find.byType(CheckoutPendingStatus), findsNothing);
+            await tester.pump(const Duration(milliseconds: 430));
+            await ready(
+              () => find.byType(CheckoutPendingStatus).evaluate().isNotEmpty,
+              'Show delayed indeterminate checkout indicator',
+            );
+            expect(find.text('Checking basket and payment…'), findsOneWidget);
+            expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+            expect(form.submitting, isTrue);
+          } finally {
+            release.complete();
+            barrier.pending = null;
+          }
+          await ready(
+            () => cart.snapshot?.completedId != null,
+            'Commit reviewed payment',
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(CheckoutPendingStatus), findsNothing);
+          final sale = await app.checkout.receipt(cart.snapshot!.completedId!);
+          expect(sale.total.amountMinor, 11000);
+          expect(sale.cashTender?.received.amountMinor, 11000);
+          expect(
+            await coordinator.read((db) => db.query('sale_transactions')),
+            hasLength(1),
+          );
+          operational = {
+            ...operational,
+            'baseReviewMinor': 11000,
+            'delayedIndicator': true,
+            'paidMinor': sale.paid.amountMinor,
+          };
+        }
         expect(tester.takeException(), isNull);
         debugPrint(
-          'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP95us': samples[18], 'units': 22, 'total': cart.snapshot!.total.amountMinor, ...operational})}',
+          'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP50us': samples[9], 'uiAddRepriceP95us': samples[18], 'uiAddRepriceMaxUs': samples.last, 'units': 22, if (!refinement) 'total': cart.snapshot!.total.amountMinor, ...operational})}',
         );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

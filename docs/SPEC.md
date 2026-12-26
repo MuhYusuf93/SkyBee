@@ -11,6 +11,17 @@
   pembulatan tunai. Perubahan material setelah peninjauan memerlukan tinjauan
   lagi. Nominal yang dimasukkan tetap dapat direkonsiliasi, sementara
   konfirmasi pembayaran eksternal terikat ke revisi yang berlaku.
+- Pratinjau dan penerimaan membandingkan proposal harga dari fakta yang
+  sama, termasuk versi produk, satuan dan alokasi. Perubahan komposisi
+  eksplisit mengikuti reset editor kas yang sudah berlaku. Perubahan harga
+  atau kebijakan pada draf yang sama mempertahankan nominal dan rincian
+  yang sudah dimasukkan. Selisih nontunai melebihi tagihan memerlukan
+  pencocokan sebelum simpan. Pencocokan di Bayar tidak menjalankan refund.
+- Kegagalan setelah pengajuan harus diperiksa melalui draf dan generasi
+  workspace asal sebelum mengizinkan percobaan baru. Selama hasil belum
+  pasti, Kasir menyediakan pemeriksaan ulang, termasuk setelah kembali dari
+  Bayar. Untuk operasi yang masih berjalan setelah sekitar 400 ms, tampilkan
+  indikator tak tentu dengan status tahap kerja atau menunggu snapshot.
 - Pratinjau retur memperlihatkan piutang sebelum dan sesudah pengurangan
   serta kewajiban refund yang timbul. Pembayaran refund memakai tindakan
   tersendiri dan pencatatan dana yang sebenarnya.

@@ -1,5 +1,18 @@
 # Matriks persyaratan
 
+## Penyempurnaan akhir M5.16.2 · OPEN
+
+| Temuan | Kontrak |
+| --- | --- |
+| 9.1 | Harga yang muncul pada pratinjau sama dengan proposal kanonis penerimaan. Versi, satuan, alokasi dan kebijakan yang berubah membatalkan persetujuan lama. |
+| 9.2 | Draf yang sama mempertahankan bukti nominal saat konteks pembayaran berubah. Persetujuan yang terdampak diperbarui dan kelebihan nontunai perlu dicocokkan. |
+| 9.3 | Kesalahan setelah pengajuan memerlukan bukti dari draf asal. Struk yang terkonfirmasi hanya mengacu pada penjualan asal. |
+| 9.4 | Indikator lokal tak tentu tampil setelah jeda sekitar 400 ms dan mengikuti fase yang teramati. |
+| 9.5 | Oracle operasional memeriksa fakta lintas transaksi. Checkout yang menunggu melakukan validasi pada saat lease tersedia. |
+| 9.6 | Bandingkan jalur yang terdampak pada fixture dan kondisi yang sama, dengan ambang overlap yang telah ditetapkan. |
+
+[Penerimaan penyempurnaan](M5162_FINAL_REFINEMENT.md).
+
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED
 
 | Acuan | Persyaratan | Pemetaan |

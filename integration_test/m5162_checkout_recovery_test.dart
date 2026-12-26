@@ -6,12 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_validation.dart';
 import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/cashier/application/checkout_service.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
+import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
+import 'package:kasir_app/features/cashier/presentation/checkout_provider.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -28,8 +31,8 @@ void main() {
     'Android process death before and after checkout commit',
     () async {
       final directory = await getDatabasesPath();
-      final path = '$directory/m5_regression_5162_75.db';
-      final run = File('$directory/m5162-recovery-75.json');
+      final path = '$directory/m5_regression_5162_76.db';
+      final run = File('$directory/m5162-recovery-76.json');
       final factory = EncryptedFixtureFactory();
       final database = DatabaseCoordinator(
         factory: factory,
@@ -38,6 +41,11 @@ void main() {
       final app = AppServices(database);
       final elapsed = Stopwatch()..start();
       var finished = false;
+      final cash = CheckoutInput(
+        cash: true,
+        tender: Rupiah(125000),
+        tenderRaw: '125000',
+      );
 
       Future<void> awaitRestart(
         Map<String, Object?> facts,
@@ -63,6 +71,7 @@ void main() {
             unitCost: CostAmount.fromRupiah(Rupiah(50000)),
           );
           final draft = await app.cart.add((await app.cart.open()).id, product);
+          await app.cart.saveInput(draft.id, draft.revision, cash);
           final checkout = CheckoutService(
             database,
             app.checkout.store,
@@ -76,11 +85,7 @@ void main() {
               }
             },
           );
-          await checkout.submit(
-            draft.id,
-            draft.revision,
-            const CheckoutInput(),
-          );
+          await checkout.submit(draft.id, draft.revision, cash);
           fail('Precommit process interruption was not reached');
         }
 
@@ -97,6 +102,7 @@ void main() {
           expect(draft.id, draftId);
           expect(draft.revision, revision);
           expect(draft.total.amountMinor, 125000);
+          expect(draft.input.tenderRaw, '125000');
           await database.read((db) async {
             expect(await db.query('sale_transactions'), isEmpty);
             expect(await db.query('sale_transaction_items'), isEmpty);
@@ -106,26 +112,42 @@ void main() {
             );
             expect((await db.query('products')).single['stock_quantity'], 3);
           });
+          var failedReads = 0;
           final checkout = CheckoutService(
             database,
             app.checkout.store,
             testStage: (stage) async {
               if (stage == 'committed') {
-                final result = await app.checkout.checkoutResult(
-                  draftId,
-                  database.generation,
-                );
-                await awaitRestart({
-                  ...facts,
-                  'phase': 'committed',
-                  'sale': result!.id.value,
-                  'repairMs': elapsed.elapsedMilliseconds,
-                }, 'M5162_INTERRUPT_AFTER_COMMIT');
+                throw const AppError('m3OperationFailed');
+              }
+              if (stage == 'checkingResult' && failedReads++ < 2) {
+                throw StateError('Synthetic original-result failure');
               }
             },
           );
-          await checkout.submit(draftId, revision, const CheckoutInput());
-          fail('Postcommit process interruption was not reached');
+          final cart = CartProvider(app.cart);
+          expect(await cart.open(), isTrue);
+          final form = CheckoutProvider(cart, app.cart, checkout);
+          final originalInput = form.input;
+          expect(await form.submit(), isNull);
+          expect(await form.submit(), isNull);
+          expect(form.outcomeUncertain, isTrue);
+          expect(form.tender?.amountMinor, 125000);
+          final result = await app.checkout.checkoutResult(
+            draftId,
+            database.generation,
+          );
+          expect(result, isNotNull);
+          // Record only synthetic IDs and the input mode needed for replay.
+          expect(originalInput.tenderRaw, '125000');
+          form.dispose();
+          cart.dispose();
+          await awaitRestart({
+            ...facts,
+            'phase': 'committed',
+            'sale': result!.id.value,
+            'repairMs': elapsed.elapsedMilliseconds,
+          }, 'M5162_INTERRUPT_AFTER_COMMIT');
         }
 
         expect(facts['phase'], 'committed');
@@ -137,14 +159,16 @@ void main() {
         expect(result.total.amountMinor, 125000);
         expect(result.paid.amountMinor, 125000);
         expect((await app.cart.open()).completedId, result.id);
-        expect(
-          (await app.checkout.submit(
-            draftId,
-            revision,
-            const CheckoutInput(),
-          )).id,
-          result.id,
+        final recoveredCart = CartProvider(app.cart);
+        expect(await recoveredCart.open(), isTrue);
+        final recoveredForm = CheckoutProvider(
+          recoveredCart,
+          app.cart,
+          app.checkout,
         );
+        expect((await recoveredForm.submit())?.id, result.id);
+        recoveredForm.dispose();
+        recoveredCart.dispose();
         await database.read((db) async {
           expect(await db.getVersion(), Schema.version);
           final sale = (await db.query('sale_transactions')).single;
@@ -163,7 +187,7 @@ void main() {
         expect((await app.reports.reconcile()).consistent, true);
         finished = true;
         debugPrint(
-          'M5162_RECOVERY_RESULT ${jsonEncode({'schema': Schema.version, 'beforeCommitRolledBack': true, 'afterCommitRecovered': true, 'sameDraftAndSaleOnRetry': true, 'sales': 1, 'repairMs': facts['repairMs'], 'recoverMs': elapsed.elapsedMilliseconds})}',
+          'M5162_RECOVERY_RESULT ${jsonEncode({'schema': Schema.version, 'beforeCommitRolledBack': true, 'afterCommitRecovered': true, 'sameDraftAndSaleOnRetry': true, 'repeatedReadFailure': true, 'recordedCashMinor': result.cashTender?.received.amountMinor, 'sales': 1, 'repairMs': facts['repairMs'], 'recoverMs': elapsed.elapsedMilliseconds})}',
         );
       } finally {
         await database.close();

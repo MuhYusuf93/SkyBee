@@ -4664,6 +4664,24 @@ abstract class AppLocalizations {
   /// **'Sale status is unclear. Check the original sale before taking another payment.'**
   String get checkoutResultUnknown;
 
+  /// No description provided for @checkoutExternalEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered noncash payment'**
+  String get checkoutExternalEntered;
+
+  /// No description provided for @checkoutExternalExcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount above the bill'**
+  String get checkoutExternalExcess;
+
+  /// No description provided for @checkoutExternalDiscrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile the extra amount before saving. SkyBee has not refunded it. Enter the amount actually applied to this sale.'**
+  String get checkoutExternalDiscrepancy;
+
   /// No description provided for @checkoutNotRecorded.
   ///
   /// In en, this message translates to:

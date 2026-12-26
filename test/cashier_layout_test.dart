@@ -28,6 +28,59 @@ import 'support/database_contract_suite.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+
+  group('checkout pending status', () {
+    for (final locale in const [Locale('id'), Locale('en')]) {
+      testWidgets(
+        'wraps in ${locale.languageCode} at 2× text and releases animation on disposal',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(280, 530));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          String stage = 'checkoutValidating';
+          late StateSetter update;
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(280, 530),
+                  textScaler: TextScaler.linear(2),
+                ),
+                child: Scaffold(
+                  body: StatefulBuilder(
+                    builder: (context, setState) {
+                      update = setState;
+                      return CheckoutPendingStatus(tr(context, stage));
+                    },
+                  ),
+                ),
+              ),
+            ),
+          );
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          update(() => stage = 'scheduledBackupCheckoutWaiting');
+          await tester.pump();
+          expect(
+            find.text(
+              locale.languageCode == 'id'
+                  ? 'Menunggu snapshot backup. Transaksi akan dilanjutkan saat database tersedia.'
+                  : 'Waiting for the backup snapshot. Your transaction will continue when the database is available.',
+            ),
+            findsOneWidget,
+          );
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+        },
+      );
+    }
+  });
+
   late DatabaseCoordinator db;
   late AppServices services;
   late CartSnapshot snapshot;

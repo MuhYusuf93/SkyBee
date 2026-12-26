@@ -5,6 +5,7 @@ import '../../loyalty/application/loyalty_service.dart';
 import '../../pricing/domain/pricing_models.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../core/domain/app_error.dart';
 import '../../../core/domain/sale_receipt_code.dart';
 import 'checkout_settlement.dart';
 import 'cash_tender.dart';
@@ -111,6 +112,24 @@ final class CartLine {
   Money? get currentPrice => pricingMode == PricingMode.wholesale
       ? product.wholesalePrice
       : product.price;
+
+  /// Base price column of the accepted proposal. Adaptive allocations carry
+  /// the actual selected prices separately, including for explicit units.
+  Money reviewedBasePrice({required bool adaptive}) =>
+      currentPrice ??
+      (adaptive
+          ? product.price
+          : throw const AppError('m31WholesaleUnavailable'));
+
+  bool hasSameComposition(CartLine other) =>
+      quantity == other.quantity &&
+      product.baseUnit == other.product.baseUnit &&
+      unitSelections.length == other.unitSelections.length &&
+      unitSelections.indexed.every((entry) {
+        final (index, part) = entry;
+        final next = other.unitSelections[index];
+        return part.count == next.count && part.matches(next.unit);
+      });
   bool get missingWholesale =>
       !adaptive &&
       pricingMode == PricingMode.wholesale &&
@@ -255,6 +274,22 @@ final class CartSnapshot {
   giftSuggestions;
   final String? acceptedQuoteJson, currentQuoteJson;
   bool get adaptive => adaptiveQuote != null || acceptedQuoteJson != null;
+
+  /// Price consent additionally expires on any product revision change, even
+  /// when it leaves the amount or allocations unchanged.
+  bool matchesPriceReview(CartSnapshot proposal) =>
+      revision == proposal.revision &&
+      currency == proposal.currency &&
+      !proposal.taxBlocked &&
+      hasSameBasket(proposal) &&
+      total.amountMinor == proposal.total.amountMinor &&
+      lines.indexed.every((entry) {
+        final (index, line) = entry;
+        final next = proposal.lines[index];
+        return line.product.id == next.product.id &&
+            line.hasSameComposition(next) &&
+            line.product.revision == next.product.revision;
+      });
 
   /// Compare accepted commercial facts, excluding background product refreshes.
   bool hasSameBasket(CartSnapshot other) {

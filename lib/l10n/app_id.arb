@@ -1504,6 +1504,9 @@
   "checkoutCheckingResult": "Memeriksa hasil penjualan semula…",
   "checkoutCheckResult": "Periksa status penjualan",
   "checkoutResultUnknown": "Status penjualan belum jelas. Periksa penjualan semula sebelum menerima pembayaran lagi.",
+  "checkoutExternalEntered": "Pembayaran nontunai yang dimasukkan",
+  "checkoutExternalExcess": "Nominal di atas tagihan",
+  "checkoutExternalDiscrepancy": "Cocokkan kelebihan nominal sebelum menyimpan. SkyBee belum mengembalikan dana. Masukkan nominal yang benar-benar digunakan untuk penjualan ini.",
   "checkoutNotRecorded": "Penjualan belum tersimpan. Cocokkan uang yang sudah diterima sebelum melanjutkan keranjang ini.",
   "m3OperationFailed": "Operasi gagal. Coba kembali; data belanja tetap tersimpan.",
   "@m3OperationFailed": {

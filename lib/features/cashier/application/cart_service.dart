@@ -105,8 +105,8 @@ final class CartService {
       {
         'revision': revision + 1,
         'updated_at': store.clock.milliseconds,
-        // Cash entries describe the previous basket. Keep member intent and
-        // revision-bound external payments available for reconciliation.
+        // An explicit merchandise edit resets the cash editor. External
+        // entries survive for reconciliation until the basket is cleared.
         if (resetCash) ...{
           'paid_minor': null,
           if (database.schemaVersion >= 12) ...{
@@ -124,11 +124,21 @@ final class CartService {
     );
   }
 
-  Future<void> _afterEdit(DatabaseExecutor db, CartSnapshot before) async {
+  Future<void> _afterEdit(
+    DatabaseExecutor db,
+    CartSnapshot before, {
+    bool resetCash = true,
+  }) async {
     final after = await store.cart(db, before.id);
     if (!before.hasSameBasket(after) ||
         before.currentQuoteJson != after.currentQuoteJson) {
-      await _changed(db, before.id, before.revision, resetCash: true);
+      await _changed(
+        db,
+        before.id,
+        before.revision,
+        resetCash: resetCash,
+        resetChange: true,
+      );
     }
   }
 
@@ -393,7 +403,7 @@ final class CartService {
     );
     if (changed != 1) throw const AppError('m3DraftChanged');
     await store.acceptLinePromo(dbTxn, draftId, productId);
-    await _afterEdit(dbTxn, before);
+    await _afterEdit(dbTxn, before, resetCash: false);
     final result = await store.cart(dbTxn, draftId);
     result.total;
     return result;
@@ -437,7 +447,13 @@ final class CartService {
       whereArgs: [id.value, productId.value],
     );
     await store.acceptLinePromo(dbTxn, id, productId);
-    await _changed(dbTxn, id, draft['revision'] as int, resetCash: true);
+    await _changed(
+      dbTxn,
+      id,
+      draft['revision'] as int,
+      resetCash: false,
+      resetChange: true,
+    );
     return store.cart(dbTxn, id, acceptAdaptive: true);
   }, expectedGeneration: _storeGeneration);
 
@@ -460,7 +476,7 @@ final class CartService {
       where: 'id=?',
       whereArgs: [id.value],
     );
-    await _changed(dbTxn, id, revision, resetCash: true);
+    await _changed(dbTxn, id, revision, resetCash: false, resetChange: true);
     final updated = await store.cart(dbTxn, id, acceptAdaptive: true);
     if (updated.loyalty?.blocked == true) throw unavailableRedemption;
     return updated;
@@ -484,6 +500,18 @@ final class CartService {
     final revision = draft['revision'] as int;
     if (removed > 0) {
       await _changed(dbTxn, draftId, revision, resetCash: true);
+      if (removed == rows.length && database.schemaVersion >= 44) {
+        await dbTxn.update(
+          'cart_drafts',
+          {
+            'noncash_method': null,
+            'noncash_minor': null,
+            if (database.schemaVersion >= 70) 'payment_events_json': null,
+          },
+          where: 'id=?',
+          whereArgs: [draftId.value],
+        );
+      }
     }
     return (
       await store.cart(dbTxn, draftId, acceptAdaptive: true),
@@ -543,7 +571,8 @@ final class CartService {
     if (draft['revision'] != expectedRevision) {
       throw const AppError('m3DraftChanged');
     }
-    final current = await store.cart(dbTxn, id);
+    final at = store.clock.milliseconds;
+    final current = await store.cart(dbTxn, id, at: at);
     if (expectedQuote != null && expectedQuote != current.currentQuoteJson) {
       throw const AppError('m3PricesChanged');
     }
@@ -552,15 +581,15 @@ final class CartService {
       if (line.product.archived) {
         throw const AppError('productIsArchivedRestoreItFirst');
       }
+      if (reviewed != null && line.unavailable) {
+        throw const AppError('insufficientSaleableStock');
+      }
       await dbTxn.update(
         'cart_draft_items',
         {
-          'accepted_price_rupiah':
-              (line.currentPrice ??
-                      (current.adaptive
-                          ? line.product.price
-                          : throw const AppError('m31WholesaleUnavailable')))
-                  .amountMinor,
+          'accepted_price_rupiah': line
+              .reviewedBasePrice(adaptive: current.adaptive)
+              .amountMinor,
           'product_revision': line.product.revision,
         },
         where: 'draft_id=? AND product_id=?',
@@ -569,13 +598,8 @@ final class CartService {
       await store.acceptLinePromo(dbTxn, id, line.product.id);
     }
 
-    final result = await store.cart(dbTxn, id, acceptAdaptive: true);
-    if (reviewed != null &&
-        (reviewed.revision != expectedRevision ||
-            !reviewed.hasSameBasket(result) ||
-            reviewed.currency != result.currency ||
-            reviewed.total.amountMinor != result.total.amountMinor ||
-            result.taxBlocked)) {
+    final result = await store.cart(dbTxn, id, at: at, acceptAdaptive: true);
+    if (reviewed != null && !reviewed.matchesPriceReview(result)) {
       throw const AppError('m3PricesChanged');
     }
     if (!current.priceChanged && current.hasSameBasket(result)) return result;
@@ -588,8 +612,8 @@ final class CartService {
       resetCash: false,
       resetChange: true,
     );
-    return store.cart(dbTxn, id);
-  });
+    return store.cart(dbTxn, id, at: at);
+  }, expectedGeneration: _storeGeneration);
 
   /// Preserve the identity on the existing draft and reprice before payment.
   Future<CartSnapshot> selectMember(EntityId id, CustomerChoice choice) =>
@@ -650,7 +674,13 @@ final class CartService {
             );
           }
         }
-        await _changed(dbTxn, id, row['revision'] as int, resetCash: true);
+        await _changed(
+          dbTxn,
+          id,
+          row['revision'] as int,
+          resetCash: false,
+          resetChange: true,
+        );
         return store.cart(dbTxn, id, acceptAdaptive: true);
       }, expectedGeneration: _storeGeneration);
 
@@ -823,5 +853,5 @@ final class CartService {
       where: 'id=?',
       whereArgs: [id.value],
     );
-  });
+  }, expectedGeneration: _storeGeneration);
 }

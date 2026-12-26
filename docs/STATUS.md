@@ -2,6 +2,15 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
+## Penyempurnaan akhir M5.16.2 · OPEN
+
+Baseline `ec4a22de` (`0.5.16+75 / V84`) cocok dengan `origin/main`.
+Enam temuan audit mencakup konsistensi tinjauan harga, bukti nominal
+pembayaran, pemulihan hasil, status tertunda, oracle lintas layanan dan
+pengukuran kinerja yang sebanding. Penerimaan awal tetap berlaku untuk
+rilis +75. Kandidat akhir menunggu verifikasi terarah, tiga perangkat dan
+gerbang pemasangan mandiri.
+
 ## M5.16.2 · Logika operasional dan keandalan UX · CLOSED
 
 Rilis `0.5.16+75 / V84` berangkat dari `aaebb074` dan

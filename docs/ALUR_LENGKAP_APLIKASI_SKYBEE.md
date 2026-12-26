@@ -99,6 +99,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | KAS-05 | Kasir → Daftar belanja → **Ubah satuan** pada SKU → atur eceran dan kemasan | Muncul jika ada pilihan jual yang dapat dipakai atau draf memuat pilihan satuan. Dibuka dari baris keranjang. | [Retail First](#alur-kasir) |
 | SRCH-01–03 | Kasir atau Gudang → Lihat semua hasil / Lihat semua varian → Pencarian katalog / Pencarian kelompok | Cakupan lokal dan remote mengikuti kemampuan host. Scan persis memakai jalur terpisah. | [Pencarian](#alur-pencarian) |
 | PAY-01–04 | Kasir → Bayar → Metode pembayaran → Simpan penjualan → hasil/struk | Kasir, pengecualian struk melalui Pemilik | [Checkout](#alur-bayar) |
+| PAY-03 | Bayar atau keranjang → Periksa hasil penjualan → struk asal ketika tersimpan | Kasir setelah akses dikonfirmasi. Pemeriksaan mengikuti draf asal. | [Checkout](#alur-bayar) |
 | PAY-05 | Daftar belanja → Hubungkan member, atau Bayar → Hubungkan dengan member → cari/pilih atau Buat member baru | Satu draf. Tampil jika kategori, poin, tingkatan atau kebijakan member aktif. Saat Bayar mengikuti pintasan dan wajib untuk kasbon. | [Checkout](#alur-bayar) |
 | PAY-05 | Bayar → Tukar poin → jumlah atau Batas penukaran → Tukar poin | Member tertaut dengan Poin belanja aktif dan saldo layak | [Checkout](#alur-bayar) |
 | CFG-02 | Pengaturan toko → Pelanggan & Loyalitas → Loyalitas pelanggan | Pemilik. Simulasi sebelum menyimpan Poin belanja atau Tingkatan loyalitas otomatis. | [Pengaturan](#alur-pengaturan) |
@@ -540,18 +541,23 @@ Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.d
 
 ## 5. Bayar, hasil dan retur: PAY-01–06, RET-01–02
 
-Sejak M5.16.2, bila penyimpanan pembayaran memerlukan waktu,
-**Bayar** menampilkan tahap validasi, penyimpanan, atau pemeriksaan hasil.
+Pada kandidat penyempurnaan +76, bila pembayaran masih berjalan setelah
+sekitar 400 ms, **Bayar** menampilkan indikator tak tentu dengan tahap
+validasi, penyimpanan, pemeriksaan hasil, atau menunggu snapshot backup.
 Jika tanggapan hilang, aplikasi mencari hasil berdasarkan draf asal. Jika
 hasil sudah tersimpan, layar hasil memakai penjualan dan struk asal. Jika
 rollback terverifikasi, draf bisa dilanjutkan setelah penerimaan dicocokkan.
-Jika hasil belum pasti, gunakan **Periksa hasil penjualan** sebelum
-menerima pembayaran lain. QRIS dan transfer tetap memerlukan pengecekan
-dana yang benar-benar diterima oleh kasir.
+Jika hasil belum pasti, gunakan **Periksa hasil penjualan** di Bayar atau
+setelah kembali ke keranjang, sebelum menerima pembayaran lain. QRIS dan
+transfer tetap memerlukan pengecekan dana yang benar-benar diterima.
 
 **Tinjau harga terbaru** menampilkan total sebelum pembulatan tunai,
-selisih, serta perubahan aturan harga yang tersedia. Tinjau kembali
-nominal yang telah diterima dan konfirmasi metode eksternal pada total baru.
+selisih, serta perubahan aturan harga yang tersedia. Perubahan harga atau
+kebijakan pada draf yang sama mempertahankan nominal yang dimasukkan.
+Tinjau kembali nominal dan konfirmasi metode eksternal pada total baru.
+Jika nontunai melebihi tagihan, cocokkan kelebihannya sebelum menyimpan.
+Bayar menampilkan nominal dan selisih, serta hanya mencatat nominal yang
+diterapkan ke penjualan setelah pencocokan.
 Pratinjau **Retur penjualan** menampilkan sisa kasbon sebelum dan sesudah
 pengurangan. Kewajiban refund muncul jika ada nominal yang masih harus
 dibayarkan melalui alur refund.
@@ -2232,6 +2238,7 @@ galat, dan dukungan suara/getar perangkat atau browser dapat terbatas.
 | Tambah barang sah melalui ketuk, HID, kamera, Quick/Global/Scoped | Sekali umpan balik visual dan getaran singkat bila tersedia. Aplikasi tidak mengeluarkan suara sukses tambah barang. |
 | Kode tidak dikenal atau penambahan ditolak | Alasan visual, bunyi galat dan getaran yang berbeda bila diaktifkan dan didukung. |
 | Checkout berhasil | Hasil tersimpan dan umpan balik berbeda sesudah commit; pemulihan atau cetak ulang tidak mengulang transaksi. |
+| Checkout tertunda atau hasil belum pasti | Setelah sekitar 400 ms, status Bayar menunjukkan aktivitas yang teramati. Periksa hasil penjualan sebelum menerima pembayaran lain. |
 | Navigasi/ketikan biasa | Tidak memicu suara maupun getaran operasional. |
 
 Audio/haptik dilepas asinkron setelah operasi berwenang. Kegagalan perangkat
@@ -2456,7 +2463,8 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/loyalty/application/loyalty_service.dart`](../lib/features/loyalty/application/loyalty_service.dart) | [PAY-05 dan RET-01](#alur-bayar) | Kutipan, posting poin dan rekonsiliasi |
 | [`lib/features/loyalty/presentation/loyalty_settings_screen.dart`](../lib/features/loyalty/presentation/loyalty_settings_screen.dart) | [CFG-02](#alur-pengaturan) | Editor dan simulasi program |
 | [`lib/features/loyalty/presentation/member_loyalty_screen.dart`](../lib/features/loyalty/presentation/member_loyalty_screen.dart) | [MEM-02](#alur-member) | Mode kategori, saldo, riwayat dan adjustment |
-| [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–02](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm` |
+| [`lib/features/cashier/presentation/checkout_screen.dart`](../lib/features/cashier/presentation/checkout_screen.dart) | [PAY-01–03](#alur-bayar) / [PAY-05](#alur-bayar) | `CheckoutScreen`, `_CheckoutForm`, `CheckoutPendingStatus`, `reviewCheckoutPrices` |
+| [`lib/features/cashier/presentation/checkout_provider.dart`](../lib/features/cashier/presentation/checkout_provider.dart) | [PAY-01–03](#alur-bayar) / [PAY-05](#alur-bayar) | Editor pembayaran dan pemeriksaan hasil pada draf asal |
 | [`lib/features/cashier/presentation/deep_cashier_search_screen.dart`](../lib/features/cashier/presentation/deep_cashier_search_screen.dart) | [SRCH-02–03](#alur-pencarian) | `DeepCashierSearchScreen` |
 | [`lib/features/cashier/presentation/quick_cash_settings_screen.dart`](../lib/features/cashier/presentation/quick_cash_settings_screen.dart) | [CFG-03](#alur-pengaturan) | `QuickCashSettingsScreen` |
 | [`lib/features/cashier/presentation/receipt_view.dart`](../lib/features/cashier/presentation/receipt_view.dart) | [PAY-03](#alur-bayar) | `ReceiptView` |
@@ -2676,7 +2684,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | KAS-02 | Filter kosong dan terisi, alias satuan dan harga normal unit, master picker, rentang terbalik, chip aktif, hasil kosong dan bersihkan; atas/bawah dengan keyboard |
 | KAS-03–06 | Favorit dan aksesibilitas, tambah eceran langsung, ubah eceran ke dus tanpa pindai, campurkan dus dan eceran, promo/grosir, scan persis di luar filter, fallback kamera, struk dan mutasi stok |
 | PAY-01–02, PAY-05 | Pilihan harga SKU, member sebelum Bayar, Tukar poin, tinjau ulang pembayaran, Campuran dengan tunai dan beberapa instrumen nontunai, Sisa kasbon, QRIS DEMO, biaya admin ditagihkan/nonaktif, member wajib dan form Buat member baru |
-| PAY-03–04 | Hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
+| PAY-03–04 | Indikator tertunda dan menunggu snapshot, pemeriksaan hasil asal sesudah Back, hasil tersimpan, preview struk, gagal cetak, SALINAN, kewajiban struk, alasan pengecualian sebelum PIN |
 | PAY-06 | Menu format struk, pemilih berbagi Android, PDF/teks ID/EN dan salinan historis sintetis |
 | RET-01–02 | Lookup tanggal/ref, pilih barang/jumlah, expiry garansi, karantina, refund dengan metode aktual, sumber asal opsional dan pecahan tunai, konflik/review |
 | SEC-01/04 | Pemilik vs Gudang, Kelola terkunci, kebijakan sesi/biometrik unavailable; jangan isi PIN untuk foto |
