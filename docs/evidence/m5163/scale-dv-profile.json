@@ -1,0 +1,80 @@
+{
+  "candidateAnrEventsBeforeCleanup": 0,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateSha256": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92",
+  "catalogOverlap": [],
+  "device": "dv",
+  "facts": {
+    "loyaltyHistory": 1200,
+    "schema": 84,
+    "spreadsheetRows": 5000,
+    "stagingRows": 10000,
+    "suites": 4
+  },
+  "loyalty": {
+    "distinctDays": 150,
+    "eligible": 1167,
+    "history": 1200,
+    "queryPlan": [
+      "SEARCH s USING INDEX sale_transactions_customer_history (customer_id=? AND created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 5",
+      "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "CORRELATED SCALAR SUBQUERY 3",
+      "SEARCH a USING INDEX payment_allocations_sale_transaction (sale_transaction_id=?)",
+      "SEARCH p USING INDEX sqlite_autoindex_payments_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH r USING INDEX sale_returns_sale (sale_transaction_id=?)"
+    ],
+    "samplesUs": [
+      200546,
+      199874,
+      199501,
+      200517,
+      199895,
+      200080,
+      199667,
+      199486,
+      200514,
+      199909,
+      199813,
+      199967,
+      200070,
+      199814,
+      199933,
+      199753,
+      200281,
+      199949,
+      199960,
+      199930
+    ],
+    "warmups": 2
+  },
+  "mode": "profile",
+  "package": "com.example.kasir_app.integration",
+  "pass": true,
+  "priorApkSha256": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+  "priorFixtureFilesMatch": true,
+  "productionSource": "29b3974",
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "series": {},
+  "uidUnchanged": true,
+  "version": "0.5.16+77",
+  "xlsx": {
+    "maxRssProcess": 288092160,
+    "payloadUs": [
+      1417920,
+      1433413,
+      1428620
+    ],
+    "rows": 5000,
+    "rssBefore": 228900864,
+    "totalUs": [
+      1509635,
+      1523083,
+      1520030
+    ],
+    "warmups": 2,
+    "xmlSha256": "928c25cee0593575d8cd23fb5bf320b709b31749809790a9b74d8ee8f3ff48d3"
+  }
+}

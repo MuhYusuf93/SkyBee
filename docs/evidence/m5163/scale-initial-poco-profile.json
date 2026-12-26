@@ -1,0 +1,89 @@
+{
+  "candidateAnrEventsBeforeCleanup": 0,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateSha256": "f006a738403e33c7dd716b8bc96c5a45f82345140f737e6ee327c6b5305fe85c",
+  "catalogOverlap": [],
+  "device": "poco",
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "loyalty": {
+    "distinctDays": 150,
+    "eligible": 1167,
+    "history": 1200,
+    "queryPlan": [
+      "SEARCH s USING INDEX sale_transactions_customer_history (customer_id=? AND created_at>? AND created_at<?)",
+      "CORRELATED SCALAR SUBQUERY 5",
+      "SEARCH r USING COVERING INDEX sqlite_autoindex_sale_transaction_reversals_2 (sale_transaction_id=?)",
+      "CORRELATED SCALAR SUBQUERY 3",
+      "SEARCH a USING INDEX payment_allocations_sale_transaction (sale_transaction_id=?)",
+      "SEARCH p USING INDEX sqlite_autoindex_payments_1 (id=?)",
+      "CORRELATED SCALAR SUBQUERY 4",
+      "SEARCH r USING INDEX sale_returns_sale (sale_transaction_id=?)"
+    ],
+    "samplesUs": [
+      149220,
+      117177,
+      149698,
+      132796,
+      117473,
+      149349,
+      183296,
+      165610,
+      217528,
+      201162,
+      181366,
+      215344,
+      215993,
+      183456,
+      217295,
+      215004,
+      133327,
+      115722,
+      116642,
+      132091
+    ],
+    "warmups": 2
+  },
+  "mode": "profile",
+  "package": "com.example.kasir_app.integration",
+  "pass": false,
+  "priorApkSha256": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+  "priorFixtureFilesMatch": true,
+  "productionSource": "29b3974",
+  "protected": {
+    "com.example.kasir_app": {
+      "changes": {},
+      "files": 6,
+      "match": true,
+      "pidsAfter": [],
+      "pidsBefore": []
+    },
+    "com.example.kasir_app.skybee": {
+      "changes": {},
+      "files": 159,
+      "match": true,
+      "pidsAfter": [],
+      "pidsBefore": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "series": {},
+  "uidUnchanged": true,
+  "version": "0.5.16+77",
+  "xlsx": {
+    "maxRssProcess": 397987840,
+    "payloadUs": [
+      985353,
+      983102,
+      951503
+    ],
+    "rows": 5000,
+    "rssBefore": 330833920,
+    "totalUs": [
+      1002901,
+      997152,
+      975221
+    ],
+    "warmups": 2,
+    "xmlSha256": "928c25cee0593575d8cd23fb5bf320b709b31749809790a9b74d8ee8f3ff48d3"
+  }
+}

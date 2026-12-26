@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
+## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
 | ID | Kontrak | Pemetaan dan bukti |
 | --- | --- | --- |

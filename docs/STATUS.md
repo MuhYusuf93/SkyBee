@@ -2,16 +2,16 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-## M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
+## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
-Baseline `f9ccb1b` memakai sumber produksi `14b3781`, rilis
-`0.5.16+76 / V84`. Kandidat +77 tetap V84. Generator, pemisahan domain,
-indikator operasi, indeks preview sumber, pencatatan XLSX dan paging
-loyalitas sedang diverifikasi. Bukti karakterisasi ID/EN tersedia pada
-debug dan profile untuk ketiga perangkat. Gerbang kandidat lengkap dan
-pemasangan final tetap mengikuti penerimaan milestone.
+Kandidat `0.5.16+77 / V84` lulus Windows, Chromium dan SQLCipher pada
+DV8910, Realme C11, dan Poco F6 dalam debug dan profile. Gerbang p95
+profil lulus untuk barcode, Quick, Scoped, checkout, penerimaan dan
+umpan balik. Skema tetap V84.
+Kandidat terverifikasi. Pemasangan mandiri +77 pada Poco F6 masih
+menunggu eksekusi setelah penutupan teknis ini.
 
-[Matriks implementasi dan penerimaan](M5163_ACCEPTANCE.md).
+[Penerimaan dan bukti](M5163_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.16.2 · CLOSED
 

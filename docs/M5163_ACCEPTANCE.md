@@ -1,4 +1,4 @@
-# M5.16.3 · Arsitektur, lokalisasi dan kinerja · OPEN
+# M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED
 
 `main` dan `origin/main` mulai dari `f9ccb1b`. Sumber produksi pembanding
 `14b3781` menghasilkan `0.5.16+76 / V84`. Penerimaan M5.16.1 dan M5.16.2
@@ -140,13 +140,20 @@ untuk cache tidak diperlukan.
 
 ## G · Penerimaan kandidat
 
-Kandidat `0.5.16+77 / V84` sedang diuji melalui paket fixture yang terisolasi.
-Status tetap OPEN selama gerbang perlu diselesaikan. Paket mandiri
-terverifikasi terakhir adalah +76/V84. APK +77 disiapkan dari sumber
-`29b39745f88a31989530d47627f4c39b1419f058`. Paket operasional APK biasa
-tetap `com.example.kasir_app` dan APK untuk Poco tetap
-`com.example.kasir_app.skybee`. Keduanya lulus verifikasi signature dan
-alignment 16 KiB. Kedua APK produksi belum dipasang.
+Kandidat `0.5.16+77 / V84` dari
+`29b39745f88a31989530d47627f4c39b1419f058` lulus gerbang implementasi,
+Windows, Chromium dan ketiga perangkat fisik. Paket biasa
+`com.example.kasir_app` dan paket Poco `com.example.kasir_app.skybee`
+lulus pemeriksaan identitas, versi, signature dan alignment 16 KiB.
+APK biasa tetap sebagai artefak build.
+[Manifest APK integrasi](evidence/m5163/android-artifacts.json) ·
+[APK biasa](evidence/m5163/ordinary-apk.json) ·
+[APK Poco](evidence/m5163/standalone-apk.json).
+
+### Pemasangan mandiri Poco F6
+
+Penerimaan teknis CLOSED. Pemasangan +77 belum dilakukan dan mengikuti
+commit penutupan. Paket mandiri terverifikasi terakhir +76/V84.
 
 ### Bukti Windows dan Chromium
 
@@ -211,8 +218,7 @@ Realme C11. Pada putaran Poco di tabel, Scoped dan checkout mencapai
 sasaran aspiratif.
 
 DV8910 memperlihatkan satu maksimum checkout 1.200,019 ms dan p95
-673,079 ms pada putaran gabungan. Empat bagian SQL Global dan antre
-lease dapat menghasilkan waktu yang berbeda antar putaran. Replay
+673,079 ms pada putaran gabungan. SQL Global dan antre lease dapat memiliki distribusi berbeda antar putaran. Replay
 isolasi beban yang sama menghasilkan p95 barcode/Quick/Scoped/checkout
 360,081/341,219/321,710/576,109 ms dan maksimum checkout 590,833 ms.
 P95 checkout pembanding +76 adalah 576,023 ms. Putaran pertama dipertahankan
@@ -224,6 +230,51 @@ gate profile. Pengukuran antre/eksekusi/penghitung lain disimpan per operasi;
 p95 fase tidak dijumlah. [DV8910](evidence/m5163/native-dv-profile.json) ·
 [Realme C11](evidence/m5163/native-realme-profile.json) ·
 [Poco F6](evidence/m5163/native-poco-profile.json).
+
+### Penerimaan barang ketika Global aktif
+
+| Perangkat | p50, ms | p95, ms | Maksimum, ms |
+| --- | ---: | ---: | ---: |
+| DV8910 | 462,901 | 472,778 | 476,008 |
+| Realme C11 | 626,460 | 637,439 | 637,968 |
+| Poco F6 | 246,891 | 297,774 | 298,366 |
+
+Masing-masing baris memakai dua pemanasan dan 20 transaksi yang diukur.
+Pencatatan memakai `ReceiptDraftService` melalui fasad. Oracle memeriksa
+identitas penerimaan, stok akhir 30, HPP Rp4.000 per unit dan integritas
+SQLCipher. Seluruh p95 penerimaan lulus.
+[DV8910](evidence/m5163/receiving-dv-profile.json) ·
+[Realme C11](evidence/m5163/receiving-realme-profile.json) ·
+[Poco F6](evidence/m5163/receiving-poco-profile.json).
+
+### Penerimaan skala di perangkat
+
+| Perangkat | Android/ABI | Staging 10.000, ekspor, opname dan loyalitas | Median selesai XLSX 5.000 baris, ms | Loyalitas 1.200 transaksi p95, ms |
+| --- | --- | --- | ---: | ---: |
+| DV8910 / AX810 / DV8947-KIX | Android 11 / ARM32 | Lulus | 1.520,0 | 200,5 |
+| Realme C11 | Android 11 / ARM32 | Lulus | 3.127,4 | 183,6 |
+| Poco F6 | Android 16 / ARM64 | Lulus | 989,4 | 217,3 |
+
+Ketiga perangkat menjalankan suite tambahan pada profile. XLSX memiliki
+dua pemanasan dan tiga sampel dan menghasilkan hash lembar yang sama
+di ketiga perangkat. Loyalitas memiliki 20 sampel dan merekonsiliasi
+1.167 penjualan lunas serta 150 hari unik. Selain staging, suite mencakup
+hasil XLSX/CSV, kegagalan I/O, pembatalan, penolakan akses dan opname
+ID/EN. Percobaan awal Poco mencapai timeout watchdog 30 detik pada
+empat kasus ekspor. Suite yang diperiksa ulang mengisolasi setup dan
+memakai watchdog kasus lima menit. Ambang benchmark utama tetap sama.
+[DV8910](evidence/m5163/scale-dv-profile.json) ·
+[Realme C11](evidence/m5163/scale-realme-profile.json) ·
+[Poco F6](evidence/m5163/scale-poco-profile.json) ·
+[Percobaan awal](evidence/m5163/scale-initial-poco-profile.json).
+
+Ketiga perangkat menyelesaikan kampanye dasar debug dan profile
+dengan dua restart fixture yang disengaja. Uji fisik terarah memeriksa
+checkout ulang, lease saat backup, review harga, impor yang bertabrakan
+dengan checkout, restore Aman/Sederhana serta transaksi setelah restore.
+Runner tidak mencatat crash atau ANR pada proses yang diuji. Drive dan
+tujuan keluaran yang disimulasikan dilaporkan sesuai cakupan fixture.
+Verifikasi perangkat keras lebih luas dan soak rilis berada di M5.16.4.
 
 ### Reproduksi
 

@@ -1,0 +1,26 @@
+{
+  "version": "0.5.16+77",
+  "schema": 84,
+  "package": "com.example.kasir_app.integration",
+  "productionSource": "29b39745f88a31989530d47627f4c39b1419f058",
+  "fixtures": {
+    "dv": {
+      "native-debug": "f342ff93c758ca35cb38d900d03795c0ef1ecaa09eb683db1beba597e171fd3a",
+      "native-profile": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+      "receiving-profile": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+      "scale-profile": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92"
+    },
+    "realme": {
+      "native-debug": "f342ff93c758ca35cb38d900d03795c0ef1ecaa09eb683db1beba597e171fd3a",
+      "native-profile": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+      "receiving-profile": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+      "scale-profile": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92"
+    },
+    "poco": {
+      "native-debug": "f342ff93c758ca35cb38d900d03795c0ef1ecaa09eb683db1beba597e171fd3a",
+      "native-profile": "704a416f4858117a63b70cf91a2b3ae1b7b4993b0846122c4e2fc14590489fce",
+      "receiving-profile": "587b7d5a4bb256905395134d5485f7981e0803ad079189425e337dd5fc95ef5f",
+      "scale-profile": "cad65b241d86690b882d26fe1fc65f02f95cba001fc88e54b65c8a5482eebc92"
+    }
+  }
+}
