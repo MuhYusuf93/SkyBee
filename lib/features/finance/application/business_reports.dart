@@ -402,7 +402,7 @@ extension BusinessReports on FinanceService {
           if (overpaid.count > 0) {
             add(
               BusinessMetric.taxOverpaid,
-              overpaid.total,
+              overpaid.total * _unit,
               count: overpaid.count,
               partial: true,
             );

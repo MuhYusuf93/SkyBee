@@ -1,0 +1,48 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2575,
+  "candidateSha256": "81b48eed15cbb399a7b5231337f2d2ed88bbd45632e4b789fe2b027d4c90b0ba",
+  "priorApkSha256": "cb58fc5c48fa67556d0bc3facf7d58303e7f465680febc9aa3f87f8d085a27f0",
+  "facts": {
+    "schema": 84,
+    "functionalMs": 224024,
+    "totalMs": 580224,
+    "restore": true,
+    "taxMinor": 4000,
+    "stockLossMinor": 75000,
+    "overviewP95Ms": 660,
+    "overviewSamples": [
+      619,
+      639,
+      639,
+      640,
+      640,
+      640,
+      659,
+      660,
+      660,
+      660
+    ],
+    "overviewLeaseCount": 10,
+    "overviewLeaseWaitP95Ms": 21,
+    "overviewLeaseExecutionP95Ms": 619,
+    "migration83To84": true,
+    "safeRestore": true,
+    "saleAndBackupAfterRestore": true,
+    "collective": {
+      "sources": 1284,
+      "previewMs": 400,
+      "commitMs": 4040,
+      "detailAndHistoryMs": 460
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

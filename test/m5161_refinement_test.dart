@@ -42,6 +42,7 @@ void main() {
         ),
         (value) => now = value,
         measureLoad: true,
+        challengeBatchArchive: true,
       );
     },
     timeout: const Timeout(Duration(minutes: 5)),
@@ -97,22 +98,23 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
-  testWidgets('owner can open evidence review with localized context choices', (
-    t,
-  ) async {
-    final db = DatabaseCoordinator(
-      factory: databaseFactoryFfi,
-      databasePath: inMemoryDatabasePath,
-    );
-    addTearDown(db.close);
-    final app = AppServices(
-      db,
-      clock: StoreClock(
-        now: () => DateTime.utc(2026, 12, 28, 3),
-        elapsedMilliseconds: () => 0,
-      ),
-    );
-    final operation = await t.runAsync(() async {
+  group('evidence review', () {
+    late Directory directory;
+    late AppServices app;
+    late String operation;
+    setUpAll(() async {
+      directory = await Directory.systemTemp.createTemp('skybee_stock_review');
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${directory.path}/fixture.db',
+      );
+      app = AppServices(
+        db,
+        clock: StoreClock(
+          now: () => DateTime.utc(2026, 12, 28, 3),
+          elapsedMilliseconds: () => 0,
+        ),
+      );
       await app.management.configure(
         'Synthetic stock evidence UI',
         correctionPin,
@@ -131,63 +133,79 @@ void main() {
         reason: 'Synthetic loss',
         cause: StocktakeCause.damaged,
       );
-      return (await db.read(
-            (db) => db.query(
-              'inventory_operations',
-              where: "product_id=? AND kind='adjustment'",
-              whereArgs: [item.value],
-            ),
-          )).single['id']
-          as String;
+      operation =
+          (await db.read(
+                (db) => db.query(
+                  'inventory_operations',
+                  where: "product_id=? AND kind='adjustment'",
+                  whereArgs: [item.value],
+                ),
+              )).single['id']
+              as String;
     });
-    Future<void> waitFor(Finder finder) async {
-      final limit = Stopwatch()..start();
-      while (finder.evaluate().isEmpty &&
-          limit.elapsed < const Duration(seconds: 10)) {
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await t.pump(const Duration(milliseconds: 30));
-      }
-      expect(finder, findsWidgets);
-    }
+    tearDownAll(() => directory.delete(recursive: true));
+    testWidgets(
+      'owner can open evidence review with localized context choices',
+      (t) async {
+        Future<void> waitFor(Finder finder, {bool Function()? ready}) async {
+          final limit = Stopwatch()..start();
+          while ((finder.evaluate().isEmpty || ready?.call() == false) &&
+              limit.elapsed < const Duration(seconds: 10)) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await t.pump(const Duration(milliseconds: 30));
+          }
+          expect(finder, findsWidgets);
+          expect(ready?.call() ?? true, isTrue);
+        }
 
-    for (final (language, link, origin, found) in [
-      (
-        'id',
-        'Tautkan bukti perubahan stok',
-        'Operasi stok sebelumnya',
-        'Asal yang belum terverifikasi tetap belum terselesaikan.',
-      ),
-      (
-        'en',
-        'Link evidence for a stock change',
-        'Prior stock operation',
-        'An unverified origin remains unresolved.',
-      ),
-    ]) {
-      await t.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider.value(value: app),
-            ChangeNotifierProvider(
-              create: (_) => ManagementSessionProvider(app.management),
-            ),
-          ],
-          child: MaterialApp(
-            key: ValueKey(language),
-            locale: Locale(language),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: StockCauseReviewScreen(operation: EntityId(operation!)),
+        for (final (language, link, origin, found) in [
+          (
+            'id',
+            'Tautkan bukti perubahan stok',
+            'Operasi stok sebelumnya',
+            'Asal yang belum terverifikasi tetap belum terselesaikan.',
           ),
-        ),
-      );
-      await waitFor(find.text(link));
-      await t.tap(find.text(link).first);
-      await waitFor(find.text(origin));
-      expect(find.textContaining(found), findsNothing);
-      await t.pumpWidget(const SizedBox.shrink());
-    }
+          (
+            'en',
+            'Link evidence for a stock change',
+            'Prior stock operation',
+            'An unverified origin remains unresolved.',
+          ),
+        ]) {
+          await t.pumpWidget(
+            MultiProvider(
+              providers: [
+                Provider.value(value: app),
+                ChangeNotifierProvider(
+                  create: (_) => ManagementSessionProvider(app.management),
+                ),
+              ],
+              child: MaterialApp(
+                key: ValueKey(language),
+                locale: Locale(language),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: StockCauseReviewScreen(operation: EntityId(operation)),
+              ),
+            ),
+          );
+          await waitFor(find.text(link));
+          await t.tap(find.text(link).first);
+          await waitFor(
+            find.text(origin),
+            ready: () =>
+                find.byType(LinearProgressIndicator).evaluate().isEmpty,
+          );
+          expect(find.textContaining(found), findsNothing);
+        }
+        await t.pumpWidget(const SizedBox.shrink());
+        var closed = false;
+        final closing = app.database.close().then((_) => closed = true);
+        await waitFor(find.byType(SizedBox), ready: () => closed);
+        await closing;
+      },
+    );
   });
 }

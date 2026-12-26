@@ -138,6 +138,7 @@ void main() {
       );
       await db.read(BackupValidation.validateWeb);
       await _verifyAlteredCloseRejected(app);
+      await _verifyReclassificationAcrossPeriods(app, (value) => now = value);
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
@@ -184,6 +185,90 @@ void main() {
       ),
     );
   });
+}
+
+Future<void> _verifyReclassificationAcrossPeriods(
+  AppServices app,
+  void Function(DateTime) time,
+) async {
+  final first = CalendarDate('2026-12-28'), last = CalendarDate('2026-12-29');
+  final finance = app.finance;
+  final bank =
+      (await finance.businessFundingOptions()).accounts.firstWhere(
+            (row) => row['kind'] == 'bank',
+          )['id']
+          as String;
+  final expense = correctionId();
+  time(DateTime.utc(2026, 12, 28, 3));
+  await finance.postManual(
+    manualInput(
+      ManualFinanceKind.expense,
+      bank,
+      operation: expense,
+      amount: 500000,
+    ),
+    generation: app.database.generation,
+  );
+  time(DateTime.utc(2026, 12, 29, 3));
+  final previous = (first: first, last: first);
+  final preview = await finance.businessReport(
+    BusinessReport.overview,
+    previous,
+  );
+  final close = await finance.closeBusinessPeriod(
+    preview,
+    await manualProof(app),
+  );
+  final item = await app.inventory.create(
+    ProductInput(
+      name: 'Synthetic linked payment across periods',
+      sellingPrice: financeMoney(600000),
+    ),
+  );
+  final receipt = await app.inventory.receive(
+    item,
+    1,
+    CostAmount.fromMoney(financeMoney(500000)),
+    operationKey: correctionId(),
+  );
+  await app.inventory.recordReceiptFunding(
+    receipt,
+    ReceiptFundingInput(
+      operation: correctionId(),
+      kind: ReceiptFundingKind.priorExpense,
+      amount: financeMoney(500000),
+      expense: expense,
+      reference: 'Synthetic linked historical expense',
+    ),
+    await manualProof(app),
+  );
+  const filterKind = 'expense';
+  final filter = (
+    account: bank,
+    category: 'seed:interestExpense',
+    kind: filterKind,
+    status: null,
+  );
+  for (final (start, end, expected) in [
+    (first, first, 500000),
+    (last, last, -500000),
+    (first, last, 0),
+  ]) {
+    final report = await finance.businessReport(BusinessReport.income, (
+      first: start,
+      last: end,
+    ), filter: filter);
+    expect(
+      businessValue(report, BusinessMetric.expense),
+      financeMicros(expected),
+    );
+  }
+  final frozen = await finance.closedBusinessPeriod(
+    await finance.businessReport(BusinessReport.overview, previous),
+  );
+  expect(frozen?.closeId, close);
+  expect(businessValue(frozen!, BusinessMetric.expense), financeMicros(500000));
+  await app.database.read(BackupValidation.validateWeb);
 }
 
 Future<void> _verifyAlteredCloseRejected(AppServices app) async {

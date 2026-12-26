@@ -163,7 +163,7 @@ class _StockCauseEvidenceScreenState extends State<_StockCauseEvidenceScreen> {
                     DropdownMenuItem(
                       value: item,
                       child: Text(
-                        '${DateTime.fromMillisecondsSinceEpoch(item['created_at'] as int, isUtc: true).toIso8601String().split('T').first} · '
+                        '${app.management.clock.displayTime(item['created_at'] as int, item['time_zone'] as String)} · '
                         '${item['kind'] == 'initial' ? labels.stockEvidenceOpening : labels.stockEvidenceEarlierQty} · ${item['available']}',
                       ),
                     ),
@@ -229,7 +229,7 @@ class _StockCauseEvidenceScreenState extends State<_StockCauseEvidenceScreen> {
                 trailing: row['active'] == 1
                     ? TextButton(
                         onPressed: busy ? null : () => save(row),
-                        child: Text(labels.financeTaxSettlementReverse),
+                        child: Text(labels.investorReverse),
                       )
                     : null,
               ),

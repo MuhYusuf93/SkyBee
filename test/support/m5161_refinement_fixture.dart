@@ -36,6 +36,7 @@ Future<Map<String, int>> exerciseTaxRefinement(
   AppServices app,
   void Function(DateTime) setTime, {
   bool measureLoad = false,
+  bool challengeBatchArchive = false,
 }) async {
   void time(int month, int day, int hour) =>
       setTime(DateTime.utc(2026, month, day, hour));
@@ -152,6 +153,10 @@ Future<Map<String, int>> exerciseTaxRefinement(
     businessValue(afterReturn, BusinessMetric.funds),
   );
   verifyInvestor(BigInt.from(5000), await finance.recordedTaxOverpayment());
+  verifyInvestor(
+    financeMicros(5000),
+    businessValue(afterReturn, BusinessMetric.taxOverpaid),
+  );
   time(2, 1, 3);
   await sell();
   time(2, 2, 3);
@@ -236,6 +241,41 @@ Future<Map<String, int>> exerciseTaxRefinement(
     (await finance.previewTaxBatch(scope)).available,
   );
   await db.read(BackupValidation.validateWeb);
+  if (challengeBatchArchive) {
+    final badArchive = Object();
+    try {
+      await db.transaction((sql) async {
+        const trigger = 'finance_tax_batch_allocations_no_delete';
+        final definition =
+            (await sql.query(
+                  'sqlite_master',
+                  columns: ['sql'],
+                  where: 'name=?',
+                  whereArgs: [trigger],
+                )).single['sql']
+                as String;
+        await sql.execute('DROP TRIGGER $trigger');
+        await sql.delete(
+          'finance_tax_batch_allocations',
+          where: 'batch_id=? AND position=1',
+          whereArgs: [batch],
+        );
+        await sql.execute(definition);
+        try {
+          await BackupValidation.validateWeb(sql);
+        } on FormatException catch (error) {
+          verifyInvestor('backupFinanceInvalid', error.message);
+          throw badArchive;
+        }
+        throw StateError(
+          'Restored a collective payment with a missing allocation',
+        );
+      });
+    } catch (error) {
+      if (!identical(error, badArchive)) rethrow;
+    }
+    await db.read(BackupValidation.validateWeb);
+  }
   final rollback = Object();
   final backdate = DateTime.utc(
     2026,
@@ -293,6 +333,49 @@ Future<Map<String, int>> exerciseTaxRefinement(
   if (!measureLoad) return {};
   time(3, 1, 3);
   return _measureTaxLoad(app, bank, scope.identity);
+}
+
+/// Add one paid collective allocation to the canonical V84 fixture before
+/// exporting it. Verify its source and aggregate posting after replacement.
+Future<String> postTaxArchiveFixture(AppServices app) async {
+  final source = (await app.finance.recordedTaxSources()).single;
+  final identity = (await app.finance.recordedTaxIdentities()).single;
+  final options = await app.finance.businessFundingOptions();
+  final bank =
+      options.accounts.firstWhere((row) => row['kind'] == 'bank')['id']
+          as String;
+  final day = app.management.clock.today(options.zone);
+  final scope = (identity: identity, period: businessPeriod, day: day);
+  final preview = await app.finance.previewTaxBatch(scope);
+  verifyInvestor(BigInt.from(4000), preview.available);
+  final key = correctionId();
+  await app.finance.settleTaxBatch(
+    operation: key,
+    generation: app.database.generation,
+    proof: await manualProof(app),
+    scope: scope,
+    preview: preview,
+    account: bank,
+    money: financeMoney(1000),
+    reference: 'Synthetic archive batch',
+    reason: 'Synthetic archive payment',
+  );
+  final stillOpen = (await app.finance.recordedTaxSources()).single;
+  verifyInvestor(source.sale, stillOpen.sale);
+  verifyInvestor(3000, stillOpen.remaining);
+  return key;
+}
+
+Future<void> verifyTaxArchiveFixture(AppServices app, String key) async {
+  final entry = (await app.finance.taxBatchHistory()).single;
+  verifyInvestor(key, entry['id']);
+  verifyInvestor(1000, entry['amount']);
+  verifyInvestor(1, entry['source_count']);
+  final allocation = (await app.finance.taxBatchDetails(key)).single;
+  final source = (await app.finance.recordedTaxSources()).single;
+  verifyInvestor(source.sale, allocation['sale_id']);
+  verifyInvestor(source.component, allocation['component']);
+  verifyInvestor(3000, source.remaining);
 }
 
 /// Populate the existing source, tax and finance tables in a disposable

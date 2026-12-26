@@ -46,10 +46,10 @@ extension EvidenceBasedStockCauses on InventoryService {
   }) => _read((db) async {
     if (!stockEvidenceSupported) return [];
     return db.rawQuery(
-      '''SELECT e.*,abs(e.delta)-coalesce((SELECT sum(c.quantity)
+      '''SELECT e.*,settings.time_zone,abs(e.delta)-coalesce((SELECT sum(c.quantity)
       FROM finance_stock_evidence_current c WHERE c.evidence_id=e.id),0) AS available
       FROM ($_stockEvidenceOrigins) e JOIN finance_stock_review_source target ON target.id=?
-      WHERE (e.delta>0)<>(target.delta>0)
+      CROSS JOIN store_settings settings WHERE settings.id=1 AND (e.delta>0)<>(target.delta>0)
         ${after == null ? '' : 'AND (e.created_at,e.id COLLATE BINARY)<(CAST(? AS INTEGER),?)'}
       ORDER BY e.created_at DESC,e.id COLLATE BINARY DESC LIMIT 30''',
       [

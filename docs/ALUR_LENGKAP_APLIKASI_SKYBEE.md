@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.16+74 · skema 84 · Penyempurnaan akhir M5.16.1 OPEN.** Panduan
+**SkyBee 0.5.16+74 · skema 84 · Penyempurnaan akhir M5.16.1 CLOSED.** Panduan
 memakai label UI Indonesia. Bukti pemasangan terakhir tersedia pada
 [rilis +73/V83](M5161_ACCEPTANCE.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).

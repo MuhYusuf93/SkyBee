@@ -55,8 +55,10 @@ Future<void> main() async {
         (value) => now = value,
         checkpoint: (name) => stage = name,
       );
+      final batch = await postTaxArchiveFixture(donor);
       stage = 'restore';
       web.window.sessionStorage.setItem('$key-close', close);
+      web.window.sessionStorage.setItem('$key-batch', batch);
       final archive = await WorkspaceBackup(
         factory,
         donor.management,
@@ -88,11 +90,16 @@ Future<void> main() async {
     if (frozen?.closeId != close) {
       throw StateError('Frozen report not restored');
     }
+    await verifyTaxArchiveFixture(
+      target,
+      web.window.sessionStorage.getItem('$key-batch')!,
+    );
     result({
       'pass': true,
       'schema': target.database.schemaVersion,
       'restore': true,
       'taxRefinement': true,
+      'taxBatchRestored': true,
       'elapsedMs': duration.elapsedMilliseconds,
     });
   } catch (e, trace) {

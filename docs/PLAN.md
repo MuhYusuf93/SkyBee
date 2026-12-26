@@ -8,7 +8,7 @@
    fakta lintas modul, migrasi dan pemulihan. Periksa Windows, Chromium dan
    ketiga perangkat sebelum penutupan dan satu pemasangan mandiri.
    [Pemetaan dan penerimaan](M5161_ACCEPTANCE.md).
-   Penyempurnaan akhir temuan 9.1–9.7 sedang OPEN. Validasi terdiri dari
+   Penyempurnaan akhir temuan 9.1–9.7 telah CLOSED. Validasi mencakup
    laporan dan atribusi biaya, kronologi/setoran pajak kolektif, bukti koreksi
    stok, konfirmasi periode, dan pengujian tiga perangkat.
    [Penerimaan penyempurnaan](M5161_FINAL_REFINEMENT.md).

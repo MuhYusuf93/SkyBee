@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## Penyempurnaan akhir M5.16.1 · OPEN
+## Penyempurnaan akhir M5.16.1 · CLOSED
 
 | Temuan | Kontrak |
 | --- | --- |
