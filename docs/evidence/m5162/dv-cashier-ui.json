@@ -1,0 +1,27 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2665,
+  "candidateSha256": "1a259c2bb8492d87dd5ea9ac7be06628e6b624f63399a45be0a250ea8abfbe12",
+  "priorApkSha256": "433f8bf8cd465fd70f50a39e27a5c76e3d81602798215a1d48925395f01f1eb9",
+  "facts": {
+    "exactSkuToCartUs": 284715,
+    "uiAddSamples": 20,
+    "uiAddRepriceP95us": 181252,
+    "units": 22,
+    "total": 176000,
+    "schema": 84,
+    "focusHidesControls": true,
+    "previous": 165000,
+    "reviewed": 176000,
+    "acceptToPaymentUs": 288586
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

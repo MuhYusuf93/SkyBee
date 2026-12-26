@@ -1,0 +1,42 @@
+{
+  "device": "poco",
+  "pass": true,
+  "beforeFileCount": 2817,
+  "candidateSha256": "1a259c2bb8492d87dd5ea9ac7be06628e6b624f63399a45be0a250ea8abfbe12",
+  "priorApkSha256": "bed83b5de7c5dad497861a69c40afed9d66e1097732d04073597cb55f29c1413",
+  "facts": {
+    "exactSkuToCartUs": 154704,
+    "uiAddSamples": 20,
+    "uiAddRepriceP95us": 122465,
+    "units": 22,
+    "total": 176000,
+    "schema": 84,
+    "focusHidesControls": true,
+    "previous": 165000,
+    "reviewed": 176000,
+    "acceptToPaymentUs": 163124
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 157,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true
+}

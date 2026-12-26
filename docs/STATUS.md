@@ -2,7 +2,18 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
-M5.16.2–M5.16.4 tetap direncanakan.
+## M5.16.2 · Logika operasional dan keandalan UX · OPEN
+
+Kandidat kerja `0.5.16+75 / V84` berangkat dari `aaebb074` dan
+mempertahankan skema 84. Perubahan mencakup pemulihan hasil pembayaran
+berdasarkan draf asal, tinjauan selisih harga, dan pratinjau kasbon/refund.
+Windows dan Chromium lulus pemeriksaan terarah. DV8910 dan Poco F6 lulus
+backup V84, pemulihan checkout dan UI kasir pada paket integrasi. Realme
+C11 belum tersedia atas pemberitahuan Pemilik. Penerimaan perangkat ini
+wajib selesai sebelum penutupan. Poco F6 mandiri masih pada rilis
+`0.5.16+74 / V84`. [Penerimaan dan gerbang tersisa](M5162_ACCEPTANCE.md).
+
+M5.16.3 dan M5.16.4 tetap direncanakan.
 
 ## Penyempurnaan akhir M5.16.1 · CLOSED
 

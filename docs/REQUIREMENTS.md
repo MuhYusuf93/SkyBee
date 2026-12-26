@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.16.2 · Logika operasional dan keandalan UX · OPEN
+
+| Acuan | Persyaratan | Pemetaan |
+| --- | --- | --- |
+| §1 | Commit atomik, pemulihan draf asal, tinjauan pembayaran aktual dan tenggat backup. | `CheckoutService`, `CheckoutProvider`, `BackupScheduler` |
+| §2 | Tinjauan harga material, promo deterministik, dan konfirmasi baru sesuai revisi. | `CartService`, `CashierStore`, mesin harga adaptif |
+| §3 | Pratinjau piutang dan pemisahan retur dari pembayaran refund. | `SaleReturnsService`, layar Retur penjualan |
+| §4–5 | Stok dan satuan historis, operasi Gudang LAN, serta hak loyalitas yang konsisten. | `InventoryService`, layanan LAN dan loyalitas |
+| §6–7 | Pemulihan struk, otorisasi dan pengaturan, fokus pencarian, Undo serta aksesibilitas. | Kebijakan struk, layar Kasir, profil dan indeks pengaturan |
+| §8–9 | Bukti Windows, Chromium dan tiga perangkat. Pemasangan final sesudah CLOSED. | [Penerimaan](M5162_ACCEPTANCE.md). Realme C11 menunggu ketersediaan. |
+
 ## Penyempurnaan akhir M5.16.1 · CLOSED
 
 | Temuan | Kontrak |

@@ -1,0 +1,36 @@
+{
+  "package": "com.example.kasir_app.integration",
+  "buildMode": "profile",
+  "versionName": "0.5.16",
+  "versionCode": 75,
+  "schema": 84,
+  "signerCertificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "fixtures": {
+    "backup": {
+      "sourceCommit": "c5a32345e18a46be7dcd2011f48615aa29a0faa2",
+      "entrypoint": "integration_test/m5101_scheduled_backup_test.dart",
+      "sha256": "55c5db24ec43c4607a99728439a3c550c8355df2f0225448efe03a17e3a11cec"
+    },
+    "checkoutRecovery": {
+      "sourceCommit": "c5a32345e18a46be7dcd2011f48615aa29a0faa2",
+      "entrypoint": "integration_test/m5162_checkout_recovery_test.dart",
+      "sha256": "433f8bf8cd465fd70f50a39e27a5c76e3d81602798215a1d48925395f01f1eb9"
+    },
+    "cashierUi": {
+      "sourceCommit": "99f61c077008dadc4dd73aabf2fd0eb8e176d87d",
+      "entrypoint": "integration_test/m510_cashier_ui_test.dart",
+      "sha256": "1a259c2bb8492d87dd5ea9ac7be06628e6b624f63399a45be0a250ea8abfbe12"
+    }
+  },
+  "realme": {
+    "model": "RMX3231",
+    "status": "BLOCKED",
+    "reason": "Perangkat belum tersedia berdasarkan pemberitahuan Pemilik",
+    "closureGate": true
+  },
+  "standalone": {
+    "package": "com.example.kasir_app.skybee",
+    "installedVersionCode": 74,
+    "milestoneDeployment": "PENDING_CLOSURE"
+  }
+}

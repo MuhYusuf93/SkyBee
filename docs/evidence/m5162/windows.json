@@ -1,0 +1,56 @@
+{
+  "baseline": "aaebb0745700c6894923089bed8f35f929b62cc9",
+  "baselineFaultInjection": {
+    "suite": "test/m5_checkout_test.dart",
+    "scenario": "lost response after commit resolves on the original draft",
+    "originalProvider": "failed, returned null after a successful commit",
+    "candidateProvider": "passed, returned the original sale"
+  },
+  "staticAnalysis": {
+    "fullCandidate": "PASS",
+    "cashierAfterNavigationAndLocalizationFix": "PASS"
+  },
+  "passes": {
+    "core": [
+      "m5_checkout_test.dart",
+      "cashier_sql_test.dart",
+      "m510_pricing_test.dart",
+      "m5101_backup_scheduler_test.dart"
+    ],
+    "affectedRegressions": [
+      "cashier_provider_test.dart",
+      "cashier_layout_test.dart",
+      "m54_sale_returns_test.dart",
+      "m54_sale_returns_widgets_test.dart",
+      "m54_checkout_settlement_test.dart",
+      "m53_receipt_policy_test.dart",
+      "m53_receipt_document_test.dart",
+      "m510_pricing_stress_test.dart",
+      "m512_loyalty_test.dart",
+      "m512_loyalty_edges_test.dart",
+      "m55_lan_test.dart",
+      "m582_store_profile_test.dart",
+      "m5131_settings_search_index_test.dart"
+    ],
+    "targetedRetests": [
+      "m5_checkout_test.dart",
+      "m54_sale_returns_test.dart",
+      "m54_sale_returns_widgets_test.dart",
+      "m5101_backup_scheduler_test.dart",
+      "m5101_backup_scheduler_test.dart: V84 checkout crosses deadline with SQL transaction open",
+      "cashier_layout_test.dart: one price review for repeated Pay taps",
+      "cashier_sql_test.dart: stale review rejected and mixed tender amounts preserved",
+      "localization_ui_test.dart: checkout recovery, price review and return keys in ID and EN"
+    ]
+  },
+  "pricingStress": {
+    "skus": 10003,
+    "rules": 503,
+    "quoteCount": 20,
+    "scanCount": 60,
+    "quoteP95us": 8685,
+    "scanAndAddP95us": 18942,
+    "overlapScanP95us": 12397,
+    "checkoutP95us": 38481
+  }
+}

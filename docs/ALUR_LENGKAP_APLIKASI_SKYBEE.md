@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.16+74 · skema 84 · Penyempurnaan akhir M5.16.1 CLOSED.** Panduan
-memakai label UI Indonesia. Bukti pemasangan terakhir tersedia pada
+**Kandidat SkyBee 0.5.16+75 · skema 84 · M5.16.2 OPEN.** Panduan memakai
+label UI Indonesia. Bukti pemasangan mandiri terakhir tersedia pada
 [rilis +74/V84](M5161_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -540,6 +540,22 @@ Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.d
 <a id="alur-bayar"></a>
 
 ## 5. Bayar, hasil dan retur: PAY-01–06, RET-01–02
+
+Pada kandidat M5.16.2, bila penyimpanan pembayaran memerlukan waktu,
+**Bayar** menampilkan tahap validasi, penyimpanan, atau pemeriksaan hasil.
+Jika tanggapan hilang, aplikasi mencari hasil berdasarkan draf asal. Jika
+hasil sudah tersimpan, layar hasil memakai penjualan dan struk asal. Jika
+rollback terverifikasi, draf bisa dilanjutkan setelah penerimaan dicocokkan.
+Jika hasil belum pasti, gunakan **Periksa hasil penjualan** sebelum
+menerima pembayaran lain. QRIS dan transfer tetap memerlukan pengecekan
+dana yang benar-benar diterima oleh kasir.
+
+**Tinjau harga terbaru** menampilkan total sebelum pembulatan tunai,
+selisih, serta perubahan aturan harga yang tersedia. Tinjau kembali
+nominal yang telah diterima dan konfirmasi metode eksternal pada total baru.
+Pratinjau **Retur penjualan** menampilkan sisa kasbon sebelum dan sesudah
+pengurangan. Kewajiban refund muncul jika ada nominal yang masih harus
+dibayarkan melalui alur refund.
 
 **M5.13.** Semua instrumen nontunai aktif yang diizinkan tampil di dropdown
 **Metode pembayaran**. Pilih **Campuran → Tambah pembayaran nontunai** untuk
@@ -1146,7 +1162,7 @@ flowchart TD
   H -->|Ya| J[Commit atomik penerimaan / batch / nilai / keuangan terkait]
 ```
 
-Pada kandidat M5.16.1, formulir konfirmasi Pemilik dengan Keuangan aktif
+Sejak penyempurnaan akhir M5.16.1, formulir konfirmasi Pemilik dengan Keuangan aktif
 menawarkan **Pendanaan barang masuk**, termasuk bayar sekarang, tautan ke
 pembayaran yang telah dicatat sebagai beban dan setoran modal berupa barang.
 **Hanya catat stok** tersedia tanpa mutasi dana. Tagihan atau pembayaran
@@ -1795,7 +1811,7 @@ Struk dan detail retur memakai fakta transaksi asal.
 
 ### FIN-01–08 · Keuangan usaha
 
-Pada kandidat M5.16.1, **Laporan Keuangan Usaha → Ringkasan → Tutup periode**
+Sejak M5.16.1, **Laporan Keuangan Usaha → Ringkasan → Tutup periode**
 menyimpan hasil dan cakupan untuk periode yang telah berakhir. Ringkasan
 menawarkan basis **Laporan saat tutup periode** dan **Laporan terkini**.
 Ekspor mencatat basis yang dipilih. Konfirmasi baru menyimpan sumber dan

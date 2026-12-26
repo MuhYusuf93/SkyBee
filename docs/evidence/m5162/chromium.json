@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "99f61c077008dadc4dd73aabf2fd0eb8e176d87d",
+  "entrypoint": "integration_test/m5162_checkout_web_flow.dart",
+  "mainScriptSha256": "c8c4ecbf8e471e46f4b4f4af95483eed0a9b8e17fb74e70c499be094b50aeb37",
+  "pass": true,
+  "schema": 84,
+  "rollback": true,
+  "committedResponseRecovered": true,
+  "reload": true,
+  "sales": 1,
+  "firstMs": 1266,
+  "reopenMs": 259
+}

@@ -1,5 +1,23 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.16.2 · Keandalan operasional dan UX
+
+- Simpan hasil checkout melalui commit atomik yang mengikat draf asal.
+  Saat tanggapan hilang, periksa identitas draf itu. Hasil tersimpan membuka
+  struk asal. Rollback mempertahankan draf. Pembacaan yang belum pasti
+  menahan submit ulang dan menyediakan tindakan pemeriksaan.
+- Tinjauan harga memakai fakta harga, promo, admin dan pajak dari kalkulasi
+  kanonis. Tampilkan total sebelumnya dan usulan beserta selisih sebelum
+  pembulatan tunai. Perubahan material setelah peninjauan memerlukan tinjauan
+  lagi. Nominal yang dimasukkan tetap dapat direkonsiliasi, sementara
+  konfirmasi pembayaran eksternal terikat ke revisi yang berlaku.
+- Pratinjau retur memperlihatkan piutang sebelum dan sesudah pengurangan
+  serta kewajiban refund yang timbul. Pembayaran refund memakai tindakan
+  tersendiri dan pencatatan dana yang sebenarnya.
+- Jadwal, batas tunda 1–3 jam dari target, dan koordinasi checkout dengan
+  snapshot tetap mengikuti kontrak backup otomatis. Verifikasi kandidat
+  pada DV8910, Realme C11 dan Poco F6 mendahului penutupan dan rilis mandiri.
+
 ## M5.16.1 · Integritas Bisnis dan Keuangan
 
 Stok masuk membawa bukti kuantitas dan nilai yang diketahui. Pendanaan dari

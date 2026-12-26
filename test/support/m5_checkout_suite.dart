@@ -141,11 +141,14 @@ void m5CheckoutSuite(
           ),
         ]).timeout(const Duration(seconds: 30));
         expect(form.submitting, true);
+        await Future<void>.delayed(const Duration(milliseconds: 420));
+        expect(form.submitStatus, 'checkoutSaving');
         expect(await form.submit(), isNull);
         expect(feedbackEvents, isNot(contains(OperationFeedback.checkout)));
         release.complete();
         final receipt = await first;
         expect(receipt, isNotNull);
+        expect(form.submitStatus, isNull);
         await Future<void>.delayed(Duration.zero);
         expect(
           feedbackEvents.where((event) => event == OperationFeedback.checkout),
