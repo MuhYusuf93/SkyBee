@@ -49,6 +49,16 @@ extension StockCauseReviews on InventoryService {
                   (cause == StocktakeCause.found) != (delta > 0))) {
             throw _stockCauseReviewError;
           }
+          if (stockEvidenceSupported &&
+              (await db.query(
+                'finance_stock_evidence_current',
+                columns: ['id'],
+                where: 'operation_id=?',
+                whereArgs: [operation.value],
+                limit: 1,
+              )).isNotEmpty) {
+            throw _stockCauseReviewError;
+          }
           await db.insert('finance_stock_cause_reviews', {
             'id': request.value,
             'operation_id': operation.value,

@@ -13,6 +13,7 @@ import 'package:web/web.dart' as web;
 import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m5153_business_report_fixture.dart';
 import '../test/support/m5161_integrity_fixture.dart';
+import '../test/support/m5161_refinement_fixture.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,17 @@ Future<void> main() async {
       ?.setAttribute('data-m5161-result', jsonEncode(data));
   try {
     if (!WorkspaceBackup.hasSelection(key)) {
+      stage = 'temporal and collective tax';
+      final refined = open('m5161-refinement-tax.db');
+      try {
+        await exerciseTaxRefinement(
+          refined,
+          (value) => now = value,
+          measureLoad: true,
+        );
+      } finally {
+        await refined.database.close();
+      }
       final close = await exerciseBusinessIntegrity(
         donor,
         (value) => now = value,
@@ -80,6 +92,7 @@ Future<void> main() async {
       'pass': true,
       'schema': target.database.schemaVersion,
       'restore': true,
+      'taxRefinement': true,
       'elapsedMs': duration.elapsedMilliseconds,
     });
   } catch (e, trace) {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
@@ -17,6 +19,7 @@ import 'package:kasir_app/features/finance/application/finance_service.dart';
 import 'package:kasir_app/features/inventory/application/inventory_service.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/inventory/domain/stock_input.dart';
+import 'package:kasir_app/features/inventory/domain/stocktake_draft.dart';
 import 'package:kasir_app/features/loyalty/domain/loyalty_models.dart';
 import 'package:kasir_app/features/suppliers/application/supplier_service.dart';
 import 'package:kasir_app/features/suppliers/domain/supplier_invoice.dart';
@@ -104,6 +107,7 @@ void main() {
       await _verifyReturnsAndReports(app);
       await _verifySupplierCreditOnSameStore(app);
       await _verifyPreviouslyPaidAndCapital(app);
+      await _verifyStockEvidence(app);
       now = DateTime.utc(2026, 12, 27, 3);
       await _verifyPackPromoAndMemberOnSameStore(app);
       const reviewTrigger = 'finance_stock_cause_reviews_no_update';
@@ -133,6 +137,7 @@ void main() {
         throwsA(same(rollback)),
       );
       await db.read(BackupValidation.validateWeb);
+      await _verifyAlteredCloseRejected(app);
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
@@ -179,6 +184,145 @@ void main() {
       ),
     );
   });
+}
+
+Future<void> _verifyAlteredCloseRejected(AppServices app) async {
+  final rollback = Object();
+  const trigger = 'finance_period_closes_no_update';
+  await expectLater(
+    app.database.transaction<void>((db) async {
+      final sql =
+          (await db.query(
+                'sqlite_master',
+                columns: ['sql'],
+                where: 'name=?',
+                whereArgs: [trigger],
+              )).single['sql']
+              as String;
+      await db.execute('DROP TRIGGER $trigger');
+      await db.execute(
+        '''UPDATE finance_period_closes SET snapshot=json_set(snapshot,
+      (SELECT '\$.rows['||j.key||'][2]' FROM json_each(snapshot,'\$.rows') j WHERE json_extract(j.value,'\$[0]')='funds'),
+      '99000000000000')''',
+      );
+      await db.execute(sql);
+      await expectLater(
+        BackupValidation.validateWeb(db),
+        throwsA(isA<FormatException>()),
+      );
+      throw rollback;
+    }),
+    throwsA(same(rollback)),
+  );
+  await app.database.read(BackupValidation.validateWeb);
+  await expectLater(
+    app.database.transaction<void>((db) async {
+      final saved =
+          (await db.query(
+                'finance_period_closes',
+                columns: ['snapshot'],
+              )).single['snapshot']
+              as String;
+      final payload = jsonDecode(saved) as Map<String, dynamic>;
+      final rows = payload['rows'] as List;
+      for (final row in rows.cast<List>()) {
+        if (const {'sales', 'gross', 'result'}.contains(row[0])) {
+          row[2] = (BigInt.parse(row[2] as String) + financeMicros(100000))
+              .toString();
+        }
+      }
+      final definitions = await db.query(
+        'sqlite_master',
+        columns: ['name', 'sql'],
+        where: 'name IN(?,?)',
+        whereArgs: [trigger, 'finance_period_confirmations_no_update'],
+      );
+      for (final definition in definitions) {
+        await db.execute("DROP TRIGGER ${definition['name']}");
+      }
+      await db.update('finance_period_closes', {
+        'snapshot': jsonEncode(payload),
+      });
+      await db.update('finance_period_confirmations', {
+        'metrics': jsonEncode(rows),
+      });
+      for (final definition in definitions) {
+        await db.execute(definition['sql'] as String);
+      }
+      await expectLater(
+        BackupValidation.validateWeb(db),
+        throwsA(isA<FormatException>()),
+      );
+      throw rollback;
+    }),
+    throwsA(same(rollback)),
+  );
+}
+
+Future<void> _verifyStockEvidence(AppServices app) async {
+  final item = await app.inventory.create(
+    ProductInput(
+      name: 'Synthetic opening count correction',
+      sellingPrice: financeMoney(40000),
+    ),
+    initialQuantity: 100,
+    unitCost: CostAmount.fromMoney(financeMoney(15000)),
+  );
+  await app.inventory.adjust(
+    item,
+    95,
+    operationKey: correctionId(),
+    reason: 'Five fewer units',
+    cause: StocktakeCause.shortage,
+  );
+  final ids = await app.database.read(
+    (db) => db.query(
+      'inventory_operations',
+      where: 'product_id=?',
+      whereArgs: [item.value],
+      orderBy: 'stock_revision_after',
+    ),
+  );
+  final origin = EntityId(ids.first['id'] as String),
+      operation = EntityId(ids.last['id'] as String);
+  final day = CalendarDate('2026-12-26');
+  Future<BusinessReportSnapshot> report() => app.finance.businessReport(
+    BusinessReport.overview,
+    (first: day, last: day),
+  );
+  final before = await report();
+  expect(businessValue(before, BusinessMetric.stockLoss), financeMicros(75000));
+  final request = EntityId(correctionId());
+  Future<void> record(EntityId id, {String? reverses}) async =>
+      app.inventory.recordStockEvidence(
+        operation: operation,
+        request: id,
+        evidence: origin,
+        cause: 'shortage',
+        kind: StockEvidenceKind.openingInput,
+        quantity: 2,
+        expectedRevision: 0,
+        reason: 'Synthetic earlier opening input evidence',
+        proof: await manualProof(app),
+        reverses: reverses,
+      );
+  await record(request);
+  await record(request);
+  final revised = await report();
+  expect(
+    businessValue(revised, BusinessMetric.stockLoss),
+    financeMicros(45000),
+  );
+  expect(
+    businessValue(revised, BusinessMetric.funds),
+    businessValue(before, BusinessMetric.funds),
+  );
+  expect((await app.inventory.detail(item)).quantity, 95);
+  await record(EntityId(correctionId()), reverses: request.value);
+  expect(
+    businessValue(await report(), BusinessMetric.stockLoss),
+    financeMicros(75000),
+  );
 }
 
 Future<void> _verifyPackPromoAndMemberOnSameStore(AppServices app) async {
@@ -282,6 +426,42 @@ Future<void> _verifyPackPromoAndMemberOnSameStore(AppServices app) async {
   expect(businessValue(report, BusinessMetric.sales), financeMicros(46182));
   expect(businessValue(report, BusinessMetric.cost), financeMicros(20000));
   expect(businessValue(report, BusinessMetric.gross), financeMicros(26182));
+  final provider =
+      (await app.finance.mappings()).singleWhere(
+            (row) => row['id'] == 'qris',
+          )['account_id']
+          as String;
+  final providerPeriod = (first: day, last: day);
+  final unknown = await app.finance.businessReport(
+    BusinessReport.income,
+    providerPeriod,
+    filter: (account: provider, category: null, kind: 'sale', status: 'active'),
+  );
+  final unknownFee = unknown.rows.singleWhere(
+    (row) => row.metric == BusinessMetric.fee,
+  );
+  expect(unknownFee.state, BusinessValueState.unknown);
+  expect(unknownFee.count, 1);
+  final feeDetail = await app.finance.businessDetails(
+    unknown,
+    BusinessMetric.fee,
+  );
+  expect(feeDetail.rows.single.micros, isNull);
+  expect(feeDetail.rows.single.account, provider);
+  final absent = await app.finance.businessReport(
+    BusinessReport.income,
+    providerPeriod,
+    filter: (
+      account: provider,
+      category: null,
+      kind: 'expense',
+      status: 'active',
+    ),
+  );
+  expect(
+    absent.rows.singleWhere((row) => row.metric == BusinessMetric.fee).state,
+    BusinessValueState.empty,
+  );
   expect(
     (await app.cashDrawer.context()).session!.balance.pieces.total.amountMinor,
     20800,
@@ -317,51 +497,89 @@ Future<void> _verifyPreviouslyPaidAndCapital(AppServices app) async {
       ManualFinanceKind.expense,
       bank,
       operation: expense,
-      amount: 12000,
+      amount: 500000,
     ),
     generation: app.database.generation,
   );
   final withExpense = await overview();
+  final filter = (
+    account: bank,
+    category: 'seed:interestExpense',
+    kind: 'expense',
+    status: null,
+  );
+  final previousFiltered = await app.finance.businessReport(
+    BusinessReport.income,
+    (first: day, last: day),
+    filter: filter,
+  );
+  expect(
+    businessValue(previousFiltered, BusinessMetric.expense),
+    financeMicros(500000),
+  );
   expect(
     businessValue(withExpense, BusinessMetric.result),
-    businessValue(opening, BusinessMetric.result)! - financeMicros(12000),
+    businessValue(opening, BusinessMetric.result)! - financeMicros(500000),
   );
   final item = await app.inventory.create(
     ProductInput(
       name: 'Synthetic prior funding SKU',
-      sellingPrice: financeMoney(20000),
+      sellingPrice: financeMoney(300000),
     ),
     initialQuantity: 0,
   );
   final receipt = await app.inventory.receive(
     item,
     2,
-    CostAmount.fromMoney(financeMoney(10000)),
+    CostAmount.fromMoney(financeMoney(250000)),
     operationKey: correctionId(),
   );
   final beforeFunding = await overview();
-  for (final input in [
-    ReceiptFundingInput(
-      operation: correctionId(),
-      kind: ReceiptFundingKind.priorExpense,
-      amount: financeMoney(12000),
-      expense: expense,
-      reference: 'Synthetic prior payment',
-    ),
-    ReceiptFundingInput(
-      operation: correctionId(),
-      kind: ReceiptFundingKind.capital,
-      amount: financeMoney(8000),
-      reference: 'Synthetic contribution in goods',
-    ),
-  ]) {
-    await app.inventory.recordReceiptFunding(
-      receipt,
-      input,
-      await manualProof(app),
-    );
-  }
+  Future<void> apply(int amount, {String? reverses, String? operation}) => app
+      .management
+      .reauthenticate(correctionPin, financePurpose)
+      .then(
+        (_) => app.inventory.recordReceiptFunding(
+          receipt,
+          ReceiptFundingInput(
+            operation: operation ?? correctionId(),
+            kind: ReceiptFundingKind.priorExpense,
+            amount: financeMoney(amount),
+            expense: expense,
+            reference: 'Synthetic prior payment',
+            reverses: reverses,
+          ),
+          app.management.claimFresh(financePurpose),
+        ),
+      );
+  final partial = correctionId();
+  await apply(200000, operation: partial);
+  final partialReport = await app.finance.businessReport(
+    BusinessReport.income,
+    (first: day, last: day),
+    filter: filter,
+  );
+  expect(
+    businessValue(partialReport, BusinessMetric.expense),
+    financeMicros(300000),
+  );
+  await apply(300000);
+  await expectLater(apply(1), throwsA(isA<AppError>()));
   final funded = await overview();
+  final netFiltered = await app.finance.businessReport(BusinessReport.income, (
+    first: day,
+    last: day,
+  ), filter: filter);
+  expect(businessValue(netFiltered, BusinessMetric.expense), BigInt.zero);
+  final expenseDetails = await app.finance.businessDetails(
+    netFiltered,
+    BusinessMetric.expense,
+  );
+  expect(expenseDetails.rows.map((item) => item.kind).toSet(), {
+    'expense',
+    'receiptFunding',
+  });
+  expect(expenseDetails.rows.map((item) => item.account).toSet(), {bank});
   expect(
     businessValue(funded, BusinessMetric.result),
     businessValue(opening, BusinessMetric.result),
@@ -370,7 +588,18 @@ Future<void> _verifyPreviouslyPaidAndCapital(AppServices app) async {
     businessValue(funded, BusinessMetric.funds),
     businessValue(beforeFunding, BusinessMetric.funds),
   );
-  expect((await app.inventory.detail(item)).valueMicros, 20000000000);
+  expect((await app.inventory.detail(item)).valueMicros, 500000000000);
+  final reversal = correctionId();
+  await apply(200000, reverses: partial, operation: reversal);
+  await apply(200000, reverses: partial, operation: reversal);
+  final reversed = await app.finance.businessReport(BusinessReport.income, (
+    first: day,
+    last: day,
+  ), filter: filter);
+  expect(
+    businessValue(reversed, BusinessMetric.expense),
+    financeMicros(200000),
+  );
 }
 
 Future<void> _verifySupplierCreditOnSameStore(AppServices app) async {

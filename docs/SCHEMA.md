@@ -1,5 +1,20 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Skema 84 · Penyempurnaan akhir integritas bisnis dan keuangan
+
+- `finance_tax_legacy_boundary` membedakan setoran V83 dan setoran baru.
+  `finance_tax_batches` menyimpan satu pergerakan dana. Anak
+  `finance_tax_batch_allocations` menaut ke komponen pajak kanonis.
+  `finance_tax_effects` menyatukan efek per komponen untuk pengujian riwayat
+  pembayaran. Jurnal kolektif hanya memproyeksikan sepasang kaki dari induk.
+- `finance_stock_cause_evidence` menyimpan jumlah, biaya yang bersangkutan,
+  revisi sebab, operasi bukti dan pembalikan. Tampilan revisi mengurangi
+  bagian terkoreksi dari klasifikasi sumber secara proporsional.
+- `finance_period_confirmations` menautkan snapshot baru ke audit Pemilik
+  dan menyimpan basis, nominal, cakupan, serta rekonsiliasi dana. Migrasi
+  menyegel daftar snapshot V83. Snapshot lama dipertahankan dengan kontrak
+  validasi lama karena konfirmasi tambahan belum ada ketika diposting.
+
 ## Skema 83 · Kandidat integritas bisnis dan keuangan
 
 - `finance_receipt_funding` menautkan bukti dana atau modal ke penerimaan

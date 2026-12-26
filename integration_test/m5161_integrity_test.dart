@@ -24,6 +24,7 @@ import '../test/support/m515_correction_fixture.dart';
 import '../test/support/m5153_business_report_fixture.dart';
 import '../test/support/m515_finance_fixture.dart';
 import '../test/support/m5161_integrity_fixture.dart';
+import '../test/support/m5161_refinement_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ void main() {
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED') ||
       !RegExp(r'^\d{10}$').hasMatch(nonce)) {
-    throw StateError('Isolated V83 fixture required');
+    throw StateError('Isolated business integrity fixture required');
   }
   testWidgets(
     'native business integrity and restore',
@@ -74,9 +75,9 @@ void main() {
 
         final donor = open('donor'), target = open('target');
         try {
-          final legacy = open('target', version: 82);
+          final legacy = open('target', version: 83);
           await legacy.management.configure(
-            'Synthetic V82 target',
+            'Synthetic V83 target',
             correctionPin,
             correctionPin,
           );
@@ -201,8 +202,20 @@ void main() {
           }
 
           expect(leaseWaits.length, greaterThanOrEqualTo(samples.length));
+          debugPrint('M5161_STAGE temporal and collective tax');
+          final refined = open('refined-tax');
+          late final Map<String, int> collective;
+          try {
+            collective = await exerciseTaxRefinement(
+              refined,
+              (value) => now = value,
+              measureLoad: true,
+            );
+          } finally {
+            await refined.database.close();
+          }
           debugPrint(
-            'M5161_RESULT ${jsonEncode({'schema': Schema.version, 'functionalMs': functional, 'totalMs': started.elapsedMilliseconds, 'restore': true, 'taxMinor': 4000, 'stockLossMinor': 75000, 'overviewP95Ms': samples.last, 'overviewSamples': samples, 'overviewLeaseCount': leaseWaits.length, 'overviewLeaseWaitP95Ms': percentile95(leaseWaits), 'overviewLeaseExecutionP95Ms': percentile95(leaseExecutions), 'migration82To83': true, 'safeRestore': true, 'saleAndBackupAfterRestore': true})}',
+            'M5161_REFINED_RESULT ${jsonEncode({'schema': Schema.version, 'functionalMs': functional, 'totalMs': started.elapsedMilliseconds, 'restore': true, 'taxMinor': 4000, 'stockLossMinor': 75000, 'overviewP95Ms': samples.last, 'overviewSamples': samples, 'overviewLeaseCount': leaseWaits.length, 'overviewLeaseWaitP95Ms': percentile95(leaseWaits), 'overviewLeaseExecutionP95Ms': percentile95(leaseExecutions), 'migration83To84': true, 'safeRestore': true, 'saleAndBackupAfterRestore': true, 'collective': collective})}',
           );
         } finally {
           await donor.database.close();
@@ -210,6 +223,6 @@ void main() {
         }
       });
     },
-    timeout: const Timeout(Duration(minutes: 15)),
+    timeout: const Timeout(Duration(minutes: 25)),
   );
 }

@@ -117,6 +117,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get stockCauseReviewTitle => 'Tinjau penyebab selisih stok';
 
   @override
+  String get stockEvidenceTitle => 'Tautkan bukti perubahan stok';
+
+  @override
+  String get stockEvidenceOrigin => 'Operasi stok sebelumnya';
+
+  @override
+  String get stockEvidenceOpening => 'Catatan stok awal';
+
+  @override
+  String get stockEvidenceEarlierQty => 'Penyesuaian jumlah sebelumnya';
+
+  @override
+  String get stockEvidenceCorrection =>
+      'Pilih catatan sebelumnya yang menjelaskan kesalahan input atau hitung. Klasifikasi berubah untuk jumlah yang didukung bukti.';
+
+  @override
+  String get stockEvidenceFound =>
+      'Tautkan jumlah barang temuan ke pengurangan sebelumnya pada barang ini. Asal yang belum terverifikasi tetap belum terselesaikan.';
+
+  @override
   String get stockCauseReviewHelp =>
       'Tinjauan berlaku untuk seluruh selisih yang dikonfirmasi. Laporan terkini diperbarui berdasarkan biaya tercatat. Stok, dana, dan laporan saat tutup periode tetap sesuai catatan.';
 
@@ -157,6 +177,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get financeTaxSettlementTitle => 'Setoran pajak tercatat';
+
+  @override
+  String get financeTaxBatchTitle => 'Setoran pajak kolektif';
+
+  @override
+  String get financeTaxBatchHistory => 'Riwayat setoran kolektif';
+
+  @override
+  String get financeTaxBatchIdentity => 'Identitas dan cakupan pajak';
+
+  @override
+  String get financeTaxBatchPeriod => 'Pilih periode penjualan';
+
+  @override
+  String get financeTaxBatchHelp =>
+      'Memakai nominal tercatat yang memenuhi syarat, mulai dari penjualan tertua. Pajak awal yang belum terverifikasi dikecualikan. Gunakan setoran per sumber untuk laci kas.';
+
+  @override
+  String get financeTaxBatchPreview => 'Tinjau nominal yang memenuhi syarat';
+
+  @override
+  String financeTaxBatchEligible(String amount, int count, int excluded) {
+    return 'Memenuhi syarat: $amount dari $count komponen. $excluded saldo tercatat tidak dapat dialokasikan pada tanggal ini.';
+  }
+
+  @override
+  String financeTaxOverpayment(String amount) {
+    return 'Lebih setor tercatat atau pemulihan belum pasti: $amount. Tinjau sumber sebelum mencatat koreksi.';
+  }
+
+  @override
+  String get businessReportMetric_taxOverpaid =>
+      'Lebih setor pajak atau pemulihan belum pasti';
 
   @override
   String get financeTaxSettlementHelp =>

@@ -6,6 +6,7 @@ import 'finance_settlement_audit_schema.dart';
 import 'finance_settlement_refinement_schema.dart';
 import 'investor_schema.dart';
 import 'business_integrity_schema.dart';
+import 'business_refinement_schema.dart';
 import 'finance_schema.dart';
 import 'tax_schema.dart';
 import 'adaptive_pricing_schema.dart';
@@ -54,7 +55,7 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
-  static const version = businessIntegrityVersion;
+  static const version = businessRefinementVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -258,6 +259,7 @@ final class Schema {
         ],
         investorVersion => investorMigration,
         businessIntegrityVersion => businessIntegrityMigration,
+        businessRefinementVersion => businessRefinementMigration,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

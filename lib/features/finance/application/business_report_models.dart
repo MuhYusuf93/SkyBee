@@ -55,6 +55,7 @@ enum BusinessMetric {
   providerClearing,
   businessAsset,
   tax,
+  taxOverpaid,
   inventory,
   unassigned,
   recordedResources,
@@ -200,6 +201,7 @@ final class BusinessReportSnapshot {
     required this.coverage,
     required this.matchedTransfers,
     this.closeId,
+    this.closeBasis = 1,
   });
 
   final BusinessReport report;
@@ -216,6 +218,7 @@ final class BusinessReportSnapshot {
   final BusinessCoverage? coverage;
   final BigInt matchedTransfers;
   final String? closeId;
+  final int closeBasis;
 
   bool get activeAtCutoff => cutover != null && cutover! < end;
   bool get crossesCutover => activeAtCutoff && start < cutover!;

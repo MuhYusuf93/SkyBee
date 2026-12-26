@@ -143,12 +143,21 @@ extension BusinessReports on FinanceService {
       );
     }
     if (active) {
-      final unresolvedFees =
-          profit && access.database.schemaVersion >= businessIntegrityVersion
-          ? await _unknownReportFees(db, s, e)
-          : 0;
+      final feeCoverage =
+          (profit || report == BusinessReport.income) &&
+              access.database.schemaVersion >= businessIntegrityVersion
+          ? await _feeCoverageOn(db, s, e, filter)
+          : (unknown: 0, zero: 0);
+      final unresolvedFees = feeCoverage.unknown;
       if (profit || report == BusinessReport.income) {
-        groups = await _incomeGroups(db, s, e, filter);
+        groups = await _incomeGroups(
+          db,
+          s,
+          e,
+          filter,
+          supportsFunding:
+              access.database.schemaVersion >= businessIntegrityVersion,
+        );
         for (final metric in const [
           BusinessMetric.administration,
           BusinessMetric.income,
@@ -157,20 +166,21 @@ extension BusinessReports on FinanceService {
         ]) {
           final matching = groups.where((g) => g.metric == metric);
           final unknownFee = metric == BusinessMetric.fee && unresolvedFees > 0;
+          final zeroFees = metric == BusinessMetric.fee ? feeCoverage.zero : 0;
           add(
             metric,
-            unknownFee && matching.isEmpty
+            unknownFee && matching.isEmpty && zeroFees == 0
                 ? null
                 : matching.fold<BigInt>(
                     BigInt.zero,
                     (sum, g) => sum + g.micros,
                   ),
             count: matching.fold(
-              unknownFee ? unresolvedFees : 0,
+              (unknownFee ? unresolvedFees : 0) + zeroFees,
               (sum, g) => sum + g.count,
             ),
             partial: unknownFee,
-            empty: matching.isEmpty,
+            empty: matching.isEmpty && zeroFees == 0,
           );
         }
       }
@@ -238,7 +248,13 @@ extension BusinessReports on FinanceService {
           add(BusinessMetric.writeDown, writeDown, count: sales.count);
         }
         final stock = access.database.schemaVersion >= businessIntegrityVersion
-            ? await _stockLossOn(db, s, e)
+            ? await _stockLossOn(
+                db,
+                s,
+                e,
+                refined:
+                    access.database.schemaVersion >= businessRefinementVersion,
+              )
             : (known: BigInt.zero, classified: 0, unknown: 0, unclassified: 0);
         if (stock.classified + stock.unknown > 0) {
           add(
@@ -381,6 +397,17 @@ extension BusinessReports on FinanceService {
       }
       if (report == BusinessReport.overview ||
           report == BusinessReport.obligations) {
+        if (collectiveTaxSupported) {
+          final overpaid = await _taxOverpaymentOn(db, e - 1);
+          if (overpaid.count > 0) {
+            add(
+              BusinessMetric.taxOverpaid,
+              overpaid.total,
+              count: overpaid.count,
+              partial: true,
+            );
+          }
+        }
         final observed = await _reportObservations(db, s, e);
         for (final metric in const [
           BusinessMetric.supportedDifference,
@@ -413,13 +440,35 @@ extension BusinessReports on FinanceService {
         count: payout['n'] as int,
         empty: payout['n'] == 0,
       );
-      final fees = await _incomeGroups(db, s, e, emptyBusinessFilter);
+      final fees = await _incomeGroups(
+        db,
+        s,
+        e,
+        emptyBusinessFilter,
+        supportsFunding:
+            access.database.schemaVersion >= businessIntegrityVersion,
+      );
       final providerFees = fees.where((g) => g.metric == BusinessMetric.fee);
+      final feeCoverageForObligations =
+          access.database.schemaVersion >= businessIntegrityVersion
+          ? await _feeCoverageOn(db, s, e, emptyBusinessFilter)
+          : (unknown: 0, zero: 0);
       add(
         BusinessMetric.fee,
-        providerFees.fold<BigInt>(BigInt.zero, (sum, g) => sum + g.micros),
-        count: providerFees.fold<int>(0, (sum, g) => sum + g.count),
-        empty: providerFees.isEmpty,
+        feeCoverageForObligations.unknown > 0 &&
+                providerFees.isEmpty &&
+                feeCoverageForObligations.zero == 0
+            ? null
+            : providerFees.fold<BigInt>(
+                BigInt.zero,
+                (sum, g) => sum + g.micros,
+              ),
+        count: providerFees.fold<int>(
+          feeCoverageForObligations.unknown + feeCoverageForObligations.zero,
+          (sum, g) => sum + g.count,
+        ),
+        empty: providerFees.isEmpty && feeCoverageForObligations.zero == 0,
+        partial: feeCoverageForObligations.unknown > 0,
       );
     }
     return BusinessReportSnapshot(

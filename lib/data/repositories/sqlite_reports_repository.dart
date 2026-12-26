@@ -47,9 +47,13 @@ SqlQuery _reportProfitEvents(
   bool administration = false,
   bool taxes = false,
   bool postedFinance = false,
+  int? journalWatermark,
 }) {
+  final watermark = journalWatermark == null
+      ? ''
+      : ' AND f.sequence<=$journalWatermark';
   String posted(String kind, String id) => postedFinance
-      ? "AND EXISTS(SELECT 1 FROM finance_entries f WHERE f.id='$kind:'||$id)"
+      ? "AND EXISTS(SELECT 1 FROM finance_entries f WHERE f.id='$kind:'||$id$watermark)"
       : '';
   final customer = filter.customerId == null ? '' : 'AND s.customer_id=?';
   final ranges = [
@@ -168,11 +172,13 @@ Future<BusinessSalesTotals> businessSalesTotalsOn(
   ReportFilter filter,
   CurrencyPolicy currency, {
   required bool postedFinance,
+  int? journalWatermark,
 }) async => (await businessSalesBucketsOn(
   db,
   filter,
   currency,
   postedFinance: postedFinance,
+  journalWatermark: journalWatermark,
 )).single;
 
 /// Groups the same indexed signed events used by the report, with one result
@@ -183,6 +189,7 @@ Future<List<BusinessSalesTotals>> businessSalesBucketsOn(
   CurrencyPolicy currency, {
   required bool postedFinance,
   List<ReportProfitRange>? buckets,
+  int? journalWatermark,
 }) async {
   final events = _reportProfitEvents(
     filter,
@@ -191,6 +198,7 @@ Future<List<BusinessSalesTotals>> businessSalesBucketsOn(
     administration: true,
     taxes: true,
     postedFinance: postedFinance,
+    journalWatermark: journalWatermark,
     buckets: buckets,
   );
   final headerRows = await db.rawQuery(

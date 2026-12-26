@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
@@ -7,6 +8,8 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/time/store_clock.dart';
 import '../../../data/database/finance_schema.dart';
 import '../../../data/database/business_integrity_schema.dart';
+import '../../../data/database/business_refinement_schema.dart';
+import '../../../data/database/recorded_tax_queries.dart';
 import '../../../data/database/exact_sql_sum.dart';
 import '../../../data/database/finance_settlement_schema.dart';
 import '../../../data/database/finance_settlement_audit_schema.dart';
@@ -37,6 +40,7 @@ part 'finance_reconciliation.dart';
 part 'business_reports.dart';
 part 'business_period_close.dart';
 part 'tax_settlement.dart';
+part 'tax_batch_settlement.dart';
 part 'business_report_queries.dart';
 part 'business_analytics.dart';
 part 'business_analytics_queries.dart';

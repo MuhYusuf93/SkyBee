@@ -343,7 +343,7 @@ Future<String> exerciseBusinessIntegrity(
     final csv = browser == null
         ? await artifact.file.readAsString()
         : utf8.decode(browser);
-    if (!csv.contains('at_close_v1') ||
+    if (!csv.contains('at_close_v${frozen.closeBasis}') ||
         !csv.contains('${businessValue(frozen, BusinessMetric.result)}')) {
       throw StateError('Missing frozen CSV basis');
     }

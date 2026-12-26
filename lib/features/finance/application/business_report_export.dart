@@ -420,7 +420,9 @@ final class BusinessReportExporter {
   static Map<String, Object?> _meta(BusinessReportText text) {
     final s = text.snapshot;
     return {
-      'report_basis': s.closeId == null ? 'current' : 'at_close_v1',
+      'report_basis': s.closeId == null
+          ? 'current'
+          : 'at_close_v${s.closeBasis}',
       if (s.closeId != null) 'period_close_id': s.closeId,
       'report': text.title,
       'store': s.store,

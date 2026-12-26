@@ -61,7 +61,57 @@ extension BusinessPeriodClosing on FinanceService {
       'basis': 1,
       'snapshot': snapshot,
     });
-    await access.audit(db, 'finance_period_closed', entityId: id);
+    final audit = FinanceService._ids.next();
+    await access.audit(
+      db,
+      'finance_period_closed',
+      entityId: id,
+      eventId: audit,
+    );
+    if (access.database.schemaVersion >= businessRefinementVersion) {
+      final encoded = jsonDecode(snapshot) as Map<String, dynamic>;
+      final watermark =
+          (await db.rawQuery(
+                'SELECT coalesce(max(sequence),0) AS n FROM finance_entries',
+              )).single['n']
+              as int;
+      await db.insert('finance_period_confirmations', {
+        'close_id': id,
+        'audit_id': audit.value,
+        'basis': 2,
+        'journal_watermark': watermark,
+        'source_basis': jsonEncode([
+          id,
+          current.period.first.iso,
+          current.period.last.iso,
+          current.start,
+          current.end,
+          current.zone,
+          current.currency.code,
+          current.currency.scale,
+          current.store,
+          current.cutover,
+          now,
+          'owner',
+          watermark,
+        ]),
+        'metrics': jsonEncode(encoded['rows']),
+        'coverage': jsonEncode(encoded['coverage']),
+        'funds': jsonEncode([
+          for (final balance in current.balances)
+            [
+              balance.key,
+              balance.kind,
+              balance.closingKnown,
+              balance.opening.toString(),
+              balance.inflow.toString(),
+              balance.outflow.toString(),
+              balance.adjustment.toString(),
+              balance.closing.toString(),
+            ],
+        ]),
+      });
+    }
     return id;
   }, proof: proof);
 
@@ -103,6 +153,16 @@ extension BusinessPeriodClosing on FinanceService {
       coverage: coverage,
       matchedTransfers: BigInt.zero,
       closeId: row['id'] as String,
+      closeBasis:
+          access.database.schemaVersion >= businessRefinementVersion &&
+              (await db.query(
+                'finance_period_confirmations',
+                columns: ['close_id'],
+                where: 'close_id=?',
+                whereArgs: [row['id']],
+              )).isNotEmpty
+          ? 2
+          : 1,
     );
   });
 }

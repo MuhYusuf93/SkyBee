@@ -116,6 +116,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockCauseReviewTitle => 'Review stock change cause';
 
   @override
+  String get stockEvidenceTitle => 'Link evidence for a stock change';
+
+  @override
+  String get stockEvidenceOrigin => 'Prior stock operation';
+
+  @override
+  String get stockEvidenceOpening => 'Opening stock entry';
+
+  @override
+  String get stockEvidenceEarlierQty => 'Earlier quantity adjustment';
+
+  @override
+  String get stockEvidenceCorrection =>
+      'Choose an earlier entry that explains an input or count error. Only the evidenced quantity is reclassified.';
+
+  @override
+  String get stockEvidenceFound =>
+      'Link the found quantity to an earlier reduction for this product. An unverified origin remains unresolved.';
+
+  @override
   String get stockCauseReviewHelp =>
       'This review applies to the entire confirmed difference. It updates current reports from the recorded cost. Stock, funds, and closed reports stay as recorded.';
 
@@ -156,6 +176,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeTaxSettlementTitle => 'Recorded tax payments';
+
+  @override
+  String get financeTaxBatchTitle => 'Collective tax payment';
+
+  @override
+  String get financeTaxBatchHistory => 'Collective payment history';
+
+  @override
+  String get financeTaxBatchIdentity => 'Tax identity and scope';
+
+  @override
+  String get financeTaxBatchPeriod => 'Choose period of sales';
+
+  @override
+  String get financeTaxBatchHelp =>
+      'Uses eligible recorded amounts, oldest sale first. Unverified opening tax is excluded. Use individual payments for the cash drawer.';
+
+  @override
+  String get financeTaxBatchPreview => 'Preview eligible amounts';
+
+  @override
+  String financeTaxBatchEligible(String amount, int count, int excluded) {
+    return 'Eligible: $amount across $count components. $excluded recorded balances cannot be allocated on this date.';
+  }
+
+  @override
+  String financeTaxOverpayment(String amount) {
+    return 'Recorded overpayment or unresolved recovery: $amount. Review the source before recording a correction.';
+  }
+
+  @override
+  String get businessReportMetric_taxOverpaid =>
+      'Recorded tax overpayment or unresolved recovery';
 
   @override
   String get financeTaxSettlementHelp =>

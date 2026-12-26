@@ -1,5 +1,16 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## Penyempurnaan akhir M5.16.1
+
+Dimensi rekonsiliasi beban berasal dari transaksi manual yang dirujuk
+pendanaan. Saldo dan arus dana tetap memakai kaki jurnal ekonomi asli.
+Setoran pajak kolektif memakai satu transaksi database untuk konfirmasi,
+pengurangan kewajiban dan mutasi dana, dengan alokasi per sumber tertua.
+Validasi staging merekonsiliasi induk dan anak serta memeriksa batas
+efektif setiap sumber. Biaya penyedia memakai akun instrumen asal untuk
+bukti yang belum diketahui, dan akun pencairan aktual untuk kaki jurnal
+biaya yang sudah dicatat.
+
 ## M5.16.1 · Kandidat integritas bisnis dan keuangan
 
 Penerimaan dan opname memakai transaksi `InventoryService` yang sama

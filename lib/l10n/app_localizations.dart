@@ -284,6 +284,42 @@ abstract class AppLocalizations {
   /// **'Review stock change cause'**
   String get stockCauseReviewTitle;
 
+  /// No description provided for @stockEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link evidence for a stock change'**
+  String get stockEvidenceTitle;
+
+  /// No description provided for @stockEvidenceOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Prior stock operation'**
+  String get stockEvidenceOrigin;
+
+  /// No description provided for @stockEvidenceOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock entry'**
+  String get stockEvidenceOpening;
+
+  /// No description provided for @stockEvidenceEarlierQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier quantity adjustment'**
+  String get stockEvidenceEarlierQty;
+
+  /// No description provided for @stockEvidenceCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an earlier entry that explains an input or count error. Only the evidenced quantity is reclassified.'**
+  String get stockEvidenceCorrection;
+
+  /// No description provided for @stockEvidenceFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Link the found quantity to an earlier reduction for this product. An unverified origin remains unresolved.'**
+  String get stockEvidenceFound;
+
   /// No description provided for @stockCauseReviewHelp.
   ///
   /// In en, this message translates to:
@@ -355,6 +391,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded tax payments'**
   String get financeTaxSettlementTitle;
+
+  /// No description provided for @financeTaxBatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collective tax payment'**
+  String get financeTaxBatchTitle;
+
+  /// No description provided for @financeTaxBatchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Collective payment history'**
+  String get financeTaxBatchHistory;
+
+  /// No description provided for @financeTaxBatchIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax identity and scope'**
+  String get financeTaxBatchIdentity;
+
+  /// No description provided for @financeTaxBatchPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose period of sales'**
+  String get financeTaxBatchPeriod;
+
+  /// No description provided for @financeTaxBatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses eligible recorded amounts, oldest sale first. Unverified opening tax is excluded. Use individual payments for the cash drawer.'**
+  String get financeTaxBatchHelp;
+
+  /// No description provided for @financeTaxBatchPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview eligible amounts'**
+  String get financeTaxBatchPreview;
+
+  /// No description provided for @financeTaxBatchEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible: {amount} across {count} components. {excluded} recorded balances cannot be allocated on this date.'**
+  String financeTaxBatchEligible(String amount, int count, int excluded);
+
+  /// No description provided for @financeTaxOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded overpayment or unresolved recovery: {amount}. Review the source before recording a correction.'**
+  String financeTaxOverpayment(String amount);
+
+  /// No description provided for @businessReportMetric_taxOverpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded tax overpayment or unresolved recovery'**
+  String get businessReportMetric_taxOverpaid;
 
   /// No description provided for @financeTaxSettlementHelp.
   ///

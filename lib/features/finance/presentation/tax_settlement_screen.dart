@@ -96,6 +96,29 @@ class _TaxSettlementScreenState extends State<_TaxSettlementScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(labels.financeTaxSettlementHelp),
+                if (app.finance.collectiveTaxSupported) ...[
+                  _RecordedTaxOverpayment(funds.currency),
+                  FilledButton.tonal(
+                    onPressed: () async {
+                      final changed = await _open<bool>(
+                        context,
+                        _TaxBatchPicker(funds),
+                      );
+                      if (mounted && changed == true) await load(restart: true);
+                    },
+                    child: Text(labels.financeTaxBatchTitle),
+                  ),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final changed = await _open<bool>(
+                        context,
+                        _TaxBatchHistory(funds),
+                      );
+                      if (mounted && changed == true) await load(restart: true);
+                    },
+                    child: Text(labels.financeTaxBatchHistory),
+                  ),
+                ],
                 SwitchListTile(
                   title: Text(labels.financeTaxSettlementHistory),
                   value: showingHistory,
@@ -151,10 +174,16 @@ class _TaxSettlementScreenState extends State<_TaxSettlementScreen> {
 }
 
 class _TaxSettlementForm extends StatefulWidget {
-  const _TaxSettlementForm(this.options, this.source, this.reversal);
+  const _TaxSettlementForm(
+    this.options,
+    this.source,
+    this.reversal, {
+    this.scope,
+  });
   final ManualFinanceOptions options;
   final RecordedTaxSource? source;
   final Map<String, Object?>? reversal;
+  final TaxBatchScope? scope;
 
   @override
   State<_TaxSettlementForm> createState() => _TaxSettlementFormState();
@@ -170,6 +199,27 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
   CashPieces? pieces;
   Object? error;
   bool saving = false;
+  TaxBatchPreview? batchPreview;
+
+  Future<void> previewBatch() async {
+    setState(() {
+      saving = true;
+      error = null;
+      batchPreview = null;
+    });
+    try {
+      final value = await app.finance.previewTaxBatch((
+        identity: widget.scope!.identity,
+        period: widget.scope!.period,
+        day: day,
+      ));
+      if (mounted) setState(() => batchPreview = value);
+    } catch (e) {
+      if (mounted) setState(() => error = e);
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
 
   bool get drawer =>
       account == widget.options.drawer && widget.options.drawerTracking;
@@ -199,24 +249,46 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
           !mounted) {
         return;
       }
-      await app.finance.settleRecordedTax(
-        operation: operation,
-        generation: options.generation,
-        proof: app.management.claimFresh(financePurpose),
-        sale: widget.source?.sale ?? reversal!['sale_id'] as String,
-        component: widget.source?.component ?? reversal!['component'] as String,
-        account: account!,
-        money: money,
-        day: day,
-        reference: reference.text,
-        reason: reason.text,
-        reverses: reversal?['id'] as String?,
-        session: drawer ? options.session : null,
-        pieces: pieces,
-      );
+      final proof = app.management.claimFresh(financePurpose);
+      if (widget.scope case final scope?) {
+        await app.finance.settleTaxBatch(
+          operation: operation,
+          generation: options.generation,
+          proof: proof,
+          scope: (identity: scope.identity, period: scope.period, day: day),
+          preview: batchPreview,
+          account: account!,
+          money: money,
+          reference: reference.text,
+          reason: reason.text,
+          reverses: reversal?['id'] as String?,
+        );
+      } else {
+        await app.finance.settleRecordedTax(
+          operation: operation,
+          generation: options.generation,
+          proof: proof,
+          sale: widget.source?.sale ?? reversal!['sale_id'] as String,
+          component:
+              widget.source?.component ?? reversal!['component'] as String,
+          account: account!,
+          money: money,
+          day: day,
+          reference: reference.text,
+          reason: reason.text,
+          reverses: reversal?['id'] as String?,
+          session: drawer ? options.session : null,
+          pieces: pieces,
+        );
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted) setState(() => error = e);
+      if (mounted) {
+        setState(() {
+          error = e;
+          batchPreview = null;
+        });
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -235,8 +307,14 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
     final labels = AppLocalizations.of(context)!;
     final fixed = widget.reversal?['amount'] as int?;
     final options = widget.options;
+    final scope = widget.scope;
+    final accounts = options.accounts.where(
+      (row) => scope == null || row['kind'] != 'drawer',
+    );
     final title = fixed == null
-        ? labels.financeTaxSettlementTitle
+        ? scope == null
+              ? labels.financeTaxSettlementTitle
+              : labels.financeTaxBatchTitle
         : labels.financeTaxSettlementReverse;
     return ManagementGate(
       child: Scaffold(
@@ -244,18 +322,24 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (scope != null) ...[
+              Text(
+                '${scope.identity.label} · ${scope.period.first.iso} – ${scope.period.last.iso}',
+              ),
+              Text(labels.financeTaxBatchHelp),
+            ],
             if (widget.source case final source?)
               Text(
                 '${source.label} · ${moneyLabel(context, source.remaining, currency: options.currency)}',
               ),
             DropdownButtonFormField<String>(
-              initialValue: options.accounts.any((a) => a['id'] == account)
+              initialValue: accounts.any((a) => a['id'] == account)
                   ? account
                   : null,
               decoration: InputDecoration(labelText: labels.financeAccounts),
               isExpanded: true,
               items: [
-                for (final row in options.accounts)
+                for (final row in accounts)
                   DropdownMenuItem(
                     value: row['id'] as String,
                     child: Text(row['name'] as String),
@@ -290,7 +374,10 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
                         ),
                       );
                       if (mounted && selected != null) {
-                        setState(() => day = _calendar(selected));
+                        setState(() {
+                          day = _calendar(selected);
+                          batchPreview = null;
+                        });
                       }
                     },
               child: Text(day.iso),
@@ -309,7 +396,7 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
               maxLength: 300,
               decoration: InputDecoration(labelText: labels.investorEvidence),
             ),
-            if (drawer)
+            if (drawer && scope == null)
               OutlinedButton(
                 onPressed: saving
                     ? null
@@ -337,8 +424,30 @@ class _TaxSettlementFormState extends State<_TaxSettlementForm> {
                 ),
               ),
             if (error != null) Text(_error(context, error)),
+            if (scope != null && fixed == null) ...[
+              OutlinedButton(
+                onPressed: saving ? null : previewBatch,
+                child: Text(labels.financeTaxBatchPreview),
+              ),
+              if (batchPreview case final preview?)
+                Text(
+                  labels.financeTaxBatchEligible(
+                    moneyCodec(
+                      context,
+                      currency: options.currency,
+                    ).formatSignedMinor(preview.available),
+                    preview.count,
+                    preview.excluded,
+                  ),
+                ),
+            ],
             FilledButton(
-              onPressed: saving || account == null ? null : submit,
+              onPressed:
+                  saving ||
+                      account == null ||
+                      (scope != null && fixed == null && batchPreview == null)
+                  ? null
+                  : submit,
               child: Text(labels.m5Confirm),
             ),
           ],

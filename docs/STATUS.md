@@ -4,6 +4,12 @@
 
 M5.16.2–M5.16.4 tetap direncanakan.
 
+## Penyempurnaan akhir M5.16.1 · OPEN
+
+Baseline `9be1433a2b1d83afc3e7bd117bacb80438cecd10`, `0.5.16+73 / V83`.
+Penyempurnaan terbatas pada temuan 9.1–9.7 dan pengujian penerimaannya.
+[Pemetaan dan penerimaan penyempurnaan](M5161_FINAL_REFINEMENT.md).
+
 ## M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED
 
 Rilis `0.5.16+73 / V83` diterima pada 26 Desember 2026 dari baseline

@@ -12,6 +12,8 @@ import '../../management/presentation/management_gate.dart';
 import '../application/inventory_service.dart';
 import '../domain/stocktake_draft.dart';
 
+part 'stock_cause_evidence_screen.dart';
+
 class StockCauseReviewScreen extends StatefulWidget {
   const StockCauseReviewScreen({super.key, required this.operation});
 
@@ -131,6 +133,21 @@ class _StockCauseReviewScreenState extends State<StockCauseReviewScreen> {
                       Text(original.map(_label).join(', ')),
                     if (recent != null)
                       Text('${_label(recent)} · ${source['reason']}'),
+                    if (_app.inventory.stockEvidenceSupported)
+                      OutlinedButton(
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => _StockCauseEvidenceScreen(
+                                    widget.operation,
+                                    revision,
+                                    delta,
+                                  ),
+                                ),
+                              ),
+                        child: Text(labels.stockEvidenceTitle),
+                      ),
                     const SizedBox(height: 12),
                     Text(labels.stockCauseReviewHelp),
                     DropdownButtonFormField<String>(

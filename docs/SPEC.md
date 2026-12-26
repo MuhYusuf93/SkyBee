@@ -18,6 +18,15 @@ diposting dan laporan terkini mempertahankan riwayat snapshot. Penetapan
 Investor berbasis kesepakatan memerlukan satu versi yang mencakup seluruh
 periode lokal. Keputusan historis yang sah mempertahankan kontraknya.
 
+Penyempurnaan akhir M5.16.1 mempertahankan dimensi beban asal pada
+reklasifikasi. Cakupan biaya penyedia mengikuti sumber dan filter. Setoran
+pajak per sumber dan kolektif memeriksa setiap batas historis pembayaran.
+Setoran kolektif memakai identitas pajak tercatat dan rentang penjualan,
+alokasi mulai dari sumber tertua serta satu pergerakan dana bank, dompet,
+atau cadangan. Untuk laci kas, gunakan setoran per sumber. Koreksi penyebab
+stok memerlukan bukti operasi terdahulu dan dapat mencakup sebagian selisih.
+Snapshot baru menaut ke konfirmasi Pemilik yang memuat basis dan rekonsiliasi.
+
 ## M5.15.5 · Investor, Kemitraan & Pembagian Keuntungan
 
 Pemilik membuka Investor & Kemitraan melalui Pengelolaan → Keuangan.

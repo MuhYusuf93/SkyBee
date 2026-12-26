@@ -60,12 +60,15 @@ extension InternalTaxSettlement on FinanceService {
       return [];
     }
     final now = access.clock.milliseconds;
+    final payments = _recordedTaxPayments(
+      access.database.schemaVersion >= businessRefinementVersion,
+    );
     final rows = await db.rawQuery(
       '''
       WITH eligible AS (
         SELECT a.sale_transaction_id AS sale,a.component,e.source_at AS at,
           coalesce(json_extract(a.snapshot,'\$.rule.label'),a.component) AS label,
-          a.included+a.added-$_taxReductions-$_taxPayments AS remaining
+          a.included+a.added-$_taxReductions-$payments AS remaining
         FROM finance_entries e JOIN sale_taxes a ON a.sale_transaction_id=e.source_id
         WHERE e.kind='sale' AND e.source_at<=CAST(?1 AS INTEGER) AND a.included+a.added>0
           ${after == null ? '' : 'AND (e.source_at,a.sale_transaction_id COLLATE BINARY,a.component COLLATE BINARY)<(CAST(?2 AS INTEGER),?3,?4)'}
@@ -167,18 +170,32 @@ extension InternalTaxSettlement on FinanceService {
       throw _invalidTaxSettlement;
     }
     if (reverses == null) {
-      for (final cutoff in {at, now}) {
-        final page = await db.rawQuery(
-          '''
-          SELECT a.included+a.added-$_taxReductions-$_taxPayments AS remaining
+      if (access.database.schemaVersion >= businessRefinementVersion) {
+        final rows = await db.rawQuery(
+          '''WITH base AS MATERIALIZED (
+          SELECT * FROM ($recordedTaxSource) WHERE sale_id=?3 AND component=?4
+            AND source_at<=CAST(?1 AS INTEGER) AND currency_code=?5 AND currency_scale=CAST(?6 AS INTEGER)
+        ), $recordedTaxCapacity SELECT available FROM capacity''',
+          [at, now, sale, component, money.currencyCode, money.scale],
+        );
+        if ((rows.singleOrNull?['available'] as int? ?? 0) <
+            money.amountMinor) {
+          throw _invalidTaxSettlement;
+        }
+      } else {
+        for (final cutoff in {at, now}) {
+          final page = await db.rawQuery(
+            '''
+          SELECT a.included+a.added-$_taxReductions-${_recordedTaxPayments(false)} AS remaining
           FROM sale_taxes a JOIN finance_entries e ON e.kind='sale' AND e.source_id=a.sale_transaction_id
           WHERE a.sale_transaction_id=?2 AND a.component=?3 AND e.source_at<=CAST(?1 AS INTEGER)
           ''',
-          [cutoff, sale, component],
-        );
-        if ((page.singleOrNull?['remaining'] as int? ?? 0) <
-            money.amountMinor) {
-          throw _invalidTaxSettlement;
+            [cutoff, sale, component],
+          );
+          if ((page.singleOrNull?['remaining'] as int? ?? 0) <
+              money.amountMinor) {
+            throw _invalidTaxSettlement;
+          }
         }
       }
     } else {
@@ -261,7 +278,7 @@ const _taxReductions =
       AND x.related_id=a.sale_transaction_id AND x.source_at<=CAST(?1 AS INTEGER))
       THEN a.included+a.added ELSE 0 END)''';
 
-const _taxPayments =
+String _recordedTaxPayments(bool refined) =>
     '''coalesce((SELECT sum(CASE WHEN t.reverses IS NULL THEN t.amount ELSE -t.amount END)
-    FROM finance_tax_settlements t WHERE t.sale_id=a.sale_transaction_id AND t.component=a.component
+    FROM ${refined ? 'finance_tax_effects' : 'finance_tax_settlements'} t WHERE t.sale_id=a.sale_transaction_id AND t.component=a.component
       AND t.effective_at<=CAST(?1 AS INTEGER)),0)''';

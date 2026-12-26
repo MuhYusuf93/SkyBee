@@ -381,6 +381,7 @@ String localizedMessage(AppLocalizations l, String key) {
       'businessReportMetric_businessAsset' =>
         l.businessReportMetric_businessAsset,
       'businessReportMetric_tax' => l.businessReportMetric_tax,
+      'businessReportMetric_taxOverpaid' => l.businessReportMetric_taxOverpaid,
       'businessReportMetric_inventory' => l.businessReportMetric_inventory,
       'businessReportMetric_unassigned' => l.businessReportMetric_unassigned,
       'businessReportMetric_recordedResources' =>

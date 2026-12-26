@@ -1,5 +1,19 @@
 # Matriks persyaratan
 
+## Penyempurnaan akhir M5.16.1 · OPEN
+
+| Temuan | Kontrak |
+| --- | --- |
+| 9.1 | Reklasifikasi mempertahankan dimensi analitis dan tidak mengulang mutasi dana. |
+| 9.2 | Pembayaran pajak memenuhi batas efektif sumber di sepanjang kronologi yang terkait. |
+| 9.3 | Koreksi penyebab dan asal temuan memakai bukti per operasi dan jumlah yang ditinjau. |
+| 9.4 | Snapshot baru terikat pada konfirmasi Pemilik, nominal, cakupan, dan basis sumber. |
+| 9.5 | Biaya penyedia kosong, nol, belum diketahui dan parsial konsisten dalam laporan dan ekspor. |
+| 9.6 | Setoran kolektif mengalokasikan satu pembayaran ke sumber kompatibel secara atomik. |
+| 9.7 | Panduan, label, versi, skema dan bukti penerimaan mengikuti kandidat yang diperiksa. |
+
+[Penerimaan penyempurnaan](M5161_FINAL_REFINEMENT.md).
+
 ## M5.16.1 · Integritas Bisnis dan Keuangan · CLOSED
 
 | ID | Persyaratan | Bukti |

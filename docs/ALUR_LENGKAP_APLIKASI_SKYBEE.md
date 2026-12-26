@@ -1,7 +1,8 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.15+72 · skema 82 · Penyempurnaan M5.15.5 CLOSED.** Panduan memakai
-label UI Indonesia.
+**SkyBee 0.5.16+74 · skema 84 · Penyempurnaan akhir M5.16.1 OPEN.** Panduan
+memakai label UI Indonesia. Bukti pemasangan terakhir tersedia pada
+[rilis +73/V83](M5161_ACCEPTANCE.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -24,7 +25,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +67/V79 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +67](evidence/m5152-refinement/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +73/V83 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +73](evidence/m5161/poco-rollout.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -964,10 +965,12 @@ dibedakan dari belum dihitung. Reopen/retry menggunakan identitas dokumen sama.
 Pemilik membuka **Gudang → Detail barang → Riwayat produk → Stok → Tinjau
 penyebab selisih stok** untuk operasi yang memiliki selisih bersih. Tinjau
 jumlah dan biaya asal, pilih penyebab, isi alasan dan autentikasi ulang.
-Satu tinjauan berlaku untuk seluruh selisih operasi. Pilihan **Belum
-terklasifikasi** menandai kembali bukti yang belum memadai. Laporan terkini
-memakai revisi terakhir, sementara bukti asal dan snapshot saat tutup
-periode masih dapat dibaca.
+Pilihan **Belum terklasifikasi** menandai bukti yang belum memadai. Gunakan
+**Tautkan bukti perubahan stok** untuk menghubungkan sebagian selisih ke
+catatan stok awal atau operasi terdahulu. Jika barang ditemukan, pilih
+pengurangan terdahulu yang menjelaskan asalnya. Laporan terkini memakai
+revisi terakhir dan menyertakan bagian kerugian yang belum dikoreksi.
+Bukti asal dan snapshot saat tutup periode masih dapat dibaca.
 
 **INV-10. Arsip.** Produk tanpa saldo/dependensi yang menghalangi dapat
 diarsipkan/restore dengan konfirmasi; laporan historis tetap ada. Pemilih arsip
@@ -1795,10 +1798,23 @@ Struk dan detail retur memakai fakta transaksi asal.
 Pada kandidat M5.16.1, **Laporan Keuangan Usaha → Ringkasan → Tutup periode**
 menyimpan hasil dan cakupan untuk periode yang telah berakhir. Ringkasan
 menawarkan basis **Laporan saat tutup periode** dan **Laporan terkini**.
-Ekspor mencatat basis yang dipilih. Di **Piutang, Kewajiban & Settlement**,
+Ekspor mencatat basis yang dipilih. Konfirmasi baru menyimpan sumber dan
+cakupan yang disetujui Pemilik. Snapshot V83 mengikuti kontrak historis.
+Di **Piutang, Kewajiban & Settlement**,
 Pemilik dapat membuka **Setoran pajak tercatat** untuk pembayaran sebagian
 atau penuh atas komponen pajak penjualan yang memiliki bukti jurnal dan
-untuk pembalikan yang didukung bukti. Alur ini mencatat dana aktual.
+untuk pembalikan yang didukung bukti. Pilih **Setoran pajak kolektif →
+Identitas dan cakupan pajak → Pilih periode penjualan → Tinjau nominal yang
+memenuhi syarat** untuk satu pembayaran bank, dompet, atau cadangan.
+Alokasi dimulai dari sumber tertua. Tanggal efektif diperiksa terhadap
+kronologi sumber. Riwayat kolektif membuka alokasi dan pembalikan utuh.
+Setoran laci kas mengikuti alur individu. Retur sah dapat menyisakan lebih
+setor yang masih menunggu bukti pemulihan.
+
+**Pemasukan & Pengeluaran** menyertakan pengurang beban terkait ketika
+akun, kategori dan jenis beban yang sama dipilih. Nominal mencerminkan
+tanggal pencatatan reklasifikasi. Biaya penyedia yang belum terkonfirmasi
+ditampilkan sebagai belum diketahui atau parsial sesuai cakupan filter.
 
 - **FIN-01.** Buka **Pengelolaan → Keuangan** untuk saldo tersedia
   tercatat, dana menunggu pencairan, mutasi dan cakupan saldo.

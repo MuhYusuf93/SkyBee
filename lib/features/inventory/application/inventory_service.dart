@@ -42,6 +42,7 @@ import '../domain/receipt_line_input.dart';
 import '../domain/receipt_photo.dart';
 import '../domain/stocktake_draft.dart';
 import '../../../data/database/business_integrity_schema.dart';
+import '../../../data/database/business_refinement_schema.dart';
 import '../../../data/database/exact_sql_sum.dart';
 import '../../finance/application/finance_service.dart'
     show financePurpose, financeMappedDrawerOn;
@@ -67,6 +68,7 @@ part 'purchase_history_service.dart';
 part 'stocktake_service.dart';
 part 'stocktake_posting.dart';
 part 'stock_cause_review.dart';
+part 'stock_cause_evidence.dart';
 part 'receipt_funding.dart';
 part 'supplier_returns.dart';
 part 'supplier_return_posting.dart';

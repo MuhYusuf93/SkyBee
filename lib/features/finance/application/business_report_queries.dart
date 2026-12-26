@@ -20,19 +20,38 @@ const _cashRole =
   WHEN e.kind='transfer' THEN 'boundaryTransfer'
   ELSE 'adjustment' END''';
 
-const _journalJoins = '''JOIN finance_journal_lines l ON l.entry_id=e.id
+const _journalSourceJoins =
+    '''JOIN finance_journal_lines l ON l.entry_id=e.id
   LEFT JOIN finance_accounts a ON a.id=l.account_id
-  LEFT JOIN finance_entries origin ON e.kind='cashCorrection' AND origin.id=e.related_id
-  LEFT JOIN finance_manual_transactions m ON e.id='manual:'||e.source_id AND m.id=e.source_id
-  LEFT JOIN finance_accounts src ON src.id=m.account_id
+  LEFT JOIN finance_entries origin ON e.kind='cashCorrection' AND origin.id=e.related_id''';
+const _manualJoin =
+    "LEFT JOIN finance_manual_transactions m ON e.id='manual:'||e.source_id AND m.id=e.source_id";
+const _journalAccounts =
+    '''LEFT JOIN finance_accounts src ON src.id=m.account_id
   LEFT JOIN finance_accounts dst ON e.kind='transfer' AND dst.id=m.destination_id
   LEFT JOIN finance_settlements ps ON e.kind IN('settlement','settlementReversal')
     AND e.id='settlement:'||ps.id AND ps.id=e.source_id
   LEFT JOIN finance_accounts paid ON paid.id=ps.destination_id''';
+const _journalSource = 'FROM finance_journal_entries e $_journalSourceJoins';
+const _journalJoins = '$_journalSourceJoins $_manualJoin $_journalAccounts';
 const _journalFrom = 'FROM finance_journal_entries e $_journalJoins';
 
+/// Analytical attribution is separate from both the journal and fund motion.
+String _activityFrom(bool supportsFunding) =>
+    '''$_journalSource
+    ${!supportsFunding ? _manualJoin : """LEFT JOIN finance_receipt_funding funding ON e.kind IN('receiptFunding','receiptFundingReversal')
+          AND e.id='receipt-funding:'||e.source_id AND funding.id=e.source_id AND l.account_key='operatingExpense'
+        LEFT JOIN finance_manual_transactions m ON m.id=CASE WHEN e.id='manual:'||e.source_id
+          THEN e.source_id ELSE funding.expense_id END"""}
+    $_journalAccounts
+    LEFT JOIN finance_lines refund_funds ON e.kind='refundFee'
+      AND refund_funds.entry_id='refund:'||e.related_id AND refund_funds.leg='funds'
+    LEFT JOIN finance_accounts refund_account ON refund_account.id=refund_funds.account_id''';
+
 const _activityAccount =
-    'COALESCE(l.account_id,m.account_id,ps.destination_id)';
+    'COALESCE(l.account_id,m.account_id,ps.destination_id,refund_account.id)';
+const _activityAccountName =
+    'coalesce(a.name,src.name,paid.name,refund_account.name)';
 
 const _category =
     'CASE WHEN md.id IS NULL THEN m.category_id ELSE md.category_id END';
@@ -59,35 +78,129 @@ BigInt _reportSum(Map<String, Object?> row, {String prefix = ''}) =>
     readExactSqlSum(row, '${prefix}minor') * _unit +
     readExactSqlSum(row, '${prefix}residual');
 
-/// An unknown instrument fee stays unresolved until a confirmed allocation
-/// covers its principal, or the related refund fee has an observed value.
-Future<int> _unknownReportFees(DatabaseExecutor db, int start, int end) async =>
-    (await db.rawQuery(
-          '''SELECT count(*) AS n FROM finance_entries e
-      WHERE e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER) AND e.coverage&$financeUnknownFee<>0
-      AND (e.kind IN('sale','collection') AND EXISTS(
-        SELECT 1 FROM payment_events p
-        WHERE p.payment_id=CASE WHEN e.kind='sale' THEN e.related_id ELSE e.source_id END
-          AND p.fee_status='unknown' AND p.amount_minor>coalesce((
-            SELECT sum(a.amount) FROM finance_settlement_allocations a
-            JOIN finance_settlements s ON s.id=a.payout_id
-            WHERE a.entry_id=e.id AND a.leg='instrument:'||p.ordinal AND s.reverses IS NULL
-              AND s.mdr IS NOT NULL AND s.net+coalesce(s.mdr,0)+coalesce(s.other_fee,0)+s.prior_refund+s.prior_fee=s.declared
-              AND s.source_at<CAST(?2 AS INTEGER) AND s.recorded_at<CAST(?2 AS INTEGER)
-              AND NOT EXISTS(SELECT 1 FROM finance_settlements x WHERE x.reverses=s.id
-                AND x.source_at<CAST(?2 AS INTEGER) AND x.recorded_at<CAST(?2 AS INTEGER))),0))
-      OR e.kind='refund' AND (SELECT o.amount_minor FROM refund_fee_observations o
-        JOIN audit_log a ON a.id=o.audit_id WHERE o.refund_id=e.source_id AND a.created_at<CAST(?2 AS INTEGER)
-        ORDER BY o.revision DESC LIMIT 1) IS NULL)''',
-          [start, end],
-        )).single['n']
-        as int;
+/// Fee observations retain the source kind and original mapped instrument.
+const _feeCoverageFacts = r'''
+  SELECT e.source_at AS at,e.id,'fee-evidence:'||p.ordinal AS leg,e.source_id AS source,
+    e.related_id AS related,e.kind,l.account_id AS account,a.name AS account_name,
+    CASE WHEN p.fee_status='knownZero' THEN 0 WHEN p.amount_minor>coalesce((
+      SELECT sum(a.amount) FROM finance_settlement_allocations a JOIN finance_settlements s ON s.id=a.payout_id
+      WHERE a.entry_id=e.id AND a.leg='instrument:'||p.ordinal AND s.reverses IS NULL
+        AND s.mdr IS NOT NULL AND s.net+coalesce(s.mdr,0)+coalesce(s.other_fee,0)+s.prior_refund+s.prior_fee=s.declared
+        AND s.source_at<CAST(?2 AS INTEGER) AND s.recorded_at<CAST(?2 AS INTEGER)
+        AND NOT EXISTS(SELECT 1 FROM finance_settlements x WHERE x.reverses=s.id
+          AND x.source_at<CAST(?2 AS INTEGER) AND x.recorded_at<CAST(?2 AS INTEGER))),0)
+      THEN 1 ELSE 2 END AS unknown
+  FROM finance_entries e JOIN payment_events p ON p.payment_id=
+    CASE WHEN e.kind='sale' THEN e.related_id ELSE e.source_id END
+  LEFT JOIN finance_lines l ON l.entry_id=e.id AND l.leg='instrument:'||p.ordinal
+  LEFT JOIN finance_accounts a ON a.id=l.account_id
+  WHERE e.kind IN('sale','collection') AND p.method_kind<>'cash'
+    AND e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER)
+  UNION ALL
+  SELECT e.source_at,e.id,'fee-evidence',e.source_id,e.related_id,e.kind,l.account_id,a.name,
+    CASE WHEN o.amount_minor IS NULL THEN 1 WHEN o.amount_minor=0 THEN 0 ELSE 2 END
+  FROM finance_entries e LEFT JOIN finance_lines l ON l.entry_id=e.id AND l.leg='funds'
+  LEFT JOIN finance_accounts a ON a.id=l.account_id
+  LEFT JOIN refund_fee_observations o ON o.refund_id=e.source_id AND o.revision=(
+    SELECT max(f.revision) FROM refund_fee_observations f JOIN audit_log v ON v.id=f.audit_id
+      WHERE f.refund_id=e.source_id AND v.created_at<CAST(?2 AS INTEGER))
+  WHERE e.kind='refund' AND e.coverage&4<>0
+    AND e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER)
+  UNION ALL
+  SELECT e.source_at,e.id,'fee-evidence',e.source_id,e.related_id,e.kind,s.destination_id,a.name,0
+  FROM finance_settlements s JOIN finance_journal_entries e ON e.id='settlement:'||s.id
+  JOIN finance_accounts a ON a.id=s.destination_id
+  WHERE s.reverses IS NULL AND s.mdr=0 AND coalesce(s.other_fee,0)=0
+    AND s.net+s.prior_refund+s.prior_fee=s.declared AND s.recorded_at<CAST(?2 AS INTEGER)
+    AND NOT EXISTS(SELECT 1 FROM finance_settlements reversal WHERE reversal.reverses=s.id
+      AND reversal.source_at<CAST(?2 AS INTEGER) AND reversal.recorded_at<CAST(?2 AS INTEGER))
+    AND e.source_at>=CAST(?1 AS INTEGER) AND e.source_at<CAST(?2 AS INTEGER)''';
+
+Future<({int unknown, int zero})> _feeCoverageOn(
+  DatabaseExecutor db,
+  int start,
+  int end,
+  BusinessFilter filter,
+) async {
+  if (filter.category != null ||
+      filter.status != null && filter.status != 'active') {
+    return (unknown: 0, zero: 0);
+  }
+  final row = (await db.rawQuery(
+    '''
+    SELECT count(CASE WHEN unknown=1 THEN 1 END) AS unknown,
+      count(CASE WHEN unknown=0 THEN 1 END) AS zero
+    FROM ($_feeCoverageFacts) WHERE 1=1
+      ${filter.account == null ? '' : 'AND account=?'}
+      ${filter.kind == null ? '' : 'AND kind=?'}''',
+    [start, end, ?filter.account, ?filter.kind],
+  )).single;
+  return (unknown: row['unknown'] as int, zero: row['zero'] as int);
+}
+
+Future<List<Map<String, Object?>>> _feeReportDetails(
+  DatabaseExecutor db,
+  int start,
+  int end,
+  BusinessFilter filter,
+  int limit,
+  BusinessDetailCursor? after,
+) async {
+  final rows = await db.rawQuery(
+    '''WITH output AS (
+    SELECT e.source_at AS at,e.id,l.leg,e.source_id AS source,e.related_id AS related,e.kind,
+      $_activityAccount AS account,$_activityAccountName AS account_name,
+      $_status AS status,l.minor,l.residual
+    ${_activityFrom(false)} ${_manualHistory(end)} WHERE e.source_at>=CAST(?1 AS INTEGER)
+      AND e.source_at<CAST(?2 AS INTEGER) AND l.account_key='providerCost'
+    UNION ALL
+    SELECT at,id,leg,source,related,kind,account,account_name,'active',
+      CASE WHEN unknown=0 THEN 0 END,CASE WHEN unknown=0 THEN 0 END
+    FROM ($_feeCoverageFacts) WHERE unknown IN(0,1)
+  ) SELECT * FROM output WHERE 1=1
+    ${filter.category == null ? '' : 'AND 0'}
+    ${filter.account == null ? '' : 'AND account=?'}
+    ${filter.kind == null
+        ? ''
+        : filter.kind == 'refund'
+        ? "AND kind IN(?,'refundFee')"
+        : 'AND kind=?'}
+    ${filter.status == null ? '' : 'AND status=?'}
+    ${after == null ? '' : 'AND (at,id COLLATE BINARY,leg COLLATE BINARY)<(?,?,?)'}
+    ORDER BY at DESC,id COLLATE BINARY DESC,leg COLLATE BINARY DESC LIMIT ?''',
+    [
+      start,
+      end,
+      ?filter.account,
+      ?filter.kind,
+      ?filter.status,
+      if (after != null) ...[after.at, after.id, after.leg],
+      limit,
+    ],
+  );
+  return [
+    for (final row in rows)
+      {...row, 'micros': row['minor'] == null ? null : _micros(row)},
+  ];
+}
 
 /// Waste is explicit disposal in the immutable operation kind. Counted losses
 /// use confirmed cause allocations. Sales quarantine and supplier returns
 /// have different source kinds and retain their own posting semantics.
 Future<({BigInt known, int classified, int unknown, int unclassified})>
-_stockLossOn(DatabaseExecutor db, int start, int end) async {
+_stockLossOn(
+  DatabaseExecutor db,
+  int start,
+  int end, {
+  required bool refined,
+}) async {
+  final causes = refined
+      ? 'finance_stock_cause_restated'
+      : 'finance_stock_causes_effective';
+  final baseline = refined ? 'finance_stock_cause_portions' : causes;
+  final unresolved = refined
+      ? "EXISTS(SELECT 1 FROM $causes c WHERE c.operation_id=h.inventory_operation_id AND c.cause IN('unclassified','found')) OR (h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id))"
+      : "(h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id)) OR EXISTS(SELECT 1 FROM $causes c WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified')";
   final row = (await db.rawQuery(
     '''
     WITH history AS MATERIALIZED (
@@ -97,18 +210,15 @@ _stockLossOn(DatabaseExecutor db, int start, int end) async {
     ), losses AS (
       SELECT CASE WHEN cost_complete=1 THEN -value_delta_micros END AS loss
       FROM history h WHERE kind='waste' AND quantity_delta<0 AND NOT EXISTS(
-        SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
+        SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id)
       UNION ALL
-      SELECT c.value_micros FROM finance_stock_causes_effective c
+      SELECT c.value_micros FROM $causes c
       WHERE c.cause NOT IN('found','unclassified') AND EXISTS(
         SELECT 1 FROM history h WHERE h.inventory_operation_id=c.operation_id)
     ) SELECT ${exactSqlSum('known', 'loss')}, count(loss) AS known_count,
       count(*) AS classified, count(*)-count(loss) AS unknown,
       (SELECT count(DISTINCT h.inventory_operation_id) FROM history h
-        WHERE h.quantity_delta<>0 AND (h.kind='adjustment' AND NOT EXISTS(
-          SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
-          OR EXISTS(SELECT 1 FROM finance_stock_causes_effective c
-            WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified'))) AS unclassified
+        WHERE h.quantity_delta<>0 AND ($unresolved)) AS unclassified
       FROM losses
     ''',
     [start, end],
@@ -254,7 +364,9 @@ const _unassigned = '''l.account_key='unassigned' AND e.kind<>'cashCorrection'
   AND NOT EXISTS(SELECT 1 FROM finance_cash_corrections c
     WHERE c.origin_id=l.entry_id AND c.origin_leg=l.leg)''';
 
-const _status = '''CASE WHEN m.id IS NOT NULL THEN $_manualStatus
+const _status =
+    '''CASE WHEN e.kind='receiptFundingReversal' THEN 'reversal'
+  WHEN m.id IS NOT NULL THEN $_manualStatus
   WHEN e.kind IN('saleReversal','paymentReversal','settlementReversal','taxSettlementReversal','receiptFundingReversal',
     'supplierPaymentReversal','supplierVoid','supplierCreditReversal',
     'supplierAllocationReversal','supplierRefundReversal') THEN 'reversal'
@@ -271,20 +383,27 @@ String _filterSql(BusinessFilter filter) =>
     '''
   ${filter.account == null ? '' : 'AND ($_activityAccount)=?'}
   ${filter.category == null ? '' : 'AND ($_category)=?'}
-  ${filter.kind == null ? '' : 'AND e.kind=?'}
+  ${filter.kind == null
+        ? ''
+        : filter.kind == 'expense'
+        ? "AND (e.kind=? OR (e.kind IN('receiptFunding','receiptFundingReversal') AND l.account_key='operatingExpense'))"
+        : filter.kind == 'refund'
+        ? "AND e.kind IN(?,'refundFee')"
+        : 'AND e.kind=?'}
   ${filter.status == null ? '' : 'AND ($_status)=?'}''';
 
 Future<List<BusinessGroup>> _incomeGroups(
   DatabaseExecutor db,
   int from,
   int end,
-  BusinessFilter filter,
-) async {
+  BusinessFilter filter, {
+  required bool supportsFunding,
+}) async {
   final rows = await db.rawQuery(
     '''WITH facts AS (
       SELECT l.account_key,$_activityAccount AS account_id,$_category AS category,
         $_categoryName AS name,$_categorySeed AS seed,l.minor,l.residual
-      $_journalFrom ${_manualHistory(end)}
+      ${_activityFrom(supportsFunding)} ${_manualHistory(end)}
       WHERE e.source_at>=? AND e.source_at<?
         AND l.account_key IN('otherIncome','operatingExpense','providerCost','admin')
         ${_filterSql(filter)}
@@ -466,7 +585,26 @@ extension BusinessReportDetails on FinanceService {
       ];
     } else if (metric == BusinessMetric.stockLoss ||
         metric == BusinessMetric.unclassifiedStock) {
-      data = await _stockReportDetails(db, metric, start, end, limit, after);
+      data = await _stockReportDetails(
+        db,
+        metric,
+        start,
+        end,
+        limit,
+        after,
+        refined: access.database.schemaVersion >= businessRefinementVersion,
+      );
+    } else if (metric == BusinessMetric.fee &&
+        group == null &&
+        access.database.schemaVersion >= businessRefinementVersion) {
+      data = await _feeReportDetails(
+        db,
+        start,
+        end,
+        snapshot.filter,
+        limit,
+        after,
+      );
     } else if (metric == BusinessMetric.unresolvedReceiptFunding) {
       data = await _receiptFundingDetailsOn(db, start, end, limit, after);
     } else if (const {
@@ -507,10 +645,10 @@ extension BusinessReportDetails on FinanceService {
       final rows = await db.rawQuery(
         '''SELECT e.source_at AS at,e.id,l.leg,e.source_id AS source,
           e.related_id AS related,e.kind,$_activityAccount AS account,
-          COALESCE(a.name,src.name,paid.name) AS account_name,$_category AS category,
+          $_activityAccountName AS account_name,$_category AS category,
           $_categoryName AS category_name,$_categorySeed AS category_seed,
           $_status AS status,l.minor,l.residual
-        $_journalFrom ${_manualHistory(end)}
+        ${_activityFrom(access.database.schemaVersion >= businessIntegrityVersion)} ${_manualHistory(end)}
         WHERE e.source_at<? AND ($predicate)
           ${_periodDetail.contains(metric) ? 'AND e.source_at>=?' : ''}
           ${account == null ? '' : 'AND ($_activityAccount)=?'}
@@ -567,8 +705,16 @@ Future<List<Map<String, Object?>>> _stockReportDetails(
   int start,
   int end,
   int limit,
-  BusinessDetailCursor? after,
-) async {
+  BusinessDetailCursor? after, {
+  required bool refined,
+}) async {
+  final causes = refined
+      ? 'finance_stock_cause_restated'
+      : 'finance_stock_causes_effective';
+  final baseline = refined ? 'finance_stock_cause_portions' : causes;
+  final unresolved = refined
+      ? "EXISTS(SELECT 1 FROM $causes c WHERE c.operation_id=h.inventory_operation_id AND c.cause IN('unclassified','found')) OR (h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id))"
+      : "(h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id)) OR EXISTS(SELECT 1 FROM $causes c WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified')";
   final losses = metric == BusinessMetric.stockLoss;
   final rows = await db.rawQuery(
     '''
@@ -579,17 +725,15 @@ Future<List<Map<String, Object?>>> _stockReportDetails(
       SELECT h.id,h.at,h.product_id,'waste' AS leg,
         CASE WHEN h.cost_complete=1 THEN -h.value_delta_micros END AS amount
       FROM history h WHERE h.kind='waste' AND h.quantity_delta<0 AND NOT EXISTS(
-        SELECT 1 FROM finance_stock_causes_effective c WHERE c.operation_id=h.inventory_operation_id)
+        SELECT 1 FROM $baseline c WHERE c.operation_id=h.inventory_operation_id)
       UNION ALL SELECT c.operation_id,max(h.at),max(h.product_id),c.cause,c.value_micros
-      FROM finance_stock_causes_effective c JOIN history h ON h.inventory_operation_id=c.operation_id
+      FROM $causes c JOIN history h ON h.inventory_operation_id=c.operation_id
       WHERE c.cause NOT IN('found','unclassified') GROUP BY c.operation_id,c.cause
       ''' : '''
       SELECT h.inventory_operation_id AS id,max(h.at) AS at,max(h.product_id) AS product_id,
         'unclassified' AS leg,NULL AS amount
       FROM history h WHERE h.quantity_delta<>0 AND h.inventory_operation_id IS NOT NULL
-        AND (h.kind='adjustment' AND NOT EXISTS(SELECT 1 FROM finance_stock_causes_effective c
-          WHERE c.operation_id=h.inventory_operation_id) OR EXISTS(SELECT 1 FROM finance_stock_causes_effective c
-          WHERE c.operation_id=h.inventory_operation_id AND c.cause='unclassified'))
+        AND ($unresolved)
       GROUP BY h.inventory_operation_id
       '''}) SELECT d.*,p.name AS name FROM detail d JOIN products p ON p.id=d.product_id
       ${after == null ? '' : 'WHERE (d.at,d.id COLLATE BINARY,d.leg COLLATE BINARY)<(?,?,?)'}

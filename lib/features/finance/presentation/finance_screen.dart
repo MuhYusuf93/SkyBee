@@ -55,6 +55,7 @@ part 'finance_statement_screen.dart';
 part 'business_report_screen.dart';
 part 'business_report_actions.dart';
 part 'tax_settlement_screen.dart';
+part 'tax_batch_screen.dart';
 part 'business_analytics_screen.dart';
 part 'investor_screen.dart';
 part 'investor_forms.dart';
