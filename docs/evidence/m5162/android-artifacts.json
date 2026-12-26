@@ -32,7 +32,8 @@
   },
   "standalone": {
     "package": "com.example.kasir_app.skybee",
-    "installedVersionCode": 74,
-    "milestoneDeployment": "PENDING_CLOSURE"
+    "installedVersionCode": 75,
+    "milestoneDeployment": "VERIFIED",
+    "rolloutEvidence": "poco-rollout.json"
   }
 }

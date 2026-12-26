@@ -9,8 +9,11 @@ mempertahankan skema 84. Perubahan mencakup pemulihan hasil pembayaran
 berdasarkan draf asal, tinjauan selisih harga, dan pratinjau kasbon/refund.
 Windows dan Chromium lulus pemeriksaan terarah. DV8910, Realme C11, dan
 Poco F6 lulus backup V84, pemulihan checkout dan UI kasir pada paket
-integrasi. Pemasangan mandiri final di Poco F6 menunggu verifikasi
-setelah penutupan. [Penerimaan](M5162_ACCEPTANCE.md).
+integrasi. Poco F6 menerima satu pembaruan mandiri in-place dari +74/V84
+ke +75/V84 setelah commit penutupan `473beb5`. Sertifikat, UID,
+checkpoint terenkripsi, 157 berkas sebelum startup dan integritas
+222 tabel saat startup terverifikasi.
+[Penerimaan](M5162_ACCEPTANCE.md) · [Bukti pemasangan](evidence/m5162/poco-rollout.json).
 
 M5.16.3 dan M5.16.4 tetap direncanakan.
 

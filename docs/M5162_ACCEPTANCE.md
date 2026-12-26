@@ -92,7 +92,16 @@ sidik jari paket terlindungi. Untuk uji proses gunakan marker hasil
 
 ## Pemasangan mandiri Poco F6
 
-Status pemasangan final menunggu verifikasi. Setelah commit penutupan pada
-`main`, lakukan satu pembaruan in-place dari +74/V84 ke +75/V84 dengan
-verifikasi identitas, checkpoint terenkripsi, data dan startup. M5.16.3 dan
-M5.16.4 belum dimulai.
+Satu pembaruan in-place `com.example.kasir_app.skybee` dari +74/V84 ke
++75/V84 dipasang dan terverifikasi setelah commit penutupan
+`473beb5def0d7feba37f12badd69140fc0169b3c` pada `main`. APK terpasang
+cocok dengan artefak build, dengan sertifikat yang sama, UID 10384 yang
+tetap, dan checkpoint basis data terenkripsi yang diverifikasi sebelum
+pemasangan. Sebanyak 157 berkas aplikasi cocok sebelum startup.
+
+Startup membuka layar Kasir dan memverifikasi fakta pada 222 tabel,
+foreign key, serta `quick_check=ok`. Skema terpasang tetap V84, sehingga
+pembaruan tidak memerlukan migrasi. Enam berkas paket operasional
+terverifikasi sama. Tidak ada penjualan yang diposting pada data Pemilik
+untuk verifikasi ini. M5.16.3 dan M5.16.4 belum dimulai.
+[Identitas APK mandiri](evidence/m5162/standalone-apk.json) · [Bukti pemasangan](evidence/m5162/poco-rollout.json).

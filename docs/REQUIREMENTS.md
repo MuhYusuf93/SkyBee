@@ -9,7 +9,7 @@
 | §3 | Pratinjau piutang dan pemisahan retur dari pembayaran refund. | `SaleReturnsService`, layar Retur penjualan |
 | §4–5 | Stok dan satuan historis, operasi Gudang LAN, serta hak loyalitas yang konsisten. | `InventoryService`, layanan LAN dan loyalitas |
 | §6–7 | Pemulihan struk, otorisasi dan pengaturan, fokus pencarian, Undo serta aksesibilitas. | Kebijakan struk, layar Kasir, profil dan indeks pengaturan |
-| §8–9 | Bukti Windows, Chromium dan tiga perangkat. Pemasangan final sesudah CLOSED. | [Penerimaan](M5162_ACCEPTANCE.md). Pengujian tiga perangkat lulus; pemasangan mandiri menunggu verifikasi. |
+| §8–9 | Bukti Windows, Chromium dan tiga perangkat. Pemasangan final sesudah CLOSED. | [Penerimaan](M5162_ACCEPTANCE.md) · [Pemasangan mandiri terverifikasi](evidence/m5162/poco-rollout.json). |
 
 ## Penyempurnaan akhir M5.16.1 · CLOSED
 

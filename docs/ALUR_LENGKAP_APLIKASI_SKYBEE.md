@@ -1,8 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
 **SkyBee 0.5.16+75 · skema 84 · M5.16.2 CLOSED.** Panduan memakai
-label UI Indonesia. Bukti pemasangan mandiri terakhir tersedia pada
-[rilis +74/V84](M5161_FINAL_REFINEMENT.md#pemasangan-mandiri-poco-f6).
+label UI Indonesia. [Bukti pemasangan mandiri +75/V84](M5162_ACCEPTANCE.md#pemasangan-mandiri-poco-f6).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -541,7 +540,7 @@ Sumber [jadwal Quick](../lib/features/catalog/application/live_search_schedule.d
 
 ## 5. Bayar, hasil dan retur: PAY-01–06, RET-01–02
 
-Pada kandidat M5.16.2, bila penyimpanan pembayaran memerlukan waktu,
+Sejak M5.16.2, bila penyimpanan pembayaran memerlukan waktu,
 **Bayar** menampilkan tahap validasi, penyimpanan, atau pemeriksaan hasil.
 Jika tanggapan hilang, aplikasi mencari hasil berdasarkan draf asal. Jika
 hasil sudah tersimpan, layar hasil memakai penjualan dan struk asal. Jika

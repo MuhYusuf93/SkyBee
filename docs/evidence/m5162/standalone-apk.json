@@ -1,0 +1,18 @@
+{
+  "package": "com.example.kasir_app.skybee",
+  "versionName": "0.5.16",
+  "versionCode": 75,
+  "schema": 84,
+  "minSdk": 24,
+  "targetSdk": 36,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "apkSha256": "00061230efbee59aca2c08e93cfdced114b808ca7ec6688ce35d222c87bd20e3",
+  "alignment16KiBVerified": true,
+  "startupAuditEnabled": true,
+  "sourceCommit": "473beb5def0d7feba37f12badd69140fc0169b3c"
+}
