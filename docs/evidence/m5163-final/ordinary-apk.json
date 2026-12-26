@@ -1,0 +1,11 @@
+{
+  "package": "com.example.kasir_app",
+  "versionName": "0.5.16",
+  "versionCode": 78,
+  "schema": 84,
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "apkSha256": "11a37c94b365af96301ac3fbca9c82d0de218a932c30061cfc7f5611763c30f3",
+  "alignment16KiBVerified": true,
+  "startupAuditEnabled": false,
+  "sourceCommit": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c"
+}

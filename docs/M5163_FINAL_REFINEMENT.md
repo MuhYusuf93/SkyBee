@@ -111,3 +111,84 @@ sah dan tetap mengharuskan jumlah serta omzet persis cocok.
 [Sampel awal DV8910](evidence/m5163-final/report-dv-77-first-attempt.json) ·
 [Realme C11](evidence/m5163-final/report-realme-77-first-attempt.json) ·
 [Poco F6](evidence/m5163-final/report-poco-77-first-attempt.json).
+
+### Hasil profil +78 dan pembanding +77
+
+APK integrasi profil +78 memakai SHA-256
+`12da14faf446e7d3224a2e97aaf6aa3de0acb39b905576796e1440ee831d9377`.
+APK runtime +77 memakai `cee91d4fb97bf91d437b9f32a11e37d0bae75d57ec74af9979e79ccb5a8b41b6`.
+Keduanya memakai SQLCipher V84. Startup memakai tiga sampel dingin per
+versi. Resume memakai satu observasi. Runtime menghitung fase raster dan
+build melebihi anggaran per frame secara terpisah.
+
+| Perangkat | Siap Kasir dingin p50 dan maks +77 → +78 (ms) | Resume siap +77 → +78 (ms) | Build / raster melewati anggaran +77 → +78 | RSS awal → akhir +77 / +78 (MiB) |
+| --- | --- | --- | --- | --- |
+| DV8910 / AX810 / DV8947-KIX Android 11 | 1.848 / 1.869 → 1.861 / 1.893 | 16,6 → 17,5 | 2 / 1 dari 235 → 2 / 1 dari 231 pada 50 Hz | 234 → 245 / 233 → 243 |
+| Realme C11 | 2.333 / 2.334 → 2.419 / 2.562 | 15,7 → 38,4 | 23 / 10 dari 286 → 17 / 7 dari 285 pada 60 Hz | 113 → 139 / 112 → 135 |
+| Poco F6 | 557 / 601 → 655 / 682 | 15,8 → 8,1 | 0 / 0 dari 254 → 0 / 1 dari 249 pada 60 Hz | 303 → 328 / 307 → 334 |
+
+Poco F6 pernah mencatat p50 dingin 644 ms pada pengukuran awal +77.
+Frame Flutter pertama p50 tetap sekitar 81 ms pada pengukuran matched.
+Variasi ada di fase membuka rute dan memuat draf, dengan jumlah sampel
+terbatas. Tidak ada ambang baru untuk cold start. Logcat Realme menyimpan
+79 dari 286 timing individual +77 dan 86 dari 285 timing +78. Hitungan
+build/raster agregat di atas berasal dari seluruh frame yang diamati engine.
+Puncak RSS per proses dan rangkaian lima siklus tersimpan bersama sampel
+mentah. [DV8910 +77](evidence/m5163-final/runtime-dv-77.json) ·
+[Realme C11 +77](evidence/m5163-final/runtime-realme-77.json) ·
+[Poco F6 +77](evidence/m5163-final/runtime-poco-77.json) ·
+[Poco F6 awal](evidence/m5163-final/runtime-poco-77-preliminary.json).
+
+| Perangkat +78 | Barcode p95 (ms) | Quick p95 | Scoped p95 | Checkout p95 / maks | Penerimaan p95 | Umpan balik Global |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| DV8910 | 354,139 | 342,095 | 322,852 | 583,541 / 587,286 | 479,087 | n=20, p95 190,911, maks 194,197 ms |
+| Realme C11 | 481,922 | 458,909 | 429,895 | 803,859 / 807,165 | 835,646 | n=20, p95 204,858, maks 206,369 ms. Pengulangan terarah diperlukan. |
+| Poco F6 | 167,353 | 133,602 | 118,038 | 355,030 / 359,879 | 281,232 | n=5, maks 192,495 ms. Kecukupan p95 terbatas. |
+
+DV8910 +78 kembali di rentang pengulangan +77. Sampel lebih lambat dari
+putaran gabungan +77 tetap tersimpan. Pengujian Realme yang melewati batas
+menjalankan pencarian sesudah beban laporan. Pengulangan memakai fixture
+pencarian terpisah untuk memeriksa apakah hasil tersebut berulang.
+[Profil DV8910](evidence/m5163-final/profile-dv-78.json) ·
+[Profil Realme C11](evidence/m5163-final/profile-realme-78.json) ·
+[Profil Poco F6](evidence/m5163-final/profile-poco-78.json).
+
+| Perangkat +78 | CSV 10.000 penjualan, dua sampel (detik) | Checkout bersama agregasi (ms) | Tunggu proses / gate pada checkout bersama agregasi (ms) |
+| --- | --- | --- | --- |
+| DV8910 | 31,49 dan 31,70 | 311 dan 319 | 11 / 2 dan 9 / 2 |
+| Realme C11 | 42,29 dan 48,37 | 485 dan 435 | 17 / 3 dan 13 / 2 |
+| Poco F6 | 17,95 dan 17,56 | 222 dan 151 | 12 / 2 dan 8 / 1 |
+
+Gate native menyumbang sebagian kecil pada overlap. Agregasi ikut menunggu
+lease checkout dan melanjutkan setelahnya. Untuk CSV, hampir seluruh durasi
+berada dalam lease snapshot. Pembagian pekerjaan CSV menjadi lease berbeda
+akan memerlukan solusi snapshot yang ekuivalen, sehingga koordinator,
+urutan transaksi dan pembacaan snapshot dipertahankan. Paket Android tidak
+menambah beban 50.000 penjualan karena 10.000 sudah mengungkap lease panjang
+dan histori Windows 100.000/250.000 telah tersedia. Fixture lintas modul
+terdahulu tetap menutup fakta pembalikan/retur dan penautan yang tidak
+diulang pada skala ini.
+
+## Reproduksi
+
+- `python tools/audit_localization.py` dan
+  `python -m unittest tools.test_audit_localization` memeriksa generator,
+  katalog, referensi dan matriks. `test/m5163_localization_test.dart`
+  memeriksa seluruh getter dan 27 metode bertipe dalam ID/EN.
+- `test/cashier_layout_test.dart` dengan flag
+  `KASIR_M5163_REBUILD_TRACE=true` merekam hitungan hook rebuild pada
+  skenario kuantitas. Perbandingan memakai uji yang sama dari dua sumber.
+- Siapkan APK integrasi melalui `tools/test_android.ps1 -PrepareOnly`.
+  `integration_test/m5163_refinement_test.dart` menjalankan paket debug
+  dengan `KASIR_FIXTURE_BACKGROUND_PAUSED=true`. Paket profil akhir memakai
+  `integration_test/m5163_refinement_profile_test.dart` dengan flag yang sama,
+  `KASIR_PERFORMANCE_FIXTURE`, `KASIR_M511_SEARCH_TRACE`, `KASIR_M5163_MEASURE`,
+  dan `KASIR_M5163_RECEIVING` bernilai `true`. Gunakan nama database sintetis
+  baru `KASIR_FIXTURE_DATABASE=m5_acceptance_51633NNNNN.db` tiap kampanye.
+- Untuk profil gunakan `--require-inactive-protected --retain-candidate`
+  serta `--startup-timing --resume-marker M5163_RUNTIME_RESUME` pada runner.
+  Marker restart berurutan `M5163_RUNTIME_SEEDED`, lalu
+  `M5163_RUNTIME_REPEAT` dua kali. Runner membawa aplikasi fixture ke depan
+  hanya setelah marker pause. Rekap menggunakan
+  `tools/record_m5163_refinement.py` dan menyimpan jumlah sampel mentah yang
+  benar-benar ditangkap oleh logcat.

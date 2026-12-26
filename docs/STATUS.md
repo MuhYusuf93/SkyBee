@@ -4,8 +4,11 @@
 
 ## Penyempurnaan akhir M5.16.3 · OPEN
 
-Temuan 9.1–9.5 dari audit independen sedang diverifikasi pada baseline
-`99f5c87` / +77 / V84. Paket +77 tetap menjadi rilis mandiri terakhir.
+Baseline `99f5c87` / +77 / V84 dibandingkan dengan kandidat +78 / V84.
+Perbaikan audit dan progres ada di `03ff3d1`. Windows, Chromium, dan
+profil checkout/penerimaan kandidat diuji. Pengulangan umpan balik Realme
+dan penyelesaian uji perangkat masih berlangsung. Paket +77 menjadi
+rilis mandiri terakhir pada Poco F6.
 [Matriks implementasi dan gerbang](M5163_FINAL_REFINEMENT.md).
 
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED

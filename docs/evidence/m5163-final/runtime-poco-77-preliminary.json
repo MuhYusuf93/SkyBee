@@ -1,0 +1,75 @@
+{
+  "source": "99f5c87d3a9645500b7544bcef2b2de76d3a00a3",
+  "device": "poco",
+  "package": "com.example.kasir_app.integration",
+  "pass": false,
+  "candidateSha256": "5418b05a7f1f7f623270d65ab0090d617c1069eb1821c0fd56d767681d566722",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "protectedPackages": {
+    "com.example.kasir_app": {
+      "fileCount": 6,
+      "fingerprintsMatch": true
+    },
+    "com.example.kasir_app.skybee": {
+      "fileCount": 160,
+      "fingerprintsMatch": true
+    }
+  },
+  "M5163_RUNTIME_COLD": [
+    {
+      "n": 1,
+      "firstFrameworkFrameUs": 114730,
+      "cashierVisibleUs": 523023,
+      "cashierReadyUs": 707588,
+      "refreshHz": 60.000003814697266
+    },
+    {
+      "n": 2,
+      "firstFrameworkFrameUs": 73507,
+      "cashierVisibleUs": 505807,
+      "cashierReadyUs": 586362,
+      "refreshHz": 60.000003814697266
+    },
+    {
+      "n": 3,
+      "firstFrameworkFrameUs": 90423,
+      "cashierVisibleUs": 584507,
+      "cashierReadyUs": 644429,
+      "refreshHz": 60.000003814697266
+    }
+  ],
+  "M5163_RUNTIME_WARM": [
+    {
+      "resumeToFrameUs": 13560,
+      "resumeToReadyUs": 13842,
+      "draftRetained": true
+    }
+  ],
+  "startupUs": {
+    "firstFrameworkFrameUs": {
+      "n": 3,
+      "min": 73507,
+      "median": 90423,
+      "p50": 90423,
+      "max": 114730
+    },
+    "cashierVisibleUs": {
+      "n": 3,
+      "min": 505807,
+      "median": 523023,
+      "p50": 523023,
+      "max": 584507
+    },
+    "cashierReadyUs": {
+      "n": 3,
+      "min": 586362,
+      "median": 644429,
+      "p50": 644429,
+      "max": 707588
+    }
+  }
+}

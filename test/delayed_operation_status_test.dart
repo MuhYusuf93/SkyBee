@@ -8,8 +8,11 @@ void main() {
     testWidgets(
       'visible delayed status in $language at narrow width and 2× text',
       (tester) async {
-        await tester.binding.setSurfaceSize(const Size(280, 540));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.view
+          ..physicalSize = const Size(560, 1080)
+          ..devicePixelRatio = 2;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
         late StateSetter update;
         late AppLocalizations labels;
         late BuildContext page;
@@ -66,8 +69,7 @@ void main() {
             builder: (_) => const Scaffold(body: Text('Fixture cover')),
           ),
         );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
         expect(
           find.text(labels.operationWritingReport, skipOffstage: false),
           findsNothing,

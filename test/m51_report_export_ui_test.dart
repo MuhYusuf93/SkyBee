@@ -115,8 +115,14 @@ void main() {
           find.text('Laporan ditulis dan diverifikasi kembali.'),
           findsNothing,
         );
-        final retry = find.ancestor(of: prepare, matching: find.byType(FilledButton));
-        expect(tester.widget<FilledButton>(retry).onPressed, isNotNull);
+        final retry = find.ancestor(
+          of: prepare,
+          matching: find.byType(FilledButton),
+        );
+        await settle(
+          () => tester.widget<FilledButton>(retry).onPressed != null,
+          'Allow a new export after the canceled artifact is removed',
+        );
         expect(tester.takeException(), isNull);
       } finally {
         if (writing.isCompleted && !finish.isCompleted) {

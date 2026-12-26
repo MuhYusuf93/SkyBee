@@ -1,0 +1,81 @@
+{
+  "device": "poco",
+  "pass": true,
+  "candidateSha256": "7db9f233eeb54aee259e33ee9a122fe32a7f27bf25b55ed89d2815eff339b2c3",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "facts": {
+    "profile": false,
+    "suites": 5
+  },
+  "source": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c",
+  "package": "com.example.kasir_app.integration",
+  "protectedPackages": {
+    "com.example.kasir_app": {
+      "fileCount": 6,
+      "fingerprintsMatch": true
+    },
+    "com.example.kasir_app.skybee": {
+      "fileCount": 160,
+      "fingerprintsMatch": true
+    }
+  },
+  "localization": {
+    "baseline": false,
+    "mode": "debug",
+    "warmups": 2,
+    "lookupsPerSample": 4800,
+    "mismatches": [],
+    "mounted_idUs": 181423,
+    "first_idUs": 27678,
+    "warm_idUs": [
+      7808,
+      7414,
+      6999,
+      5336,
+      2479,
+      2511,
+      4230,
+      2167,
+      1469,
+      1413,
+      1088,
+      1089,
+      1295,
+      1097,
+      1100,
+      1148,
+      1103,
+      1095,
+      1114,
+      1249
+    ],
+    "mounted_enUs": 521060,
+    "first_enUs": 1328,
+    "warm_enUs": [
+      7023,
+      6388,
+      4420,
+      5685,
+      2101,
+      3243,
+      1783,
+      1830,
+      2973,
+      1660,
+      1684,
+      2832,
+      1356,
+      1392,
+      1302,
+      2536,
+      1100,
+      1167,
+      1168,
+      1108
+    ]
+  }
+}

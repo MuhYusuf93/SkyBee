@@ -1,0 +1,42 @@
+{
+  "staticAnalysis": "PASS",
+  "productionSource": "03ff3d1790f02b34f725dfb5f4a8400254e3a27c",
+  "bilingualStatusAndRetry": {
+    "pass": true,
+    "cases": 10
+  },
+  "cashierUiAndPriorCancelCheck": {
+    "pass": true,
+    "cases": 21
+  },
+  "focusedDataSuite": {
+    "casesPassed": 42,
+    "initialFixtureFailure": "Retry assertion observed the pending file cleanup",
+    "rerunPassed": true
+  },
+  "requirementIdsVerified": 245,
+  "localizedMessages": 3473,
+  "typedMethods": 27,
+  "beforeAfterRebuilds": {
+    "AppBar": [
+      0,
+      0
+    ],
+    "search": [
+      2,
+      2
+    ],
+    "basket": [
+      2,
+      2
+    ],
+    "row": [
+      2,
+      2
+    ],
+    "payment": [
+      2,
+      2
+    ]
+  }
+}

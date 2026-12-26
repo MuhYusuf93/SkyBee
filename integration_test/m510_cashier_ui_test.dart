@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show FrameTiming;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,40 @@ void main() {
     'M510 cashier renders resolved tiers after exact entry and rapid repeats',
     (tester) async {
       tester.testTextInput.register();
+      const traceFrames = bool.fromEnvironment('KASIR_M5163_CASHIER_FRAMES');
+      final frames = <FrameTiming>[];
+      final onTimings = frames.addAll;
+      final displayHz = tester.view.display.refreshRate;
+      Future<void> reportFrames(String phase) async {
+        if (!traceFrames) return;
+        // Timing callbacks arrive in batches. Let the engine deliver the last
+        // frame before clearing the range for the following UI interaction.
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        final observed = List<FrameTiming>.of(frames);
+        frames.clear();
+        expect(observed, isNotEmpty, reason: phase);
+        debugPrint(
+          'M5163_CASHIER_FRAME_PHASE ${jsonEncode({'phase': phase, 'frames': observed.length, 'displayHz': displayHz})}',
+        );
+        for (var i = 0; i < observed.length; i += 12) {
+          final batch = observed
+              .skip(i)
+              .take(12)
+              .map(
+                (frame) => [
+                  frame.frameNumber,
+                  frame.buildDuration.inMicroseconds,
+                  frame.rasterDuration.inMicroseconds,
+                  frame.totalSpan.inMicroseconds,
+                ],
+              )
+              .toList();
+          debugPrint(
+            'M5163_CASHIER_FRAME_BATCH ${jsonEncode({'phase': phase, 'values': batch})}',
+          );
+        }
+      }
+
       final factory = EncryptedFixtureFactory();
       final root = await Directory(
         await factory.getDatabasesPath(),
@@ -130,6 +165,7 @@ void main() {
               tester.widget<EditableText>(search).focusNode.hasFocus,
           'Load cashier and focus the exact search field',
         );
+        if (traceFrames) tester.binding.addTimingsCallback(onTimings);
         await tester.enterText(search, '51049');
         final exact = Stopwatch()..start();
         await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -138,6 +174,7 @@ void main() {
           'Render exact SKU in cart',
         );
         final exactUs = exact.elapsedMicroseconds;
+        await reportFrames('exactSearch');
         final cart = tester.element(item).read<CartProvider>();
         expect(cart.snapshot!.lines.single.quantity, 1);
         expect(cart.snapshot!.total.amountMinor, 10000);
@@ -165,6 +202,7 @@ void main() {
                     : 10000),
           );
         }
+        await reportFrames('scrollAddAndWholesaleReprice');
         samples.sort();
         Map<String, Object?> operational = const {};
         if (const bool.fromEnvironment('KASIR_M5162_CASHIER_UI')) {
@@ -229,6 +267,7 @@ void main() {
             'reviewed': cart.snapshot!.total.amountMinor,
             'acceptToPaymentUs': acceptTimer.elapsedMicroseconds,
           };
+          await reportFrames('focusAndPriceReview');
         }
         if (refinement) {
           final payment = find.byType(CheckoutScreen);
@@ -297,6 +336,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(CheckoutPendingStatus), findsNothing);
+          await reportFrames('basePriceAndCheckoutWait');
           final sale = await app.checkout.receipt(cart.snapshot!.completedId!);
           expect(sale.total.amountMinor, 11000);
           expect(sale.cashTender?.received.amountMinor, 11000);
@@ -316,6 +356,7 @@ void main() {
           'M510_PRICING_RESULT ${jsonEncode({'exactSkuToCartUs': exactUs, 'uiAddSamples': samples.length, 'uiAddRepriceP50us': samples[9], 'uiAddRepriceP95us': samples[18], 'uiAddRepriceMaxUs': samples.last, 'units': 22, if (!refinement) 'total': cart.snapshot!.total.amountMinor, ...operational})}',
         );
       } finally {
+        if (traceFrames) tester.binding.removeTimingsCallback(onTimings);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         await coordinator.close();

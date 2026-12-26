@@ -1,0 +1,1588 @@
+{
+  "source": "99f5c87d3a9645500b7544bcef2b2de76d3a00a3",
+  "device": "dv",
+  "package": "com.example.kasir_app.integration",
+  "pass": true,
+  "candidateSha256": "cee91d4fb97bf91d437b9f32a11e37d0bae75d57ec74af9979e79ccb5a8b41b6",
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protectedIdentitiesUnchanged": true,
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "restarts": 3,
+  "resumedSameProcess": true,
+  "androidLaunch": [
+    {
+      "phase": "initial",
+      "LaunchState": "COLD"
+    },
+    {
+      "phase": "cold",
+      "LaunchState": "COLD"
+    },
+    {
+      "phase": "cold",
+      "LaunchState": "COLD"
+    },
+    {
+      "phase": "cold",
+      "LaunchState": "COLD"
+    },
+    {
+      "phase": "resume",
+      "LaunchState": "HOT"
+    }
+  ],
+  "protectedPackages": {},
+  "M5163_RUNTIME_COLD": [
+    {
+      "n": 1,
+      "firstFrameworkFrameUs": 277610,
+      "cashierVisibleUs": 1682691,
+      "cashierReadyUs": 1847891,
+      "refreshHz": 50.0
+    },
+    {
+      "n": 2,
+      "firstFrameworkFrameUs": 315586,
+      "cashierVisibleUs": 1673573,
+      "cashierReadyUs": 1778544,
+      "refreshHz": 50.0
+    },
+    {
+      "n": 3,
+      "firstFrameworkFrameUs": 271901,
+      "cashierVisibleUs": 1679799,
+      "cashierReadyUs": 1869479,
+      "refreshHz": 50.0
+    }
+  ],
+  "M5163_RUNTIME_WARM": [
+    {
+      "resumeToFrameUs": 16331,
+      "resumeToReadyUs": 16572,
+      "draftRetained": true
+    }
+  ],
+  "M5163_RUNTIME_RSS": [
+    {
+      "cycle": 1,
+      "rssBytes": 250970112,
+      "peakRssBytes": 251125760
+    },
+    {
+      "cycle": 2,
+      "rssBytes": 250978304,
+      "peakRssBytes": 254971904
+    },
+    {
+      "cycle": 3,
+      "rssBytes": 253829120,
+      "peakRssBytes": 255971328
+    },
+    {
+      "cycle": 4,
+      "rssBytes": 252284928,
+      "peakRssBytes": 257642496
+    },
+    {
+      "cycle": 5,
+      "rssBytes": 258859008,
+      "peakRssBytes": 258883584
+    }
+  ],
+  "M5163_RUNTIME_FRAME": [
+    {
+      "buildUs": 6728,
+      "rasterUs": 6854,
+      "totalUs": 14875,
+      "beginUs": 82438320904
+    },
+    {
+      "buildUs": 7186,
+      "rasterUs": 4325,
+      "totalUs": 12047,
+      "beginUs": 82438380902
+    },
+    {
+      "buildUs": 13374,
+      "rasterUs": 9360,
+      "totalUs": 24118,
+      "beginUs": 82438400903
+    },
+    {
+      "buildUs": 8077,
+      "rasterUs": 7435,
+      "totalUs": 16199,
+      "beginUs": 82438440903
+    },
+    {
+      "buildUs": 7410,
+      "rasterUs": 7109,
+      "totalUs": 15522,
+      "beginUs": 82438460903
+    },
+    {
+      "buildUs": 5977,
+      "rasterUs": 5687,
+      "totalUs": 13628,
+      "beginUs": 82438480903
+    },
+    {
+      "buildUs": 5935,
+      "rasterUs": 7430,
+      "totalUs": 13933,
+      "beginUs": 82438500902
+    },
+    {
+      "buildUs": 5225,
+      "rasterUs": 5462,
+      "totalUs": 11546,
+      "beginUs": 82438520903
+    },
+    {
+      "buildUs": 3687,
+      "rasterUs": 4393,
+      "totalUs": 115414,
+      "beginUs": 82438540903
+    },
+    {
+      "buildUs": 3912,
+      "rasterUs": 4361,
+      "totalUs": 8779,
+      "beginUs": 82438660902
+    },
+    {
+      "buildUs": 455,
+      "rasterUs": 3801,
+      "totalUs": 22894,
+      "beginUs": 82438680903
+    },
+    {
+      "buildUs": 529,
+      "rasterUs": 3914,
+      "totalUs": 19281,
+      "beginUs": 82438720903
+    },
+    {
+      "buildUs": 450,
+      "rasterUs": 3645,
+      "totalUs": 5345,
+      "beginUs": 82438800903
+    },
+    {
+      "buildUs": 462,
+      "rasterUs": 4352,
+      "totalUs": 5956,
+      "beginUs": 82438860903
+    },
+    {
+      "buildUs": 6340,
+      "rasterUs": 5337,
+      "totalUs": 12783,
+      "beginUs": 82438900903
+    },
+    {
+      "buildUs": 3406,
+      "rasterUs": 3691,
+      "totalUs": 7619,
+      "beginUs": 82438920904
+    },
+    {
+      "buildUs": 1060,
+      "rasterUs": 12004,
+      "totalUs": 13752,
+      "beginUs": 82438940904
+    },
+    {
+      "buildUs": 923,
+      "rasterUs": 3928,
+      "totalUs": 6484,
+      "beginUs": 82438960904
+    },
+    {
+      "buildUs": 16625,
+      "rasterUs": 13797,
+      "totalUs": 50531,
+      "beginUs": 82439020905
+    },
+    {
+      "buildUs": 15106,
+      "rasterUs": 90857,
+      "totalUs": 148542,
+      "beginUs": 82439080903
+    },
+    {
+      "buildUs": 2171,
+      "rasterUs": 6103,
+      "totalUs": 74821,
+      "beginUs": 82439160903
+    },
+    {
+      "buildUs": 3363,
+      "rasterUs": 6420,
+      "totalUs": 10343,
+      "beginUs": 82439240904
+    },
+    {
+      "buildUs": 3144,
+      "rasterUs": 4298,
+      "totalUs": 7931,
+      "beginUs": 82439260904
+    },
+    {
+      "buildUs": 1303,
+      "rasterUs": 4658,
+      "totalUs": 8168,
+      "beginUs": 82439280904
+    },
+    {
+      "buildUs": 25317,
+      "rasterUs": 14991,
+      "totalUs": 41525,
+      "beginUs": 82439300904
+    },
+    {
+      "buildUs": 2964,
+      "rasterUs": 3922,
+      "totalUs": 7522,
+      "beginUs": 82439340904
+    },
+    {
+      "buildUs": 2511,
+      "rasterUs": 3923,
+      "totalUs": 10410,
+      "beginUs": 82439360903
+    },
+    {
+      "buildUs": 10704,
+      "rasterUs": 5026,
+      "totalUs": 31279,
+      "beginUs": 82439380904
+    },
+    {
+      "buildUs": 5817,
+      "rasterUs": 6801,
+      "totalUs": 33535,
+      "beginUs": 82439460905
+    },
+    {
+      "buildUs": 9552,
+      "rasterUs": 7158,
+      "totalUs": 30694,
+      "beginUs": 82439520907
+    },
+    {
+      "buildUs": 4205,
+      "rasterUs": 4501,
+      "totalUs": 10362,
+      "beginUs": 82439560907
+    },
+    {
+      "buildUs": 2593,
+      "rasterUs": 4065,
+      "totalUs": 28180,
+      "beginUs": 82439580907
+    },
+    {
+      "buildUs": 2731,
+      "rasterUs": 4080,
+      "totalUs": 26684,
+      "beginUs": 82439620908
+    },
+    {
+      "buildUs": 3132,
+      "rasterUs": 4187,
+      "totalUs": 25078,
+      "beginUs": 82439660908
+    },
+    {
+      "buildUs": 693,
+      "rasterUs": 4087,
+      "totalUs": 6241,
+      "beginUs": 82439720908
+    },
+    {
+      "buildUs": 484,
+      "rasterUs": 5003,
+      "totalUs": 31431,
+      "beginUs": 82439820909
+    },
+    {
+      "buildUs": 464,
+      "rasterUs": 4082,
+      "totalUs": 6064,
+      "beginUs": 82439900908
+    },
+    {
+      "buildUs": 621,
+      "rasterUs": 4821,
+      "totalUs": 6035,
+      "beginUs": 82439960909
+    },
+    {
+      "buildUs": 1048,
+      "rasterUs": 3767,
+      "totalUs": 5366,
+      "beginUs": 82440000909
+    },
+    {
+      "buildUs": 6758,
+      "rasterUs": 4919,
+      "totalUs": 12302,
+      "beginUs": 82440020910
+    },
+    {
+      "buildUs": 1064,
+      "rasterUs": 4394,
+      "totalUs": 8189,
+      "beginUs": 82440040910
+    },
+    {
+      "buildUs": 12189,
+      "rasterUs": 4966,
+      "totalUs": 17912,
+      "beginUs": 82440060910
+    },
+    {
+      "buildUs": 15220,
+      "rasterUs": 4522,
+      "totalUs": 50289,
+      "beginUs": 82440100910
+    },
+    {
+      "buildUs": 6766,
+      "rasterUs": 4909,
+      "totalUs": 31285,
+      "beginUs": 82440180911
+    },
+    {
+      "buildUs": 6577,
+      "rasterUs": 4712,
+      "totalUs": 12005,
+      "beginUs": 82440240910
+    },
+    {
+      "buildUs": 5648,
+      "rasterUs": 4682,
+      "totalUs": 19564,
+      "beginUs": 82440260911
+    },
+    {
+      "buildUs": 6243,
+      "rasterUs": 4562,
+      "totalUs": 12921,
+      "beginUs": 82440280911
+    },
+    {
+      "buildUs": 6404,
+      "rasterUs": 4879,
+      "totalUs": 11809,
+      "beginUs": 82440300911
+    },
+    {
+      "buildUs": 2052,
+      "rasterUs": 5642,
+      "totalUs": 8242,
+      "beginUs": 82440320911
+    },
+    {
+      "buildUs": 2319,
+      "rasterUs": 5973,
+      "totalUs": 9508,
+      "beginUs": 82440340911
+    },
+    {
+      "buildUs": 16756,
+      "rasterUs": 6065,
+      "totalUs": 23358,
+      "beginUs": 82440360912
+    },
+    {
+      "buildUs": 6770,
+      "rasterUs": 4017,
+      "totalUs": 11330,
+      "beginUs": 82440400912
+    },
+    {
+      "buildUs": 5497,
+      "rasterUs": 4393,
+      "totalUs": 30505,
+      "beginUs": 82440420912
+    },
+    {
+      "buildUs": 6048,
+      "rasterUs": 3831,
+      "totalUs": 29553,
+      "beginUs": 82440480913
+    },
+    {
+      "buildUs": 12338,
+      "rasterUs": 4556,
+      "totalUs": 41624,
+      "beginUs": 82440520913
+    },
+    {
+      "buildUs": 10160,
+      "rasterUs": 4044,
+      "totalUs": 14795,
+      "beginUs": 82440600913
+    },
+    {
+      "buildUs": 8474,
+      "rasterUs": 8330,
+      "totalUs": 20735,
+      "beginUs": 82440620913
+    },
+    {
+      "buildUs": 3671,
+      "rasterUs": 6635,
+      "totalUs": 18502,
+      "beginUs": 82440640913
+    },
+    {
+      "buildUs": 4683,
+      "rasterUs": 4661,
+      "totalUs": 9966,
+      "beginUs": 82440680913
+    },
+    {
+      "buildUs": 4560,
+      "rasterUs": 5018,
+      "totalUs": 10324,
+      "beginUs": 82440700913
+    },
+    {
+      "buildUs": 3225,
+      "rasterUs": 8419,
+      "totalUs": 12165,
+      "beginUs": 82440720913
+    },
+    {
+      "buildUs": 3253,
+      "rasterUs": 4976,
+      "totalUs": 9146,
+      "beginUs": 82440740913
+    },
+    {
+      "buildUs": 3359,
+      "rasterUs": 4070,
+      "totalUs": 7944,
+      "beginUs": 82440760913
+    },
+    {
+      "buildUs": 3937,
+      "rasterUs": 5237,
+      "totalUs": 9767,
+      "beginUs": 82440780913
+    },
+    {
+      "buildUs": 1347,
+      "rasterUs": 4053,
+      "totalUs": 7888,
+      "beginUs": 82440800912
+    },
+    {
+      "buildUs": 1616,
+      "rasterUs": 3732,
+      "totalUs": 5838,
+      "beginUs": 82440820912
+    },
+    {
+      "buildUs": 642,
+      "rasterUs": 4530,
+      "totalUs": 5827,
+      "beginUs": 82440860913
+    },
+    {
+      "buildUs": 528,
+      "rasterUs": 5667,
+      "totalUs": 6609,
+      "beginUs": 82440900913
+    },
+    {
+      "buildUs": 586,
+      "rasterUs": 4913,
+      "totalUs": 6030,
+      "beginUs": 82440940912
+    },
+    {
+      "buildUs": 526,
+      "rasterUs": 3742,
+      "totalUs": 4746,
+      "beginUs": 82440980912
+    },
+    {
+      "buildUs": 530,
+      "rasterUs": 4515,
+      "totalUs": 6362,
+      "beginUs": 82441020912
+    },
+    {
+      "buildUs": 491,
+      "rasterUs": 3763,
+      "totalUs": 4751,
+      "beginUs": 82441080912
+    },
+    {
+      "buildUs": 7504,
+      "rasterUs": 4509,
+      "totalUs": 12643,
+      "beginUs": 82441100912
+    },
+    {
+      "buildUs": 1824,
+      "rasterUs": 4213,
+      "totalUs": 6545,
+      "beginUs": 82441120912
+    },
+    {
+      "buildUs": 1299,
+      "rasterUs": 4128,
+      "totalUs": 6123,
+      "beginUs": 82441140912
+    },
+    {
+      "buildUs": 11601,
+      "rasterUs": 4364,
+      "totalUs": 16417,
+      "beginUs": 82441180913
+    },
+    {
+      "buildUs": 3309,
+      "rasterUs": 4359,
+      "totalUs": 8122,
+      "beginUs": 82441200913
+    },
+    {
+      "buildUs": 14915,
+      "rasterUs": 5773,
+      "totalUs": 21281,
+      "beginUs": 82441240913
+    },
+    {
+      "buildUs": 6720,
+      "rasterUs": 4923,
+      "totalUs": 13989,
+      "beginUs": 82441280912
+    },
+    {
+      "buildUs": 6224,
+      "rasterUs": 5029,
+      "totalUs": 13637,
+      "beginUs": 82441300912
+    },
+    {
+      "buildUs": 6219,
+      "rasterUs": 4646,
+      "totalUs": 12966,
+      "beginUs": 82441320912
+    },
+    {
+      "buildUs": 6897,
+      "rasterUs": 4504,
+      "totalUs": 12292,
+      "beginUs": 82441340912
+    },
+    {
+      "buildUs": 8974,
+      "rasterUs": 4483,
+      "totalUs": 14259,
+      "beginUs": 82441360912
+    },
+    {
+      "buildUs": 18333,
+      "rasterUs": 6991,
+      "totalUs": 25871,
+      "beginUs": 82441380913
+    },
+    {
+      "buildUs": 5894,
+      "rasterUs": 3789,
+      "totalUs": 10173,
+      "beginUs": 82441420912
+    },
+    {
+      "buildUs": 6138,
+      "rasterUs": 3833,
+      "totalUs": 10484,
+      "beginUs": 82441440913
+    },
+    {
+      "buildUs": 6651,
+      "rasterUs": 3771,
+      "totalUs": 10965,
+      "beginUs": 82441460913
+    },
+    {
+      "buildUs": 13131,
+      "rasterUs": 4180,
+      "totalUs": 17860,
+      "beginUs": 82441480913
+    },
+    {
+      "buildUs": 10055,
+      "rasterUs": 4011,
+      "totalUs": 14545,
+      "beginUs": 82441540914
+    },
+    {
+      "buildUs": 12273,
+      "rasterUs": 4146,
+      "totalUs": 18218,
+      "beginUs": 82441560913
+    },
+    {
+      "buildUs": 6637,
+      "rasterUs": 4093,
+      "totalUs": 11282,
+      "beginUs": 82441600914
+    },
+    {
+      "buildUs": 3949,
+      "rasterUs": 4258,
+      "totalUs": 8689,
+      "beginUs": 82441620914
+    },
+    {
+      "buildUs": 4443,
+      "rasterUs": 4134,
+      "totalUs": 9144,
+      "beginUs": 82441640914
+    },
+    {
+      "buildUs": 3859,
+      "rasterUs": 3749,
+      "totalUs": 8099,
+      "beginUs": 82441660914
+    },
+    {
+      "buildUs": 3835,
+      "rasterUs": 4261,
+      "totalUs": 8614,
+      "beginUs": 82441680915
+    },
+    {
+      "buildUs": 4344,
+      "rasterUs": 3801,
+      "totalUs": 8797,
+      "beginUs": 82441700915
+    },
+    {
+      "buildUs": 4065,
+      "rasterUs": 3913,
+      "totalUs": 8601,
+      "beginUs": 82441720915
+    },
+    {
+      "buildUs": 799,
+      "rasterUs": 4034,
+      "totalUs": 5748,
+      "beginUs": 82441780913
+    },
+    {
+      "buildUs": 934,
+      "rasterUs": 6132,
+      "totalUs": 7770,
+      "beginUs": 82441820914
+    },
+    {
+      "buildUs": 985,
+      "rasterUs": 7805,
+      "totalUs": 9537,
+      "beginUs": 82441860913
+    },
+    {
+      "buildUs": 462,
+      "rasterUs": 4079,
+      "totalUs": 5960,
+      "beginUs": 82441920912
+    },
+    {
+      "buildUs": 507,
+      "rasterUs": 4369,
+      "totalUs": 5329,
+      "beginUs": 82441960912
+    },
+    {
+      "buildUs": 517,
+      "rasterUs": 3937,
+      "totalUs": 4942,
+      "beginUs": 82442000912
+    },
+    {
+      "buildUs": 12587,
+      "rasterUs": 5054,
+      "totalUs": 18252,
+      "beginUs": 82442040913
+    },
+    {
+      "buildUs": 3472,
+      "rasterUs": 5754,
+      "totalUs": 9838,
+      "beginUs": 82442080913
+    },
+    {
+      "buildUs": 16242,
+      "rasterUs": 4886,
+      "totalUs": 21993,
+      "beginUs": 82442120913
+    },
+    {
+      "buildUs": 8774,
+      "rasterUs": 4657,
+      "totalUs": 13965,
+      "beginUs": 82442160912
+    },
+    {
+      "buildUs": 6454,
+      "rasterUs": 4623,
+      "totalUs": 13508,
+      "beginUs": 82442180913
+    },
+    {
+      "buildUs": 7213,
+      "rasterUs": 5282,
+      "totalUs": 14693,
+      "beginUs": 82442200913
+    },
+    {
+      "buildUs": 17992,
+      "rasterUs": 6567,
+      "totalUs": 25108,
+      "beginUs": 82442220913
+    },
+    {
+      "buildUs": 6049,
+      "rasterUs": 4028,
+      "totalUs": 11242,
+      "beginUs": 82442260913
+    },
+    {
+      "buildUs": 11533,
+      "rasterUs": 4221,
+      "totalUs": 16274,
+      "beginUs": 82442280913
+    },
+    {
+      "buildUs": 9544,
+      "rasterUs": 3923,
+      "totalUs": 13964,
+      "beginUs": 82442340914
+    },
+    {
+      "buildUs": 12589,
+      "rasterUs": 4229,
+      "totalUs": 20752,
+      "beginUs": 82442360914
+    },
+    {
+      "buildUs": 7869,
+      "rasterUs": 4610,
+      "totalUs": 13323,
+      "beginUs": 82442400914
+    },
+    {
+      "buildUs": 6497,
+      "rasterUs": 4163,
+      "totalUs": 12253,
+      "beginUs": 82442420914
+    },
+    {
+      "buildUs": 3625,
+      "rasterUs": 4511,
+      "totalUs": 8711,
+      "beginUs": 82442440914
+    },
+    {
+      "buildUs": 3757,
+      "rasterUs": 4828,
+      "totalUs": 9165,
+      "beginUs": 82442460915
+    },
+    {
+      "buildUs": 4065,
+      "rasterUs": 4694,
+      "totalUs": 13541,
+      "beginUs": 82442480914
+    },
+    {
+      "buildUs": 6438,
+      "rasterUs": 4005,
+      "totalUs": 11938,
+      "beginUs": 82442500914
+    },
+    {
+      "buildUs": 4311,
+      "rasterUs": 4550,
+      "totalUs": 9821,
+      "beginUs": 82442520914
+    },
+    {
+      "buildUs": 754,
+      "rasterUs": 3970,
+      "totalUs": 5364,
+      "beginUs": 82442580914
+    },
+    {
+      "buildUs": 862,
+      "rasterUs": 5120,
+      "totalUs": 6571,
+      "beginUs": 82442620914
+    },
+    {
+      "buildUs": 952,
+      "rasterUs": 6512,
+      "totalUs": 8067,
+      "beginUs": 82442660914
+    },
+    {
+      "buildUs": 489,
+      "rasterUs": 3884,
+      "totalUs": 4851,
+      "beginUs": 82442700914
+    },
+    {
+      "buildUs": 550,
+      "rasterUs": 4617,
+      "totalUs": 5679,
+      "beginUs": 82442760913
+    },
+    {
+      "buildUs": 522,
+      "rasterUs": 3979,
+      "totalUs": 5005,
+      "beginUs": 82442800913
+    },
+    {
+      "buildUs": 14217,
+      "rasterUs": 5826,
+      "totalUs": 20587,
+      "beginUs": 82442860913
+    },
+    {
+      "buildUs": 3513,
+      "rasterUs": 4535,
+      "totalUs": 8659,
+      "beginUs": 82442900912
+    },
+    {
+      "buildUs": 17545,
+      "rasterUs": 5458,
+      "totalUs": 25612,
+      "beginUs": 82442920912
+    },
+    {
+      "buildUs": 6520,
+      "rasterUs": 5383,
+      "totalUs": 12886,
+      "beginUs": 82442960913
+    },
+    {
+      "buildUs": 6462,
+      "rasterUs": 5232,
+      "totalUs": 12747,
+      "beginUs": 82442980912
+    },
+    {
+      "buildUs": 6572,
+      "rasterUs": 4888,
+      "totalUs": 12907,
+      "beginUs": 82443000912
+    },
+    {
+      "buildUs": 6287,
+      "rasterUs": 5175,
+      "totalUs": 12011,
+      "beginUs": 82443020913
+    },
+    {
+      "buildUs": 21628,
+      "rasterUs": 4866,
+      "totalUs": 26998,
+      "beginUs": 82443040913
+    },
+    {
+      "buildUs": 9496,
+      "rasterUs": 4046,
+      "totalUs": 14303,
+      "beginUs": 82443080913
+    },
+    {
+      "buildUs": 12080,
+      "rasterUs": 4665,
+      "totalUs": 17275,
+      "beginUs": 82443100913
+    },
+    {
+      "buildUs": 7488,
+      "rasterUs": 4701,
+      "totalUs": 12644,
+      "beginUs": 82443120913
+    },
+    {
+      "buildUs": 7114,
+      "rasterUs": 4276,
+      "totalUs": 11866,
+      "beginUs": 82443140913
+    },
+    {
+      "buildUs": 9684,
+      "rasterUs": 4102,
+      "totalUs": 14273,
+      "beginUs": 82443160913
+    },
+    {
+      "buildUs": 9847,
+      "rasterUs": 3956,
+      "totalUs": 14359,
+      "beginUs": 82443180913
+    },
+    {
+      "buildUs": 9945,
+      "rasterUs": 4403,
+      "totalUs": 14876,
+      "beginUs": 82443200913
+    },
+    {
+      "buildUs": 9396,
+      "rasterUs": 7902,
+      "totalUs": 17849,
+      "beginUs": 82443220913
+    },
+    {
+      "buildUs": 7038,
+      "rasterUs": 7749,
+      "totalUs": 15550,
+      "beginUs": 82443240914
+    },
+    {
+      "buildUs": 5713,
+      "rasterUs": 4371,
+      "totalUs": 10648,
+      "beginUs": 82443260914
+    },
+    {
+      "buildUs": 5397,
+      "rasterUs": 4440,
+      "totalUs": 10290,
+      "beginUs": 82443280914
+    },
+    {
+      "buildUs": 404,
+      "rasterUs": 4085,
+      "totalUs": 5300,
+      "beginUs": 82443300915
+    },
+    {
+      "buildUs": 685,
+      "rasterUs": 4319,
+      "totalUs": 5687,
+      "beginUs": 82443320915
+    },
+    {
+      "buildUs": 1144,
+      "rasterUs": 3595,
+      "totalUs": 5942,
+      "beginUs": 82443340915
+    },
+    {
+      "buildUs": 1090,
+      "rasterUs": 3743,
+      "totalUs": 5943,
+      "beginUs": 82443360915
+    },
+    {
+      "buildUs": 1051,
+      "rasterUs": 4383,
+      "totalUs": 6059,
+      "beginUs": 82443380915
+    },
+    {
+      "buildUs": 1064,
+      "rasterUs": 4457,
+      "totalUs": 6189,
+      "beginUs": 82443400915
+    },
+    {
+      "buildUs": 1000,
+      "rasterUs": 5199,
+      "totalUs": 6802,
+      "beginUs": 82443420915
+    },
+    {
+      "buildUs": 1057,
+      "rasterUs": 5557,
+      "totalUs": 7623,
+      "beginUs": 82443440915
+    },
+    {
+      "buildUs": 1553,
+      "rasterUs": 4533,
+      "totalUs": 6779,
+      "beginUs": 82443460915
+    },
+    {
+      "buildUs": 1327,
+      "rasterUs": 8371,
+      "totalUs": 10948,
+      "beginUs": 82443480914
+    },
+    {
+      "buildUs": 382,
+      "rasterUs": 4282,
+      "totalUs": 5658,
+      "beginUs": 82443500914
+    },
+    {
+      "buildUs": 1010,
+      "rasterUs": 4061,
+      "totalUs": 6303,
+      "beginUs": 82443520914
+    },
+    {
+      "buildUs": 789,
+      "rasterUs": 4070,
+      "totalUs": 6342,
+      "beginUs": 82443540914
+    },
+    {
+      "buildUs": 358,
+      "rasterUs": 4322,
+      "totalUs": 5230,
+      "beginUs": 82443560914
+    },
+    {
+      "buildUs": 453,
+      "rasterUs": 4909,
+      "totalUs": 5847,
+      "beginUs": 82443580914
+    },
+    {
+      "buildUs": 471,
+      "rasterUs": 4250,
+      "totalUs": 5225,
+      "beginUs": 82443600914
+    },
+    {
+      "buildUs": 553,
+      "rasterUs": 4187,
+      "totalUs": 5686,
+      "beginUs": 82443620914
+    },
+    {
+      "buildUs": 1379,
+      "rasterUs": 3806,
+      "totalUs": 5680,
+      "beginUs": 82443640914
+    },
+    {
+      "buildUs": 1334,
+      "rasterUs": 3818,
+      "totalUs": 5616,
+      "beginUs": 82443660914
+    },
+    {
+      "buildUs": 1060,
+      "rasterUs": 4648,
+      "totalUs": 6613,
+      "beginUs": 82443680915
+    },
+    {
+      "buildUs": 863,
+      "rasterUs": 3740,
+      "totalUs": 5160,
+      "beginUs": 82443700915
+    },
+    {
+      "buildUs": 1066,
+      "rasterUs": 4215,
+      "totalUs": 5973,
+      "beginUs": 82443720915
+    },
+    {
+      "buildUs": 997,
+      "rasterUs": 4442,
+      "totalUs": 6008,
+      "beginUs": 82443740915
+    },
+    {
+      "buildUs": 1037,
+      "rasterUs": 8377,
+      "totalUs": 9999,
+      "beginUs": 82443760915
+    },
+    {
+      "buildUs": 950,
+      "rasterUs": 7134,
+      "totalUs": 8708,
+      "beginUs": 82443780915
+    },
+    {
+      "buildUs": 1578,
+      "rasterUs": 4849,
+      "totalUs": 6945,
+      "beginUs": 82443800915
+    },
+    {
+      "buildUs": 1665,
+      "rasterUs": 4545,
+      "totalUs": 6747,
+      "beginUs": 82443820916
+    },
+    {
+      "buildUs": 658,
+      "rasterUs": 6300,
+      "totalUs": 7789,
+      "beginUs": 82443840916
+    },
+    {
+      "buildUs": 680,
+      "rasterUs": 5215,
+      "totalUs": 6594,
+      "beginUs": 82443860915
+    },
+    {
+      "buildUs": 1067,
+      "rasterUs": 3884,
+      "totalUs": 5531,
+      "beginUs": 82443880916
+    },
+    {
+      "buildUs": 1052,
+      "rasterUs": 4366,
+      "totalUs": 6041,
+      "beginUs": 82443900916
+    },
+    {
+      "buildUs": 1079,
+      "rasterUs": 4808,
+      "totalUs": 6542,
+      "beginUs": 82443920916
+    },
+    {
+      "buildUs": 981,
+      "rasterUs": 4881,
+      "totalUs": 7161,
+      "beginUs": 82443940916
+    },
+    {
+      "buildUs": 551,
+      "rasterUs": 5213,
+      "totalUs": 6429,
+      "beginUs": 82443960916
+    },
+    {
+      "buildUs": 511,
+      "rasterUs": 4930,
+      "totalUs": 6028,
+      "beginUs": 82443980916
+    },
+    {
+      "buildUs": 556,
+      "rasterUs": 5825,
+      "totalUs": 7011,
+      "beginUs": 82444000916
+    },
+    {
+      "buildUs": 977,
+      "rasterUs": 5924,
+      "totalUs": 7552,
+      "beginUs": 82444020916
+    },
+    {
+      "buildUs": 445,
+      "rasterUs": 6303,
+      "totalUs": 7172,
+      "beginUs": 82444040917
+    },
+    {
+      "buildUs": 1586,
+      "rasterUs": 6196,
+      "totalUs": 8237,
+      "beginUs": 82444060917
+    },
+    {
+      "buildUs": 1381,
+      "rasterUs": 5183,
+      "totalUs": 7026,
+      "beginUs": 82444080917
+    },
+    {
+      "buildUs": 1367,
+      "rasterUs": 3851,
+      "totalUs": 5732,
+      "beginUs": 82444100917
+    },
+    {
+      "buildUs": 1451,
+      "rasterUs": 3677,
+      "totalUs": 5584,
+      "beginUs": 82444120918
+    },
+    {
+      "buildUs": 1397,
+      "rasterUs": 3624,
+      "totalUs": 5491,
+      "beginUs": 82444140917
+    },
+    {
+      "buildUs": 658,
+      "rasterUs": 3771,
+      "totalUs": 5220,
+      "beginUs": 82444160917
+    },
+    {
+      "buildUs": 777,
+      "rasterUs": 4246,
+      "totalUs": 5884,
+      "beginUs": 82444180917
+    },
+    {
+      "buildUs": 591,
+      "rasterUs": 4785,
+      "totalUs": 6106,
+      "beginUs": 82444200917
+    },
+    {
+      "buildUs": 904,
+      "rasterUs": 4580,
+      "totalUs": 6332,
+      "beginUs": 82444220917
+    },
+    {
+      "buildUs": 1068,
+      "rasterUs": 8292,
+      "totalUs": 10490,
+      "beginUs": 82444240917
+    },
+    {
+      "buildUs": 594,
+      "rasterUs": 6056,
+      "totalUs": 7981,
+      "beginUs": 82444260917
+    },
+    {
+      "buildUs": 1126,
+      "rasterUs": 6067,
+      "totalUs": 8337,
+      "beginUs": 82444280917
+    },
+    {
+      "buildUs": 1495,
+      "rasterUs": 3776,
+      "totalUs": 5764,
+      "beginUs": 82444300918
+    },
+    {
+      "buildUs": 1048,
+      "rasterUs": 3835,
+      "totalUs": 5776,
+      "beginUs": 82444320918
+    },
+    {
+      "buildUs": 1017,
+      "rasterUs": 3975,
+      "totalUs": 5721,
+      "beginUs": 82444340917
+    },
+    {
+      "buildUs": 695,
+      "rasterUs": 4148,
+      "totalUs": 5786,
+      "beginUs": 82444360917
+    },
+    {
+      "buildUs": 993,
+      "rasterUs": 4494,
+      "totalUs": 6111,
+      "beginUs": 82444380917
+    },
+    {
+      "buildUs": 1030,
+      "rasterUs": 8492,
+      "totalUs": 10133,
+      "beginUs": 82444400917
+    },
+    {
+      "buildUs": 582,
+      "rasterUs": 5060,
+      "totalUs": 6238,
+      "beginUs": 82444420917
+    },
+    {
+      "buildUs": 552,
+      "rasterUs": 5316,
+      "totalUs": 7194,
+      "beginUs": 82444440917
+    },
+    {
+      "buildUs": 561,
+      "rasterUs": 5539,
+      "totalUs": 6705,
+      "beginUs": 82444460917
+    },
+    {
+      "buildUs": 1193,
+      "rasterUs": 5936,
+      "totalUs": 8220,
+      "beginUs": 82444480918
+    },
+    {
+      "buildUs": 1044,
+      "rasterUs": 6091,
+      "totalUs": 7792,
+      "beginUs": 82444500918
+    },
+    {
+      "buildUs": 1435,
+      "rasterUs": 6195,
+      "totalUs": 8189,
+      "beginUs": 82444520918
+    },
+    {
+      "buildUs": 1523,
+      "rasterUs": 5447,
+      "totalUs": 7407,
+      "beginUs": 82444540918
+    },
+    {
+      "buildUs": 426,
+      "rasterUs": 4510,
+      "totalUs": 5377,
+      "beginUs": 82444560918
+    },
+    {
+      "buildUs": 721,
+      "rasterUs": 7533,
+      "totalUs": 9032,
+      "beginUs": 82444580917
+    },
+    {
+      "buildUs": 423,
+      "rasterUs": 4207,
+      "totalUs": 5059,
+      "beginUs": 82444600918
+    },
+    {
+      "buildUs": 1315,
+      "rasterUs": 3816,
+      "totalUs": 5613,
+      "beginUs": 82444620918
+    },
+    {
+      "buildUs": 958,
+      "rasterUs": 3778,
+      "totalUs": 5327,
+      "beginUs": 82444640918
+    },
+    {
+      "buildUs": 976,
+      "rasterUs": 4096,
+      "totalUs": 5739,
+      "beginUs": 82444660917
+    },
+    {
+      "buildUs": 1107,
+      "rasterUs": 4595,
+      "totalUs": 6345,
+      "beginUs": 82444680918
+    },
+    {
+      "buildUs": 967,
+      "rasterUs": 5211,
+      "totalUs": 6792,
+      "beginUs": 82444700918
+    },
+    {
+      "buildUs": 1007,
+      "rasterUs": 5924,
+      "totalUs": 7758,
+      "beginUs": 82444720918
+    },
+    {
+      "buildUs": 734,
+      "rasterUs": 8108,
+      "totalUs": 9687,
+      "beginUs": 82444740918
+    },
+    {
+      "buildUs": 1042,
+      "rasterUs": 6115,
+      "totalUs": 7820,
+      "beginUs": 82444760918
+    },
+    {
+      "buildUs": 1064,
+      "rasterUs": 5969,
+      "totalUs": 7709,
+      "beginUs": 82444780918
+    },
+    {
+      "buildUs": 1066,
+      "rasterUs": 5773,
+      "totalUs": 7505,
+      "beginUs": 82444800918
+    },
+    {
+      "buildUs": 613,
+      "rasterUs": 6484,
+      "totalUs": 7606,
+      "beginUs": 82444820918
+    },
+    {
+      "buildUs": 952,
+      "rasterUs": 3812,
+      "totalUs": 5334,
+      "beginUs": 82444840918
+    },
+    {
+      "buildUs": 978,
+      "rasterUs": 4300,
+      "totalUs": 5917,
+      "beginUs": 82444860918
+    },
+    {
+      "buildUs": 1119,
+      "rasterUs": 4119,
+      "totalUs": 6301,
+      "beginUs": 82444880918
+    },
+    {
+      "buildUs": 1138,
+      "rasterUs": 4266,
+      "totalUs": 6582,
+      "beginUs": 82444900918
+    },
+    {
+      "buildUs": 1084,
+      "rasterUs": 4918,
+      "totalUs": 6652,
+      "beginUs": 82444920918
+    },
+    {
+      "buildUs": 616,
+      "rasterUs": 5001,
+      "totalUs": 6215,
+      "beginUs": 82444940918
+    },
+    {
+      "buildUs": 613,
+      "rasterUs": 5193,
+      "totalUs": 6967,
+      "beginUs": 82444960918
+    },
+    {
+      "buildUs": 1012,
+      "rasterUs": 6564,
+      "totalUs": 8190,
+      "beginUs": 82444980918
+    },
+    {
+      "buildUs": 1090,
+      "rasterUs": 5952,
+      "totalUs": 7702,
+      "beginUs": 82445000918
+    },
+    {
+      "buildUs": 1087,
+      "rasterUs": 5800,
+      "totalUs": 8153,
+      "beginUs": 82445020918
+    },
+    {
+      "buildUs": 9967,
+      "rasterUs": 6376,
+      "totalUs": 16856,
+      "beginUs": 82445040919
+    },
+    {
+      "buildUs": 1072,
+      "rasterUs": 5029,
+      "totalUs": 6984,
+      "beginUs": 82445060919
+    }
+  ],
+  "M5163_RUNTIME_RESULT": [
+    {
+      "profile": true,
+      "frames": 235,
+      "buildOverBudget": 2,
+      "rasterOverBudget": 1,
+      "refreshHz": 50.0,
+      "rssStartBytes": 245264384,
+      "rssAfterBytes": 256483328,
+      "rssPeakBytes": 259502080,
+      "workloadUs": 9845578
+    }
+  ],
+  "startupUs": {
+    "firstFrameworkFrameUs": {
+      "n": 3,
+      "min": 271901,
+      "median": 277610,
+      "p50": 277610,
+      "max": 315586
+    },
+    "cashierVisibleUs": {
+      "n": 3,
+      "min": 1673573,
+      "median": 1679799,
+      "p50": 1679799,
+      "max": 1682691
+    },
+    "cashierReadyUs": {
+      "n": 3,
+      "min": 1778544,
+      "median": 1847891,
+      "p50": 1847891,
+      "max": 1869479
+    }
+  },
+  "frameCapture": {
+    "recorded": 235,
+    "observed": 235,
+    "complete": true
+  },
+  "frameUs": {
+    "buildUs": {
+      "n": 235,
+      "min": 358,
+      "median": 1553,
+      "p50": 1553,
+      "max": 25317,
+      "p95": 14217
+    },
+    "rasterUs": {
+      "n": 235,
+      "min": 3595,
+      "median": 4580,
+      "p50": 4580,
+      "max": 90857,
+      "p95": 8108
+    },
+    "totalUs": {
+      "n": 235,
+      "min": 4746,
+      "median": 8337,
+      "p50": 8337,
+      "max": 148542,
+      "p95": 30694
+    }
+  },
+  "frameBudget": {
+    "us": 20000.0,
+    "buildUs": {
+      "count": 2,
+      "frames": 235
+    },
+    "rasterUs": {
+      "count": 1,
+      "frames": 235
+    },
+    "totalUs": {
+      "count": 29,
+      "frames": 235
+    }
+  }
+}
