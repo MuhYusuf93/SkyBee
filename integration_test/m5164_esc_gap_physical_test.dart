@@ -20,7 +20,18 @@ import 'package:kasir_platform/kasir_platform.dart';
 import 'support/encrypted_fixture_factory.dart';
 
 const _probe = MethodChannel('kasir_app/window_probe');
-const _barcode = '0015162432';
+const _widthMm = int.fromEnvironment(
+  'KASIR_M5164_LABEL_WIDTH_MM',
+  defaultValue: 50,
+);
+const _heightMm = int.fromEnvironment(
+  'KASIR_M5164_LABEL_HEIGHT_MM',
+  defaultValue: 40,
+);
+const _gapMm = int.fromEnvironment('KASIR_M5164_LABEL_GAP_MM', defaultValue: 2);
+const _barcode = _widthMm == 50 && _heightMm == 40 && _gapMm == 2
+    ? '0015162432'
+    : '0015162468';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -66,11 +77,11 @@ void main() {
             const hardware = PrinterProfile();
             const media = ProductLabelProfile(
               protocol: PrinterProtocol.escPosRaster,
-              widthMm: 50,
-              heightMm: 40,
-              printableWidthMm: 48,
+              widthMm: _widthMm,
+              heightMm: _heightMm,
+              printableWidthMm: _widthMm > 48 ? 48 : null,
               gap: true,
-              gapMm: 2,
+              gapMm: _gapMm,
               gapConfirmed: true,
               codeFormat: ProductLabelFormat.code128,
             );
@@ -131,7 +142,7 @@ void main() {
           await _scanLabel(tester);
         }
         debugPrint(
-          'M5164_ESC_GAP_RESULT ${jsonEncode({'stage': stage, 'copies': stage == 'three' ? 3 : (stage == 'one' ? 1 : 0), 'physicalCameraDecodedExact': stage != 'three'})}',
+          'M5164_ESC_GAP_RESULT ${jsonEncode({'stage': stage, 'widthMm': _widthMm, 'heightMm': _heightMm, 'gapMm': _gapMm, 'copies': stage == 'three' ? 3 : (stage == 'one' ? 1 : 0), 'physicalCameraDecodedExact': stage != 'three'})}',
         );
       } finally {
         await tester.runAsync(() async {
