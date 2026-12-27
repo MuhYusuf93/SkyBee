@@ -192,13 +192,49 @@ Posisi penghentian gagal, batas dan margin barcode belum terverifikasi,
 dan pekerjaan tiga salinan tidak dijalankan. Sidik jari paket yang
 dilindungi cocok. Hasil OpenLabel tetap menjadi pembanding pada media sama.
 
-Pemilik meminta 300 DPI. Referensi MP-581RL dan pengujian OpenLabel yang
-berhasil sama-sama menunjukkan 203 DPI. Lebar 42 mm memerlukan 336 dot
-pada 8 dot/mm, sedangkan raster 300 DPI memerlukan sekitar 496 dot.
-Raster 300 DPI tidak dikirim. Panjang raster, penempatan, dan perintah
-akhir pekerjaan tetap menjadi perbedaan yang perlu diuji pada 203 DPI.
+Pemilik mempertahankan 203 DPI setelah meninjau opsi 300 DPI. Referensi
+MP-581RL dan pengujian OpenLabel yang berhasil sama-sama menunjukkan
+203 DPI. Lebar 42 mm memerlukan 336 dot pada 8 dot/mm, sedangkan raster
+300 DPI memerlukan sekitar 496 dot. Raster 300 DPI tidak dikirim.
+Panjang raster, penempatan, dan perintah akhir pekerjaan tetap menjadi
+perbedaan yang perlu diuji pada 203 DPI.
 [Bukti kandidat](evidence/m5164/esc-gap-42x32-single-poco.json) ·
 [Spesifikasi MP-581RL](https://mxkomputerjogja.com/iware-mp581rl-printer-thermal-barcode-resi-struk-kasir-58mm-usb-bluetooth/).
+
+Pada kertas termal kontinu yang dikonfirmasi Pemilik, fixture kemudian
+mengirim satu pekerjaan raster sepanjang 272 baris (pitch nominal
+34 mm) dari Poco F6 pada 203 DPI. Pengiriman memakai perintah raster
+saja. Barcode terlihat utuh di atas bilah sobek. Bagian atas foto awal
+terbaca sebagai kode dari uji lama. Kedua barcode pada foto berikutnya
+terbaca sebagai kode uji baru `0015162472`. Pemilik mengonfirmasi bahwa
+keluaran kedua terjadi tanpa menekan FEED. Duplikasi dapat direproduksi
+tanpa perintah akhir label `GS FF`. Jarak maju aktual tidak diukur.
+[Bukti pitch kontinu](evidence/m5164/continuous-pitch-poco.json).
+
+Enam uji JVM `BluetoothPrinterIo` lulus. Model link mengonfirmasi data
+biner terkirim sekali serta kondisi putus atau interupsi tidak memicu
+pengiriman ulang. Hasil ini memeriksa writer SkyBee dan belum mengukur
+data pada radio Bluetooth atau mengidentifikasi penyebab duplikasi.
+
+Pada satu uji lanjutan di Poco F6, Pemilik mengonfirmasi termal kontinu
+dan OpenLabel terputus. Fixture mempertahankan koneksi Bluetooth tanpa
+pengiriman tambahan selama 40 detik setelah satu raster dengan geometri
+yang sama. Koneksi masih aktif saat diperiksa sebelum ditutup. Barcode
+baru `0015162476` terlihat utuh dan terdekode eksak dari foto. Barcode
+di atasnya terdekode sebagai `0015162472` dari uji sebelumnya. Pemilik
+mengonfirmasi satu keluaran baru tanpa alarm atau feed tambahan setelah
+koneksi ditutup. Kode sintetis berbeda, sehingga hasil ini belum dapat
+mengisolasi jeda koneksi sebagai penyebab. Ukuran maju fisik dan registrasi
+celah belum terverifikasi. Data paket yang dilindungi cocok.
+[Bukti penahanan koneksi](evidence/m5164/continuous-hold-link-poco.json).
+
+Jalur ESC1 OpenLabel mengodekan seluruh tinggi bitmap dalam strip
+`GS v 0`, menggabungkan strip dan akhir label `GS FF` dalam satu
+pengiriman per halaman, lalu mempertahankan koneksi. Encoder label
+SkyBee saat ini mengirim strip 24 baris hanya sampai batas konten
+sebelum `GS FF`. Ukuran bitmap aktual OpenLabel di radio dan peran
+pengaturan potong pada Iware belum terverifikasi. Uji termal kontinu
+tidak memakai `GS FF` atau perintah potong.
 
 Dekode native Code128 sebelumnya lulus dengan raster sintetis 400 dot
 pada [DV8910](evidence/m5164/gap-raster-dv.json),
@@ -474,9 +510,10 @@ kontinu. Hindari pencarian gap pada kertas kontinu. Setiap job fisik
 memerlukan konfirmasi jenis media dari Pemilik. Hasil pada gulungan
 50 × 40 mm belum lulus. Gulungan kandidat 42 × 32 mm dengan celah 2 mm
 berhasil di OpenLabel, tetapi satu label SkyBee berhenti sebelum barcode
-melewati bilah sobek. Selidiki perbedaan pemajuan media pada 203 DPI,
-kemudian verifikasi ulang satu label, posisi, ukuran, pemindaian, dan
-penghentian pada Poco F6 sebelum menguji tiga label.
+melewati bilah sobek. Uji pitch pada termal kontinu menampilkan barcode
+utuh tetapi menduplikasi keluaran. Selidiki jalur Bluetooth dan pemajuan
+media pada 203 DPI, kemudian verifikasi ulang satu label, posisi,
+ukuran, pemindaian, dan penghentian pada Poco F6 sebelum menguji tiga label.
 Cakupan ucapan TalkBack
 dan perbaikan asersi Flutter tercatat pada F2. Pemasangan +79 menunggu
 penutupan resmi M5.16.4 dan M5.16.

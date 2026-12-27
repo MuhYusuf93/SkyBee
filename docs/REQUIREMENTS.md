@@ -9,7 +9,7 @@
 | M5164-C–E | Dua mode backup, tenggat snooze, penolakan akses, pemulihan dan kompatibilitas tiga perangkat. | [Gerbang dan hasil per perangkat](M5164_ACCEPTANCE.md). |
 | M5164-F1 | PDF preset ID/EN lokal dari onboarding dan Mode Operasional. | Dua aset hasil generator, empat preset dan lima bagian. |
 | M5164-F2 | Semantik alur dan perbaikan asersi panel lipat. | Pemilik mengecualikan partisipasi manual TalkBack lanjutan. [Penerimaan](M5164_ACCEPTANCE.md#f2--talkback-pada-poco-f6). |
-| M5164-F3 | Barcode Code128 pada media bercelah, dengan ukuran halaman dan area cetak yang dapat berbeda. | Validasi media, dekode dan antrean otomatis lulus. Satu cetakan yang dipindai dan tiga cetakan berurutan pada media bercelah 42 × 32 mm dengan celah 2 mm tetap wajib. Konfirmasi jenis media sebelum setiap job fisik di Poco F6. |
+| M5164-F3 | Barcode Code128 pada media bercelah, dengan ukuran halaman dan area cetak yang dapat berbeda. | Validasi media, dekode dan antrean otomatis lulus. Registrasi gap belum lulus dan uji raster kontinu menghasilkan dua cetakan dari satu pengiriman. Satu cetakan yang dipindai dan tiga cetakan berurutan pada media bercelah 42 × 32 mm dengan celah 2 mm tetap wajib. Konfirmasi jenis media sebelum setiap job fisik di Poco F6. |
 | M5164-G–H | Penutupan berdasarkan bukti, kemudian satu pembaruan mandiri in-place. | [Rekap M5.16](M516_FINAL_REPORT.md). |
 
 ## Penyempurnaan akhir M5.16.3 · CLOSED

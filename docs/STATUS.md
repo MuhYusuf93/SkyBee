@@ -20,8 +20,12 @@ Uji ESC/POS pada media 50 × 40 mm menghasilkan dua barcode dan alarm
 dari satu pekerjaan. Pemilik memilih gulungan 42 × 32 mm dengan celah
 2 mm untuk penerimaan. OpenLabel berhasil pada gulungan ini pada 203 DPI.
 SkyBee mengirim satu label, tetapi printer berhenti dengan sebagian
-barcode di balik bilah sobek. Registrasi gap belum lulus. Realme C11
-sementara tidak tersedia untuk regresi lanjutan.
+barcode di balik bilah sobek. Uji raster berikutnya pada termal kontinu
+menampilkan barcode utuh, tetapi satu pengiriman menghasilkan dua
+cetakan tanpa penekanan FEED. Satu uji terpisah dengan koneksi Bluetooth
+ditahan 40 detik menghasilkan satu barcode yang terdekode, tanpa alarm
+atau feed tambahan. Registrasi gap belum lulus. Realme C11 sementara
+tidak tersedia untuk regresi lanjutan.
 Kandidat mandiri +79 telah dibangun dan diaudit secara lokal. Pemasangan
 menunggu penutupan M5.16.4 dan M5.16.
 [Matriks penerimaan](M5164_ACCEPTANCE.md) · [Laporan induk](M516_FINAL_REPORT.md).
