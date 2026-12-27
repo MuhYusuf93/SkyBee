@@ -14,7 +14,7 @@ tetap internal. Paket mandiri +78 saat ini menjadi pembanding.
 | F1 | P1 · Dokumen preset | PDF lokal ID/EN dari dua entrypoint. | Sumber preset, file dan unduhan Chromium offline terverifikasi. |
 | F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 dan regresi asersi ukuran/kemasan lulus sesudah perbaikan. | Pemilik mengecualikan partisipasi manual TalkBack tambahan. Bukti ucapan aktual dipertahankan terpisah. |
 | F3 | P1 · Barcode pada media bercelah | Pada 50 × 40 mm kamera mendekode Code128. Satu pekerjaan menghasilkan duplikat dan alarm. Pada kandidat 42 × 32 mm barcode belum melewati bilah sobek. | Regresi software lulus. Uji fisik serta penyempurnaan kompatibilitas ditunda `DEFERRED_BY_OWNER`. [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md). |
-| G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Satu pemasangan mandiri +79 mengikuti penutupan resmi. |
+| G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Satu pemasangan mandiri +79 in-place lulus setelah penutupan. [Bukti](evidence/m5164/rollout-poco-79.json). |
 | H | Bukti dan penutupan | Matriks, bukti historis, hasil baru dan pengecualian Pemilik dicatat. | Gerbang yang diwajibkan selesai. M5.16.4 dan M5.16 ditutup. |
 
 Pemilik menunda soak mandiri 2 jam dan M5.5 satu sif 8 jam. Keduanya
@@ -406,8 +406,8 @@ Paket mandiri internal +79 dibangun dalam mode debug sesuai guard repo.
 Pemeriksaan lokal cocok untuk `com.example.kasir_app.skybee`, versi,
 sertifikat pengembangan yang telah dipakai, tiga ABI, alignment ZIP
 16 KiB, alignment segmen ELF 16 KiB dan byte PDF bawaan. Guard mandiri
-menolak mode profile dan release. Pemasangan +79 menunggu penutupan;
-paket +78 yang telah diaudit menjadi versi mandiri pada Poco F6.
+menolak mode profile dan release. Paket +78 yang telah diaudit menjadi
+pembanding sebelum pembaruan mandiri Poco F6.
 [Bukti APK mandiri](evidence/m5164/standalone-apk.json).
 
 Build release biasa sempat gagal karena registrant yang dipakai ulang
@@ -419,6 +419,16 @@ Kedua APK diaudit dari sumber aplikasi `1f62701`. Tidak ada pemasangan
 APK biasa. Pemeriksaan alignment
 mengikuti [panduan Android](https://developer.android.com/guide/practices/page-sizes).
 [Bukti APK biasa](evidence/m5164/ordinary-apk.json).
+
+Setelah penutupan resmi `aebd614`, APK mandiri +79 yang telah diaudit
+dipasang satu kali dengan penggantian in-place di Poco F6. Checkpoint
+lokal database SQLCipher beserta sidecar yang tersedia terverifikasi
+sebelum pemasangan. Paket, sertifikat, UID dan 162 sidik jari berkas
+sebelum startup cocok. Startup Kasir berhasil, audit mencocokkan fakta
+222 tabel, foreign key valid dan `quick_check` bernilai `ok`. Skema
+tetap V84 sehingga tidak diperlukan migrasi. Paket biasa tetap cocok
+identitas dan enam sidik jari berkasnya. Checkpoint privat tetap lokal.
+[Bukti pemasangan](evidence/m5164/rollout-poco-79.json).
 
 ## F1 · PDF preset
 

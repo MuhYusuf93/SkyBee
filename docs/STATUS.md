@@ -12,8 +12,11 @@ Soak mandiri 2 jam, soak M5.5 8 jam, serta uji dan penyempurnaan printer
 fisik berstatus `DEFERRED_BY_OWNER`. Pemilik mengecualikan partisipasi
 manual TalkBack tambahan. Registrasi gap Iware belum lulus. Hasil gagal
 dan bukti digital disimpan untuk milestone printer berikutnya.
-APK mandiri sudah diaudit dan siap untuk satu pemasangan pascapenutupan
-pada Poco F6. [Matriks penerimaan](M5164_ACCEPTANCE.md) ·
+Pembaruan mandiri in-place +79 pada Poco F6 lulus sesudah penutupan.
+Checkpoint terenkripsi, UID, tanda tangan dan startup Kasir terverifikasi.
+Integritas 222 tabel, foreign key dan `quick_check` lulus pada V84.
+[Bukti pemasangan](evidence/m5164/rollout-poco-79.json) ·
+[Matriks penerimaan](M5164_ACCEPTANCE.md) ·
 [Laporan induk](M516_FINAL_REPORT.md) ·
 [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 

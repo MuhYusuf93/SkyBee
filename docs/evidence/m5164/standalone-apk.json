@@ -30,7 +30,8 @@
   "elf64Aligned16KiB": true,
   "bundledPdfBytesMatch": true,
   "appSettingsChanged": false,
-  "installed": false,
+  "installed": true,
+  "installationEvidence": "rollout-poco-79.json",
   "sourceCommit": "1f627018622c6ce640c44ce1b94b7d1ba0276187",
   "startupAuditEnabled": true
 }

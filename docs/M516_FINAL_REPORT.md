@@ -33,4 +33,9 @@ ganda tetap tercatat bersama konfigurasi OpenLabel dan hasil diagnostik
 Absensi dan Penggajian serta Manajemen Bahan Baku dan Resep Produk
 selesai. [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
-Pemasangan mandiri pada Poco F6 mengikuti penutupan resmi ini.
+Pembaruan mandiri `com.example.kasir_app.skybee` ke `0.5.16+79` berhasil
+sekali secara in-place di Poco F6 sesudah penutupan resmi `aebd614`.
+Checkpoint database terenkripsi dibuat dan diperiksa sebelum pemasangan.
+APK, sertifikat, UID dan berkas pengguna cocok. Startup Kasir, fakta 222
+tabel, foreign key dan `quick_check` lulus. Skema tetap V84. Paket biasa
+terverifikasi tetap sama. [Bukti pemasangan](evidence/m5164/rollout-poco-79.json).
