@@ -1,0 +1,31 @@
+{
+  "device": "poco",
+  "pass": false,
+  "beforeFileCount": 3028,
+  "candidateSha256": "8ddca2b8c3c2ca5b31b4158b3e3ca398fe99b49f6730aa92ffbb6059ca8e2988",
+  "priorApkSha256": "bd6e6faea24a23be622e5747ae70f02834d5691d2e2ae4670528453278215089",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 162,
+      "match": true,
+      "changes": {},
+      "pidsBefore": [],
+      "pidsAfter": []
+    }
+  },
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')"
+}

@@ -186,6 +186,12 @@ memperlihatkan indikator **Waiting for database access…** dan tombol
 pembayaran nonaktif. Tes mengulang pencarian dan pembayaran sampai
 commit. Asersi locale dan pencocokan label struk diperbaiki pada fixture
 sesudah percobaan pertama. Overlay ucapan belum terlihat pada tangkapan.
+Ulang otomatis mencapai ketujuh titik semantik dan memotret semuanya,
+termasuk konfirmasi penjualan. Suite tetap gagal satu kasus karena
+Flutter melaporkan `Expansible` meminta rebuild saat build. Penyebabnya
+masih perlu dilacak. Tidak ada ANR atau crash. Paket integrasi dihentikan
+oleh runner, dan fingerprint paket terlindungi tetap cocok.
+[Bukti runner Poco](evidence/m5164/talkback-poco.json).
 
 ## Cara reproduksi
 
