@@ -1,0 +1,40 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1263,
+  "candidateSha256": "6df446364c9a00ba1c704fc34ed44013b974dd6bb634daa4ee9e3b35eb97f302",
+  "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+  "facts": {
+    "code128": true,
+    "widthMm": 50,
+    "heightMm": 40,
+    "gapMm": 2,
+    "printableDots": 384,
+    "metricGapCommand": true,
+    "escPosSensorAdvance": true,
+    "physicalPrint": false
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "sourceCommit": "cd92998b18ce389ce188a49285c0ea0412629b1d",
+  "applicationSourceCommit": "1f627018622c6ce640c44ce1b94b7d1ba0276187",
+  "package": "com.example.kasir_app.integration",
+  "platform": "android-arm",
+  "buildMode": "debug",
+  "versionName": "0.5.16",
+  "versionCode": 79,
+  "candidateSchema": 84,
+  "testSummary": {
+    "passed": 3,
+    "failed": 0
+  },
+  "testElapsedReported": "00:12",
+  "buildDurationSeconds": 84.57,
+  "runnerDurationSeconds": 117.47
+}

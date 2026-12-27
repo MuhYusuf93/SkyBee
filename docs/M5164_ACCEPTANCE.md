@@ -1,4 +1,4 @@
-# M5.16.4 · Regresi dan kesiapan rilis internal · OPEN
+# M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED
 
 Baseline `8205e64`, aplikasi `0.5.16+78 / V84` dari `03ff3d1`. Commit
 `8205e64` dari Pemilik disinkronkan dengan fast-forward. Batas rilis
@@ -13,14 +13,19 @@ tetap internal. Paket mandiri +78 saat ini menjadi pembanding.
 | E | P1 · Perangkat dan LAN | DV8910, Realme C11 dan Poco F6 memakai paket integrasi. LAN fisik DV8910 Host dan Realme Gudang. | Regresi otomatis lulus pada cakupan tercatat. Soak ditunda Pemilik. |
 | F1 | P1 · Dokumen preset | PDF lokal ID/EN dari dua entrypoint. | Sumber preset, file dan unduhan Chromium offline terverifikasi. |
 | F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 dan regresi asersi ukuran/kemasan lulus sesudah perbaikan. | Pemilik mengecualikan partisipasi manual TalkBack tambahan. Bukti ucapan aktual dipertahankan terpisah. |
-| F3 | P1 · Cetak barcode gap | Pada 50 × 40 mm kamera mendekode Code128, tetapi satu pekerjaan menghasilkan duplikat dan alarm. Pada kandidat 42 × 32 mm, SkyBee mengirim satu salinan dan printer berhenti sebelum barcode melewati bilah sobek. | Posisi penghentian gagal. Pemindaian pada media kandidat melewati tenggat. Uji tiga label ditahan. |
-| G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Pemasangan mandiri +79 menunggu penutupan. |
-| H | Bukti dan penutupan | Matriks, bukti historis, hasil baru dan pengecualian Pemilik dicatat. | Penutupan menunggu gerbang wajib. |
+| F3 | P1 · Barcode pada media bercelah | Pada 50 × 40 mm kamera mendekode Code128. Satu pekerjaan menghasilkan duplikat dan alarm. Pada kandidat 42 × 32 mm barcode belum melewati bilah sobek. | Regresi software lulus. Uji fisik serta penyempurnaan kompatibilitas ditunda `DEFERRED_BY_OWNER`. [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md). |
+| G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Satu pemasangan mandiri +79 mengikuti penutupan resmi. |
+| H | Bukti dan penutupan | Matriks, bukti historis, hasil baru dan pengecualian Pemilik dicatat. | Gerbang yang diwajibkan selesai. M5.16.4 dan M5.16 ditutup. |
 
 Pemilik menunda soak mandiri 2 jam dan M5.5 satu sif 8 jam. Keduanya
 `DEFERRED_BY_OWNER` dan bukan gerbang penutupan. Bukti sif M5.5 tetap
 belum terverifikasi. Uji manual fitur dibatasi ke Poco F6. M5.17, M5.18
 dan M6 belum dimulai.
+
+Pada keputusan penutupan, Pemilik menunda seluruh uji dan penyempurnaan
+printer fisik yang tersisa. Catatan di bawah mempertahankan hasil pada
+saat masing-masing uji dijalankan, termasuk percobaan yang gagal. Tidak
+ada uji fisik tambahan pada pekerjaan penutupan ini.
 
 Pemilik mengonfirmasi printer adalah Iware MP-581RL yang sama dan pernah
 mencetak label gap dalam operasional toko melalui OpenLabel. Bidang putih
@@ -99,7 +104,7 @@ kesalahan itu sebagai satu-satunya penyebab hasil. Fixture dihentikan.
 Pemilik melepas gulungan karena label hampir habis. Tidak ada pengulangan
 otomatis atau pekerjaan tiga label. Pemilik kemudian mengklarifikasi
 bahwa uji eksperimental boleh dilanjutkan pada kertas termal kontinu.
-Gerbang F3 tetap wajib.
+Pada saat percobaan, gerbang fisik F3 masih diwajibkan.
 [Bukti uji fisik TSPL](evidence/m5164/tspl-gap-unitless-poco.json) ·
 [Sintaks GAP TSC](https://www.ers-online.co.uk/files/products/files/ers_tspl_tspl2_programming_april21.pdf#page=15).
 
@@ -282,12 +287,25 @@ validasi lebar, pratinjau ID/EN, reset konfirmasi saat protokol berubah,
 antrean, feed, dan framing. `flutter analyze --no-pub` bersih. Chromium
 memeriksa pratinjau 384 × 320, perintah gap TSPL dan akhir label ESC/POS.
 DV8910 dan Poco F6 mendekode raster dari kedua jalur tanpa menggunakan
-printer. Pengaturan stay-awake DV8910 kembali `0`. Realme C11 tidak
-tersedia menurut Pemilik. Bukti Realme untuk TSPL tetap historis dan
-regresi ESC/POS terbaru pada Realme masih terhambat.
+printer. Pengaturan stay-awake DV8910 kembali `0`. Saat Realme C11
+tersedia kembali, tiga tes pada APK integrasi ARM32 +79 lulus, mencakup
+framing dan dekode kedua protokol serta pelepasan jendela privat.
+Build 84,57 detik, runner dengan verifikasi 117,47 detik dan tes di
+perangkat sekitar 12 detik. APK fixture terdahulu dipulihkan dalam UID
+yang sama dan 1.263 sidik jari berkas cocok. Ketiga perangkat menguji
+sumber aplikasi `1f62701` dengan skema kandidat V84. Perubahan setelah
+sumber itu terbatas pada fixture dan dokumentasi.
 [Chromium](evidence/m5164/web-esc-gap-label-renderer.json) ·
 [DV8910](evidence/m5164/esc-gap-dry-dv.json) ·
+[Realme C11](evidence/m5164/esc-gap-dry-realme.json) ·
 [Poco F6](evidence/m5164/esc-gap-dry-poco.json).
+
+Pada penutupan, `flutter analyze --no-pub` kembali bersih. Sebanyak 31
+tes host baru dijalankan ulang pada oracle toko, PDF preset, framing
+dokumen dan antrean cetak. Generator PDF cocok untuk kedua bahasa.
+Bukti impor, ekspor, pemulihan, LAN, akses dan perangkat dipakai ulang
+sesuai cakupan. Tidak ada perubahan baru pada aplikasi, skema atau
+dependensi yang mengharuskan pengulangan suite historis secara penuh.
 
 ## A · Oracle toko sintetis
 
@@ -503,17 +521,12 @@ perbaikan asersi Flutter secara terpisah.
   `python tools/generate_store_mode_pdf.py --check`. Berkas PDF memakai
   atribut Git biner agar nomor offset dan byte tetap identik antar host.
 
-## Pekerjaan tersisa
+## Pekerjaan tertunda atas keputusan Pemilik
 
-M5.16.4 tetap **OPEN**. Percobaan diagnostik memakai kertas termal
-kontinu. Hindari pencarian gap pada kertas kontinu. Setiap job fisik
-memerlukan konfirmasi jenis media dari Pemilik. Hasil pada gulungan
-50 × 40 mm belum lulus. Gulungan kandidat 42 × 32 mm dengan celah 2 mm
-berhasil di OpenLabel, tetapi satu label SkyBee berhenti sebelum barcode
-melewati bilah sobek. Uji pitch pada termal kontinu menampilkan barcode
-utuh tetapi menduplikasi keluaran. Selidiki jalur Bluetooth dan pemajuan
-media pada 203 DPI, kemudian verifikasi ulang satu label, posisi,
-ukuran, pemindaian, dan penghentian pada Poco F6 sebelum menguji tiga label.
-Cakupan ucapan TalkBack
-dan perbaikan asersi Flutter tercatat pada F2. Pemasangan +79 menunggu
-penutupan resmi M5.16.4 dan M5.16.
+Registrasi dan terminasi label pada unit Iware belum terverifikasi.
+Keluaran ganda, alarm, hasil uji raster dan kondisi media tersimpan di
+[serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md). Milestone
+printer terpisah dimulai setelah pengembangan karyawan, absensi dan
+penggajian serta bahan baku dan resep produk. Kedua soak tetap
+`DEFERRED_BY_OWNER`. Pemilik mengecualikan partisipasi manual TalkBack
+lanjutan, dengan bukti observasi yang telah tercatat pada F2.

@@ -1582,8 +1582,9 @@ untuk pengaturan halaman printer.
 Job besar diproses bertahap; hentikan/retry menurut status queue. Label
 mengenali produk, tidak mengurangi stok atau menjual. Konfigurasi invalid,
 printer tidak mendukung atau izin ditolak memberi error dan kembali ke editor.
-Physical acceptance printer/hasil scan label harus dipisahkan dari renderer
-test host dan build APK.
+Penerimaan fisik Iware MP-581RL untuk label bercelah ditunda oleh Pemilik.
+Hasil renderer software dan kecocokan cetak yang masih perlu diperiksa
+tercatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
 <a id="alur-backup"></a>
 

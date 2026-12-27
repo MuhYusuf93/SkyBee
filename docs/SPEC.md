@@ -14,12 +14,11 @@
   kedua mode cadangan, Windows, Web dan ketiga perangkat wajib.
   Uji fisik aksesibilitas dan label Code128 bercelah dibatasi ke Poco F6.
   Pemilik menunda dua soak dan mengecualikan partisipasi manual TalkBack
-  tambahan sebagai syarat penutupan. Uji cetak fisik tetap wajib. Gunakan
-  kertas termal kontinu untuk percobaan terbatas dan label bercelah untuk
-  validasi setelah protokol dan mekanisme registrasi celah dinilai layak.
-  Tunggu konfirmasi jenis media dari Pemilik sebelum setiap job fisik.
-  Media penerimaan F3 yang dipilih Pemilik memiliki bidang putih 42 × 32 mm
-  dan celah 2 mm. Ukuran templat dari aplikasi pembanding dicatat terpisah.
+  tambahan. Uji cetak fisik dan penyempurnaan kompatibilitas printer
+  ditunda oleh Pemilik (`DEFERRED_BY_OWNER`) dan dikeluarkan dari gerbang
+  penutupan. Regresi software label tetap berlaku. Hasil pada bidang putih
+  42 × 32 mm dengan celah 2 mm dan syarat pengujian fisik mendatang
+  dicatat pada [serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
   Profil gap dapat memisahkan ukuran bidang label dari lebar raster yang
   sudah diukur dan dibatasi oleh printhead. Raster ESC/POS memakai akhir
   label `GS FF` hanya pada profil gap terkonfirmasi. TSPL memakai `GAP`

@@ -1,34 +1,21 @@
 # Status proyek
 
-## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
+## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 
-## M5.16.4 · Regresi dan kesiapan rilis internal · OPEN
+## M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED
 
-Baseline `8205e64` / +78 / V84. Kandidat +79/V84 membawa PDF preset
-offline dan snapshot terenkripsi untuk CSV histori. Soak 2 jam dan satu
-sif M5.5 selama 8 jam ditunda atas keputusan Pemilik. Pemilik
-mengizinkan penutupan tanpa partisipasi manual TalkBack lebih lanjut
-dan telah menonaktifkan TalkBack. Regresi `Expansible` lulus pada fixture.
-Unit Iware yang sama pernah mencetak media gap
-dengan OpenLabel (ESC1/Gap). Percobaan raster langkah tetap membunyikan
-alarm. Unit melaporkan TSC/ESC/POS melalui USB. Uji fisik TSPL melalui
-Bluetooth menghasilkan karakter rusak pada beberapa label. Pemilik
-mengizinkan uji eksperimental terbatas pada kertas termal kontinu.
-Label bercelah disimpan untuk validasi akhir. Setiap job fisik di Poco F6
-menunggu konfirmasi Pemilik bahwa jenis media yang diminta telah terpasang.
-Uji ESC/POS pada media 50 × 40 mm menghasilkan dua barcode dan alarm
-dari satu pekerjaan. Pemilik memilih gulungan 42 × 32 mm dengan celah
-2 mm untuk penerimaan. OpenLabel berhasil pada gulungan ini pada 203 DPI.
-SkyBee mengirim satu label, tetapi printer berhenti dengan sebagian
-barcode di balik bilah sobek. Uji raster berikutnya pada termal kontinu
-menampilkan barcode utuh, tetapi satu pengiriman menghasilkan dua
-cetakan tanpa penekanan FEED. Satu uji terpisah dengan koneksi Bluetooth
-ditahan 40 detik menghasilkan satu barcode yang terdekode, tanpa alarm
-atau feed tambahan. Registrasi gap belum lulus. Realme C11 sementara
-tidak tersedia untuk regresi lanjutan.
-Kandidat mandiri +79 telah dibangun dan diaudit secara lokal. Pemasangan
-menunggu penutupan M5.16.4 dan M5.16.
-[Matriks penerimaan](M5164_ACCEPTANCE.md) · [Laporan induk](M516_FINAL_REPORT.md).
+Baseline `8205e64` / +78 / V84. Kandidat `0.5.16+79` / V84 dari `1f62701`
+membawa PDF preset offline dan snapshot terenkripsi untuk CSV histori.
+Oracle, pemulihan cadangan dan regresi software yang diwajibkan lulus.
+DV8910, Realme C11 dan Poco F6 lulus dekode raster label terarah.
+Soak mandiri 2 jam, soak M5.5 8 jam, serta uji dan penyempurnaan printer
+fisik berstatus `DEFERRED_BY_OWNER`. Pemilik mengecualikan partisipasi
+manual TalkBack tambahan. Registrasi gap Iware belum lulus. Hasil gagal
+dan bukti digital disimpan untuk milestone printer berikutnya.
+APK mandiri sudah diaudit dan siap untuk satu pemasangan pascapenutupan
+pada Poco F6. [Matriks penerimaan](M5164_ACCEPTANCE.md) ·
+[Laporan induk](M516_FINAL_REPORT.md) ·
+[Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
 
 ## Penyempurnaan akhir M5.16.3 · CLOSED
 

@@ -1,28 +1,36 @@
-# M5.16 · Laporan akhir · OPEN
+# M5.16 · Laporan akhir · CLOSED
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| M5.16.1 | CLOSED | [Penyempurnaan](M5161_FINAL_REFINEMENT.md) |
-| M5.16.2 | CLOSED | [Penyempurnaan](M5162_FINAL_REFINEMENT.md) |
-| M5.16.3 | CLOSED | [Penyempurnaan](M5163_FINAL_REFINEMENT.md) |
-| M5.16.4 | OPEN | [Matriks penerimaan internal](M5164_ACCEPTANCE.md) |
+| M5.16.1 | CLOSED | [Integritas bisnis dan keuangan](M5161_FINAL_REFINEMENT.md) |
+| M5.16.2 | CLOSED | [Keandalan operasional](M5162_FINAL_REFINEMENT.md) |
+| M5.16.3 | CLOSED | [Arsitektur, lokalisasi dan kinerja](M5163_FINAL_REFINEMENT.md) |
+| M5.16.4 | CLOSED | [Regresi dan kesiapan rilis internal](M5164_ACCEPTANCE.md) |
 
-Soak mandiri 2 jam dan M5.5 satu sif 8 jam ditunda atas keputusan Pemilik.
-Bukti historis tetap berlaku pada lingkupnya. M5.5 satu sif belum lulus.
-M6 belum dimulai. Pengelolaan karyawan dan bahan baku/resep tetap usulan.
+Kandidat internal `0.5.16+79`, skema V84, berasal dari `1f62701`.
+Oracle bisnis dan keuangan, ketahanan checkout, impor dan ekspor,
+cadangan serta pemulihan dua mode memiliki bukti penerimaan. PDF
+perbandingan preset ID/EN cocok dengan katalog aplikasi dan pengunduhan
+offline pada Chromium. [Matriks penerimaan](M5164_ACCEPTANCE.md) ·
+[Audit APK](evidence/m5164/standalone-apk.json).
 
-Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack tambahan.
-Pemilik mengonfirmasi unit Iware yang sama
-pernah mencetak media gap lewat profil ESC1 pada OpenLabel. SkyBee
-menghasilkan Code128 yang terbaca dari foto. Uji kemajuan tetap berhenti
-karena alarm. Uji TSPL berikutnya dihentikan setelah printer mencetak
-karakter rusak pada beberapa label. Pemilik mengizinkan uji terbatas pada
-kertas termal kontinu setelah konfirmasi media untuk setiap job. Label
-bercelah disimpan untuk validasi akhir. Kamera Poco F6 membaca Code128
-dengan benar dari label fisik. Satu pekerjaan menghasilkan duplikat pada
-lembar yang sama dan alarm. Pemilik menetapkan media 42 × 32 mm dengan
-celah 2 mm sebagai kandidat dan membuktikan keselarasan di OpenLabel.
-Satu pekerjaan SkyBee pada media itu berhenti dengan sebagian barcode
-di balik bilah sobek. Tiga cetakan berurutan masih menjadi syarat dan
-belum dijalankan.
-Status induk tetap OPEN dan pemasangan mandiri +79 menunggu penutupan.
+| Perangkat wajib | Bukti kandidat yang berlaku |
+| --- | --- |
+| DV8910 (AX810/DV8947-KIX, Android 11) | Oracle dan checkout setelah pemulihan kedua mode, LAN Host, serta dekode TSPL metrik dan ESC/POS. [Pemulihan](evidence/m5164/restore-dv.json) · [Raster akhir](evidence/m5164/esc-gap-dry-dv.json). |
+| Realme C11 | Oracle dan pemulihan dua mode, LAN Gudang, distribusi kinerja sesudah beban dan tiga tes tambahan pada APK integrasi ARM32 +79. [Pemulihan](evidence/m5164/restore-realme.json) · [Kinerja](evidence/m5164/checkout-realme.json) · [Raster akhir](evidence/m5164/esc-gap-dry-realme.json). |
+| Poco F6 | Oracle dan pemulihan dua mode, checkout saat CSV, perbaikan asersi panel lipat serta dekode digital label. [Pemulihan](evidence/m5164/restore-poco.json) · [TalkBack](evidence/m5164/talkback-poco.json) · [Raster akhir](evidence/m5164/esc-gap-dry-poco.json). |
+
+Soak mandiri 2 jam dan soak M5.5 satu sif 8 jam berstatus
+`DEFERRED_BY_OWNER`. Pemilik juga mengecualikan partisipasi manual
+TalkBack tambahan. Fungsi overlap CSV lulus pada sampel yang dicatat.
+P95 pada kondisi overlap dan permintaan saat awal penyalinan belum
+diukur. [Pengukuran CSV](M5164_ACCEPTANCE.md#b--lease-csv-histori).
+
+Uji fisik dan penyempurnaan kompatibilitas printer berstatus
+`DEFERRED_BY_OWNER`. Kegagalan registrasi label Iware, alarm dan cetak
+ganda tetap tercatat bersama konfigurasi OpenLabel dan hasil diagnostik
+203 DPI. Milestone printer terpisah menyusul setelah Manajemen Karyawan,
+Absensi dan Penggajian serta Manajemen Bahan Baku dan Resep Produk
+selesai. [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
+
+Pemasangan mandiri pada Poco F6 mengikuti penutupan resmi ini.

@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
+## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 
 1. **M5.16.1 · CLOSED.** Integrasikan pendanaan penerimaan dan penyebab selisih
    stok. Perluas cakupan laporan, pembayaran pajak internal dan agregat tepat.
@@ -28,13 +28,14 @@
    Penyempurnaan akhir 9.1–9.5 CLOSED pada +78/V84. Audit varian,
    status progres, pengulangan autentik dan profil tiga perangkat tuntas.
    [Penyempurnaan](M5163_FINAL_REFINEMENT.md).
-4. **M5.16.4 · OPEN.** Regresi menyeluruh dan kesiapan rilis internal.
-   Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack
-   tambahan. Uji eksperimental dibatasi pada kertas termal kontinu.
-   Gerbang Code128 wajib memverifikasi dukungan printer, satu cetakan
-   dan pemindaian, serta tiga cetakan berurutan pada label bercelah
-   42 × 32 mm dengan celah 2 mm yang dipilih Pemilik.
-   Konfirmasi media diperlukan sebelum setiap job fisik di Poco F6.
+4. **M5.16.4 · CLOSED.** Regresi menyeluruh dan kesiapan rilis internal.
+   Pemilik menunda soak mandiri 2 jam dan soak M5.5 8 jam serta
+   mengecualikan partisipasi manual TalkBack tambahan. Regresi software
+   label diuji pada ketiga perangkat. Uji fisik dan penyempurnaan
+   kompatibilitas printer berstatus `DEFERRED_BY_OWNER` dan dilanjutkan
+   pada milestone tersendiri setelah pekerjaan karyawan, absensi dan
+   penggajian serta bahan baku dan resep selesai.
+   [Serah terima printer](PRINTER_LABEL_COMPATIBILITY_HANDOFF.md).
    [Penerimaan](M5164_ACCEPTANCE.md) · [Rekap M5.16](M516_FINAL_REPORT.md).
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED
