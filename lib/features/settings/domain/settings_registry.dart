@@ -171,7 +171,7 @@ const settingsEntries = <SettingEntry>[
   ),
   SettingEntry(
     'store.preset',
-    SettingsGroup.store,
+    SettingsGroup.catalog,
     SettingsTarget.preset,
     'settingsStorePreset',
     [
@@ -186,7 +186,7 @@ const settingsEntries = <SettingEntry>[
   ),
   SettingEntry(
     'store.preset.compare',
-    SettingsGroup.store,
+    SettingsGroup.catalog,
     SettingsTarget.preset,
     'm572ModeCompare',
     ['bandingkan profil', 'compare presets', 'compare operating modes'],
@@ -196,7 +196,7 @@ const settingsEntries = <SettingEntry>[
   ),
   SettingEntry(
     'store.preset.simulate',
-    SettingsGroup.store,
+    SettingsGroup.catalog,
     SettingsTarget.preset,
     'storeProfileSimulation',
     ['simulasi profil', 'simulate preset', 'mode simulation'],
@@ -206,7 +206,7 @@ const settingsEntries = <SettingEntry>[
   ),
   SettingEntry(
     'store.preset.reset',
-    SettingsGroup.store,
+    SettingsGroup.catalog,
     SettingsTarget.preset,
     'storeProfileReset',
     ['kembalikan preset', 'reset preset', 'default mode'],

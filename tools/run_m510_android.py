@@ -93,6 +93,15 @@ def verify_device(role, args, tools, activity, candidate_abis):
         return [int(pid) for pid, name in (row.split(maxsplit=1) for row in processes[1:])
                 if name == package or name.startswith(f"{package}:")]
 
+    def exit_reasons(pid):
+        history = adb("shell", "dumpsys", "activity", "exit-info", FIXTURE,
+                      timeout=25)
+        matches = re.findall(
+            rb"\bpid=" + pid.encode() + rb"\b(?:(?!ApplicationExitInfo)[\s\S])*?\breason=(\d+)",
+            history,
+        )
+        return [int(reason) for reason in matches]
+
     def compare_protected(package, before, pids):
         after = fingerprints(package)
         purged = before.keys() - after.keys()
@@ -154,9 +163,12 @@ def verify_device(role, args, tools, activity, candidate_abis):
             assert b"Success" in result
             assert apk_hash() == report["candidateSha256"]
             assert uid() == before_uid and before == fingerprints(FIXTURE)
-            launch("initial")
+            if args.install_only:
+                report["installOnly"] = True
+            else:
+                launch("initial")
             deadline = time.monotonic() + args.deadline_seconds
-            while time.monotonic() < deadline:
+            while not args.install_only and time.monotonic() < deadline:
                 try:
                     state = subprocess.run([str(args.adb), "-s", serial, "shell", "pidof", FIXTURE],
                                            capture_output=True, timeout=25)
@@ -168,6 +180,9 @@ def verify_device(role, args, tools, activity, candidate_abis):
                     time.sleep(2)
                     continue
                 pids = state.stdout.split()
+                if state.returncode and state.stderr.startswith(b"adb:"):
+                    report["deviceDisconnected"] = True
+                    raise RuntimeError("ADB connection interrupted during fixture")
                 if len(pids) == 1 and pids[0].isdigit():
                     candidate_pid = pids[0].decode()
                     try:
@@ -225,20 +240,20 @@ def verify_device(role, args, tools, activity, candidate_abis):
                             report["samples"] = list(map(json.loads, samples))
                             assert len(samples) == report["facts"]["samples"]
                         break
+                elif candidate_pid is not None and candidate_pid not in restart_pids:
+                    reasons = exit_reasons(candidate_pid)
+                    if reasons:
+                        raise RuntimeError(f"Fixture exited before result (Android reason {reasons[0]})")
                 time.sleep(2)
             else:
-                raise TimeoutError("No terminal Android fixture result")
+                if not args.install_only:
+                    raise TimeoutError("No terminal Android fixture result")
         finally:
             if candidate_pid is not None:
                 # Match the tested PID only. The package's older runs can
                 # contain unrelated exits and their diagnostics are private.
                 try:
-                    history = adb("shell", "dumpsys", "activity", "exit-info", FIXTURE)
-                    reasons = re.findall(
-                        rb"\bpid=" + candidate_pid.encode() + rb"\b[^\n]*\breason=(\d+)",
-                        history,
-                    )
-                    report["candidateExitReasonsBeforeCleanup"] = [int(reason) for reason in reasons]
+                    report["candidateExitReasonsBeforeCleanup"] = exit_reasons(candidate_pid)
                 except (RuntimeError, subprocess.TimeoutExpired):
                     report["candidateExitReasonsBeforeCleanup"] = None
                 try:
@@ -299,8 +314,12 @@ def main():
     parser.add_argument("--require-inactive-protected", action="store_true")
     parser.add_argument("--retain-candidate", action="store_true",
                         help="Leave the verified integration APK installed in-place without a downgrade")
+    parser.add_argument("--install-only", action="store_true",
+                        help="Verify and retain an isolated manual fixture without launching it")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
+    if args.install_only and not (args.retain_candidate and args.require_inactive_protected):
+        parser.error("--install-only requires --retain-candidate and --require-inactive-protected")
     args.output.mkdir(parents=True, exist_ok=True)
     tools = args.sdk / "build-tools" / "36.0.0"
     badging = run(tools / "aapt.exe", "dump", "badging", args.apk)

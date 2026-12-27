@@ -1,0 +1,26 @@
+{
+  "fixture": "250 produk sintetis, 10000 penjualan, 31127 baris CSV",
+  "mode": "Android profile / SQLCipher / ARM32 dan ARM64",
+  "unit": "microseconds",
+  "samplesPerDeviceAndBuild": 1,
+  "measurement": "Checkout diajukan setelah halaman pertama CSV, sedangkan penyusunan masih berjalan.",
+  "baseline": {
+    "source": "8205e64 + fixture overlap",
+    "apkSha256": "a18c8fb98e9e958216539038172721982ca56b471b24cc36fdd27f369a994fb6",
+    "devices": {
+      "DV8910": {"status": "INTERRUPTED", "failure": "ADB keluar sebelum hasil terminal"},
+      "Realme C11": {"status": "PASS", "checkoutWall": 58582755, "checkoutProcessWait": 57632011, "checkoutGateWait": 17300, "checkoutHeld": 915665, "reportHeld": 60430151, "reportWall": 61548300},
+      "Poco F6": {"status": "PASS", "checkoutWall": 63003244, "checkoutProcessWait": 61989545, "checkoutGateWait": 13959, "checkoutHeld": 982228, "reportHeld": 62934120, "reportWall": 64117272}
+    }
+  },
+  "initialSnapshotCandidate": {
+    "versionCode": 79,
+    "apkSha256": "1001d005ab49d86ff9736e3ed45d2efe0208b478b1eac862543f752d3688225b",
+    "devices": {
+      "DV8910": {"status": "PASS", "checkoutWall": 473120, "checkoutProcessWait": 514, "checkoutGateWait": 2542, "checkoutHeld": 467803, "reportHeld": 8327362, "reportWall": 35779004, "priorFixtureFilesMatch": true, "anrBeforeCleanup": 0},
+      "Realme C11": {"status": "INTERRUPTED", "failure": "Koneksi USB terputus sebelum hasil terminal"},
+      "Poco F6": {"status": "PASS", "checkoutWall": 1145313, "checkoutProcessWait": 1166, "checkoutGateWait": 12523, "checkoutHeld": 1113962, "reportHeld": 4807631, "reportWall": 62636554, "priorFixtureFilesMatch": true, "protectedFilesMatch": true, "anrBeforeCleanup": 0}
+    }
+  },
+  "integrity": "Hasil terukur memuat 31127 baris, penjualan baru tidak masuk CSV, dan jumlah penjualan aktif menjadi 10001. Bukti satu sampel ini tidak menetapkan p95 atau gerbang kinerja final."
+}

@@ -93,6 +93,103 @@ class _ObservedSource implements DatabaseGate {
   });
 }
 
+/// Runs the real scheduler and SQLCipher archive while a report writes its
+/// private CSV. The Drive result remains synthetic and uses no account.
+Future<void> exerciseScheduledCsvArchive(
+  AppServices app,
+  int expectedSales,
+  void Function(String) mark,
+) async {
+  final database = app.database;
+  final platform = KasirPlatform(
+    fixtureNamespace: 'test-m51-${DateTime.now().microsecondsSinceEpoch}',
+  );
+  final policy = KeystoreDrivePolicy(platform);
+  final signals = ScheduledBackupSignals.local();
+  final entered = Completer<void>();
+  unawaited(entered.future.then((_) => mark('backupSource')));
+  final allowed = Completer<void>()..complete();
+  final code = BackupService.newRecoveryCode();
+  final directory = await Directory(
+    File(database.databasePath).parent.path,
+  ).createTemp('m5164_backup_check_');
+  var now = DateTime.utc(2026, 10, 14, 14);
+  final worker = _ScheduledArchive(
+    BackupService(database, app.management, platform: platform),
+    policy,
+    code,
+    entered,
+    allowed,
+  );
+  final scheduler = BackupScheduler(
+    database,
+    worker,
+    clock: StoreClock(now: () => now),
+    retries: KeystoreBackupRetryStore(platform),
+    signals: signals,
+    workmanager: _Wakeups(),
+  );
+  try {
+    await policy.write(
+      const DrivePolicy(
+        generation: 'm5164-report-overlap',
+        accountId: 'synthetic-drive',
+        email: 'synthetic@example.invalid',
+        permissionId: 'synthetic-permission',
+        enabled: true,
+      ),
+    );
+    final due = (await scheduler.currentOccurrence())!;
+    now = DateTime.fromMillisecondsSinceEpoch(due.deadline, isUtc: true);
+    expect((await scheduler.currentOccurrence())?.expired, isTrue);
+    expect(await scheduler.executeDue(), isTrue);
+    expect(await scheduler.executeDue(), isTrue);
+    expect(worker.calls, 1);
+    final archive = worker.archive!;
+    final unpacked = Directory('${directory.path}/unpacked');
+    await BackupService.authenticateEnvelope(
+      platform,
+      archive.file,
+      unpacked,
+      BackupEnvelope.safeV2,
+      code,
+      (await archive.file.length()) + (8 << 20),
+    );
+    final key = await BackupService.portableDatabaseKey(
+      code,
+      archive.manifest.id,
+      envelope: BackupEnvelope.safeV2,
+    );
+    final snapshot = await EncryptedDatabase.openFile(
+      '${unpacked.path}/database.db',
+      key,
+      readOnly: true,
+    );
+    try {
+      await DatabaseValidation.integrity(snapshot);
+      expect(
+        (await snapshot.rawQuery(
+          'SELECT COUNT(*) AS n FROM sale_transactions',
+        )).single['n'],
+        expectedSales,
+      );
+    } finally {
+      await snapshot.close();
+    }
+    mark('backupVerified');
+    await archive.file.parent.delete(recursive: true);
+  } finally {
+    for (final alias in [
+      KeystoreBackupRetryStore.name,
+      'drive-policy-v1',
+      'backup-origin-v1',
+    ]) {
+      await platform.removeSecret(alias);
+    }
+    await directory.delete(recursive: true);
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||

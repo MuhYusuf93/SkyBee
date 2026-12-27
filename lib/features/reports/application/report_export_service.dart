@@ -4,14 +4,17 @@ import '../../loyalty/application/loyalty_admin.dart';
 import '../../loyalty/application/loyalty_tiers.dart';
 import '../../loyalty/application/loyalty_service.dart';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import '../../../data/database/database_gate.dart';
 import 'report_work_gate.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 import 'package:uuid/uuid.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../../data/database/encrypted_database.dart';
 import '../../../data/repositories/sqlite_reports_repository.dart';
 import '../../management/application/management_service.dart';
 import '../domain/grouped_profit.dart';
@@ -74,8 +77,8 @@ final class ReportArtifact {
   }
 }
 
-/// One protected read transaction freezes all sections. SQL pages and file I/O
-/// remain service-owned. No network or SAF is performed while the DB is leased.
+/// All sections use one consistent database view. On encrypted native stores,
+/// CSV formatting uses a private, encrypted copy after the live lease ends.
 final class ReportExportService {
   const ReportExportService(this.database, this.access, {this.workGate});
   final DatabaseGate? workGate;
@@ -101,6 +104,49 @@ final class ReportExportService {
     'sales_activity_minor': coverage.activityMinor,
   };
 
+  Future<void> _readReportView(
+    Directory? directory,
+    bool xlsx,
+    ReportExportControl control, {
+    required void Function() requireCurrent,
+    required Future<void> Function(DatabaseExecutor) read,
+  }) async {
+    if (directory == null || xlsx || database.encryption == null) {
+      await database.read((db) => db.transaction(read, exclusive: false));
+      return;
+    }
+    final snapshot = await Directory(
+      p.join(directory.path, 'snapshot'),
+    ).create();
+    final path = p.join(snapshot.path, 'report.db');
+    // A process restart cannot reopen this temporary database. Its key is
+    // never persisted or derived from the store's long-lived key.
+    final random = Random.secure();
+    final key = List.generate(
+      32,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    try {
+      await database.read((source) async {
+        control.check();
+        requireCurrent();
+        await access.authorize(source);
+        await EncryptedDatabase.export(source, path, key);
+        control.check();
+        requireCurrent();
+        await access.authorize(source);
+      });
+      final copy = await EncryptedDatabase.openFile(path, key, readOnly: true);
+      try {
+        await read(copy);
+      } finally {
+        await copy.close();
+      }
+    } finally {
+      await snapshot.delete(recursive: true);
+    }
+  }
+
   Future<ReportArtifact> create(
     ReportFilter filter, {
     required bool xlsx,
@@ -124,6 +170,8 @@ final class ReportExportService {
         grouped: grouped,
         language: language,
         control: control,
+        grant: grant,
+        generation: generation,
         progress: progress,
         testPage: testPage,
       );
@@ -137,14 +185,20 @@ final class ReportExportService {
     required GroupProfitScope? grouped,
     required String language,
     required ReportExportControl control,
+    required int grant,
+    required int generation,
     void Function(int rows)? progress,
     Future<void> Function()? testPage,
   }) async {
     if (grouped != null && grouped.filter != filter) {
       throw ArgumentError('Grouped profit filter mismatch');
     }
-    await access.authorizeCurrent();
-    final grant = access.generation, generation = database.generation;
+    void requireCurrent() {
+      if (database.generation != generation || access.generation != grant) {
+        throw StateError('reportSessionChanged');
+      }
+    }
+
     if (kIsWeb && xlsx) throw UnsupportedError('browserCsvOnly');
     final exportId = const Uuid().v4();
     final directory = kIsWeb
@@ -158,8 +212,13 @@ final class ReportExportService {
     final book = xlsx ? ReportWorkbook(writer, language) : null;
     var succeeded = false;
     try {
-      await database.read(
-        (db) => db.transaction((sql) async {
+      await _readReportView(
+        directory,
+        xlsx,
+        control,
+        requireCurrent: requireCurrent,
+        read: (sql) async {
+          requireCurrent();
           await access.authorize(sql);
           final settings = (await sql.query(
             'store_settings',
@@ -216,6 +275,7 @@ final class ReportExportService {
             await writer.flush();
             await Future<void>.delayed(Duration.zero);
             control.check();
+            requireCurrent();
             await access.authorize(sql);
             progress?.call(control.rows);
             await testPage?.call();
@@ -908,8 +968,9 @@ final class ReportExportService {
             await page();
           }
           await access.authorize(sql);
+          requireCurrent();
           control.check();
-        }, exclusive: false),
+        },
       );
       control.check();
       final file = directory == null ? null : await writer.finish();

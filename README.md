@@ -152,6 +152,14 @@ Jalankan `python -m unittest tools.test_audit_localization` untuk regresi
 kontrak lokalisasi. Audit standar memeriksa varian dari sumber Dart dan
 menjaga ID lama dalam matriks. [Penyempurnaan akhir M5.16.3](docs/M5163_FINAL_REFINEMENT.md).
 
+Pilih **Bandingkan mode operasional** dalam penyiapan toko atau
+**Pengaturan toko → Katalog, Stok & Fitur → Mode Operasional** untuk
+membuka PDF sesuai bahasa aplikasi. PDF disertakan bersama build.
+Regenerasi memakai Flutter dan `reportlab==4.4.10` melalui
+`python tools/generate_store_mode_pdf.py`. Gunakan `--check` untuk
+memeriksa aset dan salinan Web terhadap default aplikasi.
+[Cakupan dan penerimaan](docs/M5164_ACCEPTANCE.md).
+
 Checkpoint berikut dipertahankan sebagai histori tahap sebelum M5.
 
 Checkpoint M4 **0.4.0+6 / skema 7** meliputi laporan seluruh periode,

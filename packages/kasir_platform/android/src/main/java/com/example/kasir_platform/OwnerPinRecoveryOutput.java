@@ -68,14 +68,6 @@ final class OwnerPinRecoveryOutput {
                     Uri email = Uri.parse("mailto:?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body));
                     owner.startActivity(new Intent(Intent.ACTION_SENDTO, email));
                 }
-                case "openModeWebsite" -> {
-                    requireForeground(owner);
-                    String url = call.argument("url");
-                    Uri page = Uri.parse(url == null ? "" : url);
-                    if (!"https".equals(page.getScheme()) || page.getHost() == null
-                            || page.getUserInfo() != null) throw new IllegalArgumentException();
-                    owner.startActivity(new Intent(Intent.ACTION_VIEW, page));
-                }
                 default -> { return false; }
             }
             result.success(true);

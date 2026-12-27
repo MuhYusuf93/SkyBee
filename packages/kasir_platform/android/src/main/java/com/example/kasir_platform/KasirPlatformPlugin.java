@@ -398,6 +398,11 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
             reportPicker.writeRecovery(result,call.argument("token"),call.argument("bytes"));
             return;
         }
+        if(call.method.equals("openStoreModePdf")){
+            recoveryShare.openModeComparison(activity==null?null:activity.getActivity(),
+                    call.argument("bytes"),result,call.argument("name"));
+            return;
+        }
         if(call.method.equals("shareRecoverySheet")){
             recoveryShare.share(activity==null?null:activity.getActivity(),
                     call.argument("bytes"),result);

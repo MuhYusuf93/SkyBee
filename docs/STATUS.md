@@ -2,6 +2,16 @@
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · OPEN
 
+## M5.16.4 · Regresi dan kesiapan rilis internal · OPEN
+
+Baseline `8205e64` / +78 / V84. Kandidat +79/V84 membawa PDF preset
+offline dan snapshot terenkripsi untuk CSV histori. Soak 2 jam dan satu
+sif M5.5 selama 8 jam ditunda atas keputusan Pemilik. Pemilik juga
+menunda uji label Code128 bercelah dan menetapkannya sebagai gerbang
+penutupan. Uji manual tetap khusus Poco F6. Pemasangan mandiri menunggu
+penutupan M5.16.4 dan M5.16.
+[Matriks penerimaan](M5164_ACCEPTANCE.md) · [Laporan induk](M516_FINAL_REPORT.md).
+
 ## Penyempurnaan akhir M5.16.3 · CLOSED
 
 Baseline `99f5c87` / +77 / V84 dibandingkan dengan kandidat +78 / V84.
@@ -52,7 +62,7 @@ checkpoint terenkripsi, 157 berkas sebelum startup dan integritas
 222 tabel saat startup terverifikasi.
 [Penerimaan](M5162_ACCEPTANCE.md) · [Bukti pemasangan](evidence/m5162/poco-rollout.json).
 
-M5.16.4 tetap direncanakan.
+Status M5.16.4 tercatat di bagian aktif di atas.
 
 ## Penyempurnaan akhir M5.16.1 · CLOSED
 

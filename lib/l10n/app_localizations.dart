@@ -2816,6 +2816,30 @@ abstract class AppLocalizations {
   /// **'Compare operating modes'**
   String get m572ModeCompare;
 
+  /// No description provided for @m5164ModePdfNoViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'No PDF viewer is available. You can save a local copy of the comparison.'**
+  String get m5164ModePdfNoViewer;
+
+  /// No description provided for @m5164ModePdfSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PDF'**
+  String get m5164ModePdfSave;
+
+  /// No description provided for @m5164ModePdfSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison PDF saved.'**
+  String get m5164ModePdfSaved;
+
+  /// No description provided for @m5164ModePdfUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open or save the comparison PDF. Try again.'**
+  String get m5164ModePdfUnavailable;
+
   /// No description provided for @m572ModeWebsite.
   ///
   /// In en, this message translates to:
@@ -18425,7 +18449,7 @@ abstract class AppLocalizations {
   /// Label pengaturan toko M5.13.1.
   ///
   /// In en, this message translates to:
-  /// **'Catalog & Inventory'**
+  /// **'Catalog, Inventory & Features'**
   String get settingsCatalogInventory;
 
   /// Label pengaturan toko M5.13.1.
@@ -18467,7 +18491,7 @@ abstract class AppLocalizations {
   /// Label pengaturan toko M5.13.1.
   ///
   /// In en, this message translates to:
-  /// **'Store profile (preset)'**
+  /// **'Operating mode'**
   String get settingsStorePreset;
 
   /// Label pengaturan toko M5.13.1.

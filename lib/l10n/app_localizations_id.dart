@@ -1505,6 +1505,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get m572ModeCompare => 'Bandingkan mode operasional';
 
   @override
+  String get m5164ModePdfNoViewer =>
+      'Penampil PDF tidak tersedia. Anda bisa menyimpan salinan perbandingan di perangkat.';
+
+  @override
+  String get m5164ModePdfSave => 'Simpan PDF';
+
+  @override
+  String get m5164ModePdfSaved => 'PDF perbandingan disimpan.';
+
+  @override
+  String get m5164ModePdfUnavailable =>
+      'PDF perbandingan gagal dibuka atau disimpan. Coba lagi.';
+
+  @override
   String get m572ModeWebsite => 'Pelajari selengkapnya di website SkyBee';
 
   @override
@@ -10221,7 +10235,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsStoreOperations => 'Toko & Operasional';
 
   @override
-  String get settingsCatalogInventory => 'Katalog & Stok';
+  String get settingsCatalogInventory => 'Katalog, Stok & Fitur';
 
   @override
   String get settingsPricingPromotions => 'Harga & Promo';
@@ -10242,7 +10256,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsStoreLogo => 'Logo toko';
 
   @override
-  String get settingsStorePreset => 'Profil toko (preset)';
+  String get settingsStorePreset => 'Mode Operasional';
 
   @override
   String get settingsTaskPattern => 'Pola pengelolaan toko';

@@ -1,5 +1,22 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.16.4 · Regresi dan kesiapan rilis internal
+
+- Onboarding dan Pengaturan toko → Katalog, Stok & Fitur → Mode
+  Operasional membuka PDF perbandingan lokal sesuai bahasa aplikasi.
+  Nilai bawaan berasal dari sumber preset. Legenda membedakan aktivasi,
+  persyaratan input, ketersediaan bersyarat dan pengaturan independen.
+- Ekspor CSV histori pada SQLCipher boleh melepas lease utama setelah
+  menyiapkan snapshot terenkripsi yang konsisten. Penyusunan dan
+  pembatalan berjalan pada snapshot privat. Sebelum menyerahkan hasil,
+  validasi ulang otorisasi Pemilik dan generasi database aktif.
+- Kesiapan internal memakai oracle transaksi menyeluruh, pemulihan
+  kedua mode cadangan, Windows, Web dan ketiga perangkat wajib.
+  TalkBack dan label Code128 bercelah diuji secara fisik pada Poco F6.
+  Pemilik menunda dua soak dan tetap mewajibkan uji cetak fisik.
+
+[Penerimaan M5.16.4](M5164_ACCEPTANCE.md).
+
 ## M5.16.3 · Arsitektur, lokalisasi dan kinerja
 
 - ARB Indonesia/Inggris dan API Flutter menjadi sumber terjemahan. Dispatch

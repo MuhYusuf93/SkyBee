@@ -1,5 +1,16 @@
 # Matriks persyaratan
 
+## M5.16.4 · Regresi dan kesiapan rilis internal · OPEN
+
+| ID | Kontrak | Bukti dan gerbang |
+| --- | --- | --- |
+| M5164-A | Rekonsiliasi pembelian kredit, penjualan campuran, kasbon, retur dan kehilangan stok. | Oracle nominal eksak, jurnal seimbang, retry idempoten, ringkasan operasional dan laporan usaha. |
+| M5164-B | Checkout tetap dapat commit saat penulisan CSV dari snapshot. | Profil 10.000 penjualan, pemeriksaan snapshot, pembatalan dan pemeriksaan sesi. |
+| M5164-C–E | Dua mode backup, tenggat snooze, penolakan akses, pemulihan dan kompatibilitas tiga perangkat. | [Gerbang dan hasil per perangkat](M5164_ACCEPTANCE.md). |
+| M5164-F1 | PDF preset ID/EN lokal dari onboarding dan Mode Operasional. | Dua aset hasil generator, empat preset dan lima bagian. |
+| M5164-F2–F3 | TalkBack nyata dan label Code128 bercelah pada Poco F6. | Uji cetak fisik ditunda Pemilik dan tetap wajib untuk penutupan. |
+| M5164-G–H | Penutupan berdasarkan bukti, kemudian satu pembaruan mandiri in-place. | [Rekap M5.16](M516_FINAL_REPORT.md). |
+
 ## Penyempurnaan akhir M5.16.3 · CLOSED
 
 | Temuan | Kontrak dan bukti |
@@ -314,7 +325,7 @@ Pemasangan mandiri pada Poco F6 terverifikasi setelah penutupan.
 | B-04, B-05 | `StoreAddressCard` dan `AddressEditor` memakai dropdown berjenjang, pemilihan untuk kecamatan ambigu, desa manual, saran kode pos, dan fallback. Uji sintetis memeriksa input, pencarian dan hasil asinkron usang. | Diimplementasikan |
 | B-06 | V63 menambah metadata nullable. Fixture SQLCipher membuktikan migrasi V62 dan pemulihan V62/V63. Uji penyiapan dan pengaturan memeriksa alamat siap tampil serta snapshot struk lama. | Uji kompatibilitas lulus |
 | C-01, C-05 | Pilihan toko baru/lama memisah identitas dan sumber restore. Pulih dari arsip sebelum PIN/identitas baru. Header penyiapan tanpa pintasan LAN. | Diimplementasikan |
-| C-02, C-03 | Mode memakai nilai preset tersimpan, Simulasi M5.8 dan perbandingan offline. Sumber website berasal dari nilai awal + lokalisasi aplikasi. Penyebaran publik dan URL native masih menunggu. | Diimplementasikan, deployment menunggu |
+| C-02, C-03 | Mode memakai nilai preset tersimpan dan Simulasi M5.8. Perbandingan detail membuka PDF lokal ID/EN dari onboarding dan Mode Operasional. | [Penerimaan M5.16.4](M5164_ACCEPTANCE.md) |
 | C-04, C-07, C-08 | Jalur satu Pemilik boleh menunda PIN. Tinjauan dapat diedit dan dilanjutkan dari draft, hanya berisi pilihan nonrahasia. Langkah mengikuti jalur dan footer muncul setelah penulisan sukses. | Diimplementasikan |
 | C-06 | Lembar kredensial PIN Pemilik dengan konfirmasi terpisah. Ekspor mengikuti dukungan platform, draf email tanpa kode, penutup saat background dan perlindungan native. | PDF di emulator lulus. Uji langsung aplikasi penerima dan cetak sistem tetap menjadi pengecualian penutupan. |
 | D-01 | Tiga preset menonaktifkan pintasan langsung Kasbon/Retur; Custom mengaktifkan keduanya. Lainnya selalu memuat kedua daftar. Toko berjalan mempertahankan pilihan independen saat menerapkan atau mereset mode, serta pilihan tersimpan saat upgrade dan restore. Simulasi dan sumber perbandingan selaras. | Windows, Web dan pemulihan SQLCipher lulus |

@@ -1,5 +1,12 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## M5.16.4 · V84
+
+Kandidat `0.5.16+79` mempertahankan skema V84 dan riwayat migrasi.
+Snapshot CSV sementara mengikuti skema sumber dan dibaca melalui koneksi
+SQLCipher read-only. Uji instalasi dan restore tercatat pada
+[penerimaan M5.16.4](M5164_ACCEPTANCE.md).
+
 ## M5.16.3 · Organisasi DDL V84
 
 `warehouse_browse_schema.dart` memuat penambahan ukuran ons (V25) dan

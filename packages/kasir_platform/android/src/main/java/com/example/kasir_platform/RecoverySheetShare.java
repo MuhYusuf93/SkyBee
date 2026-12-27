@@ -1,6 +1,7 @@
 package com.example.kasir_platform;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -49,7 +50,7 @@ final class RecoverySheetShare {
     }
 
     void share(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName) {
-        share(owner, bytes, result, displayName, false);
+        stage(owner, bytes, result, displayName, false, false);
     }
 
     void shareReceipt(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName) {
@@ -58,10 +59,19 @@ final class RecoverySheetShare {
             unavailable(result);
             return;
         }
-        share(owner, bytes, result, displayName, true);
+        stage(owner, bytes, result, displayName, true, false);
     }
 
-    private void share(Activity owner, byte[] bytes, MethodChannel.Result result, String displayName, boolean receipt) {
+    void openModeComparison(Activity owner, byte[] bytes, MethodChannel.Result result, String name) {
+        if (!"skybee-store-modes-id.pdf".equals(name) && !"skybee-store-modes-en.pdf".equals(name)) {
+            unavailable(result);
+            return;
+        }
+        stage(owner, bytes, result, name, false, true);
+    }
+
+    private void stage(Activity owner, byte[] bytes, MethodChannel.Result result,
+                       String displayName, boolean receipt, boolean view) {
         boolean valid = receipt
                 ? bytes != null && bytes.length > 5 && bytes.length <= 8 * 1024 * 1024
                     && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F' && bytes[4] == '-'
@@ -82,7 +92,7 @@ final class RecoverySheetShare {
                     output.write(bytes);
                 }
                 File owned = file;
-                main.post(() -> launch(owner, context, owned, result, displayName));
+                main.post(() -> launch(owner, context, owned, result, displayName, view));
             } catch (Exception failure) {
                 if (file != null) file.delete();
                 main.post(() -> unavailable(result));
@@ -92,7 +102,8 @@ final class RecoverySheetShare {
         });
     }
 
-    private void launch(Activity owner, Context context, File file, MethodChannel.Result result, String displayName) {
+    private void launch(Activity owner, Context context, File file, MethodChannel.Result result,
+                        String displayName, boolean view) {
         Uri uri = null;
         try {
             if (!owner.hasWindowFocus() || owner.isFinishing() || owner.isDestroyed()) {
@@ -100,15 +111,20 @@ final class RecoverySheetShare {
             }
             uri = FileProvider.getUriForFile(context, context.getPackageName() + ".recovery",
                     file, displayName);
-            Intent send = new Intent(Intent.ACTION_SEND)
-                    .setType("application/pdf")
-                    .putExtra(Intent.EXTRA_STREAM, uri)
-                    .addFlags(READ);
-            send.setClipData(ClipData.newRawUri(displayName, uri));
-            owner.startActivity(Intent.createChooser(send, null));
+            Intent intent = view
+                    ? new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
+                    : new Intent(Intent.ACTION_SEND).setType("application/pdf")
+                        .putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(READ);
+            intent.setClipData(ClipData.newRawUri(displayName, uri));
+            owner.startActivity(view ? intent : Intent.createChooser(intent, null));
             Uri granted = uri;
             main.postDelayed(() -> remove(context, file, granted), LIFETIME_MS);
             result.success(true);
+        } catch (ActivityNotFoundException noViewer) {
+            remove(context, file, uri);
+            if (view) result.success(false);
+            else unavailable(result);
         } catch (Exception failure) {
             remove(context, file, uri);
             unavailable(result);

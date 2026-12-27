@@ -1496,6 +1496,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m572ModeCompare => 'Compare operating modes';
 
   @override
+  String get m5164ModePdfNoViewer =>
+      'No PDF viewer is available. You can save a local copy of the comparison.';
+
+  @override
+  String get m5164ModePdfSave => 'Save PDF';
+
+  @override
+  String get m5164ModePdfSaved => 'Comparison PDF saved.';
+
+  @override
+  String get m5164ModePdfUnavailable =>
+      'Could not open or save the comparison PDF. Try again.';
+
+  @override
   String get m572ModeWebsite => 'Learn more on the SkyBee website';
 
   @override
@@ -10184,7 +10198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStoreOperations => 'Store & Operations';
 
   @override
-  String get settingsCatalogInventory => 'Catalog & Inventory';
+  String get settingsCatalogInventory => 'Catalog, Inventory & Features';
 
   @override
   String get settingsPricingPromotions => 'Pricing & Promotions';
@@ -10205,7 +10219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStoreLogo => 'Store logo';
 
   @override
-  String get settingsStorePreset => 'Store profile (preset)';
+  String get settingsStorePreset => 'Operating mode';
 
   @override
   String get settingsTaskPattern => 'Store management pattern';

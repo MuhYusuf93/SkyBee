@@ -9,6 +9,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
+import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/repositories/keyset_queries.dart';
 import 'package:kasir_app/data/repositories/sqlite_product_repository.dart';
 import 'package:kasir_app/data/repositories/sqlite_sale_transaction_repository.dart';
@@ -33,6 +34,9 @@ void m4PerformanceSuite(
   int products = 10000,
   int sales = 100000,
   bool nativeReportProfile = false,
+  EncryptedDatabase Function(String)? encryptionFor,
+  Future<void> Function(AppServices, int, void Function(String))?
+  scheduledArchive,
 }) {
   if (products < 250 ||
       products % 250 != 0 ||
@@ -52,6 +56,7 @@ void m4PerformanceSuite(
       final db = DatabaseCoordinator(
         factory: factory,
         databasePath: path,
+        encryption: encryptionFor?.call(path),
         gate: nativeReportProfile ? const AndroidDatabaseGate() : null,
         onLeaseBreakdown: nativeReportProfile
             ? (timing) => (Zone.current[leaseKey] as List<DatabaseLeaseTiming>?)
@@ -475,6 +480,98 @@ void m4PerformanceSuite(
             ),
           });
           return result;
+        }
+
+        if (const bool.fromEnvironment('KASIR_M5164_CSV_OVERLAP')) {
+          var draft = await services.cart.open();
+          draft = await services.cart.add(draft.id, EntityId(fixtureId(1)));
+          final firstPage = Completer<void>();
+          final control = ReportExportControl();
+          final order = <String>[];
+          final watch = Stopwatch()..start();
+          final export = observe('csvWithCheckout', 1, () async {
+            final artifact = await services.reportExport.create(
+              rf,
+              xlsx: false,
+              control: control,
+              testPage: () async {
+                if (!firstPage.isCompleted) {
+                  order.add('csvFirstPage');
+                  firstPage.complete();
+                }
+              },
+            );
+            order.add('csvReady');
+            return artifact;
+          });
+          await Future.any([
+            firstPage.future,
+            export.then((_) => expect(firstPage.isCompleted, isTrue)),
+          ]);
+          final requestedUs = watch.elapsedMicroseconds;
+          order.add('checkoutRequestedInsideExport');
+          var checkoutLatencyUs = 0;
+          final checkout = observe('checkoutWithCsv', 1, () async {
+            final sale = await services.checkout.submit(
+              draft.id,
+              draft.revision,
+              const CheckoutInput(),
+            );
+            checkoutLatencyUs = watch.elapsedMicroseconds - requestedUs;
+            order.add('checkoutCommitted');
+            return sale;
+          });
+          final backup = scheduledArchive == null
+              ? null
+              : checkout.then((_) async {
+                  order.add('automaticBackupRequested');
+                  await observe(
+                    'backupWithCsv',
+                    1,
+                    () => scheduledArchive(services, sales + 1, order.add),
+                  );
+                });
+          ReportArtifact? output;
+          try {
+            await Future.wait<void>([
+              export.then<void>((artifact) => output = artifact),
+              checkout.then<void>((_) {}),
+              ?backup,
+            ]);
+            final sale = await checkout;
+            expect(sale.total.amountMinor, 12);
+            expect(control.rows, 31127);
+            final containsNewSale = await output!.file
+                .openRead()
+                .transform(utf8.decoder)
+                .transform(const LineSplitter())
+                .any((line) => line.contains(sale.id.value));
+            expect(containsNewSale, isFalse);
+            expect((await services.reports.summary(rf)).saleCount, sales + 1);
+            if (backup != null) {
+              expect(
+                order.indexOf('backupSource'),
+                greaterThan(order.indexOf('checkoutCommitted')),
+              );
+              expect(
+                order.indexOf('backupSource'),
+                lessThan(order.indexOf('csvReady')),
+              );
+              expect(order, contains('backupVerified'));
+            }
+            _rawProfile('M5164_CSV_OVERLAP', {
+              'rows': control.rows,
+              'historySales': sales,
+              'requestUs': requestedUs,
+              'checkoutLatencyUs': checkoutLatencyUs,
+              'completeUs': watch.elapsedMicroseconds,
+              'order': order,
+              'containsNewSale': containsNewSale,
+            });
+          } finally {
+            await output?.dispose();
+          }
+          return;
         }
 
         for (var repetition = 1; repetition <= 2; repetition++) {

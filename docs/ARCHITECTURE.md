@@ -156,6 +156,15 @@ ReportDestinationService menangani token SAF kosong lalu write setelah auth,
 tanpa network/provider I/O di lease DB. State route hanya handle/progress/cancel;
 cancel membatalkan token dan stream native, bukan sekadar indikator UI.
 
+Pada M5.16.4, CSV histori dari SQLCipher memakai `sqlcipher_export`
+dalam lease pembacaan untuk menyiapkan salinan privat terenkripsi. Kunci
+khusus salinan hanya dibangkitkan dalam memori. Koneksi read-only salinan
+menjalankan cursor dan writer sesudah lease database aktif dilepas.
+Setiap halaman memeriksa sesi dan generasi. Otorisasi database aktif
+diperiksa ulang sebelum artefak diserahkan. Salinan dibersihkan saat
+selesai, gagal atau batal. XLSX, Web, dan SQLite FFI tetap memakai
+transaksi pembacaan sumber. Gate kerja laporan tetap mengatur antrean.
+
 SpaceMaintenanceService terpisah dari keberhasilan backup. Backup-work→DB
 nonblocking gates berurutan dengan snapshot/upload/restore; tryIdle tidak memicu
 generation replacement. WAL checkpoint/TRUNCATE memakai busy_timeout0 sementara

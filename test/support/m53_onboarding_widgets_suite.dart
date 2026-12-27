@@ -1,7 +1,10 @@
 import 'pin_keypad.dart';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/app/kasir_app.dart';
@@ -177,11 +180,25 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await next(tester, 2);
       final compare = find.byType(StoreModeComparisonButton);
       await tester.ensureVisible(compare);
-      await tester.tap(compare);
-      await tester.pumpAndSettle();
-      expectSync(find.byType(StoreModeComparison), findsOneWidget);
-      Navigator.of(tester.element(find.byType(StoreModeComparison))).pop();
-      await tester.pumpAndSettle();
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      MethodCall? document;
+      messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
+        document = call;
+        return true;
+      });
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await tester.tap(compare);
+        await drain(tester, () => document != null);
+        expectSync(document!.method, 'openStoreModePdf');
+        expectSync(document!.arguments['name'], 'skybee-store-modes-en.pdf');
+        expectSync(document!.arguments['bytes'], isA<Uint8List>());
+        expectSync(controller(tester).step, 2);
+      } finally {
+        debugDefaultTargetPlatformOverride = previousPlatform;
+        messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
+      }
       final simulation = label('storeProfileSimulation');
       await tester.ensureVisible(simulation);
       await tester.tap(simulation);

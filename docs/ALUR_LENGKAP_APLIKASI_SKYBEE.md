@@ -133,7 +133,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | BACK-01 | Pengaturan toko → Data & Keamanan → Backup & Google Drive → Google Drive → Jadwal backup otomatis | Pemilik pada Android. Akun, persetujuan dan sakelar otomatis menentukan jadwal yang sah. | [Jadwal](#jadwal-backup) |
 | BACK-01 | Beranda Kasir atau Pengelolaan → dialog Backup otomatis terjadwal → Cadangkan sekarang / Tunda 1 jam | Android, Pemilik dan Kasir untuk jadwal yang sudah disetujui. | [Jadwal](#jadwal-backup) |
 | CFG-01–06 | Pengaturan toko → sembilan kelompok / Pencarian Cepat / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
-| PROF-01–03 | Pengaturan toko → Toko & Operasional → Profil toko (preset) → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
+| PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode Operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
 | DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat & Tampilan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
 | LAN-01–05 | Pengaturan toko → Perangkat & Tampilan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
 | WEB-01 | Buka origin lokal → ruang uji standar atau demo terpisah | W, identitas ruang/origin/profil browser | [Web](#alur-web) |
@@ -192,7 +192,7 @@ resmi digunakan untuk jadwal tema.
 alamat opsional dan WA/telepon opsional. **Selanjutnya** membuka
 **Pilih mode operasional**. Mode menentukan nilai awal dan rekomendasi
 stok/pola kerja. **Simulasi** berisi latihan visual dan **Bandingkan mode
-operasional** tersedia offline. **Lanjutkan Toko Lama** mengganti form
+operasional** membuka PDF bawaan sesuai bahasa aplikasi. **Lanjutkan Toko Lama** mengganti form
 identitas dengan sumber cadangan. Header penyiapan menyediakan pilihan
 bahasa. Pairing Gudang LAN tersedia melalui alur operasional.
 
@@ -232,7 +232,7 @@ flowchart TD
   W -->|Batal atau gagal| A
   B -->|Simulasi| S[Latihan tanpa mutasi]
   S --> B
-  B -->|Bandingkan mode| C[Perbandingan offline]
+  B -->|Bandingkan mode| C[PDF preset offline]
   C --> B
   B -->|Pola satu Pemilik dan memilih tanpa PIN| T
   B -->|Lanjut dengan PIN| P[Pengamanan dan pengakuan pemulihan]
@@ -1084,7 +1084,7 @@ dalam kelompok, atau barang mandiri untuk membuka **Detail barang**.
 Tambah kelompok**. Isi **Nama kelompok**, opsional **Tampilkan nama atribut**
 untuk memilih label seperti rasa atau warna (label awal **Varian**),
 dan alias kelompok satu per baris. Pengaturan fitur berada di **Pengaturan toko
-→ Katalog & Stok → Fitur dan pelacakan stok**.
+→ Katalog, Stok & Fitur → Fitur dan pelacakan stok**.
 
 **INV-GRP-03. Pilih dan tinjau kandidat SKU.** **Atur nilai awal bersama** dapat
 menyalin kategori, supplier, rak, harga, kemasan dan garansi ke kandidat.
@@ -1756,7 +1756,7 @@ Arsip produk dan pemulihan arsip tetap memiliki alur sendiri.
 ## 15. Pengaturan dan tampilan: CFG-01–05, DISP-01–03
 
 **CFG-01.** Pemilik → Pengaturan toko. Sembilan kelompok tampil dalam
-urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Pajak & Keuangan**, **Katalog & Stok**,
+urutan **Toko & Operasional**, **Kasir & Pembayaran**, **Pajak & Keuangan**, **Katalog, Stok & Fitur**,
 **Harga & Promo**, **Pelanggan & Loyalitas**, **Struk & Printer**,
 **Perangkat & Tampilan**, dan **Data & Keamanan**. Tentang SkyBee dan
 Zona bahaya berada di luar kelompok. Identitas menyimpan nama, zona
@@ -1795,7 +1795,7 @@ flowchart TD
   I --> H[Kembali ke kelompok atau hasil sebelumnya]
 ~~~
 
-**CFG-02.** Di **Katalog & Stok → Fitur dan pelacakan stok**, tinjau mode
+**CFG-02.** Di **Katalog, Stok & Fitur → Fitur dan pelacakan stok**, tinjau mode
 nonaktif/parsial/semua serta dampaknya sebelum menyimpan. Produk yang
 konflik ditangani di Gudang. Opsi barang, barcode, kemasan/multisatuan,
 biaya, kedaluwarsa dan garansi tersedia melalui **Fitur katalog**.
@@ -2084,10 +2084,11 @@ flowchart TD
 
 **PROF-01.** Saat penyiapan pilih **Operasional Sederhana**, **Operasional Berkembang**,
 **Operasional Lanjutan**, atau **Custom**. Daftar juga tersedia
-melalui **Pengaturan toko → Toko & Operasional → Profil toko (preset) →
-Pilih mode operasional**. **Bandingkan mode operasional** memuat contoh dan
-perbandingan yang dapat dibuka offline. Tautan website mengikuti ketersediaan
-deployment. Perbandingan dan simulasi memakai bawaan pintasan layar utama
+melalui **Pengaturan toko → Katalog, Stok & Fitur → Mode Operasional**.
+**Bandingkan mode operasional** membuka PDF Bahasa Indonesia atau Inggris
+dari paket aplikasi. Android memakai penampil PDF yang tersedia dan
+menawarkan simpan lokal bila belum tersedia. Web mengunduh salinan dari
+aplikasi yang sudah dimuat. PDF dan simulasi memakai bawaan pintasan layar utama
 di bawah ini. Simulasi selalu menyediakan Kasbon dan Retur di **Lainnya**.
 **Simulasi** menampilkan contoh Tambah barang, Kasir dan
 Laporan sesuai proposal, dengan transaksi latihan tanpa mutasi. Back dari
@@ -2195,7 +2196,7 @@ yang berlaku. Pemilik dapat membuka daftar yang sama melalui **Kasir &
 Pembayaran → Nominal uang cepat** dan menyimpan per mata uang dengan
 otorisasi Pemilik. Opsi nominal berlaku pada input pembayaran berikutnya.
 
-**CFG-04–05.** **Pengaturan toko → Katalog & Stok → Peringatan
+**CFG-04–05.** **Pengaturan toko → Katalog, Stok & Fitur → Peringatan
 persediaan** mengatur hari peringatan dan menampilkan baris stok
 rendah/kedaluwarsa. **Perangkat & Tampilan → Notifikasi & Pengingat**
 mengatur sakelar bersama yang juga dipakai pengingat supplier (SUP-08). Izin Android yang ditolak atau jadwal yang tertunda tidak mengubah

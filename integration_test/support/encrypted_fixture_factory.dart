@@ -37,16 +37,22 @@ final class EncryptedFixtureFactory implements DatabaseFactory {
     String path, {
     OpenDatabaseOptions? options,
   }) async {
+    final cipher = encryptionFor(path);
+    await cipher.bootstrap();
+    return cipher.open(options ?? OpenDatabaseOptions(singleInstance: false));
+  }
+
+  /// Lets coordinator benchmarks use the same genuine encryption bootstrap
+  /// and fixture-only path/key guard as direct factory callers.
+  EncryptedDatabase encryptionFor(String path) {
     if (!const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
         !RegExp(r'[/\\]m5_regression_[0-9_]+\.db$').hasMatch(path)) {
       throw StateError('fixturePathRequired');
     }
-    final cipher = _files.putIfAbsent(
+    return _files.putIfAbsent(
       path,
       () => EncryptedDatabase(path, keyName: _name(path)),
     );
-    await cipher.bootstrap();
-    return cipher.open(options ?? OpenDatabaseOptions(singleInstance: false));
   }
 
   @override
