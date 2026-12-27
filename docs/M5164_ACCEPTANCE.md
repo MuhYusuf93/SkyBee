@@ -99,7 +99,8 @@ sementara CSV masih disusun. Uji kinerja sesudah beban, 20 sampel per
 metrik, lulus. P95 barcode 450,849 ms, Quick 433,480 ms, Scoped
 415,754 ms, checkout 740,140 ms, penerimaan 599,220 ms dan umpan balik
 182,722 ms. [Overlap](evidence/m5164/csv-backup-realme.json) ·
-[Distribusi](evidence/m5164/checkout-realme.json).
+[Distribusi](evidence/m5164/checkout-realme.json). Oracle native dan
+checkout setelah restore kedua mode juga lulus. [Bukti restore](evidence/m5164/restore-realme.json).
 
 Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
 terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
@@ -174,6 +175,17 @@ karena lingkungan Pemilik ramai. Overlay ucapan belum teramati.
 Tombol Kembali mengembalikan penyiapan pada mode yang sama. Fokus hijau
 berpindah ke judul **Penyiapan toko**, sehingga tombol perbandingan perlu
 difokuskan kembali sebelum diaktifkan.
+
+Atas permintaan Pemilik, navigasi lanjutan dijalankan dari fixture Flutter
+yang memeriksa semantik saat TalkBack tetap aktif. Fixture menggerakkan
+layar di dalam aplikasi dan tidak mengubah layanan aksesibilitas Android.
+Tangkapan layar hanya dibuat ketika paket integrasi berada di depan.
+Pengujian semantik dipisahkan dari verifikasi ucapan TalkBack yang aktual.
+Percobaan otomatis pertama menjangkau enam titik semantik. Foto fixture
+memperlihatkan indikator **Waiting for database access…** dan tombol
+pembayaran nonaktif. Tes mengulang pencarian dan pembayaran sampai
+commit. Asersi locale dan pencocokan label struk diperbaiki pada fixture
+sesudah percobaan pertama. Overlay ucapan belum terlihat pada tangkapan.
 
 ## Cara reproduksi
 

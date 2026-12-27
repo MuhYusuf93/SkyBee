@@ -25,6 +25,7 @@ import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
 
 import 'support/encrypted_fixture_factory.dart';
+import '../test/support/m5164_talkback_checkpoint.dart';
 
 /// Holds the next operation before any SQL, letting the real payment widget
 /// cross its delay without sleeping or changing the test database.
@@ -178,6 +179,11 @@ void main() {
         final cart = tester.element(item).read<CartProvider>();
         expect(cart.snapshot!.lines.single.quantity, 1);
         expect(cart.snapshot!.total.amountMinor, 10000);
+        await talkBackCheckpoint(
+          tester,
+          'search-cart',
+          RegExp('Synthetic priced SKU'),
+        );
         final samples = <int>[];
         final itemTitle = find.descendant(
           of: item,
@@ -252,6 +258,11 @@ void main() {
           expect(copy, contains('Previous total Rp. 165.000'));
           expect(copy, contains('New total Rp. 176.000'));
           expect(copy, contains('Difference +Rp. 11.000'));
+          await talkBackCheckpoint(
+            tester,
+            'price-review',
+            'Accept latest prices',
+          );
           final acceptTimer = Stopwatch()..start();
           await tester.tap(accept);
           await ready(
@@ -324,6 +335,11 @@ void main() {
               'Show delayed indeterminate checkout indicator',
             );
             expect(find.text('Waiting for database access…'), findsOneWidget);
+            await talkBackCheckpoint(
+              tester,
+              'payment-progress',
+              'Waiting for database access…',
+            );
             expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
             expect(form.submitting, isTrue);
           } finally {

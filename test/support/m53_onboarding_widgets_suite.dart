@@ -1,4 +1,5 @@
 import 'pin_keypad.dart';
+import 'm5164_talkback_checkpoint.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -180,6 +181,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       await next(tester, 2);
       final compare = find.byType(StoreModeComparisonButton);
       await tester.ensureVisible(compare);
+      await talkBackCheckpoint(tester, 'preset', tr(setup, 'm572ModeCompare'));
+      final language = Localizations.localeOf(
+        tester.element(compare),
+      ).languageCode;
       final messenger = tester.binding.defaultBinaryMessenger;
       final previousPlatform = debugDefaultTargetPlatformOverride;
       MethodCall? document;
@@ -192,7 +197,10 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
         await tester.tap(compare);
         await drain(tester, () => document != null);
         expectSync(document!.method, 'openStoreModePdf');
-        expectSync(document!.arguments['name'], 'skybee-store-modes-en.pdf');
+        expectSync(
+          document!.arguments['name'],
+          'skybee-store-modes-$language.pdf',
+        );
         expectSync(document!.arguments['bytes'], isA<Uint8List>());
         expectSync(controller(tester).step, 2);
       } finally {
@@ -453,6 +461,11 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
       );
       await tester.ensureVisible(enroll);
       await tester.pump();
+      await talkBackCheckpoint(
+        tester,
+        'management',
+        RegExp(RegExp.escape(tr(settings, 'storeProfileSetupPin'))),
+      );
       await tester.tap(enroll.hitTestable());
       final setup = find.byType(LocalOwnerPinScreen);
       await drain(tester, () => setup.evaluate().isNotEmpty);
@@ -590,6 +603,11 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
         final exact = find.text(tr(checkout, 'm51ExactCash'));
         await drain(tester, () => exact.evaluate().isNotEmpty);
         await tester.ensureVisible(exact);
+        await talkBackCheckpoint(
+          tester,
+          'tender',
+          tr(checkout, 'm51ExactCash'),
+        );
         await tester.tap(exact);
         await tester.pump();
         final confirm = find.byKey(const ValueKey('checkout-confirm'));
@@ -604,6 +622,16 @@ void m53OnboardingWidgetsSuite(DatabaseFactory factory) {
         await drain(
           tester,
           () => find.byType(ReceiptView).evaluate().isNotEmpty,
+        );
+        final receiptContext = tester.element(find.byType(ReceiptView));
+        final confirmation = tr(receiptContext, 'm3SaleSaved');
+        if (const bool.fromEnvironment('KASIR_M5164_TALKBACK')) {
+          await tester.ensureVisible(find.text(confirmation));
+        }
+        await talkBackCheckpoint(
+          tester,
+          'sale-confirmation',
+          RegExp(RegExp.escape(confirmation)),
         );
         final checkoutMs = stopwatch.elapsedMilliseconds;
         await io(tester, () async {
