@@ -14,24 +14,10 @@ void main() {
       !const bool.fromEnvironment('KASIR_M5162_BACKUP')) {
     throw StateError('M5.16.4 operational checks require the V84 fixture');
   }
-  // Native PIN derivation on the ARM32 fixtures outlasts the test package's
-  // default watchdog in some cases. Performance gates remain separate.
-  group(
-    'authorization and privacy',
-    security.main,
-    timeout: const Timeout(Duration(minutes: 3)),
-  );
+  group('authorization and privacy', security.main);
   group('automatic backup at deadline', backup.main);
-  group(
-    'label validation and queue',
-    labels.main,
-    timeout: const Timeout(Duration(minutes: 3)),
-  );
-  group(
-    'LAN authority and receipts',
-    lan.main,
-    timeout: const Timeout(Duration(minutes: 4)),
-  );
+  group('label validation and queue', labels.main);
+  group('LAN authority and receipts', lan.main);
   test('emit operational acceptance marker', () {
     debugPrint('M5164_OPERATIONS_RESULT {"suites":4,"schema":84}');
   });

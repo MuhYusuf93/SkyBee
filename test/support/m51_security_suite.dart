@@ -54,6 +54,13 @@ class SyntheticStrongBiometrics implements StrongBiometrics {
 }
 
 void m51SecuritySuite(DatabaseFactory factory) {
+  // Repeated native PIN derivation can exceed the generic 30-second test
+  // watchdog on ARM32. Session-expiry assertions still use the fixture clock.
+  void securityTest(String description, Future<void> Function() body) => test(
+    description,
+    body,
+    timeout: Platform.isAndroid ? const Timeout(Duration(minutes: 3)) : null,
+  );
   late Directory directory;
   late Map<String, Object?> verifier;
   late DatabaseCoordinator db;
@@ -116,22 +123,25 @@ void m51SecuritySuite(DatabaseFactory factory) {
     await app.management.saveSessionPolicy(value);
   }
 
-  test('a stale locked-route read cannot cancel a new PIN attempt', () async {
-    final management = app.management;
-    management.lock();
-    final deniedAt = management.generation;
-    final unlocking = management.unlock('0001');
-    expect(management.requireAccess, throwsA(isA<AppError>()));
-    expect(management.generation, deniedAt);
-    await unlocking;
-    await management.authorizeCurrent();
+  securityTest(
+    'a stale locked-route read cannot cancel a new PIN attempt',
+    () async {
+      final management = app.management;
+      management.lock();
+      final deniedAt = management.generation;
+      final unlocking = management.unlock('0001');
+      expect(management.requireAccess, throwsA(isA<AppError>()));
+      expect(management.generation, deniedAt);
+      await unlocking;
+      await management.authorizeCurrent();
 
-    management.lock();
-    final interrupted = management.unlock('0001');
-    management.lock();
-    await expectLater(interrupted, throwsA(isA<AppError>()));
-    expect(management.isUnlocked, isFalse);
-  });
+      management.lock();
+      final interrupted = management.unlock('0001');
+      management.lock();
+      await expectLater(interrupted, throwsA(isA<AppError>()));
+      expect(management.isUnlocked, isFalse);
+    },
+  );
 
   Future<void> enable() async {
     await app.management.reauthenticate('0001', 'security');
@@ -147,7 +157,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
     pinAlternative: 'Use app PIN',
   );
 
-  test(
+  securityTest(
     'immediate default and timed policies preserve cashier draft; resume does not extend idle',
     () async {
       final draft = await app.cart.open();
@@ -173,7 +183,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       }
     },
   );
-  test(
+  securityTest(
     'legacy schema9 upgrade retains immediate background and 5-minute idle',
     () async {
       final oldPath = p.join(
@@ -208,7 +218,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       }
     },
   );
-  test(
+  securityTest(
     'scoped dialog redacts without revival; manual-lock and expired callbacks are rejected',
     () async {
       var answer = Completer<String>();
@@ -252,7 +262,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       await expired;
     },
   );
-  test(
+  securityTest(
     'fresh proof is purpose-bound, fixed deadline and revoked on lock',
     () async {
       await policy(SessionPolicy.fifteenMinutes);
@@ -275,7 +285,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       expect(app.management.hasFresh('restore'), false);
     },
   );
-  test(
+  securityTest(
     'biometric opt-in requires fresh PIN; cancel/OS lockout never authenticate; PIN fallback works',
     () async {
       await expectLater(
@@ -302,7 +312,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       expect(app.management.isUnlocked, true);
     },
   );
-  test(
+  securityTest(
     'unsupported biometrics and app PIN lockout do not reach biometric authentication',
     () async {
       bio.available = false;
@@ -325,7 +335,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       expect(bio.calls, before);
     },
   );
-  test(
+  securityTest(
     'late biometric success after explicit lock is rejected; enrollment invalidation and screen-off revoke grace',
     () async {
       await enable();
@@ -355,7 +365,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       expect(restarted.isUnlocked, false);
     },
   );
-  test(
+  securityTest(
     'another service PIN rotation must revoke stale protected reads/writes',
     () async {
       final id = await app.inventory.create(
@@ -378,7 +388,7 @@ void m51SecuritySuite(DatabaseFactory factory) {
       );
     },
   );
-  test(
+  securityTest(
     'resume of a new biometric prompt ignores a prior locked session screen epoch',
     () async {
       await enable();

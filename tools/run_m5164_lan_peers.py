@@ -46,7 +46,7 @@ def main():
     def await_file(peer, name):
         until = time.monotonic() + 150
         while time.monotonic() < until:
-            result = adb(peer, 'exec-out', 'run-as', FIXTURE, 'cat', f'{root}/{name}',
+            result = adb(peer, 'shell', '-T', 'run-as', FIXTURE, 'cat', f'{root}/{name}',
                          checked=False)
             if result.returncode == 0:
                 return result.stdout

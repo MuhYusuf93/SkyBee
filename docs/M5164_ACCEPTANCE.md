@@ -113,7 +113,7 @@ paket +78 yang telah diaudit menjadi versi mandiri pada Poco F6.
 [Bukti APK mandiri](evidence/m5164/standalone-apk.json).
 
 Build release biasa sempat gagal karena registrant yang dipakai ulang
-setelah build integrasi. Build normal dari worktree bersih `6c21610`
+setelah build integrasi. Build normal dari worktree bersih `454fd49`
 berhasil. `com.example.kasir_app` release memakai konfigurasi signing
 internal, berisi tiga ABI dan memenuhi pemeriksaan ZIP, ELF serta PDF
 yang sama. Tidak ada pemasangan APK biasa. Pemeriksaan alignment
@@ -156,8 +156,11 @@ aksi yang tidak bisa diotomatisasi dengan izin perangkat yang tersedia.
 Aktivasi tombol memunculkan pemilih aplikasi Android dengan
 `ACTION_VIEW`, MIME `application/pdf`, dan URI FileProvider paket
 integrasi. Tampilan dokumen setelah memilih penampil dan ucapan nyata
-masih menunggu bukti. Pemilik mendengar “penyiapan disembunyikan saat
-popup aktif” ketika tombol membuka pemilih Android.
+terbukti sebagian. Pemilik mendengar “penyiapan disembunyikan saat
+popup aktif” ketika tombol membuka pemilih Android, lalu “memuat” pada
+Firefox. Hierarki aksesibilitas Firefox memperlihatkan judul Indonesia,
+teks bagian dan halaman. Ucapan sesudah “memuat” belum dapat dipastikan
+karena lingkungan Pemilik ramai. Overlay ucapan belum teramati.
 
 ## Cara reproduksi
 
@@ -169,7 +172,10 @@ popup aktif” ketika tombol membuka pemilih Android.
 - Fixture Web `integration_test/m5164_store_oracle_web.dart` memakai flag
   `SKYBEE_M5164_WEB_FIXTURE=true`, penyimpanan browser terisolasi, dan
   server lokal. Hasil membandingkan salinan PDF yang tertanam dengan aset
-  build. Dua bahasa dan oracle eksak lulus di Chromium.
+  build. Dua bahasa dan oracle eksak lulus di Chromium. Setelah seluruh
+  aplikasi dimuat, jaringan dinonaktifkan di browser fixture. Penekanan
+  tombol mengunduh PDF ID yang identik dengan aset build.
+  Jalankan `node tools/verify_m5164_web.mjs` sesudah build fixture lokal.
 - Build native memakai `tools/test_android.ps1 -PrepareOnly`. Profil CSV
   memakai `integration_test/m5163_report_profile_test.dart` dengan
   `KASIR_M5164_CSV_OVERLAP=true`, `KASIR_PERFORMANCE_FIXTURE=true` dan

@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/settings/application/store_mode_pdf_web.dart';
+import 'package:kasir_app/features/settings/presentation/store_mode_comparison.dart';
+import 'package:kasir_app/l10n/localization.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:web/web.dart' as web;
 
@@ -46,7 +48,17 @@ Future<void> main() async {
         throw StateError('Invalid bundled PDF');
       }
     }
-    _result({'pass': true, 'exactOracle': true, 'languages': 2});
+    runApp(
+      const MaterialApp(
+        locale: Locale('id'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: Center(child: StoreModeComparisonButton())),
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _result({'pass': true, 'exactOracle': true, 'languages': 2});
+    });
   } on Object catch (error) {
     _result({'pass': false, 'stage': stage, 'error': error.toString()});
   } finally {

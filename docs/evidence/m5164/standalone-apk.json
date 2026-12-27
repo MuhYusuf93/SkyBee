@@ -1,11 +1,11 @@
 {
-  "sourceCommit": "6c21610dfbd1a4834e2823d2e1d1c18b62df0b76",
+  "sourceCommit": "454fd4992cb71a96e01e5c198809942ae5b10526",
   "package": "com.example.kasir_app.skybee",
   "buildMode": "debug",
   "versionCode": 79,
   "versionName": "0.5.16",
   "schema": 84,
-  "apkSha256": "9382c05c98be660f7ad5c7a6bca7b97729edc5d3269aa9d3585d2a073b548107",
+  "apkSha256": "b94a41fb02b7ee906f195da6caf16576368228dfad693c641c3d0fc864721795",
   "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
   "abis": [
     "arm64-v8a",
