@@ -1,0 +1,21 @@
+{
+  "device": "poco",
+  "printer": "Iware MP-581RL",
+  "fixtureApkSha256": "4c7bfde361f32dbbc41f3019ddd024676eb669cf1bacc9d982fae579953ede8e",
+  "protocol": "ESC/POS GS v 0",
+  "labelMm": [
+    50,
+    40
+  ],
+  "gapMm": 2,
+  "printableDots": 384,
+  "rasterRows": 336,
+  "copiesSubmitted": 1,
+  "physicalPhotoDecodedExact": true,
+  "barcodeFormat": "CODE_128",
+  "ownerReportedAlarm": true,
+  "successfulGapAdvance": false,
+  "pocoCameraScan": "TIMEOUT",
+  "threeCopyJob": "NOT_RUN",
+  "protectedIdentitiesUnchanged": true
+}

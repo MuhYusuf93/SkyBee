@@ -1,11 +1,10 @@
 {
-  "sourceCommit": "454fd4992cb71a96e01e5c198809942ae5b10526",
   "package": "com.example.kasir_app",
   "buildMode": "release",
   "versionCode": 79,
   "versionName": "0.5.16",
   "schema": 84,
-  "apkSha256": "eed03580a5e17c99eaebb2b5fc6bfd903df646cb07a8b147bda00002573e1e90",
+  "apkSha256": "8ddedab89dfbd1d0ffe4419758b3fd5212983144897204ead2ab6b85ce9061f7",
   "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
   "abis": [
     "arm64-v8a",
@@ -33,5 +32,6 @@
   "elf64Aligned16KiB": true,
   "bundledPdfBytesMatch": true,
   "appSettingsChanged": false,
-  "installed": false
+  "installed": false,
+  "sourceCommit": "1f627018622c6ce640c44ce1b94b7d1ba0276187"
 }

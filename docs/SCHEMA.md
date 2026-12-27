@@ -4,7 +4,11 @@
 
 Kandidat `0.5.16+79` mempertahankan skema V84 dan riwayat migrasi.
 Snapshot CSV sementara mengikuti skema sumber dan dibaca melalui koneksi
-SQLCipher read-only. Uji instalasi dan restore tercatat pada
+SQLCipher read-only. Profil label dan snapshot antrean tetap memakai JSON
+format 1. `printableWidthMm` bersifat opsional untuk media bercelah. Profil
+lama tanpa nilai tersebut memakai lebar label sebagai lebar raster. Gap
+terkonfirmasi menerima TSPL atau raster ESC/POS dengan akhir label `GS FF`.
+Uji instalasi dan restore tercatat pada
 [penerimaan M5.16.4](M5164_ACCEPTANCE.md).
 
 ## M5.16.3 · Organisasi DDL V84

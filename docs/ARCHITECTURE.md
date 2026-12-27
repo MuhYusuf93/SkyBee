@@ -1,5 +1,17 @@
 # Arsitektur aplikasi — M1–M4 + Localization/Money
 
+## M5.16.4 · Media label dan viewport form
+
+`ProductLabelProfile` memisahkan ukuran media label bercelah dari lebar
+raster opsional. `QrLabelLayout` memakai batas printhead yang sama untuk
+pratinjau dan strip cetak. `PrinterDocument` memakai dimensi fisik pada
+header TSPL. Untuk raster ESC/POS, `GS FF` menyerahkan registrasi berikutnya
+kepada sensor printer, setelah baris yang mengandung isi selesai. Kedua
+jalur membutuhkan konfirmasi dukungan media. Snapshot
+antrean menyimpan profil dan hasil pengaturan sebelum transport berjalan.
+Controller panel ukuran dan kemasan di Form Produk mempertahankan
+keadaan saat viewport membangun ulang panel.
+
 ## M5.16.3 · Komposisi operasi dan presentasi
 
 `InventoryService` merangkai `CatalogImportService`, `StocktakeService`,

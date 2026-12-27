@@ -1,0 +1,17 @@
+{
+  "device": "poco",
+  "paper": "owner-confirmed continuous thermal paper",
+  "fixtureApkSha256": "8d4fc9dd7320b424d28f34227348b72538773db6b47c639841ce1db3898f2420",
+  "preflightStopsBeforeTransfer": ["decoder fixture requires a 192-row input", "native Bluetooth packet limit is 4096 bytes"],
+  "jobsSubmitted": 1,
+  "bytes": 3091,
+  "rasterRows": 64,
+  "fixedFeedDots": 96,
+  "gapSeek": false,
+  "physicalPhotoDecodedExact": true,
+  "format": "CODE_128",
+  "decodedSyntheticCode": "0015162408",
+  "photoShowsLowerBarsObscuredByTearBar": true,
+  "gapRegistrationVerified": false,
+  "protectedIdentitiesUnchanged": true
+}

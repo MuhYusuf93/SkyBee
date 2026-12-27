@@ -1,0 +1,17 @@
+{
+  "device": "poco",
+  "applicationPackage": "com.jancsinn.label",
+  "applicationVersion": "4.6.3",
+  "baseApkSha256": "14e0ea20a7bb34bfef99b057c0ac84dc2e4d24cad190cfa6bae5bf59613a491b",
+  "profileShownByOwner": "ESC1 / RPP02N / Gap",
+  "ownerTemplateMm": [40, 33],
+  "ownerTemplateOffsetsMm": [7.5, -3.0],
+  "ownerConfirmedPreviouslySuccessfulRollDiffersFromCurrentRoll": true,
+  "activeFirmwareModeShownInDeviceMenu": false,
+  "inspection": "installed APK only",
+  "rasterCommandHex": "1D 76 30 00",
+  "nonContinuousLabelEndHex": "1D 0C",
+  "paperGapSettingUpdatesHostState": true,
+  "deviceSettingsChanged": false,
+  "physicalPrintPerformedByInspection": false
+}

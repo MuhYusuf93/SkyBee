@@ -1573,6 +1573,12 @@ snapshot untuk transaksi berikutnya. Cetak ulang memakai snapshot historis.
 
 **PRINT-03.** Detail barang → **Label QR barang** → pilih format QR/barcode/teks, quantity,
 profil/output yang didukung, ukuran/layout → preview/kalibrasi → cetak.
+Untuk label bercelah, pilih TSPL atau raster ESC/POS sesuai dukungan
+registrasi celah pada printer. Isi lebar dan tinggi bidang putih. Isi **Lebar area
+cetak (mm)** bila printhead yang sudah diverifikasi lebih sempit dari
+bidang putih. Preview menampilkan area cetak efektif. Lebar raster dan
+offset tetap dibatasi, serta ukuran fisik label dan gap tetap dipakai
+untuk pengaturan halaman printer.
 Job besar diproses bertahap; hentikan/retry menurut status queue. Label
 mengenali produk, tidak mengurangi stok atau menjual. Konfigurasi invalid,
 printer tidak mendukung atau izin ditolak memberi error dan kembali ke editor.

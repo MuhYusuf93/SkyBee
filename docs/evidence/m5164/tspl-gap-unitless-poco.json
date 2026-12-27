@@ -1,0 +1,14 @@
+{
+  "device": "poco",
+  "printer": "Iware MP-581RL / PYN-58L",
+  "fixtureApkSha256": "70ce5417602ea0d5a2ed5b50223d88bc20d9c0aa814c31063b0a11cb3477b8b8",
+  "gapCommand": "GAP 2,0",
+  "copiesSubmitted": 1,
+  "ownerReportedUncontrolledFeed": true,
+  "physicalCameraScan": "NOT_VERIFIED",
+  "threeCopyJob": "NOT_RUN",
+  "stop": "operator power-off requested and fixture stopped",
+  "protectedIdentitiesUnchanged": true,
+  "photoShowsGarbledTextAcrossLabels": true,
+  "paperRemovedByOwner": true
+}

@@ -14,8 +14,14 @@
   kedua mode cadangan, Windows, Web dan ketiga perangkat wajib.
   Uji fisik aksesibilitas dan label Code128 bercelah dibatasi ke Poco F6.
   Pemilik menunda dua soak dan mengecualikan partisipasi manual TalkBack
-  tambahan sebagai syarat penutupan. Uji label masih memerlukan dukungan
-  TSPL GAP yang terverifikasi.
+  tambahan sebagai syarat penutupan. Uji cetak fisik tetap wajib. Gunakan
+  kertas termal kontinu untuk percobaan terbatas dan label bercelah untuk
+  validasi setelah protokol dan mekanisme registrasi celah dinilai layak.
+  Tunggu konfirmasi jenis media dari Pemilik sebelum setiap job fisik.
+  Profil gap dapat memisahkan ukuran bidang label dari lebar raster yang
+  sudah diukur dan dibatasi oleh printhead. Raster ESC/POS memakai akhir
+  label `GS FF` hanya pada profil gap terkonfirmasi. TSPL memakai `GAP`
+  dalam satuan metrik.
 
 [Penerimaan M5.16.4](M5164_ACCEPTANCE.md).
 

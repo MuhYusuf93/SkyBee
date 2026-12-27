@@ -1,0 +1,8 @@
+{
+  "device": "PYN-58L",
+  "probe": "TSPL read-only model query",
+  "submitted": true,
+  "printJobs": 0,
+  "modelResponse": null,
+  "transportDetail": "timeout"
+}

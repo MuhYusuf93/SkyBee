@@ -30,8 +30,10 @@
    [Penyempurnaan](M5163_FINAL_REFINEMENT.md).
 4. **M5.16.4 · OPEN.** Regresi menyeluruh dan kesiapan rilis internal.
    Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack
-   tambahan. Media label telah tersedia. Gerbang cetak fisik Code128
-   menunggu bukti dukungan TSPL GAP.
+   tambahan. Uji eksperimental dibatasi pada kertas termal kontinu.
+   Gerbang Code128 wajib memverifikasi dukungan printer, satu cetakan
+   dan pemindaian, serta tiga cetakan berurutan pada label bercelah.
+   Konfirmasi media diperlukan sebelum setiap job fisik di Poco F6.
    [Penerimaan](M5164_ACCEPTANCE.md) · [Rekap M5.16](M516_FINAL_REPORT.md).
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED

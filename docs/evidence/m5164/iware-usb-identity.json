@@ -1,0 +1,11 @@
+{
+  "usbDescriptor": "PYN-58L",
+  "vendorId": "0483",
+  "productId": "5720",
+  "usbDeviceRevision": "0200",
+  "transport": "usbprint",
+  "ieee1284Fields": {
+    "COMMAND SET": "TSC/ESC/POS",
+    "MODEL": "PYN-58L"
+  }
+}

@@ -8,8 +8,19 @@ Baseline `8205e64` / +78 / V84. Kandidat +79/V84 membawa PDF preset
 offline dan snapshot terenkripsi untuk CSV histori. Soak 2 jam dan satu
 sif M5.5 selama 8 jam ditunda atas keputusan Pemilik. Pemilik
 mengizinkan penutupan tanpa partisipasi manual TalkBack lebih lanjut
-dan telah menonaktifkan TalkBack. Media label sudah dimuat. Gerbang
-cetak fisik menunggu bukti dukungan TSPL GAP printer. Pemasangan mandiri
+dan telah menonaktifkan TalkBack. Regresi `Expansible` lulus pada fixture.
+Unit Iware yang sama pernah mencetak media gap
+dengan OpenLabel (ESC1/Gap). Percobaan raster langkah tetap membunyikan
+alarm. Unit melaporkan TSC/ESC/POS melalui USB. Uji fisik TSPL melalui
+Bluetooth menghasilkan karakter rusak pada beberapa label. Pemilik
+mengizinkan uji eksperimental terbatas pada kertas termal kontinu.
+Label bercelah disimpan untuk validasi akhir. Setiap job fisik di Poco F6
+menunggu konfirmasi Pemilik bahwa jenis media yang diminta telah terpasang.
+Uji ESC/POS pada label bercelah berhasil dipindai oleh Poco F6, namun
+menghasilkan dua barcode pada satu label dan alarm dari satu pekerjaan.
+Registrasi gap belum lulus dan gerbang fisik tetap wajib. Realme C11
+sementara tidak tersedia untuk regresi lanjutan.
+Kandidat mandiri +79 telah dibangun dan diaudit secara lokal. Pemasangan
 menunggu penutupan M5.16.4 dan M5.16.
 [Matriks penerimaan](M5164_ACCEPTANCE.md) · [Laporan induk](M516_FINAL_REPORT.md).
 

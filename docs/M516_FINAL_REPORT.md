@@ -12,6 +12,14 @@ Bukti historis tetap berlaku pada lingkupnya. M5.5 satu sif belum lulus.
 M6 belum dimulai. Pengelolaan karyawan dan bahan baku/resep tetap usulan.
 
 Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack tambahan.
-Media label telah dimuat. Uji fisik label Code128 bercelah masih menunggu
-bukti dukungan printer terhadap TSPL GAP.
+Pemilik mengonfirmasi unit Iware yang sama
+pernah mencetak media gap lewat profil ESC1 pada OpenLabel. SkyBee
+menghasilkan Code128 yang terbaca dari foto. Uji kemajuan tetap berhenti
+karena alarm. Uji TSPL berikutnya dihentikan setelah printer mencetak
+karakter rusak pada beberapa label. Pemilik mengizinkan uji terbatas pada
+kertas termal kontinu setelah konfirmasi media untuk setiap job. Label
+bercelah disimpan untuk validasi akhir. Kamera Poco F6 membaca Code128
+dengan benar dari label fisik. Satu pekerjaan menghasilkan duplikat pada
+lembar yang sama dan alarm. Posisi penghentian gagal. Tiga cetakan
+berurutan masih menjadi syarat dan belum dijalankan.
 Status induk tetap OPEN dan pemasangan mandiri +79 menunggu penutupan.

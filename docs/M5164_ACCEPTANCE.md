@@ -6,48 +6,224 @@ tetap internal. Paket mandiri +78 saat ini menjadi pembanding.
 
 | Tahap | Risiko | Cakupan dan bukti awal | Gerbang aktif |
 | --- | --- | --- | --- |
-| A | P0 · Uang, stok dan idempotensi | Oracle M5.16.1/2, suite kebijakan dan snapshot | Oracle menyeluruh, variasi deterministik, ledger, laporan, restore dan checkout sesudahnya |
-| B | P1 · Lease ekspor CSV panjang | M5.16.3 mengukur ekspor dan overlap agregasi | Ukur checkout dan backup ketika ekspor CSV sedang berjalan, batal dan validasi snapshot |
-| C | P0 · Backup dan pemulihan | Mode Aman/Sederhana serta snooze 21.00–00.00 diterima pada V84 | Ulangi jalur risiko yang terdampak pada fixture, termasuk deadline, kegagalan dan generasi |
-| D | P0/P1 · Otorisasi dan rilis | PIN, role, gate, LAN dan pengecekan rilis terdahulu | Uji denial dan rekonsiliasi audit privasi tanpa mencatat isi rahasia |
-| E | P1 · Perangkat dan LAN | DV8910, Realme C11 dan Poco F6 memakai paket integrasi | Regresi otomatis tiga perangkat dan LAN terarah |
-| F1 | P1 · Dokumen preset | Layar lama membandingkan 19 baris dan bisa membuka situs | PDF lokal ID/EN dari dua entrypoint, diverifikasi dari default profil |
-| F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 teramati. Satu asersi Flutter belum terselesaikan. | Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack tambahan. Ucapan aktual tetap dilaporkan sesuai bukti. |
-| F3 | P1 · Cetak barcode gap | Kertas label telah dipasang. Dukungan TSPL GAP printer belum terkonfirmasi. | BLOCKED · Uji 1 lalu 3 label dan pemindaian menunggu bukti dukungan printer. |
-| G | P0/P1 · Instalasi, migrasi dan paket | V84 dan artefak +78 terverifikasi | Hasil kandidat, tiga ABI, alignment, penandatanganan dan satu pemasangan sesudah penutupan |
-| H | Bukti dan penutupan | Matriks dan bukti historis dipertahankan | Rekonsiliasi dokumen, commit dan verifikasi GitHub |
+| A | P0 · Uang, stok dan idempotensi | Oracle eksak Windows, Chromium dan SQLCipher di tiga perangkat. Uji seeded pembagian, jurnal, laporan dan checkout sesudah restore. | Lulus pada fixture. |
+| B | P1 · Lease ekspor CSV panjang | Checkout dan backup berlangsung sebelum CSV selesai. Snapshot tetap konsisten. | Fungsi overlap lulus pada sampel tercatat. P95 overlap dan permintaan yang dimulai tepat saat penyalinan belum ditetapkan. |
+| C | P0 · Backup dan pemulihan | Restore Aman/Sederhana, arsip salah dan checkout sesudah restore diuji. Bukti Windows untuk tenggat, penjadwalan dan retensi. | Lulus pada cakupan fixture yang tercatat. |
+| D | P0/P1 · Otorisasi dan rilis | Role, penolakan akses, pencabutan Gudang serta jendela privat diuji. | Bukti suite dan perangkat terarah. |
+| E | P1 · Perangkat dan LAN | DV8910, Realme C11 dan Poco F6 memakai paket integrasi. LAN fisik DV8910 Host dan Realme Gudang. | Regresi otomatis lulus pada cakupan tercatat. Soak ditunda Pemilik. |
+| F1 | P1 · Dokumen preset | PDF lokal ID/EN dari dua entrypoint. | Sumber preset, file dan unduhan Chromium offline terverifikasi. |
+| F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 dan regresi asersi ukuran/kemasan lulus sesudah perbaikan. | Pemilik mengecualikan partisipasi manual TalkBack tambahan. Bukti ucapan aktual dipertahankan terpisah. |
+| F3 | P1 · Cetak barcode gap | Kamera Poco F6 mendekode Code128 secara eksak. Satu pekerjaan menghasilkan dua barcode pada label yang sama, disertai alarm. | Pemindaian lulus. Jumlah cetakan dan posisi penghentian gagal. Uji tiga label ditahan. |
+| G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Pemasangan mandiri +79 menunggu penutupan. |
+| H | Bukti dan penutupan | Matriks, bukti historis, hasil baru dan pengecualian Pemilik dicatat. | Penutupan menunggu gerbang wajib. |
 
 Pemilik menunda soak mandiri 2 jam dan M5.5 satu sif 8 jam. Keduanya
 `DEFERRED_BY_OWNER` dan bukan gerbang penutupan. Bukti sif M5.5 tetap
 belum terverifikasi. Uji manual fitur dibatasi ke Poco F6. M5.17, M5.18
 dan M6 belum dimulai.
 
-Pemilik sebelumnya menunda uji fisik label gap. Pemilik kemudian
-mengonfirmasi bahwa gulungan label sudah dipasang dan melaporkan ukuran
-50 × 40 mm, margin liner 1 mm tiap sisi, dan gap 2 mm. Sumber spesifikasi
-MP-581RL mencantumkan ESC/POS dan deteksi black mark. Dukungan TSPL GAP
-masih belum terbukti. Pemilik menegaskan gerbang cetak fisik tetap wajib
-dan akan menyediakan dokumentasi printer. Tidak ada job fisik yang dikirim.
-[Spesifikasi MP-581RL dari Riau Barcode](https://riaubarcode.com/produk/printer-thermal-mini-iware-mp-581rl-usbbluetooth/).
-Rongta mendokumentasikan nama perangkat RPP02N dengan area cetak 48 mm,
-384 dot dan ESC/POS. Alias Bluetooth pada riwayat profil Iware memberi
-petunjuk identitas, sementara kemampuan unit Iware tetap memerlukan bukti
-model/firmware yang cocok. [Spesifikasi RPP02N dari Rongta](https://www.rongtatech.com/rpp02n-58mm-thermal-mobile-printer-mini_p32.html).
+Pemilik mengonfirmasi printer adalah Iware MP-581RL yang sama dan pernah
+mencetak label gap dalam operasional toko melalui OpenLabel. Bidang putih
+media saat ini 50 × 40 mm, gap 2 mm dan margin liner 1 mm tiap sisi.
+Tangkapan layar pengaturan OpenLabel menunjukkan RPP02N, ESC1, Gap,
+203 DPI dan satu kolom untuk template lama 40 × 33 mm. Offset template
+lama horizontal +7,5 mm dan vertikal −3 mm. Pemilik kemudian mengonfirmasi
+bahwa OpenLabel berhasil dengan gulungan yang berbeda dari gulungan 50 × 40
+mm yang diuji saat ini. Data isi label tidak disalin ke repositori.
+Dukungan registrasi untuk gulungan saat ini dan mode firmware aktif masih
+memerlukan bukti langsung.
 
-Uji gap menjadi prioritas. Fixture `m5164_gap_label_test.dart`
-memeriksa perintah halaman 50 × 40 mm, `GAP 2,0`, batas cetak, dan
-ZXing Code128 dari raster TSPL yang sebenarnya. Printhead sintetis
-432 dot menerima 400 dot yang diperlukan. Profil historis 384 dot
-menolak lebar 50 mm sesuai validator. Ukuran bidang putih dan liner
-serta kapasitas cetak unit akan dicocokkan sebelum memilih profil fisik.
+OpenLabel menampilkan ESC1 sebagai profil RPP02N setelah unit dihidupkan
+kembali. Menu pemilihan profil juga menampilkan TSPL, ESC2 dan CPCL.
+Daftar profil OpenLabel tidak melaporkan mode firmware aktif.
 
-Dekode native Code128 lulus pada [DV8910](evidence/m5164/gap-raster-dv.json),
+Iware menunjukkan mode label dan struk untuk MP-581RL. Halaman produk
+dan referensi Rongta untuk RPP02N menyebut ESC/POS, area 48 mm, dan
+varian dengan deteksi black mark. Referensi tersebut tidak menetapkan
+firmware unit Iware atau perintah registrasi gap. Daftar OpenLabel
+menyebut ESC, CPCL dan TSPL sebagai pilihan berbeda. Uji identitas ESC/POS
+menggunakan `GS I` dan tidak menulis konfigurasi. Jawaban identitas,
+bila tersedia, hanya membuktikan dukungan kueri tersebut. Tidak ada
+perintah vendor tanpa bukti, pergantian mode, kalibrasi atau reset.
+[Panduan mode Iware](https://www.youtube.com/watch?v=iIR4MUJqGHk) ·
+[FAQ Iware](https://iware.id/faq) ·
+[Rongta RPP02N](https://www.rongtatech.com/rpp02n-58mm-thermal-mobile-printer-mini_p32.html) ·
+[OpenLabel](https://play.google.com/store/apps/details?id=com.jancsinn.label) ·
+[Epson GS I](https://download4.epson.biz/sec_pubs/pos/reference_en/escpos/gs_ci.html).
+
+Poco F6 membuka koneksi Bluetooth Classic SPP ke satu perangkat bernama
+RPP02N yang sudah berpasangan. Kueri `GS I` versi dan model belum
+menghasilkan respons identitas yang dapat divalidasi. Status uji probe
+menyatakan operasi fixture selesai, sementara identitas firmware dan
+registrasi gap masih belum terverifikasi. Tidak ada data cetak yang
+dikirim. [Bukti probe identitas](evidence/m5164/identity-poco.json).
+
+Foto Pemilik sebelum dan sesudah satu tekanan tombol kertas menunjukkan
+satu gap menjadi terlihat di atas bilah sobek dan sebagian bidang putih
+berikutnya ikut keluar tanpa cetakan. Perpindahan ini menunjukkan hasil
+FEED pada media terpasang. Posisi awal cetak terhadap printhead dan
+registrasi otomatis antar pekerjaan belum dapat ditetapkan dari foto.
+
+Pemilik menempatkan gap tepat di bilah sobek. Preflight raster pertama
+menolak modul tiga dot sebelum koneksi atau pengiriman karena tidak muat.
+Fixture kedua menghitung modul utuh dua dot, memeriksa dekode native yang
+tepat, lalu mengirim satu raster ESC/POS `GS v 0` setinggi 80 dot lewat
+Bluetooth. Tidak ada perintah feed tambahan, perubahan pengaturan atau
+pengiriman ulang. Pemilik awalnya melaporkan hanya setengah barcode
+terlihat. Satu tekanan FEED memperlihatkan seluruh barcode dari job yang
+sama, di dalam bidang putih. Dekoder independen membaca `0012345678901`
+sebagai Code128 dari foto tersebut. Registrasi antarlabel masih memerlukan
+uji dari antrean pada pitch 42 mm.
+[Bukti pengiriman Poco](evidence/m5164/esc-raster-poco.json) ·
+[Dekode foto](evidence/m5164/esc-raster-photo.json).
+
+Pada uji fisik TSPL pertama, fixture mengirim satu job dan Pemilik
+melaporkan printer terus mengeluarkan media. Foto memperlihatkan
+karakter rusak pada beberapa label, konsisten dengan raster yang
+tidak diterjemahkan sebagai gambar. Respons status `00` hanya
+membuktikan respons terhadap kueri. Respons tersebut tidak membuktikan
+interpretasi seluruh dokumen TSPL. Encoder saat itu memakai `GAP 2,0`,
+yang berarti dua inci. Satuan diperbaiki secara eksplisit tanpa menganggap
+kesalahan itu sebagai satu-satunya penyebab hasil. Fixture dihentikan.
+Pemilik melepas gulungan karena label hampir habis. Tidak ada pengulangan
+otomatis atau pekerjaan tiga label. Pemilik kemudian mengklarifikasi
+bahwa uji eksperimental boleh dilanjutkan pada kertas termal kontinu.
+Gerbang F3 tetap wajib.
+[Bukti uji fisik TSPL](evidence/m5164/tspl-gap-unitless-poco.json) ·
+[Sintaks GAP TSC](https://www.ers-online.co.uk/files/products/files/ers_tspl_tspl2_programming_april21.pdf#page=15).
+
+Profil TSPL gap dapat menyatakan lebar raster terpisah. Pada profil
+contoh, `SIZE` 50 × 40 mm dan `GAP 2 mm,0 mm` mendeskripsikan media.
+Raster 384 dot (48 mm nominal) tetap di dalam batas printhead. Tanpa
+lebar area cetak yang diisi, validator lama tetap menolak raster 400 dot
+pada printhead 384 dot. Uji host membandingkan byte raster dengan preview,
+memeriksa 10 modul ruang putih Code128 di kedua sisi, serta menolak
+profil yang melampaui lebar media, jalur media atau printhead. Hasil
+fisik tetap bergantung pada origin koordinat dan registrasi media unit.
+
+Percobaan terbatas memakai raster ESC/POS panjang tetap pada satu label
+yang diselaraskan manual. Antrean fixture mengirim 320 baris bidang putih
+dan 16 baris kosong setelahnya, tanpa perubahan mode. Foto memperlihatkan
+nama uji dan barcode seluruhnya di bidang putih. Dekoder foto membaca
+`0012345678998` sebagai Code128. Pemilik melaporkan alarm, dan gap akhir
+belum tampak pada bilah sobek. Kamera Poco F6 tetap belum memindai kode
+sebelum waktu habis. Pangkal alarm belum diketahui. Uji dihentikan sebelum
+tiga label. Dukungan langkah tetap eksperimental ditarik dari kandidat.
+Pemilik mengonfirmasi gulungan telah diselaraskan kembali. Buku manual
+unit hilang. [Hasil uji fisik](evidence/m5164/esc-fixed-pitch-trial-poco.json).
+
+Windows membaca antarmuka USB kelas printer sebagai `PYN-58L`, VID
+`0483`, PID `5720`, revisi perangkat USB `0200`. IEEE 1284 dari unit
+melaporkan `COMMAND SET:TSC/ESC/POS`. Ini bukti langsung daftar bahasa
+unit melalui USB. Nomor revisi deskriptor bukan versi firmware.
+Penyelidikan arsip resmi Iware menemukan paket label dan struk terpisah
+untuk 581RL. Pengiriman kueri model TSPL `~!T` lewat USB selesai, tetapi
+respons habis waktu. Protokol aktif dan dukungan GAP di Bluetooth masih
+perlu diperiksa. Pemeriksaan USB tidak mencetak atau memasang driver.
+[Identitas USB](evidence/m5164/iware-usb-identity.json) ·
+[Kueri TSPL](evidence/m5164/iware-tspl-query.json) ·
+[Folder resmi Iware 581RL](https://drive.google.com/drive/folders/1Fs2w_YukCFuYp4JT4t9V2ouKaXBg6DI3) ·
+[Referensi identitas IEEE 1284](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/usbprint/ni-usbprint-ioctl_usbprint_get_1284_id).
+
+Setelah OpenLabel terputus, kueri status TSPL `ESC ! ?` di Bluetooth
+Classic dari Poco F6 menerima `00`. Manual pemrograman TSC mendefinisikan
+respons ini sebagai printer siap. Kueri ini tidak mengubah mode printer.
+[Bukti status Bluetooth](evidence/m5164/iware-tspl-bluetooth.json) ·
+[Referensi status TSPL](https://device.report/m/f21e1cc8c532dfa7d3838ac4677bfd4b438f37282bd5460b0292b179a72fdec7_optim.pdf#page=98).
+
+APK OpenLabel 4.6.3 yang terpasang di Poco F6 diperiksa secara statis.
+Pemeriksaan dibatasi pada APK paket aplikasi. Jalur ESC1 mengemas gambar
+sebagai raster ESC/POS `GS v 0` dan menutup pekerjaan label dengan
+`GS FF` (`1D 0C`). Pengaturan ukuran celah pada jalur ini tersimpan di
+aplikasi dan tidak mengirim perintah kalibrasi. Temuan ini menjelaskan
+perbedaan dari percobaan SkyBee yang hanya mengandalkan panjang raster.
+Menu perangkat OpenLabel menampilkan profil ESC1 dan tindakan Tes Model.
+Menu tersebut tidak menampilkan mode yang sedang aktif pada firmware.
+Dokumentasi printer ESC/POS lain menerangkan fungsi akhir label yang
+sepadan. Bukti langsung kemampuan sensor tetap berasal dari unit Iware.
+[Bukti jalur ESC1](evidence/m5164/openlabel-esc1-protocol.json) ·
+[Referensi akhir label ESC/POS](https://www.citizen-systems.com/resource/support/Mobile/Command_Reference/CMP-20_ESC_ComMan.pdf#page=36).
+
+Pada kertas termal kontinu yang dikonfirmasi Pemilik, Poco F6 mengirim
+satu raster 64 baris dan perintah feed tetap 96 dot tanpa pencarian celah.
+Dua percobaan preflight berhenti sebelum transfer karena ukuran input
+dekoder dan batas paket Bluetooth. Foto Pemilik memperlihatkan satu
+barcode di bilah sobek. Dekoder independen membaca Code128 `0015162408`
+dari bagian yang terlihat. Posisi akhir sensor gap belum tercakup.
+[Bukti pada kertas kontinu](evidence/m5164/continuous-raster-poco.json).
+
+SkyBee memisahkan jalur raster ESC/POS bercelah dari struk dan media
+kontinu. Profil label meminta konfirmasi printer serta media. Raster
+berhenti sesudah isi label sehingga sensor dapat memajukan sisa label.
+Satu `GS FF` menutup setiap salinan tanpa perintah pindah mode, kalibrasi,
+potong, atau feed tetap. TSPL tetap memakai halaman berukuran fisik.
+
+Setelah Pemilik mengonfirmasi media 50 × 40 mm dengan celah 2 mm,
+Poco F6 mengirim satu pekerjaan dari antrean label. Nama uji dan garis
+barcode terlihat pada label putih tanpa alarm. Kamera Poco F6 membaca
+Code128 `0015162432` secara eksak dan kode merujuk ke satu produk fixture.
+Foto pertama memperlihatkan bilah sobek menutupi sebagian barcode.
+Foto berikutnya memperlihatkan dua barcode pada satu label, setelah
+Pemilik menggeser media secara manual ke celah. Pemilik mendengar alarm
+dan mengonfirmasi tombol FEED belum ditekan sebelum duplikat terlihat.
+Runner mencatat satu job dengan satu salinan. Fixture tersebut memanggil
+antrean sekali. Penyebab duplikat pada printer masih perlu diidentifikasi.
+Posisi keluaran dan jumlah cetakan gagal. Uji tiga salinan ditahan.
+Tidak ada penjualan, mutasi stok, atau jurnal yang tercatat.
+[Bukti satu label dan kamera](evidence/m5164/esc-gap-single-poco.json).
+
+Dekode native Code128 sebelumnya lulus dengan raster sintetis 400 dot
+pada [DV8910](evidence/m5164/gap-raster-dv.json),
 [Realme C11](evidence/m5164/gap-raster-realme.json), dan
 [Poco F6](evidence/m5164/gap-raster-poco.json). Setiap uji juga
 memverifikasi pelepasan `FLAG_SECURE` saat jendela fixture tetap fokus
 dan kecocokan sidik jari paket terlindungi. Uji host tambahan mencakup
 renderer label, onboarding, dan Wi-Fi Direct dengan 22 tes lulus.
 Dekode membaca raster secara langsung, tanpa kamera atau Bluetooth.
+
+Sesudah lebar cetak dipisahkan, ketiga perangkat lulus rangkaian 13 tes
+yang mencakup dekode raster Code128 384 dot untuk halaman TSPL 50 × 40 mm
+dan gap 2 mm, semantik tujuh titik, serta jendela privat. Nilai stay-awake
+sementara DV8910 kembali terbaca `0`. [DV8910](evidence/m5164/refinement-dv.json) ·
+[Realme C11](evidence/m5164/refinement-realme.json) ·
+[Poco F6](evidence/m5164/refinement-poco.json).
+
+Pada host Windows, 33 tes terarah lulus untuk onboarding, formulir label,
+renderer, serta antrean dan preferensi backup label. Uji UI tambahan
+dalam bahasa Indonesia menyimpan lebar fisik 50 mm dan area cetak 48 mm;
+pratinjau terukur 384 dot. Uji UI bahasa Inggris juga lulus. `flutter analyze`
+bersih. Format JSON profil bertambah opsional tanpa migrasi V84 dan
+profil lama tetap melalui jalur validasi awal.
+
+Pada eksperimen langkah tetap, 27 tes Windows lulus. DV8910 dan Realme C11
+mencocokkan 336 baris raster ESC/POS dengan gambar TSPL yang didekode,
+termasuk 16 baris kosong untuk gap. Hasil otomatis ini tetap historis untuk
+eksperimen.
+[DV8910](evidence/m5164/fixed-pitch-dv.json) ·
+[Realme C11](evidence/m5164/fixed-pitch-realme.json).
+
+Sesudah memperbaiki satuan, 29 tes Windows lulus untuk renderer, frame,
+encoder dan feed. Ketiga perangkat menguji `GAP 2 mm,0 mm` dan mendekode
+Code128 dari raster 384 dot, tanpa akses printer. DV8910 mengembalikan
+stay-awake ke nilai `0`. Sidik jari data paket mandiri dan paket biasa
+pada Poco F6 tetap cocok. Chromium merender pratinjau TSPL 384 × 320 dan
+memverifikasi perintah gap metrik tanpa akses printer.
+[DV8910](evidence/m5164/metric-gap-dv.json) ·
+[Realme C11](evidence/m5164/metric-gap-realme.json) ·
+[Poco F6](evidence/m5164/metric-gap-poco.json) ·
+[Chromium](evidence/m5164/web-label-renderer.json).
+
+Untuk perubahan raster ESC/POS bercelah, 46 tes Windows lulus termasuk
+validasi lebar, pratinjau ID/EN, reset konfirmasi saat protokol berubah,
+antrean, feed, dan framing. `flutter analyze --no-pub` bersih. Chromium
+memeriksa pratinjau 384 × 320, perintah gap TSPL dan akhir label ESC/POS.
+DV8910 dan Poco F6 mendekode raster dari kedua jalur tanpa menggunakan
+printer. Pengaturan stay-awake DV8910 kembali `0`. Realme C11 tidak
+tersedia menurut Pemilik. Bukti Realme untuk TSPL tetap historis dan
+regresi ESC/POS terbaru pada Realme masih terhambat.
+[Chromium](evidence/m5164/web-esc-gap-label-renderer.json) ·
+[DV8910](evidence/m5164/esc-gap-dry-dv.json) ·
+[Poco F6](evidence/m5164/esc-gap-dry-poco.json).
 
 ## A · Oracle toko sintetis
 
@@ -153,10 +329,12 @@ paket +78 yang telah diaudit menjadi versi mandiri pada Poco F6.
 [Bukti APK mandiri](evidence/m5164/standalone-apk.json).
 
 Build release biasa sempat gagal karena registrant yang dipakai ulang
-setelah build integrasi. Build normal dari worktree bersih `454fd49`
-berhasil. `com.example.kasir_app` release memakai konfigurasi signing
-internal, berisi tiga ABI dan memenuhi pemeriksaan ZIP, ELF serta PDF
-yang sama. Tidak ada pemasangan APK biasa. Pemeriksaan alignment
+setelah build integrasi. Ulang setelah membangkitkan registrant rilis
+berhasil, termasuk sesudah perbaikan form dan kedua jalur label bercelah.
+`com.example.kasir_app` release memakai konfigurasi signing internal,
+berisi tiga ABI dan memenuhi pemeriksaan ZIP, ELF serta PDF yang sama.
+Kedua APK diaudit dari sumber aplikasi `1f62701`. Tidak ada pemasangan
+APK biasa. Pemeriksaan alignment
 mengikuti [panduan Android](https://developer.android.com/guide/practices/page-sizes).
 [Bukti APK biasa](evidence/m5164/ordinary-apk.json).
 
@@ -218,14 +396,23 @@ sesudah percobaan pertama. Overlay ucapan belum terlihat pada tangkapan.
 Ulang otomatis mencapai ketujuh titik semantik dan memotret semuanya,
 termasuk konfirmasi penjualan. Suite tetap gagal satu kasus karena
 Flutter melaporkan `Expansible` meminta rebuild saat build. Penyebabnya
-masih perlu dilacak. Tidak ada ANR atau crash. Paket integrasi dihentikan
+saat itu belum teridentifikasi. Tidak ada ANR atau crash. Paket integrasi dihentikan
 oleh runner, dan fingerprint paket terlindungi tetap cocok.
 [Bukti runner Poco](evidence/m5164/talkback-poco.json).
 
+Pelacakan pada Poco F6 dengan TalkBack nonaktif mereproduksi asersi di
+`ExpansionTile` panel `product-attributes`. Saat anak malas dibuat ulang,
+`initiallyExpanded` memanggil controller yang masih memiliki listener
+tile lama. Default panel sekarang ditetapkan saat memuat kebijakan form.
+Controller mempertahankan pilihan saat panel dibuat ulang.
+Poco F6 lulus 13 tes gabungan, termasuk penjualan pertama dan ketujuh
+checkpoint semantik. TalkBack tetap nonaktif pada pengulangan.
+[Bukti regresi Poco](evidence/m5164/refinement-poco.json).
+
 Pemilik telah menonaktifkan TalkBack dan mengecualikan partisipasi
-manual tambahan sebagai syarat penutupan. Hasil fisik dan hasil semantik
-di atas dipertahankan sesuai bukti. Pengecualian ini tidak mengubah
-asersi Flutter yang gagal atau ucapan yang belum teramati menjadi lulus.
+manual tambahan sebagai syarat penutupan. Ucapan TalkBack yang belum
+teramati tetap belum terverifikasi. Pengulangan otomatis memverifikasi
+perbaikan asersi Flutter secara terpisah.
 
 ## Cara reproduksi
 
@@ -254,8 +441,14 @@ asersi Flutter yang gagal atau ucapan yang belum teramati menjadi lulus.
 
 ## Pekerjaan tersisa
 
-M5.16.4 tetap **OPEN**. Gerbang F3 menunggu dokumentasi model dan firmware
-yang mengonfirmasi TSPL GAP dan lebar cetak. Sesudah profil cocok,
-cetak satu label, verifikasi hasil dan pindai Code128, lalu uji tiga
-label. Cakupan ucapan TalkBack dan asersi Flutter tetap tercatat pada F2.
-Pemasangan +79 menunggu penutupan resmi.
+M5.16.4 tetap **OPEN**. Percobaan diagnostik memakai kertas termal
+kontinu. Hindari pencarian gap pada kertas kontinu. Setiap job fisik
+memerlukan konfirmasi jenis media dari Pemilik. Hasil pada gulungan
+50 × 40 mm belum lulus. Pemilik memiliki gulungan yang pernah berhasil
+di OpenLabel, sekitar 3 × 4 cm. Ukuran bidang putih dan celahnya belum
+dikonfirmasi untuk profil SkyBee. Setelah ukuran dan kesiapan diketahui,
+cetak satu label bercelah dan pindai Code128 pada Poco F6. Verifikasi
+posisi, ukuran, kemajuan media dan penghentian sebelum menguji tiga label.
+Cakupan ucapan TalkBack
+dan perbaikan asersi Flutter tercatat pada F2. Pemasangan +79 menunggu
+penutupan resmi M5.16.4 dan M5.16.
