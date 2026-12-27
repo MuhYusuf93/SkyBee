@@ -1,0 +1,22 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2855,
+  "candidateSha256": "4f0e9ddc87de9ed9241576b6b7ba4e0a64044b980ce619ddf63b6546270e705f",
+  "priorApkSha256": "27dee28fe42896be75533ea559d02fb52a8a097415dee0485df6e4db3834f162",
+  "facts": {
+    "oracle": true,
+    "archiveModes": 2,
+    "invalidArchivesRejected": 2,
+    "csvFailureCases": 3,
+    "schema": 84
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

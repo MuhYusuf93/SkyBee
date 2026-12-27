@@ -87,9 +87,17 @@ restore menolak fixture yang tidak memberi komposisi laci. Koreksi
 uji memasok komposisi tunai yang sesuai kontrak. Fixture retry terjaga,
 UID tetap, dan kamera CCTV bukan bagian pengujian. Nilai stay-awake
 sementara pada uji debug dikembalikan dan terbaca `0`.
+Ulang akhir lulus, termasuk checkout setelah restore. [Bukti DV8910](evidence/m5164/restore-dv.json).
 
 Realme C11 menyelesaikan pengukuran baseline. USB sempat terputus pada
 pengujian kandidat awal dan tersedia lagi untuk pengulangan terarah.
+Checkout overlap selesai dalam 1,116 detik. Arsip otomatis terverifikasi
+sementara CSV masih disusun. Uji kinerja sesudah beban, 20 sampel per
+metrik, lulus. P95 barcode 450,849 ms, Quick 433,480 ms, Scoped
+415,754 ms, checkout 740,140 ms, penerimaan 599,220 ms dan umpan balik
+182,722 ms. [Overlap](evidence/m5164/csv-backup-realme.json) ·
+[Distribusi](evidence/m5164/checkout-realme.json).
+
 Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
 terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
 mandiri yang diperiksa runner sama sebelum dan sesudah pemasangan fixture.
@@ -118,7 +126,9 @@ mengikuti [panduan Android](https://developer.android.com/guide/practices/page-s
 nilai pembanding historis, dan default dari modul Keuangan/Laporan/
 Analitik/Investor. Keputusan independen diberi status tersendiri.
 `generate_store_mode_pdf.py` membangun dua PDF deterministik, masing-masing
-58 baris, empat mode dan lima halaman, beserta salinan tertanam untuk Web.
+61 baris, empat mode dan lima halaman, beserta salinan tertanam untuk Web.
+Audit lanjutan memisahkan default aset/pinjaman dari default transaksi
+keuangan manual dan mencantumkan Pencarian Mendalam serta distribusi Investor.
 `--check` memverifikasi kesegaran keduanya. Teks setiap halaman berhasil
 diekstrak dan 10 halaman diperiksa visual dengan Poppler. Sumber website
 historis tetap tersedia untuk pemeliharaan repo.
@@ -136,12 +146,18 @@ simulasi, dan regresi hierarki pengaturan serta pintasan kasir.
 ## F2 · TalkBack pada Poco F6
 
 Pemilik mengonfirmasi TalkBack aktif. Bilah navigasi Tombol dan fokus
-aksesibilitas berwarna hijau pada pilihan bahasa ID terlihat saat
-onboarding fixture. Satu tangkapan fixture belum menampilkan teks
-overlay ucapan. ADB menolak injeksi input keyboard dan sentuhan karena
+aksesibilitas berwarna hijau pada pilihan bahasa ID dan tombol
+**Bandingkan mode operasional** terlihat saat onboarding fixture. UI
+hierarchy mengenali tombol dengan label benar, aktif dan dapat difokuskan.
+Tangkapan fokus belum menampilkan teks overlay ucapan. ADB menolak
+injeksi input keyboard dan sentuhan karena
 izin `INJECT_EVENTS`. Pengujian meminta bantuan Pemilik hanya untuk
 aksi yang tidak bisa diotomatisasi dengan izin perangkat yang tersedia.
-Urutan fokus berikutnya dan ucapan nyata masih menunggu bukti.
+Aktivasi tombol memunculkan pemilih aplikasi Android dengan
+`ACTION_VIEW`, MIME `application/pdf`, dan URI FileProvider paket
+integrasi. Tampilan dokumen setelah memilih penampil dan ucapan nyata
+masih menunggu bukti. Pemilik mendengar “penyiapan disembunyikan saat
+popup aktif” ketika tombol membuka pemilih Android.
 
 ## Cara reproduksi
 
@@ -165,10 +181,7 @@ Urutan fokus berikutnya dan ucapan nyata masih menunggu bukti.
   `python tools/generate_store_mode_pdf.py --check`. Berkas PDF memakai
   atribut Git biner agar nomor offset dan byte tetap identik antar host.
 
-## Checkpoint kuota
+## Pekerjaan tersisa
 
-Gerbang tetap **OPEN**. Ulang oracle DV8910 dengan komposisi laci yang
-benar dan uji CSV bersama cadangan otomatis di Realme masih berjalan
-saat checkpoint. Uji kinerja Realme sudah diantrekan sesudah uji CSV.
-Fixture operasional native sudah dibangun. Hasil akhir proses tersebut,
-uji Poco dengan TalkBack dan cetak fisik masih perlu direkonsiliasi.
+Gerbang tetap **OPEN**. Uji operasional native, cakupan TalkBack Poco,
+dan cetak fisik masih perlu direkonsiliasi.

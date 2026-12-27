@@ -76,6 +76,10 @@ Map<String, Object> _catalog() {
       'Kasir dan pencarian Cepat/Global/Grup',
       'Cashier and Quick/Global/Group search',
     ), id ? 'Tersedia' : 'Available');
+    common((
+      'Pencarian Mendalam (filter dan pengurutan)',
+      'Deep Search (filters and sorting)',
+    ), conditional);
     flag(('Favorit Kasir', 'Cashier favorites'), (v) => v.ui.favorites);
     known('barcodeOptional');
     common(('Pemindai kamera atau HID', 'Camera or HID scanner'), conditional);
@@ -217,12 +221,25 @@ Map<String, Object> _catalog() {
     ), separate);
     known('storeProfileCashAudit');
     row(
-      text(('Pencatatan keuangan manual', 'Manual business finance')),
+      text((
+        'Pemasukan, pengeluaran, modal, penarikan dan transfer',
+        'Income, expenses, capital, withdrawals and transfers',
+      )),
       (m) => switch (manualFinanceDefaultFlags(m.$1.name)) {
         0 => state(false),
-        3 => id ? 'Masuk/keluar' : 'Income/expense',
-        _ => conditional,
+        31 || 63 => state(true),
+        _ => throw StateError('Unknown manual finance defaults'),
       },
+    );
+    row(
+      text((
+        'Pembelian aset dan pinjaman pokok',
+        'Asset purchase and loan principal',
+      )),
+      (m) => state(
+        manualFinanceDefaultFlags(m.$1.name) & ManualFinanceKind.asset.flag !=
+            0,
+      ),
     );
     row(
       text((
@@ -233,7 +250,7 @@ Map<String, Object> _catalog() {
         0 => state(false),
         5 => id ? 'Rincian + ekspor' : 'Details + export',
         7 => id ? 'Ketiganya' : 'All three',
-        _ => conditional,
+        _ => throw StateError('Unknown business report defaults'),
       },
     );
     row(
@@ -245,7 +262,7 @@ Map<String, Object> _catalog() {
         0 => state(false),
         1 => id ? 'Rincian' : 'Details',
         7 => id ? 'Ketiganya' : 'All three',
-        _ => conditional,
+        _ => throw StateError('Unknown analytics defaults'),
       },
     );
     common((
@@ -259,6 +276,10 @@ Map<String, Object> _catalog() {
       )),
       (m) => state(investorDefaultEnabled(m.$1.name)),
     );
+    common((
+      'Kesepakatan, hak periode dan distribusi Investor',
+      'Investor agreements, period entitlements and distributions',
+    ), conditional);
 
     section(
       ('Keamanan, perangkat dan backup', 'Security, devices and backup'),
