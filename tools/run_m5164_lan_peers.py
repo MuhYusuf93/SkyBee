@@ -50,6 +50,11 @@ def main():
                          checked=False)
             if result.returncode == 0:
                 return result.stdout
+            if peer in started:
+                capture = adb(peer, 'logcat', '-d', '--pid', started[peer],
+                              '-s', 'flutter:I').stdout
+                if b'Some tests failed.' in capture:
+                    raise AssertionError(f'LAN fixture failed on {peer} before {name}')
             time.sleep(1)
         raise TimeoutError(f'No {name} from {peer}')
 

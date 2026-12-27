@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
@@ -30,30 +31,40 @@ void main() {
       !RegExp(r'^5164[0-9]{8}$').hasMatch(nonce)) {
     throw StateError('Named, isolated LAN fixture required');
   }
-  test(
+  testWidgets(
     'Android peer tests host authority and retries over the physical LAN',
-    () async {
-      final root = Directory('${await getDatabasesPath()}/m5164_peer_$nonce');
-      final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
-      final role = (await File('${root.path}/role').readAsString()).trim();
-      expect(role, anyOf('host', 'warehouse'));
-      try {
-        if (role == 'host') {
-          await _host(root, platform);
-        } else {
-          await _warehouse(root, platform);
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: Center(child: Text('SkyBee LAN fixture'))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        final root = Directory('${await getDatabasesPath()}/m5164_peer_$nonce');
+        final platform = KasirPlatform(fixtureNamespace: 'test-m51-$nonce');
+        final role = (await File('${root.path}/role').readAsString()).trim();
+        expect(role, anyOf('host', 'warehouse'));
+        try {
+          if (role == 'host') {
+            await _host(root, platform);
+          } else {
+            await _warehouse(root, platform);
+          }
+          debugPrint(
+            'M5164_LAN_PEER_RESULT {"role":"$role","physicalLan":true}',
+          );
+        } finally {
+          for (final alias in [
+            'lan-tls-v1',
+            'lan-warehouse-v1',
+            'm5164-peer-db',
+          ]) {
+            await platform.removeSecret(alias);
+          }
+          await root.delete(recursive: true);
         }
-        debugPrint('M5164_LAN_PEER_RESULT {"role":"$role","physicalLan":true}');
-      } finally {
-        for (final alias in [
-          'lan-tls-v1',
-          'lan-warehouse-v1',
-          'm5164-peer-db',
-        ]) {
-          await platform.removeSecret(alias);
-        }
-        await root.delete(recursive: true);
-      }
+      });
     },
     timeout: const Timeout(Duration(minutes: 8)),
   );
@@ -103,11 +114,20 @@ Future<void> _host(Directory root, KasirPlatform platform) async {
       unitCost: CostAmount.fromRupiah(Rupiah(3000)),
     );
     final address = (await File('${root.path}/address').readAsString()).trim();
+    const windowProbe = MethodChannel('kasir_app/window_probe');
+    final focused = Stopwatch()..start();
+    while (await windowProbe.invokeMethod<bool>('hasFocus') != true) {
+      if (focused.elapsed >= const Duration(seconds: 15)) {
+        throw StateError('Isolated LAN host window never gained focus');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
     await host.start(
       address,
       notificationTitle: 'SkyBee LAN fixture',
       notificationText: 'Synthetic receipt test',
     );
+    debugPrint('M5164_LAN_HOST_READY');
     final invite = await host.invite();
     await File(
       '${root.path}/invite.partial',

@@ -78,6 +78,9 @@ empat suite label. Sebanyak 71 tes lulus. Audit Windows mencakup
 kegagalan dan retry checkout, pemisahan akses, konflik LAN, migrasi serta
 validasi encoder, media dan antrean label. Bukti LAN ini memakai fixture
 sintetis dan tidak membuktikan satu sif perangkat fisik.
+Suite host tambahan untuk metadata, retensi, pemulihan upload, staging
+impor dan workflow lulus 29 tes. Provenance 106 berkas vendor KDF dan
+lisensi APK cocok. Audit generator lokalisasi lulus 18 tes.
 
 DV8910 (AX810, DV8947-KIX, Android 11) mengalami SIGSEGV pada percobaan
 profile oracle lengkap. Ulang debug ARM32 berhasil melewati oracle,
@@ -101,6 +104,13 @@ metrik, lulus. P95 barcode 450,849 ms, Quick 433,480 ms, Scoped
 Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
 terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
 mandiri yang diperiksa runner sama sebelum dan sesudah pemasangan fixture.
+
+Uji fisik LAN DV8910–Realme memakai dua paket integrasi dengan peran
+Host/Pemilik dan klien Gudang. Percobaan pertama berhenti pada relay
+ADB sebelum undangan tersedia. Setelah memperbaiki penerusan kode
+keluar ADB, percobaan kedua ditolak oleh pemeriksaan foreground Host.
+Fixture berikutnya menampilkan jendela tes dan memeriksa fokus sebelum
+memulai host. Pengujian ini belum dinyatakan lulus.
 
 ## G · Artefak dan pemasangan
 
@@ -161,6 +171,9 @@ popup aktif” ketika tombol membuka pemilih Android, lalu “memuat” pada
 Firefox. Hierarki aksesibilitas Firefox memperlihatkan judul Indonesia,
 teks bagian dan halaman. Ucapan sesudah “memuat” belum dapat dipastikan
 karena lingkungan Pemilik ramai. Overlay ucapan belum teramati.
+Tombol Kembali mengembalikan penyiapan pada mode yang sama. Fokus hijau
+berpindah ke judul **Penyiapan toko**, sehingga tombol perbandingan perlu
+difokuskan kembali sebelum diaktifkan.
 
 ## Cara reproduksi
 
