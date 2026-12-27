@@ -40,6 +40,11 @@ jurnal seimbang, integritas dan FK, laporan operasional serta nilai CSV
 laporan bisnis. PDF bisnis diperiksa sebagai keluaran dokumen pada
 snapshot laporan yang sama. Windows dan Chromium lulus skenario eksak.
 
+Uji host `m5164_store_oracle_test.dart` juga menjalankan 384 partisi retur
+dengan seed `5164`. Pembagian pembanding memakai akumulasi sisa per unit.
+Jumlah seluruh retur sama dengan nilai asal. Bukti ini menguji pembagian
+integer dan melengkapi oracle jurnal pada transaksi sebenarnya.
+
 ## B · Lease CSV histori
 
 Pada baseline +78, checkout yang diajukan setelah halaman CSV pertama
@@ -54,6 +59,47 @@ belum mengukur checkout yang diajukan saat penyalinan snapshot dimulai.
 Koneksi USB Realme C11 terputus pada tahap kandidat. Satu sampel di
 setiap perangkat tidak menetapkan p95. Ambang tetap mengikuti dokumen
 M5.16.3. [Sampel teredaksi](evidence/m5164/csv-checkout-overlap.json).
+
+## C–E · Restore, akses dan perangkat
+
+Suite host lanjutan meliputi M5.16.1, M5.16.2, otorisasi, LAN dan
+empat suite label. Sebanyak 71 tes lulus. Audit Windows mencakup
+kegagalan dan retry checkout, pemisahan akses, konflik LAN, migrasi serta
+validasi encoder, media dan antrean label. Bukti LAN ini memakai fixture
+sintetis dan tidak membuktikan satu sif perangkat fisik.
+
+DV8910 (AX810, DV8947-KIX, Android 11) mengalami SIGSEGV pada percobaan
+profile oracle lengkap. Ulang debug ARM32 berhasil melewati oracle,
+pembatalan/galat I/O/penguncian ekspor, penolakan arsip salah dan
+verifikasi fakta sesudah restore Aman serta Sederhana. Checkout setelah
+restore menolak fixture yang tidak memberi komposisi laci. Koreksi
+uji memasok komposisi tunai yang sesuai kontrak. Fixture retry terjaga,
+UID tetap, dan kamera CCTV bukan bagian pengujian. Nilai stay-awake
+sementara pada uji debug dikembalikan dan terbaca `0`.
+
+Realme C11 menyelesaikan pengukuran baseline. Setelah USB terputus,
+hasil kandidat dan pengukuran umpan balik sesudah beban belum diperoleh.
+Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
+terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
+mandiri yang diperiksa runner sama sebelum dan sesudah pemasangan fixture.
+
+## G · Artefak dan pemasangan
+
+Paket mandiri internal +79 dibangun dalam mode debug sesuai guard repo.
+Pemeriksaan lokal cocok untuk `com.example.kasir_app.skybee`, versi,
+sertifikat pengembangan yang telah dipakai, tiga ABI, alignment ZIP
+16 KiB, alignment segmen ELF 16 KiB dan byte PDF bawaan. Guard mandiri
+menolak mode profile dan release. Pemasangan +79 menunggu penutupan;
+paket +78 yang telah diaudit menjadi versi mandiri pada Poco F6.
+[Bukti APK mandiri](evidence/m5164/standalone-apk.json).
+
+Build release biasa sempat gagal karena registrant yang dipakai ulang
+setelah build integrasi. Build normal dari worktree bersih `6c21610`
+berhasil. `com.example.kasir_app` release memakai konfigurasi signing
+internal, berisi tiga ABI dan memenuhi pemeriksaan ZIP, ELF serta PDF
+yang sama. Tidak ada pemasangan APK biasa. Pemeriksaan alignment
+mengikuti [panduan Android](https://developer.android.com/guide/practices/page-sizes).
+[Bukti APK biasa](evidence/m5164/ordinary-apk.json).
 
 ## F1 · PDF preset
 
@@ -72,3 +118,28 @@ tertanam sehingga permintaan download pertama dari aplikasi yang sudah
 dimuat tidak membutuhkan jaringan. Pada Windows, tindakan memakai asosiasi
 PDF sistem. Repo menyediakan uji Windows host dan belum memiliki runner
 aplikasi Windows.
+
+Sebanyak 16 tes host tambahan lulus untuk empat preset, reset,
+simulasi, dan regresi hierarki pengaturan serta pintasan kasir.
+
+## Cara reproduksi
+
+- Host utama memakai `test/m5164_store_oracle_test.dart`,
+  `test/m5164_store_mode_pdf_test.dart`, `test/m53_onboarding_widgets_test.dart`,
+  `test/m5101_backup_scheduler_test.dart` dan `test/m51_report_export_test.dart`.
+  Sebanyak 31 tes lulus. `flutter analyze --no-pub` bersih. Audit
+  lokalisasi mempertahankan 245 ID R-series asli.
+- Fixture Web `integration_test/m5164_store_oracle_web.dart` memakai flag
+  `SKYBEE_M5164_WEB_FIXTURE=true`, penyimpanan browser terisolasi, dan
+  server lokal. Hasil membandingkan salinan PDF yang tertanam dengan aset
+  build. Dua bahasa dan oracle eksak lulus di Chromium.
+- Build native memakai `tools/test_android.ps1 -PrepareOnly`. Profil CSV
+  memakai `integration_test/m5163_report_profile_test.dart` dengan
+  `KASIR_M5164_CSV_OVERLAP=true`, `KASIR_PERFORMANCE_FIXTURE=true` dan
+  `KASIR_FIXTURE_BACKGROUND_PAUSED=true`. Flag
+  `KASIR_M5164_SCHEDULED_CSV_OVERLAP=true` menambah jalur backup otomatis
+  dengan pembungkus Drive sintetis. Fixture V84 untuk oracle dan arsip
+  memakai `integration_test/m5164_release_test.dart`.
+- PDF menggunakan Flutter dan `reportlab==4.4.10`. Jalankan
+  `python tools/generate_store_mode_pdf.py --check`. Berkas PDF memakai
+  atribut Git biner agar nomor offset dan byte tetap identik antar host.

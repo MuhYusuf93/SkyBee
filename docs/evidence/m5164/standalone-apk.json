@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "6c21610dfbd1a4834e2823d2e1d1c18b62df0b76",
+  "package": "com.example.kasir_app.skybee",
+  "buildMode": "debug",
+  "versionCode": 79,
+  "versionName": "0.5.16",
+  "schema": 84,
+  "apkSha256": "9382c05c98be660f7ad5c7a6bca7b97729edc5d3269aa9d3585d2a073b548107",
+  "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "zipAlign16KiB": true,
+  "nativeLoadMinBytes": {
+    "lib/arm64-v8a/libVkLayer_khronos_validation.so": 65536,
+    "lib/arm64-v8a/libflutter.so": 65536,
+    "lib/arm64-v8a/libkasir_pin_kdf.so": 16384,
+    "lib/arm64-v8a/libsqlcipher.so": 16384,
+    "lib/arm64-v8a/libsqlite3.so": 16384,
+    "lib/armeabi-v7a/libflutter.so": 65536,
+    "lib/armeabi-v7a/libkasir_pin_kdf.so": 16384,
+    "lib/armeabi-v7a/libsqlcipher.so": 16384,
+    "lib/armeabi-v7a/libsqlite3.so": 16384,
+    "lib/x86_64/libflutter.so": 65536,
+    "lib/x86_64/libkasir_pin_kdf.so": 16384,
+    "lib/x86_64/libsqlcipher.so": 16384,
+    "lib/x86_64/libsqlite3.so": 16384
+  },
+  "elf64Aligned16KiB": true,
+  "bundledPdfBytesMatch": true,
+  "appSettingsChanged": false,
+  "installed": false
+}

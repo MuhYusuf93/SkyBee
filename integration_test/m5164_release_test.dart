@@ -12,6 +12,7 @@ import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
+import 'package:kasir_app/features/cashier/domain/tender_draft.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/reports/application/report_export_service.dart';
 import 'package:kasir_app/features/reports/domain/report_models.dart';
@@ -187,13 +188,23 @@ void main() {
           await verifyStoreOracle(restored, ids);
         }
         final cart = await financeCart(restored, ids.product);
+        final drawer = (await restored.cashDrawer.context()).session!;
+        final tender = TenderDraft(CurrencyPolicy.forCode('IDR'))
+          ..replaceCounts({1000: 10});
         final after = await restored.checkout.submit(
           cart.id,
           cart.revision,
-          const CheckoutInput(),
+          CheckoutInput(
+            cash: true,
+            tender: financeMoney(10000),
+            tenderRaw: tender.raw,
+            tenderDetails: tender.snapshot,
+            drawerSessionId: drawer.id,
+          ),
         );
         expect(after.total.amountMinor, 10000);
         expect((await restored.inventory.detail(ids.product)).quantity, 5);
+        expect((await restored.reports.summary(filter)).saleCount, 2);
         debugPrint(
           'M5164_RELEASE_RESULT {"oracle":true,"archiveModes":2,"invalidArchivesRejected":2,"csvFailureCases":3,"schema":${Schema.version}}',
         );
