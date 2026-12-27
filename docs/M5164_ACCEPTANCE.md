@@ -12,8 +12,8 @@ tetap internal. Paket mandiri +78 saat ini menjadi pembanding.
 | D | P0/P1 · Otorisasi dan rilis | PIN, role, gate, LAN dan pengecekan rilis terdahulu | Uji denial dan rekonsiliasi audit privasi tanpa mencatat isi rahasia |
 | E | P1 · Perangkat dan LAN | DV8910, Realme C11 dan Poco F6 memakai paket integrasi | Regresi otomatis tiga perangkat dan LAN terarah |
 | F1 | P1 · Dokumen preset | Layar lama membandingkan 19 baris dan bisa membuka situs | PDF lokal ID/EN dari dua entrypoint, diverifikasi dari default profil |
-| F2 | P1 · Aksesibilitas | Fokus dan skala teks sebelumnya teruji | TalkBack pada fixture Poco F6 dengan bantuan pengaturan oleh Pemilik |
-| F3 | P1 · Cetak barcode gap | Printer struk pernah diuji. Dukungan TSPL gap model yang tersedia perlu bukti. | BLOCKED · Pemilik menunda karena printer belum siap. Uji 1 lalu 3 label Code128 dan uji pindai tetap wajib. |
+| F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 teramati. Satu asersi Flutter belum terselesaikan. | Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack tambahan. Ucapan aktual tetap dilaporkan sesuai bukti. |
+| F3 | P1 · Cetak barcode gap | Kertas label telah dipasang. Dukungan TSPL GAP printer belum terkonfirmasi. | BLOCKED · Uji 1 lalu 3 label dan pemindaian menunggu bukti dukungan printer. |
 | G | P0/P1 · Instalasi, migrasi dan paket | V84 dan artefak +78 terverifikasi | Hasil kandidat, tiga ABI, alignment, penandatanganan dan satu pemasangan sesudah penutupan |
 | H | Bukti dan penutupan | Matriks dan bukti historis dipertahankan | Rekonsiliasi dokumen, commit dan verifikasi GitHub |
 
@@ -22,9 +22,32 @@ Pemilik menunda soak mandiri 2 jam dan M5.5 satu sif 8 jam. Keduanya
 belum terverifikasi. Uji manual fitur dibatasi ke Poco F6. M5.17, M5.18
 dan M6 belum dimulai.
 
-Pemilik meminta M5.16.4 tetap **OPEN** sampai uji fisik label gap dapat
-dijalankan. Pemilik akan memberi kabar saat printer siap. Tidak ada job
-cetak fisik dikirim dan tidak ada keputusan pengecualian yang diberikan.
+Pemilik sebelumnya menunda uji fisik label gap. Pemilik kemudian
+mengonfirmasi bahwa gulungan label sudah dipasang dan melaporkan ukuran
+50 × 40 mm, margin liner 1 mm tiap sisi, dan gap 2 mm. Sumber spesifikasi
+MP-581RL mencantumkan ESC/POS dan deteksi black mark. Dukungan TSPL GAP
+masih belum terbukti. Pemilik menegaskan gerbang cetak fisik tetap wajib
+dan akan menyediakan dokumentasi printer. Tidak ada job fisik yang dikirim.
+[Spesifikasi MP-581RL dari Riau Barcode](https://riaubarcode.com/produk/printer-thermal-mini-iware-mp-581rl-usbbluetooth/).
+Rongta mendokumentasikan nama perangkat RPP02N dengan area cetak 48 mm,
+384 dot dan ESC/POS. Alias Bluetooth pada riwayat profil Iware memberi
+petunjuk identitas, sementara kemampuan unit Iware tetap memerlukan bukti
+model/firmware yang cocok. [Spesifikasi RPP02N dari Rongta](https://www.rongtatech.com/rpp02n-58mm-thermal-mobile-printer-mini_p32.html).
+
+Uji gap menjadi prioritas. Fixture `m5164_gap_label_test.dart`
+memeriksa perintah halaman 50 × 40 mm, `GAP 2,0`, batas cetak, dan
+ZXing Code128 dari raster TSPL yang sebenarnya. Printhead sintetis
+432 dot menerima 400 dot yang diperlukan. Profil historis 384 dot
+menolak lebar 50 mm sesuai validator. Ukuran bidang putih dan liner
+serta kapasitas cetak unit akan dicocokkan sebelum memilih profil fisik.
+
+Dekode native Code128 lulus pada [DV8910](evidence/m5164/gap-raster-dv.json),
+[Realme C11](evidence/m5164/gap-raster-realme.json), dan
+[Poco F6](evidence/m5164/gap-raster-poco.json). Setiap uji juga
+memverifikasi pelepasan `FLAG_SECURE` saat jendela fixture tetap fokus
+dan kecocokan sidik jari paket terlindungi. Uji host tambahan mencakup
+renderer label, onboarding, dan Wi-Fi Direct dengan 22 tes lulus.
+Dekode membaca raster secara langsung, tanpa kamera atau Bluetooth.
 
 ## A · Oracle toko sintetis
 
@@ -105,13 +128,19 @@ checkout setelah restore kedua mode juga lulus. [Bukti restore](evidence/m5164/r
 Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
 terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
 mandiri yang diperiksa runner sama sebelum dan sesudah pemasangan fixture.
+Oracle, penolakan dua arsip, tiga jalur kegagalan CSV, kedua moda restore
+dan checkout setelah restore lulus. [Bukti restore Poco](evidence/m5164/restore-poco.json).
 
 Uji fisik LAN DV8910–Realme memakai dua paket integrasi dengan peran
 Host/Pemilik dan klien Gudang. Percobaan pertama berhenti pada relay
 ADB sebelum undangan tersedia. Setelah memperbaiki penerusan kode
 keluar ADB, percobaan kedua ditolak oleh pemeriksaan foreground Host.
 Fixture berikutnya menampilkan jendela tes dan memeriksa fokus sebelum
-memulai host. Pengujian ini belum dinyatakan lulus.
+memulai host. Uji lulus pada DV8910 sebagai Host dan Realme C11 sebagai
+Gudang. Retry sesudah hilang respons mempertahankan satu penerimaan.
+Setelah checkout, Gudang membaca enam unit dengan nilai stok Host
+Rp18.000. Pencabutan akses menolak pembacaan berikutnya.
+[Bukti tahap LAN](evidence/m5164/lan-dv-realme.json).
 
 ## G · Artefak dan pemasangan
 
@@ -193,6 +222,11 @@ masih perlu dilacak. Tidak ada ANR atau crash. Paket integrasi dihentikan
 oleh runner, dan fingerprint paket terlindungi tetap cocok.
 [Bukti runner Poco](evidence/m5164/talkback-poco.json).
 
+Pemilik telah menonaktifkan TalkBack dan mengecualikan partisipasi
+manual tambahan sebagai syarat penutupan. Hasil fisik dan hasil semantik
+di atas dipertahankan sesuai bukti. Pengecualian ini tidak mengubah
+asersi Flutter yang gagal atau ucapan yang belum teramati menjadi lulus.
+
 ## Cara reproduksi
 
 - Host utama memakai `test/m5164_store_oracle_test.dart`,
@@ -220,5 +254,8 @@ oleh runner, dan fingerprint paket terlindungi tetap cocok.
 
 ## Pekerjaan tersisa
 
-Gerbang tetap **OPEN**. Uji operasional native, cakupan TalkBack Poco,
-dan cetak fisik masih perlu direkonsiliasi.
+M5.16.4 tetap **OPEN**. Gerbang F3 menunggu dokumentasi model dan firmware
+yang mengonfirmasi TSPL GAP dan lebar cetak. Sesudah profil cocok,
+cetak satu label, verifikasi hasil dan pindai Code128, lalu uji tiga
+label. Cakupan ucapan TalkBack dan asersi Flutter tetap tercatat pada F2.
+Pemasangan +79 menunggu penutupan resmi.

@@ -12,8 +12,10 @@
   validasi ulang otorisasi Pemilik dan generasi database aktif.
 - Kesiapan internal memakai oracle transaksi menyeluruh, pemulihan
   kedua mode cadangan, Windows, Web dan ketiga perangkat wajib.
-  TalkBack dan label Code128 bercelah diuji secara fisik pada Poco F6.
-  Pemilik menunda dua soak dan tetap mewajibkan uji cetak fisik.
+  Uji fisik aksesibilitas dan label Code128 bercelah dibatasi ke Poco F6.
+  Pemilik menunda dua soak dan mengecualikan partisipasi manual TalkBack
+  tambahan sebagai syarat penutupan. Uji label masih memerlukan dukungan
+  TSPL GAP yang terverifikasi.
 
 [Penerimaan M5.16.4](M5164_ACCEPTANCE.md).
 

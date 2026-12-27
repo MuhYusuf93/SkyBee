@@ -29,8 +29,9 @@
    status progres, pengulangan autentik dan profil tiga perangkat tuntas.
    [Penyempurnaan](M5163_FINAL_REFINEMENT.md).
 4. **M5.16.4 · OPEN.** Regresi menyeluruh dan kesiapan rilis internal.
-   Uji cetak fisik Code128 pada label bercelah ditunda atas arahan
-   Pemilik dan tetap menjadi syarat penutupan.
+   Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack
+   tambahan. Media label telah tersedia. Gerbang cetak fisik Code128
+   menunggu bukti dukungan TSPL GAP.
    [Penerimaan](M5164_ACCEPTANCE.md) · [Rekap M5.16](M516_FINAL_REPORT.md).
 
 ## Penyempurnaan terarah M5.15.5 · CLOSED

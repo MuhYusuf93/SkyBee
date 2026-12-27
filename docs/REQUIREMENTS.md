@@ -8,7 +8,7 @@
 | M5164-B | Checkout tetap dapat commit saat penulisan CSV dari snapshot. | Profil 10.000 penjualan, pemeriksaan snapshot, pembatalan dan pemeriksaan sesi. |
 | M5164-C–E | Dua mode backup, tenggat snooze, penolakan akses, pemulihan dan kompatibilitas tiga perangkat. | [Gerbang dan hasil per perangkat](M5164_ACCEPTANCE.md). |
 | M5164-F1 | PDF preset ID/EN lokal dari onboarding dan Mode Operasional. | Dua aset hasil generator, empat preset dan lima bagian. |
-| M5164-F2–F3 | TalkBack nyata dan label Code128 bercelah pada Poco F6. | Uji cetak fisik ditunda Pemilik dan tetap wajib untuk penutupan. |
+| M5164-F2–F3 | Aksesibilitas dan label Code128 bercelah pada Poco F6. | Pemilik mengecualikan partisipasi manual TalkBack lanjutan. Media siap, dukungan TSPL GAP dan hasil uji fisik belum terverifikasi. |
 | M5164-G–H | Penutupan berdasarkan bukti, kemudian satu pembaruan mandiri in-place. | [Rekap M5.16](M516_FINAL_REPORT.md). |
 
 ## Penyempurnaan akhir M5.16.3 · CLOSED

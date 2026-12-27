@@ -6,10 +6,11 @@
 
 Baseline `8205e64` / +78 / V84. Kandidat +79/V84 membawa PDF preset
 offline dan snapshot terenkripsi untuk CSV histori. Soak 2 jam dan satu
-sif M5.5 selama 8 jam ditunda atas keputusan Pemilik. Pemilik juga
-menunda uji label Code128 bercelah dan menetapkannya sebagai gerbang
-penutupan. Uji manual tetap khusus Poco F6. Pemasangan mandiri menunggu
-penutupan M5.16.4 dan M5.16.
+sif M5.5 selama 8 jam ditunda atas keputusan Pemilik. Pemilik
+mengizinkan penutupan tanpa partisipasi manual TalkBack lebih lanjut
+dan telah menonaktifkan TalkBack. Media label sudah dimuat. Gerbang
+cetak fisik menunggu bukti dukungan TSPL GAP printer. Pemasangan mandiri
+menunggu penutupan M5.16.4 dan M5.16.
 [Matriks penerimaan](M5164_ACCEPTANCE.md) · [Laporan induk](M516_FINAL_REPORT.md).
 
 ## Penyempurnaan akhir M5.16.3 · CLOSED

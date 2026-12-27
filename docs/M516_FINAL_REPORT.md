@@ -11,6 +11,7 @@ Soak mandiri 2 jam dan M5.5 satu sif 8 jam ditunda atas keputusan Pemilik.
 Bukti historis tetap berlaku pada lingkupnya. M5.5 satu sif belum lulus.
 M6 belum dimulai. Pengelolaan karyawan dan bahan baku/resep tetap usulan.
 
-Uji fisik label Code128 bercelah tertunda sampai Pemilik mengonfirmasi
-printer siap. Uji ini tetap menjadi gerbang M5.16.4. Status induk tetap
-OPEN dan pemasangan mandiri +79 masih menunggu penutupan.
+Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack tambahan.
+Media label telah dimuat. Uji fisik label Code128 bercelah masih menunggu
+bukti dukungan printer terhadap TSPL GAP.
+Status induk tetap OPEN dan pemasangan mandiri +79 menunggu penutupan.
