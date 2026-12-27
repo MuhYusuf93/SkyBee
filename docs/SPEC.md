@@ -18,6 +18,8 @@
   kertas termal kontinu untuk percobaan terbatas dan label bercelah untuk
   validasi setelah protokol dan mekanisme registrasi celah dinilai layak.
   Tunggu konfirmasi jenis media dari Pemilik sebelum setiap job fisik.
+  Media penerimaan F3 yang dipilih Pemilik memiliki bidang putih 42 × 32 mm
+  dan celah 2 mm. Ukuran templat dari aplikasi pembanding dicatat terpisah.
   Profil gap dapat memisahkan ukuran bidang label dari lebar raster yang
   sudah diukur dan dibatasi oleh printhead. Raster ESC/POS memakai akhir
   label `GS FF` hanya pada profil gap terkonfirmasi. TSPL memakai `GAP`

@@ -20,6 +20,9 @@ karakter rusak pada beberapa label. Pemilik mengizinkan uji terbatas pada
 kertas termal kontinu setelah konfirmasi media untuk setiap job. Label
 bercelah disimpan untuk validasi akhir. Kamera Poco F6 membaca Code128
 dengan benar dari label fisik. Satu pekerjaan menghasilkan duplikat pada
-lembar yang sama dan alarm. Posisi penghentian gagal. Tiga cetakan
-berurutan masih menjadi syarat dan belum dijalankan.
+lembar yang sama dan alarm. Pemilik menetapkan media 42 × 32 mm dengan
+celah 2 mm sebagai kandidat dan membuktikan keselarasan di OpenLabel.
+Satu pekerjaan SkyBee pada media itu berhenti dengan sebagian barcode
+di balik bilah sobek. Tiga cetakan berurutan masih menjadi syarat dan
+belum dijalankan.
 Status induk tetap OPEN dan pemasangan mandiri +79 menunggu penutupan.

@@ -13,7 +13,7 @@ tetap internal. Paket mandiri +78 saat ini menjadi pembanding.
 | E | P1 · Perangkat dan LAN | DV8910, Realme C11 dan Poco F6 memakai paket integrasi. LAN fisik DV8910 Host dan Realme Gudang. | Regresi otomatis lulus pada cakupan tercatat. Soak ditunda Pemilik. |
 | F1 | P1 · Dokumen preset | PDF lokal ID/EN dari dua entrypoint. | Sumber preset, file dan unduhan Chromium offline terverifikasi. |
 | F2 | Aksesibilitas | Tujuh titik semantik di Poco F6 dan regresi asersi ukuran/kemasan lulus sesudah perbaikan. | Pemilik mengecualikan partisipasi manual TalkBack tambahan. Bukti ucapan aktual dipertahankan terpisah. |
-| F3 | P1 · Cetak barcode gap | Kamera Poco F6 mendekode Code128 secara eksak. Satu pekerjaan menghasilkan dua barcode pada label yang sama, disertai alarm. | Pemindaian lulus. Jumlah cetakan dan posisi penghentian gagal. Uji tiga label ditahan. |
+| F3 | P1 · Cetak barcode gap | Pada 50 × 40 mm kamera mendekode Code128, tetapi satu pekerjaan menghasilkan duplikat dan alarm. Pada kandidat 42 × 32 mm, SkyBee mengirim satu salinan dan printer berhenti sebelum barcode melewati bilah sobek. | Posisi penghentian gagal. Pemindaian pada media kandidat melewati tenggat. Uji tiga label ditahan. |
 | G | P0/P1 · Instalasi, migrasi dan paket | Skema tetap V84. Build lokal memeriksa tiga ABI, alignment dan tanda tangan. | Pemasangan mandiri +79 menunggu penutupan. |
 | H | Bukti dan penutupan | Matriks, bukti historis, hasil baru dan pengecualian Pemilik dicatat. | Penutupan menunggu gerbang wajib. |
 
@@ -24,14 +24,25 @@ dan M6 belum dimulai.
 
 Pemilik mengonfirmasi printer adalah Iware MP-581RL yang sama dan pernah
 mencetak label gap dalam operasional toko melalui OpenLabel. Bidang putih
-media saat ini 50 × 40 mm, gap 2 mm dan margin liner 1 mm tiap sisi.
+media pada pengujian awal 50 × 40 mm, gap 2 mm dan margin liner 1 mm tiap sisi.
 Tangkapan layar pengaturan OpenLabel menunjukkan RPP02N, ESC1, Gap,
 203 DPI dan satu kolom untuk template lama 40 × 33 mm. Offset template
 lama horizontal +7,5 mm dan vertikal −3 mm. Pemilik kemudian mengonfirmasi
 bahwa OpenLabel berhasil dengan gulungan yang berbeda dari gulungan 50 × 40
 mm yang diuji saat ini. Data isi label tidak disalin ke repositori.
-Dukungan registrasi untuk gulungan saat ini dan mode firmware aktif masih
+Dukungan registrasi untuk gulungan 50 × 40 mm dan mode firmware aktif masih
 memerlukan bukti langsung.
+
+Pemilik memilih gulungan dengan bidang putih 42 × 32 mm, celah 2 mm,
+dan liner 44 mm sebagai kandidat penerimaan. Pada OpenLabel, templat
+40 × 35 mm dengan offset horizontal +7,5 mm dan vertikal −1 mm
+menghasilkan beberapa salinan yang tidak bergeser menurut Pemilik.
+Pengaturan pembanding menunjukkan ESC1, Gap, 203 DPI, 0°, satu kolom,
+dan potong setelah mencetak. Foto menunjukkan gambar berada dalam
+bidang label dan celah terlihat pada bilah sobek. Ukuran templat dan
+offset adalah pengaturan OpenLabel. Profil uji SkyBee memakai ukuran
+bidang putih hasil ukur dan akhir label ESC/POS `GS FF`.
+[Bukti pembanding](evidence/m5164/openlabel-esc1-protocol.json).
 
 OpenLabel menampilkan ESC1 sebagai profil RPP02N setelah unit dihidupkan
 kembali. Menu pemilihan profil juga menampilkan TSPL, ESC2 dan CPCL.
@@ -171,6 +182,23 @@ antrean sekali. Penyebab duplikat pada printer masih perlu diidentifikasi.
 Posisi keluaran dan jumlah cetakan gagal. Uji tiga salinan ditahan.
 Tidak ada penjualan, mutasi stok, atau jurnal yang tercatat.
 [Bukti satu label dan kamera](evidence/m5164/esc-gap-single-poco.json).
+
+Pada gulungan kandidat 42 × 32 mm, Pemilik mengonfirmasi media terpasang,
+OpenLabel terputus, dan printer siaga. Fixture berisolasi pada Poco F6
+mengirim satu Code128 sintetis `0015162468` melalui antrean. Foto Pemilik
+memperlihatkan label uji masih tertahan di bilah sobek dengan sebagian
+tinggi barcode tertutup. Pemindaian kamera melewati tenggat 180 detik.
+Posisi penghentian gagal, batas dan margin barcode belum terverifikasi,
+dan pekerjaan tiga salinan tidak dijalankan. Sidik jari paket yang
+dilindungi cocok. Hasil OpenLabel tetap menjadi pembanding pada media sama.
+
+Pemilik meminta 300 DPI. Referensi MP-581RL dan pengujian OpenLabel yang
+berhasil sama-sama menunjukkan 203 DPI. Lebar 42 mm memerlukan 336 dot
+pada 8 dot/mm, sedangkan raster 300 DPI memerlukan sekitar 496 dot.
+Raster 300 DPI tidak dikirim. Panjang raster, penempatan, dan perintah
+akhir pekerjaan tetap menjadi perbedaan yang perlu diuji pada 203 DPI.
+[Bukti kandidat](evidence/m5164/esc-gap-42x32-single-poco.json) ·
+[Spesifikasi MP-581RL](https://mxkomputerjogja.com/iware-mp581rl-printer-thermal-barcode-resi-struk-kasir-58mm-usb-bluetooth/).
 
 Dekode native Code128 sebelumnya lulus dengan raster sintetis 400 dot
 pada [DV8910](evidence/m5164/gap-raster-dv.json),
@@ -444,11 +472,11 @@ perbaikan asersi Flutter secara terpisah.
 M5.16.4 tetap **OPEN**. Percobaan diagnostik memakai kertas termal
 kontinu. Hindari pencarian gap pada kertas kontinu. Setiap job fisik
 memerlukan konfirmasi jenis media dari Pemilik. Hasil pada gulungan
-50 × 40 mm belum lulus. Pemilik memiliki gulungan yang pernah berhasil
-di OpenLabel, sekitar 3 × 4 cm. Ukuran bidang putih dan celahnya belum
-dikonfirmasi untuk profil SkyBee. Setelah ukuran dan kesiapan diketahui,
-cetak satu label bercelah dan pindai Code128 pada Poco F6. Verifikasi
-posisi, ukuran, kemajuan media dan penghentian sebelum menguji tiga label.
+50 × 40 mm belum lulus. Gulungan kandidat 42 × 32 mm dengan celah 2 mm
+berhasil di OpenLabel, tetapi satu label SkyBee berhenti sebelum barcode
+melewati bilah sobek. Selidiki perbedaan pemajuan media pada 203 DPI,
+kemudian verifikasi ulang satu label, posisi, ukuran, pemindaian, dan
+penghentian pada Poco F6 sebelum menguji tiga label.
 Cakupan ucapan TalkBack
 dan perbaikan asersi Flutter tercatat pada F2. Pemasangan +79 menunggu
 penutupan resmi M5.16.4 dan M5.16.

@@ -16,9 +16,11 @@ Bluetooth menghasilkan karakter rusak pada beberapa label. Pemilik
 mengizinkan uji eksperimental terbatas pada kertas termal kontinu.
 Label bercelah disimpan untuk validasi akhir. Setiap job fisik di Poco F6
 menunggu konfirmasi Pemilik bahwa jenis media yang diminta telah terpasang.
-Uji ESC/POS pada label bercelah berhasil dipindai oleh Poco F6, namun
-menghasilkan dua barcode pada satu label dan alarm dari satu pekerjaan.
-Registrasi gap belum lulus dan gerbang fisik tetap wajib. Realme C11
+Uji ESC/POS pada media 50 × 40 mm menghasilkan dua barcode dan alarm
+dari satu pekerjaan. Pemilik memilih gulungan 42 × 32 mm dengan celah
+2 mm untuk penerimaan. OpenLabel berhasil pada gulungan ini pada 203 DPI.
+SkyBee mengirim satu label, tetapi printer berhenti dengan sebagian
+barcode di balik bilah sobek. Registrasi gap belum lulus. Realme C11
 sementara tidak tersedia untuk regresi lanjutan.
 Kandidat mandiri +79 telah dibangun dan diaudit secara lokal. Pemasangan
 menunggu penutupan M5.16.4 dan M5.16.

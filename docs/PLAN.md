@@ -32,7 +32,8 @@
    Pemilik mengizinkan penutupan tanpa partisipasi manual TalkBack
    tambahan. Uji eksperimental dibatasi pada kertas termal kontinu.
    Gerbang Code128 wajib memverifikasi dukungan printer, satu cetakan
-   dan pemindaian, serta tiga cetakan berurutan pada label bercelah.
+   dan pemindaian, serta tiga cetakan berurutan pada label bercelah
+   42 × 32 mm dengan celah 2 mm yang dipilih Pemilik.
    Konfirmasi media diperlukan sebelum setiap job fisik di Poco F6.
    [Penerimaan](M5164_ACCEPTANCE.md) · [Rekap M5.16](M516_FINAL_REPORT.md).
 
