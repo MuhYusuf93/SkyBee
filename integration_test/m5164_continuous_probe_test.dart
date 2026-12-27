@@ -26,7 +26,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       const measurePitch = bool.fromEnvironment('KASIR_M5164_CONTINUOUS_PITCH');
-      const code = measurePitch ? '0015162472' : '0015162408';
+      const holdLink = bool.fromEnvironment('KASIR_M5164_CONTINUOUS_HOLD_LINK');
+      const linkObservation = Duration(seconds: 40);
+      if (holdLink && !measurePitch) {
+        throw StateError('Link observation requires the raster-only probe');
+      }
+      const code = holdLink
+          ? '0015162476'
+          : measurePitch
+          ? '0015162472'
+          : '0015162408';
       const width = 384;
       const stripeRows = 32;
       const widthBytes = width ~/ 8;
@@ -112,7 +121,7 @@ void main() {
       ).invokeMethod<bool>('consumeM5164ContinuousProbe');
       if (measurePitch && armed != true) {
         debugPrint(
-          'M5164_PITCH_PREFLIGHT {"decodedExact":true,"rasterRows":$rowsToPrint,"bytes":$totalBytes,"submitted":false}',
+          'M5164_PITCH_PREFLIGHT {"decodedExact":true,"rasterRows":$rowsToPrint,"bytes":$totalBytes,"holdLink":$holdLink,"submitted":false}',
         );
         return;
       }
@@ -133,12 +142,20 @@ void main() {
           await transport.write(chunk);
         }
         await transport.finish();
-        debugPrint(
-          'M5164_CONTINUOUS_PROBE {"submitted":true,"bytes":$totalBytes,"rasterRows":$rowsToPrint,"fixedFeedDots":${measurePitch ? 0 : 96},"gapSeek":false,"physicalVerified":false}',
-        );
+        if (holdLink) {
+          // Match OpenLabel's open connection during a timed observation.
+          // Keep the link idle after the single raster, with no further writes.
+          debugPrint('M5164_PITCH_LINK_HOLD ${linkObservation.inSeconds}');
+          await Future<void>.delayed(linkObservation);
+          final status = await platform.call<Map<Object?, Object?>>('btStatus');
+          debugPrint('M5164_PITCH_LINK_BEFORE_CLOSE ${status['connected']}');
+        }
       } finally {
         await transport.disconnect();
       }
+      debugPrint(
+        'M5164_CONTINUOUS_PROBE {"submitted":true,"bytes":$totalBytes,"rasterRows":$rowsToPrint,"fixedFeedDots":${measurePitch ? 0 : 96},"gapSeek":false,"holdLink":$holdLink,"physicalVerified":false}',
+      );
     });
   });
 }
