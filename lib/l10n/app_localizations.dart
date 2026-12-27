@@ -11066,16 +11066,16 @@ abstract class AppLocalizations {
   /// **'Show current retail price'**
   String get m53LabelPrice;
 
-  /// M5.3 product QR labels. English meaning: Use gap label media (TSPL)
+  /// Use gap label media with the selected printer protocol.
   ///
   /// In en, this message translates to:
-  /// **'Use gap label media (TSPL)'**
+  /// **'Use gap label media'**
   String get m53LabelGap;
 
-  /// M5.3 product QR labels. English meaning: I have confirmed the printer supports TSPL and this media size/gap.
+  /// Operator confirmation of sensor-based label advance for the selected protocol and stock.
   ///
   /// In en, this message translates to:
-  /// **'I have confirmed the printer supports TSPL and this media size/gap.'**
+  /// **'I have confirmed this printer advances gap labels with the selected protocol and media size.'**
   String get m53LabelGapAck;
 
   /// M5.3 product QR labels. English meaning: Label settings are separate from receipts. QR uses a four-module white margin and integer modules of at least four dots. Media that is too small is rejected. Test one label first; physical dimensions depend on the printer specifications. No automatic calibration is performed.
@@ -11150,10 +11150,10 @@ abstract class AppLocalizations {
   /// **'Label size, offsets, QR module size or feed are invalid.'**
   String get m53LabelProfileInvalid;
 
-  /// M5.3 product QR labels. English meaning: Gap labels require TSPL and confirmation of printer support.
+  /// Gap labels require TSPL or ESC/POS raster and confirmation of printer support.
   ///
   /// In en, this message translates to:
-  /// **'Gap labels require TSPL and confirmation of printer support.'**
+  /// **'Select TSPL or ESC/POS raster and confirm that the printer supports gap labels with that protocol.'**
   String get m53LabelGapUnsupported;
 
   /// Optional raster width for gap labels.

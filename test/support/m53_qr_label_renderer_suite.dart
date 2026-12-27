@@ -51,7 +51,7 @@ void m53QrLabelRendererSuite() {
         {'widthMm': 59},
         {'gap': false},
         {'gapConfirmed': false},
-        {'protocol': 'escPosRaster'},
+        {'protocol': 'escPosColumn'},
       ]) {
         expect(
           () => ProductLabelProfile.fromJson({
@@ -111,6 +111,56 @@ void m53QrLabelRendererSuite() {
       }
     },
   );
+  test('ESC/POS gap raster leaves the blank tail for sensor advance', () async {
+    const hardware = PrinterProfile();
+    const profile = ProductLabelProfile(
+      protocol: PrinterProtocol.escPosRaster,
+      widthMm: 50,
+      printableWidthMm: 48,
+      gap: true,
+      gapConfirmed: true,
+      offsetYmm: 1,
+      price: true,
+      codeFormat: ProductLabelFormat.code128,
+    );
+    final layout = QrLabelLayout(
+      snapshot(barcode: '0015162408'),
+      profile,
+      hardware,
+    );
+    final image = await layout.image();
+    try {
+      final preview = await ReceiptLayout.encodeTile(image);
+      final frames = await PrinterDocument(
+        layout,
+        pageMedia: profile.pageMedia,
+      ).frames().toList();
+      expect((image.width, image.height), (384, 320));
+      expect(frames.last, [0x1d, 0x0c]);
+      final raster = BytesBuilder();
+      for (final stripe in frames.take(frames.length - 1)) {
+        expect(stripe.take(6), [0x1d, 0x76, 0x30, 0, 48, 0]);
+        expect(stripe.length, 8 + 48 * stripe[6]);
+        raster.add(stripe.sublist(8));
+      }
+      final data = raster.takeBytes();
+      expect(data.length, lessThan(48 * 320));
+      expect(data, preview.sublist(8, 8 + data.length));
+      expect(preview.skip(8 + data.length), everyElement(0));
+      final continuous = await PrinterDocument(layout).frames().toList();
+      expect(continuous.first, [0x1b, 0x40]);
+      expect(continuous.where((f) => f.length == 2 && f[0] == 0x1d), isEmpty);
+      expect(
+        () => ProductLabelProfile.fromJson({
+          ...profile.toJson(),
+          'gapConfirmed': false,
+        }),
+        throwsFormatException,
+      );
+    } finally {
+      image.dispose();
+    }
+  });
   test('M54 Code 128 preserves quiet zones and rejects narrow media', () async {
     const profile = ProductLabelProfile(
       protocol: PrinterProtocol.escPosRaster,
@@ -419,10 +469,12 @@ void m53QrLabelRendererSuite() {
     );
   }
   test(
-    'M53 QR label gap is explicit confirmed TSPL only and creates one correctly sized page',
+    'M53 confirmed gap media rejects unsupported protocols and uses one TSPL page',
     () async {
-      for (final protocol in PrinterProtocol.values) {
-        if (protocol == PrinterProtocol.tspl) continue;
+      for (final protocol in [
+        PrinterProtocol.escPosColumn,
+        PrinterProtocol.cpcl,
+      ]) {
         expect(
           () => QrLabelLayout(
             snapshot(),

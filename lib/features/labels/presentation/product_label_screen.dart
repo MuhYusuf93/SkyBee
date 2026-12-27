@@ -433,6 +433,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                   onChanged: busy || job != null
                       ? null
                       : (p) {
+                          if (p != protocol) acknowledged = false;
                           protocol = p!;
                           changed();
                         },
@@ -482,6 +483,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                       ? null
                       : (v) {
                           gap = v!;
+                          if (!gap) acknowledged = false;
                           changed();
                         },
                 ),

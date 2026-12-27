@@ -47,6 +47,10 @@ def verify_device(role, args, tools, activity, candidate_abis):
             command.extend(["--ez", "m5164_read_iware_identity", "true"])
         if args.query_iware_tspl:
             command.extend(["--ez", "m5164_query_iware_tspl", "true"])
+        if args.m5164_continuous_probe:
+            command.extend(["--ez", "m5164_confirmed_continuous_probe", "true"])
+        if args.m5164_gap_stage:
+            command.extend(["--es", "m5164_gap_stage", args.m5164_gap_stage])
         if not args.startup_timing:
             adb(*command)
             return
@@ -321,13 +325,18 @@ def main():
                                help="Enable the read-only ESC/POS identity fixture on Poco F6")
     printer_probe.add_argument("--query-iware-tspl", action="store_true",
                                help="Enable the read-only TSPL status fixture on Poco F6")
+    printer_probe.add_argument("--m5164-continuous-probe", action="store_true",
+                               help="Arm one short raster after confirmed continuous paper")
+    printer_probe.add_argument("--m5164-gap-stage", choices=("one", "scan", "three"),
+                               help="Arm one gap job after paper confirmation, or scan only")
     parser.add_argument("--retain-candidate", action="store_true",
                         help="Leave the verified integration APK installed in-place without a downgrade")
     parser.add_argument("--install-only", action="store_true",
                         help="Verify and retain an isolated manual fixture without launching it")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
-    if args.read_iware_identity or args.query_iware_tspl:
+    if (args.read_iware_identity or args.query_iware_tspl or args.m5164_continuous_probe
+            or args.m5164_gap_stage):
         if (args.devices != ["poco"] or not args.require_inactive_protected or args.install_only
                 or args.restart_marker or args.resume_marker):
             parser.error("Printer probes require a single Poco F6 launch and inactive protected packages")

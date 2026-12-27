@@ -5761,13 +5761,13 @@
   "@m53LabelPrice": {
     "description": "M5.3 product QR labels. English meaning: Show current retail price"
   },
-  "m53LabelGap": "Gunakan kertas label dengan celah (TSPL)",
+  "m53LabelGap": "Gunakan kertas label bercelah",
   "@m53LabelGap": {
-    "description": "M5.3 product QR labels. English meaning: Use gap label media (TSPL)"
+    "description": "Use gap label media with the selected printer protocol."
   },
-  "m53LabelGapAck": "Saya sudah memastikan printer mendukung TSPL dan ukuran/celah kertas ini.",
+  "m53LabelGapAck": "Saya sudah memastikan printer dapat memajukan label bercelah dengan protokol dan ukuran media yang dipilih.",
   "@m53LabelGapAck": {
-    "description": "M5.3 product QR labels. English meaning: I have confirmed the printer supports TSPL and this media size/gap."
+    "description": "Operator confirmation of sensor-based label advance for the selected protocol and stock."
   },
   "m53LabelMediaHelp": "Profil label terpisah dari struk. QR memakai ruang putih empat modul dan ukuran modul minimal empat titik. Media yang terlalu kecil ditolak. Uji satu label terlebih dahulu; ukuran fisik mengikuti spesifikasi printer. Tidak ada kalibrasi otomatis.",
   "@m53LabelMediaHelp": {
@@ -5817,9 +5817,9 @@
   "@m53LabelProfileInvalid": {
     "description": "M5.3 product QR labels. English meaning: Label size, offsets, QR module size or feed are invalid."
   },
-  "m53LabelGapUnsupported": "Celah label hanya didukung untuk TSPL setelah kemampuan printer dikonfirmasi.",
+  "m53LabelGapUnsupported": "Pilih TSPL atau raster ESC/POS dan pastikan printer mendukung label bercelah dengan protokol tersebut.",
   "@m53LabelGapUnsupported": {
-    "description": "M5.3 product QR labels. English meaning: Gap labels require TSPL and confirmation of printer support."
+    "description": "Gap labels require TSPL or ESC/POS raster and confirmation of printer support."
   },
   "m53LabelprintableWidthMm": "Lebar area cetak (mm)",
   "@m53LabelprintableWidthMm": {

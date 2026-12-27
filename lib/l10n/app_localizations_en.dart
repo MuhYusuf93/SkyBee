@@ -6148,11 +6148,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get m53LabelPrice => 'Show current retail price';
 
   @override
-  String get m53LabelGap => 'Use gap label media (TSPL)';
+  String get m53LabelGap => 'Use gap label media';
 
   @override
   String get m53LabelGapAck =>
-      'I have confirmed the printer supports TSPL and this media size/gap.';
+      'I have confirmed this printer advances gap labels with the selected protocol and media size.';
 
   @override
   String get m53LabelMediaHelp =>
@@ -6197,7 +6197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m53LabelGapUnsupported =>
-      'Gap labels require TSPL and confirmation of printer support.';
+      'Select TSPL or ESC/POS raster and confirm that the printer supports gap labels with that protocol.';
 
   @override
   String get m53LabelprintableWidthMm => 'Printable width (mm)';

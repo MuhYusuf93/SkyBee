@@ -6167,11 +6167,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get m53LabelPrice => 'Tampilkan harga eceran saat ini';
 
   @override
-  String get m53LabelGap => 'Gunakan kertas label dengan celah (TSPL)';
+  String get m53LabelGap => 'Gunakan kertas label bercelah';
 
   @override
   String get m53LabelGapAck =>
-      'Saya sudah memastikan printer mendukung TSPL dan ukuran/celah kertas ini.';
+      'Saya sudah memastikan printer dapat memajukan label bercelah dengan protokol dan ukuran media yang dipilih.';
 
   @override
   String get m53LabelMediaHelp =>
@@ -6217,7 +6217,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get m53LabelGapUnsupported =>
-      'Celah label hanya didukung untuk TSPL setelah kemampuan printer dikonfirmasi.';
+      'Pilih TSPL atau raster ESC/POS dan pastikan printer mendukung label bercelah dengan protokol tersebut.';
 
   @override
   String get m53LabelprintableWidthMm => 'Lebar area cetak (mm)';

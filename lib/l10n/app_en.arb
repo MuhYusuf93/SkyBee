@@ -5761,13 +5761,13 @@
   "@m53LabelPrice": {
     "description": "M5.3 product QR labels. English meaning: Show current retail price"
   },
-  "m53LabelGap": "Use gap label media (TSPL)",
+  "m53LabelGap": "Use gap label media",
   "@m53LabelGap": {
-    "description": "M5.3 product QR labels. English meaning: Use gap label media (TSPL)"
+    "description": "Use gap label media with the selected printer protocol."
   },
-  "m53LabelGapAck": "I have confirmed the printer supports TSPL and this media size/gap.",
+  "m53LabelGapAck": "I have confirmed this printer advances gap labels with the selected protocol and media size.",
   "@m53LabelGapAck": {
-    "description": "M5.3 product QR labels. English meaning: I have confirmed the printer supports TSPL and this media size/gap."
+    "description": "Operator confirmation of sensor-based label advance for the selected protocol and stock."
   },
   "m53LabelMediaHelp": "Label settings are separate from receipts. QR uses a four-module white margin and integer modules of at least four dots. Media that is too small is rejected. Test one label first; physical dimensions depend on the printer specifications. No automatic calibration is performed.",
   "@m53LabelMediaHelp": {
@@ -5817,9 +5817,9 @@
   "@m53LabelProfileInvalid": {
     "description": "M5.3 product QR labels. English meaning: Label size, offsets, QR module size or feed are invalid."
   },
-  "m53LabelGapUnsupported": "Gap labels require TSPL and confirmation of printer support.",
+  "m53LabelGapUnsupported": "Select TSPL or ESC/POS raster and confirm that the printer supports gap labels with that protocol.",
   "@m53LabelGapUnsupported": {
-    "description": "M5.3 product QR labels. English meaning: Gap labels require TSPL and confirmation of printer support."
+    "description": "Gap labels require TSPL or ESC/POS raster and confirmation of printer support."
   },
   "m53LabelprintableWidthMm": "Printable width (mm)",
   "@m53LabelprintableWidthMm": {

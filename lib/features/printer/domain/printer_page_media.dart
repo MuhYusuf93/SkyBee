@@ -1,7 +1,7 @@
 import 'printer_profile.dart';
 
-/// Explicit TSPL gap media. Selecting a protocol alone cannot establish a gap
-/// sensor; operator confirmation is separate and no calibration/reset is sent.
+/// Explicit gap media. The operator confirms that the selected printer
+/// protocol can register this stock before any label is submitted.
 final class PrinterPageMedia {
   const PrinterPageMedia({
     required this.widthMm,
@@ -11,9 +11,14 @@ final class PrinterPageMedia {
   });
   final int widthMm, heightMm, gapMm;
   final bool gapConfirmed;
+
+  static bool supportsGap(PrinterProtocol protocol) =>
+      protocol == PrinterProtocol.tspl ||
+      protocol == PrinterProtocol.escPosRaster;
+
   void validate(PrinterProfile profile) {
     if (!gapConfirmed ||
-        profile.protocol != PrinterProtocol.tspl ||
+        !supportsGap(profile.protocol) ||
         widthMm < 24 ||
         widthMm > 80 ||
         heightMm < 24 ||

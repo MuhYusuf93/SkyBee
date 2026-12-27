@@ -17,6 +17,7 @@ import 'package:kasir_app/features/printer/domain/printer_profile.dart';
 
 final class LabelTransport implements PrinterTransport {
   int connects = 0, writes = 0, finishes = 0;
+  int labelAdvances = 0;
   bool unavailable = false, partial = false;
   void Function()? afterWrite;
   @override
@@ -28,6 +29,9 @@ final class LabelTransport implements PrinterTransport {
   @override
   Future<void> write(Uint8List data) async {
     writes++;
+    if (data.length == 2 && data[0] == 0x1d && data[1] == 0x0c) {
+      labelAdvances++;
+    }
     afterWrite?.call();
     if (partial) throw const SocketException('synthetic partial');
   }
@@ -179,6 +183,22 @@ void m53QrLabelQueueSuite(DatabaseFactory factory) {
         ),
     },
   );
+  test('ESC/POS gap queue advances exactly once per requested label', () async {
+    const profile = ProductLabelProfile(
+      protocol: PrinterProtocol.escPosRaster,
+      widthMm: 50,
+      printableWidthMm: 48,
+      gap: true,
+      gapConfirmed: true,
+    );
+    final id = await prepare(key: 'esc-pos-gap', copies: 3, profile: profile);
+    expect(await queue.send(id), 'submitted');
+    expect(transport.labelAdvances, 3);
+    expect(transport.connects, 1);
+    expect(transport.finishes, 1);
+    expect(await queue.send(id), 'submitted');
+    expect(transport.labelAdvances, 3);
+  });
   test(
     'M53 label copies and idempotent preparation never change stock sale HPP or receipt settings',
     () async {

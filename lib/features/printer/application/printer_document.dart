@@ -8,8 +8,9 @@ import '../domain/printer_page_media.dart';
 /// Shared bounded encoder for sales, calibration and sensitive recovery output.
 /// User text only enters rendered pixels. No firmware switching, automatic
 /// fallback, cutter, flash download, repeat printing or model-name detection.
-/// TSPL also supports explicitly confirmed gap media. A continuous feed line
-/// occupies 24 dots in page mode.
+/// Explicitly confirmed gap media uses either TSPL pages or ESC/POS raster with
+/// sensor-based label ejection. A continuous feed line occupies 24 dots in page
+/// mode.
 final class PrinterDocument {
   const PrinterDocument(this.layout, {this.pageMedia});
   final PrinterRasterSource layout;
@@ -23,6 +24,13 @@ final class PrinterDocument {
     pageMedia?.validate(profile);
     if (profile.protocol.paged) {
       yield* _pages(logo, sensitive);
+      return;
+    }
+    if (pageMedia != null) {
+      // Leave the printer in its current label mode and let its sensor
+      // register the next label. No initialization or fixed feed is needed.
+      yield* _rasters(logo, sensitive);
+      yield* _owned(Uint8List.fromList([0x1d, 0x0c]), sensitive);
       return;
     }
     yield* _owned(Uint8List.fromList([0x1b, 0x40]), sensitive);

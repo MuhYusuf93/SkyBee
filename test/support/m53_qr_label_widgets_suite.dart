@@ -279,6 +279,15 @@ void m53QrLabelWidgetsSuite(DatabaseFactory factory) {
             await reveal(t, confirmGap);
             await t.tap(confirmGap.hitTestable());
             await t.pump();
+            await reveal(t, protocol);
+            await t.tap(protocol.hitTestable());
+            await t.pumpAndSettle();
+            await t.tap(find.text(tr(ctx, 'm5ProtocolRaster')).last);
+            await t.pumpAndSettle();
+            await reveal(t, confirmGap);
+            expect(t.widget<CheckboxListTile>(confirmGap).value, isFalse);
+            await t.tap(confirmGap.hitTestable());
+            await t.pump();
             final printable = find.byKey(
               const ValueKey('label-printableWidthMm'),
             );

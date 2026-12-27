@@ -52,6 +52,20 @@ class IntegrationActivity : MainActivity() {
                 "secureFlag" -> result.success(window.attributes.flags and
                     WindowManager.LayoutParams.FLAG_SECURE != 0)
                 "hasFocus" -> result.success(hasWindowFocus())
+                "consumeM5164ContinuousProbe" -> {
+                    val key = "m5164_confirmed_continuous_probe"
+                    val permitted = hasWindowFocus() && intent.getBooleanExtra(key, false)
+                    if (permitted) intent.removeExtra(key)
+                    result.success(permitted)
+                }
+                "m5164GapStage" -> result.success(intent.getStringExtra("m5164_gap_stage"))
+                "consumeM5164GapPrint" -> {
+                    val key = "m5164_gap_stage"
+                    val stage = intent.getStringExtra(key)
+                    val permitted = hasWindowFocus() && (stage == "one" || stage == "three")
+                    if (permitted) intent.removeExtra(key)
+                    result.success(permitted)
+                }
                 "privacyFixtureStage" -> result.success(
                     intent.getIntExtra("m572_e1_privacy_stage", 0).coerceIn(0, 5))
                 else -> result.notImplemented()

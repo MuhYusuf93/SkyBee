@@ -128,11 +128,9 @@ final class QrLabelLayout implements PrinterRasterSource {
         }
       }
       final qrY = top + name.height.ceil() + 4 + code.height.ceil() + 4;
-      if (qrY +
-              _symbolHeight +
-              (price == null ? 0 : price.height.ceil() + 4) +
-              8 >
-          media.heightDots) {
+      final contentBottom =
+          qrY + _symbolHeight + (price == null ? 0 : price.height.ceil() + 4);
+      if (contentBottom + 8 > media.heightDots) {
         throw const FormatException('m53LabelDoesNotFit');
       }
       return _QrLabelArrangement(
@@ -143,6 +141,7 @@ final class QrLabelLayout implements PrinterRasterSource {
         top,
         left + (width - _symbolWidth) ~/ 2,
         qrY,
+        contentBottom,
       );
     } catch (_) {
       name.dispose();
@@ -223,8 +222,14 @@ final class QrLabelLayout implements PrinterRasterSource {
   Stream<ui.Image> tiles({Uint8List? logo}) async* {
     final a = _arrange();
     try {
-      for (var y = 0; y < media.heightDots; y += ReceiptLayout.rasterRows) {
-        final rows = (media.heightDots - y).clamp(1, ReceiptLayout.rasterRows),
+      // The ESC/POS sensor advances through the blank tail. Printing those
+      // rows first could move the paper past the next registration mark.
+      final height =
+          media.gap && profile.protocol == PrinterProtocol.escPosRaster
+          ? a.contentBottom
+          : media.heightDots;
+      for (var y = 0; y < height; y += ReceiptLayout.rasterRows) {
+        final rows = (height - y).clamp(1, ReceiptLayout.rasterRows),
             recorder = ui.PictureRecorder();
         final canvas = ui.Canvas(recorder)..translate(0, -y.toDouble());
         _paint(canvas, a);
@@ -250,10 +255,11 @@ final class _QrLabelArrangement {
     this.top,
     this.qrX,
     this.qrY,
+    this.contentBottom,
   );
   final TextPainter name, code;
   final TextPainter? price;
-  final int left, top, qrX, qrY;
+  final int left, top, qrX, qrY, contentBottom;
   void dispose() {
     name.dispose();
     code.dispose();

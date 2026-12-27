@@ -21,7 +21,7 @@ void main() {
   }
   nativeWindowPrivacyProbe();
   testWidgets(
-    'native ZXing reads the Code128 inside the requested TSPL label layout',
+    'native ZXing reads the Code128 inside both confirmed gap label layouts',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: Text('SkyBee label fixture'))),
@@ -91,18 +91,49 @@ void main() {
         }
         expect(y, media.heightDots);
         final bytes = raster.takeBytes();
-        final decoded = await const MethodChannel('kasir_app/barcode_camera')
-            .invokeMapMethod<String, Object?>('decodeQrRasterFixture', {
-              'format': 'CODE_128',
-              'width': widthDots,
-              'height': media.heightDots,
-              'pixels': bytes,
-            });
-        expect(decoded?['text'], code);
-        expect(decoded?['format'], 'CODE_128');
-        expect(decoded?['physicalCamera'], false);
+        const scanner = MethodChannel('kasir_app/barcode_camera');
+        Future<void> decode(List<int> pixels) async {
+          final decoded = await scanner
+              .invokeMapMethod<String, Object?>('decodeQrRasterFixture', {
+                'format': 'CODE_128',
+                'width': widthDots,
+                'height': media.heightDots,
+                'pixels': Uint8List.fromList(pixels),
+              });
+          expect(decoded?['text'], code);
+          expect(decoded?['format'], 'CODE_128');
+          expect(decoded?['physicalCamera'], false);
+        }
+
+        await decode(bytes);
+
+        final escMedia = ProductLabelProfile.fromJson({
+          ...media.toJson(),
+          'protocol': PrinterProtocol.escPosRaster.name,
+        });
+        final escLayout = QrLabelLayout(
+          snapshot,
+          escMedia,
+          const PrinterProfile(),
+        );
+        final escFrames = await PrinterDocument(
+          escLayout,
+          pageMedia: escMedia.pageMedia,
+        ).frames().toList();
+        expect(escFrames.last, [0x1d, 0x0c]);
+        final escPixels = BytesBuilder();
+        for (final frame in escFrames.take(escFrames.length - 1)) {
+          expect(frame.take(6), [0x1d, 0x76, 0x30, 0, 48, 0]);
+          escPixels.add(frame.sublist(8));
+        }
+        final content = escPixels.takeBytes();
+        expect(content.length, lessThan(bytes.length));
+        expect(content, bytes.take(content.length));
+        expect(bytes.skip(content.length), everyElement(0));
+        final padded = Uint8List(bytes.length)..setAll(0, content);
+        await decode(padded);
         debugPrint(
-          'M5164_GAP_LABEL_RESULT {"code128":true,"widthMm":50,"heightMm":40,"gapMm":2,"printableDots":384,"metricGapCommand":true,"physicalPrint":false}',
+          'M5164_GAP_LABEL_RESULT {"code128":true,"widthMm":50,"heightMm":40,"gapMm":2,"printableDots":384,"metricGapCommand":true,"escPosSensorAdvance":true,"physicalPrint":false}',
         );
       });
     },

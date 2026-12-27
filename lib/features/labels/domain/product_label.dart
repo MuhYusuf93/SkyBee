@@ -28,7 +28,7 @@ final class ProductLabelProfile {
   final int widthMm, heightMm, gapMm, offsetXmm, offsetYmm, moduleDots, feed;
 
   /// Optional raster width measured from the printer's label origin. Keep the
-  /// physical face width for the TSPL page, even on a narrower printhead.
+  /// physical face width for validation and page size, even on a narrower head.
   final int? printableWidthMm;
 
   final bool gap, gapConfirmed, price;
@@ -54,7 +54,7 @@ final class ProductLabelProfile {
             (!gap || printable < 24 || printable > widthMm))) {
       throw const FormatException('m53LabelProfileInvalid');
     }
-    if (gap && (!gapConfirmed || protocol != PrinterProtocol.tspl)) {
+    if (gap && (!gapConfirmed || !PrinterPageMedia.supportsGap(protocol))) {
       throw const FormatException('m53LabelGapUnsupported');
     }
     if (hardware != null) {
