@@ -1,5 +1,20 @@
 # Status proyek
 
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)
+
+Pemeriksaan prasyarat pada `main` (`63fa6aa`, `0.5.16+79`, skema V84)
+mengonfirmasi M5.16.4 telah CLOSED sesuai keputusan Pemilik. M5.17
+(Manajemen Karyawan) belum diimplementasikan atau diterima. Akses Kasir
+dan Gudang yang ada berlingkup peran. Skema belum menyediakan profil
+karyawan dengan identitas stabil, hubungan opsional ke akun, dan
+riwayat siklus kerja. Aktivasi modul dan izin pengelolaan profil juga
+belum tersedia.
+
+Implementasi M5.17.1 menunggu instruksi Pemilik untuk M5.17 dan
+penerimaan fondasinya. Pemeriksaan ini hanya mencakup dokumen dan
+kode sumber. Belum ada kandidat, migrasi, atau pengujian M5.17.1 pada
+DV8910, Realme C11, maupun Poco F6. Pemasangan mandiri belum berlaku.
+
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 
 ## M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED

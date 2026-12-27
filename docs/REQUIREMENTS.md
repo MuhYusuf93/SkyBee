@@ -1,5 +1,12 @@
 # Matriks persyaratan
 
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)
+
+| Acuan | Persyaratan | Bukti dan status |
+| --- | --- | --- |
+| Brief §0 | M5.17 telah diterima dengan profil karyawan, identitas stabil, hubungan akun opsional, siklus kerja, otorisasi, dan aktivasi. | Terhambat. Baseline `63fa6aa` (`0.5.16+79`, V84) menyediakan kredensial per peran dan pencatat percobaan akses Kasir/Gudang. Master karyawan dan penerimaan M5.17 belum tersedia. |
+| Brief §12–13 | A01–A40 diverifikasi sesuai cakupan, termasuk penerimaan pada DV8910, Realme C11, dan Poco F6 sebelum penutupan. | Belum dijalankan. Kandidat menunggu fondasi M5.17. |
+
 ## M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED
 
 | ID | Kontrak | Bukti dan gerbang |
