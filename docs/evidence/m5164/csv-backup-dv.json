@@ -1,0 +1,32 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 2852,
+  "candidateSha256": "27dee28fe42896be75533ea559d02fb52a8a097415dee0485df6e4db3834f162",
+  "priorApkSha256": "78392fd431eb0e7da3b7a4fa487554ba5b923d28075d8eb08cba28764c52c5fa",
+  "facts": {
+    "rows": 31127,
+    "historySales": 10000,
+    "requestUs": 10739800,
+    "checkoutLatencyUs": 1239603,
+    "completeUs": 134958957,
+    "order": [
+      "csvFirstPage",
+      "checkoutRequestedInsideExport",
+      "checkoutCommitted",
+      "automaticBackupRequested",
+      "backupSource",
+      "backupVerified",
+      "csvReady"
+    ],
+    "containsNewSale": false
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": false,
+  "candidateRetained": true,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true
+}

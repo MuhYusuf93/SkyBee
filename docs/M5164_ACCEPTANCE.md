@@ -43,7 +43,9 @@ snapshot laporan yang sama. Windows dan Chromium lulus skenario eksak.
 Uji host `m5164_store_oracle_test.dart` juga menjalankan 384 partisi retur
 dengan seed `5164`. Pembagian pembanding memakai akumulasi sisa per unit.
 Jumlah seluruh retur sama dengan nilai asal. Bukti ini menguji pembagian
-integer dan melengkapi oracle jurnal pada transaksi sebenarnya.
+integer dan melengkapi oracle jurnal pada transaksi sebenarnya. Seed
+`516401` menambah 384 variasi dana tunai/nontunai, pembulatan, kembalian,
+kasbon, konversi kemasan, nilai stok residual dan penolakan unit berlebih.
 
 ## B · Lease CSV histori
 
@@ -59,6 +61,15 @@ belum mengukur checkout yang diajukan saat penyalinan snapshot dimulai.
 Koneksi USB Realme C11 terputus pada tahap kandidat. Satu sampel di
 setiap perangkat tidak menetapkan p95. Ambang tetap mengikuti dokumen
 M5.16.3. [Sampel teredaksi](evidence/m5164/csv-checkout-overlap.json).
+
+Pada pengulangan tiga alur di DV8910, checkout commit ketika CSV sedang
+disusun. Penjadwal lalu menangkap database yang memuat checkout tersebut.
+Arsip selesai diverifikasi sebelum CSV siap. CSV tetap berisi snapshot
+lama dengan 31.127 baris. Durasi checkout sampel ini 1,24 detik, di atas
+angka gerbang 1,20 detik untuk ARM32. Ini satu sampel overlap, sehingga
+bukan persentil penerimaan. CSV selesai dalam 131,28 detik dari pengajuan
+ekspor. Jadwal cadangan memakai waktu sintetis dan arsip SQLCipher nyata
+tanpa koneksi Drive. [Bukti DV8910](evidence/m5164/csv-backup-dv.json).
 
 ## C–E · Restore, akses dan perangkat
 
@@ -77,8 +88,8 @@ uji memasok komposisi tunai yang sesuai kontrak. Fixture retry terjaga,
 UID tetap, dan kamera CCTV bukan bagian pengujian. Nilai stay-awake
 sementara pada uji debug dikembalikan dan terbaca `0`.
 
-Realme C11 menyelesaikan pengukuran baseline. Setelah USB terputus,
-hasil kandidat dan pengukuran umpan balik sesudah beban belum diperoleh.
+Realme C11 menyelesaikan pengukuran baseline. USB sempat terputus pada
+pengujian kandidat awal dan tersedia lagi untuk pengulangan terarah.
 Poco F6 menyelesaikan overlap CSV kandidat awal. Paket manual terisolasi
 terpasang dan membuka onboarding. Hash berkas paket biasa dan paket
 mandiri yang diperiksa runner sama sebelum dan sesudah pemasangan fixture.
@@ -122,6 +133,16 @@ aplikasi Windows.
 Sebanyak 16 tes host tambahan lulus untuk empat preset, reset,
 simulasi, dan regresi hierarki pengaturan serta pintasan kasir.
 
+## F2 · TalkBack pada Poco F6
+
+Pemilik mengonfirmasi TalkBack aktif. Bilah navigasi Tombol dan fokus
+aksesibilitas berwarna hijau pada pilihan bahasa ID terlihat saat
+onboarding fixture. Satu tangkapan fixture belum menampilkan teks
+overlay ucapan. ADB menolak injeksi input keyboard dan sentuhan karena
+izin `INJECT_EVENTS`. Pengujian meminta bantuan Pemilik hanya untuk
+aksi yang tidak bisa diotomatisasi dengan izin perangkat yang tersedia.
+Urutan fokus berikutnya dan ucapan nyata masih menunggu bukti.
+
 ## Cara reproduksi
 
 - Host utama memakai `test/m5164_store_oracle_test.dart`,
@@ -143,3 +164,11 @@ simulasi, dan regresi hierarki pengaturan serta pintasan kasir.
 - PDF menggunakan Flutter dan `reportlab==4.4.10`. Jalankan
   `python tools/generate_store_mode_pdf.py --check`. Berkas PDF memakai
   atribut Git biner agar nomor offset dan byte tetap identik antar host.
+
+## Checkpoint kuota
+
+Gerbang tetap **OPEN**. Ulang oracle DV8910 dengan komposisi laci yang
+benar dan uji CSV bersama cadangan otomatis di Realme masih berjalan
+saat checkpoint. Uji kinerja Realme sudah diantrekan sesudah uji CSV.
+Fixture operasional native sudah dibangun. Hasil akhir proses tersebut,
+uji Poco dengan TalkBack dan cetak fisik masih perlu direkonsiliasi.
