@@ -254,6 +254,41 @@ void m53QrLabelWidgetsSuite(DatabaseFactory factory) {
           await t.tap(field.hitTestable());
           await t.enterText(field, '40');
           await t.pump();
+          if (language == 'id') {
+            await reveal(t, width);
+            await t.enterText(field, '50');
+            final protocol = find.byType(
+              DropdownButtonFormField<PrinterProtocol>,
+            );
+            await reveal(t, protocol);
+            await t.tap(protocol.hitTestable());
+            await t.pumpAndSettle();
+            await t.tap(find.text(tr(ctx, 'm53LabelTspl')).last);
+            await t.pumpAndSettle();
+            final useGap = find.widgetWithText(
+              CheckboxListTile,
+              tr(ctx, 'm53LabelGap'),
+            );
+            await reveal(t, useGap);
+            await t.tap(useGap.hitTestable());
+            await t.pump();
+            final confirmGap = find.widgetWithText(
+              CheckboxListTile,
+              tr(ctx, 'm53LabelGapAck'),
+            );
+            await reveal(t, confirmGap);
+            await t.tap(confirmGap.hitTestable());
+            await t.pump();
+            final printable = find.byKey(
+              const ValueKey('label-printableWidthMm'),
+            );
+            await reveal(t, printable);
+            await t.enterText(
+              find.descendant(of: printable, matching: find.byType(TextField)),
+              '48',
+            );
+            await t.pump();
+          }
           await reveal(t, preview);
           await t.runAsync(() async {
             await t.tap(preview.hitTestable());
@@ -261,10 +296,9 @@ void m53QrLabelWidgetsSuite(DatabaseFactory factory) {
           });
           await t.pump();
           await reveal(t, find.byType(RawImage));
-          expectSync(
-            t.widget<RawImage>(find.byType(RawImage).last).filterQuality,
-            FilterQuality.none,
-          );
+          final image = t.widget<RawImage>(find.byType(RawImage).last);
+          expectSync(image.filterQuality, FilterQuality.none);
+          expectSync(image.image?.width, language == 'id' ? 384 : 320);
           await reveal(t, save);
           await t.tap(save.hitTestable());
           await io(t, () async {
@@ -274,10 +308,12 @@ void m53QrLabelWidgetsSuite(DatabaseFactory factory) {
                 watch.elapsed < const Duration(seconds: 30)) {
               await Future<void>.delayed(const Duration(milliseconds: 10));
             }
-            expectSync(
-              (await app.labels.printer('00:11:22:33:44:55')).revision,
-              1,
-            );
+            final printer = await app.labels.printer('00:11:22:33:44:55');
+            expectSync(printer.revision, 1);
+            if (language == 'id') {
+              expectSync(printer.media.widthMm, 50);
+              expectSync(printer.media.printableWidthMm, 48);
+            }
             expectSync(
               await db.read((sql) => sql.query('print_jobs')),
               isEmpty,

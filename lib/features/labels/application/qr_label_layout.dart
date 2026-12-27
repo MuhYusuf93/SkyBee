@@ -32,7 +32,7 @@ final class QrLabelLayout implements PrinterRasterSource {
       ? Code128Modules.text(snapshot.barcode ?? '')
       : null;
   int get _left => 8 + media.offsetXmm * 16;
-  int get _contentWidth => media.widthDots - _left - 8;
+  int get _contentWidth => profile.dots - _left - 8;
   static const quietModules = 4;
   int get qrSide => (qr.moduleCount + quietModules * 2) * media.moduleDots;
   late final int _moduleDots = _bars == null
@@ -212,7 +212,7 @@ final class QrLabelLayout implements PrinterRasterSource {
     try {
       _paint(ui.Canvas(recorder), a);
       picture = recorder.endRecording();
-      return await picture.toImage(media.widthDots, media.heightDots);
+      return await picture.toImage(profile.dots, media.heightDots);
     } finally {
       picture?.dispose();
       a.dispose();
@@ -230,7 +230,7 @@ final class QrLabelLayout implements PrinterRasterSource {
         _paint(canvas, a);
         final picture = recorder.endRecording();
         try {
-          yield await picture.toImage(media.widthDots, rows);
+          yield await picture.toImage(profile.dots, rows);
         } finally {
           picture.dispose();
         }

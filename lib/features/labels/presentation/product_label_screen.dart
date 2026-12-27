@@ -31,9 +31,10 @@ class ProductLabelScreen extends StatefulWidget {
 
 class _ProductLabelScreenState extends State<ProductLabelScreen> {
   final inputs = <String, TextEditingController>{
-    for (final entry in {
+    for (final entry in <String, int?>{
       'widthMm': 40,
       'heightMm': 40,
+      'printableWidthMm': null,
       'gapMm': 2,
       'offsetXmm': 0,
       'offsetYmm': 0,
@@ -41,7 +42,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
       'feed': 3,
       'copies': 1,
     }.entries)
-      entry.key: TextEditingController(text: '${entry.value}'),
+      entry.key: TextEditingController(text: entry.value?.toString()),
   };
   List<ProductLabelPrinter> printers = [];
   ProductLabelPrinter? selected;
@@ -91,9 +92,12 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
   }
 
   ProductLabelProfile media() {
+    final customWidthText = inputs['printableWidthMm']!.text;
+    final customWidth = int.tryParse(customWidthText);
     if (inputs.entries
-        .where((e) => e.key != 'copies')
-        .any((e) => int.tryParse(e.value.text) == null)) {
+            .where((e) => e.key != 'copies' && e.key != 'printableWidthMm')
+            .any((e) => int.tryParse(e.value.text) == null) ||
+        (gap && customWidthText.isNotEmpty && customWidth == null)) {
       throw const FormatException('m53LabelProfileInvalid');
     }
     return ProductLabelProfile.fromJson({
@@ -103,7 +107,10 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
       'gap': gap,
       'gapConfirmed': acknowledged,
       'price': price,
-      for (final e in inputs.entries.where((e) => e.key != 'copies'))
+      if (gap) 'printableWidthMm': customWidth,
+      for (final e in inputs.entries.where(
+        (e) => e.key != 'copies' && e.key != 'printableWidthMm',
+      ))
         e.key: int.tryParse(e.value.text),
     });
   }
@@ -159,7 +166,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
     price = m.price;
     final json = m.toJson();
     for (final e in inputs.entries) {
-      e.value.text = e.key == 'copies' ? '1' : '${json[e.key]}';
+      e.value.text = e.key == 'copies' ? '1' : json[e.key]?.toString() ?? '';
     }
     baseline = values();
     changed();
@@ -433,6 +440,7 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                 for (final e in inputs.entries.where(
                   (e) =>
                       (e.key != 'copies' || widget.product != null) &&
+                      (e.key != 'printableWidthMm' || gap) &&
                       (e.key != 'moduleDots' ||
                           codeFormat == ProductLabelFormat.qr),
                 ))
@@ -447,6 +455,10 @@ class _ProductLabelScreenState extends State<ProductLabelScreen> {
                       maxLength: 3,
                       decoration: InputDecoration(
                         labelText: tr(context, 'm53Label${e.key}'),
+                        helperText: e.key == 'printableWidthMm'
+                            ? tr(context, 'm53LabelPrintableWidthHelp')
+                            : null,
+                        helperMaxLines: 2,
                       ),
                       onChanged: (_) => changed(),
                     ),

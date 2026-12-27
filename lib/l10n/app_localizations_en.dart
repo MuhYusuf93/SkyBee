@@ -6200,8 +6200,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gap labels require TSPL and confirmation of printer support.';
 
   @override
+  String get m53LabelprintableWidthMm => 'Printable width (mm)';
+
+  @override
+  String get m53LabelPrintableWidthHelp =>
+      'Leave blank to use the full label width.';
+
+  @override
   String get m53LabelWidthExceeded =>
-      'Label width exceeds the selected printer’s printable area.';
+      'The label or its printable area is too wide for the selected printer.';
 
   @override
   String get m53LabelDoesNotFit =>

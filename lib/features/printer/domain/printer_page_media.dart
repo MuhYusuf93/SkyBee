@@ -20,7 +20,8 @@ final class PrinterPageMedia {
         heightMm > 120 ||
         gapMm < 1 ||
         gapMm > 6 ||
-        profile.dots != widthMm * 8 ||
+        profile.dots > widthMm * 8 ||
+        widthMm > profile.paperMm ||
         profile.pageRows != heightMm * 8 ||
         profile.feed != 0 ||
         profile.topFeed != 0) {

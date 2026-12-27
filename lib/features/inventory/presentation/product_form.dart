@@ -105,8 +105,7 @@ class _ProductFormState extends State<ProductForm> {
       _placementTile = ExpansibleController(),
       _notesTile = ExpansibleController(),
       _warningsTile = ExpansibleController();
-  bool _attributesExpanded = false,
-      _placementExpanded = false,
+  bool _placementExpanded = false,
       _notesExpanded = false,
       _warningsExpanded = false;
   GlobalKey _anchor(TextEditingController controller) =>
@@ -264,9 +263,6 @@ class _ProductFormState extends State<ProductForm> {
       busy = false;
       error = key;
       _invalidField = controller;
-      if ([size, packLabel, packSize].contains(controller)) {
-        _attributesExpanded = true;
-      }
       if (controller == shelf) _placementExpanded = true;
       if (controller == note) _notesExpanded = true;
       if (controller == wholesale) _wholesaleExpanded = true;
@@ -375,7 +371,6 @@ class _ProductFormState extends State<ProductForm> {
           supplierLinks.addAll(masters.suppliers);
         }
         if (detailed) {
-          _attributesExpanded = true;
           _placementExpanded = true;
           _notesExpanded = true;
           _warningsExpanded = true;
@@ -384,10 +379,12 @@ class _ProductFormState extends State<ProductForm> {
         _policyLoading = false;
         if (unchanged) _baseline = snapshot();
       });
+      // Lazy rows can remount while another subtree builds. Seed the shared
+      // controller after loading policy, outside the tile's build lifecycle.
+      if (detailed || _compactNew) _attributesTile.expand();
       if (detailed) {
         // The lazy form may have built a collapsed panel while policy loaded.
         // Keep the same controllers and open panels that are already mounted.
-        _attributesTile.expand();
         _placementTile.expand();
         _notesTile.expand();
         _warningsTile.expand();
@@ -1617,8 +1614,6 @@ class _ProductFormState extends State<ProductForm> {
                     _policy.packaging)
                   _ProductFormAttributes(
                     controller: _attributesTile,
-                    expanded: _attributesExpanded || _compactNew,
-                    onExpansionChanged: (value) => _attributesExpanded = value,
                     sizeFields:
                         _allows(StoreProfileFeature.singleSize) ||
                             size.text.isNotEmpty

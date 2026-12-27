@@ -6,13 +6,18 @@ import android.content.Intent
 import android.app.NotificationManager
 import android.app.Notification
 import android.app.ActivityManager
+import android.bluetooth.BluetoothManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
 import android.view.WindowManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMethodCodec
+import java.util.UUID
 
 /** Keeps only the isolated test window awake; no system setting or wake lock.
  * This source directory is excluded from ordinary APKs by the isolation flag.
@@ -52,6 +57,23 @@ class IntegrationActivity : MainActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(messenger, "kasir_app/fixture_printer_identity",
+            StandardMethodCodec.INSTANCE, messenger.makeBackgroundTaskQueue()
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "readIwareIdentity") result.notImplemented()
+            else if (packageName != "com.example.kasir_app.integration" ||
+                !intent.getBooleanExtra("m5164_read_iware_identity", false)) {
+                result.error("probe_unavailable", "Explicit printer identity fixture required.", null)
+            } else {
+                try {
+                    result.success(readPrinterIdentity(intent.getBooleanExtra("m5164_query_iware_tspl", false)))
+                } catch (_: SecurityException) {
+                    result.error("printer_permission", "Bluetooth permission is unavailable.", null)
+                } catch (_: Exception) {
+                    result.error("printer_unreachable", "Could not read the paired printer.", null)
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
             "kasir_app/notification_probe").setMethodCallHandler { call, result ->
             val id = call.argument<Int>("id")
@@ -85,6 +107,69 @@ class IntegrationActivity : MainActivity() {
                     "sensitive" to (owned && description?.extras?.getBoolean(
                         "android.content.extra.IS_SENSITIVE", false) == true),
                     "plainTextMime" to (owned && description?.hasMimeType("text/plain") == true)))
+            }
+        }
+    }
+
+    /** Sends only a protocol's documented identity/status inquiry to the existing Iware bond.
+     * A missing response is inconclusive. No pairing, feed, print, or settings.
+     */
+    private fun readPrinterIdentity(tspl: Boolean): Map<String, String?> {
+        val printer = getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices
+            ?.singleOrNull { it.name == "RPP02N" }
+            ?: error("Expected one existing printer bond")
+        val protocol = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
+        printer.createRfcommSocketToServiceRecord(protocol).use { connection ->
+            val handler = Handler(Looper.getMainLooper())
+            val deadline = Runnable { runCatching { connection.close() } }
+            handler.postDelayed(deadline, 6000)
+            try {
+                connection.connect()
+                val input = connection.inputStream
+                val output = connection.outputStream
+                if (tspl) {
+                    // TSPL immediate ESC ! ? status. Never flush text into a receipt.
+                    output.write(byteArrayOf(0x1b, 0x21, 0x3f))
+                    output.flush()
+                    val until = SystemClock.elapsedRealtime() + 1500
+                    while (SystemClock.elapsedRealtime() < until) {
+                        if (input.available() > 0) {
+                            val status = input.read()
+                            return mapOf("tsplStatus" to status.takeIf { it in 0..255 }
+                                ?.toString(16)?.padStart(2, '0'))
+                        }
+                        SystemClock.sleep(20)
+                    }
+                    return mapOf("tsplStatus" to null)
+                }
+                fun query(code: Int): String? {
+                    output.write(byteArrayOf(0x1d, 0x49, code.toByte()))
+                    output.flush()
+                    val until = SystemClock.elapsedRealtime() + 600
+                    val response = StringBuilder()
+                    var started = false
+                    while (SystemClock.elapsedRealtime() < until && response.length <= 32) {
+                        if (input.available() == 0) {
+                            SystemClock.sleep(20)
+                            continue
+                        }
+                        val next = input.read()
+                        if (!started) {
+                            if (next == 0x5f) started = true
+                        } else if (next == 0) {
+                            return response.toString().takeIf {
+                                it.matches(Regex("[A-Za-z0-9 ._/-]{1,32}"))
+                            }
+                        } else {
+                            if (next !in 32..126) return null
+                            response.append(next.toChar())
+                        }
+                    }
+                    return null
+                }
+                return mapOf("firmware" to query(65), "model" to query(67))
+            } finally {
+                handler.removeCallbacks(deadline)
             }
         }
     }

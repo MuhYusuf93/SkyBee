@@ -11156,10 +11156,22 @@ abstract class AppLocalizations {
   /// **'Gap labels require TSPL and confirmation of printer support.'**
   String get m53LabelGapUnsupported;
 
-  /// M5.3 product QR labels. English meaning: Label width exceeds the selected printer’s printable area.
+  /// Optional raster width for gap labels.
   ///
   /// In en, this message translates to:
-  /// **'Label width exceeds the selected printer’s printable area.'**
+  /// **'Printable width (mm)'**
+  String get m53LabelprintableWidthMm;
+
+  /// Default when no separate printable width is entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use the full label width.'**
+  String get m53LabelPrintableWidthHelp;
+
+  /// The physical label exceeds the paper width or its raster exceeds the printhead.
+  ///
+  /// In en, this message translates to:
+  /// **'The label or its printable area is too wide for the selected printer.'**
   String get m53LabelWidthExceeded;
 
   /// M5.3 product QR labels. English meaning: The label content does not fit. Increase media size or reduce offsets/optional price. QR modules are never automatically shrunk.

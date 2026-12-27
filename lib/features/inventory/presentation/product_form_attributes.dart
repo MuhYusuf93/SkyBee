@@ -5,16 +5,12 @@ part of 'product_form.dart';
 class _ProductFormAttributes extends StatelessWidget {
   const _ProductFormAttributes({
     required this.controller,
-    required this.expanded,
-    required this.onExpansionChanged,
     required this.sizeFields,
     required this.unitFields,
     required this.packaging,
   });
 
   final ExpansibleController controller;
-  final bool expanded;
-  final ValueChanged<bool> onExpansionChanged;
   final _ProductSizeFields? sizeFields;
   final _ProductUnitFields? unitFields;
   final List<Widget> packaging;
@@ -23,8 +19,6 @@ class _ProductFormAttributes extends StatelessWidget {
   Widget build(BuildContext context) => ExpansionTile(
     key: const ValueKey('product-attributes'),
     controller: controller,
-    initiallyExpanded: expanded,
-    onExpansionChanged: onExpansionChanged,
     title: Text(tr(context, 'm56SizePackaging')),
     tilePadding: EdgeInsets.zero,
     children: [

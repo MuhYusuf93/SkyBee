@@ -31,40 +31,40 @@ const _messageUpperBounds = <String>[
   'm53CashOwnerExceptionHelp',
   'm53ConfirmFreeBody',
   'm53CreditSummaryallocated',
-  'm53LockedUnsavedBody',
-  'm53OpDetailDueDate',
-  'm53OpFieldPaidInvoiceCount',
-  'm53OpSectionUnreconciled',
-  'm53ReceiptDraftReviewHelp',
-  'm53ResetSafetyBackup',
-  'm53ReturnQuantityInvalid',
-  'm53SetupSkipPrinter',
-  'm53StocktakeUndo',
-  'm53SupplierNotDue',
-  'm53UnknownCostPending',
-  'm54CashRounding',
-  'm54PrepBatch',
-  'm54ReceiptPhotoInvalid',
-  'm54ReturnQuantity',
-  'm55DirectHelp',
-  'm56CashDenomination',
-  'm56ReceiptSupplierLocked',
-  'm571RetainedQris',
-  'm572OwnerRecoveryTitle',
-  'm573GroupSearch',
-  'm581AddGroup',
-  'm59CatalogOnly',
-  'm59PostingInterrupted',
-  'm5AutomaticFailureHistoryHelp',
-  'm5Export',
-  'm5ProtocolColumn',
-  'name',
-  'receiveStock',
-  'selectionMaximum',
-  'shoppingList',
-  'storeProfileFirstSale',
-  'taxCategory',
-  'taxReport',
+  'm53LabelwidthMm',
+  'm53OpDetailDateBasis',
+  'm53OpFieldOverdueMinor',
+  'm53OpSectionSupplierPayments',
+  'm53ReceiptDraftReversed',
+  'm53ResetRecoveryRequired',
+  'm53ReturnPhysicalAvailable',
+  'm53SetupSelfManaged',
+  'm53StocktakeSystem',
+  'm53SupplierMissing',
+  'm53TrackingHistory',
+  'm54CashNextSessionHelp',
+  'm54PayTransfer',
+  'm54ReceiptPhotoDeleteHelp',
+  'm54ReturnLookup',
+  'm55DirectDiscovering',
+  'm56BundledTransfer',
+  'm56ReceiptRequired',
+  'm571ReceivablesShortcut',
+  'm572OwnerRecoveryShare',
+  'm572VillagePostalMissing',
+  'm581AddAttribute',
+  'm59CacheWarning',
+  'm59PickFile',
+  'm5AutomaticBackupHelp',
+  'm5Expiry',
+  'm5ProfileInvalid',
+  'minimumStock',
+  'receiptFundingTitle',
+  'selectionInvalid',
+  'settingsTaskPattern',
+  'storeProfileFirstProduct',
+  'taxBulk',
+  'taxRecordedProceeds',
 ];
 
 String? _lookupMessage(AppLocalizations l, String key) {
@@ -1822,6 +1822,7 @@ String? _messages27(AppLocalizations l, String key) => switch (key) {
   'm53LabelPreview' => l.m53LabelPreview,
   'm53LabelPrice' => l.m53LabelPrice,
   'm53LabelPrint' => l.m53LabelPrint,
+  'm53LabelPrintableWidthHelp' => l.m53LabelPrintableWidthHelp,
   'm53LabelPrinter' => l.m53LabelPrinter,
   'm53LabelPrinterMissing' => l.m53LabelPrinterMissing,
   'm53LabelPrinterSettings' => l.m53LabelPrinterSettings,
@@ -1842,14 +1843,15 @@ String? _messages27(AppLocalizations l, String key) => switch (key) {
   'm53LabelmoduleDots' => l.m53LabelmoduleDots,
   'm53LabeloffsetXmm' => l.m53LabeloffsetXmm,
   'm53LabeloffsetYmm' => l.m53LabeloffsetYmm,
+  'm53LabelprintableWidthMm' => l.m53LabelprintableWidthMm,
   'm53Labels' => l.m53Labels,
   'm53LabelwidthMm' => l.m53LabelwidthMm,
-  'm53LastPurchaseReminder' => l.m53LastPurchaseReminder,
-  'm53LockedUnsavedBody' => l.m53LockedUnsavedBody,
   _ => null,
 };
 
 String? _messages28(AppLocalizations l, String key) => switch (key) {
+  'm53LastPurchaseReminder' => l.m53LastPurchaseReminder,
+  'm53LockedUnsavedBody' => l.m53LockedUnsavedBody,
   'm53MasterSupplierHelp' => l.m53MasterSupplierHelp,
   'm53MemberAddress' => l.m53MemberAddress,
   'm53MemberCreate' => l.m53MemberCreate,
@@ -1904,12 +1906,12 @@ String? _messages28(AppLocalizations l, String key) => switch (key) {
   'm53OpDetailCategory' => l.m53OpDetailCategory,
   'm53OpDetailCreditId' => l.m53OpDetailCreditId,
   'm53OpDetailDateBasis' => l.m53OpDetailDateBasis,
-  'm53OpDetailDaysOverdue' => l.m53OpDetailDaysOverdue,
-  'm53OpDetailDueDate' => l.m53OpDetailDueDate,
   _ => null,
 };
 
 String? _messages29(AppLocalizations l, String key) => switch (key) {
+  'm53OpDetailDaysOverdue' => l.m53OpDetailDaysOverdue,
+  'm53OpDetailDueDate' => l.m53OpDetailDueDate,
   'm53OpDetailEventDate' => l.m53OpDetailEventDate,
   'm53OpDetailFinalQuantity' => l.m53OpDetailFinalQuantity,
   'm53OpDetailGrouping' => l.m53OpDetailGrouping,
@@ -1965,12 +1967,12 @@ String? _messages29(AppLocalizations l, String key) => switch (key) {
   'm53OpFieldOverdue17Minor' => l.m53OpFieldOverdue17Minor,
   'm53OpFieldOverdue830Minor' => l.m53OpFieldOverdue830Minor,
   'm53OpFieldOverdueMinor' => l.m53OpFieldOverdueMinor,
-  'm53OpFieldOverdueOver30Minor' => l.m53OpFieldOverdueOver30Minor,
-  'm53OpFieldPaidInvoiceCount' => l.m53OpFieldPaidInvoiceCount,
   _ => null,
 };
 
 String? _messages30(AppLocalizations l, String key) => switch (key) {
+  'm53OpFieldOverdueOver30Minor' => l.m53OpFieldOverdueOver30Minor,
+  'm53OpFieldPaidInvoiceCount' => l.m53OpFieldPaidInvoiceCount,
   'm53OpFieldPaymentBankMinor' => l.m53OpFieldPaymentBankMinor,
   'm53OpFieldPaymentDrawerMinor' => l.m53OpFieldPaymentDrawerMinor,
   'm53OpFieldPaymentMinor' => l.m53OpFieldPaymentMinor,
@@ -2026,12 +2028,12 @@ String? _messages30(AppLocalizations l, String key) => switch (key) {
   'm53OpSectionSupplierCredits' => l.m53OpSectionSupplierCredits,
   'm53OpSectionSupplierInvoices' => l.m53OpSectionSupplierInvoices,
   'm53OpSectionSupplierPayments' => l.m53OpSectionSupplierPayments,
-  'm53OpSectionSupplierRefunds' => l.m53OpSectionSupplierRefunds,
-  'm53OpSectionUnreconciled' => l.m53OpSectionUnreconciled,
   _ => null,
 };
 
 String? _messages31(AppLocalizations l, String key) => switch (key) {
+  'm53OpSectionSupplierRefunds' => l.m53OpSectionSupplierRefunds,
+  'm53OpSectionUnreconciled' => l.m53OpSectionUnreconciled,
   'm53OpSectionVariance' => l.m53OpSectionVariance,
   'm53OpUnassigned' => l.m53OpUnassigned,
   'm53OpValueBank' => l.m53OpValueBank,
@@ -2086,12 +2088,12 @@ String? _messages31(AppLocalizations l, String key) => switch (key) {
   'm53ReceiptDraftReverse' => l.m53ReceiptDraftReverse,
   'm53ReceiptDraftReverseHelp' => l.m53ReceiptDraftReverseHelp,
   'm53ReceiptDraftReversed' => l.m53ReceiptDraftReversed,
-  'm53ReceiptDraftReview' => l.m53ReceiptDraftReview,
-  'm53ReceiptDraftReviewHelp' => l.m53ReceiptDraftReviewHelp,
   _ => null,
 };
 
 String? _messages32(AppLocalizations l, String key) => switch (key) {
+  'm53ReceiptDraftReview' => l.m53ReceiptDraftReview,
+  'm53ReceiptDraftReviewHelp' => l.m53ReceiptDraftReviewHelp,
   'm53ReceiptDraftSaved' => l.m53ReceiptDraftSaved,
   'm53ReceiptDraftScanAdded' => l.m53ReceiptDraftScanAdded,
   'm53ReceiptDrafts' => l.m53ReceiptDrafts,
@@ -2146,12 +2148,12 @@ String? _messages32(AppLocalizations l, String key) => switch (key) {
   'm53ResetRecoveryAcknowledged' => l.m53ResetRecoveryAcknowledged,
   'm53ResetRecoveryReminder' => l.m53ResetRecoveryReminder,
   'm53ResetRecoveryRequired' => l.m53ResetRecoveryRequired,
-  'm53ResetRetry' => l.m53ResetRetry,
-  'm53ResetSafetyBackup' => l.m53ResetSafetyBackup,
   _ => null,
 };
 
 String? _messages33(AppLocalizations l, String key) => switch (key) {
+  'm53ResetRetry' => l.m53ResetRetry,
+  'm53ResetSafetyBackup' => l.m53ResetSafetyBackup,
   'm53ResetTitle' => l.m53ResetTitle,
   'm53ResetWarning' => l.m53ResetWarning,
   'm53RestoreMember' => l.m53RestoreMember,
@@ -2206,12 +2208,12 @@ String? _messages33(AppLocalizations l, String key) => switch (key) {
   'm53ReturnNoAutomaticCredit' => l.m53ReturnNoAutomaticCredit,
   'm53ReturnPendingCredit' => l.m53ReturnPendingCredit,
   'm53ReturnPhysicalAvailable' => l.m53ReturnPhysicalAvailable,
-  'm53ReturnQuantity' => l.m53ReturnQuantity,
-  'm53ReturnQuantityInvalid' => l.m53ReturnQuantityInvalid,
   _ => null,
 };
 
 String? _messages34(AppLocalizations l, String key) => switch (key) {
+  'm53ReturnQuantity' => l.m53ReturnQuantity,
+  'm53ReturnQuantityInvalid' => l.m53ReturnQuantityInvalid,
   'm53ReturnReversalDependency' => l.m53ReturnReversalDependency,
   'm53ReturnReversed' => l.m53ReturnReversed,
   'm53ReturnReview' => l.m53ReturnReview,
@@ -2266,12 +2268,12 @@ String? _messages34(AppLocalizations l, String key) => switch (key) {
   'm53SetupSecurity' => l.m53SetupSecurity,
   'm53SetupSecurityHidden' => l.m53SetupSecurityHidden,
   'm53SetupSelfManaged' => l.m53SetupSelfManaged,
-  'm53SetupShowRecovery' => l.m53SetupShowRecovery,
-  'm53SetupSkipPrinter' => l.m53SetupSkipPrinter,
   _ => null,
 };
 
 String? _messages35(AppLocalizations l, String key) => switch (key) {
+  'm53SetupShowRecovery' => l.m53SetupShowRecovery,
+  'm53SetupSkipPrinter' => l.m53SetupSkipPrinter,
   'm53SetupStep' => l.m53SetupStep,
   'm53SetupStockRequired' => l.m53SetupStockRequired,
   'm53SetupTaskHelp' => l.m53SetupTaskHelp,
@@ -2326,12 +2328,12 @@ String? _messages35(AppLocalizations l, String key) => switch (key) {
   'm53StocktakeScan' => l.m53StocktakeScan,
   'm53StocktakeScanAdded' => l.m53StocktakeScanAdded,
   'm53StocktakeSystem' => l.m53StocktakeSystem,
-  'm53StocktakeUncounted' => l.m53StocktakeUncounted,
-  'm53StocktakeUndo' => l.m53StocktakeUndo,
   _ => null,
 };
 
 String? _messages36(AppLocalizations l, String key) => switch (key) {
+  'm53StocktakeUncounted' => l.m53StocktakeUncounted,
+  'm53StocktakeUndo' => l.m53StocktakeUndo,
   'm53StocktakeUntracked' => l.m53StocktakeUntracked,
   'm53StocktakeValue' => l.m53StocktakeValue,
   'm53StocktakeValueDifference' => l.m53StocktakeValueDifference,
@@ -2387,12 +2389,12 @@ String? _messages36(AppLocalizations l, String key) => switch (key) {
   'm53SupplierInvoices' => l.m53SupplierInvoices,
   'm53SupplierItems' => l.m53SupplierItems,
   'm53SupplierMissing' => l.m53SupplierMissing,
-  'm53SupplierNext' => l.m53SupplierNext,
-  'm53SupplierNotDue' => l.m53SupplierNotDue,
   _ => null,
 };
 
 String? _messages37(AppLocalizations l, String key) => switch (key) {
+  'm53SupplierNext' => l.m53SupplierNext,
+  'm53SupplierNotDue' => l.m53SupplierNotDue,
   'm53SupplierOverdue' => l.m53SupplierOverdue,
   'm53SupplierPaid' => l.m53SupplierPaid,
   'm53SupplierPay' => l.m53SupplierPay,
@@ -2447,12 +2449,12 @@ String? _messages37(AppLocalizations l, String key) => switch (key) {
   'm53TrackingClosureRequired' => l.m53TrackingClosureRequired,
   'm53TrackingExpiryPreserved' => l.m53TrackingExpiryPreserved,
   'm53TrackingHistory' => l.m53TrackingHistory,
-  'm53UnclassifiedTender' => l.m53UnclassifiedTender,
-  'm53UnknownCostPending' => l.m53UnknownCostPending,
   _ => null,
 };
 
 String? _messages38(AppLocalizations l, String key) => switch (key) {
+  'm53UnclassifiedTender' => l.m53UnclassifiedTender,
+  'm53UnknownCostPending' => l.m53UnknownCostPending,
   'm53UseMember' => l.m53UseMember,
   'm53ValuationHistory' => l.m53ValuationHistory,
   'm53ValuationQuantityMismatch' => l.m53ValuationQuantityMismatch,
@@ -2507,12 +2509,12 @@ String? _messages38(AppLocalizations l, String key) => switch (key) {
   'm54CashAuthenticationCancelled' => l.m54CashAuthenticationCancelled,
   'm54CashNextSession' => l.m54CashNextSession,
   'm54CashNextSessionHelp' => l.m54CashNextSessionHelp,
-  'm54CashNextSessionRequired' => l.m54CashNextSessionRequired,
-  'm54CashRounding' => l.m54CashRounding,
   _ => null,
 };
 
 String? _messages39(AppLocalizations l, String key) => switch (key) {
+  'm54CashNextSessionRequired' => l.m54CashNextSessionRequired,
+  'm54CashRounding' => l.m54CashRounding,
   'm54CashRoundingHelp' => l.m54CashRoundingHelp,
   'm54CashSessionOpen' => l.m54CashSessionOpen,
   'm54CashStoredPolicy' => l.m54CashStoredPolicy,
@@ -2567,12 +2569,12 @@ String? _messages39(AppLocalizations l, String key) => switch (key) {
   'm54NonCashUnconfirmed' => l.m54NonCashUnconfirmed,
   'm54PayQris' => l.m54PayQris,
   'm54PayTransfer' => l.m54PayTransfer,
-  'm54PrepAcceptAll' => l.m54PrepAcceptAll,
-  'm54PrepBatch' => l.m54PrepBatch,
   _ => null,
 };
 
 String? _messages40(AppLocalizations l, String key) => switch (key) {
+  'm54PrepAcceptAll' => l.m54PrepAcceptAll,
+  'm54PrepBatch' => l.m54PrepBatch,
   'm54PrepChooseSource' => l.m54PrepChooseSource,
   'm54PrepCostAverage' => l.m54PrepCostAverage,
   'm54PrepCostReceipt' => l.m54PrepCostReceipt,
@@ -2627,12 +2629,12 @@ String? _messages40(AppLocalizations l, String key) => switch (key) {
   'm54ReceiptDecrease' => l.m54ReceiptDecrease,
   'm54ReceiptPhotoCaptureHelp' => l.m54ReceiptPhotoCaptureHelp,
   'm54ReceiptPhotoDeleteHelp' => l.m54ReceiptPhotoDeleteHelp,
-  'm54ReceiptPhotoEmpty' => l.m54ReceiptPhotoEmpty,
-  'm54ReceiptPhotoInvalid' => l.m54ReceiptPhotoInvalid,
   _ => null,
 };
 
 String? _messages41(AppLocalizations l, String key) => switch (key) {
+  'm54ReceiptPhotoEmpty' => l.m54ReceiptPhotoEmpty,
+  'm54ReceiptPhotoInvalid' => l.m54ReceiptPhotoInvalid,
   'm54ReceiptPhotoLimit' => l.m54ReceiptPhotoLimit,
   'm54ReceiptPhotoPage' => l.m54ReceiptPhotoPage,
   'm54ReceiptPhotoPreview' => l.m54ReceiptPhotoPreview,
@@ -2687,12 +2689,12 @@ String? _messages41(AppLocalizations l, String key) => switch (key) {
   'm54ReturnFind' => l.m54ReturnFind,
   'm54ReturnGood' => l.m54ReturnGood,
   'm54ReturnLookup' => l.m54ReturnLookup,
-  'm54ReturnOwnerRequired' => l.m54ReturnOwnerRequired,
-  'm54ReturnQuantity' => l.m54ReturnQuantity,
   _ => null,
 };
 
 String? _messages42(AppLocalizations l, String key) => switch (key) {
+  'm54ReturnOwnerRequired' => l.m54ReturnOwnerRequired,
+  'm54ReturnQuantity' => l.m54ReturnQuantity,
   'm54ReturnQuantityLabel' => l.m54ReturnQuantityLabel,
   'm54ReturnQuarantine' => l.m54ReturnQuarantine,
   'm54ReturnQuarantineRequired' => l.m54ReturnQuarantineRequired,
@@ -2747,12 +2749,12 @@ String? _messages42(AppLocalizations l, String key) => switch (key) {
   'm55DirectBusy' => l.m55DirectBusy,
   'm55DirectDisconnected' => l.m55DirectDisconnected,
   'm55DirectDiscovering' => l.m55DirectDiscovering,
-  'm55DirectFailed' => l.m55DirectFailed,
-  'm55DirectHelp' => l.m55DirectHelp,
   _ => null,
 };
 
 String? _messages43(AppLocalizations l, String key) => switch (key) {
+  'm55DirectFailed' => l.m55DirectFailed,
+  'm55DirectHelp' => l.m55DirectHelp,
   'm55DirectHost' => l.m55DirectHost,
   'm55DirectHostReady' => l.m55DirectHostReady,
   'm55DirectLocation' => l.m55DirectLocation,
@@ -2807,12 +2809,12 @@ String? _messages43(AppLocalizations l, String key) => switch (key) {
   'm56AllowDebt' => l.m56AllowDebt,
   'm56BrowseFavorites' => l.m56BrowseFavorites,
   'm56BundledTransfer' => l.m56BundledTransfer,
-  'm56CashCount' => l.m56CashCount,
-  'm56CashDenomination' => l.m56CashDenomination,
   _ => null,
 };
 
 String? _messages44(AppLocalizations l, String key) => switch (key) {
+  'm56CashCount' => l.m56CashCount,
+  'm56CashDenomination' => l.m56CashDenomination,
   'm56CashNonSaleIn' => l.m56CashNonSaleIn,
   'm56CashOnly' => l.m56CashOnly,
   'm56CashShortfall' => l.m56CashShortfall,
@@ -2867,12 +2869,12 @@ String? _messages44(AppLocalizations l, String key) => switch (key) {
   'm56RackUnavailable' => l.m56RackUnavailable,
   'm56ReceiptOptional' => l.m56ReceiptOptional,
   'm56ReceiptRequired' => l.m56ReceiptRequired,
-  'm56ReceiptSupplier' => l.m56ReceiptSupplier,
-  'm56ReceiptSupplierLocked' => l.m56ReceiptSupplierLocked,
   _ => null,
 };
 
 String? _messages45(AppLocalizations l, String key) => switch (key) {
+  'm56ReceiptSupplier' => l.m56ReceiptSupplier,
+  'm56ReceiptSupplierLocked' => l.m56ReceiptSupplierLocked,
   'm56ReportFilters' => l.m56ReportFilters,
   'm56ReportMethod' => l.m56ReportMethod,
   'm56ReportProducts' => l.m56ReportProducts,
@@ -2927,12 +2929,12 @@ String? _messages45(AppLocalizations l, String key) => switch (key) {
   'm571PayCredit' => l.m571PayCredit,
   'm571PrepareMember' => l.m571PrepareMember,
   'm571ReceivablesShortcut' => l.m571ReceivablesShortcut,
-  'm571RequireMember' => l.m571RequireMember,
-  'm571RetainedQris' => l.m571RetainedQris,
   _ => null,
 };
 
 String? _messages46(AppLocalizations l, String key) => switch (key) {
+  'm571RequireMember' => l.m571RequireMember,
+  'm571RetainedQris' => l.m571RetainedQris,
   'm571SelectMember' => l.m571SelectMember,
   'm571TotalCredit' => l.m571TotalCredit,
   'm571TotalRepayments' => l.m571TotalRepayments,
@@ -2987,12 +2989,12 @@ String? _messages46(AppLocalizations l, String key) => switch (key) {
   'm572OwnerRecoverySafety' => l.m572OwnerRecoverySafety,
   'm572OwnerRecoverySavePdf' => l.m572OwnerRecoverySavePdf,
   'm572OwnerRecoveryShare' => l.m572OwnerRecoveryShare,
-  'm572OwnerRecoverySteps' => l.m572OwnerRecoverySteps,
-  'm572OwnerRecoveryTitle' => l.m572OwnerRecoveryTitle,
   _ => null,
 };
 
 String? _messages47(AppLocalizations l, String key) => switch (key) {
+  'm572OwnerRecoverySteps' => l.m572OwnerRecoverySteps,
+  'm572OwnerRecoveryTitle' => l.m572OwnerRecoveryTitle,
   'm572OwnerRecoveryUnavailable' => l.m572OwnerRecoveryUnavailable,
   'm572OwnerRecoveryWarning' => l.m572OwnerRecoveryWarning,
   'm572OwnerRecoveryWebShare' => l.m572OwnerRecoveryWebShare,
@@ -3047,12 +3049,12 @@ String? _messages47(AppLocalizations l, String key) => switch (key) {
   'm572SetupUnset' => l.m572SetupUnset,
   'm572Village' => l.m572Village,
   'm572VillagePostalMissing' => l.m572VillagePostalMissing,
-  'm573CoveragePercent' => l.m573CoveragePercent,
-  'm573GroupSearch' => l.m573GroupSearch,
   _ => null,
 };
 
 String? _messages48(AppLocalizations l, String key) => switch (key) {
+  'm573CoveragePercent' => l.m573CoveragePercent,
+  'm573GroupSearch' => l.m573GroupSearch,
   'm573IncompleteCogs' => l.m573IncompleteCogs,
   'm573KnownActivity' => l.m573KnownActivity,
   'm573KnownCogs' => l.m573KnownCogs,
@@ -3107,12 +3109,12 @@ String? _messages48(AppLocalizations l, String key) => switch (key) {
   'm57TourRoles' => l.m57TourRoles,
   'm57TourSettings' => l.m57TourSettings,
   'm581AddAttribute' => l.m581AddAttribute,
-  'm581AddCandidate' => l.m581AddCandidate,
-  'm581AddGroup' => l.m581AddGroup,
   _ => null,
 };
 
 String? _messages49(AppLocalizations l, String key) => switch (key) {
+  'm581AddCandidate' => l.m581AddCandidate,
+  'm581AddGroup' => l.m581AddGroup,
   'm581ArchiveGroup' => l.m581ArchiveGroup,
   'm581ArchiveGroupHelp' => l.m581ArchiveGroupHelp,
   'm581ArchivedGroups' => l.m581ArchivedGroups,
@@ -3167,12 +3169,12 @@ String? _messages49(AppLocalizations l, String key) => switch (key) {
   'm59Before' => l.m59Before,
   'm59CacheFormula' => l.m59CacheFormula,
   'm59CacheWarning' => l.m59CacheWarning,
-  'm59CancelJob' => l.m59CancelJob,
-  'm59CatalogOnly' => l.m59CatalogOnly,
   _ => null,
 };
 
 String? _messages50(AppLocalizations l, String key) => switch (key) {
+  'm59CancelJob' => l.m59CancelJob,
+  'm59CatalogOnly' => l.m59CatalogOnly,
   'm59CatalogTransfer' => l.m59CatalogTransfer,
   'm59Comma' => l.m59Comma,
   'm59Commit' => l.m59Commit,
@@ -3227,12 +3229,12 @@ String? _messages50(AppLocalizations l, String key) => switch (key) {
   'm59PagePrevious' => l.m59PagePrevious,
   'm59PendingOnPage' => l.m59PendingOnPage,
   'm59PickFile' => l.m59PickFile,
-  'm59PostedRows' => l.m59PostedRows,
-  'm59PostingInterrupted' => l.m59PostingInterrupted,
   _ => null,
 };
 
 String? _messages51(AppLocalizations l, String key) => switch (key) {
+  'm59PostedRows' => l.m59PostedRows,
+  'm59PostingInterrupted' => l.m59PostingInterrupted,
   'm59PreparingFile' => l.m59PreparingFile,
   'm59PreparingReview' => l.m59PreparingReview,
   'm59Preview' => l.m59Preview,
@@ -3287,12 +3289,12 @@ String? _messages51(AppLocalizations l, String key) => switch (key) {
   'm5ArchiveValidated' => l.m5ArchiveValidated,
   'm5AutomaticBackup' => l.m5AutomaticBackup,
   'm5AutomaticBackupHelp' => l.m5AutomaticBackupHelp,
-  'm5AutomaticConsent' => l.m5AutomaticConsent,
-  'm5AutomaticFailureHistoryHelp' => l.m5AutomaticFailureHistoryHelp,
   _ => null,
 };
 
 String? _messages52(AppLocalizations l, String key) => switch (key) {
+  'm5AutomaticConsent' => l.m5AutomaticConsent,
+  'm5AutomaticFailureHistoryHelp' => l.m5AutomaticFailureHistoryHelp,
   'm5Backup' => l.m5Backup,
   'm5BackupFailed' => l.m5BackupFailed,
   'm5BackupHelp' => l.m5BackupHelp,
@@ -3347,12 +3349,12 @@ String? _messages52(AppLocalizations l, String key) => switch (key) {
   'm5DriveVersions' => l.m5DriveVersions,
   'm5EncryptedExportFailed' => l.m5EncryptedExportFailed,
   'm5Expiry' => l.m5Expiry,
-  'm5ExpiryDays' => l.m5ExpiryDays,
-  'm5Export' => l.m5Export,
   _ => null,
 };
 
 String? _messages53(AppLocalizations l, String key) => switch (key) {
+  'm5ExpiryDays' => l.m5ExpiryDays,
+  'm5Export' => l.m5Export,
   'm5ExportChooseLocation' => l.m5ExportChooseLocation,
   'm5ExportNameHelp' => l.m5ExportNameHelp,
   'm5ExportNameInvalid' => l.m5ExportNameInvalid,
@@ -3407,12 +3409,12 @@ String? _messages53(AppLocalizations l, String key) => switch (key) {
   'm5PrinterPermissionDenied' => l.m5PrinterPermissionDenied,
   'm5PrinterSaved' => l.m5PrinterSaved,
   'm5ProfileInvalid' => l.m5ProfileInvalid,
-  'm5Protocol' => l.m5Protocol,
-  'm5ProtocolColumn' => l.m5ProtocolColumn,
   _ => null,
 };
 
 String? _messages54(AppLocalizations l, String key) => switch (key) {
+  'm5Protocol' => l.m5Protocol,
+  'm5ProtocolColumn' => l.m5ProtocolColumn,
   'm5ProtocolCpcl' => l.m5ProtocolCpcl,
   'm5ProtocolHelp' => l.m5ProtocolHelp,
   'm5ProtocolRaster' => l.m5ProtocolRaster,
@@ -3468,12 +3470,12 @@ String? _messages54(AppLocalizations l, String key) => switch (key) {
   'managementSessionLockedEnterPinAgain' =>
     l.managementSessionLockedEnterPinAgain,
   'minimumStock' => l.minimumStock,
-  'myStore' => l.myStore,
-  'name' => l.name,
   _ => null,
 };
 
 String? _messages55(AppLocalizations l, String key) => switch (key) {
+  'myStore' => l.myStore,
+  'name' => l.name,
   'nameCodeOrBarcode' => l.nameCodeOrBarcode,
   'nameIsRequired' => l.nameIsRequired,
   'newPin' => l.newPin,
@@ -3534,12 +3536,12 @@ String? _messages55(AppLocalizations l, String key) => switch (key) {
   'receiptFundingPrior' => l.receiptFundingPrior,
   'receiptFundingReclassify' => l.receiptFundingReclassify,
   'receiptFundingTitle' => l.receiptFundingTitle,
-  'receiptFundingUnknown' => l.receiptFundingUnknown,
-  'receiveStock' => l.receiveStock,
   _ => null,
 };
 
 String? _messages56(AppLocalizations l, String key) => switch (key) {
+  'receiptFundingUnknown' => l.receiptFundingUnknown,
+  'receiveStock' => l.receiveStock,
   'recordDamagedOrExpiredStock' => l.recordDamagedOrExpiredStock,
   'recordNotFound' => l.recordNotFound,
   'recordUnavailableReload' => l.recordUnavailableReload,
@@ -3594,12 +3596,12 @@ String? _messages56(AppLocalizations l, String key) => switch (key) {
   'selectionCurrencyChanged' => l.selectionCurrencyChanged,
   'selectionHelp' => l.selectionHelp,
   'selectionInvalid' => l.selectionInvalid,
-  'selectionMasterUnavailable' => l.selectionMasterUnavailable,
-  'selectionMaximum' => l.selectionMaximum,
   _ => null,
 };
 
 String? _messages57(AppLocalizations l, String key) => switch (key) {
+  'selectionMasterUnavailable' => l.selectionMasterUnavailable,
+  'selectionMaximum' => l.selectionMaximum,
   'selectionMaximumPrice' => l.selectionMaximumPrice,
   'selectionMeasure' => l.selectionMeasure,
   'selectionMinimum' => l.selectionMinimum,
@@ -3654,12 +3656,12 @@ String? _messages57(AppLocalizations l, String key) => switch (key) {
   'settingsStoreOperations' => l.settingsStoreOperations,
   'settingsStorePreset' => l.settingsStorePreset,
   'settingsTaskPattern' => l.settingsTaskPattern,
-  'settingsThemeSchedulePrerequisite' => l.settingsThemeSchedulePrerequisite,
-  'shoppingList' => l.shoppingList,
   _ => null,
 };
 
 String? _messages58(AppLocalizations l, String key) => switch (key) {
+  'settingsThemeSchedulePrerequisite' => l.settingsThemeSchedulePrerequisite,
+  'shoppingList' => l.shoppingList,
   'showArchived' => l.showArchived,
   'showPin' => l.showPin,
   'someStockHasNoRecordedExpiryDate' => l.someStockHasNoRecordedExpiryDate,
@@ -3714,12 +3716,12 @@ String? _messages58(AppLocalizations l, String key) => switch (key) {
   'storeProfileDismissGuide' => l.storeProfileDismissGuide,
   'storeProfileFeatureDisabled' => l.storeProfileFeatureDisabled,
   'storeProfileFirstProduct' => l.storeProfileFirstProduct,
-  'storeProfileFirstReceiptTip' => l.storeProfileFirstReceiptTip,
-  'storeProfileFirstSale' => l.storeProfileFirstSale,
   _ => null,
 };
 
 String? _messages59(AppLocalizations l, String key) => switch (key) {
+  'storeProfileFirstReceiptTip' => l.storeProfileFirstReceiptTip,
+  'storeProfileFirstSale' => l.storeProfileFirstSale,
   'storeProfileGrowing' => l.storeProfileGrowing,
   'storeProfileGuideDone' => l.storeProfileGuideDone,
   'storeProfileGuidePending' => l.storeProfileGuidePending,
@@ -3774,12 +3776,12 @@ String? _messages59(AppLocalizations l, String key) => switch (key) {
   'taxBase' => l.taxBase,
   'taxBeforeRounding' => l.taxBeforeRounding,
   'taxBulk' => l.taxBulk,
-  'taxCatalogUnchanged' => l.taxCatalogUnchanged,
-  'taxCategory' => l.taxCategory,
   _ => null,
 };
 
 String? _messages60(AppLocalizations l, String key) => switch (key) {
+  'taxCatalogUnchanged' => l.taxCatalogUnchanged,
+  'taxCategory' => l.taxCategory,
   'taxConfirm' => l.taxConfirm,
   'taxCorrection' => l.taxCorrection,
   'taxCurrent' => l.taxCurrent,
@@ -3834,12 +3836,12 @@ String? _messages60(AppLocalizations l, String key) => switch (key) {
   'taxRecorded' => l.taxRecorded,
   'taxRecordedNetOnly' => l.taxRecordedNetOnly,
   'taxRecordedProceeds' => l.taxRecordedProceeds,
-  'taxReduction' => l.taxReduction,
-  'taxReport' => l.taxReport,
   _ => null,
 };
 
 String? _messages61(AppLocalizations l, String key) => switch (key) {
+  'taxReduction' => l.taxReduction,
+  'taxReport' => l.taxReport,
   'taxReturnPaid' => l.taxReturnPaid,
   'taxReturnRemaining' => l.taxReturnRemaining,
   'taxReversed' => l.taxReversed,

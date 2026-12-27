@@ -12,6 +12,7 @@ final class ProductLabelProfile {
     required this.protocol,
     this.widthMm = 40,
     this.heightMm = 40,
+    this.printableWidthMm,
     this.gap = false,
     this.gapMm = 2,
     this.gapConfirmed = false,
@@ -25,10 +26,16 @@ final class ProductLabelProfile {
   final PrinterProtocol protocol;
   final ProductLabelFormat codeFormat;
   final int widthMm, heightMm, gapMm, offsetXmm, offsetYmm, moduleDots, feed;
+
+  /// Optional raster width measured from the printer's label origin. Keep the
+  /// physical face width for the TSPL page, even on a narrower printhead.
+  final int? printableWidthMm;
+
   final bool gap, gapConfirmed, price;
   int get widthDots => widthMm * 8;
   int get heightDots => heightMm * 8;
   void validate({PrinterProfile? hardware}) {
+    final printable = printableWidthMm;
     if (widthMm < 24 ||
         widthMm > 80 ||
         heightMm < 24 ||
@@ -42,7 +49,9 @@ final class ProductLabelProfile {
         moduleDots < 4 ||
         moduleDots > 12 ||
         feed < 0 ||
-        feed > 8) {
+        feed > 8 ||
+        (printable != null &&
+            (!gap || printable < 24 || printable > widthMm))) {
       throw const FormatException('m53LabelProfileInvalid');
     }
     if (gap && (!gapConfirmed || protocol != PrinterProtocol.tspl)) {
@@ -50,7 +59,8 @@ final class ProductLabelProfile {
     }
     if (hardware != null) {
       hardware.validate();
-      if (widthDots > hardware.dots) {
+      if (widthMm > hardware.paperMm ||
+          (printableWidthMm ?? widthMm) * 8 > hardware.dots) {
         throw const FormatException('m53LabelWidthExceeded');
       }
     }
@@ -60,7 +70,7 @@ final class ProductLabelProfile {
     validate(hardware: hardware);
     return PrinterProfile(
       paperMm: hardware.paperMm,
-      dots: widthDots,
+      dots: (printableWidthMm ?? widthMm) * 8,
       left: 0,
       right: 0,
       shift: 0,
@@ -86,6 +96,7 @@ final class ProductLabelProfile {
     'protocol': protocol.name,
     'widthMm': widthMm,
     'heightMm': heightMm,
+    if (printableWidthMm != null) 'printableWidthMm': printableWidthMm,
     'gap': gap,
     'gapMm': gapMm,
     'gapConfirmed': gapConfirmed,
@@ -104,6 +115,7 @@ final class ProductLabelProfile {
       protocol: PrinterProtocol.parse(j['protocol']),
       widthMm: j['widthMm'] as int,
       heightMm: j['heightMm'] as int,
+      printableWidthMm: j['printableWidthMm'] as int?,
       gap: j['gap'] as bool,
       gapMm: j['gapMm'] as int,
       gapConfirmed: j['gapConfirmed'] as bool,

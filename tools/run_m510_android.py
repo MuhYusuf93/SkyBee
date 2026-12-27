@@ -43,6 +43,10 @@ def verify_device(role, args, tools, activity, candidate_abis):
 
     def launch(phase):
         command = ["shell", "am", "start", "--user", 0, "-n", f"{FIXTURE}/{activity}"]
+        if args.read_iware_identity or args.query_iware_tspl:
+            command.extend(["--ez", "m5164_read_iware_identity", "true"])
+        if args.query_iware_tspl:
+            command.extend(["--ez", "m5164_query_iware_tspl", "true"])
         if not args.startup_timing:
             adb(*command)
             return
@@ -312,12 +316,21 @@ def main():
     parser.add_argument("--startup-timing", action="store_true", help="Collect Android activity launch timing alongside fixture timings")
     parser.add_argument("--deadline-seconds", type=int, default=180)
     parser.add_argument("--require-inactive-protected", action="store_true")
+    printer_probe = parser.add_mutually_exclusive_group()
+    printer_probe.add_argument("--read-iware-identity", action="store_true",
+                               help="Enable the read-only ESC/POS identity fixture on Poco F6")
+    printer_probe.add_argument("--query-iware-tspl", action="store_true",
+                               help="Enable the read-only TSPL status fixture on Poco F6")
     parser.add_argument("--retain-candidate", action="store_true",
                         help="Leave the verified integration APK installed in-place without a downgrade")
     parser.add_argument("--install-only", action="store_true",
                         help="Verify and retain an isolated manual fixture without launching it")
     parser.add_argument("devices", nargs="+", choices=TARGETS)
     args = parser.parse_args()
+    if args.read_iware_identity or args.query_iware_tspl:
+        if (args.devices != ["poco"] or not args.require_inactive_protected or args.install_only
+                or args.restart_marker or args.resume_marker):
+            parser.error("Printer probes require a single Poco F6 launch and inactive protected packages")
     if args.install_only and not (args.retain_candidate and args.require_inactive_protected):
         parser.error("--install-only requires --retain-candidate and --require-inactive-protected")
     args.output.mkdir(parents=True, exist_ok=True)

@@ -24,6 +24,93 @@ void m53QrLabelRendererSuite() {
     capturedAt: 1,
     barcode: barcode,
   );
+  test(
+    'TSPL page keeps the label width and bounds the raster to the printhead',
+    () async {
+      const hardware = PrinterProfile();
+      const profile = ProductLabelProfile(
+        protocol: PrinterProtocol.tspl,
+        widthMm: 50,
+        heightMm: 40,
+        gap: true,
+        gapConfirmed: true,
+        printableWidthMm: 48,
+        codeFormat: ProductLabelFormat.code128,
+      );
+      final json = profile.toJson();
+      final decoded = ProductLabelProfile.fromJson(json);
+      expect(decoded.printableWidthMm, 48);
+      final legacy = ProductLabelProfile.fromJson(
+        {...json}..remove('printableWidthMm'),
+      );
+      expect(legacy.printableWidthMm, isNull);
+      expect(() => legacy.validate(hardware: hardware), throwsFormatException);
+      for (final changes in [
+        {'printableWidthMm': 51},
+        {'printableWidthMm': 49},
+        {'widthMm': 59},
+        {'gap': false},
+        {'gapConfirmed': false},
+        {'protocol': 'escPosRaster'},
+      ]) {
+        expect(
+          () => ProductLabelProfile.fromJson({
+            ...json,
+            ...changes,
+          }).validate(hardware: hardware),
+          throwsFormatException,
+        );
+      }
+      final layout = QrLabelLayout(
+        snapshot(barcode: '0012345678901'),
+        decoded,
+        hardware,
+      );
+      final image = await layout.image();
+      try {
+        expect((image.width, image.height), (384, 320));
+        final raster = (await ReceiptLayout.encodeTile(image)).sublist(8);
+        final frames = await PrinterDocument(
+          layout,
+          pageMedia: decoded.pageMedia,
+        ).frames().toList();
+        expect(
+          ascii.decode(frames.first),
+          startsWith('SIZE 50.000 mm,40.000 mm\r\nGAP 2 mm,0 mm\r\n'),
+        );
+        expect(ascii.decode(frames.last), 'PRINT 1,1\r\n');
+        var row = 0;
+        final data = BytesBuilder();
+        for (final frame in frames.skip(1).take(frames.length - 2)) {
+          final header = RegExp(r'^BITMAP 0,(\d+),48,(\d+),0,').firstMatch(
+            ascii.decode(frame.take(32).toList(), allowInvalid: true),
+          )!;
+          expect(int.parse(header[1]!), row);
+          row += int.parse(header[2]!);
+          data.add([
+            for (final b in frame.sublist(header.end, frame.length - 2))
+              b ^ 255,
+          ]);
+        }
+        expect(row, 320);
+        expect(data.takeBytes(), raster);
+        final bounds = layout.qrBounds;
+        final quietDots = (layout.moduleMm * 8 * 10).toInt();
+        final centerRow = bounds.center.dy.toInt();
+        bool blackAt(int x) =>
+            (raster[centerRow * 48 + (x >> 3)] & (128 >> (x & 7))) != 0;
+        for (var x = 0; x < quietDots; x++) {
+          expect(blackAt(bounds.left.toInt() + x), false);
+          expect(blackAt(bounds.right.toInt() - x - 1), false);
+        }
+        expect(blackAt(bounds.left.toInt() + quietDots), true);
+        expect(bounds.left, greaterThanOrEqualTo(8));
+        expect(bounds.right, lessThanOrEqualTo(376));
+      } finally {
+        image.dispose();
+      }
+    },
+  );
   test('M54 Code 128 preserves quiet zones and rejects narrow media', () async {
     const profile = ProductLabelProfile(
       protocol: PrinterProtocol.escPosRaster,
@@ -380,7 +467,7 @@ void m53QrLabelRendererSuite() {
       expect(headers.length, 1);
       expect(
         ascii.decode(headers.single),
-        startsWith('SIZE 40.000 mm,40.000 mm\r\nGAP 3,0\r\n'),
+        startsWith('SIZE 40.000 mm,40.000 mm\r\nGAP 3 mm,0 mm\r\n'),
       );
       expect(layout.profile.feed, 0);
       expect(layout.profile.topFeed, 0);

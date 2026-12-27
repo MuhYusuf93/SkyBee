@@ -8,7 +8,8 @@ import '../domain/printer_page_media.dart';
 /// Shared bounded encoder for sales, calibration and sensitive recovery output.
 /// User text only enters rendered pixels. No firmware switching, automatic
 /// fallback, cutter, flash download, repeat printing or model-name detection.
-/// TSPL/CPCL use continuous media; a feed line occupies 24 dots in page mode.
+/// TSPL also supports explicitly confirmed gap media. A continuous feed line
+/// occupies 24 dots in page mode.
 final class PrinterDocument {
   const PrinterDocument(this.layout, {this.pageMedia});
   final PrinterRasterSource layout;
@@ -154,8 +155,12 @@ final class PrinterDocument {
     bool sensitive,
   ) async* {
     final tspl = profile.protocol == PrinterProtocol.tspl;
+    final media = pageMedia;
+    final pageWidthMm = media?.widthMm ?? profile.dots / 8;
+    // TSPL interprets a unitless nonzero GAP in inches, independent of SIZE.
+    final gap = media == null ? '0,0' : '${media.gapMm} mm,0 mm';
     final header = tspl
-        ? 'SIZE ${(profile.dots / 8).toStringAsFixed(3)} mm,${(rows / 8).toStringAsFixed(3)} mm\r\nGAP ${pageMedia?.gapMm ?? 0},0\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\n'
+        ? 'SIZE ${pageWidthMm.toStringAsFixed(3)} mm,${(rows / 8).toStringAsFixed(3)} mm\r\nGAP $gap\r\nDIRECTION 1\r\nREFERENCE 0,0\r\nCLS\r\n'
         : '! 0 200 200 $rows 1\r\nPW ${profile.dots}\r\nJOURNAL\r\n';
     yield* _owned(Uint8List.fromList(ascii.encode(header)), sensitive);
     for (var y = 0; y < rows; y += ReceiptLayout.rasterRows) {

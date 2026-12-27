@@ -6220,8 +6220,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Celah label hanya didukung untuk TSPL setelah kemampuan printer dikonfirmasi.';
 
   @override
+  String get m53LabelprintableWidthMm => 'Lebar area cetak (mm)';
+
+  @override
+  String get m53LabelPrintableWidthHelp =>
+      'Kosongkan untuk memakai seluruh lebar label.';
+
+  @override
   String get m53LabelWidthExceeded =>
-      'Lebar label melebihi area cetak printer yang dipilih.';
+      'Label atau area cetaknya terlalu lebar untuk printer yang dipilih.';
 
   @override
   String get m53LabelDoesNotFit =>

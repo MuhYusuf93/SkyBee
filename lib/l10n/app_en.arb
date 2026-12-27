@@ -5821,9 +5821,17 @@
   "@m53LabelGapUnsupported": {
     "description": "M5.3 product QR labels. English meaning: Gap labels require TSPL and confirmation of printer support."
   },
-  "m53LabelWidthExceeded": "Label width exceeds the selected printer’s printable area.",
+  "m53LabelprintableWidthMm": "Printable width (mm)",
+  "@m53LabelprintableWidthMm": {
+    "description": "Optional raster width for gap labels."
+  },
+  "m53LabelPrintableWidthHelp": "Leave blank to use the full label width.",
+  "@m53LabelPrintableWidthHelp": {
+    "description": "Default when no separate printable width is entered."
+  },
+  "m53LabelWidthExceeded": "The label or its printable area is too wide for the selected printer.",
   "@m53LabelWidthExceeded": {
-    "description": "M5.3 product QR labels. English meaning: Label width exceeds the selected printer’s printable area."
+    "description": "The physical label exceeds the paper width or its raster exceeds the printhead."
   },
   "m53LabelDoesNotFit": "The label content does not fit. Increase media size or reduce offsets/optional price. QR modules are never automatically shrunk.",
   "@m53LabelDoesNotFit": {

@@ -39,7 +39,7 @@ void main() {
           language: 'en',
           capturedAt: 1,
         );
-        const media = ProductLabelProfile(
+        const uncalibrated = ProductLabelProfile(
           protocol: PrinterProtocol.tspl,
           widthMm: 50,
           heightMm: 40,
@@ -51,18 +51,20 @@ void main() {
         // The synthetic wide printhead tests the document geometry. The
         // guarded physical profile must still come from confirmed hardware.
         expect(
-          () => media.validate(hardware: const PrinterProfile()),
+          () => uncalibrated.validate(hardware: const PrinterProfile()),
           throwsFormatException,
         );
-        final layout = QrLabelLayout(
-          snapshot,
-          media,
-          const PrinterProfile(dots: 432),
-        );
+        final media = ProductLabelProfile.fromJson({
+          ...uncalibrated.toJson(),
+          'printableWidthMm': 48,
+        });
+        final layout = QrLabelLayout(snapshot, media, const PrinterProfile());
+        final widthDots = layout.profile.dots;
+        expect(widthDots, 384);
         expect(layout.totalMediaMm, 42);
         expect(layout.qrBounds.left, greaterThanOrEqualTo(8));
         expect(layout.qrBounds.top, greaterThanOrEqualTo(8));
-        expect(layout.qrBounds.right, lessThanOrEqualTo(media.widthDots - 8));
+        expect(layout.qrBounds.right, lessThanOrEqualTo(widthDots - 8));
         expect(layout.qrBounds.bottom, lessThanOrEqualTo(media.heightDots - 8));
 
         final frames = await PrinterDocument(
@@ -71,19 +73,19 @@ void main() {
         ).frames().toList();
         expect(
           ascii.decode(frames.first),
-          startsWith('SIZE 50.000 mm,40.000 mm\r\nGAP 2,0\r\n'),
+          startsWith('SIZE 50.000 mm,40.000 mm\r\nGAP 2 mm,0 mm\r\n'),
         );
         expect(ascii.decode(frames.last), 'PRINT 1,1\r\n');
         final raster = BytesBuilder();
         var y = 0;
         for (final frame in frames.skip(1).take(frames.length - 2)) {
-          final header = RegExp(r'^BITMAP 0,(\d+),50,(\d+),0,').firstMatch(
+          final header = RegExp(r'^BITMAP 0,(\d+),48,(\d+),0,').firstMatch(
             ascii.decode(frame.take(32).toList(), allowInvalid: true),
           )!;
           expect(int.parse(header[1]!), y);
           final rows = int.parse(header[2]!);
           final payload = frame.sublist(header.end, frame.length - 2);
-          expect(payload.length, rows * 50);
+          expect(payload.length, rows * 48);
           raster.add([for (final value in payload) value ^ 255]);
           y += rows;
         }
@@ -92,7 +94,7 @@ void main() {
         final decoded = await const MethodChannel('kasir_app/barcode_camera')
             .invokeMapMethod<String, Object?>('decodeQrRasterFixture', {
               'format': 'CODE_128',
-              'width': media.widthDots,
+              'width': widthDots,
               'height': media.heightDots,
               'pixels': bytes,
             });
@@ -100,7 +102,7 @@ void main() {
         expect(decoded?['format'], 'CODE_128');
         expect(decoded?['physicalCamera'], false);
         debugPrint(
-          'M5164_GAP_LABEL_RESULT {"code128":true,"widthMm":50,"heightMm":40,"gapMm":2,"physicalPrint":false}',
+          'M5164_GAP_LABEL_RESULT {"code128":true,"widthMm":50,"heightMm":40,"gapMm":2,"printableDots":384,"metricGapCommand":true,"physicalPrint":false}',
         );
       });
     },

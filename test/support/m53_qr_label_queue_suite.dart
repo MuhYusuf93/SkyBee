@@ -350,7 +350,15 @@ void m53QrLabelQueueSuite(DatabaseFactory factory) {
   test(
     'M53 portable label preferences survive missing local hardware and reject forged typed settings',
     () async {
-      await app.labels.saveProfile(device, media, 0);
+      const gap = ProductLabelProfile(
+        protocol: PrinterProtocol.tspl,
+        widthMm: 50,
+        printableWidthMm: 48,
+        gap: true,
+        gapConfirmed: true,
+      );
+      await app.labels.saveProfile(device, gap, 0);
+      expect((await app.labels.printer(device)).media.printableWidthMm, 48);
       await db.transaction((sql) => sql.delete('printer_profiles'));
       await db.read(ProductLabelValidation.validate);
       expect(
@@ -361,7 +369,10 @@ void m53QrLabelQueueSuite(DatabaseFactory factory) {
       await expectLater(prepare(), throwsA(isA<AppError>()));
       await db.transaction(
         (sql) => sql.update('product_label_profiles', {
-          'settings_json': jsonEncode({...media.toJson(), 'moduleDots': '4'}),
+          'settings_json': jsonEncode({
+            ...gap.toJson(),
+            'printableWidthMm': '48',
+          }),
         }),
       );
       await expectLater(
