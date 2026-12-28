@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-**Penyempurnaan akhir M5.17 · OPEN.** Kandidat `0.5.17+81 / V85`
+**Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`
 memperbaiki tanggal efektif dan validasi pemulihan serta menambahkan
 kalender karyawan. [Laporan penyempurnaan](docs/M517_FINAL_REFINEMENT.md).
 

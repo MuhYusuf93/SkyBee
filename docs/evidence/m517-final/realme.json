@@ -119,6 +119,17 @@
       "uninstalledPackage": false
     },
     {
+      "phase": "core-fixture-recovery",
+      "attempt": 3,
+      "status": "PASS",
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "fileHashesCompared": 1367,
+      "fingerprintScope": "Immediately before and after in-place recovery"
+    },
+    {
       "phase": "restart",
       "mode": "debug",
       "candidateSha256": "cea1d58b96c57184eefc31dc290e3c083b432204f50ab27db69396433bc8ed66",

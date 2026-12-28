@@ -1,13 +1,13 @@
 # Matriks persyaratan
 
-## Penyempurnaan akhir M5.17 · OPEN
+## Penyempurnaan akhir M5.17 · CLOSED
 
 | Acuan | Kontrak |
 | --- | --- |
 | 9.1 · R01–R10 | Periode efektif terkoreksi, fakta asli dan snapshot persis. |
 | 9.2 · R11–R14, R18 | Transisi valid, pemulihan lama dan baru, penolakan arsip korup pada staging. |
 | 9.4 · R15–R16 | Kalender, masukan lokal dan riwayat koreksi pada rute karyawan. |
-| 9.5 · R17, R19–R20 | Asersi tiga perangkat lulus. Bukti penutupan menunggu pemulihan APK fixture lama Realme C11. |
+| 9.5 · R17, R19–R20 | Lulus pada tiga perangkat. APK fixture Realme C11 berhasil dipulihkan dan diverifikasi. |
 | 9.3 | `DEFERRED_BY_OWNER` dan `ACCEPTED_LIMITATION`. |
 
 [Matriks penyempurnaan](M517_FINAL_REFINEMENT.md).

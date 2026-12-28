@@ -1,6 +1,6 @@
 # Penyempurnaan akhir M5.17 · Manajemen Karyawan
 
-**Status OPEN.** Baseline `9e5bfb7`, `0.5.17+80 / V85`. Kandidat
+**Status CLOSED.** Baseline `9e5bfb7`, `0.5.17+80 / V85`. Kandidat
 `0.5.17+81 / V85` mempertahankan objek skema, ID, revisi, reservasi kode,
 preset dan autentikasi yang sudah diterima. Laporan awal dan bukti
 seluruh putaran +80 tetap tersedia. [Penerimaan awal](M517_ACCEPTANCE.md).
@@ -173,7 +173,7 @@ Hash, versi, mode dan entrypoint ada pada
 | Perangkat | Restore SQLCipher profile | Domain, kalender dan smoke Kasir debug | Restart debug |
 | --- | --- | --- | --- |
 | DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | **PASS**, tiga arsip sah dan penolakan arsip invalid | **PASS** pada rerun setelah timeout fixture. | **PASS**, satu restart PID |
-| Realme C11 | **PASS**, tiga arsip sah dan penolakan arsip invalid | **PASS** untuk 11 uji Flutter, **BLOCKED** untuk pemulihan APK fixture lama karena penyimpanan Android tidak cukup. | **PASS**, satu restart PID |
+| Realme C11 | **PASS**, tiga arsip sah dan penolakan arsip invalid | **PASS**, 11 uji Flutter dan pemulihan APK fixture terverifikasi pada putaran terpisah. | **PASS**, satu restart PID |
 | Poco F6 | **PASS** pada rerun setelah Pemilik menghentikan SkyBee. Upaya awal diblokir sebelum pemasangan fixture. | **PASS** pada rerun setelah timeout fixture. | **PASS**, satu restart PID |
 
 Setiap arsip kandidat sah mempertahankan sepuluh revisi. Urutan
@@ -187,10 +187,19 @@ Bukti per perangkat mencatat kondisi dan tindakan secara terpisah.
 [Realme C11](evidence/m517-final/realme.json) ·
 [Poco F6](evidence/m517-final/poco.json).
 
-Pemeriksaan Flutter Realme selesai dan paket integrasi kandidat
-masih terpasang. Percobaan mengembalikan APK integrasi sebelumnya
-dengan instalasi in-place ditolak Android dengan
-`INSTALL_FAILED_INSUFFICIENT_STORAGE`. Penyempurnaan tetap **OPEN**
-selama verifikasi pemulihan fixture Realme belum selesai. Pemilik
-diminta menyediakan ruang penyimpanan dan mempertahankan sambungan
-USB. Pembaruan `.skybee` di Poco F6 menunggu penutupan.
+Percobaan domain awal memakai batas 30 detik, sedangkan bootstrap
+SQLCipher di perangkat membutuhkan waktu lebih lama. Fixture
+DV8910 dan Poco F6 dihentikan setelah timeout. Realme mencatat
+tujuh timeout. Putaran akhir memakai batas tiga menit untuk
+kasus domain pendek dengan asersi yang sama.
+
+Pada putaran akhir Realme, seluruh 11 uji Flutter lulus. Android
+sempat menolak pengembalian APK fixture dengan
+`INSTALL_FAILED_INSUFFICIENT_STORAGE`. Setelah Pemilik menyediakan
+ruang, APK fixture sebelumnya dipulihkan in-place. Hash APK,
+sertifikat, UID, dan hash 1367 berkas fixture diperiksa.
+Perbandingan berkas mencakup keadaan sebelum dan sesudah pemulihan.
+Percobaan yang terhambat tetap tercatat pada bukti Realme.
+
+Gerbang R01–R20 dan tiga perangkat lulus. Pembaruan `.skybee`
+Poco F6 mengikuti penutupan. Bukti pemasangan dicatat setelah startup.
