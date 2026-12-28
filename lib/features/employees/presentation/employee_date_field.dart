@@ -34,13 +34,12 @@ class EmployeeDateField extends StatelessWidget {
     final grant = app.management.generation;
     final database = app.database.generation;
     bool authorized() =>
-        context.mounted &&
         app.management.isUnlocked &&
         app.management.generation == grant &&
         app.database.generation == database;
     try {
       final today = _calendar(await app.employees.today());
-      if (!authorized()) return;
+      if (!context.mounted || !authorized()) return;
       final old = controller.text.isEmpty ? today : _calendar(controller.text);
       final selection = await showDatePicker(
         context: context,
@@ -51,14 +50,14 @@ class EmployeeDateField extends StatelessWidget {
         helpText: tr(context, label),
         builder: (_, child) => ProtectedDialog(child: child!),
       );
-      if (selection == null || !authorized()) return;
+      if (selection == null || !context.mounted || !authorized()) return;
       controller.text = [
         selection.year.toString().padLeft(4, '0'),
         selection.month.toString().padLeft(2, '0'),
         selection.day.toString().padLeft(2, '0'),
       ].join('-');
     } catch (error) {
-      if (authorized()) {
+      if (context.mounted && authorized()) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(tr(context, safeError(error)))));

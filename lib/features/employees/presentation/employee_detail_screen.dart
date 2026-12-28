@@ -374,10 +374,12 @@ class _TimelineState extends State<_Timeline> {
   String _actionLabel(EmployeeRevision entry) {
     final previous = entry.previous;
     if (previous != null && previous.period == entry.snapshot.period) {
-      if (previous.startsOn != entry.snapshot.startsOn)
+      if (previous.startsOn != entry.snapshot.startsOn) {
         return 'employeeHistoryStartCorrection';
-      if (previous.endsOn != null && entry.snapshot.endsOn != previous.endsOn)
+      }
+      if (previous.endsOn != null && entry.snapshot.endsOn != previous.endsOn) {
         return 'employeeCorrectEnd';
+      }
     }
     return switch (entry.action) {
       EmployeeAction.created => 'employeeHistoryCreated',

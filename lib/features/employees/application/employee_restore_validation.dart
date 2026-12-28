@@ -67,8 +67,9 @@ final class EmployeeRestoreValidation {
         }
         final action = EmployeeAction.values.byName(row['action'] as String);
         final reason = row['reason'] as String?;
-        if (action == EmployeeAction.rehire)
+        if (action == EmployeeAction.rehire) {
           priorPeriodEnd = previous?['ends_on'] as String?;
+        }
         if (!EmployeeRevisionRules.validTransition(
               previous,
               row,
