@@ -271,6 +271,21 @@
       "policyAndWidget": 4,
       "summaryAndExport": 3,
       "dashboard": 3
+    },
+    "cashierRegressions": {
+      "passed": 74,
+      "skipped": 1,
+      "coverage": [
+        "barcodeController",
+        "barcodeAdapter",
+        "barcodeSql",
+        "barcodeWidget",
+        "search",
+        "cashierLock",
+        "cashDrawer",
+        "attendancePolicy"
+      ],
+      "skippedReason": "Benchmark opsional pencarian mendalam M5.8 memerlukan KASIR_M58_BENCH; pencarian dan rencana SQL diuji terarah."
     }
   },
   "analysis": "PASS",

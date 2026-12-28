@@ -40,9 +40,10 @@ Chromium lulus pemulihan, ekspor dan penolakan arsip rusak. DV8910 serta
 Poco F6 lulus domain, arsip terenkripsi, restart dan uji widget kalender
 serta input pada fixture terisolasi. ANR Poco tercatat sekitar
 pelepasan USB dan belum diketahui penyebabnya. APK fixture terdahulu
-berhasil dipulihkan. Realme C11 belum tersedia dan gerbang perangkat
-tetap wajib sesuai keputusan Pemilik. Pembaruan `.skybee` menunggu
-penutupan A01–A49.
+berhasil dipulihkan. Realme C11 tersambung kembali pada 29 Desember 2026
+dan lulus lima fase fixture, termasuk arsip V85/V86, restart dan kinerja.
+APK fixture, UID dan berkas awal terverifikasi setelah pemulihan.
+Pembaruan `.skybee` menunggu penutupan sisa cakupan A01–A49.
 [Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED

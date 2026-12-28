@@ -4,7 +4,240 @@
   "versionCode": 82,
   "schema": 86,
   "device": "Realme C11",
-  "runs": [],
-  "status": "BLOCKED",
-  "reason": "Pemilik mencabut USB saat menerima panggilan. Perangkat belum tersedia. Gerbang tetap wajib."
+  "runs": [
+    {
+      "attempt": "realme-resumed",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 1362,
+      "candidateSha256": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1696274110,
+        "candidateBytes": 102317908,
+        "availableBytes": 4858224640,
+        "passed": true,
+        "priorApkBytes": 208948235
+      }
+    },
+    {
+      "attempt": "realme-resumed",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "v85Safe": true,
+        "v85Simple": true,
+        "v86Safe": true,
+        "v86Simple": true,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "beforeFileCount": 1364,
+      "candidateSha256": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V85 simple",
+        "V86 safe",
+        "V86 simple"
+      ],
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1714919102,
+        "candidateBytes": 111640404,
+        "availableBytes": 4755374080,
+        "passed": true,
+        "priorApkBytes": 208948235
+      }
+    },
+    {
+      "attempt": "realme-resumed",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "calendar": true,
+        "hid": true
+      },
+      "beforeFileCount": 1381,
+      "candidateSha256": "d39250f49e6e5c5c0cf26d7ccfd87669d9d7c37a1dd1a0e1d79f4df42af53181",
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          128540,
+          75708,
+          83138
+        ],
+        "dashboardSeededUs": [
+          218316,
+          124247,
+          148874
+        ],
+        "monthlySeededUs": [
+          7076006,
+          4810758,
+          4877465
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1753618110,
+        "candidateBytes": 130989908,
+        "availableBytes": 4433567744,
+        "passed": true,
+        "priorApkBytes": 208948235
+      }
+    },
+    {
+      "attempt": "realme-resumed",
+      "phase": "restart",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "restingResumed": true,
+        "events": 4,
+        "netHours": 8
+      },
+      "beforeFileCount": 1383,
+      "candidateSha256": "a034f92e51d566d10dfb9e886ad65f8524338215f55bc2586767ef5b5c9a3770",
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "restarts": 1,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1668342908,
+        "candidateBytes": 88352307,
+        "availableBytes": 4851929088,
+        "passed": true,
+        "priorApkBytes": 208948235
+      }
+    },
+    {
+      "attempt": "realme-resumed",
+      "phase": "mixed",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "mixedBenchmark": true
+      },
+      "beforeFileCount": 1384,
+      "candidateSha256": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          283146,
+          282520,
+          283258
+        ],
+        "dashboardSeededUs": [
+          366686,
+          333141,
+          333521
+        ],
+        "monthlySeededUs": [
+          6697786,
+          6646074,
+          6679124
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          380464,
+          350770,
+          353021
+        ],
+        "cashierScanUs": [
+          133111,
+          133499,
+          133631
+        ],
+        "cashierSuggestUs": [
+          382498,
+          216753,
+          233804
+        ],
+        "cashierCheckoutUs": [
+          916696,
+          849972,
+          850522
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1719080638,
+        "candidateBytes": 113721172,
+        "availableBytes": 4554153984,
+        "passed": true,
+        "priorApkBytes": 208948235
+      }
+    }
+  ],
+  "connectionHistory": {
+    "previousStatus": "BLOCKED",
+    "previousReason": "Pemilik mencabut USB saat menerima panggilan.",
+    "resumed": "2026-12-29",
+    "allDesignatedDevicesDetected": true
+  },
+  "deviceProfile": {
+    "reportedModel": "RMX3231",
+    "android": 11,
+    "sdk": 30,
+    "abi": "armeabi-v7a"
+  },
+  "status": "PASS",
+  "finalPackageVerification": {
+    "verified": true,
+    "package": "com.example.kasir_app.integration",
+    "versionCode": 79,
+    "sha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+    "checkedAfterAllPhases": true
+  }
 }

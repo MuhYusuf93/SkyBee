@@ -4,9 +4,10 @@
 
 Ketentuan A01–A40 prompt utama dan A41–A49 dari addendum berlaku.
 Fondasi [M5.17](M517_FINAL_REFINEMENT.md) tetap CLOSED. Kandidat
-V86 mempunyai bukti Windows, Chromium, DV8910 dan Poco F6.
-Gerbang Realme C11 terhambat dan tetap wajib. Matriks penerimaan
-menandai skenario parsial serta bukti yang masih diperlukan.
+V86 mempunyai bukti Windows, Chromium, DV8910, Realme C11 dan Poco F6.
+Lima fase fixture Realme lulus setelah perangkat tersambung kembali.
+Matriks penerimaan menandai skenario parsial serta bukti yang masih
+diperlukan untuk penutupan.
 [Matriks dan bukti M5.17.1](M5171_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED

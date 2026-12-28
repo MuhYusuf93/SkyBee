@@ -68,10 +68,10 @@ kelulusan seluruh skenario pada tabel prompt pemilik.
 | A43 | Sesi asli tetap tersedia setelah akhir kerja, dan restart terisolasi melanjutkan status istirahat. Skenario pulih pada setiap varian nonaktif, arsip dan pencabutan akses masih terbuka. |
 | A44 | Fixture shift lintas malam menyimpan tanggal asal, durasi aktual dan konflik batas akhir kerja. Split shift dan penolakan overlap diuji terpisah. |
 | A45 | Fixture memeriksa histori persetujuan dan penilaian ulang saat sesi maupun kelayakan berubah. Artefak sumber dan revisi lama tetap dibaca. Variasi perubahan jabatan, tipe dan template belum seluruhnya dipadukan. |
-| A46 | Rencana masa depan dan pola pergantian tahun diuji pada domain. Widget menguji tanggal manual kabisat dan pembatalan. Matriks fisik Realme masih terbuka. |
-| A47 | Arsip V85 sah dengan pola revisi lama sintetis dipulihkan ke V86 pada DV8910 dan Poco F6. Artefak arsip yang dibuat ulang dengan setiap build lama +80/+81 belum diuji terpisah pada kandidat ini. |
+| A46 | Rencana masa depan dan pola pergantian tahun diuji pada domain. Widget tanggal manual kabisat dan pembatalan lulus pada ketiga perangkat. |
+| A47 | Arsip V85 sah dengan pola revisi lama sintetis dipulihkan ke V86 pada ketiga perangkat. Arsip yang dibuat langsung oleh setiap build +80/+81 belum diuji terpisah pada kandidat ini. |
 | A48 | SQLCipher dan Chromium menolak proyeksi absensi invalid saat staging. Positif V86 mengembalikan histori event. Seluruh variasi referensi dan duplikasi maupun arsip sah dengan setiap jenis konflik masih terbuka. |
-| A49 | Rekap bulanan menggunakan batch fakta efektif dan paging tanggal. Benchmark sintetis, konsistensi agregat/detail dan ekspor diuji. Verifikasi kinerja tiap perangkat dan keseluruhan variasi data masih terbuka. |
+| A49 | Rekap bulanan menggunakan batch fakta efektif dan paging tanggal. Benchmark sintetis inti dan campuran lulus pada ketiga perangkat. Konsistensi agregat/detail dan ekspor diuji terarah. Variasi data tambahan tercatat pada gerbang terbuka. |
 
 ### Bukti platform
 
@@ -79,6 +79,9 @@ kelulusan seluruh skenario pada tabel prompt pemilik.
   regresi karyawan M5.17, Kasir, dan migrasi. Pengujian terarah meliputi jadwal,
   PIN/cooldown, widget tanggal/HID, ringkasan dan ekspor. Jumlah per
   rangkaian tercatat di [bukti platform](evidence/m5171/platforms.json).
+  Rangkaian regresi tambahan lulus 74 uji scanner sintetis, pencarian,
+  penguncian Kasir, laci kas, dan kebijakan absensi. Satu benchmark
+  opsional pencarian mendalam M5.8 dilewati sesuai konfigurasi standar.
 - **Chromium.** Fixture staging memulihkan arsip V86 sah dengan dua
   event dan satu keputusan cuti, menghasilkan XLSX, serta menolak
   histori bisnis yang rusak. Unduhan PDF lokal pada
@@ -92,10 +95,10 @@ kelulusan seluruh skenario pada tabel prompt pemilik.
 | Perangkat | Bukti perangkat fisik |
 | --- | --- |
 | DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | Fixture profile +82/V86. Domain, filter dashboard, pemulihan terenkripsi, restart, widget kalender/input dan kedua benchmark lulus. CCTV kembali ke foreground tanpa force-stop. [Bukti DV8910](evidence/m5171/dv.json). |
-| Realme C11 | **BLOCKED.** Pemilik melepas USB untuk menerima panggilan dan menyatakan perangkat belum tersedia. Tidak ada hasil uji M5.17.1 dan tidak ada pengecualian. [Bukti Realme](evidence/m5171/realme.json). |
+| Realme C11 (RMX3231), Android 11 ARM32 | Fixture profile +82/V86. Domain, filter dashboard, pemulihan terenkripsi, restart, kalender/input dan kedua benchmark lulus setelah USB tersambung kembali. Lima fase mencatat nol ANR. Build 79 fixture sebelumnya, UID dan berkas awal terverifikasi setelah pemulihan. [Bukti Realme](evidence/m5171/realme.json). |
 | Poco F6 | Fixture profile +82/V86. Domain, filter dashboard, pemulihan terenkripsi, restart, widget kalender/input dan kedua benchmark lulus setelah koneksi kembali. Uji domain ulang mencatat nol ANR. [Bukti Poco](evidence/m5171/poco.json). |
 
-Pemulihan Android pada DV8910 dan Poco F6 meliputi V85 Aman dan Sederhana
+Pemulihan Android pada ketiga perangkat meliputi V85 Aman dan Sederhana
 dengan revisi lama sintetis, V86 Aman dan Sederhana dengan event, serta
 arsip autentik dengan proyeksi tidak valid. Penolakan mempertahankan
 penerima. Bukti M5.17 dari ketiga perangkat tetap berlaku untuk fondasi
@@ -120,18 +123,21 @@ serta pemeriksaan konflik. Hasil pengukuran tidak menetapkan SLA.
 | --- | ---: | ---: | ---: |
 | Windows SQLite FFI | 8,9 / 4,0 / 4,1 | 14,7 / 9,9 / 11,4 | 469,4 / 367,9 / 416,4 |
 | DV8910 Android 11 SQLCipher, profile | 64,0 / 53,3 / 57,1 | 113,6 / 94,5 / 98,0 | 4.122,8 / 4.032,4 / 4.063,0 |
+| Realme C11 Android 11 ARM32 SQLCipher, profile | 128,5 / 75,7 / 83,1 | 218,3 / 124,2 / 148,9 | 7.076,0 / 4.810,8 / 4.877,5 |
 | Poco F6 SQLCipher, profile | 94,7 / 95,0 / 99,9 | 62,8 / 41,2 / 47,8 | 3.909,1 / 2.995,8 / 4.161,6 |
 
 | Fixture campuran | Rekap bulanan | Ekspor XLSX | Scan / pencarian / checkout p95 |
 | --- | ---: | ---: | ---: |
 | Windows SQLite FFI | 362,1 / 319,9 / 335,1 | 88,5 / 25,5 / 31,7 | 1,7 / 3,1 / 11,4 |
 | DV8910 Android 11 SQLCipher, profile | 6.801,4 / 6.719,9 / 6.740,1 | 316,4 / 287,5 / 304,4 | 161,2 / 279,9 / 1.020,1 |
+| Realme C11 Android 11 ARM32 SQLCipher, profile | 6.697,8 / 6.646,1 / 6.679,1 | 380,5 / 350,8 / 353,0 | 133,6 / 233,8 / 850,5 |
 | Poco F6 SQLCipher, profile | 6.755,3 / 6.805,5 / 7.004,3 | 81,5 / 32,4 / 36,4 | 134,5 / 233,9 / 933,1 |
 
-Riwayat Poco F6 V85 pada fixture M5.17 mode debug mencatat p95 scan
-136,4 ms, pencarian 329,7 ms dan checkout 982,3 ms. Mode, ukuran data
-dan jumlah sampel tiap rangkaian dicatat terpisah.
-[Benchmark historis V85](evidence/m517/poco.json).
+Fixture M5.17 V85 mode debug mencatat p95 scan, pencarian dan checkout
+sebesar 136,4 / 329,7 / 982,3 ms pada Poco F6 dan
+134,2 / 300,0 / 900,2 ms pada Realme C11. Mode, ukuran data dan
+jumlah sampel tiap rangkaian dicatat terpisah.
+[Poco F6](evidence/m517/poco.json) · [Realme C11](evidence/m517/realme.json).
 
 ### Temuan dan gerbang
 
@@ -140,10 +146,10 @@ dan jumlah sampel tiap rangkaian dicatat terpisah.
 | Tinggi · Filter opsional SQLCipher | Percobaan awal pada DV8910 dan Poco F6 gagal karena binding `null`. Query sekarang hanya mengirim argumen filter yang berlaku. Domain dan arsip pada kedua perangkat lulus pada percobaan berikutnya. |
 | Sedang · Kalender dalam harness Android | Percobaan awal gagal ketika input tanggal kabisat sintetis belum mengisi field. Harness mengaktifkan registrasi `TestTextInput` secara eksplisit. DV8910 dan Poco F6 lulus saat diulang. Hasil percobaan tetap tercatat per APK. |
 | Sedang · Asersi riwayat arsip V85 | Fixture tambahan pada Poco F6 berhasil mempromosikan V85 Sederhana, lalu mengharapkan jabatan revisi berikutnya untuk tanggal lama. Asersi disesuaikan untuk memeriksa tanggal kelayakan, jabatan historis dan snapshot revisi terbaru secara terpisah. Pengulangan lulus pada DV8910 dan Poco F6. |
-| Sedang · Waktu rekap campuran | Rekap 2.300 sesi dan keputusan administratif pada DV8910 serta Poco F6 memerlukan sekitar 6,7–7 detik pada p95 mode profile. Angka dicatat untuk evaluasi responsivitas serta uji perangkat wajib yang tersisa. |
+| Sedang · Waktu rekap campuran | Rekap 2.300 sesi dan keputusan administratif pada ketiga perangkat memerlukan sekitar 6,7–7 detik pada p95 mode profile. Angka dicatat untuk evaluasi responsivitas. |
 | Sedang · ANR Poco F6 | Android mencatat timeout fokus jendela pada 20:27:58,674 dan exit ANR pada 20:28:08,363 waktu lokal. Pemilik melaporkan melepas USB sekitar 20:28. Penyebab belum terverifikasi. APK fixture terdahulu dipulihkan in-place setelah USB kembali. UID, hash 3.147 berkas fixture yang dibandingkan, dan identitas kedua paket yang dilindungi cocok saat pemulihan. Domain lulus tanpa laporan ANR pada percobaan ulang. |
-| Gerbang · Realme C11 | Tetap wajib setelah perangkat tersedia. Jalankan preflight ruang dan identitas, uji domain/restore/restart/UI yang relevan dan verifikasi pemulihan fixture. |
-| Terbuka · Cakupan penerimaan | Lengkapi bukti arsip dari APK +80/+81, variasi lifecycle dan operator bersama, serta matriks fisik scanner/kamera sesuai cakupan. Benchmark campuran masih membutuhkan Realme C11. |
+| Riwayat · Realme C11 | Pemilik melepas USB untuk menerima panggilan, lalu menyambungkan perangkat kembali pada 29 Desember 2026. Preflight awal mencatat 4,86 GB ruang, dengan estimasi ruang kerja dan pemulihan 1,70 GB untuk uji domain. |
+| Terbuka · Cakupan penerimaan | Lengkapi bukti arsip dari APK +80/+81, variasi lifecycle dan operator bersama, serta matriks fisik scanner/kamera sesuai cakupan. Rangkaian fixture wajib pada ketiga perangkat telah selesai. |
 
 ### Pengulangan penerimaan Android
 
