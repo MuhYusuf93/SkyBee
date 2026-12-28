@@ -134,6 +134,39 @@ void main() {
         (await plans.schedule(bob.id, monday)).single.shift.label,
         'Early',
       );
+      final swapAudit = await app.database.read(
+        (db) => db.query(
+          'audit_log',
+          columns: ['actor_role', 'created_at'],
+          where: 'action=?',
+          whereArgs: ['work_shift_swap_approved'],
+        ),
+      );
+      expect(swapAudit, [
+        {
+          'actor_role': 'owner',
+          'created_at': DateTime.utc(2026, 12, 28, 3).millisecondsSinceEpoch,
+        },
+      ]);
+      final swapped = await app.database.read(
+        (db) => db.query(
+          'work_assignment_revisions',
+          columns: ['employee_id', 'shift_id', 'start_day'],
+          where: 'reason=? AND kind=?',
+          whereArgs: ['Synthetic approved swap', 'override'],
+        ),
+      );
+      expect(
+        swapped,
+        unorderedEquals([
+          {
+            'employee_id': alice.id,
+            'shift_id': midday,
+            'start_day': monday.iso,
+          },
+          {'employee_id': bob.id, 'shift_id': early, 'start_day': monday.iso},
+        ]),
+      );
       await plans.assign([
         assign(
           alice.id,
