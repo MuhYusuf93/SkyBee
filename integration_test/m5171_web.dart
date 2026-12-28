@@ -47,6 +47,7 @@ Future<void> main() async {
         date,
         date,
         limit: 100,
+        includeDays: true,
       );
       final report = selection.sessions.single;
       final leave = selection.administrative.singleWhere(
@@ -72,9 +73,28 @@ Future<void> main() async {
         language: 'id',
         pdf: false,
         administrative: selection.administrative,
+        days: selection.days,
       );
       if (ascii.decode(excel.take(2).toList()) != 'PK') {
         throw StateError('Attendance workbook could not be exported');
+      }
+      final pdf = await attendanceExport(
+        selection.sessions,
+        date,
+        date,
+        language: 'id',
+        pdf: true,
+        administrative: selection.administrative,
+        days: selection.days,
+      );
+      if (ascii.decode(pdf.take(8).toList()) != '%PDF-1.4') {
+        throw StateError('Attendance PDF could not be exported');
+      }
+      if (const bool.fromEnvironment('SKYBEE_M5171_CAPTURE_REPORT_PDF')) {
+        web.document.documentElement?.setAttribute(
+          'data-m5171-attendance-pdf',
+          base64Encode(pdf),
+        );
       }
       runApp(
         const MaterialApp(
@@ -92,6 +112,7 @@ Future<void> main() async {
           'events': history.length,
           'administrativeDecisions': selection.administrative.length,
           'workbookExported': true,
+          'attendancePdfExported': true,
           'correctedBusinessHistoryValidated': true,
           'forgedOvertimeRejected': true,
         }),

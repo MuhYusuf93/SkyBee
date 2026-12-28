@@ -1,10 +1,233 @@
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_export.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
+import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'support/m517_employee_suite.dart' show employeeFeature;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+
+  test(
+    'R16 weekday detail and export retain differing attendance outcomes',
+    () async {
+      var now = DateTime.utc(2026, 1, 10);
+      final app = AppServices(
+        DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        ),
+        clock: StoreClock(now: () => now, elapsedMilliseconds: () => 0),
+      );
+      addTearDown(app.database.close);
+      await app.management.configure('Synthetic period report', '0001', '0001');
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.shift,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final person = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic report worker'),
+      );
+      CalendarDate date(int day) => CalendarDate('2026-01-$day');
+      final shift = await attendance.saveShift(
+        const WorkShift(label: 'Morning', startMinute: 480, endMinute: 960),
+      );
+      await attendance.assign([
+        (
+          employee: person.id,
+          shiftId: shift,
+          shiftRevision: 1,
+          start: date(10),
+          end: date(16),
+          weekdays: 127,
+          kind: WorkAssignmentKind.pattern,
+        ),
+        (
+          employee: person.id,
+          shiftId: null,
+          shiftRevision: null,
+          start: date(12),
+          end: date(12),
+          weekdays: workWeekdayBit(date(12)),
+          kind: WorkAssignmentKind.holiday,
+        ),
+      ], reason: 'Synthetic reporting week');
+
+      final leave = await attendance.saveLeaveType(
+        label: 'Leave',
+        category: LeaveCategory.leave,
+        paid: true,
+        limited: false,
+      );
+      final sick = await attendance.saveLeaveType(
+        label: 'Sick',
+        category: LeaveCategory.sick,
+        paid: true,
+        limited: false,
+      );
+      for (final (dateNumber, type, portion, approve) in [
+        (13, leave, LeavePortion.morning, true),
+        (14, leave, LeavePortion.full, false),
+        (15, sick, LeavePortion.full, true),
+      ]) {
+        final request = await attendance.requestLeave(
+          employee: person.id,
+          type: type,
+          start: date(dateNumber),
+          end: date(dateNumber),
+          portion: portion,
+          operation: ids.next().value,
+          reason: 'Synthetic request',
+        );
+        if (approve) {
+          await attendance.decideLeave(
+            request,
+            1,
+            WorkDecision.approved,
+            ids.next().value,
+            'Synthetic decision',
+          );
+        }
+      }
+      for (final (day, start, end) in [
+        (10, 1, 9),
+        (11, 1, 9),
+        (13, 5, 9),
+        (15, 1, 9),
+      ]) {
+        now = DateTime.utc(2026, 1, day, 10);
+        await attendance.recordManualInterval(
+          employee: person.id,
+          start: DateTime.utc(2026, 1, day, start).millisecondsSinceEpoch,
+          end: DateTime.utc(2026, 1, day, end).millisecondsSinceEpoch,
+          operationKey: ids.next().value,
+          reason: 'Synthetic attendance',
+        );
+        if (day == 11) {
+          final row = (await attendance.report(
+            date(day),
+            date(day),
+          )).rows.single;
+          await attendance.reverseSession(
+            row.id,
+            row.revision,
+            ids.next().value,
+            'Synthetic reversal',
+          );
+        }
+      }
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.free,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      now = DateTime.utc(2026, 1, 16, 2);
+      await attendance.recordManual(
+        employee: person.id,
+        action: AttendanceAction.arrive,
+        operationKey: ids.next().value,
+        actualAt: now.millisecondsSinceEpoch,
+        reason: 'Synthetic open attendance',
+      );
+      now = DateTime.utc(2026, 1, 17);
+
+      final selected = await attendance.reportWithAdministration(
+        date(10),
+        date(16),
+        includeDays: true,
+        limit: 100,
+      );
+      final expected = {
+        10: {'attendancePresent'},
+        11: {'attendanceAbsent'},
+        12: {'attendanceCategory_holiday'},
+        13: {'attendancePresent', 'attendanceCategory_leave'},
+        14: {'attendanceDecision_pending', 'attendanceAbsent'},
+        15: {
+          'attendancePresent',
+          'attendanceCategory_sick',
+          'attendanceOwnerReview',
+        },
+        16: {'attendancePresent', 'attendanceIncomplete'},
+      };
+      expect(
+        {for (final row in selected.days) row.day: row.statuses.toSet()},
+        {for (final item in expected.entries) date(item.key): item.value},
+      );
+      expect(selected.sessions.where((row) => row.reversed), hasLength(1));
+      final total = attendanceAggregate(selected.sessions);
+      expect(total.present, 4);
+      expect(total.incomplete, 1);
+      expect(total.presence, const Duration(hours: 20).inMilliseconds);
+      expect(total.net, const Duration(hours: 20).inMilliseconds);
+
+      final workbook = await attendanceExport(
+        selected.sessions,
+        date(10),
+        date(16),
+        language: 'en',
+        pdf: false,
+        administrative: selected.administrative,
+        days: selected.days,
+      );
+      final sheet = utf8.decode(
+        ZipDecoder()
+            .decodeBytes(workbook)
+            .findFile('xl/worksheets/sheet1.xml')!
+            .content,
+      );
+      for (final value in [
+        'Session reversed',
+        'Holiday',
+        'Pending approval',
+        'Sick leave',
+        'Total effective sessions',
+      ]) {
+        expect(sheet, contains(value));
+      }
+      final summary = RegExp(
+        r'<row[^>]*>(?:(?!</row>).)*Total effective sessions(?:(?!</row>).)*</row>',
+      ).firstMatch(sheet)!.group(0)!;
+      final totals = RegExp(r'<v>([^<]+)</v>')
+          .allMatches(summary)
+          .map((match) => double.parse(match.group(1)!))
+          .toList();
+      expect(totals.first, closeTo(20 / 24, 1e-10));
+      expect(totals.last, closeTo(20 / 24, 1e-10));
+
+      final pdf = await attendanceExport(
+        selected.sessions,
+        date(10),
+        date(16),
+        language: 'en',
+        pdf: true,
+        administrative: selected.administrative,
+        days: selected.days,
+      );
+      expect(ascii.decode(pdf.take(8).toList()), '%PDF-1.4');
+    },
+  );
+
   test(
     'R08 half-day tracks elapsed working spans across split and night shifts',
     () {
