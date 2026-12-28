@@ -1,6 +1,6 @@
 # SkyBee Kasir
 
-**M5.17 · Manajemen Karyawan · OPEN.** Kandidat `0.5.17+80 / V85`
+**M5.17 · Manajemen Karyawan · CLOSED.** Rilis `0.5.17+80 / V85`
 menambahkan profil, status, riwayat dan hubungan akun Pemilik opsional.
 [Rute dan penerimaan](docs/M517_ACCEPTANCE.md).
 

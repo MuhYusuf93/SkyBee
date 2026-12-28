@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.17 · Manajemen Karyawan · OPEN
+## M5.17 · Manajemen Karyawan · CLOSED
 
 1. Tambahkan direktori Pemilik, nomor identitas, periode dan revisi
    efektif, serta hubungan akun individual yang opsional.
@@ -8,8 +8,8 @@
    Pengaturan dan validasi cadangan. Verifikasi V84 → V85 dan instalasi baru.
 3. Jalankan gerbang E01–E34, termasuk perangkat wajib dan regresi jalur
    Kasir. Pemasangan mandiri Poco F6 mengikuti penutupan resmi.
-   Gerbang tersisa Realme C11 adalah pemulihan V85 Aman dan Sederhana.
-   Pemilik meminta agar milestone tetap OPEN selama gerbang itu tertunda.
+   Pemulihan V85 Aman dan Sederhana pada Realme C11 telah lulus
+   setelah perangkat tersambung kembali.
 4. M5.17.1 menunggu instruksi terpisah Pemilik.
    [Penerimaan](M517_ACCEPTANCE.md).
 

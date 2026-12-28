@@ -1,22 +1,19 @@
 # Status proyek
 
-## M5.17 · Manajemen Karyawan · OPEN
+## M5.17 · Manajemen Karyawan · CLOSED
 
-Pemilik mengotorisasi M5.17. Kandidat `0.5.17+80 / V85` menambahkan
-direktori, periode dan revisi kepegawaian serta hubungan akun Pemilik
-opsional. Windows, Chromium, build Android, DV8910 dan Poco F6 telah
-diverifikasi. Ketiga perangkat lulus uji pemulihan riwayat kepegawaian
-sesudah proses fixture Android dimulai ulang.
-Pemilik meminta Realme C11 untuk keperluan pribadi dan mengarahkan agar
-M5.17 tetap OPEN selama pengujian perangkat belum lengkap. Pemulihan
-arsip V85 Aman dan Sederhana pada Realme masih menjadi gerbang E28.
-APK fixture Realme sebelumnya, UID dan berkas awal cocok sesudah uji
-dihentikan. Pemasangan mandiri Poco F6 menunggu penutupan resmi.
+Rilis `0.5.17+80 / V85` menambahkan direktori, periode dan revisi
+kepegawaian serta hubungan akun Pemilik opsional. Windows, Chromium
+dan build Android lulus. DV8910, Realme C11 dan Poco F6 lulus skenario
+perangkat, termasuk restart proses dan pemulihan arsip V84 Aman,
+V85 Aman dan V85 Sederhana. Uji Realme yang sempat tertunda selesai
+setelah perangkat tersambung kembali. Satu pemasangan mandiri +80
+pada Poco F6 dijadwalkan setelah penutupan ini.
 [Penerimaan](M517_ACCEPTANCE.md).
 
-## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · Menunggu instruksi
 
-M5.17.1 menunggu penerimaan M5.17 dan instruksi terpisah Pemilik.
+Fondasi M5.17 telah diterima. M5.17.1 menunggu instruksi terpisah Pemilik.
 Implementasi dan pengujian M5.17.1 belum dimulai.
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED

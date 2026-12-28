@@ -1,6 +1,6 @@
 # M5.17 · Manajemen Karyawan
 
-**Status OPEN.** Kandidat `0.5.17+80 / V85` berangkat dari
+**Status CLOSED.** Rilis `0.5.17+80 / V85` berangkat dari
 `c72d57f`, dengan produk dasar `0.5.16+79 / V84`. M5.16.4 telah
 ditutup sesuai [penerimaan M5.16.4](M5164_ACCEPTANCE.md).
 Logika kandidat Android ada pada `13cef1b`. Artefak final
@@ -89,7 +89,7 @@ dipakai untuk verifikasi artefak. Uji bisnis perangkat memakai
 | Perangkat · kandidat `0.5.17+80 / V85` | Hasil |
 | --- | --- |
 | DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) · Android 11 · `192.168.0.102:5555` | **Lulus.** Upgrade, Kasir, direktori, restart proses, V84 Aman, V85 Aman dan V85 Sederhana. [Bukti](evidence/m517/dv.json). |
-| Realme C11 | **E28 tertunda.** Upgrade, Kasir, direktori, restart proses dan V84 Aman lulus. Pemulihan V85 Aman dan Sederhana menunggu ketersediaan perangkat. [Bukti](evidence/m517/realme.json). |
+| Realme C11 | **Lulus.** Upgrade, Kasir, direktori, restart proses, V84 Aman, V85 Aman dan V85 Sederhana. [Bukti](evidence/m517/realme.json). |
 | Poco F6 | **Lulus.** Upgrade, Kasir, direktori, restart proses, V84 Aman, V85 Aman dan V85 Sederhana. Sidik jari enam berkas paket operasional dan 162 berkas paket mandiri cocok selama uji. [Bukti](evidence/m517/poco.json). |
 
 | ID | Pemeriksaan |
@@ -149,15 +149,17 @@ Realme C11 sudah lulus upgrade, checkout, profil, UI, arsip V84 Aman,
 dan pembukaan kembali dari proses Android baru. Pemilik meminta perangkat
 untuk pemakaian pribadi. Proses fixture V85 dihentikan dan APK fixture
 awal dipasang kembali. APK, berkas awal dan UID lulus verifikasi.
-Kedua pemulihan V85 pada Realme masih diperlukan. Pemilik mengarahkan
-agar milestone tetap OPEN. Pemasangan mandiri +80 pada Poco F6 belum
-dilakukan.
+Setelah perangkat tersambung kembali, fixture profile lulus pemulihan
+V85 Aman dan Sederhana. Ketiga revisi karyawan, status aktivasi fitur
+dan integritas foreign key terverifikasi. APK fixture sebelumnya
+dipasang kembali dan sidik jari berkas awal serta UID cocok.
+Pemasangan mandiri +80 pada Poco F6 mengikuti penutupan ini.
 
 Temuan selama verifikasi mencakup constraint hubungan akun yang menolak
 pengakhiran profil bertaut pada prototipe. Constraint diperbaiki dan uji
 pengakhiran, pemulihan serta profil tanpa hubungan lulus. Tenggat
 runner dan tenggat lima menit pada fixture pemulihan menyebabkan dua
 putaran berhenti sebelum seluruh arsip diuji. Uji terpisah menyelesaikan
-penerimaan DV8910. Realme masih membutuhkan dua pemulihan V85.
+penerimaan DV8910 dan Realme C11.
 Regresi perangkat keras printer dan soak historis tetap memakai
 keputusan Pemilik pada [penerimaan M5.16.4](M5164_ACCEPTANCE.md).

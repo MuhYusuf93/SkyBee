@@ -3,7 +3,7 @@
   "version": "0.5.17+80",
   "schema": 85,
   "mode": "debug",
-  "pass": false,
+  "pass": true,
   "apkSha256": "116384c1592bc33115168b942b50b323a5548bdab3dc962de2fceedee492ce30",
   "tests": null,
   "archiveRestore": null,
@@ -89,15 +89,21 @@
     "failure": "AssertionError('Android fixture assertion failed')"
   },
   "currentV85Restore": {
-    "pass": false,
-    "archiveRestore": {},
-    "apkSha256": "e3835b7f5d8a37aa42059825ef8ae242ee1003b12a01b907ac6c948cd2f31030",
+    "pass": true,
     "mode": "profile",
+    "verifiedAtUtc": "2026-12-28T02:56:31.145030+00:00",
+    "apkSha256": "e3835b7f5d8a37aa42059825ef8ae242ee1003b12a01b907ac6c948cd2f31030",
+    "archiveRestore": {
+      "v85_safe": true,
+      "v85_simple": true,
+      "revisions": 3
+    },
     "priorApkRestored": true,
     "priorFixtureFilesMatch": true,
+    "priorFixtureFilesCompared": 1316,
+    "uidUnchanged": true,
     "protectedIdentitiesUnchanged": true,
-    "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
-    "blockedByOwnerDeviceUse": true
+    "protectedFileChecks": {}
   },
   "nativeProcessRestart": {
     "pass": true,
@@ -109,5 +115,16 @@
     },
     "protectedIdentitiesUnchanged": true,
     "priorFixtureFilesMatch": true
+  },
+  "interruptedV85Restore": {
+    "pass": false,
+    "archiveRestore": {},
+    "apkSha256": "e3835b7f5d8a37aa42059825ef8ae242ee1003b12a01b907ac6c948cd2f31030",
+    "mode": "profile",
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "protectedIdentitiesUnchanged": true,
+    "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+    "blockedByOwnerDeviceUse": true
   }
 }
