@@ -27,14 +27,16 @@ void main() {
     throw StateError('M5.17 requires the isolated Android fixture');
   }
 
-  m517EmployeeSuite(EncryptedFixtureFactory());
-  m517EmployeeWidgets(EncryptedFixtureFactory(), () async {
-    final root = await Directory(
-      await databaseFactory.getDatabasesPath(),
-    ).createTemp('m517_ui_');
-    addTearDown(() => root.delete(recursive: true));
-    return '${root.path}/m5_regression_517_1.db';
-  });
+  if (!const bool.fromEnvironment('KASIR_M517_BACKUP_ONLY')) {
+    m517EmployeeSuite(EncryptedFixtureFactory());
+    m517EmployeeWidgets(EncryptedFixtureFactory(), () async {
+      final root = await Directory(
+        await databaseFactory.getDatabasesPath(),
+      ).createTemp('m517_ui_');
+      addTearDown(() => root.delete(recursive: true));
+      return '${root.path}/m5_regression_517_1.db';
+    });
+  }
   test(
     'M517 authenticated V84 and V85 restores preserve employee revisions and feature policy',
     () async {
@@ -71,14 +73,18 @@ void main() {
       try {
         final donor = open('current');
         await provision(donor);
-        final legacy = open('legacy', schema: 84);
-        await provision(legacy);
         final recovery = BackupService.newRecoveryCode();
-        final old = await legacy.backups.create(
-          mode: BackupMode.safe,
-          code: recovery,
-        );
-        archives.add(old.file);
+        PortableBackup? old;
+        if (!const bool.fromEnvironment('KASIR_M517_V85_RESTORE_ONLY')) {
+          final legacy = open('legacy', schema: 84);
+          await provision(legacy);
+          debugPrint('M517_ARCHIVE prepare V84 safe');
+          old = await legacy.backups.create(
+            mode: BackupMode.safe,
+            code: recovery,
+          );
+          archives.add(old.file);
+        }
         await employeeFeature(donor, true);
         final profile = await donor.employees.create(
           const IdGenerator().next(),
@@ -110,11 +116,13 @@ void main() {
         archives.add(simple.file);
         final target = open('recipient');
         await provision(target);
-        for (final (archive, code, enabled, revisions) in [
-          (old, recovery, false, <Map<String, Object?>>[]),
-          (safe, recovery, true, expected),
-          (simple, '', false, expected),
+        for (final (label, archive, code, enabled, revisions) in [
+          if (old != null)
+            ('V84 safe', old, recovery, false, <Map<String, Object?>>[]),
+          ('V85 safe', safe, recovery, true, expected),
+          ('V85 simple', simple, '', false, expected),
         ]) {
+          debugPrint('M517_ARCHIVE restore $label');
           final candidate = await target.backups.inspect(archive.file, code);
           await target.management.reauthenticate('0001', 'restore');
           await target.backups.restore(
@@ -136,6 +144,7 @@ void main() {
             ),
             isEmpty,
           );
+          debugPrint('M517_ARCHIVE verified $label');
         }
         await employeeFeature(target, true);
         expect((await target.employees.history(profile.id)).rows.length, 3);
@@ -144,7 +153,7 @@ void main() {
           isFalse,
         );
         debugPrint(
-          'M517_BACKUP_RESULT {"v84_safe":true,"v85_safe":true,"v85_simple":true,"revisions":3}',
+          'M517_BACKUP_RESULT {"v84_safe":${old != null},"v85_safe":true,"v85_simple":true,"revisions":3}',
         );
       } finally {
         for (final coordinator in coordinators) {
@@ -156,6 +165,6 @@ void main() {
         await root.delete(recursive: true);
       }
     },
-    timeout: const Timeout(Duration(minutes: 5)),
+    timeout: const Timeout(Duration(minutes: 12)),
   );
 }

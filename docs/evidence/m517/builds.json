@@ -1,0 +1,27 @@
+{
+  "source": "a952e5fb74427a1240a6547b94679caaffa46e85",
+  "version": "0.5.17+80",
+  "schema": 85,
+  "abis": ["armeabi-v7a", "arm64-v8a", "x86_64"],
+  "signerSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+  "bundledPresetPdfSha256": {
+    "en": "a001876aa20745b54c256c97c9a590dd84f1901bd0f9e69fab79dd4f1d8679f1",
+    "id": "2b2544e9c254667e74ba0e8cfa21260a9fbd7e88f1958b710d525ad6fb2dc337"
+  },
+  "artifacts": [
+    {
+      "package": "com.example.kasir_app",
+      "mode": "release",
+      "apkSha256": "26a1eac9a0eb92327f5b407278c5941e37995c0408241a65a2677f1ad1183af6",
+      "requiredLibrariesPresent": true,
+      "zipalign16k": true
+    },
+    {
+      "package": "com.example.kasir_app.skybee",
+      "mode": "debug",
+      "apkSha256": "75c0f17a2f7684e1f78b055664cbbc9f326be8f48569b39e97cca42be404886b",
+      "requiredLibrariesPresent": true,
+      "zipalign16k": true
+    }
+  ]
+}

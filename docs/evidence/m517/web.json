@@ -1,0 +1,10 @@
+{
+  "fixture": "integration_test/m517_employee_web.dart",
+  "sourceApp": "0.5.17+80",
+  "schema": 85,
+  "pass": true,
+  "authenticatedRestore": true,
+  "restoredEmployeeRevisions": 2,
+  "offlinePresetPdfMatchesBundledBytes": true,
+  "indonesianPresetPdfSha256": "2b2544e9c254667e74ba0e8cfa21260a9fbd7e88f1958b710d525ad6fb2dc337"
+}
