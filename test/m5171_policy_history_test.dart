@@ -115,6 +115,33 @@ void main() {
         contains('attendanceAbsent'),
       );
       await app.database.read(AttendanceRestoreValidation.validate);
+
+      // Keep the same SQLite schema and foreign keys. The business validator
+      // must independently reject a policy revision that rewrites an old date.
+      await expectLater(
+        app.database.transaction((db) async {
+          await db.insert('attendance_day_policies', {
+            'effective_day': '2026-01-11',
+            'recorded_at': now.millisecondsSinceEpoch,
+            'zone': 'Asia/Makassar',
+            'flags': AttendanceFlags.all,
+            'mode': 'fixed',
+          });
+          expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+          expect(await db.rawQuery('PRAGMA quick_check'), [
+            {'quick_check': 'ok'},
+          ]);
+          await AttendanceRestoreValidation.validate(db);
+        }),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'restore error',
+            'backupAttendanceHistoryInvalid',
+          ),
+        ),
+      );
+      await app.database.read(AttendanceRestoreValidation.validate);
     },
   );
 }

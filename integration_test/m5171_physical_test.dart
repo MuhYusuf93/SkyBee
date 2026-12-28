@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/attendance/presentation/attendance_quick_screen.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -75,6 +77,18 @@ void main() {
           );
         }
         app.management.lock();
+        for (final (card, name) in [
+          (scannerFixtureCard, 'Fixture Scanner'),
+          (cameraFixtureCard, 'Fixture Camera'),
+        ]) {
+          final check = await app.attendance.verifyQuick(
+            identity: card,
+            pin: physicalFixturePin,
+          );
+          expect(check.name, name);
+          expect(check.actions, [AttendanceAction.arrive]);
+          check.cancel();
+        }
         await tester.pumpWidget(
           Provider<AppServices>.value(
             value: app,
@@ -91,7 +105,34 @@ void main() {
         await binding.waitUntilFirstFrameRasterized;
         debugPrint('M5171_PHYSICAL_READY');
         final stopwatch = Stopwatch()..start();
+        final observedArrivals = <String>{};
+        String? lastView;
         while (stopwatch.elapsed < const Duration(minutes: 10)) {
+          final visibleFields = find.byType(TextField).evaluate().toList();
+          if (visibleFields.length == 2) {
+            final card =
+                (visibleFields.first.widget as TextField).controller?.text;
+            final pin =
+                (visibleFields.last.widget as TextField).controller?.text;
+            final view = jsonEncode({
+              'cameraCard': card == cameraFixtureCard,
+              'scannerCard': card == scannerFixtureCard,
+              'pinEntered': pin?.length == physicalFixturePin.length,
+              'verifying': find
+                  .byType(LinearProgressIndicator)
+                  .evaluate()
+                  .isNotEmpty,
+              'arriveVisible': find.text('Absen masuk').evaluate().isNotEmpty,
+              'credentialError': find
+                  .textContaining('kartu, atau PIN tidak sesuai')
+                  .evaluate()
+                  .isNotEmpty,
+            });
+            if (view != lastView) {
+              debugPrint('M5171_PHYSICAL_VIEW $view');
+              lastView = view;
+            }
+          }
           final punches = await app.database.read(
             (db) => db.rawQuery('''
           SELECT e.name,r.action,r.method FROM attendance_event_revisions r
@@ -99,6 +140,14 @@ void main() {
           ORDER BY e.name
         '''),
           );
+          for (final punch in punches) {
+            final name = punch['name'];
+            if (name is String && observedArrivals.add(name)) {
+              expect(punch['action'], 'arrive');
+              expect(punch['method'], 'card');
+              debugPrint('M5171_PHYSICAL_ARRIVAL $name');
+            }
+          }
           if (punches.length >= 2) {
             expect(punches, [
               {'name': 'Fixture Camera', 'action': 'arrive', 'method': 'card'},
