@@ -41,7 +41,11 @@ void main() {
       final administration = <AttendanceAdministrativeRow>[
         (
           name: 'Synthetic overtime',
-          id: 'synthetic-overtime', revision: 2, sessionId: 'synthetic-session', sessionRevision: 2, manualInterval: null,
+          id: 'synthetic-overtime',
+          revision: 2,
+          sessionId: 'synthetic-session',
+          sessionRevision: 2,
+          manualInterval: null,
           kind: 'overtime',
           decision: WorkDecision.approved,
           start: day,
@@ -53,8 +57,28 @@ void main() {
           conflict: true,
         ),
       ];
+      final longSelection = [
+        for (var index = 0; index < 4; index++) rows.single,
+        (
+          id: 'incomplete',
+          employee: 'second-employee',
+          name: 'Incomplete',
+          job: null,
+          day: day,
+          zone: 'Asia/Jakarta',
+          revision: 1,
+          conflict: false,
+          outsideSchedule: false,
+          approvedOvertime: null,
+          approvalNeedsReview: false,
+          reversed: false,
+          totals: replayAttendance([
+            (action: AttendanceAction.arrive, at: 0, clockAlert: false),
+          ], breakMode: WorkBreak.none),
+        ),
+      ];
       final Uint8List workbook = await attendanceExport(
-        rows,
+        longSelection,
         day,
         day,
         language: 'en',
@@ -67,6 +91,12 @@ void main() {
       );
       expect(data, contains('=Synthetic &lt;staff&gt;'));
       expect(data, contains('<v>0.3333333333333333</v>'));
+      expect(data, contains('<c r="F2" s="1"><v>0.0</v></c>'));
+      expect(data, isNot(contains('r="F6"')));
+      final total = double.parse(
+        RegExp(r'<c r="G7" s="1"><v>([^<]+)').firstMatch(data)![1]!,
+      );
+      expect(total * 24, closeTo(32, 1e-9));
       expect(data, contains('Synthetic overtime'));
       expect(data, contains('<v>0.08333333333333333</v>'));
       expect(data, contains('<v>0.0625</v>'));

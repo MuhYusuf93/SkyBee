@@ -206,12 +206,13 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
       )) {
         approved.update(item.kind, (count) => count + 1, ifAbsent: () => 1);
         final covered = attendanceLeaveDays(item, first, last);
-        if (covered != null)
+        if (covered != null) {
           days.update(
             item.kind,
             (count) => count + covered,
             ifAbsent: () => covered,
           );
+        }
       }
       await showManagedDialog<void>(
         context: context,

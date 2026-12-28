@@ -9,7 +9,6 @@ import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
-import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 

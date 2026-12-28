@@ -103,8 +103,9 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
         if (mounted && _grant == grant) setState(_clearVerification);
       });
     } catch (error) {
-      if (mounted && view == _viewRevision)
+      if (mounted && view == _viewRevision) {
         setState(() => _error = safeError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -128,14 +129,16 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
       );
       if (mounted && view == _viewRevision) setState(() => _result = result);
     } catch (error) {
-      if (mounted && view == _viewRevision)
+      if (mounted && view == _viewRevision) {
         setState(() => _error = safeError(error));
+      }
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() {
           if (_grant == grant) _grant = null;
           _busy = false;
         });
+      }
     }
   }
 

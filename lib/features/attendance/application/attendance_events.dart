@@ -9,11 +9,13 @@ extension AttendanceEvents on AttendanceService {
     _requireSupported();
     final generation = database.generation;
     Future<AttendanceQuickGrant?> verify(DatabaseExecutor db) async {
-      if (database.schemaVersion < attendanceHistoryVersion)
+      if (database.schemaVersion < attendanceHistoryVersion) {
         throw const AppError('attendanceDisabled');
+      }
       final policy = await AttendanceService._configurationOn(db);
-      if (policy.flags & AttendanceFlags.attendance == 0)
+      if (policy.flags & AttendanceFlags.attendance == 0) {
         throw const AppError('attendanceDisabled');
+      }
       final at = access.clock.milliseconds;
       final zone = await AttendanceService._zone(db);
       final day = access.clock.dateAt(at, zone);
@@ -39,11 +41,13 @@ extension AttendanceEvents on AttendanceService {
       _checkGeneration(generation);
       final employee = verified.employee;
       final facts = await AttendanceService._eligible(db, employee, day);
-      if (asOwner && !facts.ownerLinked)
+      if (asOwner && !facts.ownerLinked) {
         throw const AppError('attendanceEmployeeIneligible');
+      }
       final active = await _activeAttendanceOn(db, employee);
-      if (active != null && facts.period != active['period'])
+      if (active != null && facts.period != active['period']) {
         throw const AppError('attendanceOwnerReview');
+      }
       final state = active == null
           ? null
           : AttendanceState.values.byName(active['state'] as String);
@@ -102,8 +106,9 @@ extension AttendanceEvents on AttendanceService {
     if (grant._cancelled ||
         grant._consumed ||
         proof.service != this ||
-        !grant.actions.contains(action))
+        !grant.actions.contains(action)) {
       throw const AppError('attendanceChanged');
+    }
     grant._consumed = true;
     AttendanceService._operationKey(operation);
     final owner = proof.method == AttendanceMethod.ownerAccount;

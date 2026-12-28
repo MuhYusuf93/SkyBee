@@ -40,8 +40,9 @@ num? attendanceLeaveDays(
   CalendarDate from,
   CalendarDate to,
 ) {
-  if (item.portion == null || item.decision != WorkDecision.approved)
+  if (item.portion == null || item.decision != WorkDecision.approved) {
     return null;
+  }
   final first = item.start.iso.compareTo(from.iso) < 0 ? from : item.start;
   final last = item.end.iso.compareTo(to.iso) > 0 ? to : item.end;
   final days = workDaysBetween(first, last) + 1;
@@ -344,8 +345,9 @@ extension AttendanceDashboard on AttendanceService {
                 (start: start, end: end),
               ], exclusions);
               if (allowed.isEmpty ||
-                  excused.any((leave) => leave['portion'] == 'full'))
+                  excused.any((leave) => leave['portion'] == 'full')) {
                 return false;
+              }
               return (row['first_at'] as int) >
                   allowed.first.start + (row['late_grace'] as int) * 60000;
             }))
@@ -446,8 +448,9 @@ extension AttendanceDashboard on AttendanceService {
               as int
         : 1;
     final days = workDaysBetween(first, last) + 1;
-    if (days < 1 || days > 367 || people * days > 75000)
+    if (days < 1 || days > 367 || people * days > 75000) {
       throw const AppError('m59FileLimit');
+    }
     final result = <AttendanceDayRow>[];
     for (var offset = 0; offset < days; offset += 5) {
       final dates = [

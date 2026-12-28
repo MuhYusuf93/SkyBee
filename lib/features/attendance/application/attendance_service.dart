@@ -169,8 +169,9 @@ final class AttendanceService {
     )).singleOrNull;
     if (previous?['flags'] == now.flags &&
         previous?['mode'] == now.mode.name &&
-        previous?['zone'] == zone)
+        previous?['zone'] == zone) {
       return;
+    }
     final today = clock.today(previousZone ?? zone);
     final date = previous == null ? today : moveWorkDay(today, 1);
     final last = previous?['effective_day'] as String?;

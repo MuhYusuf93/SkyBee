@@ -49,11 +49,18 @@ Future<void> main() async {
         limit: 100,
       );
       final report = selection.sessions.single;
-      final leave = selection.administrative.single;
+      final leave = selection.administrative.singleWhere(
+        (row) => row.kind == 'leave',
+      );
+      final overtime = selection.administrative.singleWhere(
+        (row) => row.kind == 'overtime',
+      );
       final history = await app.attendance.attendanceHistory(report.id);
       if (report.totals.net != 8 * 3600000 ||
           leave.decision != WorkDecision.approved ||
           leave.portion != LeavePortion.morning ||
+          overtime.candidate != 3600000 ||
+          overtime.approved != 45 ||
           history.length != 2 ||
           await app.database.read((db) => db.getVersion()) != 87) {
         throw StateError('Attendance was not preserved');
@@ -86,6 +93,7 @@ Future<void> main() async {
           'administrativeDecisions': selection.administrative.length,
           'workbookExported': true,
           'correctedBusinessHistoryValidated': true,
+          'forgedOvertimeRejected': true,
         }),
       );
       return;
@@ -115,11 +123,37 @@ Future<void> main() async {
     );
     await donor.onboarding.finish(ready.revision);
     await donor.management.unlock('0001');
+    await donor.attendance.configure(
+      await donor.attendance.configuration(),
+      flags: AttendanceFlags.all,
+      mode: WorkMode.fixed,
+      cardPin: true,
+      cashierFlags: 0,
+    );
     stage = 'record actual events';
     final employee = await donor.employees.create(
       ids.next(),
       const EmployeeInput(name: 'Synthetic browser employee'),
     );
+    final shift = await donor.attendance.saveShift(
+      const WorkShift(
+        label: 'Synthetic browser shift',
+        startMinute: 480,
+        endMinute: 900,
+        overtime: true,
+      ),
+    );
+    await donor.attendance.assign([
+      (
+        employee: employee.id,
+        shiftId: shift,
+        shiftRevision: 1,
+        start: date,
+        end: date,
+        weekdays: workWeekdayBit(date),
+        kind: WorkAssignmentKind.extra,
+      ),
+    ], reason: 'Synthetic planned shift');
     for (final (action, hour) in [
       (AttendanceAction.arrive, 1),
       (AttendanceAction.leave, 9),
@@ -132,6 +166,22 @@ Future<void> main() async {
         reason: 'Synthetic browser event',
       );
     }
+    final session = (await donor.attendance.report(date, date)).rows.single;
+    final overtimeId = await donor.attendance.requestOvertime(
+      employee: employee.id,
+      day: date,
+      sessionId: session.id,
+      operation: ids.next().value,
+      reason: 'Synthetic session overtime',
+    );
+    await donor.attendance.decideOvertime(
+      overtimeId,
+      1,
+      WorkDecision.approved,
+      ids.next().value,
+      'Synthetic overtime approval',
+      minutes: 45,
+    );
     final type = await donor.attendance.saveLeaveType(
       label: 'Synthetic browser leave',
       category: LeaveCategory.leave,
@@ -161,11 +211,25 @@ Future<void> main() async {
     );
     final archive = await backup.create(phrase);
     stage = 'reject invalid authenticated history';
-    await donor.database.transaction(
-      (db) => db.execute(
-        'UPDATE attendance_sessions SET last_at=last_at+1000,revision=revision+1',
-      ),
-    );
+    await donor.database.transaction((db) async {
+      final trigger =
+          (await db.rawQuery(
+                "SELECT sql FROM sqlite_master WHERE name='work_overtime_revisions_no_update'",
+              )).single['sql']
+              as String;
+      await db.execute('DROP TRIGGER work_overtime_revisions_no_update');
+      await db.update(
+        'work_overtime_revisions',
+        {'candidate_ms': 36000000},
+        where: 'id=?',
+        whereArgs: [overtimeId],
+      );
+      await db.execute(trigger);
+      if ((await db.rawQuery('PRAGMA quick_check')).single.values.single !=
+              'ok' ||
+          (await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty)
+        throw StateError('Archive fixture must pass SQLite integrity');
+    });
     final invalid = await backup.create(phrase);
     await app.management.configure(
       'Synthetic workspace recipient',

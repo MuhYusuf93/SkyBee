@@ -92,8 +92,9 @@ class _WorkPlansState extends State<_WorkPlans> {
       final refreshed = rows
           .where((row) => row['id'] == _shift?['id'])
           .firstOrNull;
-      if (refreshed != null)
+      if (refreshed != null) {
         _shift = refreshed['archived'] == 0 ? refreshed : null;
+      }
     });
   });
 
@@ -355,7 +356,7 @@ class _WorkPlansState extends State<_WorkPlans> {
                         );
                         if (!mounted) return;
                         final confirmed = await showManagedDialog<bool>(
-                          context: context,
+                          context: this.context,
                           builder: (context) => ProtectedDialog(
                             child: AlertDialog(
                               title: Text(tr(context, 'attendanceCopyWeek')),

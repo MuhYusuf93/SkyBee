@@ -135,8 +135,9 @@ extension AttendancePlans on AttendanceService {
                 '${row.day.iso}:${row.source.map((e) => e.revision).join(',')}:${row.target.map((e) => e.revision).join(',')}',
           )
           .join('|');
-      if (identity(expected) != identity(current))
+      if (identity(expected) != identity(current)) {
         throw const AppError('attendanceChanged');
+      }
     }
     final original = <List<Map<String, Object?>>>[];
     for (var index = 0; index < 7; index++) {

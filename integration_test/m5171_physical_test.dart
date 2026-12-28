@@ -6,7 +6,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
-import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/attendance/presentation/attendance_quick_screen.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -34,7 +33,7 @@ void main() {
       final app = AppServices(
         DatabaseCoordinator(
           factory: EncryptedFixtureFactory(),
-          databasePath: '${root.path}/m5171-physical.db',
+          databasePath: '${root.path}/m5_regression_517_1.db',
         ),
       );
       try {

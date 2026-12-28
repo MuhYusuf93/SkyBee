@@ -406,8 +406,9 @@ extension AttendanceReview on AttendanceService {
           (sessionId != null || duplicate['candidate_ms'] == manualDuration)) {
         final id = duplicate['id'] as String;
         if (!hasIntervals ||
-            await _manualOvertimeInterval(db, id) == manualInterval)
+            await _manualOvertimeInterval(db, id) == manualInterval) {
           return id;
+        }
       }
       throw const AppError('attendanceChanged');
     }
@@ -661,8 +662,9 @@ extension AttendanceReview on AttendanceService {
     final table = overtime ? 'work_overtime_revisions' : 'work_leave_revisions';
     final start = overtime ? 'work_day' : 'start_day';
     final end = overtime ? 'work_day' : 'end_day';
-    if (from != null && to != null && workDaysBetween(from, to) < 0)
+    if (from != null && to != null && workDaysBetween(from, to) < 0) {
       throw const AppError('attendanceInvalidTime');
+    }
     return db.rawQuery(
       '''
       SELECT r.*,CASE WHEN r.state='pending' THEN 0 ELSE 1 END AS priority

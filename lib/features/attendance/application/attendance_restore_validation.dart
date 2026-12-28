@@ -20,8 +20,9 @@ final class AttendanceRestoreValidation {
   static Future<void> validate(DatabaseExecutor db) async {
     try {
       await _policiesAndSources(db);
-      if (await db.getVersion() >= attendanceHistoryVersion)
+      if (await db.getVersion() >= attendanceHistoryVersion) {
         await _historicalSources(db);
+      }
       await _revisionOrder(db);
       await _sessions(db);
       await _reviewHistory(db);
@@ -146,8 +147,9 @@ final class AttendanceRestoreValidation {
         if (!AttendanceFlags.valid(flags) ||
             (priorDay != null && day.compareTo(priorDay) < 0) ||
             (row['mode'] == 'fixed' && flags & AttendanceFlags.schedule == 0) ||
-            (row['mode'] == 'shift' && flags & AttendanceFlags.shift == 0))
+            (row['mode'] == 'shift' && flags & AttendanceFlags.shift == 0)) {
           throw _failure;
+        }
         priorDay = day;
       }
       after = policies.last['id'] as int;

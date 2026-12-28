@@ -143,8 +143,8 @@ void main() {
         expect(historical?.recordedSnapshot.job, 'Dispatch');
         await recipient.attendance.configure(
           await recipient.attendance.configuration(),
-          flags: AttendanceFlags.attendance,
-          mode: WorkMode.free,
+          flags: AttendanceFlags.all,
+          mode: WorkMode.fixed,
           cardPin: true,
           cashierFlags: 0,
         );
@@ -164,6 +164,56 @@ void main() {
         );
         final history = await recipient.attendance.attendanceHistory(
           event.sessionId,
+        );
+        final plannedDay = CalendarDate('2026-12-20');
+        final template = await recipient.attendance.saveShift(
+          const WorkShift(
+            label: 'Synthetic scheduled overtime',
+            startMinute: 480,
+            endMinute: 900,
+            overtime: true,
+          ),
+        );
+        await recipient.attendance.assign([
+          (
+            employee: worker.id,
+            shiftId: template,
+            shiftRevision: 1,
+            start: plannedDay,
+            end: plannedDay,
+            weekdays: workWeekdayBit(plannedDay),
+            kind: WorkAssignmentKind.extra,
+          ),
+        ], reason: 'Synthetic scheduled overtime');
+        final scheduled = await recipient.attendance.recordManualInterval(
+          employee: worker.id,
+          start: DateTime.utc(2026, 12, 20, 1).millisecondsSinceEpoch,
+          end: DateTime.utc(2026, 12, 20, 10).millisecondsSinceEpoch,
+          operationKey: ids.next().value,
+          reason: 'Synthetic scheduled work',
+        );
+        final overtime = await recipient.attendance.requestOvertime(
+          employee: worker.id,
+          day: plannedDay,
+          sessionId: scheduled.sessionId,
+          operation: ids.next().value,
+          reason: 'Synthetic link',
+        );
+        await recipient.attendance.decideOvertime(
+          overtime,
+          1,
+          WorkDecision.approved,
+          ids.next().value,
+          'Synthetic approval',
+          minutes: 90,
+        );
+        await recipient.attendance.correctEvent(
+          sessionId: scheduled.sessionId,
+          expectedRevision: 2,
+          eventNo: 2,
+          actualAt: DateTime.utc(2026, 12, 20, 9, 45).millisecondsSinceEpoch,
+          operationKey: ids.next().value,
+          reason: 'Synthetic recorded correction',
         );
         final currentSafe = await recipient.backups.create(
           mode: BackupMode.safe,
@@ -192,12 +242,33 @@ void main() {
           CalendarDate('2026-12-18'),
         )).rows.single;
         expect(valid.totals.net, 9 * 3600000);
-        await recipient.database.transaction(
-          (db) => db.rawUpdate(
-            "UPDATE attendance_sessions SET last_at=last_at+1000,revision=revision+1 WHERE id=?",
-            [event.sessionId],
-          ),
-        );
+        final revised = (await mirror.attendance.report(
+          plannedDay,
+          plannedDay,
+        )).rows.single;
+        expect(revised.approvedOvertime, 90);
+        expect(revised.approvalNeedsReview, isTrue);
+        expect(revised.totals.overtimeCandidate, 105 * 60000);
+        await recipient.database.transaction((db) async {
+          final trigger =
+              (await db.rawQuery(
+                    "SELECT sql FROM sqlite_master WHERE name='work_overtime_revisions_no_update'",
+                  )).single['sql']
+                  as String;
+          await db.execute('DROP TRIGGER work_overtime_revisions_no_update');
+          await db.update(
+            'work_overtime_revisions',
+            {'candidate_ms': 36000000},
+            where: 'id=?',
+            whereArgs: [overtime],
+          );
+          await db.execute(trigger);
+          expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+          expect(
+            (await db.rawQuery('PRAGMA quick_check')).single.values.single,
+            'ok',
+          );
+        });
         final invalid = await recipient.backups.create();
         archives.add(invalid.file);
         final generation = mirror.database.generation;
@@ -217,7 +288,7 @@ void main() {
           history,
         );
         debugPrint(
-          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v87Safe":true,"v87Simple":true,"invalidRejected":true,"recipientUnchanged":true}',
+          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v87Safe":true,"v87Simple":true,"forgedOvertimeRejected":true,"staleApprovalRestored":true,"recipientUnchanged":true}',
         );
       } finally {
         for (final db in coordinators) {

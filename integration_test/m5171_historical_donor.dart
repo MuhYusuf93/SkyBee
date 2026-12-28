@@ -52,7 +52,7 @@ void main() {
         clock: StoreClock(now: () => DateTime.utc(2026, 12, 20, 0)),
       );
       final output = Directory('$databases/m5171-historical-$version');
-      expect(await output.exists(), isFalse);
+      if (await output.exists()) expect(await output.list().isEmpty, isTrue);
       await output.create();
       final archives = <File>[];
       try {
@@ -80,10 +80,11 @@ void main() {
         final changed = await app.employees.edit(
           worker.id,
           worker.revision,
-          const EmployeeInput(
+          EmployeeInput(
             name: 'Synthetic historical employee',
             startsOn: '2026-11-25',
             job: 'Stock',
+            code: worker.code,
             reason: 'Synthetic date and attribute correction',
           ),
         );
