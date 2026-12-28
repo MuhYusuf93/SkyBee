@@ -1,5 +1,9 @@
 # SkyBee Kasir
 
+**Penyempurnaan akhir M5.17 · OPEN.** Kandidat `0.5.17+81 / V85`
+memperbaiki tanggal efektif dan validasi pemulihan serta menambahkan
+kalender karyawan. [Laporan penyempurnaan](docs/M517_FINAL_REFINEMENT.md).
+
 **M5.17 · Manajemen Karyawan · CLOSED.** Rilis `0.5.17+80 / V85`
 menambahkan profil, status, riwayat dan hubungan akun Pemilik opsional.
 Pembaruan mandiri Poco F6 lulus verifikasi.

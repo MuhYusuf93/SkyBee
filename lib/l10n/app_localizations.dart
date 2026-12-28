@@ -251,8 +251,38 @@ abstract class AppLocalizations {
   /// No description provided for @employeeEndDate.
   ///
   /// In en, this message translates to:
-  /// **'Employment end date'**
+  /// **'First day of ended employment'**
   String get employeeEndDate;
+
+  /// No description provided for @employeeProfileEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date for profile edits'**
+  String get employeeProfileEffectiveDate;
+
+  /// No description provided for @employeeDateDefaultToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at the store'**
+  String get employeeDateDefaultToday;
+
+  /// No description provided for @employeeHistoryStartCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected employment start date'**
+  String get employeeHistoryStartCorrection;
+
+  /// No description provided for @employeeDateCorrectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Date corrections update the work period. Earlier revisions stay visible in Employment History.'**
+  String get employeeDateCorrectionHelp;
+
+  /// No description provided for @employeeCorrectionOwnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the profile effective date when correcting only the employment start date.'**
+  String get employeeCorrectionOwnDate;
 
   /// No description provided for @employeePhone.
   ///

@@ -8,6 +8,7 @@ import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
 import '../domain/employee.dart';
 import 'employee_directory_screen.dart';
+import 'employee_date_field.dart';
 
 class EmployeeFormScreen extends StatelessWidget {
   const EmployeeFormScreen({super.key, this.employee});
@@ -179,12 +180,13 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                         _code,
                         32,
                       ),
-                      _field(
-                        'employeeStartDate',
-                        _start,
-                        10,
-                        hint: 'YYYY-MM-DD',
-                        keyboard: TextInputType.datetime,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: EmployeeDateField(
+                          label: 'employeeStartDate',
+                          controller: _start,
+                          enabled: !_busy,
+                        ),
                       ),
                       _field(
                         'employeePhone',
@@ -221,12 +223,17 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                       const SizedBox(height: 12),
                       _field('employeeNotes', _notes, 1000, lines: 3),
                       if (widget.employee != null) ...[
-                        _field(
-                          'employeeEffectiveDate',
-                          _effective,
-                          10,
-                          hint: 'YYYY-MM-DD',
-                          keyboard: TextInputType.datetime,
+                        EmployeeDateField(
+                          label: 'employeeProfileEffectiveDate',
+                          controller: _effective,
+                          enabled: !_busy,
+                          clearable: true,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            tr(context, 'employeeDateCorrectionHelp'),
+                          ),
                         ),
                         _field(
                           'employeeDateCorrectionReason',

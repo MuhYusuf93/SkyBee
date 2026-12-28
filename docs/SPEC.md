@@ -2,6 +2,13 @@
 
 ## M5.17 · Manajemen Karyawan
 
+- Penyempurnaan +81 mempertahankan V85. Periode efektif memakai batas
+  terkoreksi, sementara revisi asli tetap tersedia. Tanggal berakhir
+  adalah hari pertama berstatus Berakhir Kerja. Kerja kembali harus
+  dimulai sesudah batas itu. Tanggal kerja memakai kalender lokal.
+  Validator pemulihan memeriksa transisi histori sebelum promosi.
+  Akun operator individual ditunda oleh Pemilik.
+  [Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
 - Profil karyawan memakai identitas tetap per toko serta kode unik.
   Nama cukup untuk mendaftarkan profil. Jabatan, tipe dan hubungan akun
   adalah metadata administratif. Otorisasi tetap memakai kapabilitas

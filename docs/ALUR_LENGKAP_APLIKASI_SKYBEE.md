@@ -802,7 +802,12 @@ opsional seperti jabatan, tipe dan kontak. Arsip menyembunyikan profil
 dari daftar aktif. Kerja kembali setelah berakhir membuka periode baru
 pada profil yang sama. Aksi penonaktifan profil tertaut meminta konfirmasi
 akses Pemilik; bila ada sesi kas, selesaikan dari jalur Kasir yang berlaku.
-[Penerimaan M5.17](M517_ACCEPTANCE.md).
+Pilih tanggal mulai, tanggal efektif profil, tanggal pertama status
+Berakhir Kerja atau tanggal kerja kembali melalui kalender. Gunakan
+ikon input dalam kalender untuk mengetik tanggal sesuai lokal.
+Koreksi tanggal kerja menampilkan nilai sebelum dan sesudah, alasan
+dan waktu pencatatan pada Riwayat Kepegawaian.
+[Penyempurnaan akhir M5.17](M517_FINAL_REFINEMENT.md).
 
 ~~~mermaid
 flowchart TD
@@ -2499,6 +2504,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/employees/presentation/employee_directory_screen.dart`](../lib/features/employees/presentation/employee_directory_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDirectoryScreen`, daftar, filter dan pagination |
 | [`lib/features/employees/presentation/employee_form_screen.dart`](../lib/features/employees/presentation/employee_form_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeFormScreen`, tambah dan ubah |
 | [`lib/features/employees/presentation/employee_detail_screen.dart`](../lib/features/employees/presentation/employee_detail_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDetailScreen`, status, akun dan riwayat |
+| [`lib/features/employees/presentation/employee_date_field.dart`](../lib/features/employees/presentation/employee_date_field.dart) | [EMP-01](#alur-karyawan) | `EmployeeDateField`, kalender dan input lokal |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

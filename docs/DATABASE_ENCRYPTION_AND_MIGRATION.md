@@ -26,6 +26,11 @@ kecocokan proyeksi karyawan dengan revisi terakhir, reservasi kode, urutan
 revisi, kalender dan rujukan periode. Arsip V84 mengikuti migrasi yang sama
 di staging. [Kontrak dan penerimaan V85](M517_ACCEPTANCE.md).
 
+Penyempurnaan +81 mempertahankan skema V85. Validator staging
+Android dan Web memeriksa aksi, hubungan, urutan revisi dan periode
+sebelum promosi. Koreksi memakai revisi yang sudah ada tanpa DDL
+baru. [Semantik dan bukti pemulihan](M517_FINAL_REFINEMENT.md).
+
 1. Semua reader/writer/maintenance melewati antrean coordinator serta semaphore dan file lock Android yang sama antar-engine/proses. Worker menutup koneksi sebelum melepas lease; tidak menyimpan koneksi headless idle.
 2. Startup mendeteksi header SQLite hanya untuk jalur migrasi. Sumber di-check, WAL di-checkpoint dan mode jurnal diverifikasi sebelum promosi satu berkas. Busy/ruang kurang menghentikan operasi dengan sumber tetap tersedia.
 3. Ekspor memakai ATTACH dengan key dan sqlcipher_export ke `.incoming`, bukan PRAGMArekey terhadap plaintext. Transfer user_version/application_id/auto_vacuum eksplisit. Fingerprint terurut dan streaming mencakup DDL/index/trigger/semua tabel/sequence. Rowlog/key tidak disimpan sebagai bukti.

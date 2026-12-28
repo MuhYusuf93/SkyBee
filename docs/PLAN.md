@@ -1,5 +1,13 @@
 # Rencana milestone
 
+## Penyempurnaan akhir M5.17 · OPEN
+
+Verifikasi reproduksi +80, perbaikan periode efektif, validasi
+arsip, kalender dan matriks bukti +81. Jalankan pemeriksaan pada
+DV8910, Realme C11 dan Poco F6. Satu pembaruan mandiri Poco F6
+mengikuti penutupan. Temuan 9.3 ditunda. M5.17.1 menunggu instruksi.
+[Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
+
 ## M5.17 · Manajemen Karyawan · CLOSED
 
 1. Tambahkan direktori Pemilik, nomor identitas, periode dan revisi

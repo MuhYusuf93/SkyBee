@@ -313,7 +313,7 @@ void m517EmployeeSuite(DatabaseFactory factory) {
           (await app.employees.effectiveAt(
             employee.id,
             CalendarDate('2026-12-28'),
-          ))?.revision,
+          ))?.periodSnapshot.revision,
           2,
         );
         await expectLater(

@@ -58,6 +58,27 @@ final class EmployeeInput {
   final EmploymentType? type;
 }
 
+/// Corrected work dates and status for a store calendar day. The independent
+/// recorded snapshot carries profile attributes, archive and account history.
+/// Only the snapshot revision identifies an exact original record.
+final class EmployeeEffectiveFacts {
+  const EmployeeEffectiveFacts({
+    required this.recordedSnapshot,
+    required this.periodSnapshot,
+    required this.status,
+  });
+
+  final Employee recordedSnapshot, periodSnapshot;
+  final EmploymentStatus status;
+
+  String get startsOn => periodSnapshot.startsOn;
+  String? get endsOn => periodSnapshot.endsOn;
+  int get period => periodSnapshot.period;
+  bool get archived => recordedSnapshot.archived;
+  bool get ownerLinked => recordedSnapshot.ownerLinked;
+  bool get eligible => status == EmploymentStatus.active && !archived;
+}
+
 typedef EmployeeCursor = ({String nameKey, String id});
 typedef EmployeeListRow = ({
   String id,
@@ -71,6 +92,7 @@ typedef EmployeeListRow = ({
 typedef EmployeePage = ({List<EmployeeListRow> rows, EmployeeCursor? next});
 typedef EmployeeRevision = ({
   Employee snapshot,
+  Employee? previous,
   EmployeeAction action,
   int recordedAt,
   String actor,

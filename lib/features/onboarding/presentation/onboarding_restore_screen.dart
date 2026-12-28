@@ -60,6 +60,8 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
             'm57SimpleKeyUnavailable',
           FormatException(message: 'backupCodeInvalid') =>
             'm572BackupCodeInvalid',
+          FormatException(message: 'backupEmployeeHistoryInvalid') =>
+            'backupEmployeeHistoryInvalid',
           _ => 'archiveCannotBeValidated',
         };
       }

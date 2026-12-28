@@ -7,6 +7,7 @@ import '../../../data/database/employee_schema.dart';
 import '../../../data/database/installation_identity.dart';
 import '../../management/application/management_service.dart';
 import '../domain/employee.dart';
+import '../domain/employee_revision_rules.dart';
 
 /// All personnel reads and writes use the existing Owner grant and database
 /// lease. The single-store database scopes identities, including the Owner.
@@ -165,14 +166,19 @@ final class EmployeeService {
     );
     final shown = rows.take(pageSize).toList();
     return (
-      rows: shown
+      rows: shown.indexed
           .map(
-            (row) => (
-              snapshot: Employee.fromRow(row),
-              action: EmployeeAction.values.byName(row['action'] as String),
-              recordedAt: row['recorded_at'] as int,
-              actor: row['actor_role'] as String,
-              reason: row['reason'] as String?,
+            (entry) => (
+              previous: entry.$1 + 1 < rows.length
+                  ? Employee.fromRow(rows[entry.$1 + 1])
+                  : null,
+              snapshot: Employee.fromRow(entry.$2),
+              action: EmployeeAction.values.byName(
+                entry.$2['action'] as String,
+              ),
+              recordedAt: entry.$2['recorded_at'] as int,
+              actor: entry.$2['actor_role'] as String,
+              reason: entry.$2['reason'] as String?,
             ),
           )
           .toList(),
@@ -180,9 +186,76 @@ final class EmployeeService {
     );
   });
 
-  /// A caller can retain the revision for an immutable historical reference.
-  /// When several changes share a calendar day, the last recorded one wins.
-  Future<Employee?> effectiveAt(String id, CalendarDate day) =>
+  /// The period's last revision supplies corrected boundaries. Attribute and
+  /// Owner-link history still follow their own effective date and revision.
+  /// Before a recorded start moved earlier, the period's first known facts
+  /// supply the baseline. An ended period remains visible until the next start.
+  Future<EmployeeEffectiveFacts?> effectiveAt(String id, CalendarDate day) =>
+      _read((db) async {
+        final periods = await db.rawQuery(
+          '''
+          SELECT r.* FROM employee_revisions r
+          WHERE r.employee_id=? AND r.starts_on<=?
+            AND r.revision=(SELECT latest.revision FROM employee_revisions latest
+              WHERE latest.employee_id=r.employee_id AND latest.period=r.period
+              ORDER BY latest.revision DESC LIMIT 1)
+          ORDER BY r.period DESC,r.revision DESC LIMIT 1
+        ''',
+          [id, day.iso],
+        );
+        if (periods.isEmpty) return null;
+        final period = Employee.fromRow(periods.single);
+        final recorded = await _periodSnapshotOn(db, period, day);
+        final boundsEnded =
+            period.endsOn != null && day.iso.compareTo(period.endsOn!) >= 0;
+        final status = boundsEnded
+            ? EmploymentStatus.ended
+            : recorded.status == EmploymentStatus.ended
+            ? (await _periodSnapshotOn(db, period, day, beforeEnd: true)).status
+            : recorded.status;
+        return EmployeeEffectiveFacts(
+          recordedSnapshot: recorded,
+          periodSnapshot: period,
+          status: status,
+        );
+      });
+
+  Future<Employee> _periodSnapshotOn(
+    DatabaseExecutor db,
+    Employee period,
+    CalendarDate day, {
+    bool beforeEnd = false,
+  }) async {
+    final rows = await db.rawQuery(
+      '''
+      SELECT r.* FROM employee_revisions r
+      WHERE r.employee_id=? AND r.period=? AND r.effective_on<=?
+        ${beforeEnd ? "AND r.status<>'ended'" : ''}
+        AND NOT (r.revision=2 AND r.action='edited' AND EXISTS(
+          SELECT 1 FROM employee_revisions original
+          WHERE original.employee_id=r.employee_id AND original.revision=1
+            AND original.starts_on<>r.starts_on AND r.effective_on<original.effective_on
+            AND original.effective_on>?
+        ))
+      ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
+    ''',
+      [period.id, period.period, day.iso, day.iso],
+    );
+    return Employee.fromRow(
+      rows.singleOrNull ??
+          (await db.query(
+            'employee_revisions',
+            where: 'employee_id=? AND period=?',
+            whereArgs: [period.id, period.period],
+            orderBy: 'revision',
+            limit: 1,
+          )).single,
+    );
+  }
+
+  /// Original V85 day lookup, for reviewing recorded decisions. New
+  /// scheduling and attendance consumers should use [effectiveAt].
+  Future<Employee?> asRecordedAt(String id, CalendarDate day) =>
       _read((db) async {
         final rows = await db.query(
           'employee_revisions',
@@ -297,18 +370,16 @@ final class EmployeeService {
         final explicitDay = input.effectiveOn.trim().isEmpty
             ? null
             : _date(input.effectiveOn, today);
-        final originalStart = row['starts_on'] as String;
-        final firstCorrection = changedStart && row['revision'] == 1;
-        final day =
-            explicitDay ??
-            (firstCorrection
-                ? (starts.compareTo(originalStart) < 0 ? starts : originalStart)
-                : today);
-        if (day.compareTo(starts) < 0 && !firstCorrection) {
+        // A boundary correction is applied by period lookup. Profile edits
+        // use their own announced date even when saved in the same revision.
+        final day = explicitDay ?? today;
+        if (day.compareTo(starts) < 0) {
           throw const AppError('employeeDateInvalid');
         }
-        if (firstCorrection && explicitDay != null) {
-          throw const AppError('employeeEffectiveOrder');
+        if (changedStart &&
+            explicitDay != null &&
+            fields.entries.every((field) => row[field.key] == field.value)) {
+          throw const AppError('employeeCorrectionOwnDate');
         }
         final reason = _reason(
           input.reason,
@@ -459,11 +530,7 @@ final class EmployeeService {
     if (fields.entries.every((field) => before[field.key] == field.value)) {
       return Employee.fromRow(before);
     }
-    final correction =
-        action == EmployeeAction.edited &&
-        fields['starts_on'] != before['starts_on'] &&
-        before['revision'] == 1;
-    if (!correction && day.compareTo(before['effective_on'] as String) < 0) {
+    if (day.compareTo(before['effective_on'] as String) < 0) {
       throw const AppError('employeeEffectiveOrder');
     }
     final id = before['id'] as String;
@@ -474,6 +541,9 @@ final class EmployeeService {
       'revision': revision + 1,
       'effective_on': day,
     }..remove('id');
+    if (!EmployeeRevisionRules.validTransition(before, after, action, reason)) {
+      throw const AppError('employeeLifecycleInvalid');
+    }
     final changed = await db.update(
       'employees',
       after,
@@ -526,7 +596,7 @@ final class EmployeeService {
     String starts,
     String? ends,
   ) async {
-    if (ends != null && ends.compareTo(starts) < 0) {
+    if (!EmployeeRevisionRules.validPeriod(starts, ends)) {
       throw const AppError('employeeDateInvalid');
     }
     if (row['period'] == 1) return;
@@ -540,7 +610,7 @@ final class EmployeeService {
               limit: 1,
             )).single['ends_on']
             as String;
-    if (starts.compareTo(prior) <= 0) {
+    if (!EmployeeRevisionRules.validPeriod(starts, ends, previousEnd: prior)) {
       throw const AppError('employeeDateInvalid');
     }
   }

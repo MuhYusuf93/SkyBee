@@ -9,6 +9,7 @@ import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/protected_dialog.dart';
 import '../domain/employee.dart';
+import 'employee_date_field.dart';
 import 'employee_directory_screen.dart';
 import 'employee_form_screen.dart';
 
@@ -313,9 +314,13 @@ class _EmployeeFacts extends StatelessWidget {
         Text('${tr(context, 'employeeJob')} · $job'),
       if (employee.type case final type?)
         Text(tr(context, employeeTypeLabel(type))),
-      Text('${tr(context, 'employeeStartDate')} · ${employee.startsOn}'),
+      Text(
+        '${tr(context, 'employeeStartDate')} · ${EmployeeDateField.display(context, employee.startsOn)}',
+      ),
       if (employee.endsOn case final end?)
-        Text('${tr(context, 'employeeEndDate')} · $end'),
+        Text(
+          '${tr(context, 'employeeEndDate')} · ${EmployeeDateField.display(context, end)}',
+        ),
       if (employee.phone case final phone?)
         Text('${tr(context, 'employeePhone')} · $phone'),
       if (employee.notes case final notes?)
@@ -366,15 +371,28 @@ class _TimelineState extends State<_Timeline> {
     }
   }
 
-  String _actionLabel(EmployeeAction action) => switch (action) {
-    EmployeeAction.created => 'employeeHistoryCreated',
-    EmployeeAction.edited => 'employeeEdit',
-    EmployeeAction.status => 'employeeHistoryStatus',
-    EmployeeAction.archive => 'employeeHistoryArchive',
-    EmployeeAction.rehire => 'employeeRehire',
-    EmployeeAction.link => 'employeeLink',
-    EmployeeAction.unlink => 'employeeUnlink',
-  };
+  String _actionLabel(EmployeeRevision entry) {
+    final previous = entry.previous;
+    if (previous != null && previous.period == entry.snapshot.period) {
+      if (previous.startsOn != entry.snapshot.startsOn)
+        return 'employeeHistoryStartCorrection';
+      if (previous.endsOn != null && entry.snapshot.endsOn != previous.endsOn)
+        return 'employeeCorrectEnd';
+    }
+    return switch (entry.action) {
+      EmployeeAction.created => 'employeeHistoryCreated',
+      EmployeeAction.edited => 'employeeEdit',
+      EmployeeAction.status => 'employeeHistoryStatus',
+      EmployeeAction.archive => 'employeeHistoryArchive',
+      EmployeeAction.rehire => 'employeeRehire',
+      EmployeeAction.link => 'employeeLink',
+      EmployeeAction.unlink => 'employeeUnlink',
+    };
+  }
+
+  Widget _dateChange(String label, String previous, String current) => Text(
+    '${tr(context, label)} · ${EmployeeDateField.display(context, previous)} → ${EmployeeDateField.display(context, current)}',
+  );
 
   @override
   Widget build(BuildContext context) => Column(
@@ -383,16 +401,33 @@ class _TimelineState extends State<_Timeline> {
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: Text(
-            '${entry.snapshot.revision} · ${tr(context, _actionLabel(entry.action))}',
+            '${entry.snapshot.revision} · ${tr(context, _actionLabel(entry))}',
           ),
           subtitle: Text(
-            '${tr(context, 'employeeEffectiveDate')} · ${entry.snapshot.effectiveOn}',
+            '${tr(context, 'employeeEffectiveDate')} · ${EmployeeDateField.display(context, entry.snapshot.effectiveOn)}',
           ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           expandedAlignment: Alignment.centerLeft,
           children: [
             Text(entry.snapshot.name),
             _EmployeeFacts(entry.snapshot),
+            if (entry.previous case final previous?
+                when previous.period == entry.snapshot.period) ...[
+              if (previous.startsOn != entry.snapshot.startsOn)
+                _dateChange(
+                  'employeeStartDate',
+                  previous.startsOn,
+                  entry.snapshot.startsOn,
+                ),
+              if (previous.endsOn != null &&
+                  entry.snapshot.endsOn != null &&
+                  previous.endsOn != entry.snapshot.endsOn)
+                _dateChange(
+                  'employeeEndDate',
+                  previous.endsOn!,
+                  entry.snapshot.endsOn!,
+                ),
+            ],
             Text(
               tr(
                 context,
@@ -495,17 +530,17 @@ class _ChangeDialogState extends State<_ChangeDialog> {
                       : (value) => setState(() => _confirmed = value ?? false),
                 ),
               ],
-              if (widget.date != null)
-                TextField(
+              if (widget.date != null) ...[
+                EmployeeDateField(
+                  label: widget.label == 'employeeRehire'
+                      ? 'employeeStartDate'
+                      : 'employeeEndDate',
                   controller: _day,
                   enabled: !_busy,
-                  maxLength: 10,
-                  keyboardType: TextInputType.datetime,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'employeeEffectiveDate'),
-                    hintText: 'YYYY-MM-DD',
-                  ),
                 ),
+                if (widget.label == 'employeeCorrectEnd')
+                  Text(tr(context, 'employeeDateCorrectionHelp')),
+              ],
               TextField(
                 controller: _reason,
                 enabled: !_busy,

@@ -6,6 +6,9 @@ ditutup sesuai [penerimaan M5.16.4](M5164_ACCEPTANCE.md).
 Logika kandidat Android ada pada `13cef1b`. Artefak final
 `a952e5f` memuat footer PDF preset +80 yang terverifikasi.
 
+Hasil pada halaman ini mencatat penerimaan +80.
+[Penyempurnaan akhir +81 dan kontrak tanggal terkoreksi](M517_FINAL_REFINEMENT.md).
+
 ## Operasi dan hak akses
 
 - Pemilik membuka **Kasir → Kelola → Pengaturan toko → Toko & Operasional

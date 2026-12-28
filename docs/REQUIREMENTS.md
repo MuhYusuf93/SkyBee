@@ -1,5 +1,17 @@
 # Matriks persyaratan
 
+## Penyempurnaan akhir M5.17 · OPEN
+
+| Acuan | Kontrak |
+| --- | --- |
+| 9.1 · R01–R10 | Periode efektif terkoreksi, fakta asli dan snapshot persis. |
+| 9.2 · R11–R14, R18 | Transisi valid, pemulihan lama dan baru, penolakan arsip korup pada staging. |
+| 9.4 · R15–R16 | Kalender, masukan lokal dan riwayat koreksi pada rute karyawan. |
+| 9.5 · R17, R19–R20 | Regresi dan bukti kandidat untuk tiga perangkat. |
+| 9.3 | `DEFERRED_BY_OWNER` dan `ACCEPTED_LIMITATION`. |
+
+[Matriks penyempurnaan](M517_FINAL_REFINEMENT.md).
+
 ## M5.17 · Manajemen Karyawan · CLOSED
 
 | ID | Kontrak | Bukti |

@@ -85,7 +85,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get employeeStartDate => 'Employment start date';
 
   @override
-  String get employeeEndDate => 'Employment end date';
+  String get employeeEndDate => 'First day of ended employment';
+
+  @override
+  String get employeeProfileEffectiveDate => 'Effective date for profile edits';
+
+  @override
+  String get employeeDateDefaultToday => 'Today at the store';
+
+  @override
+  String get employeeHistoryStartCorrection =>
+      'Corrected employment start date';
+
+  @override
+  String get employeeDateCorrectionHelp =>
+      'Date corrections update the work period. Earlier revisions stay visible in Employment History.';
+
+  @override
+  String get employeeCorrectionOwnDate =>
+      'Clear the profile effective date when correcting only the employment start date.';
 
   @override
   String get employeePhone => 'Phone number';

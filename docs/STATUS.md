@@ -1,5 +1,12 @@
 # Status proyek
 
+## Penyempurnaan akhir M5.17 · OPEN
+
+Kandidat `0.5.17+81 / V85` memperbaiki tanggal efektif, validasi
+pemulihan, kalender dan konsolidasi bukti untuk temuan 9.1, 9.2, 9.4
+dan 9.5. Akun operator individual (9.3) ditunda oleh Pemilik.
+[Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
+
 ## M5.17 · Manajemen Karyawan · CLOSED
 
 Rilis `0.5.17+80 / V85` menambahkan direktori, periode dan revisi

@@ -85,7 +85,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get employeeStartDate => 'Tanggal mulai bekerja';
 
   @override
-  String get employeeEndDate => 'Tanggal berakhir kerja';
+  String get employeeEndDate => 'Tanggal mulai berstatus berakhir kerja';
+
+  @override
+  String get employeeProfileEffectiveDate => 'Tanggal efektif perubahan profil';
+
+  @override
+  String get employeeDateDefaultToday => 'Hari ini di toko';
+
+  @override
+  String get employeeHistoryStartCorrection => 'Tanggal mulai kerja dikoreksi';
+
+  @override
+  String get employeeDateCorrectionHelp =>
+      'Koreksi tanggal memperbarui periode kerja. Revisi sebelumnya tetap terlihat di Riwayat Kepegawaian.';
+
+  @override
+  String get employeeCorrectionOwnDate =>
+      'Kosongkan tanggal efektif perubahan profil jika hanya mengoreksi tanggal mulai bekerja.';
 
   @override
   String get employeePhone => 'Nomor telepon';

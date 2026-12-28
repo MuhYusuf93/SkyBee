@@ -122,6 +122,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
               'm57SimpleKeyUnavailable' => 'm57SimpleKeyUnavailable',
               'm57SimpleArchiveRejected' => 'm57SimpleArchiveRejected',
               'm54RecoveryQrStoreMismatch' => 'm54RecoveryQrStoreMismatch',
+              'backupEmployeeHistoryInvalid' => 'backupEmployeeHistoryInvalid',
               _ => 'm5ArchiveRejected',
             }
           : 'm5OperationFailed';

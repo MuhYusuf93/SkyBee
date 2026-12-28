@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
 import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
@@ -24,8 +25,10 @@ Future<void> main() async {
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: scope),
   );
-  AppServices open(String path) =>
-      AppServices(DatabaseCoordinator(factory: factory, databasePath: path));
+  AppServices open(String path) => AppServices(
+    DatabaseCoordinator(factory: factory, databasePath: path),
+    clock: StoreClock(now: () => DateTime.utc(2026, 12, 28, 10)),
+  );
   final app = open(WorkspaceBackup.activeDatabase(scope));
   final donor = open('m517-browser-donor.db');
   var stage = 'read restored profile';
@@ -36,9 +39,15 @@ Future<void> main() async {
       if (rows.length != 1) throw StateError('Expected one restored employee');
       final row = rows.single;
       final saved = await app.employees.history(row.id);
-      if (saved.rows.length != 2 ||
+      final corrected = await app.employees.effectiveAt(
+        row.id,
+        CalendarDate('2026-11-26'),
+      );
+      if (saved.rows.length != 3 ||
           row.name != 'M517 Browser Synthetic' ||
           !row.ownerLinked ||
+          corrected?.eligible != true ||
+          saved.rows.last.snapshot.startsOn != '2026-12-01' ||
           await app.database.read((sql) => sql.getVersion()) != 85) {
         throw StateError('Browser history did not survive restore');
       }
@@ -55,7 +64,8 @@ Future<void> main() async {
           'pass': true,
           'schema': 85,
           'restored': true,
-          'revisions': 2,
+          'revisions': 3,
+          'correctedLookup': true,
         }),
       );
       return;
@@ -88,13 +98,26 @@ Future<void> main() async {
     stage = 'record employee history';
     final employee = await donor.employees.create(
       const IdGenerator().next(),
-      const EmployeeInput(name: 'M517 Browser Synthetic'),
+      const EmployeeInput(
+        name: 'M517 Browser Synthetic',
+        startsOn: '2026-12-01',
+      ),
     );
-    await donor.employees.setOwnerLink(
+    final linked = await donor.employees.setOwnerLink(
       employee.id,
       employee.revision,
       linked: true,
       reason: 'Synthetic link',
+    );
+    await donor.employees.edit(
+      employee.id,
+      linked.revision,
+      EmployeeInput(
+        name: employee.name,
+        code: employee.code,
+        startsOn: '2026-11-25',
+        reason: 'Synthetic browser date correction',
+      ),
     );
     stage = 'create archive';
     final backup = WorkspaceBackup(
