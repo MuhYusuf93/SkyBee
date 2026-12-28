@@ -7,6 +7,7 @@ import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../attendance/presentation/attendance_management_screen.dart';
 import '../domain/employee.dart';
 import 'employee_detail_screen.dart';
 import 'employee_form_screen.dart';
@@ -148,7 +149,29 @@ class _DirectoryState extends State<_Directory> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr(context, 'employeeManagement'))),
+    appBar: AppBar(
+      title: Text(tr(context, 'employeeManagement')),
+      actions: [
+        if (context.read<AppServices>().attendance.supported)
+          FutureBuilder(
+            future: context.read<AppServices>().attendance.configuration(),
+            builder: (context, snapshot) {
+              if ((snapshot.data?.flags ?? 0) == 0) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                tooltip: tr(context, 'attendanceToday'),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const AttendanceManagementScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.calendar_month_outlined),
+              );
+            },
+          ),
+      ],
+    ),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(

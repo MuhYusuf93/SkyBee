@@ -1,5 +1,10 @@
 # Matriks persyaratan
 
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
+
+Ketentuan A01–A40 prompt utama dan A41–A49 dari addendum berlaku.
+[Matriks dan bukti M5.17.1](M5171_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir M5.17 · CLOSED
 
 | Acuan | Kontrak |

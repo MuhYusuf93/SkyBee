@@ -31,10 +31,12 @@ mempertahankan fakta 222 tabel. Pemeriksaan 225 tabel setelah
 migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
 [Bukti pemasangan](evidence/m517/rollout-poco-80.json).
 
-## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · Menunggu instruksi
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
-Fondasi M5.17 telah diterima. M5.17.1 menunggu instruksi terpisah Pemilik.
-Implementasi dan pengujian M5.17.1 belum dimulai.
+Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
+`0.5.17+82 / V86` menggunakan migrasi aditif dari V85. Implementasi
+dan verifikasi A01–A49 berlangsung.
+[Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 

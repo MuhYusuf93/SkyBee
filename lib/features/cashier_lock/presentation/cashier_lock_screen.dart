@@ -6,6 +6,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/presentation/screen_privacy.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/pin_boxes.dart';
+import '../../attendance/presentation/attendance_quick_screen.dart';
 import '../../settings/presentation/locale_provider.dart';
 import 'cashier_lock_navigator.dart';
 import '../../management/application/employee_access_attempts.dart';
@@ -146,6 +147,7 @@ class _CashierLockScreenState extends State<CashierLockScreen>
               icon: const Icon(Icons.arrow_back),
             ),
             actions: [
+              const AttendanceShortcut(compact: true),
               for (final language in ['id', 'en'])
                 TextButton(
                   onPressed: _busy

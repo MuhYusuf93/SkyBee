@@ -6,6 +6,8 @@ import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
+import '../../attendance/application/attendance_service.dart';
+import '../../attendance/presentation/attendance_quick_screen.dart';
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../management/presentation/managed_text_field.dart';
 import '../../settings/presentation/language_button.dart';
@@ -36,6 +38,8 @@ class CashDrawerFormScreen extends StatefulWidget {
 
 class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
   final reason = TextEditingController();
+  final attendanceReason = TextEditingController();
+  Future<AttendanceCashierCheck>? attendanceCheck;
   final requestId = const IdGenerator().next().value;
   late CashDrawerContext expected;
   CashPieces? pieces;
@@ -47,7 +51,8 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
       reason.text.isNotEmpty ||
       pieces != null ||
       knownOpening != null ||
-      pendingAccepted;
+      pendingAccepted ||
+      attendanceReason.text.isNotEmpty;
   String get titleKey => switch (widget.kind) {
     CashDrawerFormKind.opening => 'm53CashOpenSession',
     CashDrawerFormKind.incoming => 'm53CashCashIn',
@@ -61,6 +66,10 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
     super.initState();
     expected = widget.initial;
     reason.addListener(edited);
+    attendanceReason.addListener(edited);
+    if (opening) {
+      attendanceCheck = context.read<AppServices>().attendance.cashierCheck();
+    }
   }
 
   void edited() {
@@ -71,6 +80,8 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
   void dispose() {
     reason.removeListener(edited);
     reason.dispose();
+    attendanceReason.removeListener(edited);
+    attendanceReason.dispose();
     super.dispose();
   }
 
@@ -137,6 +148,9 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
           opening: knownOpening == true ? pieces : null,
           reason: reason.text,
           acceptPending: pendingAccepted,
+          attendanceOverride: attendanceReason.text.trim().isEmpty
+              ? null
+              : attendanceReason.text,
         );
       } else {
         if (pieces == null) throw const AppError('m53CashCountRequired');
@@ -203,6 +217,62 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
               '${tr(context, 'm53CashSessionDate')}: ${expected.day} · ${expected.timeZone}',
             ),
             if (opening) ...[
+              FutureBuilder<AttendanceCashierCheck>(
+                future: attendanceCheck,
+                builder: (context, snapshot) {
+                  final check = snapshot.data;
+                  if (check == null || check.flags == 0) {
+                    return const SizedBox.shrink();
+                  }
+                  final required =
+                      check.flags & AttendanceService.cashierRequired != 0;
+                  final warning =
+                      check.flags & AttendanceService.cashierWarning != 0;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!check.identified && (required || warning))
+                        Text(tr(context, 'attendanceSharedRole')),
+                      if (check.identified &&
+                          check.missing &&
+                          (required || warning))
+                        Text(tr(context, 'attendanceCashierMissing')),
+                      if (check.flags & AttendanceService.cashierShortcut != 0)
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  await Navigator.of(context).push<void>(
+                                    MaterialPageRoute(
+                                      builder: (_) => AttendanceQuickScreen(
+                                        owner: check.identified,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) {
+                                    setState(
+                                      () => attendanceCheck = this.context
+                                          .read<AppServices>()
+                                          .attendance
+                                          .cashierCheck(),
+                                    );
+                                  }
+                                },
+                          child: Text(tr(context, 'attendanceTitle')),
+                        ),
+                      if (check.identified && check.missing && required)
+                        TextField(
+                          controller: attendanceReason,
+                          maxLength: 500,
+                          enabled: !busy,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'attendanceCashierOverride'),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
               RadioGroup<bool>(
                 groupValue: knownOpening,
                 onChanged: (v) {

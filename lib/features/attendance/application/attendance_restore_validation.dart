@@ -1,0 +1,357 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../../../core/domain/app_error.dart';
+import '../../../core/domain/value_types.dart';
+import '../../../core/time/store_clock.dart';
+import '../domain/work_attendance.dart';
+import 'attendance_service.dart';
+
+/// Authenticated archives can contain legitimate business conflicts. Reject
+/// inconsistent source references and histories, including corrupted states.
+final class AttendanceRestoreValidation {
+  static const _failure = FormatException('backupAttendanceHistoryInvalid');
+  static const _sources = [
+    'attendance_sessions',
+    'work_leave_revisions',
+    'work_overtime_revisions',
+  ];
+
+  static Future<void> validate(DatabaseExecutor db) async {
+    try {
+      await _policiesAndSources(db);
+      await _revisionOrder(db);
+      await _sessions(db);
+      await _reviewHistory(db);
+      await _approvedQuota(db);
+    } on AppError {
+      throw _failure;
+    } on ArgumentError {
+      throw _failure;
+    } on TypeError {
+      throw _failure;
+    } on StateError {
+      throw _failure;
+    } on FormatException {
+      throw _failure;
+    }
+  }
+
+  static Future<void> _reject(DatabaseExecutor db, String query) async {
+    if ((await db.rawQuery(query)).isNotEmpty) throw _failure;
+  }
+
+  static Future<void> _policiesAndSources(DatabaseExecutor db) async {
+    final policy = (await db.rawQuery('''
+      SELECT p.*,f.attendance_flags,f.employee_management_enabled FROM attendance_policy p
+      CROSS JOIN store_feature_policy f WHERE p.id=1 AND f.id=1
+    ''')).single;
+    final flags = policy['attendance_flags'] as int;
+    final mode = WorkMode.values.byName(policy['mode'] as String);
+    if (!AttendanceFlags.valid(flags) ||
+        (flags != 0 && policy['employee_management_enabled'] != 1) ||
+        (mode == WorkMode.shift && flags & AttendanceFlags.shift == 0) ||
+        (mode == WorkMode.fixed && flags & AttendanceFlags.schedule == 0)) {
+      throw _failure;
+    }
+    await AttendanceService.preflightPolicyOn(db, flags);
+    for (final table in _sources) {
+      await _reject(db, '''
+        SELECT 1 FROM $table s WHERE NOT EXISTS(
+          SELECT 1 FROM employee_revisions a JOIN employee_revisions p
+          ON p.employee_id=a.employee_id AND p.period=a.period
+          WHERE a.employee_id=s.employee_id AND a.revision=s.recorded_revision
+          AND p.revision=s.period_revision AND p.period=s.period
+          AND a.archived=0 AND (
+            (a.status='active' AND s.status_revision IS NULL) OR
+            (a.status='ended' AND EXISTS(SELECT 1 FROM employee_revisions before_end
+              WHERE before_end.employee_id=s.employee_id AND before_end.revision=s.status_revision
+                AND before_end.period=s.period AND before_end.status='active'))
+          )
+        ) LIMIT 1
+      ''');
+    }
+    await _reject(db, '''
+      SELECT 1 FROM attendance_sessions s WHERE s.assignment_id IS NOT NULL AND NOT EXISTS(
+        SELECT 1 FROM work_assignment_revisions a WHERE a.id=s.assignment_id
+        AND a.revision=s.assignment_revision AND a.employee_id=s.employee_id AND a.active=1
+        AND a.shift_id IS NOT NULL AND a.start_day<=s.work_day
+        AND (a.end_day IS NULL OR a.end_day>=s.work_day)) LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM attendance_credentials WHERE
+        card IS NOT NULL AND (substr(card,1,4)<>'SB-A' OR substr(card,5) GLOB '*[^0-9a-f]*')
+      OR failures<4 AND retry_at<>0 OR failures>=4 AND retry_at=0 LIMIT 1
+    ''');
+  }
+
+  static Future<void> _revisionOrder(DatabaseExecutor db) async {
+    for (final table in [
+      'work_shift_revisions',
+      'work_assignment_revisions',
+      'work_leave_types',
+      'work_leave_revisions',
+      'work_overtime_revisions',
+    ]) {
+      await _reject(db, '''
+        SELECT 1 FROM $table r WHERE r.revision>1 AND NOT EXISTS(
+          SELECT 1 FROM $table p WHERE p.id=r.id AND p.revision=r.revision-1)
+        LIMIT 1
+      ''');
+    }
+    await _reject(db, '''
+      SELECT 1 FROM work_leave_quota_revisions q WHERE q.revision>1 AND NOT EXISTS(
+        SELECT 1 FROM work_leave_quota_revisions p WHERE p.employee_id=q.employee_id
+        AND p.type_id=q.type_id AND p.year=q.year AND p.revision=q.revision-1) LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM attendance_event_revisions r WHERE r.version>1 AND NOT EXISTS(
+        SELECT 1 FROM attendance_event_revisions p WHERE p.session_id=r.session_id
+        AND p.event_no=r.event_no AND p.version=r.version-1
+        AND p.session_revision<r.session_revision AND p.action=r.action) LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM attendance_event_revisions r WHERE r.session_revision>1 AND NOT EXISTS(
+        SELECT 1 FROM attendance_event_revisions p WHERE p.session_id=r.session_id
+        AND p.session_revision=r.session_revision-1) LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM attendance_sessions s
+      JOIN attendance_sessions p ON p.employee_id=s.employee_id AND p.id<>s.id
+      WHERE s.state<>'reversed' AND p.state<>'reversed'
+      AND (s.state<>'closed' OR p.first_at<s.last_at)
+      AND (p.state<>'closed' OR s.first_at<p.last_at) LIMIT 1
+    ''');
+  }
+
+  static Future<void> _sessions(DatabaseExecutor db) async {
+    final clock = StoreClock();
+    String? after;
+    while (true) {
+      final rows = await db.query(
+        'attendance_sessions',
+        where: after == null ? null : 'id>?',
+        whereArgs: after == null ? null : [after],
+        orderBy: 'id',
+        limit: 64,
+      );
+      if (rows.isEmpty) break;
+      for (final row in rows) {
+        final id = row['id'] as String;
+        final zone = row['zone'] as String;
+        clock.validateZone(zone);
+        final workDay = CalendarDate(row['work_day'] as String);
+        final revisions = await db.query(
+          'attendance_event_revisions',
+          where: 'session_id=?',
+          whereArgs: [id],
+          orderBy: 'session_revision',
+        );
+        final current = <Map<String, Object?>>[];
+        for (final (index, event) in revisions.indexed) {
+          final number = event['event_no'] as int;
+          final version = event['version'] as int;
+          final instant = event['actual_at'] as int;
+          if (event['session_revision'] != index + 1 ||
+              workOffset(instant, zone) != event['offset_minutes'] ||
+              instant > (event['recorded_at'] as int)) {
+            throw _failure;
+          }
+          if (version == 1 && number == current.length + 1) {
+            current.add(event);
+          } else if (version > 1 &&
+              number <= current.length &&
+              version == (current[number - 1]['version'] as int) + 1) {
+            current[number - 1] = event;
+          } else {
+            throw _failure;
+          }
+          final result = attendanceTotals(row, current);
+          final firstDate = clock.dateAt(result.first, zone);
+          if (firstDate != workDay && firstDate != moveWorkDay(workDay, 1)) {
+            throw _failure;
+          }
+        }
+        final totals = attendanceTotals(row, current);
+        final reversed = row['state'] == AttendanceState.reversed.name;
+        final reversal = await db.query(
+          'attendance_reversals',
+          where: 'session_id=?',
+          whereArgs: [id],
+        );
+        if (row['first_at'] != totals.first ||
+            row['last_at'] != totals.last ||
+            reversed != reversal.isNotEmpty ||
+            (!reversed && row['state'] != totals.state.name) ||
+            row['revision'] != revisions.length + (reversed ? 1 : 0)) {
+          throw _failure;
+        }
+        if (row['assignment_id'] != null) {
+          final sources = await db.rawQuery(
+            '''
+            SELECT a.weekdays,s.* FROM work_assignment_revisions a
+            JOIN work_shift_revisions s ON s.id=a.shift_id AND s.revision=a.shift_revision
+            WHERE a.id=? AND a.revision=?
+          ''',
+            [row['assignment_id'], row['assignment_revision']],
+          );
+          final source = sources.single;
+          final shift = WorkShift.fromRow(source);
+          final interval = shift.interval(clock, workDay, zone);
+          if ((source['weekdays'] as int) & workWeekdayBit(workDay) == 0 ||
+              interval.start != row['scheduled_start'] ||
+              interval.end != row['scheduled_end'] ||
+              shift.lateGrace != row['late_grace'] ||
+              shift.earlyGrace != row['early_grace'] ||
+              (row['break_mode'] != 'none' &&
+                  row['break_mode'] != shift.breakMode.name) ||
+              (row['break_mode'] == 'fixed' &&
+                  row['break_minutes'] != shift.breakMinutes) ||
+              (!shift.overtime && row['overtime'] == 1)) {
+            throw _failure;
+          }
+        }
+      }
+      after = rows.last['id'] as String;
+    }
+  }
+
+  static Future<void> _reviewHistory(DatabaseExecutor db) async {
+    final clock = StoreClock();
+    for (final table in [
+      'work_shift_revisions',
+      'work_assignment_revisions',
+      'work_leave_revisions',
+      'work_overtime_revisions',
+    ]) {
+      String? id;
+      int? revision;
+      Map<String, Object?>? prior;
+      while (true) {
+        final rows = await db.query(
+          table,
+          where: id == null ? null : '(id,revision)>(?,?)',
+          whereArgs: id == null ? null : [id, revision],
+          orderBy: 'id,revision',
+          limit: 128,
+        );
+        if (rows.isEmpty) break;
+        for (final row in rows) {
+          if (prior?['id'] != row['id']) prior = null;
+          if (table == 'work_shift_revisions') {
+            WorkShift.fromRow(row).validate();
+          } else if (table == 'work_assignment_revisions') {
+            CalendarDate(row['start_day'] as String);
+            if (row['end_day'] case final String end) CalendarDate(end);
+            if (prior != null && prior['employee_id'] != row['employee_id']) {
+              throw _failure;
+            }
+          } else {
+            clock.validateZone(row['zone'] as String);
+            final state = WorkDecision.values.byName(row['state'] as String);
+            final before = prior == null
+                ? null
+                : WorkDecision.values.byName(prior['state'] as String);
+            if (!validWorkDecision(before, state) ||
+                (prior != null &&
+                    [
+                      'employee_id',
+                      'zone',
+                      if (table == 'work_leave_revisions') ...[
+                        'type_id',
+                        'type_revision',
+                        'start_day',
+                        'end_day',
+                        'portion',
+                        'half_days',
+                      ] else ...[
+                        'work_day',
+                        'session_id',
+                        'session_revision',
+                        'candidate_ms',
+                      ],
+                    ].any((key) => prior![key] != row[key]))) {
+              throw _failure;
+            }
+            if (table == 'work_leave_revisions') {
+              final days =
+                  workDaysBetween(
+                    CalendarDate(row['start_day'] as String),
+                    CalendarDate(row['end_day'] as String),
+                  ) +
+                  1;
+              if (days < 1 ||
+                  days > 366 ||
+                  row['half_days'] !=
+                      (row['portion'] == 'full' ? 2 * days : 1)) {
+                throw _failure;
+              }
+            } else {
+              CalendarDate(row['work_day'] as String);
+              final approved = row['approved_minutes'] as int?;
+              if (approved != null &&
+                  approved * 60000 > (row['candidate_ms'] as int)) {
+                throw _failure;
+              }
+            }
+          }
+          prior = row;
+        }
+        id = rows.last['id'] as String;
+        revision = rows.last['revision'] as int;
+      }
+    }
+    await _reject(db, '''
+      SELECT 1 FROM work_overtime_revisions o WHERE o.session_id IS NOT NULL
+      AND NOT EXISTS(SELECT 1 FROM attendance_sessions s JOIN attendance_event_revisions e
+        ON e.session_id=s.id AND e.session_revision=o.session_revision
+        WHERE s.id=o.session_id AND s.employee_id=o.employee_id
+        AND s.period=o.period AND s.work_day=o.work_day) LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM work_leave_revisions a JOIN work_leave_revisions b
+        ON a.employee_id=b.employee_id AND a.id<b.id
+        AND a.start_day<=b.end_day AND b.start_day<=a.end_day
+        AND (a.portion='full' OR b.portion='full' OR a.portion=b.portion)
+      WHERE a.state='approved' AND b.state='approved'
+        AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+        AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=b.id AND n.revision>b.revision)
+      LIMIT 1
+    ''');
+    await _reject(db, '''
+      SELECT 1 FROM work_overtime_revisions a JOIN work_overtime_revisions b
+        ON a.employee_id=b.employee_id AND a.id<b.id
+        AND a.work_day=b.work_day AND a.session_id IS b.session_id
+      WHERE a.state IN ('pending','approved') AND b.state IN ('pending','approved')
+        AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+        AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=b.id AND n.revision>b.revision)
+      LIMIT 1
+    ''');
+  }
+
+  static Future<void> _approvedQuota(DatabaseExecutor db) => _reject(db, '''
+    WITH requests AS (
+      SELECT l.*,CAST(substr(l.start_day,1,4) AS INTEGER) AS first_year,
+        CAST(substr(l.end_day,1,4) AS INTEGER) AS last_year,
+        EXISTS(SELECT 1 FROM work_leave_types t WHERE t.id=l.type_id
+          AND t.revision=l.type_revision AND t.limited=1) AS limited
+      FROM work_leave_revisions l WHERE l.state='approved'
+      AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision)
+    ), years AS (
+      SELECT employee_id,type_id,first_year AS year FROM requests WHERE limited=1
+      UNION
+      SELECT employee_id,type_id,last_year FROM requests WHERE limited=1
+    ), consumed AS (
+      SELECT y.employee_id,y.type_id,y.year,SUM(CASE WHEN r.portion='full' THEN
+        2*(CAST(julianday(min(r.end_day,printf('%04d-12-31',y.year)))
+          -julianday(max(r.start_day,printf('%04d-01-01',y.year))) AS INTEGER)+1)
+        ELSE 1 END) AS units
+      FROM years y JOIN requests r ON r.employee_id=y.employee_id AND r.type_id=y.type_id
+        AND y.year BETWEEN r.first_year AND r.last_year
+      GROUP BY y.employee_id,y.type_id,y.year
+    )
+    SELECT 1 FROM consumed c WHERE c.units>COALESCE((
+      SELECT q.half_days FROM work_leave_quota_revisions q
+      WHERE q.employee_id=c.employee_id AND q.type_id=c.type_id AND q.year=c.year
+      ORDER BY q.revision DESC LIMIT 1),0) LIMIT 1
+  ''');
+}

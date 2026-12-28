@@ -123,6 +123,7 @@ final class BackupSettingsProvider extends ChangeNotifier {
               'm57SimpleArchiveRejected' => 'm57SimpleArchiveRejected',
               'm54RecoveryQrStoreMismatch' => 'm54RecoveryQrStoreMismatch',
               'backupEmployeeHistoryInvalid' => 'backupEmployeeHistoryInvalid',
+              'backupAttendanceHistoryInvalid' => 'backupAttendanceHistoryInvalid',
               _ => 'm5ArchiveRejected',
             }
           : 'm5OperationFailed';

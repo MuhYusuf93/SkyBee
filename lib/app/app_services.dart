@@ -22,6 +22,7 @@ import '../features/reports/application/report_work_gate.dart';
 import '../features/store_reset/application/store_reset_service.dart';
 import '../features/inventory/application/inventory_service.dart';
 import '../features/employees/application/employee_service.dart';
+import '../features/attendance/application/attendance_service.dart';
 import '../features/catalog_transfer/application/catalog_export.dart';
 import '../features/catalog_transfer/application/catalog_transfer_io.dart';
 import '../features/management/application/management_service.dart';
@@ -93,7 +94,12 @@ final class AppServices {
     cart = CartService(database, cashierStore);
     pricing = PricingAdmin(database, management, cashierStore);
     loyalty = LoyaltyAdmin(database, management, cashierStore);
-    cashDrawer = CashDrawerService(database, management, cashierStore);
+    cashDrawer = CashDrawerService(
+      database,
+      management,
+      cashierStore,
+      attendance: attendance,
+    );
     cashDrawerHistory = CashDrawerHistoryService(cashDrawer);
     checkout = CheckoutService(database, cashierStore);
     digitalReceipts = DigitalReceiptService(
@@ -130,6 +136,7 @@ final class AppServices {
   final KasirPlatform backupPlatform;
   late final archivePurge = ArchivePurgeService(database, management);
   late final employees = EmployeeService(database, management);
+  late final attendance = AttendanceService(database, management);
 
   /// Package-specific completion dependency, never a global state provider.
   final Future<bool> Function(AppServices app, int revision)?

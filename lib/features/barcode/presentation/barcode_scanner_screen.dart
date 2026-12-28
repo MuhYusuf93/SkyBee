@@ -23,6 +23,7 @@ class BarcodeScannerScreen extends StatefulWidget {
     this.onAccepted,
     this.recoveryOnly = false,
     this.beforeSetupRecovery = false,
+    this.attendanceOnly = false,
     this.playDefaultSound = true,
   });
   final Future<BarcodeFeedback> Function(
@@ -34,6 +35,7 @@ class BarcodeScannerScreen extends StatefulWidget {
   final bool inventory;
   final bool recoveryOnly;
   final bool beforeSetupRecovery;
+  final bool attendanceOnly;
   final bool playDefaultSound;
   final BarcodeCamera? camera;
   final VoidCallback? onAccepted;
@@ -59,6 +61,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
       inventory: widget.inventory,
       recoveryOnly: widget.recoveryOnly,
       beforeSetupRecovery: widget.beforeSetupRecovery,
+      attendanceOnly: widget.attendanceOnly,
     );
     controller = BarcodeScannerController(
       camera: widget.camera ?? services.barcodeCameraFactory(),
@@ -141,7 +144,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
   @override
   Widget build(BuildContext context) {
     final body = ScreenPrivacy(
-      sensitive: widget.recoveryOnly,
+      sensitive: widget.recoveryOnly || widget.attendanceOnly,
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => Scaffold(
@@ -149,7 +152,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
             title: Text(
               tr(
                 context,
-                widget.recoveryOnly ? 'm54ScanRecoveryQr' : 'm53CameraScan',
+                widget.attendanceOnly
+                    ? 'attendanceCodeOrCard'
+                    : widget.recoveryOnly
+                    ? 'm54ScanRecoveryQr'
+                    : 'm53CameraScan',
               ),
             ),
           ),

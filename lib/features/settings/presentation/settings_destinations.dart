@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../core/presentation/native_feature_notice.dart';
 import '../../../web/workspace_backup_screen.dart';
 import '../../alerts/presentation/alerts_screen.dart';
+import '../../attendance/presentation/attendance_settings_screen.dart';
 import '../../backup/presentation/backup_settings_screen.dart';
 import '../../cash_drawer/presentation/cash_drawer_policy_screen.dart';
 import '../../cashier/presentation/cash_rounding_screen.dart';
@@ -40,6 +41,7 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
   final Widget editor = switch (entry.target) {
     SettingsTarget.logo => const StoreLogoScreen(),
     SettingsTarget.preset => const StoreProfileScreen(),
+    SettingsTarget.attendance => const AttendanceSettingsScreen(),
     SettingsTarget.taskPattern => const TaskPatternScreen(),
     SettingsTarget.employees => const StoreProfileScreen(
       section: SettingsTarget.employees,

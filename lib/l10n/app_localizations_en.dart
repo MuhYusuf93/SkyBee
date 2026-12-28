@@ -9,6 +9,444 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attendanceManualInterval =>
+      'Record a completed attendance interval';
+
+  @override
+  String get attendanceCardUseAttendance =>
+      'Scan this employee card on the Attendance screen.';
+
+  @override
+  String get attendanceTitle => 'Attendance';
+
+  @override
+  String get attendanceToday => 'Daily attendance';
+
+  @override
+  String get attendanceHistory => 'Attendance history and reports';
+
+  @override
+  String get attendanceSettings => 'Attendance settings';
+
+  @override
+  String get attendanceMode => 'Work mode';
+
+  @override
+  String get attendanceSchedules => 'Work schedules';
+
+  @override
+  String get attendanceShifts => 'Work shifts';
+
+  @override
+  String get attendanceBreaks => 'Breaks';
+
+  @override
+  String get attendanceLeaveRequests => 'Leave and absences';
+
+  @override
+  String get attendanceOvertime => 'Overtime';
+
+  @override
+  String get attendanceMode_free => 'Flexible';
+
+  @override
+  String get attendanceMode_fixed => 'Fixed schedule';
+
+  @override
+  String get attendanceMode_shift => 'Shift work';
+
+  @override
+  String get attendanceArrive => 'Clock in';
+
+  @override
+  String get attendanceLeave => 'Clock out';
+
+  @override
+  String get attendanceBreakStart => 'Start break';
+
+  @override
+  String get attendanceBreakEnd => 'End break';
+
+  @override
+  String get attendanceAsOwner => 'Use linked Owner account';
+
+  @override
+  String get attendanceCodeOrCard => 'Employee code or scan card';
+
+  @override
+  String get attendancePin => 'Attendance PIN';
+
+  @override
+  String get attendanceCardPin => 'Require PIN after a card scan';
+
+  @override
+  String get attendanceCardHelp =>
+      'A card identifies a profile. The PIN verifies attendance access.';
+
+  @override
+  String get attendanceState_working => 'Working';
+
+  @override
+  String get attendanceState_resting => 'On a break';
+
+  @override
+  String get attendanceState_closed => 'Session complete';
+
+  @override
+  String get attendanceState_reversed => 'Session reversed';
+
+  @override
+  String get attendanceStateLabel => 'Session status';
+
+  @override
+  String get attendanceShowActions => 'Show all actions';
+
+  @override
+  String get attendanceEmployeeRequired => 'Enable Employee Management first.';
+
+  @override
+  String get attendanceDisabled => 'This feature is disabled.';
+
+  @override
+  String get attendanceInvalidPolicy =>
+      'The selected mode and features require other settings.';
+
+  @override
+  String get attendanceChanged =>
+      'Data or access changed. Refresh and try again.';
+
+  @override
+  String get attendanceEmployeeIneligible =>
+      'The employee is ineligible on that work date.';
+
+  @override
+  String get attendanceFinishOpenSessions =>
+      'Resolve active attendance sessions before disabling attendance.';
+
+  @override
+  String get attendanceResolveRequests =>
+      'Resolve open requests before disabling this feature.';
+
+  @override
+  String get attendanceCredentialInvalid =>
+      'The code, card, or PIN did not match. Wait if attempts are limited.';
+
+  @override
+  String get attendancePinFormat => 'Use a 6–10 digit attendance PIN.';
+
+  @override
+  String get attendanceReasonRequired => 'Enter a reason of 1–500 characters.';
+
+  @override
+  String get attendanceOwnerReview => 'Owner review required';
+
+  @override
+  String get attendanceEventOrder =>
+      'Attendance times are out of order. Check the clock or ask the Owner to correct them.';
+
+  @override
+  String get attendanceEventState =>
+      'This action is unavailable in the current state. End the break before clocking out.';
+
+  @override
+  String get attendanceSessionOverlap => 'Attendance sessions overlap.';
+
+  @override
+  String get attendanceScheduleOverlap =>
+      'Work schedules overlap, including across days.';
+
+  @override
+  String get attendanceInvalidShift =>
+      'Check the shift name, hours, and policy.';
+
+  @override
+  String get attendanceInvalidSchedule =>
+      'Check the selected period, employees, and shifts.';
+
+  @override
+  String get attendanceInvalidTime =>
+      'This action requires a valid date and time.';
+
+  @override
+  String get attendanceInvalidLeave =>
+      'Check the leave type, date range, and portion.';
+
+  @override
+  String get attendanceLeaveOverlap => 'Approved leave intervals overlap.';
+
+  @override
+  String get attendanceInvalidQuota =>
+      'The leave allowance is insufficient or invalid.';
+
+  @override
+  String get attendanceCashierOpen =>
+      'A cashier session is open. Manage it in Cash Recording.';
+
+  @override
+  String get attendanceCashierMissing =>
+      'The linked Owner has no active attendance session.';
+
+  @override
+  String get attendanceCashierRequired =>
+      'Require attendance before opening a cashier session';
+
+  @override
+  String get attendanceCashierWarning => 'Warn when attendance is missing';
+
+  @override
+  String get attendanceCashierShortcut =>
+      'Attendance shortcut when opening a cashier session';
+
+  @override
+  String get attendanceCashierOverride => 'Reason for Owner override';
+
+  @override
+  String get attendanceSharedRole =>
+      'Shared accounts do not identify individual employees. Individual checks apply to the linked Owner.';
+
+  @override
+  String get attendanceFrom => 'From date';
+
+  @override
+  String get attendanceTo => 'To date';
+
+  @override
+  String get attendanceAllEmployees => 'All employees';
+
+  @override
+  String get attendanceChooseEmployee => 'Select employee';
+
+  @override
+  String get attendanceNoData => 'No records match this selection.';
+
+  @override
+  String get attendanceMore => 'Load more';
+
+  @override
+  String get attendanceManual => 'Manual attendance';
+
+  @override
+  String get attendanceAction => 'Attendance action';
+
+  @override
+  String get attendanceActualDate => 'Event date';
+
+  @override
+  String get attendanceActualTime => 'Event time';
+
+  @override
+  String get attendanceReason => 'Reason';
+
+  @override
+  String get attendanceCorrectEvent => 'Select an event to correct';
+
+  @override
+  String get attendanceReverse => 'Reverse session with reason';
+
+  @override
+  String get attendanceMethod_pin => 'Attendance PIN';
+
+  @override
+  String get attendanceMethod_card => 'Attendance card';
+
+  @override
+  String get attendanceMethod_ownerAccount => 'Owner account';
+
+  @override
+  String get attendanceMethod_manual => 'Manual entry by Owner';
+
+  @override
+  String get attendanceCredentials => 'Attendance PINs and cards';
+
+  @override
+  String get attendanceCredentialSaved =>
+      'Employee attendance credentials saved.';
+
+  @override
+  String get attendanceSavePin => 'Save attendance PIN';
+
+  @override
+  String get attendanceRevokePin => 'Revoke attendance PIN';
+
+  @override
+  String get attendanceRotateCard => 'Issue a new card';
+
+  @override
+  String get attendanceRevokeCard => 'Revoke card';
+
+  @override
+  String get attendanceSaveCard => 'Export card PDF';
+
+  @override
+  String get attendanceAssignment => 'Pattern, extra shift, or override';
+
+  @override
+  String get attendanceAssign_pattern => 'Weekly pattern';
+
+  @override
+  String get attendanceAssign_extra => 'Extra shift';
+
+  @override
+  String get attendanceAssign_override => 'Single-date override';
+
+  @override
+  String get attendanceAssign_holiday => 'Day off';
+
+  @override
+  String get attendanceNewShift => 'Add shift template';
+
+  @override
+  String get attendanceShiftName => 'Shift name';
+
+  @override
+  String get attendanceRetireAssignment => 'End assignment';
+
+  @override
+  String get attendanceOvernight => 'The shift ends on the following day.';
+
+  @override
+  String get attendanceBreak_none => 'No deduction';
+
+  @override
+  String get attendanceBreak_fixed => 'Fixed duration';
+
+  @override
+  String get attendanceBreak_actual => 'Record actual breaks';
+
+  @override
+  String get attendanceBreakMinutes => 'Break duration (minutes)';
+
+  @override
+  String get attendanceLateGrace => 'Late arrival grace (minutes)';
+
+  @override
+  String get attendanceEarlyGrace => 'Early departure grace (minutes)';
+
+  @override
+  String get attendanceWeek => 'View seven days';
+
+  @override
+  String get attendanceCopyWeek => 'Copy source week';
+
+  @override
+  String get attendanceSwap => 'Approve shift swap';
+
+  @override
+  String get attendancePresence => 'Attendance duration';
+
+  @override
+  String get attendancePresent => 'Present';
+
+  @override
+  String get attendanceNotYet => 'Not yet present';
+
+  @override
+  String get attendanceAbsent => 'Absent';
+
+  @override
+  String get attendanceIncomplete => 'Incomplete attendance';
+
+  @override
+  String get attendanceOutsideSchedule => 'Outside planned schedule';
+
+  @override
+  String get attendanceLate => 'Late arrival';
+
+  @override
+  String get attendanceEarly => 'Early departure';
+
+  @override
+  String get attendanceNet => 'Net work duration';
+
+  @override
+  String get attendanceOvertimeApproved => 'Approved overtime';
+
+  @override
+  String get attendanceOvertimeCandidate => 'Overtime candidate';
+
+  @override
+  String get attendanceReviewLabel => 'Review flags';
+
+  @override
+  String get attendanceTotal => 'Total effective sessions';
+
+  @override
+  String get attendanceMinutes => 'Duration (minutes)';
+
+  @override
+  String get attendanceUseSession => 'Use attendance session';
+
+  @override
+  String get attendanceRequest => 'Save request';
+
+  @override
+  String get attendanceLeavePortion => 'Day portion';
+
+  @override
+  String get attendancePortion_full => 'Full day';
+
+  @override
+  String get attendancePortion_morning => 'First half';
+
+  @override
+  String get attendancePortion_afternoon => 'Second half';
+
+  @override
+  String get attendanceLeaveType => 'Leave type';
+
+  @override
+  String get attendanceLeavePolicy => 'Leave types and allowances';
+
+  @override
+  String get attendanceLeavePaid => 'Paid leave metadata';
+
+  @override
+  String get attendanceQuota => 'Leave allowance';
+
+  @override
+  String get attendanceSaveType => 'Save leave type';
+
+  @override
+  String get attendanceYear => 'Allowance year';
+
+  @override
+  String get attendanceHalfDays => 'Allowance in half-days';
+
+  @override
+  String get attendanceCategory_permission => 'Authorized absence';
+
+  @override
+  String get attendanceCategory_sick => 'Sick leave';
+
+  @override
+  String get attendanceCategory_leave => 'Leave';
+
+  @override
+  String get attendanceCategory_fieldWork => 'Field work';
+
+  @override
+  String get attendanceCategory_holiday => 'Holiday';
+
+  @override
+  String get attendanceDecision_draft => 'Draft';
+
+  @override
+  String get attendanceDecision_pending => 'Pending approval';
+
+  @override
+  String get attendanceDecision_approved => 'Approved';
+
+  @override
+  String get attendanceDecision_rejected => 'Rejected';
+
+  @override
+  String get attendanceDecision_cancelled => 'Cancelled';
+
+  @override
+  String get backupAttendanceHistoryInvalid =>
+      'Attendance history in the backup is inconsistent.';
+
+  @override
   String get employeeManagement => 'Employee Management';
 
   @override

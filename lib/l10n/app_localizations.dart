@@ -98,6 +98,834 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @attendanceManualInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a completed attendance interval'**
+  String get attendanceManualInterval;
+
+  /// No description provided for @attendanceCardUseAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this employee card on the Attendance screen.'**
+  String get attendanceCardUseAttendance;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendanceTitle;
+
+  /// No description provided for @attendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily attendance'**
+  String get attendanceToday;
+
+  /// No description provided for @attendanceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance history and reports'**
+  String get attendanceHistory;
+
+  /// No description provided for @attendanceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance settings'**
+  String get attendanceSettings;
+
+  /// No description provided for @attendanceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Work mode'**
+  String get attendanceMode;
+
+  /// No description provided for @attendanceSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Work schedules'**
+  String get attendanceSchedules;
+
+  /// No description provided for @attendanceShifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Work shifts'**
+  String get attendanceShifts;
+
+  /// No description provided for @attendanceBreaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get attendanceBreaks;
+
+  /// No description provided for @attendanceLeaveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and absences'**
+  String get attendanceLeaveRequests;
+
+  /// No description provided for @attendanceOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get attendanceOvertime;
+
+  /// No description provided for @attendanceMode_free.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get attendanceMode_free;
+
+  /// No description provided for @attendanceMode_fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed schedule'**
+  String get attendanceMode_fixed;
+
+  /// No description provided for @attendanceMode_shift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift work'**
+  String get attendanceMode_shift;
+
+  /// No description provided for @attendanceArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock in'**
+  String get attendanceArrive;
+
+  /// No description provided for @attendanceLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock out'**
+  String get attendanceLeave;
+
+  /// No description provided for @attendanceBreakStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start break'**
+  String get attendanceBreakStart;
+
+  /// No description provided for @attendanceBreakEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End break'**
+  String get attendanceBreakEnd;
+
+  /// No description provided for @attendanceAsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Use linked Owner account'**
+  String get attendanceAsOwner;
+
+  /// No description provided for @attendanceCodeOrCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code or scan card'**
+  String get attendanceCodeOrCard;
+
+  /// No description provided for @attendancePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance PIN'**
+  String get attendancePin;
+
+  /// No description provided for @attendanceCardPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Require PIN after a card scan'**
+  String get attendanceCardPin;
+
+  /// No description provided for @attendanceCardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A card identifies a profile. The PIN verifies attendance access.'**
+  String get attendanceCardHelp;
+
+  /// No description provided for @attendanceState_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get attendanceState_working;
+
+  /// No description provided for @attendanceState_resting.
+  ///
+  /// In en, this message translates to:
+  /// **'On a break'**
+  String get attendanceState_resting;
+
+  /// No description provided for @attendanceState_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Session complete'**
+  String get attendanceState_closed;
+
+  /// No description provided for @attendanceState_reversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Session reversed'**
+  String get attendanceState_reversed;
+
+  /// No description provided for @attendanceStateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Session status'**
+  String get attendanceStateLabel;
+
+  /// No description provided for @attendanceShowActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all actions'**
+  String get attendanceShowActions;
+
+  /// No description provided for @attendanceEmployeeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Employee Management first.'**
+  String get attendanceEmployeeRequired;
+
+  /// No description provided for @attendanceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is disabled.'**
+  String get attendanceDisabled;
+
+  /// No description provided for @attendanceInvalidPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected mode and features require other settings.'**
+  String get attendanceInvalidPolicy;
+
+  /// No description provided for @attendanceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Data or access changed. Refresh and try again.'**
+  String get attendanceChanged;
+
+  /// No description provided for @attendanceEmployeeIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'The employee is ineligible on that work date.'**
+  String get attendanceEmployeeIneligible;
+
+  /// No description provided for @attendanceFinishOpenSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve active attendance sessions before disabling attendance.'**
+  String get attendanceFinishOpenSessions;
+
+  /// No description provided for @attendanceResolveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve open requests before disabling this feature.'**
+  String get attendanceResolveRequests;
+
+  /// No description provided for @attendanceCredentialInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code, card, or PIN did not match. Wait if attempts are limited.'**
+  String get attendanceCredentialInvalid;
+
+  /// No description provided for @attendancePinFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a 6–10 digit attendance PIN.'**
+  String get attendancePinFormat;
+
+  /// No description provided for @attendanceReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of 1–500 characters.'**
+  String get attendanceReasonRequired;
+
+  /// No description provided for @attendanceOwnerReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner review required'**
+  String get attendanceOwnerReview;
+
+  /// No description provided for @attendanceEventOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance times are out of order. Check the clock or ask the Owner to correct them.'**
+  String get attendanceEventOrder;
+
+  /// No description provided for @attendanceEventState.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is unavailable in the current state. End the break before clocking out.'**
+  String get attendanceEventState;
+
+  /// No description provided for @attendanceSessionOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance sessions overlap.'**
+  String get attendanceSessionOverlap;
+
+  /// No description provided for @attendanceScheduleOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Work schedules overlap, including across days.'**
+  String get attendanceScheduleOverlap;
+
+  /// No description provided for @attendanceInvalidShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the shift name, hours, and policy.'**
+  String get attendanceInvalidShift;
+
+  /// No description provided for @attendanceInvalidSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the selected period, employees, and shifts.'**
+  String get attendanceInvalidSchedule;
+
+  /// No description provided for @attendanceInvalidTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This action requires a valid date and time.'**
+  String get attendanceInvalidTime;
+
+  /// No description provided for @attendanceInvalidLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the leave type, date range, and portion.'**
+  String get attendanceInvalidLeave;
+
+  /// No description provided for @attendanceLeaveOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved leave intervals overlap.'**
+  String get attendanceLeaveOverlap;
+
+  /// No description provided for @attendanceInvalidQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'The leave allowance is insufficient or invalid.'**
+  String get attendanceInvalidQuota;
+
+  /// No description provided for @attendanceCashierOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'A cashier session is open. Manage it in Cash Recording.'**
+  String get attendanceCashierOpen;
+
+  /// No description provided for @attendanceCashierMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The linked Owner has no active attendance session.'**
+  String get attendanceCashierMissing;
+
+  /// No description provided for @attendanceCashierRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Require attendance before opening a cashier session'**
+  String get attendanceCashierRequired;
+
+  /// No description provided for @attendanceCashierWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn when attendance is missing'**
+  String get attendanceCashierWarning;
+
+  /// No description provided for @attendanceCashierShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance shortcut when opening a cashier session'**
+  String get attendanceCashierShortcut;
+
+  /// No description provided for @attendanceCashierOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Owner override'**
+  String get attendanceCashierOverride;
+
+  /// No description provided for @attendanceSharedRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared accounts do not identify individual employees. Individual checks apply to the linked Owner.'**
+  String get attendanceSharedRole;
+
+  /// No description provided for @attendanceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get attendanceFrom;
+
+  /// No description provided for @attendanceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get attendanceTo;
+
+  /// No description provided for @attendanceAllEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'All employees'**
+  String get attendanceAllEmployees;
+
+  /// No description provided for @attendanceChooseEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Select employee'**
+  String get attendanceChooseEmployee;
+
+  /// No description provided for @attendanceNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No records match this selection.'**
+  String get attendanceNoData;
+
+  /// No description provided for @attendanceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get attendanceMore;
+
+  /// No description provided for @attendanceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual attendance'**
+  String get attendanceManual;
+
+  /// No description provided for @attendanceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance action'**
+  String get attendanceAction;
+
+  /// No description provided for @attendanceActualDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Event date'**
+  String get attendanceActualDate;
+
+  /// No description provided for @attendanceActualTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Event time'**
+  String get attendanceActualTime;
+
+  /// No description provided for @attendanceReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get attendanceReason;
+
+  /// No description provided for @attendanceCorrectEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an event to correct'**
+  String get attendanceCorrectEvent;
+
+  /// No description provided for @attendanceReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse session with reason'**
+  String get attendanceReverse;
+
+  /// No description provided for @attendanceMethod_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance PIN'**
+  String get attendanceMethod_pin;
+
+  /// No description provided for @attendanceMethod_card.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance card'**
+  String get attendanceMethod_card;
+
+  /// No description provided for @attendanceMethod_ownerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner account'**
+  String get attendanceMethod_ownerAccount;
+
+  /// No description provided for @attendanceMethod_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry by Owner'**
+  String get attendanceMethod_manual;
+
+  /// No description provided for @attendanceCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance PINs and cards'**
+  String get attendanceCredentials;
+
+  /// No description provided for @attendanceCredentialSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee attendance credentials saved.'**
+  String get attendanceCredentialSaved;
+
+  /// No description provided for @attendanceSavePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Save attendance PIN'**
+  String get attendanceSavePin;
+
+  /// No description provided for @attendanceRevokePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke attendance PIN'**
+  String get attendanceRevokePin;
+
+  /// No description provided for @attendanceRotateCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue a new card'**
+  String get attendanceRotateCard;
+
+  /// No description provided for @attendanceRevokeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke card'**
+  String get attendanceRevokeCard;
+
+  /// No description provided for @attendanceSaveCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Export card PDF'**
+  String get attendanceSaveCard;
+
+  /// No description provided for @attendanceAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern, extra shift, or override'**
+  String get attendanceAssignment;
+
+  /// No description provided for @attendanceAssign_pattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly pattern'**
+  String get attendanceAssign_pattern;
+
+  /// No description provided for @attendanceAssign_extra.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra shift'**
+  String get attendanceAssign_extra;
+
+  /// No description provided for @attendanceAssign_override.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-date override'**
+  String get attendanceAssign_override;
+
+  /// No description provided for @attendanceAssign_holiday.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get attendanceAssign_holiday;
+
+  /// No description provided for @attendanceNewShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shift template'**
+  String get attendanceNewShift;
+
+  /// No description provided for @attendanceShiftName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift name'**
+  String get attendanceShiftName;
+
+  /// No description provided for @attendanceRetireAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'End assignment'**
+  String get attendanceRetireAssignment;
+
+  /// No description provided for @attendanceOvernight.
+  ///
+  /// In en, this message translates to:
+  /// **'The shift ends on the following day.'**
+  String get attendanceOvernight;
+
+  /// No description provided for @attendanceBreak_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No deduction'**
+  String get attendanceBreak_none;
+
+  /// No description provided for @attendanceBreak_fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed duration'**
+  String get attendanceBreak_fixed;
+
+  /// No description provided for @attendanceBreak_actual.
+  ///
+  /// In en, this message translates to:
+  /// **'Record actual breaks'**
+  String get attendanceBreak_actual;
+
+  /// No description provided for @attendanceBreakMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Break duration (minutes)'**
+  String get attendanceBreakMinutes;
+
+  /// No description provided for @attendanceLateGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Late arrival grace (minutes)'**
+  String get attendanceLateGrace;
+
+  /// No description provided for @attendanceEarlyGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Early departure grace (minutes)'**
+  String get attendanceEarlyGrace;
+
+  /// No description provided for @attendanceWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'View seven days'**
+  String get attendanceWeek;
+
+  /// No description provided for @attendanceCopyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy source week'**
+  String get attendanceCopyWeek;
+
+  /// No description provided for @attendanceSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve shift swap'**
+  String get attendanceSwap;
+
+  /// No description provided for @attendancePresence.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance duration'**
+  String get attendancePresence;
+
+  /// No description provided for @attendancePresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attendancePresent;
+
+  /// No description provided for @attendanceNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet present'**
+  String get attendanceNotYet;
+
+  /// No description provided for @attendanceAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attendanceAbsent;
+
+  /// No description provided for @attendanceIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete attendance'**
+  String get attendanceIncomplete;
+
+  /// No description provided for @attendanceOutsideSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside planned schedule'**
+  String get attendanceOutsideSchedule;
+
+  /// No description provided for @attendanceLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late arrival'**
+  String get attendanceLate;
+
+  /// No description provided for @attendanceEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early departure'**
+  String get attendanceEarly;
+
+  /// No description provided for @attendanceNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net work duration'**
+  String get attendanceNet;
+
+  /// No description provided for @attendanceOvertimeApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved overtime'**
+  String get attendanceOvertimeApproved;
+
+  /// No description provided for @attendanceOvertimeCandidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime candidate'**
+  String get attendanceOvertimeCandidate;
+
+  /// No description provided for @attendanceReviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review flags'**
+  String get attendanceReviewLabel;
+
+  /// No description provided for @attendanceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total effective sessions'**
+  String get attendanceTotal;
+
+  /// No description provided for @attendanceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (minutes)'**
+  String get attendanceMinutes;
+
+  /// No description provided for @attendanceUseSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Use attendance session'**
+  String get attendanceUseSession;
+
+  /// No description provided for @attendanceRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save request'**
+  String get attendanceRequest;
+
+  /// No description provided for @attendanceLeavePortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Day portion'**
+  String get attendanceLeavePortion;
+
+  /// No description provided for @attendancePortion_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full day'**
+  String get attendancePortion_full;
+
+  /// No description provided for @attendancePortion_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'First half'**
+  String get attendancePortion_morning;
+
+  /// No description provided for @attendancePortion_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Second half'**
+  String get attendancePortion_afternoon;
+
+  /// No description provided for @attendanceLeaveType.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave type'**
+  String get attendanceLeaveType;
+
+  /// No description provided for @attendanceLeavePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave types and allowances'**
+  String get attendanceLeavePolicy;
+
+  /// No description provided for @attendanceLeavePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid leave metadata'**
+  String get attendanceLeavePaid;
+
+  /// No description provided for @attendanceQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave allowance'**
+  String get attendanceQuota;
+
+  /// No description provided for @attendanceSaveType.
+  ///
+  /// In en, this message translates to:
+  /// **'Save leave type'**
+  String get attendanceSaveType;
+
+  /// No description provided for @attendanceYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance year'**
+  String get attendanceYear;
+
+  /// No description provided for @attendanceHalfDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance in half-days'**
+  String get attendanceHalfDays;
+
+  /// No description provided for @attendanceCategory_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized absence'**
+  String get attendanceCategory_permission;
+
+  /// No description provided for @attendanceCategory_sick.
+  ///
+  /// In en, this message translates to:
+  /// **'Sick leave'**
+  String get attendanceCategory_sick;
+
+  /// No description provided for @attendanceCategory_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get attendanceCategory_leave;
+
+  /// No description provided for @attendanceCategory_fieldWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Field work'**
+  String get attendanceCategory_fieldWork;
+
+  /// No description provided for @attendanceCategory_holiday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get attendanceCategory_holiday;
+
+  /// No description provided for @attendanceDecision_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get attendanceDecision_draft;
+
+  /// No description provided for @attendanceDecision_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approval'**
+  String get attendanceDecision_pending;
+
+  /// No description provided for @attendanceDecision_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get attendanceDecision_approved;
+
+  /// No description provided for @attendanceDecision_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get attendanceDecision_rejected;
+
+  /// No description provided for @attendanceDecision_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get attendanceDecision_cancelled;
+
+  /// No description provided for @backupAttendanceHistoryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance history in the backup is inconsistent.'**
+  String get backupAttendanceHistoryInvalid;
+
   /// No description provided for @employeeManagement.
   ///
   /// In en, this message translates to:

@@ -1,11 +1,19 @@
 # Rencana milestone
 
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
+
+1. Tambahkan penyimpanan aditif V86, fitur/preset, jadwal, kejadian dan koreksi.
+2. Integrasikan izin/cuti, lembur, rekap, pintasan kasir dan pengaturan.
+3. Verifikasi data V85/V86, pemulihan, kinerja dan penerimaan A01–A49
+   pada platform yang berlaku dan ketiga perangkat. Pembaruan mandiri
+   mengikuti penutupan. [Matriks penerimaan](M5171_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir M5.17 · CLOSED
 
 Reproduksi +80 dan verifikasi periode efektif, validasi arsip,
 kalender serta matriks +81 selesai. DV8910, Realme C11 dan Poco F6
 lulus. Pembaruan mandiri Poco F6 terverifikasi sesudah penutupan. Temuan
-9.3 ditunda. M5.17.1 menunggu instruksi.
+9.3 ditunda. Riwayat penyempurnaan tetap pada laporan +81.
 [Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
 
 ## M5.17 · Manajemen Karyawan · CLOSED
@@ -17,7 +25,7 @@ lulus. Pembaruan mandiri Poco F6 terverifikasi sesudah penutupan. Temuan
 3. Jalankan gerbang E01–E34, termasuk perangkat wajib dan regresi jalur
    Kasir. Pemulihan V85 Aman dan Sederhana pada Realme C11 lulus.
    Pembaruan mandiri +80 pada Poco F6 terverifikasi setelah penutupan.
-4. M5.17.1 menunggu instruksi terpisah Pemilik.
+4. M5.17.1 dibuka melalui instruksi terpisah Pemilik.
    [Penerimaan](M517_ACCEPTANCE.md).
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED

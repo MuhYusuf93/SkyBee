@@ -1,0 +1,242 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/time/store_clock.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_service.dart';
+import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
+import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'support/m517_employee_suite.dart' show employeeFeature;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  test(
+    'A14 A16 A17 A22 A26 DST, grace boundaries and actual interruption calculation',
+    () {
+      final clock = StoreClock();
+      expect(
+        () => workMinute(
+          clock,
+          CalendarDate('2026-03-08'),
+          'America/New_York',
+          150,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      expect(
+        () => workMinute(
+          clock,
+          CalendarDate('2026-11-01'),
+          'America/New_York',
+          90,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      final midnight = CalendarDate('2026-12-31');
+      final night = const WorkShift(
+        label: 'Night',
+        startMinute: 1380,
+        endMinute: 420,
+      ).interval(clock, midnight, 'Asia/Jakarta');
+      expect(night.end - night.start, 8 * 3600000);
+      expect(
+        clock.dateAt(night.end, 'Asia/Jakarta'),
+        CalendarDate('2027-01-01'),
+      );
+
+      const minutes = 60000;
+      for (final late in [8, 10, 12]) {
+        final facts = replayAttendance(
+          [
+            (
+              action: AttendanceAction.arrive,
+              at: late * minutes,
+              clockAlert: false,
+            ),
+            (
+              action: AttendanceAction.leave,
+              at: 525 * minutes,
+              clockAlert: true,
+            ),
+          ],
+          breakMode: WorkBreak.fixed,
+          breakMinutes: 60,
+          scheduledStart: 0,
+          scheduledEnd: 540 * minutes,
+          lateGrace: 10,
+          earlyGrace: 5,
+          overtime: true,
+        );
+        expect(facts.late, late * minutes);
+        expect(facts.lateBeyondGrace, (late == 12 ? 2 : 0) * minutes);
+        expect(facts.early, 15 * minutes);
+        expect(facts.earlyBeyondGrace, 10 * minutes);
+        expect(facts.breakTime, 60 * minutes);
+        expect(facts.net, (465 - late) * minutes);
+        expect(facts.anomaly, true);
+      }
+      final overtime = replayAttendance(
+        [
+          (action: AttendanceAction.arrive, at: 0, clockAlert: false),
+          (
+            action: AttendanceAction.breakStart,
+            at: 570 * minutes,
+            clockAlert: false,
+          ),
+          (
+            action: AttendanceAction.breakEnd,
+            at: 600 * minutes,
+            clockAlert: false,
+          ),
+          (
+            action: AttendanceAction.leave,
+            at: 660 * minutes,
+            clockAlert: false,
+          ),
+        ],
+        breakMode: WorkBreak.actual,
+        scheduledStart: 0,
+        scheduledEnd: 540 * minutes,
+        overtime: true,
+      );
+      expect(overtime.overtimeCandidate, 90 * minutes);
+      expect(overtime.net, 630 * minutes);
+    },
+  );
+
+  test(
+    'A05 A27 A30 A31 A42 cashier attribution uses only linked Owner and accepts audited override',
+    () async {
+      var local = DateTime.utc(2026, 12, 15, 1);
+      final app = AppServices(
+        DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        ),
+        clock: StoreClock(now: () => local, elapsedMilliseconds: () => 0),
+      );
+      addTearDown(app.database.close);
+      await app.management.configure(
+        'Synthetic drawer attendance',
+        '0001',
+        '0001',
+      );
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      expect((await attendance.configuration()).cashierFlags, 0);
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.free,
+        cardPin: true,
+        cashierFlags: 7,
+      );
+      const ids = IdGenerator();
+      final owner = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic owner'),
+      );
+      final staff = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic worker'),
+      );
+      await app.employees.setOwnerLink(
+        owner.id,
+        owner.revision,
+        linked: true,
+        reason: 'Synthetic linked profile',
+      );
+      final day = CalendarDate('2026-12-15');
+      await attendance.recordManual(
+        employee: staff.id,
+        action: AttendanceAction.arrive,
+        operationKey: ids.next().value,
+        actualAt: local.millisecondsSinceEpoch,
+        reason: 'Synthetic separate arrival',
+      );
+      expect(await attendance.cashierCheck(), (
+        identified: true,
+        missing: true,
+        flags: 7,
+      ));
+      app.management.lock();
+      expect(await attendance.cashierCheck(), (
+        identified: false,
+        missing: false,
+        flags: 7,
+      ));
+      await app.management.unlock('0001');
+      final expected = await app.cashDrawer.context();
+      final rejected = app.cashDrawer.open(
+        operationKey: ids.next().value,
+        expected: expected,
+        reason: 'Synthetic cash session',
+      );
+      await expectLater(
+        rejected,
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.message,
+            'message',
+            'attendanceCashierRequired',
+          ),
+        ),
+      );
+      final operation = ids.next().value;
+      final drawer = await app.cashDrawer.open(
+        operationKey: operation,
+        expected: expected,
+        reason: 'Synthetic cash session',
+        attendanceOverride: 'Synthetic owner override',
+      );
+      final proofs = await app.database.read(
+        (db) => db.query('attendance_cashier_overrides'),
+      );
+      expect(proofs.single['operation_key'], operation);
+      expect(proofs.single['reason'], 'Synthetic owner override');
+      await attendance.recordOwner(
+        action: AttendanceAction.arrive,
+        operationKey: ids.next().value,
+      );
+      expect(await attendance.cashierCheck(), (
+        identified: true,
+        missing: false,
+        flags: 7,
+      ));
+      local = DateTime.utc(2026, 12, 15, 10);
+      final out = await attendance.recordOwner(
+        action: AttendanceAction.leave,
+        operationKey: ids.next().value,
+      );
+      expect(out.cashierOpen, true);
+      expect((await app.cashDrawer.context()).session?.id, drawer);
+      final overtime = await attendance.requestOvertime(
+        employee: owner.id,
+        day: day,
+        manualMinutes: 60,
+        operation: ids.next().value,
+        reason: 'Synthetic manual overtime',
+      );
+      await attendance.decideOvertime(
+        overtime,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic approval',
+        minutes: 45,
+      );
+      final requests = await attendance.requests(
+        overtime: true,
+        employee: owner.id,
+      );
+      expect(requests.single['approved_minutes'], 45);
+      expect(requests.single['session_id'], isNull);
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
+}

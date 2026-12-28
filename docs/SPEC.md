@@ -1,5 +1,24 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan
+
+- Mode Bebas, Jadwal Tetap dan Shift lokal memakai identitas karyawan
+  dan periode efektif M5.17. Rencana, kejadian aktual, revisi dan
+  keputusan administratif memiliki sumber tersendiri.
+- Tanggal kerja memakai kalender dan zona toko. Waktu aktual memakai
+  instant, offset, sesi tunggal per karyawan dan histori append-only.
+  Koreksi masa kerja mengevaluasi ulang konflik tanpa mengubah event.
+- PIN khusus absensi, kartu, relasi Pemilik dan input manual memiliki
+  cakupan terbatas. Akun Kasir/Gudang bersama tidak mengidentifikasi
+  individu. Gerbang sesi kasir opsional hanya berlaku pada relasi sah.
+- Cuti/izin, kuota, lembur, rekap dan ekspor mempertahankan status draf,
+  menunggu, disetujui, dibatalkan dan konflik. Kalkulasi penggajian
+  menunggu M5.17.2.
+- V86 mempertahankan toko V85 dengan fitur absensi OFF. Custom baru
+  atau yang diterapkan eksplisit mengaktifkan kemampuan opsional.
+  Gerbang penerimaan A01–A49 memakai pengujian relevan pada tiga perangkat.
+  [Kontrak dan penerimaan](M5171_ACCEPTANCE.md).
+
 ## M5.17 · Manajemen Karyawan
 
 - Penyempurnaan +81 mempertahankan V85. Periode efektif memakai batas

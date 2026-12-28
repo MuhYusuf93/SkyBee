@@ -1,6 +1,7 @@
 import '../../../core/domain/app_error.dart';
 import 'store_feature_policy.dart';
 import '../../pricing/domain/adaptive_pricing_features.dart';
+import '../../attendance/domain/work_attendance.dart';
 import 'store_ui_preferences.dart';
 
 enum StoreProfileTemplate { simple, growing, advanced, custom }
@@ -41,6 +42,7 @@ final class StoreProfileValues {
     required Iterable<StoreProfileFeature> features,
     this.adaptivePricing = 0,
     this.employees = false,
+    this.attendanceFlags = 0,
   }) : features = Set.unmodifiable(features);
 
   /// Applying a preset to an existing store preserves independent cashier
@@ -55,6 +57,7 @@ final class StoreProfileValues {
     final required = advanced || custom;
     return StoreProfileValues(
       employees: custom,
+      attendanceFlags: custom ? AttendanceFlags.all : 0,
       adaptivePricing: simple
           ? AdaptivePricingFeature.simple
           : required
@@ -100,6 +103,7 @@ final class StoreProfileValues {
     final flags = row['profile_features'] as int;
     return StoreProfileValues(
       employees: row['employee_management_enabled'] == 1,
+      attendanceFlags: row['attendance_flags'] as int? ?? 0,
       adaptivePricing: row['adaptive_pricing_flags'] as int? ?? 0,
       wholesale: legacy.wholesale,
       packaging: legacy.packaging,
@@ -123,6 +127,7 @@ final class StoreProfileValues {
   }
 
   final int adaptivePricing;
+  final int attendanceFlags;
   final bool employees;
   final bool wholesale, packaging, barcode, expiry, warranty;
   final bool groups, variants, multipleSizes;
@@ -132,6 +137,7 @@ final class StoreProfileValues {
 
   StoreProfileValues copyWith({
     bool? employees,
+    int? attendanceFlags,
     int? adaptivePricing,
     bool? wholesale,
     bool? packaging,
@@ -146,6 +152,9 @@ final class StoreProfileValues {
     Iterable<StoreProfileFeature>? features,
   }) => StoreProfileValues(
     employees: employees ?? this.employees,
+    attendanceFlags: (employees ?? this.employees)
+        ? attendanceFlags ?? this.attendanceFlags
+        : 0,
     adaptivePricing: adaptivePricing ?? this.adaptivePricing,
     wholesale: wholesale ?? this.wholesale,
     packaging: packaging ?? this.packaging,
@@ -163,6 +172,10 @@ final class StoreProfileValues {
   bool allows(StoreProfileFeature feature) => features.contains(feature);
 
   void validate() {
+    if (!AttendanceFlags.valid(attendanceFlags) ||
+        (!employees && attendanceFlags != 0)) {
+      throw const AppError('attendanceInvalidPolicy');
+    }
     if ((ui.requirePurchaseCost && !allows(StoreProfileFeature.purchaseCost)) ||
         (ui.requireInitialStock && !allows(StoreProfileFeature.initialStock))) {
       throw const AppError('storeProfileHiddenRequired');
@@ -189,6 +202,7 @@ final class StoreProfileValues {
   Map<String, Object?> get comparison => {
     ...columns,
     'employee_management_enabled': employees ? 1 : 0,
+    'attendance_flags': attendanceFlags,
     'adaptive_pricing_flags': adaptivePricing,
     'checkout_flags': ui.checkoutFlags,
   };

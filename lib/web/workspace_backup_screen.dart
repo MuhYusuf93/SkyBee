@@ -36,11 +36,13 @@ class _WorkspaceBackupScreenState extends State<WorkspaceBackupScreen> {
     try {
       await action();
     } on Object catch (error) {
-      _message =
-          error is FormatException &&
-              error.message == 'backupEmployeeHistoryInvalid'
-          ? 'backupEmployeeHistoryInvalid'
-          : failure;
+      _message = switch (error) {
+        FormatException(message: final String code)
+            when code == 'backupEmployeeHistoryInvalid' ||
+                code == 'backupAttendanceHistoryInvalid' =>
+          code,
+        _ => failure,
+      };
     } finally {
       if (mounted) setState(() => _busy = false);
     }

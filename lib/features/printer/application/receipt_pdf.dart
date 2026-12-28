@@ -20,12 +20,16 @@ Future<Uint8List> renderDocumentPdf(
   required int height,
   required double margin,
   String? continuationHeader,
+  double leadingHeight = 0,
+  void Function(ui.Canvas)? drawLeading,
 }) async {
   final pages = <List<int>>[];
   var recorder = ui.PictureRecorder();
   var canvas = ui.Canvas(recorder);
   var y = margin;
   var size = 0;
+  drawLeading?.call(canvas);
+  y += leadingHeight;
 
   Future<void> flush() async {
     final picture = recorder.endRecording();

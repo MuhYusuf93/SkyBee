@@ -4,6 +4,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/pagination/page.dart';
 import '../../../data/database/database_coordinator.dart';
+import '../../attendance/domain/work_attendance.dart';
 import '../../../data/repositories/keyset_queries.dart';
 import '../domain/cashier_models.dart';
 import '../domain/product_search_page.dart';
@@ -108,7 +109,11 @@ final class ProductSearchService implements PagedProductSearch {
   @override
   Future<CashierProduct> scan(String code) => database.read((db) async {
     final proof = await CashierLockService.beginOn(db, store.cashierAccess);
-    final rows = await _exact(db, code.trim());
+    final value = code.trim();
+    if (attendanceCardToken.hasMatch(value)) {
+      throw const AppError('attendanceCardUseAttendance');
+    }
+    final rows = await _exact(db, value);
     if (rows.isEmpty) throw const AppError('productNotFound');
     if (rows.length != 1) throw const AppError('m3AmbiguousCode');
     final product = await store.product(

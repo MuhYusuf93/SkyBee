@@ -66,9 +66,11 @@ final class EmployeeEffectiveFacts {
     required this.recordedSnapshot,
     required this.periodSnapshot,
     required this.status,
+    this.statusSnapshot,
   });
 
   final Employee recordedSnapshot, periodSnapshot;
+  final Employee? statusSnapshot;
   final EmploymentStatus status;
 
   String get startsOn => periodSnapshot.startsOn;

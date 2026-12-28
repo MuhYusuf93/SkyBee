@@ -8,7 +8,7 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
-import 'package:kasir_app/data/database/schema.dart';
+import 'package:kasir_app/data/database/employee_schema.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/backup/domain/backup_mode.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -48,7 +48,7 @@ void main() {
       final coordinators = <DatabaseCoordinator>[];
       final archives = <File>[];
 
-      AppServices open(String name, {int schema = Schema.version}) {
+      AppServices open(String name, {int schema = employeeManagementVersion}) {
         final path = '${root.path}/$name.db';
         final db = DatabaseCoordinator(
           factory: databaseFactory,

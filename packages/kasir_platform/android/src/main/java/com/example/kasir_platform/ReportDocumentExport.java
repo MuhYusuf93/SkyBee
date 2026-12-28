@@ -78,7 +78,7 @@ final class ReportDocumentExport {
         }
         if(name==null||name.length()>(xlsx?160:100)||!name.matches("[A-Za-z0-9_-]+\\.(csv|xlsx|pdf)")||
                 (!csv&&!xlsx&&!pdf)||!name.endsWith(csv?".csv":xlsx?".xlsx":".pdf")||
-                (reportPdf&&(!pdf||!name.startsWith("skybee-finance-")))){
+                (reportPdf&&(!pdf||!(name.startsWith("skybee-finance-")||name.startsWith("skybee-attendance-"))))){
             result.error("report_name_invalid","Report name invalid.",null);return;
         }
         pending=result;

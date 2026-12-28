@@ -221,6 +221,12 @@ Map<String, Object> _catalog() {
     ), separate);
     known('storeProfileCashAudit');
     known('employeeManagement');
+    known('attendanceTitle');
+    known('attendanceSchedules');
+    known('attendanceShifts');
+    known('attendanceBreaks');
+    known('attendanceLeaveRequests');
+    known('attendanceOvertime');
     row(
       text((
         'Pemasukan, pengeluaran, modal, penarikan dan transfer',

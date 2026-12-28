@@ -3,6 +3,7 @@ import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../cashier/application/cashier_store.dart';
+import '../../attendance/application/attendance_service.dart';
 import '../../cashier_lock/application/cashier_lock_service.dart';
 import '../../management/application/management_service.dart';
 import '../domain/cash_pieces.dart';
@@ -20,10 +21,12 @@ final class CashDrawerService {
     this.management,
     this.store, {
     this.testStage,
+    this.attendance,
   });
   final DatabaseCoordinator database;
   final ManagementService management;
   final CashierStore store;
+  final AttendanceService? attendance;
   final Future<void> Function(String stage)? testStage;
   static void _key(String value) {
     if (value.trim().isEmpty || value.length > 256) {
@@ -194,6 +197,7 @@ final class CashDrawerService {
     CashPieces? opening,
     required String reason,
     bool acceptPending = false,
+    String? attendanceOverride,
   }) async {
     _key(operationKey);
     final why = _reason(reason, required: opening == null),
@@ -208,6 +212,7 @@ final class CashDrawerService {
       opening?.encode(),
       why,
       acceptPending,
+      ?attendanceOverride,
     ]);
     return store.write(database, (sql) async {
       final prior = await sql.query(
@@ -246,6 +251,11 @@ final class CashDrawerService {
       if (existing.isNotEmpty) {
         throw const AppError('m53CashSessionAlreadyOpen');
       }
+      await attendance?.requireAttendanceForDrawerOn(
+        sql,
+        operationKey: operationKey,
+        override: attendanceOverride,
+      );
       final pending = await sql.rawQuery(
         '''SELECT 1 FROM cash_drawer_sessions s WHERE s.store_day<>? AND NOT EXISTS
         (SELECT 1 FROM cash_drawer_closures c WHERE c.session_id=s.id) LIMIT 1''',

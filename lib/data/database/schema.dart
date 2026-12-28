@@ -29,6 +29,7 @@ import 'receipt_policy_schema.dart';
 import 'operational_report_schema.dart';
 import 'employee_access_schema.dart';
 import 'employee_schema.dart';
+import 'attendance_schema.dart';
 import 'sale_warranty_schema.dart';
 import 'sale_receipt_code_schema.dart';
 import 'sale_returns_schema.dart';
@@ -58,7 +59,7 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
-  static const version = employeeManagementVersion;
+  static const version = attendanceVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -221,6 +222,7 @@ final class Schema {
         businessIntegrityVersion => businessIntegrityMigration,
         businessRefinementVersion => businessRefinementMigration,
         employeeManagementVersion => employeeSchema,
+        attendanceVersion => attendanceSchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);

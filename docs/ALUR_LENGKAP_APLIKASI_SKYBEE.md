@@ -117,6 +117,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
+| ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | V86. Editor dan laporan untuk Pemilik. Absensi umum mengikuti identifikasi dan kebijakan PIN. | [Absensi](#alur-absensi) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -821,6 +822,51 @@ flowchart TD
   G --> I[Status dan periode kerja]
   G --> J[Hubungan akun Pemilik]
 ~~~
+
+<a id="alur-absensi"></a>
+
+### ATT-01–05 · Jadwal, shift dan absensi
+
+| ID | Rute | Akses |
+| --- | --- | --- |
+| ATT-01 | Pengaturan toko → Toko & Operasional → Pengaturan Absensi | Pemilik memilih fitur, metode kartu dan integrasi sesi kasir. |
+| ATT-02 | Kasir → Lainnya → Absensi, atau ikon Absensi pada layar kunci Kasir | Identitas profil dan PIN absensi. Card scan hanya mengisi identitas. |
+| ATT-03 | Pengelolaan → Manajemen Karyawan → ikon Kehadiran Harian → Jadwal Kerja | Pemilik menetapkan template, pola, jadwal tambahan, libur, override dan tukar shift. |
+| ATT-04 | Kehadiran Harian → menu → Riwayat dan Laporan Absensi, Izin, Sakit & Cuti, atau Lembur | Pemilik memilih rentang, memeriksa durasi, keputusan dan konflik, lalu mengekspor laporan. |
+| ATT-05 | Riwayat dan Laporan Absensi → sesi, atau Kehadiran Harian → menu → Input absensi manual | Pemilik menyelesaikan sesi terbuka, mengisi kejadian nyata yang hilang atau membuat revisi beralasan. |
+
+Mode Bebas dapat dipakai tanpa membuat jadwal. Pilih kode karyawan
+atau pindai kartu di layar Absensi, masukkan PIN sesuai kebijakan,
+kemudian pilih tindakan. Tombol Enter pemindai mengalihkan fokus.
+Saat istirahat masih terbuka, gunakan **Selesai istirahat** sebelum
+**Absen pulang**. Pemilik dengan hubungan akun yang sah dapat absen
+melalui pintasan Pemilik. Keluar dari Absensi kembali ke rute asal.
+
+Pada sesi lintas malam, tanggal kerja tetap mengikuti hari asal
+shift. Perubahan masa kerja dapat memunculkan **Perlu tinjauan
+Pemilik** tanpa mengubah waktu tercatat. Pemilik menyelesaikan sesi
+melalui riwayat atau input manual dan mencatat alasan. Absensi pulang
+dapat menampilkan peringatan bahwa sesi kasir masih terbuka.
+
+Di **Pencatatan Kas → Buka sesi kas**, pintasan, peringatan dan
+gerbang absensi mengikuti pengaturan. Pemeriksaan individual
+memerlukan hubungan akun Pemilik yang sah. Akun Kasir/Gudang bersama
+tetap dapat memakai pintasan tanpa mengklaim identitas karyawan.
+
+~~~mermaid
+flowchart TD
+  A[Pengaturan Absensi] --> B[Kehadiran Harian]
+  B --> C[Jadwal Kerja]
+  B --> D[Absensi]
+  D --> E[Absen masuk]
+  E --> F[Istirahat opsional]
+  E --> G[Absen pulang]
+  F --> G
+  G --> H[Riwayat dan Laporan]
+  H --> I[Tinjauan atau koreksi Pemilik]
+~~~
+
+[Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
 
 <a id="alur-gudang"></a>
 
@@ -2505,6 +2551,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/employees/presentation/employee_form_screen.dart`](../lib/features/employees/presentation/employee_form_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeFormScreen`, tambah dan ubah |
 | [`lib/features/employees/presentation/employee_detail_screen.dart`](../lib/features/employees/presentation/employee_detail_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDetailScreen`, status, akun dan riwayat |
 | [`lib/features/employees/presentation/employee_date_field.dart`](../lib/features/employees/presentation/employee_date_field.dart) | [EMP-01](#alur-karyawan) | `EmployeeDateField`, kalender dan input lokal |
+| [`lib/features/attendance/presentation/attendance_management_screen.dart`](../lib/features/attendance/presentation/attendance_management_screen.dart) | [ATT-03–05](#alur-absensi) | Kehadiran harian, riwayat, editor Pemilik dan ekspor |
+| [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan status absensi |
+| [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

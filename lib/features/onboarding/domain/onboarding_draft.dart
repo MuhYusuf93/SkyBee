@@ -154,6 +154,7 @@ final class OnboardingDraft {
         'profileValues': {
           ...profileValues!.columns,
           'employee_management_enabled': profileValues!.employees ? 1 : 0,
+          'attendance_flags': profileValues!.attendanceFlags,
           'adaptive_pricing_flags': profileValues!.adaptivePricing,
         },
     });

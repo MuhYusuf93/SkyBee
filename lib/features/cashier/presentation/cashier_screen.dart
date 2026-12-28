@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 import '../../../core/presentation/bottom_action_bar.dart';
 import '../../lan/presentation/lan_warehouse_screen.dart';
+import '../../attendance/presentation/attendance_quick_screen.dart';
 import '../../cashier_lock/presentation/cashier_lock_button.dart';
 import '../../barcode/domain/barcode_camera.dart';
 import '../../barcode/presentation/barcode_scanner_screen.dart';
@@ -312,6 +313,7 @@ class _CashierBodyState extends State<_CashierBody>
                 ),
               ),
               // These entries stay available with any primary shortcut choice.
+              const AttendanceShortcut(),
               ListTile(
                 key: const ValueKey('cashier-menu-receivables'),
                 leading: const Icon(Icons.account_balance_wallet_outlined),

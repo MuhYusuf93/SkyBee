@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/employee_schema.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
 import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
@@ -26,7 +27,11 @@ Future<void> main() async {
     options: SqfliteFfiWebOptions(indexedDbName: scope),
   );
   AppServices open(String path) => AppServices(
-    DatabaseCoordinator(factory: factory, databasePath: path),
+    DatabaseCoordinator(
+      factory: factory,
+      databasePath: path,
+      schemaVersion: employeeManagementVersion,
+    ),
     clock: StoreClock(now: () => DateTime.utc(2026, 12, 28, 10)),
   );
   final app = open(WorkspaceBackup.activeDatabase(scope));

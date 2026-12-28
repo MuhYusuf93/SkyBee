@@ -191,73 +191,115 @@ final class EmployeeService {
   /// Before a recorded start moved earlier, the period's first known facts
   /// supply the baseline. An ended period remains visible until the next start.
   Future<EmployeeEffectiveFacts?> effectiveAt(String id, CalendarDate day) =>
-      _read((db) async {
-        final periods = await db.rawQuery(
-          '''
-          SELECT r.* FROM employee_revisions r
-          WHERE r.employee_id=? AND r.starts_on<=?
-            AND r.revision=(SELECT latest.revision FROM employee_revisions latest
-              WHERE latest.employee_id=r.employee_id AND latest.period=r.period
-              ORDER BY latest.revision DESC LIMIT 1)
-          ORDER BY r.period DESC,r.revision DESC LIMIT 1
-        ''',
-          [id, day.iso],
-        );
-        if (periods.isEmpty) return null;
-        final period = Employee.fromRow(periods.single);
-        final recorded = await _periodSnapshotOn(db, period, day);
-        final boundsEnded =
-            period.endsOn != null && day.iso.compareTo(period.endsOn!) >= 0;
-        final status = boundsEnded
-            ? EmploymentStatus.ended
-            : recorded.status == EmploymentStatus.ended
-            ? (await _periodSnapshotOn(db, period, day, beforeEnd: true)).status
-            : recorded.status;
-        return EmployeeEffectiveFacts(
-          recordedSnapshot: recorded,
-          periodSnapshot: period,
-          status: status,
-        );
-      });
+      _read((db) => effectiveAtOn(db, id, day));
 
-  Future<Employee> _periodSnapshotOn(
+  /// Resolve effective facts within an enclosing authorized database lease.
+  static Future<EmployeeEffectiveFacts?> effectiveAtOn(
     DatabaseExecutor db,
-    Employee period,
-    CalendarDate day, {
-    bool beforeEnd = false,
-  }) async {
+    String id,
+    CalendarDate day,
+  ) async => (await effectiveBatchOn(db, [(id, day)])).single;
+
+  /// Bounded request lists share the same SQL as a point lookup.
+  static Future<List<EmployeeEffectiveFacts?>> effectiveBatchOn(
+    DatabaseExecutor db,
+    List<(String, CalendarDate)> requested,
+  ) async {
+    if (requested.length > 150) {
+      throw ArgumentError.value(requested.length, 'requested');
+    }
+    if (requested.isEmpty) return [];
+    final values = List.filled(requested.length, '(?,?,?)').join(',');
     final rows = await db.rawQuery(
       '''
-      SELECT r.* FROM employee_revisions r
-      WHERE r.employee_id=? AND r.period=? AND r.effective_on<=?
-        ${beforeEnd ? "AND r.status<>'ended'" : ''}
-        AND NOT (r.revision=2 AND r.action='edited' AND EXISTS(
-          SELECT 1 FROM employee_revisions original
-          WHERE original.employee_id=r.employee_id AND original.revision=1
-            AND original.starts_on<>r.starts_on AND r.effective_on<original.effective_on
-            AND original.effective_on>?
-        ))
-          AND NOT (r.revision=1 AND EXISTS(
-            SELECT 1 FROM employee_revisions corrected
-            WHERE corrected.employee_id=r.employee_id AND corrected.revision=2
-              AND corrected.action='edited' AND corrected.starts_on<>r.starts_on
-              AND corrected.effective_on<r.effective_on
-          ))
-      ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
+      WITH requested(k,employee,day) AS (VALUES $values),
+      periods AS (
+        SELECT q.*,p.period,p.revision AS boundary_revision,p.ends_on
+        FROM requested q JOIN employee_revisions p ON p.employee_id=q.employee
+        AND p.revision=(
+          SELECT r.revision FROM employee_revisions r
+          WHERE r.employee_id=q.employee AND r.starts_on<=q.day
+          AND r.revision=(SELECT n.revision FROM employee_revisions n
+            WHERE n.employee_id=r.employee_id AND n.period=r.period
+            ORDER BY n.revision DESC LIMIT 1)
+          ORDER BY r.period DESC,r.revision DESC LIMIT 1)
+      ), source AS (
+        SELECT p.*,
+          COALESCE((
+            SELECT r.revision FROM employee_revisions r
+            WHERE r.employee_id=p.employee AND r.period=p.period
+            AND $_eligibleRevisionSql
+            ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
+          ), (SELECT r.revision FROM employee_revisions r
+              WHERE r.employee_id=p.employee AND r.period=p.period ORDER BY r.revision LIMIT 1)
+          ) AS recorded_revision
+        FROM periods p
+      ), facts AS (
+        SELECT p.*,
+          CASE WHEN recorded.status='ended' AND p.ends_on>p.day THEN (
+            SELECT r.revision FROM employee_revisions r
+            WHERE r.employee_id=p.employee AND r.period=p.period AND r.status<>'ended'
+            AND $_eligibleRevisionSql
+            ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
+          ) ELSE NULL END AS status_revision
+        FROM source p JOIN employee_revisions recorded
+        ON recorded.employee_id=p.employee AND recorded.revision=p.recorded_revision
+      )
+      SELECT p.k AS lookup_key,0 AS lookup_source,r.* FROM facts p
+        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.boundary_revision
+      UNION ALL
+      SELECT p.k,1,r.* FROM facts p
+        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.recorded_revision
+      UNION ALL
+      SELECT p.k,2,r.* FROM facts p
+        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.status_revision
     ''',
-      [period.id, period.period, day.iso, day.iso],
+      [
+        for (final (index, pair) in requested.indexed) ...[
+          index,
+          pair.$1,
+          pair.$2.iso,
+        ],
+      ],
     );
-    return Employee.fromRow(
-      rows.singleOrNull ??
-          (await db.query(
-            'employee_revisions',
-            where: 'employee_id=? AND period=?',
-            whereArgs: [period.id, period.period],
-            orderBy: 'revision',
-            limit: 1,
-          )).single,
-    );
+    final sources = List.generate(requested.length, (_) => <int, Employee>{});
+    for (final row in rows) {
+      sources[row['lookup_key'] as int][row['lookup_source'] as int] =
+          Employee.fromRow(row);
+    }
+    return [
+      for (final (index, facts) in sources.indexed)
+        if (facts[0] case final boundary?)
+          EmployeeEffectiveFacts(
+            recordedSnapshot: facts[1]!,
+            periodSnapshot: boundary,
+            statusSnapshot: facts[2],
+            status:
+                boundary.endsOn != null &&
+                    boundary.endsOn!.compareTo(requested[index].$2.iso) <= 0
+                ? EmploymentStatus.ended
+                : (facts[2] ?? facts[1]!).status,
+          )
+        else
+          null,
+    ];
   }
+
+  static const _eligibleRevisionSql = '''
+    r.effective_on<=p.day
+    AND NOT (r.revision=2 AND r.action='edited' AND EXISTS(
+      SELECT 1 FROM employee_revisions original
+      WHERE original.employee_id=r.employee_id AND original.revision=1
+        AND original.starts_on<>r.starts_on AND r.effective_on<original.effective_on
+        AND original.effective_on>p.day
+    ))
+    AND NOT (r.revision=1 AND EXISTS(
+      SELECT 1 FROM employee_revisions corrected
+      WHERE corrected.employee_id=r.employee_id AND corrected.revision=2
+        AND corrected.action='edited' AND corrected.starts_on<>r.starts_on
+        AND corrected.effective_on<r.effective_on
+    ))
+  ''';
 
   /// Original V85 day lookup, for reviewing recorded decisions. New
   /// scheduling and attendance consumers should use [effectiveAt].

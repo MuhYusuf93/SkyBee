@@ -1,4 +1,5 @@
 import '../../pricing/domain/adaptive_pricing_features.dart';
+import '../../attendance/domain/work_attendance.dart';
 import '../domain/store_profile.dart';
 
 /// Projects the same defaults used to create or apply an operating mode.
@@ -49,5 +50,14 @@ Map<String, String> storeModeComparisonValues(StoreProfileTemplate mode) {
       values.allows(StoreProfileFeature.cashAudit),
     ),
     'employeeManagement': state(values.employees),
+    for (final (flag, key) in [
+      (AttendanceFlags.attendance, 'attendanceTitle'),
+      (AttendanceFlags.schedule, 'attendanceSchedules'),
+      (AttendanceFlags.shift, 'attendanceShifts'),
+      (AttendanceFlags.breaks, 'attendanceBreaks'),
+      (AttendanceFlags.leave, 'attendanceLeaveRequests'),
+      (AttendanceFlags.overtime, 'attendanceOvertime'),
+    ])
+      key: state(values.attendanceFlags & flag != 0),
   };
 }

@@ -1,5 +1,7 @@
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/employee_schema.dart';
+import '../../../data/database/attendance_schema.dart';
+import '../../attendance/domain/work_attendance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -39,6 +41,7 @@ typedef ProfileToggle = (String, bool, StoreProfileValues Function(bool));
 List<ProfileToggle> profileControls(
   StoreProfileValues config, {
   bool employees = true,
+  bool attendance = false,
 }) {
   String optionTitle(StoreProfileFeature feature) => switch (feature) {
     StoreProfileFeature.categories => 'categories',
@@ -59,6 +62,32 @@ List<ProfileToggle> profileControls(
         config.employees,
         (value) => config.copyWith(employees: value),
       ),
+    if (attendance && config.employees)
+      for (final (flag, key) in [
+        (AttendanceFlags.attendance, 'attendanceTitle'),
+        (AttendanceFlags.schedule, 'attendanceSchedules'),
+        (AttendanceFlags.shift, 'attendanceShifts'),
+        (AttendanceFlags.breaks, 'attendanceBreaks'),
+        (AttendanceFlags.leave, 'attendanceLeaveRequests'),
+        (AttendanceFlags.overtime, 'attendanceOvertime'),
+      ])
+        (
+          key,
+          config.attendanceFlags & flag != 0,
+          (value) => config.copyWith(
+            attendanceFlags: value
+                ? config.attendanceFlags |
+                      flag |
+                      (flag == AttendanceFlags.shift
+                          ? AttendanceFlags.schedule
+                          : 0)
+                : config.attendanceFlags &
+                      ~(flag |
+                          (flag == AttendanceFlags.schedule
+                              ? AttendanceFlags.shift
+                              : 0)),
+          ),
+        ),
     (
       'm54CashierFavorites',
       config.ui.favorites,
@@ -222,6 +251,9 @@ class StoreProfileOptions extends StatelessWidget {
         employees:
             context.read<AppServices>().database.schemaVersion >=
             employeeManagementVersion,
+        attendance:
+            context.read<AppServices>().database.schemaVersion >=
+            attendanceVersion,
       ))
         if (includes(label, SettingsTarget.catalogOptions) ||
             includes(label, SettingsTarget.priceOptions) ||
@@ -304,6 +336,9 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       employees:
           context.read<AppServices>().database.schemaVersion >=
           employeeManagementVersion,
+      attendance:
+          context.read<AppServices>().database.schemaVersion >=
+          attendanceVersion,
     ))
       label: enabled,
     'm54PayQris': values.ui.qris,

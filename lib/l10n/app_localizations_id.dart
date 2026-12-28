@@ -9,6 +9,448 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get attendanceManualInterval =>
+      'Catat sesi absensi yang sudah selesai';
+
+  @override
+  String get attendanceCardUseAttendance =>
+      'Scan kartu karyawan ini di layar Absensi.';
+
+  @override
+  String get attendanceTitle => 'Absensi';
+
+  @override
+  String get attendanceToday => 'Kehadiran Harian';
+
+  @override
+  String get attendanceHistory => 'Riwayat dan Laporan Absensi';
+
+  @override
+  String get attendanceSettings => 'Pengaturan Absensi';
+
+  @override
+  String get attendanceMode => 'Mode kerja';
+
+  @override
+  String get attendanceSchedules => 'Jadwal Kerja';
+
+  @override
+  String get attendanceShifts => 'Shift Kerja';
+
+  @override
+  String get attendanceBreaks => 'Istirahat';
+
+  @override
+  String get attendanceLeaveRequests => 'Izin, Sakit & Cuti';
+
+  @override
+  String get attendanceOvertime => 'Lembur';
+
+  @override
+  String get attendanceMode_free => 'Bebas';
+
+  @override
+  String get attendanceMode_fixed => 'Jadwal tetap';
+
+  @override
+  String get attendanceMode_shift => 'Shift';
+
+  @override
+  String get attendanceArrive => 'Absen masuk';
+
+  @override
+  String get attendanceLeave => 'Absen pulang';
+
+  @override
+  String get attendanceBreakStart => 'Mulai istirahat';
+
+  @override
+  String get attendanceBreakEnd => 'Selesai istirahat';
+
+  @override
+  String get attendanceAsOwner => 'Absen sebagai Pemilik yang terhubung';
+
+  @override
+  String get attendanceCodeOrCard => 'Kode karyawan atau scan kartu';
+
+  @override
+  String get attendancePin => 'PIN absensi';
+
+  @override
+  String get attendanceCardPin => 'Wajibkan PIN setelah scan kartu';
+
+  @override
+  String get attendanceCardHelp =>
+      'Kartu mengidentifikasi profil. PIN membuktikan akses absensi.';
+
+  @override
+  String get attendanceState_working => 'Sedang bekerja';
+
+  @override
+  String get attendanceState_resting => 'Sedang istirahat';
+
+  @override
+  String get attendanceState_closed => 'Sesi selesai';
+
+  @override
+  String get attendanceState_reversed => 'Sesi dibatalkan';
+
+  @override
+  String get attendanceStateLabel => 'Status sesi';
+
+  @override
+  String get attendanceShowActions => 'Tampilkan semua tindakan';
+
+  @override
+  String get attendanceEmployeeRequired =>
+      'Aktifkan Manajemen Karyawan terlebih dahulu.';
+
+  @override
+  String get attendanceDisabled => 'Fitur ini belum aktif.';
+
+  @override
+  String get attendanceInvalidPolicy =>
+      'Pilihan mode dan fitur belum memenuhi dependensi.';
+
+  @override
+  String get attendanceChanged =>
+      'Data atau akses sudah berubah. Muat ulang dan coba lagi.';
+
+  @override
+  String get attendanceEmployeeIneligible =>
+      'Karyawan tidak memenuhi syarat pada tanggal kerja tersebut.';
+
+  @override
+  String get attendanceFinishOpenSessions =>
+      'Selesaikan sesi absensi aktif sebelum menonaktifkan fitur.';
+
+  @override
+  String get attendanceResolveRequests =>
+      'Selesaikan permohonan yang terbuka sebelum menonaktifkan fitur.';
+
+  @override
+  String get attendanceCredentialInvalid =>
+      'Kode, kartu, atau PIN tidak sesuai. Tunggu bila percobaan dibatasi.';
+
+  @override
+  String get attendancePinFormat =>
+      'Gunakan PIN absensi yang terdiri dari 6–10 angka.';
+
+  @override
+  String get attendanceReasonRequired =>
+      'Masukkan alasan dengan 1–500 karakter.';
+
+  @override
+  String get attendanceOwnerReview => 'Perlu tinjauan Pemilik';
+
+  @override
+  String get attendanceEventOrder =>
+      'Urutan waktu absen tidak valid. Periksa jam atau minta koreksi Pemilik.';
+
+  @override
+  String get attendanceEventState =>
+      'Tindakan tidak sesuai status saat ini. Selesaikan istirahat sebelum absen pulang.';
+
+  @override
+  String get attendanceSessionOverlap => 'Sesi absensi bertumpang tindih.';
+
+  @override
+  String get attendanceScheduleOverlap =>
+      'Jadwal bertumpang tindih, termasuk lintas hari.';
+
+  @override
+  String get attendanceInvalidShift =>
+      'Periksa nama, jam, dan kebijakan shift.';
+
+  @override
+  String get attendanceInvalidSchedule =>
+      'Periksa periode, karyawan, dan shift yang dipilih.';
+
+  @override
+  String get attendanceInvalidTime =>
+      'Tanggal atau jam tidak valid untuk tindakan ini.';
+
+  @override
+  String get attendanceInvalidLeave =>
+      'Periksa jenis, rentang, dan bagian hari izin atau cuti.';
+
+  @override
+  String get attendanceLeaveOverlap =>
+      'Izin atau cuti yang disetujui bertumpang tindih.';
+
+  @override
+  String get attendanceInvalidQuota =>
+      'Kuota izin atau cuti tidak mencukupi atau tidak valid.';
+
+  @override
+  String get attendanceCashierOpen =>
+      'Ada sesi kasir yang masih terbuka. Selesaikan di Pencatatan Kas.';
+
+  @override
+  String get attendanceCashierMissing =>
+      'Profil Pemilik terhubung belum memiliki sesi absensi aktif.';
+
+  @override
+  String get attendanceCashierRequired =>
+      'Wajib absen sebelum membuka sesi kasir';
+
+  @override
+  String get attendanceCashierWarning => 'Peringatkan bila belum absen';
+
+  @override
+  String get attendanceCashierShortcut =>
+      'Pintasan absensi saat membuka sesi kasir';
+
+  @override
+  String get attendanceCashierOverride => 'Alasan pengecualian Pemilik';
+
+  @override
+  String get attendanceSharedRole =>
+      'Akun bersama tidak mengidentifikasi karyawan. Pemeriksaan individual hanya berlaku untuk profil Pemilik yang terhubung.';
+
+  @override
+  String get attendanceFrom => 'Tanggal mulai';
+
+  @override
+  String get attendanceTo => 'Tanggal akhir';
+
+  @override
+  String get attendanceAllEmployees => 'Semua karyawan';
+
+  @override
+  String get attendanceChooseEmployee => 'Pilih karyawan';
+
+  @override
+  String get attendanceNoData => 'Belum ada data untuk pilihan ini.';
+
+  @override
+  String get attendanceMore => 'Muat berikutnya';
+
+  @override
+  String get attendanceManual => 'Input absensi manual';
+
+  @override
+  String get attendanceAction => 'Tindakan absensi';
+
+  @override
+  String get attendanceActualDate => 'Tanggal kejadian';
+
+  @override
+  String get attendanceActualTime => 'Jam kejadian';
+
+  @override
+  String get attendanceReason => 'Alasan';
+
+  @override
+  String get attendanceCorrectEvent => 'Pilih event yang dikoreksi';
+
+  @override
+  String get attendanceReverse => 'Batalkan sesi dengan alasan';
+
+  @override
+  String get attendanceMethod_pin => 'PIN absensi';
+
+  @override
+  String get attendanceMethod_card => 'Kartu absensi';
+
+  @override
+  String get attendanceMethod_ownerAccount => 'Akun Pemilik';
+
+  @override
+  String get attendanceMethod_manual => 'Manual oleh Pemilik';
+
+  @override
+  String get attendanceCredentials => 'PIN dan Kartu Absensi';
+
+  @override
+  String get attendanceCredentialSaved =>
+      'Pengaturan absensi karyawan disimpan.';
+
+  @override
+  String get attendanceSavePin => 'Simpan PIN absensi';
+
+  @override
+  String get attendanceRevokePin => 'Cabut PIN absensi';
+
+  @override
+  String get attendanceRotateCard => 'Terbitkan kartu baru';
+
+  @override
+  String get attendanceRevokeCard => 'Cabut kartu';
+
+  @override
+  String get attendanceSaveCard => 'Ekspor kartu PDF';
+
+  @override
+  String get attendanceAssignment => 'Pola, tambahan atau pengecualian';
+
+  @override
+  String get attendanceAssign_pattern => 'Pola mingguan';
+
+  @override
+  String get attendanceAssign_extra => 'Shift tambahan';
+
+  @override
+  String get attendanceAssign_override => 'Override satu tanggal';
+
+  @override
+  String get attendanceAssign_holiday => 'Libur';
+
+  @override
+  String get attendanceNewShift => 'Tambah template shift';
+
+  @override
+  String get attendanceShiftName => 'Nama shift';
+
+  @override
+  String get attendanceRetireAssignment => 'Hentikan jadwal';
+
+  @override
+  String get attendanceOvernight => 'Jam akhir berada pada hari berikutnya.';
+
+  @override
+  String get attendanceBreak_none => 'Tanpa pengurangan';
+
+  @override
+  String get attendanceBreak_fixed => 'Durasi tetap';
+
+  @override
+  String get attendanceBreak_actual => 'Catat istirahat aktual';
+
+  @override
+  String get attendanceBreakMinutes => 'Durasi istirahat (menit)';
+
+  @override
+  String get attendanceLateGrace => 'Toleransi terlambat (menit)';
+
+  @override
+  String get attendanceEarlyGrace => 'Toleransi pulang awal (menit)';
+
+  @override
+  String get attendanceWeek => 'Lihat tujuh hari';
+
+  @override
+  String get attendanceCopyWeek => 'Salin minggu sumber';
+
+  @override
+  String get attendanceSwap => 'Setujui tukar shift';
+
+  @override
+  String get attendancePresence => 'Durasi hadir';
+
+  @override
+  String get attendancePresent => 'Hadir';
+
+  @override
+  String get attendanceNotYet => 'Belum hadir';
+
+  @override
+  String get attendanceAbsent => 'Alfa';
+
+  @override
+  String get attendanceIncomplete => 'Absensi belum lengkap';
+
+  @override
+  String get attendanceOutsideSchedule => 'Di luar jadwal';
+
+  @override
+  String get attendanceLate => 'Terlambat';
+
+  @override
+  String get attendanceEarly => 'Pulang lebih awal';
+
+  @override
+  String get attendanceNet => 'Durasi kerja bersih';
+
+  @override
+  String get attendanceOvertimeApproved => 'Lembur disetujui';
+
+  @override
+  String get attendanceOvertimeCandidate => 'Kandidat lembur';
+
+  @override
+  String get attendanceReviewLabel => 'Catatan tinjauan';
+
+  @override
+  String get attendanceTotal => 'Total sesi efektif';
+
+  @override
+  String get attendanceMinutes => 'Durasi (menit)';
+
+  @override
+  String get attendanceUseSession => 'Gunakan sesi absensi';
+
+  @override
+  String get attendanceRequest => 'Simpan permohonan';
+
+  @override
+  String get attendanceLeavePortion => 'Bagian hari';
+
+  @override
+  String get attendancePortion_full => 'Sehari penuh';
+
+  @override
+  String get attendancePortion_morning => 'Paruh awal';
+
+  @override
+  String get attendancePortion_afternoon => 'Paruh akhir';
+
+  @override
+  String get attendanceLeaveType => 'Jenis izin atau cuti';
+
+  @override
+  String get attendanceLeavePolicy => 'Jenis dan kuota';
+
+  @override
+  String get attendanceLeavePaid => 'Metadata dibayar';
+
+  @override
+  String get attendanceQuota => 'Kuota izin atau cuti';
+
+  @override
+  String get attendanceSaveType => 'Simpan jenis izin atau cuti';
+
+  @override
+  String get attendanceYear => 'Tahun kuota';
+
+  @override
+  String get attendanceHalfDays => 'Kuota satuan setengah hari';
+
+  @override
+  String get attendanceCategory_permission => 'Izin';
+
+  @override
+  String get attendanceCategory_sick => 'Sakit';
+
+  @override
+  String get attendanceCategory_leave => 'Cuti';
+
+  @override
+  String get attendanceCategory_fieldWork => 'Dinas luar';
+
+  @override
+  String get attendanceCategory_holiday => 'Libur';
+
+  @override
+  String get attendanceDecision_draft => 'Draf';
+
+  @override
+  String get attendanceDecision_pending => 'Menunggu persetujuan';
+
+  @override
+  String get attendanceDecision_approved => 'Disetujui';
+
+  @override
+  String get attendanceDecision_rejected => 'Ditolak';
+
+  @override
+  String get attendanceDecision_cancelled => 'Dibatalkan';
+
+  @override
+  String get backupAttendanceHistoryInvalid =>
+      'Riwayat absensi dalam cadangan tidak konsisten.';
+
+  @override
   String get employeeManagement => 'Manajemen Karyawan';
 
   @override

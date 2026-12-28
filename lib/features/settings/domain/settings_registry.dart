@@ -1,4 +1,5 @@
 import '../../../data/database/employee_schema.dart';
+import '../../../data/database/attendance_schema.dart';
 
 /// Canonical owner Settings hierarchy, localization and safe route metadata.
 /// Search consumes concepts from the same definitions as the normal menu.
@@ -23,6 +24,7 @@ enum SettingsTarget {
   preset,
   taskPattern,
   employees,
+  attendance,
   shortcuts,
   quickCash,
   methods,
@@ -105,6 +107,27 @@ class SettingEntry {
 typedef SettingsContext = ({int schema, bool web});
 
 const settingsEntries = <SettingEntry>[
+  SettingEntry(
+    'store.attendance',
+    SettingsGroup.store,
+    SettingsTarget.attendance,
+    'attendanceSettings',
+    [
+      'absensi',
+      'jadwal kerja',
+      'shift kerja',
+      'pin absensi',
+      'cuti',
+      'lembur',
+      'attendance',
+      'work schedule',
+      'shifts',
+      'time clock',
+      'leave',
+      'overtime',
+    ],
+    minSchema: attendanceVersion,
+  ),
   SettingEntry(
     'store.employees',
     SettingsGroup.store,

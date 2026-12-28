@@ -15,11 +15,13 @@ class EmployeeDateField extends StatelessWidget {
     required this.controller,
     this.enabled = true,
     this.clearable = false,
+    this.lastCalendarDate,
   });
 
   final String label;
   final TextEditingController controller;
   final bool enabled, clearable;
+  final DateTime? lastCalendarDate;
 
   static DateTime _calendar(String iso) {
     final parts = iso.split('-').map(int.parse).toList();
@@ -40,13 +42,14 @@ class EmployeeDateField extends StatelessWidget {
     try {
       final today = _calendar(await app.employees.today());
       if (!context.mounted || !authorized()) return;
+      final last = lastCalendarDate ?? today;
       final old = controller.text.isEmpty ? today : _calendar(controller.text);
       final selection = await showDatePicker(
         context: context,
-        initialDate: old.isAfter(today) ? today : old,
+        initialDate: old.isAfter(last) ? last : old,
         currentDate: today,
         firstDate: DateTime(1),
-        lastDate: today,
+        lastDate: last,
         helpText: tr(context, label),
         builder: (_, child) => ProtectedDialog(child: child!),
       );

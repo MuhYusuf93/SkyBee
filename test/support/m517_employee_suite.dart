@@ -7,7 +7,7 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
-import 'package:kasir_app/data/database/schema.dart';
+import 'package:kasir_app/data/database/employee_schema.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/employees/application/employee_restore_validation.dart';
@@ -172,7 +172,7 @@ void m517EmployeeSuite(DatabaseFactory factory) {
         await legacy.database.close();
         opened.remove(legacy.database);
 
-        var app = open(Schema.version);
+        var app = open(employeeManagementVersion);
         await app.management.unlock('0001');
         expect(await app.database.read((db) => db.getVersion()), 85);
         expect(await facts(app, 'store_settings'), store);

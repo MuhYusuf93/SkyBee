@@ -2,8 +2,11 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static int templateVersionFor(int schema) =>
-      schema >= employeeManagementVersion ? 4 : (schema >= 66 ? 3 : 2);
+  static int templateVersionFor(int schema) => schema >= attendanceVersion
+      ? 5
+      : schema >= employeeManagementVersion
+      ? 4
+      : (schema >= 66 ? 3 : 2);
 
   Future<StoreProfile> storeProfile() async {
     await _importStoreUiPreferences();
@@ -42,6 +45,7 @@ extension StoreProfileSettings on SettingsService {
       current.origin == null &&
       mapEquals(current.values.columns, values.columns) &&
       current.values.employees == values.employees &&
+      current.values.attendanceFlags == values.attendanceFlags &&
       current.values.adaptivePricing == values.adaptivePricing;
 
   Future<StoreProfilePreview> previewStoreProfile({
@@ -63,6 +67,9 @@ extension StoreProfileSettings on SettingsService {
           StoreProfileValues.defaults(origin!, currentUi: current.values.ui);
       if (database.schemaVersion < employeeManagementVersion) {
         values = values.copyWith(employees: false);
+      }
+      if (database.schemaVersion < attendanceVersion) {
+        values = values.copyWith(attendanceFlags: 0);
       }
       if (database.schemaVersion >= 62 &&
           !values.ui.cashRecording &&
@@ -163,12 +170,31 @@ extension StoreProfileSettings on SettingsService {
           throw const AppError('m53PolicyChanged');
         }
         preview.values.validate();
+        if (database.schemaVersion >= attendanceVersion &&
+            preview.values.attendanceFlags != current.values.attendanceFlags) {
+          await AttendanceService.preflightPolicyOn(
+            dbTxn,
+            preview.values.attendanceFlags,
+          );
+          final flags = preview.values.attendanceFlags;
+          await dbTxn.rawUpdate(
+            '''
+            UPDATE attendance_policy SET mode=CASE
+              WHEN (? & 2)=0 THEN 'free'
+              WHEN mode='shift' AND (? & 4)=0 THEN 'fixed'
+              ELSE mode END, revision=revision+1 WHERE id=1
+          ''',
+            [flags, flags],
+          );
+        }
         final updated = await dbTxn.update(
           'store_feature_policy',
           {
             ...preview.values.columns,
             if (database.schemaVersion >= employeeManagementVersion)
               'employee_management_enabled': preview.values.employees ? 1 : 0,
+            if (database.schemaVersion >= attendanceVersion)
+              'attendance_flags': preview.values.attendanceFlags,
             if (database.schemaVersion >= 66)
               'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)
