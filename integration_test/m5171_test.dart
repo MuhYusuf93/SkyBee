@@ -26,9 +26,7 @@ void main() {
 
   final factory = EncryptedFixtureFactory();
   m5171Suite(factory, path);
-  group('M5.17.1 SQLCipher refinements', () {
-    m5171Refinement(factory, path);
-  }, timeout: const Timeout(Duration(minutes: 6)));
+  m5171Refinement(factory, path);
   test('M5.17.1 fixture result marker', () {
     debugPrint(
       'M5171_RESULT {"attendance":true,"businessValidation":true,"refinement":true}',

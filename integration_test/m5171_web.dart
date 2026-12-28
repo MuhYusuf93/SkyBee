@@ -227,8 +227,9 @@ Future<void> main() async {
       await db.execute(trigger);
       if ((await db.rawQuery('PRAGMA quick_check')).single.values.single !=
               'ok' ||
-          (await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty)
+          (await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty) {
         throw StateError('Archive fixture must pass SQLite integrity');
+      }
     });
     final invalid = await backup.create(phrase);
     await app.management.configure(

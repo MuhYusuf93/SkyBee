@@ -18,15 +18,16 @@ import '../test/support/m517_employee_suite.dart' show employeeFeature;
 import 'support/encrypted_fixture_factory.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
+    ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   if (!Platform.isAndroid ||
       !const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('An isolated Android fixture is required.');
   }
-  test(
+  testWidgets(
     'A07 A08 R21 physical card input at the real attendance route',
-    () async {
+    (tester) async {
       final root = await Directory(
         await databaseFactory.getDatabasesPath(),
       ).createTemp('m5171-physical-');
@@ -73,7 +74,7 @@ void main() {
           );
         }
         app.management.lock();
-        runApp(
+        await tester.pumpWidget(
           Provider<AppServices>.value(
             value: app,
             child: const MaterialApp(
@@ -84,6 +85,9 @@ void main() {
             ),
           ),
         );
+        await tester.pumpAndSettle();
+        expect(find.text('Verifikasi identitas'), findsOneWidget);
+        await binding.waitUntilFirstFrameRasterized;
         debugPrint('M5171_PHYSICAL_READY');
         final stopwatch = Stopwatch()..start();
         while (stopwatch.elapsed < const Duration(minutes: 10)) {
@@ -111,7 +115,7 @@ void main() {
           'The two physical card arrivals were not completed within the fixture window.',
         );
       } finally {
-        runApp(const SizedBox.shrink());
+        await tester.pumpWidget(const SizedBox.shrink());
         await app.database.close();
         await root.delete(recursive: true);
       }

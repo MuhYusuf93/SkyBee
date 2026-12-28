@@ -20,6 +20,9 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
   const ids = IdGenerator();
   final january = CalendarDate('2026-01-10');
 
+  void scenario(String name, Future<void> Function() body) =>
+      test(name, body, timeout: const Timeout(Duration(minutes: 6)));
+
   Future<void> mode(WorkMode mode) async => attendance.configure(
     await attendance.configuration(),
     flags: AttendanceFlags.all,
@@ -65,7 +68,7 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     ], reason: 'Synthetic open pattern');
   });
 
-  test('R01 historical absence survives a later mode change', () async {
+  scenario('R01 historical absence survives a later mode change', () async {
     now = DateTime.utc(2026, 2, 1);
     expect(
       (await attendance.dayOverview(january)).rows.single.statuses,
@@ -78,7 +81,7 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     );
   });
 
-  test('R04 old open-ended plans do not transfer to rehire', () async {
+  scenario('R04 old open-ended plans do not transfer to rehire', () async {
     now = DateTime.utc(2026, 8, 2);
     final ended = await app.employees.lifecycle(
       worker.id,
@@ -101,7 +104,7 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     );
   });
 
-  test('R07 approved morning leave excuses its interval only', () async {
+  scenario('R07 approved morning leave excuses its interval only', () async {
     final type = await attendance.saveLeaveType(
       label: 'Synthetic leave',
       category: LeaveCategory.leave,
@@ -159,7 +162,7 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     await app.database.read(AttendanceRestoreValidation.validate);
   });
 
-  test(
+  scenario(
     'R21 context requires verification and rejects revoked credentials',
     () async {
       const pin = '246810';
@@ -224,7 +227,7 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     return row.id;
   }
 
-  test(
+  scenario(
     'R10 a duration-only manual request cannot duplicate an approved session',
     () async {
       final session = await closedSession();
@@ -290,34 +293,37 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
     },
   );
 
-  test('R13 archive replay detects a forged session-linked duration', () async {
-    final session = await closedSession();
-    final id = await attendance.requestOvertime(
-      employee: worker.id,
-      day: january,
-      sessionId: session,
-      operation: ids.next().value,
-      reason: 'Synthetic overtime',
-    );
-    await app.database.transaction((db) async {
-      await db.execute('DROP TRIGGER work_overtime_revisions_no_update');
-      await db.update(
-        'work_overtime_revisions',
-        {'candidate_ms': 36000000},
-        where: 'id=?',
-        whereArgs: [id],
+  scenario(
+    'R13 archive replay detects a forged session-linked duration',
+    () async {
+      final session = await closedSession();
+      final id = await attendance.requestOvertime(
+        employee: worker.id,
+        day: january,
+        sessionId: session,
+        operation: ids.next().value,
+        reason: 'Synthetic overtime',
       );
-      expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-      expect(
-        (await db.rawQuery('PRAGMA quick_check')).single.values.single,
-        'ok',
+      await app.database.transaction((db) async {
+        await db.execute('DROP TRIGGER work_overtime_revisions_no_update');
+        await db.update(
+          'work_overtime_revisions',
+          {'candidate_ms': 36000000},
+          where: 'id=?',
+          whereArgs: [id],
+        );
+        expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        expect(
+          (await db.rawQuery('PRAGMA quick_check')).single.values.single,
+          'ok',
+        );
+      });
+      await expectLater(
+        app.database.read(AttendanceRestoreValidation.validate),
+        throwsFormatException,
       );
-    });
-    await expectLater(
-      app.database.read(AttendanceRestoreValidation.validate),
-      throwsFormatException,
-    );
-  });
+    },
+  );
 
   test(
     'R19 bounded template and request pages expose records beyond 100 rows',
