@@ -5,7 +5,8 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
-import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:kasir_app/features/settings/presentation/store_mode_comparison.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:kasir_app/web/workspace_backup.dart';
@@ -23,23 +24,24 @@ Future<void> main() async {
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: scope),
   );
-  final db = DatabaseCoordinator(
-    factory: factory,
-    databasePath: WorkspaceBackup.activeDatabase(scope),
-  );
-  final app = AppServices(db);
+  AppServices open(String path) =>
+      AppServices(DatabaseCoordinator(factory: factory, databasePath: path));
+  final app = open(WorkspaceBackup.activeDatabase(scope));
+  final donor = open('m517-browser-donor.db');
+  var stage = 'read restored profile';
   try {
     if (WorkspaceBackup.hasSelection(scope)) {
       await app.management.unlock('0001');
-      final row = (await app.employees.list()).rows.single;
+      final rows = (await app.employees.list()).rows;
+      if (rows.length != 1) throw StateError('Expected one restored employee');
+      final row = rows.single;
       final saved = await app.employees.history(row.id);
       if (saved.rows.length != 2 ||
           row.name != 'M517 Browser Synthetic' ||
           !row.ownerLinked ||
-          await db.read((sql) => sql.getVersion()) != 85) {
+          await app.database.read((sql) => sql.getVersion()) != 85) {
         throw StateError('Browser history did not survive restore');
       }
-      await db.close();
       runApp(
         const MaterialApp(
           locale: Locale('id'),
@@ -58,34 +60,63 @@ Future<void> main() async {
       );
       return;
     }
-    await app.management.configure('M517 web fixture', '0001', '0001');
-    await app.management.unlock('0001');
-    final profile = await app.settings.storeProfile();
-    await app.settings.applyStoreProfile(
-      await app.settings.previewStoreProfile(
-        changes: profile.values.copyWith(employees: true),
-      ),
+    stage = 'provision donor';
+    final setup = await donor.onboarding.load();
+    const draft = OnboardingDraft(
+      name: 'M517 web fixture',
+      profileTemplate: StoreProfileTemplate.custom,
     );
-    final employee = await app.employees.create(
+    final identity = await donor.onboarding.save(
+      draft,
+      step: 2,
+      revision: setup.revision,
+    );
+    final pins = await donor.management.prepareOnboardingPins(
+      revision: identity.revision,
+      ownerPin: '0001',
+      confirmation: '0001',
+    );
+    await donor.management.acknowledgeOnboardingRecovery(pins.proof);
+    final confirmed = await donor.onboarding.load();
+    final ready = await donor.onboarding.save(
+      draft,
+      step: 7,
+      revision: confirmed.revision,
+    );
+    await donor.onboarding.finish(ready.revision);
+    await donor.management.unlock('0001');
+    stage = 'record employee history';
+    final employee = await donor.employees.create(
       const IdGenerator().next(),
       const EmployeeInput(name: 'M517 Browser Synthetic'),
     );
-    await app.employees.setOwnerLink(
+    await donor.employees.setOwnerLink(
       employee.id,
       employee.revision,
       linked: true,
       reason: 'Synthetic link',
     );
+    stage = 'create archive';
     final backup = WorkspaceBackup(
       factory,
-      app.management,
+      donor.management,
       selectionKey: scope,
     );
     final archive = await backup.create(phrase);
+    stage = 'restore archive';
+    await app.management.configure('M517 web recipient', '0001', '0001');
+    await app.management.unlock('0001');
     await app.management.reauthenticate('0001', 'restore');
-    await backup.restore(archive.bytes, phrase, confirm: (_) async => true);
+    await WorkspaceBackup(
+      factory,
+      app.management,
+      selectionKey: scope,
+    ).restore(archive.bytes, phrase, confirm: (_) async => true);
   } catch (error) {
-    _result({'pass': false, 'error': error.toString()});
+    _result({'pass': false, 'stage': stage, 'error': error.toString()});
+  } finally {
+    await donor.database.close();
+    await app.database.close();
   }
 }
 
