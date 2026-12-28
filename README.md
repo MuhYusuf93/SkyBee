@@ -1,8 +1,9 @@
 # SkyBee Kasir
 
-**M5.17.1 · Jadwal Kerja, Shift, dan Absensi · OPEN.** Kandidat
-`0.5.17+82 / V86` menambah absensi, jadwal, izin/cuti, lembur, dan
-riwayat koreksi. [Penerimaan dan bukti](docs/M5171_ACCEPTANCE.md).
+**M5.17.1 · Jadwal Kerja, Shift, dan Absensi · OPEN.** Kandidat penyempurnaan
+`0.5.17+83 / V87` memperbaiki histori absensi, jadwal per periode,
+cuti setengah hari, sumber lembur dan rekap.
+[Penyempurnaan dan bukti](docs/M5171_FINAL_REFINEMENT.md).
 
 **Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`
 memperbaiki tanggal efektif dan validasi pemulihan serta menambahkan

@@ -18,6 +18,11 @@
   atau yang diterapkan eksplisit mengaktifkan kemampuan opsional.
   Gerbang penerimaan A01–A49 memakai pengujian relevan pada tiga perangkat.
   [Kontrak dan penerimaan](M5171_ACCEPTANCE.md).
+- V87 menyimpan kebijakan kalender efektif dan hubungan jadwal dengan
+  periode kerja. Persetujuan setengah hari memakai interval terjadwal
+  yang disimpan. Sumber lembur terpisah dan dapat diputar ulang pada
+  revisi sesi yang dinilai. Gerbang penyempurnaan R01–R26 berlaku.
+  [Kontrak V87](M5171_FINAL_REFINEMENT.md).
 
 ## M5.17 · Manajemen Karyawan
 

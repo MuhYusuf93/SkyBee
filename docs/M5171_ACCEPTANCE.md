@@ -1,7 +1,10 @@
 # M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan
 
-**Status OPEN.** Baseline `c8bde85`, `0.5.17+81 / V85`. Kandidat
-`0.5.17+82 / V86`. Aktivasi milestone berasal dari instruksi Pemilik
+**Status OPEN.** Laporan ini mempertahankan bukti kandidat awal
+`0.5.17+82 / V86` dari baseline `c8bde85`, `0.5.17+81 / V85`.
+Kandidat penyempurnaan `0.5.17+83 / V87` dicatat terpisah.
+[Penyempurnaan dan verifikasi](M5171_FINAL_REFINEMENT.md).
+Aktivasi milestone berasal dari instruksi Pemilik
 yang menunjuk prompt utama, roadmap dan addendum pascapenutupan.
 
 ## Kontrak data dan akses

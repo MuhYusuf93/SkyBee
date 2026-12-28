@@ -2,6 +2,10 @@
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
+Penyempurnaan akhir memakai migrasi aditif V87 dan memeriksa temuan
+9.1–9.10 melalui A01–A49 serta R01–R26.
+[Penyempurnaan V87](M5171_FINAL_REFINEMENT.md).
+
 1. Tambahkan penyimpanan aditif V86, fitur/preset, jadwal, kejadian dan koreksi.
 2. Integrasikan izin/cuti, lembur, rekap, pintasan kasir dan pengaturan.
 3. Verifikasi data V85/V86, pemulihan, kinerja dan penerimaan A01–A49

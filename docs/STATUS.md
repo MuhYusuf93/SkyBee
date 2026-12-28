@@ -33,6 +33,12 @@ migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
+Penyempurnaan terarah memakai kandidat `0.5.17+83 / V87`.
+[Temuan, matriks, dan hasil kandidat V87](M5171_FINAL_REFINEMENT.md).
+Konfirmasi simpan absensi diverifikasi melalui uji widget. Pemilik
+mengecualikan pengulangan fisik untuk perubahan pesan konfirmasi itu.
+Pembaruan mandiri tetap menunggu seluruh gerbang penutupan.
+
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
 `0.5.17+82 / V86` menggunakan migrasi aditif dari V85 untuk jadwal,
 shift, absensi, izin/cuti dan lembur. Windows lulus 28 pengujian dan

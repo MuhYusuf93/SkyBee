@@ -125,9 +125,9 @@ void main() {
           ],
         );
         expect(app.management.isUnlocked, false);
-      await tester.enterText(fields.first, 'OTHER-EMPLOYEE');
-      await tester.pump();
-      expect(banner, findsNothing);
+        await tester.enterText(fields.first, 'OTHER-EMPLOYEE');
+        await tester.pump();
+        expect(banner, findsNothing);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await drainWidgetDatabase(tester, app.database.close);

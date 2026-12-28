@@ -117,7 +117,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
-| ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | V86. Editor dan laporan untuk Pemilik. Absensi umum mengikuti identifikasi dan kebijakan PIN. | [Absensi](#alur-absensi) |
+| ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | Kandidat V87. Editor dan laporan untuk Pemilik. Absensi umum mengikuti verifikasi identitas dan kebijakan PIN. | [Absensi](#alur-absensi) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -830,9 +830,9 @@ flowchart TD
 | ID | Rute | Akses |
 | --- | --- | --- |
 | ATT-01 | Pengaturan toko → Toko & Operasional → Pengaturan Absensi | Pemilik memilih fitur, metode kartu dan integrasi sesi kasir. |
-| ATT-02 | Kasir → Lainnya → Absensi, atau ikon Absensi pada layar kunci Kasir | Identitas profil dan PIN absensi. Pemindaian kartu mengisi identitas untuk konfirmasi absensi. |
-| ATT-03 | Pengelolaan → Manajemen Karyawan → ikon Kehadiran Harian → Jadwal Kerja | Pemilik menetapkan template, pola, jadwal tambahan, libur, override dan tukar shift. |
-| ATT-04 | Kehadiran Harian → menu → Riwayat dan Laporan Absensi, Izin, Sakit & Cuti, atau Lembur | Dashboard dapat difilter menurut karyawan dan menampilkan waktu kejadian awal serta terakhir. Pemilik memilih rentang pada laporan, membuka total atau mengekspor PDF/XLSX dengan durasi dan konflik administratif. |
+| ATT-02 | Kasir → Lainnya → Absensi, atau ikon Absensi pada layar kunci Kasir | Pindai kartu atau masukkan identitas, lalu verifikasi. Layar menampilkan waktu toko, status dan tindakan yang tersedia. Sesudah kejadian tersimpan, layar yang sama menampilkan **Absensi berhasil dicatat** beserta status baru. |
+| ATT-03 | Pengelolaan → Manajemen Karyawan → ikon Kehadiran Harian → Jadwal Kerja | Pemilik mencari template, mengelola jadwal tiap periode kerja, dan meninjau sumber serta tujuan sebelum menyalin seminggu penuh. |
+| ATT-04 | Kehadiran Harian → menu → Riwayat dan Laporan Absensi, Izin, Sakit & Cuti, atau Lembur | Pemilik memfilter pengajuan, meninjau hari kerja terjadwal dan absensi, serta mengekspor PDF/XLSX. Rekap memisahkan durasi dan konflik administratif. |
 | ATT-05 | Riwayat dan Laporan Absensi → sesi, atau Kehadiran Harian → menu → Input absensi manual | Pemilik menyelesaikan sesi terbuka, mengisi kejadian nyata yang hilang atau membuat revisi beralasan. |
 
 Mode Bebas dapat dipakai tanpa membuat jadwal. Pilih kode karyawan
@@ -858,9 +858,11 @@ flowchart TD
   A[Pengaturan Absensi] --> B[Kehadiran Harian]
   B --> C[Jadwal Kerja]
   B --> D[Absensi]
-  D --> E[Absen masuk]
-  E --> F[Istirahat opsional]
-  E --> G[Absen pulang]
+  D --> V[Verifikasi identitas]
+  V --> E[Absen masuk]
+  E --> S[Absensi berhasil dicatat]
+  S --> F[Istirahat opsional]
+  S --> G[Absen pulang]
   F --> G
   G --> H[Riwayat dan Laporan]
   H --> I[Tinjauan atau koreksi Pemilik]
@@ -2552,7 +2554,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/employees/presentation/employee_detail_screen.dart`](../lib/features/employees/presentation/employee_detail_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDetailScreen`, status, akun dan riwayat |
 | [`lib/features/employees/presentation/employee_date_field.dart`](../lib/features/employees/presentation/employee_date_field.dart) | [EMP-01](#alur-karyawan) | `EmployeeDateField`, kalender dan input lokal |
 | [`lib/features/attendance/presentation/attendance_management_screen.dart`](../lib/features/attendance/presentation/attendance_management_screen.dart) | [ATT-03–05](#alur-absensi) | Kehadiran harian, riwayat, editor Pemilik dan ekspor |
-| [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan status absensi |
+| [`lib/features/attendance/presentation/attendance_owner_forms.dart`](../lib/features/attendance/presentation/attendance_owner_forms.dart) | [ATT-04–05](#alur-absensi) | Daftar pengajuan, putusan administratif dan pencatatan manual |
+| [`lib/features/attendance/presentation/attendance_plan_screens.dart`](../lib/features/attendance/presentation/attendance_plan_screens.dart) | [ATT-03](#alur-absensi) | Template, penugasan, salin minggu dan tukar shift |
+| [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan konfirmasi setelah simpan |
 | [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
@@ -2560,7 +2564,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/backup/presentation/backup_recovery_scan.dart`](../lib/features/backup/presentation/backup_recovery_scan.dart) | [BACK-02, SETUP-02](#alur-backup) | Pemindai QR pemulihan dan pemeriksaan izin sesuai rute |
 | [`lib/features/backup/presentation/backup_settings_layout.dart`](../lib/features/backup/presentation/backup_settings_layout.dart) | [BACK-01–03](#alur-backup) | Komponen/helper induk: `_BackupActionPair` |
 | [`lib/features/backup/presentation/backup_settings_screen.dart`](../lib/features/backup/presentation/backup_settings_screen.dart) | [BACK-01–03](#alur-backup) | `BackupSettingsScreen` |
-| [`lib/features/barcode/presentation/barcode_scanner_screen.dart`](../lib/features/barcode/presentation/barcode_scanner_screen.dart) | [KAS-06](#alur-kasir) / [SEC-03](#alur-keamanan) | `BarcodeScannerScreen` |
+| [`lib/features/barcode/presentation/barcode_scanner_screen.dart`](../lib/features/barcode/presentation/barcode_scanner_screen.dart) | [KAS-06](#alur-kasir) / [SEC-03](#alur-keamanan) / [ATT-02](#alur-absensi) | `BarcodeScannerScreen`, termasuk konfirmasi **Gunakan kode** pada absensi |
 | [`lib/features/cash_drawer/presentation/cash_drawer_form_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_form_screen.dart) | [CASH-01](#alur-kas) / [CASH-03](#alur-kas) | `CashDrawerFormScreen` |
 | [`lib/features/cash_drawer/presentation/cash_drawer_history_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_history_screen.dart) | [CASH-03–04](#alur-kas) | `CashPiecesSummary`, `_SessionTable`, `CashDrawerHistoryScreen`, `CashDrawerDetailScreen`, `_OwnerCloseScreen` |
 | [`lib/features/cash_drawer/presentation/cash_drawer_policy_screen.dart`](../lib/features/cash_drawer/presentation/cash_drawer_policy_screen.dart) | [CASH-05](#alur-kas) | `CashDrawerPolicyScreen` |

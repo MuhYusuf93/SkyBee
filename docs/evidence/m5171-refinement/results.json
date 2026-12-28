@@ -1,0 +1,1777 @@
+{
+  "candidate": {
+    "version": "0.5.17+83",
+    "schema": 87,
+    "initialApplicationSource": "a64ab87b4c0f6acfb6fdc242f8ff95a7280454d7",
+    "latestSource": "3f24b4a6970183a4e523185b0cc9648d3e04bf09"
+  },
+  "baseline": {
+    "commit": "4a0a979aca61f117019edec308e8b419fb8ece7e",
+    "version": "0.5.17+82",
+    "schema": 86,
+    "reproduced": [
+      "R01",
+      "R04",
+      "R10",
+      "R13"
+    ],
+    "mixedProfile": {
+      "dv": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          320182,
+          319925,
+          320455
+        ],
+        "dashboardSeededUs": [
+          420008,
+          398148,
+          401488
+        ],
+        "monthlySeededUs": [
+          6801411,
+          6719855,
+          6740067
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          316428,
+          287469,
+          304406
+        ],
+        "cashierScanUs": [
+          161361,
+          159831,
+          161212
+        ],
+        "cashierSuggestUs": [
+          459009,
+          260750,
+          279917
+        ],
+        "cashierCheckoutUs": [
+          1059107,
+          1019301,
+          1020088
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "realme": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          283146,
+          282520,
+          283258
+        ],
+        "dashboardSeededUs": [
+          366686,
+          333141,
+          333521
+        ],
+        "monthlySeededUs": [
+          6697786,
+          6646074,
+          6679124
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          380464,
+          350770,
+          353021
+        ],
+        "cashierScanUs": [
+          133111,
+          133499,
+          133631
+        ],
+        "cashierSuggestUs": [
+          382498,
+          216753,
+          233804
+        ],
+        "cashierCheckoutUs": [
+          916696,
+          849972,
+          850522
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "poco": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          282556,
+          284732,
+          315734
+        ],
+        "dashboardSeededUs": [
+          383669,
+          365469,
+          382153
+        ],
+        "monthlySeededUs": [
+          6755329,
+          6805462,
+          7004258
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          81508,
+          32388,
+          36427
+        ],
+        "cashierScanUs": [
+          133047,
+          133174,
+          134495
+        ],
+        "cashierSuggestUs": [
+          430337,
+          232948,
+          233943
+        ],
+        "cashierCheckoutUs": [
+          945712,
+          899257,
+          933125
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      }
+    }
+  },
+  "decodedCards": {
+    "SB-Ascanner-code128.png": {
+      "format": "Code 128",
+      "matchesFixture": true
+    },
+    "SB-Acamera-qr.png": {
+      "format": "QR Code",
+      "matchesFixture": true
+    }
+  },
+  "decodedCardVariants": {
+    "scanner-code128.png": {
+      "format": "Code 128",
+      "dimensions": [
+        1050,
+        120
+      ],
+      "matchesFixture": true,
+      "sha256": "25d69f2e9ba3a609f2b75a58416a6f046cc7374fb52b74517b0d76411899e217"
+    },
+    "scanner-code128-large.png": {
+      "format": "Code 128",
+      "dimensions": [
+        1438,
+        530
+      ],
+      "matchesFixture": true,
+      "sha256": "180e4aa8d2ca6822afa49e9db2bc9c3c3d1efc6aa0162eb0588c53ef63f8f849"
+    },
+    "scanner-code128-print.png": {
+      "format": "Code 128",
+      "dimensions": [
+        759,
+        460
+      ],
+      "matchesFixture": true,
+      "sha256": "3d811124f21a42436d81c46608e0c730e1f2eb8ffb5f73381751a4a32b34756b"
+    },
+    "scanner-code128-low-density.png": {
+      "format": "Code 128",
+      "dimensions": [
+        1830,
+        490
+      ],
+      "purpose": "fixture",
+      "matchesExpected": true,
+      "sha256": "3e9193278681e40b1b374cc8bbf9d1b401fe0b119d5b6e1f234f9c4c77a7f959"
+    },
+    "scanner-code128-diagnostic.png": {
+      "format": "Code 128",
+      "dimensions": [
+        1060,
+        490
+      ],
+      "purpose": "short",
+      "matchesExpected": true,
+      "sha256": "04fa1b16e38e5b3d3ff0ab681d1b25a69aede723a1db100794cf22a150920ad3"
+    },
+    "scanner-code128-trailing-space-diagnostic.png": {
+      "format": "Code 128",
+      "dimensions": [
+        1940,
+        490
+      ],
+      "purpose": "padded-fixture",
+      "matchesExpected": true,
+      "sha256": "d20a213a5dd067792ab3187747465099c9d700145bc89c2b004e80a93cd37a78"
+    }
+  },
+  "physicalScannerComparison": {
+    "referenceCharacters": 44,
+    "focusFieldCharacters": 43,
+    "omittedPosition": 44,
+    "omissionObservedOnPoco": true,
+    "credentialErrorVisible": true
+  },
+  "dashboardQueryPlan": {
+    "sqliteVersion": "3.50.4",
+    "sessions": 78400,
+    "samplesPerQuery": 20,
+    "batches": [
+      {
+        "days": 1,
+        "employees": 25,
+        "range": {
+          "medianUs": 5957,
+          "matchedRows": 25,
+          "plan": [
+            "SEARCH attendance_sessions USING INDEX attendance_actual_employee (employee_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "in": {
+          "medianUs": 62,
+          "matchedRows": 25,
+          "plan": [
+            "SEARCH attendance_sessions USING INDEX attendance_report_period (work_day=? AND employee_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "rowsEquivalent": true
+      },
+      {
+        "days": 5,
+        "employees": 25,
+        "range": {
+          "medianUs": 6624,
+          "matchedRows": 125,
+          "plan": [
+            "SEARCH attendance_sessions USING INDEX attendance_actual_employee (employee_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "in": {
+          "medianUs": 270,
+          "matchedRows": 125,
+          "plan": [
+            "SEARCH attendance_sessions USING INDEX attendance_report_period (work_day=? AND employee_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "rowsEquivalent": true
+      }
+    ]
+  },
+  "ownerDecision": {
+    "manualConfirmationRetestWaived": true,
+    "cameraOnlyRequestedSeparately": true
+  },
+  "host": {
+    "targeted": {
+      "status": "PASS",
+      "result": "9"
+    },
+    "combinedAttempt": {
+      "status": "FAIL",
+      "result": null
+    },
+    "final": {
+      "status": "PASS",
+      "result": "76"
+    },
+    "mixed": {
+      "employees": 100,
+      "sessions": 78400,
+      "events": 178182,
+      "dashboardEmptyUs": [
+        22034,
+        6069,
+        7027
+      ],
+      "dashboardSeededUs": [
+        26681,
+        21341,
+        24329
+      ],
+      "monthlySeededUs": [
+        461738,
+        419312,
+        438499
+      ],
+      "administrativeDecisions": 11,
+      "xlsxUs": [
+        113042,
+        25725,
+        30039
+      ],
+      "cashierScanUs": [
+        9665,
+        1880,
+        2226
+      ],
+      "cashierSuggestUs": [
+        19007,
+        2952,
+        3183
+      ],
+      "cashierCheckoutUs": [
+        34018,
+        12622,
+        12971
+      ],
+      "order": [
+        "first",
+        "p50",
+        "p95"
+      ],
+      "samples": 7
+    },
+    "analysis": {
+      "status": "PASS",
+      "result": "No issues found!"
+    },
+    "targetedAnalysis": {
+      "status": "PASS",
+      "result": "No issues found!"
+    },
+    "legacyAndCopy": {
+      "status": "PASS",
+      "result": "4"
+    },
+    "reportingRules": {
+      "status": "PASS",
+      "result": "2"
+    },
+    "policyHistory": {
+      "status": "PASS",
+      "result": "1"
+    },
+    "quickVerification": {
+      "status": "PASS",
+      "result": "1"
+    },
+    "physicalRegression": {
+      "status": "PASS",
+      "result": "3"
+    },
+    "physicalAnalysis": {
+      "status": "PASS",
+      "result": "No issues found!"
+    },
+    "postCommitConfirmation": {
+      "status": "PASS",
+      "result": "13"
+    },
+    "finalAnalysis": {
+      "status": "PASS",
+      "result": "No issues found!"
+    }
+  },
+  "chromium": {
+    "pass": true,
+    "schema": 87,
+    "restored": true,
+    "events": 2,
+    "administrativeDecisions": 2,
+    "workbookExported": true,
+    "correctedBusinessHistoryValidated": true,
+    "forgedOvertimeRejected": true,
+    "offlineDownloadMatches": true
+  },
+  "chromiumAfterConfirmationAndDashboard": {
+    "pass": true,
+    "schema": 87,
+    "restored": true,
+    "events": 2,
+    "administrativeDecisions": 2,
+    "workbookExported": true,
+    "correctedBusinessHistoryValidated": true,
+    "forgedOvertimeRejected": true,
+    "offlineDownloadMatches": true
+  },
+  "android": {
+    "dv": [
+      {
+        "device": "dv",
+        "pass": false,
+        "beforeFileCount": 3088,
+        "candidateSha256": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "core",
+        "mode": "profile",
+        "preflight": {
+          "priorApkBytes": 194364761,
+          "candidateBytes": 106027618,
+          "passed": true,
+          "estimatedInstallRestoreReserveBytes": 1674526582,
+          "availableBytes": 19965022208
+        },
+        "observedIssue": "Batas 30 detik fixture baru habis pada perangkat native.",
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "dv",
+        "pass": false,
+        "beforeFileCount": 3120,
+        "candidateSha256": "743632ba81d643819c307f760789a1c547b5c3948d6c38a98ab46fb058c6071d",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "core",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 19964796928,
+          "priorApkBytes": 194364761,
+          "candidateBytes": 106027618,
+          "estimatedInstallRestoreReserveBytes": 1674526582,
+          "passed": true
+        },
+        "observedIssue": "Sembilan skenario selesai. Marker mengalami timeout karena ikut menjalankan setup SQLCipher dan PIN.",
+        "assertionsBeforeMarker": 9,
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "core-rerun"
+      },
+      {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3100,
+        "candidateSha256": "fa1d36d71bee5e5f6d9faf3c5c8e95878e9f3e950ad8c1c1d9d74cce352e179b",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "facts": {
+          "v85Safe": true,
+          "v85Simple": true,
+          "v87Safe": true,
+          "v87Simple": true,
+          "forgedOvertimeRejected": true,
+          "staleApprovalRestored": true,
+          "recipientUnchanged": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "restore",
+        "mode": "profile",
+        "preflight": {
+          "candidateBytes": 113966932,
+          "availableBytes": 19964915712,
+          "priorApkBytes": 194364761,
+          "passed": true,
+          "estimatedInstallRestoreReserveBytes": 1690405210
+        },
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3117,
+        "candidateSha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "facts": {
+          "calendar": true,
+          "hid": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "ui",
+        "mode": "profile",
+        "preflight": {
+          "priorApkBytes": 194364761,
+          "candidateBytes": 135610196,
+          "estimatedInstallRestoreReserveBytes": 1733691738,
+          "availableBytes": 19964825600,
+          "passed": true
+        },
+        "benchmark": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            61444,
+            54875,
+            67565
+          ],
+          "dashboardSeededUs": [
+            6154427,
+            6171794,
+            6174847
+          ],
+          "monthlySeededUs": [
+            3300003,
+            3237330,
+            3276999
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        },
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "dv",
+        "pass": false,
+        "beforeFileCount": 3119,
+        "candidateSha256": "a5e76b9e7b0d501ec979a1aa17a606d2228d1030907b6fc6f60cdb5d7a5dbfcf",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Missing fixture restart')",
+        "phase": "restart",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 19964805120,
+          "candidateBytes": 106027618,
+          "estimatedInstallRestoreReserveBytes": 1674526582,
+          "passed": true,
+          "priorApkBytes": 194364761
+        },
+        "observedIssue": "Guard fixture menolak token build restart yang tidak berbentuk timestamp 13 digit.",
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3132,
+        "candidateSha256": "b7a50788770cb516a54074d050b22a19b8ff2a4855301555da945e7e1fad82c5",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "restarts": 1,
+        "facts": {
+          "restingResumed": true,
+          "events": 4,
+          "netHours": 8
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "restart",
+        "mode": "profile",
+        "preflight": {
+          "passed": true,
+          "availableBytes": 19964698624,
+          "estimatedInstallRestoreReserveBytes": 1674526582,
+          "priorApkBytes": 194364761,
+          "candidateBytes": 106027618
+        },
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "restart-rerun"
+      },
+      {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3119,
+        "candidateSha256": "cf5da1bf89f0682ddfdfb43f0d06d579f456f3a9e3ae04ee0f16f146fbe47be9",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "facts": {
+          "mixedBenchmark": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "mixed",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1691584858,
+          "priorApkBytes": 194364761,
+          "availableBytes": 19964825600,
+          "passed": true,
+          "candidateBytes": 114556756
+        },
+        "benchmark": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            320566,
+            319908,
+            320627
+          ],
+          "dashboardSeededUs": [
+            6499965,
+            6500027,
+            6560750
+          ],
+          "monthlySeededUs": [
+            4462590,
+            4320292,
+            4521165
+          ],
+          "administrativeDecisions": 11,
+          "xlsxUs": [
+            241803,
+            219451,
+            227277
+          ],
+          "cashierScanUs": [
+            160044,
+            159929,
+            161127
+          ],
+          "cashierSuggestUs": [
+            479098,
+            259950,
+            279789
+          ],
+          "cashierCheckoutUs": [
+            1059737,
+            1019194,
+            1039465
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        },
+        "environment": {
+          "initialStayAwake": "0",
+          "initialPower": "mWakefulness=Awake",
+          "cctvProcessObserved": true,
+          "cctvForceStopped": false,
+          "stayAwakeChanged": false,
+          "restoredStayAwake": "0"
+        },
+        "attempt": "final"
+      }
+    ],
+    "realme": [
+      {
+        "device": "realme",
+        "pass": false,
+        "beforeFileCount": 1385,
+        "candidateSha256": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "core",
+        "mode": "profile",
+        "preflight": {
+          "priorApkBytes": 208948235,
+          "estimatedInstallRestoreReserveBytes": 1703693530,
+          "candidateBytes": 106027618,
+          "passed": true,
+          "availableBytes": 4857151488
+        },
+        "observedIssue": "Batas 30 detik fixture baru habis pada perangkat native.",
+        "attempt": "final"
+      },
+      {
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1397,
+        "candidateSha256": "fa1d36d71bee5e5f6d9faf3c5c8e95878e9f3e950ad8c1c1d9d74cce352e179b",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "v85Safe": true,
+          "v85Simple": true,
+          "v87Safe": true,
+          "v87Simple": true,
+          "forgedOvertimeRejected": true,
+          "staleApprovalRestored": true,
+          "recipientUnchanged": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "restore",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 4856909824,
+          "priorApkBytes": 208948235,
+          "passed": true,
+          "candidateBytes": 113966932,
+          "estimatedInstallRestoreReserveBytes": 1719572158
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1414,
+        "candidateSha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "calendar": true,
+          "hid": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "ui",
+        "mode": "profile",
+        "preflight": {
+          "passed": true,
+          "priorApkBytes": 208948235,
+          "estimatedInstallRestoreReserveBytes": 1762858686,
+          "availableBytes": 4533227520,
+          "candidateBytes": 135610196
+        },
+        "benchmark": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            71170,
+            64937,
+            71598
+          ],
+          "dashboardSeededUs": [
+            7731269,
+            7701092,
+            7712698
+          ],
+          "monthlySeededUs": [
+            3924663,
+            3814974,
+            3830337
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "realme",
+        "pass": false,
+        "beforeFileCount": 1416,
+        "candidateSha256": "a5e76b9e7b0d501ec979a1aa17a606d2228d1030907b6fc6f60cdb5d7a5dbfcf",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Missing fixture restart')",
+        "phase": "restart",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 4856049664,
+          "priorApkBytes": 208948235,
+          "passed": true,
+          "estimatedInstallRestoreReserveBytes": 1703693530,
+          "candidateBytes": 106027618
+        },
+        "observedIssue": "Guard fixture menolak token build restart yang tidak berbentuk timestamp 13 digit.",
+        "attempt": "final"
+      },
+      {
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1416,
+        "candidateSha256": "cf5da1bf89f0682ddfdfb43f0d06d579f456f3a9e3ae04ee0f16f146fbe47be9",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "mixedBenchmark": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "phase": "mixed",
+        "mode": "profile",
+        "preflight": {
+          "priorApkBytes": 208948235,
+          "availableBytes": 4540502016,
+          "estimatedInstallRestoreReserveBytes": 1720751806,
+          "passed": true,
+          "candidateBytes": 114556756
+        },
+        "benchmark": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            282869,
+            282892,
+            283545
+          ],
+          "dashboardSeededUs": [
+            9077976,
+            7928595,
+            7962208
+          ],
+          "monthlySeededUs": [
+            4747835,
+            4613241,
+            4630711
+          ],
+          "administrativeDecisions": 11,
+          "xlsxUs": [
+            294027,
+            271250,
+            278531
+          ],
+          "cashierScanUs": [
+            133412,
+            132933,
+            137962
+          ],
+          "cashierSuggestUs": [
+            383773,
+            216061,
+            233596
+          ],
+          "cashierCheckoutUs": [
+            899206,
+            849692,
+            865981
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        },
+        "attempt": "final"
+      }
+    ],
+    "poco": [
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3225,
+        "candidateSha256": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [
+          10
+        ],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+        "phase": "core",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1513723950,
+          "availableBytes": 220795801600,
+          "passed": true,
+          "candidateBytes": 106027618,
+          "priorApkBytes": 113963445
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3232,
+        "candidateSha256": "fa1d36d71bee5e5f6d9faf3c5c8e95878e9f3e950ad8c1c1d9d74cce352e179b",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "facts": {
+          "v85Safe": true,
+          "v85Simple": true,
+          "v87Safe": true,
+          "v87Simple": true,
+          "forgedOvertimeRejected": true,
+          "staleApprovalRestored": true,
+          "recipientUnchanged": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "phase": "restore",
+        "mode": "profile",
+        "preflight": {
+          "passed": true,
+          "estimatedInstallRestoreReserveBytes": 1529602578,
+          "availableBytes": 220786307072,
+          "priorApkBytes": 113963445,
+          "candidateBytes": 113966932
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3255,
+        "candidateSha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "facts": {
+          "calendar": true,
+          "hid": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "phase": "ui",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1572889106,
+          "passed": true,
+          "candidateBytes": 135610196,
+          "availableBytes": 220469010432,
+          "priorApkBytes": 113963445
+        },
+        "benchmark": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            65821,
+            27114,
+            38619
+          ],
+          "dashboardSeededUs": [
+            1325263,
+            1306192,
+            1316232
+          ],
+          "monthlySeededUs": [
+            2588664,
+            2166249,
+            2455375
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        },
+        "attempt": "final"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3250,
+        "candidateSha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [
+          10
+        ],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+        "phase": "ui",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 220657704960,
+          "priorApkBytes": 113963445,
+          "passed": true,
+          "candidateBytes": 135610196,
+          "estimatedInstallRestoreReserveBytes": 1572889106
+        },
+        "attempt": "ui-interrupted"
+      },
+      {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3257,
+        "candidateSha256": "b7a50788770cb516a54074d050b22a19b8ff2a4855301555da945e7e1fad82c5",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "restarts": 1,
+        "facts": {
+          "restingResumed": true,
+          "events": 4,
+          "netHours": 8
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "phase": "restart",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1513723950,
+          "candidateBytes": 106027618,
+          "passed": true,
+          "priorApkBytes": 113963445,
+          "availableBytes": 220464578560
+        },
+        "attempt": "restart-rerun"
+      },
+      {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3215,
+        "candidateSha256": "2ba93d0621bce87badf13d3dbae69ccf1da470176b1c4529a1e733196d75a007",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "facts": {
+          "v80Safe": true,
+          "v80Simple": true,
+          "v81Safe": true,
+          "v81Simple": true,
+          "schema": 87
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "phase": "historical",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1529209362,
+          "passed": true,
+          "priorApkBytes": 113963445,
+          "candidateBytes": 113770324,
+          "availableBytes": 220801802240
+        },
+        "historicalArchives": [
+          "80 safe",
+          "80 simple",
+          "81 safe",
+          "81 simple"
+        ],
+        "attempt": "final"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3195,
+        "candidateSha256": "372a6cc5e81ac40d314f905b10c1775702310ec6088de37679dc019201867a5b",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "passed": true,
+          "availableBytes": 220817350656,
+          "estimatedInstallRestoreReserveBytes": 1513723950,
+          "priorApkBytes": 113963445,
+          "candidateBytes": 106027618
+        },
+        "observedIssue": "Penamaan berkas fixture ditolak guard sebelum layar uji dibuka.",
+        "attempt": "final"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3223,
+        "candidateSha256": "e46e1e7fc6977da035e973c3125c29f1aa58279d20938ddad84fc69b980685d2",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [
+          10
+        ],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "estimatedInstallRestoreReserveBytes": 1513723950,
+          "candidateBytes": 106027618,
+          "availableBytes": 220805111808,
+          "priorApkBytes": 113963445,
+          "passed": true
+        },
+        "observedIssue": "Pemilik melihat layar gelap. Fixture dihentikan untuk memperbaiki binding frame.",
+        "attempt": "physical-rerun"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3230,
+        "candidateSha256": "190e5d1a5f884c7ea899ecb9f290e5cb0442b1f2e7d6b8f0523205f7351954d9",
+        "priorApkSha256": "6a882e680831d1c27aa3a7b791ea9fb6cd224112c45c35307f9f383532328a3b",
+        "candidateExitReasonsBeforeCleanup": [
+          10
+        ],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "candidateBytes": 133644116,
+          "passed": true,
+          "priorApkBytes": 106027618,
+          "estimatedInstallRestoreReserveBytes": 1553085292,
+          "availableBytes": 220791554048
+        },
+        "observedIssue": "Layar muncul, tetapi binding fixture belum meneruskan input sentuhan perangkat. Fixture dihentikan untuk perbaikan.",
+        "attempt": "physical-live"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3249,
+        "candidateSha256": "b490f54643109d97530c8fd95b8f208fa174839e9ffa52ebb0db94d8a8f5760e",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "priorApkBytes": 113963445,
+          "candidateBytes": 133644116,
+          "estimatedInstallRestoreReserveBytes": 1568956946,
+          "passed": true,
+          "availableBytes": 220786860032
+        },
+        "attempt": "physical-touch"
+      },
+      {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3254,
+        "candidateSha256": "df3b8719e3cc2c7238d8701d36f9def1c0ac0fc29d9eefa0ca426931df37d8c5",
+        "priorApkSha256": "d01d433feb12d75e8f7cdb1f3cee07c0888341cca7df59cebb5956757b49deaa",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')",
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "passed": true,
+          "priorApkBytes": 135610196,
+          "candidateBytes": 133660500,
+          "estimatedInstallRestoreReserveBytes": 1612283216,
+          "availableBytes": 220584448000
+        },
+        "attempt": "physical-diagnostic"
+      },
+      {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3258,
+        "candidateSha256": "8d4734306bcf18da180a24bea790eeaf0596fbac500fe04081b7ceeb89bbbd02",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "facts": {
+          "cameraDecoded": true,
+          "cameraCardArrival": true,
+          "cashierGrantCreated": false
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "phase": "physical",
+        "mode": "profile",
+        "preflight": {
+          "availableBytes": 220733382656,
+          "priorApkBytes": 113963445,
+          "estimatedInstallRestoreReserveBytes": 1569022482,
+          "candidateBytes": 133676884,
+          "passed": true
+        },
+        "physicalArrivalsObserved": [
+          "Fixture Camera"
+        ],
+        "attempt": "camera-only"
+      }
+    ],
+    "dvCctvFinal": {
+      "forceStopped": false,
+      "initialForeground": true,
+      "liveVideoNotInspected": true,
+      "foregroundVerified": true,
+      "broughtBack": true
+    },
+    "pocoOriginalApkRecovery": {
+      "status": "PASS",
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "fileHashesCompared": 3238,
+      "protectedPackagesUnchanged": true,
+      "fingerprintScope": "Immediately before and after in-place recovery"
+    },
+    "pocoDiagnosticApkRecovery": {
+      "status": "PASS",
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "fileHashesCompared": 3261,
+      "protectedPackagesUnchanged": true,
+      "fingerprintScope": "Immediately before and after in-place recovery"
+    }
+  },
+  "builds": {
+    "ordinary": {
+      "sha256": "e47729086659e4922f9f6350a0e199eb91b0b990932941a521273fb2f909cfab",
+      "package": "com.example.kasir_app",
+      "version_code": 83,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true
+    },
+    "ordinaryAfterConfirmationAndDashboard": {
+      "sha256": "b4c7b595a95d478de795d107c40d61dc3b958193847fa90e7bc7939b393eceb2",
+      "package": "com.example.kasir_app",
+      "version_code": 83,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true
+    },
+    "skybee": {
+      "sha256": "46a2975c567c8af7cb544b4b5de9fabac860f22bdeef9d0dcb1d73b9d517f878",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 83,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true
+    },
+    "skybeeAfterConfirmationAndDashboard": {
+      "sha256": "e07fedb9d2b7f397214fcbe2bb9f203beb77ac45adf63775f22134b296035f79",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 83,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true
+    },
+    "web-app": {
+      "sha256": "3817466f71f26bf8e8994d14965e4c139292f00a2198ecff94399e929c399cc8"
+    },
+    "web-fixture-final": {
+      "sha256": "487eb2fa0b5826c25c72a0ceb8eb3f04ae260a1cfb2014b3daa805069010299d"
+    },
+    "web-appAfterConfirmationAndDashboard": {
+      "sha256": "4c5d2c426bfa75296647db6729416b9a66d08b26faf492af9e0471a49ee25449"
+    },
+    "web-fixtureAfterConfirmationAndDashboard": {
+      "sha256": "5eda523716b95767ccdff373ddd64c16958d5edf1f9db73136ee4a5b7c603ff7"
+    }
+  },
+  "donors": {
+    "80": {
+      "releaseSource": "9e5bfb71789afbefdc6da0e599537fccd021d97c",
+      "runs": [
+        {
+          "device": "poco",
+          "pass": false,
+          "beforeFileCount": 3194,
+          "candidateSha256": "0cab30eab43b3d8631b13a54ddec9f257e3959f9482cf774691a65d09d5fecf1",
+          "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+          "candidateExitReasonsBeforeCleanup": [],
+          "candidateAnrEventsBeforeCleanup": 0,
+          "priorApkRestored": true,
+          "candidateRetained": false,
+          "priorFixtureFilesMatch": true,
+          "uidUnchanged": true,
+          "protected": {
+            "com.example.kasir_app": {
+              "files": 6,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            },
+            "com.example.kasir_app.skybee": {
+              "files": 165,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            }
+          },
+          "protectedIdentitiesUnchanged": true,
+          "failure": "AssertionError('Android fixture assertion failed')",
+          "phase": "v85-donor",
+          "mode": "profile",
+          "preflight": {
+            "candidateBytes": 87579390,
+            "priorApkBytes": 113963445,
+            "availableBytes": 220818493440,
+            "estimatedInstallRestoreReserveBytes": 1476827494,
+            "passed": true
+          },
+          "observedIssue": "Perubahan data sintetis pada harness harus meneruskan kode karyawan yang ada."
+        },
+        {
+          "device": "poco",
+          "pass": true,
+          "beforeFileCount": 3195,
+          "candidateSha256": "263bfcf9ff465bf19836d3084ceae8229cf95a39ef023a5b65ee5661388291ca",
+          "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+          "facts": {
+            "build": 80,
+            "schema": 85,
+            "safe": true,
+            "simple": true
+          },
+          "candidateExitReasonsBeforeCleanup": [],
+          "candidateAnrEventsBeforeCleanup": 0,
+          "priorApkRestored": true,
+          "candidateRetained": false,
+          "priorFixtureFilesMatch": true,
+          "uidUnchanged": true,
+          "protected": {
+            "com.example.kasir_app": {
+              "files": 6,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            },
+            "com.example.kasir_app.skybee": {
+              "files": 165,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            }
+          },
+          "protectedIdentitiesUnchanged": true,
+          "phase": "v85-donor",
+          "mode": "profile",
+          "preflight": {
+            "estimatedInstallRestoreReserveBytes": 1505419794,
+            "candidateBytes": 101875540,
+            "priorApkBytes": 113963445,
+            "availableBytes": 220816842752,
+            "passed": true
+          }
+        }
+      ],
+      "archives": {
+        "safe": {
+          "sha256": "b85d7900246dd33e44da5c5e1c5be22b01dcefeaef68e77e93f517884ce7a6d8",
+          "bytes": 3455507
+        },
+        "simple": {
+          "sha256": "2de9ad00d261ad95369bec695a554c2dd692bebd7e7ddf9ba3d733ea8bcf2fb8",
+          "bytes": 3455542
+        }
+      }
+    },
+    "81": {
+      "releaseSource": "c8bde85987b6a14a7f8f56fcff9b12163b564b07",
+      "runs": [
+        {
+          "device": "poco",
+          "pass": true,
+          "beforeFileCount": 3205,
+          "candidateSha256": "9901d9c154a316634804cf3966496c8a0b30f66ae154022506b784ee00414b0f",
+          "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+          "facts": {
+            "build": 81,
+            "schema": 85,
+            "safe": true,
+            "simple": true
+          },
+          "candidateExitReasonsBeforeCleanup": [],
+          "candidateAnrEventsBeforeCleanup": 0,
+          "priorApkRestored": true,
+          "candidateRetained": false,
+          "priorFixtureFilesMatch": true,
+          "uidUnchanged": true,
+          "protected": {
+            "com.example.kasir_app": {
+              "files": 6,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            },
+            "com.example.kasir_app.skybee": {
+              "files": 165,
+              "match": true,
+              "changes": {},
+              "pidsBefore": [],
+              "pidsAfter": []
+            }
+          },
+          "protectedIdentitiesUnchanged": true,
+          "phase": "v85-donor",
+          "mode": "profile",
+          "preflight": {
+            "estimatedInstallRestoreReserveBytes": 1505616402,
+            "candidateBytes": 101973844,
+            "priorApkBytes": 113963445,
+            "availableBytes": 220809875456,
+            "passed": true
+          }
+        }
+      ],
+      "archives": {
+        "safe": {
+          "sha256": "3687307bd2b2bcec1651e0d4c4516ec779ade8bdafa27b0f2c7f791113123520",
+          "bytes": 3455509
+        },
+        "simple": {
+          "sha256": "37da24baa7e760b1fb04d789826bfb4c2b494571231aaf152cb720d4d80c2426",
+          "bytes": 3455542
+        }
+      }
+    }
+  }
+}
