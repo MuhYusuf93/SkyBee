@@ -130,12 +130,17 @@ void main() {
         await restore(recipient, legacySimple.file, '', 'V85 simple');
         expect((await recipient.attendance.configuration()).flags, 0);
         expect(
-          (await recipient.employees.effectiveAt(
-            worker.id,
-            CalendarDate('2026-11-26'),
-          ))?.recordedSnapshot.job,
+          (await recipient.employees.snapshot(worker.id, 2))?.job,
           'Stock',
         );
+        final historical = await recipient.employees.effectiveAt(
+          worker.id,
+          CalendarDate('2026-11-26'),
+        );
+        // The legacy date correction extends eligibility. It does not apply
+        // the later attribute edit to dates before the recorded revision.
+        expect(historical?.eligible, true);
+        expect(historical?.recordedSnapshot.job, 'Dispatch');
         await recipient.attendance.configure(
           await recipient.attendance.configuration(),
           flags: AttendanceFlags.attendance,

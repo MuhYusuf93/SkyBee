@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_export.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -42,12 +43,31 @@ Future<void> main() async {
   try {
     if (WorkspaceBackup.hasSelection(scope)) {
       await app.management.unlock('0001');
-      final report = (await app.attendance.report(date, date)).rows.single;
+      final selection = await app.attendance.reportWithAdministration(
+        date,
+        date,
+        limit: 100,
+      );
+      final report = selection.sessions.single;
+      final leave = selection.administrative.single;
       final history = await app.attendance.attendanceHistory(report.id);
       if (report.totals.net != 8 * 3600000 ||
+          leave.decision != WorkDecision.approved ||
+          leave.portion != LeavePortion.morning ||
           history.length != 2 ||
           await app.database.read((db) => db.getVersion()) != 86) {
         throw StateError('Attendance was not preserved');
+      }
+      final excel = await attendanceExport(
+        selection.sessions,
+        date,
+        date,
+        language: 'id',
+        pdf: false,
+        administrative: selection.administrative,
+      );
+      if (ascii.decode(excel.take(2).toList()) != 'PK') {
+        throw StateError('Attendance workbook could not be exported');
       }
       runApp(
         const MaterialApp(
@@ -63,6 +83,8 @@ Future<void> main() async {
           'schema': 86,
           'restored': true,
           'events': history.length,
+          'administrativeDecisions': selection.administrative.length,
+          'workbookExported': true,
           'correctedBusinessHistoryValidated': true,
         }),
       );
@@ -110,6 +132,28 @@ Future<void> main() async {
         reason: 'Synthetic browser event',
       );
     }
+    final type = await donor.attendance.saveLeaveType(
+      label: 'Synthetic browser leave',
+      category: LeaveCategory.leave,
+      paid: true,
+      limited: false,
+    );
+    final leave = await donor.attendance.requestLeave(
+      employee: employee.id,
+      type: type,
+      start: date,
+      end: date,
+      portion: LeavePortion.morning,
+      operation: ids.next().value,
+      reason: 'Synthetic browser leave',
+    );
+    await donor.attendance.decideLeave(
+      leave,
+      1,
+      WorkDecision.approved,
+      ids.next().value,
+      'Synthetic approval',
+    );
     final backup = WorkspaceBackup(
       factory,
       donor.management,
