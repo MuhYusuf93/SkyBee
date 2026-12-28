@@ -201,5 +201,15 @@ sertifikat, UID, dan hash 1367 berkas fixture diperiksa.
 Perbandingan berkas mencakup keadaan sebelum dan sesudah pemulihan.
 Percobaan yang terhambat tetap tercatat pada bukti Realme.
 
-Gerbang R01–R20 dan tiga perangkat lulus. Pembaruan `.skybee`
-Poco F6 mengikuti penutupan. Bukti pemasangan dicatat setelah startup.
+Gerbang R01–R20 dan tiga perangkat lulus. Penutupan tercatat pada
+commit `e4d8b92` sebelum pembaruan mandiri.
+
+### Pembaruan mandiri Poco F6
+
+Satu instalasi in-place `com.example.kasir_app.skybee` dari +80 ke +81
+berhasil. Identitas paket, sertifikat, SHA-256 APK dan UID terverifikasi.
+Checkpoint terenkripsi berisi dua berkas dan hash 171 berkas awal
+tetap sama sebelum startup. Skema tetap V85. Pemeriksaan startup
+mencocokkan fakta di 225 tabel, menuntaskan pemeriksaan foreign key
+dan `quick_check`, serta mencapai layar Kasir. Paket biasa dan hash
+11 berkasnya tetap sama. [Bukti pemasangan](evidence/m517-final/rollout-poco-81.json).

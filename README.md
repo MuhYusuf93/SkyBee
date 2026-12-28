@@ -2,7 +2,9 @@
 
 **Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`
 memperbaiki tanggal efektif dan validasi pemulihan serta menambahkan
-kalender karyawan. [Laporan penyempurnaan](docs/M517_FINAL_REFINEMENT.md).
+kalender karyawan. Pembaruan mandiri Poco F6 terverifikasi.
+[Laporan penyempurnaan](docs/M517_FINAL_REFINEMENT.md) ·
+[Pemasangan +81](docs/evidence/m517-final/rollout-poco-81.json).
 
 **M5.17 · Manajemen Karyawan · CLOSED.** Rilis `0.5.17+80 / V85`
 menambahkan profil, status, riwayat dan hubungan akun Pemilik opsional.

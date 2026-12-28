@@ -4,7 +4,7 @@
 
 Reproduksi +80 dan verifikasi periode efektif, validasi arsip,
 kalender serta matriks +81 selesai. DV8910, Realme C11 dan Poco F6
-lulus. Satu pembaruan mandiri Poco F6 mengikuti penutupan. Temuan
+lulus. Pembaruan mandiri Poco F6 terverifikasi sesudah penutupan. Temuan
 9.3 ditunda. M5.17.1 menunggu instruksi.
 [Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
 

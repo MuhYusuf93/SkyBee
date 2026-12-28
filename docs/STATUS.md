@@ -8,7 +8,10 @@ dan 9.5. DV8910, Realme C11 dan Poco F6 lulus penerimaan.
 APK fixture sebelumnya pada Realme C11 terverifikasi setelah Pemilik menyediakan ruang.
 Windows, Chromium dan build Android/Web lulus pemeriksaan.
 Akun operator individual (9.3) ditunda oleh Pemilik.
-Pembaruan mandiri Poco F6 mengikuti penutupan.
+Poco F6 menerima satu pembaruan mandiri in-place dari +80 ke +81
+setelah penutupan `e4d8b92`. Checkpoint terenkripsi, identitas paket,
+UID, fakta 225 tabel V85 dan startup Kasir terverifikasi.
+[Bukti pemasangan](evidence/m517-final/rollout-poco-81.json).
 [Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
 
 ## M5.17 · Manajemen Karyawan · CLOSED
