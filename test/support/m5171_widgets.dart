@@ -132,7 +132,8 @@ void m5171Widgets(DatabaseFactory factory, Future<String> Function() path) {
         );
         await tester.testTextInput.receiveAction(TextInputAction.next);
         await tester.pump();
-        expect(find.text('Absen masuk'), findsOneWidget);
+        expect(find.text('Verifikasi identitas'), findsOneWidget);
+        expect(find.text('Absen masuk'), findsNothing);
         expect(tester.widget<TextField>(input.last).focusNode?.hasFocus, true);
         expect(
           await tester.runAsync(

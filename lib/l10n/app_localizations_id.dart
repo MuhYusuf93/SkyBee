@@ -12,6 +12,67 @@ class AppLocalizationsId extends AppLocalizations {
   String get attendanceAdministration => 'Keputusan izin, cuti, dan lembur';
 
   @override
+  String get attendanceVerify => 'Verifikasi identitas';
+
+  @override
+  String get attendanceOvertimeOverlap =>
+      'Lembur ini mungkin mencakup kegiatan yang sudah disetujui. Tinjau sumber dan masukkan interval terpisah jika sesuai.';
+
+  @override
+  String get attendancePartialAbsent => 'Alfa sebagian';
+
+  @override
+  String get attendanceLegacyPolicy =>
+      'Kebijakan absensi historis tidak tersedia';
+
+  @override
+  String get attendanceScheduledDays => 'Hari kerja terjadwal per karyawan';
+
+  @override
+  String get attendanceLeaveDays => 'Hari';
+
+  @override
+  String get attendanceApprovedRequests => 'pengajuan disetujui';
+
+  @override
+  String get attendanceSource => 'Sumber';
+
+  @override
+  String get attendanceSourceRevision => 'Revisi sumber';
+
+  @override
+  String get attendanceManualDuration => 'Durasi manual';
+
+  @override
+  String get attendanceManualIntervalLabel => 'Interval manual terpisah';
+
+  @override
+  String get attendancePrevious => 'Halaman sebelumnya';
+
+  @override
+  String get attendanceFindShift => 'Cari template shift';
+
+  @override
+  String get attendanceFindLeaveType => 'Cari jenis izin atau cuti';
+
+  @override
+  String get attendanceAllStates => 'Semua status pengajuan';
+
+  @override
+  String get attendanceFilterRequests =>
+      'Saring pengajuan menurut tanggal pilihan';
+
+  @override
+  String get attendanceIntervalStart => 'Mulai lembur terpisah (JJ:mm)';
+
+  @override
+  String get attendanceIntervalEnd => 'Akhir lembur terpisah (JJ:mm)';
+
+  @override
+  String get attendanceReplaceWeek =>
+      'Konfirmasi penyalinan satu minggu. Setiap baris menampilkan jadwal tujuan saat ini dan penggantinya, termasuk hari kosong.';
+
+  @override
   String get attendancePaid => 'Dibayar';
 
   @override

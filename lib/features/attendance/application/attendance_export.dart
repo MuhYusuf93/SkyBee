@@ -15,7 +15,7 @@ import '../../reports/application/report_file_writer.dart';
 import 'attendance_service.dart';
 
 /// Complete filtered detail and the total share a single report selection.
-/// Milliseconds stay exact in XLSX. Employee text is written as inline strings.
+/// Excel durations are numeric day fractions. Employee text is inline data.
 Future<Uint8List> attendanceExport(
   List<AttendanceReportRow> rows,
   CalendarDate from,
@@ -23,9 +23,12 @@ Future<Uint8List> attendanceExport(
   required String language,
   required bool pdf,
   List<AttendanceAdministrativeRow> administrative = const [],
+  List<AttendanceDayRow> days = const [],
 }) async {
   final labels = language == 'id' ? AppLocalizationsId() : AppLocalizationsEn();
   String t(String key) => localizedMessage(labels, key);
+  Duration? duration(int? value) =>
+      value == null ? null : Duration(milliseconds: value);
   final keys = [
     'attendanceFrom',
     'employeeName',
@@ -37,7 +40,6 @@ Future<Uint8List> attendanceExport(
     'attendanceLate',
     'attendanceEarly',
     'attendanceOvertimeCandidate',
-    'attendanceOvertimeApproved',
     'attendanceReviewLabel',
   ];
   final items = <List<Object?>>[];
@@ -53,13 +55,12 @@ Future<Uint8List> attendanceExport(
             ? 'attendanceState_reversed'
             : 'attendanceState_${total.state.name}',
       ),
-      total.presence,
-      total.breakTime,
-      total.net,
-      total.late,
-      total.early,
-      total.overtimeCandidate,
-      row.approvedOvertime == null ? null : row.approvedOvertime! * 60000,
+      duration(total.presence),
+      duration(total.breakTime),
+      duration(total.net),
+      duration(total.late),
+      duration(total.early),
+      duration(total.overtimeCandidate),
       [
         if (row.conflict || row.approvalNeedsReview || total.anomaly)
           t('attendanceOwnerReview'),
@@ -73,9 +74,9 @@ Future<Uint8List> attendanceExport(
     null,
     null,
     null,
-    aggregate.presence,
-    aggregate.breaks,
-    aggregate.net,
+    duration(aggregate.presence),
+    duration(aggregate.breaks),
+    duration(aggregate.net),
   ];
   final administrativeHeaders = [
     'attendanceFrom',
@@ -88,6 +89,9 @@ Future<Uint8List> attendanceExport(
     'attendanceOvertimeCandidate',
     'attendanceOvertimeApproved',
     'attendanceReviewLabel',
+    'attendanceLeaveDays',
+    'attendanceSource',
+    'attendanceSourceRevision',
   ];
   final administrativeCells = [
     for (final item in administrative)
@@ -107,9 +111,32 @@ Future<Uint8List> attendanceExport(
         item.paid == null
             ? null
             : t(item.paid! ? 'attendancePaid' : 'attendanceUnpaid'),
-        item.candidate,
-        item.approved == null ? null : item.approved! * 60000,
+        duration(item.candidate),
+        duration(item.approved == null ? null : item.approved! * 60000),
         item.conflict ? t('attendanceOwnerReview') : null,
+        attendanceLeaveDays(item, from, to),
+        if (item.kind == 'overtime') ...[
+          item.sessionId == null
+              ? t(
+                  item.manualInterval == null
+                      ? 'attendanceManualDuration'
+                      : 'attendanceManualIntervalLabel',
+                )
+              : '${t('attendanceUseSession')} ${item.sessionId}',
+          'v${item.sessionRevision ?? item.revision}',
+        ] else ...[
+          item.id,
+          'v${item.revision}',
+        ],
+      ],
+  ];
+  final calendar = [
+    for (final day in days)
+      <Object?>[
+        day.day.iso,
+        day.name,
+        day.shifts.map((s) => s.shift.label).join(' · '),
+        day.statuses.map(t).join(' · '),
       ],
   ];
   if (!pdf) {
@@ -117,6 +144,16 @@ Future<Uint8List> attendanceExport(
       keys.map(t).toList(),
       ...items,
       summary,
+      if (calendar.isNotEmpty) ...[
+        [],
+        [
+          t('attendanceFrom'),
+          t('employeeName'),
+          t('attendanceShifts'),
+          t('attendanceStateLabel'),
+        ],
+        ...calendar,
+      ],
       if (administrativeCells.isNotEmpty) ...[
         [],
         administrativeHeaders.map(t).toList(),
@@ -124,8 +161,8 @@ Future<Uint8List> attendanceExport(
       ],
     ]);
   }
-  String display(Object? value) => value is int
-      ? '${value ~/ 3600000}:${(value ~/ 60000 % 60).toString().padLeft(2, '0')}'
+  String display(Object? value) => value is Duration
+      ? '${value.inHours}:${(value.inMinutes % 60).toString().padLeft(2, '0')}:${(value.inSeconds % 60).toString().padLeft(2, '0')}'
       : value?.toString() ?? '–';
   return renderDocumentPdf(
     [
@@ -141,6 +178,12 @@ Future<Uint8List> attendanceExport(
           ].join(' · '),
         ),
       ],
+      if (calendar.isNotEmpty)
+        ReceiptLine(t('attendanceToday'), bold: true, large: true),
+      for (final row in calendar)
+        ReceiptLine(
+          row.whereType<String>().where((v) => v.isNotEmpty).join(' · '),
+        ),
       if (administrativeCells.isNotEmpty)
         ReceiptLine(t('attendanceAdministration'), bold: true, large: true),
       for (final row in administrativeCells) ...[
@@ -171,11 +214,14 @@ Uint8List _xlsx(String title, List<List<Object?>> rows) {
     data.write('<row r="${index + 1}">');
     for (final (column, value) in row.indexed) {
       final ref = '${String.fromCharCode(65 + column)}${index + 1}';
-      data.write(
-        value is int
-            ? '<c r="$ref"><v>$value</v></c>'
-            : '<c r="$ref" t="inlineStr"><is><t xml:space="preserve">${ReportFileWriter.xml(value?.toString() ?? '')}</t></is></c>',
-      );
+      data.write(switch (value) {
+        Duration() =>
+          '<c r="$ref" s="1"><v>${value.inMilliseconds / Duration.millisecondsPerDay}</v></c>',
+        num() => '<c r="$ref"><v>$value</v></c>',
+        null => '',
+        _ =>
+          '<c r="$ref" t="inlineStr"><is><t xml:space="preserve">${ReportFileWriter.xml(value.toString())}</t></is></c>',
+      });
     }
     data.write('</row>');
   }
@@ -183,13 +229,15 @@ Uint8List _xlsx(String title, List<List<Object?>> rows) {
   final archive = Archive();
   for (final part in {
     '[Content_Types].xml':
-        '<Types xmlns="$openXml/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+        '<Types xmlns="$openXml/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':
         '<Relationships xmlns="$rel"><Relationship Id="r1" Type="$office/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     'xl/workbook.xml':
         '<workbook xmlns="$sheet" xmlns:r="$office"><sheets><sheet name="${ReportFileWriter.xml(title)}" sheetId="1" r:id="r1"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels':
-        '<Relationships xmlns="$rel"><Relationship Id="r1" Type="$office/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+        '<Relationships xmlns="$rel"><Relationship Id="r1" Type="$office/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="$office/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':
+        '<styleSheet xmlns="$sheet"><numFmts count="1"><numFmt numFmtId="164" formatCode="[h]:mm:ss"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>',
     'xl/worksheets/sheet1.xml': data.toString(),
   }.entries) {
     archive.addFile(ArchiveFile.string(part.key, part.value));

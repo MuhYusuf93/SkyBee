@@ -12,6 +12,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceAdministration => 'Leave and overtime decisions';
 
   @override
+  String get attendanceVerify => 'Verify identity';
+
+  @override
+  String get attendanceOvertimeOverlap =>
+      'This overtime may cover the same activity as an existing approval. Review the source and enter a separate time interval if appropriate.';
+
+  @override
+  String get attendancePartialAbsent => 'Partially absent';
+
+  @override
+  String get attendanceLegacyPolicy =>
+      'Historical attendance policy unavailable';
+
+  @override
+  String get attendanceScheduledDays => 'Scheduled employee-days';
+
+  @override
+  String get attendanceLeaveDays => 'Days';
+
+  @override
+  String get attendanceApprovedRequests => 'approved requests';
+
+  @override
+  String get attendanceSource => 'Source';
+
+  @override
+  String get attendanceSourceRevision => 'Source revision';
+
+  @override
+  String get attendanceManualDuration => 'Manual duration';
+
+  @override
+  String get attendanceManualIntervalLabel => 'Separate manual interval';
+
+  @override
+  String get attendancePrevious => 'Previous page';
+
+  @override
+  String get attendanceFindShift => 'Find a shift template';
+
+  @override
+  String get attendanceFindLeaveType => 'Find a leave type';
+
+  @override
+  String get attendanceAllStates => 'All request statuses';
+
+  @override
+  String get attendanceFilterRequests =>
+      'Filter requests by the selected dates';
+
+  @override
+  String get attendanceIntervalStart => 'Separate overtime starts (HH:mm)';
+
+  @override
+  String get attendanceIntervalEnd => 'Separate overtime ends (HH:mm)';
+
+  @override
+  String get attendanceReplaceWeek =>
+      'Confirm the full-week copy. Each row shows the current target plan and its replacement, including empty days.';
+
+  @override
   String get attendancePaid => 'Paid';
 
   @override

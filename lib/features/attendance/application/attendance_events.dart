@@ -1,6 +1,174 @@
 part of 'attendance_service.dart';
 
 extension AttendanceEvents on AttendanceService {
+  Future<AttendanceQuickGrant> verifyQuick({
+    String? identity,
+    String pin = '',
+    bool asOwner = false,
+  }) async {
+    _requireSupported();
+    final generation = database.generation;
+    Future<AttendanceQuickGrant?> verify(DatabaseExecutor db) async {
+      if (database.schemaVersion < attendanceHistoryVersion)
+        throw const AppError('attendanceDisabled');
+      final policy = await AttendanceService._configurationOn(db);
+      if (policy.flags & AttendanceFlags.attendance == 0)
+        throw const AppError('attendanceDisabled');
+      final at = access.clock.milliseconds;
+      final zone = await AttendanceService._zone(db);
+      final day = access.clock.dateAt(at, zone);
+      final ({String employee, AttendanceMethod method})? verified;
+      if (asOwner) {
+        final row = (await db.query(
+          'employees',
+          columns: ['id'],
+          where: "account='owner'",
+          limit: 1,
+        )).singleOrNull;
+        if (row == null) throw const AppError('attendanceEmployeeIneligible');
+        verified = (
+          employee: row['id'] as String,
+          method: AttendanceMethod.ownerAccount,
+        );
+      } else {
+        final input = identity?.trim() ?? '';
+        if (input.isEmpty || input.length > 80) return null;
+        verified = await _verifyCardOrPin(db, input, pin, policy, at);
+      }
+      if (verified == null) return null;
+      _checkGeneration(generation);
+      final employee = verified.employee;
+      final facts = await AttendanceService._eligible(db, employee, day);
+      if (asOwner && !facts.ownerLinked)
+        throw const AppError('attendanceEmployeeIneligible');
+      final active = await _activeAttendanceOn(db, employee);
+      if (active != null && facts.period != active['period'])
+        throw const AppError('attendanceOwnerReview');
+      final state = active == null
+          ? null
+          : AttendanceState.values.byName(active['state'] as String);
+      final actions = switch (state) {
+        AttendanceState.resting => [AttendanceAction.breakEnd],
+        AttendanceState.working => [
+          if (active!['break_mode'] == WorkBreak.actual.name)
+            AttendanceAction.breakStart,
+          AttendanceAction.leave,
+        ],
+        _ => [AttendanceAction.arrive],
+      };
+      final credential = asOwner
+          ? null
+          : await _credentialRevisionOn(db, employee);
+      final dayPolicy = await _dayPolicyOn(db, day);
+      final schedule = dayPolicy == null || dayPolicy.mode == WorkMode.free
+          ? <WorkOccurrence>[]
+          : await _occurrencesOn(db, employee, day, dayPolicy.zone);
+      return AttendanceQuickGrant._(
+        facts.recordedSnapshot.name,
+        zone,
+        at,
+        List.unmodifiable(schedule),
+        List.unmodifiable(actions),
+        state,
+        (
+          service: this,
+          generation: generation,
+          ownerGeneration: access.generation,
+          expiry: access.clock.elapsedMilliseconds + 30000,
+          employee: employee,
+          employeeRevision: facts.recordedSnapshot.revision,
+          credentialRevision: credential,
+          session: active?['id'] as String?,
+          sessionRevision: active?['revision'] as int?,
+          method: verified.method,
+          policy: policy,
+        ),
+      );
+    }
+
+    final grant = asOwner
+        ? await _owner(verify)
+        : await database.transaction(verify, expectedGeneration: generation);
+    if (grant == null) throw const AppError('attendanceCredentialInvalid');
+    return grant;
+  }
+
+  Future<AttendanceResult> commitQuick(
+    AttendanceQuickGrant grant,
+    AttendanceAction action,
+    String operation,
+  ) async {
+    final proof = grant._proof;
+    if (grant._cancelled ||
+        grant._consumed ||
+        proof.service != this ||
+        !grant.actions.contains(action))
+      throw const AppError('attendanceChanged');
+    grant._consumed = true;
+    AttendanceService._operationKey(operation);
+    final owner = proof.method == AttendanceMethod.ownerAccount;
+    Future<AttendanceResult> commit(DatabaseExecutor db) async {
+      _checkGeneration(
+        proof.generation,
+        grant: owner ? proof.ownerGeneration : null,
+      );
+      final policy = await AttendanceService._configurationOn(db);
+      final now = access.clock.milliseconds;
+      final facts = await AttendanceService._eligible(
+        db,
+        proof.employee,
+        access.clock.dateAt(now, await AttendanceService._zone(db)),
+      );
+      final active = await _activeAttendanceOn(db, proof.employee);
+      if (grant._cancelled ||
+          access.clock.elapsedMilliseconds >= proof.expiry ||
+          policy != proof.policy ||
+          facts.recordedSnapshot.revision != proof.employeeRevision ||
+          active?['id'] != proof.session ||
+          active?['revision'] != proof.sessionRevision ||
+          (owner
+              ? !facts.ownerLinked
+              : await _credentialRevisionOn(db, proof.employee) !=
+                    proof.credentialRevision)) {
+        throw const AppError('attendanceChanged');
+      }
+      return _eventOn(
+        db,
+        policy,
+        proof.employee,
+        action,
+        operation,
+        proof.method,
+        now,
+      );
+    }
+
+    return owner
+        ? _owner(commit, write: true)
+        : database.transaction(commit, expectedGeneration: proof.generation);
+  }
+
+  Future<int?> _credentialRevisionOn(
+    DatabaseExecutor db,
+    String employee,
+  ) async =>
+      (await db.query(
+            'attendance_credentials',
+            columns: ['revision'],
+            where: 'employee_id=?',
+            whereArgs: [employee],
+          )).singleOrNull?['revision']
+          as int?;
+
+  Future<Map<String, Object?>?> _activeAttendanceOn(
+    DatabaseExecutor db,
+    String employee,
+  ) async => (await db.query(
+    'attendance_sessions',
+    where: "employee_id=? AND state IN ('working','resting')",
+    whereArgs: [employee],
+  )).singleOrNull;
+
   Future<AttendanceResult> recordSelf({
     required String identity,
     required String pin,
@@ -133,7 +301,7 @@ extension AttendanceEvents on AttendanceService {
         'action': action.name,
         'actual_at': time,
         'recorded_at': now,
-        'offset_minutes': workOffset(time, zone),
+        'offset_minutes': workOffset(time, row['zone'] as String),
         'method': AttendanceMethod.manual.name,
         'actor': 'owner',
         'reason': why,
@@ -207,12 +375,7 @@ extension AttendanceEvents on AttendanceService {
       return _result(db, previous, action);
     }
 
-    final active = await db.query(
-      'attendance_sessions',
-      where: "employee_id=? AND state IN ('working','resting')",
-      whereArgs: [employee],
-    );
-    final current = active.singleOrNull;
+    final current = await _activeAttendanceOn(db, employee);
     if (requestedSession != null && requestedSession != current?['id']) {
       throw const AppError('attendanceChanged');
     }
@@ -272,6 +435,7 @@ extension AttendanceEvents on AttendanceService {
       await db.insert('attendance_sessions', row);
       await db.insert('attendance_event_revisions', {
         ...event,
+        'offset_minutes': workOffset(actual, row['zone'] as String),
         'session_id': id,
         'event_no': 1,
         'session_revision': 1,
@@ -325,39 +489,43 @@ extension AttendanceEvents on AttendanceService {
     CalendarDate? workDay, {
     int? closedAt,
   }) async {
-    final mode = policy.flags & AttendanceFlags.schedule == 0
-        ? WorkMode.free
-        : policy.mode;
-    WorkOccurrence? occurrence;
-    if (mode != WorkMode.free) {
-      final today = await _occurrencesOn(
-        db,
-        employee,
-        workDay ?? actualDay,
-        zone,
-      );
-      final previous = workDay == null
-          ? await _occurrencesOn(db, employee, moveWorkDay(actualDay, -1), zone)
-          : <WorkOccurrence>[];
-      final within = [
-        ...previous,
-        ...today,
-      ].where((v) => v.start <= actual && actual < v.end);
-      if (within.length > 1) throw const AppError('attendanceScheduleOverlap');
-      final next = today.where((v) => v.start > actual).firstOrNull;
-      occurrence =
-          within.firstOrNull ??
-          next ??
-          (today.length == 1 ? today.single : null);
-    }
-    final day = occurrence?.day ?? workDay ?? actualDay;
-    if (day != actualDay && moveWorkDay(day, 1) != actualDay) {
+    final preferred = workDay ?? actualDay;
+    final todayPolicy = await _dayPolicyOn(db, preferred);
+    final previousDay = moveWorkDay(preferred, -1);
+    final previousPolicy = workDay == null
+        ? await _dayPolicyOn(db, previousDay)
+        : null;
+    Future<List<WorkOccurrence>> occurrences(
+      CalendarDate date,
+      _DayPolicy? rule,
+    ) async =>
+        rule == null ||
+            rule.mode == WorkMode.free ||
+            rule.flags & AttendanceFlags.schedule == 0
+        ? []
+        : _occurrencesOn(db, employee, date, rule.zone);
+    final today = await occurrences(preferred, todayPolicy);
+    final previous = await occurrences(previousDay, previousPolicy);
+    final within = [
+      ...previous,
+      ...today,
+    ].where((v) => v.start <= actual && actual < v.end);
+    if (within.length > 1) throw const AppError('attendanceScheduleOverlap');
+    final occurrence =
+        within.firstOrNull ??
+        today.where((v) => v.start > actual).firstOrNull ??
+        (today.length == 1 ? today.single : null);
+    final day = occurrence?.day ?? preferred;
+    final applied = day == previousDay ? previousPolicy : todayPolicy;
+    final sessionZone = applied?.zone ?? zone;
+    final eventDay = access.clock.dateAt(actual, sessionZone);
+    if (day != eventDay && moveWorkDay(day, 1) != eventDay) {
       throw const AppError('attendanceInvalidTime');
     }
     final facts = await AttendanceService._eligible(db, employee, day);
-    final actualFacts = day == actualDay
+    final actualFacts = day == eventDay
         ? facts
-        : await AttendanceService._eligible(db, employee, actualDay);
+        : await AttendanceService._eligible(db, employee, eventDay);
     if (actualFacts.period != facts.period) {
       throw const AppError('attendanceEmployeeIneligible');
     }
@@ -370,18 +538,19 @@ extension AttendanceEvents on AttendanceService {
       closedAt == null ? AttendanceState.working : AttendanceState.closed,
     );
     final shift = occurrence?.shift;
-    final allowBreaks = policy.flags & AttendanceFlags.breaks != 0;
+    final effectiveFlags = applied?.flags ?? policy.flags;
+    final allowBreaks = effectiveFlags & AttendanceFlags.breaks != 0;
     return {
       'id': _ids.next().value,
       'employee_id': employee,
       'work_day': day.iso,
-      'zone': zone,
+      'zone': sessionZone,
       'period': facts.period,
       'recorded_revision': facts.recordedSnapshot.revision,
       'period_revision': facts.periodSnapshot.revision,
       'recorded_status': facts.status.name,
       'status_revision': facts.statusSnapshot?.revision,
-      'mode': mode.name,
+      'mode': (applied?.mode ?? WorkMode.free).name,
       'assignment_id': occurrence?.id,
       'assignment_revision': occurrence?.revision,
       'scheduled_start': occurrence?.start,
@@ -393,7 +562,7 @@ extension AttendanceEvents on AttendanceService {
       'late_grace': shift?.lateGrace ?? 0,
       'early_grace': shift?.earlyGrace ?? 0,
       'overtime':
-          policy.flags & AttendanceFlags.overtime != 0 &&
+          effectiveFlags & AttendanceFlags.overtime != 0 &&
               shift?.overtime == true
           ? 1
           : 0,

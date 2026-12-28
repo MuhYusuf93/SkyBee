@@ -213,6 +213,10 @@ extension StoreProfileSettings on SettingsService {
           whereArgs: [current.revision],
         );
         if (updated != 1) throw const AppError('m53PolicyChanged');
+        if (database.schemaVersion >= attendanceHistoryVersion &&
+            preview.values.attendanceFlags != current.values.attendanceFlags) {
+          await AttendanceService.recordCalendarPolicyOn(dbTxn, access.clock);
+        }
         if (preview.manualFinance case final manual?) {
           final rows = await dbTxn.update(
             'finance_manual_policy',

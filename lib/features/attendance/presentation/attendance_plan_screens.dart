@@ -1,5 +1,25 @@
 part of 'attendance_management_screen.dart';
 
+Widget _attendancePageControls(
+  BuildContext context, {
+  VoidCallback? back,
+  VoidCallback? next,
+}) => Wrap(
+  spacing: 8,
+  children: [
+    if (back != null)
+      OutlinedButton(
+        onPressed: back,
+        child: Text(tr(context, 'attendancePrevious')),
+      ),
+    if (next != null)
+      OutlinedButton(
+        onPressed: next,
+        child: Text(tr(context, 'attendanceMore')),
+      ),
+  ],
+);
+
 class _WorkPlansScreen extends StatelessWidget {
   const _WorkPlansScreen();
   @override
@@ -18,6 +38,8 @@ class _WorkPlansState extends State<_WorkPlans> {
       _to = TextEditingController(),
       _reason = TextEditingController();
   final _staff = <String, EmployeeListRow>{};
+  final _shiftPages = <String?>[null];
+  final _shiftSearch = TextEditingController();
   List<Map<String, Object?>> _shifts = [];
   List<WorkOccurrence> _week = [];
   Map<String, Object?>? _shift;
@@ -40,6 +62,7 @@ class _WorkPlansState extends State<_WorkPlans> {
     _from.dispose();
     _to.dispose();
     _reason.dispose();
+    _shiftSearch.dispose();
     super.dispose();
   }
 
@@ -58,12 +81,19 @@ class _WorkPlansState extends State<_WorkPlans> {
 
   Future<void> _load() => _perform(() async {
     final day = await _app.attendance.storeDay();
-    final rows = await _app.attendance.shifts();
+    final rows = await _app.attendance.shifts(
+      after: _shiftPages.last,
+      search: _shiftSearch.text,
+    );
     if (!mounted) return;
     setState(() {
       if (_from.text.isEmpty) _from.text = day.iso;
       _shifts = rows;
-      _shift = rows.where((row) => row['id'] == _shift?['id']).firstOrNull;
+      final refreshed = rows
+          .where((row) => row['id'] == _shift?['id'])
+          .firstOrNull;
+      if (refreshed != null)
+        _shift = refreshed['archived'] == 0 ? refreshed : null;
     });
   });
 
@@ -106,6 +136,42 @@ class _WorkPlansState extends State<_WorkPlans> {
       children: [
         if (_busy) const LinearProgressIndicator(),
         if (_error != null) Text(tr(context, _error!)),
+        TextField(
+          controller: _shiftSearch,
+          enabled: !_busy,
+          decoration: InputDecoration(
+            labelText: tr(context, 'attendanceFindShift'),
+            suffixIcon: IconButton(
+              tooltip: tr(context, 'm53SearchRefresh'),
+              onPressed: _busy
+                  ? null
+                  : () {
+                      _shiftPages.replaceRange(0, _shiftPages.length, [null]);
+                      _load();
+                    },
+              icon: const Icon(Icons.search),
+            ),
+          ),
+          onSubmitted: (_) {
+            _shiftPages.replaceRange(0, _shiftPages.length, [null]);
+            _load();
+          },
+        ),
+        _attendancePageControls(
+          context,
+          back: !_busy && _shiftPages.length > 1
+              ? () {
+                  _shiftPages.removeLast();
+                  _load();
+                }
+              : null,
+          next: !_busy && _shifts.length == 50
+              ? () {
+                  _shiftPages.add(_shifts.last['id'] as String);
+                  _load();
+                }
+              : null,
+        ),
         if (_shifts.isNotEmpty)
           ExpansionTile(
             title: Text(tr(context, 'attendanceShifts')),
@@ -171,6 +237,12 @@ class _WorkPlansState extends State<_WorkPlans> {
               labelText: tr(context, 'attendanceShifts'),
             ),
             items: [
+              if (_shift != null &&
+                  !_shifts.any((row) => row['id'] == _shift!['id']))
+                DropdownMenuItem(
+                  value: _shift!['id'] as String,
+                  child: Text(_shift!['label'] as String),
+                ),
               for (final row in _shifts.where((row) => row['archived'] == 0))
                 DropdownMenuItem(
                   value: row['id'] as String,
@@ -180,9 +252,11 @@ class _WorkPlansState extends State<_WorkPlans> {
             onChanged: _busy
                 ? null
                 : (value) => setState(
-                    () => _shift = _shifts.firstWhere(
-                      (row) => row['id'] == value,
-                    ),
+                    () => _shift =
+                        _shifts
+                            .where((row) => row['id'] == value)
+                            .firstOrNull ??
+                        _shift,
                   ),
           ),
         EmployeeDateField(
@@ -273,11 +347,76 @@ class _WorkPlansState extends State<_WorkPlans> {
                         final source = _to.text.isEmpty
                             ? moveWorkDay(target, -7)
                             : CalendarDate(_to.text);
+                        final employee = _staff.keys.single;
+                        final preview = await _app.attendance.copyWeekPreview(
+                          employee,
+                          source,
+                          target,
+                        );
+                        if (!mounted) return;
+                        final confirmed = await showManagedDialog<bool>(
+                          context: context,
+                          builder: (context) => ProtectedDialog(
+                            child: AlertDialog(
+                              title: Text(tr(context, 'attendanceCopyWeek')),
+                              content: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(tr(context, 'attendanceReplaceWeek')),
+                                    for (final row in preview)
+                                      ListTile(
+                                        title: Text(row.day.iso),
+                                        subtitle: Text(
+                                          [
+                                            for (final values in [
+                                              row.target,
+                                              row.source,
+                                            ])
+                                              values.isEmpty
+                                                  ? tr(
+                                                      context,
+                                                      'attendanceNoData',
+                                                    )
+                                                  : values
+                                                        .map(
+                                                          (v) =>
+                                                              v.label.startsWith(
+                                                                'attendance',
+                                                              )
+                                                              ? tr(
+                                                                  context,
+                                                                  v.label,
+                                                                )
+                                                              : v.label,
+                                                        )
+                                                        .join(' + '),
+                                          ].join(' → '),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(tr(context, 'cancel')),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: Text(tr(context, 'save')),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (!mounted || confirmed != true) return;
                         await _app.attendance.copyWeek(
-                          _staff.keys.single,
+                          employee,
                           source,
                           target,
                           _reason.text,
+                          expected: preview,
                         );
                       }),
                 child: Text(tr(context, 'attendanceCopyWeek')),
@@ -330,6 +469,14 @@ class _WorkPlansState extends State<_WorkPlans> {
 
 String _wall(BuildContext context, int minute) =>
     TimeOfDay(hour: minute ~/ 60, minute: minute % 60).format(context);
+
+int _parseWall(String text) {
+  final parts = RegExp(r'^([0-9]{1,2}):([0-9]{2})$').firstMatch(text.trim());
+  if (parts == null) throw const AppError('attendanceInvalidTime');
+  final hour = int.parse(parts[1]!), minute = int.parse(parts[2]!);
+  if (hour > 23 || minute > 59) throw const AppError('attendanceInvalidTime');
+  return hour * 60 + minute;
+}
 
 class _ShiftEditor extends StatefulWidget {
   const _ShiftEditor({this.row});
@@ -563,7 +710,10 @@ class _RequestsFormState extends State<_RequestsForm> {
       _reason = TextEditingController(),
       _amount = TextEditingController(),
       _typeName = TextEditingController(),
-      _year = TextEditingController();
+      _year = TextEditingController(),
+      _typeSearch = TextEditingController(),
+      _overtimeStart = TextEditingController(),
+      _overtimeEnd = TextEditingController();
   late final AppServices _app;
   EmployeeListRow? _staff;
   AttendanceReportRow? _session;
@@ -572,6 +722,10 @@ class _RequestsFormState extends State<_RequestsForm> {
   LeaveCategory _category = LeaveCategory.leave;
   LeavePortion _portion = LeavePortion.full;
   List<Map<String, Object?>> _types = [], _requests = [];
+  final _typePages = <String?>[null];
+  final _requestPages = <({int priority, String id})?>[null];
+  WorkDecision? _requestDecision;
+  bool _limitRequestDates = false;
 
   @override
   void initState() {
@@ -582,13 +736,23 @@ class _RequestsFormState extends State<_RequestsForm> {
 
   @override
   void dispose() {
-    for (final item in [_from, _to, _reason, _amount, _typeName, _year]) {
+    for (final item in [
+      _from,
+      _to,
+      _reason,
+      _amount,
+      _typeName,
+      _year,
+      _typeSearch,
+      _overtimeStart,
+      _overtimeEnd,
+    ]) {
       item.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(Future<void> Function() action, {bool more = false}) async {
     if (_busy) return;
     setState(() {
       _busy = true;
@@ -596,13 +760,25 @@ class _RequestsFormState extends State<_RequestsForm> {
     });
     try {
       await action();
+      if (!more) _requestPages.replaceRange(0, _requestPages.length, [null]);
       final day = await _app.attendance.storeDay();
       final types = widget.overtime
           ? <Map<String, Object?>>[]
-          : await _app.attendance.leaveTypes();
+          : await _app.attendance.leaveTypes(
+              after: _typePages.last,
+              search: _typeSearch.text,
+            );
       final rows = await _app.attendance.requests(
         overtime: widget.overtime,
         employee: _staff?.id,
+        after: _requestPages.last,
+        decision: _requestDecision,
+        from: _limitRequestDates && _from.text.isNotEmpty
+            ? CalendarDate(_from.text)
+            : null,
+        to: _limitRequestDates && _to.text.isNotEmpty
+            ? CalendarDate(_to.text)
+            : null,
       );
       if (mounted) {
         setState(() {
@@ -626,11 +802,35 @@ class _RequestsFormState extends State<_RequestsForm> {
     if (employee == null) throw const AppError('attendanceChooseEmployee');
     final from = CalendarDate(_from.text);
     if (widget.overtime) {
+      WorkInterval? interval;
+      if (_session == null &&
+          (_overtimeStart.text.isNotEmpty || _overtimeEnd.text.isNotEmpty)) {
+        final clock = _app.management.clock;
+        final calendar = await _app.attendance.calendarContext();
+        final start = _parseWall(_overtimeStart.text),
+            end = _parseWall(_overtimeEnd.text);
+        interval = (
+          start: clock
+              .localMinute(from, calendar.zone, start ~/ 60, start % 60)
+              .milliseconds,
+          end: clock
+              .localMinute(
+                end < start ? moveWorkDay(from, 1) : from,
+                calendar.zone,
+                end ~/ 60,
+                end % 60,
+              )
+              .milliseconds,
+        );
+      }
       await _app.attendance.requestOvertime(
         employee: employee,
         day: from,
         sessionId: _session?.id,
-        manualMinutes: _session == null ? _number(_amount) : null,
+        manualMinutes: _session == null && interval == null
+            ? _number(_amount)
+            : null,
+        manualInterval: interval,
         operation: _op(),
         reason: _reason.text,
       );
@@ -756,6 +956,22 @@ class _RequestsFormState extends State<_RequestsForm> {
               ),
             ),
             _numberField(context, _amount, 'attendanceMinutes'),
+            if (_session == null) ...[
+              TextField(
+                controller: _overtimeStart,
+                enabled: !_busy,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'attendanceIntervalStart'),
+                ),
+              ),
+              TextField(
+                controller: _overtimeEnd,
+                enabled: !_busy,
+                decoration: InputDecoration(
+                  labelText: tr(context, 'attendanceIntervalEnd'),
+                ),
+              ),
+            ],
           ] else ...[
             EmployeeDateField(
               label: 'attendanceTo',
@@ -778,7 +994,11 @@ class _RequestsFormState extends State<_RequestsForm> {
               onChanged: (value) => setState(() => _portion = value!),
             ),
             DropdownButtonFormField<String>(
-              initialValue: _type,
+              key: ValueKey((_type, _typePages.last, _typeSearch.text)),
+              initialValue:
+                  _types.any((row) => row['id'] == _type && row['active'] == 1)
+                  ? _type
+                  : null,
               decoration: InputDecoration(
                 labelText: tr(context, 'attendanceLeaveType'),
               ),
@@ -790,6 +1010,42 @@ class _RequestsFormState extends State<_RequestsForm> {
                   ),
               ],
               onChanged: (value) => setState(() => _type = value),
+            ),
+            TextField(
+              controller: _typeSearch,
+              enabled: !_busy,
+              decoration: InputDecoration(
+                labelText: tr(context, 'attendanceFindLeaveType'),
+                suffixIcon: IconButton(
+                  tooltip: tr(context, 'm53SearchRefresh'),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          _typePages.replaceRange(0, _typePages.length, [null]);
+                          _run(() async {});
+                        },
+                  icon: const Icon(Icons.search),
+                ),
+              ),
+              onSubmitted: (_) {
+                _typePages.replaceRange(0, _typePages.length, [null]);
+                _run(() async {});
+              },
+            ),
+            _attendancePageControls(
+              context,
+              back: !_busy && _typePages.length > 1
+                  ? () {
+                      _typePages.removeLast();
+                      _run(() async {}, more: true);
+                    }
+                  : null,
+              next: !_busy && _types.length == 50
+                  ? () {
+                      _typePages.add(_types.last['id'] as String);
+                      _run(() async {}, more: true);
+                    }
+                  : null,
             ),
             SwitchListTile(
               value: _draft,
@@ -875,6 +1131,71 @@ class _RequestsFormState extends State<_RequestsForm> {
             onPressed: _busy ? null : _create,
             child: Text(tr(context, 'attendanceRequest')),
           ),
+          DropdownButtonFormField<WorkDecision?>(
+            initialValue: _requestDecision,
+            decoration: InputDecoration(
+              labelText: tr(context, 'attendanceStateLabel'),
+            ),
+            items: [
+              DropdownMenuItem(
+                value: null,
+                child: Text(tr(context, 'attendanceAllStates')),
+              ),
+              for (final state in WorkDecision.values)
+                DropdownMenuItem(
+                  value: state,
+                  child: Text(tr(context, 'attendanceDecision_${state.name}')),
+                ),
+            ],
+            onChanged: _busy
+                ? null
+                : (state) {
+                    setState(() => _requestDecision = state);
+                    _run(() async {});
+                  },
+          ),
+          SwitchListTile(
+            value: _limitRequestDates,
+            title: Text(tr(context, 'attendanceFilterRequests')),
+            onChanged: _busy
+                ? null
+                : (value) {
+                    setState(() => _limitRequestDates = value);
+                    _run(() async {});
+                  },
+          ),
+          if (widget.overtime && _limitRequestDates)
+            EmployeeDateField(
+              label: 'attendanceTo',
+              controller: _to,
+              enabled: !_busy,
+              clearable: true,
+            ),
+          OutlinedButton(
+            onPressed: _busy ? null : () => _run(() async {}),
+            child: Text(tr(context, 'm53SearchRefresh')),
+          ),
+          _attendancePageControls(
+            context,
+            back: !_busy && _requestPages.length > 1
+                ? () {
+                    _requestPages.removeLast();
+                    _run(() async {}, more: true);
+                  }
+                : null,
+            next: !_busy && _requests.length == 50
+                ? () {
+                    final last = _requests.last;
+                    _requestPages.add((
+                      priority: last['priority'] as int,
+                      id: last['id'] as String,
+                    ));
+                    _run(() async {}, more: true);
+                  }
+                : null,
+          ),
+          if (!_busy && _requests.isEmpty)
+            Text(tr(context, 'attendanceNoData')),
           for (final request in _requests)
             ExpansionTile(
               title: Text(

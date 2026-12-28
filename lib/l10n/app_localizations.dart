@@ -104,6 +104,120 @@ abstract class AppLocalizations {
   /// **'Leave and overtime decisions'**
   String get attendanceAdministration;
 
+  /// No description provided for @attendanceVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify identity'**
+  String get attendanceVerify;
+
+  /// No description provided for @attendanceOvertimeOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This overtime may cover the same activity as an existing approval. Review the source and enter a separate time interval if appropriate.'**
+  String get attendanceOvertimeOverlap;
+
+  /// No description provided for @attendancePartialAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially absent'**
+  String get attendancePartialAbsent;
+
+  /// No description provided for @attendanceLegacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical attendance policy unavailable'**
+  String get attendanceLegacyPolicy;
+
+  /// No description provided for @attendanceScheduledDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled employee-days'**
+  String get attendanceScheduledDays;
+
+  /// No description provided for @attendanceLeaveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get attendanceLeaveDays;
+
+  /// No description provided for @attendanceApprovedRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'approved requests'**
+  String get attendanceApprovedRequests;
+
+  /// No description provided for @attendanceSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get attendanceSource;
+
+  /// No description provided for @attendanceSourceRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Source revision'**
+  String get attendanceSourceRevision;
+
+  /// No description provided for @attendanceManualDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual duration'**
+  String get attendanceManualDuration;
+
+  /// No description provided for @attendanceManualIntervalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate manual interval'**
+  String get attendanceManualIntervalLabel;
+
+  /// No description provided for @attendancePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get attendancePrevious;
+
+  /// No description provided for @attendanceFindShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a shift template'**
+  String get attendanceFindShift;
+
+  /// No description provided for @attendanceFindLeaveType.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a leave type'**
+  String get attendanceFindLeaveType;
+
+  /// No description provided for @attendanceAllStates.
+  ///
+  /// In en, this message translates to:
+  /// **'All request statuses'**
+  String get attendanceAllStates;
+
+  /// No description provided for @attendanceFilterRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter requests by the selected dates'**
+  String get attendanceFilterRequests;
+
+  /// No description provided for @attendanceIntervalStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate overtime starts (HH:mm)'**
+  String get attendanceIntervalStart;
+
+  /// No description provided for @attendanceIntervalEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate overtime ends (HH:mm)'**
+  String get attendanceIntervalEnd;
+
+  /// No description provided for @attendanceReplaceWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the full-week copy. Each row shows the current target plan and its replacement, including empty days.'**
+  String get attendanceReplaceWeek;
+
   /// No description provided for @attendancePaid.
   ///
   /// In en, this message translates to:

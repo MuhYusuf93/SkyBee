@@ -81,7 +81,7 @@ void main() {
       expect(candidate.management.isUnlocked, true);
       expect((await candidate.attendance.configuration()).flags, 0);
       final next = await candidate.database.read((db) async {
-        expect(await db.getVersion(), 86);
+        expect(await db.getVersion(), 87);
         expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
         expect(
           (await db.rawQuery('PRAGMA quick_check')).single.values.single,

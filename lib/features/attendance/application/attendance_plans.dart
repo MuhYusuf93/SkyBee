@@ -10,16 +10,26 @@ typedef AssignmentInput = ({
   WorkAssignmentKind kind,
 });
 
+typedef WorkCopyDay = ({
+  CalendarDate day,
+  List<({String label, String revision})> source,
+  List<({String label, String revision})> target,
+});
+
 extension AttendancePlans on AttendanceService {
-  Future<List<Map<String, Object?>>> shifts({String? after}) => _owner(
+  Future<List<Map<String, Object?>>> shifts({
+    String? after,
+    String search = '',
+  }) => _owner(
     (db) => db.rawQuery(
       '''
     SELECT s.* FROM work_shift_revisions s WHERE NOT EXISTS(
       SELECT 1 FROM work_shift_revisions n WHERE n.id=s.id AND n.revision>s.revision)
     ${after == null ? '' : 'AND s.id>?'}
+    ${search.trim().isEmpty ? '' : 'AND instr(lower(s.label),lower(?))>0'}
     ORDER BY s.id LIMIT 50
   ''',
-      [?after],
+      [?after, if (search.trim().isNotEmpty) search.trim()],
     ),
   );
 
@@ -110,19 +120,36 @@ extension AttendancePlans on AttendanceService {
     String employee,
     CalendarDate previous,
     CalendarDate target,
-    String reason,
-  ) => _owner((db) async {
+    String reason, {
+    List<WorkCopyDay>? expected,
+  }) => _owner((db) async {
     await AttendanceService._requireFeature(db, AttendanceFlags.schedule);
     final zone = await AttendanceService._zone(db);
     final today = access.clock.today(zone);
     final why = AttendanceService._reason(reason);
+    if (expected != null) {
+      final current = await _copyPreviewOn(db, employee, previous, target);
+      String identity(List<WorkCopyDay> list) => list
+          .map(
+            (row) =>
+                '${row.day.iso}:${row.source.map((e) => e.revision).join(',')}:${row.target.map((e) => e.revision).join(',')}',
+          )
+          .join('|');
+      if (identity(expected) != identity(current))
+        throw const AppError('attendanceChanged');
+    }
+    final original = <List<Map<String, Object?>>>[];
     for (var index = 0; index < 7; index++) {
-      final from = moveWorkDay(previous, index);
+      original.add(
+        await _occurrenceRowsOn(db, employee, moveWorkDay(previous, index)),
+      );
+    }
+    for (var index = 0; index < 7; index++) {
       final to = moveWorkDay(target, index);
-      final sources = await _occurrenceRowsOn(db, employee, from);
+      final sources = original[index];
       final first = sources.firstOrNull;
-      if (first?['kind'] == WorkAssignmentKind.holiday.name) {
-        await _assignOn(
+      if (first == null || first['kind'] == WorkAssignmentKind.holiday.name) {
+        final cleared = await _assignOn(
           db,
           (
             employee: employee,
@@ -137,6 +164,10 @@ extension AttendancePlans on AttendanceService {
           today,
           why,
         );
+        if (database.schemaVersion >= attendanceHistoryVersion &&
+            (first == null || first['cleared_day'] != null)) {
+          await db.insert('work_week_cleared_days', {'assignment_id': cleared});
+        }
         continue;
       }
       for (final (order, source) in sources.indexed) {
@@ -160,6 +191,41 @@ extension AttendancePlans on AttendanceService {
       }
     }
   }, write: true);
+
+  Future<List<WorkCopyDay>> copyWeekPreview(
+    String employee,
+    CalendarDate source,
+    CalendarDate target,
+  ) => _owner((db) => _copyPreviewOn(db, employee, source, target));
+
+  Future<List<WorkCopyDay>> _copyPreviewOn(
+    DatabaseExecutor db,
+    String employee,
+    CalendarDate source,
+    CalendarDate target,
+  ) async {
+    Future<List<({String label, String revision})>> read(
+      CalendarDate day,
+    ) async => [
+      for (final row in await _occurrenceRowsOn(db, employee, day))
+        (
+          label:
+              row['label'] as String? ??
+              (row['cleared_day'] == null
+                  ? 'attendanceCategory_holiday'
+                  : 'attendanceNoData'),
+          revision: '${row['id']}/${row['revision']}',
+        ),
+    ];
+    return [
+      for (var offset = 0; offset < 7; offset++)
+        (
+          day: moveWorkDay(target, offset),
+          source: await read(moveWorkDay(source, offset)),
+          target: await read(moveWorkDay(target, offset)),
+        ),
+    ];
+  }
 
   /// Swap two actual planned occurrences in one owner transaction. The audit
   /// records the approving Owner and reason without pretending either employee
@@ -278,8 +344,25 @@ extension AttendancePlans on AttendanceService {
       'recorded_at': access.clock.milliseconds,
       'reason': reason,
     });
+    final scoped = database.schemaVersion >= attendanceHistoryVersion;
+    if (scoped) {
+      await db.insert('work_assignment_periods', {
+        'assignment_id': id,
+        'employee_id': input.employee,
+        'period': facts.period,
+        'recorded_revision': facts.recordedSnapshot.revision,
+        'period_revision': facts.periodSnapshot.revision,
+        'source': 'assignment',
+      });
+    }
     if (recurring) {
-      await _validatePatternOn(db, id, input, plan!);
+      await _validatePatternOn(
+        db,
+        id,
+        input,
+        plan!,
+        period: scoped ? facts.period : null,
+      );
     } else {
       final intervals = <WorkOccurrence>[];
       for (var i = -1; i <= 1; i++) {
@@ -307,13 +390,15 @@ extension AttendancePlans on AttendanceService {
     DatabaseExecutor db,
     String id,
     AssignmentInput rule,
-    WorkShift plan,
-  ) async {
+    WorkShift plan, {
+    int? period,
+  }) async {
     final rows = await db.rawQuery(
       '''
       SELECT a.*,s.start_minute,s.end_minute FROM work_assignment_revisions a
       JOIN work_shift_revisions s ON s.id=a.shift_id AND s.revision=a.shift_revision
       WHERE a.employee_id=? AND a.id<>? AND a.active=1
+      ${period == null ? '' : 'AND EXISTS(SELECT 1 FROM work_assignment_periods p WHERE p.assignment_id=a.id AND p.period=?)'}
       AND (a.end_day IS NULL OR a.end_day>=?)
       ${rule.end == null ? '' : 'AND a.start_day<=?'}
       AND NOT EXISTS(SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)
@@ -321,6 +406,7 @@ extension AttendancePlans on AttendanceService {
       [
         rule.employee,
         id,
+        ?period,
         moveWorkDay(rule.start, -1).iso,
         if (rule.end case final end?) moveWorkDay(end, 1).iso,
       ],
@@ -382,18 +468,32 @@ Future<List<Map<String, Object?>>> _occurrenceRowsOn(
   String employee,
   CalendarDate day,
 ) async {
+  final scoped = await db.getVersion() >= attendanceHistoryVersion;
+  final facts = scoped
+      ? await EmployeeService.effectiveAtOn(db, employee, day)
+      : null;
+  if (scoped && facts?.eligible != true) return [];
   final rows = await db.rawQuery(
     '''
     SELECT a.*,s.label,s.color,s.start_minute,s.end_minute,s.break_mode,
       s.break_minutes,s.late_grace,s.early_grace,s.overtime,s.archived
+      ${scoped ? ',c.assignment_id AS cleared_day' : ''}
     FROM work_assignment_revisions a
     LEFT JOIN work_shift_revisions s ON s.id=a.shift_id AND s.revision=a.shift_revision
+    ${scoped ? 'JOIN work_assignment_periods p ON p.assignment_id=a.id LEFT JOIN work_week_cleared_days c ON c.assignment_id=a.id' : ''}
     WHERE a.employee_id=? AND a.active=1 AND a.start_day<=? AND (a.end_day IS NULL OR a.end_day>=?)
       AND a.weekdays & ?<>0
+      ${scoped ? 'AND p.period=?' : ''}
       AND NOT EXISTS(SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)
     ORDER BY a.recorded_at DESC,a.rowid DESC
   ''',
-    [employee, day.iso, day.iso, workWeekdayBit(day)],
+    [
+      employee,
+      day.iso,
+      day.iso,
+      workWeekdayBit(day),
+      if (scoped) facts!.period,
+    ],
   );
   return _chooseOccurrenceRows(rows);
 }

@@ -142,15 +142,19 @@ extension AttendanceReview on AttendanceService {
     return key;
   }, write: true);
 
-  Future<List<Map<String, Object?>>> leaveTypes({String? after}) => _owner(
+  Future<List<Map<String, Object?>>> leaveTypes({
+    String? after,
+    String search = '',
+  }) => _owner(
     (db) => db.rawQuery(
       '''
     SELECT t.* FROM work_leave_types t WHERE NOT EXISTS(
       SELECT 1 FROM work_leave_types n WHERE n.id=t.id AND n.revision>t.revision)
     ${after == null ? '' : 'AND t.id>?'}
+    ${search.trim().isEmpty ? '' : 'AND instr(lower(t.label),lower(?))>0'}
     ORDER BY t.id LIMIT 50
   ''',
-      [?after],
+      [?after, if (search.trim().isNotEmpty) search.trim()],
     ),
   );
 
@@ -276,6 +280,8 @@ extension AttendanceReview on AttendanceService {
       reason,
     );
     if (row == null) return;
+    List<WorkInterval>? approvedSpans;
+    String? approvedZone;
     if (decision == WorkDecision.approved) {
       final employee = row['employee_id'] as String;
       final start = CalendarDate(row['start_day'] as String);
@@ -313,8 +319,58 @@ extension AttendanceReview on AttendanceService {
         }
       }
       row.addAll(_sourceFacts(facts));
+      final portion = LeavePortion.values.byName(row['portion'] as String);
+      final policy = await _dayPolicyOn(db, start);
+      if (database.schemaVersion >= attendanceHistoryVersion &&
+          portion != LeavePortion.full &&
+          policy != null &&
+          policy.mode != WorkMode.free &&
+          (await db.query(
+            'work_leave_schedule_basis',
+            columns: ['id'],
+            where: 'id=?',
+            whereArgs: [id],
+          )).isEmpty) {
+        final shifts = await _occurrencesOn(db, employee, start, policy.zone);
+        if (shifts.isNotEmpty) {
+          approvedSpans = leaveIntervals(shifts, portion);
+          approvedZone = policy.zone;
+          final peers = await db.rawQuery(
+            '''
+            SELECT i.start_at,i.end_at FROM work_leave_schedule_intervals i
+            JOIN work_leave_revisions l ON l.id=i.id
+            WHERE l.employee_id=? AND l.start_day=? AND l.id<>? AND l.state='approved'
+              AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision)
+          ''',
+            [employee, start.iso, id],
+          );
+          if (approvedSpans.any(
+            (span) => peers.any(
+              (peer) =>
+                  span.start < (peer['end_at'] as int) &&
+                  (peer['start_at'] as int) < span.end,
+            ),
+          )) {
+            throw const AppError('attendanceLeaveOverlap');
+          }
+        }
+      }
     }
     await db.insert('work_leave_revisions', row);
+    if (approvedSpans != null) {
+      await db.insert('work_leave_schedule_basis', {
+        'id': id,
+        'approved_revision': row['revision'],
+        'zone': approvedZone!,
+      });
+      for (final interval in approvedSpans) {
+        await db.insert('work_leave_schedule_intervals', {
+          'id': id,
+          'start_at': interval.start,
+          'end_at': interval.end,
+        });
+      }
+    }
     await access.audit(db, 'work_leave_${decision.name}', entityId: id);
   }, write: true);
 
@@ -323,6 +379,7 @@ extension AttendanceReview on AttendanceService {
     required CalendarDate day,
     String? sessionId,
     int? manualMinutes,
+    WorkInterval? manualInterval,
     required String operation,
     required String reason,
   }) => _owner((db) async {
@@ -334,14 +391,23 @@ extension AttendanceReview on AttendanceService {
       'work_overtime_revisions',
       operation,
     );
+    final hasIntervals = database.schemaVersion >= attendanceHistoryVersion;
+    if (manualInterval != null && (!hasIntervals || sessionId != null)) {
+      throw const AppError('attendanceInvalidTime');
+    }
+    final manualDuration = manualInterval == null
+        ? (manualMinutes ?? 0) * 60000
+        : manualInterval.end - manualInterval.start;
     if (duplicate != null) {
       if (duplicate['employee_id'] == employee &&
           duplicate['work_day'] == day.iso &&
           duplicate['session_id'] == sessionId &&
           duplicate['reason'] == why &&
-          (sessionId != null ||
-              duplicate['candidate_ms'] == (manualMinutes ?? 0) * 60000)) {
-        return duplicate['id'] as String;
+          (sessionId != null || duplicate['candidate_ms'] == manualDuration)) {
+        final id = duplicate['id'] as String;
+        if (!hasIntervals ||
+            await _manualOvertimeInterval(db, id) == manualInterval)
+          return id;
       }
       throw const AppError('attendanceChanged');
     }
@@ -353,10 +419,14 @@ extension AttendanceReview on AttendanceService {
     int? sourceRevision;
     final int candidate;
     if (sessionId == null) {
-      if (manualMinutes == null || manualMinutes < 1 || manualMinutes > 1440) {
+      if (manualDuration < 60000 ||
+          manualDuration > 86400000 ||
+          (manualInterval != null &&
+              (access.clock.dateAt(manualInterval.start, zone) != day ||
+                  manualInterval.end > access.clock.milliseconds))) {
         throw const AppError('attendanceInvalidTime');
       }
-      candidate = manualMinutes * 60000;
+      candidate = manualDuration;
     } else {
       final rows = await db.query(
         'attendance_sessions',
@@ -383,9 +453,22 @@ extension AttendanceReview on AttendanceService {
       '''
       SELECT 1 FROM work_overtime_revisions r WHERE r.employee_id=? AND r.work_day=?
       AND r.session_id IS ${sessionId == null ? 'NULL' : '?'} AND r.state IN ('pending','approved')
+      ${!hasIntervals || sessionId != null
+          ? ''
+          : manualInterval == null
+          ? 'AND NOT EXISTS(SELECT 1 FROM work_overtime_intervals i WHERE i.id=r.id)'
+          : 'AND EXISTS(SELECT 1 FROM work_overtime_intervals i WHERE i.id=r.id AND i.start_at=? AND i.end_at=?)'}
       AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=r.id AND n.revision>r.revision) LIMIT 1
     ''',
-      [employee, day.iso, ?sessionId],
+      [
+        employee,
+        day.iso,
+        ?sessionId,
+        if (manualInterval != null) ...[
+          manualInterval.start,
+          manualInterval.end,
+        ],
+      ],
     );
     if (existing.isNotEmpty) throw const AppError('attendanceChanged');
     final id = _ids.next().value;
@@ -404,6 +487,13 @@ extension AttendanceReview on AttendanceService {
       'recorded_at': access.clock.milliseconds,
       'reason': why,
     });
+    if (manualInterval != null) {
+      await db.insert('work_overtime_intervals', {
+        'id': id,
+        'start_at': manualInterval.start,
+        'end_at': manualInterval.end,
+      });
+    }
     await access.audit(db, 'work_overtime_requested', entityId: id);
     return id;
   }, write: true);
@@ -451,6 +541,10 @@ extension AttendanceReview on AttendanceService {
         if (await _sessionConflictOn(db, session)) {
           throw const AppError('attendanceOwnerReview');
         }
+      }
+      if (database.schemaVersion >= attendanceHistoryVersion &&
+          await _overtimeApprovalCollisionOn(db, row)) {
+        throw const AppError('attendanceOvertimeOverlap');
       }
       row.addAll(_sourceFacts(facts));
     }
@@ -506,21 +600,87 @@ extension AttendanceReview on AttendanceService {
     };
   }
 
+  Future<WorkInterval?> _manualOvertimeInterval(
+    DatabaseExecutor db,
+    String id,
+  ) async {
+    final interval = (await db.query(
+      'work_overtime_intervals',
+      where: 'id=?',
+      whereArgs: [id],
+    )).singleOrNull;
+    return interval == null
+        ? null
+        : (start: interval['start_at'] as int, end: interval['end_at'] as int);
+  }
+
+  /// A duration-only request establishes no independent time interval. It
+  /// can be approved alone, but cannot corroborate a second source that day.
+  Future<bool> _overtimeApprovalCollisionOn(
+    DatabaseExecutor db,
+    Map<String, Object?> source,
+  ) async {
+    final id = source['id'] as String;
+    final scope = CalendarDate(source['work_day'] as String);
+    final result = await db.rawQuery(
+      '''
+      WITH active AS (
+        SELECT r.id,r.work_day,r.session_id,i.start_at,i.end_at,s.first_at,s.last_at
+        FROM work_overtime_revisions r LEFT JOIN work_overtime_intervals i ON i.id=r.id
+        LEFT JOIN attendance_sessions s ON s.id=r.session_id
+        WHERE r.employee_id=? AND r.period=? AND r.work_day BETWEEN ? AND ?
+        AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=r.id AND n.revision>r.revision)
+        AND (r.id=? OR r.state='approved')
+      ) SELECT 1 FROM active a JOIN active b ON b.id<>a.id WHERE a.id=? AND (
+        (a.work_day=b.work_day AND (
+          (a.session_id IS NULL AND a.start_at IS NULL) OR (b.session_id IS NULL AND b.start_at IS NULL))) OR
+        (coalesce(a.start_at,a.first_at)<coalesce(b.end_at,b.last_at) AND
+         coalesce(b.start_at,b.first_at)<coalesce(a.end_at,a.last_at))
+      ) LIMIT 1
+    ''',
+      [
+        source['employee_id'],
+        source['period'],
+        moveWorkDay(scope, -1).iso,
+        moveWorkDay(scope, 1).iso,
+        id,
+        id,
+      ],
+    );
+    return result.isNotEmpty;
+  }
+
   Future<List<Map<String, Object?>>> requests({
     required bool overtime,
     String? employee,
-    String? after,
+    ({int priority, String id})? after,
+    WorkDecision? decision,
+    CalendarDate? from,
+    CalendarDate? to,
   }) => _owner((db) async {
     final table = overtime ? 'work_overtime_revisions' : 'work_leave_revisions';
+    final start = overtime ? 'work_day' : 'start_day';
+    final end = overtime ? 'work_day' : 'end_day';
+    if (from != null && to != null && workDaysBetween(from, to) < 0)
+      throw const AppError('attendanceInvalidTime');
     return db.rawQuery(
       '''
-      SELECT r.* FROM $table r WHERE NOT EXISTS(
+      SELECT r.*,CASE WHEN r.state='pending' THEN 0 ELSE 1 END AS priority
+      FROM $table r WHERE NOT EXISTS(
         SELECT 1 FROM $table n WHERE n.id=r.id AND n.revision>r.revision)
       ${employee == null ? '' : 'AND r.employee_id=?'}
-      ${after == null ? '' : 'AND r.id>?'}
-      ORDER BY r.id LIMIT 50
+      ${decision == null ? '' : 'AND r.state=?'}
+      ${from == null ? '' : 'AND r.$end>=?'} ${to == null ? '' : 'AND r.$start<=?'}
+      ${after == null ? '' : "AND (CASE WHEN r.state='pending' THEN 0 ELSE 1 END,r.id)>(?,?)"}
+      ORDER BY priority,r.id LIMIT 50
     ''',
-      [?employee, ?after],
+      [
+        ?employee,
+        ?decision?.name,
+        ?from?.iso,
+        ?to?.iso,
+        if (after != null) ...[after.priority, after.id],
+      ],
     );
   });
 
@@ -536,8 +696,9 @@ extension AttendanceReview on AttendanceService {
     CalendarDate from,
     CalendarDate to,
     String? employee,
-    AttendanceCursor? after,
-  ) async {
+    AttendanceCursor? after, {
+    int pageSize = 50,
+  }) async {
     if (workDaysBetween(from, to) < 0 || workDaysBetween(from, to) > 366) {
       throw const AppError('attendanceInvalidTime');
     }
@@ -547,16 +708,17 @@ extension AttendanceReview on AttendanceService {
       JOIN employee_revisions r ON r.employee_id=s.employee_id AND r.revision=s.recorded_revision
       WHERE s.work_day BETWEEN ? AND ? ${employee == null ? '' : 'AND s.employee_id=?'}
       ${after == null ? '' : 'AND (s.work_day,s.employee_id,s.id)>(?,?,?)'}
-      ORDER BY s.work_day,s.employee_id,s.id LIMIT 51
+      ORDER BY s.work_day,s.employee_id,s.id LIMIT ?
     ''',
       [
         from.iso,
         to.iso,
         ?employee,
         if (after != null) ...[after.day, after.employee, after.id],
+        pageSize + 1,
       ],
     );
-    final page = rows.take(50).toList();
+    final page = rows.take(pageSize).toList();
     if (page.isEmpty) return (rows: <AttendanceReportRow>[], next: null);
     final placeholders = List.filled(page.length, '?').join(',');
     final ids = page.map((row) => row['id']).toList();
@@ -567,7 +729,8 @@ extension AttendanceReview on AttendanceService {
       ORDER BY session_id,event_no
     ''', ids);
     final overtime = await db.rawQuery('''
-      SELECT r.* FROM work_overtime_revisions r WHERE r.session_id IN ($placeholders)
+      SELECT r.* ${database.schemaVersion < attendanceHistoryVersion ? '' : ',${_ambiguousOvertimeSql('r')} AS ambiguous'}
+      FROM work_overtime_revisions r WHERE r.session_id IN ($placeholders)
       AND r.state='approved' AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n
         WHERE n.id=r.id AND n.revision>r.revision)
     ''', ids);
@@ -599,11 +762,12 @@ extension AttendanceReview on AttendanceService {
             approvalNeedsReview:
                 approvals[row['id']] != null &&
                 (approvals[row['id']]!['session_revision'] != row['revision'] ||
+                    approvals[row['id']]!['ambiguous'] == 1 ||
                     conflict.contains(row['id'])),
             reversed: row['state'] == 'reversed',
           ),
       ],
-      next: rows.length <= 50
+      next: rows.length <= pageSize
           ? null
           : (
               day: page.last['work_day'] as String,
@@ -613,6 +777,17 @@ extension AttendanceReview on AttendanceService {
     );
   }
 }
+
+/// V86 could approve a duration-only entry beside a session. Preserve both
+/// decisions and mark the attribution as ambiguous until it is reviewed.
+String _ambiguousOvertimeSql(String row) =>
+    '''EXISTS(
+  SELECT 1 FROM work_overtime_revisions peer
+  WHERE peer.id<>$row.id AND peer.employee_id=$row.employee_id AND peer.work_day=$row.work_day
+    AND peer.period=$row.period AND peer.state='approved' AND $row.state='approved'
+    AND ((peer.session_id IS NULL AND NOT EXISTS(SELECT 1 FROM work_overtime_intervals i WHERE i.id=peer.id))
+      OR ($row.session_id IS NULL AND NOT EXISTS(SELECT 1 FROM work_overtime_intervals i WHERE i.id=$row.id)))
+    AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=peer.id AND n.revision>peer.revision))''';
 
 Map<String, Object?> _sourceFacts(EmployeeEffectiveFacts facts) => {
   'period': facts.period,
@@ -724,6 +899,7 @@ extension on AttendanceService {
     DatabaseExecutor db,
     List<Map<String, Object?>> rows,
   ) async {
+    if (rows.isEmpty) return {};
     final conflicts = <String>{};
     final requests = <(String, CalendarDate), Set<(String, int)>>{};
     for (final row in rows) {
@@ -757,14 +933,21 @@ extension on AttendanceService {
       }
     }
     final placeholders = List.filled(rows.length, '?').join(',');
+    final scoped = database.schemaVersion >= attendanceHistoryVersion;
     final leave = await db.rawQuery('''
       SELECT s.id FROM attendance_sessions s
       WHERE s.id IN ($placeholders) AND (
-        EXISTS(SELECT 1 FROM work_leave_revisions l
-          WHERE l.employee_id=s.employee_id AND l.start_day<=s.work_day
+        EXISTS(SELECT 1 FROM work_leave_revisions l JOIN work_leave_types t
+          ON t.id=l.type_id AND t.revision=l.type_revision
+          WHERE l.employee_id=s.employee_id AND l.period=s.period AND l.start_day<=s.work_day
           AND l.end_day>=s.work_day AND l.state='approved'
+          AND t.category<>'fieldWork'
+          ${scoped ? '''AND (l.portion='full' OR NOT EXISTS(SELECT 1 FROM work_leave_schedule_basis b WHERE b.id=l.id)
+             OR EXISTS(SELECT 1 FROM work_leave_schedule_intervals i WHERE i.id=l.id
+               AND i.end_at>s.first_at AND (i.start_at<s.last_at OR (s.state='working' AND i.start_at=s.first_at))))''' : ''}
           AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision))
-        OR (SELECT a.kind FROM work_assignment_revisions a
+        OR (SELECT ${scoped ? "CASE WHEN c.assignment_id IS NULL THEN a.kind ELSE 'clear' END" : 'a.kind'} FROM work_assignment_revisions a
+          ${scoped ? 'JOIN work_assignment_periods p ON p.assignment_id=a.id AND p.period=s.period LEFT JOIN work_week_cleared_days c ON c.assignment_id=a.id' : ''}
           WHERE a.employee_id=s.employee_id AND a.start_day=s.work_day AND a.active=1
           AND a.kind IN ('holiday','override') AND NOT EXISTS(
             SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)

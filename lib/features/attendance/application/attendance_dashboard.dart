@@ -1,6 +1,7 @@
 part of 'attendance_service.dart';
 
 typedef AttendanceDayRow = ({
+  CalendarDate day,
   String employee,
   String name,
   String? job,
@@ -11,6 +12,11 @@ typedef AttendanceDayRow = ({
 });
 
 typedef AttendanceAdministrativeRow = ({
+  String id,
+  int revision,
+  String? sessionId,
+  int? sessionRevision,
+  WorkInterval? manualInterval,
   String name,
   String kind,
   WorkDecision decision,
@@ -26,7 +32,22 @@ typedef AttendanceAdministrativeRow = ({
 typedef AttendanceSelection = ({
   List<AttendanceReportRow> sessions,
   List<AttendanceAdministrativeRow> administrative,
+  List<AttendanceDayRow> days,
 });
+
+num? attendanceLeaveDays(
+  AttendanceAdministrativeRow item,
+  CalendarDate from,
+  CalendarDate to,
+) {
+  if (item.portion == null || item.decision != WorkDecision.approved)
+    return null;
+  final first = item.start.iso.compareTo(from.iso) < 0 ? from : item.start;
+  final last = item.end.iso.compareTo(to.iso) > 0 ? to : item.end;
+  final days = workDaysBetween(first, last) + 1;
+  if (days <= 0) return null;
+  return item.portion == LeavePortion.full ? days : 0.5;
+}
 
 ({
   int present,
@@ -68,12 +89,37 @@ extension AttendanceDashboard on AttendanceService {
     CalendarDate day, {
     String? employeeId,
     EmployeeCursor? after,
-  }) => _owner((db) async {
+  }) => _owner((db) => _dayOverviewOn(db, day, employeeId, after));
+
+  Future<({List<AttendanceDayRow> rows, EmployeeCursor? next})> _dayOverviewOn(
+    DatabaseExecutor db,
+    CalendarDate day,
+    String? employeeId,
+    EmployeeCursor? after,
+  ) async {
+    final profiles = await _attendanceProfilesOn(db, employeeId, after);
+    final shown = profiles.take(25).toList();
+    return (
+      rows: await _projectDaysOn(db, shown, [day]),
+      next: profiles.length <= 25
+          ? null
+          : (
+              nameKey: shown.last['name_key'] as String,
+              id: shown.last['id'] as String,
+            ),
+    );
+  }
+
+  Future<List<Map<String, Object?>>> _attendanceProfilesOn(
+    DatabaseExecutor db,
+    String? employeeId,
+    EmployeeCursor? after,
+  ) {
     final filters = [
       if (employeeId != null) 'id=?',
       if (after != null) '(name_key,id)>(?,?)',
     ];
-    final profiles = await db.query(
+    return db.query(
       'employees',
       columns: ['id', 'name', 'name_key', 'job'],
       where: filters.isEmpty ? null : filters.join(' AND '),
@@ -84,138 +130,255 @@ extension AttendanceDashboard on AttendanceService {
       orderBy: 'name_key,id',
       limit: 26,
     );
-    final shown = profiles.take(25).toList();
-    if (shown.isEmpty) return (rows: <AttendanceDayRow>[], next: null);
-    final zone = await AttendanceService._zone(db);
+  }
+
+  /// Reuse the same status classifier across the dashboard and period views.
+  /// Five dates by 25 profiles keep effective employment lookup at 125 keys.
+  Future<List<AttendanceDayRow>> _projectDaysOn(
+    DatabaseExecutor db,
+    List<Map<String, Object?>> shown,
+    List<CalendarDate> dates,
+  ) async {
+    if (shown.isEmpty) return [];
+    final defaultZone = await AttendanceService._zone(db);
+    final policies = {
+      for (final day in dates) day: await _dayPolicyOn(db, day),
+    };
     final now = access.clock.milliseconds;
-    final policy = await AttendanceService._configurationOn(db);
+    final scoped = database.schemaVersion >= attendanceHistoryVersion;
     final ids = shown.map((row) => row['id'] as String).toList();
     final placeholders = List.filled(ids.length, '?').join(',');
     final plans = await db.rawQuery(
       '''
       SELECT a.*,s.label,s.color,s.start_minute,s.end_minute,s.break_mode,
         s.break_minutes,s.late_grace,s.early_grace,s.overtime,s.archived
+        ${scoped ? ',p.period AS assignment_period,c.assignment_id AS cleared_day' : ''}
       FROM work_assignment_revisions a LEFT JOIN work_shift_revisions s
         ON s.id=a.shift_id AND s.revision=a.shift_revision
+      ${scoped ? 'LEFT JOIN work_assignment_periods p ON p.assignment_id=a.id LEFT JOIN work_week_cleared_days c ON c.assignment_id=a.id' : ''}
       WHERE a.employee_id IN ($placeholders) AND a.active=1 AND a.start_day<=?
-        AND (a.end_day IS NULL OR a.end_day>=?) AND a.weekdays & ?<>0
+        AND (a.end_day IS NULL OR a.end_day>=?)
         AND NOT EXISTS(SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)
       ORDER BY a.recorded_at DESC,a.rowid DESC
     ''',
-      [...ids, day.iso, day.iso, workWeekdayBit(day)],
+      [...ids, dates.last.iso, dates.first.iso],
     );
     final administrative = await db.rawQuery(
       '''
-      SELECT l.employee_id,l.state,t.category FROM work_leave_revisions l JOIN work_leave_types t
+      SELECT l.id,l.employee_id,l.state,l.period,l.portion,l.start_day,l.end_day,t.category FROM work_leave_revisions l JOIN work_leave_types t
         ON t.id=l.type_id AND t.revision=l.type_revision
       WHERE l.employee_id IN ($placeholders) AND l.start_day<=? AND l.end_day>=?
       AND l.state IN ('approved','pending') AND NOT EXISTS(
         SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision)
     ''',
-      [...ids, day.iso, day.iso],
+      [...ids, dates.last.iso, dates.first.iso],
     );
+    final leaveSpans = scoped
+        ? await _savedLeaveIntervals(db, administrative)
+        : <String, List<WorkInterval>>{};
     final sessions = await db.rawQuery(
       '''
-      SELECT * FROM attendance_sessions WHERE work_day=? AND employee_id IN ($placeholders)
+      SELECT * FROM attendance_sessions WHERE work_day BETWEEN ? AND ? AND employee_id IN ($placeholders)
       AND state<>'reversed' ORDER BY first_at
     ''',
-      [day.iso, ...ids],
+      [dates.first.iso, dates.last.iso, ...ids],
     );
     final conflicts = <String>{};
-    for (var offset = 0; offset < sessions.length; offset += 50) {
+    for (var offset = 0; offset < sessions.length; offset += 150) {
       conflicts.addAll(
-        await _sessionConflictsOn(db, sessions.skip(offset).take(50).toList()),
+        await _sessionConflictsOn(db, sessions.skip(offset).take(150).toList()),
       );
     }
     final effective = await EmployeeService.effectiveBatchOn(db, [
-      for (final id in ids) (id, day),
+      for (final day in dates)
+        for (final id in ids) (id, day),
     ]);
-    final result = <AttendanceDayRow>[];
-    for (final (index, employee) in ids.indexed) {
-      final person = shown[index];
-      final ownPlans = _chooseOccurrenceRows(
-        plans.where((p) => p['employee_id'] == employee).toList(),
-      );
-      final holiday = ownPlans.any((p) => p['kind'] == 'holiday');
-      final shifts = <WorkOccurrence>[];
-      var invalidTime = false;
-      for (final plan in ownPlans.where((row) => row['shift_id'] != null)) {
-        final shift = WorkShift.fromRow(plan);
-        try {
-          final span = shift.interval(access.clock, day, zone);
-          shifts.add((
-            id: plan['id'] as String,
-            revision: plan['revision'] as int,
-            day: day,
-            shift: shift,
-            start: span.start,
-            end: span.end,
-          ));
-        } on AppError {
-          invalidTime = true;
-        }
-      }
-      shifts.sort((a, b) => a.start.compareTo(b.start));
-      final own = sessions
-          .where((row) => row['employee_id'] == employee)
-          .toList();
-      final leave = administrative.where(
-        (row) => row['employee_id'] == employee,
-      );
-      final approved = leave
-          .where((row) => row['state'] == 'approved')
-          .toList();
-      final eligible = effective[index]?.eligible == true;
-      final absence =
-          policy.mode != WorkMode.free &&
-          eligible &&
-          shifts.isNotEmpty &&
-          own.isEmpty &&
-          !holiday &&
-          approved.isEmpty;
-      if (!eligible && own.isEmpty && ownPlans.isEmpty && leave.isEmpty) {
-        continue;
-      }
-      result.add((
-        employee: employee,
-        name:
-            effective[index]?.recordedSnapshot.name ?? person['name'] as String,
-        job: effective[index]?.recordedSnapshot.job ?? person['job'] as String?,
-        shifts: shifts,
-        first: own.firstOrNull?['first_at'] as int?,
-        last: own.lastOrNull?['last_at'] as int?,
-        statuses: [
-          if (own.isNotEmpty) 'attendancePresent',
-          if (own.any((row) => row['state'] != 'closed'))
-            'attendanceIncomplete',
-          if (own.any(
-            (row) =>
-                row['scheduled_start'] != null &&
-                (row['first_at'] as int) >
-                    (row['scheduled_start'] as int) +
-                        (row['late_grace'] as int) * 60000,
-          ))
-            'attendanceLate',
-          if (holiday) 'attendanceCategory_holiday',
-          for (final row in approved) 'attendanceCategory_${row['category']}',
-          if (leave.any((row) => row['state'] == 'pending'))
-            'attendanceDecision_pending',
-          if (absence)
-            now >= shifts.last.end ? 'attendanceAbsent' : 'attendanceNotYet',
-          if (invalidTime ||
-              (!eligible && ownPlans.isNotEmpty) ||
-              own.any((row) => conflicts.contains(row['id'])))
-            'attendanceOwnerReview',
-        ],
-      ));
+    final plansByEmployee = <String, List<Map<String, Object?>>>{};
+    final leaveByEmployee = <String, List<Map<String, Object?>>>{};
+    final sessionsByDay = <(String, String), List<Map<String, Object?>>>{};
+    for (final plan in plans) {
+      plansByEmployee
+          .putIfAbsent(plan['employee_id'] as String, () => [])
+          .add(plan);
     }
-    return (
-      rows: result,
-      next: profiles.length <= 25
-          ? null
-          : (nameKey: shown.last['name_key'] as String, id: ids.last),
-    );
-  });
+    for (final leave in administrative) {
+      leaveByEmployee
+          .putIfAbsent(leave['employee_id'] as String, () => [])
+          .add(leave);
+    }
+    for (final session in sessions) {
+      sessionsByDay
+          .putIfAbsent((
+            session['employee_id'] as String,
+            session['work_day'] as String,
+          ), () => [])
+          .add(session);
+    }
+    final result = <AttendanceDayRow>[];
+    for (final (dateIndex, day) in dates.indexed) {
+      final policy = policies[day];
+      final zone = policy?.zone ?? defaultZone;
+      final weekdays = workWeekdayBit(day);
+      for (final (index, employee) in ids.indexed) {
+        final person = shown[index];
+        final facts = effective[dateIndex * ids.length + index];
+        final matching =
+            (plansByEmployee[employee] ?? const <Map<String, Object?>>[]).where(
+              (row) =>
+                  (row['weekdays'] as int) & weekdays != 0 &&
+                  (row['start_day'] as String).compareTo(day.iso) <= 0 &&
+                  (row['end_day'] == null ||
+                      (row['end_day'] as String).compareTo(day.iso) >= 0),
+            );
+        final unresolvedPlan =
+            scoped &&
+            matching.any(
+              (row) =>
+                  row['assignment_period'] == null ||
+                  (!((facts?.eligible ?? false)) &&
+                      row['assignment_period'] == facts?.period),
+            );
+        final ownPlans = _chooseOccurrenceRows(
+          matching
+              .where(
+                (row) =>
+                    !scoped ||
+                    (facts?.eligible == true &&
+                        row['assignment_period'] == facts?.period),
+              )
+              .toList(),
+        );
+        final holiday = ownPlans.any(
+          (p) => p['kind'] == 'holiday' && p['cleared_day'] == null,
+        );
+        final shifts = <WorkOccurrence>[];
+        var invalidTime = false;
+        for (final plan in ownPlans.where((row) => row['shift_id'] != null)) {
+          final shift = WorkShift.fromRow(plan);
+          try {
+            final span = shift.interval(access.clock, day, zone);
+            shifts.add((
+              id: plan['id'] as String,
+              revision: plan['revision'] as int,
+              day: day,
+              shift: shift,
+              start: span.start,
+              end: span.end,
+            ));
+          } on AppError {
+            invalidTime = true;
+          }
+        }
+        shifts.sort((a, b) => a.start.compareTo(b.start));
+        final own =
+            sessionsByDay[(employee, day.iso)] ??
+            const <Map<String, Object?>>[];
+        final leave =
+            (leaveByEmployee[employee] ?? const <Map<String, Object?>>[]).where(
+              (row) =>
+                  (row['start_day'] as String).compareTo(day.iso) <= 0 &&
+                  (row['end_day'] as String).compareTo(day.iso) >= 0,
+            );
+        final approved = leave
+            .where(
+              (row) =>
+                  row['state'] == 'approved' && row['period'] == facts?.period,
+            )
+            .toList();
+        final eligible = facts?.eligible == true;
+        final excused = approved;
+        final uncertainLeave = excused.any(
+          (row) =>
+              row['portion'] != 'full' && !leaveSpans.containsKey(row['id']),
+        );
+        final expected = shifts
+            .map((shift) => (start: shift.start, end: shift.end))
+            .toList();
+        final exclusions = [
+          for (final row in excused) ...?leaveSpans[row['id']],
+        ];
+        final working = excused.any((row) => row['portion'] == 'full')
+            ? <WorkInterval>[]
+            : subtractWorkIntervals(expected, exclusions);
+        final unworked = working
+            .where(
+              (span) => !own.any(
+                (session) =>
+                    (session['first_at'] as int) < span.end &&
+                    (session['state'] != 'closed' ||
+                        (session['last_at'] as int) > span.start),
+              ),
+            )
+            .toList();
+        final assess =
+            policy != null &&
+            policy.mode != WorkMode.free &&
+            policy.flags & AttendanceFlags.attendance != 0 &&
+            eligible &&
+            !holiday &&
+            !uncertainLeave;
+        if (!eligible &&
+            !unresolvedPlan &&
+            own.isEmpty &&
+            ownPlans.isEmpty &&
+            leave.isEmpty) {
+          continue;
+        }
+        result.add((
+          day: day,
+          employee: employee,
+          name: facts?.recordedSnapshot.name ?? person['name'] as String,
+          job: facts?.recordedSnapshot.job ?? person['job'] as String?,
+          shifts: shifts,
+          first: own.firstOrNull?['first_at'] as int?,
+          last: own.lastOrNull?['last_at'] as int?,
+          statuses: [
+            if (own.isNotEmpty) 'attendancePresent',
+            if (own.any((row) => row['state'] != 'closed'))
+              'attendanceIncomplete',
+            if (own.any((row) {
+              final start = row['scheduled_start'] as int?;
+              final end = row['scheduled_end'] as int?;
+              if (start == null || end == null || uncertainLeave) return false;
+              final allowed = subtractWorkIntervals([
+                (start: start, end: end),
+              ], exclusions);
+              if (allowed.isEmpty ||
+                  excused.any((leave) => leave['portion'] == 'full'))
+                return false;
+              return (row['first_at'] as int) >
+                  allowed.first.start + (row['late_grace'] as int) * 60000;
+            }))
+              'attendanceLate',
+            if (holiday) 'attendanceCategory_holiday',
+            for (final row in approved) 'attendanceCategory_${row['category']}',
+            if (leave.any((row) => row['state'] == 'pending'))
+              'attendanceDecision_pending',
+            if (assess && unworked.any((span) => now >= span.end))
+              own.isNotEmpty ||
+                      working.fold(0, (n, span) => n + span.end - span.start) <
+                          expected.fold(
+                            0,
+                            (n, span) => n + span.end - span.start,
+                          )
+                  ? 'attendancePartialAbsent'
+                  : 'attendanceAbsent',
+            if (assess && unworked.any((span) => now < span.end))
+              'attendanceNotYet',
+            if (policy == null && (ownPlans.isNotEmpty || unresolvedPlan))
+              'attendanceLegacyPolicy',
+            if (invalidTime ||
+                uncertainLeave ||
+                unresolvedPlan ||
+                (!eligible && ownPlans.isNotEmpty) ||
+                own.any((row) => conflicts.contains(row['id'])))
+              'attendanceOwnerReview',
+          ],
+        ));
+      }
+    }
+    return result;
+  }
 
   /// The same bounded report reader supplies detail and exports.
   Future<List<AttendanceReportRow>> reportSelection(
@@ -232,10 +395,14 @@ extension AttendanceDashboard on AttendanceService {
     CalendarDate to, {
     String? employee,
     required int limit,
+    bool includeDays = false,
   }) => _owner(
     (db) async => (
       sessions: await _selectedSessionsOn(db, from, to, employee, limit),
       administrative: await _administrationOn(db, from, to, employee, limit),
+      days: includeDays
+          ? await _selectedDaysOn(db, from, to, employee, limit)
+          : <AttendanceDayRow>[],
     ),
   );
 
@@ -250,11 +417,66 @@ extension AttendanceDashboard on AttendanceService {
     final result = <AttendanceReportRow>[];
     AttendanceCursor? cursor;
     do {
-      final page = await _reportOn(db, from, to, employee, cursor);
+      final page = await _reportOn(
+        db,
+        from,
+        to,
+        employee,
+        cursor,
+        pageSize: 150,
+      );
       result.addAll(page.rows);
       if (result.length > limit) throw const AppError('m59FileLimit');
       cursor = page.next;
     } while (cursor != null);
+    return result;
+  }
+
+  Future<List<AttendanceDayRow>> _selectedDaysOn(
+    DatabaseExecutor db,
+    CalendarDate first,
+    CalendarDate last,
+    String? employee,
+    int limit,
+  ) async {
+    final people = employee == null
+        ? (await db.rawQuery(
+                'SELECT count(*) AS count FROM employees',
+              )).single['count']
+              as int
+        : 1;
+    final days = workDaysBetween(first, last) + 1;
+    if (days < 1 || days > 367 || people * days > 75000)
+      throw const AppError('m59FileLimit');
+    final result = <AttendanceDayRow>[];
+    for (var offset = 0; offset < days; offset += 5) {
+      final dates = [
+        for (var index = offset; index < offset + 5 && index < days; index++)
+          moveWorkDay(first, index),
+      ];
+      EmployeeCursor? cursor;
+      do {
+        final profiles = await _attendanceProfilesOn(db, employee, cursor);
+        final shown = profiles.take(25).toList();
+        final rows = await _projectDaysOn(db, shown, dates);
+        result.addAll(
+          rows.where((row) => row.shifts.isNotEmpty || row.statuses.isNotEmpty),
+        );
+        if (result.length > limit) throw const AppError('m59FileLimit');
+        cursor = profiles.length <= 25
+            ? null
+            : (
+                nameKey: shown.last['name_key'] as String,
+                id: shown.last['id'] as String,
+              );
+      } while (cursor != null);
+    }
+    result.sort((a, b) {
+      final byDay = a.day.iso.compareTo(b.day.iso);
+      if (byDay != 0) return byDay;
+      final byName = a.name.compareTo(b.name);
+      return byName != 0 ? byName : a.employee.compareTo(b.employee);
+    });
     return result;
   }
 
@@ -266,11 +488,13 @@ extension AttendanceDashboard on AttendanceService {
     int limit,
   ) async {
     final where = employee == null ? '' : 'AND a.employee_id=?';
+    final recorded = database.schemaVersion >= attendanceHistoryVersion;
     final rows = await db.rawQuery(
       '''
       SELECT a.id AS id,a.employee_id AS employee_id,a.period,r.name,
         a.start_day AS start_day,a.end_day,a.state,
-        t.category,a.portion,t.paid,NULL AS candidate,NULL AS approved,0 AS revised
+        t.category,a.portion,t.paid,NULL AS candidate,NULL AS approved,0 AS revised,
+        a.revision,NULL AS session_id,NULL AS session_revision,NULL AS manual_start,NULL AS manual_end
       FROM work_leave_revisions a JOIN work_leave_types t ON t.id=a.type_id AND t.revision=a.type_revision
       JOIN employee_revisions r ON r.employee_id=a.employee_id AND r.revision=a.recorded_revision
       WHERE a.start_day<=? AND a.end_day>=? $where
@@ -278,9 +502,12 @@ extension AttendanceDashboard on AttendanceService {
       UNION ALL
       SELECT a.id,a.employee_id,a.period,r.name,a.work_day,a.work_day,a.state,
         'overtime',NULL,NULL,a.candidate_ms,a.approved_minutes,
-        EXISTS(SELECT 1 FROM attendance_sessions s WHERE s.id=a.session_id AND s.revision<>a.session_revision)
+        (EXISTS(SELECT 1 FROM attendance_sessions s WHERE s.id=a.session_id AND s.revision<>a.session_revision)
+         ${recorded ? 'OR ${_ambiguousOvertimeSql('a')}' : ''}),
+        a.revision,a.session_id,a.session_revision,${recorded ? 'i.start_at,i.end_at' : 'NULL,NULL'}
       FROM work_overtime_revisions a
       JOIN employee_revisions r ON r.employee_id=a.employee_id AND r.revision=a.recorded_revision
+      ${recorded ? 'LEFT JOIN work_overtime_intervals i ON i.id=a.id' : ''}
       WHERE a.work_day BETWEEN ? AND ? $where
       AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=a.id AND n.revision>a.revision)
       ORDER BY start_day,employee_id,id LIMIT ?
@@ -322,6 +549,16 @@ extension AttendanceDashboard on AttendanceService {
     return [
       for (final row in rows)
         (
+          id: row['id'] as String,
+          revision: row['revision'] as int,
+          sessionId: row['session_id'] as String?,
+          sessionRevision: row['session_revision'] as int?,
+          manualInterval: row['manual_start'] == null
+              ? null
+              : (
+                  start: row['manual_start'] as int,
+                  end: row['manual_end'] as int,
+                ),
           name: row['name'] as String,
           kind: row['category'] as String,
           decision: WorkDecision.values.byName(row['state'] as String),
@@ -336,5 +573,32 @@ extension AttendanceDashboard on AttendanceService {
           conflict: row['revised'] == 1 || conflicts.contains(row['id']),
         ),
     ];
+  }
+
+  Future<Map<String, List<WorkInterval>>> _savedLeaveIntervals(
+    DatabaseExecutor db,
+    Iterable<Map<String, Object?>> decisions,
+  ) async {
+    final ids = decisions
+        .where((row) => row['state'] == 'approved' && row['portion'] != 'full')
+        .map((row) => row['id'] as String)
+        .toSet()
+        .toList();
+    final result = <String, List<WorkInterval>>{};
+    for (var offset = 0; offset < ids.length; offset += 120) {
+      final chunk = ids.skip(offset).take(120).toList();
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery(
+        'SELECT * FROM work_leave_schedule_intervals WHERE id IN ($marks) ORDER BY id,start_at',
+        chunk,
+      );
+      for (final row in rows) {
+        result.putIfAbsent(row['id'] as String, () => []).add((
+          start: row['start_at'] as int,
+          end: row['end_at'] as int,
+        ));
+      }
+    }
+    return result;
   }
 }

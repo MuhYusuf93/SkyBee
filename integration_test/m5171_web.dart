@@ -55,7 +55,7 @@ Future<void> main() async {
           leave.decision != WorkDecision.approved ||
           leave.portion != LeavePortion.morning ||
           history.length != 2 ||
-          await app.database.read((db) => db.getVersion()) != 86) {
+          await app.database.read((db) => db.getVersion()) != 87) {
         throw StateError('Attendance was not preserved');
       }
       final excel = await attendanceExport(
@@ -80,7 +80,7 @@ Future<void> main() async {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _result({
           'pass': true,
-          'schema': 86,
+          'schema': 87,
           'restored': true,
           'events': history.length,
           'administrativeDecisions': selection.administrative.length,

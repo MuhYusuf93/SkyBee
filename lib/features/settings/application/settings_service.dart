@@ -445,6 +445,14 @@ final class SettingsService {
         }
       }
     }
+    final previousZone = database.schemaVersion >= attendanceHistoryVersion
+        ? (await dbTxn.query(
+                'store_settings',
+                columns: ['time_zone'],
+                where: 'id=1',
+              )).single['time_zone']
+              as String
+        : null;
     await dbTxn.update('store_settings', {
       'name': name.trim(),
       'time_zone': zone.trim(),
@@ -455,6 +463,13 @@ final class SettingsService {
       if (region != null && database.schemaVersion >= 14)
         'phone_region': region,
     }, where: 'id=1');
+    if (previousZone != null && previousZone != zone.trim()) {
+      await AttendanceService.recordCalendarPolicyOn(
+        dbTxn,
+        access.clock,
+        previousZone: previousZone,
+      );
+    }
     await access.audit(dbTxn, 'settings_changed');
     await access.authorize(dbTxn);
     access.touch();

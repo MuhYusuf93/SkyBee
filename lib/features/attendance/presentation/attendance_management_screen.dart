@@ -149,6 +149,7 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
         last,
         employee: employee?.id,
         limit: pdf ? 2000 : 15000,
+        includeDays: true,
       );
       final bytes = await attendanceExport(
         all.sessions,
@@ -157,6 +158,7 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
         language: language,
         pdf: pdf,
         administrative: all.administrative,
+        days: all.days,
       );
       if (!mounted) return;
       await _saveAttendanceFile(
@@ -183,11 +185,13 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
       error = null;
     });
     try {
+      final first = CalendarDate(from.text), last = CalendarDate(to.text);
       final result = await app.attendance.reportWithAdministration(
-        CalendarDate(from.text),
-        CalendarDate(to.text),
+        first,
+        last,
         employee: employee?.id,
         limit: 15000,
+        includeDays: true,
       );
       if (!mounted ||
           grant != app.management.generation ||
@@ -196,10 +200,18 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
       }
       final totals = attendanceAggregate(result.sessions);
       final approved = <String, int>{};
+      final days = <String, num>{};
       for (final item in result.administrative.where(
         (item) => item.decision == WorkDecision.approved,
       )) {
         approved.update(item.kind, (count) => count + 1, ifAbsent: () => 1);
+        final covered = attendanceLeaveDays(item, first, last);
+        if (covered != null)
+          days.update(
+            item.kind,
+            (count) => count + covered,
+            ifAbsent: () => covered,
+          );
       }
       await showManagedDialog<void>(
         context: context,
@@ -218,6 +230,20 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
                     ('attendanceLate', '${totals.late}'),
                     ('attendanceIncomplete', '${totals.incomplete}'),
                     ('attendanceOwnerReview', '${totals.review}'),
+                    (
+                      'attendanceScheduledDays',
+                      '${result.days.where((row) => row.shifts.isNotEmpty).length}',
+                    ),
+                    for (final status in [
+                      'attendanceAbsent',
+                      'attendancePartialAbsent',
+                      'attendanceNotYet',
+                      'attendanceLegacyPolicy',
+                    ])
+                      (
+                        status,
+                        '${result.days.where((row) => row.statuses.contains(status)).length}',
+                      ),
                   ])
                     ListTile(
                       dense: true,
@@ -237,7 +263,13 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
                               : 'attendanceCategory_${entry.key}',
                         ),
                       ),
-                      trailing: Text('${entry.value}'),
+                      trailing: Text(
+                        [
+                          '${entry.value} ${tr(context, 'attendanceApprovedRequests')}',
+                          if (days[entry.key] case final covered?)
+                            '$covered ${tr(context, 'attendanceLeaveDays')}',
+                        ].join(' · '),
+                      ),
                     ),
                 ],
               ),

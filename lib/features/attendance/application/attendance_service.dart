@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
+import '../../../core/time/store_clock.dart';
 import '../../../data/database/attendance_schema.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../employees/application/employee_service.dart';
@@ -31,6 +32,44 @@ typedef AttendanceResult = ({
   AttendanceState state,
   bool cashierOpen,
   bool conflict,
+});
+
+typedef _DayPolicy = ({int flags, WorkMode mode, String zone});
+
+/// A single-use receipt of local identity verification. It confers no roles.
+final class AttendanceQuickGrant {
+  AttendanceQuickGrant._(
+    this.name,
+    this.zone,
+    this.at,
+    this.schedule,
+    this.actions,
+    this.state,
+    this._proof,
+  );
+  final String name, zone;
+  final int at;
+  final List<WorkOccurrence> schedule;
+  final List<AttendanceAction> actions;
+  final AttendanceState? state;
+  final _QuickProof _proof;
+  bool _consumed = false;
+  bool _cancelled = false;
+  void cancel() => _cancelled = true;
+}
+
+typedef _QuickProof = ({
+  AttendanceService service,
+  int generation,
+  int ownerGeneration,
+  int expiry,
+  String employee,
+  int employeeRevision,
+  int? credentialRevision,
+  String? session,
+  int? sessionRevision,
+  AttendanceMethod method,
+  AttendanceConfiguration policy,
 });
 
 /// Attendance owns its grants, events and projections. Owner operations use
@@ -108,8 +147,71 @@ final class AttendanceService {
       'cashier_flags': cashierFlags,
       'revision': expected.revision + 1,
     }, where: 'id=1');
+    if (database.schemaVersion >= attendanceHistoryVersion) {
+      await recordCalendarPolicyOn(db, access.clock);
+    }
     await access.audit(db, 'attendance_policy_changed');
   }, write: true);
+
+  /// Calendar changes begin on the next store work date after the first
+  /// known configuration. Active sessions retain their original inputs.
+  static Future<void> recordCalendarPolicyOn(
+    DatabaseExecutor db,
+    StoreClock clock, {
+    String? previousZone,
+  }) async {
+    final now = await _configurationOn(db);
+    final zone = await _zone(db);
+    final previous = (await db.query(
+      'attendance_day_policies',
+      orderBy: 'id DESC',
+      limit: 1,
+    )).singleOrNull;
+    if (previous?['flags'] == now.flags &&
+        previous?['mode'] == now.mode.name &&
+        previous?['zone'] == zone)
+      return;
+    final today = clock.today(previousZone ?? zone);
+    final date = previous == null ? today : moveWorkDay(today, 1);
+    final last = previous?['effective_day'] as String?;
+    await db.insert('attendance_day_policies', {
+      'effective_day': last != null && last.compareTo(date.iso) > 0
+          ? last
+          : date.iso,
+      'recorded_at': clock.milliseconds,
+      'zone': zone,
+      'flags': now.flags,
+      'mode': now.mode.name,
+    });
+  }
+
+  Future<_DayPolicy?> _dayPolicyOn(
+    DatabaseExecutor db,
+    CalendarDate day,
+  ) async {
+    if (database.schemaVersion < attendanceHistoryVersion) {
+      final previous = await _configurationOn(db);
+      return (
+        flags: previous.flags,
+        mode: previous.mode,
+        zone: await _zone(db),
+      );
+    }
+    final record = (await db.query(
+      'attendance_day_policies',
+      where: 'effective_day<=?',
+      whereArgs: [day.iso],
+      orderBy: 'effective_day DESC,id DESC',
+      limit: 1,
+    )).singleOrNull;
+    return record == null
+        ? null
+        : (
+            flags: record['flags'] as int,
+            mode: WorkMode.values.byName(record['mode'] as String),
+            zone: record['zone'] as String,
+          );
+  }
 
   /// Keep the owner completion path available before removing active routes.
   static Future<void> preflightPolicyOn(
@@ -260,6 +362,12 @@ final class AttendanceService {
         where: 'employee_id=?',
         whereArgs: [employee],
       );
+      if (database.schemaVersion >= attendanceHistoryVersion) {
+        await db.rawUpdate(
+          'UPDATE attendance_credentials SET revision=revision+1 WHERE employee_id=?',
+          [employee],
+        );
+      }
       await access.audit(
         db,
         'attendance_credential_changed',

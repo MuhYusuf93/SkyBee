@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,8 +41,9 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   String? _error;
   bool _busy = false;
   bool _asOwner = false;
-  String? _retryKey;
-  (String, AttendanceAction, bool)? _intent;
+  AttendanceQuickGrant? _grant;
+  Timer? _expiry;
+  int _viewRevision = 0;
 
   @override
   void initState() {
@@ -50,52 +53,89 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _pin.clear();
+    if (state != AppLifecycleState.resumed && mounted) {
+      setState(_clearVerification);
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _expiry?.cancel();
+    _grant?.cancel();
     _identity.dispose();
     _pin.dispose();
     _pinFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _submit(AttendanceAction action) async {
+  void _clearVerification() {
+    _viewRevision++;
+    _grant?.cancel();
+    _expiry?.cancel();
+    _grant = null;
+    _result = null;
+    _pin.clear();
+  }
+
+  Future<void> _verify() async {
     if (_busy) return;
     final service = context.read<AppServices>().attendance;
-    final identity = _identity.text.trim();
-    final intent = (identity, action, _asOwner);
-    if (intent != _intent) {
-      _intent = intent;
-      _retryKey = const IdGenerator().next().value;
-    }
-    final key = _retryKey!;
     final pin = _pin.text;
-    _pin.clear();
+    setState(() {
+      _clearVerification();
+      _busy = true;
+      _error = null;
+    });
+    final view = _viewRevision;
+    try {
+      final grant = await service.verifyQuick(
+        identity: _identity.text,
+        pin: pin,
+        asOwner: _asOwner,
+      );
+      if (!mounted || view != _viewRevision) {
+        grant.cancel();
+        return;
+      }
+      setState(() => _grant = grant);
+      _expiry = Timer(const Duration(seconds: 30), () {
+        if (mounted && _grant == grant) setState(_clearVerification);
+      });
+    } catch (error) {
+      if (mounted && view == _viewRevision)
+        setState(() => _error = safeError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _submit(AttendanceAction action) async {
+    final grant = _grant;
+    if (_busy || grant == null) return;
+    final service = context.read<AppServices>().attendance;
+    final view = _viewRevision;
+    _expiry?.cancel();
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final result = _asOwner
-          ? await service.recordOwner(action: action, operationKey: key)
-          : await service.recordSelf(
-              identity: identity,
-              pin: pin,
-              action: action,
-              operationKey: key,
-            );
-      if (!mounted) return;
-      setState(() {
-        _result = result;
-        _intent = null;
-      });
+      final result = await service.commitQuick(
+        grant,
+        action,
+        const IdGenerator().next().value,
+      );
+      if (mounted && view == _viewRevision) setState(() => _result = result);
     } catch (error) {
-      if (mounted) setState(() => _error = safeError(error));
+      if (mounted && view == _viewRevision)
+        setState(() => _error = safeError(error));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted)
+        setState(() {
+          if (_grant == grant) _grant = null;
+          _busy = false;
+        });
     }
   }
 
@@ -126,9 +166,8 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
       return;
     }
     setState(() {
+      _clearVerification();
       _identity.text = accepted!;
-      _result = null;
-      _pin.clear();
     });
     _pinFocus.requestFocus();
   }
@@ -136,16 +175,8 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   @override
   Widget build(BuildContext context) {
     final result = _result;
-    final actions = switch (result?.state) {
-      AttendanceState.working => [
-        AttendanceAction.breakStart,
-        AttendanceAction.leave,
-      ],
-      AttendanceState.resting => [AttendanceAction.breakEnd],
-      AttendanceState.closed ||
-      AttendanceState.reversed => [AttendanceAction.arrive],
-      null => AttendanceAction.values,
-    };
+    final grant = _grant;
+    final clock = context.read<AppServices>().management.clock;
     return ScreenPrivacy(
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'attendanceTitle'))),
@@ -164,8 +195,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                           ? null
                           : (value) => setState(() {
                               _asOwner = value;
-                              _result = null;
-                              _pin.clear();
+                              _clearVerification();
                             }),
                     ),
                   if (!_asOwner) ...[
@@ -191,9 +221,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                               )
                             : null,
                       ),
-                      onChanged: (_) {
-                        if (_result != null) setState(() => _result = null);
-                      },
+                      onChanged: (_) => setState(_clearVerification),
                       onSubmitted: (_) => _pinFocus.requestFocus(),
                     ),
                     const SizedBox(height: 12),
@@ -207,6 +235,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       maxLength: 10,
+                      onSubmitted: (_) => _verify(),
                       decoration: InputDecoration(
                         labelText: tr(context, 'attendancePin'),
                       ),
@@ -214,6 +243,23 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                   ],
                   if (_busy) const LinearProgressIndicator(),
                   if (_error != null) Text(tr(context, _error!)),
+                  if (grant == null)
+                    FilledButton(
+                      onPressed: _busy ? null : _verify,
+                      child: Text(tr(context, 'attendanceVerify')),
+                    ),
+                  if (grant != null) ...[
+                    Text(grant.name),
+                    Text(
+                      '${clock.displayTime(grant.at, grant.zone)} (${grant.zone})',
+                    ),
+                    if (grant.state != null)
+                      Text(tr(context, 'attendanceState_${grant.state!.name}')),
+                    for (final shift in grant.schedule)
+                      Text(
+                        '${shift.shift.label} · ${clock.displayTime(shift.start, grant.zone)} – ${clock.displayTime(shift.end, grant.zone)}',
+                      ),
+                  ],
                   if (result != null) ...[
                     Semantics(
                       liveRegion: true,
@@ -225,14 +271,9 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       Text(tr(context, 'attendanceCashierOpen')),
                     if (result.conflict)
                       Text(tr(context, 'attendanceOwnerReview')),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => setState(() => _result = null),
-                      child: Text(tr(context, 'attendanceShowActions')),
-                    ),
                   ],
-                  for (final action in actions)
+                  for (final action
+                      in grant?.actions ?? const <AttendanceAction>[])
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: FilledButton(

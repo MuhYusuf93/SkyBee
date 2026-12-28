@@ -187,7 +187,7 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
   test(
     'A11 A24 A25 A26 A37 A41 A43 A44 A45 A46 A48 planning, approval and eligibility conflict',
     () async {
-      var local = DateTime.utc(2026, 12, 15, 12);
+      var local = DateTime.utc(2026, 12, 14, 12);
       final app = AppServices(
         DatabaseCoordinator(factory: factory, databasePath: await path()),
         clock: StoreClock(now: () => local, elapsedMilliseconds: () => 0),

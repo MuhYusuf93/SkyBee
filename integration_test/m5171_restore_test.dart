@@ -79,7 +79,7 @@ void main() {
         await target.backups.restore(inspection, confirmReplaceAndDrafts: true);
         await target.management.unlock('0001');
         await target.database.read((db) async {
-          expect(await db.getVersion(), 86);
+          expect(await db.getVersion(), 87);
           expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
           expect(
             (await db.rawQuery('PRAGMA quick_check')).single.values.single,
@@ -110,7 +110,7 @@ void main() {
           code: recovery,
         );
         archives.add(prior.file);
-        final recipient = await open('recipient', 86);
+        final recipient = await open('recipient', 87);
         await restore(recipient, prior.file, recovery, 'V85 safe');
         expect((await recipient.attendance.configuration()).flags, 0);
         expect(
@@ -170,8 +170,8 @@ void main() {
           code: recovery,
         );
         archives.add(currentSafe.file);
-        final mirror = await open('mirror', 86);
-        await restore(mirror, currentSafe.file, recovery, 'V86 safe');
+        final mirror = await open('mirror', 87);
+        await restore(mirror, currentSafe.file, recovery, 'V87 safe');
         expect(
           await mirror.attendance.attendanceHistory(event.sessionId),
           history,
@@ -182,7 +182,7 @@ void main() {
         );
         final current = await recipient.backups.create();
         archives.add(current.file);
-        await restore(mirror, current.file, '', 'V86 simple');
+        await restore(mirror, current.file, '', 'V87 simple');
         expect(
           await mirror.attendance.attendanceHistory(event.sessionId),
           history,
@@ -217,7 +217,7 @@ void main() {
           history,
         );
         debugPrint(
-          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v86Safe":true,"v86Simple":true,"invalidRejected":true,"recipientUnchanged":true}',
+          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v87Safe":true,"v87Simple":true,"invalidRejected":true,"recipientUnchanged":true}',
         );
       } finally {
         for (final db in coordinators) {

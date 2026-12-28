@@ -151,6 +151,7 @@ void m5171Benchmark(
                   limit: 4000,
                 ),
                 administrative: <AttendanceAdministrativeRow>[],
+                days: <AttendanceDayRow>[],
               );
         expect(result.sessions.length, 2300);
         expect(result.sessions.every((r) => r.totals.presence != null), true);

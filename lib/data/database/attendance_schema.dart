@@ -1,4 +1,58 @@
 const attendanceVersion = 86;
+const attendanceHistoryVersion = 87;
+
+/// V86 records only today's policy. Migration deliberately leaves past policy
+/// unset. Legacy assignments are anchored only when their immutable sessions
+/// agree on the employment period that used them.
+final attendanceHistorySchema = [
+  'ALTER TABLE attendance_credentials ADD COLUMN revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0)',
+  '''CREATE TABLE attendance_day_policies(
+    id INTEGER PRIMARY KEY, effective_day TEXT NOT NULL, recorded_at INTEGER NOT NULL,
+    zone TEXT NOT NULL, flags INTEGER NOT NULL CHECK(flags BETWEEN 0 AND 63),
+    mode TEXT NOT NULL CHECK(mode IN ('free','fixed','shift')))''',
+  'CREATE INDEX attendance_day_policy_lookup ON attendance_day_policies(effective_day,id)',
+  '''CREATE TABLE work_assignment_periods(
+    assignment_id TEXT PRIMARY KEY, assignment_revision INTEGER NOT NULL DEFAULT 1 CHECK(assignment_revision=1),
+    employee_id TEXT NOT NULL, period INTEGER NOT NULL CHECK(period>0),
+    recorded_revision INTEGER NOT NULL, period_revision INTEGER NOT NULL,
+    source TEXT NOT NULL CHECK(source IN ('assignment','session')),
+    FOREIGN KEY(assignment_id,assignment_revision) REFERENCES work_assignment_revisions(id,revision),
+    FOREIGN KEY(employee_id,recorded_revision) REFERENCES employee_revisions(employee_id,revision),
+    FOREIGN KEY(employee_id,period_revision) REFERENCES employee_revisions(employee_id,revision))''',
+  '''INSERT INTO work_assignment_periods(assignment_id,employee_id,period,recorded_revision,period_revision,source)
+    WITH evidence AS (
+      SELECT assignment_id,MIN(period) AS period,MIN(id) AS session_id FROM attendance_sessions
+      WHERE assignment_id IS NOT NULL GROUP BY assignment_id HAVING MIN(period)=MAX(period)
+    ) SELECT e.assignment_id,s.employee_id,e.period,s.recorded_revision,s.period_revision,'session'
+      FROM evidence e JOIN attendance_sessions s ON s.id=e.session_id''',
+  '''CREATE TABLE work_leave_schedule_basis(
+    id TEXT PRIMARY KEY, approved_revision INTEGER NOT NULL, zone TEXT NOT NULL,
+    FOREIGN KEY(id,approved_revision) REFERENCES work_leave_revisions(id,revision))''',
+  '''CREATE TABLE work_week_cleared_days(
+    assignment_id TEXT PRIMARY KEY REFERENCES work_assignment_periods(assignment_id))''',
+  '''CREATE TABLE work_leave_schedule_intervals(
+    id TEXT NOT NULL REFERENCES work_leave_schedule_basis(id), start_at INTEGER NOT NULL,
+    end_at INTEGER NOT NULL CHECK(end_at>start_at), PRIMARY KEY(id,start_at))''',
+  '''CREATE TABLE work_overtime_intervals(
+    id TEXT PRIMARY KEY, request_revision INTEGER NOT NULL DEFAULT 1 CHECK(request_revision=1),
+    start_at INTEGER NOT NULL, end_at INTEGER NOT NULL CHECK(end_at>start_at),
+    FOREIGN KEY(id,request_revision) REFERENCES work_overtime_revisions(id,revision))''',
+  '''CREATE INDEX work_overtime_by_session ON work_overtime_revisions(session_id,session_revision,id,revision)
+    WHERE session_id IS NOT NULL''',
+  for (final table in [
+    'attendance_day_policies',
+    'work_assignment_periods',
+    'work_leave_schedule_basis',
+    'work_leave_schedule_intervals',
+    'work_overtime_intervals',
+    'work_week_cleared_days',
+  ]) ...[
+    '''CREATE TRIGGER ${table}_no_update BEFORE UPDATE ON $table
+      BEGIN SELECT RAISE(ABORT,'immutable_attendance_history'); END''',
+    '''CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON $table
+      BEGIN SELECT RAISE(ABORT,'immutable_attendance_history'); END''',
+  ],
+];
 
 final attendanceSchema = [
   '''ALTER TABLE store_feature_policy ADD COLUMN attendance_flags INTEGER NOT NULL

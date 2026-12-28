@@ -41,6 +41,7 @@ void main() {
       final administration = <AttendanceAdministrativeRow>[
         (
           name: 'Synthetic overtime',
+          id: 'synthetic-overtime', revision: 2, sessionId: 'synthetic-session', sessionRevision: 2, manualInterval: null,
           kind: 'overtime',
           decision: WorkDecision.approved,
           start: day,
@@ -65,10 +66,14 @@ void main() {
         files.findFile('xl/worksheets/sheet1.xml')!.content,
       );
       expect(data, contains('=Synthetic &lt;staff&gt;'));
-      expect(data, contains('<v>28800000</v>'));
+      expect(data, contains('<v>0.3333333333333333</v>'));
       expect(data, contains('Synthetic overtime'));
-      expect(data, contains('<v>7200000</v>'));
-      expect(data, contains('<v>5400000</v>'));
+      expect(data, contains('<v>0.08333333333333333</v>'));
+      expect(data, contains('<v>0.0625</v>'));
+      expect(
+        utf8.decode(files.findFile('xl/styles.xml')!.content),
+        contains('[h]:mm:ss'),
+      );
       expect(data, contains('t="inlineStr"'));
       expect(data, isNot(contains('<f>')));
       final pdf = await attendanceExport(

@@ -22,6 +22,57 @@ enum LeaveCategory { permission, sick, leave, fieldWork, holiday }
 
 enum LeavePortion { full, morning, afternoon }
 
+typedef WorkInterval = ({int start, int end});
+
+/// Split the elapsed scheduled shift spans in half, excluding gaps between
+/// shifts. Fixed deductions have no scheduled time of day and cannot define
+/// an excused interval. A night shift uses instants on its original work day.
+List<WorkInterval> leaveIntervals(
+  List<WorkOccurrence> shifts,
+  LeavePortion portion,
+) {
+  final spans = shifts
+      .map((shift) => (start: shift.start, end: shift.end))
+      .toList();
+  if (portion == LeavePortion.full) return spans;
+  var remaining =
+      spans.fold(0, (sum, span) => sum + span.end - span.start) ~/ 2;
+  final result = <WorkInterval>[];
+  for (final span in spans) {
+    final length = span.end - span.start;
+    final firstHalf = remaining.clamp(0, length);
+    if (portion == LeavePortion.morning && firstHalf > 0) {
+      result.add((start: span.start, end: span.start + firstHalf));
+    }
+    if (portion == LeavePortion.afternoon && firstHalf < length) {
+      result.add((start: span.start + firstHalf, end: span.end));
+    }
+    remaining -= firstHalf;
+  }
+  return result;
+}
+
+/// Keep the uncovered pieces of each shift; touching edges do not overlap.
+List<WorkInterval> subtractWorkIntervals(
+  List<WorkInterval> spans,
+  Iterable<WorkInterval> stops,
+) {
+  var remaining = spans;
+  for (final stop in stops) {
+    remaining = [
+      for (final current in remaining)
+        if (current.start >= stop.end || stop.start >= current.end)
+          current
+        else ...[
+          if (current.start < stop.start)
+            (start: current.start, end: stop.start),
+          if (stop.end < current.end) (start: stop.end, end: current.end),
+        ],
+    ];
+  }
+  return remaining;
+}
+
 final attendanceCardToken = RegExp(r'^SB-A[0-9a-f]{40}$');
 
 final class AttendanceFlags {

@@ -59,7 +59,7 @@ import '../../core/domain/contact_validation.dart';
 final class Schema {
   static const businessReportsVersion = 80;
   static const businessAnalyticsVersion = 81;
-  static const version = attendanceVersion;
+  static const version = attendanceHistoryVersion;
 
   /// A price for one input unit. It may outlive changes to stock tracking or
   /// master packaging without becoming an inventory or checkout cost.
@@ -223,6 +223,7 @@ final class Schema {
         businessRefinementVersion => businessRefinementMigration,
         employeeManagementVersion => employeeSchema,
         attendanceVersion => attendanceSchema,
+        attendanceHistoryVersion => attendanceHistorySchema,
         _ => throw StateError('Migration tidak tersedia.'),
       }) {
         await db.execute(statement);
