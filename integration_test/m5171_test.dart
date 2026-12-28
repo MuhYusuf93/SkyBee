@@ -26,7 +26,8 @@ void main() {
 
   final factory = EncryptedFixtureFactory();
   m5171Suite(factory, path);
-  m5171Refinement(factory, path);
+  // The runner marker does not need a second SQLCipher fixture or PIN setup.
+  group('M5.17.1 refinement scenarios', () => m5171Refinement(factory, path));
   test('M5.17.1 fixture result marker', () {
     debugPrint(
       'M5171_RESULT {"attendance":true,"businessValidation":true,"refinement":true}',
