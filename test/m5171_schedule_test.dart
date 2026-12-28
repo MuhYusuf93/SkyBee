@@ -142,7 +142,26 @@ void main() {
           WorkAssignmentKind.holiday,
         ),
       ], reason: 'Synthetic day off');
-      await plans.copyWeek(alice.id, monday, nextWeek, 'Synthetic copy');
+      await plans.assign([
+        assign(
+          alice.id,
+          early,
+          moveWorkDay(nextWeek, 3),
+          WorkAssignmentKind.pattern,
+          last: moveWorkDay(nextWeek, 3),
+        ),
+      ], reason: 'Synthetic target-only pattern');
+      final preview = await plans.copyWeekPreview(alice.id, monday, nextWeek);
+      expect(preview[3].source, isEmpty);
+      expect(preview[3].target, hasLength(1));
+      expect(preview[1].source, hasLength(2));
+      await plans.copyWeek(
+        alice.id,
+        monday,
+        nextWeek,
+        'Synthetic copy',
+        expected: preview,
+      );
       expect(
         (await plans.schedule(alice.id, nextWeek)).single.shift.label,
         'Midday',
@@ -152,6 +171,19 @@ void main() {
         2,
       );
       expect(await plans.schedule(alice.id, moveWorkDay(nextWeek, 4)), isEmpty);
+      expect(await plans.schedule(alice.id, moveWorkDay(nextWeek, 3)), isEmpty);
+      await expectLater(
+        plans.copyWeek(
+          alice.id,
+          monday,
+          nextWeek,
+          'Stale preview',
+          expected: preview,
+        ),
+        throwsA(
+          isA<AppError>().having((e) => e.message, 'code', 'attendanceChanged'),
+        ),
+      );
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );

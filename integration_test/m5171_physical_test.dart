@@ -19,7 +19,8 @@ import 'support/encrypted_fixture_factory.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-    ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive
+    ..shouldPropagateDevicePointerEvents = true;
   if (!Platform.isAndroid ||
       !const bool.fromEnvironment('KASIR_INTEGRATION_TEST') ||
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {

@@ -6,6 +6,8 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/attendance/application/attendance_restore_validation.dart';
+import 'package:kasir_app/features/attendance/application/attendance_service.dart';
+import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -120,5 +122,96 @@ void main() {
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'R03 R05 V86 retains recorded assignment evidence and marks unknown policy',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'skybee-attendance-history-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      var now = DateTime.utc(2026, 12, 20, 0);
+      final clock = StoreClock(now: () => now, elapsedMilliseconds: () => 0);
+      AppServices open(int version) => AppServices(
+        DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: '${directory.path}/store.db',
+          schemaVersion: version,
+        ),
+        clock: clock,
+      );
+      final old = open(86);
+      addTearDown(old.database.close);
+      await old.management.configure('Synthetic V86 migration', '0001', '0001');
+      await old.management.unlock('0001');
+      await employeeFeature(old, true);
+      await old.attendance.configure(
+        await old.attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.fixed,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final known = await old.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Recorded worker'),
+      );
+      final unknown = await old.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Unrecorded worker'),
+      );
+      final day = CalendarDate('2026-12-20');
+      final shift = await old.attendance.saveShift(
+        const WorkShift(
+          label: 'Legacy shift',
+          startMinute: 480,
+          endMinute: 960,
+        ),
+      );
+      await old.attendance.assign([
+        for (final person in [known, unknown])
+          (
+            employee: person.id,
+            shiftId: shift,
+            shiftRevision: 1,
+            start: day,
+            end: null,
+            weekdays: 127,
+            kind: WorkAssignmentKind.pattern,
+          ),
+      ], reason: 'Synthetic legacy plans');
+      now = DateTime.utc(2026, 12, 20, 10);
+      final result = await old.attendance.recordManualInterval(
+        employee: known.id,
+        start: DateTime.utc(2026, 12, 20, 1).millisecondsSinceEpoch,
+        end: DateTime.utc(2026, 12, 20, 9).millisecondsSinceEpoch,
+        operationKey: ids.next().value,
+        reason: 'Synthetic attendance source',
+      );
+      final history = await old.attendance.attendanceHistory(result.sessionId);
+      await old.database.close();
+      final candidate = open(87);
+      addTearDown(candidate.database.close);
+      await candidate.management.unlock('0001');
+      expect(
+        await candidate.attendance.attendanceHistory(result.sessionId),
+        history,
+      );
+      expect(await candidate.attendance.schedule(known.id, day), hasLength(1));
+      expect(await candidate.attendance.schedule(unknown.id, day), isEmpty);
+      final statuses = (await candidate.attendance.dayOverview(
+        day,
+        employeeId: unknown.id,
+      )).rows.single.statuses;
+      expect(
+        statuses,
+        containsAll(['attendanceLegacyPolicy', 'attendanceOwnerReview']),
+      );
+      expect(statuses, isNot(contains('attendanceAbsent')));
+      await candidate.database.read(AttendanceRestoreValidation.validate);
+    },
+    timeout: const Timeout(Duration(minutes: 4)),
   );
 }
