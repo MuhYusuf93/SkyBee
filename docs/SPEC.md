@@ -23,6 +23,9 @@
   yang disimpan. Sumber lembur terpisah dan dapat diputar ulang pada
   revisi sesi yang dinilai. Gerbang penyempurnaan R01–R26 berlaku.
   [Kontrak V87](M5171_FINAL_REFINEMENT.md).
+- Absensi cepat menampilkan tindakan yang sesuai setelah verifikasi.
+  Konfirmasi simpan dan status baru tampil pada formulir setelah
+  tindakan berhasil dicatat.
 
 ## M5.17 · Manajemen Karyawan
 

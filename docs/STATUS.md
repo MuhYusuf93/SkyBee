@@ -37,6 +37,11 @@ Penyempurnaan terarah memakai kandidat `0.5.17+83 / V87`.
 [Temuan, matriks, dan hasil kandidat V87](M5171_FINAL_REFINEMENT.md).
 Konfirmasi simpan absensi diverifikasi melalui uji widget. Pemilik
 mengecualikan pengulangan fisik untuk perubahan pesan konfirmasi itu.
+Kamera fisik Poco F6 menuntaskan pencatatan QR. Code 128 standar
+masih perlu pembuktian pengiriman seluruh karakter dari scanner fisik.
+Restart dan benchmark akhir lulus pada tiga perangkat. Pembuatan
+arsip besar Realme mencapai batas 26 menit sebelum inspeksi dan promosi.
+APK fixture serta sidik jari data awal berhasil dipulihkan.
 Pembaruan mandiri tetap menunggu seluruh gerbang penutupan.
 
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
