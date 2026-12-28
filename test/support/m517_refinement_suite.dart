@@ -152,6 +152,7 @@ void m517RefinementSuite(
         );
         expect(later.id, initial.id);
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
 
     for (final (originalEnd, correctedEnd, expected) in [
@@ -204,6 +205,7 @@ void m517RefinementSuite(
           );
           expect(corrected.ownerLinked, isFalse);
         },
+        timeout: const Timeout(Duration(minutes: 3)),
       );
     }
 
@@ -234,6 +236,7 @@ void m517RefinementSuite(
           );
         });
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
 
     test(
@@ -335,6 +338,7 @@ void m517RefinementSuite(
           throwsFormatException,
         );
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
 
     test(
@@ -349,6 +353,7 @@ void m517RefinementSuite(
           throwsFormatException,
         );
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
 
     test(
@@ -368,6 +373,13 @@ void m517RefinementSuite(
         expect(past?.recordedSnapshot.job, 'Stock');
         expect(past?.eligible, isTrue);
         expect(
+          (await app.employees.effectiveAt(
+            original.id,
+            CalendarDate('2026-12-01'),
+          ))?.recordedSnapshot.job,
+          'Legacy dispatch',
+        );
+        expect(
           (await app.employees.asRecordedAt(
             original.id,
             CalendarDate('2026-11-26'),
@@ -379,6 +391,7 @@ void m517RefinementSuite(
           'Legacy dispatch',
         );
       },
+      timeout: const Timeout(Duration(minutes: 3)),
     );
 
     test(

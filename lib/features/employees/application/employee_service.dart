@@ -237,6 +237,12 @@ final class EmployeeService {
             AND original.starts_on<>r.starts_on AND r.effective_on<original.effective_on
             AND original.effective_on>?
         ))
+          AND NOT (r.revision=1 AND EXISTS(
+            SELECT 1 FROM employee_revisions corrected
+            WHERE corrected.employee_id=r.employee_id AND corrected.revision=2
+              AND corrected.action='edited' AND corrected.starts_on<>r.starts_on
+              AND corrected.effective_on<r.effective_on
+          ))
       ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
     ''',
       [period.id, period.period, day.iso, day.iso],
