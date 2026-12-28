@@ -220,6 +220,7 @@ Map<String, Object> _catalog() {
       'Inclusive/exclusive tax and remittance',
     ), separate);
     known('storeProfileCashAudit');
+    known('employeeManagement');
     row(
       text((
         'Pemasukan, pengeluaran, modal, penarikan dan transfer',

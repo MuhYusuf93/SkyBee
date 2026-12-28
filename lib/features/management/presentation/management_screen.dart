@@ -18,6 +18,7 @@ import 'management_gate.dart';
 import 'management_session_provider.dart';
 import '../domain/management_role.dart';
 import '../../cash_drawer/presentation/cash_drawer_history_screen.dart';
+import '../../employees/presentation/employee_directory_screen.dart';
 
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key});
@@ -28,6 +29,32 @@ class ManagementScreen extends StatefulWidget {
 class _ManagementScreenState extends State<ManagementScreen> {
   bool _checking = false;
   bool? _tour;
+  bool _employeesVisible = false;
+  int? _employeeGrant;
+
+  Future<void> _checkEmployees({bool refresh = false}) async {
+    final app = context.read<AppServices>();
+    if (!app.management.isUnlocked ||
+        app.management.role != ManagementRole.owner) {
+      return;
+    }
+    final grant = app.management.generation;
+    final workspace = app.database.generation;
+    if (!refresh && grant == _employeeGrant) return;
+    _employeeGrant = grant;
+    try {
+      final enabled = await app.employees.enabled();
+      if (mounted &&
+          grant == app.management.generation &&
+          workspace == app.database.generation) {
+        setState(() => _employeesVisible = enabled);
+      }
+    } catch (error) {
+      if (mounted && grant == app.management.generation) {
+        setState(() => _employeesVisible = false);
+      }
+    }
+  }
 
   Future<void> _checkTour() async {
     if (!mounted || _checking || _tour != null) return;
@@ -62,14 +89,16 @@ class _ManagementScreenState extends State<ManagementScreen> {
     }
   }
 
-  Future<void> _openSettings({required bool tour}) =>
-      Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => SettingsScreen(
-            completeOperatingModelTour: tour ? _completeTour : null,
-          ),
+  Future<void> _openSettings({required bool tour}) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SettingsScreen(
+          completeOperatingModelTour: tour ? _completeTour : null,
         ),
-      );
+      ),
+    );
+    if (mounted) await _checkEmployees(refresh: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +109,11 @@ class _ManagementScreenState extends State<ManagementScreen> {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(_checkTour()),
       );
+    }
+    if (owner && _employeeGrant != session.service.generation) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_checkEmployees());
+      });
     }
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -138,6 +172,19 @@ class _ManagementScreenState extends State<ManagementScreen> {
                     ),
                   ),
                   if (owner) ...[
+                    if (_employeesVisible &&
+                        _employeeGrant == session.service.generation)
+                      ListTile(
+                        title: Text(tr(context, 'employeeManagement')),
+                        leading: const Icon(Icons.badge_outlined),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const EmployeeDirectoryScreen(),
+                          ),
+                        ),
+                      ),
                     ListTile(
                       title: Text(
                         tr(context, 'm53Members'),

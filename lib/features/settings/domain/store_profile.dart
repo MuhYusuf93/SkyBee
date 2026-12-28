@@ -40,6 +40,7 @@ final class StoreProfileValues {
     required this.identity,
     required Iterable<StoreProfileFeature> features,
     this.adaptivePricing = 0,
+    this.employees = false,
   }) : features = Set.unmodifiable(features);
 
   /// Applying a preset to an existing store preserves independent cashier
@@ -53,6 +54,7 @@ final class StoreProfileValues {
     final custom = template == StoreProfileTemplate.custom;
     final required = advanced || custom;
     return StoreProfileValues(
+      employees: custom,
       adaptivePricing: simple
           ? AdaptivePricingFeature.simple
           : required
@@ -97,6 +99,7 @@ final class StoreProfileValues {
     final legacy = StoreFeaturePolicy.fromRow(row);
     final flags = row['profile_features'] as int;
     return StoreProfileValues(
+      employees: row['employee_management_enabled'] == 1,
       adaptivePricing: row['adaptive_pricing_flags'] as int? ?? 0,
       wholesale: legacy.wholesale,
       packaging: legacy.packaging,
@@ -120,6 +123,7 @@ final class StoreProfileValues {
   }
 
   final int adaptivePricing;
+  final bool employees;
   final bool wholesale, packaging, barcode, expiry, warranty;
   final bool groups, variants, multipleSizes;
   final StoreUiPreferences ui;
@@ -127,6 +131,7 @@ final class StoreProfileValues {
   final Set<StoreProfileFeature> features;
 
   StoreProfileValues copyWith({
+    bool? employees,
     int? adaptivePricing,
     bool? wholesale,
     bool? packaging,
@@ -140,6 +145,7 @@ final class StoreProfileValues {
     MemberIdentityMode? identity,
     Iterable<StoreProfileFeature>? features,
   }) => StoreProfileValues(
+    employees: employees ?? this.employees,
     adaptivePricing: adaptivePricing ?? this.adaptivePricing,
     wholesale: wholesale ?? this.wholesale,
     packaging: packaging ?? this.packaging,
@@ -182,6 +188,7 @@ final class StoreProfileValues {
 
   Map<String, Object?> get comparison => {
     ...columns,
+    'employee_management_enabled': employees ? 1 : 0,
     'adaptive_pricing_flags': adaptivePricing,
     'checkout_flags': ui.checkoutFlags,
   };

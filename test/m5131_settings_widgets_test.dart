@@ -234,6 +234,7 @@ void main() {
     () async {
       final (app: app, root: root) = await fixture();
       try {
+        final schemaBefore = await app.database.read((sql) => sql.getVersion());
         final before = await app.receiptContent.load();
         final visible = before.preferences.includes(
           ReceiptContentOption.footer,
@@ -271,7 +272,10 @@ void main() {
           preserveReceiptFooter: true,
         );
         expect((await app.receiptContent.load()).footer, 'Synthetic greeting');
-        expect(app.database.schemaVersion, 72);
+        expect(
+          await app.database.read((sql) => sql.getVersion()),
+          schemaBefore,
+        );
       } finally {
         await app.database.close();
         await root.delete(recursive: true);

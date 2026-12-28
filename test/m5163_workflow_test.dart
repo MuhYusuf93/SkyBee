@@ -14,7 +14,7 @@ void main() {
   sqfliteFfiInit();
 
   test(
-    'V84 direct and phased schema creation have the same SQL objects',
+    'Direct and phased schema creation have the same SQL objects through V85',
     () async {
       Future<List<Map<String, Object?>>> snapshot(List<int> phases) async {
         final sql = await databaseFactoryFfi.openDatabase(
@@ -40,10 +40,13 @@ void main() {
         }
       }
 
-      expect(Schema.version, 84);
       expect(
         await snapshot([1, 24, 25, 26, 54, 55, 83, 84]),
         await snapshot([84]),
+      );
+      expect(
+        await snapshot([1, 24, 25, 26, 54, 55, 83, 84, Schema.version]),
+        await snapshot([Schema.version]),
       );
     },
   );

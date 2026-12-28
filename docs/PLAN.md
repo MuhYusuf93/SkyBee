@@ -1,5 +1,16 @@
 # Rencana milestone
 
+## M5.17 · Manajemen Karyawan · OPEN
+
+1. Tambahkan direktori Pemilik, nomor identitas, periode dan revisi
+   efektif, serta hubungan akun individual yang opsional.
+2. Integrasikan aktivasi, preset, penyiapan toko, Pencarian Cepat
+   Pengaturan dan validasi cadangan. Verifikasi V84 → V85 dan instalasi baru.
+3. Jalankan gerbang E01–E34, termasuk perangkat wajib dan regresi jalur
+   Kasir. Pemasangan mandiri Poco F6 mengikuti penutupan resmi.
+4. M5.17.1 menunggu instruksi terpisah Pemilik.
+   [Penerimaan](M517_ACCEPTANCE.md).
+
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 
 1. **M5.16.1 · CLOSED.** Integrasikan pendanaan penerimaan dan penyebab selisih

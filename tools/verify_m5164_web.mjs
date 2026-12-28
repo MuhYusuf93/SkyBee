@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = resolve(process.argv[2] ?? 'build/m5164/web-fixture');
+const resultAttribute = process.argv[3] ?? 'data-m5164-result';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.wasm': 'application/wasm', '.json': 'application/json', '.pdf': 'application/pdf' };
 const server = createServer(async (request, response) => {
@@ -49,7 +50,7 @@ try {
   await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
   for(let attempt=0;attempt<300;attempt++) {
     await delay(1000);
-    const answer=await send('Runtime.evaluate',{expression:'document.documentElement?.getAttribute("data-m5164-result")',returnByValue:true});
+    const answer=await send('Runtime.evaluate',{expression:`document.documentElement?.getAttribute(${JSON.stringify(resultAttribute)})`,returnByValue:true});
     const value=answer.result?.result?.value;
     if(value){
       const proof=JSON.parse(value);

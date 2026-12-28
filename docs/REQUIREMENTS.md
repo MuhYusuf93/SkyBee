@@ -1,11 +1,20 @@
 # Matriks persyaratan
 
+## M5.17 · Manajemen Karyawan · OPEN
+
+| ID | Kontrak | Bukti |
+| --- | --- | --- |
+| E01–E04, E31 | Aktivasi atomik, preset dan upgrade yang mempertahankan pilihan. Menu dan Pencarian Cepat Pengaturan mengikuti kapabilitas dan skema. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
+| E05–E14, E25–E26 | Profil independen, kode, status, periode, arsip, rehire dan histori yang persisten. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
+| E15–E24, E32–E34 | Hubungan akun opsional, perlindungan identitas, audit, operasi lokal dan referensi historis. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
+| E27–E30 | V84 → V85, instalasi baru, pemulihan, 100 profil dan regresi Kasir pada perangkat wajib. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
+
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)
 
 | Acuan | Persyaratan | Bukti dan status |
 | --- | --- | --- |
-| Brief §0 | M5.17 telah diterima dengan profil karyawan, identitas stabil, hubungan akun opsional, siklus kerja, otorisasi, dan aktivasi. | Terhambat. Baseline `63fa6aa` (`0.5.16+79`, V84) menyediakan kredensial per peran dan pencatat percobaan akses Kasir/Gudang. Master karyawan dan penerimaan M5.17 belum tersedia. |
-| Brief §12–13 | A01–A40 diverifikasi sesuai cakupan, termasuk penerimaan pada DV8910, Realme C11, dan Poco F6 sebelum penutupan. | Belum dijalankan. Kandidat menunggu fondasi M5.17. |
+| Brief §0 | M5.17 telah diterima dengan profil karyawan, identitas stabil, hubungan akun opsional, siklus kerja, otorisasi, dan aktivasi. | [Penerimaan fondasi M5.17](M517_ACCEPTANCE.md). Pekerjaan M5.17.1 menunggu instruksi terpisah Pemilik. |
+| Brief §12–13 | A01–A40 diverifikasi sesuai cakupan, termasuk penerimaan pada DV8910, Realme C11, dan Poco F6 sebelum penutupan. | Belum dijalankan. M5.17.1 belum dimulai. |
 
 ## M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED
 

@@ -1,3 +1,5 @@
+import '../../../data/database/employee_schema.dart';
+
 /// Canonical owner Settings hierarchy, localization and safe route metadata.
 /// Search consumes concepts from the same definitions as the normal menu.
 enum SettingsGroup {
@@ -20,6 +22,7 @@ enum SettingsTarget {
   logo,
   preset,
   taskPattern,
+  employees,
   shortcuts,
   quickCash,
   methods,
@@ -102,6 +105,21 @@ class SettingEntry {
 typedef SettingsContext = ({int schema, bool web});
 
 const settingsEntries = <SettingEntry>[
+  SettingEntry(
+    'store.employees',
+    SettingsGroup.store,
+    SettingsTarget.employees,
+    'employeeManagement',
+    [
+      'karyawan',
+      'pegawai',
+      'staf',
+      'aktivasi karyawan',
+      'employee management',
+      'staff management',
+    ],
+    minSchema: employeeManagementVersion,
+  ),
   SettingEntry(
     'store.currency',
     SettingsGroup.store,

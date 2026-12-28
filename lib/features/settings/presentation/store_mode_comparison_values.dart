@@ -48,5 +48,6 @@ Map<String, String> storeModeComparisonValues(StoreProfileTemplate mode) {
     'storeProfileCashAudit': state(
       values.allows(StoreProfileFeature.cashAudit),
     ),
+    'employeeManagement': state(values.employees),
   };
 }

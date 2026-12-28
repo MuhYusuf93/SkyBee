@@ -1,4 +1,5 @@
 import '../../../data/database/manual_finance_schema.dart';
+import '../../../data/database/employee_schema.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -35,7 +36,10 @@ String identityTitle(BuildContext context, MemberIdentityMode identity) =>
 
 typedef ProfileToggle = (String, bool, StoreProfileValues Function(bool));
 
-List<ProfileToggle> profileControls(StoreProfileValues config) {
+List<ProfileToggle> profileControls(
+  StoreProfileValues config, {
+  bool employees = true,
+}) {
   String optionTitle(StoreProfileFeature feature) => switch (feature) {
     StoreProfileFeature.categories => 'categories',
     StoreProfileFeature.suppliers => 'suppliers',
@@ -49,6 +53,12 @@ List<ProfileToggle> profileControls(StoreProfileValues config) {
     StoreProfileFeature.supplierFinance => 'storeProfileSupplierFinance',
   };
   return [
+    if (employees)
+      (
+        'employeeManagement',
+        config.employees,
+        (value) => config.copyWith(employees: value),
+      ),
     (
       'm54CashierFavorites',
       config.ui.favorites,
@@ -205,9 +215,17 @@ class StoreProfileOptions extends StatelessWidget {
                   if (mode != null) onChanged!(values.copyWith(identity: mode));
                 },
         ),
-      for (final (label, enabled, change) in profileControls(values))
+      if (section == SettingsTarget.employees)
+        Text(tr(context, 'employeeSettingsHelp')),
+      for (final (label, enabled, change) in profileControls(
+        values,
+        employees:
+            context.read<AppServices>().database.schemaVersion >=
+            employeeManagementVersion,
+      ))
         if (includes(label, SettingsTarget.catalogOptions) ||
-            includes(label, SettingsTarget.priceOptions))
+            includes(label, SettingsTarget.priceOptions) ||
+            includes(label, SettingsTarget.employees))
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(tr(context, label)),
@@ -281,7 +299,13 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
           !mapEquals(baseline!.values.comparison, draft!.comparison));
 
   Map<String, bool> _previewControls(StoreProfileValues values) => {
-    for (final (label, enabled, _) in profileControls(values)) label: enabled,
+    for (final (label, enabled, _) in profileControls(
+      values,
+      employees:
+          context.read<AppServices>().database.schemaVersion >=
+          employeeManagementVersion,
+    ))
+      label: enabled,
     'm54PayQris': values.ui.qris,
     'm571CreditOption': values.ui.credit,
     'm53UseMember': values.ui.member,

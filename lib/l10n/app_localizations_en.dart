@@ -9,6 +9,253 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get employeeManagement => 'Employee Management';
+
+  @override
+  String get employeeSettingsHelp =>
+      'Enable the employee directory in Management. Profiles and history are retained when the feature is turned off.';
+
+  @override
+  String get employeeActive => 'Active';
+
+  @override
+  String get employeeInactive => 'Inactive';
+
+  @override
+  String get employeeEnded => 'Employment ended';
+
+  @override
+  String get employeeArchived => 'Archived';
+
+  @override
+  String get employeeAll => 'All statuses';
+
+  @override
+  String get employeePermanent => 'Permanent';
+
+  @override
+  String get employeeContract => 'Contract';
+
+  @override
+  String get employeeDaily => 'Daily';
+
+  @override
+  String get employeePartTime => 'Part-time';
+
+  @override
+  String get employeeAllTypes => 'All work types';
+
+  @override
+  String get employeeSearch => 'Search name, code or job title';
+
+  @override
+  String get employeeJobFilter => 'Filter by job title';
+
+  @override
+  String get employeeAdd => 'Add employee';
+
+  @override
+  String get employeeRefresh => 'Reload';
+
+  @override
+  String get employeeEmpty => 'No matching employees.';
+
+  @override
+  String get employeeMore => 'Load more';
+
+  @override
+  String get employeeOwnerLinked => 'Linked to the Owner account';
+
+  @override
+  String get employeeEdit => 'Edit profile';
+
+  @override
+  String get employeeName => 'Employee name';
+
+  @override
+  String get employeeOptionalDetails => 'Optional details';
+
+  @override
+  String get employeeCodeOptional => 'Code (leave blank to generate)';
+
+  @override
+  String get employeeCode => 'Employee code';
+
+  @override
+  String get employeeStartDate => 'Employment start date';
+
+  @override
+  String get employeeEndDate => 'Employment end date';
+
+  @override
+  String get employeePhone => 'Phone number';
+
+  @override
+  String get employeeJob => 'Job title';
+
+  @override
+  String get employeeJobExamples =>
+      'Examples: Cashier, Warehouse, Administration';
+
+  @override
+  String get employeeWorkType => 'Work type';
+
+  @override
+  String get employeeUnspecified => 'Unspecified';
+
+  @override
+  String get employeeNotes => 'Administrative notes';
+
+  @override
+  String get employeeDateCorrectionReason =>
+      'Reason for changing an employment date or backdating an edit';
+
+  @override
+  String get employeeSaved => 'Employee changes saved.';
+
+  @override
+  String get employeeSaving => 'Saving…';
+
+  @override
+  String get employeeDetail => 'Employee Details';
+
+  @override
+  String get employeeUnarchive => 'Restore from archive';
+
+  @override
+  String get employeeDeactivate => 'Deactivate';
+
+  @override
+  String get employeeReactivate => 'Reactivate';
+
+  @override
+  String get employeeEnd => 'End employment';
+
+  @override
+  String get employeeCorrectEnd => 'Correct employment end date';
+
+  @override
+  String get employeeArchive => 'Archive';
+
+  @override
+  String get employeeRehire => 'Rehire';
+
+  @override
+  String get employeeAccount => 'User account link';
+
+  @override
+  String get employeeNoAccount => 'No linked account';
+
+  @override
+  String get employeeAccountHelp =>
+      'You can link the Owner account if one person uses it. Shared cashier and warehouse access is ineligible. Manage app access in Store Settings and Security.';
+
+  @override
+  String get employeeLink => 'Link Owner account';
+
+  @override
+  String get employeeUnlink => 'Unlink account';
+
+  @override
+  String get employeeHistory => 'Employment History';
+
+  @override
+  String get employeeHistoryCreated => 'Profile created';
+
+  @override
+  String get employeeHistoryStatus => 'Status or period changed';
+
+  @override
+  String get employeeHistoryArchive => 'Archive status changed';
+
+  @override
+  String get employeeEffectiveDate => 'Effective date';
+
+  @override
+  String get employeeRecordedAt => 'Recorded (UTC)';
+
+  @override
+  String get employeeRecordedBy => 'Recorded by';
+
+  @override
+  String get employeeReason => 'Reason';
+
+  @override
+  String get employeeAccessWarning =>
+      'This profile is linked to the Owner account, which still has access. This action ends the profile link. Owner access and credentials remain valid.';
+
+  @override
+  String get employeeDrawerWarning =>
+      'A store cash drawer session is open. Review it in Cash History and follow the cashier procedure.';
+
+  @override
+  String get employeeKeepOwnerAccess =>
+      'Keep Owner access and end the profile link';
+
+  @override
+  String get employeeDisabled =>
+      'Employee Management is off. Enable it in Store Settings.';
+
+  @override
+  String get employeeNameInvalid =>
+      'Enter an employee name with 1–120 characters.';
+
+  @override
+  String get employeeChanged =>
+      'Employee data changed. Reopen the profile before trying again.';
+
+  @override
+  String get employeeDateInvalid =>
+      'Enter a valid calendar date and check employment period order. Use YYYY-MM-DD through today.';
+
+  @override
+  String get employeeLifecycleInvalid =>
+      'This status change is unavailable for the current profile.';
+
+  @override
+  String get employeeConfirmAccess =>
+      'Confirm how to handle the Owner account link before saving.';
+
+  @override
+  String get employeeLinkIneligible =>
+      'An account can only be linked to an active employee.';
+
+  @override
+  String get employeeOwnerAlreadyLinked =>
+      'The Owner account is linked to another profile. Unlink it there first.';
+
+  @override
+  String get employeeEffectiveOrder =>
+      'The effective date precedes the latest change. Check Employment History.';
+
+  @override
+  String get employeeMissing => 'Employee profile was not found.';
+
+  @override
+  String get employeeCodeInvalid =>
+      'Use 1–32 letters A–Z, digits, underscores or hyphens for the code.';
+
+  @override
+  String get employeeCodeDuplicate =>
+      'Another employee uses this code or has used it in the past.';
+
+  @override
+  String get employeePhoneInvalid =>
+      'Enter a valid phone number or leave the field blank.';
+
+  @override
+  String get employeeDetailsInvalid =>
+      'Job titles can be up to 80 characters and notes up to 1,000 characters.';
+
+  @override
+  String get employeeReasonInvalid =>
+      'Enter a clear reason of up to 500 characters.';
+
+  @override
+  String get backupEmployeeHistoryInvalid =>
+      'Employee history in the backup is inconsistent.';
+
+  @override
   String get investorTitle => 'Investors & Partnerships';
 
   @override

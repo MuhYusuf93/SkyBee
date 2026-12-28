@@ -1,5 +1,22 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.17 · Manajemen Karyawan
+
+- Profil karyawan memakai identitas tetap per toko serta kode unik.
+  Nama cukup untuk mendaftarkan profil. Jabatan, tipe dan hubungan akun
+  adalah metadata administratif. Otorisasi tetap memakai kapabilitas
+  Pemilik yang sudah ada.
+- Proyeksi profil, riwayat revisi efektif, kode cadangan dan audit ditulis
+  atomik. Perubahan penting membutuhkan alasan. Penonaktifan, pengakhiran,
+  arsip dan kerja kembali mempertahankan identitas dan histori. Hubungan
+  akun Pemilik opsional, unik dan berakhir saat profil keluar dari keadaan
+  aktif. Akses Pemilik dan sesi laci toko mengikuti pengaturan tersendiri.
+- V85 mempertahankan toko lama dengan modul OFF. Custom baru atau yang
+  diterapkan eksplisit mengaktifkan fitur. Pemilik dapat mengaturnya kapan
+  saja tanpa menghilangkan data yang sudah ada. Penutupan memerlukan
+  penerimaan pada DV8910, Realme C11 dan Poco F6.
+  [Kontrak dan penerimaan](M517_ACCEPTANCE.md).
+
 ## M5.16.4 · Regresi dan kesiapan rilis internal
 
 - Onboarding dan Pengaturan toko → Katalog, Stok & Fitur → Mode

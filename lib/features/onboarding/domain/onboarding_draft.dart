@@ -153,6 +153,7 @@ final class OnboardingDraft {
       if (profileValues != null)
         'profileValues': {
           ...profileValues!.columns,
+          'employee_management_enabled': profileValues!.employees ? 1 : 0,
           'adaptive_pricing_flags': profileValues!.adaptivePricing,
         },
     });

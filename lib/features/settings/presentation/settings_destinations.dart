@@ -41,6 +41,11 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.logo => const StoreLogoScreen(),
     SettingsTarget.preset => const StoreProfileScreen(),
     SettingsTarget.taskPattern => const TaskPatternScreen(),
+    SettingsTarget.employees => const StoreProfileScreen(
+      section: SettingsTarget.employees,
+      option: 'employeeManagement',
+      title: 'employeeManagement',
+    ),
     SettingsTarget.shortcuts => const StoreUiPreferencesScreen(),
     SettingsTarget.quickCash => const QuickCashSettingsScreen(owner: true),
     SettingsTarget.methods => const PaymentSettingsScreen(),

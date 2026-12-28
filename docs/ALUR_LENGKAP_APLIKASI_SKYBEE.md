@@ -115,6 +115,8 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | CFG-03 · Pajak | Pengaturan toko → Pajak & Keuangan → Manajemen Pajak | Pemilik, semua preset. Aktivasi, klasifikasi, jadwal lokal, tinjauan dan konfirmasi. | [M5.14](M514_ACCEPTANCE.md) |
 | CFG-03 | Pengaturan toko → Kasir & Pembayaran → Metode pembayaran → detail metode / Biaya admin sebagai pilihan tersendiri | Pemilik membuka dan menyimpan pengaturan | [M5.13](M513_ACCEPTANCE.md) |
 | SEC-01–05 | Kasir → Kelola; Pengaturan toko → Data & Keamanan → Keamanan pengelolaan / Toko & Operasional → Pola pengelolaan toko | Pola kerja, PIN/recovery, biometrik A bila cocok | [Keamanan](#alur-keamanan) |
+| EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
+| EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -782,6 +784,38 @@ termasuk checkout; draft durable bertahan. Pemulihan pemilik dan PIN Kasir
 memiliki batas percobaan sendiri. Pengaturan pola kerja dengan PIN Gudang dan
 pengaturan PIN Kasir adalah route sensitif saat editor PIN ditampilkan.
 Gunakan DISP-02 untuk contoh screenshot PIN/recovery, bukan kredensial nyata.
+
+<a id="alur-karyawan"></a>
+
+### EMP-01–02 · Manajemen Karyawan
+
+**EMP-02.** Pemilik membuka **Pengaturan toko → Toko & Operasional →
+Manajemen Karyawan**, mengubah sakelar dan memilih pratinjau. Setelah
+disimpan, pintasan tampil di **Pengelolaan**. Custom baru aktif secara
+bawaan. Upgrade mempertahankan data lama dengan modul OFF.
+
+**EMP-01.** Dari **Pengelolaan → Manajemen Karyawan** pemilik mencari
+nama/kode/jabatan, memfilter status atau tipe, menambah profil dengan nama,
+atau membuka detail. Detail berisi status, tanggal kerja, hubungan akun
+opsional dan ekspansi riwayat per revisi. Tambah/ubah menampilkan detail
+opsional seperti jabatan, tipe dan kontak. Arsip menyembunyikan profil
+dari daftar aktif. Kerja kembali setelah berakhir membuka periode baru
+pada profil yang sama. Aksi penonaktifan profil tertaut meminta konfirmasi
+akses Pemilik; bila ada sesi kas, selesaikan dari jalur Kasir yang berlaku.
+[Penerimaan M5.17](M517_ACCEPTANCE.md).
+
+~~~mermaid
+flowchart TD
+  A[Pengaturan toko] --> B[Manajemen Karyawan]
+  B --> C[Pratinjau dan simpan aktivasi]
+  C --> D[Pengelolaan]
+  D --> E[Daftar karyawan]
+  E --> F[Tambah karyawan]
+  E --> G[Detail Karyawan]
+  G --> H[Riwayat Kepegawaian]
+  G --> I[Status dan periode kerja]
+  G --> J[Hubungan akun Pemilik]
+~~~
 
 <a id="alur-gudang"></a>
 
@@ -2462,6 +2496,9 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/core/presentation/screen_privacy.dart`](../lib/core/presentation/screen_privacy.dart) | [SEC-04](#alur-keamanan) | Komponen/helper induk: `ScreenPrivacy`, `SensitiveInputPrivacy` |
 | [`ScreenPrivacyWindow.java`](../packages/kasir_platform/android/src/main/java/com/example/kasir_platform/ScreenPrivacyWindow.java) | [DISP-02](#alur-pengaturan) | Proteksi jendela Android, referensi cakupan sensitif dan snapshot tugas |
 | [`lib/features/alerts/presentation/alerts_screen.dart`](../lib/features/alerts/presentation/alerts_screen.dart) | [CFG-04](#alur-pengaturan) | `AlertsScreen` |
+| [`lib/features/employees/presentation/employee_directory_screen.dart`](../lib/features/employees/presentation/employee_directory_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDirectoryScreen`, daftar, filter dan pagination |
+| [`lib/features/employees/presentation/employee_form_screen.dart`](../lib/features/employees/presentation/employee_form_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeFormScreen`, tambah dan ubah |
+| [`lib/features/employees/presentation/employee_detail_screen.dart`](../lib/features/employees/presentation/employee_detail_screen.dart) | [EMP-01](#alur-karyawan) | `EmployeeDetailScreen`, status, akun dan riwayat |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |
@@ -2678,6 +2715,10 @@ menjaga batas sumber dan kompensasi. `FinanceValidation`
 memeriksa arsip Android dan Web.
 
 ## 19. Checklist screenshot opsional
+
+- **EMP-01–02.** Periksa jalur Pengaturan toko saat modul OFF, daftar
+  sempit dengan filter, formulir nama saja, riwayat detail dan konfirmasi
+  akses Pemilik. Pakai profil sintetis untuk tangkapan layar.
 
 - Pajak & Keuangan, konfigurasi OFF terlipat, klasifikasi dengan asal
   aturan/mode, tinjauan jadwal zona toko, keranjang campuran, rincian

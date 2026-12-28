@@ -2,7 +2,8 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static int templateVersionFor(int schema) => schema >= 66 ? 3 : 2;
+  static int templateVersionFor(int schema) =>
+      schema >= employeeManagementVersion ? 4 : (schema >= 66 ? 3 : 2);
 
   Future<StoreProfile> storeProfile() async {
     await _importStoreUiPreferences();
@@ -40,6 +41,7 @@ extension StoreProfileSettings on SettingsService {
       origin == null &&
       current.origin == null &&
       mapEquals(current.values.columns, values.columns) &&
+      current.values.employees == values.employees &&
       current.values.adaptivePricing == values.adaptivePricing;
 
   Future<StoreProfilePreview> previewStoreProfile({
@@ -59,6 +61,9 @@ extension StoreProfileSettings on SettingsService {
       var values =
           changes ??
           StoreProfileValues.defaults(origin!, currentUi: current.values.ui);
+      if (database.schemaVersion < employeeManagementVersion) {
+        values = values.copyWith(employees: false);
+      }
       if (database.schemaVersion >= 62 &&
           !values.ui.cashRecording &&
           await CashDrawerLedger.shortcutRequiredOn(db)) {
@@ -162,6 +167,8 @@ extension StoreProfileSettings on SettingsService {
           'store_feature_policy',
           {
             ...preview.values.columns,
+            if (database.schemaVersion >= employeeManagementVersion)
+              'employee_management_enabled': preview.values.employees ? 1 : 0,
             if (database.schemaVersion >= 66)
               'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)

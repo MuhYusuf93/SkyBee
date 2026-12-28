@@ -9,6 +9,252 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get employeeManagement => 'Manajemen Karyawan';
+
+  @override
+  String get employeeSettingsHelp =>
+      'Aktifkan daftar karyawan di Pengelolaan. Profil dan riwayat tetap tersimpan saat fitur dimatikan.';
+
+  @override
+  String get employeeActive => 'Aktif';
+
+  @override
+  String get employeeInactive => 'Nonaktif';
+
+  @override
+  String get employeeEnded => 'Berakhir kerja';
+
+  @override
+  String get employeeArchived => 'Arsip';
+
+  @override
+  String get employeeAll => 'Semua status';
+
+  @override
+  String get employeePermanent => 'Tetap';
+
+  @override
+  String get employeeContract => 'Kontrak';
+
+  @override
+  String get employeeDaily => 'Harian';
+
+  @override
+  String get employeePartTime => 'Paruh waktu';
+
+  @override
+  String get employeeAllTypes => 'Semua tipe';
+
+  @override
+  String get employeeSearch => 'Cari nama, kode, atau jabatan';
+
+  @override
+  String get employeeJobFilter => 'Filter jabatan';
+
+  @override
+  String get employeeAdd => 'Tambah karyawan';
+
+  @override
+  String get employeeRefresh => 'Muat ulang';
+
+  @override
+  String get employeeEmpty => 'Tidak ada karyawan yang cocok.';
+
+  @override
+  String get employeeMore => 'Muat lagi';
+
+  @override
+  String get employeeOwnerLinked => 'Terhubung ke akun Pemilik';
+
+  @override
+  String get employeeEdit => 'Ubah profil';
+
+  @override
+  String get employeeName => 'Nama karyawan';
+
+  @override
+  String get employeeOptionalDetails => 'Detail opsional';
+
+  @override
+  String get employeeCodeOptional => 'Kode (kosongkan untuk kode otomatis)';
+
+  @override
+  String get employeeCode => 'Kode karyawan';
+
+  @override
+  String get employeeStartDate => 'Tanggal mulai bekerja';
+
+  @override
+  String get employeeEndDate => 'Tanggal berakhir kerja';
+
+  @override
+  String get employeePhone => 'Nomor telepon';
+
+  @override
+  String get employeeJob => 'Jabatan';
+
+  @override
+  String get employeeJobExamples => 'Contoh: Kasir, Gudang, Administrasi';
+
+  @override
+  String get employeeWorkType => 'Tipe kerja';
+
+  @override
+  String get employeeUnspecified => 'Belum ditentukan';
+
+  @override
+  String get employeeNotes => 'Catatan administratif';
+
+  @override
+  String get employeeDateCorrectionReason =>
+      'Alasan koreksi tanggal kerja atau perubahan bertanggal lampau';
+
+  @override
+  String get employeeSaved => 'Perubahan karyawan tersimpan.';
+
+  @override
+  String get employeeSaving => 'Menyimpan…';
+
+  @override
+  String get employeeDetail => 'Detail Karyawan';
+
+  @override
+  String get employeeUnarchive => 'Pulihkan dari arsip';
+
+  @override
+  String get employeeDeactivate => 'Jadikan nonaktif';
+
+  @override
+  String get employeeReactivate => 'Aktifkan kembali';
+
+  @override
+  String get employeeEnd => 'Catat berakhir kerja';
+
+  @override
+  String get employeeCorrectEnd => 'Koreksi tanggal berakhir kerja';
+
+  @override
+  String get employeeArchive => 'Arsipkan';
+
+  @override
+  String get employeeRehire => 'Pekerjakan kembali';
+
+  @override
+  String get employeeAccount => 'Hubungan akun pengguna';
+
+  @override
+  String get employeeNoAccount => 'Tanpa akun terhubung';
+
+  @override
+  String get employeeAccountHelp =>
+      'Akun Pemilik dapat dihubungkan jika digunakan oleh satu orang. Akses Kasir dan Gudang bersama tidak dapat dihubungkan. Kelola akses aplikasi melalui Pengaturan toko dan Keamanan.';
+
+  @override
+  String get employeeLink => 'Hubungkan akun Pemilik';
+
+  @override
+  String get employeeUnlink => 'Lepas hubungan akun';
+
+  @override
+  String get employeeHistory => 'Riwayat Kepegawaian';
+
+  @override
+  String get employeeHistoryCreated => 'Profil dibuat';
+
+  @override
+  String get employeeHistoryStatus => 'Perubahan status atau periode';
+
+  @override
+  String get employeeHistoryArchive => 'Perubahan arsip';
+
+  @override
+  String get employeeEffectiveDate => 'Tanggal efektif';
+
+  @override
+  String get employeeRecordedAt => 'Dicatat (UTC)';
+
+  @override
+  String get employeeRecordedBy => 'Dicatat oleh';
+
+  @override
+  String get employeeReason => 'Alasan';
+
+  @override
+  String get employeeAccessWarning =>
+      'Profil ini terhubung ke akun Pemilik yang masih berakses. Tindakan ini mengakhiri hubungan profil. Akses dan kredensial Pemilik tetap berlaku.';
+
+  @override
+  String get employeeDrawerWarning =>
+      'Ada sesi laci kas toko yang terbuka. Tinjau melalui Riwayat Kas dan selesaikan melalui prosedur kasir.';
+
+  @override
+  String get employeeKeepOwnerAccess =>
+      'Pertahankan akses Pemilik dan akhiri hubungan profil';
+
+  @override
+  String get employeeDisabled =>
+      'Manajemen Karyawan sedang nonaktif. Aktifkan melalui Pengaturan toko.';
+
+  @override
+  String get employeeNameInvalid =>
+      'Masukkan nama karyawan yang terdiri dari 1–120 karakter.';
+
+  @override
+  String get employeeChanged =>
+      'Data karyawan berubah. Buka kembali profil sebelum mencoba lagi.';
+
+  @override
+  String get employeeDateInvalid =>
+      'Masukkan tanggal kalender yang sah dan periksa urutan periode kerja. Gunakan format YYYY-MM-DD hingga tanggal hari ini.';
+
+  @override
+  String get employeeLifecycleInvalid =>
+      'Perubahan status tidak tersedia untuk kondisi profil ini.';
+
+  @override
+  String get employeeConfirmAccess =>
+      'Konfirmasikan keputusan atas hubungan akun Pemilik sebelum menyimpan.';
+
+  @override
+  String get employeeLinkIneligible =>
+      'Hubungkan akun hanya ke profil karyawan aktif.';
+
+  @override
+  String get employeeOwnerAlreadyLinked =>
+      'Akun Pemilik sudah terhubung ke profil lain. Lepaskan hubungan lama terlebih dahulu.';
+
+  @override
+  String get employeeEffectiveOrder =>
+      'Tanggal efektif mendahului perubahan terakhir. Periksa Riwayat Kepegawaian.';
+
+  @override
+  String get employeeMissing => 'Profil karyawan tidak ditemukan.';
+
+  @override
+  String get employeeCodeInvalid =>
+      'Gunakan 1–32 huruf A–Z, angka, garis bawah, atau tanda hubung untuk kode.';
+
+  @override
+  String get employeeCodeDuplicate =>
+      'Kode telah digunakan oleh karyawan lain atau tercatat pada riwayatnya.';
+
+  @override
+  String get employeePhoneInvalid =>
+      'Masukkan nomor telepon yang sah atau kosongkan kolom.';
+
+  @override
+  String get employeeDetailsInvalid =>
+      'Batas jabatan 80 karakter dan catatan 1.000 karakter.';
+
+  @override
+  String get employeeReasonInvalid =>
+      'Masukkan alasan yang jelas, maksimal 500 karakter.';
+
+  @override
+  String get backupEmployeeHistoryInvalid =>
+      'Riwayat karyawan dalam cadangan tidak konsisten.';
+
+  @override
   String get investorTitle => 'Investor & Kemitraan';
 
   @override

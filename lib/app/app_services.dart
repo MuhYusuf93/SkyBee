@@ -21,6 +21,7 @@ import '../data/database/database_gate.dart';
 import '../features/reports/application/report_work_gate.dart';
 import '../features/store_reset/application/store_reset_service.dart';
 import '../features/inventory/application/inventory_service.dart';
+import '../features/employees/application/employee_service.dart';
 import '../features/catalog_transfer/application/catalog_export.dart';
 import '../features/catalog_transfer/application/catalog_transfer_io.dart';
 import '../features/management/application/management_service.dart';
@@ -128,6 +129,7 @@ final class AppServices {
   /// manual-test credentials. Production uses the installation's native store.
   final KasirPlatform backupPlatform;
   late final archivePurge = ArchivePurgeService(database, management);
+  late final employees = EmployeeService(database, management);
 
   /// Package-specific completion dependency, never a global state provider.
   final Future<bool> Function(AppServices app, int revision)?

@@ -98,6 +98,456 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @employeeManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Management'**
+  String get employeeManagement;
+
+  /// No description provided for @employeeSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the employee directory in Management. Profiles and history are retained when the feature is turned off.'**
+  String get employeeSettingsHelp;
+
+  /// No description provided for @employeeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get employeeActive;
+
+  /// No description provided for @employeeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get employeeInactive;
+
+  /// No description provided for @employeeEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment ended'**
+  String get employeeEnded;
+
+  /// No description provided for @employeeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get employeeArchived;
+
+  /// No description provided for @employeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get employeeAll;
+
+  /// No description provided for @employeePermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get employeePermanent;
+
+  /// No description provided for @employeeContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get employeeContract;
+
+  /// No description provided for @employeeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get employeeDaily;
+
+  /// No description provided for @employeePartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-time'**
+  String get employeePartTime;
+
+  /// No description provided for @employeeAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All work types'**
+  String get employeeAllTypes;
+
+  /// No description provided for @employeeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, code or job title'**
+  String get employeeSearch;
+
+  /// No description provided for @employeeJobFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by job title'**
+  String get employeeJobFilter;
+
+  /// No description provided for @employeeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add employee'**
+  String get employeeAdd;
+
+  /// No description provided for @employeeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get employeeRefresh;
+
+  /// No description provided for @employeeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching employees.'**
+  String get employeeEmpty;
+
+  /// No description provided for @employeeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get employeeMore;
+
+  /// No description provided for @employeeOwnerLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to the Owner account'**
+  String get employeeOwnerLinked;
+
+  /// No description provided for @employeeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get employeeEdit;
+
+  /// No description provided for @employeeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee name'**
+  String get employeeName;
+
+  /// No description provided for @employeeOptionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional details'**
+  String get employeeOptionalDetails;
+
+  /// No description provided for @employeeCodeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Code (leave blank to generate)'**
+  String get employeeCodeOptional;
+
+  /// No description provided for @employeeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code'**
+  String get employeeCode;
+
+  /// No description provided for @employeeStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment start date'**
+  String get employeeStartDate;
+
+  /// No description provided for @employeeEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment end date'**
+  String get employeeEndDate;
+
+  /// No description provided for @employeePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get employeePhone;
+
+  /// No description provided for @employeeJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get employeeJob;
+
+  /// No description provided for @employeeJobExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples: Cashier, Warehouse, Administration'**
+  String get employeeJobExamples;
+
+  /// No description provided for @employeeWorkType.
+  ///
+  /// In en, this message translates to:
+  /// **'Work type'**
+  String get employeeWorkType;
+
+  /// No description provided for @employeeUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspecified'**
+  String get employeeUnspecified;
+
+  /// No description provided for @employeeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative notes'**
+  String get employeeNotes;
+
+  /// No description provided for @employeeDateCorrectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for changing an employment date or backdating an edit'**
+  String get employeeDateCorrectionReason;
+
+  /// No description provided for @employeeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee changes saved.'**
+  String get employeeSaved;
+
+  /// No description provided for @employeeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get employeeSaving;
+
+  /// No description provided for @employeeDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Details'**
+  String get employeeDetail;
+
+  /// No description provided for @employeeUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from archive'**
+  String get employeeUnarchive;
+
+  /// No description provided for @employeeDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get employeeDeactivate;
+
+  /// No description provided for @employeeReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get employeeReactivate;
+
+  /// No description provided for @employeeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End employment'**
+  String get employeeEnd;
+
+  /// No description provided for @employeeCorrectEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct employment end date'**
+  String get employeeCorrectEnd;
+
+  /// No description provided for @employeeArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get employeeArchive;
+
+  /// No description provided for @employeeRehire.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehire'**
+  String get employeeRehire;
+
+  /// No description provided for @employeeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'User account link'**
+  String get employeeAccount;
+
+  /// No description provided for @employeeNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked account'**
+  String get employeeNoAccount;
+
+  /// No description provided for @employeeAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can link the Owner account if one person uses it. Shared cashier and warehouse access is ineligible. Manage app access in Store Settings and Security.'**
+  String get employeeAccountHelp;
+
+  /// No description provided for @employeeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Owner account'**
+  String get employeeLink;
+
+  /// No description provided for @employeeUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink account'**
+  String get employeeUnlink;
+
+  /// No description provided for @employeeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment History'**
+  String get employeeHistory;
+
+  /// No description provided for @employeeHistoryCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile created'**
+  String get employeeHistoryCreated;
+
+  /// No description provided for @employeeHistoryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status or period changed'**
+  String get employeeHistoryStatus;
+
+  /// No description provided for @employeeHistoryArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive status changed'**
+  String get employeeHistoryArchive;
+
+  /// No description provided for @employeeEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get employeeEffectiveDate;
+
+  /// No description provided for @employeeRecordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded (UTC)'**
+  String get employeeRecordedAt;
+
+  /// No description provided for @employeeRecordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded by'**
+  String get employeeRecordedBy;
+
+  /// No description provided for @employeeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get employeeReason;
+
+  /// No description provided for @employeeAccessWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is linked to the Owner account, which still has access. This action ends the profile link. Owner access and credentials remain valid.'**
+  String get employeeAccessWarning;
+
+  /// No description provided for @employeeDrawerWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A store cash drawer session is open. Review it in Cash History and follow the cashier procedure.'**
+  String get employeeDrawerWarning;
+
+  /// No description provided for @employeeKeepOwnerAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Owner access and end the profile link'**
+  String get employeeKeepOwnerAccess;
+
+  /// No description provided for @employeeDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Management is off. Enable it in Store Settings.'**
+  String get employeeDisabled;
+
+  /// No description provided for @employeeNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an employee name with 1–120 characters.'**
+  String get employeeNameInvalid;
+
+  /// No description provided for @employeeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee data changed. Reopen the profile before trying again.'**
+  String get employeeChanged;
+
+  /// No description provided for @employeeDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid calendar date and check employment period order. Use YYYY-MM-DD through today.'**
+  String get employeeDateInvalid;
+
+  /// No description provided for @employeeLifecycleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This status change is unavailable for the current profile.'**
+  String get employeeLifecycleInvalid;
+
+  /// No description provided for @employeeConfirmAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm how to handle the Owner account link before saving.'**
+  String get employeeConfirmAccess;
+
+  /// No description provided for @employeeLinkIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'An account can only be linked to an active employee.'**
+  String get employeeLinkIneligible;
+
+  /// No description provided for @employeeOwnerAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'The Owner account is linked to another profile. Unlink it there first.'**
+  String get employeeOwnerAlreadyLinked;
+
+  /// No description provided for @employeeEffectiveOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The effective date precedes the latest change. Check Employment History.'**
+  String get employeeEffectiveOrder;
+
+  /// No description provided for @employeeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee profile was not found.'**
+  String get employeeMissing;
+
+  /// No description provided for @employeeCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1–32 letters A–Z, digits, underscores or hyphens for the code.'**
+  String get employeeCodeInvalid;
+
+  /// No description provided for @employeeCodeDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another employee uses this code or has used it in the past.'**
+  String get employeeCodeDuplicate;
+
+  /// No description provided for @employeePhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number or leave the field blank.'**
+  String get employeePhoneInvalid;
+
+  /// No description provided for @employeeDetailsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Job titles can be up to 80 characters and notes up to 1,000 characters.'**
+  String get employeeDetailsInvalid;
+
+  /// No description provided for @employeeReasonInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a clear reason of up to 500 characters.'**
+  String get employeeReasonInvalid;
+
+  /// No description provided for @backupEmployeeHistoryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee history in the backup is inconsistent.'**
+  String get backupEmployeeHistoryInvalid;
+
   /// No description provided for @investorTitle.
   ///
   /// In en, this message translates to:
