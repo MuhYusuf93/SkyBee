@@ -72,3 +72,125 @@ Riwayat menampilkan tanggal lama → baru, alasan dan waktu UTC.
 dan banyak kasir aktif menunggu evaluasi setelah rilis Play Store.
 Pemisahan peran Kasir/Gudang dan hubungan akun Pemilik tetap berlaku.
 M5.17.1 dan milestone selanjutnya menunggu instruksi terpisah.
+
+## 9.5 · Matriks penerimaan
+
+Sumber kandidat `f0085ba5a77c8fcb147b38b236444a83734f3a59`,
+`0.5.17+81 / V85`. Fixture arsip Android profile dan Chromium
+arsip kandidat dibangun dari `844898ba6e18ae54b7d3ccd61c79b133bb68f5f6`.
+Kondisi transisi, skema, kriptografi dan langkah promosi arsip tetap
+sama pada kandidat akhir. Pengujian ulang di commit akhir mencakup
+lookup historis dengan data lama. Bukti +80, termasuk timeout dan
+rerun, tetap
+dipertahankan di [penerimaan awal](M517_ACCEPTANCE.md) dan
+[arsip historis](evidence/m517/). Putaran +81 memakai fixture baru
+dan hasil masing-masing perangkat dicatat terpisah.
+
+| ID | Jenis dan fixture kandidat | Asersi dan bukti |
+| --- | --- | --- |
+| R01–R02, R06 | Domain SQLite Windows dan SQLCipher Android debug, fixture efektivitas | Contoh A lulus di Windows. Tanggal mulai lebih akhir membatasi eligibilitas. Koreksi berturut-turut dan tie-break revisi menghasilkan fakta efektif yang konsisten. Snapshot kepemilikan dan jabatan asli dapat dibaca. |
+| R03–R04 | Domain SQLite Windows dan SQLCipher Android debug, fixture efektivitas | B pada 17 Desember berakhir dan tidak eligible. C pada 17 Desember aktif dan eligible dengan batas 20 Desember. Keduanya mempertahankan snapshot dan hasil tautan akun sesuai tanggal tercatat. |
+| R05, R07–R08, R10 | Domain SQLite Windows dan SQLCipher Android debug, fixture efektivitas | Tanggal lebih awal, akhir eksklusif, nonaktif, aktif kembali, arsip, kerja kembali, serta histori akun dan periode lama diperiksa. Konflik koreksi lintas periode ditolak. |
+| R09 | Domain SQLite Windows, regresi M5.17 | Uji create dengan operasi yang sama secara paralel, injeksi gagal tulis revisi, percobaan data berbeda dengan operasi yang sama, edit revisi lama dan pembatasan grant. Reservasi kode, revisi dan proyeksi diperiksa. |
+| R11–R12 | Domain SQLite Windows dan SQLCipher Android debug, restore Android profile | Histori ended → active dan tautan tersembunyi ditolak walau SQLite valid. Uji arsip membuat input terautentikasi yang salah dan memeriksa generasi DB serta fakta penerima. |
+| R13–R14 | Domain SQLite Windows, restore Android profile, build Web release | Arsip sintetis mencakup koreksi, status, arsip dan kerja kembali. Android memakai V84 Aman, V85 Aman dan V85 Sederhana. Donor V85 berisi revisi sintetis dengan pola lama dan revisi yang dibuat kandidat. Chromium memulihkan arsip V85 kandidat dan, pada putaran terpisah, arsip yang dibuat dengan layanan rilis +80. |
+| R15–R16 | Widget Windows dan Android debug, fixture kalender | Kalender/pengisian lokal pada rute tambah, edit, akhir kerja, koreksi dan kerja kembali. Memeriksa pembatalan, nilai wajib, tanggal tak valid, tahun kabisat, tanggal internal serta tampilan histori. |
+| R17 | Domain/widget SQLite Windows, smoke SQLCipher Android debug | Mode OFF/ON, jalur Pemilik, izin dan perubahan status, persediaan, scan, pencarian cepat, checkout dan laci. Regresi lintas modul mencakup kesetaraan objek V85 dan oracle keuangan. |
+| R18 | Restart Android debug dan restore Android profile | Uji memulai ulang PID fixture, membuka lagi DB V85, lalu membaca fakta terkoreksi dan versi asli. Arsip diuji di putaran terpisah. |
+| R19 | Domain SQLite Windows dan SQLCipher Android debug | 102 profil, 31 revisi target, rencana indeks lookup, 21 pengukuran per kueri serta scan, search dan checkout. |
+| R20 | Pelaporan | Hasil tiap putaran, perangkat, kandidat, build dan keputusan penutupan dicatat di bawah. |
+
+### Kontrak E01–E34 sebelumnya
+
+| Cakupan | Bukti +81 dan bukti yang tetap berlaku |
+| --- | --- |
+| E01–E10, E25, E31 | Regresi Windows menjalankan kembali penyiapan/checkout V84/V85, preset lama/baru, OFF/ON, navigasi Pemilik, kode, profil dan transaksi direktori. Matriks preset dan pencarian dua bahasa +80 tetap berlaku. |
+| E11–E14, E26 | Revisi dan tanggal kerja diperdalam pada R01–R10, R15–R16 dan R18. |
+| E15–E24 | Uji Windows menjalankan kembali role, link, konflik, grant dan sesi laci. R03–R08 memeriksa pengaruh koreksi pada akun. Paritas role LAN lama tetap mengacu ke +80. |
+| E27–E28 | Kesetaraan SQL dan migrasi V84/V85 diperiksa ulang. R11–R14 memeriksa Android dan Chromium di jalur staging yang berubah. |
+| E29–E30 | Uji Windows menjalankan kembali direktori 102 profil serta scan, search, checkout dan oracle. Perbandingan tambahan kueri histori ada pada R19. |
+| E32–E34 | Uji aturan lokal, histori, integritas dan isolasi diulang pada cakupan yang berubah. Skema, akses peran, format penyimpanan dan audit operasional tetap memakai bukti +80 untuk bagian yang sama. |
+
+Pencetakan fisik, OAuth Google Drive, retensi kotak masuk dan soak
+umum tidak diulang. Perubahan ini menyentuh pemulihan staging dan
+direktori. Pencetakan, transport Drive dan layanan latar menggunakan
+implementasi sebelumnya. Berkas PDF preset diuji ulang karena versi
+footer berubah.
+
+### Cara membaca hasil kinerja
+
+`R19` mengukur kueri lama (`asRecordedAt`) dan pembacaan terkoreksi
+(`effectiveAt`) pada fixture yang sama. Data sintetis berisi 102 profil
+dan 31 revisi pada profil yang diperiksa. Satu pengukuran pertama diikuti
+20 pengukuran hangat. Nilai `first / p50 / p95` memakai mikrodetik.
+`first` adalah panggilan pertama setelah fixture disiapkan, dengan proses
+dan sambungan database yang sudah terbuka. Hasil debug perangkat dan
+Windows FFI berguna untuk perbandingan dalam satu platform. Latensi
+lintas perangkat atau waktu indeks yang bebas beban tidak disimpulkan
+dari pengukuran ini. Uji juga memeriksa pemilihan indeks
+`employee_period_history` untuk revisi terbaru per periode dan
+menjalankan transaksi Kasir.
+
+| Platform | Tercatat (µs, first / p50 / p95) | Terkoreksi (µs, first / p50 / p95) |
+| --- | --- | --- |
+| Windows FFI | 6030 / 4444 / 5142 | 4837 / 4780 / 5225 |
+| DV8910 | 199413 / 200274 / 201250 | 221106 / 219494 / 221305 |
+| Realme C11 | 166118 / 166530 / 167131 | 183620 / 183273 / 183911 |
+| Poco F6 | 163527 / 166219 / 169267 | 183962 / 182910 / 184671 |
+
+Latensi p95 lookup terkoreksi pada fixture Android naik sekitar
+9–10% dibanding lookup tercatat. Lookup historis diukur di luar
+checkout atau scanner. Smoke Kasir lulus pada ketiga perangkat.
+
+### Arsip yang benar-benar dibuat layanan +80
+
+Fixture Chromium terpisah membangun donor dari `9e5bfb7` dan
+menulis tiga revisi lewat layanan rilis. Data sintetis berisi jadwal
+mulai 1 Desember, koreksi ke 25 November yang digabung dengan
+perubahan jabatan, dan relasi Pemilik. Arsip lokal yang sama dipakai
+untuk dua percobaan. Pada `a84ebd8` tahap restore dapat dibuka, lalu
+asersi histori gagal karena versi awal menutupi jabatan hasil
+koreksi pada 1 Desember. Pada `f0085ba` versi awal berlaku pada
+26 November dan versi koreksi berlaku pada 1 Desember. Pemeriksaan
+memastikan snapshot revisi kedua tetap persis, tiga revisi pulih,
+dan PDF dapat diunduh saat browser offline. Hash arsip sintetis dan
+kedua hasil dicatat pada [bukti platform](evidence/m517-final/platforms.json).
+
+### Pemeriksaan platform dan build
+
+| Lingkungan | Mode dan hasil |
+| --- | --- |
+| Windows | **PASS**, 18 uji FFI/domain/widget. Formatter dan `flutter analyze` lulus. |
+| Chromium | **PASS**, arsip V85 kandidat, arsip sintetis dari layanan +80, dan unduhan PDF offline. |
+| Android | **PASS** untuk build release paket biasa, build debug `.skybee`, dan verifikasi tiga ABI serta alignment 16 KiB. Percobaan terdahulu memakai `--no-pub` dan gagal saat registrant debug tetap memuat plugin integrasi. Build release dengan regenerasi plugin lulus. |
+| Web | **PASS** untuk build release dari entrypoint aplikasi. |
+
+Hash, versi, mode dan entrypoint ada pada
+[bukti build](evidence/m517-final/builds.json).
+
+### Perangkat fisik
+
+| Perangkat | Restore SQLCipher profile | Domain, kalender dan smoke Kasir debug | Restart debug |
+| --- | --- | --- | --- |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | **PASS**, tiga arsip sah dan penolakan arsip invalid | **PASS** pada rerun setelah timeout fixture. | **PASS**, satu restart PID |
+| Realme C11 | **PASS**, tiga arsip sah dan penolakan arsip invalid | **PASS** untuk 11 uji Flutter, **BLOCKED** untuk pemulihan APK fixture lama karena penyimpanan Android tidak cukup. | **PASS**, satu restart PID |
+| Poco F6 | **PASS** pada rerun setelah Pemilik menghentikan SkyBee. Upaya awal diblokir sebelum pemasangan fixture. | **PASS** pada rerun setelah timeout fixture. | **PASS**, satu restart PID |
+
+Setiap arsip kandidat sah mempertahankan sepuluh revisi. Urutan
+invalid ditolak sebelum penerima diganti. Pada DV8910, sesi restore
+dimulai dalam keadaan dreaming. Nilai stay-awake sementara berubah
+dari `0` ke `7` dan pembacaan akhir memastikan kembali `0`. Proses
+penampil CCTV tidak terlihat pada pemeriksaan awal dan tidak dihentikan.
+Bukti per perangkat mencatat kondisi dan tindakan secara terpisah.
+
+[DV8910](evidence/m517-final/dv.json) ·
+[Realme C11](evidence/m517-final/realme.json) ·
+[Poco F6](evidence/m517-final/poco.json).
+
+Pemeriksaan Flutter Realme selesai dan paket integrasi kandidat
+masih terpasang. Percobaan mengembalikan APK integrasi sebelumnya
+dengan instalasi in-place ditolak Android dengan
+`INSTALL_FAILED_INSUFFICIENT_STORAGE`. Penyempurnaan tetap **OPEN**
+selama verifikasi pemulihan fixture Realme belum selesai. Pemilik
+diminta menyediakan ruang penyimpanan dan mempertahankan sambungan
+USB. Pembaruan `.skybee` di Poco F6 menunggu penutupan.

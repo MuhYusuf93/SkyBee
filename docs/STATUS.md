@@ -5,6 +5,9 @@
 Kandidat `0.5.17+81 / V85` memperbaiki tanggal efektif, validasi
 pemulihan, kalender dan konsolidasi bukti untuk temuan 9.1, 9.2, 9.4
 dan 9.5. Akun operator individual (9.3) ditunda oleh Pemilik.
+Seluruh asersi perangkat lulus. Pengembalian APK fixture lama
+Realme C11 terhambat ruang simpan Android dan menahan penutupan.
+Pembaruan mandiri Poco F6 menunggu penutupan.
 [Penyempurnaan akhir](M517_FINAL_REFINEMENT.md).
 
 ## M5.17 · Manajemen Karyawan · CLOSED

@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "f0085ba5a77c8fcb147b38b236444a83734f3a59",
+  "versionName": "0.5.17",
+  "versionCode": 81,
+  "schema": 85,
+  "baseline": {
+    "sourceCommit": "9e5bfb71789afbefdc6da0e599537fccd021d97c",
+    "fixtures": [
+      "R01",
+      "R03",
+      "R04",
+      "R11"
+    ],
+    "assertionsFailedAsExpected": 4,
+    "observed": {
+      "R01": "effectiveAt(2026-11-26) returned null",
+      "R03": "effectiveAt(2026-12-17) returned active",
+      "R04": "effectiveAt(2026-12-17) returned ended",
+      "R11": "SQLite passed quick_check and foreign_key_check; application accepted invalid history"
+    }
+  },
+  "windowsFfi": {
+    "pass": 18,
+    "testFiles": [
+      "test/m517_refinement_test.dart",
+      "test/m517_employee_test.dart",
+      "test/m5163_workflow_test.dart",
+      "test/m5164_store_mode_pdf_test.dart",
+      "test/m5164_store_oracle_test.dart"
+    ],
+    "effectiveLookup": {
+      "profiles": 102,
+      "targetRevisions": 31,
+      "samplesPerQuery": 21,
+      "recordedUs": [
+        6030,
+        4444,
+        5142
+      ],
+      "correctedUs": [
+        4837,
+        4780,
+        5225
+      ]
+    },
+    "cashierTimings": [
+      "M517_CASHIER V84 [first,p50,p95] us scan=[15441, 3859, 4614] quick=[23248, 9342, 13058] checkout=[60630, 30737, 40270]",
+      "M517_CASHIER V85 [first,p50,p95] us scan=[4149, 3349, 4007] quick=[9360, 7096, 8600] checkout=[23545, 22495, 25874]"
+    ]
+  },
+  "isolatedChromium": {
+    "pass": true,
+    "schema": 85,
+    "restored": true,
+    "revisions": 3,
+    "correctedLookup": true,
+    "offlineDownloadMatches": true
+  },
+  "releasedArchiveChromium": {
+    "donorSourceCommit": "9e5bfb71789afbefdc6da0e599537fccd021d97c",
+    "donorJsSha256": "df8b3053c126e512c7c88b7bcd300a209f59dd4af32eb37b83159b79297e85bd",
+    "syntheticArchiveSha256": "d17d62394cafac9329d4eee049e148309e1e06f6b6257d1b6da7b014e02558cd",
+    "recipientSourceCommit": "f0085ba5a77c8fcb147b38b236444a83734f3a59",
+    "recipientJsSha256": "2e4239dab66d94c940c620f4715e7f7c4d9c5beddda6f81968f1fcc58e736394",
+    "firstAttempt": {
+      "sourceCommit": "a84ebd809b49d2e4ebee9981c1bbfb6e57a4f50a",
+      "pass": false,
+      "stage": "read restored profile",
+      "error": "Bad state: Browser history did not survive restore"
+    },
+    "rerun": {
+      "pass": true,
+      "schema": 85,
+      "restored": true,
+      "revisions": 3,
+      "correctedLookup": true,
+      "offlineDownloadMatches": true
+    }
+  },
+  "staticAnalysis": "PASS"
+}

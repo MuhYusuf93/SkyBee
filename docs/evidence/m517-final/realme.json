@@ -1,0 +1,144 @@
+{
+  "sourceCommit": "f0085ba5a77c8fcb147b38b236444a83734f3a59",
+  "versionName": "0.5.17",
+  "versionCode": 81,
+  "schema": 85,
+  "name": "Realme C11",
+  "fixturePackage": "com.example.kasir_app.integration",
+  "runs": [
+    {
+      "phase": "restore",
+      "mode": "profile",
+      "candidateSha256": "96701dedd6eeb413b3283ddeda2f65a735e9b399fb995909f9c1d54757f0c05a",
+      "sourceCommit": "844898ba6e18ae54b7d3ccd61c79b133bb68f5f6",
+      "status": "PASS",
+      "facts": {
+        "v84Safe": true,
+        "v85Safe": true,
+        "v85Simple": true,
+        "revisions": 10,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "uidUnchanged": true,
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "candidateExitReasonsBeforeCleanup": [],
+      "protectedIdentitiesUnchanged": true,
+      "protected": {},
+      "archiveMilestones": [
+        "inspect V84 safe",
+        "verified V84 safe",
+        "inspect V85 safe",
+        "verified V85 safe",
+        "inspect V85 simple",
+        "verified V85 simple"
+      ],
+      "attempt": 1
+    },
+    {
+      "phase": "core-initial",
+      "mode": "debug",
+      "candidateSha256": "1205ab639655abcf393483f2abbcad9050c59741cfbb0040af2b7e21291116e2",
+      "sourceCommit": "a84ebd809b49d2e4ebee9981c1bbfb6e57a4f50a",
+      "status": "FAIL",
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "uidUnchanged": true,
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "candidateExitReasonsBeforeCleanup": [],
+      "protectedIdentitiesUnchanged": true,
+      "protected": {},
+      "effectiveLookup": {
+        "profiles": 102,
+        "targetRevisions": 31,
+        "samplesPerQuery": 21,
+        "recordedUs": [
+          160646,
+          166578,
+          167042
+        ],
+        "correctedUs": [
+          181302,
+          183190,
+          183685
+        ]
+      },
+      "harnessSetupTimedOut": true,
+      "sqliteReportedIoErrorAfterTimeout": true,
+      "attempt": 1
+    },
+    {
+      "phase": "core-rerun",
+      "mode": "debug",
+      "candidateSha256": "07ab2939bed035bebcc0c657e82039d0c46e48c9c0e41e489bbfdbaf80a18977",
+      "sourceCommit": "f0085ba5a77c8fcb147b38b236444a83734f3a59",
+      "status": "FAIL",
+      "facts": {
+        "domain": true,
+        "calendarRoutes": true
+      },
+      "failure": "RuntimeError('adb.exe exited 1')",
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "candidateAnrEventsBeforeCleanup": 0,
+      "candidateExitReasonsBeforeCleanup": [],
+      "effectiveLookup": {
+        "profiles": 102,
+        "targetRevisions": 31,
+        "samplesPerQuery": 21,
+        "recordedUs": [
+          166118,
+          166530,
+          167131
+        ],
+        "correctedUs": [
+          183620,
+          183273,
+          183911
+        ]
+      },
+      "flutterAssertionsPassed": true,
+      "fixtureFinalization": "BLOCKED",
+      "attempt": 2
+    },
+    {
+      "phase": "core-fixture-cleanup",
+      "attempt": 2,
+      "status": "BLOCKED",
+      "reason": "INSTALL_FAILED_INSUFFICIENT_STORAGE saat mengembalikan APK fixture sebelumnya",
+      "deviceConnected": true,
+      "availableDiskKiB": 938152,
+      "attemptedInPlaceRecovery": true,
+      "applicationAssertionsAlreadyPassed": true,
+      "candidateStillInstalledAtCheck": true,
+      "removedFiles": false,
+      "uninstalledPackage": false
+    },
+    {
+      "phase": "restart",
+      "mode": "debug",
+      "candidateSha256": "cea1d58b96c57184eefc31dc290e3c083b432204f50ab27db69396433bc8ed66",
+      "sourceCommit": "a84ebd809b49d2e4ebee9981c1bbfb6e57a4f50a",
+      "status": "PASS",
+      "facts": {
+        "historyRevisions": 3,
+        "ownerLinkPreserved": true,
+        "correctedLookup": true
+      },
+      "restarts": 1,
+      "uidUnchanged": true,
+      "priorApkRestored": true,
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "priorFixtureFilesMatch": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "candidateExitReasonsBeforeCleanup": [],
+      "protectedIdentitiesUnchanged": true,
+      "protected": {},
+      "attempt": 1
+    }
+  ]
+}
