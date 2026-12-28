@@ -7,9 +7,8 @@
 2. Integrasikan aktivasi, preset, penyiapan toko, Pencarian Cepat
    Pengaturan dan validasi cadangan. Verifikasi V84 → V85 dan instalasi baru.
 3. Jalankan gerbang E01–E34, termasuk perangkat wajib dan regresi jalur
-   Kasir. Pemasangan mandiri Poco F6 mengikuti penutupan resmi.
-   Pemulihan V85 Aman dan Sederhana pada Realme C11 telah lulus
-   setelah perangkat tersambung kembali.
+   Kasir. Pemulihan V85 Aman dan Sederhana pada Realme C11 lulus.
+   Pembaruan mandiri +80 pada Poco F6 terverifikasi setelah penutupan.
 4. M5.17.1 menunggu instruksi terpisah Pemilik.
    [Penerimaan](M517_ACCEPTANCE.md).
 

@@ -153,7 +153,13 @@ Setelah perangkat tersambung kembali, fixture profile lulus pemulihan
 V85 Aman dan Sederhana. Ketiga revisi karyawan, status aktivasi fitur
 dan integritas foreign key terverifikasi. APK fixture sebelumnya
 dipasang kembali dan sidik jari berkas awal serta UID cocok.
-Pemasangan mandiri +80 pada Poco F6 mengikuti penutupan ini.
+Poco F6 menerima satu pembaruan in-place paket
+`com.example.kasir_app.skybee` dari +79/V84 ke +80/V85 setelah
+commit penutupan `c96628b`. Checkpoint terenkripsi, sertifikat, UID
+dan 169 berkas sebelum startup lulus verifikasi. Migrasi mempertahankan
+fakta pada 222 tabel awal. Startup Kasir, pemeriksaan 225 tabel, foreign
+key dan `quick_check` lulus. Sebelas berkas paket operasional cocok.
+[Bukti pemasangan](evidence/m517/rollout-poco-80.json).
 
 Temuan selama verifikasi mencakup constraint hubungan akun yang menolak
 pengakhiran profil bertaut pada prototipe. Constraint diperbaiki dan uji

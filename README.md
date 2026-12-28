@@ -2,7 +2,8 @@
 
 **M5.17 · Manajemen Karyawan · CLOSED.** Rilis `0.5.17+80 / V85`
 menambahkan profil, status, riwayat dan hubungan akun Pemilik opsional.
-[Rute dan penerimaan](docs/M517_ACCEPTANCE.md).
+Pembaruan mandiri Poco F6 lulus verifikasi.
+[Rute dan penerimaan](docs/M517_ACCEPTANCE.md) · [Pemasangan](docs/evidence/m517/rollout-poco-80.json).
 
 **M5.16.3 · Arsitektur, lokalisasi dan kinerja · CLOSED.** Kandidat
 `0.5.16+77 / skema 84` lulus Windows, Chromium, DV8910, Realme C11

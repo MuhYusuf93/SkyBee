@@ -7,9 +7,15 @@ kepegawaian serta hubungan akun Pemilik opsional. Windows, Chromium
 dan build Android lulus. DV8910, Realme C11 dan Poco F6 lulus skenario
 perangkat, termasuk restart proses dan pemulihan arsip V84 Aman,
 V85 Aman dan V85 Sederhana. Uji Realme yang sempat tertunda selesai
-setelah perangkat tersambung kembali. Satu pemasangan mandiri +80
-pada Poco F6 dijadwalkan setelah penutupan ini.
+setelah perangkat tersambung kembali.
 [Penerimaan](M517_ACCEPTANCE.md).
+
+Poco F6 menerima satu pembaruan mandiri in-place dari +79/V84 ke
++80/V85 setelah penutupan `c96628b`. Checkpoint terenkripsi, paket,
+sertifikat, UID dan 169 berkas awal terverifikasi. Migrasi
+mempertahankan fakta 222 tabel. Pemeriksaan 225 tabel setelah
+migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
+[Bukti pemasangan](evidence/m517/rollout-poco-80.json).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · Menunggu instruksi
 

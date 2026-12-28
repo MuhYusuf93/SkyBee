@@ -11,7 +11,8 @@
 
 **Gerbang E28 lulus.** DV8910, Realme C11 dan Poco F6 lulus
 pemulihan V84 Aman, V85 Aman dan V85 Sederhana.
-Pemasangan mandiri mengikuti penutupan resmi. [Bukti](M517_ACCEPTANCE.md).
+Pemasangan mandiri +80 pada Poco F6 lulus setelah penutupan.
+[Penerimaan](M517_ACCEPTANCE.md) · [Pemasangan](evidence/m517/rollout-poco-80.json).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · Menunggu instruksi
 
