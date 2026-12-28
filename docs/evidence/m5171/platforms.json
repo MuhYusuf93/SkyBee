@@ -1,0 +1,305 @@
+{
+  "candidateSourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704",
+  "versionName": "0.5.17",
+  "versionCode": 82,
+  "schema": 86,
+  "builds": {
+    "final/core-profile.apk": {
+      "sha256": "7e4e897f67c2bdc6aaaabaa630ab72f876717cbed5861d5326daa943d498330e",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_test.dart",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "report/core-profile.apk": {
+      "sha256": "506855f2446d19af0631105535ea84cafcc1359397d8ca8fcaafa95301c21c46",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_test.dart",
+      "sourceCommit": "0da011dddd0b4933dc122d44d2ae7a4e9a816f6d"
+    },
+    "dashboard/core-profile.apk": {
+      "sha256": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_test.dart",
+      "sourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704"
+    },
+    "final/restore-profile.apk": {
+      "sha256": "07ca5be620190eb55460a10038a3fca6b5cdfa387f90d3ce40343944b8035f08",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_restore_test.dart",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "report/restore-expanded-first-profile.apk": {
+      "sha256": "e51ae914b5f6e8e834ebd5c25c3b081f088ea4d4bc1f4020aed12cd762b2e481",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_restore_test.dart",
+      "sourceCommit": "98d808c3109036e349b6349d4241da085cafd596"
+    },
+    "report/restore-profile.apk": {
+      "sha256": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_restore_test.dart",
+      "sourceCommit": "1395d1c4991f2f6cf7572067825129d0f1548117"
+    },
+    "final/ui-ime-profile.apk": {
+      "sha256": "d39250f49e6e5c5c0cf26d7ccfd87669d9d7c37a1dd1a0e1d79f4df42af53181",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_ui_benchmark_test.dart",
+      "harnessChange": "Registrasi TextInput sintetis pada binding Android."
+    },
+    "final/ui-profile.apk": {
+      "sha256": "0d0c1e174884783f5a36e40026eea50a668e3a2626b7ef58af541590c77b9bbe",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_ui_benchmark_test.dart",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "final/ui-rerun-profile.apk": {
+      "sha256": "7cd3bfbd55d90cc12f5d507402e0961b740892440d993ad2682c7c7c3e75d033",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_ui_benchmark_test.dart",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "final/restart-profile.apk": {
+      "sha256": "a034f92e51d566d10dfb9e886ad65f8524338215f55bc2586767ef5b5c9a3770",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_restart_test.dart",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "report/mixed-profile.apk": {
+      "sha256": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "mode": "profile",
+      "entrypoint": "integration_test/m5171_ui_benchmark_test.dart",
+      "sourceCommit": "98d808c3109036e349b6349d4241da085cafd596"
+    },
+    "final/ordinary": {
+      "sha256": "6f2380dc521df88066b1c428c83a2e1e99c1ea7ecce675ee4f370f5dda6f810b",
+      "package": "com.example.kasir_app",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "release",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "report/ordinary": {
+      "sha256": "654d1f920b6e684ea8185213c21ac5c758cdc8e479b663ae9a4d24c72e468f89",
+      "package": "com.example.kasir_app",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "release",
+      "sourceCommit": "0da011dddd0b4933dc122d44d2ae7a4e9a816f6d"
+    },
+    "dashboard/ordinary": {
+      "sha256": "b57e754e2642bcf8c0e4cd019f1c35cb493414329be3ab8e9deb62f29019ba34",
+      "package": "com.example.kasir_app",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.MainActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "release",
+      "sourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704"
+    },
+    "final/skybee": {
+      "sha256": "0321295bf2ef9afe65067ecbddb6e9ebe46b7fb5bde8bcbed61c5e0ed00dbab5",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "debug",
+      "sourceCommit": "8fa955513c7490a7d83bd60bb9f82c65c1f40e71"
+    },
+    "report/skybee": {
+      "sha256": "4d61ba577d3ba6a9742aa34dcc9e631c15d65c427cef83f9a9222714d68f0a96",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "debug",
+      "sourceCommit": "0da011dddd0b4933dc122d44d2ae7a4e9a816f6d"
+    },
+    "dashboard/skybee": {
+      "sha256": "012ae05e9072b3a747bd204c8c1e7108db4d9713d529a3c1d8d45956f3fb0278",
+      "package": "com.example.kasir_app.skybee",
+      "version_code": 82,
+      "version_name": "0.5.17",
+      "launcher": "com.example.kasir_app.SkybeeDemoActivity",
+      "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "zipalign_16k_pass": true,
+      "mode": "debug",
+      "sourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704"
+    }
+  },
+  "windows": {
+    "status": "PASS",
+    "passed": 28,
+    "priorRunPassed": 24,
+    "sourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704",
+    "benchmark": {
+      "employees": 100,
+      "sessions": 78400,
+      "events": 178182,
+      "dashboardEmptyUs": [
+        8915,
+        3977,
+        4149
+      ],
+      "dashboardSeededUs": [
+        14700,
+        9860,
+        11428
+      ],
+      "monthlySeededUs": [
+        469425,
+        367946,
+        416376
+      ],
+      "order": [
+        "first",
+        "p50",
+        "p95"
+      ],
+      "samples": 7
+    },
+    "mixedBenchmarkInCombinedRun": {
+      "employees": 100,
+      "sessions": 78400,
+      "events": 178182,
+      "dashboardEmptyUs": [
+        8305,
+        3656,
+        3815
+      ],
+      "dashboardSeededUs": [
+        12517,
+        10282,
+        10997
+      ],
+      "monthlySeededUs": [
+        386879,
+        345448,
+        413647
+      ],
+      "administrativeDecisions": 11,
+      "xlsxUs": [
+        92049,
+        28144,
+        33693
+      ],
+      "cashierScanUs": [
+        7916,
+        1907,
+        2731
+      ],
+      "cashierSuggestUs": [
+        17045,
+        2839,
+        3695
+      ],
+      "cashierCheckoutUs": [
+        27663,
+        10867,
+        11276
+      ],
+      "order": [
+        "first",
+        "p50",
+        "p95"
+      ],
+      "samples": 7
+    },
+    "mixedBenchmark": {
+      "employees": 100,
+      "sessions": 78400,
+      "events": 178182,
+      "dashboardEmptyUs": [
+        8412,
+        3729,
+        4320
+      ],
+      "dashboardSeededUs": [
+        12011,
+        8161,
+        9156
+      ],
+      "monthlySeededUs": [
+        362119,
+        319902,
+        335089
+      ],
+      "administrativeDecisions": 11,
+      "xlsxUs": [
+        88530,
+        25492,
+        31680
+      ],
+      "cashierScanUs": [
+        6071,
+        1221,
+        1679
+      ],
+      "cashierSuggestUs": [
+        14525,
+        2517,
+        3096
+      ],
+      "cashierCheckoutUs": [
+        27228,
+        10310,
+        11354
+      ],
+      "order": [
+        "first",
+        "p50",
+        "p95"
+      ],
+      "samples": 7
+    },
+    "cashier": [
+      "M517_CASHIER V84 [first,p50,p95] us scan=[10109, 2210, 2939] quick=[14153, 4658, 6520] checkout=[42459, 19338, 32432]",
+      "M517_CASHIER V85 [first,p50,p95] us scan=[1888, 1842, 2113] quick=[4621, 4408, 5382] checkout=[13633, 13586, 15349]"
+    ],
+    "targetedPassed": {
+      "schedule": 1,
+      "policyAndWidget": 4,
+      "summaryAndExport": 3,
+      "dashboard": 3
+    }
+  },
+  "analysis": "PASS",
+  "analysisFixtures": "PASS",
+  "browser": {
+    "final": {
+      "pass": true,
+      "schema": 86,
+      "restored": true,
+      "events": 2,
+      "correctedBusinessHistoryValidated": true,
+      "offlineDownloadMatches": true,
+      "fixtureDigest": "ebd91b3184bbd3306bf927c899287c889757d7d31d0720cad61db3ef6b1293c0"
+    },
+    "report": {
+      "pass": true,
+      "schema": 86,
+      "restored": true,
+      "events": 2,
+      "administrativeDecisions": 1,
+      "workbookExported": true,
+      "correctedBusinessHistoryValidated": true,
+      "offlineDownloadMatches": true,
+      "fixtureDigest": "d8abafb28f4c0aa0fa4c0217fa2e9b841c030516d6c55a022f17ae05ec895562"
+    }
+  },
+  "browserAppDigests": {
+    "final": "672a80598e69e42305ded7733b81cda2f61cef6e858ad839ec6ed09ed347508a",
+    "report": "58647ebf7bc4b169fa65ef4d1849c01274a6f5a52cecd7e74400d4e56e77c518",
+    "dashboard": "4df4cecef2985776d20869a29ad10ae39a8c5c34fba199bd4c9fa0866be9e07f"
+  }
+}

@@ -830,9 +830,9 @@ flowchart TD
 | ID | Rute | Akses |
 | --- | --- | --- |
 | ATT-01 | Pengaturan toko → Toko & Operasional → Pengaturan Absensi | Pemilik memilih fitur, metode kartu dan integrasi sesi kasir. |
-| ATT-02 | Kasir → Lainnya → Absensi, atau ikon Absensi pada layar kunci Kasir | Identitas profil dan PIN absensi. Card scan hanya mengisi identitas. |
+| ATT-02 | Kasir → Lainnya → Absensi, atau ikon Absensi pada layar kunci Kasir | Identitas profil dan PIN absensi. Pemindaian kartu mengisi identitas untuk konfirmasi absensi. |
 | ATT-03 | Pengelolaan → Manajemen Karyawan → ikon Kehadiran Harian → Jadwal Kerja | Pemilik menetapkan template, pola, jadwal tambahan, libur, override dan tukar shift. |
-| ATT-04 | Kehadiran Harian → menu → Riwayat dan Laporan Absensi, Izin, Sakit & Cuti, atau Lembur | Pemilik memilih rentang, memeriksa durasi, keputusan dan konflik, lalu mengekspor laporan. |
+| ATT-04 | Kehadiran Harian → menu → Riwayat dan Laporan Absensi, Izin, Sakit & Cuti, atau Lembur | Dashboard dapat difilter menurut karyawan dan menampilkan waktu kejadian awal serta terakhir. Pemilik memilih rentang pada laporan, membuka total atau mengekspor PDF/XLSX dengan durasi dan konflik administratif. |
 | ATT-05 | Riwayat dan Laporan Absensi → sesi, atau Kehadiran Harian → menu → Input absensi manual | Pemilik menyelesaikan sesi terbuka, mengisi kejadian nyata yang hilang atau membuat revisi beralasan. |
 
 Mode Bebas dapat dipakai tanpa membuat jadwal. Pilih kode karyawan

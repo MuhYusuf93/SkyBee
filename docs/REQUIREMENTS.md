@@ -3,6 +3,10 @@
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
 Ketentuan A01–A40 prompt utama dan A41–A49 dari addendum berlaku.
+Fondasi [M5.17](M517_FINAL_REFINEMENT.md) tetap CLOSED. Kandidat
+V86 mempunyai bukti Windows, Chromium, DV8910 dan Poco F6.
+Gerbang Realme C11 terhambat dan tetap wajib. Matriks penerimaan
+menandai skenario parsial serta bukti yang masih diperlukan.
 [Matriks dan bukti M5.17.1](M5171_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED
@@ -30,13 +34,6 @@ Ketentuan A01–A40 prompt utama dan A41–A49 dari addendum berlaku.
 pemulihan V84 Aman, V85 Aman dan V85 Sederhana.
 Pemasangan mandiri +80 pada Poco F6 lulus setelah penutupan.
 [Penerimaan](M517_ACCEPTANCE.md) · [Pemasangan](evidence/m517/rollout-poco-80.json).
-
-## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · Menunggu instruksi
-
-| Acuan | Persyaratan | Bukti dan status |
-| --- | --- | --- |
-| Brief §0 | M5.17 telah diterima dengan profil karyawan, identitas stabil, hubungan akun opsional, siklus kerja, otorisasi, dan aktivasi. | [Penerimaan fondasi M5.17](M517_ACCEPTANCE.md). Pekerjaan M5.17.1 menunggu instruksi terpisah Pemilik. |
-| Brief §12–13 | A01–A40 diverifikasi sesuai cakupan, termasuk penerimaan pada DV8910, Realme C11, dan Poco F6 sebelum penutupan. | Belum dijalankan. M5.17.1 belum dimulai. |
 
 ## M5.16.4 · Regresi dan kesiapan rilis internal · CLOSED
 

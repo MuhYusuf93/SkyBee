@@ -1,0 +1,599 @@
+{
+  "candidateSourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704",
+  "versionName": "0.5.17",
+  "versionCode": 82,
+  "schema": 86,
+  "device": "DV8910 / AX810 / DV8947-KIX Android 11",
+  "runs": [
+    {
+      "attempt": "initial",
+      "phase": "core",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3035,
+      "candidateSha256": "74da8d1f0db2dfb0b1ce71ee06696f19c042446ffce77a70a81463b6d660bba6",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {},
+      "observedIssue": "Android SQLCipher menolak argumen null pada filter opsional.",
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1637989702,
+        "candidateBytes": 87759178,
+        "availableBytes": 19941421056,
+        "priorApkBytes": 194364761,
+        "passed": true
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "initial",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3037,
+      "candidateSha256": "80c80a2c4fd0003081fd657d32e3014fdf073448d3f40913a063c19b672c58a5",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {},
+      "observedIssue": "Android SQLCipher menolak argumen null pada filter opsional.",
+      "verifiedStagingMilestones": [
+        "V85 safe"
+      ],
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1685752154,
+        "candidateBytes": 111640404,
+        "availableBytes": 19965390848,
+        "priorApkBytes": 194364761,
+        "passed": true
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "final",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3044,
+      "candidateSha256": "7e4e897f67c2bdc6aaaabaa630ab72f876717cbed5861d5326daa943d498330e",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1666713946,
+        "candidateBytes": 102121300,
+        "passed": true,
+        "priorApkBytes": 194364761,
+        "availableBytes": 19965353984
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "final",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "v85Safe": true,
+        "v86Simple": true,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "beforeFileCount": 3046,
+      "candidateSha256": "07ca5be620190eb55460a10038a3fca6b5cdfa387f90d3ce40343944b8035f08",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V86 simple"
+      ],
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1685752154,
+        "candidateBytes": 111640404,
+        "passed": true,
+        "priorApkBytes": 194364761,
+        "availableBytes": 19965341696
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "final",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3059,
+      "candidateSha256": "0d0c1e174884783f5a36e40026eea50a668e3a2626b7ef58af541590c77b9bbe",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {},
+      "observedIssue": "Asersi pemilihan tanggal widget belum lulus.",
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          59209,
+          53034,
+          59862
+        ],
+        "dashboardSeededUs": [
+          115365,
+          94614,
+          97896
+        ],
+        "monthlySeededUs": [
+          4090894,
+          4018134,
+          4057453
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1724418394,
+        "candidateBytes": 130973524,
+        "passed": true,
+        "priorApkBytes": 194364761,
+        "availableBytes": 19853639680
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "final",
+      "phase": "restart",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "restingResumed": true,
+        "events": 4,
+        "netHours": 8
+      },
+      "beforeFileCount": 3061,
+      "candidateSha256": "a034f92e51d566d10dfb9e886ad65f8524338215f55bc2586767ef5b5c9a3770",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "restarts": 1,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1639175960,
+        "candidateBytes": 88352307,
+        "passed": true,
+        "priorApkBytes": 194364761,
+        "availableBytes": 19965255680
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "rerun",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3062,
+      "candidateSha256": "7cd3bfbd55d90cc12f5d507402e0961b740892440d993ad2682c7c7c3e75d033",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {},
+      "observedIssue": "Asersi pemilihan tanggal widget belum lulus.",
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          59743,
+          51917,
+          54658
+        ],
+        "dashboardSeededUs": [
+          117103,
+          93762,
+          100547
+        ],
+        "monthlySeededUs": [
+          4035507,
+          3955538,
+          3978046
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1724451162,
+        "priorApkBytes": 194364761,
+        "passed": true,
+        "candidateBytes": 130989908,
+        "availableBytes": 19965202432
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "ime",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "calendar": true,
+        "hid": true
+      },
+      "beforeFileCount": 3064,
+      "candidateSha256": "d39250f49e6e5c5c0cf26d7ccfd87669d9d7c37a1dd1a0e1d79f4df42af53181",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          64022,
+          53301,
+          57075
+        ],
+        "dashboardSeededUs": [
+          113631,
+          94487,
+          98033
+        ],
+        "monthlySeededUs": [
+          4122812,
+          4032398,
+          4063032
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "candidateBytes": 130989908,
+        "estimatedInstallRestoreReserveBytes": 1724451162,
+        "priorApkBytes": 194364761,
+        "passed": true,
+        "availableBytes": 19965235200
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3066,
+      "candidateSha256": "506855f2446d19af0631105535ea84cafcc1359397d8ca8fcaafa95301c21c46",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "passed": true,
+        "candidateBytes": 102137684,
+        "estimatedInstallRestoreReserveBytes": 1666746714,
+        "priorApkBytes": 194364761,
+        "availableBytes": 19834216448
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "v85Safe": true,
+        "v85Simple": true,
+        "v86Safe": true,
+        "v86Simple": true,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "beforeFileCount": 3068,
+      "candidateSha256": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V85 simple",
+        "V86 safe",
+        "V86 simple"
+      ],
+      "preflight": {
+        "priorApkBytes": 194364761,
+        "passed": true,
+        "candidateBytes": 111640404,
+        "availableBytes": 19965120512,
+        "estimatedInstallRestoreReserveBytes": 1685752154
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "mixed",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "mixedBenchmark": true
+      },
+      "beforeFileCount": 3085,
+      "candidateSha256": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          320182,
+          319925,
+          320455
+        ],
+        "dashboardSeededUs": [
+          420008,
+          398148,
+          401488
+        ],
+        "monthlySeededUs": [
+          6801411,
+          6719855,
+          6740067
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          316428,
+          287469,
+          304406
+        ],
+        "cashierScanUs": [
+          161361,
+          159831,
+          161212
+        ],
+        "cashierSuggestUs": [
+          459009,
+          260750,
+          279917
+        ],
+        "cashierCheckoutUs": [
+          1059107,
+          1019301,
+          1020088
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "priorApkBytes": 194364761,
+        "estimatedInstallRestoreReserveBytes": 1689913690,
+        "candidateBytes": 113721172,
+        "passed": true,
+        "availableBytes": 19965067264
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    {
+      "attempt": "dashboard",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3086,
+      "candidateSha256": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "priorApkRestored": true,
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {},
+      "preflight": {
+        "priorApkBytes": 194364761,
+        "passed": true,
+        "availableBytes": 19965059072,
+        "estimatedInstallRestoreReserveBytes": 1667107162,
+        "candidateBytes": 102317908
+      },
+      "deviceEnvironment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    }
+  ],
+  "endpoint": "192.168.0.102:5555",
+  "cctv": [
+    {
+      "foregroundVerified": true,
+      "broughtBack": true,
+      "liveVideoNotInspected": true,
+      "forceStopped": false,
+      "initialForeground": true
+    },
+    {
+      "foregroundVerified": true,
+      "forceStopped": false,
+      "broughtBack": true,
+      "initialForeground": true,
+      "liveVideoNotInspected": true
+    },
+    {
+      "initialForeground": true,
+      "broughtBack": true,
+      "forceStopped": false,
+      "foregroundVerified": true,
+      "liveVideoNotInspected": true
+    },
+    {
+      "foregroundVerified": true,
+      "initialForeground": true,
+      "liveVideoNotInspected": true,
+      "broughtBack": true,
+      "forceStopped": false
+    },
+    {
+      "foregroundVerified": true,
+      "forceStopped": false,
+      "broughtBack": true,
+      "initialForeground": true,
+      "liveVideoNotInspected": true
+    },
+    {
+      "broughtBack": true,
+      "initialForeground": true,
+      "foregroundVerified": true,
+      "liveVideoNotInspected": true,
+      "forceStopped": false
+    }
+  ]
+}

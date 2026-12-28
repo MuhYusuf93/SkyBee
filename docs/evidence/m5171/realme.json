@@ -1,0 +1,10 @@
+{
+  "candidateSourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704",
+  "versionName": "0.5.17",
+  "versionCode": 82,
+  "schema": 86,
+  "device": "Realme C11",
+  "runs": [],
+  "status": "BLOCKED",
+  "reason": "Pemilik mencabut USB saat menerima panggilan. Perangkat belum tersedia. Gerbang tetap wajib."
+}

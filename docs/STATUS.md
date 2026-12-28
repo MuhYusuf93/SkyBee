@@ -34,8 +34,15 @@ migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
-`0.5.17+82 / V86` menggunakan migrasi aditif dari V85. Implementasi
-dan verifikasi A01–A49 berlangsung.
+`0.5.17+82 / V86` menggunakan migrasi aditif dari V85 untuk jadwal,
+shift, absensi, izin/cuti dan lembur. Windows lulus 28 pengujian dan
+Chromium lulus pemulihan, ekspor dan penolakan arsip rusak. DV8910 serta
+Poco F6 lulus domain, arsip terenkripsi, restart dan uji widget kalender
+serta input pada fixture terisolasi. ANR Poco tercatat sekitar
+pelepasan USB dan belum diketahui penyebabnya. APK fixture terdahulu
+berhasil dipulihkan. Realme C11 belum tersedia dan gerbang perangkat
+tetap wajib sesuai keputusan Pemilik. Pembaruan `.skybee` menunggu
+penutupan A01–A49.
 [Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED

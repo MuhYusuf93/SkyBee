@@ -1,0 +1,580 @@
+{
+  "candidateSourceCommit": "ae871c1d53076734292df5399ff5386f2c5e2704",
+  "versionName": "0.5.17",
+  "versionCode": 82,
+  "schema": 86,
+  "device": "Poco F6",
+  "runs": [
+    {
+      "attempt": "initial",
+      "phase": "core",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3128,
+      "candidateSha256": "74da8d1f0db2dfb0b1ce71ee06696f19c042446ffce77a70a81463b6d660bba6",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "observedIssue": "Android SQLCipher menolak argumen null pada filter opsional.",
+      "preflight": {
+        "candidateBytes": 87759178,
+        "priorApkBytes": 113963445,
+        "estimatedInstallRestoreReserveBytes": 1477187070,
+        "passed": true,
+        "availableBytes": 221132115968
+      }
+    },
+    {
+      "attempt": "initial",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3130,
+      "candidateSha256": "80c80a2c4fd0003081fd657d32e3014fdf073448d3f40913a063c19b672c58a5",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "observedIssue": "Android SQLCipher menolak argumen null pada filter opsional.",
+      "verifiedStagingMilestones": [
+        "V85 safe"
+      ],
+      "preflight": {
+        "candidateBytes": 111640404,
+        "priorApkBytes": 113963445,
+        "estimatedInstallRestoreReserveBytes": 1524949522,
+        "passed": true,
+        "availableBytes": 221136523264
+      }
+    },
+    {
+      "attempt": "final",
+      "phase": "core",
+      "mode": "profile",
+      "status": "INTERRUPTED",
+      "beforeFileCount": 3137,
+      "candidateSha256": "7e4e897f67c2bdc6aaaabaa630ab72f876717cbed5861d5326daa943d498330e",
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "candidateAnrEventsBeforeCleanup": null,
+      "failure": "RuntimeError('adb.exe exited 1')",
+      "preflight": {
+        "availableBytes": 221033234432,
+        "estimatedInstallRestoreReserveBytes": 1505911314,
+        "passed": true,
+        "priorApkBytes": 113963445,
+        "candidateBytes": 102121300
+      },
+      "incident": {
+        "ownerReportedUsbDisconnectLocal": "20:28",
+        "androidAnrEventLocal": "20:27:58.674",
+        "androidExitLocal": "20:28:08.363",
+        "androidMessage": "Input dispatching timed out (Application does not have a focused window).",
+        "cause": "UNVERIFIED"
+      }
+    },
+    {
+      "phase": "restore_previous_fixture_apk",
+      "status": "PASS",
+      "priorApkRestored": true,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "fileHashesCompared": 3147,
+      "protectedPackagesUnchanged": true,
+      "fingerprintScope": "Immediately before and after in-place recovery"
+    },
+    {
+      "attempt": "rerun",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3141,
+      "candidateSha256": "7e4e897f67c2bdc6aaaabaa630ab72f876717cbed5861d5326daa943d498330e",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1505911314,
+        "availableBytes": 221272162304,
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "candidateBytes": 102121300
+      }
+    },
+    {
+      "attempt": "rerun",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "v85Safe": true,
+        "v86Simple": true,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "beforeFileCount": 3143,
+      "candidateSha256": "07ca5be620190eb55460a10038a3fca6b5cdfa387f90d3ce40343944b8035f08",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V86 simple"
+      ],
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1524949522,
+        "availableBytes": 221270847488,
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "candidateBytes": 111640404
+      }
+    },
+    {
+      "attempt": "rerun",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3156,
+      "candidateSha256": "7cd3bfbd55d90cc12f5d507402e0961b740892440d993ad2682c7c7c3e75d033",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "observedIssue": "Asersi pemilihan tanggal widget belum lulus.",
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          109356,
+          94204,
+          98577
+        ],
+        "dashboardSeededUs": [
+          36502,
+          36791,
+          56597
+        ],
+        "monthlySeededUs": [
+          3731636,
+          3625284,
+          4259846
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1563648530,
+        "availableBytes": 221254393856,
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "candidateBytes": 130989908
+      }
+    },
+    {
+      "attempt": "rerun",
+      "phase": "restart",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "restingResumed": true,
+        "events": 4,
+        "netHours": 8
+      },
+      "beforeFileCount": 3158,
+      "candidateSha256": "a034f92e51d566d10dfb9e886ad65f8524338215f55bc2586767ef5b5c9a3770",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "restarts": 1,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1478373328,
+        "availableBytes": 221254909952,
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "candidateBytes": 88352307
+      }
+    },
+    {
+      "attempt": "ime",
+      "phase": "ui",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "calendar": true,
+        "hid": true
+      },
+      "beforeFileCount": 3159,
+      "candidateSha256": "d39250f49e6e5c5c0cf26d7ccfd87669d9d7c37a1dd1a0e1d79f4df42af53181",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          94673,
+          94951,
+          99920
+        ],
+        "dashboardSeededUs": [
+          62793,
+          41183,
+          47781
+        ],
+        "monthlySeededUs": [
+          3909077,
+          2995829,
+          4161618
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1563648530,
+        "passed": true,
+        "candidateBytes": 130989908,
+        "availableBytes": 221244411904,
+        "priorApkBytes": 113963445
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3161,
+      "candidateSha256": "506855f2446d19af0631105535ea84cafcc1359397d8ca8fcaafa95301c21c46",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "preflight": {
+        "estimatedInstallRestoreReserveBytes": 1505944082,
+        "passed": true,
+        "candidateBytes": 102137684,
+        "availableBytes": 221113430016,
+        "priorApkBytes": 113963445
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "FAIL",
+      "beforeFileCount": 3163,
+      "candidateSha256": "e51ae914b5f6e8e834ebd5c25c3b081f088ea4d4bc1f4020aed12cd762b2e481",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "failure": "AssertionError('Android fixture assertion failed')",
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V85 simple"
+      ],
+      "observedIssue": "Asersi fixture mengharapkan jabatan revisi berikutnya pada tanggal historis.",
+      "preflight": {
+        "availableBytes": 221244428288,
+        "passed": true,
+        "candidateBytes": 111640404,
+        "estimatedInstallRestoreReserveBytes": 1524949522,
+        "priorApkBytes": 113963445
+      }
+    },
+    {
+      "attempt": "report",
+      "phase": "mixed",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "mixedBenchmark": true
+      },
+      "beforeFileCount": 3174,
+      "candidateSha256": "aac865bef72e436bcb9c435e89c82befb0b63169447846c56090aa562e363146",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "benchmark": {
+        "employees": 100,
+        "sessions": 78400,
+        "events": 178182,
+        "dashboardEmptyUs": [
+          282556,
+          284732,
+          315734
+        ],
+        "dashboardSeededUs": [
+          383669,
+          365469,
+          382153
+        ],
+        "monthlySeededUs": [
+          6755329,
+          6805462,
+          7004258
+        ],
+        "administrativeDecisions": 11,
+        "xlsxUs": [
+          81508,
+          32388,
+          36427
+        ],
+        "cashierScanUs": [
+          133047,
+          133174,
+          134495
+        ],
+        "cashierSuggestUs": [
+          430337,
+          232948,
+          233943
+        ],
+        "cashierCheckoutUs": [
+          945712,
+          899257,
+          933125
+        ],
+        "order": [
+          "first",
+          "p50",
+          "p95"
+        ],
+        "samples": 7
+      },
+      "preflight": {
+        "availableBytes": 221248380928,
+        "estimatedInstallRestoreReserveBytes": 1529111058,
+        "candidateBytes": 113721172,
+        "passed": true,
+        "priorApkBytes": 113963445
+      }
+    },
+    {
+      "attempt": "archive-fixed",
+      "phase": "restore",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "v85Safe": true,
+        "v85Simple": true,
+        "v86Safe": true,
+        "v86Simple": true,
+        "invalidRejected": true,
+        "recipientUnchanged": true
+      },
+      "beforeFileCount": 3175,
+      "candidateSha256": "372c1ee18c283260dd72b3d5f79a4cf4abb2dbdfbb11dc93b192b6e7dd5550cd",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "verifiedStagingMilestones": [
+        "V85 safe",
+        "V85 simple",
+        "V86 safe",
+        "V86 simple"
+      ],
+      "preflight": {
+        "availableBytes": 221247778816,
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "candidateBytes": 111640404,
+        "estimatedInstallRestoreReserveBytes": 1524949522
+      }
+    },
+    {
+      "attempt": "dashboard",
+      "phase": "core",
+      "mode": "profile",
+      "status": "PASS",
+      "facts": {
+        "attendance": true,
+        "businessValidation": true
+      },
+      "beforeFileCount": 3192,
+      "candidateSha256": "0661ac57b828008a98d9bfa67cca55370f8695a0f22a5bfb8f75641c5871cb6f",
+      "priorApkRestored": true,
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protectedIdentitiesUnchanged": true,
+      "candidateAnrEventsBeforeCleanup": 0,
+      "protected": {
+        "com.example.kasir_app": {
+          "hashesMatched": true,
+          "filesCompared": 6
+        },
+        "com.example.kasir_app.skybee": {
+          "hashesMatched": true,
+          "filesCompared": 165
+        }
+      },
+      "preflight": {
+        "priorApkBytes": 113963445,
+        "passed": true,
+        "estimatedInstallRestoreReserveBytes": 1506304530,
+        "candidateBytes": 102317908,
+        "availableBytes": 221241212928
+      }
+    }
+  ]
+}
