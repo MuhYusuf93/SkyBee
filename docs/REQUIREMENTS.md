@@ -9,6 +9,11 @@
 | E15–E24, E32–E34 | Hubungan akun opsional, perlindungan identitas, audit, operasi lokal dan referensi historis. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
 | E27–E30 | V84 → V85, instalasi baru, pemulihan, 100 profil dan regresi Kasir pada perangkat wajib. | [Penerimaan M5.17](M517_ACCEPTANCE.md). |
 
+**Gerbang E28 masih OPEN.** DV8910 dan Poco F6 lulus pemulihan V84
+Aman, V85 Aman dan V85 Sederhana. Realme C11 lulus V84 Aman. Pemulihan
+V85 Aman dan Sederhana pada Realme tertunda sesuai keputusan Pemilik.
+Pemasangan mandiri mengikuti penutupan resmi. [Bukti](M517_ACCEPTANCE.md).
+
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)
 
 | Acuan | Persyaratan | Bukti dan status |

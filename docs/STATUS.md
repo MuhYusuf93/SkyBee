@@ -4,7 +4,14 @@
 
 Pemilik mengotorisasi M5.17. Kandidat `0.5.17+80 / V85` menambahkan
 direktori, periode dan revisi kepegawaian serta hubungan akun Pemilik
-opsional. Verifikasi kandidat sedang berlangsung.
+opsional. Windows, Chromium, build Android, DV8910 dan Poco F6 telah
+diverifikasi. Ketiga perangkat lulus uji pemulihan riwayat kepegawaian
+sesudah proses fixture Android dimulai ulang.
+Pemilik meminta Realme C11 untuk keperluan pribadi dan mengarahkan agar
+M5.17 tetap OPEN selama pengujian perangkat belum lengkap. Pemulihan
+arsip V85 Aman dan Sederhana pada Realme masih menjadi gerbang E28.
+APK fixture Realme sebelumnya, UID dan berkas awal cocok sesudah uji
+dihentikan. Pemasangan mandiri Poco F6 menunggu penutupan resmi.
 [Penerimaan](M517_ACCEPTANCE.md).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN (terhambat)

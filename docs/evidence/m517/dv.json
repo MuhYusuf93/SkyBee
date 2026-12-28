@@ -1,0 +1,142 @@
+{
+  "device": "DV8910 / AX810 / DV8947-KIX",
+  "adbEndpoint": "192.168.0.102:5555",
+  "version": "0.5.17+80",
+  "schema": 85,
+  "mode": "debug",
+  "pass": true,
+  "apkSha256": "116384c1592bc33115168b942b50b323a5548bdab3dc962de2fceedee492ce30",
+  "tests": null,
+  "archiveRestore": null,
+  "previousFixtureApkRestored": true,
+  "previousFixtureFilesUnchanged": true,
+  "protectedPackageIdentitiesUnchanged": true,
+  "protectedPackageFileChecks": {},
+  "metricsMicrosecondsFirstP50P95": {
+    "cashierV84": {
+      "scan": [
+        114007,
+        29653,
+        34624
+      ],
+      "quick": [
+        179144,
+        67580,
+        76999
+      ],
+      "checkout": [
+        482050,
+        250482,
+        300424
+      ]
+    },
+    "cashierV85": {
+      "scan": [
+        29654,
+        24751,
+        27351
+      ],
+      "quick": [
+        87730,
+        60052,
+        63046
+      ],
+      "checkout": [
+        243667,
+        228440,
+        242884
+      ]
+    },
+    "employeeV85": {
+      "create": [
+        59775,
+        60343,
+        68565
+      ],
+      "edit": [
+        51900,
+        56076,
+        60874
+      ],
+      "list": [
+        21289,
+        19037,
+        22323
+      ],
+      "search": [
+        21227,
+        18210,
+        22971
+      ],
+      "detail_history": [
+        40247,
+        36464,
+        39635
+      ]
+    }
+  },
+  "environment": {
+    "initialStayAwake": "0",
+    "initialPower": "mWakefulness=Dreaming",
+    "cctvProcessObserved": false,
+    "cctvForceStopped": false,
+    "stayAwakeChanged": true,
+    "duringStayAwake": "7",
+    "restoredStayAwake": "0",
+    "resumedExistingFixtureFromDream": true
+  },
+  "failure": "TimeoutError('No terminal Android fixture result')",
+  "completedFirstRunFunctionalTests": true,
+  "focusedRestore": {
+    "pass": false,
+    "archiveRestore": null,
+    "legacyV84SafeVerifiedBeforeContinuingToV85": true,
+    "fiveMinuteFixtureTimeout": true,
+    "apkSha256": "a51ef360b7380b0e09e340acb1bdbb0f42135006c42e0807b3c05586b533b631",
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "protectedIdentitiesUnchanged": true,
+    "protectedFileChecks": {},
+    "failure": "AssertionError('Android fixture assertion failed')",
+    "environment": {
+      "initialStayAwake": "0",
+      "initialPower": "mWakefulness=Awake",
+      "cctvProcessObserved": false,
+      "cctvForceStopped": false,
+      "stayAwakeChanged": false,
+      "restoredStayAwake": "0"
+    }
+  },
+  "currentV85Restore": {
+    "pass": true,
+    "archiveRestore": {
+      "v85_safe": true,
+      "v85_simple": true,
+      "revisions": 3
+    },
+    "apkSha256": "e3835b7f5d8a37aa42059825ef8ae242ee1003b12a01b907ac6c948cd2f31030",
+    "mode": "profile",
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "protectedIdentitiesUnchanged": true,
+    "environment": {
+      "initialStayAwake": "0",
+      "initialPower": "mWakefulness=Awake",
+      "cctvProcessObserved": false,
+      "cctvForceStopped": false,
+      "stayAwakeChanged": false,
+      "restoredStayAwake": "0"
+    }
+  },
+  "nativeProcessRestart": {
+    "pass": true,
+    "processRestarts": 1,
+    "apkSha256": "00170710f595dd62747f7722e80ab37684fad761f89efa5697d53a643815227c",
+    "history": {
+      "historyRevisions": 2,
+      "ownerLinkPreserved": true
+    },
+    "protectedIdentitiesUnchanged": true,
+    "priorFixtureFilesMatch": true
+  }
+}

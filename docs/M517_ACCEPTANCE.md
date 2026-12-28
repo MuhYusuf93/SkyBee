@@ -86,6 +86,12 @@ versi +80, tiga ABI, pustaka native dan alignment 16 KiB. Build operasional
 dipakai untuk verifikasi artefak. Uji bisnis perangkat memakai
 `com.example.kasir_app.integration`. [Bukti build](evidence/m517/builds.json).
 
+| Perangkat · kandidat `0.5.17+80 / V85` | Hasil |
+| --- | --- |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) · Android 11 · `192.168.0.102:5555` | **Lulus.** Upgrade, Kasir, direktori, restart proses, V84 Aman, V85 Aman dan V85 Sederhana. [Bukti](evidence/m517/dv.json). |
+| Realme C11 | **E28 tertunda.** Upgrade, Kasir, direktori, restart proses dan V84 Aman lulus. Pemulihan V85 Aman dan Sederhana menunggu ketersediaan perangkat. [Bukti](evidence/m517/realme.json). |
+| Poco F6 | **Lulus.** Upgrade, Kasir, direktori, restart proses, V84 Aman, V85 Aman dan V85 Sederhana. Sidik jari enam berkas paket operasional dan 162 berkas paket mandiri cocok selama uji. [Bukti](evidence/m517/poco.json). |
+
 | ID | Pemeriksaan |
 | --- | --- |
 | E01–E04, E31 | Fixture penyiapan dan checkout V84/V85 tanpa profil. Custom lama OFF sesudah migrasi. Custom baru dan reset eksplisit ON. Uji OFF → ON, pencarian dua bahasa dan penggunaan rute Pengaturan hingga daftar. |
@@ -130,10 +136,28 @@ operasi yang diukur.
 
 Putaran awal DV8910 dan Realme C11 menuntaskan tiga pengujian sebelum
 tenggat keseluruhan tercapai saat pemulihan. Pemulihan dijalankan ulang
-dengan fixture yang menjalankan khusus arsip. DV8910 sempat masuk
+dengan fixture khusus arsip. Pada putaran lima menit, pemeriksaan V84
+Aman lulus di kedua perangkat sebelum tenggat pada tahap berikutnya.
+DV8910 kemudian lulus kedua pemulihan V85 pada build integrasi profile.
+DV8910 sempat masuk
 `Dreaming` pada putaran awal. Proses fixture yang sama dibawa kembali
 ke depan dan melanjutkan uji UI. Nilai sementara stay-awake `7`
 dikembalikan ke `0` dan diverifikasi. Proses CCTV tidak terlihat dan
 tidak dihentikan.
 
-Pemasangan final Poco F6 mengikuti penutupan resmi.
+Realme C11 sudah lulus upgrade, checkout, profil, UI, arsip V84 Aman,
+dan pembukaan kembali dari proses Android baru. Pemilik meminta perangkat
+untuk pemakaian pribadi. Proses fixture V85 dihentikan dan APK fixture
+awal dipasang kembali. APK, berkas awal dan UID lulus verifikasi.
+Kedua pemulihan V85 pada Realme masih diperlukan. Pemilik mengarahkan
+agar milestone tetap OPEN. Pemasangan mandiri +80 pada Poco F6 belum
+dilakukan.
+
+Temuan selama verifikasi mencakup constraint hubungan akun yang menolak
+pengakhiran profil bertaut pada prototipe. Constraint diperbaiki dan uji
+pengakhiran, pemulihan serta profil tanpa hubungan lulus. Tenggat
+runner dan tenggat lima menit pada fixture pemulihan menyebabkan dua
+putaran berhenti sebelum seluruh arsip diuji. Uji terpisah menyelesaikan
+penerimaan DV8910. Realme masih membutuhkan dua pemulihan V85.
+Regresi perangkat keras printer dan soak historis tetap memakai
+keputusan Pemilik pada [penerimaan M5.16.4](M5164_ACCEPTANCE.md).

@@ -1,0 +1,105 @@
+{
+  "device": "Poco F6",
+  "version": "0.5.17+80",
+  "schema": 85,
+  "mode": "debug",
+  "pass": true,
+  "apkSha256": "116384c1592bc33115168b942b50b323a5548bdab3dc962de2fceedee492ce30",
+  "tests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "archiveRestore": {
+    "v84_safe": true,
+    "v85_safe": true,
+    "v85_simple": true,
+    "revisions": 3
+  },
+  "previousFixtureApkRestored": true,
+  "previousFixtureFilesUnchanged": true,
+  "protectedPackageIdentitiesUnchanged": true,
+  "protectedPackageFileChecks": {
+    "com.example.kasir_app": {
+      "files": 6,
+      "unchanged": true
+    },
+    "com.example.kasir_app.skybee": {
+      "files": 162,
+      "unchanged": true
+    }
+  },
+  "metricsMicrosecondsFirstP50P95": {
+    "cashierV84": {
+      "scan": [
+        257048,
+        135297,
+        148575
+      ],
+      "quick": [
+        526537,
+        314601,
+        317599
+      ],
+      "checkout": [
+        1167986,
+        965822,
+        994896
+      ]
+    },
+    "cashierV85": {
+      "scan": [
+        132747,
+        134333,
+        136448
+      ],
+      "quick": [
+        416485,
+        315289,
+        329736
+      ],
+      "checkout": [
+        946334,
+        947479,
+        982264
+      ]
+    },
+    "employeeV85": {
+      "create": [
+        445646,
+        431527,
+        448470
+      ],
+      "edit": [
+        398615,
+        399062,
+        402477
+      ],
+      "list": [
+        164993,
+        166356,
+        167745
+      ],
+      "search": [
+        167304,
+        166430,
+        168317
+      ],
+      "detail_history": [
+        331606,
+        332725,
+        334255
+      ]
+    }
+  },
+  "nativeProcessRestart": {
+    "pass": true,
+    "processRestarts": 1,
+    "apkSha256": "00170710f595dd62747f7722e80ab37684fad761f89efa5697d53a643815227c",
+    "history": {
+      "historyRevisions": 2,
+      "ownerLinkPreserved": true
+    },
+    "protectedIdentitiesUnchanged": true,
+    "priorFixtureFilesMatch": true
+  }
+}

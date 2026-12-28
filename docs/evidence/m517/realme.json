@@ -1,0 +1,113 @@
+{
+  "device": "Realme C11",
+  "version": "0.5.17+80",
+  "schema": 85,
+  "mode": "debug",
+  "pass": false,
+  "apkSha256": "116384c1592bc33115168b942b50b323a5548bdab3dc962de2fceedee492ce30",
+  "tests": null,
+  "archiveRestore": null,
+  "previousFixtureApkRestored": true,
+  "previousFixtureFilesUnchanged": true,
+  "protectedPackageIdentitiesUnchanged": true,
+  "protectedPackageFileChecks": {},
+  "metricsMicrosecondsFirstP50P95": {
+    "cashierV84": {
+      "scan": [
+        186190,
+        133660,
+        134349
+      ],
+      "quick": [
+        480103,
+        283055,
+        300142
+      ],
+      "checkout": [
+        1049682,
+        883259,
+        900089
+      ]
+    },
+    "cashierV85": {
+      "scan": [
+        134190,
+        133668,
+        134166
+      ],
+      "quick": [
+        382098,
+        298776,
+        299982
+      ],
+      "checkout": [
+        899248,
+        882949,
+        900167
+      ]
+    },
+    "employeeV85": {
+      "create": [
+        416470,
+        416404,
+        417207
+      ],
+      "edit": [
+        382601,
+        382965,
+        383879
+      ],
+      "list": [
+        166395,
+        166560,
+        166762
+      ],
+      "search": [
+        167606,
+        166527,
+        167050
+      ],
+      "detail_history": [
+        331315,
+        333098,
+        333462
+      ]
+    }
+  },
+  "failure": "TimeoutError('No terminal Android fixture result')",
+  "completedFirstRunFunctionalTests": true,
+  "focusedRestore": {
+    "pass": false,
+    "archiveRestore": null,
+    "legacyV84SafeVerifiedBeforeContinuingToV85": true,
+    "fiveMinuteFixtureTimeout": true,
+    "apkSha256": "a51ef360b7380b0e09e340acb1bdbb0f42135006c42e0807b3c05586b533b631",
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "protectedIdentitiesUnchanged": true,
+    "protectedFileChecks": {},
+    "failure": "AssertionError('Android fixture assertion failed')"
+  },
+  "currentV85Restore": {
+    "pass": false,
+    "archiveRestore": {},
+    "apkSha256": "e3835b7f5d8a37aa42059825ef8ae242ee1003b12a01b907ac6c948cd2f31030",
+    "mode": "profile",
+    "priorApkRestored": true,
+    "priorFixtureFilesMatch": true,
+    "protectedIdentitiesUnchanged": true,
+    "failure": "RuntimeError('Fixture exited before result (Android reason 10)')",
+    "blockedByOwnerDeviceUse": true
+  },
+  "nativeProcessRestart": {
+    "pass": true,
+    "processRestarts": 1,
+    "apkSha256": "00170710f595dd62747f7722e80ab37684fad761f89efa5697d53a643815227c",
+    "history": {
+      "historyRevisions": 2,
+      "ownerLinkPreserved": true
+    },
+    "protectedIdentitiesUnchanged": true,
+    "priorFixtureFilesMatch": true
+  }
+}
