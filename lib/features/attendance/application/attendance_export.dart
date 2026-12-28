@@ -22,6 +22,7 @@ Future<Uint8List> attendanceExport(
   CalendarDate to, {
   required String language,
   required bool pdf,
+  List<AttendanceAdministrativeRow> administrative = const [],
 }) async {
   final labels = language == 'id' ? AppLocalizationsId() : AppLocalizationsEn();
   String t(String key) => localizedMessage(labels, key);
@@ -40,14 +41,9 @@ Future<Uint8List> attendanceExport(
     'attendanceReviewLabel',
   ];
   final items = <List<Object?>>[];
-  var presence = 0, breaks = 0, net = 0;
+  final aggregate = attendanceAggregate(rows);
   for (final row in rows) {
     final total = row.totals;
-    if (!row.reversed) {
-      presence += total.presence ?? 0;
-      breaks += total.breakTime ?? 0;
-      net += total.net ?? 0;
-    }
     items.add([
       row.day.iso,
       row.name,
@@ -77,11 +73,56 @@ Future<Uint8List> attendanceExport(
     null,
     null,
     null,
-    presence,
-    breaks,
-    net,
+    aggregate.presence,
+    aggregate.breaks,
+    aggregate.net,
   ];
-  if (!pdf) return _xlsx(title, [keys.map(t).toList(), ...items, summary]);
+  final administrativeHeaders = [
+    'attendanceFrom',
+    'attendanceTo',
+    'employeeName',
+    'attendanceLeaveType',
+    'attendanceStateLabel',
+    'attendanceLeavePortion',
+    'attendanceLeavePaid',
+    'attendanceOvertimeCandidate',
+    'attendanceOvertimeApproved',
+    'attendanceReviewLabel',
+  ];
+  final administrativeCells = [
+    for (final item in administrative)
+      <Object?>[
+        item.start.iso,
+        item.end.iso,
+        item.name,
+        t(
+          item.kind == 'overtime'
+              ? 'attendanceOvertime'
+              : 'attendanceCategory_${item.kind}',
+        ),
+        t('attendanceDecision_${item.decision.name}'),
+        item.portion == null
+            ? null
+            : t('attendancePortion_${item.portion!.name}'),
+        item.paid == null
+            ? null
+            : t(item.paid! ? 'attendancePaid' : 'attendanceUnpaid'),
+        item.candidate,
+        item.approved == null ? null : item.approved! * 60000,
+        item.conflict ? t('attendanceOwnerReview') : null,
+      ],
+  ];
+  if (!pdf)
+    return _xlsx(title, [
+      keys.map(t).toList(),
+      ...items,
+      summary,
+      if (administrativeCells.isNotEmpty) ...[
+        [],
+        administrativeHeaders.map(t).toList(),
+        ...administrativeCells,
+      ],
+    ]);
   String display(Object? value) => value is int
       ? '${value ~/ 3600000}:${(value ~/ 60000 % 60).toString().padLeft(2, '0')}'
       : value?.toString() ?? '–';
@@ -96,6 +137,18 @@ Future<Uint8List> attendanceExport(
             for (var i = 4; i < row.length; i++)
               if (row[i] != null && row[i] != '')
                 '${t(keys[i])} ${display(row[i])}',
+          ].join(' · '),
+        ),
+      ],
+      if (administrativeCells.isNotEmpty)
+        ReceiptLine(t('attendanceAdministration'), bold: true, large: true),
+      for (final row in administrativeCells) ...[
+        ReceiptLine(row.take(5).whereType<String>().join(' · '), bold: true),
+        ReceiptLine(
+          [
+            for (var i = 5; i < row.length; i++)
+              if (row[i] != null)
+                '${t(administrativeHeaders[i])} ${display(row[i])}',
           ].join(' · '),
         ),
       ],

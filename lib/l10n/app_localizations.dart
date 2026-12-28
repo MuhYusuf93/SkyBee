@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @attendanceAdministration.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and overtime decisions'**
+  String get attendanceAdministration;
+
+  /// No description provided for @attendancePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get attendancePaid;
+
+  /// No description provided for @attendanceUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get attendanceUnpaid;
+
   /// No description provided for @attendanceManualInterval.
   ///
   /// In en, this message translates to:

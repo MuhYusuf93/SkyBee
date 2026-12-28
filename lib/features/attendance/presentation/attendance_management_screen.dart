@@ -143,18 +143,19 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
     });
     try {
       final first = CalendarDate(from.text), last = CalendarDate(to.text);
-      final all = await app.attendance.reportSelection(
+      final all = await app.attendance.reportWithAdministration(
         first,
         last,
         employee: employee?.id,
         limit: pdf ? 2000 : 15000,
       );
       final bytes = await attendanceExport(
-        all,
+        all.sessions,
         first,
         last,
         language: language,
         pdf: pdf,
+        administrative: all.administrative,
       );
       if (!mounted) return;
       await _saveAttendanceFile(
@@ -164,6 +165,90 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
         pdf ? 'pdf' : 'xlsx',
         owner,
         generation,
+      );
+    } catch (failure) {
+      if (mounted) setState(() => error = safeError(failure));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _summary() async {
+    if (loading) return;
+    final grant = app.management.generation;
+    final database = app.database.generation;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final result = await app.attendance.reportWithAdministration(
+        CalendarDate(from.text),
+        CalendarDate(to.text),
+        employee: employee?.id,
+        limit: 15000,
+      );
+      if (!mounted ||
+          grant != app.management.generation ||
+          database != app.database.generation) {
+        return;
+      }
+      final totals = attendanceAggregate(result.sessions);
+      final approved = <String, int>{};
+      for (final item in result.administrative.where(
+        (item) => item.decision == WorkDecision.approved,
+      )) {
+        approved.update(item.kind, (count) => count + 1, ifAbsent: () => 1);
+      }
+      await showManagedDialog<void>(
+        context: context,
+        builder: (context) => ProtectedDialog(
+          child: AlertDialog(
+            title: Text(tr(context, 'attendanceTotal')),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (key, value) in [
+                    ('attendancePresence', _duration(totals.presence)),
+                    ('attendanceBreaks', _duration(totals.breaks)),
+                    ('attendanceNet', _duration(totals.net)),
+                    ('attendancePresent', '${totals.present}'),
+                    ('attendanceLate', '${totals.late}'),
+                    ('attendanceIncomplete', '${totals.incomplete}'),
+                    ('attendanceOwnerReview', '${totals.review}'),
+                  ])
+                    ListTile(
+                      dense: true,
+                      title: Text(tr(context, key)),
+                      trailing: Text(value),
+                    ),
+                  if (approved.isNotEmpty)
+                    Text(tr(context, 'attendanceAdministration')),
+                  for (final entry in approved.entries)
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        tr(
+                          context,
+                          entry.key == 'overtime'
+                              ? 'attendanceOvertime'
+                              : 'attendanceCategory_${entry.key}',
+                        ),
+                      ),
+                      trailing: Text('${entry.value}'),
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(tr(context, 'close')),
+              ),
+            ],
+          ),
+        ),
       );
     } catch (failure) {
       if (mounted) setState(() => error = safeError(failure));
@@ -283,6 +368,10 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
                 child: Text(tr(context, 'm53SearchRefresh')),
               ),
               if (report) ...[
+                OutlinedButton(
+                  onPressed: loading ? null : _summary,
+                  child: Text(tr(context, 'attendanceTotal')),
+                ),
                 OutlinedButton(
                   onPressed: loading ? null : () => _export(true),
                   child: const Text('PDF'),

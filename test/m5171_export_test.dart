@@ -38,12 +38,27 @@ void main() {
           ], breakMode: WorkBreak.none),
         ),
       ];
+      final administration = <AttendanceAdministrativeRow>[
+        (
+          name: 'Synthetic overtime',
+          kind: 'overtime',
+          decision: WorkDecision.approved,
+          start: day,
+          end: day,
+          portion: null,
+          paid: null,
+          candidate: 7200000,
+          approved: 90,
+          conflict: true,
+        ),
+      ];
       final Uint8List workbook = await attendanceExport(
         rows,
         day,
         day,
         language: 'en',
         pdf: false,
+        administrative: administration,
       );
       final files = ZipDecoder().decodeBytes(workbook);
       final data = utf8.decode(
@@ -51,6 +66,9 @@ void main() {
       );
       expect(data, contains('=Synthetic &lt;staff&gt;'));
       expect(data, contains('<v>28800000</v>'));
+      expect(data, contains('Synthetic overtime'));
+      expect(data, contains('<v>7200000</v>'));
+      expect(data, contains('<v>5400000</v>'));
       expect(data, contains('t="inlineStr"'));
       expect(data, isNot(contains('<f>')));
       final pdf = await attendanceExport(
@@ -59,6 +77,7 @@ void main() {
         day,
         language: 'id',
         pdf: true,
+        administrative: administration,
       );
       expect(ascii.decode(pdf.take(8).toList()), '%PDF-1.4');
       const card = 'SB-A0123456789abcdef0123456789abcdef01234567';

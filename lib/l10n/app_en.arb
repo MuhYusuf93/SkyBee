@@ -1,4 +1,7 @@
 {
+  "attendanceAdministration": "Leave and overtime decisions",
+  "attendancePaid": "Paid",
+  "attendanceUnpaid": "Unpaid",
   "attendanceManualInterval": "Record a completed attendance interval",
   "attendanceCardUseAttendance": "Scan this employee card on the Attendance screen.",
   "attendanceTitle": "Attendance",

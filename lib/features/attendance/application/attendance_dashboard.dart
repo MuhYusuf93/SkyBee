@@ -10,6 +10,59 @@ typedef AttendanceDayRow = ({
   int? last,
 });
 
+typedef AttendanceAdministrativeRow = ({
+  String name,
+  String kind,
+  WorkDecision decision,
+  CalendarDate start,
+  CalendarDate end,
+  LeavePortion? portion,
+  bool? paid,
+  int? candidate,
+  int? approved,
+  bool conflict,
+});
+
+typedef AttendanceSelection = ({
+  List<AttendanceReportRow> sessions,
+  List<AttendanceAdministrativeRow> administrative,
+});
+
+({
+  int present,
+  int late,
+  int incomplete,
+  int review,
+  int presence,
+  int breaks,
+  int net,
+})
+attendanceAggregate(Iterable<AttendanceReportRow> rows) {
+  final present = <(String, CalendarDate)>{}, late = <(String, CalendarDate)>{};
+  var incomplete = 0, review = 0, presence = 0, breaks = 0, net = 0;
+  for (final row in rows) {
+    if (row.reversed) continue;
+    final day = (row.employee, row.day);
+    final totals = row.totals;
+    present.add(day);
+    if ((totals.lateBeyondGrace ?? 0) > 0) late.add(day);
+    if (totals.presence == null) incomplete++;
+    if (row.conflict || totals.anomaly || row.approvalNeedsReview) review++;
+    presence += totals.presence ?? 0;
+    breaks += totals.breakTime ?? 0;
+    net += totals.net ?? 0;
+  }
+  return (
+    present: present.length,
+    late: late.length,
+    incomplete: incomplete,
+    review: review,
+    presence: presence,
+    breaks: breaks,
+    net: net,
+  );
+}
+
 extension AttendanceDashboard on AttendanceService {
   Future<({List<AttendanceDayRow> rows, EmployeeCursor? next})> dayOverview(
     CalendarDate day, {
@@ -162,7 +215,29 @@ extension AttendanceDashboard on AttendanceService {
     CalendarDate to, {
     String? employee,
     required int limit,
-  }) => _owner((db) async {
+  }) => _owner((db) => _selectedSessionsOn(db, from, to, employee, limit));
+
+  /// Export and screen summaries use one lease for both actual records and
+  /// latest administrative decisions. Inclusive calendar dates are retained.
+  Future<AttendanceSelection> reportWithAdministration(
+    CalendarDate from,
+    CalendarDate to, {
+    String? employee,
+    required int limit,
+  }) => _owner(
+    (db) async => (
+      sessions: await _selectedSessionsOn(db, from, to, employee, limit),
+      administrative: await _administrationOn(db, from, to, employee, limit),
+    ),
+  );
+
+  Future<List<AttendanceReportRow>> _selectedSessionsOn(
+    DatabaseExecutor db,
+    CalendarDate from,
+    CalendarDate to,
+    String? employee,
+    int limit,
+  ) async {
     if (limit < 1 || limit > 15000) throw const AppError('m59FileLimit');
     final result = <AttendanceReportRow>[];
     AttendanceCursor? cursor;
@@ -173,5 +248,84 @@ extension AttendanceDashboard on AttendanceService {
       cursor = page.next;
     } while (cursor != null);
     return result;
-  });
+  }
+
+  Future<List<AttendanceAdministrativeRow>> _administrationOn(
+    DatabaseExecutor db,
+    CalendarDate from,
+    CalendarDate to,
+    String? employee,
+    int limit,
+  ) async {
+    final where = employee == null ? '' : 'AND a.employee_id=?';
+    final rows = await db.rawQuery(
+      '''
+      SELECT a.id AS id,a.employee_id AS employee_id,a.period,r.name,
+        a.start_day AS start_day,a.end_day,a.state,
+        t.category,a.portion,t.paid,NULL AS candidate,NULL AS approved,0 AS revised
+      FROM work_leave_revisions a JOIN work_leave_types t ON t.id=a.type_id AND t.revision=a.type_revision
+      JOIN employee_revisions r ON r.employee_id=a.employee_id AND r.revision=a.recorded_revision
+      WHERE a.start_day<=? AND a.end_day>=? $where
+      AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+      UNION ALL
+      SELECT a.id,a.employee_id,a.period,r.name,a.work_day,a.work_day,a.state,
+        'overtime',NULL,NULL,a.candidate_ms,a.approved_minutes,
+        EXISTS(SELECT 1 FROM attendance_sessions s WHERE s.id=a.session_id AND s.revision<>a.session_revision)
+      FROM work_overtime_revisions a
+      JOIN employee_revisions r ON r.employee_id=a.employee_id AND r.revision=a.recorded_revision
+      WHERE a.work_day BETWEEN ? AND ? $where
+      AND NOT EXISTS(SELECT 1 FROM work_overtime_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+      ORDER BY start_day,employee_id,id LIMIT ?
+    ''',
+      [to.iso, from.iso, ?employee, from.iso, to.iso, ?employee, limit + 1],
+    );
+    if (rows.length > limit) throw const AppError('m59FileLimit');
+    final lookups = <(String, CalendarDate), List<(String, int)>>{};
+    var combinations = 0;
+    for (final row in rows) {
+      final start = CalendarDate(row['start_day'] as String);
+      final end = CalendarDate(row['end_day'] as String);
+      final employee = row['employee_id'] as String;
+      final source = (row['id'] as String, row['period'] as int);
+      final first = start.iso.compareTo(from.iso) < 0 ? from : start;
+      final last = end.iso.compareTo(to.iso) > 0 ? to : end;
+      final span = workDaysBetween(first, last);
+      combinations += span + 1;
+      if (combinations > 75000) throw const AppError('m59FileLimit');
+      for (var i = 0; i <= span; i++) {
+        lookups
+            .putIfAbsent((employee, moveWorkDay(first, i)), () => [])
+            .add(source);
+      }
+    }
+    final conflicts = <String>{};
+    final keys = lookups.keys.toList();
+    for (var i = 0; i < keys.length; i += 150) {
+      final chunk = keys.skip(i).take(150).toList();
+      final facts = await EmployeeService.effectiveBatchOn(db, chunk);
+      for (final (index, fact) in facts.indexed) {
+        for (final (id, period) in lookups[chunk[index]]!) {
+          if (fact?.eligible != true || fact?.period != period)
+            conflicts.add(id);
+        }
+      }
+    }
+    return [
+      for (final row in rows)
+        (
+          name: row['name'] as String,
+          kind: row['category'] as String,
+          decision: WorkDecision.values.byName(row['state'] as String),
+          start: CalendarDate(row['start_day'] as String),
+          end: CalendarDate(row['end_day'] as String),
+          portion: row['portion'] == null
+              ? null
+              : LeavePortion.values.byName(row['portion'] as String),
+          paid: row['paid'] == null ? null : row['paid'] == 1,
+          candidate: row['candidate'] as int?,
+          approved: row['approved'] as int?,
+          conflict: row['revised'] == 1 || conflicts.contains(row['id']),
+        ),
+    ];
+  }
 }

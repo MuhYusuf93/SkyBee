@@ -9,6 +9,15 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get attendanceAdministration => 'Keputusan izin, cuti, dan lembur';
+
+  @override
+  String get attendancePaid => 'Dibayar';
+
+  @override
+  String get attendanceUnpaid => 'Tidak dibayar';
+
+  @override
   String get attendanceManualInterval =>
       'Catat sesi absensi yang sudah selesai';
 

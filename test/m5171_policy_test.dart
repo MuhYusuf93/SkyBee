@@ -15,6 +15,93 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   test(
+    'A06 A18 failed PIN attempts survive requests and owner reset clears cooldown',
+    () async {
+      var now = DateTime.utc(2026, 12, 15, 1);
+      final app = AppServices(
+        DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        ),
+        clock: StoreClock(now: () => now, elapsedMilliseconds: () => 0),
+      );
+      addTearDown(app.database.close);
+      await app.management.configure(
+        'Synthetic PIN protection',
+        '0001',
+        '0001',
+      );
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.attendance,
+        mode: WorkMode.free,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final staff = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic PIN subject'),
+      );
+      await attendance.setCredential(staff.id, pin: '648329');
+      Future<AttendanceResult> enter(String pin, String operation) =>
+          attendance.recordSelf(
+            identity: staff.code,
+            pin: pin,
+            action: AttendanceAction.arrive,
+            operationKey: operation,
+          );
+      final denied = throwsA(
+        isA<AppError>().having(
+          (e) => e.message,
+          'message',
+          'attendanceCredentialInvalid',
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await expectLater(enter('111111', ids.next().value), denied);
+      }
+      final credential = await app.database.read(
+        (db) => db.query('attendance_credentials'),
+      );
+      expect(credential.single['failures'], 4);
+      expect(credential.single['retry_at'], now.millisecondsSinceEpoch + 15000);
+      await expectLater(enter('648329', ids.next().value), denied);
+      await attendance.setCredential(staff.id, pin: '648320');
+      now = now.add(const Duration(seconds: 1));
+      await expectLater(enter('648329', ids.next().value), denied);
+      final operation = ids.next().value;
+      final concurrent = await Future.wait([
+        enter('648320', operation),
+        enter('648320', operation),
+      ]);
+      expect(concurrent.first.sessionId, concurrent.last.sessionId);
+      expect(
+        await app.database.read(
+          (db) =>
+              db.rawQuery('SELECT count(*) AS count FROM attendance_sessions'),
+        ),
+        [
+          {'count': 1},
+        ],
+      );
+      expect(
+        await app.database.read(
+          (db) => db.rawQuery(
+            'SELECT count(*) AS count FROM attendance_event_revisions',
+          ),
+        ),
+        [
+          {'count': 1},
+        ],
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
+  test(
     'A14 A16 A17 A22 A26 DST, grace boundaries and actual interruption calculation',
     () {
       final clock = StoreClock();

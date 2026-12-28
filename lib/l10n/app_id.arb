@@ -1,4 +1,7 @@
 {
+  "attendanceAdministration": "Keputusan izin, cuti, dan lembur",
+  "attendancePaid": "Dibayar",
+  "attendanceUnpaid": "Tidak dibayar",
   "attendanceManualInterval": "Catat sesi absensi yang sudah selesai",
   "attendanceCardUseAttendance": "Scan kartu karyawan ini di layar Absensi.",
   "attendanceTitle": "Absensi",

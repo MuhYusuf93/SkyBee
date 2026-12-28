@@ -347,6 +347,24 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
         (await attendance.report(day, day)).rows.single.approvedOvertime,
         45,
       );
+      final selection = await attendance.reportWithAdministration(
+        day,
+        day,
+        employee: worker.id,
+        limit: 50,
+      );
+      expect(selection.sessions.single.id, closed.id);
+      expect(selection.administrative.map((row) => row.decision).toSet(), {
+        WorkDecision.cancelled,
+        WorkDecision.approved,
+      });
+      expect(
+        selection.administrative
+            .singleWhere((row) => row.kind == 'overtime')
+            .approved,
+        45,
+      );
+      expect(attendanceAggregate(selection.sessions).present, 1);
       await app.database.read(AttendanceRestoreValidation.validate);
       await app.database.transaction(
         (db) => db.execute(

@@ -20,6 +20,11 @@ void m5171Widgets(DatabaseFactory factory, Future<String> Function() path) {
       late AppServices app;
       late ManagementSessionProvider session;
       final date = TextEditingController();
+      // Native integration bindings leave the platform text input channel
+      // attached to the real IME. This harness explicitly opts into Flutter's
+      // synthetic input so enterText/next target the active editable widget.
+      final wasRegistered = tester.testTextInput.isRegistered;
+      if (!wasRegistered) tester.testTextInput.register();
       await tester.runAsync(() async {
         app = AppServices(
           DatabaseCoordinator(factory: factory, databasePath: await path()),
@@ -146,6 +151,7 @@ void m5171Widgets(DatabaseFactory factory, Future<String> Function() path) {
         date.dispose();
         session.dispose();
         await drainWidgetDatabase(tester, app.database.close);
+        if (!wasRegistered) tester.testTextInput.unregister();
       }
     },
     timeout: const Timeout(Duration(minutes: 4)),

@@ -9,6 +9,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attendanceAdministration => 'Leave and overtime decisions';
+
+  @override
+  String get attendancePaid => 'Paid';
+
+  @override
+  String get attendanceUnpaid => 'Unpaid';
+
+  @override
   String get attendanceManualInterval =>
       'Record a completed attendance interval';
 
