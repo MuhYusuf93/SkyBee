@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Verify identity'**
   String get attendanceVerify;
 
+  /// No description provided for @attendanceRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance recorded'**
+  String get attendanceRecorded;
+
   /// No description provided for @attendanceOvertimeOverlap.
   ///
   /// In en, this message translates to:

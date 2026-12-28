@@ -15,6 +15,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get attendanceVerify => 'Verifikasi identitas';
 
   @override
+  String get attendanceRecorded => 'Absensi berhasil dicatat';
+
+  @override
   String get attendanceOvertimeOverlap =>
       'Lembur ini mungkin mencakup kegiatan yang sudah disetujui. Tinjau sumber dan masukkan interval terpisah jika sesuai.';
 

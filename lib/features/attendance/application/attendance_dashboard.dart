@@ -149,6 +149,7 @@ extension AttendanceDashboard on AttendanceService {
     final scoped = database.schemaVersion >= attendanceHistoryVersion;
     final ids = shown.map((row) => row['id'] as String).toList();
     final placeholders = List.filled(ids.length, '?').join(',');
+    final dayPlaceholders = List.filled(dates.length, '?').join(',');
     final plans = await db.rawQuery(
       '''
       SELECT a.*,s.label,s.color,s.start_minute,s.end_minute,s.break_mode,
@@ -177,12 +178,14 @@ extension AttendanceDashboard on AttendanceService {
     final leaveSpans = scoped
         ? await _savedLeaveIntervals(db, administrative)
         : <String, List<WorkInterval>>{};
+    // Each batch has at most five dates. Equality probes on the report index
+    // avoid scanning the full attendance history for each of the 25 employees.
     final sessions = await db.rawQuery(
       '''
-      SELECT * FROM attendance_sessions WHERE work_day BETWEEN ? AND ? AND employee_id IN ($placeholders)
+      SELECT * FROM attendance_sessions WHERE work_day IN ($dayPlaceholders) AND employee_id IN ($placeholders)
       AND state<>'reversed' ORDER BY first_at
     ''',
-      [dates.first.iso, dates.last.iso, ...ids],
+      [for (final day in dates) day.iso, ...ids],
     );
     final conflicts = <String>{};
     for (var offset = 0; offset < sessions.length; offset += 150) {

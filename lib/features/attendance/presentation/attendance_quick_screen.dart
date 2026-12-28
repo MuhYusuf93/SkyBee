@@ -114,6 +114,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   Future<void> _submit(AttendanceAction action) async {
     final grant = _grant;
     if (_busy || grant == null) return;
+    FocusScope.of(context).unfocus();
     final service = context.read<AppServices>().attendance;
     final view = _viewRevision;
     _expiry?.cancel();
@@ -180,9 +181,48 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
     final result = _result;
     final grant = _grant;
     final clock = context.read<AppServices>().management.clock;
+    final theme = Theme.of(context);
     return ScreenPrivacy(
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'attendanceTitle'))),
+        bottomNavigationBar: result == null
+            ? null
+            : SafeArea(
+                minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Card(
+                        color: theme.colorScheme.primaryContainer,
+                        child: ListTile(
+                          leading: const Icon(Icons.check_circle_outline),
+                          iconColor: theme.colorScheme.onPrimaryContainer,
+                          textColor: theme.colorScheme.onPrimaryContainer,
+                          title: Text(
+                            tr(context, 'attendanceRecorded'),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            [
+                              tr(
+                                context,
+                                'attendanceState_${result.state.name}',
+                              ),
+                              if (result.cashierOpen)
+                                tr(context, 'attendanceCashierOpen'),
+                              if (result.conflict)
+                                tr(context, 'attendanceOwnerReview'),
+                            ].join('\n'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -262,18 +302,6 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       Text(
                         '${shift.shift.label} · ${clock.displayTime(shift.start, grant.zone)} – ${clock.displayTime(shift.end, grant.zone)}',
                       ),
-                  ],
-                  if (result != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        tr(context, 'attendanceState_${result.state.name}'),
-                      ),
-                    ),
-                    if (result.cashierOpen)
-                      Text(tr(context, 'attendanceCashierOpen')),
-                    if (result.conflict)
-                      Text(tr(context, 'attendanceOwnerReview')),
                   ],
                   for (final action
                       in grant?.actions ?? const <AttendanceAction>[])

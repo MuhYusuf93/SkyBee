@@ -10,6 +10,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/attendance/presentation/attendance_quick_screen.dart';
+import 'package:kasir_app/features/barcode/presentation/barcode_scanner_screen.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
 import 'package:kasir_app/l10n/localization.dart';
 import 'package:provider/provider.dart';
@@ -28,6 +29,11 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('An isolated Android fixture is required.');
   }
+  const cameraOnly = bool.fromEnvironment('KASIR_M5171_PHYSICAL_CAMERA_ONLY');
+  const cards = [
+    (cameraFixtureCard, 'Fixture Camera'),
+    if (!cameraOnly) (scannerFixtureCard, 'Fixture Scanner'),
+  ];
   testWidgets(
     'A07 A08 R21 physical card input at the real attendance route',
     (tester) async {
@@ -55,10 +61,7 @@ void main() {
           cardPin: true,
           cashierFlags: 0,
         );
-        for (final (card, name) in [
-          (scannerFixtureCard, 'Fixture Scanner'),
-          (cameraFixtureCard, 'Fixture Camera'),
-        ]) {
+        for (final (card, name) in cards) {
           final person = await app.employees.create(
             const IdGenerator().next(),
             EmployeeInput(name: name),
@@ -77,10 +80,7 @@ void main() {
           );
         }
         app.management.lock();
-        for (final (card, name) in [
-          (scannerFixtureCard, 'Fixture Scanner'),
-          (cameraFixtureCard, 'Fixture Camera'),
-        ]) {
+        for (final (card, name) in cards) {
           final check = await app.attendance.verifyQuick(
             identity: card,
             pin: physicalFixturePin,
@@ -106,8 +106,24 @@ void main() {
         debugPrint('M5171_PHYSICAL_READY');
         final stopwatch = Stopwatch()..start();
         final observedArrivals = <String>{};
+        var cameraDecoded = false;
         String? lastView;
         while (stopwatch.elapsed < const Duration(minutes: 10)) {
+          if (!cameraDecoded &&
+              find
+                  .descendant(
+                    of: find.byType(BarcodeScannerScreen),
+                    matching: find.byWidgetPredicate(
+                      (widget) =>
+                          widget is SelectableText &&
+                          widget.data == cameraFixtureCard,
+                    ),
+                  )
+                  .evaluate()
+                  .isNotEmpty) {
+            cameraDecoded = true;
+            debugPrint('M5171_PHYSICAL_CAMERA_DECODED');
+          }
           final visibleFields = find.byType(TextField).evaluate().toList();
           if (visibleFields.length == 2) {
             final card =
@@ -115,8 +131,8 @@ void main() {
             final pin =
                 (visibleFields.last.widget as TextField).controller?.text;
             final view = jsonEncode({
-              'cameraCard': card == cameraFixtureCard,
-              'scannerCard': card == scannerFixtureCard,
+              'cameraCard': card?.trim() == cameraFixtureCard,
+              'scannerCard': card?.trim() == scannerFixtureCard,
               'pinEntered': pin?.length == physicalFixturePin.length,
               'verifying': find
                   .byType(LinearProgressIndicator)
@@ -148,21 +164,32 @@ void main() {
               debugPrint('M5171_PHYSICAL_ARRIVAL $name');
             }
           }
-          if (punches.length >= 2) {
+          if (punches.length >= cards.length) {
             expect(punches, [
-              {'name': 'Fixture Camera', 'action': 'arrive', 'method': 'card'},
-              {'name': 'Fixture Scanner', 'action': 'arrive', 'method': 'card'},
+              for (final (_, name) in cards)
+                {'name': name, 'action': 'arrive', 'method': 'card'},
             ]);
             expect(app.management.isUnlocked, false);
-            debugPrint(
-              'M5171_PHYSICAL_RESULT {"twoCardArrivals":true,"cashierGrantCreated":false}',
-            );
+            if (cameraOnly) {
+              expect(
+                cameraDecoded,
+                true,
+                reason: 'The physical camera must decode the test card.',
+              );
+              debugPrint(
+                'M5171_PHYSICAL_RESULT {"cameraDecoded":true,"cameraCardArrival":true,"cashierGrantCreated":false}',
+              );
+            } else {
+              debugPrint(
+                'M5171_PHYSICAL_RESULT {"twoCardArrivals":true,"cashierGrantCreated":false}',
+              );
+            }
             return;
           }
           await Future<void>.delayed(const Duration(seconds: 1));
         }
         fail(
-          'The two physical card arrivals were not completed within the fixture window.',
+          'The expected physical card arrivals were not completed within the fixture window.',
         );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

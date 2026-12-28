@@ -1,6 +1,7 @@
 {
   "attendanceAdministration": "Keputusan izin, cuti, dan lembur",
   "attendanceVerify": "Verifikasi identitas",
+  "attendanceRecorded": "Absensi berhasil dicatat",
   "attendanceOvertimeOverlap": "Lembur ini mungkin mencakup kegiatan yang sudah disetujui. Tinjau sumber dan masukkan interval terpisah jika sesuai.",
   "attendancePartialAbsent": "Alfa sebagian",
   "attendanceLegacyPolicy": "Kebijakan absensi historis tidak tersedia",

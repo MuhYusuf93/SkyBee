@@ -1,6 +1,7 @@
 {
   "attendanceAdministration": "Leave and overtime decisions",
   "attendanceVerify": "Verify identity",
+  "attendanceRecorded": "Attendance recorded",
   "attendanceOvertimeOverlap": "This overtime may cover the same activity as an existing approval. Review the source and enter a separate time interval if appropriate.",
   "attendancePartialAbsent": "Partially absent",
   "attendanceLegacyPolicy": "Historical attendance policy unavailable",

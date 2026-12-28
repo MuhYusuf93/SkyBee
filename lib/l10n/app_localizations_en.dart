@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceVerify => 'Verify identity';
 
   @override
+  String get attendanceRecorded => 'Attendance recorded';
+
+  @override
   String get attendanceOvertimeOverlap =>
       'This overtime may cover the same activity as an existing approval. Review the source and enter a separate time interval if appropriate.';
 
