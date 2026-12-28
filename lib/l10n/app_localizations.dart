@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'Daily attendance'**
   String get attendanceToday;
 
+  /// No description provided for @attendanceFirstEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'First event'**
+  String get attendanceFirstEvent;
+
+  /// No description provided for @attendanceLastEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest event'**
+  String get attendanceLastEvent;
+
   /// No description provided for @attendanceHistory.
   ///
   /// In en, this message translates to:

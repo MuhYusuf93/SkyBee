@@ -125,6 +125,21 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
       local = DateTime.utc(2026, 12, 15, 10);
       await manual(AttendanceAction.leave, 10);
       final day = CalendarDate('2026-12-15');
+      final dashboard = await attendance.dayOverview(
+        day,
+        employeeId: worker.id,
+      );
+      expect(dashboard.rows.single.employee, worker.id);
+      expect(
+        dashboard.rows.single.first,
+        DateTime.utc(2026, 12, 15, 1).millisecondsSinceEpoch,
+      );
+      expect(dashboard.rows.single.last, local.millisecondsSinceEpoch);
+      expect(dashboard.next, isNull);
+      expect(
+        (await attendance.dayOverview(day, employeeId: ids.next().value)).rows,
+        isEmpty,
+      );
       final report = (await attendance.report(day, day)).rows.single;
       expect(report.totals.presence, 9 * 3600000);
       expect(report.totals.breakTime, 3600000);

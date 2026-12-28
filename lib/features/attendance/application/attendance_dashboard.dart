@@ -66,13 +66,21 @@ attendanceAggregate(Iterable<AttendanceReportRow> rows) {
 extension AttendanceDashboard on AttendanceService {
   Future<({List<AttendanceDayRow> rows, EmployeeCursor? next})> dayOverview(
     CalendarDate day, {
+    String? employeeId,
     EmployeeCursor? after,
   }) => _owner((db) async {
+    final filters = [
+      if (employeeId != null) 'id=?',
+      if (after != null) '(name_key,id)>(?,?)',
+    ];
     final profiles = await db.query(
       'employees',
       columns: ['id', 'name', 'name_key', 'job'],
-      where: after == null ? null : '(name_key,id)>(?,?)',
-      whereArgs: after == null ? null : [after.nameKey, after.id],
+      where: filters.isEmpty ? null : filters.join(' AND '),
+      whereArgs: [
+        ?employeeId,
+        if (after != null) ...[after.nameKey, after.id],
+      ],
       orderBy: 'name_key,id',
       limit: 26,
     );

@@ -32,6 +32,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get attendanceToday => 'Kehadiran Harian';
 
   @override
+  String get attendanceFirstEvent => 'Kejadian awal';
+
+  @override
+  String get attendanceLastEvent => 'Kejadian terakhir';
+
+  @override
   String get attendanceHistory => 'Riwayat dan Laporan Absensi';
 
   @override

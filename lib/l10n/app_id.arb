@@ -6,6 +6,8 @@
   "attendanceCardUseAttendance": "Scan kartu karyawan ini di layar Absensi.",
   "attendanceTitle": "Absensi",
   "attendanceToday": "Kehadiran Harian",
+  "attendanceFirstEvent": "Kejadian awal",
+  "attendanceLastEvent": "Kejadian terakhir",
   "attendanceHistory": "Riwayat dan Laporan Absensi",
   "attendanceSettings": "Pengaturan Absensi",
   "attendanceMode": "Mode kerja",

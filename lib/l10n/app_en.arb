@@ -6,6 +6,8 @@
   "attendanceCardUseAttendance": "Scan this employee card on the Attendance screen.",
   "attendanceTitle": "Attendance",
   "attendanceToday": "Daily attendance",
+  "attendanceFirstEvent": "First event",
+  "attendanceLastEvent": "Latest event",
   "attendanceHistory": "Attendance history and reports",
   "attendanceSettings": "Attendance settings",
   "attendanceMode": "Work mode",

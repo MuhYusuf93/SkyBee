@@ -32,6 +32,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceToday => 'Daily attendance';
 
   @override
+  String get attendanceFirstEvent => 'First event';
+
+  @override
+  String get attendanceLastEvent => 'Latest event';
+
+  @override
   String get attendanceHistory => 'Attendance history and reports';
 
   @override

@@ -95,6 +95,7 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
       } else {
         final page = await app.attendance.dayOverview(
           day,
+          employeeId: employee?.id,
           after: append ? nextDay : null,
         );
         if (!mounted) return;
@@ -335,30 +336,31 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
             enabled: !loading,
             lastCalendarDate: limit,
           ),
-          if (report) ...[
+          if (report)
             EmployeeDateField(
               label: 'attendanceTo',
               controller: to,
               enabled: !loading,
               lastCalendarDate: limit,
             ),
-            ListTile(
-              title: Text(
-                employee?.name ?? tr(context, 'attendanceAllEmployees'),
-              ),
-              onTap: loading ? null : _employee,
-              trailing: employee == null
-                  ? null
-                  : IconButton(
-                      tooltip: tr(context, 'clearSelection'),
-                      onPressed: () {
-                        setState(() => employee = null);
-                        _load();
-                      },
-                      icon: const Icon(Icons.close),
-                    ),
+          ListTile(
+            title: Text(
+              employee?.name ?? tr(context, 'attendanceAllEmployees'),
             ),
-          ],
+            onTap: loading ? null : _employee,
+            trailing: employee == null
+                ? null
+                : IconButton(
+                    tooltip: tr(context, 'clearSelection'),
+                    onPressed: loading
+                        ? null
+                        : () {
+                            setState(() => employee = null);
+                            _load();
+                          },
+                    icon: const Icon(Icons.close),
+                  ),
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 4,
@@ -418,7 +420,11 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
                     ...row.statuses.map((status) => tr(context, status)),
                     ...row.shifts.map((shift) => shift.shift.label),
                     if (row.first != null && zone != null)
-                      app.management.clock.displayTime(row.first!, zone!),
+                      '${tr(context, 'attendanceFirstEvent')} ${app.management.clock.displayTime(row.first!, zone!)}',
+                    if (row.last != null &&
+                        row.last != row.first &&
+                        zone != null)
+                      '${tr(context, 'attendanceLastEvent')} ${app.management.clock.displayTime(row.last!, zone!)}',
                   ].join(' · '),
                 ),
               ),
