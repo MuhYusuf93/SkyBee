@@ -305,8 +305,9 @@ extension AttendanceDashboard on AttendanceService {
       final facts = await EmployeeService.effectiveBatchOn(db, chunk);
       for (final (index, fact) in facts.indexed) {
         for (final (id, period) in lookups[chunk[index]]!) {
-          if (fact?.eligible != true || fact?.period != period)
+          if (fact?.eligible != true || fact?.period != period) {
             conflicts.add(id);
+          }
         }
       }
     }

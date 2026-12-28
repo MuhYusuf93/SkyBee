@@ -6,5 +6,9 @@ import 'support/m5171_benchmark.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
-  m5171Benchmark(databaseFactoryFfi, () async => inMemoryDatabasePath);
+  m5171Benchmark(
+    databaseFactoryFfi,
+    () async => inMemoryDatabasePath,
+    mixed: true,
+  );
 }

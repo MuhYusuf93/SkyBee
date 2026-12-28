@@ -25,6 +25,14 @@ void main() {
     return '${directory.path}/m5_regression_517_1.db';
   }
 
+  const mixed = bool.fromEnvironment('KASIR_M5171_BENCHMARK_MIXED');
+  if (mixed) {
+    m5171Benchmark(factory, path, mixed: true);
+    test('M5.17.1 mixed performance fixture result marker', () {
+      debugPrint('M5171_MIXED_RESULT {"mixedBenchmark":true}');
+    });
+    return;
+  }
   m5171Widgets(factory, path);
   if (const bool.fromEnvironment('KASIR_M5171_BENCHMARK')) {
     m5171Benchmark(factory, path);

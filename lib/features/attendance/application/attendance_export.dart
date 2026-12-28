@@ -112,7 +112,7 @@ Future<Uint8List> attendanceExport(
         item.conflict ? t('attendanceOwnerReview') : null,
       ],
   ];
-  if (!pdf)
+  if (!pdf) {
     return _xlsx(title, [
       keys.map(t).toList(),
       ...items,
@@ -123,6 +123,7 @@ Future<Uint8List> attendanceExport(
         ...administrativeCells,
       ],
     ]);
+  }
   String display(Object? value) => value is int
       ? '${value ~/ 3600000}:${(value ~/ 60000 % 60).toString().padLeft(2, '0')}'
       : value?.toString() ?? '–';

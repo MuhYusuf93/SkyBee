@@ -6,14 +6,22 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_export.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'm515_finance_fixture.dart' show financeCart, financeMoney;
 import 'm517_employee_suite.dart' show employeeFeature;
 
-void m5171Benchmark(DatabaseFactory factory, Future<String> Function() path) {
+void m5171Benchmark(
+  DatabaseFactory factory,
+  Future<String> Function() path, {
+  bool mixed = false,
+}) {
   test(
     'A35 A49 bounded attendance reads with 100 employees and three years of events',
     () async {
@@ -39,12 +47,15 @@ void m5171Benchmark(DatabaseFactory factory, Future<String> Function() path) {
         cashierFlags: 0,
       );
       const ids = IdGenerator();
+      final workers = <Employee>[];
       for (var index = 0; index < 100; index++) {
-        await app.employees.create(
-          ids.next(),
-          EmployeeInput(
-            name: 'Synthetic worker $index',
-            job: index.isEven ? 'Stock' : 'Service',
+        workers.add(
+          await app.employees.create(
+            ids.next(),
+            EmployeeInput(
+              name: 'Synthetic worker $index',
+              job: index.isEven ? 'Stock' : 'Service',
+            ),
           ),
         );
       }
@@ -113,22 +124,52 @@ void m5171Benchmark(DatabaseFactory factory, Future<String> Function() path) {
       );
       expect(sizes.single['employees'], 100);
       expect(sizes.single['events'] as int, greaterThan(150000));
+      if (mixed) {
+        now = DateTime.utc(2026, 12, 15, 1);
+        await _mixedFacts(
+          app,
+          workers,
+          day,
+          ids,
+          advance: () {
+            now = DateTime.utc(2026, 12, 31, 12);
+          },
+        );
+      }
       final daily = await _timed(() async {
         final result = await service.dayOverview(day);
         expect(result.rows.length, 25);
         expect(result.next, isNotNull);
       });
       final monthly = await _timed(() async {
-        final result = await service.reportSelection(first, last, limit: 4000);
-        expect(result.length, 2300);
-        expect(result.every((r) => r.totals.presence != null), true);
+        final result = mixed
+            ? await service.reportWithAdministration(first, last, limit: 4000)
+            : (
+                sessions: await service.reportSelection(
+                  first,
+                  last,
+                  limit: 4000,
+                ),
+                administrative: <AttendanceAdministrativeRow>[],
+              );
+        expect(result.sessions.length, 2300);
+        expect(result.sessions.every((r) => r.totals.presence != null), true);
+        if (mixed) {
+          expect(result.sessions.any((r) => r.conflict), true);
+          expect(result.administrative.map((r) => r.kind).toSet(), {
+            'leave',
+            'overtime',
+          });
+        }
       });
+      final extra = mixed ? await _mixedMeasurements(app, first, last) : null;
       debugPrint(
         'M5171_BENCHMARK ${jsonEncode({
           ...sizes.single,
           'dashboardEmptyUs': empty,
           'dashboardSeededUs': daily,
           'monthlySeededUs': monthly,
+          ...?extra,
           'order': ['first', 'p50', 'p95'],
           'samples': 7,
         })}',
@@ -138,9 +179,163 @@ void m5171Benchmark(DatabaseFactory factory, Future<String> Function() path) {
   );
 }
 
-Future<List<int>> _timed(Future<void> Function() query) async {
+Future<void> _mixedFacts(
+  AppServices app,
+  List<Employee> workers,
+  CalendarDate day,
+  IdGenerator ids, {
+  required void Function() advance,
+}) async {
+  final service = app.attendance;
+  final morning = await service.saveShift(
+    const WorkShift(label: 'Synthetic AM', startMinute: 480, endMinute: 720),
+  );
+  final evening = await service.saveShift(
+    const WorkShift(label: 'Synthetic PM', startMinute: 960, endMinute: 1200),
+  );
+  await service.assign([
+    for (final worker in workers.take(10))
+      for (final shift in [morning, evening])
+        (
+          employee: worker.id,
+          shiftId: shift,
+          shiftRevision: 1,
+          start: day,
+          end: day,
+          weekdays: workWeekdayBit(day),
+          kind: WorkAssignmentKind.extra,
+        ),
+  ], reason: 'Synthetic split shift');
+  advance();
+  final type = await service.saveLeaveType(
+    label: 'Synthetic leave',
+    category: LeaveCategory.leave,
+    paid: true,
+    limited: false,
+  );
+  for (final worker in workers.skip(10).take(10)) {
+    final leave = await service.requestLeave(
+      employee: worker.id,
+      type: type,
+      start: day,
+      end: day,
+      portion: LeavePortion.morning,
+      operation: ids.next().value,
+      reason: 'Synthetic leave request',
+    );
+    await service.decideLeave(
+      leave,
+      1,
+      WorkDecision.approved,
+      ids.next().value,
+      'Synthetic approval',
+    );
+  }
+  final ended = await app.employees.lifecycle(
+    workers[20].id,
+    workers[20].revision,
+    status: EmploymentStatus.ended,
+    date: '2026-12-15',
+    reason: 'Synthetic end',
+  );
+  await app.employees.lifecycle(
+    ended.id,
+    ended.revision,
+    status: EmploymentStatus.active,
+    date: '2026-12-28',
+    reason: 'Synthetic rehire',
+  );
+  final overtime = await service.requestOvertime(
+    employee: workers[21].id,
+    day: day,
+    manualMinutes: 120,
+    operation: ids.next().value,
+    reason: 'Synthetic manual overtime request',
+  );
+  await service.decideOvertime(
+    overtime,
+    1,
+    WorkDecision.approved,
+    ids.next().value,
+    'Synthetic approval',
+    minutes: 90,
+  );
+}
+
+Future<Map<String, Object>> _mixedMeasurements(
+  AppServices app,
+  CalendarDate first,
+  CalendarDate last,
+) async {
+  final result = await app.attendance.reportWithAdministration(
+    first,
+    last,
+    limit: 4000,
+  );
+  final workbook = await _timed(() async {
+    final bytes = await attendanceExport(
+      result.sessions,
+      first,
+      last,
+      language: 'id',
+      pdf: false,
+      administrative: result.administrative,
+    );
+    expect(bytes.length, greaterThan(1000));
+  });
+  final product = await app.inventory.create(
+    ProductInput(
+      name: 'Synthetic benchmark coffee',
+      sellingPrice: financeMoney(5000),
+      barcode: '5171001',
+    ),
+    initialQuantity: 20,
+    unitCost: CostAmount.fromMoney(financeMoney(2000)),
+  );
+  app.management.lock();
+  final scan = await _timed(() async {
+    expect((await app.search.scan('5171001')).id, product);
+  });
+  final suggest = await _timed(() async {
+    expect(
+      (await app.search.suggest('synthetic benchmark')).single.id,
+      product,
+    );
+  });
+  late CartSnapshot cart;
+  final checkout = await _timed(
+    () async {
+      final sale = await app.checkout.submit(
+        cart.id,
+        cart.revision,
+        CheckoutInput(
+          cash: true,
+          paid: financeMoney(5000),
+          tender: financeMoney(5000),
+        ),
+      );
+      expect(sale.total.amountMinor, 5000);
+    },
+    prepare: () async {
+      cart = await financeCart(app, product);
+    },
+  );
+  return {
+    'administrativeDecisions': result.administrative.length,
+    'xlsxUs': workbook,
+    'cashierScanUs': scan,
+    'cashierSuggestUs': suggest,
+    'cashierCheckoutUs': checkout,
+  };
+}
+
+Future<List<int>> _timed(
+  Future<void> Function() query, {
+  Future<void> Function()? prepare,
+}) async {
   final samples = <int>[];
   for (var i = 0; i < 7; i++) {
+    await prepare?.call();
     final watch = Stopwatch()..start();
     await query();
     samples.add(watch.elapsedMicroseconds);

@@ -124,6 +124,18 @@ void main() {
           ))?.eligible,
           true,
         );
+        await legacy.backups.selectMode(BackupMode.simple, acknowledged: true);
+        final legacySimple = await legacy.backups.create();
+        archives.add(legacySimple.file);
+        await restore(recipient, legacySimple.file, '', 'V85 simple');
+        expect((await recipient.attendance.configuration()).flags, 0);
+        expect(
+          (await recipient.employees.effectiveAt(
+            worker.id,
+            CalendarDate('2026-11-26'),
+          ))?.recordedSnapshot.job,
+          'Stock',
+        );
         await recipient.attendance.configure(
           await recipient.attendance.configuration(),
           flags: AttendanceFlags.attendance,
@@ -148,13 +160,23 @@ void main() {
         final history = await recipient.attendance.attendanceHistory(
           event.sessionId,
         );
+        final currentSafe = await recipient.backups.create(
+          mode: BackupMode.safe,
+          code: recovery,
+        );
+        archives.add(currentSafe.file);
+        final mirror = await open('mirror', 86);
+        await restore(mirror, currentSafe.file, recovery, 'V86 safe');
+        expect(
+          await mirror.attendance.attendanceHistory(event.sessionId),
+          history,
+        );
         await recipient.backups.selectMode(
           BackupMode.simple,
           acknowledged: true,
         );
         final current = await recipient.backups.create();
         archives.add(current.file);
-        final mirror = await open('mirror', 86);
         await restore(mirror, current.file, '', 'V86 simple');
         expect(
           await mirror.attendance.attendanceHistory(event.sessionId),
@@ -190,7 +212,7 @@ void main() {
           history,
         );
         debugPrint(
-          'M5171_RESTORE_RESULT {"v85Safe":true,"v86Simple":true,"invalidRejected":true,"recipientUnchanged":true}',
+          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v86Safe":true,"v86Simple":true,"invalidRejected":true,"recipientUnchanged":true}',
         );
       } finally {
         for (final db in coordinators) {
