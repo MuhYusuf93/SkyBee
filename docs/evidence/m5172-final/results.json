@@ -1,0 +1,413 @@
+{
+  "baselineCommit": "fbd59cb57f1a4c2079e491427bac34425feb5976",
+  "sourceCommit": "d385d4fd92e62f84b3cb5b61fc47d83b48bf8bd2",
+  "candidateVersion": "0.5.17+86",
+  "schema": 90,
+  "synthetic": true,
+  "windows": {
+    "targetedAndRegressionPassed": 22,
+    "focusedRerunPassed": 5,
+    "analyzeIssues": 0,
+    "bilingualMessagesAudited": 3857
+  },
+  "chromium": {
+    "pass": true,
+    "authenticatedArchivePromoted": true,
+    "authenticInvalidRejected": true,
+    "recipientIntact": true,
+    "pdfSize": 23174,
+    "xlsxSize": 2251,
+    "visualVerification": {
+      "currentAttendanceIncluded": true,
+      "historicalAttendanceOmitted": true,
+      "historicBalanceOmitted": true,
+      "currentSha256": "18e683f788ec05d5fce7d49a4b94f3c8830f66402c4fc76d84ab827ee76a38f6",
+      "historicalSha256": "180f0363b4d2670072a8402849285be955dea961c0bd63470d31be90df664d67",
+      "xlsxSha256": "0d913a7ad89a98542f2411980f94abd8d330ebf8f3bf7f99b040b100bd6a3790"
+    }
+  },
+  "fixtures": {
+    "poco-safe": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 3358,
+      "candidateSha256": "149c93ef93c0e32be0c5e06811ab536f1bf1120988f7a235291345e4e0ae78a6",
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "facts": {
+        "safeArchive": true,
+        "safeRestore": true,
+        "invalidRejected": true,
+        "recipientIntact": true,
+        "pdf": true,
+        "xlsx": true,
+        "reopened": true,
+        "oldGrantRevoked": true,
+        "v89Upgrade": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 168,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        }
+      },
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_REFINEMENT_RESULT": {
+          "legacyV89Archive": false,
+          "migratedV89": true,
+          "safeRestore": true,
+          "allocationCorrection": true,
+          "omissionRejected": true,
+          "recipientIntact": true,
+          "cashier": true
+        }
+      },
+      "legacyRunnerLabelCorrected": true
+    },
+    "poco-ui": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 3366,
+      "candidateSha256": "5d5d71a77db7c069b73818cd4f37f78339279c268ea957389c794cd96c0cd69a",
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "facts": {
+        "ownerSlip": true,
+        "warehouseHidden": true,
+        "windowSecure": true,
+        "cashier": true,
+        "settlement": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 168,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        }
+      },
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_UI_RESULT": {
+          "ownerSlip": true,
+          "warehouseHidden": true,
+          "windowSecure": true,
+          "cashier": true,
+          "settlement": true
+        }
+      }
+    },
+    "poco-legacy": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 3367,
+      "candidateSha256": "e4afb0815edff5e366114fd566f3476892f36ca4e8beac83c44f01228ac88628",
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "facts": {
+        "v89Upgrade": true,
+        "safeArchive": true,
+        "safeRestore": true,
+        "invalidRejected": true,
+        "recipientIntact": true,
+        "pdf": true,
+        "xlsx": true,
+        "reopened": true,
+        "oldGrantRevoked": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 168,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        }
+      },
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_REFINEMENT_RESULT": {
+          "legacyV89Archive": true,
+          "migratedV89": true,
+          "safeRestore": true,
+          "allocationCorrection": false,
+          "omissionRejected": true,
+          "recipientIntact": true,
+          "cashier": true
+        }
+      }
+    },
+    "dv-ui": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 3202,
+      "candidateSha256": "5d5d71a77db7c069b73818cd4f37f78339279c268ea957389c794cd96c0cd69a",
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "facts": {
+        "ownerSlip": true,
+        "warehouseHidden": true,
+        "windowSecure": true,
+        "cashier": true,
+        "settlement": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_UI_RESULT": {
+          "ownerSlip": true,
+          "warehouseHidden": true,
+          "windowSecure": true,
+          "cashier": true,
+          "settlement": true
+        }
+      },
+      "endpoint": "192.168.0.102:5555",
+      "cctv": {
+        "foregroundVerified": true,
+        "forceStopped": false,
+        "initialForeground": true
+      },
+      "dv-environment": {
+        "initialStayAwake": "0",
+        "initialPower": "mWakefulness=Awake",
+        "cctvProcessObserved": true,
+        "cctvForceStopped": false,
+        "stayAwakeChanged": false,
+        "restoredStayAwake": "0"
+      }
+    },
+    "realme-benchmark": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 1498,
+      "candidateSha256": "842c45c274d78166aa1eb7157d4875fa2bed9fc090a8e8acc8dd8f0d3655e675",
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "facts": {
+        "employees": 100,
+        "slips": 1200,
+        "finalized": 60,
+        "cashier": {
+          "scanUs": 133731,
+          "searchUs": 399713,
+          "checkoutUs": 1117348
+        }
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_BENCHMARK": {
+          "employees": 100,
+          "months": 12,
+          "slips": 1200,
+          "finalized": 60,
+          "setupMs": 130728,
+          "totalMs": 659611,
+          "rssAtMeasuredCheckpoints": 196055040,
+          "batch": {
+            "firstUs": 36306512,
+            "warmUs": [
+              36522199,
+              36559034,
+              36471610,
+              36455936,
+              36475786,
+              37238816,
+              36173720,
+              36526571,
+              36489703,
+              36388778,
+              36589004
+            ],
+            "p50Us": 36489703,
+            "p95Us": 37238816
+          },
+          "individual": {
+            "firstUs": 349260,
+            "warmUs": [
+              350255,
+              349333,
+              350305,
+              349143,
+              349625,
+              349537,
+              332472,
+              349741,
+              349930,
+              350033,
+              350063
+            ],
+            "p50Us": 349741,
+            "p95Us": 350305
+          },
+          "pageAll": {
+            "firstUs": 533569,
+            "warmUs": [
+              532983,
+              533581,
+              533184,
+              533055,
+              533247,
+              533633,
+              533279,
+              549596,
+              533279,
+              532925,
+              533181
+            ],
+            "p50Us": 533247,
+            "p95Us": 549596
+          },
+          "renderPdf": {
+            "firstUs": 266313,
+            "warmUs": [
+              105336,
+              105289,
+              84297
+            ],
+            "p50Us": 105289,
+            "p95Us": 105336
+          }
+        },
+        "M5172_DRAFT_STAGES": {
+          "draftLookup": 80216795,
+          "employment": 67301675,
+          "ratesAndComponents": 32475507,
+          "calculateAndStore": 19841751,
+          "persistAndAudit": 80259062
+        },
+        "M5172_LEASES": {
+          "count": 1653,
+          "heldUs": 655773759,
+          "waitUs": 50566
+        },
+        "M5172_BENCH_RESULT": {
+          "employees": 100,
+          "slips": 1200,
+          "finalized": 60,
+          "cashier": {
+            "scanUs": 133731,
+            "searchUs": 399713,
+            "checkoutUs": 1117348
+          }
+        }
+      }
+    },
+    "realme-realme-suite": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 1499,
+      "candidateSha256": "26e6616483f93f09981d4371667a403da2f81b99c535f65172fa76e2e6c670d7",
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "facts": {
+        "ownerSlip": true,
+        "warehouseHidden": true,
+        "windowSecure": true,
+        "cashier": true,
+        "settlement": false,
+        "batchProgress": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true,
+      "independentOracles": {
+        "M5172_REFINEMENT_RESULT": {
+          "legacyV89Archive": false,
+          "migratedV89": true,
+          "safeRestore": true,
+          "allocationCorrection": true,
+          "omissionRejected": true,
+          "recipientIntact": true,
+          "cashier": true
+        },
+        "M5172_UI_RESULT": {
+          "ownerSlip": true,
+          "warehouseHidden": true,
+          "windowSecure": true,
+          "cashier": true,
+          "settlement": false,
+          "batchProgress": true
+        }
+      }
+    }
+  },
+  "releaseBuilds": {
+    "ordinary": {
+      "metadata": [
+        "package: name='com.example.kasir_app' versionCode='86' versionName='0.5.17' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+        "launchable-activity: name='com.example.kasir_app.MainActivity'  label='' icon=''",
+        "native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'"
+      ],
+      "alignment16KiB": true,
+      "signer": "Signer #1 certificate SHA-256 digest: 002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "sha256": "95b3a39726d92d0bef53eeb108e5d90d10c0dae8e625c81fa7b8fb16d05df7c4"
+    },
+    "skybee": {
+      "metadata": [
+        "package: name='com.example.kasir_app.skybee' versionCode='86' versionName='0.5.17' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+        "launchable-activity: name='com.example.kasir_app.SkybeeDemoActivity'  label='' icon=''",
+        "native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'"
+      ],
+      "alignment16KiB": true,
+      "signer": "Signer #1 certificate SHA-256 digest: 002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "sha256": "e81d982d6ca54243ea15d4a0b0c0e1e677fbb9e1b4e400fec6bd4e074ab493d1"
+    }
+  }
+}

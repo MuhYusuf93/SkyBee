@@ -1,12 +1,14 @@
 # Status proyek
 
-## Penyempurnaan penutup M5.17.2 · OPEN
+## Penyempurnaan penutup M5.17.2 · CLOSED
 
-Baseline terpasang pada Poco F6 adalah `0.5.17+85 / V89` (`fbd59cb`).
-Pemeriksaan terarah mencakup temuan 9.1–9.10 dan penerimaan PR01–PR15.
-Kandidat `0.5.17+86 / V90` menjalani verifikasi fixture. Bukti host dan
-restore Chromium tersedia. Perangkat fisik dan rollout dicatat dalam
-[matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
+Kandidat `0.5.17+86 / V90` (`d385d4f`) lulus temuan 9.1–9.10 dan
+gerbang teknis PR01–PR15 pada Windows, Chromium, DV8910, Realme C11, dan
+Poco F6. Restore Aman mempertahankan V89 dan mempromosikan V90 dengan
+koreksi kasbon. Realme mencatat p95 hangat 37,239 dtk untuk 100 draf.
+Pembaruan Poco F6 +85 → +86 menunggu verifikasi rollout.
+[Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md) ·
+[Bukti pengujian](evidence/m5172-final/results.json).
 
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 

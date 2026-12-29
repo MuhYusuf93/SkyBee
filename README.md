@@ -3,7 +3,9 @@
 **M5.17.2 · Penggajian dan Slip Gaji · CLOSED.** Versi
 `0.5.17+85 / V89` menyediakan tarif efektif, slip gaji, kasbon dan
 pembayaran operasional khusus Pemilik. Pembaruan in-place pada Poco F6
-terverifikasi. **Penyempurnaan penutup · OPEN.**
+terverifikasi. **Penyempurnaan penutup · CLOSED.** Kandidat `0.5.17+86 / V90`
+lulus pada Windows, Chromium dan tiga perangkat. Pembaruan mandiri +86
+menunggu verifikasi rollout.
 [Penerimaan awal](docs/M5172_ACCEPTANCE.md) ·
 [Bukti pemasangan +85](docs/evidence/m5172/rollout-poco-85.json) ·
 [Penyempurnaan +86 / V90](docs/M5172_FINAL_REFINEMENT.md).

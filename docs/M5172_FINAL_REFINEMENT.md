@@ -1,7 +1,9 @@
 # Penyempurnaan penutup M5.17.2
 
-**OPEN.** Kandidat `0.5.17+86 / V90`. Baseline `0.5.17+85 / V89`
-terpasang pada Poco F6. Penerimaan awal P01–P30 tetap CLOSED.
+**CLOSED secara teknis.** Kandidat `0.5.17+86 / V90`. Penerimaan awal
+P01–P30 tetap CLOSED. Pembaruan mandiri +85 → +86 menunggu verifikasi
+rollout setelah penutupan di remote.
+Source penyempurnaan di `main` lokal `d385d4fd92e62f84b3cb5b61fc47d83b48bf8bd2`.
 [Penerimaan awal](M5172_ACCEPTANCE.md) ·
 [Bukti pemasangan baseline](evidence/m5172/rollout-poco-85.json).
 
@@ -43,24 +45,28 @@ fakta terbaru tidak mengganti isi slip final yang lama.
 | ID | Pemeriksaan | Status bukti |
 | --- | --- | --- |
 | PR01 | Snapshot tanpa referensi komponen, aritmetika tetap konsisten | Oracle host lulus. |
-| PR02 | Migrasi V89 dan replay tarif, revisi komponen serta masa kerja | Pengujian host terarah. |
+| PR02 | Migrasi V89 dan replay tarif, revisi komponen serta masa kerja | Host dan restore native lulus. Koreksi retroaktif yang dicatat sesudah finalisasi mempertahankan nominal lama. |
 | PR03 | Rp300.000 Januari, Rp350.000 Februari dan pemilihan eksplisit saat perubahan tengah periode | Oracle host lulus. |
-| PR04 | Koreksi kasbon, nominal, pembayaran lama, kapasitas, balapan dan pembalikan | Oracle utama host lulus. |
+| PR04 | Koreksi kasbon, nominal, pembayaran lama, kapasitas, balapan dan pembalikan | Oracle utama host lulus. Fakta finance, cash drawer, dan investor identik sebelum dan sesudah. |
 | PR05 | Rollback terarah, retry dan buka ulang | Oracle host lulus. Injeksi transaksi menguji rollback SQL, dengan buka ulang koneksi setelah koreksi. |
 | PR06 | Review sumber parsial dan nol manual terkonfirmasi | Oracle host lulus. |
-| PR07 | Revisi historis, saldo efektif, dan ekspor historis | Oracle revisi host lulus. Verifikasi ekspor berjalan. |
-| PR08 | Realme 100 karyawan/1.200 slip/60 pengesahan | Benchmark ARM32 berjalan. |
-| PR09 | Draf kolektif, progres, balapan dan lanjut draf persisten | Oracle dua permintaan host lulus. |
-| PR10 | Unit eksak, minor unit, opsi absensi dan ekspor sintetis | Oracle presisi dan rute host lulus. |
-| PR11 | V89 → V90, instalasi baru, fitur OFF dan regresi Kasir | Migrasi host lulus. Pemeriksaan perangkat berjalan. |
-| PR12 | Restore Aman V89/V90 dan workspace browser | Promosi workspace Chromium lulus. Pengujian SQLCipher fisik berjalan. |
-| PR13 | Arsip autentik gagal secara bisnis dan penerima utuh | Penerima Chromium tetap utuh setelah restore arsip yang sengaja menghilangkan komponen ditolak. |
+| PR07 | Revisi historis, saldo efektif, dan ekspor historis | Host menelusuri revisi, Chromium merender PDF historis tanpa saldo aktif, dan rekap memakai slip efektif. |
+| PR08 | Realme 100 karyawan/1.200 slip/60 pengesahan | Benchmark ARM32 selesai. p95 hangat pembuatan 100 draf turun dari 48,282 dtk menjadi 37,239 dtk. |
+| PR09 | Draf kolektif, progres, balapan dan lanjut draf persisten | Host membuktikan satu ID untuk dua permintaan dan buka ulang. Realme menampilkan progres `1 / 2` di rute produksi. |
+| PR10 | Unit eksak, minor unit, opsi absensi dan ekspor sintetis | Oracle presisi dan rute host lulus. PDF ID/EN ditinjau, dengan absensi ditampilkan hanya pada sampel yang memilihnya. |
+| PR11 | V89 → V90, instalasi baru, fitur OFF dan regresi Kasir | Migrasi dan preset lulus di host, migrasi SQLCipher lulus di Poco F6 dan Realme, serta Kasir lulus di tiga perangkat. |
+| PR12 | Restore Aman V89/V90 dan workspace browser | Poco F6 mempromosikan arsip V89 asli fixture dan V90 dengan koreksi. Realme meluluskan V90 dengan koreksi. Chromium mempromosikan workspace V90. |
+| PR13 | Arsip autentik gagal secara bisnis dan penerima utuh | Poco F6 dan Chromium menolak arsip dengan komponen yang sengaja dihilangkan. Data penerima tetap utuh. |
 | PR14 | Sumber split shift, lintas malam, cuti, approval dan akses | Suite sumber host lulus. |
-| PR15 | README, AGENTS, konsistensi dokumen dan rilis | Aturan tetap ada pada AGENTS. Penutupan, remote dan pemasangan menunggu gerbang wajib. |
+| PR15 | README, AGENTS, konsistensi dokumen dan rilis | Aturan README, dokumen teknis dan bukti kandidat diverifikasi. Bukti remote dan pemasangan dicatat setelah rollout. |
 
 ## Ruang lingkup bukti
 
-- Windows memakai [oracle penyempurnaan](../test/m5172_final_refinement_test.dart),
+- Windows meluluskan 22 tes pada suite payroll, sumber, rute dan regresi
+  migrasi/restore. Lima oracle penyempurnaan lulus dalam pengulangan setelah
+  penambahan skenario koreksi tanggal efektif yang dicatat sesudah finalisasi.
+  Analyzer melaporkan nol masalah.
+  [Oracle penyempurnaan](../test/m5172_final_refinement_test.dart),
   [oracle sumber](../test/m5172_payroll_sources_test.dart) dan
   [rute Pemilik](../test/m5172_payroll_widget_test.dart).
 - Chromium memakai [fixture workspace](../integration_test/m5172_payroll_web.dart).
@@ -68,12 +74,60 @@ fakta terbaru tidak mengganti isi slip final yang lama.
   sintetis dibuat ulang. Pengulangan memakai SQL trigger asal sehingga
   penolakan dibuktikan berasal dari validator payroll.
 - DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device),
-  Android 11, `192.168.0.102:5555`. Fixture rute layar besar dan arsip
-  dijadwalkan terpisah.
+  Android 11, `192.168.0.102:5555`. Rute layar besar, pengesahan,
+  pembayaran, kontrol Pemilik/Gudang, proteksi jendela, dan Kasir lulus.
+  APK dan data fixture dipulihkan dengan UID tetap. Penampil CCTV kembali
+  terverifikasi di foreground. Aplikasi CCTV tidak dihentikan dan nilai
+  stay-awake tetap `0`. Isi tayangan tidak diperiksa.
 - Realme C11, RMX3231, Android 11/ARM32. Fixture memakai beban manual
-  setara baseline. Bukti perubahan sumber absensi memakai oracle berbeda.
-- Poco F6. Pemulihan Aman memakai paket integrasi terisolasi. Pemasangan
-  mandiri +86 menunggu penutupan teknis.
+  setara baseline. Lulus migrasi, promosi arsip Aman V90, penolakan arsip
+  autentik dengan omission, progres draf, akses, proteksi jendela, dan
+  Kasir. APK lama, UID, dan sidik jari fixture dipertahankan. Tidak ada
+  ANR atau exit kandidat yang diamati sebelum cleanup. Bukti perubahan
+  sumber absensi memakai oracle berbeda.
+- Poco F6. Migrasi V89, arsip Aman V89, arsip Aman V90 dengan koreksi,
+  penolakan omission, buka ulang, grant pra-restore, Kasir, role dan proteksi jendela lulus pada
+  paket integrasi. APK dan UID fixture kembali ke baseline. Sidik jari
+  paket operasional dan mandiri cocok. Runner tidak merekam ANR atau exit
+  sebelum cleanup.
+- Build Android operasional dan APK mandiri +86 lulus pemeriksaan package,
+  versi, ABI, sertifikat dan alignment 16 KiB. Build Web produksi lulus.
+  Hash fixture dan APK kandidat tersimpan dalam [hasil mentah](evidence/m5172-final/results.json).
 - Bukti P01–P30 tetap berlaku untuk jalur yang tidak berubah. Pengujian
   scanner, kamera, printer, dan suite historis di luar dependensi payroll
   tidak diperlukan untuk penyempurnaan ini.
+
+## Benchmark Realme C11
+
+Dua build profile ARM32 memakai fixture deterministik yang setara pada
+Realme C11 dengan SQLCipher, 100 karyawan, 12 periode, 1.200 slip, dan 60
+pengesahan. Kandidat memakai orkestrasi V90 dan menambahkan instrumentasi
+fase. Oracle absensi terarah berdiri sendiri karena beban skala memakai
+input manual. APK integrasi benchmark kandidat diukur sebelum pembekuan
+source akhir. Hash APK masing-masing fase dicatat dalam hasil mentah.
+
+| Operasi | Baseline pertama / p50 / p95 (dtk) | Kandidat pertama / p50 / p95 (dtk) | Sampel hangat per versi |
+| --- | ---: | ---: | ---: |
+| Buat 100 draf | 48,699 / 48,183 / 48,282 | 36,307 / 36,490 / 37,239 | 11 |
+| Hitung satu slip | 0,483 / 0,483 / 0,484 | 0,349 / 0,350 / 0,350 | 11 |
+| Baca seluruh halaman periode | 0,583 / 0,583 / 0,584 | 0,534 / 0,533 / 0,550 | 11 |
+| Render PDF | 0,232 / 0,102 / 0,102 | 0,266 / 0,105 / 0,105 | 3 |
+
+p95 draf kolektif turun 22,9%. Penyiapan data memerlukan 130,728 dtk
+(baseline 132,823 dtk). Seluruh benchmark kandidat 659,611 dtk (sekitar 11
+menit), baseline sekitar 13 menit 35 detik. RSS kandidat 187,0 MiB pada
+titik ukur (baseline 182,0 MiB). Instrumentasi kandidat mengukur agregat
+80,217 dtk untuk lookup draf, 67,302 dtk untuk fakta kepegawaian, 32,476 dtk
+untuk tarif dan komponen, 19,842 dtk untuk hitung serta konfigurasi toko,
+dan 80,259 dtk untuk penulisan serta audit. Sebagian waktu transaksi dan
+otorisasi berada di luar titik ukur fase. Total lease 1.653 kali dengan
+655,774 dtk ditahan dan 0,051 dtk menunggu, sehingga penundaan antrean
+bukan sumber durasi yang dominan pada fixture sekuensial ini.
+
+Regresi Kasir kandidat lulus dengan lookup barcode 0,134 dtk, pencarian
+0,400 dtk, dan commit checkout 1,117 dtk. Angka baseline berturut-turut
+0,134 dtk, 0,399 dtk, dan 1,101 dtk. Setiap angka Kasir adalah satu sampel,
+sehingga perbandingan hanya membuktikan hasil fungsional dan merekam
+durasi yang diamati.
+[Hasil mentah](evidence/m5172-final/results.json) ·
+[Baseline Realme](M5172_ACCEPTANCE.md#bukti-perangkat-dan-rollout).
