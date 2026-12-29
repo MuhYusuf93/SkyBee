@@ -1,6 +1,6 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.17+85 · skema 89 · kandidat M5.17.2.** Panduan memakai
+**SkyBee 0.5.17+85 · skema 89 · M5.17.2 CLOSED.** Panduan memakai
 label UI Indonesia. [Penerimaan](M5172_ACCEPTANCE.md).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
@@ -25,8 +25,8 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +84/V88 di Poco F6 setelah pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +84](evidence/m5171-closure/results.json). |
-| APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +85/V89 di Poco F6 setelah pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +85](evidence/m5172/rollout-poco-85.json). |
+| APK Android operasional | `com.example.kasir_app` +85 telah dibangun dan diverifikasi secara lokal. Paket operasional yang terpasang dipertahankan. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
 | Web standar | Origin dan profil browser memiliki workspace masing-masing. Chromium V79 memulihkan arsip sehat dan mempertahankan penerima saat klaim bruto yang tidak didukung ditolak. [Bukti V79](evidence/m5152-refinement/web-result.json) · [Ruang kerja Web](#alur-web). |

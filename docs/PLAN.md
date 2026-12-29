@@ -5,7 +5,7 @@
 Pemeriksaan Code 128, skema V89, penggajian, kasbon, pembayaran,
 akses Pemilik, PDF dan XLSX selesai. P01–P30, Backup Aman dan Restore
 Aman, tiga perangkat serta build kandidat sudah terverifikasi.
-Pembaruan mandiri mengikuti penutupan teknis.
+Pembaruan mandiri berhasil di Poco F6 setelah penutupan teknis.
 [Penerimaan M5.17.2](M5172_ACCEPTANCE.md).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · CLOSED

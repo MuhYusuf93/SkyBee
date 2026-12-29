@@ -6,8 +6,10 @@ Kandidat `0.5.17+85 / V89` memuat kalkulasi, snapshot slip, kasbon,
 pembayaran operasional, akses Pemilik, PDF dan XLSX. Matriks P01–P30,
 migrasi, pemulihan Aman dan regresi lulus sesuai bukti Windows,
 Chromium, DV8910, Realme C11 dan Poco F6. Realme menyelesaikan
-1.200 slip dan regresi Kasir pada ARM32. Pembaruan mandiri Poco F6
-mengikuti penutupan teknis.
+1.200 slip dan regresi Kasir pada ARM32. Setelah penutupan `d46019c`,
+satu pembaruan `.skybee` in-place +84/V88 → +85/V89 berhasil di Poco F6.
+Checkpoint terenkripsi, UID, preservasi 244 tabel, integritas dan startup
+Kasir terverifikasi. [Bukti pemasangan](evidence/m5172/rollout-poco-85.json).
 [Penerimaan dan bukti](M5172_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED

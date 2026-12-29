@@ -95,10 +95,19 @@ bagian yang lulus dengan verifikasi tambahan masih terbuka.
 
 ## Bukti perangkat dan rollout
 
-Pembaruan mandiri Poco F6 mengikuti penutupan. APK integrasi dipasang
+APK integrasi dipasang
 in-place untuk menjalankan fixture sintetis, kemudian APK awal, UID,
 sidik jari fixture, dan identitas paket yang dilindungi dibandingkan.
 Pengujian arsip hanya memakai mode Aman.
+
+Poco F6 menerima satu pembaruan `com.example.kasir_app.skybee` in-place
+dari +84/V88 ke +85/V89 setelah `d46019c` terverifikasi di GitHub.
+Checkpoint SQLCipher terenkripsi, sertifikat APK, UID dan sidik jari 173
+berkas sebelum startup terverifikasi. Migrasi mempertahankan fakta pada
+244 tabel lama dan membuka delapan tabel payroll kosong. `foreign_key_check`,
+`quick_check` serta startup Kasir lulus. Paket operasional dan sebelas
+berkasnya cocok sebelum dan sesudah pembaruan.
+[Bukti pemasangan](evidence/m5172/rollout-poco-85.json).
 
 Rincian sidik jari APK, kecocokan sandbox, jumlah ANR/exit, sampel
 performa dan hasil Chromium berada pada [bukti terstruktur](evidence/m5172/results.json).
