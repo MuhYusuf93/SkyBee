@@ -5,6 +5,7 @@ typedef _Field = ({
   String initial,
   bool number,
   bool date,
+  bool future,
   Map<String, String>? choices,
 });
 
@@ -13,8 +14,15 @@ _Field _field(
   String initial = '',
   bool number = false,
   bool date = false,
-}) =>
-    (label: label, initial: initial, number: number, date: date, choices: null);
+  bool future = false,
+}) => (
+  label: label,
+  initial: initial,
+  number: number,
+  date: date,
+  future: future,
+  choices: null,
+);
 
 _Field _choices<T extends Enum>(String label, List<T> values, {T? selected}) =>
     _options(label, {
@@ -27,6 +35,7 @@ _Field _options(String label, Map<String, String> options, {String? initial}) =>
       initial: initial ?? options.keys.first,
       number: false,
       date: false,
+      future: false,
       choices: options,
     );
 
@@ -96,6 +105,7 @@ class _PayrollDialogState extends State<_PayrollDialog> {
                     :final initial,
                     number: _,
                     date: _,
+                    future: _,
                   ) =>
                     DropdownButtonFormField<String>(
                       initialValue: initial,
@@ -122,8 +132,13 @@ class _PayrollDialogState extends State<_PayrollDialog> {
                     choices: _,
                     initial: _,
                     number: _,
+                    :final future,
                   ) =>
-                    EmployeeDateField(label: label, controller: _values[index]),
+                    EmployeeDateField(
+                      label: label,
+                      controller: _values[index],
+                      lastCalendarDate: future ? DateTime(9999, 12, 31) : null,
+                    ),
                   _ => TextField(
                     controller: _values[index],
                     maxLength: field.number ? 20 : 200,

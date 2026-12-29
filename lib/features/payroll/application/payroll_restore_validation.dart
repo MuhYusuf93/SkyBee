@@ -4,7 +4,10 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/domain/value_types.dart';
 import '../../../core/time/store_clock.dart';
+import '../../../data/database/payroll_schema.dart';
 import '../../attendance/application/attendance_service.dart';
+import '../../attendance/domain/work_attendance.dart';
+import '../../employees/application/employee_service.dart';
 import '../domain/payroll.dart';
 import 'payroll_service.dart';
 
@@ -13,10 +16,15 @@ import 'payroll_service.dart';
 final class PayrollRestoreValidation {
   static Future<void> validate(DatabaseExecutor db) async {
     try {
+      final schema =
+          (await db.rawQuery('PRAGMA user_version')).single.values.single
+              as int;
+      final refined = schema >= payrollRefinementVersion;
       await _facts(db);
-      await _slips(db);
+      await _slips(db, refined);
       await _events(db);
-      await _aggregates(db);
+      if (refined) await _corrections(db);
+      await _aggregates(db, refined);
     } on Exception {
       throw const FormatException('backupPayrollInvalid');
     } on ArgumentError {
@@ -94,6 +102,7 @@ final class PayrollRestoreValidation {
       EntityId(row['id'] as String);
       PayrollComponent.fromJson(payrollJson(row['terms']));
       payrollText(row['reason'] as String);
+      if (row['effective_day'] case final String day) CalendarDate(day);
     });
     await _each(db, 'payroll_advances', (row) async {
       EntityId(row['id'] as String);
@@ -117,11 +126,17 @@ final class PayrollRestoreValidation {
 
   static Future<void> _slips(
     DatabaseExecutor db,
+    bool refined,
   ) => _each(db, 'payroll_slips', (row) async {
     final slip = PayrollSlip.fromRow(row);
     EntityId(slip.id);
     EntityId(row['operation_key'] as String);
     final data = slip.snapshot;
+    final contract = data['contract'] ?? 1;
+    if ((contract != 1 && contract != 2) ||
+        contract != (refined ? row['snapshot_contract'] : 1)) {
+      _invalid();
+    }
     if (CurrencyPolicy.forCode(data['currency'] as String).scale !=
         data['currencyScale']) {
       _invalid();
@@ -176,17 +191,47 @@ final class PayrollRestoreValidation {
             _invalid();
           }
           final prior = payrollJson(before['snapshot']);
-          final last = slip.lines.last;
-          if (!last.source.startsWith('adjustment:${row['operation_key']}:') ||
-              last.amount <= 0 ||
-              last.amount != last.rate ||
-              jsonEncode(prior['lines']) !=
-                  jsonEncode(
-                    (data['lines'] as List)
-                        .take(slip.lines.length - 1)
-                        .toList(),
-                  )) {
-            _invalid();
+          final correction = refined
+              ? (await db.query(
+                  'payroll_allocation_corrections',
+                  where: 'slip_id=? AND slip_revision=?',
+                  whereArgs: [slip.id, slip.revision],
+                )).singleOrNull
+              : null;
+          if (correction != null) {
+            final original = await _one(db, 'payroll_events', 'id=?', [
+              correction['allocation_id'],
+            ]);
+            final expected = payrollCorrectAllocationLines(
+              (prior['lines'] as List)
+                  .map(
+                    (line) =>
+                        PayrollLine.fromJson(line as Map<String, Object?>),
+                  )
+                  .toList(),
+              original['advance_id'] as String,
+              correction['previous_amount'] as int,
+              correction['amount'] as int,
+            );
+            if (jsonEncode(expected.map((line) => line.toJson()).toList()) !=
+                jsonEncode(data['lines'])) {
+              _invalid();
+            }
+          } else {
+            final last = slip.lines.last;
+            if (!last.source.startsWith(
+                  'adjustment:${row['operation_key']}:',
+                ) ||
+                last.amount <= 0 ||
+                last.amount != last.rate ||
+                jsonEncode(prior['lines']) !=
+                    jsonEncode(
+                      (data['lines'] as List)
+                          .take(slip.lines.length - 1)
+                          .toList(),
+                    )) {
+              _invalid();
+            }
           }
           for (final key in prior.keys) {
             if (!const ['lines', 'gross', 'deductions', 'net'].contains(key) &&
@@ -208,14 +253,18 @@ final class PayrollRestoreValidation {
         _invalid();
       }
     }
-    if (slip.state == PayrollState.reversed) return;
-    await _replay(db, slip, cycle);
+    if (slip.state == PayrollState.reversed ||
+        slip.state == PayrollState.cancelled) {
+      return;
+    }
+    await _replay(db, slip, cycle, row['recorded_at'] as int);
   });
 
   static Future<void> _replay(
     DatabaseExecutor db,
     PayrollSlip slip,
     Map<String, Object?> cycle,
+    int recordedAt,
   ) async {
     final data = slip.snapshot;
     final manual = {for (final input in slip.input.days) input.day.iso: input};
@@ -223,7 +272,10 @@ final class PayrollRestoreValidation {
       for (final row in manual.values) row.day.iso: row.units,
     };
     final sessionIds = <String>{};
+    final calendarDays = <String>{};
+    final decisionIds = <(String, String)>{};
     final manualSources = <String>{};
+    final overtimeSources = <(Object?, Object?)>{};
     final leave = <Map<String, Object?>>[];
     final eligible = <String>{};
     final employmentRevisions = <int>{};
@@ -245,7 +297,61 @@ final class PayrollRestoreValidation {
         'employee_id=? AND revision=?',
         [slip.employee, revision],
       );
-      if (facts['period'] != slip.employmentPeriod) _invalid();
+      if (facts['period'] != slip.employmentPeriod ||
+          (facts['recorded_at'] as int) > recordedAt) {
+        _invalid();
+      }
+    }
+    if (data['contract'] == 2) {
+      final through = data['employeeThrough'] as int;
+      if (through <= 0 ||
+          employmentRevisions.any((revision) => revision > through)) {
+        _invalid();
+      }
+      final latest = await _one(
+        db,
+        'employee_revisions',
+        'employee_id=? AND revision=?',
+        [slip.employee, through],
+      );
+      if ((latest['recorded_at'] as int) > recordedAt ||
+          (await db.query(
+            'employee_revisions',
+            columns: ['revision'],
+            where: 'employee_id=? AND revision>? AND recorded_at<?',
+            whereArgs: [slip.employee, through, recordedAt],
+            limit: 1,
+          )).isNotEmpty) {
+        _invalid();
+      }
+      final first = CalendarDate(data['first'] as String);
+      final count =
+          workDaysBetween(first, CalendarDate(data['last'] as String)) + 1;
+      final qualifying = <List<Object?>>[];
+      for (var i = 0; i < count; i += 100) {
+        final days = [
+          for (var j = i; j < count && j < i + 100; j++) moveWorkDay(first, j),
+        ];
+        final facts = await EmployeeService.effectiveBatchOn(
+          db,
+          [for (final day in days) (slip.employee, day)],
+          throughRevision: through,
+          recordedBy: recordedAt,
+        );
+        for (final (index, fact) in facts.indexed) {
+          if (fact != null &&
+              fact.eligible &&
+              fact.period == slip.employmentPeriod) {
+            qualifying.add([
+              days[index].iso,
+              fact.recordedSnapshot.revision,
+              fact.periodSnapshot.revision,
+              fact.statusSnapshot?.revision,
+            ]);
+          }
+        }
+      }
+      if (jsonEncode(qualifying) != jsonEncode(data['employment'])) _invalid();
     }
     if (eligible.isEmpty ||
         manual.length != slip.input.days.length ||
@@ -259,7 +365,10 @@ final class PayrollRestoreValidation {
     for (final entry in data['sources'] as List) {
       final source = entry as Map<String, Object?>;
       if (source['type'] == 'calendar') {
-        if (!eligible.contains(source['day'])) _invalid();
+        if (!eligible.contains(source['day']) ||
+            !calendarDays.add(source['day'] as String)) {
+          _invalid();
+        }
         for (final plan in source['shifts'] as List) {
           final real = await _one(
             db,
@@ -286,7 +395,15 @@ final class PayrollRestoreValidation {
       }
       if (source['type'] != 'session') {
         final overtime = source['type'] == 'overtime';
-        if (!overtime && source['type'] != 'leave') _invalid();
+        if ((!overtime && source['type'] != 'leave') ||
+            !decisionIds.add((
+              source['type'] as String,
+              source['id'] as String,
+            )) ||
+            (source['first'] as String).compareTo(data['last'] as String) > 0 ||
+            (source['last'] as String).compareTo(data['first'] as String) < 0) {
+          _invalid();
+        }
         final real = await _one(
           db,
           overtime ? 'work_overtime_revisions' : 'work_leave_revisions',
@@ -294,10 +411,15 @@ final class PayrollRestoreValidation {
           [source['id'], source['revision']],
         );
         if (real['employee_id'] != slip.employee ||
+            (real['recorded_at'] as int) > recordedAt ||
             real['state'] != source['state'] ||
             real[overtime ? 'work_day' : 'start_day'] != source['first'] ||
             real[overtime ? 'work_day' : 'end_day'] != source['last'] ||
             (overtime && real['approved_minutes'] != source['approved'])) {
+          _invalid();
+        }
+        if (overtime &&
+            !overtimeSources.add((source['id'], source['revision']))) {
           _invalid();
         }
         if (!overtime) {
@@ -340,6 +462,25 @@ final class PayrollRestoreValidation {
       ''',
         [source['id'], source['revision'], source['revision']],
       );
+      if (events.isEmpty ||
+          events.any((event) => (event['recorded_at'] as int) > recordedAt)) {
+        _invalid();
+      }
+      if (data['contract'] == 2) {
+        final reversal = (await db.query(
+          'attendance_reversals',
+          where: 'session_id=?',
+          whereArgs: [source['id']],
+        )).singleOrNull;
+        final reversalTime = reversal?['recorded_at'] as int?;
+        if (source['reversed'] == true &&
+                (reversalTime == null || reversalTime > recordedAt) ||
+            source['reversed'] == false &&
+                reversalTime != null &&
+                reversalTime < recordedAt) {
+          _invalid();
+        }
+      }
       final facts = attendanceTotals(session, events);
       if (facts.first != source['first'] ||
           facts.last != source['last'] ||
@@ -368,6 +509,18 @@ final class PayrollRestoreValidation {
       }
     }
     if (manualSources.length != manual.length) _invalid();
+    if (data['contract'] == 2 &&
+        (cycle['source'] == PayrollSource.attendance.name ||
+            slip.input.overtime.isNotEmpty)) {
+      final earlier = await db.rawQuery(
+        '''SELECT s.id FROM attendance_sessions s
+        WHERE s.employee_id=? AND s.work_day BETWEEN ? AND ?
+        AND EXISTS(SELECT 1 FROM attendance_event_revisions e
+          WHERE e.session_id=s.id AND e.session_revision=1 AND e.recorded_at<?)''',
+        [slip.employee, data['first'], data['last'], recordedAt],
+      );
+      if (earlier.any((row) => !sessionIds.contains(row['id']))) _invalid();
+    }
     if (cycle['source'] == PayrollSource.attendance.name) {
       for (final day in eligible) {
         if (manual.containsKey(day)) continue;
@@ -412,7 +565,30 @@ final class PayrollRestoreValidation {
     final consumed = <String>{};
     final componentClaims = <(String, int, String)>{};
     final ratedDays = <String>{};
+    final rateAsOf = <Map<String, Object?>>[];
+    if (data['contract'] == 2) {
+      final through = data['rateThrough'] as int;
+      if (through < 0) _invalid();
+      rateAsOf.addAll(
+        await db.query(
+          'payroll_rates',
+          columns: ['revision', 'effective_day', 'recorded_at'],
+          where: '''employee_id=? AND employment_period=? AND effective_day<=?
+              AND (recorded_at<? OR (recorded_at=? AND revision<=?))''',
+          whereArgs: [
+            slip.employee,
+            slip.employmentPeriod,
+            data['last'],
+            recordedAt,
+            recordedAt,
+            through,
+          ],
+          orderBy: 'effective_day DESC,revision DESC',
+        ),
+      );
+    }
     var base = 0;
+    var needsUnits = false;
     for (final entry in data['rates'] as List) {
       final rate = entry as Map;
       final real = await _one(
@@ -421,7 +597,10 @@ final class PayrollRestoreValidation {
         'employee_id=? AND employment_period=? AND revision=?',
         [slip.employee, slip.employmentPeriod, rate['revision']],
       );
-      if (real['effective_day'] != rate['effective'] ||
+      if ((real['recorded_at'] as int) > recordedAt ||
+          (data['contract'] == 2 &&
+              (real['revision'] as int) > (data['rateThrough'] as int)) ||
+          real['effective_day'] != rate['effective'] ||
           real['terms'] != jsonEncode(rate['terms'])) {
         _invalid();
       }
@@ -441,6 +620,27 @@ final class PayrollRestoreValidation {
                 (day) => day.substring(0, 7) != days.first.substring(0, 7),
               ))) {
         _invalid();
+      }
+      needsUnits |= payrollRateUsesUnits(
+        terms,
+        CalendarDate(days.first),
+        days.length,
+      );
+      for (final day in days) {
+        final prior = rateAsOf
+            .where(
+              (fact) => (fact['effective_day'] as String).compareTo(day) <= 0,
+            )
+            .firstOrNull;
+        if (prior == null) continue;
+        final order = (prior['effective_day'] as String).compareTo(
+          real['effective_day'] as String,
+        );
+        if (order > 0 ||
+            (order == 0 &&
+                (prior['revision'] as int) > (real['revision'] as int))) {
+          _invalid();
+        }
       }
       final token = 'rate:${rate['revision']}:${rate['first']}/${rate['last']}';
       final override = slip.input.monthlyOverrides[rate['first']];
@@ -495,18 +695,91 @@ final class PayrollRestoreValidation {
         !slip.review.contains('payrollRateMissing')) {
       _invalid();
     }
+    if (eligible
+        .difference(ratedDays)
+        .any(
+          (day) => rateAsOf.any(
+            (row) => (row['effective_day'] as String).compareTo(day) <= 0,
+          ),
+        )) {
+      _invalid();
+    }
+    final componentIds = slip.input.components.map((entry) => entry.id).toSet();
+    final overtimeIds = slip.input.overtime.map((entry) => entry.id).toSet();
+    if (componentIds.length != slip.input.components.length ||
+        overtimeIds.length != slip.input.overtime.length) {
+      _invalid();
+    }
     for (final row in data['components'] as List) {
+      if (!componentIds.remove(row['id'])) _invalid();
       final real = await _one(db, 'payroll_components', 'id=? AND revision=?', [
         row['id'],
         row['revision'],
       ]);
-      if (real['active'] != 1 || real['terms'] != jsonEncode(row['terms'])) {
+      if (real['active'] != 1 ||
+          real['terms'] != jsonEncode(row['terms']) ||
+          (real['recorded_at'] as int) > recordedAt ||
+          (data['contract'] == 2 &&
+              row['effective'] != real['effective_day'])) {
         _invalid();
       }
       final entry = slip.input.components.singleWhere((i) => i.id == row['id']);
+      if (data['contract'] == 2) {
+        final selection = slip.input.componentRevisions[entry.id];
+        final through = row['through'] as int;
+        final dates = eligible.toList()..sort();
+        final effective = real['effective_day'] as String?;
+        if (through < (real['revision'] as int) ||
+            selection != null && selection != real['revision'] ||
+            effective != null && effective.compareTo(dates.last) > 0) {
+          _invalid();
+        }
+        final candidate = await db.rawQuery(
+          '''SELECT 1 FROM payroll_components
+          WHERE id=? AND (recorded_at<? OR (recorded_at=? AND revision<=?))
+            AND ((COALESCE(effective_day,'')=? AND revision>?) OR
+                 (?=0 AND effective_day<=? AND effective_day>?)) LIMIT 1''',
+          [
+            entry.id,
+            recordedAt,
+            recordedAt,
+            through,
+            effective ?? '',
+            real['revision'],
+            selection ?? 0,
+            dates.first,
+            effective ?? '',
+          ],
+        );
+        if (candidate.isNotEmpty) _invalid();
+        if (selection == null) {
+          final split = await db.query(
+            'payroll_components',
+            columns: ['revision'],
+            where:
+                '''id=? AND (recorded_at<? OR (recorded_at=? AND revision<=?))
+                AND effective_day>? AND effective_day<=?''',
+            whereArgs: [
+              entry.id,
+              recordedAt,
+              recordedAt,
+              through,
+              dates.first,
+              dates.last,
+            ],
+            limit: 1,
+          );
+          if ((split.isNotEmpty ||
+                  effective != null && effective.compareTo(dates.first) > 0) &&
+              !slip.review.contains('payrollComponentEffectiveReview')) {
+            _invalid();
+          }
+        }
+      }
       final key =
           'component:${entry.id}:${row['revision']}:${entry.reason.trim()}';
       final terms = PayrollComponent.fromJson(payrollJson(real['terms']));
+      needsUnits |= payrollQuantityBases.contains(terms.basis);
       final line = terms.calculate(units, base, entry.amount, key);
       if (!terms.recurring ||
           terms.basis == PayrollBasis.manual ||
@@ -522,7 +795,16 @@ final class PayrollRestoreValidation {
         _invalid();
       }
     }
+    if (componentIds.isNotEmpty) _invalid();
+    if (data['contract'] == 2 &&
+        needsUnits &&
+        (cycle['source'] == PayrollSource.manual.name || manual.isNotEmpty) &&
+        !slip.input.unitsConfirmed &&
+        !slip.review.contains('payrollConfirmUnitsReview')) {
+      _invalid();
+    }
     for (final row in data['overtime'] as List) {
+      if (!overtimeIds.remove(row['id'])) _invalid();
       final real = await _one(
         db,
         'work_overtime_revisions',
@@ -532,6 +814,9 @@ final class PayrollRestoreValidation {
       if (real['employee_id'] != slip.employee ||
           real['period'] != slip.employmentPeriod ||
           real['state'] != 'approved' ||
+          !overtimeSources.contains((row['id'], row['revision'])) ||
+          (real['recorded_at'] as int) > recordedAt ||
+          !eligible.contains(real['work_day']) ||
           real['approved_minutes'] != row['minutes'] ||
           row['premium'] != (real['session_id'] != null)) {
         _invalid();
@@ -548,6 +833,10 @@ final class PayrollRestoreValidation {
           !consumed.add(key)) {
         _invalid();
       }
+    }
+    if (overtimeIds.isNotEmpty &&
+        (slip.effective || !slip.review.contains('payrollOvertimeReview'))) {
+      _invalid();
     }
     for (final entry in slip.input.advances) {
       final real = await _one(db, 'payroll_advances', 'id=?', [entry.id]);
@@ -690,7 +979,55 @@ final class PayrollRestoreValidation {
     },
   );
 
-  static Future<void> _aggregates(DatabaseExecutor db) async {
+  static Future<void> _corrections(DatabaseExecutor db) => _each(
+    db,
+    'payroll_allocation_corrections',
+    (row) async {
+      final original = await _one(db, 'payroll_events', 'id=?', [
+        row['allocation_id'],
+      ]);
+      final slip = await _one(db, 'payroll_slips', 'id=? AND revision=?', [
+        row['slip_id'],
+        row['slip_revision'],
+      ]);
+      final audit = await _one(db, 'audit_log', 'id=?', [row['audit_id']]);
+      if (audit['action'] != 'payroll_allocation_corrected' ||
+          audit['actor_role'] != 'owner' ||
+          audit['entity_id'] != row['slip_id']) {
+        _invalid();
+      }
+      if (original['kind'] != 'allocation' ||
+          original['slip_id'] != row['slip_id'] ||
+          (original['slip_revision'] as int) >= (row['slip_revision'] as int) ||
+          !const ['adjusted', 'reversed'].contains(slip['state']) ||
+          slip['state'] == 'reversed' && row['amount'] != 0 ||
+          slip['reason'] != row['reason']) {
+        _invalid();
+      }
+      final earlier = (await db.query(
+        'payroll_allocation_corrections',
+        where: 'allocation_id=? AND slip_revision<?',
+        whereArgs: [row['allocation_id'], row['slip_revision']],
+        orderBy: 'slip_revision DESC',
+        limit: 1,
+      )).singleOrNull;
+      if (row['previous_amount'] != (earlier?['amount'] ?? original['amount'])) {
+        _invalid();
+      }
+      final reversed = await db.query(
+        'payroll_events',
+        where: 'reverses=?',
+        whereArgs: [row['allocation_id']],
+        limit: 1,
+      );
+      if (reversed.isNotEmpty) _invalid();
+      final day = CalendarDate(row['day'] as String);
+      if (day.iso.compareTo(original['day'] as String) < 0) _invalid();
+      payrollText(row['reason'] as String);
+    },
+  );
+
+  static Future<void> _aggregates(DatabaseExecutor db, bool refined) async {
     const effective = '''state IN ('finalized','adjusted') AND NOT EXISTS(
       SELECT 1 FROM payroll_slips n WHERE n.id=s.id AND n.revision>s.revision)''';
     for (final sql in [
@@ -708,9 +1045,13 @@ final class PayrollRestoreValidation {
       '''SELECT 1 FROM payroll_component_claims c JOIN payroll_slips s
         ON s.id=c.slip_id AND s.revision=c.slip_revision
         WHERE s.state<>'finalized' OR c.employee_id<>s.employee_id LIMIT 1''',
-      '''SELECT 1 FROM payroll_advances a JOIN payroll_events e ON a.id=e.advance_id
-        GROUP BY a.id HAVING SUM(CASE e.kind WHEN 'allocation' THEN e.amount ELSE -e.amount END)
-        NOT BETWEEN 0 AND a.amount LIMIT 1''',
+      '''WITH deltas AS (
+        SELECT e.advance_id, CASE e.kind WHEN 'allocation' THEN e.amount ELSE -e.amount END AS delta
+        FROM payroll_events e WHERE e.advance_id IS NOT NULL
+        ${refined ? '''UNION ALL SELECT e.advance_id,c.amount-c.previous_amount FROM payroll_allocation_corrections c
+          JOIN payroll_events e ON e.id=c.allocation_id''' : ''})
+        SELECT 1 FROM payroll_advances a JOIN deltas d ON a.id=d.advance_id
+        GROUP BY a.id HAVING SUM(d.delta) NOT BETWEEN 0 AND a.amount LIMIT 1''',
       '''SELECT 1 FROM payroll_slips s JOIN payroll_events e ON s.id=e.slip_id
         WHERE NOT EXISTS(SELECT 1 FROM payroll_slips n WHERE n.id=s.id AND n.revision>s.revision)
         GROUP BY s.id HAVING SUM(CASE e.kind WHEN 'payment' THEN e.amount
@@ -718,7 +1059,9 @@ final class PayrollRestoreValidation {
           (s.state='reversed' AND (SUM(CASE e.kind WHEN 'payment' THEN e.amount
             WHEN 'paymentReversal' THEN -e.amount ELSE 0 END)<>0 OR
             SUM(CASE e.kind WHEN 'allocation' THEN e.amount
-            WHEN 'allocationReversal' THEN -e.amount ELSE 0 END)<>0)) LIMIT 1''',
+            WHEN 'allocationReversal' THEN -e.amount ELSE 0 END)
+            ${refined ? '''+COALESCE((SELECT SUM(c.amount-c.previous_amount)
+              FROM payroll_allocation_corrections c WHERE c.slip_id=s.id),0)''' : ''}<>0)) LIMIT 1''',
     ]) {
       if ((await db.rawQuery(sql)).isNotEmpty) _invalid();
     }

@@ -12529,7 +12529,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payrollLineType => 'Component type';
 
   @override
-  String get payrollRateOrBps => 'Rate in minor units or basis points';
+  String get payrollRateOrBps => 'Amount in store currency or percentage';
 
   @override
   String get payrollRecurring => 'Recurring';
@@ -12584,7 +12584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payrollManualDay => 'Manual work quantities';
 
   @override
-  String get payrollDayUnits => 'Day units, 1000 = one day';
+  String get payrollDayUnits => 'Work days';
 
   @override
   String get payrollWorkMinutes => 'Net work minutes';
@@ -12720,4 +12720,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payrollPaidLeave => 'Credit approved paid leave as day pay';
+
+  @override
+  String get payrollComponentEffectiveReview =>
+      'Choose an effective component revision for this period.';
+
+  @override
+  String get payrollConfirmUnitsReview =>
+      'Confirm that all relevant work quantities are recorded before finalizing.';
+
+  @override
+  String get payrollConfirmUnits =>
+      'Confirm work quantities, including intentional zero';
+
+  @override
+  String get payrollHistorical => 'Historical revision';
+
+  @override
+  String get payrollLatestRevision => 'Open current payslip';
+
+  @override
+  String get payrollCorrectAdvance => 'Correct advance deduction';
+
+  @override
+  String get payrollIncludeAttendance => 'Include attendance summary';
+
+  @override
+  String get payrollLegacyTerms => 'Legacy terms without an effective date';
+
+  @override
+  String get payrollEffectiveDay => 'Effective date';
+
+  @override
+  String get payrollComponentHistory => 'Component revision history';
 }

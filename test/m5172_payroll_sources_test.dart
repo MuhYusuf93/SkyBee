@@ -101,6 +101,7 @@ void main() {
       final day = CalendarDate('2028-02-15');
       final original = await period(day);
       final input = PayrollInput(
+        unitsConfirmed: true,
         days: [
           (
             day: day,

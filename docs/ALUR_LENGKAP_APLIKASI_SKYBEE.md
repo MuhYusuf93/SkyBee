@@ -890,23 +890,30 @@ flowchart TD
 | ID | Rute | Akses |
 | --- | --- | --- |
 | PRL-01 | Pengaturan toko → Toko & Operasional → Pengaturan penggajian | Pemilik mengatur aktivasi dari preset. Manajemen Karyawan wajib aktif. |
-| PRL-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen, membuka periode, membuat draf, meninjau sumber, dan mengesahkan slip. |
+| PRL-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen bertanggal efektif, membuka periode, membuat atau melanjutkan draf, mengonfirmasi kelengkapan unit manual, dan mengesahkan slip. |
 | PRL-03 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Kasbon Karyawan | Pemilik mencatat pencairan, rencana angsuran dan saldo tersisa. |
-| PRL-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran atau koreksi, melihat riwayat, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
+| PRL-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran, mengoreksi angsuran kasbon, menelusuri seluruh revisi, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
 
 Nominal gaji dan kasbon memerlukan akses Pemilik. Sumber manual dapat
 dipakai ketika absensi OFF. Pencatatan pembayaran bersifat operasional
 dan jurnal penggajian masuk cakupan M5.17.3.
+Jika revisi komponen berubah di tengah periode, Pemilik memilih satu
+revisi untuk periode tersebut. Progres draf kolektif menghitung hasil per
+karyawan. Tindakan coba lagi memproses hasil yang masih gagal. Dari slip
+historis, Pemilik bisa kembali ke revisi efektif untuk melihat saldo.
+Saat menyimpan PDF, ringkasan absensi tersedia sebagai pilihan yang
+awalnya tidak dicentang.
 
 ```mermaid
 flowchart LR
   A[Tarif, komponen dan periode] --> B[Draf]
-  B --> C[Tinjau kalkulasi dan sumber]
+  B --> C[Tinjau kalkulasi dan konfirmasi unit manual]
   C -->|Pengesahan dengan verifikasi Pemilik| D[Slip final]
   D --> E[Belum dibayar]
   E --> F[Dibayar sebagian]
   E --> G[Lunas]
   F --> G
+  D --> I[Koreksi angsuran dan riwayat revisi]
   D --> H[Slip PDF dan rekap XLSX]
 ```
 
@@ -2601,7 +2608,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/attendance/presentation/attendance_plan_screens.dart`](../lib/features/attendance/presentation/attendance_plan_screens.dart) | [ATT-03](#alur-absensi) | Template, penugasan, salin minggu dan tukar shift |
 | [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan konfirmasi setelah simpan |
 | [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
-| [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) | [PRL-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, slip dan ekspor |
+| [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) dan [`payroll_slip_screen.dart`](../lib/features/payroll/presentation/payroll_slip_screen.dart) | [PRL-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, draf kolektif, revisi slip dan ekspor |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

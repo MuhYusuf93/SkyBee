@@ -203,56 +203,64 @@ final class EmployeeService {
   /// Bounded request lists share the same SQL as a point lookup.
   static Future<List<EmployeeEffectiveFacts?>> effectiveBatchOn(
     DatabaseExecutor db,
-    List<(String, CalendarDate)> requested,
-  ) async {
+    List<(String, CalendarDate)> requested, {
+    int? throughRevision,
+    int? recordedBy,
+  }) async {
     if (requested.length > 150) {
       throw ArgumentError.value(requested.length, 'requested');
     }
     if (requested.isEmpty) return [];
     final values = List.filled(requested.length, '(?,?,?)').join(',');
+    final history = throughRevision == null
+        ? 'employee_revisions'
+        : 'employee_history';
     final rows = await db.rawQuery(
       '''
       WITH requested(k,employee,day) AS (VALUES $values),
+      ${throughRevision == null ? '' : '''employee_history AS (
+        SELECT e.* FROM employee_revisions e WHERE e.revision<=? AND e.recorded_at<=?
+        AND EXISTS(SELECT 1 FROM requested q WHERE q.employee=e.employee_id)),'''}
       periods AS (
         SELECT q.*,p.period,p.revision AS boundary_revision,p.ends_on
-        FROM requested q JOIN employee_revisions p ON p.employee_id=q.employee
+        FROM requested q JOIN $history p ON p.employee_id=q.employee
         AND p.revision=(
-          SELECT r.revision FROM employee_revisions r
+          SELECT r.revision FROM $history r
           WHERE r.employee_id=q.employee AND r.starts_on<=q.day
-          AND r.revision=(SELECT n.revision FROM employee_revisions n
+          AND r.revision=(SELECT n.revision FROM $history n
             WHERE n.employee_id=r.employee_id AND n.period=r.period
             ORDER BY n.revision DESC LIMIT 1)
           ORDER BY r.period DESC,r.revision DESC LIMIT 1)
       ), source AS (
         SELECT p.*,
           COALESCE((
-            SELECT r.revision FROM employee_revisions r
+            SELECT r.revision FROM $history r
             WHERE r.employee_id=p.employee AND r.period=p.period
-            AND $_eligibleRevisionSql
+            AND ${_eligibleRevisionSql.replaceAll('employee_revisions', history)}
             ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
-          ), (SELECT r.revision FROM employee_revisions r
+          ), (SELECT r.revision FROM $history r
               WHERE r.employee_id=p.employee AND r.period=p.period ORDER BY r.revision LIMIT 1)
           ) AS recorded_revision
         FROM periods p
       ), facts AS (
         SELECT p.*,
           CASE WHEN recorded.status='ended' AND p.ends_on>p.day THEN (
-            SELECT r.revision FROM employee_revisions r
+            SELECT r.revision FROM $history r
             WHERE r.employee_id=p.employee AND r.period=p.period AND r.status<>'ended'
-            AND $_eligibleRevisionSql
+            AND ${_eligibleRevisionSql.replaceAll('employee_revisions', history)}
             ORDER BY r.effective_on DESC,r.revision DESC LIMIT 1
           ) ELSE NULL END AS status_revision
-        FROM source p JOIN employee_revisions recorded
+        FROM source p JOIN $history recorded
         ON recorded.employee_id=p.employee AND recorded.revision=p.recorded_revision
       )
       SELECT p.k AS lookup_key,0 AS lookup_source,r.* FROM facts p
-        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.boundary_revision
+        JOIN $history r ON r.employee_id=p.employee AND r.revision=p.boundary_revision
       UNION ALL
       SELECT p.k,1,r.* FROM facts p
-        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.recorded_revision
+        JOIN $history r ON r.employee_id=p.employee AND r.revision=p.recorded_revision
       UNION ALL
       SELECT p.k,2,r.* FROM facts p
-        JOIN employee_revisions r ON r.employee_id=p.employee AND r.revision=p.status_revision
+        JOIN $history r ON r.employee_id=p.employee AND r.revision=p.status_revision
     ''',
       [
         for (final (index, pair) in requested.indexed) ...[
@@ -260,6 +268,7 @@ final class EmployeeService {
           pair.$1,
           pair.$2.iso,
         ],
+        if (throughRevision != null) ...[throughRevision, recordedBy!],
       ],
     );
     final sources = List.generate(requested.length, (_) => <int, Employee>{});

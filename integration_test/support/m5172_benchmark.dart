@@ -97,6 +97,7 @@ Future<Map<String, Object?>> payrollBenchmark(
   final collect = <int>[];
   final oneEmployee = <int>[];
   final paging = <int>[];
+  final draftStageUs = <String, int>{};
   var rss = ProcessInfo.currentRss;
   var finalized = 0;
   String? lastSlip;
@@ -126,7 +127,12 @@ Future<Map<String, Object?>> payrollBenchmark(
         ),
     };
     final stage = Stopwatch()..start();
-    final outcome = await payroll.createDrafts(period, prepared);
+    final outcome = await payroll.createDrafts(
+      period,
+      prepared,
+      onTiming: (phase, us) =>
+          draftStageUs.update(phase, (sum) => sum + us, ifAbsent: () => us),
+    );
     requirePayrollFixture(
       outcome.values.every((error) => error == null),
       'batch drafts',
@@ -237,5 +243,6 @@ Future<Map<String, Object?>> payrollBenchmark(
     'renderPdf': measure(pdfTimes),
   };
   debugPrint('M5172_BENCHMARK ${jsonEncode(result)}');
+  debugPrint('M5172_DRAFT_STAGES ${jsonEncode(draftStageUs)}');
   return result;
 }

@@ -147,17 +147,21 @@ class _PayrollHome extends StatelessWidget {
           title: Text(entry['name'] as String),
           subtitle: Text('${entry['day']}  ·  ${entry['reason']}'),
           trailing: Text(
-            '${(entry['amount'] as int) - (entry['allocated'] as int)}',
+            _money(
+              context,
+              entry,
+              (entry['amount'] as int) - (entry['allocated'] as int),
+            ),
           ),
           onTap: () => _form(
             context,
             'payrollAdvance',
             [],
             summary: [
-              '${tr(context, 'payrollAmount')}  ${entry['amount']}',
-              '${tr(context, 'payrollInstallment')}  ${entry['installment']}',
-              '${tr(context, 'payrollAllocated')}  ${entry['allocated']}',
-              '${tr(context, 'payrollBalance')}  ${(entry['amount'] as int) - (entry['allocated'] as int)}',
+              '${tr(context, 'payrollAmount')}  ${_money(context, entry, entry['amount'] as int)}',
+              '${tr(context, 'payrollInstallment')}  ${_money(context, entry, entry['installment'] as int)}',
+              '${tr(context, 'payrollAllocated')}  ${_money(context, entry, entry['allocated'] as int)}',
+              '${tr(context, 'payrollBalance')}  ${_money(context, entry, (entry['amount'] as int) - (entry['allocated'] as int))}',
             ],
           ),
         ),
@@ -218,6 +222,7 @@ class _PayrollHome extends StatelessWidget {
             source: PayrollSource.values.byName(form[3]),
             paidLeaveDays: form[4] == 'yes',
           ),
+          reuseEquivalent: true,
         );
       },
       row: (context, period, refresh) => ListTile(
@@ -452,7 +457,7 @@ class _RatesState extends State<_Rates> {
             return ListTile(
               title: Text(tr(context, 'payrollOption_${terms.basis.name}')),
               subtitle: Text('${row['effective_day']} · ${row['reason']}'),
-              trailing: Text('${terms.amount}'),
+              trailing: Text(_money(context, row, terms.amount)),
             );
           },
         );
@@ -466,11 +471,18 @@ class _ComponentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _SecurePayroll((context) {
-    final payroll = context.read<AppServices>().payroll;
+    final app = context.read<AppServices>();
+    final payroll = app.payroll;
     Future<void> edit([_Row? row]) async {
       final prior = row == null
           ? null
           : PayrollComponent.fromJson(payrollJson(row['terms']));
+      final codec = await _codec(context);
+      final today = await app.employees.today();
+      if (!context.mounted) return;
+      final percent =
+          prior?.basis == PayrollBasis.basePercent ||
+          prior?.basis == PayrollBasis.salesPercent;
       final form = await _form(context, 'payrollComponents', [
         _field('employeeName', initial: prior?.name ?? ''),
         _choices(
@@ -481,7 +493,11 @@ class _ComponentsScreen extends StatelessWidget {
         _choices('payrollBasis', PayrollBasis.values, selected: prior?.basis),
         _field(
           'payrollRateOrBps',
-          initial: '${prior?.rate ?? 0}',
+          initial: formatPayrollDecimal(
+            prior?.rate ?? 0,
+            percent ? 2 : codec.policy.scale,
+            codec.decimal,
+          ),
           number: true,
         ),
         _options('payrollFrequency', {
@@ -493,20 +509,31 @@ class _ComponentsScreen extends StatelessWidget {
           'no': 'employeeArchived',
         }, initial: row?['active'] == 0 ? 'no' : 'yes'),
         _field('payrollReason'),
+        _field(
+          'payrollEffectiveDay',
+          date: true,
+          future: true,
+          initial: row?['effective_day'] as String? ?? today,
+        ),
       ]);
       if (form == null) return;
+      final basis = PayrollBasis.values.byName(form[2]);
       await payroll.saveComponent(
         PayrollComponent(
           form[0],
           PayrollLineKind.values.byName(form[1]),
-          PayrollBasis.values.byName(form[2]),
-          int.parse(form[3]),
+          basis,
+          basis == PayrollBasis.basePercent ||
+                  basis == PayrollBasis.salesPercent
+              ? parsePayrollDecimal(form[3], 2, codec.decimal)
+              : codec.parse(form[3]).amountMinor,
           recurring: form[4] == 'yes',
         ),
         form[6],
         id: row?['id'] as String?,
         expectedRevision: row?['revision'] as int? ?? 0,
         active: form[5] == 'yes',
+        effectiveDay: CalendarDate(form[7]),
       );
     }
 
@@ -519,10 +546,42 @@ class _ComponentsScreen extends StatelessWidget {
         final terms = PayrollComponent.fromJson(payrollJson(row['terms']));
         return ListTile(
           title: Text(terms.name),
-          subtitle: Text(tr(context, 'payrollOption_${terms.basis.name}')),
-          trailing: row['active'] == 0
-              ? const Icon(Icons.archive_outlined)
-              : const Icon(Icons.edit_outlined),
+          subtitle: Text(
+            [
+              tr(context, 'payrollOption_${terms.basis.name}'),
+              if (terms.basis == PayrollBasis.basePercent ||
+                  terms.basis == PayrollBasis.salesPercent)
+                '${formatPayrollDecimal(terms.rate, 2, _language(context) == 'id' ? ',' : '.')}%'
+              else if (terms.basis != PayrollBasis.manual)
+                _money(context, row, terms.rate),
+              row['effective_day'] as String? ??
+                  tr(context, 'payrollLegacyTerms'),
+            ].join(' · '),
+          ),
+          trailing: IconButton(
+            tooltip: tr(context, 'payrollComponentHistory'),
+            icon: const Icon(Icons.history),
+            onPressed: () => _push(
+              context,
+              _SecurePayroll(
+                (context) => _PayrollCatalog(
+                  title: 'payrollComponentHistory',
+                  load: (previous) => payroll.componentHistory(
+                    row['id'] as String,
+                    before: previous?['revision'] as int?,
+                  ),
+                  row: (context, revision, _) => ListTile(
+                    title: Text(
+                      '#${revision['revision']} · ${revision['effective_day'] ?? tr(context, 'payrollLegacyTerms')}',
+                    ),
+                    subtitle: Text(
+                      '${revision['reason']} · ${tr(context, revision['active'] == 1 ? 'employeeActive' : 'employeeArchived')}',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           onTap: () async {
             try {
               await edit(row);

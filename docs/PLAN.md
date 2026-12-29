@@ -1,5 +1,12 @@
 # Rencana milestone
 
+## Penyempurnaan penutup M5.17.2 · OPEN
+
+Konfirmasi temuan audit, perbaiki kontrak penggajian dan pengalaman Pemilik,
+uji jalur yang terdampak pada Windows, Chromium dan tiga perangkat, lalu
+verifikasi penutupan teknis sebelum pembaruan mandiri Poco F6.
+[Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
+
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
 Pemeriksaan Code 128, skema V89, penggajian, kasbon, pembayaran,

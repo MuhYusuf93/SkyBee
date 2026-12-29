@@ -20,6 +20,12 @@ Key hilang/salah/Keystore gagal menghasilkan error eksplisit dan mempertahankan 
 
 ## Migrasi dan koordinasi
 
+Penyempurnaan penggajian memperluas V89 ke V90 secara aditif. SQLite
+memberi kontrak 1 pada snapshot lama tanpa mengubah isinya. Komponen lama
+tetap tanpa tanggal efektif. Staging Backup Aman menjalankan validasi
+sesuai versi, lalu migrasi yang sama dengan startup aplikasi.
+[Kontrak dan matriks V90](M5172_FINAL_REFINEMENT.md).
+
 M5.17 memperluas V84 ke V85 secara aditif. Aktivasi Manajemen Karyawan
 dimulai OFF untuk toko yang dimigrasikan. Validasi pemulihan memeriksa
 kecocokan proyeksi karyawan dengan revisi terakhir, reservasi kode, urutan

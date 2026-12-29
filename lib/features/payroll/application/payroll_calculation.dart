@@ -10,14 +10,18 @@ extension PayrollCalculation on PayrollService {
     Map<String, ({String id, int employmentPeriod, PayrollInput input})>
     employees, {
     PayrollGrant? expected,
+    void Function(String employee, String? slipId, int completed, int total)?
+    onProgress,
+    void Function(String phase, int microseconds)? onTiming,
   }) async {
     if (employees.isEmpty || employees.length > 100) invalidPayroll();
     final before = expected ?? grant;
     final results = <String, String?>{};
     for (final entry in employees.entries) {
       final draft = entry.value;
+      String? slipId;
       try {
-        await saveDraft(
+        final saved = await saveDraft(
           draft.id,
           period,
           entry.key,
@@ -26,11 +30,17 @@ extension PayrollCalculation on PayrollService {
           operation: draft.id,
           expectedRevision: 0,
           expected: before,
+          resumeExisting: true,
+          onTiming: onTiming,
         );
+        slipId = saved.id;
         results[entry.key] = null;
       } on AppError catch (error) {
         results[entry.key] = error.message;
+      } on DatabaseException {
+        results[entry.key] = 'operationFailedTryAgainOrCheckDevice';
       }
+      onProgress?.call(entry.key, slipId, results.length, employees.length);
     }
     return results;
   }
@@ -44,8 +54,18 @@ extension PayrollCalculation on PayrollService {
     required String operation,
     required int expectedRevision,
     PayrollGrant? expected,
+    bool resumeExisting = false,
+    bool confirmChangedSources = false,
+    void Function(String phase, int microseconds)? onTiming,
   }) => _owner(
     (db) async {
+      final timer = onTiming == null ? null : (Stopwatch()..start());
+      void mark(String phase) {
+        if (timer == null) return;
+        onTiming!(phase, timer.elapsedMicroseconds);
+        timer.reset();
+      }
+
       EntityId(id);
       EntityId(operation);
       final encoded = jsonEncode(input.toJson());
@@ -60,7 +80,21 @@ extension PayrollCalculation on PayrollService {
             jsonEncode(prior.input.toJson()) != encoded) {
           throw const AppError('payrollChanged');
         }
-        return prior;
+        return resumeExisting ? _slipOn(db, prior.id) : prior;
+      }
+      if (resumeExisting) {
+        final matches = await db.rawQuery(
+          '''SELECT s.*, ${PayrollService._paid} AS paid FROM payroll_slips s
+          WHERE s.period_id=? AND s.employee_id=? AND s.employment_period=?
+          AND ${PayrollService._latest} AND s.state IN ('draft','finalized','adjusted')
+          ORDER BY s.id LIMIT 2''',
+          [period, employee, employmentPeriod],
+        );
+        if (matches.length > 1) throw const AppError('payrollReviewRequired');
+        if (matches.isNotEmpty) {
+          final row = matches.single;
+          return PayrollSlip.fromRow(row, paid: row['paid'] as int);
+        }
       }
       final last = await db.query(
         'payroll_slips',
@@ -80,14 +114,40 @@ extension PayrollCalculation on PayrollService {
         throw const AppError('payrollChanged');
       }
       final cycle = (await _periodOn(db, period))!;
-      final snapshot = await _calculate(
+      mark('draftLookup');
+      var snapshot = await _calculate(
         db,
         cycle,
         employee,
         employmentPeriod,
         input,
+        mark: onTiming == null ? null : mark,
       );
-      return _insertSlip(
+      if (input.unitsConfirmed && !confirmChangedSources && last.isNotEmpty) {
+        final previous = PayrollSlip.fromRow(last.single);
+        if (previous.input.unitsConfirmed &&
+            (previous.review.contains('payrollConfirmUnitsReview') ||
+                const [
+                  'rates',
+                  'components',
+                  'sources',
+                  'employment',
+                  'units',
+                ].any(
+                  (key) =>
+                      jsonEncode(previous.snapshot[key]) !=
+                      jsonEncode(snapshot[key]),
+                ))) {
+          snapshot = {
+            ...snapshot,
+            'review': {
+              ...(snapshot['review'] as List).cast<String>(),
+              'payrollConfirmUnitsReview',
+            }.toList(),
+          };
+        }
+      }
+      final saved = await _insertSlip(
         db,
         id,
         employee,
@@ -100,8 +160,11 @@ extension PayrollCalculation on PayrollService {
         '',
         operation,
       );
+      mark('persistAndAudit');
+      return saved;
     },
     write: true,
+    draftWrite: true,
     expected: expected,
   );
 
@@ -142,9 +205,12 @@ extension PayrollCalculation on PayrollService {
       'deductions': snapshot['deductions'],
       'net': snapshot['net'],
       'recorded_at': access.clock.milliseconds,
+      if (database.schemaVersion >= payrollRefinementVersion)
+        'snapshot_contract': snapshot['contract'] ?? 1,
     };
     await db.insert('payroll_slips', row);
     await access.audit(db, 'payroll_${state.name}', entityId: id);
+    if (state == PayrollState.draft) return PayrollSlip.fromRow(row);
     return _slipOn(db, id, revision: revision);
   }
 
@@ -153,8 +219,9 @@ extension PayrollCalculation on PayrollService {
     Map<String, Object?> cycle,
     String employee,
     int employment,
-    PayrollInput input,
-  ) async {
+    PayrollInput input, {
+    void Function(String)? mark,
+  }) async {
     final first = CalendarDate(cycle['first_day'] as String);
     final last = CalendarDate(cycle['last_day'] as String);
     final manual = {for (final row in input.days) row.day: row};
@@ -184,6 +251,7 @@ extension PayrollCalculation on PayrollService {
     if (eligible.isEmpty || !eligible.keys.toSet().containsAll(manual.keys)) {
       invalidPayroll();
     }
+    mark?.call('employment');
     for (final row in manual.values) {
       payrollText(row.reason);
       row.units.validateDay();
@@ -234,35 +302,82 @@ extension PayrollCalculation on PayrollService {
     final sessionRows = <AttendanceReportRow>[];
     final attendanceDays = <AttendanceDayRow>[];
     final componentInputs =
-        <String, ({int revision, PayrollComponent terms})>{};
-    const quantityBases = {
-      PayrollBasis.days,
-      PayrollBasis.hours,
-      PayrollBasis.shifts,
-    };
+        <
+          String,
+          ({
+            int revision,
+            int through,
+            String? effective,
+            PayrollComponent terms,
+          })
+        >{};
+    final componentIds = input.components.map((entry) => entry.id).toSet();
+    if (componentIds.length != input.components.length ||
+        !componentIds.containsAll(input.componentRevisions.keys)) {
+      invalidPayroll();
+    }
+    final timelines = await _componentTimelines(
+      db,
+      componentIds,
+      eligible.keys.last.iso,
+    );
+    mark?.call('ratesAndComponents');
     for (final entry in input.components) {
-      if (componentInputs.containsKey(entry.id)) invalidPayroll();
-      final row = await _componentOn(db, entry.id);
+      final timeline = timelines[entry.id] ?? const [];
+      final firstDay = eligible.keys.first.iso;
+      final firstRows = timeline.where(
+        (row) =>
+            row['effective_day'] == null ||
+            (row['effective_day'] as String).compareTo(firstDay) <= 0,
+      );
+      final selection = input.componentRevisions[entry.id];
+      final candidates = [
+        ?firstRows.lastOrNull,
+        ...timeline.where(
+          (row) =>
+              row['effective_day'] != null &&
+              (row['effective_day'] as String).compareTo(firstDay) > 0,
+        ),
+      ];
+      final row = selection == null
+          ? candidates.firstOrNull
+          : candidates
+                .where((row) => row['revision'] == selection)
+                .singleOrNull;
       if (row == null || row['active'] != 1) invalidPayroll();
+      if (selection == null && (candidates.length > 1 || firstRows.isEmpty)) {
+        review.add('payrollComponentEffectiveReview');
+      }
       componentInputs[entry.id] = (
         revision: row['revision'] as int,
+        through: timeline.fold<int>(0, (highest, fact) {
+          final revision = fact['revision'] as int;
+          return revision > highest ? revision : highest;
+        }),
+        effective: row['effective_day'] as String?,
         terms: PayrollComponent.fromJson(payrollJson(row['terms'])),
       );
     }
     final needsAttendanceUnits =
         groups.any((group) {
           final terms = PayrollRate.fromJson(payrollJson(group.row['terms']));
-          return const {
-                PayrollRateBasis.daily,
-                PayrollRateBasis.hourly,
-                PayrollRateBasis.shift,
-              }.contains(terms.basis) ||
-              terms.basis == PayrollRateBasis.monthly &&
-                  terms.proration == PayrollProration.agreedDays;
+          return payrollRateUsesUnits(
+            terms,
+            group.dates.first,
+            group.dates.length,
+          );
         }) ||
         componentInputs.values.any(
-          (row) => quantityBases.contains(row.terms.basis),
+          (row) => payrollQuantityBases.contains(row.terms.basis),
         );
+    final refined = database.schemaVersion >= payrollRefinementVersion;
+    final confirmedZero = refined && !useAttendance && input.unitsConfirmed;
+    if (refined &&
+        needsAttendanceUnits &&
+        (!useAttendance || manual.isNotEmpty) &&
+        !input.unitsConfirmed) {
+      review.add('payrollConfirmUnitsReview');
+    }
     if (useAttendance || input.overtime.isNotEmpty) {
       final facts = await attendance.payrollFactsOn(
         db,
@@ -444,6 +559,7 @@ extension PayrollCalculation on PayrollService {
       final override = input.monthlyOverrides[segmentFirst];
       if (override != null) overrideKeys.add(segmentFirst);
       if (terms.basis != PayrollRateBasis.monthly &&
+              !confirmedZero &&
               !group.dates.any(units.containsKey) ||
           terms.basis == PayrollRateBasis.monthly &&
               !fullMonth &&
@@ -451,6 +567,7 @@ extension PayrollCalculation on PayrollService {
                   terms.proration == PayrollProration.manual &&
                       override == null ||
                   terms.proration == PayrollProration.agreedDays &&
+                      !confirmedZero &&
                       !group.dates.any(units.containsKey))) {
         review.add('payrollSourceMissing|$segmentFirst');
         continue;
@@ -509,14 +626,18 @@ extension PayrollCalculation on PayrollService {
       final row = componentInputs[entry.id]!;
       final component = row.terms;
       final reason = payrollText(entry.reason);
-      if (quantityBases.contains(component.basis)) {
-        if (units.isEmpty) review.add('payrollSourceMissing|${component.name}');
+      if (payrollQuantityBases.contains(component.basis)) {
+        if (units.isEmpty && !confirmedZero) {
+          review.add('payrollSourceMissing|${component.name}');
+        }
       }
       final revision = row.revision;
       componentRefs.add({
         'id': entry.id,
         'revision': revision,
         'terms': component.toJson(),
+        if (refined) 'effective': row.effective,
+        if (refined) 'through': row.through,
       });
       lines.add(
         component.calculate(
@@ -623,12 +744,20 @@ extension PayrollCalculation on PayrollService {
     }
     final totals = PayrollTotals(lines);
     if (totals.net < 0) review.add('payrollNegative');
-    final store = (await db.query(
-      'store_settings',
-      columns: ['name', 'currency_code', 'currency_scale'],
-      where: 'id=1',
+    final store = (await db.rawQuery(
+      '''SELECT s.name,s.currency_code,s.currency_scale,e.revision
+      FROM store_settings s JOIN employees e ON e.id=? WHERE s.id=1''',
+      [employee],
     )).single;
+    mark?.call('calculateAndStore');
     return {
+      if (refined) 'contract': 2,
+      if (refined) 'employeeThrough': store['revision'],
+      if (refined)
+        'rateThrough': rateRows.fold<int>(0, (highest, row) {
+          final revision = row['revision'] as int;
+          return revision > highest ? revision : highest;
+        }),
       'name': employeeSnapshot.name,
       'code': employeeSnapshot.code,
       'job': employeeSnapshot.job,

@@ -16,6 +16,81 @@ void requirePayrollFixture(bool value, String stage) {
   if (!value) throw StateError('Synthetic payroll fixture failed: $stage');
 }
 
+Future<void> correctFixtureAdvance(AppServices app, String slipId) async {
+  final current = await app.payroll.detail(slipId);
+  await app.management.reauthenticate('0001', 'payroll');
+  final proof = app.management.claimFresh('payroll');
+  try {
+    final revised = await app.payroll.correctAllocation(
+      slipId,
+      current.revision,
+      const IdGenerator().next().value,
+      advanceId: current.input.advances.single.id,
+      amount: 100000,
+      reason: 'Synthetic installment correction',
+      proof: proof,
+    );
+    requirePayrollFixture(
+      revised.totals.gross == current.totals.gross &&
+          revised.totals.net == current.totals.net + 150000 &&
+          revised.paid == current.paid,
+      'allocation correction oracle',
+    );
+  } finally {
+    app.management.releaseClaim(proof);
+  }
+}
+
+/// Changes the synthetic snapshot and totals together while leaving the input
+/// intact. The archive has correct hashes and passes SQLite constraints.
+Future<void> omitFixtureComponent(AppServices app, String slip) =>
+    app.database.transaction((db) async {
+      final trigger =
+          (await db.query(
+                'sqlite_master',
+                columns: ['sql'],
+                where: 'name=? AND type=?',
+                whereArgs: ['payroll_slips_immutable_update', 'trigger'],
+              )).single['sql']
+              as String;
+      await db.execute('DROP TRIGGER payroll_slips_immutable_update');
+      final rows = await db.query(
+        'payroll_slips',
+        where: 'id=?',
+        whereArgs: [slip],
+      );
+      for (final row in rows) {
+        final snapshot = payrollJson(row['snapshot']);
+        final lines = (snapshot['lines'] as List)
+            .cast<Map<String, Object?>>()
+            .where(
+              (line) => !(line['source'] as String).startsWith('component:'),
+            )
+            .toList();
+        final totals = PayrollTotals(lines.map(PayrollLine.fromJson));
+        final values = {
+          'gross': totals.gross,
+          'deductions': totals.deductions,
+          'net': totals.net,
+        };
+        await db.update(
+          'payroll_slips',
+          {
+            ...values,
+            'snapshot': jsonEncode({
+              ...snapshot,
+              ...values,
+              'lines': lines,
+              'components': [],
+            }),
+          },
+          where: 'id=? AND revision=?',
+          whereArgs: [slip, row['revision']],
+        );
+      }
+      await db.execute(trigger);
+    });
+
 /// Checks the shared cashier entry points in the same isolated V89 store.
 Future<Map<String, int>> checkPayrollCashier(AppServices app) async {
   const barcode = '517200123456';
@@ -151,6 +226,7 @@ seedPayrollFixture(AppServices app, {bool archiveEmployee = true}) async {
         worker.id,
         worker.period,
         PayrollInput(
+          unitsConfirmed: app.database.schemaVersion >= 90,
           days: [
             (
               day: day,
@@ -248,15 +324,16 @@ Future<void> assertPayrollFixture(
   String slip,
   String draft,
   String unpaid,
-  String reversed,
-) async {
+  String reversed, {
+  bool correction = false,
+}) async {
   final payroll = app.payroll;
   final adjusted = await payroll.detail(slip);
   requirePayrollFixture(
     adjusted.state == PayrollState.adjusted &&
-        adjusted.totals.net == 900000 &&
+        adjusted.totals.net == (correction ? 1050000 : 900000) &&
         adjusted.paid == 850000 &&
-        adjusted.outstanding == 50000,
+        adjusted.outstanding == (correction ? 200000 : 50000),
     'restored adjusted payment',
   );
   requirePayrollFixture(
@@ -276,7 +353,8 @@ Future<void> assertPayrollFixture(
     'restored reversal',
   );
   requirePayrollFixture(
-    (await payroll.advances()).single['allocated'] == 250000,
+    (await payroll.advances()).single['allocated'] ==
+        (correction ? 100000 : 250000),
     'restored balance',
   );
   final workbook = payrollWorkbook([adjusted], language: 'id');

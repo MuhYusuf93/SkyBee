@@ -27,7 +27,18 @@ void main() {
       final token = DateTime.now().millisecondsSinceEpoch;
       final path = '$root/m5_regression_517_2_100_$token.db';
       final factory = EncryptedFixtureFactory();
-      final db = DatabaseCoordinator(factory: factory, databasePath: path);
+      var heldUs = 0, waitUs = 0, leases = 0;
+      final db = DatabaseCoordinator(
+        factory: factory,
+        databasePath: path,
+        onLeaseBreakdown: (sample) {
+          heldUs += sample.held.inMicroseconds;
+          waitUs +=
+              sample.processWait.inMicroseconds +
+              sample.gateWait.inMicroseconds;
+          leases++;
+        },
+      );
       try {
         final app = AppServices(
           db,
@@ -47,6 +58,9 @@ void main() {
         expect(result['slips'], 1200);
         expect(result['finalized'], 60);
         final cashier = await checkPayrollCashier(app);
+        debugPrint(
+          'M5172_LEASES {"count":$leases,"heldUs":$heldUs,"waitUs":$waitUs}',
+        );
         debugPrint(
           'M5172_BENCH_RESULT {"employees":100,"slips":1200,"finalized":60,"cashier":${jsonEncode(cashier)}}',
         );

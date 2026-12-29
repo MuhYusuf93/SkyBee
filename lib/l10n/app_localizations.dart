@@ -22799,7 +22799,7 @@ abstract class AppLocalizations {
   /// No description provided for @payrollRateOrBps.
   ///
   /// In en, this message translates to:
-  /// **'Rate in minor units or basis points'**
+  /// **'Amount in store currency or percentage'**
   String get payrollRateOrBps;
 
   /// No description provided for @payrollRecurring.
@@ -22907,7 +22907,7 @@ abstract class AppLocalizations {
   /// No description provided for @payrollDayUnits.
   ///
   /// In en, this message translates to:
-  /// **'Day units, 1000 = one day'**
+  /// **'Work days'**
   String get payrollDayUnits;
 
   /// No description provided for @payrollWorkMinutes.
@@ -23179,6 +23179,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit approved paid leave as day pay'**
   String get payrollPaidLeave;
+
+  /// No description provided for @payrollComponentEffectiveReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an effective component revision for this period.'**
+  String get payrollComponentEffectiveReview;
+
+  /// No description provided for @payrollConfirmUnitsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that all relevant work quantities are recorded before finalizing.'**
+  String get payrollConfirmUnitsReview;
+
+  /// No description provided for @payrollConfirmUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm work quantities, including intentional zero'**
+  String get payrollConfirmUnits;
+
+  /// No description provided for @payrollHistorical.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical revision'**
+  String get payrollHistorical;
+
+  /// No description provided for @payrollLatestRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Open current payslip'**
+  String get payrollLatestRevision;
+
+  /// No description provided for @payrollCorrectAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct advance deduction'**
+  String get payrollCorrectAdvance;
+
+  /// No description provided for @payrollIncludeAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Include attendance summary'**
+  String get payrollIncludeAttendance;
+
+  /// No description provided for @payrollLegacyTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy terms without an effective date'**
+  String get payrollLegacyTerms;
+
+  /// No description provided for @payrollEffectiveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get payrollEffectiveDay;
+
+  /// No description provided for @payrollComponentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Component revision history'**
+  String get payrollComponentHistory;
 }
 
 class _AppLocalizationsDelegate

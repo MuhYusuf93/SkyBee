@@ -11,6 +11,32 @@ enum PayrollProration { review, calendar, agreedDays, manual }
 
 enum PayrollLineKind { income, deduction }
 
+/// Quantities and percentages use localized input with an exact decimal scale.
+int parsePayrollDecimal(String value, int scale, String separator) {
+  final parts = value.split(separator);
+  if (parts.length > 2 ||
+      !RegExp(r'^\d{1,13}$').hasMatch(parts.first) ||
+      (parts.length == 2 &&
+          (parts.last.length > scale ||
+              !RegExp(r'^\d+$').hasMatch(parts.last)))) {
+    throw const FormatException('Invalid payroll quantity');
+  }
+  final digits =
+      parts.first + (parts.length == 2 ? parts.last : '').padRight(scale, '0');
+  final amount = BigInt.parse(digits);
+  if (amount > BigInt.from(payrollLimit)) invalidPayroll();
+  return amount.toInt();
+}
+
+/// Formats stored payroll quantities without rounding through a floating point.
+String formatPayrollDecimal(int units, int scale, String separator) {
+  final digits = '$units'.padLeft(scale + 1, '0');
+  final point = digits.length - scale;
+  final fraction = digits.substring(point).replaceFirst(RegExp(r'0+$'), '');
+  final whole = digits.substring(0, point);
+  return fraction.isEmpty ? whole : '$whole$separator$fraction';
+}
+
 enum PayrollBasis {
   fixed,
   days,
@@ -19,6 +45,29 @@ enum PayrollBasis {
   basePercent,
   salesPercent,
   manual,
+}
+
+const payrollQuantityBases = {
+  PayrollBasis.days,
+  PayrollBasis.hours,
+  PayrollBasis.shifts,
+};
+
+/// Agreed work days are needed only for a partial monthly salary calculation.
+bool payrollRateUsesUnits(PayrollRate terms, CalendarDate first, int days) {
+  if (const {
+    PayrollRateBasis.daily,
+    PayrollRateBasis.hourly,
+    PayrollRateBasis.shift,
+  }.contains(terms.basis)) {
+    return true;
+  }
+  if (terms.basis != PayrollRateBasis.monthly ||
+      terms.proration != PayrollProration.agreedDays) {
+    return false;
+  }
+  final start = DateTime.parse('${first.iso}T00:00:00Z');
+  return days != DateTime.utc(start.year, start.month + 1, 0).day;
 }
 
 enum PayrollState { draft, finalized, cancelled, reversed, adjusted }
@@ -182,6 +231,36 @@ final class PayrollLine {
     'source': source,
     'amount': amount,
   };
+}
+
+/// Replace one deduction without inventing an income line or rewriting history.
+List<PayrollLine> payrollCorrectAllocationLines(
+  List<PayrollLine> lines,
+  String advance,
+  int before,
+  int amount,
+) {
+  final key = 'advance:$advance';
+  final original = lines.where((line) => line.source == key).singleOrNull;
+  if (original == null ||
+      original.kind != PayrollLineKind.deduction ||
+      original.amount != before) {
+    invalidPayroll();
+  }
+  return [
+    for (final line in lines)
+      if (line == original)
+        PayrollLine(
+          label: line.label,
+          kind: line.kind,
+          rate: amount,
+          numerator: 1,
+          denominator: 1,
+          source: key,
+        )
+      else
+        line,
+  ];
 }
 
 final class PayrollTotals {

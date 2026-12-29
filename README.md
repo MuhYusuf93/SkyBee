@@ -1,9 +1,12 @@
 # SkyBee Kasir
 
-**M5.17.2 · Penggajian dan Slip Gaji · OPEN.** Kandidat
-`0.5.17+85 / V89` menambah tarif efektif, draf dan slip final,
-kasbon serta pembayaran operasional khusus Pemilik.
-[Matriks penerimaan dan hasil verifikasi](docs/M5172_ACCEPTANCE.md).
+**M5.17.2 · Penggajian dan Slip Gaji · CLOSED.** Versi
+`0.5.17+85 / V89` menyediakan tarif efektif, slip gaji, kasbon dan
+pembayaran operasional khusus Pemilik. Pembaruan in-place pada Poco F6
+terverifikasi. **Penyempurnaan penutup · OPEN.**
+[Penerimaan awal](docs/M5172_ACCEPTANCE.md) ·
+[Bukti pemasangan +85](docs/evidence/m5172/rollout-poco-85.json) ·
+[Penyempurnaan +86 / V90](docs/M5172_FINAL_REFINEMENT.md).
 
 **M5.17.1 · Jadwal Kerja, Shift, dan Absensi · CLOSED.** Kandidat penyempurnaan
 `0.5.17+84 / V88` menambah jejak pengaju tukar shift dan umpan balik

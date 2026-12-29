@@ -21,6 +21,7 @@ class _PeriodViewState extends State<_PeriodView> {
   String? _next, _error, _employee;
   PayrollState? _state;
   bool _busy = false;
+  (int, int)? _batchProgress;
   String get _id => widget.period['id'] as String;
   AppServices get _app => context.read<AppServices>();
 
@@ -58,7 +59,12 @@ class _PeriodViewState extends State<_PeriodView> {
     } catch (error) {
       if (mounted) setState(() => _error = safeError(error));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _batchProgress = null;
+        });
+      }
     }
   }
 
@@ -71,6 +77,7 @@ class _PeriodViewState extends State<_PeriodView> {
       final requests =
           <String, ({String id, int employmentPeriod, PayrollInput input})>{};
       final names = <String, String>{};
+      final opened = <String, String>{};
       for (final employee in selected) {
         final details = await app.employees.detail(employee.id);
         var period = details.period;
@@ -95,24 +102,54 @@ class _PeriodViewState extends State<_PeriodView> {
         );
         names[employee.id] = employee.name;
       }
-      final outcomes = await app.payroll.createDrafts(
-        _id,
-        requests,
-        expected: grant,
-      );
-      if (!mounted) return;
-      if (outcomes.length == 1 && outcomes.values.single == null) {
-        await _push(context, _SlipRoute(id: requests.values.single.id));
-      } else {
-        await _form(
+      var pending = requests;
+      final outcomes = <String, String?>{};
+      while (mounted && pending.isNotEmpty) {
+        final completedBefore = requests.length - pending.length;
+        final attempt = await app.payroll.createDrafts(
+          _id,
+          pending,
+          expected: grant,
+          onProgress: (employee, slipId, completed, _) {
+            if (slipId != null) opened[employee] = slipId;
+            if (mounted) {
+              setState(
+                () => _batchProgress = (
+                  completedBefore + completed,
+                  requests.length,
+                ),
+              );
+            }
+          },
+        );
+        if (!mounted) return;
+        setState(() => _batchProgress = null);
+        outcomes.addAll(attempt);
+        if (requests.length == 1 && outcomes.values.single == null) {
+          await _push(context, _SlipRoute(id: opened.values.single));
+          return;
+        }
+        final hasFailures = attempt.values.any((error) => error != null);
+        final result = await _form(
           context,
           'payrollBatchResult',
-          [],
+          [
+            if (hasFailures)
+              _options('payrollBatchResult', {
+                'close': 'close',
+                'retry': 'retry',
+              }),
+          ],
           summary: [
             for (final outcome in outcomes.entries)
               '${names[outcome.key]} · ${tr(context, outcome.value ?? 'payrollDraftSaved')}',
           ],
         );
+        if (result?.singleOrNull != 'retry') return;
+        pending = {
+          for (final item in pending.entries)
+            if (attempt[item.key] != null) item.key: item.value,
+        };
       }
     });
     await _load();
@@ -171,7 +208,11 @@ class _PeriodViewState extends State<_PeriodView> {
         '${widget.period['first_day']} / ${widget.period['last_day']}',
         style: Theme.of(context).textTheme.titleLarge,
       ),
-      if (_busy) const LinearProgressIndicator(),
+      if (_batchProgress case (final completed, final total)) ...[
+        LinearProgressIndicator(value: completed / total),
+        Text('$completed / $total'),
+      ] else if (_busy)
+        const LinearProgressIndicator(),
       if (_error != null) Text(tr(context, _error!)),
       Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -263,6 +304,9 @@ class _SlipViewState extends State<_SlipView> {
   List<_Row> _events = [];
   bool _busy = false;
   String? _error;
+  List<_Row> _allocationHistory = [];
+  bool _moreAllocations = false;
+  bool _moreEvents = false;
   AppServices get _app => context.read<AppServices>();
 
   @override
@@ -282,8 +326,21 @@ class _SlipViewState extends State<_SlipView> {
     });
     try {
       await action(app);
-      final events = await app.payroll.events(widget.id);
-      if (mounted) setState(() => _events = events);
+      final events = widget.revision == null
+          ? await app.payroll.events(widget.id)
+          : <_Row>[];
+      final corrections = await app.payroll.allocationHistory(
+        widget.id,
+        through: widget.revision,
+      );
+      if (mounted) {
+        setState(() {
+          _events = events;
+          _allocationHistory = corrections;
+          _moreAllocations = corrections.length == 40;
+          _moreEvents = events.length == 40;
+        });
+      }
     } catch (error) {
       if (mounted) {
         _notify(context, error);
@@ -316,8 +373,9 @@ class _SlipViewState extends State<_SlipView> {
   Future<void> _saveInput(
     PayrollSlip slip,
     PayrollInput input,
-    AppServices app,
-  ) async {
+    AppServices app, {
+    bool confirmChangedSources = false,
+  }) async {
     _slip = await app.payroll.saveDraft(
       slip.id,
       slip.period,
@@ -326,6 +384,7 @@ class _SlipViewState extends State<_SlipView> {
       input,
       operation: _ids.next().value,
       expectedRevision: slip.revision,
+      confirmChangedSources: confirmChangedSources,
     );
   }
 
@@ -333,6 +392,7 @@ class _SlipViewState extends State<_SlipView> {
     final selected = await _form(context, 'payrollReview', [
       _options('payrollSource', {
         'day': 'payrollManualDay',
+        'confirm': 'payrollConfirmUnits',
         'component': 'payrollComponents',
         'recurring': 'payrollRecurring',
         'advance': 'payrollAdvance',
@@ -348,9 +408,30 @@ class _SlipViewState extends State<_SlipView> {
     final advances = [...d.advances];
     final overtime = [...d.overtime];
     final monthly = {...d.monthlyOverrides};
+    final revisions = {...d.componentRevisions};
+    var confirmed = false;
     final codec = await _codec(context);
     if (!mounted) return;
     switch (selected.single) {
+      case 'confirm':
+        final employment = slip.snapshot['employment'] as List;
+        final choice = await _form(
+          context,
+          'payrollConfirmUnits',
+          [
+            _options('payrollConfirmUnits', {
+              'no': 'm572SetupOff',
+              'yes': 'm572SetupOn',
+            }),
+          ],
+          summary: [
+            '${(employment.first as List).first} / ${(employment.last as List).first}',
+            for (final item in days)
+              '${item.day.iso} · ${formatPayrollDecimal(item.units.dayThousandths, 3, codec.decimal)} · ${item.units.milliseconds ~/ 60000} min',
+          ],
+        );
+        if (choice == null) return;
+        confirmed = choice.single == 'yes';
       case 'day':
         final input = await _form(context, 'payrollManualDay', [
           _field(
@@ -358,7 +439,7 @@ class _SlipViewState extends State<_SlipView> {
             date: true,
             initial: slip.snapshot['first'] as String,
           ),
-          _field('payrollDayUnits', number: true, initial: '1000'),
+          _field('payrollDayUnits', number: true, initial: '1'),
           _field('payrollWorkMinutes', number: true, initial: '0'),
           _field('attendanceShifts', number: true, initial: '0'),
           _field('payrollReason'),
@@ -371,7 +452,7 @@ class _SlipViewState extends State<_SlipView> {
         days.add((
           day: day,
           units: PayrollUnits(
-            dayThousandths: int.parse(input[1]),
+            dayThousandths: parsePayrollDecimal(input[1], 3, codec.decimal),
             milliseconds: minutes * 60000,
             shifts: int.parse(input[3]),
           ),
@@ -381,12 +462,41 @@ class _SlipViewState extends State<_SlipView> {
         final id = await _pickPayrollRow(
           context,
           'payrollComponents',
-          (after) => app.payroll.components(after: after, activeOnly: true),
+          (after) => app.payroll.components(after: after),
           (row) => PayrollComponent.fromJson(payrollJson(row['terms'])).name,
         );
         if (id == null || !mounted) return;
-        final terms = await app.payroll.component(id);
+        final options = await app.payroll.componentOptions(slip.id, id);
+        final active = options.where((row) => row['active'] == 1).toList();
+        if (active.isEmpty) invalidPayroll();
         if (!mounted) return;
+        var version = active.first;
+        if (options.length > 1 ||
+            ((version['effective_day'] as String?)?.compareTo(
+                      slip.snapshot['first'] as String,
+                    ) ??
+                    0) >
+                0) {
+          final selection = await _form(
+            context,
+            'payrollComponentEffectiveReview',
+            [
+              _options('payrollDate', {
+                for (final row in active)
+                  '${row['revision']}':
+                      '${row['effective_day'] ?? tr(context, 'payrollLegacyTerms')} · #${row['revision']}',
+              }),
+            ],
+          );
+          if (selection == null || !mounted) return;
+          version = active.singleWhere(
+            (row) => '${row['revision']}' == selection.single,
+          );
+          revisions[id] = version['revision'] as int;
+        } else {
+          revisions.remove(id);
+        }
+        final terms = PayrollComponent.fromJson(payrollJson(version['terms']));
         final manual =
             terms.basis == PayrollBasis.manual ||
             terms.basis == PayrollBasis.salesPercent;
@@ -419,7 +529,7 @@ class _SlipViewState extends State<_SlipView> {
           (after) =>
               app.payroll.advances(after: after, employee: slip.employee),
           (row) =>
-              '${row['day']} · ${row['reason']} · ${(row['amount'] as int) - (row['allocated'] as int)}',
+              '${row['day']} · ${row['reason']} · ${_money(context, slip.snapshot, (row['amount'] as int) - (row['allocated'] as int))}',
         );
         if (id == null || !mounted) return;
         final input = await _form(context, 'payrollAdvance', [
@@ -475,7 +585,7 @@ class _SlipViewState extends State<_SlipView> {
           for (final item in components) 'component:${item.id}': item.reason,
           for (final item in advances)
             'advance:${item.id}':
-                '${tr(context, 'payrollAdvance')} · ${item.amount}',
+                '${tr(context, 'payrollAdvance')} · ${_money(context, slip.snapshot, item.amount)}',
           for (final item in overtime) 'overtime:${item.id}': item.reason,
           for (final item in monthly.entries)
             'monthly:${item.key}': item.value.reason,
@@ -491,6 +601,7 @@ class _SlipViewState extends State<_SlipView> {
             days.removeWhere((item) => item.day.iso == parts.last);
           case 'component':
             components.removeWhere((item) => item.id == parts.last);
+            revisions.remove(parts.last);
           case 'advance':
             advances.removeWhere((item) => item.id == parts.last);
           case 'overtime':
@@ -507,8 +618,11 @@ class _SlipViewState extends State<_SlipView> {
         advances: advances,
         overtime: overtime,
         monthlyOverrides: monthly,
+        componentRevisions: revisions,
+        unitsConfirmed: confirmed,
       ),
       app,
+      confirmChangedSources: confirmed,
     );
   });
 
@@ -602,6 +716,13 @@ class _SlipViewState extends State<_SlipView> {
   Future<void> _pdf(PayrollSlip slip) => _run((app) async {
     final grant = app.payroll.grant;
     final language = _language(context);
+    final options = await _form(context, 'payrollSlip', [
+      _options('payrollIncludeAttendance', {
+        'no': 'm572SetupOff',
+        'yes': 'm572SetupOn',
+      }),
+    ]);
+    if (options == null || !mounted) return;
     final today = await app.employees.today();
     ui.Image? logo;
     try {
@@ -621,6 +742,7 @@ class _SlipViewState extends State<_SlipView> {
         slip,
         language: language,
         issuedOn: today,
+        includeAttendance: options.single == 'yes',
         logo: logo,
       );
       await _savePayrollFile(
@@ -634,6 +756,79 @@ class _SlipViewState extends State<_SlipView> {
       logo?.dispose();
     }
   });
+
+  Future<void> _correctAdvance(PayrollSlip slip) => _run((app) async {
+    final selected = await _form(context, 'payrollCorrectAdvance', [
+      _options('payrollAdvance', {
+        for (final line in slip.lines.where(
+          (line) => line.source.startsWith('advance:'),
+        ))
+          line.source.substring(
+            'advance:'.length,
+          ): '${_money(context, slip.snapshot, line.amount)} · ${line.source.substring(line.source.length - 8)}',
+      }),
+      _field('payrollAmount', number: true),
+      _field('payrollReason'),
+    ]);
+    if (selected == null || !mounted) return;
+    final codec = await _codec(context);
+    if (!mounted) return;
+    await _fresh(app, (proof) async {
+      _slip = await app.payroll.correctAllocation(
+        slip.id,
+        slip.revision,
+        _ids.next().value,
+        advanceId: selected[0],
+        amount: codec.parse(selected[1]).amountMinor,
+        reason: selected[2],
+        proof: proof,
+      );
+    });
+  });
+
+  Future<void> _olderEvents() async {
+    if (_busy || !_moreEvents) return;
+    setState(() => _busy = true);
+    try {
+      final older = await _app.payroll.events(
+        widget.id,
+        before: _events.last['sequence'] as int,
+      );
+      if (mounted) {
+        setState(() {
+          _events = [..._events, ...older];
+          _moreEvents = older.length == 40;
+        });
+      }
+    } catch (error) {
+      if (mounted) _notify(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _olderAllocations() async {
+    if (_busy || !_moreAllocations) return;
+    setState(() => _busy = true);
+    try {
+      final last = _allocationHistory.last;
+      final page = await _app.payroll.allocationHistory(
+        widget.id,
+        through: widget.revision,
+        before: (last['slip_revision'] as int, last['allocation_id'] as String),
+      );
+      if (mounted) {
+        setState(() {
+          _allocationHistory = [..._allocationHistory, ...page];
+          _moreAllocations = page.length == 40;
+        });
+      }
+    } catch (error) {
+      if (mounted) _notify(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +858,20 @@ class _SlipViewState extends State<_SlipView> {
           Text(
             '${slip.snapshot['first']} / ${slip.snapshot['last']} · ${t(payrollStateKey(slip.state))}',
           ),
-          if (slip.revision > 1 && editable)
+          Text(
+            '${payrollSlipNumber(slip)} · ${MaterialLocalizations.of(context).formatMediumDate(DateTime.fromMillisecondsSinceEpoch(slip.recordedAt))}',
+          ),
+          if (slip.reason.isNotEmpty) Text(slip.reason),
+          if (!editable) ...[
+            Text(t('payrollHistorical')),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => _push(context, _SlipRoute(id: slip.id)),
+              child: Text(t('payrollLatestRevision')),
+            ),
+          ],
+          if (slip.revision > 1)
             TextButton(
               onPressed: _busy
                   ? null
@@ -682,7 +890,7 @@ class _SlipViewState extends State<_SlipView> {
             ListTile(
               title: Text(t(line.label)),
               subtitle: Text(
-                '${t('payrollLine_${line.kind.name}')} · ${_money(context, slip.snapshot, line.rate)} × ${line.numerator} / ${line.denominator}',
+                '${t('payrollLine_${line.kind.name}')} · ${payrollFormula(line, _money(context, slip.snapshot, line.rate), _language(context) == 'id' ? ',' : '.', t)}',
               ),
               trailing: Text(_money(context, slip.snapshot, line.amount)),
             ),
@@ -738,6 +946,11 @@ class _SlipViewState extends State<_SlipView> {
                 ),
               ],
               if (editable && slip.effective) ...[
+                if (slip.input.advances.isNotEmpty)
+                  OutlinedButton(
+                    onPressed: _busy ? null : () => _correctAdvance(slip),
+                    child: Text(t('payrollCorrectAdvance')),
+                  ),
                 if (slip.outstanding! > 0)
                   FilledButton(
                     onPressed: _busy ? null : () => _pay(slip),
@@ -755,6 +968,19 @@ class _SlipViewState extends State<_SlipView> {
               ],
             ],
           ),
+          for (final fact in _allocationHistory)
+            ListTile(
+              title: Text(t('payrollCorrectAdvance')),
+              subtitle: Text('${fact['day']} · ${fact['reason']}'),
+              trailing: Text(
+                '${_money(context, slip.snapshot, fact['previous_amount'] as int)} → ${_money(context, slip.snapshot, fact['amount'] as int)}',
+              ),
+            ),
+          if (_moreAllocations)
+            TextButton(
+              onPressed: _busy ? null : _olderAllocations,
+              child: Text(t('attendanceMore')),
+            ),
           for (final entry in _events)
             if (entry['kind'] == 'payment' ||
                 entry['kind'] == 'paymentReversal')
@@ -770,7 +996,7 @@ class _SlipViewState extends State<_SlipView> {
                         !_busy &&
                         slip.effective &&
                         entry['kind'] == 'payment' &&
-                        !_events.any((item) => item['reverses'] == entry['id'])
+                        entry['was_reversed'] != 1
                     ? IconButton(
                         tooltip: t('payrollReverse'),
                         icon: const Icon(Icons.undo),
@@ -778,6 +1004,11 @@ class _SlipViewState extends State<_SlipView> {
                       )
                     : null,
               ),
+          if (_moreEvents)
+            TextButton(
+              onPressed: _busy ? null : _olderEvents,
+              child: Text(t('attendanceMore')),
+            ),
         ],
       ]),
     );

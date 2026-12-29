@@ -12571,7 +12571,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get payrollLineType => 'Jenis komponen';
 
   @override
-  String get payrollRateOrBps => 'Tarif unit terkecil atau basis poin';
+  String get payrollRateOrBps => 'Nominal dalam mata uang toko atau persentase';
 
   @override
   String get payrollRecurring => 'Rutin';
@@ -12626,7 +12626,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get payrollManualDay => 'Jumlah kerja manual';
 
   @override
-  String get payrollDayUnits => 'Bagian hari, 1000 = satu hari';
+  String get payrollDayUnits => 'Hari kerja';
 
   @override
   String get payrollWorkMinutes => 'Menit kerja bersih';
@@ -12764,4 +12764,37 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get payrollPaidLeave =>
       'Bayar bagian hari cuti tahunan yang disetujui dan berbayar';
+
+  @override
+  String get payrollComponentEffectiveReview =>
+      'Pilih revisi komponen yang berlaku untuk periode ini.';
+
+  @override
+  String get payrollConfirmUnitsReview =>
+      'Konfirmasi bahwa seluruh jumlah kerja yang relevan sudah dicatat sebelum pengesahan.';
+
+  @override
+  String get payrollConfirmUnits =>
+      'Konfirmasi jumlah kerja, termasuk nol yang disengaja';
+
+  @override
+  String get payrollHistorical => 'Revisi historis';
+
+  @override
+  String get payrollLatestRevision => 'Buka slip gaji terkini';
+
+  @override
+  String get payrollCorrectAdvance => 'Koreksi potongan kasbon';
+
+  @override
+  String get payrollIncludeAttendance => 'Sertakan ringkasan absensi';
+
+  @override
+  String get payrollLegacyTerms => 'Ketentuan lama tanpa tanggal efektif';
+
+  @override
+  String get payrollEffectiveDay => 'Tanggal efektif';
+
+  @override
+  String get payrollComponentHistory => 'Riwayat revisi komponen';
 }

@@ -1,5 +1,13 @@
 # Status proyek
 
+## Penyempurnaan penutup M5.17.2 · OPEN
+
+Baseline terpasang pada Poco F6 adalah `0.5.17+85 / V89` (`fbd59cb`).
+Pemeriksaan terarah mencakup temuan 9.1–9.10 dan penerimaan PR01–PR15.
+Kandidat `0.5.17+86 / V90` menjalani verifikasi fixture. Bukti host dan
+restore Chromium tersedia. Perangkat fisik dan rollout dicatat dalam
+[matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
+
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
 Kandidat `0.5.17+85 / V89` memuat kalkulasi, snapshot slip, kasbon,

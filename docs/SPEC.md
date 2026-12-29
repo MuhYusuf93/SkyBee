@@ -1,5 +1,23 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## Penyempurnaan penutup M5.17.2 · Penggajian
+
+- Komponen berlaku menurut tanggal efektif dalam rentang masa kerja. Bila
+  beberapa revisi berlaku dalam satu periode, Pemilik memilih satu revisi
+  secara eksplisit untuk periode itu. Komponen tetap tidak diprorata secara
+  otomatis. Revisi V89 tetap menyimpan konteks legacy tanpa tanggal buatan.
+- Perhitungan berbasis kuantitas memerlukan konfirmasi atas input manual
+  yang lengkap, termasuk nol yang disengaja. Perubahan sumber relevan
+  memerlukan tinjau ulang sebelum finalisasi. Histori slip dan pembayaran
+  tetap dapat ditelusuri per revisi, dengan saldo hanya pada slip efektif.
+- Koreksi angsuran kasbon menambah revisi, audit Pemilik, dan delta alokasi
+  secara atomik. Bruto, pembayaran sebelumnya, dan transaksi keuangan
+  tetap mengikuti fakta sumber masing-masing.
+- Pembuatan draf kolektif melaporkan progres dan membuka kembali draf
+  pada periode/karyawan/masa kerja yang sama. Restore Aman memeriksa
+  kelengkapan dan reproduksi fakta historis sebelum promosi.
+  [Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
+
 ## M5.17.2 · Penggajian dan Slip Gaji
 
 - Penggajian opsional membutuhkan Manajemen Karyawan. Sederhana,

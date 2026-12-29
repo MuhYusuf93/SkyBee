@@ -218,6 +218,27 @@ extension PayrollSettlement on PayrollService {
       );
       final today = access.clock.today(current.snapshot['zone'] as String);
       for (final item in allocations) {
+        if (database.schemaVersion >= payrollRefinementVersion) {
+          final adjusted = await _latestAllocationCorrection(
+            db,
+            item['id'] as String,
+          );
+          if (adjusted != null) {
+            final remaining = adjusted['amount'] as int;
+            if (remaining != 0) {
+              await _recordAllocationCorrection(
+                db,
+                saved,
+                item['id'] as String,
+                remaining,
+                0,
+                today,
+                note,
+              );
+            }
+            continue;
+          }
+        }
         await _event(
           db,
           saved,
@@ -236,6 +257,138 @@ extension PayrollSettlement on PayrollService {
     write: true,
     expected: expected,
   );
+
+  /// Change only the deduction represented by the original allocation. The
+  /// revision and ledger delta commit together, including for already paid pay.
+  Future<PayrollSlip> correctAllocation(
+    String id,
+    int revision,
+    String operation, {
+    required String advanceId,
+    required int amount,
+    required String reason,
+    required FreshActionProof proof,
+    PayrollGrant? expected,
+  }) => _owner(
+    (db) async {
+      if (database.schemaVersion < payrollRefinementVersion) invalidPayroll();
+      EntityId(operation);
+      payrollAmount(amount);
+      final note = payrollText(reason);
+      final allocations = await db.query(
+        'payroll_events',
+        where: "slip_id=? AND advance_id=? AND kind='allocation'",
+        whereArgs: [id, advanceId],
+      );
+      final original = allocations.singleOrNull;
+      if (original == null) invalidPayroll();
+      final allocation = original['id'] as String;
+      final replay = await _operationSlipOn(db, operation);
+      if (replay != null) {
+        final facts = await db.query(
+          'payroll_allocation_corrections',
+          where:
+              'slip_id=? AND slip_revision=? AND allocation_id=? AND amount=?',
+          whereArgs: [id, revision + 1, allocation, amount],
+        );
+        if (facts.length != 1) throw const AppError('payrollChanged');
+        return _sameTransition(
+          replay,
+          id,
+          revision,
+          PayrollState.adjusted,
+          note,
+        );
+      }
+      access.requireClaim(proof, 'payroll');
+      final current = await _atRevision(db, id, revision);
+      if (!current.effective) invalidPayroll();
+      final latest = await _latestAllocationCorrection(db, allocation);
+      final before = (latest?['amount'] ?? original['amount']) as int;
+      final advance = await _advanceOn(db, advanceId);
+      if (before == amount || advance['employee_id'] != current.employee) {
+        invalidPayroll();
+      }
+      if (amount - before >
+          (advance['amount'] as int) - (advance['allocated'] as int)) {
+        throw const AppError('payrollAdvanceExceeded');
+      }
+      final lines = payrollCorrectAllocationLines(
+        current.lines,
+        advanceId,
+        before,
+        amount,
+      );
+      final totals = PayrollTotals(lines);
+      if (totals.net < 0) throw const AppError('payrollNegative');
+      final saved = await _transition(
+        db,
+        current,
+        PayrollState.adjusted,
+        {
+          ...current.snapshot,
+          'lines': lines.map((line) => line.toJson()).toList(),
+          'gross': totals.gross,
+          'deductions': totals.deductions,
+          'net': totals.net,
+        },
+        note,
+        operation,
+      );
+      await _recordAllocationCorrection(
+        db,
+        saved,
+        allocation,
+        before,
+        amount,
+        access.clock.today(current.snapshot['zone'] as String),
+        note,
+      );
+      access.requireClaim(proof, 'payroll');
+      return saved;
+    },
+    write: true,
+    expected: expected,
+  );
+
+  Future<Map<String, Object?>?> _latestAllocationCorrection(
+    DatabaseExecutor db,
+    String allocation,
+  ) async => (await db.query(
+    'payroll_allocation_corrections',
+    where: 'allocation_id=?',
+    whereArgs: [allocation],
+    orderBy: 'slip_revision DESC',
+    limit: 1,
+  )).singleOrNull;
+
+  Future<void> _recordAllocationCorrection(
+    DatabaseExecutor db,
+    PayrollSlip slip,
+    String allocation,
+    int before,
+    int amount,
+    CalendarDate day,
+    String reason,
+  ) async {
+    final audit = _ids.next();
+    await access.audit(
+      db,
+      'payroll_allocation_corrected',
+      entityId: slip.id,
+      eventId: audit,
+    );
+    await db.insert('payroll_allocation_corrections', {
+      'allocation_id': allocation,
+      'audit_id': audit.value,
+      'slip_id': slip.id,
+      'slip_revision': slip.revision,
+      'previous_amount': before,
+      'amount': amount,
+      'day': day.iso,
+      'reason': reason,
+    });
+  }
 
   /// Correct the existing obligation. A paid balance stays on the same slip
   /// and an excess becomes a visible reconciliation case.
@@ -412,7 +565,7 @@ extension PayrollSettlement on PayrollService {
   ) async {
     final row = (await db.rawQuery(
       '''
-      SELECT a.*, ${PayrollService._allocated} AS allocated FROM payroll_advances a WHERE a.id=?
+      SELECT a.*, ${PayrollService._allocatedAt(database.schemaVersion)} AS allocated FROM payroll_advances a WHERE a.id=?
     ''',
       [id],
     )).singleOrNull;
@@ -425,9 +578,11 @@ extension PayrollSettlement on PayrollService {
   }) => _owner(
     (db) => db.rawQuery(
       '''
-        SELECT a.*, ${PayrollService._allocated} AS allocated, e.name
+        SELECT a.*, ${PayrollService._allocatedAt(database.schemaVersion)} AS allocated, e.name,
+        store.currency_code AS currency
         FROM payroll_advances a JOIN employees e ON e.id=a.employee_id
-        WHERE a.id>? ${employee == null ? '' : 'AND a.employee_id=?'} ORDER BY a.id LIMIT 40
+        CROSS JOIN store_settings store WHERE store.id=1 AND a.id>?
+        ${employee == null ? '' : 'AND a.employee_id=?'} ORDER BY a.id LIMIT 40
       ''',
       [after, ?employee],
     ),

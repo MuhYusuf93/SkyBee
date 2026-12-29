@@ -1,5 +1,15 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Penyempurnaan penutup M5.17.2 · V90
+
+`payroll_components.effective_day` dapat kosong untuk revisi legacy.
+`payroll_slips.snapshot_contract` membedakan snapshot V89 (1) dan snapshot
+baru (2). V90 melacak batas revisi yang diamati untuk replay historis.
+`payroll_allocation_corrections` menyimpan nilai sebelum dan sesudah serta
+menautkan alokasi asal, revisi slip dan audit Pemilik. Semua koreksi
+ditambahkan sebagai baris baru dalam transaksi yang sama dengan revisi slip.
+[Kontrak dan bukti](M5172_FINAL_REFINEMENT.md).
+
 ## M5.17.2 · V89
 
 `payroll_schema.dart` menambah `store_feature_policy.payroll_enabled`

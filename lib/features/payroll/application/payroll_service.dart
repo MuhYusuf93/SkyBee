@@ -34,6 +34,8 @@ final class PayrollInput {
     this.overtime = const [],
     this.advances = const [],
     this.monthlyOverrides = const {},
+    this.componentRevisions = const {},
+    this.unitsConfirmed = false,
   });
   final List<PayrollManualDay> days;
   final List<PayrollComponentInput> components;
@@ -41,7 +43,17 @@ final class PayrollInput {
   final List<PayrollAdvanceInput> advances;
   final Map<String, ({int amount, String reason})> monthlyOverrides;
 
+  /// An explicit choice of one effective revision for the period.
+  final Map<String, int> componentRevisions;
+  final bool unitsConfirmed;
+
   Map<String, Object?> toJson() => {
+    if (unitsConfirmed) 'unitsConfirmed': true,
+    if (componentRevisions.isNotEmpty)
+      'componentRevisions': {
+        for (final key in componentRevisions.keys.toList()..sort())
+          key: componentRevisions[key],
+      },
     'days': [
       for (final day in days)
         {'day': day.day.iso, 'units': day.units.toJson(), 'reason': day.reason},
@@ -67,6 +79,9 @@ final class PayrollInput {
   };
 
   factory PayrollInput.fromJson(Map<String, Object?> value) => PayrollInput(
+    unitsConfirmed: value['unitsConfirmed'] == true,
+    componentRevisions:
+        (value['componentRevisions'] as Map?)?.cast<String, int>() ?? const {},
     days: [
       for (final v in value['days'] as List)
         (
@@ -113,25 +128,30 @@ Map<String, Object?> payrollJson(Object? value) =>
     jsonDecode(value as String) as Map<String, Object?>;
 
 final class PayrollSlip {
-  PayrollSlip.fromRow(Map<String, Object?> row, {this.paid = 0})
-    : id = row['id'] as String,
-      employee = row['employee_id'] as String,
-      period = row['period_id'] as String,
-      employmentPeriod = row['employment_period'] as int,
-      revision = row['revision'] as int,
-      state = PayrollState.values.byName(row['state'] as String),
-      recordedAt = row['recorded_at'] as int,
-      reason = row['reason'] as String,
-      input = PayrollInput.fromJson(payrollJson(row['input'])),
-      snapshot = Map.unmodifiable(payrollJson(row['snapshot']));
+  PayrollSlip.fromRow(
+    Map<String, Object?> row, {
+    this.paid = 0,
+    this.historical = false,
+  }) : id = row['id'] as String,
+       employee = row['employee_id'] as String,
+       period = row['period_id'] as String,
+       employmentPeriod = row['employment_period'] as int,
+       revision = row['revision'] as int,
+       state = PayrollState.values.byName(row['state'] as String),
+       recordedAt = row['recorded_at'] as int,
+       reason = row['reason'] as String,
+       input = PayrollInput.fromJson(payrollJson(row['input'])),
+       snapshot = Map.unmodifiable(payrollJson(row['snapshot']));
 
   final String id, employee, period, reason;
   final int employmentPeriod, revision, paid, recordedAt;
   final PayrollState state;
+  final bool historical;
   final PayrollInput input;
   final Map<String, Object?> snapshot;
   bool get effective =>
-      state == PayrollState.finalized || state == PayrollState.adjusted;
+      !historical &&
+      (state == PayrollState.finalized || state == PayrollState.adjusted);
   List<PayrollLine> get lines => [
     for (final item in snapshot['lines'] as List)
       PayrollLine.fromJson(item as Map<String, Object?>),
@@ -163,10 +183,17 @@ final class PayrollService {
       '''COALESCE((SELECT SUM(CASE e.kind WHEN 'payment' THEN e.amount
     WHEN 'paymentReversal' THEN -e.amount ELSE 0 END)
     FROM payroll_events e WHERE e.slip_id=s.id),0)''';
-  static const _allocated =
+  static const _legacyAllocated =
       '''COALESCE((SELECT SUM(CASE e.kind WHEN 'allocation' THEN e.amount
     WHEN 'allocationReversal' THEN -e.amount ELSE 0 END)
     FROM payroll_events e WHERE e.advance_id=a.id),0)''';
+  static const _correctionTotal =
+      '''COALESCE((SELECT SUM(c.amount-c.previous_amount)
+    FROM payroll_allocation_corrections c JOIN payroll_events e ON e.id=c.allocation_id
+    WHERE e.advance_id=a.id),0)''';
+  static String _allocatedAt(int schema) => schema >= payrollRefinementVersion
+      ? '($_legacyAllocated + $_correctionTotal)'
+      : _legacyAllocated;
 
   PayrollGrant get grant =>
       (database: database.generation, owner: access.generation);
@@ -175,6 +202,7 @@ final class PayrollService {
     Future<T> Function(DatabaseExecutor) operation, {
     bool write = false,
     bool allowDisabled = false,
+    bool draftWrite = false,
     PayrollGrant? expected,
   }) async {
     access.requireAccess();
@@ -188,9 +216,18 @@ final class PayrollService {
       if (!allowDisabled && !await enabledOn(db)) {
         throw const AppError('payrollDisabled');
       }
-      if (!allowDisabled) await access.requirePinAccessOn(db);
+      if (!allowDisabled && access.usesLocalOwnerGrant) {
+        throw const AppError('storeProfileSensitiveNeedsPin');
+      }
       final result = await operation(db);
-      await access.authorize(db);
+      if (draftWrite) {
+        // The write transaction holds the SQLite write lock. Draft operations
+        // cannot change credentials. Check the live in-process grant again at
+        // commit, including idle expiry and a concurrent session lock.
+        access.requireAccess();
+      } else {
+        await access.authorize(db);
+      }
       if (grant != before) throw const AppError('payrollChanged');
       if (write) access.touch();
       return result;
@@ -214,13 +251,13 @@ final class PayrollService {
       1;
 
   /// Disabling the feature must leave no unresolved draft, payable or advance.
-  static Future<void> preflightDisable(DatabaseExecutor db) async {
+  static Future<void> preflightDisable(DatabaseExecutor db, int schema) async {
     final blocking = await db.rawQuery('''
       SELECT 1 FROM payroll_slips s WHERE $_latest AND
         (s.state='draft' OR (s.state IN ('finalized','adjusted')
           AND $_paid<>s.net))
       UNION ALL
-      SELECT 1 FROM payroll_advances a WHERE a.amount<>$_allocated LIMIT 1
+      SELECT 1 FROM payroll_advances a WHERE a.amount<>${_allocatedAt(schema)} LIMIT 1
     ''');
     if (blocking.isNotEmpty) throw const AppError('payrollUnresolved');
   }
@@ -261,12 +298,12 @@ final class PayrollService {
     int after = 0,
     required int period,
   }) => _owner(
-    (db) => db.query(
-      'payroll_rates',
-      where: 'employee_id=? AND employment_period=? AND revision>?',
-      whereArgs: [employee, period, after],
-      orderBy: 'revision',
-      limit: 40,
+    (db) => db.rawQuery(
+      '''SELECT r.*,store.currency_code AS currency
+      FROM payroll_rates r CROSS JOIN store_settings store WHERE store.id=1
+      AND r.employee_id=? AND r.employment_period=? AND r.revision>?
+      ORDER BY r.revision LIMIT 40''',
+      [employee, period, after],
     ),
   );
 
@@ -293,6 +330,7 @@ final class PayrollService {
     String? id,
     int expectedRevision = 0,
     bool active = true,
+    CalendarDate? effectiveDay,
     PayrollGrant? expected,
   }) => _owner(
     (db) async {
@@ -309,6 +347,8 @@ final class PayrollService {
         'active': active ? 1 : 0,
         'reason': payrollText(reason),
         'recorded_at': access.clock.milliseconds,
+        if (database.schemaVersion >= payrollRefinementVersion)
+          'effective_day': effectiveDay?.iso,
       });
       await access.audit(db, 'payroll_component_recorded', entityId: key);
       return key;
@@ -328,13 +368,54 @@ final class PayrollService {
     limit: 1,
   )).singleOrNull;
 
+  Future<List<Map<String, Object?>>> componentHistory(
+    String id, {
+    int? before,
+  }) => _owner(
+    (db) => db.query(
+      'payroll_components',
+      where: before == null ? 'id=?' : 'id=? AND revision<?',
+      whereArgs: [id, ?before],
+      orderBy: 'revision DESC',
+      limit: 41,
+    ),
+  );
+
+  /// Load the applicable timeline in one round trip. Undated V89 revisions
+  /// form the compatibility baseline until the first explicit date.
+  Future<Map<String, List<Map<String, Object?>>>> _componentTimelines(
+    DatabaseExecutor db,
+    Set<String> ids,
+    String last,
+  ) async {
+    if (ids.isEmpty) return {};
+    final parameters = List.filled(ids.length, '?').join(',');
+    final dated = database.schemaVersion >= payrollRefinementVersion;
+    final rows = await db.rawQuery(
+      '''SELECT c.* FROM payroll_components c
+      WHERE c.id IN ($parameters)
+      ${dated ? 'AND (c.effective_day IS NULL OR c.effective_day<=?)' : ''}
+      AND NOT EXISTS (SELECT 1 FROM payroll_components n
+        WHERE n.id=c.id AND n.revision>c.revision
+        ${dated ? 'AND n.effective_day IS c.effective_day' : ''})
+      ORDER BY c.id,${dated ? 'c.effective_day,' : ''}c.revision''',
+      [...ids, if (dated) last],
+    );
+    final grouped = <String, List<Map<String, Object?>>>{};
+    for (final row in rows) {
+      (grouped[row['id'] as String] ??= []).add(row);
+    }
+    return grouped;
+  }
+
   Future<List<Map<String, Object?>>> components({
     String after = '',
     bool activeOnly = false,
   }) => _owner(
     (db) => db.rawQuery(
       '''
-        SELECT c.* FROM payroll_components c WHERE c.id>? AND NOT EXISTS(
+        SELECT c.*,store.currency_code AS currency FROM payroll_components c
+        CROSS JOIN store_settings store WHERE store.id=1 AND c.id>? AND NOT EXISTS(
           SELECT 1 FROM payroll_components n WHERE n.id=c.id AND n.revision>c.revision)
         ${activeOnly ? 'AND c.active=1' : ''}
         ORDER BY c.id LIMIT 40
@@ -353,6 +434,7 @@ final class PayrollService {
     String id,
     PayrollPeriod period, {
     PayrollGrant? expected,
+    bool reuseEquivalent = false,
   }) => _owner(
     (db) async {
       EntityId(id);
@@ -367,11 +449,31 @@ final class PayrollService {
         }
         return id;
       }
+      final zone = await _zone(db);
+      if (reuseEquivalent) {
+        final matching = await db.query(
+          'payroll_periods',
+          columns: ['id'],
+          where: '''first_day=? AND last_day=? AND zone=? AND frequency=?
+            AND source=? AND paid_leave_days=?''',
+          whereArgs: [
+            period.first.iso,
+            period.last.iso,
+            zone,
+            period.frequency.name,
+            period.source.name,
+            period.paidLeaveDays ? 1 : 0,
+          ],
+          limit: 2,
+        );
+        if (matching.length > 1) throw const AppError('payrollReviewRequired');
+        if (matching.isNotEmpty) return matching.single['id'] as String;
+      }
       await db.insert('payroll_periods', {
         'id': id,
         'first_day': period.first.iso,
         'last_day': period.last.iso,
-        'zone': await _zone(db),
+        'zone': zone,
         'frequency': period.frequency.name,
         'source': period.source.name,
         'paid_leave_days': period.paidLeaveDays ? 1 : 0,
@@ -453,13 +555,15 @@ final class PayrollService {
     );
   }
 
-  Future<PayrollSlip> detail(String id, {int? revision}) =>
-      _owner((db) => _slipOn(db, id, revision: revision));
+  Future<PayrollSlip> detail(String id, {int? revision}) => _owner(
+    (db) => _slipOn(db, id, revision: revision, historical: revision != null),
+  );
 
   Future<PayrollSlip> _slipOn(
     DatabaseExecutor db,
     String id, {
     int? revision,
+    bool historical = false,
   }) async {
     final rows = await db.rawQuery(
       '''
@@ -470,18 +574,63 @@ final class PayrollService {
     );
     if (rows.isEmpty) invalidPayroll();
     final row = rows.single;
-    return PayrollSlip.fromRow(row, paid: row['paid'] as int);
+    return PayrollSlip.fromRow(
+      row,
+      paid: row['paid'] as int,
+      historical: historical,
+    );
   }
 
-  Future<List<Map<String, Object?>>> events(String id) => _owner(
-    (db) => db.query(
-      'payroll_events',
-      where: 'slip_id=?',
-      whereArgs: [id],
-      orderBy: 'sequence',
-      limit: 200,
+  Future<List<Map<String, Object?>>> events(String id, {int? before}) => _owner(
+    (db) => db.rawQuery(
+      '''SELECT e.*,
+      EXISTS(SELECT 1 FROM payroll_events r WHERE r.reverses=e.id) AS was_reversed
+      FROM payroll_events e WHERE e.slip_id=?
+      ${before == null ? '' : 'AND e.sequence<?'} ORDER BY e.sequence DESC LIMIT 40''',
+      [id, ?before],
     ),
   );
+
+  Future<List<Map<String, Object?>>> allocationHistory(
+    String slip, {
+    int? through,
+    (int, String)? before,
+  }) => _owner(
+    (db) => database.schemaVersion < payrollRefinementVersion
+        ? Future.value(const [])
+        : db.rawQuery(
+            '''SELECT c.*,e.advance_id FROM payroll_allocation_corrections c
+              JOIN payroll_events e ON e.id=c.allocation_id WHERE c.slip_id=?
+              ${through == null ? '' : 'AND c.slip_revision<=?'}
+              ${before == null ? '' : 'AND (c.slip_revision<? OR (c.slip_revision=? AND c.allocation_id>?))'}
+              ORDER BY c.slip_revision DESC,c.allocation_id LIMIT 40''',
+            [
+              slip,
+              ?through,
+              if (before != null) ...[before.$1, before.$1, before.$2],
+            ],
+          ),
+  );
+
+  Future<List<Map<String, Object?>>> componentOptions(
+    String slipId,
+    String componentId,
+  ) => _owner((db) async {
+    final slip = await _slipOn(db, slipId);
+    final dates = slip.snapshot['employment'] as List;
+    final first = (dates.first as List).first as String;
+    final last = (dates.last as List).first as String;
+    final rows =
+        (await _componentTimelines(db, {componentId}, last))[componentId] ??
+        const [];
+    bool prior(Map<String, Object?> row) =>
+        row['effective_day'] == null ||
+        (row['effective_day'] as String).compareTo(first) <= 0;
+    return [
+      ?rows.where(prior).lastOrNull,
+      ...rows.where((row) => !prior(row)),
+    ];
+  });
 
   Future<void> recheck(PayrollGrant expected) =>
       _owner((_) async {}, expected: expected);
@@ -504,8 +653,13 @@ final class PayrollService {
     if (rows.isEmpty) return [];
     final previous = PayrollInput.fromJson(payrollJson(rows.single['input']));
     final result = <PayrollComponentInput>[];
+    final applicable = await _componentTimelines(
+      db,
+      previous.components.map((entry) => entry.id).toSet(),
+      cycle['first_day'] as String,
+    );
     for (final entry in previous.components) {
-      final component = await _componentOn(db, entry.id);
+      final component = applicable[entry.id]?.lastOrNull;
       if (component == null || component['active'] != 1) continue;
       final terms = PayrollComponent.fromJson(payrollJson(component['terms']));
       if (terms.recurring &&

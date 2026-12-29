@@ -84,7 +84,7 @@ extension StoreProfileSettings on SettingsService {
       }
       values.validate();
       if (current.values.payroll && !values.payroll) {
-        await PayrollService.preflightDisable(db);
+        await PayrollService.preflightDisable(db, database.schemaVersion);
       }
       final keepLegacy = _preserveLegacyProfile(current, origin, values);
       final status = switch ((origin, changes != null)) {
@@ -180,7 +180,7 @@ extension StoreProfileSettings on SettingsService {
         }
         preview.values.validate();
         if (current.values.payroll && !preview.values.payroll) {
-          await PayrollService.preflightDisable(dbTxn);
+          await PayrollService.preflightDisable(dbTxn, database.schemaVersion);
         }
         if (database.schemaVersion >= attendanceVersion &&
             preview.values.attendanceFlags != current.values.attendanceFlags) {

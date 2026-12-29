@@ -1,5 +1,12 @@
 # Matriks persyaratan
 
+## Penyempurnaan penutup M5.17.2 · OPEN
+
+PR01–PR15 melacak replay restore, komponen bertanggal efektif, koreksi
+kasbon, konfirmasi data manual, histori, kinerja Realme, draf kolektif,
+ekspor privat, regresi dan pembaruan mandiri.
+[Matriks dan bukti penyempurnaan](M5172_FINAL_REFINEMENT.md).
+
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
 P01–P18 mencakup kalkulasi, provenance, riwayat, kasbon, pembayaran dan

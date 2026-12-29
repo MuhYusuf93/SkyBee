@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
@@ -12,6 +13,7 @@ import 'package:kasir_app/data/database/encrypted_database.dart';
 import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
 import 'package:kasir_app/features/payroll/application/payroll_export.dart';
+import 'package:kasir_app/features/payroll/application/payroll_service.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -24,8 +26,10 @@ void main() {
       !const bool.fromEnvironment('KASIR_FIXTURE_BACKGROUND_PAUSED')) {
     throw StateError('Isolated Android integration fixture required');
   }
+  const refinement = bool.fromEnvironment('KASIR_M5172_REFINEMENT');
+  const legacy = bool.fromEnvironment('KASIR_M5172_LEGACY_ARCHIVE');
   test(
-    'P27–P30 migrate V88 and stage valid and inconsistent authenticated Safe payroll archives',
+    'Migrate payroll and stage valid and inconsistent authenticated Safe archives',
     () async {
       final token = DateTime.now().millisecondsSinceEpoch;
       final platform = KasirPlatform(fixtureNamespace: 'test-m51-$token');
@@ -61,26 +65,56 @@ void main() {
       }
 
       try {
-        final old = open('donor', 88);
-        await provision(old, 'Synthetic V88 store');
+        final old = open('donor', refinement ? 89 : 88);
+        await provision(
+          old,
+          refinement ? 'Synthetic V89 store' : 'Synthetic V88 store',
+        );
+        final oldFixture = refinement ? await seedPayrollFixture(old) : null;
+        final recovery = BackupService.newRecoveryCode();
+        final legacyArchive = legacy
+            ? await old.backups.create(code: recovery)
+            : null;
+        if (refinement) debugPrint('M5172_SAFE_STAGE donor_ready');
+        if (legacyArchive != null) archives.add(legacyArchive.file);
         final prior = await old.database.read(
           (db) => db.query('store_settings'),
         );
         await old.database.close();
         final donor = open('donor', Schema.version);
         await donor.management.unlock('0001');
-        expect(await donor.payroll.enabled(), false);
+        expect(await donor.payroll.enabled(), refinement);
         expect(
           await donor.database.read((db) => db.query('store_settings')),
           prior,
         );
-        final data = await seedPayrollFixture(donor);
+        final data = oldFixture ?? await seedPayrollFixture(donor);
+        final corrected = refinement && !legacy;
+        if (corrected) {
+          await correctFixtureAdvance(donor, data.slip);
+          final draft = await donor.payroll.detail(data.draft);
+          final saved = await donor.payroll.saveDraft(
+            draft.id,
+            draft.period,
+            draft.employee,
+            draft.employmentPeriod,
+            PayrollInput(
+              days: draft.input.days,
+              components: draft.input.components,
+              unitsConfirmed: true,
+            ),
+            operation: const IdGenerator().next().value,
+            expectedRevision: draft.revision,
+          );
+          expect(saved.snapshot['contract'], 2);
+        }
         await assertPayrollFixture(
           donor,
           data.slip,
           data.draft,
           data.unpaid,
           data.reversed,
+          correction: corrected,
         );
         final pdf = await payrollPdf(
           await donor.payroll.detail(data.slip),
@@ -90,9 +124,10 @@ void main() {
         expect(pdf.length, greaterThan(900));
         var recipient = open('recipient', Schema.version);
         await provision(recipient, 'Synthetic recipient');
-        final recovery = BackupService.newRecoveryCode();
-        final valid = await donor.backups.create(code: recovery);
-        archives.add(valid.file);
+        final valid =
+            legacyArchive ?? await donor.backups.create(code: recovery);
+        if (legacyArchive == null) archives.add(valid.file);
+        if (refinement) debugPrint('M5172_SAFE_STAGE valid_archive_ready');
         final inspection = await recipient.backups.inspect(
           valid.file,
           recovery,
@@ -104,6 +139,7 @@ void main() {
           confirmReplaceAndDrafts: true,
         );
         await recipient.management.unlock('0001');
+        if (refinement) debugPrint('M5172_SAFE_STAGE valid_promoted');
         await expectLater(
           recipient.payroll.recheck(oldGrant),
           throwsA(isA<AppError>()),
@@ -117,17 +153,31 @@ void main() {
           data.draft,
           data.unpaid,
           data.reversed,
+          correction: corrected,
         );
+        if (refinement) {
+          expect(
+            (await recipient.payroll.detail(data.draft)).snapshot['contract'],
+            corrected ? 2 : isNull,
+          );
+        }
         expect(
           await recipient.employees
               .detail(data.employee)
               .then((row) => row.archived),
           true,
         );
-        await corruptPayrollFixture(donor, data.slip);
+        if (refinement) {
+          await omitFixtureComponent(donor, data.draft);
+        } else {
+          await corruptPayrollFixture(donor, data.slip);
+        }
         final invalid = await donor.backups.create(code: recovery);
         archives.add(invalid.file);
         final generation = recipient.database.generation;
+        final settingsBefore = await recipient.database.read(
+          (db) => db.query('store_settings'),
+        );
         await expectLater(
           recipient.backups.inspect(invalid.file, recovery),
           throwsA(
@@ -139,15 +189,35 @@ void main() {
           ),
         );
         expect(recipient.database.generation, generation);
+        expect(
+          await recipient.database.read((db) => db.query('store_settings')),
+          settingsBefore,
+        );
+        if (refinement) debugPrint('M5172_SAFE_STAGE omission_rejected');
         await assertPayrollFixture(
           recipient,
           data.slip,
           data.draft,
           data.unpaid,
           data.reversed,
+          correction: corrected,
         );
+        final cashier = refinement
+            ? await checkPayrollCashier(recipient)
+            : null;
+        if (refinement) {
+          expect(
+            (await recipient.database.read(
+              (db) => db.rawQuery('PRAGMA user_version'),
+            )).single.values.single,
+            90,
+          );
+          debugPrint(
+            'M5172_REFINEMENT_RESULT {"legacyV89Archive":$legacy,"migratedV89":true,"safeRestore":true,"allocationCorrection":$corrected,"omissionRejected":true,"recipientIntact":true,"cashier":${cashier != null}}',
+          );
+        }
         debugPrint(
-          'M5172_RESULT {"v88Upgrade":true,"safeArchive":true,"safeRestore":true,"invalidRejected":true,"recipientIntact":true,"pdf":true,"xlsx":true,"reopened":true,"oldGrantRevoked":true}',
+          'M5172_RESULT {"v88Upgrade":${!refinement},"v89Upgrade":$refinement,"safeArchive":true,"safeRestore":true,"invalidRejected":true,"recipientIntact":true,"pdf":true,"xlsx":true,"reopened":true,"oldGrantRevoked":true}',
         );
       } finally {
         for (final db in coordinators) {

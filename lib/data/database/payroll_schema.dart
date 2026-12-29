@@ -1,4 +1,30 @@
 const payrollVersion = 89;
+const payrollRefinementVersion = 90;
+
+/// V89 revisions keep their original terms. A null date identifies a legacy
+/// baseline whose effective date was never recorded.
+final payrollRefinementSchema = <String>[
+  'ALTER TABLE payroll_components ADD COLUMN effective_day TEXT',
+  '''ALTER TABLE payroll_slips ADD COLUMN snapshot_contract INTEGER NOT NULL DEFAULT 1
+    CHECK(snapshot_contract IN (1,2))''',
+  'CREATE INDEX payroll_component_effective ON payroll_components(id,effective_day DESC,revision DESC)',
+  'CREATE INDEX payroll_slip_draft_scope ON payroll_slips(period_id,employee_id,employment_period,id,revision)',
+  '''CREATE TABLE payroll_allocation_corrections(
+    allocation_id TEXT NOT NULL REFERENCES payroll_events(id),
+    audit_id TEXT NOT NULL UNIQUE REFERENCES audit_log(id),
+    slip_id TEXT NOT NULL, slip_revision INTEGER NOT NULL,
+    day TEXT NOT NULL, reason TEXT NOT NULL,
+    previous_amount INTEGER NOT NULL CHECK(typeof(previous_amount)='integer' AND previous_amount BETWEEN 0 AND 9000000000000),
+    amount INTEGER NOT NULL CHECK(typeof(amount)='integer' AND amount BETWEEN 0 AND 9000000000000 AND amount<>previous_amount),
+    PRIMARY KEY(slip_id,slip_revision,allocation_id),
+    FOREIGN KEY(slip_id,slip_revision) REFERENCES payroll_slips(id,revision)
+  )''',
+  'CREATE INDEX payroll_allocation_correction_chain ON payroll_allocation_corrections(allocation_id,slip_revision DESC)',
+  for (final action in ['UPDATE', 'DELETE'])
+    '''CREATE TRIGGER payroll_allocation_corrections_immutable_$action
+      BEFORE $action ON payroll_allocation_corrections
+      BEGIN SELECT RAISE(ABORT,'payroll history is immutable'); END''',
+];
 
 const _immutablePayrollTables = [
   'payroll_rates',

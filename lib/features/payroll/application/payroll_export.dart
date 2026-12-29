@@ -9,6 +9,7 @@ import '../../../l10n/localization.dart';
 import '../../printer/application/receipt_layout.dart';
 import '../../printer/application/receipt_pdf.dart';
 import '../../reports/application/inline_worksheet.dart';
+import '../domain/payroll.dart';
 import 'payroll_service.dart';
 
 String payrollMoney(
@@ -28,6 +29,31 @@ String payrollStateKey(Enum state) => 'payrollState_${state.name}';
 String payrollSlipNumber(PayrollSlip slip) =>
     '${slip.id.toUpperCase()} / ${slip.revision}';
 
+String payrollFormula(
+  PayrollLine line,
+  String amount,
+  String separator,
+  String Function(String) label,
+) {
+  final units = line.numerator;
+  final divisor = line.denominator;
+  final quantity = switch (divisor) {
+    1 when units == 1 => null,
+    1 => '$units',
+    10000 when line.source.startsWith('component:') =>
+      '${formatPayrollDecimal(units, 2, separator)}%',
+    3600000 =>
+      '${units ~/ 60000} min ${formatPayrollDecimal(units % 60000, 3, separator)} s',
+    60 when line.source.startsWith('overtime:') =>
+      '${label('payrollWorkMinutes')} $units',
+    _ when divisor % 1000 == 0 =>
+      '${label('payrollDayUnits')} ${formatPayrollDecimal(units, 3, separator)}'
+          '${divisor == 1000 ? '' : ' / ${divisor ~/ 1000}'}',
+    _ => '$units / $divisor ${label('payrollDayUnits')}',
+  };
+  return quantity == null ? amount : '$amount × $quantity';
+}
+
 Future<Uint8List> payrollPdf(
   PayrollSlip slip, {
   required String language,
@@ -40,9 +66,17 @@ Future<Uint8List> payrollPdf(
   String money(int amount) => payrollMoney(slip.snapshot, amount, language);
   final data = slip.snapshot;
   final title = label('payrollSlip');
-  final state = label(payrollStateKey(slip.state));
+  final state = [
+    if (slip.historical) label('payrollHistorical'),
+    label(payrollStateKey(slip.state)),
+  ].join(' · ');
   final status = slip.paymentState;
   final units = data['units'] as Map;
+  final days = formatPayrollDecimal(
+    units['days'] as int,
+    3,
+    language == 'id' ? ',' : '.',
+  );
   final totals = slip.totals;
   return renderDocumentPdf(
     [
@@ -65,7 +99,12 @@ Future<Uint8List> payrollPdf(
         ),
         if (line.numerator != 1 || line.denominator != 1)
           ReceiptLine(
-            '${money(line.rate)} × ${line.numerator} / ${line.denominator}',
+            payrollFormula(
+              line,
+              money(line.rate),
+              language == 'id' ? ',' : '.',
+              label,
+            ),
           ),
       ],
       const ReceiptLine(' '),
@@ -89,7 +128,7 @@ Future<Uint8List> payrollPdf(
               units['shifts'] != 0)) ...[
         const ReceiptLine(' '),
         ReceiptLine(label('attendanceTitle'), bold: true),
-        ReceiptLine('${label('payrollDayUnits')}  ${units['days']}'),
+        ReceiptLine('${label('payrollDayUnits')}  $days'),
         ReceiptLine(
           '${label('payrollWorkMinutes')}  ${(units['milliseconds'] as int) ~/ 60000}',
         ),

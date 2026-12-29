@@ -1,5 +1,14 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 90
+
+Restore Aman memeriksa replay payroll sebelum promosi. Input komponen dan
+lembur wajib memiliki representasi yang konsisten pada snapshot, baris
+hitung dan klaim. Koreksi alokasi wajib memiliki asal, revisi, audit, dan
+delta yang konsisten. Arsip V89 mempertahankan snapshot historis dan tidak
+diberi tanggal komponen atau batas revisi yang belum pernah direkam.
+[Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
+
 ## Penambahan skema 81
 
 Snapshot V81 menyertakan pilihan analitik pada kebijakan toko dan target

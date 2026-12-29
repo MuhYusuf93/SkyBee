@@ -28,6 +28,7 @@ Future<void> main() async {
     return;
   }
   const scope = 'm5172-synthetic-payroll';
+  const refinement = bool.fromEnvironment('KASIR_M5172_REFINEMENT');
   const phrase = 'Synthetic sample for the payroll archive fixture';
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: scope),
@@ -56,6 +57,7 @@ Future<void> main() async {
         ids[1] as String,
         ids[2] as String,
         ids[3] as String,
+        correction: refinement,
       );
       final slip = await recipient.payroll.detail(ids[0] as String);
       final pdf = await payrollPdf(
@@ -73,6 +75,18 @@ Future<void> main() async {
         'data-m5172-pdf',
         base64Encode(pdf),
       );
+      if (refinement) {
+        final historic = await recipient.payroll.detail(slip.id, revision: 2);
+        final historicPdf = await payrollPdf(
+          historic,
+          language: 'en',
+          issuedOn: '2026-12-30',
+        );
+        web.document.documentElement!.setAttribute(
+          'data-m5172-historical-pdf',
+          base64Encode(historicPdf),
+        );
+      }
       web.document.documentElement!.setAttribute(
         'data-m5172-xlsx',
         base64Encode(xlsx),
@@ -132,6 +146,7 @@ Future<void> main() async {
     await recipient.management.unlock('0001');
     stage = 'create test payroll and backup';
     final data = await seedPayrollFixture(donor);
+    if (refinement) await correctFixtureAdvance(donor, data.slip);
     final source = WorkspaceBackup(
       factory,
       donor.management,
@@ -143,21 +158,29 @@ Future<void> main() async {
       selectionKey: scope,
     );
     final good = await source.create(phrase);
-    final badPayment = await withInvalidPayrollAmount(
-      donor,
-      payment: true,
-      archive: () => source.create(phrase),
-    );
-    final badAdvance = await withInvalidPayrollAmount(
-      donor,
-      payment: false,
-      archive: () => source.create(phrase),
-    );
-    await corruptPayrollFixture(donor, data.slip);
+    final badPayment = refinement
+        ? null
+        : await withInvalidPayrollAmount(
+            donor,
+            payment: true,
+            archive: () => source.create(phrase),
+          );
+    final badAdvance = refinement
+        ? null
+        : await withInvalidPayrollAmount(
+            donor,
+            payment: false,
+            archive: () => source.create(phrase),
+          );
+    if (refinement) {
+      await omitFixtureComponent(donor, data.draft);
+    } else {
+      await corruptPayrollFixture(donor, data.slip);
+    }
     final bad = await source.create(phrase);
     stage = 'reject an inconsistent authenticated archive';
     final generation = recipient.database.generation;
-    for (final entry in [bad, badPayment, badAdvance]) {
+    for (final entry in [bad, ?badPayment, ?badAdvance]) {
       await recipient.management.reauthenticate('0001', 'restore');
       try {
         await target.restore(entry.bytes, phrase, confirm: (_) async => true);

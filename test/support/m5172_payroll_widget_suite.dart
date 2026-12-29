@@ -27,12 +27,13 @@ void payrollWidgetSuite(
   bool exerciseSettlement = false,
   bool verifyExport = false,
   bool exerciseCashier = false,
+  bool exerciseBatch = false,
 }) {
   testWidgets(
     'P20 P24 P25 production payroll routes hide pay after role replacement',
     (tester) async {
       final textInputWasRegistered = tester.testTextInput.isRegistered;
-      if (exerciseSettlement && !textInputWasRegistered) {
+      if ((exerciseSettlement || exerciseBatch) && !textInputWasRegistered) {
         tester.testTextInput.register();
         addTearDown(tester.testTextInput.unregister);
       }
@@ -54,7 +55,7 @@ void payrollWidgetSuite(
         await app.management.unlock('0001');
         draftId = (await seedPayrollFixture(app, archiveEmployee: false)).draft;
         if (exerciseCashier) await checkPayrollCashier(app);
-        if (verifyExport) {
+        if (verifyExport || exerciseBatch) {
           await app.employees.create(
             const IdGenerator().next(),
             const EmployeeInput(
@@ -130,7 +131,7 @@ void payrollWidgetSuite(
             ),
           ),
         );
-        if (verifyExport) {
+        if (verifyExport || exerciseBatch) {
           Future<void> select(Finder finder) async {
             await see(finder.hitTestable());
             await tester.tap(finder.hitTestable());
@@ -166,7 +167,14 @@ void payrollWidgetSuite(
           await select(find.text('Create drafts'));
           await select(find.text('Synthetic additional worker'));
           await select(find.text('Synthetic Payroll Zoë'));
-          await select(find.text('Continue (2)'));
+          if (exerciseBatch) {
+            final proceed = find.text('Continue (2)').hitTestable();
+            await see(proceed);
+            await tester.tap(proceed);
+            await see(find.text('1 / 2'));
+          } else {
+            await select(find.text('Continue (2)'));
+          }
           await see(
             find.textContaining('Synthetic additional worker · Draft saved'),
           );
@@ -276,7 +284,9 @@ void payrollWidgetSuite(
                   (widget.child as Text).data == 'Record payment',
             ),
           );
-          await tester.tap(recordPayment);
+          await tester.ensureVisible(recordPayment);
+          await tester.pumpAndSettle();
+          await tester.tap(recordPayment.hitTestable());
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
           final form = find.byType(AlertDialog);
@@ -311,11 +321,22 @@ void payrollWidgetSuite(
           if (verifyExport) await see(find.text('Partially paid'));
         }
         if (verifyExport) {
+          Future<void> approvePdfOptions() async {
+            final save = find
+                .widgetWithText(FilledButton, 'Save')
+                .hitTestable();
+            await see(save);
+            await tester.tap(save);
+            await tester.pump();
+          }
+
           Future<void> exportPdf(int selected) async {
             final button = find.byWidgetPredicate(
               (widget) => widget is IconButton && widget.tooltip == 'PDF',
             );
             await tester.tap(button);
+            await tester.pump();
+            await approvePdfOptions();
             for (var i = 0; i < 600; i++) {
               await tester.runAsync(
                 () => Future<void>.delayed(const Duration(milliseconds: 12)),
@@ -334,6 +355,8 @@ void payrollWidgetSuite(
           await exportPdf(2);
           expect(writes, 1);
           await tester.tap(find.byTooltip('PDF'));
+          await tester.pump();
+          await approvePdfOptions();
           await see(find.byKey(const ValueKey('management-locked')));
           await tester.pump();
           expect(selections, 3);

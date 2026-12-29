@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../test/support/m5172_payroll_widget_suite.dart';
+import 'm5172_payroll_test.dart' as safe_payroll;
 import 'support/encrypted_fixture_factory.dart';
 
 void main() {
@@ -22,6 +23,8 @@ void main() {
   const exerciseSettlement = bool.fromEnvironment(
     'KASIR_PAYROLL_UI_SETTLEMENT',
   );
+  const realmeRefinement = bool.fromEnvironment('KASIR_M5172_REALME');
+  if (realmeRefinement) safe_payroll.main();
   payrollWidgetSuite(
     factory,
     () async {
@@ -32,6 +35,7 @@ void main() {
     completed: () => passed = true,
     exerciseSettlement: exerciseSettlement,
     exerciseCashier: true,
+    exerciseBatch: realmeRefinement,
     secureFlag: () async =>
         await const MethodChannel(
           'kasir_app/window_probe',
@@ -42,7 +46,7 @@ void main() {
     if (path case final file?) await factory.deleteDatabase(file);
     if (passed) {
       debugPrint(
-        'M5172_UI_RESULT {"ownerSlip":true,"warehouseHidden":true,"windowSecure":true,"cashier":true,"settlement":$exerciseSettlement}',
+        'M5172_UI_RESULT {"ownerSlip":true,"warehouseHidden":true,"windowSecure":true,"cashier":true,"settlement":$exerciseSettlement,"batchProgress":$realmeRefinement}',
       );
     }
   });
