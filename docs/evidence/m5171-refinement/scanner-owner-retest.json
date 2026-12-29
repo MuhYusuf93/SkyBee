@@ -1,0 +1,176 @@
+{
+  "scannerModelReported": "Cashcow HC-4208DB",
+  "ownerReportedScreenTests": {
+    "brightness": "maximum",
+    "variedDistance": true,
+    "variedZoom": true
+  },
+  "scope": "Perbandingan hasil yang dilaporkan Pemilik dengan pembacaan digital independen. Field aktif, event HID, dan penyimpanan absensi tidak diperiksa untuk putaran ini.",
+  "decoder": {
+    "name": "ZXing-C++",
+    "version": "3.2.3"
+  },
+  "historicalEvidence": "results.json",
+  "files": [
+    {
+      "file": "camera-qr.png",
+      "sha256": "e18ffab9a8b62c86f405e1ece1829acc691fa315c915d5dc8daaf5987ad1c9f1",
+      "imagePixels": [
+        520,
+        520
+      ],
+      "inkBoxPixels": [
+        210,
+        16,
+        309,
+        115
+      ],
+      "format": "QR Code",
+      "decodedSyntheticText": "SB-Ab2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "ownerReportedSyntheticText": "sb-a1234567890123456789012345678901234567890",
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": false,
+      "horizontalBarTransitions": null
+    },
+    {
+      "file": "scanner-code128-diagnostic.png",
+      "sha256": "04fa1b16e38e5b3d3ff0ab681d1b25a69aede723a1db100794cf22a150920ad3",
+      "imagePixels": [
+        1060,
+        490
+      ],
+      "inkBoxPixels": [
+        170,
+        80,
+        890,
+        410
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "1234567890",
+      "ownerReportedSyntheticText": "1234567890",
+      "exactMatch": true,
+      "matchAfterTrimmingWhitespace": true,
+      "horizontalBarTransitions": 50
+    },
+    {
+      "file": "scanner-code128-diagnostic-alt.png",
+      "sha256": "dc321e02da0c2674524cf90105eaccee506391c791dd31d47e46ef08c854d812",
+      "imagePixels": [
+        1060,
+        490
+      ],
+      "inkBoxPixels": [
+        170,
+        80,
+        890,
+        410
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "1234567897",
+      "ownerReportedSyntheticText": "12345678901234567897",
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": false,
+      "horizontalBarTransitions": 50
+    },
+    {
+      "file": "scanner-code128-low-density.png",
+      "sha256": "3e9193278681e40b1b374cc8bbf9d1b401fe0b119d5b6e1f234f9c4c77a7f959",
+      "imagePixels": [
+        1830,
+        490
+      ],
+      "inkBoxPixels": [
+        140,
+        80,
+        1690,
+        410
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "SB-A1234567890123456789012345678901234567890",
+      "ownerReportedSyntheticText": "SB-A1234567890123456789012345678901234567890",
+      "exactMatch": true,
+      "matchAfterTrimmingWhitespace": true,
+      "horizontalBarTransitions": 170
+    },
+    {
+      "file": "scanner-code128-trailing-space-diagnostic.png",
+      "sha256": "d20a213a5dd067792ab3187747465099c9d700145bc89c2b004e80a93cd37a78",
+      "imagePixels": [
+        1940,
+        490
+      ],
+      "inkBoxPixels": [
+        140,
+        80,
+        1800,
+        410
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "SB-A1234567890123456789012345678901234567890 ",
+      "ownerReportedSyntheticText": "SB-A1234567890123456789012345678901234567890",
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": true,
+      "horizontalBarTransitions": 182
+    },
+    {
+      "file": "scanner-code128.png",
+      "sha256": "25d69f2e9ba3a609f2b75a58416a6f046cc7374fb52b74517b0d76411899e217",
+      "imagePixels": [
+        1050,
+        120
+      ],
+      "inkBoxPixels": [
+        265,
+        16,
+        784,
+        102
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "SB-Aa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "ownerReportedSyntheticText": null,
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": false,
+      "horizontalBarTransitions": 284
+    },
+    {
+      "file": "scanner-code128-large.png",
+      "sha256": "180e4aa8d2ca6822afa49e9db2bc9c3c3d1efc6aa0162eb0588c53ef63f8f849",
+      "imagePixels": [
+        1438,
+        530
+      ],
+      "inkBoxPixels": [
+        200,
+        90,
+        1238,
+        440
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "SB-Aa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "ownerReportedSyntheticText": null,
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": false,
+      "horizontalBarTransitions": 284
+    },
+    {
+      "file": "scanner-code128-print.png",
+      "sha256": "3d811124f21a42436d81c46608e0c730e1f2eb8ffb5f73381751a4a32b34756b",
+      "imagePixels": [
+        759,
+        460
+      ],
+      "inkBoxPixels": [
+        120,
+        90,
+        639,
+        370
+      ],
+      "format": "Code 128",
+      "decodedSyntheticText": "SB-Aa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "ownerReportedSyntheticText": null,
+      "exactMatch": false,
+      "matchAfterTrimmingWhitespace": false,
+      "horizontalBarTransitions": 284
+    }
+  ]
+}

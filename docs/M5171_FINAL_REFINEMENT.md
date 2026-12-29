@@ -105,8 +105,8 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | A04 | PASS | Fixture core membuktikan profil tanpa akun dapat absen dengan PIN/kartu. |
 | A05 | PARTIAL | Grant PIN terpisah dan kebijakan Pemilik tertaut diuji. Operator bersama perlu uji lengkap. |
 | A06 | PASS | `m5171_policy_test` memeriksa percobaan, cooldown persisten dan reset. |
-| A07 | PARTIAL | QR/Code 128 lulus dekode digital. Kamera fisik Poco lulus hingga satu event kartu tersimpan. Jalur scanner standar mengirim satu karakter kurang. |
-| A08 | PARTIAL | Widget HID, kontroler barcode dan SQL Kasir lulus pada cakupan yang tercatat. Kamera fisik lulus secara terpisah. Pengiriman lengkap Code 128 standar belum terverifikasi. |
+| A07 | PARTIAL | QR/Code 128 lulus dekode digital. Kamera fisik Poco lulus hingga satu event kartu tersimpan. Pemilik melaporkan 44 karakter lengkap dari Code 128 berdensitas lebih rendah. |
+| A08 | PARTIAL | Widget HID, kontroler barcode dan SQL Kasir lulus pada cakupan yang tercatat. Hasil fisik Code 128 terbaru belum menunjukkan urutan input dan satu commit pada formulir absensi. |
 | A09 | PASS | `m5171_suite` memeriksa mode Bebas tanpa jadwal. |
 | A10 | PARTIAL | Pola, batch, salin minggu dan libur pada suite jadwal. Lihat R06. |
 | A11 | PARTIAL | Lintas malam dan tanggal asal diuji. Kombinasi seluruh varian lintas tanggal masih perlu. |
@@ -266,11 +266,35 @@ bawaan primary key memakai pencarian indeks serta memberi urutan yang
 sama. Profiling tahap backup di SQLCipher masih diperlukan untuk
 menetapkan penyebab waktu habis pada perangkat.
 
+## Pengulangan pembacaan Cashcow HC-4208DB
+
+Pemilik mencoba layar PC pada kecerahan maksimum, dengan variasi jarak
+dan zoom. ZXing-C++ membaca kedelapan PNG secara independen. Nilai
+sintetis, dimensi, dan hash berkas dicatat dalam [bukti pengulangan
+scanner](evidence/m5171-refinement/scanner-owner-retest.json).
+
+| Berkas | Perbandingan |
+| --- | --- |
+| `scanner-code128-low-density.png` | Pemilik melaporkan 44 karakter, sama persis dengan hasil digital. Bukti lama 43 karakter tetap berlaku untuk percobaan sebelumnya. |
+| `scanner-code128-trailing-space-diagnostic.png` | Pemilik melaporkan 44 karakter yang sama. Hasil digital memuat 45 karakter termasuk spasi terakhir, yang tidak muncul pada hasil yang disampaikan. |
+| `scanner-code128-diagnostic.png` | Pemilik melaporkan 10 digit, sama persis dengan hasil digital. |
+| `scanner-code128-diagnostic-alt.png` | Hasil digital hanya `1234567897`. Hasil yang disampaikan sama dengan hasil uji pendek pertama diikuti hasil uji alternatif. Ini konsisten dengan isi field yang bertambah, tetapi field dan event HID tidak teramati. |
+| `camera-qr.png` | Berkas lokal berisi token fixture kamera dengan akhiran `b2` berulang. Nilai yang disampaikan memakai rangkaian digit kartu scanner dan prefiks huruf kecil. Bukti QR fisik yang telah lulus dicatat pada fixture terpisah. |
+| `scanner-code128.png`, `scanner-code128-large.png`, `scanner-code128-print.png` | Scanner Pemilik tidak membaca ketiganya. Ketiganya lulus dekode digital dan memiliki 284 transisi bar horizontal dari pola yang sama. Varian berdensitas lebih rendah memiliki 170 transisi. |
+
+Pengulangan membuktikan pembaca fisik dapat menghasilkan kode lengkap
+dengan varian tertentu. Kondisi pemindaian berbeda antargambar, termasuk
+pengodean, dimensi, dan kepadatan bar. Penyebab karakter hilang pada
+percobaan sebelumnya belum terisolasi. Pembuktian berikutnya memakai
+kartu standar berdensitas rendah yang sama pada field teks netral yang
+kosong dan pada formulir fixture absensi, dengan pemeriksaan jumlah
+karakter, terminator, dan satu event setelah verifikasi.
+
 ## Gerbang penutupan yang masih terbuka
 
-- Verifikasi transmisi kartu Code 128 standar dengan scanner fisik.
-  Bukti pembaca saat ini menunjukkan karakter ke-44 hilang sebelum
-  pencarian kredensial. Uji kamera QR sudah berdiri sendiri dan lulus.
+- Verifikasi transmisi Code 128 hingga satu event pada fixture absensi.
+  Pembacaan fisik terbaru menghasilkan 44 karakter pada varian standar
+  berdensitas rendah. Uji kamera QR sudah berdiri sendiri dan lulus.
 - Lengkapi skenario interaksi lintas peran, pengajuan di halaman terakhir,
   dan asal permintaan tukar shift. Audit tindakan Pemilik dan dua perubahan
   jadwal sudah tercatat. Identitas pengaju yang direkam Pemilik masih

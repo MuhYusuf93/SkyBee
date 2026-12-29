@@ -37,8 +37,9 @@ Penyempurnaan terarah memakai kandidat `0.5.17+83 / V87`.
 [Temuan, matriks, dan hasil kandidat V87](M5171_FINAL_REFINEMENT.md).
 Konfirmasi simpan absensi diverifikasi melalui uji widget. Pemilik
 mengecualikan pengulangan fisik untuk perubahan pesan konfirmasi itu.
-Kamera fisik Poco F6 menuntaskan pencatatan QR. Code 128 standar
-masih perlu pembuktian pengiriman seluruh karakter dari scanner fisik.
+Kamera fisik Poco F6 menuntaskan pencatatan QR. Pemilik melaporkan
+44 karakter lengkap dengan kartu Code 128 berdensitas rendah.
+Verifikasi satu kejadian melalui scanner pada fixture masih terbuka.
 Restart dan benchmark akhir lulus pada tiga perangkat. Pembuatan
 arsip besar Realme mencapai batas 26 menit sebelum inspeksi dan promosi.
 APK fixture serta sidik jari data awal berhasil dipulihkan.
