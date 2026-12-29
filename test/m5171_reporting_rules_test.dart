@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/attendance/application/attendance_export.dart';
+import 'package:kasir_app/features/attendance/application/attendance_restore_validation.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -298,6 +300,165 @@ void main() {
       );
       expect(clock.displayTime(after.single.start, zone), endsWith('00:00'));
       expect(subtractWorkIntervals(after, before), after);
+    },
+  );
+
+  test(
+    'R09 annual quotas, retries and field work stay consistent across year end',
+    () async {
+      var now = DateTime.utc(2026, 12, 28);
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      final app = AppServices(db, clock: StoreClock(now: () => now));
+      await app.management.configure('Synthetic calendar', '0001', '0001');
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.shift,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final staff = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic calendar employee'),
+      );
+      final december = CalendarDate('2026-12-31');
+      final january = CalendarDate('2027-01-01');
+      final fieldDay = CalendarDate('2027-01-02');
+      final template = await attendance.saveShift(
+        const WorkShift(
+          label: 'Synthetic shift',
+          startMinute: 480,
+          endMinute: 960,
+        ),
+      );
+      await attendance.assign([
+        (
+          employee: staff.id,
+          shiftId: template,
+          shiftRevision: 1,
+          start: december,
+          end: fieldDay,
+          weekdays: 127,
+          kind: WorkAssignmentKind.pattern,
+        ),
+      ], reason: 'Synthetic year-end pattern');
+      final leaveType = await attendance.saveLeaveType(
+        label: 'Synthetic leave',
+        category: LeaveCategory.leave,
+        paid: true,
+        limited: true,
+      );
+      final fieldWork = await attendance.saveLeaveType(
+        label: 'Synthetic field work',
+        category: LeaveCategory.fieldWork,
+        paid: true,
+        limited: false,
+      );
+      Future<String> request(
+        String type,
+        CalendarDate start,
+        CalendarDate end,
+      ) => attendance.requestLeave(
+        employee: staff.id,
+        type: type,
+        start: start,
+        end: end,
+        portion: LeavePortion.full,
+        operation: ids.next().value,
+        reason: 'Synthetic request',
+      );
+      await attendance.setLeaveQuota(
+        staff.id,
+        leaveType,
+        2026,
+        2,
+        'December quota',
+      );
+      await attendance.setLeaveQuota(
+        staff.id,
+        leaveType,
+        2027,
+        1,
+        'January quota',
+      );
+      final leave = await request(leaveType, december, january);
+      final approval = ids.next().value;
+      await expectLater(
+        attendance.decideLeave(
+          leave,
+          1,
+          WorkDecision.approved,
+          approval,
+          'Synthetic approval',
+        ),
+        throwsA(isA<AppError>()),
+      );
+      expect((await attendance.leaveQuota(staff.id, leaveType, 2026)).used, 0);
+      expect((await attendance.leaveQuota(staff.id, leaveType, 2027)).used, 0);
+      await attendance.setLeaveQuota(
+        staff.id,
+        leaveType,
+        2027,
+        2,
+        'January quota revision',
+      );
+      for (var attempt = 0; attempt < 2; attempt++) {
+        await attendance.decideLeave(
+          leave,
+          1,
+          WorkDecision.approved,
+          approval,
+          'Synthetic approval',
+        );
+      }
+      for (final year in [2026, 2027]) {
+        expect(await attendance.leaveQuota(staff.id, leaveType, year), (
+          allowance: 2,
+          used: 2,
+        ));
+      }
+      final duty = await request(fieldWork, fieldDay, fieldDay);
+      await attendance.decideLeave(
+        duty,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic field decision',
+      );
+      now = DateTime.utc(2027, 1, 3);
+      final day = (await attendance.dayOverview(fieldDay)).rows.single;
+      expect(day.statuses, contains('attendanceCategory_fieldWork'));
+      expect(day.statuses, isNot(contains('attendanceAbsent')));
+      final result = await attendance.recordManualInterval(
+        employee: staff.id,
+        start: DateTime.utc(2027, 1, 2, 1).millisecondsSinceEpoch,
+        end: DateTime.utc(2027, 1, 2, 9).millisecondsSinceEpoch,
+        operationKey: ids.next().value,
+        reason: 'Synthetic field attendance',
+      );
+      expect(result.conflict, isFalse);
+      await attendance.decideLeave(
+        leave,
+        2,
+        WorkDecision.cancelled,
+        ids.next().value,
+        'Synthetic cancellation',
+      );
+      for (final year in [2026, 2027]) {
+        expect(await attendance.leaveQuota(staff.id, leaveType, year), (
+          allowance: 2,
+          used: 0,
+        ));
+      }
+      await app.database.read(AttendanceRestoreValidation.validate);
     },
   );
 

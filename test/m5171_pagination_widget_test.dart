@@ -69,7 +69,8 @@ void main() {
           byId[id] = reason;
         }
         for (var index = 0; index < 53; index++) {
-          final label = 'Synthetic template $index';
+          final label =
+              'Synthetic template ${index.toString().padLeft(2, '0')}';
           final id = await app.attendance.saveShift(
             WorkShift(label: label, startMinute: 480, endMinute: 960),
           );

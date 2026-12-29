@@ -225,6 +225,22 @@ void m5171QuickVerification(
         expect(departure, findsNothing);
         expect(warning, findsOneWidget);
         expect(find.byType(AlertDialog), findsNothing);
+
+        await verifyCompleteCard();
+        expect(verified, findsOneWidget);
+        final generation = app.database.generation;
+        // Exercise the same coordinator notification as a restore using
+        // only the isolated fixture's database and a no-op maintenance body.
+        await tester.runAsync(() => app.database.maintenance((_) async {}));
+        await tester.pump();
+        expect(app.database.generation, generation + 1);
+        expect(verified, findsNothing);
+        expect(find.text('Synthetic verified staff'), findsNothing);
+        expect(arrive, findsNothing);
+        expect(
+          tester.widget<TextField>(fields.first).controller?.text,
+          isEmpty,
+        );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await drainWidgetDatabase(tester, app.database.close);

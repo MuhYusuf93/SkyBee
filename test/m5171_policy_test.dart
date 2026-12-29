@@ -323,6 +323,61 @@ void main() {
       );
       expect(requests.single['approved_minutes'], 45);
       expect(requests.single['session_id'], isNull);
+      final cancellation = ids.next().value;
+      for (var replay = 0; replay < 2; replay++) {
+        await attendance.decideOvertime(
+          overtime,
+          2,
+          WorkDecision.cancelled,
+          cancellation,
+          'Synthetic approved request cancellation',
+        );
+      }
+      final reissued = await attendance.requestOvertime(
+        employee: owner.id,
+        day: day,
+        manualInterval: (
+          start: DateTime.utc(2026, 12, 15, 9).millisecondsSinceEpoch,
+          end: DateTime.utc(2026, 12, 15, 10).millisecondsSinceEpoch,
+        ),
+        operation: ids.next().value,
+        reason: 'Synthetic recorded interval reissue',
+      );
+      await attendance.decideOvertime(
+        reissued,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic reissue accepted',
+        minutes: 45,
+      );
+      expect(
+        await attendance.requests(
+          overtime: true,
+          employee: owner.id,
+          decision: WorkDecision.approved,
+        ),
+        [
+          allOf(
+            containsPair('id', reissued),
+            containsPair('approved_minutes', 45),
+          ),
+        ],
+      );
+      final history = await app.database.read(
+        (db) => db.query(
+          'work_overtime_revisions',
+          columns: ['state'],
+          where: 'id=?',
+          whereArgs: [overtime],
+          orderBy: 'revision',
+        ),
+      );
+      expect(history.map((row) => row['state']), [
+        'pending',
+        'approved',
+        'cancelled',
+      ]);
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
