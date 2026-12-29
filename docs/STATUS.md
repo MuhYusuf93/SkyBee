@@ -6,9 +6,12 @@ Kandidat `0.5.17+86 / V90` (`d385d4f`) lulus temuan 9.1–9.10 dan
 gerbang teknis PR01–PR15 pada Windows, Chromium, DV8910, Realme C11, dan
 Poco F6. Restore Aman mempertahankan V89 dan mempromosikan V90 dengan
 koreksi kasbon. Realme mencatat p95 hangat 37,239 dtk untuk 100 draf.
-Pembaruan Poco F6 +85 → +86 menunggu verifikasi rollout.
+Poco F6 menerima satu pembaruan mandiri +85 → +86 setelah penutupan di
+remote (`89f8bbe`). Checkpoint terenkripsi, UID, data 252 tabel lama,
+integritas V90 dan startup Kasir terverifikasi.
 [Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md) ·
-[Bukti pengujian](evidence/m5172-final/results.json).
+[Bukti pengujian](evidence/m5172-final/results.json) ·
+[Bukti pemasangan](evidence/m5172-final/rollout-poco-86.json).
 
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 

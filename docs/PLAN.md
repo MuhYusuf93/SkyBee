@@ -4,7 +4,8 @@
 
 Implementasi penggajian, validasi arsip, UI Pemilik, dan bukti Windows,
 Chromium serta tiga perangkat selesai pada `0.5.17+86 / V90`. Pembaruan
-mandiri Poco F6 mengikuti verifikasi penutupan teknis pada remote.
+mandiri Poco F6 dan verifikasi migrasi selesai sesudah penutupan teknis
+pada remote.
 [Matriks penyempurnaan](M5172_FINAL_REFINEMENT.md).
 
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED

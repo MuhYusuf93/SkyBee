@@ -1,9 +1,8 @@
 # Penyempurnaan penutup M5.17.2
 
-**CLOSED secara teknis.** Kandidat `0.5.17+86 / V90`. Penerimaan awal
-P01–P30 tetap CLOSED. Pembaruan mandiri +85 → +86 menunggu verifikasi
-rollout setelah penutupan di remote.
-Source penyempurnaan di `main` lokal `d385d4fd92e62f84b3cb5b61fc47d83b48bf8bd2`.
+**CLOSED.** Versi `0.5.17+86 / V90` terpasang dan terverifikasi pada Poco F6.
+Penerimaan awal P01–P30 tetap CLOSED. Source penyempurnaan `d385d4f`.
+Penutupan teknis `89f8bbe` terverifikasi di `origin/main` sebelum pemasangan.
 [Penerimaan awal](M5172_ACCEPTANCE.md) ·
 [Bukti pemasangan baseline](evidence/m5172/rollout-poco-85.json).
 
@@ -58,7 +57,7 @@ fakta terbaru tidak mengganti isi slip final yang lama.
 | PR12 | Restore Aman V89/V90 dan workspace browser | Poco F6 mempromosikan arsip V89 asli fixture dan V90 dengan koreksi. Realme meluluskan V90 dengan koreksi. Chromium mempromosikan workspace V90. |
 | PR13 | Arsip autentik gagal secara bisnis dan penerima utuh | Poco F6 dan Chromium menolak arsip dengan komponen yang sengaja dihilangkan. Data penerima tetap utuh. |
 | PR14 | Sumber split shift, lintas malam, cuti, approval dan akses | Suite sumber host lulus. |
-| PR15 | README, AGENTS, konsistensi dokumen dan rilis | Aturan README, dokumen teknis dan bukti kandidat diverifikasi. Bukti remote dan pemasangan dicatat setelah rollout. |
+| PR15 | README, AGENTS, konsistensi dokumen dan rilis | Aturan README, dokumen teknis, bukti kandidat, penutupan remote dan pemasangan +86 terverifikasi. |
 
 ## Ruang lingkup bukti
 
@@ -131,3 +130,16 @@ sehingga perbandingan hanya membuktikan hasil fungsional dan merekam
 durasi yang diamati.
 [Hasil mentah](evidence/m5172-final/results.json) ·
 [Baseline Realme](M5172_ACCEPTANCE.md#bukti-perangkat-dan-rollout).
+
+## Pemasangan mandiri Poco F6
+
+Satu pemasangan in-place `com.example.kasir_app.skybee` memperbarui
+`0.5.17+85 / V89` menjadi `0.5.17+86 / V90`. SHA-256 APK, sertifikat,
+UID, serta 175 sidik jari berkas sebelum startup cocok. Checkpoint
+SQLCipher diverifikasi sebelum pemasangan dengan material pembuka yang
+dilindungi Windows DPAPI pengguna saat ini. Migrasi mempertahankan fakta
+252 tabel lama dan startup memeriksa 253 tabel, termasuk tabel koreksi
+baru. `quick_check`, foreign key dan tampilan awal Kasir lulus. Paket
+operasional terpisah tetap identik pada 11 berkas yang diperiksa.
+[Bukti pemasangan +86](evidence/m5172-final/rollout-poco-86.json) ·
+[Penutupan teknis di GitHub](https://github.com/MuhYusuf93/SkyBee/commit/89f8bbebe6afc8ee1a567e8a02258daffb70021f).

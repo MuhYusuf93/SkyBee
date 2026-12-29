@@ -4,8 +4,8 @@
 
 PR01–PR15 melacak replay restore, komponen bertanggal efektif, koreksi
 kasbon, konfirmasi data manual, histori, kinerja Realme, draf kolektif,
-ekspor privat, regresi dan pembaruan mandiri. Gerbang teknis lulus. Status
-pemasangan dicatat pada laporan penyempurnaan.
+ekspor privat, regresi dan pembaruan mandiri. Gerbang teknis dan pembaruan
+in-place Poco F6 lulus.
 [Matriks dan bukti penyempurnaan](M5172_FINAL_REFINEMENT.md).
 
 ## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
