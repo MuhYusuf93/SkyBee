@@ -114,9 +114,11 @@ void m5171AttendanceRoutes(
         final navigator = Navigator.of(root);
         expect(navigator, isNot(same(initial)));
         final owner = root.read<ManagementSessionProvider>();
+        var unlocked = false;
         await drainWidgetDatabase(tester, () async {
-          expect(await owner.unlock('0001'), isTrue);
+          unlocked = await owner.unlock('0001');
         });
+        expect(unlocked, isTrue);
         unawaited(
           navigator.push<void>(
             MaterialPageRoute(builder: (_) => const SettingsScreen()),
@@ -197,11 +199,9 @@ void m5171AttendanceRoutes(
 
         await verifyDrawer(linkedOwner: true);
         await drainWidgetDatabase(tester, () async {
-          expect(
-            await owner.unlock('1234', role: ManagementRole.warehouse),
-            isTrue,
-          );
+          unlocked = await owner.unlock('1234', role: ManagementRole.warehouse);
         });
+        expect(unlocked, isTrue);
         await verifyDrawer(linkedOwner: false);
         unawaited(
           navigator.push<void>(
