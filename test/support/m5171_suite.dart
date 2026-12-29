@@ -20,7 +20,7 @@ Matcher _appError(String code) =>
 
 void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
   test(
-    'A01 A03 A04 A06 A07 A09 A15 A18 A21 A28 A29 A42 isolated attendance and immutable corrections',
+    'A01 A03 A04 A06 A07 A09 A15 A18 A19 A21 A28 A29 A42 isolated attendance and immutable corrections',
     () async {
       var local = DateTime.utc(2026, 12, 15, 1);
       final app = AppServices(
@@ -69,6 +69,15 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
           operationKey: ids.next().value,
         ),
         _appError('attendanceCredentialInvalid'),
+      );
+      await expectLater(
+        attendance.recordSelf(
+          identity: card,
+          pin: '248613',
+          action: AttendanceAction.leave,
+          operationKey: ids.next().value,
+        ),
+        _appError('attendanceEventState'),
       );
       final key = ids.next().value;
       final arrived = await attendance.recordSelf(
@@ -178,7 +187,22 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
       );
       final gap = await recordGap();
       expect((await recordGap()).sessionId, gap.sessionId);
-      expect((await attendance.report(day, day)).rows.length, 2);
+      final rows = (await attendance.report(day, day)).rows;
+      expect(rows.length, 2);
+      final recordedGap = rows.singleWhere((row) => row.id == gap.sessionId);
+      final beforeOverlap = await attendance.attendanceHistory(gap.sessionId);
+      await expectLater(
+        attendance.correctEvent(
+          sessionId: gap.sessionId,
+          expectedRevision: recordedGap.revision,
+          eventNo: 2,
+          actualAt: DateTime.utc(2026, 12, 15, 0, 46).millisecondsSinceEpoch,
+          operationKey: ids.next().value,
+          reason: 'Synthetic conflicting departure',
+        ),
+        _appError('attendanceSessionOverlap'),
+      );
+      expect(await attendance.attendanceHistory(gap.sessionId), beforeOverlap);
       await app.database.read(AttendanceRestoreValidation.validate);
     },
     timeout: const Timeout(Duration(minutes: 7)),

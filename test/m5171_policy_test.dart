@@ -6,13 +6,17 @@ import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
+import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
 import 'package:kasir_app/features/management/domain/management_role.dart';
+import 'package:kasir_app/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kasir_app/features/settings/application/settings_service.dart';
 import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m517_employee_suite.dart' show employeeFeature;
+import 'support/m515_finance_fixture.dart' show financeCart, financeMoney;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,18 +33,65 @@ void main() {
         clock: StoreClock(now: () => now),
       );
       addTearDown(app.database.close);
-      await app.management.configure('Synthetic preset checks', '0001', '0001');
-      await app.management.unlock('0001');
       final attendance = app.attendance;
       expect(await attendance.shortcutVisible(), isFalse);
+      const draft = OnboardingDraft(
+        name: 'Synthetic fresh Custom store',
+        profileTemplate: StoreProfileTemplate.custom,
+      );
+      final setup = await app.onboarding.load();
+      final identity = await app.onboarding.save(
+        draft,
+        step: 2,
+        revision: setup.revision,
+      );
+      final pins = await app.management.prepareOnboardingPins(
+        revision: identity.revision,
+        ownerPin: '0001',
+        confirmation: '0001',
+      );
+      await app.management.acknowledgeOnboardingRecovery(pins.proof);
+      final confirmed = await app.onboarding.load();
+      final review = await app.onboarding.save(
+        draft,
+        step: 7,
+        revision: confirmed.revision,
+      );
+      await app.onboarding.finish(review.revision);
+      expect(await app.onboarding.needed, isFalse);
       Future<void> apply(StoreProfileTemplate template) async =>
           app.settings.applyStoreProfile(
             await app.settings.previewStoreProfile(template: template),
           );
-      await apply(StoreProfileTemplate.custom);
-      expect(await app.employees.enabled(), isTrue);
       expect(await attendance.shortcutVisible(), isTrue);
+      await app.management.unlock('0001');
+      expect(await app.employees.enabled(), isTrue);
       expect((await attendance.configuration()).flags, AttendanceFlags.all);
+      final product = await app.inventory.create(
+        ProductInput(
+          name: 'Synthetic first item',
+          sellingPrice: financeMoney(5000),
+        ),
+        initialQuantity: 1,
+        unitCost: CostAmount.fromMoney(financeMoney(2000)),
+      );
+      app.management.lock();
+      final cart = await financeCart(app, product);
+      final sale = await app.checkout.submit(
+        cart.id,
+        cart.revision,
+        CheckoutInput(
+          cash: true,
+          paid: financeMoney(5000),
+          tender: financeMoney(5000),
+        ),
+      );
+      expect(sale.total.amountMinor, 5000);
+      await app.database.read((db) async {
+        expect(await db.query('employees'), isEmpty);
+        expect(await db.query('work_assignment_revisions'), isEmpty);
+      });
+      await app.management.unlock('0001');
       const ids = IdGenerator();
       final employee = await app.employees.create(
         ids.next(),
@@ -393,6 +444,10 @@ void main() {
         ids.next(),
         const EmployeeInput(name: 'Synthetic worker'),
       );
+      final otherStaff = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic second worker'),
+      );
       await app.employees.setOwnerLink(
         owner.id,
         owner.revision,
@@ -541,6 +596,7 @@ void main() {
       ]);
       const attendancePin = '246810';
       await attendance.setCredential(staff.id, pin: attendancePin);
+      await attendance.setCredential(otherStaff.id, pin: '135790');
       await app.management.reauthenticate('0001', 'security');
       await app.management.setTaskPattern(
         3,
@@ -570,7 +626,24 @@ void main() {
         ids.next().value,
       );
       expect(staffExit.state, AttendanceState.closed);
+      final otherGrant = await attendance.verifyQuick(
+        identity: otherStaff.code,
+        pin: '135790',
+      );
+      expect(otherGrant.name, otherStaff.name);
+      final otherArrival = await attendance.commitQuick(
+        otherGrant,
+        AttendanceAction.arrive,
+        ids.next().value,
+      );
+      expect(otherArrival.state, AttendanceState.working);
+      expect(otherArrival.sessionId, isNot(staffExit.sessionId));
       expect(app.management.role, ManagementRole.warehouse);
+      expect(await attendance.cashierCheck(), (
+        identified: false,
+        missing: false,
+        flags: 7,
+      ));
       expect((await app.cashDrawer.context()).session?.id, drawer);
     },
     timeout: const Timeout(Duration(minutes: 5)),

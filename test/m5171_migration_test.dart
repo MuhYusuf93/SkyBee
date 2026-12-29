@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -18,16 +19,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   test(
-    'A01 A34 A47 V85 upgrades in place and preserves all employee revisions',
+    'A01 A34 A41 A47 V85 upgrade preserves employment and later attendance decisions',
     () async {
       final root = await Directory.systemTemp.createTemp(
         'skybee-attendance-migration-',
       );
       addTearDown(() => root.delete(recursive: true));
-      final clock = StoreClock(
-        now: () => DateTime.utc(2026, 12, 22, 4),
-        elapsedMilliseconds: () => 0,
-      );
+      var now = DateTime.utc(2026, 12, 2, 4);
+      final clock = StoreClock(now: () => now, elapsedMilliseconds: () => 0);
       final baseline = AppServices(
         DatabaseCoordinator(
           factory: databaseFactoryFfi,
@@ -51,15 +50,15 @@ void main() {
           job: 'Stock',
         ),
       );
-      await baseline.employees.edit(
+      final latest = await baseline.employees.edit(
         person.id,
         person.revision,
         EmployeeInput(
           name: person.name,
           code: person.code,
-          startsOn: '2026-11-25',
+          startsOn: person.startsOn,
           job: 'Dispatch',
-          reason: 'Synthetic date correction',
+          reason: 'Synthetic job change',
         ),
       );
       final prior = await baseline.database.read(
@@ -101,14 +100,6 @@ void main() {
         );
       });
       expect(next, containsAll(priorObjects));
-      expect(
-        (await candidate.employees.effectiveAt(
-          person.id,
-          CalendarDate('2026-11-26'),
-        ))?.eligible,
-        true,
-      );
-
       final fresh = DatabaseCoordinator(
         factory: databaseFactoryFfi,
         databasePath: '${root.path}/fresh.db',
@@ -122,6 +113,161 @@ void main() {
         ),
         next,
       );
+
+      now = DateTime.utc(2026, 12, 16, 1);
+      final attendance = candidate.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.fixed,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final workDay = CalendarDate('2026-12-16');
+      final shift = await attendance.saveShift(
+        const WorkShift(
+          label: 'Synthetic V85 staff shift',
+          startMinute: 480,
+          endMinute: 900,
+          overtime: true,
+        ),
+      );
+      await attendance.assign([
+        (
+          employee: person.id,
+          shiftId: shift,
+          shiftRevision: 1,
+          start: workDay,
+          end: null,
+          weekdays: 127,
+          kind: WorkAssignmentKind.pattern,
+        ),
+      ], reason: 'Synthetic assignment after migration');
+      now = DateTime.utc(2026, 12, 18, 4);
+      Future<AttendanceResult> record(int day) =>
+          attendance.recordManualInterval(
+            employee: person.id,
+            start: DateTime.utc(2026, 12, day, 1).millisecondsSinceEpoch,
+            end: DateTime.utc(2026, 12, day, 9).millisecondsSinceEpoch,
+            operationKey: ids.next().value,
+            reason: 'Synthetic interval after migration',
+          );
+      final session = await record(16);
+      final overtime = await attendance.requestOvertime(
+        employee: person.id,
+        day: workDay,
+        sessionId: session.sessionId,
+        operation: ids.next().value,
+        reason: 'Synthetic attendance decision',
+      );
+      await attendance.decideOvertime(
+        overtime,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic approved overtime',
+        minutes: 45,
+      );
+      final originalEvents = await attendance.attendanceHistory(
+        session.sessionId,
+      );
+      final originalApproval = await attendance.requests(overtime: true);
+      final originalRow = (await attendance.report(
+        workDay,
+        workDay,
+      )).rows.single;
+      expect(originalRow.conflict, false);
+      expect(originalRow.job, 'Dispatch');
+
+      final november = CalendarDate('2026-11-25');
+      expect(
+        (await candidate.employees.effectiveAt(person.id, november))?.eligible,
+        isNot(true),
+      );
+      final expanded = await candidate.employees.edit(
+        person.id,
+        latest.revision,
+        EmployeeInput(
+          name: latest.name,
+          code: latest.code,
+          startsOn: november.iso,
+          job: latest.job ?? '',
+          reason: 'Synthetic start date correction after approval',
+        ),
+      );
+      expect(
+        (await candidate.employees.effectiveAt(person.id, november))?.eligible,
+        true,
+      );
+      expect(
+        (await candidate.employees.effectiveAt(
+          person.id,
+          CalendarDate('2026-11-24'),
+        ))?.eligible,
+        isNot(true),
+      );
+
+      Future<Employee> end(Employee before, String date) =>
+          candidate.employees.lifecycle(
+            person.id,
+            before.revision,
+            status: EmploymentStatus.ended,
+            reason: 'Synthetic end date and correction',
+            date: date,
+          );
+      now = DateTime.utc(2026, 12, 20, 4);
+      final ended = await end(expanded, '2026-12-20');
+      now = DateTime.utc(2026, 12, 22, 4);
+      final shortened = await end(ended, '2026-12-15');
+      expect(
+        (await attendance.report(workDay, workDay)).rows.single.conflict,
+        true,
+      );
+      await expectLater(
+        record(17),
+        throwsA(
+          isA<AppError>().having(
+            (error) => error.message,
+            'message',
+            'attendanceEmployeeIneligible',
+          ),
+        ),
+      );
+      final extended = await end(shortened, '2026-12-20');
+      expect(
+        (await attendance.report(workDay, workDay)).rows.single.conflict,
+        false,
+      );
+      final rehire = await candidate.employees.lifecycle(
+        person.id,
+        extended.revision,
+        status: EmploymentStatus.active,
+        reason: 'Synthetic new employment period',
+        date: '2026-12-22',
+      );
+      expect(rehire.period, person.period + 1);
+      expect(
+        await attendance.schedule(person.id, CalendarDate('2026-12-22')),
+        isEmpty,
+      );
+      final historic = (await attendance.report(workDay, workDay)).rows.single;
+      expect(historic.job, originalRow.job);
+      expect(historic.revision, originalRow.revision);
+      expect(historic.totals.net, originalRow.totals.net);
+      expect(
+        await attendance.attendanceHistory(session.sessionId),
+        originalEvents,
+      );
+      expect(await attendance.requests(overtime: true), originalApproval);
+      await candidate.database.read((db) async {
+        final audit = await db.query(
+          'employee_revisions',
+          orderBy: 'employee_id,revision',
+        );
+        expect(audit.take(prior.length).toList(), prior);
+        await AttendanceRestoreValidation.validate(db);
+      });
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
