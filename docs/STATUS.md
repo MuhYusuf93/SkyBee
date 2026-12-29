@@ -33,17 +33,19 @@ migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
-Penyempurnaan terarah memakai kandidat `0.5.17+83 / V87`.
-[Temuan, matriks, dan hasil kandidat V87](M5171_FINAL_REFINEMENT.md).
-Konfirmasi simpan absensi diverifikasi melalui uji widget. Pemilik
-mengecualikan pengulangan fisik untuk perubahan pesan konfirmasi itu.
-Kamera fisik Poco F6 menuntaskan pencatatan QR. Pemilik melaporkan
-44 karakter lengkap dengan kartu Code 128 berdensitas rendah.
-Verifikasi satu kejadian melalui scanner pada fixture masih terbuka.
-Restart dan benchmark akhir lulus pada tiga perangkat. Pembuatan
-arsip besar Realme mencapai batas 26 menit sebelum inspeksi dan promosi.
-APK fixture serta sidik jari data awal berhasil dipulihkan.
-Pembaruan mandiri tetap menunggu seluruh gerbang penutupan.
+Kandidat `0.5.17+84 / V88` menambah atribusi tukar shift dan umpan
+balik verifikasi, hitung mundur dan konfirmasi pencatatan absensi.
+Poco F6 membuktikan satu kejadian masuk dari Cashcow Code 128 dengan
+kartu berdensitas rendah. Bukti kamera QR tetap berlaku. Pengulangan
+domain V87 dengan marker yang diperbaiki lulus pada DV8910.
+Realme C11 telah kembali terhubung untuk pengujian wajib. Milestone
+tetap OPEN selama pengujian tersisa. Uji arsip skala besar Realme
+sebelumnya mencapai batas total 26 menit sebelum inspeksi dan promosi.
+Kandidat V88 sudah membuat, mengautentikasi, dan memulihkan arsip besar
+pada Poco F6. Realme C11 lulus pengulangan domain dan menyelesaikan
+pembuatan arsip besar. Hasil promosi Realme dicatat setelah uji selesai.
+Pembaruan mandiri menunggu seluruh gerbang penutupan.
+[Temuan, matriks, dan bukti](M5171_FINAL_REFINEMENT.md).
 
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
 `0.5.17+82 / V86` menggunakan migrasi aditif dari V85 untuk jadwal,

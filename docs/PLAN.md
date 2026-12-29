@@ -2,15 +2,17 @@
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
 
-Penyempurnaan akhir memakai migrasi aditif V87 dan memeriksa temuan
-9.1–9.10 melalui A01–A49 serta R01–R26.
-[Penyempurnaan V87](M5171_FINAL_REFINEMENT.md).
+Penyempurnaan akhir menambah migrasi aditif V87 dan V88 serta memeriksa
+temuan 9.1–9.10 melalui A01–A49 dan R01–R26.
+[Penyempurnaan dan gerbang tersisa](M5171_FINAL_REFINEMENT.md).
 
 1. Tambahkan penyimpanan aditif V86, fitur/preset, jadwal, kejadian dan koreksi.
 2. Integrasikan izin/cuti, lembur, rekap, pintasan kasir dan pengaturan.
 3. Verifikasi data V85/V86, pemulihan, kinerja dan penerimaan A01–A49
-   pada platform yang berlaku dan ketiga perangkat. Pembaruan mandiri
-   mengikuti penutupan. [Matriks penerimaan](M5171_ACCEPTANCE.md).
+   pada platform yang berlaku dan ketiga perangkat.
+4. Verifikasi migrasi V87 ke V88, atribusi tukar shift, absensi cepat
+   dan seluruh gerbang tersisa, termasuk arsip besar pada Realme C11.
+   Pembaruan mandiri mengikuti penutupan. [Matriks penerimaan](M5171_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED
 

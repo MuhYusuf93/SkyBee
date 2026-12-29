@@ -2,7 +2,10 @@
 
 **Status OPEN.** Baseline `4a0a979`, `0.5.17+82 / V86`, dengan
 implementasi aplikasi `ae871c1`. Kandidat `0.5.17+83 / V87` melanjutkan
-M5.17.1. [Penerimaan baseline](M5171_ACCEPTANCE.md).
+M5.17.1. Tindak lanjut `0.5.17+84 / V88` dimulai dari `8fd1e62`
+pada `main` dan memakai sumber aplikasi `6918c64`.
+Matriks berikut menyertakan bukti baru dan masih
+mempertahankan hasil historis V87. [Penerimaan baseline](M5171_ACCEPTANCE.md).
 
 ## Kontrak kandidat
 
@@ -69,28 +72,28 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | ID | Status | Cakupan uji kandidat |
 | --- | --- | --- |
 | R01 | PASS | Fixture `m5171_refinement` membuktikan alfa tetap setelah perubahan mode. |
-| R02 | PARTIAL | Uji host meliputi Bebas → Jadwal Tetap, toggle flag, Jakarta → Makassar saat sesi aktif, penutupan lintas tengah malam, serta validasi staging. Pemulihan arsip dengan urutan perubahan yang sama belum diuji. |
+| R02 | PASS | Uji host meliputi perubahan mode, flag dan zona saat sesi aktif. Restore Aman/Sederhana pada DV8910 mempertahankan urutan kebijakan dan penutupan lintas tengah malam dengan zona dan mode awal. |
 | R03 | PASS | Migrasi file V86 menguji dua assignment, dengan dan tanpa referensi dari sesi. Snapshot asli bertahan dan jadwal tanpa bukti diberi tanda tinjauan. |
 | R04 | PASS | Pola lama tetap dapat dilihat dan tidak aktif pada rehire. |
 | R05 | PARTIAL | Koreksi akhir dan lintas tengah malam pada domain. Skenario gabungan dengan nonaktif, aktif kembali dan legacy masih perlu. |
 | R06 | PARTIAL | Suite jadwal menguji hari kosong yang menimpa pola, split, libur serta penolakan preview usang. Cakupan dialog pada perangkat masih terpisah. |
 | R07 | PASS | Cuti pagi, alfa sebagian, masuk tepat batas bagian sore serta ekspor unit hari diuji melalui sumber yang sama. |
 | R08 | PARTIAL | Uji domain memeriksa split, shift malam, batas tengah malam, dan istirahat tetap tanpa waktu terjadwal. Skenario kalendar perangkat terpisah. |
-| R09 | PARTIAL | Pending, approve, pembatalan, kuota dan retry sudah memiliki cakupan domain. Dinas luar dan lintas tahun perlu skenario tambahan. |
+| R09 | PASS | Host memeriksa permintaan lintas tahun, kuota tahunan terpisah, kegagalan tanpa pemakaian kuota, approval idempotent, pengembalian kuota setelah batal, serta dinas luar tanpa alfa atau konflik kehadiran palsu. |
 | R10 | PASS | Persetujuan kedua dengan durasi saja ditolak. |
-| R11 | PARTIAL | Interval terpisah yang sah disetujui dan valid saat replay staging. Varian batal dan terbit ulang masih perlu. |
+| R11 | PARTIAL | Interval terpisah yang sah disetujui dan valid saat replay staging. Uji host menambah pembatalan persetujuan, retry, pengajuan ulang berinterval, serta riwayat tiga status. Restore setelah terbit ulang masih perlu. |
 | R12 | PARTIAL | Revisi usang ditandai. Seluruh variasi reversal dan koreksi kelayakan masih perlu digabung. |
 | R13 | PASS | Fixture domain, Chromium dan Android menolak manipulasi kandidat lembur pada arsip autentik. Pemeriksaan staging mencapai validator bisnis dan penerima tetap utuh. |
 | R14 | PARTIAL | Referensi, sumber berbeda dan cap durasi diuji. Staging juga menolak revisi kebijakan mundur walau SQLite dan foreign key lulus. Kombinasi approval duplikat dan referensi rusak di arsip autentik belum lengkap. |
 | R15 | PARTIAL | Fixture native memeriksa replay approval pada revisi sebelum koreksi. Varian reversal/rehire masih perlu. |
-| R16 | PARTIAL | Uji Windows membandingkan tujuh tanggal, status dashboard/rekap, satu reversal, tiga keputusan dan total numerik XLSX sebesar 20 jam. Render Chromium memeriksa contoh terpisah. Gabungan dengan seluruh variasi split/malam belum lengkap. |
+| R16 | PARTIAL | Uji Windows menggabungkan split dan malam, tujuh tanggal, status dashboard/rekap, satu reversal, tiga keputusan dan total numerik XLSX sebesar 28 jam. Render Chromium memeriksa variasi lintas minggu dan tahun secara terpisah. |
 | R17 | PARTIAL | Uji oracle memotong cuti tiga hari di batas tahun, menghitung setengah hari, dan mengecualikan pending serta pembatalan. Gabungan keputusan dengan total siap tinjau masih perlu diuji. |
-| R18 | PARTIAL | XLSX diuji sebagai sel durasi numerik dan formula injection. Fixture juga memeriksa total 32 jam dan perbedaan sel kosong dengan nol. |
-| R19 | PARTIAL | 53 template, 102 permintaan, filter pending dan pengambilan lintas halaman di service. Perlu bukti interaksi UI halaman akhir. |
-| R20 | PARTIAL | Scope Pemilik, cursor stabil dan refresh sesudah keputusan. Skenario data berubah saat halaman terbuka masih perlu. |
-| R21 | PARTIAL | Verifikasi, satu tindakan, revocation dan pemisahan role diuji. Uji widget memeriksa satu event kartu dan konfirmasi hanya sesudah tersimpan. Bukti hardware dan keputusan Pemilik dicatat terpisah. |
-| R22 | PARTIAL | Uji swap memeriksa kedua override, alasan tersimpan, waktu audit dan peran Pemilik. Kebijakan sesi Kasir diuji terarah. Provenance pengaju dan variasi operator bersama masih terbuka. |
-| R23 | PARTIAL | Fixture sebelum/sesudah dengan 100 karyawan dan 178.182 event. Dataset administrasi padat belum memenuhi cakupan final. |
+| R18 | PASS | XLSX menguji sel durasi numerik, format `[h]:mm:ss`, total >24 jam, sel kosong dan nol, serta input berawalan formula sebagai teks. Empat halaman PDF Chromium mencantumkan 42 sesi dengan total 336 jam dan kandidat serta persetujuan lembur terpisah. |
+| R19 | PASS | Service memuat 53 template dan 102 permintaan melalui cursor. Widget meninjau halaman terakhir, mempertahankan pilihan saat kembali, menolak pengajuan dari filter pending, serta menemukan perubahan arsip template setelah refresh. |
+| R20 | PARTIAL | Widget menyembunyikan daftar ketika grant Pemilik dikunci dan menangani arsip saat halaman terbuka. Pergantian generasi database saat halaman terbuka masih perlu. |
+| R21 | PARTIAL | Kamera QR dan scanner Code 128 membuktikan masing-masing satu event pada fixture fisik Poco F6. Widget menguji data yang terlihat sesudah verifikasi, deadline monoton, satu tindakan, dan peringatan kasir yang bertahan. Uji perangkat wajib pada kandidat V88 masih tersisa. |
+| R22 | PARTIAL | Uji swap memeriksa kedua override, alasan tersimpan, waktu audit, peran Pemilik, pengaju yang direkam, dan retry idempotent. Migrasi mempertahankan audit pertukaran lama dengan sumber tidak diketahui. Variasi operator bersama masih terbuka. |
+| R23 | PARTIAL | Fixture pembanding V86/V87 berisi 100 karyawan, 178.182 event dan 11 keputusan. Uji host V88 juga memverifikasi 300 keputusan. Pengukuran padat dan perbandingan kandidat pada perangkat dibedakan. |
 | R24 | BLOCKED | Arsip biasa lulus staging dan promosi. Fixture besar Realme mencapai batas 26 menit ketika membuat backup, sehingga inspeksi, promosi, dan pengukuran resource akhir belum tercapai. |
 | R25 | PARTIAL | Repo dan sumber donor asli diidentifikasi. Matriks perangkat V87 dan bukti A01–A49 di bawah. |
 | R26 | BLOCKED | Pembaruan mandiri menunggu seluruh gerbang penutupan. |
@@ -105,13 +108,13 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | A04 | PASS | Fixture core membuktikan profil tanpa akun dapat absen dengan PIN/kartu. |
 | A05 | PARTIAL | Grant PIN terpisah dan kebijakan Pemilik tertaut diuji. Operator bersama perlu uji lengkap. |
 | A06 | PASS | `m5171_policy_test` memeriksa percobaan, cooldown persisten dan reset. |
-| A07 | PARTIAL | QR/Code 128 lulus dekode digital. Kamera fisik Poco lulus hingga satu event kartu tersimpan. Pemilik melaporkan 44 karakter lengkap dari Code 128 berdensitas lebih rendah. |
-| A08 | PARTIAL | Widget HID, kontroler barcode dan SQL Kasir lulus pada cakupan yang tercatat. Hasil fisik Code 128 terbaru belum menunjukkan urutan input dan satu commit pada formulir absensi. |
+| A07 | PASS | QR dan Code 128 lulus dekode digital serta masing-masing mencatat satu event melalui kamera dan scanner fisik pada fixture Poco F6. Lihat catatan pola cetak yang terbaca. |
+| A08 | PASS | Cashcow memasukkan seluruh 44 karakter di teks netral dan formulir, dengan satu commit dan akses Pemilik tetap terkunci. Widget memeriksa Enter pada kode lengkap dan parsial. Regresi scanner Kasir tercatat terpisah. |
 | A09 | PASS | `m5171_suite` memeriksa mode Bebas tanpa jadwal. |
 | A10 | PARTIAL | Pola, batch, salin minggu dan libur pada suite jadwal. Lihat R06. |
 | A11 | PARTIAL | Lintas malam dan tanggal asal diuji. Kombinasi seluruh varian lintas tanggal masih perlu. |
 | A12 | PASS | Split shift, batas menyentuh dan overlap pada suite jadwal. |
-| A13 | PARTIAL | Assignment dan swap append-only. Audit pengaju dan rotasi perlu bukti tambahan. |
+| A13 | PARTIAL | Assignment dan swap append-only dengan audit pengaju di V88. Cakupan rotasi dan lintas role masih perlu bukti tambahan. |
 | A14 | PARTIAL | Replay fixed/actual dan istirahat tidak sah. Variasi penuh multiple break masih perlu. |
 | A15 | PASS | Core memeriksa 9 jam hadir, 1 jam istirahat, 8 jam bersih. |
 | A16 | PASS | `m5171_policy_test` menguji toleransi di bawah, tepat dan di atas ambang. |
@@ -122,7 +125,7 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | A21 | PASS | Absensi dan rekap memakai SQL lokal. Ekspor browser tersedia di fixture offline. |
 | A22 | PARTIAL | DST dan clock rollback di policy fixture. Kombinasi reboot dan anomali perlu bukti tambahan. |
 | A23 | PARTIAL | Jadwal, libur, half-day, alfa dan kategori administratif. Perlu oracle seluruh kategori bersama. |
-| A24 | PARTIAL | Kuota, half-day, retry dan pembatalan di core. Cakupan lintas tahun masih perlu. |
+| A24 | PASS | Core mencakup kuota, half-day, retry dan pembatalan. Host memeriksa pembagian dan pembatalan penggunaan kuota lintas tahun. |
 | A25 | PASS | Core menjaga kehadiran saat cuti dan R07 memeriksa overlap yang sah. |
 | A26 | PASS | R10 menyiapkan kandidat 120 menit dan memeriksa persetujuan, serta menolak duplikasi. |
 | A27 | PASS | Policy dan R11 memeriksa lembur manual dan interval independen. |
@@ -132,7 +135,7 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | A31 | PASS | Policy dan regresi laci menguji bahwa absensi tidak menutup atau membuat transaksi laci. |
 | A32 | PARTIAL | Sumber rekap terpusat, XLSX/PDF dan hari tanpa sesi. Lihat R16–R18. |
 | A33 | PARTIAL | Gate Pemilik dan proteksi generasi pada export. Perlu interaksi perangkat lintas role. |
-| A34 | PARTIAL | Fresh/upgrade diuji di host. Restore V87 dicatat per perangkat dan platform. |
+| A34 | PARTIAL | Fresh dan upgrade V85/V86/V87 → V88 diuji di host. Restore Aman dan Sederhana dari V85 dan V88 lulus pada DV8910. |
 | A35 | PARTIAL | Fixture 100 karyawan/3 tahun. Dataset administrasi realistis masih harus diperluas. |
 | A36 | PARTIAL | Scanner/lock/drawer dan Kasir campuran pada benchmark. Hasil perangkat per tahap. |
 | A37 | PARTIAL | Kebijakan efektif dan snapshot lintas malam. Kombinasi zona dan mode lama perlu validasi. |
@@ -290,17 +293,104 @@ kartu standar berdensitas rendah yang sama pada field teks netral yang
 kosong dan pada formulir fixture absensi, dengan pemeriksaan jumlah
 karakter, terminator, dan satu event setelah verifikasi.
 
+## Tindak lanjut 9.1–9.10 · V88
+
+| Temuan | Perubahan dan bukti | Status |
+| --- | --- | --- |
+| 9.1 Scanner | Cashcow membaca kartu Code 128 berdensitas rendah pada dua field. Kode lengkap menghasilkan satu event kartu dan tidak membuka akses Pemilik. Formulir menahan fokus untuk input kartu parsial dan mengabaikan Enter saat PIN kosong. | PASS untuk kartu dan konfigurasi yang diuji. Penyebab hilangnya satu karakter pada percobaan lama belum terisolasi. |
+| 9.2 Backup besar | `backup_service.dart` memisahkan ekspor, pemindaian, validasi dan promosi. `database_validation.dart` memakai primary key BINARY yang cocok dengan definisi tabel, dan validasi overlap memakai rentang indeks waktu mulai. Uji host mencocokkan digest dengan urutan asli, termasuk batas halaman dan kunci sesi NULL. | PARTIAL. Pembanding dan hasil promosi memerlukan bukti terminal perangkat. |
+| 9.3 Domain perangkat | APK profile V87 dengan marker terpisah menyelesaikan suite pada DV8910 dan Realme C11, melengkapi bukti Poco F6. Runner memverifikasi APK awal, UID, 3.134 berkas DV8910 dan 1.435 berkas Realme. | PASS untuk pengulangan domain. |
+| 9.4 Matriks | Uji migrasi menambah V87 → V88, dengan histori pertukaran lama. Bukti donor +80/+81, kamera, benchmark dan restart terdahulu dipertahankan untuk jalur yang relevan. | PARTIAL. Lihat setiap ID di atas. |
+| 9.5 Pengaju pertukaran | `attendance_plans.dart` dan `work_shift_swaps` menyimpan asal permintaan, dua revisi asal/pengganti, waktu dan alasan persetujuan Pemilik. Uji host memeriksa migrasi, retry, pengajuan karyawan/Pemilik/tidak diketahui, dan penolakan kaitan sumber palsu. Restore DV8910 dan Chromium mempertahankan bukti baru. | PARTIAL untuk variasi operator bersama. |
+| 9.6 Interaksi halaman | Widget layar produksi menguji 53 template, 102 pengajuan, halaman terakhir, navigasi kembali, filter pending, penolakan dan perubahan arsip. Kunci Pemilik menyembunyikan data. | PARTIAL untuk restore saat halaman terbuka dan retest perangkat. |
+| 9.7 Verifikasi identitas | Layar produksi menampilkan **Verifikasi berhasil** dan nama dari grant. Widget memakai nama sintetis, menolak kode tidak lengkap, dan memastikan identitas hilang saat grant berakhir. | PASS pada host dan DV8910. |
+| 9.8 Hitung mundur | Layar membaca sisa waktu monoton dari grant service. Widget memeriksa 30 detik awal, 1 detik terakhir, dan kedaluwarsa tepat pada 30.000 ms tanpa menampilkan aksi lama. | PASS pada host dan DV8910. |
+| 9.9 Konfirmasi aksi | Widget memastikan pesan hanya muncul setelah commit, lalu hilang setelah lima detik. Pesan sesi kas terbuka saat pulang tetap terlihat, dengan pencatatan dan laci mengikuti kontrak lama. | PASS pada host. Pemilik mengecualikan pengulangan fisik khusus untuk konfirmasi. |
+| 9.10 Bukti dan rollout | Kandidat V88 memakai versi `0.5.17+84`. Pemilik menetapkan milestone tetap OPEN jika pengujian Realme belum lengkap. | BLOCKED untuk penutupan dan pemasangan satu kali `.skybee`. |
+
+Cashcow mengirim 44 karakter ke field netral dan 44 karakter ke formulir
+absensi. Enter tercatat sekitar 5 ms sesudah karakter terakhir pada field
+netral. Fixture Poco F6 menyimpan satu `arrive/card`, dengan nol ANR sebelum
+cleanup. APK awal, UID, 3.276 berkas fixture serta 171 berkas kedua paket
+yang dilindungi cocok sesudah pemulihan. Uji ini menggunakan kandidat
+profile V87 dengan perubahan antarmuka sebelum mitigasi fokus V88.
+Mekanisme input baru diverifikasi terpisah oleh fixture otomatis.
+
+Profiling awal Poco F6 memakai 100 karyawan, 78.400 sesi, 156.800 event
+dan 300 keputusan. Persiapan membutuhkan 404,4 detik dan rekap 13,1
+detik. Basis data sumber berukuran 95.424.512 byte. Dalam fase backup,
+cek awal membutuhkan 6,5 detik, ekspor 9,1 detik, dan pemindaian
+fingerprint sumber 284,8 detik. Pada snapshot yang tidak dapat
+berubah selama operasi, urutan BINARY dan seluruh kolom tetap dipakai.
+Jika definisi tabel tidak cocok, atau primary key sesi mengandung
+NULL, pembacaan memakai jalur OFFSET yang sama dengan baseline.
+
+Fingerprint salinan membutuhkan 253,8 detik. Total fase pembuatan
+arsip 577,7 detik dan arsip yang lolos pemeriksaan autentik berukuran
+90.076.128 byte. Inspeksi mencapai validasi bisnis. Setelah 957,9 detik
+pada tahap tersebut, Codex menghentikan fixture pembanding secara
+terarah untuk menjalankan kandidat optimasi. Promosi tidak tercapai
+pada pembanding. Exit reason Android 10 sesuai penghentian terencana,
+dengan nol ANR dan APK awal, UID, serta sidik jari fixture dan kedua
+paket yang dilindungi berhasil diverifikasi.
+
+Diagnostik SQLite host pada 78.400 interval mengukur query overlap
+lama 15,632 detik dan predikat rentang baru 0,064 detik. Hasil cocok
+pada 576 pasangan state dan batas interval. Uji staging host juga
+menguji batas bersentuhan, overlap dengan proyeksi dan foreign key
+yang valid, serta sesi yang kemudian direversal. Durasi diagnostik
+ini berdiri terpisah dari profil SQLCipher pada perangkat Android.
+
+### Perbandingan arsip skala besar pada Poco F6
+
+| Tahap | Baseline V87 | Kandidat V88 |
+| --- | ---: | ---: |
+| Persiapan dataset | 404,4 dtk | 414,4 dtk |
+| Pembuatan dan pemeriksaan arsip | 577,7 dtk | 280,0 dtk |
+| Fingerprint sumber | 284,8 dtk | 114,3 dtk |
+| Fingerprint salinan | 253,8 dtk | 130,2 dtk |
+| Inspeksi arsip | Berhenti pada validasi bisnis | 350,0 dtk |
+| Promosi dan verifikasi pada penerima | Belum tercapai | Lulus pada 1.170,0 dtk total |
+| Ukuran sumber dan arsip | 95.424.512 / 90.076.128 byte | 95.182.848 / 90.092.520 byte |
+
+Kandidat mencatat waktu cek overlap dan revisi terpisah dari pemutaran
+ulang event. Pada Poco F6, tahap revisi memerlukan 14,7 detik sebelum
+replay 197,1 detik. Kandidat mencapai promosi committed, membuka ulang
+basis data, dan membandingkan jumlah serta hasil rekap sebelum dan
+sesudah. RSS maksimum pada titik ukur 309.362.688 byte. Perbandingan
+menggunakan jumlah data yang sama dari pembuatan fixture terpisah.
+
+Realme C11 kembali tersedia dengan preflight ruang lulus. Dataset
+V88 mempunyai 100 karyawan, 78.400 sesi, 156.800 event, dan 300
+keputusan cuti. Persiapan memerlukan 697,9 detik, rekap 15,9 detik,
+dan fase pembuatan arsip 492,5 detik. Arsip 90.092.517 byte lolos
+pemeriksaan autentik. Bukti terminal staging dan promosi dipisahkan
+dari keberhasilan pembuatan arsip.
+
+### Artefak kandidat dan hasil tambahan
+
+- APK release biasa dan APK debug `.skybee` `0.5.17+84` lolos
+  verifikasi identitas, ABI dan alignment 16 KiB. Build Web produksi
+  dan Chromium terisolasi lulus. Restore browser mempertahankan
+  pengaju swap, riwayat absensi dan keputusan serta menolak arsip
+  dengan kandidat lembur palsu.
+- PDF kartu QR dan Code 128 produksi diraster lalu didekode dengan
+  ZXing-C++. Kedua token sintetis menghasilkan 44 karakter yang sama
+  persis dengan sumber. Pemeriksaan fisik Cashcow hanya mencakup
+  varian berdensitas rendah yang dicatat di atas.
+- Empat halaman PDF Chromium dari 42 sesi melintasi batas tahun.
+  Pemeriksaan visual mencakup judul lanjutan, baris di batas halaman,
+  total 336 jam dan nilai lembur kandidat 1 jam serta approved 45 menit
+  pada contoh administratif.
+- Hash APK, hasil pengukuran dan bukti pemulihan paket integrasi
+  tersedia dalam [bukti tindak lanjut V88](evidence/m5171-closure/results.json).
+
 ## Gerbang penutupan yang masih terbuka
 
-- Verifikasi transmisi Code 128 hingga satu event pada fixture absensi.
-  Pembacaan fisik terbaru menghasilkan 44 karakter pada varian standar
-  berdensitas rendah. Uji kamera QR sudah berdiri sendiri dan lulus.
-- Lengkapi skenario interaksi lintas peran, pengajuan di halaman terakhir,
-  dan asal permintaan tukar shift. Audit tindakan Pemilik dan dua perubahan
-  jadwal sudah tercatat. Identitas pengaju yang direkam Pemilik masih
-  memerlukan representasi yang dapat dilacak.
-- Lengkapi variasi yang ditandai `PARTIAL`, terutama replay arsip dengan
-  sumber ganda atau periode yang berubah, kombinasi laporan PDF lintas
-  minggu, serta benchmark dengan keputusan administratif padat.
-- Pembaruan mandiri `.skybee` menunggu status CLOSED. Pembuatan dan
-  verifikasi paket lokal `0.5.17+83` telah dilakukan.
+- Realme C11 terhubung kembali. Gerbang mencakup domain dengan marker
+  yang diperbaiki, jalur V88 yang terdampak, serta backup dan promosi
+  skala besar pada perangkat tersebut.
+- Selesaikan variasi A/R yang masih `PARTIAL` pada matriks, termasuk replay
+  arsip dengan sumber ganda atau periode yang berubah dan pengukuran
+  laporan dengan keputusan administratif padat.
+- Pembaruan mandiri `.skybee` menunggu status CLOSED.

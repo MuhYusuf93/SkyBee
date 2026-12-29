@@ -49,13 +49,27 @@ tidak tercatat tetap tidak diketahui. Staging memutar ulang kandidat
 lembur per revisi sumber dan membaca event, reversal serta snapshot
 shift dalam batch. [Penyempurnaan V87](M5171_FINAL_REFINEMENT.md).
 
+V88 menambah tabel append-only `work_shift_swaps`. Satu baris mengaitkan
+audit persetujuan Pemilik, hari kerja, sumber pengajuan, revisi karyawan
+bila diketahui, serta kedua pasangan penugasan asal dan pengganti.
+Pertukaran historis tetap memiliki audit dan revisi penugasan yang
+tersedia. Migrasi membiarkan sumber pengajuan historis tidak diketahui.
+Validator staging memeriksa keterkaitan audit, karyawan dan pertukaran
+kedua shift, termasuk pada arsip dengan referensi struktural yang sah.
+
 1. Semua reader/writer/maintenance melewati antrean coordinator serta semaphore dan file lock Android yang sama antar-engine/proses. Worker menutup koneksi sebelum melepas lease; tidak menyimpan koneksi headless idle.
 2. Startup mendeteksi header SQLite hanya untuk jalur migrasi. Sumber di-check, WAL di-checkpoint dan mode jurnal diverifikasi sebelum promosi satu berkas. Busy/ruang kurang menghentikan operasi dengan sumber tetap tersedia.
 3. Ekspor memakai ATTACH dengan key dan sqlcipher_export ke `.incoming`, bukan PRAGMArekey terhadap plaintext. Transfer user_version/application_id/auto_vacuum eksplisit. Fingerprint terurut dan streaming mencakup DDL/index/trigger/semua tabel/sequence. Rowlog/key tidak disimpan sebagai bukti.
 4. Staging menjalani quick_check/FK serta envelope HMAC. Baru sesudah cocok koneksi ditutup dan jurnal promosi disimpan.
 5. `DurablePromotion` mencatat hash lama/baru dan fase committed. Rename lama→previous dan staging→live bukan satu transaksi. Flush berkas dan fsync direktori mendukung recovery. Sebelum commit startup rollback ke lama yang dikenal; sesudah commit menyelesaikan cleanup baru yang dikenal. Hash/jurnal tidak dikenal menghentikan recovery, tidak menebak/menghapus sumber.
 
-Fingerprint validasi memakai halaman100row pada snapshot beku; OFFSET internal ini bukan pagination daftar aplikasi. Daftar pengguna tetap keyset. Pemeriksaan HMAC dan logical integrity berbeda; keduanya tidak menggantikan rekonsiliasi keuangan.
+Fingerprint validasi membaca halaman 100 baris pada snapshot beku.
+Tabel sesi dan revisi event absensi dapat melanjutkan dari primary key
+BINARY jika definisi tabel cocok. Tabel lain dan kunci sesi nullable
+tetap memakai OFFSET. Kedua jalur membaca seluruh baris dalam urutan
+yang sama. Staging mencari pasangan sesi bertumpang tindih dengan
+rentang indeks karyawan dan waktu mulai. Pemeriksaan HMAC dan logical
+integrity berbeda dan keduanya tidak menggantikan rekonsiliasi keuangan.
 
 Restore menggunakan mekanisme promosi sama, menolak intent generasi DB lama, merevoke session dan membuat ulang scope/navigator. Safety archive dibuat di dalam lease maintenance yang sama sampai swap selesai, sehingga tidak ada commit finansial di antaranya. Kegagalan/akhir setelah committed harus dibaca dari keadaan durable; respons UI yang hilang bukan bukti rollback.
 

@@ -2,7 +2,9 @@
 
 **Status OPEN.** Laporan ini mempertahankan bukti kandidat awal
 `0.5.17+82 / V86` dari baseline `c8bde85`, `0.5.17+81 / V85`.
-Kandidat penyempurnaan `0.5.17+83 / V87` dicatat terpisah.
+Kandidat penyempurnaan `0.5.17+83 / V87` dan tindak lanjut
+`0.5.17+84 / V88` dicatat terpisah, termasuk hasil fisik QR/Code 128
+dan gerbang yang menunggu Realme C11.
 [Penyempurnaan dan verifikasi](M5171_FINAL_REFINEMENT.md).
 Aktivasi milestone berasal dari instruksi Pemilik
 yang menunjuk prompt utama, roadmap dan addendum pascapenutupan.

@@ -4,10 +4,11 @@
 
 Ketentuan A01–A40 prompt utama dan A41–A49 dari addendum berlaku.
 Penyempurnaan V87 menambah gerbang R01–R26.
-R21 mencakup konfirmasi setelah penyimpanan. Fixture fisik kamera pada
-Poco F6 membuktikan pemindaian QR sampai satu kejadian masuk tersimpan.
-A07/A08/R21 mencatat pembacaan Code 128 lengkap dari Pemilik. Satu
-kejadian dengan scanner fisik pada fixture masih perlu dibuktikan.
+R21 mencakup verifikasi dengan nama, batas 30 detik dan konfirmasi
+setelah penyimpanan. A07/A08 mendapat bukti fisik QR serta Code 128
+hingga satu kejadian masuk tersimpan pada Poco F6. R22 mencakup audit
+sumber pengajuan tukar shift yang dicatat Pemilik. A49/R24 tetap
+terbuka selama promosi skala besar pada Realme C11 belum terverifikasi.
 [Matriks penyempurnaan](M5171_FINAL_REFINEMENT.md).
 Fondasi [M5.17](M517_FINAL_REFINEMENT.md) tetap CLOSED. Kandidat
 V86 mempunyai bukti Windows, Chromium, DV8910, Realme C11 dan Poco F6.

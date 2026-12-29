@@ -23,9 +23,13 @@
   yang disimpan. Sumber lembur terpisah dan dapat diputar ulang pada
   revisi sesi yang dinilai. Gerbang penyempurnaan R01–R26 berlaku.
   [Kontrak V87](M5171_FINAL_REFINEMENT.md).
-- Absensi cepat menampilkan tindakan yang sesuai setelah verifikasi.
-  Konfirmasi simpan dan status baru tampil pada formulir setelah
-  tindakan berhasil dicatat.
+- Absensi cepat menampilkan nama dan tindakan yang sah setelah
+  verifikasi. Satu izin berlaku 30 detik dari deadline monoton.
+  Sesudah tindakan tersimpan, konfirmasi sesuai tindakan tampil lima
+  detik dan peringatan yang memerlukan tindak lanjut tetap terlihat.
+- V88 menyimpan pengaju tukar shift yang dicatat Pemilik, persetujuan
+  Pemilik, alasan dan sumber kedua perubahan jadwal dalam satu
+  transaksi. Asal permintaan yang tidak tercatat tetap tidak diketahui.
 
 ## M5.17 · Manajemen Karyawan
 
