@@ -262,6 +262,77 @@ void main() {
         );
         await AttendanceRestoreValidation.validate(db);
       });
+      await upgraded.management.unlock('0001');
+      CalendarDate december(int value) => CalendarDate('2026-12-$value');
+      now = DateTime.utc(2026, 12, 24);
+      final inactive = await upgraded.employees.lifecycle(
+        known.id,
+        known.revision,
+        status: EmploymentStatus.inactive,
+        reason: 'Synthetic inactive period',
+      );
+      expect(
+        await upgraded.attendance.schedule(known.id, december(24)),
+        isEmpty,
+      );
+      now = DateTime.utc(2026, 12, 25);
+      final active = await upgraded.employees.lifecycle(
+        known.id,
+        inactive.revision,
+        status: EmploymentStatus.active,
+        reason: 'Synthetic return from inactivity',
+      );
+      expect(active.period, known.period);
+      expect(
+        await upgraded.attendance.schedule(known.id, december(25)),
+        hasLength(1),
+      );
+      now = DateTime.utc(2026, 12, 28);
+      final ended = await upgraded.employees.lifecycle(
+        known.id,
+        active.revision,
+        status: EmploymentStatus.ended,
+        date: '2026-12-28',
+        reason: 'Synthetic end',
+      );
+      now = DateTime.utc(2026, 12, 29);
+      final corrected = await upgraded.employees.lifecycle(
+        known.id,
+        ended.revision,
+        status: EmploymentStatus.ended,
+        date: '2026-12-27',
+        reason: 'Synthetic corrected end',
+      );
+      expect(
+        await upgraded.attendance.schedule(known.id, december(26)),
+        hasLength(1),
+      );
+      expect(
+        await upgraded.attendance.schedule(known.id, december(27)),
+        isEmpty,
+      );
+      now = DateTime.utc(2026, 12, 30);
+      final rehired = await upgraded.employees.lifecycle(
+        known.id,
+        corrected.revision,
+        status: EmploymentStatus.active,
+        date: '2026-12-30',
+        reason: 'Synthetic new period',
+      );
+      expect(rehired.period, known.period + 1);
+      expect(
+        await upgraded.attendance.schedule(known.id, december(30)),
+        isEmpty,
+      );
+      expect(
+        await upgraded.attendance.schedule(unknown.id, december(30)),
+        isEmpty,
+      );
+      expect(
+        await upgraded.attendance.attendanceHistory(result.sessionId),
+        history,
+      );
+      await upgraded.database.read(AttendanceRestoreValidation.validate);
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );

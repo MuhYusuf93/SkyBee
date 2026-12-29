@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/app/kasir_app.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
@@ -19,6 +23,89 @@ import 'support/widget_database_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+
+  testWidgets(
+    'R20 app replacement closes the open attendance route',
+    (tester) async {
+      late AppServices app;
+      late Directory folder;
+      await tester.runAsync(() async {
+        folder = await Directory.systemTemp.createTemp('attendance-route-');
+        app = AppServices(
+          DatabaseCoordinator(
+            factory: databaseFactoryFfi,
+            databasePath: '${folder.path}/fixture.db',
+          ),
+        );
+        await app.management.configure(
+          'Synthetic attendance route',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        await employeeFeature(app, true);
+        await app.attendance.configure(
+          await app.attendance.configuration(),
+          flags: AttendanceFlags.all,
+          mode: WorkMode.free,
+          cardPin: true,
+          cashierFlags: 0,
+        );
+      });
+      Future<void> until(Finder target) async {
+        for (
+          var attempt = 0;
+          attempt < 800 && target.evaluate().isEmpty;
+          attempt++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 15)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(target, findsWidgets);
+      }
+
+      try {
+        await tester.pumpWidget(KasirApp(services: app));
+        final cashier = find.byKey(const ValueKey('cashier-more'));
+        await until(cashier);
+        final initial = Navigator.of(tester.element(cashier));
+        unawaited(
+          initial.push<void>(
+            MaterialPageRoute(
+              builder: (_) => const AttendanceManagementScreen(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final attendanceRoute = find.byType(AttendanceManagementScreen);
+        await until(attendanceRoute);
+
+        final before = app.database.generation;
+        // The native archive fixtures exercise actual promotion. Drive its
+        // replacement notification here to test the normal application's routes.
+        await drainWidgetDatabase(
+          tester,
+          () => app.database.maintenance((_) async {}),
+        );
+        await tester.pump();
+        await until(cashier);
+        expect(app.database.generation, before + 1);
+        expect(app.management.isUnlocked, false);
+        expect(attendanceRoute, findsNothing);
+        expect(Navigator.of(tester.element(cashier)), isNot(same(initial)));
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await drainWidgetDatabase(tester, () async {
+          await app.database.close();
+          await folder.delete(recursive: true);
+        });
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 
   testWidgets(
     'R19 R20 paginate requests and templates, then refresh changed data',

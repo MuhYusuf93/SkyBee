@@ -157,6 +157,8 @@ Future<void> main() async {
           'attendancePdfExported': true,
           'correctedBusinessHistoryValidated': true,
           'forgedOvertimeRejected': true,
+          'duplicatedApprovalRejected': true,
+          'missingSessionRevisionRejected': true,
           'swapProvenanceRestored': true,
         }),
       );
@@ -310,28 +312,68 @@ Future<void> main() async {
       selectionKey: scope,
     );
     final archive = await backup.create(phrase);
-    stage = 'reject invalid authenticated history';
-    await donor.database.transaction((db) async {
-      final trigger =
-          (await db.rawQuery(
-                "SELECT sql FROM sqlite_master WHERE name='work_overtime_revisions_no_update'",
-              )).single['sql']
-              as String;
-      await db.execute('DROP TRIGGER work_overtime_revisions_no_update');
-      await db.update(
-        'work_overtime_revisions',
-        {'candidate_ms': 36000000},
-        where: 'id=?',
-        whereArgs: [overtimeId],
-      );
-      await db.execute(trigger);
+    const revisions = 'work_overtime_revisions';
+    Future<void> requireStructure(DatabaseExecutor db) async {
       if ((await db.rawQuery('PRAGMA quick_check')).single.values.single !=
               'ok' ||
           (await db.rawQuery('PRAGMA foreign_key_check')).isNotEmpty) {
         throw StateError('Archive fixture must pass SQLite integrity');
       }
+    }
+
+    Future<void> editFixture(
+      String operation,
+      Future<void> Function(DatabaseExecutor) edit,
+    ) => donor.database.transaction((db) async {
+      final name = '${revisions}_no_$operation';
+      final entry = (await db.rawQuery(
+        'SELECT sql FROM sqlite_master WHERE name=?',
+        [name],
+      )).single;
+      await db.execute('DROP TRIGGER $name');
+      await edit(db);
+      await db.execute(entry['sql'] as String);
+      await requireStructure(db);
     });
-    final invalid = await backup.create(phrase);
+
+    final duplicate = ids.next().value;
+    await donor.database.transaction((db) async {
+      for (final row in await db.query(
+        revisions,
+        where: 'id=?',
+        whereArgs: [overtimeId],
+        orderBy: 'revision',
+      )) {
+        await db.insert(revisions, {
+          ...row,
+          'id': duplicate,
+          'operation_key': ids.next().value,
+        });
+      }
+      await requireStructure(db);
+    });
+    final duplicateApproval = await backup.create(phrase);
+    await editFixture('delete', (db) async {
+      await db.delete(revisions, where: 'id=?', whereArgs: [duplicate]);
+    });
+    await editFixture('update', (db) async {
+      await db.update(
+        revisions,
+        {'session_revision': session.revision + 1},
+        where: 'id=?',
+        whereArgs: [overtimeId],
+      );
+    });
+    final missingRevision = await backup.create(phrase);
+    await editFixture('update', (db) async {
+      await db.update(
+        revisions,
+        {'session_revision': session.revision, 'candidate_ms': 36000000},
+        where: 'id=?',
+        whereArgs: [overtimeId],
+      );
+    });
+    final forgedDuration = await backup.create(phrase);
     await app.management.configure(
       'Synthetic workspace recipient',
       '0001',
@@ -344,15 +386,22 @@ Future<void> main() async {
       selectionKey: scope,
     );
     final generation = app.database.generation;
-    await app.management.reauthenticate('0001', 'restore');
-    try {
-      await target.restore(invalid.bytes, phrase, confirm: (_) async => true);
-      throw StateError('Invalid attendance was accepted');
-    } on FormatException catch (error) {
-      if (error.message != 'backupAttendanceHistoryInvalid' ||
-          WorkspaceBackup.hasSelection(scope) ||
-          generation != app.database.generation) {
-        rethrow;
+    for (final (label, invalid) in [
+      ('duplicated overtime approval', duplicateApproval),
+      ('missing session revision', missingRevision),
+      ('forged overtime duration', forgedDuration),
+    ]) {
+      stage = 'reject $label';
+      await app.management.reauthenticate('0001', 'restore');
+      try {
+        await target.restore(invalid.bytes, phrase, confirm: (_) async => true);
+        throw StateError('Invalid attendance was accepted');
+      } on FormatException catch (error) {
+        if (error.message != 'backupAttendanceHistoryInvalid' ||
+            WorkspaceBackup.hasSelection(scope) ||
+            generation != app.database.generation) {
+          rethrow;
+        }
       }
     }
     stage = 'promote valid attendance archive';
