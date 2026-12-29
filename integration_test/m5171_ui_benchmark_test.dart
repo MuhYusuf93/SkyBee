@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../test/support/m5171_benchmark.dart';
+import '../test/support/m5171_pagination_widget.dart';
 import '../test/support/m5171_quick_verification.dart';
 import '../test/support/m5171_widgets.dart';
 import 'support/encrypted_fixture_factory.dart';
@@ -27,6 +28,13 @@ void main() {
   }
 
   const mixed = bool.fromEnvironment('KASIR_M5171_BENCHMARK_MIXED');
+  if (const bool.fromEnvironment('KASIR_M5171_PAGING_ONLY')) {
+    m5171PaginationWidget(factory, path);
+    test('M5.17.1 pagination result marker', () {
+      debugPrint('M5171_UI_RESULT {"paging":true}');
+    });
+    return;
+  }
   if (mixed) {
     m5171Benchmark(
       factory,

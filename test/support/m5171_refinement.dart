@@ -244,8 +244,11 @@ void m5171Refinement(DatabaseFactory factory, Future<String> Function() path) {
         WorkDecision.approved,
         ids.next().value,
         'Synthetic approval',
-        minutes: 120,
+        minutes: 90,
       );
+      final reported = (await attendance.report(january, january)).rows.single;
+      expect(reported.totals.overtimeCandidate, 7200000);
+      expect(reported.approvedOvertime, 90);
       final manual = await attendance.requestOvertime(
         employee: worker.id,
         day: january,

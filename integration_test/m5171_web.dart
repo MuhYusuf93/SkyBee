@@ -29,17 +29,17 @@ Future<void> main() async {
   final factory = createDatabaseFactoryFfiWeb(
     options: SqfliteFfiWebOptions(indexedDbName: scope),
   );
+  var now = DateTime.utc(2026, 12, 28, 10);
   AppServices open(String file) => AppServices(
     DatabaseCoordinator(factory: factory, databasePath: file),
-    clock: StoreClock(
-      now: () => DateTime.utc(2026, 12, 28, 10),
-      elapsedMilliseconds: () => 0,
-    ),
+    clock: StoreClock(now: () => now, elapsedMilliseconds: () => 0),
   );
   final app = open(WorkspaceBackup.activeDatabase(scope));
   final donor = open('m5171-synthetic-donor.db');
   const ids = IdGenerator();
   final date = CalendarDate('2026-12-28');
+  final reversedDay = moveWorkDay(date, 1);
+  final rehireDay = moveWorkDay(date, 3);
   var stage = 'read restored workspace';
   try {
     if (WorkspaceBackup.hasSelection(scope)) {
@@ -58,6 +58,36 @@ Future<void> main() async {
         (row) => row.kind == 'overtime',
       );
       final history = await app.attendance.attendanceHistory(report.id);
+      final reversed = (await app.attendance.report(
+        reversedDay,
+        reversedDay,
+      )).rows.single;
+      final source = (await app.attendance.requests(
+        overtime: true,
+        employee: reversed.employee,
+        decision: WorkDecision.approved,
+        from: reversedDay,
+        to: reversedDay,
+      )).single;
+      final rehire = await app.employees.effectiveAt(
+        reversed.employee,
+        rehireDay,
+      );
+      final manual = await app.database.read(
+        (db) => db.rawQuery(
+          '''
+        SELECT r.state,r.approved_minutes,i.start_at,i.end_at
+        FROM work_overtime_revisions r JOIN work_overtime_intervals i ON i.id=r.id
+        WHERE r.employee_id=? AND r.work_day=? AND NOT EXISTS(
+          SELECT 1 FROM work_overtime_revisions n WHERE n.id=r.id AND n.revision>r.revision)
+        ORDER BY i.start_at,r.state
+      ''',
+          [report.employee, rehireDay.iso],
+        ),
+      );
+      final manualApprovals = manual
+          .where((row) => row['state'] == 'approved')
+          .toList();
       final swaps = await app.database.read(
         (db) => db.rawQuery('''
         SELECT s.request_source, e.name, a.actor_role, a.action
@@ -73,6 +103,23 @@ Future<void> main() async {
           overtime.candidate != 3600000 ||
           overtime.approved != 45 ||
           history.length != 2 ||
+          !reversed.reversed ||
+          !reversed.approvalNeedsReview ||
+          reversed.approvedOvertime != 90 ||
+          source['candidate_ms'] != 7200000 ||
+          source['session_revision'] != 2 ||
+          rehire?.period != 2 ||
+          manual.length != 3 ||
+          manual.where((row) => row['state'] == 'cancelled').length != 1 ||
+          manualApprovals.length != 2 ||
+          manualApprovals[0]['approved_minutes'] != 45 ||
+          manualApprovals[1]['approved_minutes'] != 30 ||
+          (manualApprovals[0]['end_at'] as int) >
+              (manualApprovals[1]['start_at'] as int) ||
+          (await app.attendance.schedule(
+            reversed.employee,
+            rehireDay,
+          )).isNotEmpty ||
           swaps.length != 1 ||
           swaps.single['request_source'] != 'employee' ||
           swaps.single['name'] != 'Synthetic browser shift partner' ||
@@ -160,6 +207,8 @@ Future<void> main() async {
           'duplicatedApprovalRejected': true,
           'missingSessionRevisionRejected': true,
           'swapProvenanceRestored': true,
+          'reversalAndRehireRestored': true,
+          'independentManualReissueRestored': true,
         }),
       );
       return;
@@ -306,6 +355,106 @@ Future<void> main() async {
       requestedBy: ShiftSwapSource.employee,
       requestingEmployee: partner.id,
     );
+    stage = 'record revised attendance before rehire';
+    await donor.attendance.assign([
+      (
+        employee: partner.id,
+        shiftId: shift,
+        shiftRevision: 1,
+        start: reversedDay,
+        end: reversedDay,
+        weekdays: workWeekdayBit(reversedDay),
+        kind: WorkAssignmentKind.extra,
+      ),
+    ], reason: 'Synthetic reversal source shift');
+    now = DateTime.utc(2026, 12, 29, 10, 30);
+    final completed = await donor.attendance.recordManualInterval(
+      employee: partner.id,
+      start: DateTime.utc(2026, 12, 29, 1).millisecondsSinceEpoch,
+      end: DateTime.utc(2026, 12, 29, 10).millisecondsSinceEpoch,
+      operationKey: ids.next().value,
+      reason: 'Synthetic session for historical approval',
+    );
+    final review = await donor.attendance.requestOvertime(
+      employee: partner.id,
+      day: reversedDay,
+      sessionId: completed.sessionId,
+      operation: ids.next().value,
+      reason: 'Synthetic historical approval source',
+    );
+    await donor.attendance.decideOvertime(
+      review,
+      1,
+      WorkDecision.approved,
+      ids.next().value,
+      'Synthetic approval before correction',
+      minutes: 90,
+    );
+    await donor.attendance.correctEvent(
+      sessionId: completed.sessionId,
+      expectedRevision: 2,
+      eventNo: 2,
+      actualAt: DateTime.utc(2026, 12, 29, 9, 30).millisecondsSinceEpoch,
+      operationKey: ids.next().value,
+      reason: 'Synthetic corrected departure',
+    );
+    await donor.attendance.reverseSession(
+      completed.sessionId,
+      3,
+      ids.next().value,
+      'Synthetic session reversal',
+    );
+    now = DateTime.utc(2026, 12, 30, 10);
+    final ended = await donor.employees.lifecycle(
+      partner.id,
+      partner.revision,
+      status: EmploymentStatus.ended,
+      date: '2026-12-30',
+      reason: 'Synthetic end of employment',
+    );
+    now = DateTime.utc(2026, 12, 31, 10);
+    await donor.employees.lifecycle(
+      partner.id,
+      ended.revision,
+      status: EmploymentStatus.active,
+      date: rehireDay.iso,
+      reason: 'Synthetic rehire',
+    );
+    stage = 'record independent administrative overtime';
+    Future<String> requestInterval(int start, int end) =>
+        donor.attendance.requestOvertime(
+          employee: employee.id,
+          day: rehireDay,
+          manualInterval: (
+            start: DateTime.utc(2026, 12, 31, start).millisecondsSinceEpoch,
+            end: DateTime.utc(2026, 12, 31, end).millisecondsSinceEpoch,
+          ),
+          operation: ids.next().value,
+          reason: 'Synthetic independent activity',
+        );
+    Future<void> approveInterval(String id, int minutes) =>
+        donor.attendance.decideOvertime(
+          id,
+          1,
+          WorkDecision.approved,
+          ids.next().value,
+          'Synthetic separate approval',
+          minutes: minutes,
+        );
+    final replaced = await requestInterval(1, 2);
+    await approveInterval(replaced, 45);
+    final cancel = ids.next().value;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await donor.attendance.decideOvertime(
+        replaced,
+        2,
+        WorkDecision.cancelled,
+        cancel,
+        'Synthetic cancelled interval',
+      );
+    }
+    await approveInterval(await requestInterval(1, 2), 45);
+    await approveInterval(await requestInterval(3, 4), 30);
     final backup = WorkspaceBackup(
       factory,
       donor.management,

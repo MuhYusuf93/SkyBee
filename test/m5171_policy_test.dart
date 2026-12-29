@@ -173,6 +173,28 @@ void main() {
           {'count': 1},
         ],
       );
+      final grants = await Future.wait([
+        for (var review = 0; review < 2; review++)
+          attendance.verifyQuick(identity: staff.code, pin: '648320'),
+      ]);
+      now = now.add(const Duration(hours: 1));
+      final contenders = [
+        for (final grant in grants)
+          attendance
+              .commitQuick(grant, AttendanceAction.leave, ids.next().value)
+              .then<Object>(
+                (result) => result,
+                onError: (Object error) => error,
+              ),
+      ];
+      final outcomes = await Future.wait(contenders);
+      expect(outcomes.whereType<AppError>().map((error) => error.message), [
+        'attendanceChanged',
+      ]);
+      final history = await attendance.attendanceHistory(
+        concurrent.first.sessionId,
+      );
+      expect(history.map((event) => event['action']), ['arrive', 'leave']);
       expect(
         await app.database.read(
           (db) => db.rawQuery(
@@ -180,7 +202,7 @@ void main() {
           ),
         ),
         [
-          {'count': 1},
+          {'count': 2},
         ],
       );
     },
@@ -277,6 +299,60 @@ void main() {
       );
       expect(overtime.overtimeCandidate, 90 * minutes);
       expect(overtime.net, 630 * minutes);
+
+      AttendanceEvent event(AttendanceAction action, int time) =>
+          (action: action, at: time * minutes, clockAlert: false);
+      final interrupted = [
+        event(AttendanceAction.arrive, 0),
+        event(AttendanceAction.breakStart, 120),
+        event(AttendanceAction.breakEnd, 150),
+        event(AttendanceAction.breakStart, 300),
+        event(AttendanceAction.breakEnd, 360),
+      ];
+      final complete = replayAttendance([
+        ...interrupted,
+        event(AttendanceAction.leave, 540),
+      ], breakMode: WorkBreak.actual);
+      expect(complete.breakTime, 90 * minutes);
+      expect(complete.net, 450 * minutes);
+      expect(
+        () => replayAttendance([
+          ...interrupted.take(4),
+          event(AttendanceAction.breakStart, 330),
+        ], breakMode: WorkBreak.actual),
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.message,
+            'code',
+            'attendanceEventState',
+          ),
+        ),
+      );
+      expect(
+        () => replayAttendance([
+          ...interrupted.take(4),
+          event(AttendanceAction.breakEnd, 299),
+        ], breakMode: WorkBreak.actual),
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.message,
+            'code',
+            'attendanceEventOrder',
+          ),
+        ),
+      );
+      final resting = replayAttendance(
+        interrupted.take(4),
+        breakMode: WorkBreak.actual,
+      );
+      expect(resting.state, AttendanceState.resting);
+      expect(resting.net, isNull);
+      final long = replayAttendance([
+        event(AttendanceAction.arrive, 0),
+        event(AttendanceAction.leave, 1441),
+      ], breakMode: WorkBreak.none);
+      expect(long.anomaly, isTrue);
+      expect(long.net, 1441 * minutes);
     },
   );
 

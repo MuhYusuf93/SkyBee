@@ -97,10 +97,17 @@ void main() {
         paid: true,
         limited: false,
       );
+      final permission = await attendance.saveLeaveType(
+        label: 'Permission',
+        category: LeaveCategory.permission,
+        paid: false,
+        limited: false,
+      );
       for (final (dateNumber, type, portion, approve) in [
         (13, leave, LeavePortion.morning, true),
         (14, leave, LeavePortion.full, false),
         (15, sick, LeavePortion.full, true),
+        (17, permission, LeavePortion.full, true),
       ]) {
         final request = await attendance.requestLeave(
           employee: person.id,
@@ -174,11 +181,11 @@ void main() {
         actualAt: now.millisecondsSinceEpoch,
         reason: 'Synthetic open attendance',
       );
-      now = DateTime.utc(2026, 1, 17);
+      now = DateTime.utc(2026, 1, 18);
 
       final selected = await attendance.reportWithAdministration(
         date(10),
-        date(16),
+        date(17),
         includeDays: true,
         limit: 100,
       );
@@ -194,6 +201,7 @@ void main() {
           'attendanceOwnerReview',
         },
         16: {'attendancePresent', 'attendanceIncomplete'},
+        17: {'attendanceCategory_permission'},
       };
       expect(
         {for (final row in selected.days) row.day: row.statuses.toSet()},
@@ -217,7 +225,7 @@ void main() {
       final workbook = await attendanceExport(
         selected.sessions,
         date(10),
-        date(16),
+        date(17),
         language: 'en',
         pdf: false,
         administrative: selected.administrative,
@@ -234,6 +242,7 @@ void main() {
         'Holiday',
         'Pending approval',
         'Sick leave',
+        'Authorized absence',
         'Total effective sessions',
       ]) {
         expect(sheet, contains(value));
@@ -251,7 +260,7 @@ void main() {
       final pdf = await attendanceExport(
         selected.sessions,
         date(10),
-        date(16),
+        date(17),
         language: 'en',
         pdf: true,
         administrative: selected.administrative,
@@ -300,6 +309,140 @@ void main() {
       );
       expect(clock.displayTime(after.single.start, zone), endsWith('00:00'));
       expect(subtractWorkIntervals(after, before), after);
+    },
+  );
+
+  test(
+    'R08 afternoon leave stores the split night boundary and permits work until it',
+    () async {
+      var now = DateTime.utc(2026, 12, 30);
+      final clock = StoreClock(now: () => now);
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      final app = AppServices(db, clock: clock);
+      await app.management.configure('Synthetic split night', '0001', '0001');
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.shift,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      final employee = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic split worker'),
+      );
+      final day = CalendarDate('2026-12-30');
+      const zone = 'Asia/Jakarta';
+      final nextDay = moveWorkDay(day, 1);
+      for (final shift in [
+        const WorkShift(
+          label: 'Synthetic first part',
+          startMinute: 1080,
+          endMinute: 1200,
+        ),
+        const WorkShift(
+          label: 'Synthetic overnight part',
+          startMinute: 1320,
+          endMinute: 240,
+          breakMode: WorkBreak.fixed,
+          breakMinutes: 30,
+          lateGrace: 5,
+        ),
+      ]) {
+        final id = await attendance.saveShift(shift);
+        await attendance.assign([
+          (
+            employee: employee.id,
+            shiftId: id,
+            shiftRevision: 1,
+            start: day,
+            end: day,
+            weekdays: workWeekdayBit(day),
+            kind: WorkAssignmentKind.extra,
+          ),
+        ], reason: 'Synthetic split plan');
+      }
+      final type = await attendance.saveLeaveType(
+        label: 'Synthetic afternoon leave',
+        category: LeaveCategory.leave,
+        paid: true,
+        limited: false,
+      );
+      final leave = await attendance.requestLeave(
+        employee: employee.id,
+        type: type,
+        start: day,
+        end: day,
+        portion: LeavePortion.afternoon,
+        operation: ids.next().value,
+        reason: 'Synthetic afternoon request',
+      );
+      await attendance.decideLeave(
+        leave,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic approval',
+      );
+      final midnight = workMinute(clock, nextDay, zone, 0);
+      expect(
+        await db.read(
+          (sql) => sql.query(
+            'work_leave_schedule_intervals',
+            columns: ['start_at', 'end_at'],
+            where: 'id=?',
+            whereArgs: [leave],
+          ),
+        ),
+        [
+          {
+            'start_at': midnight,
+            'end_at': workMinute(clock, nextDay, zone, 240),
+          },
+        ],
+      );
+      now = DateTime.utc(2026, 12, 31, 1);
+      for (final (start, finish) in [
+        (
+          workMinute(clock, day, zone, 1080),
+          workMinute(clock, day, zone, 1200),
+        ),
+        (workMinute(clock, day, zone, 1320), midnight),
+      ]) {
+        final committed = await attendance.recordManualInterval(
+          employee: employee.id,
+          start: start,
+          end: finish,
+          operationKey: ids.next().value,
+          reason: 'Synthetic work before leave',
+        );
+        expect(committed.conflict, isFalse);
+      }
+      final report = await attendance.reportWithAdministration(
+        day,
+        day,
+        includeDays: true,
+        limit: 100,
+      );
+      expect(report.sessions, hasLength(2));
+      expect(
+        attendanceAggregate(report.sessions).net,
+        const Duration(hours: 3, minutes: 30).inMilliseconds,
+      );
+      expect(report.days.single.statuses.toSet(), {
+        'attendancePresent',
+        'attendanceCategory_leave',
+      });
+      expect(attendanceLeaveDays(report.administrative.single, day, day), .5);
+      await db.read(AttendanceRestoreValidation.validate);
     },
   );
 
@@ -464,7 +607,7 @@ void main() {
 
   test(
     'R17 administrative day totals clip a full-day request to the selected dates',
-    () {
+    () async {
       AttendanceAdministrativeRow item(
         LeavePortion portion,
         WorkDecision decision,
@@ -476,7 +619,7 @@ void main() {
         sessionId: null,
         sessionRevision: null,
         manualInterval: null,
-        name: 'Synthetic employee',
+        name: 'Synthetic ${decision.name} ${portion.name}',
         kind: 'leave',
         decision: decision,
         start: CalendarDate(start),
@@ -527,6 +670,80 @@ void main() {
         ),
         isNull,
       );
+      final entries = [
+        item(
+          LeavePortion.full,
+          WorkDecision.approved,
+          '2026-12-30',
+          '2027-01-01',
+        ),
+        item(
+          LeavePortion.afternoon,
+          WorkDecision.approved,
+          '2027-01-02',
+          '2027-01-02',
+        ),
+        item(
+          LeavePortion.full,
+          WorkDecision.pending,
+          '2027-01-01',
+          '2027-01-01',
+        ),
+        item(
+          LeavePortion.morning,
+          WorkDecision.cancelled,
+          '2027-01-02',
+          '2027-01-02',
+        ),
+        (
+          id: 'distinct-overtime',
+          revision: 2,
+          sessionId: 'synthetic-session',
+          sessionRevision: 2,
+          manualInterval: null,
+          name: 'Synthetic overtime result',
+          kind: 'overtime',
+          decision: WorkDecision.approved,
+          start: to,
+          end: to,
+          portion: null,
+          paid: null,
+          candidate: 7200000,
+          approved: 45,
+          conflict: false,
+        ),
+      ];
+      final bytes = await attendanceExport(
+        [],
+        from,
+        to,
+        language: 'en',
+        pdf: false,
+        administrative: entries,
+      );
+      final sheet = utf8.decode(
+        ZipDecoder()
+            .decodeBytes(bytes)
+            .findFile('xl/worksheets/sheet1.xml')!
+            .content,
+      );
+      List<double> cells(String label) {
+        final row = RegExp(
+          '<row[^>]*>(?:(?!</row>).)*$label(?:(?!</row>).)*</row>',
+        ).allMatches(sheet).single.group(0)!;
+        return RegExp(
+          r'<v>([^<]+)</v>',
+        ).allMatches(row).map((match) => double.parse(match[1]!)).toList();
+      }
+
+      expect(cells('Synthetic approved full'), [1]);
+      expect(cells('Synthetic approved afternoon'), [.5]);
+      expect(cells('Synthetic pending full'), isEmpty);
+      expect(cells('Synthetic cancelled morning'), isEmpty);
+      final overtimeCells = cells('Synthetic overtime result');
+      expect(overtimeCells, hasLength(2));
+      expect(overtimeCells.first, closeTo(2 / 24, 1e-10));
+      expect(overtimeCells.last, closeTo(.75 / 24, 1e-10));
       expect(
         attendanceLeaveDays(
           item(

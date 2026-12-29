@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/app_error.dart';
@@ -8,6 +10,7 @@ import 'package:kasir_app/features/attendance/application/attendance_restore_val
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:kasir_app/features/management/domain/management_role.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m517_employee_suite.dart' show employeeFeature;
@@ -15,6 +18,146 @@ import 'support/m517_employee_suite.dart' show employeeFeature;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+  test(
+    'A43 A45 archived staff keep open facts and Owner can record the actual departure',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'synthetic-attendance-history-',
+      );
+      addTearDown(() => root.delete(recursive: true));
+      final db = DatabaseCoordinator(
+        factory: databaseFactoryFfi,
+        databasePath: '${root.path}/attendance.db',
+      );
+      addTearDown(db.close);
+      var now = DateTime.utc(2026, 12, 28, 1);
+      final app = AppServices(
+        db,
+        clock: StoreClock(now: () => now, elapsedMilliseconds: () => 0),
+      );
+      await app.management.configure('Synthetic audit fixture', '0001', '0001');
+      await app.management.unlock('0001');
+      await employeeFeature(app, true);
+      final attendance = app.attendance;
+      await attendance.configure(
+        await attendance.configuration(),
+        flags: AttendanceFlags.all,
+        mode: WorkMode.fixed,
+        cardPin: true,
+        cashierFlags: 0,
+      );
+      const ids = IdGenerator();
+      const pin = '246810';
+      final employee = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic archived staff', job: 'Stock'),
+      );
+      await attendance.setCredential(employee.id, pin: pin);
+      final template = await attendance.saveShift(
+        const WorkShift(
+          label: 'Old template',
+          startMinute: 480,
+          endMinute: 960,
+        ),
+      );
+      final day = CalendarDate('2026-12-28');
+      await attendance.assign([
+        (
+          employee: employee.id,
+          shiftId: template,
+          shiftRevision: 1,
+          start: day,
+          end: day,
+          weekdays: workWeekdayBit(day),
+          kind: WorkAssignmentKind.pattern,
+        ),
+      ], reason: 'Synthetic original plan');
+      final arrived = await attendance.recordSelf(
+        identity: employee.code,
+        pin: pin,
+        action: AttendanceAction.arrive,
+        operationKey: ids.next().value,
+      );
+      final existing = await attendance.verifyQuick(
+        identity: employee.code,
+        pin: pin,
+      );
+      final initial = await attendance.attendanceHistory(arrived.sessionId);
+      await attendance.saveShift(
+        const WorkShift(
+          label: 'Changed template',
+          startMinute: 600,
+          endMinute: 1020,
+        ),
+        id: template,
+        expectedRevision: 1,
+        reason: 'Synthetic planning change',
+      );
+      final renamed = await app.employees.edit(
+        employee.id,
+        employee.revision,
+        EmployeeInput(
+          name: employee.name,
+          code: employee.code,
+          startsOn: day.iso,
+          job: 'Dispatch',
+          reason: 'Synthetic job reassignment',
+        ),
+      );
+      now = DateTime.utc(2026, 12, 29, 1);
+      await app.employees.lifecycle(
+        employee.id,
+        renamed.revision,
+        status: EmploymentStatus.inactive,
+        archive: true,
+        reason: 'Synthetic archived while session open',
+      );
+      await attendance.setCredential(employee.id, revokePin: true);
+      await expectLater(
+        attendance.commitQuick(
+          existing,
+          AttendanceAction.leave,
+          ids.next().value,
+        ),
+        throwsA(isA<AppError>()),
+      );
+      await expectLater(
+        attendance.verifyQuick(identity: employee.code, pin: pin),
+        throwsA(isA<AppError>()),
+      );
+      final before = (await attendance.report(day, day)).rows.single;
+      expect(before.totals.state, AttendanceState.working);
+      expect(before.totals.net, isNull);
+      expect(before.job, 'Stock');
+      expect(await attendance.attendanceHistory(arrived.sessionId), initial);
+      await db.maintenance((_) async {});
+      await app.management.unlock('0001');
+      final departure = await attendance.recordManual(
+        employee: employee.id,
+        action: AttendanceAction.leave,
+        operationKey: ids.next().value,
+        actualAt: DateTime.utc(2026, 12, 28, 9).millisecondsSinceEpoch,
+        reason: 'Synthetic actual departure established by Owner',
+        sessionId: arrived.sessionId,
+      );
+      expect(departure.state, AttendanceState.closed);
+      final closed = (await attendance.report(day, day)).rows.single;
+      expect(closed.id, arrived.sessionId);
+      expect(closed.job, 'Stock');
+      expect(closed.totals.net, 8 * 3600000);
+      final history = await attendance.attendanceHistory(arrived.sessionId);
+      expect(history.first, initial.single);
+      expect(history.last, containsPair('actor', 'owner'));
+      expect(
+        history.last,
+        containsPair(
+          'reason',
+          'Synthetic actual departure established by Owner',
+        ),
+      );
+      await db.read(AttendanceRestoreValidation.validate);
+    },
+  );
   test(
     'A10 A12 A13 A37 weekly patterns, split boundaries, copy and atomic swap',
     () async {
@@ -126,6 +269,22 @@ void main() {
         ),
       );
       expect(await plans.schedule(bob.id, wednesday), isEmpty);
+      final recorded = await plans.recordManualInterval(
+        employee: alice.id,
+        start: DateTime.utc(2026, 12, 28, 1).millisecondsSinceEpoch,
+        end: DateTime.utc(2026, 12, 28, 2).millisecondsSinceEpoch,
+        operationKey: ids.next().value,
+        reason: 'Synthetic completed attendance before swap',
+      );
+      Future<Map<String, Object?>> sessionSnapshot() => app.database.read(
+        (db) async => (await db.query(
+          'attendance_sessions',
+          where: 'id=?',
+          whereArgs: [recorded.sessionId],
+        )).single,
+      );
+      final recordedBefore = await sessionSnapshot();
+      expect(recordedBefore['assignment_id'], isNotNull);
       final operation = ids.next().value;
       for (var retry = 0; retry < 2; retry++) {
         await plans.swap(
@@ -159,6 +318,7 @@ void main() {
         (await plans.schedule(bob.id, monday)).single.shift.label,
         'Early',
       );
+      expect(await sessionSnapshot(), recordedBefore);
       final swapAudit = await app.database.read(
         (db) => db.query(
           'audit_log',
@@ -318,6 +478,32 @@ void main() {
           ),
         );
       });
+      await app.management.reauthenticate('0001', 'security');
+      await app.management.setTaskPattern(
+        3,
+        warehousePin: '1234',
+        confirmation: '1234',
+      );
+      await app.management.unlock('1234', role: ManagementRole.warehouse);
+      await expectLater(
+        plans.swap(
+          alice.id,
+          bob.id,
+          nextOccurrence,
+          'Synthetic unauthorized swap',
+        ),
+        throwsA(isA<AppError>()),
+      );
+      app.management.lock();
+      await expectLater(
+        plans.swap(
+          alice.id,
+          bob.id,
+          nextOccurrence,
+          'Synthetic shared cashier swap',
+        ),
+        throwsA(isA<AppError>()),
+      );
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );
