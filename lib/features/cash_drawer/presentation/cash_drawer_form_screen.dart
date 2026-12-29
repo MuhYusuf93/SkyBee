@@ -250,12 +250,13 @@ class _CashDrawerFormScreenState extends State<CashDrawerFormScreen> {
                                     ),
                                   );
                                   if (mounted) {
-                                    setState(
-                                      () => attendanceCheck = this.context
-                                          .read<AppServices>()
-                                          .attendance
-                                          .cashierCheck(),
-                                    );
+                                    final refreshed = this.context
+                                        .read<AppServices>()
+                                        .attendance
+                                        .cashierCheck();
+                                    setState(() {
+                                      attendanceCheck = refreshed;
+                                    });
                                   }
                                 },
                           child: Text(tr(context, 'attendanceTitle')),

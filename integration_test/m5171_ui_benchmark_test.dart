@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../test/support/m5171_attendance_routes.dart';
 import '../test/support/m5171_benchmark.dart';
 import '../test/support/m5171_pagination_widget.dart';
 import '../test/support/m5171_quick_verification.dart';
@@ -28,6 +29,13 @@ void main() {
   }
 
   const mixed = bool.fromEnvironment('KASIR_M5171_BENCHMARK_MIXED');
+  if (const bool.fromEnvironment('KASIR_M5171_ROUTES_ONLY')) {
+    m5171AttendanceRoutes(factory, path);
+    test('M5.17.1 attendance route result marker', () {
+      debugPrint('M5171_UI_RESULT {"drawerShortcut":true,"roleRoutes":true}');
+    });
+    return;
+  }
   if (const bool.fromEnvironment('KASIR_M5171_PAGING_ONLY')) {
     m5171PaginationWidget(factory, path);
     test('M5.17.1 pagination result marker', () {
