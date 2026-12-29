@@ -11,6 +11,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 - [Istilah dan platform](#istilah-platform) · [Navigasi dan peran](#navigasi-peran)
 - [Startup dan penyiapan](#alur-startup) · [Kasir](#alur-kasir) · [Quick dan Deep Search](#alur-pencarian)
 - [Checkout, struk dan retur](#alur-bayar) · [Akses, PIN dan recovery](#alur-keamanan)
+- [Penggajian, kasbon karyawan dan slip gaji](#alur-penggajian)
 - [Gudang dan produk](#alur-gudang) · [Harga adaptif](#harga-adaptif-m510) · [Kelompok dan varian](#alur-kelompok)
 - [Penerimaan dan opname](#alur-penerimaan) · [Supplier](#alur-supplier) · [Member dan kasbon](#alur-member) · [Sesi kas](#alur-kas)
 - [Riwayat dan laporan](#alur-laporan) · [Printer dan label](#alur-printer)
@@ -118,7 +119,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
 | ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | Kandidat V88. Editor dan laporan untuk Pemilik. Absensi umum mengikuti verifikasi identitas dan kebijakan PIN. | [Absensi](#alur-absensi) |
-| PAY-01–04 | Pengaturan toko → Pengaturan penggajian dan Manajemen Karyawan → ikon pembayaran | Pemilik mengaktifkan penggajian, menghitung gaji, mencatat kasbon dan pembayaran, serta menyimpan slip. | [Penggajian](#alur-penggajian) |
+| PRL-01–04 | Pengaturan toko → Pengaturan penggajian dan Manajemen Karyawan → ikon pembayaran | Pemilik mengaktifkan penggajian, menghitung gaji, mencatat kasbon dan pembayaran, serta menyimpan slip. | [Penggajian](#alur-penggajian) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -884,14 +885,14 @@ flowchart TD
 
 <a id="alur-penggajian"></a>
 
-### Penggajian dan slip gaji · PAY-01–04
+### Penggajian dan slip gaji · PRL-01–04
 
 | ID | Rute | Akses |
 | --- | --- | --- |
-| PAY-01 | Pengaturan toko → Toko & Operasional → Pengaturan penggajian | Pemilik mengatur aktivasi dari preset. Manajemen Karyawan wajib aktif. |
-| PAY-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen, membuka periode, membuat draf, meninjau sumber, dan mengesahkan slip. |
-| PAY-03 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Kasbon Karyawan | Pemilik mencatat pencairan, rencana angsuran dan saldo tersisa. |
-| PAY-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran atau koreksi, melihat riwayat, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
+| PRL-01 | Pengaturan toko → Toko & Operasional → Pengaturan penggajian | Pemilik mengatur aktivasi dari preset. Manajemen Karyawan wajib aktif. |
+| PRL-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen, membuka periode, membuat draf, meninjau sumber, dan mengesahkan slip. |
+| PRL-03 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Kasbon Karyawan | Pemilik mencatat pencairan, rencana angsuran dan saldo tersisa. |
+| PRL-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran atau koreksi, melihat riwayat, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
 
 Nominal gaji dan kasbon memerlukan akses Pemilik. Sumber manual dapat
 dipakai ketika absensi OFF. Pencatatan pembayaran bersifat operasional
@@ -2600,7 +2601,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/attendance/presentation/attendance_plan_screens.dart`](../lib/features/attendance/presentation/attendance_plan_screens.dart) | [ATT-03](#alur-absensi) | Template, penugasan, salin minggu dan tukar shift |
 | [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan konfirmasi setelah simpan |
 | [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
-| [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) | [PAY-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, slip dan ekspor |
+| [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) | [PRL-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, slip dan ekspor |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

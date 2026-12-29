@@ -1,14 +1,13 @@
 # Status proyek
 
-## M5.17.2 · Penggajian dan Slip Gaji · OPEN
+## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
-Pemilik mengaktifkan M5.17.2 setelah M5.17.1 ditutup. Kandidat
-`0.5.17+85 / V89` memuat kalkulasi, snapshot slip, kasbon dan
-pembayaran operasional, rute Pemilik serta ekspor. Migrasi dan
-restore Aman lulus pada ketiga perangkat. Penerimaan Windows dan
-Chromium serta pembukaan ulang di Poco F6 tercatat pada matriks.
-Pengukuran lengkap ARM32 dan regresi akhir perangkat sedang berjalan.
-Pembaruan mandiri mengikuti penutupan.
+Kandidat `0.5.17+85 / V89` memuat kalkulasi, snapshot slip, kasbon,
+pembayaran operasional, akses Pemilik, PDF dan XLSX. Matriks P01–P30,
+migrasi, pemulihan Aman dan regresi lulus sesuai bukti Windows,
+Chromium, DV8910, Realme C11 dan Poco F6. Realme menyelesaikan
+1.200 slip dan regresi Kasir pada ARM32. Pembaruan mandiri Poco F6
+mengikuti penutupan teknis.
 [Penerimaan dan bukti](M5172_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED

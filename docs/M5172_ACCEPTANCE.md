@@ -1,7 +1,8 @@
 # Penerimaan M5.17.2 · Penggajian dan Slip Gaji
 
-**OPEN.** Kandidat `0.5.17+85 / V89` dimulai dari rollout M5.17.1
-`1ce389a` pada `main`. Pengujian dan pencatatan bukti masih berjalan.
+**CLOSED.** Kandidat `0.5.17+85 / V89` dimulai dari rollout M5.17.1
+`1ce389a` pada `main`. Kode aplikasi dibangun dari `9fe1917`.
+P01–P30 lulus dan ketiga perangkat menyelesaikan cakupan masing-masing.
 
 ## Kontrak data dan kalkulasi
 
@@ -108,11 +109,17 @@ Skenario otomatis dapat diulang dari
 [fixture Android](../integration_test/m5172_payroll_test.dart) dan
 [fixture Chromium](../integration_test/m5172_payroll_web.dart).
 
+Putaran UI awal memakai assertion di tengah pump dan kemudian belum
+mendaftarkan input teks uji pada binding Android. Pada putaran koreksi,
+fixture mengonfirmasi isi field pembayaran sebelum menyimpan dan nominal
+tersimpan sesudahnya. Artefak dan hasil percobaan yang gagal dipisahkan
+dari hasil penerimaan.
+
 | Perangkat | Migrasi dan arsip Aman | Pemulihan fixture |
 | --- | --- | --- |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | Lulus V88 → V89, staging, promosi dan penolakan arsip autentik yang salah. | APK, UID dan berkas awal cocok. CCTV tidak dihentikan. |
-| Realme C11 (RMX3231), Android 11 | Lulus V88 → V89, staging, promosi dan penolakan arsip autentik yang salah pada ARM32. | APK, UID dan berkas awal cocok. |
-| Poco F6 | Lulus V88 → V89, staging, promosi dan penolakan arsip autentik yang salah. | APK, UID, berkas awal dan dua paket terlindungi cocok. |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | Lulus V88 → V89, staging, promosi dan penolakan arsip autentik yang salah. Lulus UI pengesahan, pembayaran parsial, akses Gudang, `FLAG_SECURE` dan regresi Kasir. | APK, UID dan berkas awal cocok. CCTV tidak dihentikan dan aplikasi penampil kembali ke foreground. Tidak ada ANR atau exit kandidat yang teramati sebelum cleanup. |
+| Realme C11 (RMX3231), Android 11 | Lulus V88 → V89, staging, promosi dan penolakan arsip autentik yang salah pada ARM32. Lulus 1.200 slip dan regresi lookup barcode, pencarian, checkout serta stok. | APK, UID dan berkas awal cocok. Tidak ada ANR atau exit kandidat yang teramati sebelum cleanup. |
+| Poco F6 | Lulus V88 → V89, staging, promosi, pembukaan ulang, pencabutan grant lama dan penolakan arsip autentik yang salah. Lulus pengesahan, pembayaran parsial, redaksi Gudang, `FLAG_SECURE`, dan regresi Kasir. | APK, UID, berkas awal dan dua paket terlindungi cocok. Tidak ada ANR atau exit kandidat yang teramati sebelum cleanup. |
 
 Benchmark Windows menggunakan 5, 25 dan 100 karyawan, dengan 20,
 100 dan 1.200 slip. Ukuran besar menghasilkan 900 pengesahan.
@@ -122,18 +129,39 @@ Pada 100 karyawan, p95 hitung individu 16,3 ms, baca semua halaman
 satu periode 14,4 ms, dan render PDF 9,8 ms. Ketiga metrik operasi
 dipisahkan dari penyiapan data. Seri Windows tidak menjadi
 perbandingan performa dengan APK Android.
+Kedua rangkaian skala memakai sumber manual, perubahan tarif, komponen,
+pembayaran dan koreksi. Kasus sumber absensi memakai oracle terarah
+untuk split shift, durasi kerja malam dan cuti berbayar setengah hari.
 
 Pemeriksaan awal Realme dengan 900 pengesahan mencapai batas 12 menit.
 Percobaan dengan lima pengesahan per periode mencapai 1.000 draf pada
 sekitar 694 detik sebelum batas yang sama. APK lama, UID dan sidik jari
 fixture cocok pada kedua percobaan. Pengulangan terarah mempertahankan
 100 karyawan, 12 periode, 1.200 slip, 60 pengesahan dan pemeriksaan Kasir.
-Cakupan 900 pengesahan dicatat sebagai hasil Windows.
+Cakupan 900 pengesahan dicatat sebagai hasil Windows. Pengulangan terakhir
+lulus dalam 13 menit 35 detik, dengan 132,8 detik untuk penyiapan dan RSS
+182,0 MiB pada titik pengukuran. Angka tiap operasi di bawah memakai bahan
+uji yang sama pada satu perangkat dengan skema V89.
+
+| Operasi Realme C11 | Sampel pertama | p50 hangat | p95 hangat | Sampel hangat |
+| --- | ---: | ---: | ---: | ---: |
+| Buat 100 draf | 48,699 dtk | 48,183 dtk | 48,282 dtk | 11 |
+| Hitung satu slip | 0,483 dtk | 0,483 dtk | 0,484 dtk | 11 |
+| Baca semua halaman satu periode | 0,583 dtk | 0,583 dtk | 0,584 dtk | 11 |
+| Render PDF | 0,232 dtk | 0,102 dtk | 0,102 dtk | 3 |
+
+Pada regresi Kasir Realme, lookup barcode sintetis 0,134 detik, pencarian
+0,399 detik dan commit checkout 1,101 detik dengan satu penjualan serta
+pengurangan stok satu unit. Angka ini masing-masing satu sampel native.
 
 ## Cakupan regresi
 
 Regresi host mencakup menu Kasir, preset/onboarding Custom, ekspor
 absensi, migrasi absensi, pembatalan ekspor, serta PDF panduan mode toko.
+Perbandingan Kasir di Windows memakai preset Custom dan data yang sama
+pada V88/V89. Dari tiga sampel hangat sesudah putaran pertama, median
+lookup barcode 2,8/3,4 ms, pencarian 7,4/8,2 ms, dan checkout
+23,7/27,0 ms. Setiap penjualan tepat satu kali dan stok berkurang satu.
 Oracle keuangan membandingkan tabel `finance_*`, `cash_drawer_*`, dan
 `investor_*` sebelum dan sesudah penggajian. Pembayaran payroll juga
 diuji dengan fitur Keuangan OFF. Aturan penetapan harga, penanganan stok,

@@ -1,12 +1,12 @@
 # Matriks persyaratan
 
-## M5.17.2 · Penggajian dan Slip Gaji · OPEN
+## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
 P01–P18 mencakup kalkulasi, provenance, riwayat, kasbon, pembayaran dan
 konkurensi. P19–P26 mencakup preset, rute, ekspor, hak Pemilik dan
 privasi. P27–P30 mencakup fresh/upgrade, arsip Aman sah, penolakan
-arsip inkonsisten, dan preservasi data penerima. Uji perangkat yang
-relevan wajib pada DV8910, Realme C11, dan Poco F6.
+arsip inkonsisten, dan preservasi data penerima. P01–P30 lulus.
+DV8910, Realme C11, dan Poco F6 menyelesaikan pengujian wajib.
 [Status per persyaratan](M5172_ACCEPTANCE.md).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · CLOSED

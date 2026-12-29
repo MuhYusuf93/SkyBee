@@ -31,6 +31,11 @@ void payrollWidgetSuite(
   testWidgets(
     'P20 P24 P25 production payroll routes hide pay after role replacement',
     (tester) async {
+      final textInputWasRegistered = tester.testTextInput.isRegistered;
+      if (exerciseSettlement && !textInputWasRegistered) {
+        tester.testTextInput.register();
+        addTearDown(tester.testTextInput.unregister);
+      }
       late AppServices app;
       late String draftId;
       await tester.runAsync(() async {
@@ -193,17 +198,16 @@ void payrollWidgetSuite(
             scrollable: find.byType(Scrollable).last,
           );
           await tester.tap(recalculate);
+          PayrollSlip? refreshed;
           await drainWidgetDatabase(tester, () async {
             for (var i = 0; i < 100; i++) {
-              final updated = await app.payroll.detail(draftId);
-              if (updated.revision == 2) {
-                expect(updated.review, isEmpty);
-                return;
-              }
+              refreshed = await app.payroll.detail(draftId);
+              if (refreshed!.revision == 2) return;
               await Future<void>.delayed(const Duration(milliseconds: 30));
             }
-            fail('Recalculation did not refresh the draft');
           });
+          expect(refreshed?.revision, 2);
+          expect(refreshed?.review, isEmpty);
           await tester.pump(const Duration(milliseconds: 200));
           final finalize = find.widgetWithText(FilledButton, 'Finalize pay');
           await tester.scrollUntilVisible(
@@ -273,18 +277,38 @@ void payrollWidgetSuite(
             ),
           );
           await tester.tap(recordPayment);
+          await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
-          await see(find.byType(AlertDialog));
-          await tester.enterText(find.byType(TextField).first, '125000');
-          await tester.tap(find.text('Save'));
+          final form = find.byType(AlertDialog);
+          await see(form);
+          final amount = find.descendant(
+            of: form,
+            matching: find.byType(TextField),
+          );
+          await see(amount);
+          await tester.ensureVisible(amount.first);
+          await tester.enterText(amount.first, '125000');
+          expect(
+            tester.widget<TextField>(amount.first).controller?.text,
+            '125000',
+          );
+          final save = find.widgetWithText(FilledButton, 'Save').hitTestable();
+          await see(save);
+          await tester.tap(save);
+          await tester.pump();
           await tester.pump(const Duration(milliseconds: 350));
-          await see(find.text('Partially paid'));
-          late PayrollSlip result;
+          PayrollSlip? result;
           await drainWidgetDatabase(tester, () async {
-            result = await app.payroll.detail(draftId);
+            for (var i = 0; i < 180; i++) {
+              result = await app.payroll.detail(draftId);
+              if (result!.paid == 125000) return;
+              await Future<void>.delayed(const Duration(milliseconds: 24));
+            }
           });
-          expect(result.state, PayrollState.finalized);
-          expect(result.paid, 125000);
+          expect(result?.state, PayrollState.finalized);
+          expect(result?.paid, 125000);
+          expect(result?.paymentState, PayrollPaymentState.partial);
+          if (verifyExport) await see(find.text('Partially paid'));
         }
         if (verifyExport) {
           Future<void> exportPdf(int selected) async {

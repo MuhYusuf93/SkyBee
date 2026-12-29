@@ -1,14 +1,12 @@
 # Rencana milestone
 
-## M5.17.2 · Penggajian dan Slip Gaji · OPEN
+## M5.17.2 · Penggajian dan Slip Gaji · CLOSED
 
-1. Periksa jalur Code 128 produksi dengan token sintetis campuran.
-2. Tambahkan skema aditif V89, aturan nominal, snapshot, pembayaran dan kasbon.
-3. Integrasikan preset, pencarian pengaturan, layar Pemilik, PDF dan XLSX.
-4. Jalankan matriks P01–P30, termasuk Backup Aman dan Restore Aman,
-   pengujian relevan di tiga perangkat, serta build kandidat.
-5. Setelah gerbang lengkap, tutup dan pasang satu pembaruan mandiri
-   pada Poco F6. [Penerimaan M5.17.2](M5172_ACCEPTANCE.md).
+Pemeriksaan Code 128, skema V89, penggajian, kasbon, pembayaran,
+akses Pemilik, PDF dan XLSX selesai. P01–P30, Backup Aman dan Restore
+Aman, tiga perangkat serta build kandidat sudah terverifikasi.
+Pembaruan mandiri mengikuti penutupan teknis.
+[Penerimaan M5.17.2](M5172_ACCEPTANCE.md).
 
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · CLOSED
 
