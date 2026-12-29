@@ -380,6 +380,73 @@ void m5171Suite(DatabaseFactory factory, Future<String> Function() path) {
         45,
       );
       expect(attendanceAggregate(selection.sessions).present, 1);
+      final splitWorker = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic second night worker'),
+      );
+      final splitDay = CalendarDate('2026-12-21');
+      final cutoff = moveWorkDay(splitDay, 1);
+      final earlier = await attendance.saveShift(
+        const WorkShift(label: 'Evening', startMinute: 1080, endMinute: 1200),
+      );
+      await attendance.assign([
+        for (final template in [earlier, shift])
+          (
+            employee: splitWorker.id,
+            shiftId: template,
+            shiftRevision: 1,
+            start: splitDay,
+            end: splitDay,
+            weekdays: workWeekdayBit(splitDay),
+            kind: WorkAssignmentKind.extra,
+          ),
+      ], reason: 'Synthetic split before employment cutoff');
+      local = DateTime.utc(2026, 12, 21, 14);
+      final evening = await attendance.recordManualInterval(
+        employee: splitWorker.id,
+        start: DateTime.utc(2026, 12, 21, 11).millisecondsSinceEpoch,
+        end: DateTime.utc(2026, 12, 21, 13).millisecondsSinceEpoch,
+        operationKey: ids.next().value,
+        reason: 'Synthetic completed evening shift',
+      );
+      local = DateTime.utc(2026, 12, 21, 15);
+      final nightArrival = await attendance.recordManual(
+        employee: splitWorker.id,
+        action: AttendanceAction.arrive,
+        operationKey: ids.next().value,
+        actualAt: local.millisecondsSinceEpoch,
+        reason: 'Synthetic night shift started while eligible',
+      );
+      local = DateTime.utc(2026, 12, 22);
+      await app.employees.lifecycle(
+        splitWorker.id,
+        splitWorker.revision,
+        status: EmploymentStatus.ended,
+        date: cutoff.iso,
+        reason: 'Synthetic first ineligible day',
+      );
+      final nightDeparture = await attendance.recordManual(
+        employee: splitWorker.id,
+        action: AttendanceAction.leave,
+        operationKey: ids.next().value,
+        actualAt: DateTime.utc(2026, 12, 21, 23).millisecondsSinceEpoch,
+        reason: 'Synthetic night shift close with eligibility conflict',
+      );
+      expect(nightDeparture.sessionId, nightArrival.sessionId);
+      final split = (await attendance.report(splitDay, splitDay)).rows;
+      expect(split, hasLength(2));
+      final firstShift = split.singleWhere(
+        (row) => row.id == evening.sessionId,
+      );
+      final overnight = split.singleWhere(
+        (row) => row.id == nightArrival.sessionId,
+      );
+      expect(firstShift.totals.net, 2 * 3600000);
+      expect(firstShift.conflict, isFalse);
+      expect(overnight.day, splitDay);
+      expect(overnight.totals.net, 8 * 3600000);
+      expect(overnight.conflict, isTrue);
+      expect(overnight.approvedOvertime, isNull);
       await app.database.read(AttendanceRestoreValidation.validate);
       await app.database.transaction(
         (db) => db.execute(
