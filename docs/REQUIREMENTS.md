@@ -14,8 +14,8 @@ memeriksa dataset tiga tahun dengan koreksi dan keputusan administratif.
 Fondasi [M5.17](M517_FINAL_REFINEMENT.md) tetap CLOSED. Kandidat
 V86 mempunyai bukti Windows, Chromium, DV8910, Realme C11 dan Poco F6.
 Lima fase fixture Realme lulus setelah perangkat tersambung kembali.
-Matriks penyempurnaan mencatat A01–A49 dan R01–R25 lulus pada
-kandidat V88. Hasil pembaruan mandiri dicatat pada R26.
+Matriks penyempurnaan mencatat A01–A49 dan R01–R26 lulus pada V88.
+R26 mencakup pembaruan mandiri Poco F6 dan verifikasi setelah migrasi.
 [Matriks dan bukti M5.17.1](M5171_ACCEPTANCE.md).
 
 ## Penyempurnaan akhir M5.17 · CLOSED

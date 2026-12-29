@@ -4,7 +4,8 @@
 `0.5.17+84 / V88` menambah jejak pengaju tukar shift dan umpan balik
 verifikasi serta pencatatan absensi. Restore arsip skala besar lulus
 pada Realme C11 dan Poco F6. Penerimaan mencakup pengujian terarah
-pada tiga perangkat, Windows, dan Chromium.
+pada tiga perangkat, Windows, dan Chromium. Poco F6 telah menerima
+pembaruan mandiri +84 dengan migrasi dan startup terverifikasi.
 [Penyempurnaan dan bukti](docs/M5171_FINAL_REFINEMENT.md).
 
 **Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`

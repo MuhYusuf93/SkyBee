@@ -97,7 +97,7 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | R23 | PASS | Fixture 11 keputusan mempertahankan workload pembanding. Fixture 300 keputusan lulus di host dan tiga perangkat; perbandingan padat V87/V88 memakai dataset yang sama pada DV8910 dan Poco. P95 rekap Realme pada seri 11 keputusan meningkat, sementara p50, dashboard dan Kasir dicatat terpisah. |
 | R24 | PASS | Kandidat V88 menyelesaikan backup autentik, staging, validasi bisnis, promosi dan verifikasi rekap pada Realme C11 dan Poco F6 dengan 100 karyawan, 78.400 sesi, 156.800 event dan 300 persetujuan cuti. Arsip invalid tercakup dalam fixture restore biasa. |
 | R25 | PASS | Seluruh A01–A49 lulus dengan bukti kandidat dan bukti terdahulu yang masih relevan. Tiga perangkat, donor asli, migrasi dan pemulihan fixture tercatat di bawah. |
-| R26 | PARTIAL | Kandidat dan identitas APK lulus. Pemasangan mandiri dijalankan sesudah commit penutupan. |
+| R26 | PASS | Satu pembaruan mandiri in-place ke +84 lulus di Poco F6 sesudah commit penutupan. Checkpoint, UID, retensi 225 tabel V85, foreign key, `quick_check`, dan startup Kasir terverifikasi. |
 
 ## Matriks skenario awal
 
@@ -307,7 +307,7 @@ karakter, terminator, dan satu event setelah verifikasi.
 | 9.7 Verifikasi identitas | Layar produksi menampilkan **Verifikasi berhasil** dan nama dari grant. Widget memakai nama sintetis, menolak kode tidak lengkap, dan memastikan identitas hilang saat grant berakhir. | PASS pada host dan ketiga perangkat. |
 | 9.8 Hitung mundur | Layar membaca sisa waktu monoton dari grant service. Widget memeriksa 30 detik awal, 1 detik terakhir, dan kedaluwarsa tepat pada 30.000 ms tanpa menampilkan aksi lama. | PASS pada host dan ketiga perangkat. |
 | 9.9 Konfirmasi aksi | Widget memastikan pesan hanya muncul setelah commit, lalu hilang setelah lima detik. Pesan sesi kas terbuka saat pulang tetap terlihat, dengan pencatatan dan laci mengikuti kontrak lama. | PASS pada host dan ketiga perangkat. Pemilik mengecualikan pengulangan fisik khusus untuk konfirmasi. |
-| 9.10 Bukti dan rollout | Kandidat V88 memakai versi `0.5.17+84`. Pengujian Realme yang sempat tertunda telah lulus, termasuk promosi arsip besar. | Pemasangan satu kali `.skybee` mengikuti gerbang pada matriks. |
+| 9.10 Bukti dan rollout | Kandidat V88 memakai versi `0.5.17+84`. Pengujian Realme yang sempat tertunda telah lulus, termasuk promosi arsip besar. | PASS. Poco F6 menerima satu pembaruan `.skybee` setelah penutupan. |
 
 Cashcow mengirim 44 karakter ke field netral dan 44 karakter ke formulir
 absensi. Enter tercatat sekitar 5 ms sesudah karakter terakhir pada field
@@ -449,6 +449,15 @@ pemulihan paket dan berkas.
 
 ## Penutupan dan pemasangan
 
-Seluruh gerbang teknis lulus. Pemasangan akhir `.skybee` mengikuti
-commit penutupan pada `main`. Bukti pemasangan dicatat setelah
-identitas paket, checkpoint, migrasi dan startup diperiksa.
+Poco F6 menerima satu pembaruan `.skybee` dari +81/V85 ke +84/V88
+setelah commit penutupan `4c51312` pada `main`. Paket, sertifikat,
+hash APK dan UID cocok. Checkpoint SQLCipher diverifikasi sebelum
+instalasi. Kunci checkpoint diproteksi untuk akun Windows dengan
+DPAPI dan disimpan lokal. Setelah instalasi, 172 berkas awal cocok
+sebelum startup.
+
+Audit migrasi V88 membuktikan seluruh fakta lama pada 225 tabel
+bertahan. Foreign key dan `quick_check` lulus. Pemeriksaan
+awal menunggu marker startup terpisah yang tidak muncul. Startup
+akhir diverifikasi melalui audit migrasi V88 dan layar Kasir
+aplikasi terpasang. [Bukti pemasangan](evidence/m5171-closure/rollout-poco-84.json).

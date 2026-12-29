@@ -44,8 +44,11 @@ Kandidat V88 lulus pembuatan, inspeksi, promosi, dan pemeriksaan
 penerima arsip besar pada Poco F6 dan Realme C11. Kedua fixture
 mempertahankan 78.400 sesi, 156.800 event, 300 keputusan cuti dan
 rekap. Reboot pada emulator khusus memverifikasi anomali jam, zona
-awal dan penolakan event di luar urutan. A01–A49 dan R01–R25
-lulus. R26 mencatat pembaruan mandiri setelah penutupan.
+awal dan penolakan event di luar urutan. A01–A49 dan R01–R26 lulus.
+Poco F6 menerima satu pembaruan mandiri in-place dari +81/V85 ke
++84/V88 setelah penutupan `4c51312`. Checkpoint terenkripsi, UID,
+retensi 225 tabel V85, foreign key, `quick_check` dan startup Kasir lulus.
+[Bukti pemasangan](evidence/m5171-closure/rollout-poco-84.json).
 [Temuan, matriks, dan bukti](M5171_FINAL_REFINEMENT.md).
 
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
