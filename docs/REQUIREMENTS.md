@@ -7,8 +7,9 @@ Penyempurnaan V87 menambah gerbang R01–R26.
 R21 mencakup verifikasi dengan nama, batas 30 detik dan konfirmasi
 setelah penyimpanan. A07/A08 mendapat bukti fisik QR serta Code 128
 hingga satu kejadian masuk tersimpan pada Poco F6. R22 mencakup audit
-sumber pengajuan tukar shift yang dicatat Pemilik. A49/R24 tetap
-terbuka selama promosi skala besar pada Realme C11 belum terverifikasi.
+sumber pengajuan tukar shift yang dicatat Pemilik. R24 lulus backup
+dan promosi skala besar pada Realme C11 dan Poco F6. Benchmark A49
+memeriksa dataset tiga tahun dengan koreksi dan keputusan administratif.
 [Matriks penyempurnaan](M5171_FINAL_REFINEMENT.md).
 Fondasi [M5.17](M517_FINAL_REFINEMENT.md) tetap CLOSED. Kandidat
 V86 mempunyai bukti Windows, Chromium, DV8910, Realme C11 dan Poco F6.

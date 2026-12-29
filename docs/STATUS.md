@@ -41,9 +41,11 @@ domain V87 dengan marker yang diperbaiki lulus pada DV8910.
 Realme C11 telah kembali terhubung untuk pengujian wajib. Milestone
 tetap OPEN selama pengujian tersisa. Uji arsip skala besar Realme
 sebelumnya mencapai batas total 26 menit sebelum inspeksi dan promosi.
-Kandidat V88 sudah membuat, mengautentikasi, dan memulihkan arsip besar
-pada Poco F6. Realme C11 lulus pengulangan domain dan menyelesaikan
-pembuatan arsip besar. Hasil promosi Realme dicatat setelah uji selesai.
+Kandidat V88 lulus pembuatan, inspeksi, promosi, dan pemeriksaan
+penerima arsip besar pada Poco F6 dan Realme C11. Kedua fixture
+mempertahankan 78.400 sesi, 156.800 event, 300 keputusan cuti dan
+rekap. Realme juga lulus pengulangan domain. Variasi penerimaan yang
+masih terbuka dicatat pada matriks.
 Pembaruan mandiri menunggu seluruh gerbang penutupan.
 [Temuan, matriks, dan bukti](M5171_FINAL_REFINEMENT.md).
 

@@ -2,8 +2,8 @@
 
 **M5.17.1 · Jadwal Kerja, Shift, dan Absensi · OPEN.** Kandidat penyempurnaan
 `0.5.17+84 / V88` menambah jejak pengaju tukar shift dan umpan balik
-verifikasi serta pencatatan absensi. Penutupan menunggu pengujian yang
-tersisa, termasuk penerimaan Realme C11 dan promosi arsip skala besar.
+verifikasi serta pencatatan absensi. Restore arsip skala besar lulus
+pada Realme C11 dan Poco F6. Penutupan menunggu sisa kriteria penerimaan.
 [Penyempurnaan dan bukti](docs/M5171_FINAL_REFINEMENT.md).
 
 **Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`
