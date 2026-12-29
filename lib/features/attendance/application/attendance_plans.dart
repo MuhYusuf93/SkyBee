@@ -235,11 +235,46 @@ extension AttendancePlans on AttendanceService {
     String firstEmployee,
     String secondEmployee,
     CalendarDate day,
-    String reason,
-  ) => _owner((db) async {
+    String reason, {
+    ShiftSwapSource requestedBy = ShiftSwapSource.owner,
+    String? requestingEmployee,
+    String? operation,
+  }) => _owner((db) async {
     await AttendanceService._requireFeature(db, AttendanceFlags.shift);
-    if (firstEmployee == secondEmployee) {
+    if (firstEmployee == secondEmployee ||
+        (requestedBy == ShiftSwapSource.employee
+            ? requestingEmployee != firstEmployee &&
+                  requestingEmployee != secondEmployee
+            : requestingEmployee != null)) {
       throw const AppError('attendanceInvalidSchedule');
+    }
+    final provenance = database.schemaVersion >= attendanceSwapVersion;
+    final why = AttendanceService._reason(reason);
+    final swapId = operation == null ? _ids.next() : EntityId(operation);
+    if (provenance) {
+      final previous = (await db.rawQuery(
+        '''
+        SELECT s.work_day,s.request_source,s.requester_id,a.reason,
+          a.employee_id AS first_employee,b.employee_id AS second_employee
+        FROM work_shift_swaps s JOIN work_assignment_revisions a
+          ON a.id=s.first_override_id AND a.revision=s.override_revision
+        JOIN work_assignment_revisions b
+          ON b.id=s.second_override_id AND b.revision=s.override_revision
+        WHERE s.id=?
+      ''',
+        [swapId.value],
+      )).singleOrNull;
+      if (previous != null) {
+        if (previous['work_day'] == day.iso &&
+            previous['request_source'] == requestedBy.name &&
+            previous['requester_id'] == requestingEmployee &&
+            previous['reason'] == why &&
+            previous['first_employee'] == firstEmployee &&
+            previous['second_employee'] == secondEmployee) {
+          return;
+        }
+        throw const AppError('attendanceChanged');
+      }
     }
     final zone = await AttendanceService._zone(db);
     final today = access.clock.today(zone);
@@ -251,28 +286,55 @@ extension AttendancePlans on AttendanceService {
         target.single['shift_id'] == null) {
       throw const AppError('attendanceInvalidSchedule');
     }
-    final why = AttendanceService._reason(reason);
+    final overrides = <String>[];
     for (final (employee, other) in [
       (firstEmployee, target.single),
       (secondEmployee, source.single),
     ]) {
-      await _assignOn(
-        db,
-        (
-          employee: employee,
-          shiftId: other['shift_id'] as String,
-          shiftRevision: other['shift_revision'] as int,
-          start: day,
-          end: day,
-          weekdays: workWeekdayBit(day),
-          kind: WorkAssignmentKind.override,
+      overrides.add(
+        await _assignOn(
+          db,
+          (
+            employee: employee,
+            shiftId: other['shift_id'] as String,
+            shiftRevision: other['shift_revision'] as int,
+            start: day,
+            end: day,
+            weekdays: workWeekdayBit(day),
+            kind: WorkAssignmentKind.override,
+          ),
+          zone,
+          today,
+          why,
         ),
-        zone,
-        today,
-        why,
       );
     }
-    await access.audit(db, 'work_shift_swap_approved');
+    if (!provenance) {
+      await access.audit(db, 'work_shift_swap_approved');
+      return;
+    }
+    final requester = requestingEmployee == null
+        ? null
+        : await AttendanceService._eligible(db, requestingEmployee, day);
+    await access.audit(
+      db,
+      'work_shift_swap_approved',
+      entityId: swapId.value,
+      eventId: swapId,
+    );
+    await db.insert('work_shift_swaps', {
+      'id': swapId.value,
+      'work_day': day.iso,
+      'request_source': requestedBy.name,
+      'requester_id': requestingEmployee,
+      'requester_revision': requester?.recordedSnapshot.revision,
+      'first_source_id': source.single['id'],
+      'first_source_revision': source.single['revision'],
+      'second_source_id': target.single['id'],
+      'second_source_revision': target.single['revision'],
+      'first_override_id': overrides.first,
+      'second_override_id': overrides.last,
+    });
   }, write: true);
 
   Future<String> _assignOn(

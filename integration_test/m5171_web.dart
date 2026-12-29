@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/attendance/application/attendance_export.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
@@ -57,13 +58,27 @@ Future<void> main() async {
         (row) => row.kind == 'overtime',
       );
       final history = await app.attendance.attendanceHistory(report.id);
+      final swaps = await app.database.read(
+        (db) => db.rawQuery('''
+        SELECT s.request_source, e.name, a.actor_role, a.action
+        FROM work_shift_swaps s
+        JOIN employee_revisions e
+          ON e.employee_id=s.requester_id AND e.revision=s.requester_revision
+        JOIN audit_log a ON a.id=s.id
+      '''),
+      );
       if (report.totals.net != 8 * 3600000 ||
           leave.decision != WorkDecision.approved ||
           leave.portion != LeavePortion.morning ||
           overtime.candidate != 3600000 ||
           overtime.approved != 45 ||
           history.length != 2 ||
-          await app.database.read((db) => db.getVersion()) != 87) {
+          swaps.length != 1 ||
+          swaps.single['request_source'] != 'employee' ||
+          swaps.single['name'] != 'Synthetic browser shift partner' ||
+          swaps.single['actor_role'] != 'owner' ||
+          swaps.single['action'] != 'work_shift_swap_approved' ||
+          await app.database.read((db) => db.getVersion()) != Schema.version) {
         throw StateError('Attendance was not preserved');
       }
       final excel = await attendanceExport(
@@ -91,9 +106,36 @@ Future<void> main() async {
         throw StateError('Attendance PDF could not be exported');
       }
       if (const bool.fromEnvironment('SKYBEE_M5171_CAPTURE_REPORT_PDF')) {
+        final weeks = [
+          for (var index = 0; index < 42; index++)
+            (
+              id: 'synthetic-report-${index + 1}',
+              employee: report.employee,
+              name: 'Synthetic staff ${index + 1}',
+              job: report.job,
+              day: moveWorkDay(date, index),
+              zone: report.zone,
+              revision: report.revision,
+              totals: report.totals,
+              conflict: index % 7 == 0,
+              outsideSchedule: report.outsideSchedule,
+              approvedOvertime: report.approvedOvertime,
+              approvalNeedsReview: report.approvalNeedsReview,
+              reversed: report.reversed,
+            ),
+        ];
+        final reviewPdf = await attendanceExport(
+          weeks,
+          weeks.first.day,
+          weeks.last.day,
+          language: 'en',
+          pdf: true,
+          administrative: selection.administrative,
+          days: selection.days,
+        );
         web.document.documentElement?.setAttribute(
           'data-m5171-attendance-pdf',
-          base64Encode(pdf),
+          base64Encode(reviewPdf),
         );
       }
       runApp(
@@ -107,7 +149,7 @@ Future<void> main() async {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _result({
           'pass': true,
-          'schema': 87,
+          'schema': Schema.version,
           'restored': true,
           'events': history.length,
           'administrativeDecisions': selection.administrative.length,
@@ -115,6 +157,7 @@ Future<void> main() async {
           'attendancePdfExported': true,
           'correctedBusinessHistoryValidated': true,
           'forgedOvertimeRejected': true,
+          'swapProvenanceRestored': true,
         }),
       );
       return;
@@ -224,6 +267,42 @@ Future<void> main() async {
       WorkDecision.approved,
       ids.next().value,
       'Synthetic approval',
+    );
+    stage = 'record shift request provenance';
+    final partner = await donor.employees.create(
+      ids.next(),
+      const EmployeeInput(name: 'Synthetic browser shift partner'),
+    );
+    final swapDay = CalendarDate('2026-12-30');
+    final secondShift = await donor.attendance.saveShift(
+      const WorkShift(
+        label: 'Synthetic browser late shift',
+        startMinute: 900,
+        endMinute: 1320,
+      ),
+    );
+    await donor.attendance.assign([
+      for (final (id, template) in [
+        (employee.id, shift),
+        (partner.id, secondShift),
+      ])
+        (
+          employee: id,
+          shiftId: template,
+          shiftRevision: 1,
+          start: swapDay,
+          end: swapDay,
+          weekdays: workWeekdayBit(swapDay),
+          kind: WorkAssignmentKind.pattern,
+        ),
+    ], reason: 'Synthetic browser swap sources');
+    await donor.attendance.swap(
+      employee.id,
+      partner.id,
+      swapDay,
+      'Synthetic browser request',
+      requestedBy: ShiftSwapSource.employee,
+      requestingEmployee: partner.id,
     );
     final backup = WorkspaceBackup(
       factory,

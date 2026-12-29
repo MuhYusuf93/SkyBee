@@ -38,23 +38,33 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   final _pin = TextEditingController();
   final _pinFocus = FocusNode();
   AttendanceResult? _result;
+  AttendanceAction? _savedAction;
   String? _error;
   bool _busy = false;
   bool _asOwner = false;
   AttendanceQuickGrant? _grant;
   Timer? _expiry;
+  Timer? _feedback;
+  late final StreamSubscription<Object?> _databaseChanges;
+  late final StreamSubscription<int> _ownerChanges;
+  int _secondsLeft = 0;
   int _viewRevision = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final app = context.read<AppServices>();
+    _databaseChanges = app.database.replacements.listen((_) => _invalidate());
+    _ownerChanges = app.management.sessionChanges.listen((_) {
+      if (_asOwner) _invalidate();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed && mounted) {
-      setState(_clearVerification);
+      _invalidate();
     }
   }
 
@@ -62,6 +72,9 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _expiry?.cancel();
+    _feedback?.cancel();
+    unawaited(_databaseChanges.cancel());
+    unawaited(_ownerChanges.cancel());
     _grant?.cancel();
     _identity.dispose();
     _pin.dispose();
@@ -73,13 +86,43 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
     _viewRevision++;
     _grant?.cancel();
     _expiry?.cancel();
+    _feedback?.cancel();
     _grant = null;
     _result = null;
+    _savedAction = null;
+    _error = null;
     _pin.clear();
+  }
+
+  void _invalidate() {
+    if (!mounted) return;
+    setState(() {
+      _clearVerification();
+      _identity.clear();
+    });
+  }
+
+  void _updateCountdown(AttendanceQuickGrant grant) {
+    if (!mounted || !identical(_grant, grant)) return;
+    final left = grant.remainingMilliseconds;
+    if (left <= 0) {
+      setState(() {
+        _clearVerification();
+        _error = 'attendanceVerificationExpired';
+      });
+      return;
+    }
+    final seconds = (left + 999) ~/ 1000;
+    if (_secondsLeft != seconds) setState(() => _secondsLeft = seconds);
+    _expiry = Timer(
+      Duration(milliseconds: left - (seconds - 1) * 1000),
+      () => _updateCountdown(grant),
+    );
   }
 
   Future<void> _verify() async {
     if (_busy) return;
+    FocusScope.of(context).unfocus();
     final service = context.read<AppServices>().attendance;
     final pin = _pin.text;
     setState(() {
@@ -99,9 +142,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
         return;
       }
       setState(() => _grant = grant);
-      _expiry = Timer(const Duration(seconds: 30), () {
-        if (mounted && _grant == grant) setState(_clearVerification);
-      });
+      _updateCountdown(grant);
     } catch (error) {
       if (mounted && view == _viewRevision) {
         setState(() => _error = safeError(error));
@@ -114,6 +155,11 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   Future<void> _submit(AttendanceAction action) async {
     final grant = _grant;
     if (_busy || grant == null) return;
+    if (grant.remainingMilliseconds <= 0) {
+      _expiry?.cancel();
+      _updateCountdown(grant);
+      return;
+    }
     FocusScope.of(context).unfocus();
     final service = context.read<AppServices>().attendance;
     final view = _viewRevision;
@@ -128,7 +174,19 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
         action,
         const IdGenerator().next().value,
       );
-      if (mounted && view == _viewRevision) setState(() => _result = result);
+      if (mounted && view == _viewRevision) {
+        setState(() {
+          _identity.clear();
+          _pin.clear();
+          _result = result;
+          _savedAction = action;
+        });
+        _feedback = Timer(const Duration(seconds: 5), () {
+          if (mounted && view == _viewRevision) {
+            setState(() => _savedAction = null);
+          }
+        });
+      }
     } catch (error) {
       if (mounted && view == _viewRevision) {
         setState(() => _error = safeError(error));
@@ -179,13 +237,18 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
   @override
   Widget build(BuildContext context) {
     final result = _result;
+    final savedAction = _savedAction;
+    final warnings = [
+      if (result?.cashierOpen == true) tr(context, 'attendanceCashierOpen'),
+      if (result?.conflict == true) tr(context, 'attendanceOwnerReview'),
+    ];
     final grant = _grant;
     final clock = context.read<AppServices>().management.clock;
     final theme = Theme.of(context);
     return ScreenPrivacy(
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'attendanceTitle'))),
-        bottomNavigationBar: result == null
+        bottomNavigationBar: savedAction == null && warnings.isEmpty
             ? null
             : SafeArea(
                 minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -198,25 +261,42 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       child: Card(
                         color: theme.colorScheme.primaryContainer,
                         child: ListTile(
-                          leading: const Icon(Icons.check_circle_outline),
+                          leading: Icon(
+                            savedAction == null
+                                ? Icons.info_outline
+                                : Icons.check_circle_outline,
+                          ),
                           iconColor: theme.colorScheme.onPrimaryContainer,
                           textColor: theme.colorScheme.onPrimaryContainer,
                           title: Text(
-                            tr(context, 'attendanceRecorded'),
+                            savedAction == null
+                                ? warnings.first
+                                : tr(context, switch (savedAction) {
+                                    AttendanceAction.arrive =>
+                                      'attendanceArrivalRecorded',
+                                    AttendanceAction.leave =>
+                                      'attendanceDepartureRecorded',
+                                    AttendanceAction.breakStart =>
+                                      'attendanceBreakStartRecorded',
+                                    AttendanceAction.breakEnd =>
+                                      'attendanceBreakEndRecorded',
+                                  }),
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          subtitle: Text(
-                            [
-                              tr(
-                                context,
-                                'attendanceState_${result.state.name}',
-                              ),
-                              if (result.cashierOpen)
-                                tr(context, 'attendanceCashierOpen'),
-                              if (result.conflict)
-                                tr(context, 'attendanceOwnerReview'),
-                            ].join('\n'),
-                          ),
+                          subtitle: savedAction == null && warnings.length == 1
+                              ? null
+                              : Text(
+                                  [
+                                    if (savedAction != null && result != null)
+                                      tr(
+                                        context,
+                                        'attendanceState_${result.state.name}',
+                                      ),
+                                    ...warnings.skip(
+                                      savedAction == null ? 1 : 0,
+                                    ),
+                                  ].join('\n'),
+                                ),
                         ),
                       ),
                     ),
@@ -265,7 +345,16 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                             : null,
                       ),
                       onChanged: (_) => setState(_clearVerification),
-                      onSubmitted: (_) => _pinFocus.requestFocus(),
+                      onEditingComplete: () {
+                        final value = _identity.text.trim();
+                        // An employee code is at most 32 characters. If Enter
+                        // arrives before a longer card is complete, leave its
+                        // remaining characters in the identity field.
+                        if (value.length <= 32 ||
+                            attendanceCardToken.hasMatch(value)) {
+                          _pinFocus.requestFocus();
+                        }
+                      },
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -278,21 +367,47 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       maxLength: 10,
-                      onSubmitted: (_) => _verify(),
+                      onSubmitted: (pin) {
+                        if (pin.isNotEmpty) _verify();
+                      },
                       decoration: InputDecoration(
                         labelText: tr(context, 'attendancePin'),
                       ),
                     ),
                   ],
                   if (_busy) const LinearProgressIndicator(),
-                  if (_error != null) Text(tr(context, _error!)),
+                  if (_error != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(tr(context, _error!)),
+                    ),
                   if (grant == null)
                     FilledButton(
                       onPressed: _busy ? null : _verify,
                       child: Text(tr(context, 'attendanceVerify')),
                     ),
                   if (grant != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.verified_outlined),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tr(context, 'attendanceVerificationSucceeded'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     Text(grant.name),
+                    if (!_busy)
+                      Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.attendanceVerificationRemaining(_secondsLeft),
+                      ),
                     Text(
                       '${clock.displayTime(grant.at, grant.zone)} (${grant.zone})',
                     ),

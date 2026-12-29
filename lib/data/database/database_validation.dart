@@ -1,11 +1,19 @@
 import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:sqflite/sqflite.dart';
+import 'attendance_schema.dart';
 import 'schema.dart';
 
 /// Logical fingerprints stream rows in bounded pages, including SQLite metadata
 /// omitted by sqlcipher_export. No row contents or credentials enter diagnostics.
 final class DatabaseValidation {
+  static final _attendanceDefinitions = {
+    for (final table in ['attendance_sessions', 'attendance_event_revisions'])
+      table: attendanceSchema.singleWhere(
+        (sql) => sql.startsWith('CREATE TABLE $table('),
+      ),
+  };
+
   static Future<void> integrity(Database db) async {
     if ((await db.rawQuery('PRAGMA quick_check')).single.values.single !=
             'ok' ||
@@ -59,28 +67,61 @@ final class DatabaseValidation {
       }
     }
     final hashes = <String, String>{};
+    final definitions = {
+      for (final row in schema.where((row) => row['type'] == 'table'))
+        row['name']: row['sql'],
+    };
     for (final table in tables) {
       final columns = metadata[table] ?? await db.rawQuery(tableInfo(table));
-      // All app tables have primary keys. Sort the complete key, including ties,
-      // using BINARY. Offset here is validation under an exclusive frozen snapshot,
-      // never UI pagination; the accumulator holds only one 100-row page.
       final keys = columns.where((e) => (e['pk'] as int) > 0).toList()
         ..sort((a, b) => (a['pk'] as int).compareTo(b['pk'] as int));
-      final order = (keys.isEmpty ? columns : keys)
-          .map((e) => '${identifier(e['name'] as String)} COLLATE BINARY')
-          .join(',');
+      final keyNames = keys.map((e) => e['name'] as String).toList();
+      final order =
+          (keyNames.isEmpty
+                  ? columns.map((e) => e['name'] as String)
+                  : keyNames)
+              .map((name) => '${identifier(name)} COLLATE BINARY')
+              .join(',');
+      // Use the proven BINARY keys only for the known attendance definitions.
+      // Omitting COLLATE in the cursor predicate lets SQLite seek the index.
+      // The legacy TEXT session key may contain NULL in an imported snapshot.
+      final definition = _attendanceDefinitions[table];
+      final seek =
+          definition != null &&
+          definitions[table] == definition &&
+          (table != 'attendance_sessions' ||
+              (await db.rawQuery(
+                'SELECT 1 FROM attendance_sessions WHERE id IS NULL LIMIT 1',
+              )).isEmpty);
+      final source = 'SELECT * FROM ${identifier(table)}';
+      final cursorKeys = keyNames.map(identifier).join(',');
+      final placeholders = List.filled(keyNames.length, '?').join(',');
       final sink = Sha256().newHashSink();
       var offset = 0;
+      List<Object?>? cursor;
+      // Keep the historical ordering, full row encoding and bounded page size
+      // for both paths under the same frozen snapshot.
       while (!emptyTables.contains(table)) {
-        final rows = await db.rawQuery(
-          'SELECT * FROM ${identifier(table)} ORDER BY $order LIMIT 100 OFFSET ?',
-          [offset],
-        );
+        final after = cursor == null
+            ? ''
+            : 'WHERE ($cursorKeys)>($placeholders) ';
+        final rows = seek
+            ? await db.rawQuery(
+                '$source ${after}ORDER BY $order LIMIT 100',
+                cursor,
+              )
+            : await db.rawQuery('$source ORDER BY $order LIMIT 100 OFFSET ?', [
+                offset,
+              ]);
         for (final record in rows) {
           sink.add(utf8.encode('${jsonEncode(record)}\n'));
         }
         if (rows.length < 100) break;
-        offset += rows.length;
+        if (seek) {
+          cursor = keyNames.map((key) => rows.last[key]).toList();
+        } else {
+          offset += rows.length;
+        }
       }
       sink.close();
       hashes[table] = (await sink.hash()).bytes

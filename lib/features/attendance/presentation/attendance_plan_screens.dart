@@ -38,6 +38,7 @@ class _WorkPlansState extends State<_WorkPlans> {
       _to = TextEditingController(),
       _reason = TextEditingController();
   final _staff = <String, EmployeeListRow>{};
+  String _requester = 'owner';
   final _shiftPages = <String?>[null];
   final _shiftSearch = TextEditingController();
   List<Map<String, Object?>> _shifts = [];
@@ -212,7 +213,10 @@ class _WorkPlansState extends State<_WorkPlans> {
                 label: Text(employee.name),
                 onDeleted: _busy
                     ? null
-                    : () => setState(() => _staff.remove(employee.id)),
+                    : () => setState(() {
+                        _staff.remove(employee.id);
+                        if (_requester == employee.id) _requester = 'owner';
+                      }),
               ),
           ],
         ),
@@ -302,6 +306,32 @@ class _WorkPlansState extends State<_WorkPlans> {
             labelText: tr(context, 'attendanceReason'),
           ),
         ),
+        if (_staff.length == 2)
+          DropdownButtonFormField<String>(
+            initialValue: _requester,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: tr(context, 'attendanceSwapRequestedBy'),
+            ),
+            items: [
+              DropdownMenuItem(
+                value: 'owner',
+                child: Text(tr(context, 'attendanceSwapOwnerInitiative')),
+              ),
+              DropdownMenuItem(
+                value: 'unknown',
+                child: Text(tr(context, 'attendanceSwapUnknownRequester')),
+              ),
+              for (final employee in _staff.values)
+                DropdownMenuItem(
+                  value: employee.id,
+                  child: Text(employee.name),
+                ),
+            ],
+            onChanged: _busy
+                ? null
+                : (value) => setState(() => _requester = value!),
+          ),
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -432,6 +462,14 @@ class _WorkPlansState extends State<_WorkPlans> {
                           _staff.keys.last,
                           CalendarDate(_from.text),
                           _reason.text,
+                          requestedBy: switch (_requester) {
+                            'owner' => ShiftSwapSource.owner,
+                            'unknown' => ShiftSwapSource.unknown,
+                            _ => ShiftSwapSource.employee,
+                          },
+                          requestingEmployee: _staff.containsKey(_requester)
+                              ? _requester
+                              : null,
                         ),
                       ),
                 child: Text(tr(context, 'attendanceSwap')),

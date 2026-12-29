@@ -5,6 +5,7 @@ import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/attendance/application/attendance_restore_validation.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
@@ -83,7 +84,8 @@ void main() {
       expect(candidate.management.isUnlocked, true);
       expect((await candidate.attendance.configuration()).flags, 0);
       final next = await candidate.database.read((db) async {
-        expect(await db.getVersion(), 87);
+        expect(await db.getVersion(), Schema.version);
+        expect(await db.query('work_shift_swaps'), isEmpty);
         expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
         expect(
           (await db.rawQuery('PRAGMA quick_check')).single.values.single,
@@ -125,7 +127,7 @@ void main() {
   );
 
   test(
-    'R03 R05 V86 retains recorded assignment evidence and marks unknown policy',
+    'R03 R05 R22 V86–V88 preserve recorded history and unknown provenance',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         'skybee-attendance-history-',
@@ -211,6 +213,55 @@ void main() {
       );
       expect(statuses, isNot(contains('attendanceAbsent')));
       await candidate.database.read(AttendanceRestoreValidation.validate);
+
+      final swapDay = CalendarDate('2026-12-23');
+      final afternoon = await candidate.attendance.saveShift(
+        const WorkShift(label: 'Afternoon', startMinute: 960, endMinute: 1080),
+      );
+      await candidate.attendance.assign([
+        (
+          employee: unknown.id,
+          shiftId: afternoon,
+          shiftRevision: 1,
+          start: swapDay,
+          end: swapDay,
+          weekdays: workWeekdayBit(swapDay),
+          kind: WorkAssignmentKind.override,
+        ),
+      ], reason: 'Synthetic source for legacy swap');
+      await candidate.attendance.swap(
+        known.id,
+        unknown.id,
+        swapDay,
+        'Synthetic legacy swap',
+      );
+      final legacyAudit = await candidate.database.read(
+        (db) =>
+            db.query('audit_log', where: "action='work_shift_swap_approved'"),
+      );
+      expect(legacyAudit, hasLength(1));
+      final assignments = await candidate.database.read(
+        (db) => db.query('work_assignment_revisions', orderBy: 'id,revision'),
+      );
+      await candidate.database.close();
+      final upgraded = open(Schema.version);
+      addTearDown(upgraded.database.close);
+      await upgraded.database.read((db) async {
+        expect(await db.getVersion(), Schema.version);
+        expect(await db.query('work_shift_swaps'), isEmpty);
+        expect(
+          await db.query(
+            'audit_log',
+            where: "action='work_shift_swap_approved'",
+          ),
+          legacyAudit,
+        );
+        expect(
+          await db.query('work_assignment_revisions', orderBy: 'id,revision'),
+          assignments,
+        );
+        await AttendanceRestoreValidation.validate(db);
+      });
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );

@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../test/support/m5171_benchmark.dart';
+import '../test/support/m5171_quick_verification.dart';
 import '../test/support/m5171_widgets.dart';
 import 'support/encrypted_fixture_factory.dart';
 
@@ -27,13 +28,19 @@ void main() {
 
   const mixed = bool.fromEnvironment('KASIR_M5171_BENCHMARK_MIXED');
   if (mixed) {
-    m5171Benchmark(factory, path, mixed: true);
+    m5171Benchmark(
+      factory,
+      path,
+      mixed: true,
+      dense: const bool.fromEnvironment('KASIR_M5171_BENCHMARK_DENSE'),
+    );
     test('M5.17.1 mixed performance fixture result marker', () {
       debugPrint('M5171_MIXED_RESULT {"mixedBenchmark":true}');
     });
     return;
   }
   m5171Widgets(factory, path);
+  m5171QuickVerification(factory, path);
   if (const bool.fromEnvironment('KASIR_M5171_BENCHMARK')) {
     m5171Benchmark(factory, path);
   }

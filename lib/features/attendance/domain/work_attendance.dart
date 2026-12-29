@@ -75,6 +75,8 @@ List<WorkInterval> subtractWorkIntervals(
 
 final attendanceCardToken = RegExp(r'^SB-A[0-9a-f]{40}$');
 
+enum ShiftSwapSource { owner, employee, unknown }
+
 final class AttendanceFlags {
   static const attendance = 1;
   static const schedule = 2;

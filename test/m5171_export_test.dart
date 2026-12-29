@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -7,6 +8,8 @@ import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/features/attendance/application/attendance_export.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
+
+import 'support/m5171_physical_cards.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,10 +118,59 @@ void main() {
         administrative: administration,
       );
       expect(ascii.decode(pdf.take(8).toList()), '%PDF-1.4');
-      const card = 'SB-A0123456789abcdef0123456789abcdef01234567';
-      for (final barcode in [false, true]) {
+      const evidence = String.fromEnvironment('M5171_PDF_EVIDENCE_DIRECTORY');
+      final output = evidence.isEmpty
+          ? null
+          : await Directory(evidence).create(recursive: true);
+      for (final (name, card, barcode) in [
+        ('camera-qr', cameraFixtureCard, false),
+        ('scanner-code128', scannerFixtureCard, true),
+      ]) {
         final bytes = await attendanceCardPdf(card, barcode: barcode);
         expect(ascii.decode(bytes.take(8).toList()), '%PDF-1.4');
+        if (output != null) {
+          await File(
+            '${output.path}/$name.pdf',
+          ).writeAsBytes(bytes, flush: true);
+        }
+      }
+      final base = rows.single;
+      final weeks = [
+        for (var index = 0; index < 42; index++)
+          (
+            id: 'multi-week-${index + 1}',
+            employee: base.employee,
+            name: 'Synthetic staff ${index + 1}',
+            job: base.job,
+            day: moveWorkDay(day, index),
+            zone: base.zone,
+            revision: base.revision,
+            totals: base.totals,
+            conflict: index % 7 == 0,
+            outsideSchedule: false,
+            approvedOvertime: null,
+            approvalNeedsReview: false,
+            reversed: false,
+          ),
+      ];
+      final from = weeks.first.day;
+      final to = weeks.last.day;
+      final multipage = await attendanceExport(
+        weeks,
+        from,
+        to,
+        language: 'en',
+        pdf: true,
+        administrative: administration,
+      );
+      final pages = RegExp(
+        r'/Type\s*/Page\b',
+      ).allMatches(latin1.decode(multipage));
+      expect(pages.length, greaterThan(1));
+      if (output != null) {
+        await File(
+          '${output.path}/multi-week-attendance.pdf',
+        ).writeAsBytes(multipage, flush: true);
       }
     },
   );

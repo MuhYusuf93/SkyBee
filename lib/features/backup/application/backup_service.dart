@@ -78,6 +78,10 @@ final class BackupService {
 
   /// Fixture-only barriers/faults; production supplies no delay or hook.
   final Future<void> Function(String stage)? testStage;
+
+  static const _profileStages =
+      bool.fromEnvironment('KASIR_INTEGRATION_TEST') &&
+      bool.fromEnvironment('KASIR_M5171_PROFILE_STAGES');
   final Future<void> Function()? pausePeripherals;
   final FutureOr<void> Function()? resumePeripherals;
 
@@ -358,6 +362,7 @@ final class BackupService {
       final files = <String, String>{'database.db': exported.path};
       late Map<String, Object?> expected;
       Future<void> verifySnapshot() async {
+        if (_profileStages) await testStage?.call('snapshotVerifyStart');
         final snapshot = await EncryptedDatabase.openFile(
           exported.path,
           archiveDatabaseKey,
@@ -366,6 +371,9 @@ final class BackupService {
         try {
           await DatabaseValidation.integrity(snapshot);
           await EncryptedDatabase.envelopeIntegrity(snapshot);
+          if (_profileStages) {
+            await testStage?.call('snapshotCopyFingerprintStart');
+          }
           if (jsonEncode(expected) !=
               jsonEncode(
                 await DatabaseValidation.fingerprint(
@@ -389,7 +397,9 @@ final class BackupService {
         if (!headless) await access.authorize(db);
         await EncryptedDatabase.requireCipher(db);
         await DatabaseValidation.integrity(db);
-        if (profileSource) await testStage?.call('snapshotSourceValidated');
+        if (profileSource || _profileStages) {
+          await testStage?.call('snapshotSourceValidated');
+        }
         snapshotSchema = await db.getVersion();
         storeId = await _ensureStoreIdOn(db);
         settings = (await db.query('store_settings')).single;
@@ -398,16 +408,18 @@ final class BackupService {
             (await File(database.databasePath).length()) * 4 + 33554432) {
           throw StateError('backupInsufficientSpace');
         }
-        if (profileSource) await testStage?.call('snapshotSourceExportStart');
+        if (profileSource || _profileStages) {
+          await testStage?.call('snapshotSourceExportStart');
+        }
         await EncryptedDatabase.export(db, exported.path, archiveDatabaseKey);
-        if (profileSource) {
+        if (profileSource || _profileStages) {
           await testStage?.call('snapshotSourceFingerprintStart');
         }
         expected = await DatabaseValidation.fingerprint(
           db,
           batchMetadata: verifyOutsideSourceLease,
         );
-        if (profileSource) {
+        if (profileSource || _profileStages) {
           await testStage?.call('snapshotSourceFingerprintDone');
         }
         if (!verifyOutsideSourceLease) await verifySnapshot();
@@ -438,6 +450,7 @@ final class BackupService {
         await verifySnapshot();
       }
       final entries = <String, Object?>{};
+      if (_profileStages) await testStage?.call('archiveMemberDigestStart');
       for (final entry in files.entries) {
         final file = File(entry.value);
         entries[entry.key] = {
@@ -463,6 +476,7 @@ final class BackupService {
         'files': entries,
       });
       final partial = p.join(directory.path, '$id.partial');
+      if (_profileStages) await testStage?.call('archivePackingStart');
       await platform.call<bool>('packArchive', {
         'output': partial,
         'key': recovery,
@@ -472,6 +486,7 @@ final class BackupService {
       });
       // Read/authenticate our own output before returning a successful artifact.
       final check = p.join(directory.path, 'verify');
+      if (_profileStages) await testStage?.call('archiveSelfCheckStart');
       final authenticated = await authenticateEnvelope(
         platform,
         File(partial),
@@ -852,6 +867,7 @@ final class BackupService {
       workLeaseHeld: true,
     );
     try {
+      if (_profileStages) await testStage?.call('inspectEnvelopeStart');
       final originalSha = await DurablePromotion.digest(archive);
       final free = await _free(p.dirname(database.databasePath));
       final manifest = await authenticateEnvelope(
@@ -879,6 +895,7 @@ final class BackupService {
         archiveDatabaseKey,
       );
       try {
+        if (_profileStages) await testStage?.call('inspectStructureStart');
         if (await db.getVersion() != manifest.schema) {
           throw StateError('backupSchemaMismatch');
         }
@@ -889,6 +906,7 @@ final class BackupService {
       } finally {
         await db.close();
       }
+      if (_profileStages) await testStage?.call('inspectUpgradeStart');
       await EncryptedDatabase.upgradeStaging(
         p.join(directory.path, 'database.db'),
         archiveDatabaseKey,
@@ -900,7 +918,14 @@ final class BackupService {
       );
       late Map<String, Object?> summary;
       try {
-        summary = await BackupValidation.validate(validated, manifest);
+        if (_profileStages) {
+          await testStage?.call('inspectBusinessValidationStart');
+        }
+        summary = await BackupValidation.validate(
+          validated,
+          manifest,
+          onAttendanceStage: _profileStages ? testStage : null,
+        );
         if (!(await SqliteReportsRepository.reconcileDatabase(
           validated,
         )).consistent) {

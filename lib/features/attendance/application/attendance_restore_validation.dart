@@ -17,14 +17,22 @@ final class AttendanceRestoreValidation {
     'work_overtime_revisions',
   ];
 
-  static Future<void> validate(DatabaseExecutor db) async {
+  static Future<void> validate(
+    DatabaseExecutor db, {
+    Future<void> Function(String)? onStage,
+  }) async {
     try {
       await _policiesAndSources(db);
-      if (await db.getVersion() >= attendanceHistoryVersion) {
+      final version = await db.getVersion();
+      if (version >= attendanceHistoryVersion) {
         await _historicalSources(db);
       }
+      if (version >= attendanceSwapVersion) await _shiftSwaps(db);
+      if (onStage != null) await onStage('inspectAttendanceRevisionOrder');
       await _revisionOrder(db);
+      if (onStage != null) await onStage('inspectAttendanceEventReplay');
       await _sessions(db);
+      if (onStage != null) await onStage('inspectAttendanceReviewHistory');
       await _reviewHistory(db);
       await _approvedQuota(db);
     } on AppError {
@@ -43,6 +51,29 @@ final class AttendanceRestoreValidation {
   static Future<void> _reject(DatabaseExecutor db, String query) async {
     if ((await db.rawQuery(query)).isNotEmpty) throw _failure;
   }
+
+  static Future<void> _shiftSwaps(DatabaseExecutor db) => _reject(db, '''
+    SELECT 1 FROM work_shift_swaps s
+    JOIN audit_log log ON log.id=s.id
+    JOIN work_assignment_revisions a ON a.id=s.first_source_id AND a.revision=s.first_source_revision
+    JOIN work_assignment_revisions b ON b.id=s.second_source_id AND b.revision=s.second_source_revision
+    JOIN work_assignment_revisions x ON x.id=s.first_override_id AND x.revision=s.override_revision
+    JOIN work_assignment_revisions y ON y.id=s.second_override_id AND y.revision=s.override_revision
+    WHERE log.action<>'work_shift_swap_approved' OR log.mode<>'management'
+      OR log.actor_role IS NOT 'owner' OR log.entity_id IS NOT s.id
+      OR a.employee_id=b.employee_id OR a.active<>1 OR b.active<>1
+      OR NOT (s.work_day>=a.start_day AND s.work_day>=b.start_day
+        AND (a.end_day IS NULL OR s.work_day<=a.end_day)
+        AND (b.end_day IS NULL OR s.work_day<=b.end_day))
+      OR x.kind<>'override' OR y.kind<>'override' OR x.active<>1 OR y.active<>1
+      OR x.start_day<>s.work_day OR y.start_day<>s.work_day
+      OR x.reason<>y.reason OR x.employee_id<>a.employee_id OR y.employee_id<>b.employee_id
+      OR x.shift_id IS NOT b.shift_id OR x.shift_revision IS NOT b.shift_revision
+      OR y.shift_id IS NOT a.shift_id OR y.shift_revision IS NOT a.shift_revision
+      OR x.id IN (a.id,b.id) OR y.id IN (a.id,b.id)
+      OR (s.requester_id IS NOT NULL AND s.requester_id NOT IN (a.employee_id,b.employee_id))
+    LIMIT 1
+  ''');
 
   static Future<void> _policiesAndSources(DatabaseExecutor db) async {
     final policy = (await db.rawQuery('''
@@ -118,12 +149,21 @@ final class AttendanceRestoreValidation {
         SELECT 1 FROM attendance_event_revisions p WHERE p.session_id=r.session_id
         AND p.session_revision=r.session_revision-1) LIMIT 1
     ''');
+    // Each pair needs checking in only one orientation. The closed interval
+    // bounds both ends of the index seek; open intervals have no upper bound.
     await _reject(db, '''
       SELECT 1 FROM attendance_sessions s
       JOIN attendance_sessions p ON p.employee_id=s.employee_id AND p.id<>s.id
-      WHERE s.state<>'reversed' AND p.state<>'reversed'
-      AND (s.state<>'closed' OR p.first_at<s.last_at)
-      AND (p.state<>'closed' OR s.first_at<p.last_at) LIMIT 1
+      WHERE s.state='closed' AND p.state<>'reversed'
+        AND p.first_at>=s.first_at AND p.first_at<s.last_at
+        AND (p.state<>'closed' OR s.first_at<p.last_at)
+      UNION ALL
+      SELECT 1 FROM attendance_sessions s
+      JOIN attendance_sessions p ON p.employee_id=s.employee_id AND p.id<>s.id
+      WHERE s.state IN ('working','resting') AND p.state<>'reversed'
+        AND p.first_at>=s.first_at
+        AND (p.state<>'closed' OR s.first_at<p.last_at)
+      LIMIT 1
     ''');
   }
 

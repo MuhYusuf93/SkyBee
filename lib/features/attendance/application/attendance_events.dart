@@ -126,7 +126,7 @@ extension AttendanceEvents on AttendanceService {
       );
       final active = await _activeAttendanceOn(db, proof.employee);
       if (grant._cancelled ||
-          access.clock.elapsedMilliseconds >= proof.expiry ||
+          grant.remainingMilliseconds <= 0 ||
           policy != proof.policy ||
           facts.recordedSnapshot.revision != proof.employeeRevision ||
           active?['id'] != proof.session ||

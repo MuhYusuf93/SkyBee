@@ -18,6 +18,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceRecorded => 'Attendance recorded';
 
   @override
+  String get attendanceVerificationSucceeded => 'Identity verified';
+
+  @override
+  String get attendanceVerificationExpired =>
+      'Verification expired. Verify your identity again.';
+
+  @override
+  String attendanceVerificationRemaining(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Valid for $seconds more seconds',
+      one: 'Valid for 1 more second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get attendanceArrivalRecorded => 'Clock-in recorded';
+
+  @override
+  String get attendanceDepartureRecorded => 'Clock-out recorded';
+
+  @override
+  String get attendanceBreakStartRecorded => 'Break start recorded';
+
+  @override
+  String get attendanceBreakEndRecorded => 'Break end recorded';
+
+  @override
+  String get attendanceSwapRequestedBy => 'Requested by';
+
+  @override
+  String get attendanceSwapOwnerInitiative => 'Owner initiative';
+
+  @override
+  String get attendanceSwapUnknownRequester => 'Requester unknown';
+
+  @override
   String get attendanceOvertimeOverlap =>
       'This overtime may cover the same activity as an existing approval. Review the source and enter a separate time interval if appropriate.';
 

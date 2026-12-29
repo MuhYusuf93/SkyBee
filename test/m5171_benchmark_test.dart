@@ -10,5 +10,6 @@ void main() {
     databaseFactoryFfi,
     () async => inMemoryDatabasePath,
     mixed: true,
+    dense: true,
   );
 }

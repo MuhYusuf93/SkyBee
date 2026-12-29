@@ -18,6 +18,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get attendanceRecorded => 'Absensi berhasil dicatat';
 
   @override
+  String get attendanceVerificationSucceeded => 'Verifikasi berhasil';
+
+  @override
+  String get attendanceVerificationExpired =>
+      'Waktu verifikasi habis. Silakan verifikasi ulang.';
+
+  @override
+  String attendanceVerificationRemaining(int seconds) {
+    return 'Berlaku selama $seconds detik lagi';
+  }
+
+  @override
+  String get attendanceArrivalRecorded => 'Berhasil absen masuk';
+
+  @override
+  String get attendanceDepartureRecorded => 'Berhasil absen pulang';
+
+  @override
+  String get attendanceBreakStartRecorded => 'Berhasil mulai istirahat';
+
+  @override
+  String get attendanceBreakEndRecorded => 'Berhasil selesai istirahat';
+
+  @override
+  String get attendanceSwapRequestedBy => 'Diajukan oleh';
+
+  @override
+  String get attendanceSwapOwnerInitiative => 'Inisiatif Pemilik';
+
+  @override
+  String get attendanceSwapUnknownRequester => 'Pengaju tidak diketahui';
+
+  @override
   String get attendanceOvertimeOverlap =>
       'Lembur ini mungkin mencakup kegiatan yang sudah disetujui. Tinjau sumber dan masukkan interval terpisah jika sesuai.';
 

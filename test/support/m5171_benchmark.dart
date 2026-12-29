@@ -21,6 +21,7 @@ void m5171Benchmark(
   DatabaseFactory factory,
   Future<String> Function() path, {
   bool mixed = false,
+  bool dense = false,
 }) {
   test(
     'A35 A49 bounded attendance reads with 100 employees and three years of events',
@@ -131,6 +132,7 @@ void m5171Benchmark(
           workers,
           day,
           ids,
+          dense: dense,
           advance: () {
             now = DateTime.utc(2026, 12, 31, 12);
           },
@@ -156,6 +158,7 @@ void m5171Benchmark(
         expect(result.sessions.length, 2300);
         expect(result.sessions.every((r) => r.totals.presence != null), true);
         if (mixed) {
+          expect(result.administrative.length, dense ? 300 : 11);
           expect(result.sessions.any((r) => r.conflict), true);
           expect(result.administrative.map((r) => r.kind).toSet(), {
             'leave',
@@ -185,6 +188,7 @@ Future<void> _mixedFacts(
   List<Employee> workers,
   CalendarDate day,
   IdGenerator ids, {
+  required bool dense,
   required void Function() advance,
 }) async {
   final service = app.attendance;
@@ -231,6 +235,27 @@ Future<void> _mixedFacts(
       ids.next().value,
       'Synthetic approval',
     );
+  }
+  if (dense) {
+    for (var index = 0; index < 289; index++) {
+      final extraDay = CalendarDate('2026-12-0${1 + index ~/ workers.length}');
+      final leave = await service.requestLeave(
+        employee: workers[index % workers.length].id,
+        type: type,
+        start: extraDay,
+        end: extraDay,
+        portion: index.isEven ? LeavePortion.full : LeavePortion.morning,
+        operation: ids.next().value,
+        reason: 'Synthetic additional leave',
+      );
+      await service.decideLeave(
+        leave,
+        1,
+        WorkDecision.approved,
+        ids.next().value,
+        'Synthetic additional approval',
+      );
+    }
   }
   final ended = await app.employees.lifecycle(
     workers[20].id,

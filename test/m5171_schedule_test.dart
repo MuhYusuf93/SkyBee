@@ -4,6 +4,7 @@ import 'package:kasir_app/core/domain/app_error.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
 import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/attendance/application/attendance_restore_validation.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -125,7 +126,31 @@ void main() {
         ),
       );
       expect(await plans.schedule(bob.id, wednesday), isEmpty);
-      await plans.swap(alice.id, bob.id, monday, 'Synthetic approved swap');
+      final operation = ids.next().value;
+      for (var retry = 0; retry < 2; retry++) {
+        await plans.swap(
+          alice.id,
+          bob.id,
+          monday,
+          'Synthetic approved swap',
+          requestedBy: ShiftSwapSource.employee,
+          requestingEmployee: bob.id,
+          operation: operation,
+        );
+      }
+      await expectLater(
+        plans.swap(
+          alice.id,
+          bob.id,
+          monday,
+          'Synthetic different requester',
+          requestedBy: ShiftSwapSource.unknown,
+          operation: operation,
+        ),
+        throwsA(
+          isA<AppError>().having((e) => e.message, 'code', 'attendanceChanged'),
+        ),
+      );
       expect(
         (await plans.schedule(alice.id, monday)).single.shift.label,
         'Midday',
@@ -148,6 +173,18 @@ void main() {
           'created_at': DateTime.utc(2026, 12, 28, 3).millisecondsSinceEpoch,
         },
       ]);
+      await app.database.read((db) async {
+        final history = (await db.query('work_shift_swaps')).single;
+        expect(history['id'], operation);
+        expect(history['request_source'], 'employee');
+        expect(history['requester_id'], bob.id);
+        expect(history['requester_revision'], bob.revision);
+        expect(
+          history['first_override_id'],
+          isNot(history['second_override_id']),
+        );
+        await AttendanceRestoreValidation.validate(db);
+      });
       final swapped = await app.database.read(
         (db) => db.query(
           'work_assignment_revisions',
@@ -217,6 +254,70 @@ void main() {
           isA<AppError>().having((e) => e.message, 'code', 'attendanceChanged'),
         ),
       );
+      await plans.swap(
+        alice.id,
+        bob.id,
+        nextWeek,
+        'Synthetic unknown source',
+        requestedBy: ShiftSwapSource.unknown,
+      );
+      final nextOccurrence = moveWorkDay(nextWeek, 7);
+      await plans.assign([
+        assign(alice.id, early, nextOccurrence, WorkAssignmentKind.override),
+        assign(bob.id, midday, nextOccurrence, WorkAssignmentKind.override),
+      ], reason: 'Synthetic upcoming schedules');
+      await plans.swap(
+        alice.id,
+        bob.id,
+        nextOccurrence,
+        'Synthetic Owner request',
+      );
+      await app.database.read((db) async {
+        final requesters = await db.query(
+          'work_shift_swaps',
+          columns: ['request_source', 'requester_id'],
+          where: 'work_day IN (?,?)',
+          whereArgs: [nextWeek.iso, nextOccurrence.iso],
+          orderBy: 'work_day',
+        );
+        expect(requesters, [
+          {'request_source': 'unknown', 'requester_id': null},
+          {'request_source': 'owner', 'requester_id': null},
+        ]);
+        await AttendanceRestoreValidation.validate(db);
+      });
+      await app.database.transaction((db) async {
+        final source = (await db.query(
+          'work_shift_swaps',
+          columns: ['first_source_id', 'first_source_revision'],
+          where: 'work_day=?',
+          whereArgs: [nextOccurrence.iso],
+        )).single;
+        final trigger =
+            (await db.rawQuery(
+                  "SELECT sql FROM sqlite_master WHERE name='work_shift_swaps_no_update'",
+                )).single['sql']
+                as String;
+        await db.execute('DROP TRIGGER work_shift_swaps_no_update');
+        await db.update(
+          'work_shift_swaps',
+          source,
+          where: 'id=?',
+          whereArgs: [operation],
+        );
+        await db.execute(trigger);
+        expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        await expectLater(
+          AttendanceRestoreValidation.validate(db),
+          throwsA(
+            isA<FormatException>().having(
+              (error) => error.message,
+              'code',
+              'backupAttendanceHistoryInvalid',
+            ),
+          ),
+        );
+      });
     },
     timeout: const Timeout(Duration(minutes: 4)),
   );

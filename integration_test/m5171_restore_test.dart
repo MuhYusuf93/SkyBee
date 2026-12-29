@@ -9,6 +9,7 @@ import 'package:kasir_app/core/time/store_clock.dart';
 import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/data/database/database_gate.dart';
 import 'package:kasir_app/data/database/encrypted_database.dart';
+import 'package:kasir_app/data/database/schema.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/backup/application/backup_service.dart';
@@ -29,7 +30,7 @@ void main() {
     throw StateError('An isolated Android fixture is required.');
   }
   test(
-    'A34 A39 A47 A48 encrypted archives upgrade, restore and reject corrupted attendance',
+    'A34 A39 A47 A48 R02 encrypted archives preserve policy, swap and attendance history',
     () async {
       final token = DateTime.now().millisecondsSinceEpoch;
       final platform = KasirPlatform(fixtureNamespace: 'test-m51-$token');
@@ -38,10 +39,8 @@ void main() {
       ).createTemp('m5171_backup_');
       final coordinators = <DatabaseCoordinator>[];
       final archives = <File>[];
-      final clock = StoreClock(
-        now: () => DateTime.utc(2026, 12, 20, 10),
-        elapsedMilliseconds: () => 0,
-      );
+      var now = DateTime.utc(2026, 12, 20, 10);
+      final clock = StoreClock(now: () => now, elapsedMilliseconds: () => 0);
       const ids = IdGenerator();
       final recovery = BackupService.newRecoveryCode();
       Future<AppServices> open(String name, int schema) async {
@@ -79,7 +78,7 @@ void main() {
         await target.backups.restore(inspection, confirmReplaceAndDrafts: true);
         await target.management.unlock('0001');
         await target.database.read((db) async {
-          expect(await db.getVersion(), 87);
+          expect(await db.getVersion(), Schema.version);
           expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
           expect(
             (await db.rawQuery('PRAGMA quick_check')).single.values.single,
@@ -110,7 +109,7 @@ void main() {
           code: recovery,
         );
         archives.add(prior.file);
-        final recipient = await open('recipient', 87);
+        final recipient = await open('recipient', Schema.version);
         await restore(recipient, prior.file, recovery, 'V85 safe');
         expect((await recipient.attendance.configuration()).flags, 0);
         expect(
@@ -215,13 +214,124 @@ void main() {
           operationKey: ids.next().value,
           reason: 'Synthetic recorded correction',
         );
+        final swapPartner = await recipient.employees.create(
+          ids.next(),
+          const EmployeeInput(name: 'Synthetic swap partner'),
+        );
+        final swapDay = CalendarDate('2026-12-22');
+        for (final (employee, label, start, end) in [
+          (worker.id, 'Synthetic morning', 480, 720),
+          (swapPartner.id, 'Synthetic afternoon', 780, 1020),
+        ]) {
+          final shift = await recipient.attendance.saveShift(
+            WorkShift(label: label, startMinute: start, endMinute: end),
+          );
+          await recipient.attendance.assign([
+            (
+              employee: employee,
+              shiftId: shift,
+              shiftRevision: 1,
+              start: swapDay,
+              end: swapDay,
+              weekdays: workWeekdayBit(swapDay),
+              kind: WorkAssignmentKind.pattern,
+            ),
+          ], reason: 'Synthetic swap source');
+        }
+        final swapId = ids.next().value;
+        await recipient.attendance.swap(
+          worker.id,
+          swapPartner.id,
+          swapDay,
+          'Synthetic staff request',
+          requestedBy: ShiftSwapSource.employee,
+          requestingEmployee: swapPartner.id,
+          operation: swapId,
+        );
+        Future<Map<String, Object?>> swapEvidence(AppServices app) =>
+            app.database.read((db) async {
+              return (await db.rawQuery(
+                '''
+                SELECT s.*, a.action, a.actor_role, a.created_at, r.reason
+                FROM work_shift_swaps s JOIN audit_log a ON a.id=s.id
+                JOIN work_assignment_revisions r
+                  ON r.id=s.first_override_id AND r.revision=s.override_revision
+                WHERE s.id=?
+              ''',
+                [swapId],
+              )).single;
+            });
+        final swap = await swapEvidence(recipient);
+        expect(swap['request_source'], 'employee');
+        expect(swap['requester_id'], swapPartner.id);
+        expect(swap['actor_role'], 'owner');
+
+        now = DateTime.utc(2026, 12, 21, 16, 30);
+        final night = await recipient.attendance.recordManual(
+          employee: worker.id,
+          action: AttendanceAction.arrive,
+          operationKey: ids.next().value,
+          actualAt: now.millisecondsSinceEpoch,
+          reason: 'Synthetic pre-change night arrival',
+        );
+        await recipient.attendance.configure(
+          await recipient.attendance.configuration(),
+          flags: AttendanceFlags.attendance,
+          mode: WorkMode.free,
+          cardPin: true,
+          cashierFlags: 0,
+        );
+        await recipient.attendance.configure(
+          await recipient.attendance.configuration(),
+          flags: AttendanceFlags.all,
+          mode: WorkMode.shift,
+          cardPin: true,
+          cashierFlags: 0,
+        );
+        await recipient.settings.save(
+          name: 'Synthetic changed calendar',
+          zone: 'Asia/Makassar',
+        );
+        now = DateTime.utc(2026, 12, 21, 17, 30);
+        await recipient.attendance.recordManual(
+          employee: worker.id,
+          action: AttendanceAction.leave,
+          operationKey: ids.next().value,
+          actualAt: now.millisecondsSinceEpoch,
+          reason: 'Synthetic post-change night departure',
+        );
+        Future<List<Object?>> policyEvidence(AppServices app) =>
+            app.database.read(
+              (db) async => [
+                await db.query('attendance_day_policies', orderBy: 'id'),
+                (await db.query(
+                  'attendance_sessions',
+                  columns: ['work_day', 'mode', 'zone', 'state'],
+                  where: 'id=?',
+                  whereArgs: [night.sessionId],
+                )).single,
+              ],
+            );
+        final policy = await policyEvidence(recipient);
+        final policyRows = policy.first! as List<Map<String, Object?>>;
+        expect(policyRows.last['effective_day'], '2026-12-22');
+        expect(policyRows.last['zone'], 'Asia/Makassar');
+        expect(policyRows.last['mode'], 'shift');
+        expect(policy.last, {
+          'work_day': '2026-12-21',
+          'mode': 'fixed',
+          'zone': 'Asia/Jakarta',
+          'state': 'closed',
+        });
         final currentSafe = await recipient.backups.create(
           mode: BackupMode.safe,
           code: recovery,
         );
         archives.add(currentSafe.file);
-        final mirror = await open('mirror', 87);
-        await restore(mirror, currentSafe.file, recovery, 'V87 safe');
+        final mirror = await open('mirror', Schema.version);
+        await restore(mirror, currentSafe.file, recovery, 'V88 safe');
+        expect(await swapEvidence(mirror), swap);
+        expect(await policyEvidence(mirror), policy);
         expect(
           await mirror.attendance.attendanceHistory(event.sessionId),
           history,
@@ -232,7 +342,9 @@ void main() {
         );
         final current = await recipient.backups.create();
         archives.add(current.file);
-        await restore(mirror, current.file, '', 'V87 simple');
+        await restore(mirror, current.file, '', 'V88 simple');
+        expect(await swapEvidence(mirror), swap);
+        expect(await policyEvidence(mirror), policy);
         expect(
           await mirror.attendance.attendanceHistory(event.sessionId),
           history,
@@ -288,7 +400,7 @@ void main() {
           history,
         );
         debugPrint(
-          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v87Safe":true,"v87Simple":true,"forgedOvertimeRejected":true,"staleApprovalRestored":true,"recipientUnchanged":true}',
+          'M5171_RESTORE_RESULT {"v85Safe":true,"v85Simple":true,"v88Safe":true,"v88Simple":true,"swapProvenanceRestored":true,"policyHistoryRestored":true,"forgedOvertimeRejected":true,"staleApprovalRestored":true,"recipientUnchanged":true}',
         );
       } finally {
         for (final db in coordinators) {

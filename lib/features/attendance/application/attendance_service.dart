@@ -55,6 +55,11 @@ final class AttendanceQuickGrant {
   final _QuickProof _proof;
   bool _consumed = false;
   bool _cancelled = false;
+
+  /// Time remaining according to the monotonic clock used to authorize commit.
+  int get remainingMilliseconds =>
+      _proof.expiry - _proof.service.access.clock.elapsedMilliseconds;
+
   void cancel() => _cancelled = true;
 }
 

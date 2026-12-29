@@ -30,8 +30,9 @@ void main() {
     throw StateError('An isolated Android fixture is required.');
   }
   const cameraOnly = bool.fromEnvironment('KASIR_M5171_PHYSICAL_CAMERA_ONLY');
+  const scannerOnly = bool.fromEnvironment('KASIR_M5171_PHYSICAL_SCANNER_ONLY');
   const cards = [
-    (cameraFixtureCard, 'Fixture Camera'),
+    if (!scannerOnly) (cameraFixtureCard, 'Fixture Camera'),
     if (!cameraOnly) (scannerFixtureCard, 'Fixture Scanner'),
   ];
   testWidgets(
@@ -46,6 +47,21 @@ void main() {
           databasePath: '${root.path}/m5_regression_517_1.db',
         ),
       );
+      final neutral = TextEditingController();
+      final timings = Stopwatch();
+      var neutralEdits = 0;
+      var neutralLastCharacterMs = 0;
+      int? neutralEnterMs;
+      var neutralLength = 0;
+      var neutralExact = false;
+      var attendanceExact = false;
+      neutral.addListener(() {
+        if (neutral.text.length == neutralLength) return;
+        if (!timings.isRunning && neutral.text.isNotEmpty) timings.start();
+        neutralLength = neutral.text.length;
+        neutralLastCharacterMs = timings.elapsedMilliseconds;
+        neutralEdits++;
+      });
       try {
         await app.management.configure(
           'Synthetic physical attendance',
@@ -92,16 +108,61 @@ void main() {
         await tester.pumpWidget(
           Provider<AppServices>.value(
             value: app,
-            child: const MaterialApp(
-              locale: Locale('id'),
+            child: MaterialApp(
+              locale: const Locale('id'),
               supportedLocales: AppLocalizations.supportedLocales,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
-              home: AttendanceQuickScreen(),
+              home: scannerOnly
+                  ? Builder(
+                      builder: (context) => Scaffold(
+                        appBar: AppBar(title: const Text('Uji scanner fisik')),
+                        body: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            children: [
+                              TextField(
+                                autofocus: true,
+                                controller: neutral,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                decoration: const InputDecoration(
+                                  labelText: 'Pindai kartu uji di sini',
+                                ),
+                                onSubmitted: (_) => neutralEnterMs =
+                                    timings.elapsedMilliseconds,
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  final value = neutral.text;
+                                  neutralExact = value == scannerFixtureCard;
+                                  debugPrint(
+                                    'M5171_HID_NEUTRAL ${jsonEncode({'length': value.length, 'exact': neutralExact, 'missingLast': value == scannerFixtureCard.substring(0, 43), 'enterMs': neutralEnterMs, 'controllerUpdates': neutralEdits, 'lastCharacterMs': neutralLastCharacterMs})}',
+                                  );
+                                  Navigator.of(
+                                    context,
+                                  ).pushReplacement<void, void>(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const AttendanceQuickScreen(),
+                                    ),
+                                  );
+                                },
+                                child: const Text('Lanjut ke absensi'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  : const AttendanceQuickScreen(),
             ),
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Verifikasi identitas'), findsOneWidget);
+        expect(
+          find.text(scannerOnly ? 'Lanjut ke absensi' : 'Verifikasi identitas'),
+          findsOneWidget,
+        );
         await binding.waitUntilFirstFrameRasterized;
         debugPrint('M5171_PHYSICAL_READY');
         final stopwatch = Stopwatch()..start();
@@ -130,6 +191,7 @@ void main() {
                 (visibleFields.first.widget as TextField).controller?.text;
             final pin =
                 (visibleFields.last.widget as TextField).controller?.text;
+            attendanceExact |= card == scannerFixtureCard;
             final view = jsonEncode({
               'cameraCard': card?.trim() == cameraFixtureCard,
               'scannerCard': card?.trim() == scannerFixtureCard,
@@ -179,6 +241,12 @@ void main() {
               debugPrint(
                 'M5171_PHYSICAL_RESULT {"cameraDecoded":true,"cameraCardArrival":true,"cashierGrantCreated":false}',
               );
+            } else if (scannerOnly) {
+              expect(neutralExact, true);
+              expect(attendanceExact, true);
+              debugPrint(
+                'M5171_PHYSICAL_RESULT {"neutralExact":true,"attendanceExact":true,"scannerCardArrival":true,"ownerUnlocked":false}',
+              );
             } else {
               debugPrint(
                 'M5171_PHYSICAL_RESULT {"twoCardArrivals":true,"cashierGrantCreated":false}',
@@ -193,6 +261,7 @@ void main() {
         );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
+        neutral.dispose();
         await app.database.close();
         await root.delete(recursive: true);
       }

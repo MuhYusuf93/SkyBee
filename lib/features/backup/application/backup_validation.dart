@@ -51,8 +51,9 @@ import '../../printer/domain/receipt_content.dart';
 final class BackupValidation {
   static Future<Map<String, Object?>> validate(
     DatabaseExecutor db,
-    BackupManifest manifest,
-  ) => _validate(db, manifest);
+    BackupManifest manifest, {
+    Future<void> Function(String)? onAttendanceStage,
+  }) => _validate(db, manifest, onAttendanceStage: onAttendanceStage);
 
   /// Browser snapshots use their own authenticated container.
   static Future<void> validateWeb(DatabaseExecutor db) async {
@@ -61,8 +62,9 @@ final class BackupValidation {
 
   static Future<Map<String, Object?>> _validate(
     DatabaseExecutor db,
-    BackupManifest? manifest,
-  ) async {
+    BackupManifest? manifest, {
+    Future<void> Function(String)? onAttendanceStage,
+  }) async {
     final schema =
         (await db.rawQuery('PRAGMA user_version')).single.values.single as int;
     if (schema >= 65 &&
@@ -104,7 +106,10 @@ final class BackupValidation {
       await EmployeeRestoreValidation.validate(db);
     }
     if (schema >= attendanceVersion) {
-      await AttendanceRestoreValidation.validate(db);
+      await AttendanceRestoreValidation.validate(
+        db,
+        onStage: onAttendanceStage,
+      );
     }
     if (schema >= 39) await WarrantyValidation.validate(db);
     if (schema >= 40) await SaleReceiptCodes.validate(db);

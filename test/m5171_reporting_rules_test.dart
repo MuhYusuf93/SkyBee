@@ -50,6 +50,9 @@ void main() {
       final shift = await attendance.saveShift(
         const WorkShift(label: 'Morning', startMinute: 480, endMinute: 960),
       );
+      final nightShift = await attendance.saveShift(
+        const WorkShift(label: 'Night', startMinute: 1320, endMinute: 360),
+      );
       await attendance.assign([
         (
           employee: person.id,
@@ -59,6 +62,15 @@ void main() {
           end: date(16),
           weekdays: 127,
           kind: WorkAssignmentKind.pattern,
+        ),
+        (
+          employee: person.id,
+          shiftId: nightShift,
+          shiftRevision: 1,
+          start: date(10),
+          end: date(10),
+          weekdays: workWeekdayBit(date(10)),
+          kind: WorkAssignmentKind.extra,
         ),
         (
           employee: person.id,
@@ -121,6 +133,17 @@ void main() {
           operationKey: ids.next().value,
           reason: 'Synthetic attendance',
         );
+        if (day == 10) {
+          now = DateTime.utc(2026, 1, 11);
+          await attendance.recordManualInterval(
+            employee: person.id,
+            // Local 22:00–06:00 anchors the second shift to the prior work day.
+            start: DateTime.utc(2026, 1, 10, 15).millisecondsSinceEpoch,
+            end: DateTime.utc(2026, 1, 10, 23).millisecondsSinceEpoch,
+            operationKey: ids.next().value,
+            reason: 'Synthetic scheduled night attendance',
+          );
+        }
         if (day == 11) {
           final row = (await attendance.report(
             date(day),
@@ -175,11 +198,19 @@ void main() {
         {for (final item in expected.entries) date(item.key): item.value},
       );
       expect(selected.sessions.where((row) => row.reversed), hasLength(1));
+      final split = selected.sessions
+          .where((row) => row.day == date(10))
+          .toList();
+      expect(split, hasLength(2));
+      final night = split.singleWhere(
+        (row) => StoreClock().dateAt(row.totals.last, row.zone) == date(11),
+      );
+      expect(night.totals.net, const Duration(hours: 8).inMilliseconds);
       final total = attendanceAggregate(selected.sessions);
       expect(total.present, 4);
       expect(total.incomplete, 1);
-      expect(total.presence, const Duration(hours: 20).inMilliseconds);
-      expect(total.net, const Duration(hours: 20).inMilliseconds);
+      expect(total.presence, const Duration(hours: 28).inMilliseconds);
+      expect(total.net, const Duration(hours: 28).inMilliseconds);
 
       final workbook = await attendanceExport(
         selected.sessions,
@@ -212,8 +243,8 @@ void main() {
           .allMatches(summary)
           .map((match) => double.parse(match.group(1)!))
           .toList();
-      expect(totals.first, closeTo(20 / 24, 1e-10));
-      expect(totals.last, closeTo(20 / 24, 1e-10));
+      expect(totals.first, closeTo(28 / 24, 1e-10));
+      expect(totals.last, closeTo(28 / 24, 1e-10));
 
       final pdf = await attendanceExport(
         selected.sessions,

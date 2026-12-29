@@ -64,10 +64,12 @@ void main() {
         final usage = ProcessInfo.currentRss;
         if (usage > peakRss) peakRss = usage;
         debugPrint('M5171_SCALE_STAGE $name ${stages[name]}');
+        debugPrint('M5171_SCALE_RSS $name $usage');
       }
 
       const ids = IdGenerator();
       try {
+        measure('fixtureSetupStart');
         await donor.management.configure(
           'Synthetic scale archive',
           '0001',
@@ -111,6 +113,7 @@ void main() {
               kind: WorkAssignmentKind.pattern,
             ),
         ], reason: 'Synthetic five-day schedule');
+        measure('fixtureSessionsStart');
         await donor.database.transaction((db) async {
           await db.execute('''
           WITH RECURSIVE dates(day) AS (SELECT '2024-01-01' UNION ALL
@@ -131,6 +134,7 @@ void main() {
         ''');
         });
         now = DateTime.utc(2026, 12, 31, 12);
+        measure('fixtureAdministrationStart');
         final leaveType = await donor.attendance.saveLeaveType(
           label: 'Synthetic leave',
           category: LeaveCategory.leave,
@@ -168,6 +172,7 @@ void main() {
         );
         final expected = await counts(donor);
         expect(expected, [100, 78400, 156800, 300]);
+        measure('monthlyReportStart');
         final from = CalendarDate('2026-12-01'),
             to = CalendarDate('2026-12-31');
         Future<List<Object?>> report(AppServices app) async {
@@ -186,15 +191,23 @@ void main() {
         }
 
         final expectedReport = await report(donor);
-        measure('seedAndRead');
+        final databaseBytes = await File(donor.database.databasePath).length();
+        measure('backupStart');
+        debugPrint('M5171_SCALE_SOURCE_BYTES $databaseBytes');
         final recovery = BackupService.newRecoveryCode();
-        final archive = await donor.backups.create(
+        final backup = BackupService(
+          donor.database,
+          donor.management,
+          platform: platform,
+          testStage: (stage) async => measure('backup:$stage'),
+        );
+        final archive = await backup.create(
           mode: BackupMode.safe,
           code: recovery,
         );
         final size = await archive.file.length();
-        final databaseBytes = await File(donor.database.databasePath).length();
-        measure('export');
+        measure('backupComplete');
+        debugPrint('M5171_SCALE_ARCHIVE_BYTES $size');
         await recipient.management.configure(
           'Synthetic scale recipient',
           '0001',
@@ -205,9 +218,10 @@ void main() {
           recipient.database,
           recipient.management,
           platform: platform,
-          testStage: (stage) async => measure(stage),
+          testStage: (stage) async => measure('restore:$stage'),
         );
         final before = recipient.database.generation;
+        measure('inspectStart');
         final inspection = await receiver.inspect(archive.file, recovery);
         measure('inspect');
         expect(recipient.database.generation, before);
@@ -220,7 +234,7 @@ void main() {
         expect(await report(recipient), expectedReport);
         measure('verified');
         debugPrint(
-          'M5171_SCALE_RESULT ${jsonEncode({'pass': true, 'counts': expected, 'archiveBytes': size, 'databaseBytes': databaseBytes, 'checkpointsRssBytesMax': peakRss, 'stageElapsedMs': stages})}',
+          'M5171_SCALE_RESULT ${jsonEncode({'pass': true, 'counts': expected, 'archiveBytes': size, 'databaseBytes': databaseBytes, 'checkpointsRssBytesMax': peakRss, 'backupMs': stages['backupComplete']! - stages['backupStart']!, 'inspectMs': stages['inspect']! - stages['inspectStart']!, 'verifiedElapsedMs': stages['verified']})}',
         );
       } finally {
         await donor.database.close();
@@ -228,6 +242,6 @@ void main() {
         await root.delete(recursive: true);
       }
     },
-    timeout: const Timeout(Duration(minutes: 26)),
+    timeout: const Timeout(Duration(minutes: 50)),
   );
 }

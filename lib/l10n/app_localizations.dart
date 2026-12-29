@@ -116,6 +116,66 @@ abstract class AppLocalizations {
   /// **'Attendance recorded'**
   String get attendanceRecorded;
 
+  /// No description provided for @attendanceVerificationSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verified'**
+  String get attendanceVerificationSucceeded;
+
+  /// No description provided for @attendanceVerificationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification expired. Verify your identity again.'**
+  String get attendanceVerificationExpired;
+
+  /// No description provided for @attendanceVerificationRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{Valid for 1 more second} other{Valid for {seconds} more seconds}}'**
+  String attendanceVerificationRemaining(int seconds);
+
+  /// No description provided for @attendanceArrivalRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock-in recorded'**
+  String get attendanceArrivalRecorded;
+
+  /// No description provided for @attendanceDepartureRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock-out recorded'**
+  String get attendanceDepartureRecorded;
+
+  /// No description provided for @attendanceBreakStartRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Break start recorded'**
+  String get attendanceBreakStartRecorded;
+
+  /// No description provided for @attendanceBreakEndRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Break end recorded'**
+  String get attendanceBreakEndRecorded;
+
+  /// No description provided for @attendanceSwapRequestedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested by'**
+  String get attendanceSwapRequestedBy;
+
+  /// No description provided for @attendanceSwapOwnerInitiative.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner initiative'**
+  String get attendanceSwapOwnerInitiative;
+
+  /// No description provided for @attendanceSwapUnknownRequester.
+  ///
+  /// In en, this message translates to:
+  /// **'Requester unknown'**
+  String get attendanceSwapUnknownRequester;
+
   /// No description provided for @attendanceOvertimeOverlap.
   ///
   /// In en, this message translates to:

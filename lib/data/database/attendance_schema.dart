@@ -1,5 +1,32 @@
 const attendanceVersion = 86;
 const attendanceHistoryVersion = 87;
+const attendanceSwapVersion = 88;
+
+/// Earlier swaps retain their assignment revisions and audit. No requester
+/// can be reconstructed from those records, so only new swaps get provenance.
+const attendanceSwapSchema = [
+  '''CREATE TABLE work_shift_swaps(
+    id TEXT PRIMARY KEY NOT NULL REFERENCES audit_log(id),
+    work_day TEXT NOT NULL,
+    request_source TEXT NOT NULL CHECK(request_source IN ('owner','employee','unknown')),
+    requester_id TEXT, requester_revision INTEGER,
+    first_source_id TEXT NOT NULL, first_source_revision INTEGER NOT NULL,
+    second_source_id TEXT NOT NULL, second_source_revision INTEGER NOT NULL,
+    first_override_id TEXT NOT NULL UNIQUE, second_override_id TEXT NOT NULL UNIQUE,
+    override_revision INTEGER NOT NULL DEFAULT 1 CHECK(override_revision=1),
+    CHECK((request_source='employee' AND requester_id IS NOT NULL AND requester_revision IS NOT NULL)
+      OR (request_source<>'employee' AND requester_id IS NULL AND requester_revision IS NULL)),
+    CHECK(first_source_id<>second_source_id AND first_override_id<>second_override_id),
+    FOREIGN KEY(requester_id,requester_revision) REFERENCES employee_revisions(employee_id,revision),
+    FOREIGN KEY(first_source_id,first_source_revision) REFERENCES work_assignment_revisions(id,revision),
+    FOREIGN KEY(second_source_id,second_source_revision) REFERENCES work_assignment_revisions(id,revision),
+    FOREIGN KEY(first_override_id,override_revision) REFERENCES work_assignment_revisions(id,revision),
+    FOREIGN KEY(second_override_id,override_revision) REFERENCES work_assignment_revisions(id,revision))''',
+  '''CREATE TRIGGER work_shift_swaps_no_update BEFORE UPDATE ON work_shift_swaps
+    BEGIN SELECT RAISE(ABORT,'immutable_attendance_history'); END''',
+  '''CREATE TRIGGER work_shift_swaps_no_delete BEFORE DELETE ON work_shift_swaps
+    BEGIN SELECT RAISE(ABORT,'immutable_attendance_history'); END''',
+];
 
 /// V86 records only today's policy. Migration deliberately leaves past policy
 /// unset. Legacy assignments are anchored only when their immutable sessions
