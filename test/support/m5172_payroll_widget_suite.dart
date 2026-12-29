@@ -1,0 +1,340 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kasir_app/app/app_services.dart';
+import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/core/time/store_clock.dart';
+import 'package:kasir_app/data/database/database_coordinator.dart';
+import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:kasir_app/features/management/domain/management_role.dart';
+import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
+import 'package:kasir_app/features/management/presentation/pin_screen.dart';
+import 'package:kasir_app/features/payroll/application/payroll_service.dart';
+import 'package:kasir_app/features/payroll/domain/payroll.dart';
+import 'package:kasir_app/features/payroll/presentation/payroll_screen.dart';
+import 'package:kasir_app/l10n/localization.dart';
+import 'package:kasir_platform/kasir_platform.dart';
+import 'package:provider/provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../integration_test/support/m5172_fixture.dart';
+import 'widget_database_fixture.dart';
+
+void payrollWidgetSuite(
+  DatabaseFactory factory,
+  Future<String> Function() path, {
+  void Function()? completed,
+  Future<bool> Function()? secureFlag,
+  bool exerciseSettlement = false,
+  bool verifyExport = false,
+  bool exerciseCashier = false,
+}) {
+  testWidgets(
+    'P20 P24 P25 production payroll routes hide pay after role replacement',
+    (tester) async {
+      late AppServices app;
+      late String draftId;
+      await tester.runAsync(() async {
+        app = AppServices(
+          DatabaseCoordinator(factory: factory, databasePath: await path()),
+          clock: StoreClock(
+            now: () => DateTime.utc(2026, 12, 30, 11),
+            elapsedMilliseconds: () => 0,
+          ),
+        );
+        await app.management.configure(
+          'Synthetic payroll widget',
+          '0001',
+          '0001',
+        );
+        await app.management.unlock('0001');
+        draftId = (await seedPayrollFixture(app, archiveEmployee: false)).draft;
+        if (exerciseCashier) await checkPayrollCashier(app);
+        if (verifyExport) {
+          await app.employees.create(
+            const IdGenerator().next(),
+            const EmployeeInput(
+              name: 'Synthetic additional worker',
+              startsOn: '2026-12-01',
+            ),
+          );
+        }
+        await app.management.reauthenticate('0001', 'security');
+        await app.management.setTaskPattern(
+          3,
+          warehousePin: '4444',
+          confirmation: '4444',
+        );
+        await app.management.unlock('0001');
+      });
+      final session = ManagementSessionProvider(app.management);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var selections = 0;
+      var writes = 0;
+      var cancelled = 0;
+      if (verifyExport) {
+        messenger.setMockMethodCallHandler(KasirPlatform.channel, (call) async {
+          switch (call.method) {
+            case 'protectedScreen':
+              return true;
+            case 'chooseReportExport':
+              expect(call.arguments['reportPdf'], true);
+              expect(
+                call.arguments['displayName'],
+                startsWith('skybee-payroll-'),
+              );
+              return ++selections == 1 ? null : 'synthetic-document';
+            case 'writeReportBytes':
+              expect(selections, greaterThanOrEqualTo(2));
+              expect(call.arguments['token'], 'synthetic-document');
+              expect(call.arguments['bytes'].take(4), [37, 80, 68, 70]);
+              writes++;
+              if (selections != 3) return true;
+              session.lock();
+              return false;
+            case 'cancelReportExport':
+              expect(call.arguments['token'], 'synthetic-document');
+              cancelled++;
+              return true;
+            default:
+              throw StateError('Unexpected export call ${call.method}');
+          }
+        });
+      }
+      Future<void> see(Finder finder) async {
+        for (var i = 0; i < 600 && finder.evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 12)),
+          );
+          await tester.pump(const Duration(milliseconds: 18));
+        }
+        expect(finder, findsWidgets);
+      }
+
+      try {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider.value(value: app),
+              ChangeNotifierProvider.value(value: session),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: const PayrollScreen(),
+            ),
+          ),
+        );
+        if (verifyExport) {
+          Future<void> select(Finder finder) async {
+            await see(finder.hitTestable());
+            await tester.tap(finder.hitTestable());
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 360));
+          }
+
+          final add = find.byWidgetPredicate(
+            (widget) =>
+                widget is FloatingActionButton &&
+                widget.tooltip == 'Add' &&
+                widget.onPressed != null,
+          );
+          await select(find.byTooltip('Pay components'));
+          await select(add);
+          final dialogFields = find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          );
+          await see(dialogFields);
+          await tester.enterText(dialogFields.first, 'Synthetic UI meal');
+          await tester.enterText(dialogFields.last, 'Synthetic configuration');
+          await select(find.widgetWithText(FilledButton, 'Save'));
+          await see(find.text('Synthetic UI meal'));
+          await tester.pageBack();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 360));
+          await select(add);
+          await see(find.text('Create period'));
+          await select(find.widgetWithText(FilledButton, 'Save'));
+          await select(find.text('2026-12-30 / 2026-12-30'));
+          await see(find.text('No records yet.'));
+          await select(find.text('Create drafts'));
+          await select(find.text('Synthetic additional worker'));
+          await select(find.text('Synthetic Payroll Zoë'));
+          await select(find.text('Continue (2)'));
+          await see(
+            find.textContaining('Synthetic additional worker · Draft saved'),
+          );
+          await see(find.textContaining('Synthetic Payroll Zoë · Draft saved'));
+          await select(find.widgetWithText(TextButton, 'Close'));
+          await tester.pageBack();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 360));
+        }
+        final period = find.text('2026-12-04 / 2026-12-04');
+        await see(period);
+        await tester.tap(period);
+        await tester.pump(const Duration(milliseconds: 350));
+        final worker = find.text('Synthetic Payroll Zoë');
+        await see(worker);
+        await tester.tap(worker);
+        await tester.pump(const Duration(milliseconds: 350));
+        await see(find.text('Payslip'));
+        await see(find.text('Net pay'));
+        expect(find.byTooltip('PDF'), findsOneWidget);
+        if (secureFlag != null) {
+          expect(await tester.runAsync(secureFlag), isTrue);
+        }
+        if (exerciseSettlement) {
+          final recalculate = find.text('Recalculate');
+          await tester.scrollUntilVisible(
+            recalculate,
+            220,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await tester.tap(recalculate);
+          await drainWidgetDatabase(tester, () async {
+            for (var i = 0; i < 100; i++) {
+              final updated = await app.payroll.detail(draftId);
+              if (updated.revision == 2) {
+                expect(updated.review, isEmpty);
+                return;
+              }
+              await Future<void>.delayed(const Duration(milliseconds: 30));
+            }
+            fail('Recalculation did not refresh the draft');
+          });
+          await tester.pump(const Duration(milliseconds: 200));
+          final finalize = find.widgetWithText(FilledButton, 'Finalize pay');
+          await tester.scrollUntilVisible(
+            finalize,
+            220,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await see(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is FilledButton &&
+                  widget.onPressed != null &&
+                  widget.child is Text &&
+                  (widget.child as Text).data == 'Finalize pay',
+            ),
+          );
+          await tester.tap(finalize);
+          await tester.pump(const Duration(milliseconds: 400));
+          await see(find.text('Open management'));
+          final editor = find.byKey(const ValueKey('management-pin-editor'));
+          await tester.ensureVisible(editor);
+          await tester.tap(editor);
+          await tester.pumpAndSettle();
+          for (final digit in [0, 0, 0, 1]) {
+            final button = find.byKey(ValueKey('pin-key-$digit'));
+            await tester.ensureVisible(button);
+            await tester.tap(button);
+            await tester.pump();
+          }
+          for (
+            var i = 0;
+            i < 950 && find.byType(PinScreen).evaluate().isNotEmpty;
+            i++
+          ) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 12)),
+            );
+            await tester.pump(const Duration(milliseconds: 18));
+          }
+          expect(
+            find.byType(PinScreen),
+            findsNothing,
+            reason: 'Owner approved',
+          );
+          PayrollSlip? approved;
+          await drainWidgetDatabase(tester, () async {
+            for (var i = 0; i < 180; i++) {
+              approved = await app.payroll.detail(draftId);
+              if (approved!.state == PayrollState.finalized) return;
+              await Future<void>.delayed(const Duration(milliseconds: 24));
+            }
+          });
+          expect(approved?.state, PayrollState.finalized);
+          final recordPayment = find.text('Record payment');
+          await tester.scrollUntilVisible(
+            recordPayment,
+            180,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await see(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is FilledButton &&
+                  widget.onPressed != null &&
+                  widget.child is Text &&
+                  (widget.child as Text).data == 'Record payment',
+            ),
+          );
+          await tester.tap(recordPayment);
+          await tester.pump(const Duration(milliseconds: 300));
+          await see(find.byType(AlertDialog));
+          await tester.enterText(find.byType(TextField).first, '125000');
+          await tester.tap(find.text('Save'));
+          await tester.pump(const Duration(milliseconds: 350));
+          await see(find.text('Partially paid'));
+          late PayrollSlip result;
+          await drainWidgetDatabase(tester, () async {
+            result = await app.payroll.detail(draftId);
+          });
+          expect(result.state, PayrollState.finalized);
+          expect(result.paid, 125000);
+        }
+        if (verifyExport) {
+          Future<void> exportPdf(int selected) async {
+            final button = find.byWidgetPredicate(
+              (widget) => widget is IconButton && widget.tooltip == 'PDF',
+            );
+            await tester.tap(button);
+            for (var i = 0; i < 600; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 12)),
+              );
+              await tester.pump(const Duration(milliseconds: 18));
+              if (selections == selected &&
+                  tester.widget<IconButton>(button).onPressed != null) {
+                return;
+              }
+            }
+            fail('Payslip export did not return from document selection');
+          }
+
+          await exportPdf(1);
+          expect(writes, 0);
+          await exportPdf(2);
+          expect(writes, 1);
+          await tester.tap(find.byTooltip('PDF'));
+          await see(find.byKey(const ValueKey('management-locked')));
+          await tester.pump();
+          expect(selections, 3);
+          expect(cancelled, isPositive);
+        }
+        await drainWidgetDatabase(tester, () async {
+          await session.unlock('4444', role: ManagementRole.warehouse);
+        });
+        await see(find.byKey(const ValueKey('management-locked')));
+        expect(
+          find.text('Synthetic Payroll Zoë', skipOffstage: false),
+          findsNothing,
+        );
+        expect(find.byTooltip('PDF'), findsNothing);
+        expect(app.management.role, ManagementRole.warehouse);
+        completed?.call();
+      } finally {
+        if (verifyExport) {
+          messenger.setMockMethodCallHandler(KasirPlatform.channel, null);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        session.dispose();
+        await drainWidgetDatabase(tester, app.database.close);
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+}

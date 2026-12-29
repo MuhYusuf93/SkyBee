@@ -18,9 +18,10 @@ final class ReceiptLine {
     this.bold = false,
     this.align = TextAlign.left,
     this.large = false,
+    this.keepWithNext = false,
   });
   final String text;
-  final bool bold, large;
+  final bool bold, large, keepWithNext;
   final TextAlign align;
 }
 

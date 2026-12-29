@@ -50,6 +50,7 @@ Map<String, String> storeModeComparisonValues(StoreProfileTemplate mode) {
       values.allows(StoreProfileFeature.cashAudit),
     ),
     'employeeManagement': state(values.employees),
+    'payrollSettings': state(values.payroll),
     for (final (flag, key) in [
       (AttendanceFlags.attendance, 'attendanceTitle'),
       (AttendanceFlags.schedule, 'attendanceSchedules'),

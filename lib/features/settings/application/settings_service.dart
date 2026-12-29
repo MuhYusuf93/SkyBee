@@ -2,6 +2,8 @@ import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/investor_schema.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
+import '../../../data/database/payroll_schema.dart';
+import '../../payroll/application/payroll_service.dart';
 import '../../attendance/application/attendance_service.dart';
 import '../../address/domain/store_address.dart';
 import '../../../core/domain/app_error.dart';
@@ -327,16 +329,17 @@ final class SettingsService {
     access.touch();
   });
   Future<bool> _currencyLocked(DatabaseExecutor db) async {
-    final financial = await db.rawQuery(
-      '''SELECT
+    final financial = await db.rawQuery('''SELECT
       EXISTS(SELECT 1 FROM products) OR
       EXISTS(SELECT 1 FROM stock_receipts) OR EXISTS(SELECT 1 FROM sale_transactions) OR
       EXISTS(SELECT 1 FROM payments) OR EXISTS(SELECT 1 FROM cart_draft_items) OR
       EXISTS(SELECT 1 FROM stock_history) OR EXISTS(SELECT 1 FROM price_history) OR
       EXISTS(SELECT 1 FROM inventory_operations)
       ${database.schemaVersion >= 70 ? r'''OR EXISTS(SELECT 1 FROM payment_methods WHERE fee_rule IS NOT NULL)
-      OR COALESCE((SELECT json_extract(definition,'$.enabled') FROM administration_rules ORDER BY revision DESC LIMIT 1),0)''' : ''} AS present''',
-    );
+      OR COALESCE((SELECT json_extract(definition,'$.enabled') FROM administration_rules ORDER BY revision DESC LIMIT 1),0)''' : ''}
+      ${database.schemaVersion >= payrollVersion ? '''OR EXISTS(SELECT 1 FROM payroll_rates)
+      OR EXISTS(SELECT 1 FROM payroll_components) OR EXISTS(SELECT 1 FROM payroll_slips)
+      OR EXISTS(SELECT 1 FROM payroll_advances)''' : ''} AS present''');
     return financial.single['present'] == 1;
   }
 

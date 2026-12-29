@@ -78,7 +78,7 @@ final class ReportDocumentExport {
         }
         if(name==null||name.length()>(xlsx?160:100)||!name.matches("[A-Za-z0-9_-]+\\.(csv|xlsx|pdf)")||
                 (!csv&&!xlsx&&!pdf)||!name.endsWith(csv?".csv":xlsx?".xlsx":".pdf")||
-                (reportPdf&&(!pdf||!(name.startsWith("skybee-finance-")||name.startsWith("skybee-attendance-"))))){
+                (reportPdf&&(!pdf||!(name.startsWith("skybee-finance-")||name.startsWith("skybee-attendance-")||name.startsWith("skybee-payroll-"))))){
             result.error("report_name_invalid","Report name invalid.",null);return;
         }
         pending=result;
@@ -118,10 +118,19 @@ final class ReportDocumentExport {
     }
 
     void writeCatalog(MethodChannel.Result result, String token, byte[] bytes) {
+        writeBytes(result, token, bytes, "catalog_size_invalid", "Catalog exceeds the size limit.");
+    }
+
+    void writeReportBytes(MethodChannel.Result result, String token, byte[] bytes) {
+        writeBytes(result, token, bytes, "report_size_invalid", "Report exceeds the size limit.");
+    }
+
+    private void writeBytes(MethodChannel.Result result, String token, byte[] bytes,
+                            String errorCode, String errorMessage) {
         if (bytes == null || bytes.length == 0 || bytes.length > 8 * 1024 * 1024) {
             if (bytes != null) Arrays.fill(bytes, (byte) 0);
             cancel(token);
-            result.error("catalog_size_invalid", "Catalog exceeds the size limit.", null);
+            result.error(errorCode, errorMessage, null);
             return;
         }
         write(result, token, bytes.length, false, () -> new ByteArrayInputStream(bytes),
@@ -149,7 +158,13 @@ final class ReportDocumentExport {
                     if(input==null)throw new IOException();actual=copy(target,input,new OutputStream(){public void write(int b){}public void write(byte[] b,int o,int n){}},size);
                 }
                 if(target.cancelled||!Arrays.equals(expected,actual))throw new IOException();
-                main.post(()->{targets.remove(token);result.success(true);});
+                main.post(()->{
+                    targets.remove(token);
+                    if(target.cancelled){
+                        io.execute(target::remove);
+                        result.error("report_expired","Reauthorize report export.",null);
+                    }else result.success(true);
+                });
             }catch(Exception error){target.remove();main.post(()->{targets.remove(token);result.error("report_io_failed","Report write or verification failed.",null);});}
             finally{cleanup.run();BARRIER.endWrite();}
         });

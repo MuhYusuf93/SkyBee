@@ -94,6 +94,43 @@ final class AttendanceService {
 
   bool get supported => database.schemaVersion >= attendanceVersion;
 
+  /// Payroll reads the same replay and administrative decisions used by the
+  /// attendance report, within the payroll operation's database transaction.
+  Future<
+    ({
+      AttendanceConfiguration configuration,
+      List<AttendanceReportRow> sessions,
+      List<AttendanceAdministrativeRow> decisions,
+      List<AttendanceDayRow> days,
+    })
+  >
+  payrollFactsOn(
+    DatabaseExecutor db,
+    String employee,
+    CalendarDate from,
+    CalendarDate to, {
+    bool includeDays = false,
+  }) async {
+    await access.authorize(db);
+    final configuration = await _configurationOn(db);
+    final sessions = <AttendanceReportRow>[];
+    AttendanceCursor? cursor;
+    do {
+      final page = await _reportOn(db, from, to, employee, cursor);
+      sessions.addAll(page.rows);
+      if (sessions.length > 1400) throw const AppError('m59FileLimit');
+      cursor = page.next;
+    } while (cursor != null);
+    return (
+      configuration: configuration,
+      sessions: sessions,
+      decisions: await _administrationOn(db, from, to, employee, 1400),
+      days: includeDays
+          ? await _selectedDaysOn(db, from, to, employee, 366)
+          : const <AttendanceDayRow>[],
+    );
+  }
+
   Future<bool> shortcutVisible() async =>
       supported &&
       await database.read(

@@ -57,6 +57,11 @@ tersedia. Migrasi membiarkan sumber pengajuan historis tidak diketahui.
 Validator staging memeriksa keterkaitan audit, karyawan dan pertukaran
 kedua shift, termasuk pada arsip dengan referensi struktural yang sah.
 
+V89 menambah data penggajian dan flag default OFF untuk toko yang
+dimigrasikan. Jalur staging SQLCipher dan Web memeriksa ulang nominal,
+versi sumber, klaim, pembayaran, alokasi kasbon dan koreksi sebelum
+promosi. Format arsip dan kunci SQLCipher mengikuti kontrak yang ada.
+
 1. Semua reader/writer/maintenance melewati antrean coordinator serta semaphore dan file lock Android yang sama antar-engine/proses. Worker menutup koneksi sebelum melepas lease; tidak menyimpan koneksi headless idle.
 2. Startup mendeteksi header SQLite hanya untuk jalur migrasi. Sumber di-check, WAL di-checkpoint dan mode jurnal diverifikasi sebelum promosi satu berkas. Busy/ruang kurang menghentikan operasi dengan sumber tetap tersedia.
 3. Ekspor memakai ATTACH dengan key dan sqlcipher_export ke `.incoming`, bukan PRAGMArekey terhadap plaintext. Transfer user_version/application_id/auto_vacuum eksplisit. Fingerprint terurut dan streaming mencakup DDL/index/trigger/semua tabel/sequence. Rowlog/key tidak disimpan sebagai bukti.

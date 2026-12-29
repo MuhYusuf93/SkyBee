@@ -14,6 +14,30 @@
     "financeTaxOverpayment"
   ],
   "families": {
+    "payrollOption_": {
+      "source": "Pilihan konfigurasi penggajian",
+      "enums": [
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollRateBasis"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollFrequency"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollSource"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollProration"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollBasis"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollLineKind"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollMethod"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollAdvanceKind"}
+      ]
+    },
+    "payrollState_": {
+      "source": "Status slip dan pembayaran",
+      "enums": [
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollState"},
+        {"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollPaymentState"}
+      ]
+    },
+    "payrollLine_": {
+      "source": "Jenis baris slip gaji",
+      "enums": [{"path": "lib/features/payroll/domain/payroll.dart", "name": "PayrollLineKind"}]
+    },
     "attendanceAssign_": {
       "source": "Jenis assignment jadwal",
       "enums": [{"path": "lib/features/attendance/domain/work_attendance.dart", "name": "WorkAssignmentKind"}]

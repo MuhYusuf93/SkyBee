@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.16+77 · skema 84 · M5.16.3 CLOSED.** Panduan memakai
-label UI Indonesia. [Penerimaan](M5163_ACCEPTANCE.md) · [Bukti pemasangan +77/V84](evidence/m5163/poco-rollout.json).
+**SkyBee 0.5.17+85 · skema 89 · kandidat M5.17.2.** Panduan memakai
+label UI Indonesia. [Penerimaan](M5172_ACCEPTANCE.md).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -24,7 +24,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +77/V84 di Poco F6 setelah satu pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +77](evidence/m5163/poco-rollout.json). |
+| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +84/V88 di Poco F6 setelah pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +84](evidence/m5171-closure/results.json). |
 | APK Android operasional | `com.example.kasir_app` +59 telah dibangun sebagai artefak historis. Paket operasional yang terpasang dipertahankan. Publikasi produksi/Play Store di luar penerimaan ini. |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
@@ -86,8 +86,8 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | Peran atau sesi | Akses operasional | Batas otorisasi |
 | --- | --- | --- |
 | Kasir | Cari, scan, keranjang, bayar, hasil transaksi, kasbon, retur dan tindakan kas sesuai kebijakan | Pengaturan toko, penyesuaian poin dan override tertentu membutuhkan akses Pemilik. Jadwal backup yang sudah berizin dapat dijalankan atau ditunda dari beranda Android. |
-| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Keuangan, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Peran ini mengubah pajak, harga adaptif dan pengaturan loyalitas, serta membuka laporan pajak dan detail retur, transfer katalog, jadwal, persetujuan Drive dan restore. |
-| Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Pajak, harga adaptif, transfer katalog Pemilik, pengelolaan cadangan, dan laporan keuangan mengikuti gate Pemilik. |
+| Pemilik | **Kasir → Kelola → Pengelolaan** untuk Gudang, Member, Manajemen Karyawan, Keuangan, Riwayat, Laporan dan **Pengaturan toko** | PIN, autentikasi ulang atau biometrik Android mengikuti aksi dan kebijakan sesi. Peran ini mengakses penggajian dan kasbon karyawan saat fitur aktif, serta pajak, harga adaptif, loyalitas, laporan, transfer katalog, persetujuan Drive dan restore. |
+| Gudang lokal | **Kasir → Kelola** melalui akses Gudang bila pola kerja menyediakan peran tersebut | Hak inventaris dan pemasok ditentukan oleh capability. Penggajian, pajak, harga adaptif, transfer katalog Pemilik, cadangan dan laporan keuangan memakai akses Pemilik. |
 | Gudang LAN | **Koneksi LAN dengan Gudang** atau workspace pairing tersimpan | Katalog dan penerimaan sesuai izin host. Opname dan konfigurasi toko dijalankan pada host dengan akses lokal yang sesuai. |
 
 | ID | Jalur utama dan tujuan | Akses dan kondisi | Rincian |
@@ -118,6 +118,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | EMP-01 | Pengelolaan → Manajemen Karyawan → Daftar / Tambah karyawan / Detail Karyawan → Riwayat Kepegawaian | Pemilik, V85 dan Manajemen Karyawan aktif. | [Karyawan](#alur-karyawan) |
 | EMP-02 | Pengaturan toko → Toko & Operasional → Manajemen Karyawan, atau Pencarian Cepat → Manajemen Karyawan | Pemilik, V85. Aktivasi dapat diakses saat modul OFF. | [Karyawan](#alur-karyawan) |
 | ATT-01–05 | Manajemen Karyawan → Kehadiran Harian dan Pengaturan toko → Pengaturan Absensi. Pintasan di Lainnya dan layar kunci Kasir. | Kandidat V88. Editor dan laporan untuk Pemilik. Absensi umum mengikuti verifikasi identitas dan kebijakan PIN. | [Absensi](#alur-absensi) |
+| PAY-01–04 | Pengaturan toko → Pengaturan penggajian dan Manajemen Karyawan → ikon pembayaran | Pemilik mengaktifkan penggajian, menghitung gaji, mencatat kasbon dan pembayaran, serta menyimpan slip. | [Penggajian](#alur-penggajian) |
 | INV-01–10 | Pengelolaan → Gudang → Barang / Kategori / Supplier / Rak / Promo; Barang → Tambah barang atau Detail barang | Pemilik/Gudang lokal; tab dan tindakan mengikuti fitur dan izin | [Gudang](#alur-gudang) |
 | INV-03 | Pengelolaan → Gudang → Barang → Tambah barang atau Detail barang → Ubah barang → Ukuran & kemasan → Multisatuan → Tambah satuan | Editor inventaris lokal, dengan **Multisatuan** aktif pada pengaturan toko | [Multisatuan](#alur-gudang) |
 | INV-04/08 | Pengelolaan → Gudang → Barang → Detail barang → Grosir bertingkat, atau Gudang → Promo → Harga adaptif → Tambah / buka aturan → Simulasi promo | Pemilik dan flag harga terkait | [Harga adaptif](#harga-adaptif-m510) |
@@ -880,6 +881,36 @@ flowchart TD
 ~~~
 
 [Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
+
+<a id="alur-penggajian"></a>
+
+### Penggajian dan slip gaji · PAY-01–04
+
+| ID | Rute | Akses |
+| --- | --- | --- |
+| PAY-01 | Pengaturan toko → Toko & Operasional → Pengaturan penggajian | Pemilik mengatur aktivasi dari preset. Manajemen Karyawan wajib aktif. |
+| PAY-02 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Penggajian | Pemilik memilih tarif dan komponen, membuka periode, membuat draf, meninjau sumber, dan mengesahkan slip. |
+| PAY-03 | Pengelolaan → Manajemen Karyawan → ikon pembayaran → Kasbon Karyawan | Pemilik mencatat pencairan, rencana angsuran dan saldo tersisa. |
+| PAY-04 | Penggajian → Periode → Slip gaji | Pemilik mencatat pembayaran atau koreksi, melihat riwayat, menyimpan PDF, atau mengekspor XLSX dari daftar periode. |
+
+Nominal gaji dan kasbon memerlukan akses Pemilik. Sumber manual dapat
+dipakai ketika absensi OFF. Pencatatan pembayaran bersifat operasional
+dan jurnal penggajian masuk cakupan M5.17.3.
+
+```mermaid
+flowchart LR
+  A[Tarif, komponen dan periode] --> B[Draf]
+  B --> C[Tinjau kalkulasi dan sumber]
+  C -->|Pengesahan dengan verifikasi Pemilik| D[Slip final]
+  D --> E[Belum dibayar]
+  E --> F[Dibayar sebagian]
+  E --> G[Lunas]
+  F --> G
+  D --> H[Slip PDF dan rekap XLSX]
+```
+
+Verifikasi visual mencakup layar terkunci, daftar periode kosong, peringatan
+di draf, dan status pembayaran pada slip. PDF memisahkan draf dari slip final.
 
 <a id="alur-gudang"></a>
 
@@ -2569,6 +2600,7 @@ berada pada [INV-03](#alur-gudang), [INV-GRP-01–06](#alur-kelompok) dan
 | [`lib/features/attendance/presentation/attendance_plan_screens.dart`](../lib/features/attendance/presentation/attendance_plan_screens.dart) | [ATT-03](#alur-absensi) | Template, penugasan, salin minggu dan tukar shift |
 | [`lib/features/attendance/presentation/attendance_quick_screen.dart`](../lib/features/attendance/presentation/attendance_quick_screen.dart) | [ATT-02](#alur-absensi) | Kartu/PIN, tindakan eksplisit dan konfirmasi setelah simpan |
 | [`lib/features/attendance/presentation/attendance_settings_screen.dart`](../lib/features/attendance/presentation/attendance_settings_screen.dart) | [ATT-01](#alur-absensi) | Fitur, mode, kartu serta opsi sesi kasir |
+| [`lib/features/payroll/presentation/payroll_screen.dart`](../lib/features/payroll/presentation/payroll_screen.dart) | [PAY-01–04](#alur-penggajian) | Rute Pemilik untuk tarif, komponen, periode, kasbon, slip dan ekspor |
 | [`lib/features/archive/presentation/archive_selection_screen.dart`](../lib/features/archive/presentation/archive_selection_screen.dart) | [INV-10](#alur-gudang) | `ArchiveSelectionButton`, `_ArchiveSelectionScreen`, `_PurgeReview` |
 | [`lib/features/backup/presentation/backup_export_name_dialog.dart`](../lib/features/backup/presentation/backup_export_name_dialog.dart) | [BACK-01](#alur-backup) | `BackupExportNameDialog` |
 | [`lib/features/backup/presentation/backup_retention_screen.dart`](../lib/features/backup/presentation/backup_retention_screen.dart) | [BACK-03](#alur-backup) | `BackupRetentionScreen`, `_RetentionForm` |

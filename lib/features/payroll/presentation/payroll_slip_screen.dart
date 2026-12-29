@@ -1,0 +1,821 @@
+part of 'payroll_screen.dart';
+
+class _PeriodRoute extends StatelessWidget {
+  const _PeriodRoute({required this.period});
+  final _Row period;
+  @override
+  Widget build(BuildContext context) =>
+      _SecurePayroll((context) => _PeriodView(period: period));
+}
+
+class _PeriodView extends StatefulWidget {
+  const _PeriodView({required this.period});
+  final _Row period;
+
+  @override
+  State<_PeriodView> createState() => _PeriodViewState();
+}
+
+class _PeriodViewState extends State<_PeriodView> {
+  List<PayrollSlip> _rows = [];
+  String? _next, _error, _employee;
+  PayrollState? _state;
+  bool _busy = false;
+  String get _id => widget.period['id'] as String;
+  AppServices get _app => context.read<AppServices>();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load({bool more = false}) async {
+    if (!mounted || _busy) return;
+    await _run(() async {
+      final page = await _app.payroll.slips(
+        _id,
+        after: more ? _next ?? '' : '',
+        state: _state,
+        employee: _employee,
+      );
+      if (!mounted) return;
+      setState(() {
+        _rows = more ? [..._rows, ...page.rows] : page.rows;
+        _next = page.next;
+      });
+    });
+  }
+
+  Future<void> _run(Future<void> Function() work) async {
+    if (!mounted || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await work();
+    } catch (error) {
+      if (mounted) setState(() => _error = safeError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _newDrafts() async {
+    await _run(() async {
+      final app = _app;
+      final selected = await _chooseEmployees(context, multiple: true);
+      if (!mounted || selected.isEmpty) return;
+      final grant = app.payroll.grant;
+      final requests =
+          <String, ({String id, int employmentPeriod, PayrollInput input})>{};
+      final names = <String, String>{};
+      for (final employee in selected) {
+        final details = await app.employees.detail(employee.id);
+        var period = details.period;
+        if (selected.length == 1 && period > 1 && mounted) {
+          final choice = await _form(
+            context,
+            'payrollNewDraft',
+            [
+              _options('payrollEmployment', {
+                for (var i = 1; i <= details.period; i++) '$i': '$i',
+              }, initial: '$period'),
+            ],
+            summary: [employee.name],
+          );
+          if (choice == null) return;
+          period = int.parse(choice.single);
+        }
+        requests[employee.id] = (
+          id: _ids.next().value,
+          employmentPeriod: period,
+          input: const PayrollInput(),
+        );
+        names[employee.id] = employee.name;
+      }
+      final outcomes = await app.payroll.createDrafts(
+        _id,
+        requests,
+        expected: grant,
+      );
+      if (!mounted) return;
+      if (outcomes.length == 1 && outcomes.values.single == null) {
+        await _push(context, _SlipRoute(id: requests.values.single.id));
+      } else {
+        await _form(
+          context,
+          'payrollBatchResult',
+          [],
+          summary: [
+            for (final outcome in outcomes.entries)
+              '${names[outcome.key]} · ${tr(context, outcome.value ?? 'payrollDraftSaved')}',
+          ],
+        );
+      }
+    });
+    await _load();
+  }
+
+  Future<void> _export() => _run(() async {
+    final app = _app;
+    final grant = app.payroll.grant;
+    final language = _language(context);
+    final slips = await app.payroll.exportPeriod(
+      _id,
+      state: _state,
+      employee: _employee,
+      expected: grant,
+    );
+    await _savePayrollFile(
+      app,
+      'skybee-payroll-${widget.period['first_day']}',
+      'xlsx',
+      payrollWorkbook(slips, language: language),
+      grant,
+    );
+  });
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(tr(context, 'payrollPeriod')),
+      actions: [
+        IconButton(
+          tooltip: tr(context, 'payrollFilterEmployee'),
+          icon: const Icon(Icons.person_search),
+          onPressed: _busy
+              ? null
+              : () async {
+                  try {
+                    final rows = await _chooseEmployees(context);
+                    if (mounted && rows.isNotEmpty) {
+                      setState(() => _employee = rows.single.id);
+                      await _load();
+                    }
+                  } catch (error) {
+                    if (context.mounted) _notify(context, error);
+                  }
+                },
+        ),
+        IconButton(
+          tooltip: 'XLSX',
+          onPressed: _busy ? null : _export,
+          icon: const Icon(Icons.download_outlined),
+        ),
+      ],
+    ),
+    body: _contents([
+      Text(
+        '${widget.period['first_day']} / ${widget.period['last_day']}',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      if (_busy) const LinearProgressIndicator(),
+      if (_error != null) Text(tr(context, _error!)),
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          DropdownButton<PayrollState?>(
+            value: _state,
+            items: [
+              DropdownMenuItem(
+                value: null,
+                child: Text(tr(context, 'employeeAll')),
+              ),
+              for (final state in PayrollState.values)
+                DropdownMenuItem(
+                  value: state,
+                  child: Text(tr(context, payrollStateKey(state))),
+                ),
+            ],
+            onChanged: _busy
+                ? null
+                : (value) {
+                    setState(() => _state = value);
+                    _load();
+                  },
+          ),
+          if (_employee != null)
+            ActionChip(
+              label: Text(tr(context, 'payrollClearEmployee')),
+              onPressed: _busy
+                  ? null
+                  : () {
+                      setState(() => _employee = null);
+                      _load();
+                    },
+            ),
+        ],
+      ),
+      if (_rows.isEmpty && !_busy && _error == null)
+        Text(tr(context, 'payrollEmpty')),
+      for (final slip in _rows)
+        ListTile(
+          title: Text(slip.snapshot['name'] as String),
+          subtitle: Text(
+            [
+              tr(context, payrollStateKey(slip.state)),
+              if (slip.paymentState case final state?)
+                tr(context, payrollStateKey(state)),
+            ].join(' · '),
+          ),
+          trailing: Text(_money(context, slip.snapshot, slip.totals.net)),
+          onTap: () async {
+            await _push(context, _SlipRoute(id: slip.id));
+            await _load();
+          },
+        ),
+      if (_next != null)
+        TextButton(
+          onPressed: _busy ? null : () => _load(more: true),
+          child: Text(tr(context, 'attendanceMore')),
+        ),
+    ]),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: _busy ? null : _newDrafts,
+      icon: const Icon(Icons.group_add_outlined),
+      label: Text(tr(context, 'payrollNewDraft')),
+    ),
+  );
+}
+
+class _SlipRoute extends StatelessWidget {
+  const _SlipRoute({required this.id, this.revision});
+  final String id;
+  final int? revision;
+  @override
+  Widget build(BuildContext context) =>
+      _SecurePayroll((context) => _SlipView(id: id, revision: revision));
+}
+
+class _SlipView extends StatefulWidget {
+  const _SlipView({required this.id, this.revision});
+  final String id;
+  final int? revision;
+  @override
+  State<_SlipView> createState() => _SlipViewState();
+}
+
+class _SlipViewState extends State<_SlipView> {
+  PayrollSlip? _slip;
+  List<_Row> _events = [];
+  bool _busy = false;
+  String? _error;
+  AppServices get _app => context.read<AppServices>();
+
+  @override
+  void initState() {
+    super.initState();
+    _run((app) async {
+      _slip = await app.payroll.detail(widget.id, revision: widget.revision);
+    });
+  }
+
+  Future<void> _run(Future<void> Function(AppServices) action) async {
+    if (_busy || !mounted) return;
+    final app = _app;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action(app);
+      final events = await app.payroll.events(widget.id);
+      if (mounted) setState(() => _events = events);
+    } catch (error) {
+      if (mounted) {
+        _notify(context, error);
+        setState(() => _error = safeError(error));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _fresh(
+    AppServices app,
+    Future<void> Function(FreshActionProof) action,
+  ) async {
+    final generation = app.database.generation;
+    final ready = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const PinScreen(freshPurpose: 'payroll'),
+      ),
+    );
+    if (ready != true || app.database.generation != generation) return;
+    final proof = app.management.claimFresh('payroll');
+    try {
+      await action(proof);
+    } finally {
+      app.management.releaseClaim(proof);
+    }
+  }
+
+  Future<void> _saveInput(
+    PayrollSlip slip,
+    PayrollInput input,
+    AppServices app,
+  ) async {
+    _slip = await app.payroll.saveDraft(
+      slip.id,
+      slip.period,
+      slip.employee,
+      slip.employmentPeriod,
+      input,
+      operation: _ids.next().value,
+      expectedRevision: slip.revision,
+    );
+  }
+
+  Future<void> _editInput(PayrollSlip slip) => _run((app) async {
+    final selected = await _form(context, 'payrollReview', [
+      _options('payrollSource', {
+        'day': 'payrollManualDay',
+        'component': 'payrollComponents',
+        'recurring': 'payrollRecurring',
+        'advance': 'payrollAdvance',
+        'overtime': 'payrollOvertime',
+        'monthly': 'payrollMonthlyOverride',
+        'remove': 'payrollRemoveInput',
+      }),
+    ]);
+    if (selected == null || !mounted) return;
+    final d = slip.input;
+    final days = [...d.days];
+    final components = [...d.components];
+    final advances = [...d.advances];
+    final overtime = [...d.overtime];
+    final monthly = {...d.monthlyOverrides};
+    final codec = await _codec(context);
+    if (!mounted) return;
+    switch (selected.single) {
+      case 'day':
+        final input = await _form(context, 'payrollManualDay', [
+          _field(
+            'payrollDate',
+            date: true,
+            initial: slip.snapshot['first'] as String,
+          ),
+          _field('payrollDayUnits', number: true, initial: '1000'),
+          _field('payrollWorkMinutes', number: true, initial: '0'),
+          _field('attendanceShifts', number: true, initial: '0'),
+          _field('payrollReason'),
+        ]);
+        if (input == null) return;
+        final day = CalendarDate(input[0]);
+        final minutes = int.parse(input[2]);
+        if (minutes < 0 || minutes > 1440) invalidPayroll();
+        days.removeWhere((value) => value.day == day);
+        days.add((
+          day: day,
+          units: PayrollUnits(
+            dayThousandths: int.parse(input[1]),
+            milliseconds: minutes * 60000,
+            shifts: int.parse(input[3]),
+          ),
+          reason: input[4],
+        ));
+      case 'component':
+        final id = await _pickPayrollRow(
+          context,
+          'payrollComponents',
+          (after) => app.payroll.components(after: after, activeOnly: true),
+          (row) => PayrollComponent.fromJson(payrollJson(row['terms'])).name,
+        );
+        if (id == null || !mounted) return;
+        final terms = await app.payroll.component(id);
+        if (!mounted) return;
+        final manual =
+            terms.basis == PayrollBasis.manual ||
+            terms.basis == PayrollBasis.salesPercent;
+        final input = await _form(
+          context,
+          'payrollComponents',
+          [
+            if (manual)
+              _field(
+                terms.basis == PayrollBasis.salesPercent
+                    ? 'payrollSalesBasis'
+                    : 'payrollAmount',
+                number: true,
+              ),
+            _field('payrollReason'),
+          ],
+          summary: [terms.name],
+        );
+        if (input == null) return;
+        components.removeWhere((entry) => entry.id == id);
+        components.add((
+          id: id,
+          amount: manual ? codec.parse(input.first).amountMinor : null,
+          reason: input.last,
+        ));
+      case 'advance':
+        final id = await _pickPayrollRow(
+          context,
+          'payrollAdvance',
+          (after) =>
+              app.payroll.advances(after: after, employee: slip.employee),
+          (row) =>
+              '${row['day']} · ${row['reason']} · ${(row['amount'] as int) - (row['allocated'] as int)}',
+        );
+        if (id == null || !mounted) return;
+        final input = await _form(context, 'payrollAdvance', [
+          _field('payrollAmount', number: true),
+        ]);
+        if (input == null) return;
+        advances.removeWhere((entry) => entry.id == id);
+        advances.add((id: id, amount: codec.parse(input.single).amountMinor));
+      case 'recurring':
+        final carried = await app.payroll.recurringComponents(slip.id);
+        final existing = components.map((row) => row.id).toSet();
+        components.addAll(carried.where((row) => !existing.contains(row.id)));
+      case 'overtime':
+        final approvals = await app.payroll.approvedOvertime(slip.id);
+        if (!mounted) return;
+        final choices = {
+          for (final row in approvals)
+            row.id:
+                '${row.start.iso} · ${row.approved} ${tr(context, 'payrollWorkMinutes')}',
+        };
+        if (choices.isEmpty) throw const AppError('payrollOvertimeReview');
+        final input = await _form(context, 'payrollOvertime', [
+          _options('payrollOvertime', choices),
+          _field('payrollOvertimeRate', number: true),
+          _field('payrollReason'),
+        ]);
+        if (input == null) return;
+        overtime.removeWhere((entry) => entry.id == input[0]);
+        overtime.add((
+          id: input[0],
+          rate: codec.parse(input[1]).amountMinor,
+          reason: input[2],
+        ));
+      case 'monthly':
+        final input = await _form(context, 'payrollMonthlyOverride', [
+          _field(
+            'payrollDate',
+            date: true,
+            initial: slip.snapshot['first'] as String,
+          ),
+          _field('payrollAmount', number: true),
+          _field('payrollReason'),
+        ]);
+        if (input == null) return;
+        monthly[input[0]] = (
+          amount: codec.parse(input[1]).amountMinor,
+          reason: input[2],
+        );
+      case 'remove':
+        final entries = {
+          for (final item in days)
+            'day:${item.day.iso}': '${item.day.iso} · ${item.reason}',
+          for (final item in components) 'component:${item.id}': item.reason,
+          for (final item in advances)
+            'advance:${item.id}':
+                '${tr(context, 'payrollAdvance')} · ${item.amount}',
+          for (final item in overtime) 'overtime:${item.id}': item.reason,
+          for (final item in monthly.entries)
+            'monthly:${item.key}': item.value.reason,
+        };
+        if (entries.isEmpty) return;
+        final input = await _form(context, 'payrollRemoveInput', [
+          _options('payrollSource', entries),
+        ]);
+        if (input == null) return;
+        final parts = input.single.split(':');
+        switch (parts.first) {
+          case 'day':
+            days.removeWhere((item) => item.day.iso == parts.last);
+          case 'component':
+            components.removeWhere((item) => item.id == parts.last);
+          case 'advance':
+            advances.removeWhere((item) => item.id == parts.last);
+          case 'overtime':
+            overtime.removeWhere((item) => item.id == parts.last);
+          case 'monthly':
+            monthly.remove(parts.last);
+        }
+    }
+    await _saveInput(
+      slip,
+      PayrollInput(
+        days: days,
+        components: components,
+        advances: advances,
+        overtime: overtime,
+        monthlyOverrides: monthly,
+      ),
+      app,
+    );
+  });
+
+  Future<void> _pay(PayrollSlip slip) => _run((app) async {
+    final today = await app.employees.today();
+    if (!mounted) return;
+    final form = await _form(
+      context,
+      'payrollPayment',
+      [
+        _field('payrollDate', date: true, initial: today),
+        _field('payrollAmount', number: true),
+        _choices('payrollMethod', PayrollMethod.values),
+        _field('payrollReference'),
+      ],
+      summary: [tr(context, 'payrollOperational')],
+    );
+    if (form == null || !mounted) return;
+    final codec = await _codec(context);
+    _slip = await app.payroll.pay(
+      slip.id,
+      slip.revision,
+      _ids.next().value,
+      CalendarDate(form[0]),
+      codec.parse(form[1]).amountMinor,
+      method: PayrollMethod.values.byName(form[2]),
+      reference: form[3],
+    );
+  });
+
+  Future<void> _adjust(PayrollSlip slip) => _run((app) async {
+    final form = await _form(context, 'payrollAdjust', [
+      _field('employeeName'),
+      _field('payrollAmount', number: true),
+      _choices('payrollLineType', PayrollLineKind.values),
+      _field('payrollReason'),
+    ]);
+    if (form == null || !mounted) return;
+    final codec = await _codec(context);
+    if (!mounted) return;
+    await _fresh(app, (proof) async {
+      _slip = await app.payroll.adjust(
+        slip.id,
+        slip.revision,
+        _ids.next().value,
+        proof: proof,
+        label: form[0],
+        amount: codec.parse(form[1]).amountMinor,
+        kind: PayrollLineKind.values.byName(form[2]),
+        reason: form[3],
+      );
+    });
+  });
+
+  Future<void> _reverse(PayrollSlip slip, {_Row? payment}) => _run((app) async {
+    final draft = slip.state == PayrollState.draft;
+    final form = await _form(context, draft ? 'cancel' : 'payrollReverse', [
+      _field('payrollReason'),
+    ]);
+    if (form == null || !mounted) return;
+    final operation = _ids.next().value;
+    if (draft) {
+      _slip = await app.payroll.cancelDraft(
+        slip.id,
+        slip.revision,
+        operation,
+        form.single,
+      );
+    } else {
+      await _fresh(app, (proof) async {
+        _slip = payment == null
+            ? await app.payroll.reverse(
+                slip.id,
+                slip.revision,
+                operation,
+                form.single,
+                proof,
+              )
+            : await app.payroll.reversePayment(
+                slip.id,
+                slip.revision,
+                payment['id'] as String,
+                operation,
+                form.single,
+                proof,
+              );
+      });
+    }
+  });
+
+  Future<void> _pdf(PayrollSlip slip) => _run((app) async {
+    final grant = app.payroll.grant;
+    final language = _language(context);
+    final today = await app.employees.today();
+    ui.Image? logo;
+    try {
+      final bytes = await StoreLogoService(
+        app.database,
+        app.management,
+      ).current();
+      if (bytes != null) {
+        final codec = await ui.instantiateImageCodec(bytes, targetWidth: 150);
+        try {
+          logo = (await codec.getNextFrame()).image;
+        } finally {
+          codec.dispose();
+        }
+      }
+      final pdf = await payrollPdf(
+        slip,
+        language: language,
+        issuedOn: today,
+        logo: logo,
+      );
+      await _savePayrollFile(
+        app,
+        'skybee-payroll-${slip.id}-${slip.revision}',
+        'pdf',
+        pdf,
+        grant,
+      );
+    } finally {
+      logo?.dispose();
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final slip = _slip;
+    final editable = widget.revision == null;
+    String t(String key) => tr(context, key);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t('payrollSlip')),
+        actions: [
+          if (slip != null)
+            IconButton(
+              tooltip: 'PDF',
+              onPressed: _busy ? null : () => _pdf(slip),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+            ),
+        ],
+      ),
+      body: _contents([
+        if (_busy) const LinearProgressIndicator(),
+        if (_error != null) Text(t(_error!)),
+        if (slip != null) ...[
+          Text(
+            slip.snapshot['name'] as String,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          Text(
+            '${slip.snapshot['first']} / ${slip.snapshot['last']} · ${t(payrollStateKey(slip.state))}',
+          ),
+          if (slip.revision > 1 && editable)
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => _push(
+                      context,
+                      _SlipRoute(id: slip.id, revision: slip.revision - 1),
+                    ),
+              child: Text(t('payrollPrevious')),
+            ),
+          for (final warning in slip.review)
+            ListTile(
+              leading: const Icon(Icons.warning_amber),
+              title: Text(warning.split('|').map(t).join(' · ')),
+            ),
+          for (final line in slip.lines)
+            ListTile(
+              title: Text(t(line.label)),
+              subtitle: Text(
+                '${t('payrollLine_${line.kind.name}')} · ${_money(context, slip.snapshot, line.rate)} × ${line.numerator} / ${line.denominator}',
+              ),
+              trailing: Text(_money(context, slip.snapshot, line.amount)),
+            ),
+          const Divider(),
+          for (final (label, value) in [
+            ('payrollGross', slip.totals.gross),
+            ('payrollDeductions', slip.totals.deductions),
+            ('payrollNet', slip.totals.net),
+            if (slip.effective) ('payrollPaid', slip.paid),
+            if (slip.outstanding case final balance?)
+              ('payrollBalance', balance),
+          ])
+            ListTile(
+              title: Text(t(label)),
+              trailing: Text(_money(context, slip.snapshot, value)),
+            ),
+          if (slip.paymentState case final state?)
+            Text(t(payrollStateKey(state))),
+          if (slip.effective) Text(t('payrollOperational')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (editable && slip.state == PayrollState.draft) ...[
+                OutlinedButton(
+                  onPressed: _busy ? null : () => _editInput(slip),
+                  child: Text(t('payrollReview')),
+                ),
+                OutlinedButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _run((app) => _saveInput(slip, slip.input, app)),
+                  child: Text(t('payrollRecalculate')),
+                ),
+                FilledButton(
+                  onPressed: _busy || slip.review.isNotEmpty
+                      ? null
+                      : () => _run(
+                          (app) => _fresh(app, (proof) async {
+                            _slip = await app.payroll.finalize(
+                              slip.id,
+                              slip.revision,
+                              _ids.next().value,
+                              proof,
+                            );
+                          }),
+                        ),
+                  child: Text(t('payrollFinalize')),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : () => _reverse(slip),
+                  child: Text(t('payrollCancelDraft')),
+                ),
+              ],
+              if (editable && slip.effective) ...[
+                if (slip.outstanding! > 0)
+                  FilledButton(
+                    onPressed: _busy ? null : () => _pay(slip),
+                    child: Text(t('payrollPayment')),
+                  ),
+                OutlinedButton(
+                  onPressed: _busy ? null : () => _adjust(slip),
+                  child: Text(t('payrollAdjust')),
+                ),
+                if (slip.paid == 0)
+                  TextButton(
+                    onPressed: _busy ? null : () => _reverse(slip),
+                    child: Text(t('payrollReverse')),
+                  ),
+              ],
+            ],
+          ),
+          for (final entry in _events)
+            if (entry['kind'] == 'payment' ||
+                entry['kind'] == 'paymentReversal')
+              ListTile(
+                title: Text(
+                  '${t(entry['kind'] == 'payment' ? 'payrollEvent_payment' : 'payrollEvent_paymentReversal')} · ${_money(context, slip.snapshot, entry['amount'] as int)}',
+                ),
+                subtitle: Text(
+                  '${entry['day']} · ${entry['reference']} ${entry['reason']}',
+                ),
+                trailing:
+                    editable &&
+                        !_busy &&
+                        slip.effective &&
+                        entry['kind'] == 'payment' &&
+                        !_events.any((item) => item['reverses'] == entry['id'])
+                    ? IconButton(
+                        tooltip: t('payrollReverse'),
+                        icon: const Icon(Icons.undo),
+                        onPressed: () => _reverse(slip, payment: entry),
+                      )
+                    : null,
+              ),
+        ],
+      ]),
+    );
+  }
+}
+
+Future<void> _savePayrollFile(
+  AppServices app,
+  String name,
+  String extension,
+  Uint8List bytes,
+  PayrollGrant grant,
+) async {
+  final mime = extension == 'pdf'
+      ? 'application/pdf'
+      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  try {
+    await app.payroll.recheck(grant);
+    if (kIsWeb) {
+      downloadBrowserFile('$name.$extension', mime, bytes);
+      return;
+    }
+    final destination = ReportDestinationService(
+      app.management,
+      platform: app.backupPlatform,
+    );
+    final token = await destination.choose(
+      xlsx: extension == 'xlsx',
+      filename: '$name.$extension',
+      mime: mime,
+    );
+    if (token == null) return;
+    await destination.writeBytes(
+      token,
+      bytes,
+      authorize: () => app.payroll.recheck(grant),
+    );
+  } finally {
+    bytes.fillRange(0, bytes.length, 0);
+  }
+}

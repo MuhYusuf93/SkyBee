@@ -3,6 +3,7 @@ import '../../../core/domain/value_types.dart';
 import '../../../data/database/database_coordinator.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
+import '../../../data/database/payroll_schema.dart';
 import '../../management/application/management_service.dart';
 import '../data/onboarding_store.dart';
 import '../../settings/application/settings_service.dart';
@@ -168,6 +169,8 @@ final class OnboardingService {
               'employee_management_enabled': profile.employees ? 1 : 0,
             if (database.schemaVersion >= attendanceVersion)
               'attendance_flags': profile.attendanceFlags,
+            if (database.schemaVersion >= payrollVersion)
+              'payroll_enabled': profile.payroll ? 1 : 0,
             if (database.schemaVersion >= 66)
               'adaptive_pricing_flags': profile.adaptivePricing,
             'cost_visible': profile.ui.requirePurchaseCost ? 1 : 0,

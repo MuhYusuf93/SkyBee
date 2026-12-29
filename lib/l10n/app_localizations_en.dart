@@ -12359,4 +12359,365 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m59PostingInterrupted =>
       'Review this page again before resuming. Groups already saved will be kept.';
+
+  @override
+  String get payrollTitle => 'Payroll';
+
+  @override
+  String get payrollSettings => 'Payroll settings';
+
+  @override
+  String get payrollSettingsHelp =>
+      'Enable Employee Management before enabling payroll. Resolve drafts, payments and advances before turning payroll off.';
+
+  @override
+  String get payrollInvalid =>
+      'Check the payroll dates, amounts and calculation basis.';
+
+  @override
+  String get payrollDisabled => 'Payroll is turned off.';
+
+  @override
+  String get payrollChanged =>
+      'The data or session changed. Reload and review before continuing.';
+
+  @override
+  String get payrollUnresolved =>
+      'Resolve drafts, payments and advances before turning off payroll.';
+
+  @override
+  String get payrollRateMissing => 'Some eligible work dates have no rate.';
+
+  @override
+  String get payrollAttendanceDisabled =>
+      'Enable attendance or use a pay period with a manual source.';
+
+  @override
+  String get payrollAttendanceReview =>
+      'Review the attendance session or record a manual replacement with a reason.';
+
+  @override
+  String get payrollSourceMissing =>
+      'Provide quantities or proration for this part of the period.';
+
+  @override
+  String get payrollCommissionMissing =>
+      'Record approved commission for this commission-only rate.';
+
+  @override
+  String get payrollOvertimeReview =>
+      'Overtime requires a current approval and a verifiable source.';
+
+  @override
+  String get payrollAdvanceExceeded =>
+      'The installment exceeds the remaining advance.';
+
+  @override
+  String get payrollNegative =>
+      'Deductions exceed earnings. Review the calculation.';
+
+  @override
+  String get payrollReviewRequired =>
+      'Review payroll and complete the period before finalizing.';
+
+  @override
+  String get payrollOverlap =>
+      'This work period or source is already used by another payroll slip.';
+
+  @override
+  String get payrollPaymentExceeded =>
+      'Payment must be positive and within the remaining payroll amount.';
+
+  @override
+  String get backupPayrollInvalid =>
+      'Payroll history in the backup is inconsistent.';
+
+  @override
+  String get payrollBase => 'Base pay';
+
+  @override
+  String get payrollOvertime => 'Overtime';
+
+  @override
+  String get payrollPremium => 'Overtime premium';
+
+  @override
+  String get payrollAdvance => 'Employee Advances';
+
+  @override
+  String get payrollRates => 'Pay rates';
+
+  @override
+  String get payrollComponents => 'Pay components';
+
+  @override
+  String get payrollSlip => 'Payslip';
+
+  @override
+  String get payrollPeriod => 'Payroll period';
+
+  @override
+  String get payrollNewPeriod => 'Create period';
+
+  @override
+  String get payrollFrequency => 'Frequency';
+
+  @override
+  String get payrollSource => 'Source';
+
+  @override
+  String get payrollBasis => 'Calculation basis';
+
+  @override
+  String get payrollAmount => 'Amount';
+
+  @override
+  String get payrollInstallment => 'Planned installment';
+
+  @override
+  String get payrollAllocated => 'Allocated through payroll';
+
+  @override
+  String get payrollBalance => 'Balance';
+
+  @override
+  String get payrollGross => 'Gross earnings';
+
+  @override
+  String get payrollDeductions => 'Deductions';
+
+  @override
+  String get payrollNet => 'Net pay';
+
+  @override
+  String get payrollPaid => 'Paid amount';
+
+  @override
+  String get payrollPayment => 'Record payment';
+
+  @override
+  String get payrollIssuedOn => 'Issued on';
+
+  @override
+  String get payrollCurrency => 'Currency';
+
+  @override
+  String get payrollDate => 'Date';
+
+  @override
+  String get payrollAdvanceType => 'Advance type';
+
+  @override
+  String get payrollReason => 'Reason or source';
+
+  @override
+  String get payrollReference => 'Optional reference';
+
+  @override
+  String get payrollMethod => 'Method';
+
+  @override
+  String get payrollEmployment => 'Employment period';
+
+  @override
+  String get payrollProration => 'Proration rule';
+
+  @override
+  String get payrollAgreedDays => 'Agreed workday denominator';
+
+  @override
+  String get payrollLineType => 'Component type';
+
+  @override
+  String get payrollRateOrBps => 'Rate in minor units or basis points';
+
+  @override
+  String get payrollRecurring => 'Recurring';
+
+  @override
+  String get payrollOneTime => 'One-time';
+
+  @override
+  String get payrollEmpty => 'No records yet.';
+
+  @override
+  String get payrollFilterEmployee => 'Filter by employee';
+
+  @override
+  String get payrollClearEmployee => 'Clear employee filter';
+
+  @override
+  String get payrollNewDraft => 'Create drafts';
+
+  @override
+  String get payrollBatchResult => 'Draft results';
+
+  @override
+  String get payrollDraftSaved => 'Draft saved';
+
+  @override
+  String get payrollReview => 'Review and edit sources';
+
+  @override
+  String get payrollRecalculate => 'Recalculate';
+
+  @override
+  String get payrollFinalize => 'Finalize pay';
+
+  @override
+  String get payrollCancelDraft => 'Cancel draft';
+
+  @override
+  String get payrollReverse => 'Reverse record';
+
+  @override
+  String get payrollAdjust => 'Record adjustment';
+
+  @override
+  String get payrollPrevious => 'View previous revision';
+
+  @override
+  String get payrollOperational =>
+      'Operational payroll payment record. The financial journal is separate.';
+
+  @override
+  String get payrollManualDay => 'Manual work quantities';
+
+  @override
+  String get payrollDayUnits => 'Day units, 1000 = one day';
+
+  @override
+  String get payrollWorkMinutes => 'Net work minutes';
+
+  @override
+  String get payrollMonthlyOverride => 'Manual monthly proration';
+
+  @override
+  String get payrollSalesBasis => 'Owner-verified sales basis';
+
+  @override
+  String get payrollOvertimeRate => 'Hourly overtime rate or premium';
+
+  @override
+  String get payrollRemoveInput => 'Remove source from draft';
+
+  @override
+  String get payrollEvent_payment => 'Payment';
+
+  @override
+  String get payrollEvent_paymentReversal => 'Payment reversal';
+
+  @override
+  String get payrollLine_income => 'Earnings';
+
+  @override
+  String get payrollLine_deduction => 'Deduction';
+
+  @override
+  String get payrollState_draft => 'DRAFT';
+
+  @override
+  String get payrollState_finalized => 'Finalized';
+
+  @override
+  String get payrollState_adjusted => 'Adjusted';
+
+  @override
+  String get payrollState_cancelled => 'Cancelled';
+
+  @override
+  String get payrollState_reversed => 'Reversed';
+
+  @override
+  String get payrollState_unpaid => 'Unpaid';
+
+  @override
+  String get payrollState_partial => 'Partially paid';
+
+  @override
+  String get payrollState_paid => 'Paid in full';
+
+  @override
+  String get payrollState_overpaid => 'Overpaid';
+
+  @override
+  String get payrollOption_monthly => 'Monthly';
+
+  @override
+  String get payrollOption_daily => 'Daily';
+
+  @override
+  String get payrollOption_hourly => 'Hourly';
+
+  @override
+  String get payrollOption_shift => 'Per shift';
+
+  @override
+  String get payrollOption_commission => 'Commission only';
+
+  @override
+  String get payrollOption_weekly => 'Weekly';
+
+  @override
+  String get payrollOption_fortnightly => 'Fortnightly';
+
+  @override
+  String get payrollOption_custom => 'Custom dates';
+
+  @override
+  String get payrollOption_manual => 'Manual';
+
+  @override
+  String get payrollOption_attendance => 'Attendance';
+
+  @override
+  String get payrollOption_review => 'Review incomplete months';
+
+  @override
+  String get payrollOption_calendar => 'Calendar days';
+
+  @override
+  String get payrollOption_agreedDays => 'Agreed workdays';
+
+  @override
+  String get payrollOption_income => 'Earnings';
+
+  @override
+  String get payrollOption_deduction => 'Deduction';
+
+  @override
+  String get payrollOption_fixed => 'Fixed amount';
+
+  @override
+  String get payrollOption_days => 'Per day';
+
+  @override
+  String get payrollOption_hours => 'Per hour';
+
+  @override
+  String get payrollOption_shifts => 'Per shift';
+
+  @override
+  String get payrollOption_basePercent => 'Percent of base pay';
+
+  @override
+  String get payrollOption_salesPercent => 'Percent of declared sales';
+
+  @override
+  String get payrollOption_cash => 'Cash';
+
+  @override
+  String get payrollOption_transfer => 'Transfer';
+
+  @override
+  String get payrollOption_other => 'Other';
+
+  @override
+  String get payrollOption_advance => 'Advance';
+
+  @override
+  String get payrollOption_salaryAdvance => 'Separate salary advance';
+
+  @override
+  String get payrollPaidLeave => 'Credit approved paid leave as day pay';
 }

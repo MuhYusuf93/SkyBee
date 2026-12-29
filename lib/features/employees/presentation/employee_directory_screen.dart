@@ -7,6 +7,7 @@ import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../l10n/localization.dart';
 import '../../management/presentation/management_gate.dart';
+import '../../payroll/presentation/payroll_screen.dart';
 import '../../attendance/presentation/attendance_management_screen.dart';
 import '../domain/employee.dart';
 import 'employee_detail_screen.dart';
@@ -152,6 +153,28 @@ class _DirectoryState extends State<_Directory> {
     appBar: AppBar(
       title: Text(tr(context, 'employeeManagement')),
       actions: [
+        FutureBuilder<bool>(
+          future: context.read<AppServices>().payroll.enabled(),
+          builder: (context, snapshot) {
+            if (snapshot.data != true) return const SizedBox.shrink();
+            return PopupMenuButton<bool>(
+              tooltip: tr(context, 'payrollTitle'),
+              icon: const Icon(Icons.payments_outlined),
+              onSelected: (advances) =>
+                  _open(PayrollScreen(advances: advances)),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: false,
+                  child: Text(tr(context, 'payrollTitle')),
+                ),
+                PopupMenuItem(
+                  value: true,
+                  child: Text(tr(context, 'payrollAdvance')),
+                ),
+              ],
+            );
+          },
+        ),
         if (context.read<AppServices>().attendance.supported)
           FutureBuilder(
             future: context.read<AppServices>().attendance.configuration(),

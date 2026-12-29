@@ -210,6 +210,7 @@ final class ManagementService {
       'saleReturnOverride',
       'sale-refund-processing-fee',
       'finance-configuration',
+      'payroll',
       'archivePurge',
       'loyaltyAdjustment',
     ].contains(purpose)) {

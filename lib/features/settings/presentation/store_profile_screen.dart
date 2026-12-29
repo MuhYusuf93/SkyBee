@@ -1,6 +1,7 @@
 import '../../../data/database/manual_finance_schema.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../../data/database/attendance_schema.dart';
+import '../../../data/database/payroll_schema.dart';
 import '../../attendance/domain/work_attendance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +43,7 @@ List<ProfileToggle> profileControls(
   StoreProfileValues config, {
   bool employees = true,
   bool attendance = false,
+  bool payroll = false,
 }) {
   String optionTitle(StoreProfileFeature feature) => switch (feature) {
     StoreProfileFeature.categories => 'categories',
@@ -61,6 +63,12 @@ List<ProfileToggle> profileControls(
         'employeeManagement',
         config.employees,
         (value) => config.copyWith(employees: value),
+      ),
+    if (payroll && config.employees)
+      (
+        'payrollSettings',
+        config.payroll,
+        (value) => config.copyWith(payroll: value),
       ),
     if (attendance && config.employees)
       for (final (flag, key) in [
@@ -246,6 +254,8 @@ class StoreProfileOptions extends StatelessWidget {
         ),
       if (section == SettingsTarget.employees)
         Text(tr(context, 'employeeSettingsHelp')),
+      if (section == SettingsTarget.payroll)
+        Text(tr(context, 'payrollSettingsHelp')),
       for (final (label, enabled, change) in profileControls(
         values,
         employees:
@@ -254,10 +264,14 @@ class StoreProfileOptions extends StatelessWidget {
         attendance:
             context.read<AppServices>().database.schemaVersion >=
             attendanceVersion,
+        payroll:
+            context.read<AppServices>().database.schemaVersion >=
+            payrollVersion,
       ))
         if (includes(label, SettingsTarget.catalogOptions) ||
             includes(label, SettingsTarget.priceOptions) ||
-            includes(label, SettingsTarget.employees))
+            includes(label, SettingsTarget.employees) ||
+            includes(label, SettingsTarget.payroll))
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(tr(context, label)),
@@ -339,6 +353,8 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
       attendance:
           context.read<AppServices>().database.schemaVersion >=
           attendanceVersion,
+      payroll:
+          context.read<AppServices>().database.schemaVersion >= payrollVersion,
     ))
       label: enabled,
     'm54PayQris': values.ui.qris,

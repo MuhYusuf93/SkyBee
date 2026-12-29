@@ -22489,6 +22489,696 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review this page again before resuming. Groups already saved will be kept.'**
   String get m59PostingInterrupted;
+
+  /// No description provided for @payrollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll'**
+  String get payrollTitle;
+
+  /// No description provided for @payrollSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll settings'**
+  String get payrollSettings;
+
+  /// No description provided for @payrollSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Employee Management before enabling payroll. Resolve drafts, payments and advances before turning payroll off.'**
+  String get payrollSettingsHelp;
+
+  /// No description provided for @payrollInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the payroll dates, amounts and calculation basis.'**
+  String get payrollInvalid;
+
+  /// No description provided for @payrollDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll is turned off.'**
+  String get payrollDisabled;
+
+  /// No description provided for @payrollChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The data or session changed. Reload and review before continuing.'**
+  String get payrollChanged;
+
+  /// No description provided for @payrollUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve drafts, payments and advances before turning off payroll.'**
+  String get payrollUnresolved;
+
+  /// No description provided for @payrollRateMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some eligible work dates have no rate.'**
+  String get payrollRateMissing;
+
+  /// No description provided for @payrollAttendanceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable attendance or use a pay period with a manual source.'**
+  String get payrollAttendanceDisabled;
+
+  /// No description provided for @payrollAttendanceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the attendance session or record a manual replacement with a reason.'**
+  String get payrollAttendanceReview;
+
+  /// No description provided for @payrollSourceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide quantities or proration for this part of the period.'**
+  String get payrollSourceMissing;
+
+  /// No description provided for @payrollCommissionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Record approved commission for this commission-only rate.'**
+  String get payrollCommissionMissing;
+
+  /// No description provided for @payrollOvertimeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime requires a current approval and a verifiable source.'**
+  String get payrollOvertimeReview;
+
+  /// No description provided for @payrollAdvanceExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The installment exceeds the remaining advance.'**
+  String get payrollAdvanceExceeded;
+
+  /// No description provided for @payrollNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions exceed earnings. Review the calculation.'**
+  String get payrollNegative;
+
+  /// No description provided for @payrollReviewRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Review payroll and complete the period before finalizing.'**
+  String get payrollReviewRequired;
+
+  /// No description provided for @payrollOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This work period or source is already used by another payroll slip.'**
+  String get payrollOverlap;
+
+  /// No description provided for @payrollPaymentExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment must be positive and within the remaining payroll amount.'**
+  String get payrollPaymentExceeded;
+
+  /// No description provided for @backupPayrollInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll history in the backup is inconsistent.'**
+  String get backupPayrollInvalid;
+
+  /// No description provided for @payrollBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Base pay'**
+  String get payrollBase;
+
+  /// No description provided for @payrollOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get payrollOvertime;
+
+  /// No description provided for @payrollPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime premium'**
+  String get payrollPremium;
+
+  /// No description provided for @payrollAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Advances'**
+  String get payrollAdvance;
+
+  /// No description provided for @payrollRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay rates'**
+  String get payrollRates;
+
+  /// No description provided for @payrollComponents.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay components'**
+  String get payrollComponents;
+
+  /// No description provided for @payrollSlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip'**
+  String get payrollSlip;
+
+  /// No description provided for @payrollPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll period'**
+  String get payrollPeriod;
+
+  /// No description provided for @payrollNewPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Create period'**
+  String get payrollNewPeriod;
+
+  /// No description provided for @payrollFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get payrollFrequency;
+
+  /// No description provided for @payrollSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get payrollSource;
+
+  /// No description provided for @payrollBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation basis'**
+  String get payrollBasis;
+
+  /// No description provided for @payrollAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get payrollAmount;
+
+  /// No description provided for @payrollInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned installment'**
+  String get payrollInstallment;
+
+  /// No description provided for @payrollAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated through payroll'**
+  String get payrollAllocated;
+
+  /// No description provided for @payrollBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get payrollBalance;
+
+  /// No description provided for @payrollGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross earnings'**
+  String get payrollGross;
+
+  /// No description provided for @payrollDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions'**
+  String get payrollDeductions;
+
+  /// No description provided for @payrollNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net pay'**
+  String get payrollNet;
+
+  /// No description provided for @payrollPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid amount'**
+  String get payrollPaid;
+
+  /// No description provided for @payrollPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get payrollPayment;
+
+  /// No description provided for @payrollIssuedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued on'**
+  String get payrollIssuedOn;
+
+  /// No description provided for @payrollCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get payrollCurrency;
+
+  /// No description provided for @payrollDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get payrollDate;
+
+  /// No description provided for @payrollAdvanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance type'**
+  String get payrollAdvanceType;
+
+  /// No description provided for @payrollReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason or source'**
+  String get payrollReason;
+
+  /// No description provided for @payrollReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional reference'**
+  String get payrollReference;
+
+  /// No description provided for @payrollMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get payrollMethod;
+
+  /// No description provided for @payrollEmployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment period'**
+  String get payrollEmployment;
+
+  /// No description provided for @payrollProration.
+  ///
+  /// In en, this message translates to:
+  /// **'Proration rule'**
+  String get payrollProration;
+
+  /// No description provided for @payrollAgreedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed workday denominator'**
+  String get payrollAgreedDays;
+
+  /// No description provided for @payrollLineType.
+  ///
+  /// In en, this message translates to:
+  /// **'Component type'**
+  String get payrollLineType;
+
+  /// No description provided for @payrollRateOrBps.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate in minor units or basis points'**
+  String get payrollRateOrBps;
+
+  /// No description provided for @payrollRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get payrollRecurring;
+
+  /// No description provided for @payrollOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time'**
+  String get payrollOneTime;
+
+  /// No description provided for @payrollEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet.'**
+  String get payrollEmpty;
+
+  /// No description provided for @payrollFilterEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by employee'**
+  String get payrollFilterEmployee;
+
+  /// No description provided for @payrollClearEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear employee filter'**
+  String get payrollClearEmployee;
+
+  /// No description provided for @payrollNewDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Create drafts'**
+  String get payrollNewDraft;
+
+  /// No description provided for @payrollBatchResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft results'**
+  String get payrollBatchResult;
+
+  /// No description provided for @payrollDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get payrollDraftSaved;
+
+  /// No description provided for @payrollReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and edit sources'**
+  String get payrollReview;
+
+  /// No description provided for @payrollRecalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get payrollRecalculate;
+
+  /// No description provided for @payrollFinalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize pay'**
+  String get payrollFinalize;
+
+  /// No description provided for @payrollCancelDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel draft'**
+  String get payrollCancelDraft;
+
+  /// No description provided for @payrollReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse record'**
+  String get payrollReverse;
+
+  /// No description provided for @payrollAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Record adjustment'**
+  String get payrollAdjust;
+
+  /// No description provided for @payrollPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'View previous revision'**
+  String get payrollPrevious;
+
+  /// No description provided for @payrollOperational.
+  ///
+  /// In en, this message translates to:
+  /// **'Operational payroll payment record. The financial journal is separate.'**
+  String get payrollOperational;
+
+  /// No description provided for @payrollManualDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual work quantities'**
+  String get payrollManualDay;
+
+  /// No description provided for @payrollDayUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Day units, 1000 = one day'**
+  String get payrollDayUnits;
+
+  /// No description provided for @payrollWorkMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Net work minutes'**
+  String get payrollWorkMinutes;
+
+  /// No description provided for @payrollMonthlyOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual monthly proration'**
+  String get payrollMonthlyOverride;
+
+  /// No description provided for @payrollSalesBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner-verified sales basis'**
+  String get payrollSalesBasis;
+
+  /// No description provided for @payrollOvertimeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly overtime rate or premium'**
+  String get payrollOvertimeRate;
+
+  /// No description provided for @payrollRemoveInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove source from draft'**
+  String get payrollRemoveInput;
+
+  /// No description provided for @payrollEvent_payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payrollEvent_payment;
+
+  /// No description provided for @payrollEvent_paymentReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reversal'**
+  String get payrollEvent_paymentReversal;
+
+  /// No description provided for @payrollLine_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get payrollLine_income;
+
+  /// No description provided for @payrollLine_deduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction'**
+  String get payrollLine_deduction;
+
+  /// No description provided for @payrollState_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get payrollState_draft;
+
+  /// No description provided for @payrollState_finalized.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized'**
+  String get payrollState_finalized;
+
+  /// No description provided for @payrollState_adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted'**
+  String get payrollState_adjusted;
+
+  /// No description provided for @payrollState_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get payrollState_cancelled;
+
+  /// No description provided for @payrollState_reversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get payrollState_reversed;
+
+  /// No description provided for @payrollState_unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get payrollState_unpaid;
+
+  /// No description provided for @payrollState_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get payrollState_partial;
+
+  /// No description provided for @payrollState_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get payrollState_paid;
+
+  /// No description provided for @payrollState_overpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Overpaid'**
+  String get payrollState_overpaid;
+
+  /// No description provided for @payrollOption_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get payrollOption_monthly;
+
+  /// No description provided for @payrollOption_daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get payrollOption_daily;
+
+  /// No description provided for @payrollOption_hourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get payrollOption_hourly;
+
+  /// No description provided for @payrollOption_shift.
+  ///
+  /// In en, this message translates to:
+  /// **'Per shift'**
+  String get payrollOption_shift;
+
+  /// No description provided for @payrollOption_commission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission only'**
+  String get payrollOption_commission;
+
+  /// No description provided for @payrollOption_weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get payrollOption_weekly;
+
+  /// No description provided for @payrollOption_fortnightly.
+  ///
+  /// In en, this message translates to:
+  /// **'Fortnightly'**
+  String get payrollOption_fortnightly;
+
+  /// No description provided for @payrollOption_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom dates'**
+  String get payrollOption_custom;
+
+  /// No description provided for @payrollOption_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get payrollOption_manual;
+
+  /// No description provided for @payrollOption_attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get payrollOption_attendance;
+
+  /// No description provided for @payrollOption_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review incomplete months'**
+  String get payrollOption_review;
+
+  /// No description provided for @payrollOption_calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar days'**
+  String get payrollOption_calendar;
+
+  /// No description provided for @payrollOption_agreedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed workdays'**
+  String get payrollOption_agreedDays;
+
+  /// No description provided for @payrollOption_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get payrollOption_income;
+
+  /// No description provided for @payrollOption_deduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction'**
+  String get payrollOption_deduction;
+
+  /// No description provided for @payrollOption_fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get payrollOption_fixed;
+
+  /// No description provided for @payrollOption_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get payrollOption_days;
+
+  /// No description provided for @payrollOption_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Per hour'**
+  String get payrollOption_hours;
+
+  /// No description provided for @payrollOption_shifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Per shift'**
+  String get payrollOption_shifts;
+
+  /// No description provided for @payrollOption_basePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent of base pay'**
+  String get payrollOption_basePercent;
+
+  /// No description provided for @payrollOption_salesPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent of declared sales'**
+  String get payrollOption_salesPercent;
+
+  /// No description provided for @payrollOption_cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payrollOption_cash;
+
+  /// No description provided for @payrollOption_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get payrollOption_transfer;
+
+  /// No description provided for @payrollOption_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get payrollOption_other;
+
+  /// No description provided for @payrollOption_advance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get payrollOption_advance;
+
+  /// No description provided for @payrollOption_salaryAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate salary advance'**
+  String get payrollOption_salaryAdvance;
+
+  /// No description provided for @payrollPaidLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit approved paid leave as day pay'**
+  String get payrollPaidLeave;
 }
 
 class _AppLocalizationsDelegate

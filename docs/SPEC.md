@@ -1,5 +1,23 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.17.2 · Penggajian dan Slip Gaji
+
+- Penggajian opsional membutuhkan Manajemen Karyawan. Sederhana,
+  Berkembang dan Operasional Lanjutan memakai default OFF. Custom
+  memakai ON. Migrasi V88 mempertahankan pilihan toko serta memulai
+  flag payroll OFF. Onboarding tidak memerlukan karyawan atau slip.
+- Pemilik memilih siklus terpisah dari dasar tarif, serta sumber manual
+  atau data absensi yang dapat ditelusuri. Aturan prorata dan cuti
+  berbayar ditetapkan eksplisit. PIN dan kartu absensi tidak
+  memberikan akses payroll. Gaji pokok dan komponen memakai integer
+  satuan uang terkecil dengan pembulatan deterministik.
+- Pengesahan mengunci snapshot dan pemakaian sumber/alokasi. Pembayaran
+  sebagian, koreksi dan pembalikan memiliki riwayat append-only. Saldo
+  operasional dan status pembayaran dihitung dari fakta tersimpan.
+- Slip PDF dan rekap XLSX dapat diterbitkan Pemilik secara eksplisit.
+  Pajak, iuran dan THR adalah masukan administratif. Posting jurnal
+  penggajian masuk cakupan M5.17.3.
+
 ## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan
 
 - Mode Bebas, Jadwal Tetap dan Shift lokal memakai identitas karyawan

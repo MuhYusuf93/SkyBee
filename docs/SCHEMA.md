@@ -1,5 +1,18 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## M5.17.2 · V89
+
+`payroll_schema.dart` menambah `store_feature_policy.payroll_enabled`
+dengan default 0 dan dependensi Manajemen Karyawan. `payroll_rates`,
+`payroll_components`, `payroll_periods`, `payroll_slips`,
+`payroll_advances`, `payroll_events`, dan tabel klaim sumber menyimpan
+fakta append-only. Slip menyimpan snapshot sumber dan revisi, total
+integer, cakupan kerja, zona, serta kunci operasi unik. Event tersusun
+dengan urutan lokal per slip dan referensi eksplisit ke event yang dibalik.
+Migrasi tidak mengisi nominal karyawan lama. Mata uang toko terkunci
+setelah fakta payroll yang memakai mata uang mulai dicatat.
+[Kontrak dan bukti](M5172_ACCEPTANCE.md).
+
 ## M5.16.4 · V84
 
 Kandidat `0.5.16+79` mempertahankan skema V84 dan riwayat migrasi.

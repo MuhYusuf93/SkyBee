@@ -17,6 +17,20 @@ void main() {
           : await Directory(directory).create(recursive: true);
       for (final (name, token, barcode, width, height) in [
         ('scanner-code128', scannerFixtureCard, true, 1050, 120),
+        (
+          'mixed-hex-print',
+          'SB-A9f27c4e0df137b85aa62c9ef071384d5be9c0f2a',
+          true,
+          595,
+          120,
+        ),
+        (
+          'dense-hex-print',
+          'SB-Aabcdefabcdefabcdefabcdefabcdefabcdefabcd',
+          true,
+          595,
+          120,
+        ),
         ('camera-qr', cameraFixtureCard, false, 520, 520),
       ]) {
         final recorder = ui.PictureRecorder();
@@ -31,6 +45,12 @@ void main() {
           await File(
             '${output.path}/$name.png',
           ).writeAsBytes(png!.buffer.asUint8List(), flush: true);
+          if (name.endsWith('-print')) {
+            await File('${output.path}/$name.pdf').writeAsBytes(
+              await attendanceCardPdf(token, barcode: barcode),
+              flush: true,
+            );
+          }
         }
         image.dispose();
         picture.dispose();

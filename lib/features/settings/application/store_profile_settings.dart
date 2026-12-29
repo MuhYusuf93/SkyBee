@@ -2,7 +2,9 @@ part of 'settings_service.dart';
 
 /// Profile and legacy preference writes share the policy row and its revision.
 extension StoreProfileSettings on SettingsService {
-  static int templateVersionFor(int schema) => schema >= attendanceVersion
+  static int templateVersionFor(int schema) => schema >= payrollVersion
+      ? 6
+      : schema >= attendanceVersion
       ? 5
       : schema >= employeeManagementVersion
       ? 4
@@ -45,6 +47,7 @@ extension StoreProfileSettings on SettingsService {
       current.origin == null &&
       mapEquals(current.values.columns, values.columns) &&
       current.values.employees == values.employees &&
+      current.values.payroll == values.payroll &&
       current.values.attendanceFlags == values.attendanceFlags &&
       current.values.adaptivePricing == values.adaptivePricing;
 
@@ -71,12 +74,18 @@ extension StoreProfileSettings on SettingsService {
       if (database.schemaVersion < attendanceVersion) {
         values = values.copyWith(attendanceFlags: 0);
       }
+      if (database.schemaVersion < payrollVersion) {
+        values = values.copyWith(payroll: false);
+      }
       if (database.schemaVersion >= 62 &&
           !values.ui.cashRecording &&
           await CashDrawerLedger.shortcutRequiredOn(db)) {
         values = values.copyWith(ui: values.ui.copyWith(cashRecording: true));
       }
       values.validate();
+      if (current.values.payroll && !values.payroll) {
+        await PayrollService.preflightDisable(db);
+      }
       final keepLegacy = _preserveLegacyProfile(current, origin, values);
       final status = switch ((origin, changes != null)) {
         _ when keepLegacy => current.status,
@@ -170,6 +179,9 @@ extension StoreProfileSettings on SettingsService {
           throw const AppError('m53PolicyChanged');
         }
         preview.values.validate();
+        if (current.values.payroll && !preview.values.payroll) {
+          await PayrollService.preflightDisable(dbTxn);
+        }
         if (database.schemaVersion >= attendanceVersion &&
             preview.values.attendanceFlags != current.values.attendanceFlags) {
           await AttendanceService.preflightPolicyOn(
@@ -195,6 +207,8 @@ extension StoreProfileSettings on SettingsService {
               'employee_management_enabled': preview.values.employees ? 1 : 0,
             if (database.schemaVersion >= attendanceVersion)
               'attendance_flags': preview.values.attendanceFlags,
+            if (database.schemaVersion >= payrollVersion)
+              'payroll_enabled': preview.values.payroll ? 1 : 0,
             if (database.schemaVersion >= 66)
               'adaptive_pricing_flags': preview.values.adaptivePricing,
             if (database.schemaVersion >= 62)

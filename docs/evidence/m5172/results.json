@@ -1,0 +1,526 @@
+{
+  "baseline": "1ce389abcf0f52f0b0983c96f564e7a00c4eee44",
+  "version": "0.5.17+85",
+  "schema": 89,
+  "synthetic": true,
+  "safeBackupAndRestoreOnly": true,
+  "web": {
+    "pass": true,
+    "authenticatedArchivePromoted": true,
+    "authenticInvalidRejected": true,
+    "recipientIntact": true,
+    "pdfSize": 23471,
+    "xlsxSize": 2249
+  },
+  "format": {
+    "mixed-hex-print-png": {
+      "format": "Code 128",
+      "length": 44,
+      "exact": true
+    },
+    "mixed-hex-print-pdf": {
+      "format": "Code 128",
+      "length": 44,
+      "exact": true
+    },
+    "dense-hex-print-png": {
+      "format": "Code 128",
+      "length": 44,
+      "exact": true
+    },
+    "dense-hex-print-pdf": {
+      "format": "Code 128",
+      "length": 44,
+      "exact": true
+    },
+    "xlsx": {
+      "gross": 1150000,
+      "deductions": 250000,
+      "net": 900000,
+      "paid": 850000,
+      "balance": 50000,
+      "numericCells": true
+    },
+    "pdfSha256": "58f1b74865c8fff3ec2e9a7b25ce413daf22330cc222cfc2066f8345f068e10c"
+  },
+  "windowsScale": [
+    {
+      "employees": 5,
+      "months": 4,
+      "slips": 20,
+      "finalized": 16,
+      "setupMs": 8208,
+      "totalMs": 20701,
+      "rssAtMeasuredCheckpoints": 280592384,
+      "batch": {
+        "firstUs": 117345,
+        "warmUs": [
+          68630,
+          65270,
+          67770
+        ],
+        "p50Us": 67770,
+        "p95Us": 68630
+      },
+      "individual": {
+        "firstUs": 14819,
+        "warmUs": [
+          12482,
+          16497,
+          14020
+        ],
+        "p50Us": 14020,
+        "p95Us": 16497
+      },
+      "pageAll": {
+        "firstUs": 5052,
+        "warmUs": [
+          4403,
+          4148,
+          3933
+        ],
+        "p50Us": 4148,
+        "p95Us": 4403
+      },
+      "renderPdf": {
+        "firstUs": 127963,
+        "warmUs": [
+          22206,
+          11412,
+          11018
+        ],
+        "p50Us": 11412,
+        "p95Us": 22206
+      }
+    },
+    {
+      "employees": 25,
+      "months": 4,
+      "slips": 100,
+      "finalized": 76,
+      "setupMs": 7213,
+      "totalMs": 24065,
+      "rssAtMeasuredCheckpoints": 307183616,
+      "batch": {
+        "firstUs": 365568,
+        "warmUs": [
+          343189,
+          332669,
+          398649
+        ],
+        "p50Us": 343189,
+        "p95Us": 398649
+      },
+      "individual": {
+        "firstUs": 12216,
+        "warmUs": [
+          13292,
+          15632,
+          15910
+        ],
+        "p50Us": 15632,
+        "p95Us": 15910
+      },
+      "pageAll": {
+        "firstUs": 4351,
+        "warmUs": [
+          4087,
+          5380,
+          4791
+        ],
+        "p50Us": 4791,
+        "p95Us": 5380
+      },
+      "renderPdf": {
+        "firstUs": 14622,
+        "warmUs": [
+          11508,
+          10356,
+          12179
+        ],
+        "p50Us": 11508,
+        "p95Us": 12179
+      }
+    },
+    {
+      "employees": 100,
+      "months": 12,
+      "slips": 1200,
+      "finalized": 900,
+      "setupMs": 9921,
+      "totalMs": 70810,
+      "rssAtMeasuredCheckpoints": 324349952,
+      "batch": {
+        "firstUs": 1365968,
+        "warmUs": [
+          1153152,
+          1181353,
+          1051602,
+          1206312,
+          1156577,
+          1090653,
+          1195811,
+          1170562,
+          1420319,
+          1161391,
+          1098971
+        ],
+        "p50Us": 1161391,
+        "p95Us": 1420319
+      },
+      "individual": {
+        "firstUs": 12386,
+        "warmUs": [
+          15472,
+          9517,
+          9580,
+          10315,
+          11408,
+          10524,
+          13123,
+          11624,
+          16276,
+          11062,
+          12303
+        ],
+        "p50Us": 11408,
+        "p95Us": 16276
+      },
+      "pageAll": {
+        "firstUs": 10622,
+        "warmUs": [
+          14371,
+          9107,
+          7625,
+          11202,
+          11133,
+          10120,
+          9014,
+          9631,
+          13672,
+          11190,
+          10378
+        ],
+        "p50Us": 10378,
+        "p95Us": 14371
+      },
+      "renderPdf": {
+        "firstUs": 7730,
+        "warmUs": [
+          9762,
+          8127,
+          8820
+        ],
+        "p50Us": 8820,
+        "p95Us": 9762
+      }
+    }
+  ],
+  "host": {
+    "businessSuite": "9 passed",
+    "attendanceCredentials": "1 passed",
+    "cashierAndPayrollRoutes": "1 passed",
+    "exportRevocationAndExistingReportCancel": "2 passed",
+    "existingRegression": "14 passed",
+    "bilingualMessages": 3847
+  },
+  "android": {
+    "safeFirst": {
+      "dv": {
+        "pass": true,
+        "candidateSha256": "bcd7aad7eefa09c9872b2e44d070cb67efd35e8ae00f53f9632c538bb7fa4313",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "beforeFileCount": 3188,
+        "facts": {
+          "v88Upgrade": true,
+          "safeArchive": true,
+          "safeRestore": true,
+          "invalidRejected": true,
+          "recipientIntact": true,
+          "pdf": true,
+          "xlsx": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {},
+        "cctv": {
+          "forceStopped": false,
+          "initialForeground": true,
+          "foregroundVerified": true
+        }
+      },
+      "realme": {
+        "pass": true,
+        "candidateSha256": "bcd7aad7eefa09c9872b2e44d070cb67efd35e8ae00f53f9632c538bb7fa4313",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "beforeFileCount": 1484,
+        "facts": {
+          "v88Upgrade": true,
+          "safeArchive": true,
+          "safeRestore": true,
+          "invalidRejected": true,
+          "recipientIntact": true,
+          "pdf": true,
+          "xlsx": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {}
+      },
+      "poco": {
+        "pass": true,
+        "candidateSha256": "bcd7aad7eefa09c9872b2e44d070cb67efd35e8ae00f53f9632c538bb7fa4313",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "beforeFileCount": 3328,
+        "facts": {
+          "v88Upgrade": true,
+          "safeArchive": true,
+          "safeRestore": true,
+          "invalidRejected": true,
+          "recipientIntact": true,
+          "pdf": true,
+          "xlsx": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 166,
+            "match": true
+          }
+        }
+      }
+    },
+    "safeCandidate": {
+      "poco": {
+        "pass": true,
+        "candidateSha256": "10a9662ae0733191f4b7c6808c3abdbbf44884587ab6e3137954a1f00ae36e9c",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "beforeFileCount": 3346,
+        "facts": {
+          "v88Upgrade": true,
+          "safeArchive": true,
+          "safeRestore": true,
+          "invalidRejected": true,
+          "recipientIntact": true,
+          "pdf": true,
+          "xlsx": true,
+          "reopened": true,
+          "oldGrantRevoked": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 166,
+            "match": true
+          }
+        }
+      }
+    },
+    "ownerRouteFirst": {
+      "dv": {
+        "pass": true,
+        "candidateSha256": "1f467973b5aaea549bc5bce282581c7f0772c7e33b6348b75a02a685b367a49c",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "beforeFileCount": 3196,
+        "facts": {
+          "ownerSlip": true,
+          "warehouseHidden": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {},
+        "cctv": {
+          "foregroundVerified": true,
+          "forceStopped": false,
+          "initialForeground": true
+        }
+      },
+      "poco": {
+        "pass": true,
+        "candidateSha256": "1f467973b5aaea549bc5bce282581c7f0772c7e33b6348b75a02a685b367a49c",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "beforeFileCount": 3336,
+        "facts": {
+          "ownerSlip": true,
+          "warehouseHidden": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 166,
+            "match": true
+          }
+        }
+      }
+    },
+    "ownerPrivacy": {
+      "dv": {
+        "pass": true,
+        "candidateSha256": "7dd1db91d35f94e1a96fbd7308ca801f82168f24eeae51456d3eba385b33e7f6",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "beforeFileCount": 3197,
+        "facts": {
+          "ownerSlip": true,
+          "warehouseHidden": true,
+          "windowSecure": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {},
+        "cctv": {
+          "foregroundVerified": true,
+          "forceStopped": false,
+          "initialForeground": true
+        }
+      },
+      "poco": {
+        "pass": true,
+        "candidateSha256": "7dd1db91d35f94e1a96fbd7308ca801f82168f24eeae51456d3eba385b33e7f6",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "beforeFileCount": 3345,
+        "facts": {
+          "ownerSlip": true,
+          "warehouseHidden": true,
+          "windowSecure": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 166,
+            "match": true
+          }
+        }
+      }
+    },
+    "arm32BenchmarkFirst": {
+      "realme": {
+        "pass": false,
+        "candidateSha256": "8090af59dcf4eb6a8b91126e8637d18baa533f7d3b9f809096215e3311520f86",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "beforeFileCount": 1492,
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {},
+        "stageMilliseconds": {},
+        "harnessTimeout": true
+      }
+    },
+    "arm32BenchmarkCandidate": {
+      "realme": {
+        "pass": false,
+        "candidateSha256": "ec2d915153c3a8aff10f959c57f2c7531834644889d888035631e5ef8593500c",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "beforeFileCount": 1494,
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protectedIdentitiesUnchanged": true,
+        "protectedSandboxMatches": {},
+        "stageMilliseconds": {
+          "setup": 132505,
+          "period-1": 188589,
+          "period-2": 244739,
+          "period-3": 300773,
+          "period-4": 357372,
+          "period-5": 413456,
+          "period-6": 469456,
+          "period-7": 525540,
+          "period-8": 581623,
+          "period-9": 637808,
+          "period-10": 694058
+        },
+        "harnessTimeout": true
+      }
+    }
+  },
+  "candidateArtifacts": {
+    "ordinary": {
+      "signer": "Signer #1 certificate SHA-256 digest: 002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "metadata": [
+        "package: name='com.example.kasir_app' versionCode='85' versionName='0.5.17' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+        "launchable-activity: name='com.example.kasir_app.MainActivity'  label='' icon=''",
+        "native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'"
+      ],
+      "sha256": "daf24e209faa69587a9505455220af4c0e59c30f7c973b83c0b27a02237809bc",
+      "alignment16KiB": true
+    },
+    "skybee": {
+      "signer": "Signer #1 certificate SHA-256 digest: 002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+      "metadata": [
+        "package: name='com.example.kasir_app.skybee' versionCode='85' versionName='0.5.17' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+        "launchable-activity: name='com.example.kasir_app.SkybeeDemoActivity'  label='' icon=''",
+        "native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'"
+      ],
+      "sha256": "240085d559f2144a072a9d7bfdb5238194a8a8f2f040e4b5f6d0677cc7c25ccb",
+      "alignment16KiB": true
+    }
+  }
+}

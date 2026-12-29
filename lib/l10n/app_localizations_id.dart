@@ -12401,4 +12401,367 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get m59PostingInterrupted =>
       'Periksa kembali halaman ini sebelum melanjutkan. Kelompok yang sudah disimpan tetap tersimpan.';
+
+  @override
+  String get payrollTitle => 'Penggajian';
+
+  @override
+  String get payrollSettings => 'Pengaturan penggajian';
+
+  @override
+  String get payrollSettingsHelp =>
+      'Aktifkan Manajemen Karyawan sebelum mengaktifkan penggajian. Selesaikan draf, pembayaran, dan kasbon sebelum menonaktifkan fitur.';
+
+  @override
+  String get payrollInvalid =>
+      'Periksa tanggal, nominal, dan dasar penggajian.';
+
+  @override
+  String get payrollDisabled => 'Penggajian belum aktif.';
+
+  @override
+  String get payrollChanged =>
+      'Data atau sesi berubah. Muat dan tinjau kembali sebelum melanjutkan.';
+
+  @override
+  String get payrollUnresolved =>
+      'Selesaikan draf, pembayaran dan kasbon sebelum menonaktifkan penggajian.';
+
+  @override
+  String get payrollRateMissing =>
+      'Ada tanggal kerja yang belum mempunyai tarif.';
+
+  @override
+  String get payrollAttendanceDisabled =>
+      'Aktifkan absensi atau gunakan periode dengan sumber manual.';
+
+  @override
+  String get payrollAttendanceReview =>
+      'Tinjau sesi absensi atau catat pengganti manual dengan alasan.';
+
+  @override
+  String get payrollSourceMissing =>
+      'Lengkapi dasar jumlah atau prorata untuk bagian periode ini.';
+
+  @override
+  String get payrollCommissionMissing =>
+      'Catat komisi yang disetujui untuk skema komisi.';
+
+  @override
+  String get payrollOvertimeReview =>
+      'Lembur memerlukan persetujuan yang sah dan sumber yang dapat diverifikasi.';
+
+  @override
+  String get payrollAdvanceExceeded => 'Angsuran melebihi sisa kasbon.';
+
+  @override
+  String get payrollNegative =>
+      'Total pengurangan melebihi penghasilan. Tinjau perhitungannya.';
+
+  @override
+  String get payrollReviewRequired =>
+      'Tinjau data penggajian dan selesaikan periode sebelum mengesahkan.';
+
+  @override
+  String get payrollOverlap =>
+      'Periode kerja atau sumber sudah digunakan pada penggajian lain.';
+
+  @override
+  String get payrollPaymentExceeded =>
+      'Nominal pembayaran harus positif dan tidak boleh melebihi sisa gaji.';
+
+  @override
+  String get backupPayrollInvalid =>
+      'Riwayat penggajian dalam arsip tidak konsisten.';
+
+  @override
+  String get payrollBase => 'Gaji pokok';
+
+  @override
+  String get payrollOvertime => 'Lembur';
+
+  @override
+  String get payrollPremium => 'Premi lembur';
+
+  @override
+  String get payrollAdvance => 'Kasbon Karyawan';
+
+  @override
+  String get payrollRates => 'Riwayat tarif';
+
+  @override
+  String get payrollComponents => 'Komponen gaji';
+
+  @override
+  String get payrollSlip => 'Slip gaji';
+
+  @override
+  String get payrollPeriod => 'Periode penggajian';
+
+  @override
+  String get payrollNewPeriod => 'Buat periode';
+
+  @override
+  String get payrollFrequency => 'Frekuensi';
+
+  @override
+  String get payrollSource => 'Sumber';
+
+  @override
+  String get payrollBasis => 'Dasar hitung';
+
+  @override
+  String get payrollAmount => 'Nominal';
+
+  @override
+  String get payrollInstallment => 'Rencana angsuran';
+
+  @override
+  String get payrollAllocated => 'Dialokasikan lewat gaji';
+
+  @override
+  String get payrollBalance => 'Sisa';
+
+  @override
+  String get payrollGross => 'Penghasilan bruto';
+
+  @override
+  String get payrollDeductions => 'Pengurangan';
+
+  @override
+  String get payrollNet => 'Gaji bersih';
+
+  @override
+  String get payrollPaid => 'Dibayar';
+
+  @override
+  String get payrollPayment => 'Catat pembayaran';
+
+  @override
+  String get payrollIssuedOn => 'Diterbitkan pada';
+
+  @override
+  String get payrollCurrency => 'Mata uang';
+
+  @override
+  String get payrollDate => 'Tanggal';
+
+  @override
+  String get payrollAdvanceType => 'Jenis pencairan';
+
+  @override
+  String get payrollReason => 'Alasan atau sumber';
+
+  @override
+  String get payrollReference => 'Referensi opsional';
+
+  @override
+  String get payrollMethod => 'Metode';
+
+  @override
+  String get payrollEmployment => 'Masa kerja';
+
+  @override
+  String get payrollProration => 'Aturan prorata';
+
+  @override
+  String get payrollAgreedDays => 'Penyebut hari kerja yang disepakati';
+
+  @override
+  String get payrollLineType => 'Jenis komponen';
+
+  @override
+  String get payrollRateOrBps => 'Tarif unit terkecil atau basis poin';
+
+  @override
+  String get payrollRecurring => 'Rutin';
+
+  @override
+  String get payrollOneTime => 'Satu kali';
+
+  @override
+  String get payrollEmpty => 'Belum ada catatan.';
+
+  @override
+  String get payrollFilterEmployee => 'Filter karyawan';
+
+  @override
+  String get payrollClearEmployee => 'Hapus filter karyawan';
+
+  @override
+  String get payrollNewDraft => 'Buat draf';
+
+  @override
+  String get payrollBatchResult => 'Hasil pembuatan draf';
+
+  @override
+  String get payrollDraftSaved => 'Draf tersimpan';
+
+  @override
+  String get payrollReview => 'Tinjau dan ubah sumber';
+
+  @override
+  String get payrollRecalculate => 'Hitung ulang';
+
+  @override
+  String get payrollFinalize => 'Sahkan gaji';
+
+  @override
+  String get payrollCancelDraft => 'Batalkan draf';
+
+  @override
+  String get payrollReverse => 'Balik catatan';
+
+  @override
+  String get payrollAdjust => 'Catat penyesuaian';
+
+  @override
+  String get payrollPrevious => 'Lihat versi sebelumnya';
+
+  @override
+  String get payrollOperational =>
+      'Pencatatan pembayaran penggajian. Jurnal keuangan belum terintegrasi.';
+
+  @override
+  String get payrollManualDay => 'Jumlah kerja manual';
+
+  @override
+  String get payrollDayUnits => 'Bagian hari, 1000 = satu hari';
+
+  @override
+  String get payrollWorkMinutes => 'Menit kerja bersih';
+
+  @override
+  String get payrollMonthlyOverride => 'Prorata manual bulanan';
+
+  @override
+  String get payrollSalesBasis =>
+      'Dasar penjualan yang telah diverifikasi Pemilik';
+
+  @override
+  String get payrollOvertimeRate => 'Tarif per jam lembur atau premi';
+
+  @override
+  String get payrollRemoveInput => 'Keluarkan sumber dari draf';
+
+  @override
+  String get payrollEvent_payment => 'Pembayaran';
+
+  @override
+  String get payrollEvent_paymentReversal => 'Pembalikan pembayaran';
+
+  @override
+  String get payrollLine_income => 'Penghasilan';
+
+  @override
+  String get payrollLine_deduction => 'Pengurangan';
+
+  @override
+  String get payrollState_draft => 'DRAF';
+
+  @override
+  String get payrollState_finalized => 'Disahkan';
+
+  @override
+  String get payrollState_adjusted => 'Disesuaikan';
+
+  @override
+  String get payrollState_cancelled => 'Dibatalkan';
+
+  @override
+  String get payrollState_reversed => 'Dibalik';
+
+  @override
+  String get payrollState_unpaid => 'Belum dibayar';
+
+  @override
+  String get payrollState_partial => 'Dibayar sebagian';
+
+  @override
+  String get payrollState_paid => 'Lunas';
+
+  @override
+  String get payrollState_overpaid => 'Lebih bayar';
+
+  @override
+  String get payrollOption_monthly => 'Bulanan';
+
+  @override
+  String get payrollOption_daily => 'Harian';
+
+  @override
+  String get payrollOption_hourly => 'Per jam';
+
+  @override
+  String get payrollOption_shift => 'Per shift';
+
+  @override
+  String get payrollOption_commission => 'Komisi tanpa gaji pokok';
+
+  @override
+  String get payrollOption_weekly => 'Mingguan';
+
+  @override
+  String get payrollOption_fortnightly => 'Dua mingguan';
+
+  @override
+  String get payrollOption_custom => 'Tanggal khusus';
+
+  @override
+  String get payrollOption_manual => 'Manual';
+
+  @override
+  String get payrollOption_attendance => 'Absensi';
+
+  @override
+  String get payrollOption_review => 'Tinjau jika periode tidak penuh';
+
+  @override
+  String get payrollOption_calendar => 'Hari kalender';
+
+  @override
+  String get payrollOption_agreedDays => 'Hari kerja yang disepakati';
+
+  @override
+  String get payrollOption_income => 'Penghasilan';
+
+  @override
+  String get payrollOption_deduction => 'Pengurangan';
+
+  @override
+  String get payrollOption_fixed => 'Nominal tetap';
+
+  @override
+  String get payrollOption_days => 'Per hari';
+
+  @override
+  String get payrollOption_hours => 'Per jam';
+
+  @override
+  String get payrollOption_shifts => 'Per shift';
+
+  @override
+  String get payrollOption_basePercent => 'Persen dari gaji pokok';
+
+  @override
+  String get payrollOption_salesPercent => 'Persen dari dasar penjualan';
+
+  @override
+  String get payrollOption_cash => 'Tunai';
+
+  @override
+  String get payrollOption_transfer => 'Transfer';
+
+  @override
+  String get payrollOption_other => 'Lainnya';
+
+  @override
+  String get payrollOption_advance => 'Kasbon';
+
+  @override
+  String get payrollOption_salaryAdvance => 'Gaji muka terpisah';
+
+  @override
+  String get payrollPaidLeave =>
+      'Bayar bagian hari cuti tahunan yang disetujui dan berbayar';
 }

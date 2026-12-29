@@ -390,6 +390,9 @@ public final class KasirPlatformPlugin implements FlutterPlugin, MethodChannel.M
                     Boolean.TRUE.equals(call.argument("reportPdf")));return;
         }
         if(call.method.equals("cancelReportExport")){reportPicker.cancel(call.argument("token"));result.success(true);return;}
+        if(call.method.equals("writeReportBytes")){
+            reportPicker.writeReportBytes(result,call.argument("token"),call.argument("bytes"));return;
+        }
         if(call.method.equals("writeReportExport")){
             try{reportPicker.write(result,call.argument("token"),privateFile(call.argument("path")));}
             catch(Exception error){result.error("report_path_invalid","Invalid report staging path.",null);}return;

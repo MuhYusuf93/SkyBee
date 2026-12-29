@@ -43,6 +43,7 @@ final class StoreProfileValues {
     this.adaptivePricing = 0,
     this.employees = false,
     this.attendanceFlags = 0,
+    this.payroll = false,
   }) : features = Set.unmodifiable(features);
 
   /// Applying a preset to an existing store preserves independent cashier
@@ -57,6 +58,7 @@ final class StoreProfileValues {
     final required = advanced || custom;
     return StoreProfileValues(
       employees: custom,
+      payroll: custom,
       attendanceFlags: custom ? AttendanceFlags.all : 0,
       adaptivePricing: simple
           ? AdaptivePricingFeature.simple
@@ -103,6 +105,7 @@ final class StoreProfileValues {
     final flags = row['profile_features'] as int;
     return StoreProfileValues(
       employees: row['employee_management_enabled'] == 1,
+      payroll: row['payroll_enabled'] == 1,
       attendanceFlags: row['attendance_flags'] as int? ?? 0,
       adaptivePricing: row['adaptive_pricing_flags'] as int? ?? 0,
       wholesale: legacy.wholesale,
@@ -128,7 +131,7 @@ final class StoreProfileValues {
 
   final int adaptivePricing;
   final int attendanceFlags;
-  final bool employees;
+  final bool employees, payroll;
   final bool wholesale, packaging, barcode, expiry, warranty;
   final bool groups, variants, multipleSizes;
   final StoreUiPreferences ui;
@@ -137,6 +140,7 @@ final class StoreProfileValues {
 
   StoreProfileValues copyWith({
     bool? employees,
+    bool? payroll,
     int? attendanceFlags,
     int? adaptivePricing,
     bool? wholesale,
@@ -152,6 +156,7 @@ final class StoreProfileValues {
     Iterable<StoreProfileFeature>? features,
   }) => StoreProfileValues(
     employees: employees ?? this.employees,
+    payroll: (employees ?? this.employees) && (payroll ?? this.payroll),
     attendanceFlags: (employees ?? this.employees)
         ? attendanceFlags ?? this.attendanceFlags
         : 0,
@@ -173,7 +178,7 @@ final class StoreProfileValues {
 
   void validate() {
     if (!AttendanceFlags.valid(attendanceFlags) ||
-        (!employees && attendanceFlags != 0)) {
+        (!employees && (attendanceFlags != 0 || payroll))) {
       throw const AppError('attendanceInvalidPolicy');
     }
     if ((ui.requirePurchaseCost && !allows(StoreProfileFeature.purchaseCost)) ||
@@ -202,6 +207,7 @@ final class StoreProfileValues {
   Map<String, Object?> get comparison => {
     ...columns,
     'employee_management_enabled': employees ? 1 : 0,
+    'payroll_enabled': payroll ? 1 : 0,
     'attendance_flags': attendanceFlags,
     'adaptive_pricing_flags': adaptivePricing,
     'checkout_flags': ui.checkoutFlags,

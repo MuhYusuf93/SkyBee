@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:kasir_platform/kasir_platform.dart';
 import '../../management/application/management_service.dart';
 import 'report_export_service.dart';
@@ -33,16 +36,56 @@ final class ReportDestinationService {
   );
   Future<void> cancel(String token) =>
       platform.channelCall('cancelReportExport', {'token': token});
-  Future<void> write(String token, ReportArtifact artifact) async {
-    try {
+  Future<void> write(String token, ReportArtifact artifact) => _write(
+    token,
+    'writeReportExport',
+    {'path': artifact.file.path},
+    authorize: () async {
       await access.authorizeCurrent();
       artifact.requireCurrent(access);
+    },
+  );
+
+  /// Sends an already rendered report directly to the selected document.
+  Future<void> writeBytes(
+    String token,
+    Uint8List bytes, {
+    required Future<void> Function() authorize,
+  }) async {
+    final owner = access.generation;
+    final workspace = access.database.generation;
+    Future<void>? cancellation;
+    void revoke() {
+      if (owner != access.generation ||
+          workspace != access.database.generation) {
+        cancellation ??= cancel(token).catchError((Object _) {});
+      }
+    }
+
+    final session = access.sessionChanges.listen((_) => revoke());
+    final database = access.database.replacements.listen((_) => revoke());
+    try {
+      await _write(token, 'writeReportBytes', {
+        'bytes': bytes,
+      }, authorize: authorize);
+    } finally {
+      await session.cancel();
+      await database.cancel();
+      await cancellation;
+    }
+  }
+
+  Future<void> _write(
+    String token,
+    String method,
+    Map<String, Object> payload, {
+    required Future<void> Function() authorize,
+  }) async {
+    try {
+      await authorize();
       final generation = access.generation;
       final verified = await platform
-          .call<bool>('writeReportExport', {
-            'token': token,
-            'path': artifact.file.path,
-          })
+          .call<bool>(method, {'token': token, ...payload})
           .timeout(const Duration(minutes: 2));
       if (!verified) throw StateError('reportWriteUnverified');
       if (generation != access.generation) {

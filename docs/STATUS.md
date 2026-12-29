@@ -1,5 +1,16 @@
 # Status proyek
 
+## M5.17.2 · Penggajian dan Slip Gaji · OPEN
+
+Pemilik mengaktifkan M5.17.2 setelah M5.17.1 ditutup. Kandidat
+`0.5.17+85 / V89` memuat kalkulasi, snapshot slip, kasbon dan
+pembayaran operasional, rute Pemilik serta ekspor. Migrasi dan
+restore Aman lulus pada ketiga perangkat. Penerimaan Windows dan
+Chromium serta pembukaan ulang di Poco F6 tercatat pada matriks.
+Pengukuran lengkap ARM32 dan regresi akhir perangkat sedang berjalan.
+Pembaruan mandiri mengikuti penutupan.
+[Penerimaan dan bukti](M5172_ACCEPTANCE.md).
+
 ## Penyempurnaan akhir M5.17 · CLOSED
 
 Kandidat `0.5.17+81 / V85` memperbaiki tanggal efektif, validasi

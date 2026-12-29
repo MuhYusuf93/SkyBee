@@ -22,6 +22,7 @@ Future<Uint8List> renderDocumentPdf(
   String? continuationHeader,
   double leadingHeight = 0,
   void Function(ui.Canvas)? drawLeading,
+  bool preserveImageShades = false,
 }) async {
   final pages = <List<int>>[];
   var recorder = ui.PictureRecorder();
@@ -41,7 +42,19 @@ Future<Uint8List> renderDocumentPdf(
         ))!;
         final gray = Uint8List(width * height);
         for (var i = 0; i < gray.length; i++) {
-          gray[i] = 255 - rgba.getUint8(i * 4 + 3);
+          final alpha = rgba.getUint8(i * 4 + 3);
+          if (preserveImageShades) {
+            // Flutter supplies premultiplied channels. Composite luma on white.
+            final grayValue =
+                (299 * rgba.getUint8(i * 4) +
+                    587 * rgba.getUint8(i * 4 + 1) +
+                    114 * rgba.getUint8(i * 4 + 2) +
+                    500) ~/
+                1000;
+            gray[i] = 255 - alpha + grayValue;
+          } else {
+            gray[i] = 255 - alpha;
+          }
         }
         final compressed = ZLibEncoder().encode(gray);
         gray.fillRange(0, gray.length, 0);
@@ -80,22 +93,35 @@ Future<Uint8List> renderDocumentPdf(
     }
   }
 
+  TextPainter layoutLine(ReceiptLine line) => TextPainter(
+    text: TextSpan(
+      text: line.text,
+      style: TextStyle(
+        color: const ui.Color(0xff000000),
+        fontSize: line.large ? 19 : 13,
+        fontWeight: line.bold ? FontWeight.bold : FontWeight.normal,
+        height: 1.2,
+      ),
+    ),
+    textDirection: ui.TextDirection.ltr,
+    textAlign: line.align,
+  )..layout(minWidth: width - margin * 2, maxWidth: width - margin * 2);
+  final document = lines is List<ReceiptLine> ? lines : lines.toList();
   try {
-    for (final line in lines) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: line.text,
-          style: TextStyle(
-            color: const ui.Color(0xff000000),
-            fontSize: line.large ? 19 : 13,
-            fontWeight: line.bold ? FontWeight.bold : FontWeight.normal,
-            height: 1.2,
-          ),
-        ),
-        textDirection: ui.TextDirection.ltr,
-        textAlign: line.align,
-      )..layout(minWidth: width - margin * 2, maxWidth: width - margin * 2);
+    for (final (index, line) in document.indexed) {
+      final painter = layoutLine(line);
       try {
+        if (line.keepWithNext && index + 1 < document.length) {
+          final next = layoutLine(document[index + 1]);
+          try {
+            if (y + painter.height + next.height + 3 > height - margin &&
+                painter.height + next.height + 3 < height - 2 * margin - 30) {
+              await flush();
+            }
+          } finally {
+            next.dispose();
+          }
+        }
         var top = 0.0;
         for (final metric in painter.computeLineMetrics()) {
           final bottom = metric.baseline + metric.descent;

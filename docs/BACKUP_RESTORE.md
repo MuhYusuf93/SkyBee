@@ -1,5 +1,11 @@
 # Backup portable dan restore M5
 
+Pada M5.17.2 pengujian portable menjalankan **Backup Aman dan Restore
+Aman**. Validator staging V89 memeriksa fakta dan aritmetika payroll,
+riwayat slip, sumber, pembayaran, dan alokasi sebelum promosi.
+Kebijakan ini mempertahankan kompatibilitas arsip Sederhana.
+[Matriks P27–P30](M5172_ACCEPTANCE.md).
+
 ## Kompatibilitas pengembalian V71
 
 Arsip V71 menyertakan snapshot metode payout, referensi sumber asal, dan

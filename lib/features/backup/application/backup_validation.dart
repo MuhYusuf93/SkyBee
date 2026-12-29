@@ -36,6 +36,8 @@ import '../../management/application/employee_access_attempts.dart';
 import '../../../data/database/employee_schema.dart';
 import '../../employees/application/employee_restore_validation.dart';
 import '../../../data/database/attendance_schema.dart';
+import '../../../data/database/payroll_schema.dart';
+import '../../payroll/application/payroll_restore_validation.dart';
 import '../../attendance/application/attendance_restore_validation.dart';
 import '../../cashier/application/warranty_validation.dart';
 import '../../cashier/application/sale_receipt_codes.dart';
@@ -111,6 +113,7 @@ final class BackupValidation {
         onStage: onAttendanceStage,
       );
     }
+    if (schema >= payrollVersion) await PayrollRestoreValidation.validate(db);
     if (schema >= 39) await WarrantyValidation.validate(db);
     if (schema >= 40) await SaleReceiptCodes.validate(db);
     if (schema >= 41) await SaleReturnValidation.validate(db);

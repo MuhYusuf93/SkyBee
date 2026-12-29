@@ -42,6 +42,11 @@ Widget settingsDestination(SettingEntry entry, SettingsContext context) {
     SettingsTarget.logo => const StoreLogoScreen(),
     SettingsTarget.preset => const StoreProfileScreen(),
     SettingsTarget.attendance => const AttendanceSettingsScreen(),
+    SettingsTarget.payroll => const StoreProfileScreen(
+      section: SettingsTarget.payroll,
+      option: 'payrollSettings',
+      title: 'payrollSettings',
+    ),
     SettingsTarget.taskPattern => const TaskPatternScreen(),
     SettingsTarget.employees => const StoreProfileScreen(
       section: SettingsTarget.employees,
