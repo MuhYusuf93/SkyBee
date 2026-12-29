@@ -7,6 +7,9 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/attendance/application/attendance_service.dart';
 import 'package:kasir_app/features/attendance/domain/work_attendance.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
+import 'package:kasir_app/features/management/domain/management_role.dart';
+import 'package:kasir_app/features/settings/application/settings_service.dart';
+import 'package:kasir_app/features/settings/domain/store_profile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m517_employee_suite.dart' show employeeFeature;
@@ -14,6 +17,88 @@ import 'support/m517_employee_suite.dart' show employeeFeature;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
+  test(
+    'A02 A03 Custom exposes attendance and preset reset respects open sessions',
+    () async {
+      var now = DateTime.utc(2026, 12, 15, 1);
+      final app = AppServices(
+        DatabaseCoordinator(
+          factory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        ),
+        clock: StoreClock(now: () => now),
+      );
+      addTearDown(app.database.close);
+      await app.management.configure('Synthetic preset checks', '0001', '0001');
+      await app.management.unlock('0001');
+      final attendance = app.attendance;
+      expect(await attendance.shortcutVisible(), isFalse);
+      Future<void> apply(StoreProfileTemplate template) async =>
+          app.settings.applyStoreProfile(
+            await app.settings.previewStoreProfile(template: template),
+          );
+      await apply(StoreProfileTemplate.custom);
+      expect(await app.employees.enabled(), isTrue);
+      expect(await attendance.shortcutVisible(), isTrue);
+      expect((await attendance.configuration()).flags, AttendanceFlags.all);
+      const ids = IdGenerator();
+      final employee = await app.employees.create(
+        ids.next(),
+        const EmployeeInput(name: 'Synthetic preset employee'),
+      );
+      Future<AttendanceResult> action(AttendanceAction action) =>
+          attendance.recordManual(
+            employee: employee.id,
+            action: action,
+            operationKey: ids.next().value,
+            actualAt: now.millisecondsSinceEpoch,
+            reason: 'Synthetic preset action',
+          );
+      final arrived = await action(AttendanceAction.arrive);
+      final profile = await app.settings.storeProfile();
+      final attempt = await app.settings.previewStoreProfile(
+        template: StoreProfileTemplate.simple,
+      );
+      await expectLater(
+        app.settings.applyStoreProfile(attempt),
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.message,
+            'code',
+            'attendanceFinishOpenSessions',
+          ),
+        ),
+      );
+      expect((await app.settings.storeProfile()).revision, profile.revision);
+      expect(await attendance.shortcutVisible(), isTrue);
+      now = DateTime.utc(2026, 12, 15, 9);
+      expect(
+        (await action(AttendanceAction.leave)).sessionId,
+        arrived.sessionId,
+      );
+      await apply(StoreProfileTemplate.simple);
+      expect(await attendance.shortcutVisible(), isFalse);
+      final disabled = await app.settings.storeProfile();
+      await app.settings.applyStoreProfile(
+        await app.settings.previewStoreProfile(
+          changes: disabled.values.copyWith(
+            employees: true,
+            attendanceFlags: AttendanceFlags.attendance,
+          ),
+        ),
+      );
+      expect(await attendance.shortcutVisible(), isTrue);
+      await app.settings.applyStoreProfile(
+        await app.settings.previewStoreProfile(reset: true),
+      );
+      expect(await attendance.shortcutVisible(), isFalse);
+      final day = CalendarDate('2026-12-15');
+      final historic = (await attendance.report(day, day)).rows.single;
+      expect(historic.id, arrived.sessionId);
+      expect(historic.totals.net, 8 * 3600000);
+    },
+  );
+
   test(
     'A06 A18 failed PIN attempts survive requests and owner reset clears cooldown',
     () async {
@@ -378,6 +463,39 @@ void main() {
         'approved',
         'cancelled',
       ]);
+      const attendancePin = '246810';
+      await attendance.setCredential(staff.id, pin: attendancePin);
+      await app.management.reauthenticate('0001', 'security');
+      await app.management.setTaskPattern(
+        3,
+        warehousePin: '1234',
+        confirmation: '1234',
+      );
+      await app.management.unlock('1234', role: ManagementRole.warehouse);
+      expect(await attendance.shortcutVisible(), isTrue);
+      expect(await attendance.cashierCheck(), (
+        identified: false,
+        missing: false,
+        flags: 7,
+      ));
+      await expectLater(attendance.configuration(), throwsA(isA<AppError>()));
+      await expectLater(
+        attendance.verifyQuick(asOwner: true),
+        throwsA(isA<AppError>()),
+      );
+      final staffGrant = await attendance.verifyQuick(
+        identity: staff.code,
+        pin: attendancePin,
+      );
+      expect(staffGrant.name, staff.name);
+      final staffExit = await attendance.commitQuick(
+        staffGrant,
+        AttendanceAction.leave,
+        ids.next().value,
+      );
+      expect(staffExit.state, AttendanceState.closed);
+      expect(app.management.role, ManagementRole.warehouse);
+      expect((await app.cashDrawer.context()).session?.id, drawer);
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
