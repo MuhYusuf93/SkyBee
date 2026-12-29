@@ -1,9 +1,10 @@
 # SkyBee Kasir
 
-**M5.17.1 · Jadwal Kerja, Shift, dan Absensi · OPEN.** Kandidat penyempurnaan
+**M5.17.1 · Jadwal Kerja, Shift, dan Absensi · CLOSED.** Kandidat penyempurnaan
 `0.5.17+84 / V88` menambah jejak pengaju tukar shift dan umpan balik
 verifikasi serta pencatatan absensi. Restore arsip skala besar lulus
-pada Realme C11 dan Poco F6. Penutupan menunggu sisa kriteria penerimaan.
+pada Realme C11 dan Poco F6. Penerimaan mencakup pengujian terarah
+pada tiga perangkat, Windows, dan Chromium.
 [Penyempurnaan dan bukti](docs/M5171_FINAL_REFINEMENT.md).
 
 **Penyempurnaan akhir M5.17 · CLOSED.** Versi `0.5.17+81 / V85`

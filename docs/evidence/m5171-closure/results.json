@@ -1,8 +1,30 @@
 {
   "milestone": "M5.17.1",
-  "status": "OPEN",
+  "status": "CLOSED",
   "baseline": "8fd1e621a8e08bc85c64a36fb69e3b083f2efbd7",
-  "applicationSource": "6918c64e367c877a07afc0c2052f5962ce50a96c",
+  "applicationSource": "119d2bc75457594cf77d03bae1ab9bc48d5f7b2c",
+  "androidReboot": {
+    "passed": true,
+    "device": "Dedicated Android emulator",
+    "apiLevel": 36,
+    "serial": "emulator-5570",
+    "fixturePackage": "com.example.kasir_app.integration",
+    "mode": "profile",
+    "apkSha256": "6d062a09e77512ea0213ebeb874634336748f6afa9098751391f6c25d68e88bd",
+    "uptimeBeforeSeconds": 220.16,
+    "uptimeAfterSeconds": 25.37,
+    "clock": {
+      "wallJumpFlagged": true,
+      "outOfOrderRejected": true,
+      "originalZoneRetained": true
+    },
+    "restart": {
+      "v87ToV88": true,
+      "restingResumed": true,
+      "events": 4,
+      "netHours": 8
+    }
+  },
   "candidate": {
     "version": "0.5.17",
     "build": 84,
@@ -13,7 +35,7 @@
       "package": "com.example.kasir_app",
       "version_code": 84,
       "version_name": "0.5.17",
-      "sha256": "ffc7a6ba5e6df8d48d07cac5a1d0c5ff459779da7ca126a712a3b8fde9de7fe9",
+      "sha256": "d745931d9fb6c5bc324ce9c513090da3d974443decc4b48d037447753239ca86",
       "launcher": "com.example.kasir_app.MainActivity",
       "min_sdk": 24
     },
@@ -21,7 +43,7 @@
       "package": "com.example.kasir_app.skybee",
       "version_code": 84,
       "version_name": "0.5.17",
-      "sha256": "d4249fa78e238bd1667a9e0b563b29689f419b35f84141ab6b1ee045b88d582f",
+      "sha256": "fa0e844603888cc79c505fb211acb5a701b35351b78387c1051bd1928549405a",
       "launcher": "com.example.kasir_app.SkybeeDemoActivity",
       "min_sdk": 24
     }
@@ -109,7 +131,9 @@
     "samples": 7
   },
   "host": {
-    "testsPassed": 64,
+    "testsPassed": 75,
+    "focusedAcceptanceTestsPassed": 10,
+    "focusedSplitEligibilityPassed": true,
     "focusedArchiveDuringSessionPassed": true,
     "staticAnalysisPassed": true,
     "localizationMessages": 3732
@@ -489,6 +513,45 @@
           ],
           "samples": 7
         }
+      },
+      "drawerRoutesHarnessFailure": {
+        "build": 84,
+        "mode": "profile",
+        "device": "dv",
+        "pass": false,
+        "beforeFileCount": 3186,
+        "candidateSha256": "066df87a6ead692b097b2d5e947702ba9d79386610538f67e180c42907cefb2d",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "drawerRoutes": {
+        "build": 84,
+        "mode": "profile",
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3187,
+        "candidateSha256": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "facts": {
+          "drawerShortcut": true,
+          "roleRoutes": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
       }
     },
     "Realme C11": {
@@ -785,8 +848,132 @@
           "samples": 7
         }
       },
-      "comparativeBenchmark": null,
-      "paging": null
+      "comparativeBenchmark": {
+        "build": 84,
+        "mode": "profile",
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1472,
+        "candidateSha256": "99dc5ef824fc4ab77d2bb3316a9be5ab4d7ce0ab4f08c311eaadcc5a1c68e45d",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "mixedBenchmark": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "metrics": {
+          "employees": 100,
+          "sessions": 78400,
+          "events": 178182,
+          "dashboardEmptyUs": [
+            282299,
+            283047,
+            283260
+          ],
+          "dashboardSeededUs": [
+            367424,
+            349746,
+            350320
+          ],
+          "monthlySeededUs": [
+            4880976,
+            4630593,
+            5480519
+          ],
+          "administrativeDecisions": 11,
+          "xlsxUs": [
+            290547,
+            266504,
+            272637
+          ],
+          "cashierScanUs": [
+            134038,
+            133212,
+            133270
+          ],
+          "cashierSuggestUs": [
+            382195,
+            217093,
+            233513
+          ],
+          "cashierCheckoutUs": [
+            899799,
+            849821,
+            867105
+          ],
+          "order": [
+            "first",
+            "p50",
+            "p95"
+          ],
+          "samples": 7
+        }
+      },
+      "paging": {
+        "build": 84,
+        "mode": "profile",
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1473,
+        "candidateSha256": "3fc587dcb14fbfc2bc49f2c149b93380d8b3c69d7b35cbc7915e7e4d34dfe63e",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "paging": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      },
+      "drawerRoutesHarnessFailure": {
+        "build": 84,
+        "mode": "profile",
+        "device": "realme",
+        "pass": false,
+        "beforeFileCount": 1474,
+        "candidateSha256": "066df87a6ead692b097b2d5e947702ba9d79386610538f67e180c42907cefb2d",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "drawerRoutes": {
+        "build": 84,
+        "mode": "profile",
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1475,
+        "candidateSha256": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "facts": {
+          "drawerShortcut": true,
+          "roleRoutes": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      }
     },
     "Poco F6": {
       "scanner": {
@@ -1419,11 +1606,80 @@
           ],
           "samples": 7
         }
+      },
+      "drawerRoutesHarnessFailure": {
+        "build": 84,
+        "mode": "profile",
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3318,
+        "candidateSha256": "066df87a6ead692b097b2d5e947702ba9d79386610538f67e180c42907cefb2d",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "drawerRoutes": {
+        "build": 84,
+        "mode": "profile",
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3319,
+        "candidateSha256": "8cf26ad43c54bc4f21aac1e83d34936c89f92de08a1fb5c91b877c440bbe44ca",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "facts": {
+          "drawerShortcut": true,
+          "roleRoutes": true
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 165,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true
       }
     }
   },
   "rollout": {
     "installed": false,
-    "reason": "Milestone OPEN"
+    "reason": "Pending after closure commit"
   }
 }

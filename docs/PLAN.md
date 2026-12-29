@@ -1,10 +1,10 @@
 # Rencana milestone
 
-## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · CLOSED
 
 Penyempurnaan akhir menambah migrasi aditif V87 dan V88 serta memeriksa
 temuan 9.1–9.10 melalui A01–A49 dan R01–R26.
-[Penyempurnaan dan gerbang tersisa](M5171_FINAL_REFINEMENT.md).
+[Penyempurnaan dan bukti penutupan](M5171_FINAL_REFINEMENT.md).
 
 1. Tambahkan penyimpanan aditif V86, fitur/preset, jadwal, kejadian dan koreksi.
 2. Integrasikan izin/cuti, lembur, rekap, pintasan kasir dan pengaturan.

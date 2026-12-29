@@ -31,22 +31,21 @@ mempertahankan fakta 222 tabel. Pemeriksaan 225 tabel setelah
 migrasi, foreign key, `quick_check`, dan startup Kasir lulus.
 [Bukti pemasangan](evidence/m517/rollout-poco-80.json).
 
-## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · OPEN
+## M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan · CLOSED
 
 Kandidat `0.5.17+84 / V88` menambah atribusi tukar shift dan umpan
 balik verifikasi, hitung mundur dan konfirmasi pencatatan absensi.
 Poco F6 membuktikan satu kejadian masuk dari Cashcow Code 128 dengan
 kartu berdensitas rendah. Bukti kamera QR tetap berlaku. Pengulangan
-domain V87 dengan marker yang diperbaiki lulus pada DV8910.
-Realme C11 telah kembali terhubung untuk pengujian wajib. Milestone
-tetap OPEN selama pengujian tersisa. Uji arsip skala besar Realme
-sebelumnya mencapai batas total 26 menit sebelum inspeksi dan promosi.
+domain V87 dengan marker yang diperbaiki lulus pada DV8910 dan
+Realme C11. Tiga perangkat lulus rute laci lintas role, restore
+reguler dan upgrade SQLCipher saat restart.
 Kandidat V88 lulus pembuatan, inspeksi, promosi, dan pemeriksaan
 penerima arsip besar pada Poco F6 dan Realme C11. Kedua fixture
 mempertahankan 78.400 sesi, 156.800 event, 300 keputusan cuti dan
-rekap. Realme juga lulus pengulangan domain. Variasi penerimaan yang
-masih terbuka dicatat pada matriks.
-Pembaruan mandiri menunggu seluruh gerbang penutupan.
+rekap. Reboot pada emulator khusus memverifikasi anomali jam, zona
+awal dan penolakan event di luar urutan. A01–A49 dan R01–R25
+lulus. R26 mencatat pembaruan mandiri setelah penutupan.
 [Temuan, matriks, dan bukti](M5171_FINAL_REFINEMENT.md).
 
 Pemilik mengaktifkan M5.17.1 setelah penutupan M5.17. Kandidat
@@ -59,8 +58,7 @@ pelepasan USB dan belum diketahui penyebabnya. APK fixture terdahulu
 berhasil dipulihkan. Realme C11 tersambung kembali pada 29 Desember 2026
 dan lulus lima fase fixture, termasuk arsip V85/V86, restart dan kinerja.
 APK fixture, UID dan berkas awal terverifikasi setelah pemulihan.
-Pembaruan `.skybee` menunggu penutupan sisa cakupan A01–A49.
-[Penerimaan M5.17.1](M5171_ACCEPTANCE.md).
+[Penerimaan baseline M5.17.1](M5171_ACCEPTANCE.md).
 
 ## M5.16 · Integritas lintas modul, mutu dan keandalan operasional · CLOSED
 

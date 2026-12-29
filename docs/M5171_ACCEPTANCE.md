@@ -1,5 +1,9 @@
 # M5.17.1 · Jadwal Kerja, Shift, dan Absensi Karyawan
 
+Dokumen ini menyimpan penerimaan baseline `0.5.17+82 / V86`.
+Hasil kandidat V88, matriks aktif, dan bukti perangkat terbaru ada
+di [penyempurnaan akhir](M5171_FINAL_REFINEMENT.md).
+
 **Status OPEN.** Laporan ini mempertahankan bukti kandidat awal
 `0.5.17+82 / V86` dari baseline `c8bde85`, `0.5.17+81 / V85`.
 Kandidat penyempurnaan `0.5.17+83 / V87` dan tindak lanjut
@@ -177,6 +181,6 @@ untuk DV8910 dan beri jeda antara tahap agar pemulihan selesai.
 | `m5171_ui_benchmark_test.dart` | `M5171_UI_RESULT` | Kalender dan input sintetis. `KASIR_M5171_BENCHMARK=true` menyertakan benchmark inti. |
 | `m5171_ui_benchmark_test.dart` | `M5171_MIXED_RESULT` | Gunakan `KASIR_M5171_BENCHMARK_MIXED=true` untuk rekap, ekspor dan Kasir pada data campuran. |
 
-**Status OPEN.** Paket mandiri `.skybee` di Poco F6 tetap
-`0.5.17+81` setelah pengujian fixture. Pemasangan kandidat +82 menunggu
-penutupan. Milestone M5.17 tetap CLOSED.
+Pada akhir pengujian kandidat +82, M5.17.1 masih OPEN. Paket mandiri
+`.skybee` di Poco F6 saat itu masih `0.5.17+81`. Milestone M5.17
+sudah CLOSED.

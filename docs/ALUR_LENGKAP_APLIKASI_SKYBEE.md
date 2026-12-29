@@ -859,6 +859,8 @@ Di **Pencatatan Kas → Buka sesi kas**, pintasan, peringatan dan
 gerbang absensi mengikuti pengaturan. Pemeriksaan individual
 memerlukan hubungan akun Pemilik yang sah. Akun Kasir/Gudang bersama
 tetap dapat memakai pintasan tanpa mengklaim identitas karyawan.
+Saat kembali dari **Absensi**, formulir laci membaca ulang status
+absensi dan mempertahankan isian serta sesi kas yang sedang berjalan.
 
 ~~~mermaid
 flowchart TD

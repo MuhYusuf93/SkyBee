@@ -1,9 +1,10 @@
 # Penyempurnaan dan verifikasi M5.17.1
 
-**Status OPEN.** Baseline `4a0a979`, `0.5.17+82 / V86`, dengan
+**Status CLOSED.** Baseline `4a0a979`, `0.5.17+82 / V86`, dengan
 implementasi aplikasi `ae871c1`. Kandidat `0.5.17+83 / V87` melanjutkan
 M5.17.1. Tindak lanjut `0.5.17+84 / V88` dimulai dari `8fd1e62`
-pada `main` dan memakai sumber aplikasi `6918c64`.
+pada `main`. Perubahan utama ada pada `6918c64` dan penyegaran
+formulir laci saat kembali dari Absensi pada `119d2bc`.
 Matriks berikut menyertakan bukti baru dan masih
 mempertahankan hasil historis V87. [Penerimaan baseline](M5171_ACCEPTANCE.md).
 
@@ -59,9 +60,9 @@ mempertahankan hasil historis V87. [Penerimaan baseline](M5171_ACCEPTANCE.md).
 | 9.5 Replay lembur | V86 menerima arsip dengan 600 menit padahal sumber menghasilkan 120 menit. Kandidat memvalidasi replay setiap revisi sumber. | `R13` host dan fixture arsip autentik native/Web. |
 | 9.6 Rekap dan ekspor | V86 membaca sesi saja dan mengekspor angka milidetik mentah. Kandidat menyertakan hari terjadwal, durasi numerik dan dasar sumber. | Uji rekap, ekspor XLSX, dan dataset kinerja. |
 | 9.7 Pagination | UI lama berhenti pada batas halaman pertama. Kandidat menyediakan navigasi paginasi, filter dan pencarian. | `R19` menguji 53 template dan 102 pengajuan. |
-| 9.8 Absensi cepat dan jadwal | UI lama menampilkan aksi sebelum verifikasi. Kandidat memakai konteks berizin dan preview salin minggu. | `R21`, widget dan fixture fisik. Audit rotasi masih perlu cakupan tambahan. |
+| 9.8 Absensi cepat dan jadwal | UI lama menampilkan aksi sebelum verifikasi. Kandidat memakai konteks berizin dan preview salin minggu. | `R21`, widget dan fixture fisik, serta `R22` untuk rotasi dan audit tukar shift. |
 | 9.9 Kinerja | Restore lama mengambil event, reversal dan snapshot shift per sesi. Kandidat membacanya per kelompok 64 sesi. Rekap sesi per 150 dan tampilan tanggal batch memakai sampai 125 lookup efektif. | Perbandingan memakai mode dan dataset yang sama. Ukuran sampel kecil memberi p95 berupa nilai hangat tertinggi. |
-| 9.10 Penutupan | Bukti dari baseline, putaran baru, donor asli dan daftar gerbang dicatat terpisah. | `.skybee` menunggu penutupan seluruh gerbang. |
+| 9.10 Penutupan | Bukti dari baseline, putaran baru, dan donor asli dicatat terpisah. | Penerimaan teknis lulus. Lihat hasil pemasangan pada R26. |
 
 ## Matriks verifikasi penyempurnaan
 
@@ -93,17 +94,17 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | R20 | PASS | Widget menyembunyikan daftar ketika grant Pemilik dikunci dan menangani arsip saat halaman terbuka. Uji akar aplikasi juga memastikan notifikasi penggantian database menutup rute absensi dan mencabut sesi. Promosi arsip diuji pada fixture native dan browser. |
 | R21 | PASS | Kamera QR dan scanner Code 128 membuktikan masing-masing satu event pada fixture fisik Poco F6. Host memeriksa pencabutan kredensial, pergantian generasi dan kompetisi dua grant. Ketiga perangkat memverifikasi konteks berizin, HID, deadline monoton, satu tindakan dan peringatan bahwa sesi kas masih terbuka. |
 | R22 | PASS | Uji swap memeriksa kedua override, pengaju, audit Pemilik, retry, fakta sesi awal dan penolakan akses dari Kasir/Gudang bersama. Uji role membuktikan batas verifikasi, warning, gate, pintasan dan retensi sesi laci. |
-| R23 | PASS | Fixture 11 keputusan mempertahankan workload pembanding. Fixture 300 keputusan lulus di host dan tiga perangkat; perbandingan padat V87/V88 memakai dataset yang sama pada DV8910 dan Poco. Lihat seluruh sampel dan metrik Kasir. |
+| R23 | PASS | Fixture 11 keputusan mempertahankan workload pembanding. Fixture 300 keputusan lulus di host dan tiga perangkat; perbandingan padat V87/V88 memakai dataset yang sama pada DV8910 dan Poco. P95 rekap Realme pada seri 11 keputusan meningkat, sementara p50, dashboard dan Kasir dicatat terpisah. |
 | R24 | PASS | Kandidat V88 menyelesaikan backup autentik, staging, validasi bisnis, promosi dan verifikasi rekap pada Realme C11 dan Poco F6 dengan 100 karyawan, 78.400 sesi, 156.800 event dan 300 persetujuan cuti. Arsip invalid tercakup dalam fixture restore biasa. |
-| R25 | PARTIAL | Repo dan sumber donor asli diidentifikasi. Matriks perangkat V87 dan bukti A01–A49 di bawah. |
-| R26 | BLOCKED | Pembaruan mandiri menunggu seluruh gerbang penutupan. |
+| R25 | PASS | Seluruh A01–A49 lulus dengan bukti kandidat dan bukti terdahulu yang masih relevan. Tiga perangkat, donor asli, migrasi dan pemulihan fixture tercatat di bawah. |
+| R26 | PARTIAL | Kandidat dan identitas APK lulus. Pemasangan mandiri dijalankan sesudah commit penutupan. |
 
 ## Matriks skenario awal
 
 | ID | Status | Bukti atau sisa penerimaan |
 | --- | --- | --- |
 | A01 | PASS | `m5171_migration_test` mempertahankan nilai OFF dan revisi. |
-| A02 | PARTIAL | Onboarding Custom dan pemulihan diuji di Chromium. Host memeriksa pintasan absensi mengikuti aktivasi Custom. Verifikasi alur UI gabungan pada perangkat masih perlu. |
+| A02 | PASS | Setup Custom baru selesai dengan absensi aktif dan tanpa karyawan atau penugasan. Host membuka layanan Kasir dengan akses pengelolaan terkunci dan menyelesaikan satu checkout. Chromium juga menguji setup Custom dan pemulihan. |
 | A03 | PASS | Host memeriksa perubahan Custom → Sederhana ditolak saat sesi terbuka, dapat diterapkan sesudah sesi ditutup, dan reset preset mematikan fitur kembali tanpa menghilangkan histori. |
 | A04 | PASS | Fixture core membuktikan profil tanpa akun dapat absen dengan PIN/kartu. |
 | A05 | PASS | Grant PIN terpisah dari role Pemilik. Gudang bersama dapat absen dengan identitas karyawan dan tetap berperan Gudang. Grant Pemilik serta pengaturan absensi ditolak untuk role Gudang. |
@@ -119,33 +120,33 @@ Baseline dicatat pada [bukti kandidat V86](evidence/m5171/platforms.json).
 | A15 | PASS | Core memeriksa 9 jam hadir, 1 jam istirahat, 8 jam bersih. |
 | A16 | PASS | `m5171_policy_test` menguji toleransi di bawah, tepat dan di atas ambang. |
 | A17 | PASS | Policy fixture memeriksa terlambat dan pulang awal pada sesi yang sama. |
-| A18 | PARTIAL | Retry, operasi ganda, PIN cooldown dan replay grant. Race antarproses masih perlu. |
-| A19 | PARTIAL | Incomplete, interval manual dan larangan pulang saat istirahat. Layar kasus panjang masih perlu uji. |
+| A18 | PASS | Replay operation key mengembalikan sesi yang sama. Percobaan ganda dan dua grant yang bersaing hanya menghasilkan satu perubahan. Fixture juga memeriksa Enter berulang dan cooldown PIN. |
+| A19 | PASS | Pulang tanpa sesi atau saat masih istirahat ditolak. Sesi terbuka tidak memiliki durasi bersih. Sesi 24 jam lebih satu menit ditandai anomali dengan durasi aktual tetap utuh, dan rekap membedakan sesi belum lengkap dari durasi nol. |
 | A20 | PASS | Ketiga perangkat melanjutkan sesi istirahat melalui restart dan upgrade SQLCipher V87 → V88. Empat event dan total bersih delapan jam terverifikasi. |
 | A21 | PASS | Absensi dan rekap memakai SQL lokal. Ekspor browser tersedia di fixture offline. |
-| A22 | PARTIAL | DST dan clock rollback di policy fixture. Kombinasi reboot dan anomali perlu bukti tambahan. |
+| A22 | PASS | Uji DST di host. Emulator Android khusus menjalani reboot nyata di antara dua fase fixture. Clock aplikasi sintetis memicu anomali sebelum reboot dan rollback sesudahnya. Event di luar urutan ditolak tanpa mengubah histori, zona awal dipertahankan, dan sesi selesai dengan empat event dan delapan jam bersih. |
 | A23 | PASS | Oracle laporan campuran dan uji kuota menguji libur, izin, sakit, cuti, dinas luar, belum hadir/alfa dan mode Bebas. |
 | A24 | PASS | Core mencakup kuota, half-day, retry dan pembatalan. Host memeriksa pembagian dan pembatalan penggunaan kuota lintas tahun. |
 | A25 | PASS | Core menjaga kehadiran saat cuti dan R07 memeriksa overlap yang sah. |
 | A26 | PASS | R10 menyiapkan kandidat 120 menit dan memeriksa persetujuan, serta menolak duplikasi. |
 | A27 | PASS | Policy dan R11 memeriksa lembur manual dan interval independen. |
 | A28 | PASS | Koreksi, versi asli dan alasan diperiksa di core. |
-| A29 | PARTIAL | Core menguji grant ditolak. Seluruh kombinasi arsip/overlap memerlukan bukti tambahan. |
-| A30 | PARTIAL | Warning/gate/pintasan, akun Pemilik dan override pada policy fixture. Penerimaan alur UI aktual masih terbuka. |
+| A29 | PASS | Koreksi tanpa hak dan koreksi yang bertabrakan dengan sesi lain ditolak tanpa mengubah audit. Perubahan jabatan dan arsip tidak menulis ulang snapshot awal. Pemilik dapat mencatat waktu pulang yang terbukti dengan alasan. |
+| A30 | PASS | Policy fixture memeriksa konfigurasi OFF, gate saat ON dan override beralasan. UI asli pada tiga perangkat menguji peringatan Pemilik tertaut, pesan role bersama, pintasan dan kembali ke formulir laci. |
 | A31 | PASS | Policy dan regresi laci menguji bahwa absensi tidak menutup atau membuat transaksi laci. |
 | A32 | PASS | Dashboard, rekap, XLSX numerik dan PDF lintas halaman memiliki bukti total, pembatalan, konflik, hari tanpa sesi dan keputusan administratif. Lihat R16–R18. |
-| A33 | PARTIAL | Gate Pemilik dan proteksi generasi pada export. Perlu interaksi perangkat lintas role. |
+| A33 | PASS | Gudang mendapat halaman terkunci tanpa aksi PDF/XLSX pada tiga perangkat. Service membatasi akses dan memeriksa generasi. Ekspor berizin diuji dengan data sintetis di host dan Chromium. |
 | A34 | PASS | Fresh dan upgrade V85/V86/V87 → V88 diuji di host. Ketiga perangkat lulus upgrade SQLCipher V87 → V88, restart, serta restore Aman dan Sederhana dari V85 dan V88. |
 | A35 | PASS | Fixture 100 karyawan, 78.400 sesi dan 178.182 event sepanjang tiga tahun, dengan 300 keputusan administratif, lulus rekap, dashboard dan ekspor di host dan tiga perangkat. |
-| A36 | PARTIAL | Scanner/lock/drawer dan Kasir campuran pada benchmark. Hasil perangkat per tahap. |
+| A36 | PASS | Regresi scanner/HID, pencarian, checkout, akses dan laci lulus pada cakupan yang terdampak. Suite Windows mencakup transaksi keuangan dan scheduler, dan benchmark Kasir campuran lulus pada tiga perangkat. |
 | A37 | PASS | Uji host dan restorenya memeriksa tanggal efektif, perubahan zona/mode saat sesi terbuka, serta snapshot jam, shift dan kalender sebelum perubahan. |
 | A38 | PASS | Widget akar aplikasi memakai istilah `jadwal kerja` di Settings Search, membuka pengaturan absensi dan membuktikan data rute lama dibersihkan ketika database diganti. Navigasi/kalendar juga diuji pada bentuk layar berbeda. |
 | A39 | PASS | Android dan Chromium memulihkan koreksi event, histori sumber dan tanda tinjauan. Validasi menolak sumber palsu dan arsip dengan referensi rusak. |
 | A40 | PASS | Data sumber saja, tanpa perhitungan upah, posting atau jurnal otomatis. |
-| A41 | PARTIAL | Koreksi start/end dan periode kerja kembali diuji terpisah; kombinasi batas dan approval diperlukan. |
-| A42 | PARTIAL | Host menguji Kasir tanpa identitas individu dan Gudang dengan PIN bersama. Gudang dapat merekam satu absensi dengan kredensial karyawan, tidak memperoleh akses Pemilik, dan sesi kasir tetap sama. Retest layar lintas role masih perlu. |
+| A41 | PASS | Fixture V85 → V88 menambah jadwal, sesi dan lembur disetujui, lalu mengoreksi mulai 1 Des → 25 Nov dan akhir 20 Des → 15 Des → 20 Des. Konflik tampil dan hilang sesuai batas, sesi baru yang tidak sah ditolak, histori serta persetujuan awal tetap, dan kerja kembali tidak mewarisi jadwal lama. |
+| A42 | PASS | Host menguji dua karyawan berbeda pada role Gudang bersama, Kasir tanpa identitas, dan Pemilik tertaut. Sesi karyawan tetap terpisah, role dan sesi laci sama, dan kehadiran orang lain tidak memenuhi gate Pemilik. UI asli tiga perangkat menguji batas dan pintasan lintas role. |
 | A43 | PASS | Core menguji akhir kerja dalam sesi terbuka. Host menguji nonaktif, arsip dan pencabutan PIN ketika sesi masih terbuka, penolakan grant lama, preservasi event asli sesudah reopen, dan penyelesaian manual beralasan oleh Pemilik. Ketiga perangkat menguji restart dalam keadaan istirahat. |
-| A44 | PARTIAL | Core membuktikan penutupan shift malam melewati tanggal pertama Berakhir Kerja. Split lintas malam diuji pada laporan, sementara gabungan split dengan pembatasan akhir kerja masih perlu. |
+| A44 | PASS | Core membuktikan penutupan shift malam melewati batas Berakhir Kerja. Uji host menggabungkan shift sore dua jam dan shift malam delapan jam pada hari asal yang sama. Konflik masa kerja hanya menandai shift malam, tanpa persetujuan otomatis. |
 | A45 | PASS | Host merekam perubahan jabatan dan template sesudah masuk. Snapshot jabatan dan jadwal awal tetap, penyelesaian tercatat terpisah. Restore Android/Chromium mereproduksi versi sumber persetujuan sebelum koreksi, reversal dan kerja kembali. |
 | A46 | PASS | Kalender, input tanggal kabisat mendatang dan pembatalan dialog diuji pada tiga perangkat. Core mencakup penugasan lintas tahun. |
 | A47 | PASS | Poco F6 berhasil memulihkan keempat arsip asli: +80 Aman/Sederhana dan +81 Aman/Sederhana. |
@@ -300,13 +301,13 @@ karakter, terminator, dan satu event setelah verifikasi.
 | 9.1 Scanner | Cashcow membaca kartu Code 128 berdensitas rendah pada dua field. Kode lengkap menghasilkan satu event kartu dan tidak membuka akses Pemilik. Formulir menahan fokus untuk input kartu parsial dan mengabaikan Enter saat PIN kosong. | PASS untuk kartu dan konfigurasi yang diuji. Penyebab hilangnya satu karakter pada percobaan lama belum terisolasi. |
 | 9.2 Backup besar | `backup_service.dart` memisahkan ekspor, pemindaian, validasi dan promosi. `database_validation.dart` memakai primary key BINARY yang cocok dengan definisi tabel, dan validasi overlap memakai rentang indeks waktu mulai. Uji host mencocokkan digest dengan urutan asli, termasuk batas halaman dan kunci sesi NULL. | PASS. Realme dan Poco mencapai promosi, laporan cocok, dan paket fixture sebelumnya terverifikasi. |
 | 9.3 Domain perangkat | APK profile V87 dengan marker terpisah menyelesaikan suite pada DV8910 dan Realme C11, melengkapi bukti Poco F6. Runner memverifikasi APK awal, UID, 3.134 berkas DV8910 dan 1.435 berkas Realme. | PASS untuk pengulangan domain. |
-| 9.4 Matriks | Uji migrasi menambah V87 → V88, dengan histori pertukaran lama. Bukti donor +80/+81, kamera, benchmark dan restart terdahulu dipertahankan untuk jalur yang relevan. | PARTIAL. Lihat setiap ID di atas. |
+| 9.4 Matriks | Uji migrasi menambah V87 → V88, dengan histori pertukaran lama. Bukti donor +80/+81, kamera, benchmark dan restart terdahulu dipertahankan untuk jalur yang relevan. | PASS untuk A01–A49 dan R01–R25. Pemasangan dicatat pada R26. |
 | 9.5 Pengaju pertukaran | `attendance_plans.dart` dan `work_shift_swaps` menyimpan asal permintaan, dua revisi asal/pengganti, waktu dan alasan persetujuan Pemilik. Uji host memeriksa migrasi, retry, pengajuan karyawan/Pemilik/tidak diketahui, penolakan kaitan sumber palsu, dan akses Kasir/Gudang bersama. Restore tiga perangkat dan Chromium mempertahankan bukti baru. | PASS. |
-| 9.6 Interaksi halaman | Widget layar produksi menguji 53 template, 102 pengajuan, halaman terakhir, navigasi kembali, filter pending, persetujuan dan perubahan arsip. Kunci Pemilik menyembunyikan data. Notifikasi penggantian database menutup rute pada akar aplikasi. | PASS pada host. Fixture pagination Realme disiapkan untuk cakupan ARM32. |
+| 9.6 Interaksi halaman | Widget layar produksi menguji 53 template, 102 pengajuan, halaman terakhir, navigasi kembali, filter pending, persetujuan dan perubahan arsip. Kunci Pemilik menyembunyikan data. Notifikasi penggantian database menutup rute pada akar aplikasi. | PASS pada host dan fixture ARM32 Realme C11. |
 | 9.7 Verifikasi identitas | Layar produksi menampilkan **Verifikasi berhasil** dan nama dari grant. Widget memakai nama sintetis, menolak kode tidak lengkap, dan memastikan identitas hilang saat grant berakhir. | PASS pada host dan ketiga perangkat. |
 | 9.8 Hitung mundur | Layar membaca sisa waktu monoton dari grant service. Widget memeriksa 30 detik awal, 1 detik terakhir, dan kedaluwarsa tepat pada 30.000 ms tanpa menampilkan aksi lama. | PASS pada host dan ketiga perangkat. |
 | 9.9 Konfirmasi aksi | Widget memastikan pesan hanya muncul setelah commit, lalu hilang setelah lima detik. Pesan sesi kas terbuka saat pulang tetap terlihat, dengan pencatatan dan laci mengikuti kontrak lama. | PASS pada host dan ketiga perangkat. Pemilik mengecualikan pengulangan fisik khusus untuk konfirmasi. |
-| 9.10 Bukti dan rollout | Kandidat V88 memakai versi `0.5.17+84`. Pemilik menetapkan milestone tetap OPEN jika pengujian Realme belum lengkap. | BLOCKED untuk penutupan dan pemasangan satu kali `.skybee`. |
+| 9.10 Bukti dan rollout | Kandidat V88 memakai versi `0.5.17+84`. Pengujian Realme yang sempat tertunda telah lulus, termasuk promosi arsip besar. | Pemasangan satu kali `.skybee` mengikuti gerbang pada matriks. |
 
 Cashcow mengirim 44 karakter ke field netral dan 44 karakter ke formulir
 absensi. Enter tercatat sekitar 5 ms sesudah karakter terakhir pada field
@@ -373,12 +374,22 @@ APK awal dipulihkan, dan 1.444 berkas awal cocok.
 
 ### Artefak kandidat dan hasil tambahan
 
+- Suite Windows lulus 75 uji regresi. Pengulangan terarah akhir
+  lulus 10 uji, termasuk onboarding Custom dan checkout pertama,
+  koreksi periode dari V85, dan dua karyawan pada role bersama.
+  Uji split shift pada batas kerja juga lulus.
 - APK release biasa dan APK debug `.skybee` `0.5.17+84` lolos
   verifikasi identitas, ABI dan alignment 16 KiB. Build Web produksi
   dan Chromium terisolasi lulus. Restore browser mempertahankan
   pengaju swap, riwayat absensi dan keputusan serta menolak arsip
   dengan kandidat lembur palsu, persetujuan ganda, atau referensi
   revisi sesi yang hilang.
+- Setelah reboot pada emulator Android 16 terisolasi, uptime
+  turun dari 220,16 ke 25,37 detik. Fixture menyimpan flag anomali
+  clock sebelum reboot, menolak event yang mundur setelah reboot,
+  dan mempertahankan zona sesi Asia/Jakarta ketika zona toko
+  berubah ke Asia/Makassar. Ketiga perangkat fisik menjalankan
+  restart proses SQLCipher. Reboot sistem memakai emulator khusus.
 - PDF kartu QR dan Code 128 produksi diraster lalu didekode dengan
   ZXing-C++. Kedua token sintetis menghasilkan 44 karakter yang sama
   persis dengan sumber. Pemeriksaan fisik Cashcow hanya mencakup
@@ -394,9 +405,9 @@ APK awal dipulihkan, dan 1.444 berkas awal cocok.
 
 | Perangkat | Uji perangkat baru | Pemulihan fixture |
 | --- | --- | --- |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | Domain V87 dengan marker perbaikan, UI V88, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, serta benchmark 11 dan 300 keputusan. | APK, UID, berkas awal dan nilai stay-awake terverifikasi. CCTV tidak di-force-stop. |
-| Realme C11 (RMX3231), Android 11 | Domain V87 dengan marker perbaikan, UI V88, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, benchmark 300 keputusan dan promosi arsip besar. | APK, UID dan berkas fixture awal terverifikasi. |
-| Poco F6 | Scanner Cashcow fisik, UI V88, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, benchmark 11 dan 300 keputusan, serta promosi arsip besar. | APK, UID, fixture dan kedua paket yang dilindungi cocok sesudah setiap fase. |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device), Android 11 | Domain V87 dengan marker perbaikan, UI V88 dan rute laci lintas role, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, serta benchmark 11 dan 300 keputusan. | APK, UID, berkas awal dan nilai stay-awake terverifikasi. CCTV tidak di-force-stop. |
+| Realme C11 (RMX3231), Android 11 | Domain V87 dengan marker perbaikan, UI V88 dan rute laci lintas role, pagination ARM32, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, benchmark 11 dan 300 keputusan, serta promosi arsip besar. | APK, UID dan berkas fixture awal terverifikasi. |
+| Poco F6 | Scanner Cashcow fisik, UI V88 dan rute laci lintas role, restore Aman/Sederhana dari V85 dan V88, penolakan kandidat lembur palsu, upgrade SQLCipher V87 → V88 saat restart, benchmark 11 dan 300 keputusan, serta promosi arsip besar. | APK, UID, fixture dan kedua paket yang dilindungi cocok sesudah setiap fase. |
 
 Semua fase yang lulus mencatat nol ANR sebelum cleanup pada bukti
 runner. Fase terencana yang dihentikan pada baseline profil Poco
@@ -421,13 +432,23 @@ Pada fixture 11 keputusan, p95 kandidat Poco adalah 136 ms, dan p95
 rekap serta checkout 4,009 detik serta 918 ms. App tidak mengubah
 jalur lookup barang. Pengukuran di atas mencakup pencarian saran
 Kasir. Uji dengan jumlah keputusan 11 dan 300 adalah seri terpisah.
+Pada seri 11 keputusan Realme, p95 rekap V87 4,65 detik dan V88
+5,481 detik, dengan p50 V88 4,631 detik serta enam sampel hangat.
+Dashboard p95 V88 0,350 detik dan checkout 0,867 detik. Seri padat
+Realme mencatat rekap p95 4,998 detik.
 
-## Gerbang penutupan yang masih terbuka
+Pengujian rute laci menemukan callback Flutter mengembalikan
+`Future` dari `setState` saat kembali dari pintasan Absensi.
+Perbaikan membuat pembacaan status sebagai operasi terpisah lalu
+memasang future pada state secara sinkron. Widget memeriksa mode
+Pemilik tertaut, pesan untuk role Gudang bersama, dan bahwa rute
+ekspor tetap terkunci untuk Gudang. Pengulangan pada ketiga perangkat
+lulus setelah asersi dalam harness dipindahkan keluar dari pompaan
+widget asinkron. Percobaan awal dan pengulangan sama-sama membuktikan
+pemulihan paket dan berkas.
 
-- Realme C11 lulus domain, UI, upgrade/restart, restore biasa,
-  benchmark padat dan promosi skala besar. Pengujian pagination
-  spesifik perangkat dan benchmark pembanding dicatat terpisah.
-- Selesaikan variasi yang masih `PARTIAL` pada matriks, terutama
-  navigasi UI lintas role untuk pengaturan laci dan ekspor, anomali
-  jam setelah reboot, dan split shift bersama batas akhir kerja.
-- Pembaruan mandiri `.skybee` menunggu status CLOSED.
+## Penutupan dan pemasangan
+
+Seluruh gerbang teknis lulus. Pemasangan akhir `.skybee` mengikuti
+commit penutupan pada `main`. Bukti pemasangan dicatat setelah
+identitas paket, checkpoint, migrasi dan startup diperiksa.
