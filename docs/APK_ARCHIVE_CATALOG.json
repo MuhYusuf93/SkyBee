@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "scope": "reviewed metadata; last-known offline availability",
+  "objects": [
+    {
+      "sha256": "69b4f261df371b1e1eb72e7ab39aa887fcc30ad2c76945cfaf6d28dbe60d3f76",
+      "size": 193743005,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m561-final/candidates/skybee.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "rollback",
+      "milestones": [
+        "M5.6.1"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.skybee",
+      "versionName": "0.5.17",
+      "versionCode": 90,
+      "schema": 92,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "A",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "80c9c05a7263b50efd0d844e36e7e41e9ff91d46717f898da1b0c6e641aad53b",
+      "size": 201211508,
+      "paths": [
+        {
+          "root": "photo-experiment",
+          "path": "build/m5132/photos-candidate.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "experimental",
+      "milestones": [
+        "M5.13.2"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.photoexperiment",
+      "versionName": "0.5.13",
+      "versionCode": 58,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "96a4b0bcc5bd0e0d1fbc60e7552106c3a4e23ce556efb826b69b7440915fb869",
+      "size": 193785281,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m561r/distribution/skybee.apk"
+        }
+      ],
+      "tier": "T1",
+      "role": "accepted-release",
+      "milestones": [
+        "M5.6.1"
+      ],
+      "availability": "LOCAL_ACTIVE",
+      "package": "com.example.kasir_app.skybee",
+      "versionName": "0.5.17",
+      "versionCode": 91,
+      "schema": 92,
+      "sourceCommit": "9174c2469f333ea4a920464da14e2a6e5ed6241f",
+      "abi": [],
+      "legacyCategory": null,
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "9df7a48eeb4f44dfaacff07e8eff439fa51c5810ac364998bdf09fc32a13f402",
+      "size": 83220030,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5101/native-acceptance/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.10",
+        "M5.10.1",
+        "M5.11",
+        "M5.8"
+      ],
+      "availability": "LOCAL_ARCHIVED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.6",
+      "versionCode": 18,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "armeabi-v7a"
+      ],
+      "legacyCategory": "B",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "size": 113963445,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5172/native-final-candidate/poco/poco-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17",
+        "M5.17.1",
+        "M5.17.2",
+        "M5.17.3"
+      ],
+      "availability": "LOCAL_ARCHIVED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 79,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a"
+      ],
+      "legacyCategory": "B",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "a29202331d0c342d2726ca3c819f68199150801218b7a0a6d517dae3ec9241a7",
+      "size": 213362355,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m510/reconcile-import/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.10",
+        "M5.10.1",
+        "M5.11",
+        "M5.8"
+      ],
+      "availability": "LOCAL_ARCHIVED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.6",
+      "versionCode": 18,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "B",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "size": 194364761,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5173/native-legacy/dv/dv-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17",
+        "M5.17.1",
+        "M5.17.2",
+        "M5.17.3"
+      ],
+      "availability": "LOCAL_ARCHIVED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 79,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "B",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "size": 208948235,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5171-final-closure/candidate-v88/sparse/mixed-realme/realme-prior.apk"
+        }
+      ],
+      "tier": "T3",
+      "role": "fixture",
+      "milestones": [
+        "M5.17",
+        "M5.17.1",
+        "M5.17.2",
+        "M5.17.3"
+      ],
+      "availability": "LOCAL_ARCHIVED",
+      "package": "com.example.kasir_app.integration",
+      "versionName": "0.5.16",
+      "versionCode": 79,
+      "schema": null,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "B",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    },
+    {
+      "sha256": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
+      "size": 191930101,
+      "paths": [
+        {
+          "root": "main",
+          "path": "build/m5152-audit/skybee-66.apk"
+        }
+      ],
+      "tier": "T2",
+      "role": "diagnostic",
+      "milestones": [
+        "M5.15.2"
+      ],
+      "availability": "CLOUD_PENDING",
+      "package": "com.example.kasir_app.skybee",
+      "versionName": "0.5.15",
+      "versionCode": 66,
+      "schema": 78,
+      "sourceCommit": null,
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "legacyCategory": "D",
+      "cloudObjectId": null,
+      "cloudVerifiedAt": null
+    }
+  ],
+  "snapshotAt": "2026-12-30T19:13:56.741733+00:00"
+}

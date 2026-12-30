@@ -86,3 +86,9 @@
 - Baca docs/LESSONS-LEARNED.md saat melanjutkan pengujian/perubahan workflow.
 - Pengguna menyatakan data saat ini dummy dan belum akan memakai data penting sampai M6 selesai. Reset database pada tindak lanjut M3.1 ini diotorisasi; itu bukan izin umum reset masa depan atau package lain. Gunakan script scoped dengan ConfirmDummyData, lalu startup/migration asli.
 - Verifikasi ordinary DB baseline/hash sebelum dan setelah integration run untuk membuktikan isolasi.
+
+## Arsip hibrida dan persiapan pengembangan
+
+- Sebelum pekerjaan, cocokkan daftar artefak dari Pemilik dengan [katalog](docs/APK_ARCHIVE_CATALOG.json), manifest privat, kondisi lokal, dan kebutuhan pengujian. Gunakan CAS lokal dahulu. Kelompokkan unduhan MEGA hanya untuk APK yang benar-benar diperlukan. Beri nama, locator, SHA-256, ukuran, alasan dan tujuan Windows absolut serta opsi tabrakan. Verifikasi hash sebelum memakai APK exact-binary.
+- Pemilik mengelola MEGA manual. Pertahankan T0/T1 dan seluruh byte unik. Lepas hanya salinan yang telah disetujui setelah verifikasi anchor independen atau unduhan MEGA, perlindungan, mapping dan jurnal lulus. Lepas salinan sementara hanya setelah sesi selesai dan hash, identitas, status cloud serta bukti cocok. Catat alokasi yang dilepas.
+- Ikuti [panduan arsip offline dan pemantauan](docs/ARCHIVE_POLICY.md). Perbarui katalog serta indeks yang disanitasi setelah perubahan penting. Pemeliharaan mengikuti kebutuhan nyata, tanpa jadwal penghapusan berbasis umur, batas artefak, atau pengurangan pengujian perangkat.

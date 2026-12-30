@@ -1,5 +1,9 @@
 # Matriks persyaratan
 
+Arsip APK hibrida mempertahankan persyaratan bukti exact-binary dan jalur
+pemulihan. Pelepasan lokal menunggu verifikasi byte dan persetujuan batch.
+[Kebijakan dan prosedur arsip](ARCHIVE_POLICY.md).
+
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 
 | Temuan | Kontrak penerimaan |

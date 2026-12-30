@@ -1,5 +1,9 @@
 # Status proyek
 
+Pemeliharaan arsip hibrida memverifikasi CAS lokal dan membersihkan cache
+yang dapat dibuat ulang. Batch MEGA B01 menunggu transfer dan verifikasi
+Pemilik. [Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
+
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 
 `0.5.17+91 / V92`

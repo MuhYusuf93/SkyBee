@@ -251,6 +251,9 @@ Pemeriksaan ulang data dummy selesai pada lingkup otomatis tersedia:128Windows/8
 4. `flutter pub get`. Commit pubspec.lock untuk versi dependency aplikasi yang dapat direproduksi.
 5. Jalankan emulator dari Device Manager atau `flutter emulators --launch Pixel_7` bila AVD tersebut tersedia; sambungkan HP Android jika diperlukan. `flutter devices`, lalu `flutter run -d <device-id>`.
 
+Untuk menemukan, memverifikasi, atau memulihkan APK historis secara mandiri,
+ikuti [panduan arsip SkyBee](docs/ARCHIVE_POLICY.md).
+
 Mode utama offline/lokal. Google Drive opsional untuk cadangan. Ruang kerja
 Web dan Gudang LAN memiliki alur sendiri. FFI Windows dipakai oleh pengujian.
 [Alur lengkap](docs/ALUR_LENGKAP_APLIKASI_SKYBEE.md).
