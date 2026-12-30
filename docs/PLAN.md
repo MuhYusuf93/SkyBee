@@ -1,11 +1,11 @@
 # Rencana milestone
 
-## Penyempurnaan penutup M5.17.3 · OPEN
+## Penyempurnaan penutup M5.17.3 · CLOSED
 
-Tutup kembali gerbang rilis setelah metadata runtime `0.5.17+89 / V92`
-cocok dengan APK, bukti startup dan metadata arsip. Pemilik mengizinkan
-satu pembaruan korektif Poco F6 dengan checkpoint baru. Migrasi V92
-sudah terverifikasi pada percobaan pertama.
+Metadata runtime `0.5.17+89 / V92` cocok dengan APK, nama laporan startup
+dan metadata arsip. Jalankan satu pembaruan korektif Poco F6 yang sudah
+disetujui Pemilik setelah verifikasi remote dan checkpoint baru. Migrasi
+V92 terverifikasi pada percobaan pertama.
 [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED

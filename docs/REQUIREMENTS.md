@@ -1,10 +1,10 @@
 # Matriks persyaratan
 
-## Penyempurnaan penutup M5.17.3 · OPEN
+## Penyempurnaan penutup M5.17.3 · CLOSED
 
-RF01–RF11 memiliki bukti fungsional. RF12 menemukan ketidaksesuaian
-versi runtime ketika startup `+88`. Koreksi `+89 / V92` menunggu tes
-metadata, verifikasi paket dan startup mandiri.
+RF01–RF11 dan bagian teknis RF12 lulus. RF12 mencatat kegagalan startup
+`+88`, verifikasi teknis koreksi `+89 / V92`, serta pemasangan korektif
+yang menunggu verifikasi remote.
 [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
 
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED

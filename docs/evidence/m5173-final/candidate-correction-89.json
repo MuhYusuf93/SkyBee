@@ -1,0 +1,35 @@
+{
+  "ordinary": {
+    "sha256": "7f1112892c34e05f0a699a9c0f40afaaa62f502585b6bf69c979378c1821ccb9",
+    "package": "com.example.kasir_app",
+    "version_code": 89,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+89",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "skybee": {
+    "sha256": "35b2eeacc549a25251911dc3e8e342347580659d5c4aeb189a703b5331344be7",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 89,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+89",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "webReleaseSha256": "329efd82c099a7666589a985f6014e3a589d2e7598e0fe4b5721b0b0fef2448b",
+  "schema": 92,
+  "hostStartupVersionAndBackupRegressionPassed": 18,
+  "functionalSourceCommit": "45c887424776e585876e9dcd6a14d331b01a35c6",
+  "sourceCommit": "3d3445b3632a5ca304bc811a1aef7755faaf0e64"
+}
