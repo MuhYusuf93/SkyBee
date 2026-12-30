@@ -1,0 +1,169 @@
+{
+  "baselineCommit": "65d910a",
+  "contrast": {
+    "light": {
+      "before": {
+        "outlineToPage": 1.398,
+        "outlineToCard": 1.478,
+        "textToCard": 12.659
+      },
+      "after": {
+        "outlineToPage": 3.904,
+        "outlineToCard": 4.599,
+        "textToCard": 16.378
+      }
+    },
+    "dark": {
+      "before": {
+        "outlineToPage": 2.037,
+        "outlineToCard": 1.728,
+        "textToCard": 12.918
+      },
+      "after": {
+        "outlineToPage": 6.229,
+        "outlineToCard": 4.98,
+        "textToCard": 13.275
+      }
+    }
+  },
+  "native": {
+    "dv8910": {
+      "device": "dv",
+      "pass": true,
+      "beforeFileCount": 3230,
+      "candidateSha256": "b12da2dce96e305b7fb180c5336fabdd35809adbdcaa55faf10c91173c29620b",
+      "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+      "androidLaunch": [
+        {
+          "phase": "initial",
+          "WaitTime": 10138
+        }
+      ],
+      "facts": {
+        "combinationsPerLocale": 10,
+        "locales": 2,
+        "legacy": true,
+        "reopen": true,
+        "scheduledBoundary": true,
+        "checkout": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    "realmeC11": {
+      "device": "realme",
+      "pass": true,
+      "beforeFileCount": 1521,
+      "candidateSha256": "b12da2dce96e305b7fb180c5336fabdd35809adbdcaa55faf10c91173c29620b",
+      "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+      "androidLaunch": [
+        {
+          "phase": "initial",
+          "WaitTime": 10347
+        }
+      ],
+      "facts": {
+        "combinationsPerLocale": 10,
+        "locales": 2,
+        "legacy": true,
+        "reopen": true,
+        "scheduledBoundary": true,
+        "checkout": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {},
+      "protectedIdentitiesUnchanged": true
+    },
+    "pocoF6": {
+      "device": "poco",
+      "pass": true,
+      "beforeFileCount": 3408,
+      "candidateSha256": "47f24c685426daf9cbc4d84d80ac8ae9d30601575067b9c44d349ccb54031137",
+      "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+      "androidLaunch": [
+        {
+          "phase": "initial",
+          "TotalTime": 2640,
+          "WaitTime": 2652,
+          "LaunchState": "COLD"
+        }
+      ],
+      "facts": {
+        "combinationsPerLocale": 10,
+        "locales": 2,
+        "legacy": true,
+        "reopen": true,
+        "scheduledBoundary": true,
+        "checkout": true
+      },
+      "candidateExitReasonsBeforeCleanup": [],
+      "candidateAnrEventsBeforeCleanup": 0,
+      "priorApkRestored": true,
+      "candidateRetained": false,
+      "priorFixtureFilesMatch": true,
+      "uidUnchanged": true,
+      "protected": {
+        "com.example.kasir_app": {
+          "files": 6,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        },
+        "com.example.kasir_app.skybee": {
+          "files": 174,
+          "match": true,
+          "changes": {},
+          "pidsBefore": [],
+          "pidsAfter": []
+        }
+      },
+      "protectedIdentitiesUnchanged": true
+    }
+  },
+  "manualPoco": {
+    "restoredSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+    "talkBack": "Owner waived physical test",
+    "manualAppearance": "Owner confirmed readability",
+    "uidMatch": true,
+    "priorIntegrationApkRestored": true
+  },
+  "chromium": {
+    "pass": true,
+    "engine": "Chrome headless",
+    "viewport": [
+      440,
+      850
+    ],
+    "oceanBlueDark": {
+      "canvasPixels": 90010,
+      "accentPixels": 3167
+    },
+    "legacyEmeraldLightAfterReload": {
+      "canvasPixels": 90012,
+      "accentPixels": 3167
+    },
+    "isolatedBrowserProfile": true
+  },
+  "dv8910Initial": {
+    "caseReached": false,
+    "reason": "ADB pull of original integration package timed out; exact local APK reused for the final run.",
+    "cctvProcessStopped": false,
+    "cctvViewerReturnedToForeground": true
+  },
+  "routeInventory": {
+    "sourceFiles": 198,
+    "surfaceReferences": 1001
+  }
+}

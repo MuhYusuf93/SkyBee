@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.17+85 · skema 89 · M5.17.2 CLOSED.** Panduan memakai
-label UI Indonesia. [Penerimaan](M5172_ACCEPTANCE.md).
+**SkyBee 0.5.17+90 · skema 92 · M5.6.1 OPEN.** Panduan memakai
+label UI Indonesia dari kandidat. [Penerimaan M5.6.1](M561_ACCEPTANCE.md).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -25,8 +25,8 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` terverifikasi pada +85/V89 di Poco F6 setelah pembaruan in-place. Android Owner adalah pengguna OS, sedangkan Pemilik adalah peran SkyBee. [Bukti +85](evidence/m5172/rollout-poco-85.json). |
-| APK Android operasional | `com.example.kasir_app` +85 telah dibangun dan diverifikasi secara lokal. Paket operasional yang terpasang dipertahankan. |
+| Android mandiri | `com.example.kasir_app.skybee` +89/V92 adalah versi yang terverifikasi di Poco F6. Android Owner adalah pengguna OS dan Pemilik adalah peran SkyBee. [Bukti +89](evidence/m5173-final/rollout-poco-89.json). |
+| APK Android operasional | `com.example.kasir_app`. Build kandidat M5.6.1 dan status verifikasi dicatat di [penerimaan](M561_ACCEPTANCE.md). |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |
 | Web standar | Origin dan profil browser memiliki workspace masing-masing. Chromium V79 memulihkan arsip sehat dan mempertahankan penerima saat klaim bruto yang tidak didukung ditolak. [Bukti V79](evidence/m5152-refinement/web-result.json) · [Ruang kerja Web](#alur-web). |
@@ -2364,17 +2364,23 @@ Pengaturan printer/struk, kas, backup, LAN, keamanan dan reset memiliki
 konfirmasi masing-masing, tidak ikut tersimpan hanya karena menekan Simpan
 identitas toko.
 
-**DISP-01.** Kasir → **Tampilan** (aksi langsung atau di **Lainnya**), atau
-**Pengaturan toko → Perangkat & Tampilan → Tampilan**. Gudang LAN membuka Tampilan melalui ikon palet. Akses publik tetap berlaku.
-Pilihan: Terang, Gelap, Sistem (default), Otomatis berdasarkan waktu. Jadwal
+**DISP-01.** Buka Kasir → Menu → **Tampilan**, menu bahasa ID/EN → **Tampilan**
+pada layar yang mendukungnya, atau ikon palet di Gudang LAN. Rute Pemilik
+adalah **Pengelolaan → Pengaturan toko → Perangkat & Tampilan → Tampilan**.
+Pencarian **Palet warna** membawa pengguna langsung ke pilihan palet.
+Pintasan yang sama tetap publik dan tidak memberi akses ke pengaturan toko.
+
+**Mode tampilan** menyediakan Terang, Gelap, Ikuti sistem (default) dan Otomatis berdasarkan waktu. Jadwal
 awal terang 06.00 hingga sebelum 18.00, di luar itu gelap. Dua time picker dapat
 melintasi tengah malam; waktu sama ditolak. Acuan zona toko ditampilkan.
 Font Kecil/Sedang/Besar = 0,90/1,00/1,15 dikomposisi dengan TextScaler sistem,
-termasuk pembesaran nonlinear. Preview memakai pilihan draft. **Simpan**
+termasuk pembesaran nonlinear. **Palet warna** menyediakan Emerald (default),
+Ocean Blue, Royal Indigo, Golden Honey, dan Plum. Pratinjau memakai pilihan
+draft dengan terang/gelap dan ukuran font yang berlaku. **Simpan**
 memvalidasi dan menulis preferensi perangkat; gagal tulis menampilkan error
-dan dapat dicoba lagi. Back sebelum Save tidak mengesahkan draft.
+dan dapat dicoba lagi. Kembali sebelum Simpan membuang draft.
 
-Tema/font/jadwal bertahan restart dan restore toko pada perangkat yang sama,
+Palet, mode, font dan jadwal bertahan restart dan restore toko pada perangkat yang sama,
 tidak ikut backup toko atau dikirim ke host/klien. Jadwal mengevaluasi startup,
 resume, perubahan pengaturan/zona dan pemeriksaan ringan setiap 20 detik saat
 aktif; timer dihentikan di background/dispose. Font tidak dipotong untuk
@@ -2395,7 +2401,8 @@ dipertahankan untuk transisi dan snapshot tugas.
 Web menyamarkan kolom rahasia dan menyembunyikan bagian sensitif ketika
 halaman kehilangan status aktif. Tangkapan layar Web tetap dapat dibuat
 melalui browser atau sistem operasi. Jangan gunakan kredensial asli untuk
-dokumentasi. Pada debug `.skybee`, Kasir → **Tampilan** → **Contoh
+dokumentasi. Pada build khusus dokumentasi debug `.skybee` yang mengaktifkan
+`KASIR_SKYBEE_DOCUMENTATION_SAMPLES=true`, Kasir → **Tampilan** → **Contoh
 dokumentasi** menyediakan PIN nonfungsional, 24 penanda DEMO dan QR
 sintetis. Untuk alur lain gunakan mockup sintetis berlabel. Bukti tangkapan
 pada perangkat dicatat pada [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
@@ -2840,6 +2847,19 @@ izin Pemilik dan memuat ringkasan serta riwayat. `finance_schema.dart` dan
 menjaga batas sumber dan kompensasi. `FinanceValidation`
 memeriksa arsip Android dan Web.
 
+| Source antarmuka tambahan | Alur yang dilayani |
+| --- | --- |
+| [Tema semantik](../lib/app/skybee_colors.dart) | DISP-01, status transaksi, grafik dan peringatan |
+| [Keranjang](../lib/features/cashier/presentation/cashier_basket.dart) · [Aksi pembayaran](../lib/features/cashier/presentation/cashier_payment_actions.dart) | KAS-04–06, PAY-01–06 |
+| [Keuangan](../lib/features/finance/presentation/finance_screen.dart) · [Form](../lib/features/finance/presentation/finance_forms.dart) · [Riwayat](../lib/features/finance/presentation/finance_history.dart) | FIN-01–08 |
+| [Input manual](../lib/features/finance/presentation/manual_finance_screen.dart) · [Pemulihan](../lib/features/finance/presentation/manual_finance_recovery_screen.dart) | FIN-04–08, FIN-11 |
+| [Pencairan](../lib/features/finance/presentation/finance_settlement_screen.dart) · [Perbandingan mutasi](../lib/features/finance/presentation/finance_statement_screen.dart) · [Biaya penyedia](../lib/features/finance/presentation/finance_provider_fee_screen.dart) | FIN-09–12 |
+| [Laporan](../lib/features/finance/presentation/business_report_screen.dart) · [Aksi dan ekspor](../lib/features/finance/presentation/business_report_actions.dart) · [Analitik](../lib/features/finance/presentation/business_analytics_screen.dart) | FIN-13–23 |
+| [Batch pajak](../lib/features/finance/presentation/tax_batch_screen.dart) · [Penyelesaian pajak](../lib/features/finance/presentation/tax_settlement_screen.dart) | Pajak dan keuangan |
+| [Atribut produk](../lib/features/inventory/presentation/product_form_attributes.dart) · [Sumber dana penerimaan](../lib/features/inventory/presentation/receipt_funding_fields.dart) | INV-01–11, REC-01–05 |
+| [Bukti penyebab stok](../lib/features/inventory/presentation/stock_cause_evidence_screen.dart) · [Tinjau penyebab stok](../lib/features/inventory/presentation/stock_cause_review_screen.dart) | Gudang dan koreksi stok |
+| [Form penggajian](../lib/features/payroll/presentation/payroll_forms.dart) | PRL-01–07 |
+
 ## 19. Checklist screenshot opsional
 
 - **EMP-01–02.** Periksa jalur Pengaturan toko saat modul OFF, daftar
@@ -2900,7 +2920,7 @@ kandidat lama tidak otomatis membuktikan baseline aktif.
 | BACK-01–03 / WEB-01 | Backup Aman A2 dengan Kode-A/QR, Sederhana B2 portabel, indikator mode, ekspor bertimestamp, retensi, pratinjau dan pembatalan. Arsip Web memakai frasa sandi. Pada Android, ambil editor jam dan batas tunda Pemilik, dialog Pemilik dan Kasir, tunda terpotong deadline, opsi tunda hilang saat lewat batas, banner snapshot, tunggu checkout, penyelesaian dan kegagalan/retry. |
 | CFG-01–06 | Identitas DEMO/zona/currency, fitur/impact, low-price, QRIS DEMO, alerts denied, reset preview lalu batal |
 | PROF-01–03 | Empat mode, Simulasi, Bandingkan mode operasional, Tinjau perubahan, Disesuaikan, dan Kembalikan ke bawaan mode |
-| DISP-01–03 | Empat tema, jadwal/font, tangkapan layar biasa Android, galeri DEMO, sakelar suara/getaran independen, snackbar Urungkan aktif dan token usang |
+| DISP-01–03 | Empat mode, lima palet × terang/gelap, jadwal/font, preview draft, pencarian palet, tangkapan layar Android, galeri build dokumentasi, sakelar suara/getaran independen dan snackbar Urungkan |
 | LAN-01–05 | Status host dan feedback cabut akses tanpa QR nyata, saran atau aksi Cari, katalog/filternya, draft dengan unit, host lama dan batas kemampuan, status pending/retry/stale/confirmed |
 
 Ambil tambahan **Kasir, checkout, filter, tabel/form Gudang, PIN DEMO, laporan,

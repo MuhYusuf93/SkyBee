@@ -16,7 +16,6 @@ import '../features/foundation/application/foundation_service.dart';
 import '../features/foundation/presentation/foundation_controller.dart';
 import '../features/foundation/presentation/cashier_shell.dart';
 import '../features/cashier/presentation/cashier_screen.dart';
-import 'theme.dart';
 import 'app_services.dart';
 import '../features/management/presentation/management_session_provider.dart';
 import '../data/database/database_security_error.dart';
@@ -42,13 +41,16 @@ class KasirApp extends StatelessWidget {
   final AppServices? services;
   final AppServices Function(DatabaseCoordinator database)? servicesFactory;
   @override
-  Widget build(BuildContext context) => AppearanceScope(
-    child: _KasirAppContent(
+  Widget build(BuildContext context) {
+    final content = _KasirAppContent(
       foundationService: foundationService,
       services: services,
       servicesFactory: servicesFactory,
-    ),
-  );
+    );
+    return context.read<AppearanceController?>() == null
+        ? AppearanceScope(child: content)
+        : content;
+  }
 }
 
 class _KasirAppContent extends StatelessWidget {
@@ -83,9 +85,10 @@ class _KasirAppContent extends StatelessWidget {
                   LocaleProvider.resolve(device ?? const Locale('en'), null),
               onGenerateTitle: (context) => tr(context, 'cashier'),
               debugShowCheckedModeBanner: false,
-              theme: kasirTheme(brightness: Brightness.light),
-              darkTheme: kasirTheme(),
+              theme: appearanceTheme(context, Brightness.light),
+              darkTheme: appearanceTheme(context, Brightness.dark),
               themeMode: appearanceMode(context),
+              themeAnimationDuration: Duration.zero,
               builder: appearanceBuilder,
               home: Builder(
                 builder: (context) => ChangeNotifierProvider(
@@ -118,9 +121,10 @@ class _InstallationModeState extends State<_InstallationMode> {
       if (snapshot.data == false) return const _ManagementApp();
       return MaterialApp(
         scrollBehavior: const ContentScrollBehavior(),
-        theme: kasirTheme(brightness: Brightness.light),
-        darkTheme: kasirTheme(),
+        theme: appearanceTheme(context, Brightness.light),
+        darkTheme: appearanceTheme(context, Brightness.dark),
         themeMode: appearanceMode(context),
+        themeAnimationDuration: Duration.zero,
         builder: appearanceBuilder,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -328,9 +332,10 @@ class _ManagementAppState extends State<_ManagementApp> {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           localeResolutionCallback: (device, _) =>
               LocaleProvider.resolve(device ?? const Locale('en'), null),
-          theme: kasirTheme(brightness: Brightness.light),
-          darkTheme: kasirTheme(),
+          theme: appearanceTheme(context, Brightness.light),
+          darkTheme: appearanceTheme(context, Brightness.dark),
           themeMode: appearanceMode(context),
+          themeAnimationDuration: Duration.zero,
           builder: appearanceBuilder,
           home: Builder(
             builder: (context) => Scaffold(
@@ -446,9 +451,10 @@ class _ManagementAppState extends State<_ManagementApp> {
             ),
             onGenerateTitle: (context) => tr(context, 'cashier'),
             debugShowCheckedModeBanner: false,
-            theme: kasirTheme(brightness: Brightness.light),
-            darkTheme: kasirTheme(),
+            theme: appearanceTheme(context, Brightness.light),
+            darkTheme: appearanceTheme(context, Brightness.dark),
             themeMode: appearanceMode(context),
+            themeAnimationDuration: Duration.zero,
             builder: (context, child) {
               final content = appearanceBuilder(context, child);
               if (!kIsWeb) return AutomaticBackupBanner(child: content);

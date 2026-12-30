@@ -22,12 +22,15 @@ final class AppearanceController extends ChangeNotifier {
   Future<void> _queue = Future.value();
   Future<void>? _load;
   String? _storeZone;
-  ThemeMode get mode => switch (preferences.theme) {
+  ThemeMode get mode => modeFor(preferences);
+
+  /// Use the same store clock for the live application and the draft preview.
+  ThemeMode modeFor(AppearancePreferences value) => switch (value.theme) {
     AppearanceTheme.light => ThemeMode.light,
     AppearanceTheme.dark => ThemeMode.dark,
     AppearanceTheme.system => ThemeMode.system,
     AppearanceTheme.scheduled =>
-      preferences.lightAt(_now()) ? ThemeMode.light : ThemeMode.dark,
+      value.lightAt(_now()) ? ThemeMode.light : ThemeMode.dark,
   };
   ThemeMode? _lastMode;
   int get timerCount => _timer == null ? 0 : 1;

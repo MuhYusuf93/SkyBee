@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
+import '../../../app/theme.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/presentation/form_exit_guard.dart';
 import '../../../l10n/localization.dart';
@@ -90,9 +91,7 @@ class _StoreResetScreenState extends State<StoreResetScreen> {
               ),
               FilledButton(
                 key: const ValueKey('reset-final-confirm'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(dialog).colorScheme.error,
-                ),
+                style: destructiveButtonStyle(dialog),
                 onPressed: () => Navigator.pop(dialog, true),
                 child: Text(tr(dialog, 'm53ResetAction')),
               ),
@@ -208,9 +207,7 @@ class _StoreResetScreenState extends State<StoreResetScreen> {
               ),
               FilledButton.icon(
                 key: const ValueKey('reset-delete'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                ),
+                style: destructiveButtonStyle(context),
                 onPressed:
                     busy ||
                         review == null ||

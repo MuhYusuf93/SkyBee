@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/skybee_colors.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../domain/report_models.dart';
 
 Color incompleteProfitColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? Colors.amber.shade200
-    : const Color(0xff775600);
+    SkyBeeColors.of(context).warning.ink;
 
 String? profitCoverageLabel(BuildContext context, ReportCostCoverage coverage) {
   final tenths = coverage.coverageTenths;

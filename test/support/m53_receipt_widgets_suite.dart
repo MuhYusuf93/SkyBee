@@ -121,13 +121,27 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
         await drain(tester, () => code.evaluate().isNotEmpty);
         await tester.showKeyboard(code);
         Future<void> submit(String barcode) async {
+          final field = find.descendant(
+            of: code,
+            matching: find.byType(EditableText),
+          );
+          expectSync(
+            tester.widget<EditableText>(field).focusNode.hasFocus,
+            isTrue,
+          );
           tester.testTextInput.updateEditingValue(
             TextEditingValue(
               text: barcode,
               selection: TextSelection.collapsed(offset: barcode.length),
             ),
           );
+          await tester.pump();
+          expectSync(
+            tester.widget<EditableText>(field).controller.text,
+            barcode,
+          );
           await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.pump();
         }
 
         for (final barcode in [
@@ -138,12 +152,14 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
         ]) {
           await submit(barcode);
         }
-        final progress = find.descendant(
-          of: find.byType(ReceiptDraftScreen),
-          matching: find.byType(LinearProgressIndicator),
-        );
+        final search = find.byKey(const ValueKey('receipt-draft-search'));
+        bool readyForInput() =>
+            search.evaluate().isNotEmpty &&
+            tester.widget<OutlinedButton>(search).onPressed != null;
         await tester.pump();
-        await drain(tester, () => progress.evaluate().isEmpty);
+        // The delayed progress bar can be absent even while scans are queued.
+        // The search action becomes available only after the queue drains.
+        await drain(tester, readyForInput);
         await io(tester, () async {
           final saved = await app.inventory.receiptDraft(receipt);
           expectSync(
@@ -197,10 +213,7 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
 
         await openRegistration();
         await tester.binding.handlePopRoute();
-        await drain(
-          tester,
-          () => form.evaluate().isEmpty && progress.evaluate().isEmpty,
-        );
+        await drain(tester, () => form.evaluate().isEmpty && readyForInput());
         await io(tester, () async {
           expectSync(await app.inventory.lookupCode('899000003'), isNull);
           expectSync(
@@ -249,10 +262,7 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
           '20',
         );
         await tap(tester, find.byKey(const ValueKey('receipt-picker-add')));
-        await drain(
-          tester,
-          () => picker.evaluate().isEmpty && progress.evaluate().isEmpty,
-        );
+        await drain(tester, () => picker.evaluate().isEmpty && readyForInput());
         late EntityId suncoLine;
         await io(tester, () async {
           final saved = await app.inventory.receiptDraft(receipt);
@@ -287,7 +297,9 @@ void m53ReceiptWidgetsSuite(DatabaseFactory factory) {
           );
         });
         await tap(tester, undo);
-        await drain(tester, () => progress.evaluate().isEmpty);
+        tester.state<ScrollableState>(receivingScroll).position.jumpTo(0);
+        await tester.pump();
+        await drain(tester, readyForInput);
         await io(tester, () async {
           var saved = await app.inventory.receiptDraft(receipt);
           expectSync(

@@ -768,14 +768,8 @@ class _InvestorShareChart extends StatelessWidget {
         subtitle: Text(tr(context, 'businessReportState_unknown')),
       );
     }
-    final colors = Theme.of(context).colorScheme;
-    final palette = [
-      colors.primary,
-      colors.secondary,
-      colors.tertiary,
-      colors.outline,
-      colors.inversePrimary,
-    ];
+    final palette = SkyBeeColors.of(context).chart;
+    final boundary = Theme.of(context).colorScheme.surface;
     return ExpansionTile(
       title: Text(title),
       subtitle: ExcludeSemantics(
@@ -789,7 +783,14 @@ class _InvestorShareChart extends StatelessWidget {
                   if (row.basisPoints > 0)
                     Expanded(
                       flex: row.basisPoints,
-                      child: ColoredBox(color: palette[index % palette.length]),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: palette[index % palette.length],
+                          border: BorderDirectional(
+                            end: BorderSide(color: boundary),
+                          ),
+                        ),
+                      ),
                     ),
               ],
             ),

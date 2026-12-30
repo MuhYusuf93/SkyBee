@@ -2634,6 +2634,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProductsYet => 'No products yet.';
 
   @override
+  String get warehouseNoArchivedProducts => 'No archived products.';
+
+  @override
   String get noRecordsYet => 'No records yet.';
 
   @override
@@ -2872,6 +2875,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannotOpenStorage => 'Cannot open storage.';
+
+  @override
+  String get standaloneRecoveryVerification =>
+      'The backup is ready. Waiting for the recovery copy to be verified.';
 
   @override
   String get cannotOpenStorageTryAgainOrCheck =>
@@ -8864,7 +8871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceTitle => 'Appearance';
 
   @override
-  String get appearanceTheme => 'Theme';
+  String get appearanceTheme => 'Display mode';
 
   @override
   String get appearanceLight => 'Light';
@@ -8876,13 +8883,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceSystem => 'Follow system';
 
   @override
-  String get appearanceScheduled => 'By time schedule';
+  String get appearanceScheduled => 'Automatic by time';
 
   @override
-  String get appearanceLightStart => 'Light starts';
+  String get appearanceLightStart => 'Light mode starts';
 
   @override
-  String get appearanceDarkStart => 'Dark starts';
+  String get appearanceDarkStart => 'Dark mode starts';
 
   @override
   String get appearanceZone => 'Store time zone';
@@ -8903,11 +8910,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceLarge => 'Large';
 
   @override
-  String get appearancePreview => 'Text preview: Rice 1 kg - IDR 20,000';
+  String get appearanceLocalDetails =>
+      'Restoring a shop backup keeps these choices. System text size still applies. Receipts, labels, PDFs, and exports keep their own settings.';
 
   @override
-  String get appearanceLocalHelp =>
-      'Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.';
+  String get appearanceLocalDetailsTitle => 'About display settings';
+
+  @override
+  String get appearancePalette => 'Color palette';
+
+  @override
+  String get appearancePaletteEmerald => 'Emerald';
+
+  @override
+  String get appearancePaletteGoldenHoney => 'Golden Honey';
+
+  @override
+  String get appearancePaletteOceanBlue => 'Ocean Blue';
+
+  @override
+  String get appearancePalettePlum => 'Plum';
+
+  @override
+  String get appearancePaletteRoyalIndigo => 'Royal Indigo';
+
+  @override
+  String get appearancePreviewAction => 'View details';
+
+  @override
+  String get appearancePreviewReady => 'Ready';
+
+  @override
+  String get appearanceSaving => 'Saving…';
+
+  @override
+  String get appearancePreview => 'Preview';
+
+  @override
+  String get appearanceLocalHelp => 'These settings apply to this device.';
 
   @override
   String get appearanceSaveFailed =>
@@ -11131,7 +11171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsThemeSchedulePrerequisite =>
-      'Choose By time schedule to set start times for light and dark themes.';
+      'Choose Automatic by time to set when light and dark modes start.';
 
   @override
   String get settingsCashierPinNeedsLock =>

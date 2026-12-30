@@ -800,7 +800,7 @@ class _AnalyticsTrend extends StatelessWidget {
       final n = value(point)?.abs() ?? BigInt.zero;
       return n > current ? n : current;
     });
-    final theme = Theme.of(context);
+    final chart = SkyBeeColors.of(context).chart;
     return ExpansionTile(
       key: const PageStorageKey('analytics-trend'),
       title: Text(text.name('trend')),
@@ -830,9 +830,7 @@ class _AnalyticsTrend extends StatelessWidget {
                                           1000
                                     : 0,
                                 child: ColoredBox(
-                                  color: negative
-                                      ? theme.colorScheme.tertiary
-                                      : theme.colorScheme.primary,
+                                  color: negative ? chart[1] : chart.first,
                                   child: const SizedBox(height: 9),
                                 ),
                               ),

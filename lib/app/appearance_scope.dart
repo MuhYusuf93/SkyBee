@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../features/settings/application/appearance_store.dart';
 import '../features/settings/presentation/appearance_controller.dart';
+import '../features/settings/domain/appearance_preferences.dart';
+import 'theme.dart';
 
 class AppearanceScope extends StatefulWidget {
   const AppearanceScope({super.key, required this.child});
@@ -39,17 +41,30 @@ class _AppearanceScopeState extends State<AppearanceScope>
 }
 
 ThemeMode appearanceMode(BuildContext context) =>
-    context.watch<AppearanceController?>()?.mode ?? ThemeMode.dark;
+    context.select((AppearanceController? controller) => controller?.mode) ??
+    ThemeMode.system;
+
+ThemeData appearanceTheme(BuildContext context, Brightness brightness) =>
+    kasirTheme(
+      brightness: brightness,
+      palette: context.select(
+        (AppearanceController? controller) =>
+            controller?.preferences.palette ?? AppearancePalette.emerald,
+      ),
+    );
+
 Widget appearanceBuilder(BuildContext context, Widget? child) {
-  final controller = context.watch<AppearanceController?>();
-  if (controller == null) return child ?? const SizedBox.shrink();
+  final factor = context.select(
+    (AppearanceController? controller) => controller?.preferences.fontFactor,
+  );
+  if (factor == null) return child ?? const SizedBox.shrink();
   final media = MediaQuery.of(context);
   final source = media.textScaler;
   return MediaQuery(
     data: media.copyWith(
       textScaler: AppearanceTextScaler(
         source is AppearanceTextScaler ? source.system : source,
-        controller.preferences.fontFactor,
+        factor,
       ),
     ),
     child: child ?? const SizedBox.shrink(),

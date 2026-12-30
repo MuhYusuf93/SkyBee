@@ -72,6 +72,8 @@ void main() {
       'printer usb': 'receipts.printer',
       'supplier reminder': 'devices.notifications',
       'font size': 'devices.font',
+      'color palette': 'devices.palette',
+      'palet warna': 'devices.palette',
       'logo': 'store.logo',
       'fingerprint': 'security.biometric',
       '  BACKUP--JÁDWAL  ': 'backup.schedule',
@@ -88,6 +90,11 @@ void main() {
       }
     }
     expect(search('tax activation').first, 'tax.enabled');
+    for (final query in ['mode gelap', 'dark mode']) {
+      final matches = search(query);
+      expect(matches.first, 'devices.appearance');
+      expect(matches, contains('devices.palette'));
+    }
     for (final query in ['tax', 'pajak', 'PPN', 'inclusive', 'PBJT']) {
       expect(
         search(query).any((id) => id.startsWith('tax.')),

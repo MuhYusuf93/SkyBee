@@ -1,5 +1,15 @@
 # Status proyek
 
+## M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN
+
+Aktif setelah M5.17.3 pada kandidat `0.5.17+90 / skema 92`.
+Uji otomatis DV8910, Realme C11 dan Poco F6 lulus. Pemilik menyatakan
+tampilan terbaca pada Poco F6 serta menyetujui melewati uji fisik
+TalkBack. Semantik pilihan radio tetap diuji otomatis. Penutupan
+mengikuti pemeriksaan build dan regresi kandidat.
+[Bukti dan status per gerbang](M561_ACCEPTANCE.md).
+Pembaruan final `.skybee` menunggu status CLOSED.
+
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 
 V92 mengikat analitik dan ekspor ke satu pilihan

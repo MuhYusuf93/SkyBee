@@ -1,5 +1,35 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## M5.6.1 · Comprehensive UI/UX Refinement & Design System
+
+Milestone ini menyempurnakan fondasi M5.6 pada aplikasi terkini setelah
+seri M5.17.3. M5.18 tetap mencakup Manajemen Bahan Baku & Resep dan
+menunggu penerimaan M5.6.1. M5.6 dan milestone lain yang telah ditutup
+tetap menjadi histori.
+
+- Gunakan permukaan netral Material 3, warna semantik yang independen dari
+  personalisasi, kontrol dengan fokus dan kontras yang teruji, serta status
+  dan grafik berlabel. [Panduan UI/UX SkyBee](SKYBEE_UI_UX_GUIDELINES.md).
+- Tampilan menyediakan lima palet Emerald, Ocean Blue, Royal Indigo,
+  Golden Honey dan Plum, dengan terang/gelap lengkap. Mode terang, gelap,
+  ikuti sistem, dan otomatis terjadwal tetap independen dari palet.
+  Preferensi font dan zona jadwal lama dipertahankan. Palet yang tidak
+  dikenali memakai Emerald. Pratinjau memakai draft, lalu Simpan menerapkan
+  pilihan lokal tanpa membuka ulang alur kerja. Backup toko, LAN dan
+  keluaran cetak tetap memakai kontrak masing-masing.
+- Sediakan hasil pencarian **Palet warna** pada Pengaturan toko →
+  Perangkat & Tampilan → Tampilan. Pertahankan pintasan publik Kasir,
+  menu bahasa, dan Gudang LAN tanpa menambah izin.
+- Audit UI aktual lintas modul, peran dan preset. Gunakan lokalisasi ID/EN,
+  hierarki informasi, feedback yang dapat ditindaklanjuti dan konfirmasi
+  sesuai dampak. Terapkan pengalaman end user yang setara pada alur normal
+  operasional dan `.skybee`. Galeri sintetis berada pada build dokumentasi
+  yang diaktifkan khusus.
+- Catat audit, keputusan, hasil perangkat dan pengecualian dalam penerimaan.
+  Uji ketiga perangkat dan gerbang kesetaraan paket sebelum CLOSED.
+  Pembaruan mandiri final mengikuti checkpoint dan pemasangan in-place
+  setelah penutupan resmi.
+
 ## Penyempurnaan penutup M5.17.3 · Analitik dan rekonsiliasi
 
 - Ringkasan, rincian, dan ekspor memakai pilihan tanggal, karyawan,

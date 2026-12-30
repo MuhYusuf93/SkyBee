@@ -2639,6 +2639,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get noProductsYet => 'Belum ada barang.';
 
   @override
+  String get warehouseNoArchivedProducts => 'Belum ada barang yang diarsipkan.';
+
+  @override
   String get noRecordsYet => 'Belum ada data.';
 
   @override
@@ -2875,6 +2878,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cannotOpenStorage => 'Penyimpanan gagal dibuka.';
+
+  @override
+  String get standaloneRecoveryVerification =>
+      'Cadangan sudah siap. Menunggu verifikasi salinan pemulihan.';
 
   @override
   String get cannotOpenStorageTryAgainOrCheck =>
@@ -8894,7 +8901,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appearanceTitle => 'Tampilan';
 
   @override
-  String get appearanceTheme => 'Tema';
+  String get appearanceTheme => 'Mode tampilan';
 
   @override
   String get appearanceLight => 'Terang';
@@ -8909,10 +8916,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get appearanceScheduled => 'Otomatis berdasarkan waktu';
 
   @override
-  String get appearanceLightStart => 'Mulai terang';
+  String get appearanceLightStart => 'Mode terang mulai';
 
   @override
-  String get appearanceDarkStart => 'Mulai gelap';
+  String get appearanceDarkStart => 'Mode gelap mulai';
 
   @override
   String get appearanceZone => 'Zona waktu toko';
@@ -8934,11 +8941,44 @@ class AppLocalizationsId extends AppLocalizations {
   String get appearanceLarge => 'Besar';
 
   @override
-  String get appearancePreview => 'Contoh teks: Beras 1 kg - IDR 20.000';
+  String get appearanceLocalDetails =>
+      'Memulihkan cadangan toko tidak mengubah pilihan ini. Ukuran teks dari perangkat tetap berlaku. Struk, label, PDF, dan ekspor memakai pengaturannya masing-masing.';
 
   @override
-  String get appearanceLocalHelp =>
-      'Tampilan disimpan hanya pada perangkat ini. Backup/restore toko tidak mengganti pilihan ini. Pembesaran aksesibilitas sistem tetap dihormati. Struk, label, PDF dan ekspor memakai pengaturan output masing-masing.';
+  String get appearanceLocalDetailsTitle => 'Tentang pengaturan tampilan';
+
+  @override
+  String get appearancePalette => 'Palet warna';
+
+  @override
+  String get appearancePaletteEmerald => 'Emerald';
+
+  @override
+  String get appearancePaletteGoldenHoney => 'Golden Honey';
+
+  @override
+  String get appearancePaletteOceanBlue => 'Ocean Blue';
+
+  @override
+  String get appearancePalettePlum => 'Plum';
+
+  @override
+  String get appearancePaletteRoyalIndigo => 'Royal Indigo';
+
+  @override
+  String get appearancePreviewAction => 'Lihat rincian';
+
+  @override
+  String get appearancePreviewReady => 'Siap';
+
+  @override
+  String get appearanceSaving => 'Menyimpan…';
+
+  @override
+  String get appearancePreview => 'Pratinjau';
+
+  @override
+  String get appearanceLocalHelp => 'Pengaturan berlaku pada perangkat ini.';
 
   @override
   String get appearanceSaveFailed =>
@@ -11163,7 +11203,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsThemeSchedulePrerequisite =>
-      'Pilih Otomatis berdasarkan waktu untuk mengatur jam mulai tema terang dan gelap.';
+      'Pilih Otomatis berdasarkan waktu untuk mengatur jam mulai mode terang dan gelap.';
 
   @override
   String get settingsCashierPinNeedsLock =>

@@ -1,5 +1,13 @@
 # Handoff SkyBee Kasir
 
+## M5.6.1 · Milestone aktif
+
+M5.6.1 mengikuti penutupan M5.17.3 dan mendahului M5.18 Manajemen Bahan
+Baku & Resep. Gunakan [status terkini](STATUS.md), [penerimaan](M561_ACCEPTANCE.md)
+dan [panduan UI/UX](SKYBEE_UI_UX_GUIDELINES.md). Pengujian otomatis
+berjalan dengan paket integrasi terisolasi. APK mandiri final berlaku
+sesudah penutupan sesuai [AGENTS.md](../AGENTS.md).
+
 ## M5.13.1 · Pengaturan toko
 
 Build +58 menambahkan ikon pada judul delapan kelompok, Tentang SkyBee

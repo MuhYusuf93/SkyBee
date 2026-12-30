@@ -7,7 +7,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import '../app/app_services.dart';
 import '../app/kasir_app.dart';
-import '../app/theme.dart';
+import '../app/appearance_scope.dart';
 import '../core/platform/browser_tools.dart';
 import '../data/database/database_coordinator.dart';
 import '../data/database/database_validation.dart';
@@ -18,7 +18,7 @@ import 'workspace_lock.dart';
 
 void start() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const _WebWorkspace());
+  runApp(const AppearanceScope(child: _WebWorkspace()));
 }
 
 class _WebWorkspace extends StatefulWidget {
@@ -120,8 +120,11 @@ class _WebWorkspaceState extends State<_WebWorkspace> {
       }
       return MaterialApp(
         title: 'SkyBee Kasir Web',
-        theme: kasirTheme(brightness: Brightness.light),
-        darkTheme: kasirTheme(),
+        theme: appearanceTheme(context, Brightness.light),
+        darkTheme: appearanceTheme(context, Brightness.dark),
+        themeMode: appearanceMode(context),
+        themeAnimationDuration: Duration.zero,
+        builder: appearanceBuilder,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Builder(

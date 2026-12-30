@@ -1,5 +1,13 @@
 # SkyBee Kasir
 
+**M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN.**
+Kandidat `0.5.17+90 / V92` memperkenalkan lima palet terang/gelap,
+pratinjau draft dan warna semantik lintas modul. Penerimaan perangkat
+masih berjalan. Poco F6 memakai pemasangan mandiri +89 yang telah
+diverifikasi sebelumnya. M5.18 Manajemen Bahan Baku & Resep mengikuti
+setelah gerbang M5.6.1 lengkap.
+[Penerimaan](docs/M561_ACCEPTANCE.md) · [Panduan UI/UX](docs/SKYBEE_UI_UX_GUIDELINES.md).
+
 **Penyempurnaan penutup M5.17.3 · CLOSED.** V92
 memperbaiki kecocokan filter dan ekspor, menghitung ulang kalender dari
 histori, serta memungkinkan pelepasan dan penautan ulang pengeluaran

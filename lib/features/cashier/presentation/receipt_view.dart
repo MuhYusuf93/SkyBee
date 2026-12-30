@@ -1,6 +1,7 @@
 import '../../tax/domain/tax_summary.dart';
 import '../../pricing/domain/pricing_sale_facts.dart';
 import 'package:flutter/material.dart';
+import '../../../app/skybee_colors.dart';
 import '../../inventory/presentation/product_attributes_view.dart';
 import '../../inventory/domain/product_attributes.dart';
 import '../../../core/money/money_field.dart';
@@ -37,6 +38,12 @@ class ReceiptView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = CurrencyPolicy.forCode(receipt.total.currencyCode);
+    final roles = SkyBeeColors.of(context);
+    final status = receipt.reversed
+        ? roles.neutral
+        : recovered
+        ? roles.information
+        : roles.success;
     String amount(int value) => operationalCurrency
         ? operationalMoneyLabel(context, value, currency: currency)
         : moneyLabel(context, value, currency: currency);
@@ -46,14 +53,13 @@ class ReceiptView extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          color: Theme.of(context).colorScheme.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  tr(
+                SkyBeeStatus(
+                  label: tr(
                     context,
                     receipt.reversed
                         ? 'm4Cancelled'
@@ -61,8 +67,14 @@ class ReceiptView extends StatelessWidget {
                         ? 'm3RecoveredSale'
                         : 'm3SaleSaved',
                   ),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  icon: receipt.reversed
+                      ? Icons.undo
+                      : recovered
+                      ? Icons.info_outline
+                      : Icons.check_circle_outline,
+                  colors: status,
                 ),
+                const SizedBox(height: 8),
                 Text(
                   '${tr(context, 'total')}: ${amount(receipt.total.amountMinor)}',
                   style: Theme.of(context).textTheme.headlineSmall,

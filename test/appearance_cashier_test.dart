@@ -26,6 +26,8 @@ import 'package:kasir_app/features/reports/presentation/reports_screen.dart';
 import 'package:kasir_app/features/settings/presentation/settings_screen.dart';
 import 'package:kasir_app/features/settings/presentation/appearance_screen.dart';
 import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
+import 'package:kasir_app/app/theme.dart';
+import 'package:kasir_app/l10n/localization.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -176,12 +178,21 @@ void main() {
                     ? AppearanceTheme.light
                     : AppearanceTheme.dark,
                 font: AppearanceFont.large,
+                palette: AppearancePalette.royalIndigo,
               ),
             ),
           );
           debugPrint('Appearance committed');
           await tester.pump(const Duration(milliseconds: 400));
           final fresh = tester.element(input);
+          final theme = Theme.of(fresh);
+          expect(
+            theme.colorScheme.primary,
+            paletteColors(
+              AppearancePalette.royalIndigo,
+              theme.brightness,
+            ).primary,
+          );
           expect(identical(fresh.read<CartProvider>(), cart), isTrue);
           expect(cart.snapshot!.id, cartId);
           expect(cart.snapshot!.revision, revision);
@@ -241,6 +252,60 @@ void main() {
             saleRows = await db.read((sql) => sql.query('sale_transactions'));
           });
           expect(saleRows, isEmpty);
+          expect(tester.takeException(), isNull);
+          tester.testTextInput.register();
+          navigator.push<void>(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          );
+          final settingsQuery = find.descendant(
+            of: find.byKey(const ValueKey('settings-search')),
+            matching: find.byType(TextField),
+          );
+          await waitFor(settingsQuery);
+          await tester.pump(const Duration(milliseconds: 400));
+          for (
+            var tick = 0;
+            tester.widget<TextField>(settingsQuery).enabled != true &&
+                tick < 150;
+            tick++
+          ) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await tester.pump(const Duration(milliseconds: 20));
+          }
+          expect(tester.widget<TextField>(settingsQuery).enabled, isTrue);
+          await tester.showKeyboard(settingsQuery);
+          await tester.pump();
+          await tester.enterText(
+            settingsQuery,
+            language == 'id' ? 'palet warna' : 'color palette',
+          );
+          await tester.pump();
+          final result = find.byKey(
+            const ValueKey('settings-result-devices.palette'),
+          );
+          await waitFor(result);
+          await tester.ensureVisible(result);
+          await tester.tap(result);
+          await tester.pump(const Duration(milliseconds: 400));
+          await waitFor(find.byType(AppearanceScreen));
+          final paletteHeading = find.text(
+            tr(
+              tester.element(find.byType(AppearanceScreen)),
+              'appearancePalette',
+            ),
+          );
+          expect(paletteHeading.hitTestable(), findsOneWidget);
+          expect(find.byType(PinScreen), findsNothing);
+          navigator.pop();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump();
+          navigator.pop();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           expect(tester.takeException(), isNull);
           // System accessibility scaling composes with Large on the actual screen.
           tester.platformDispatcher.textScaleFactorTestValue = 2;

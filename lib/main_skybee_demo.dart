@@ -11,6 +11,8 @@ import 'demo/skybee_demo_seed.dart';
 import 'demo/skybee_upgrade_audit.dart';
 import 'package:kasir_platform/kasir_platform.dart';
 import 'app/app_services.dart';
+import 'app/appearance_scope.dart';
+import 'l10n/localization.dart';
 import 'demo/skybee_handoff_admin.dart';
 import 'demo/skybee_exploration_activation.dart';
 import 'demo/skybee_additive_upgrade.dart';
@@ -34,15 +36,17 @@ Future<void> main() async {
   if (const bool.fromEnvironment('KASIR_SKYBEE_TRANSFER')) {
     // Start through normal onboarding. Only the owner can use the packaged
     // archive, and only after entering its recovery code and confirming restore.
-    runApp(const KasirApp());
+    _show(const KasirApp());
     return;
   }
-  runApp(
-    const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Menyiapkan skybee kasir…'))),
-    ),
-  );
-  var database = await DatabaseCoordinator.android();
+  _show(const _StandaloneStartup('loading', loading: true));
+  DatabaseCoordinator database;
+  try {
+    database = await DatabaseCoordinator.android();
+  } catch (_) {
+    _show(const _StandaloneStartup('cannotOpenStorage', retry: main));
+    return;
+  }
   final marker = File(
     p.join(p.dirname(database.databasePath), 'skybee-demo-seed-v1.json'),
   );
@@ -88,17 +92,7 @@ Future<void> main() async {
       var state = await admin.run();
       if (state['phase'] == 'awaiting_external_proof') {
         await database.close();
-        runApp(
-          const MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: Text(
-                  'Cadangan sudah siap. Menunggu verifikasi salinan pemulihan.',
-                ),
-              ),
-            ),
-          ),
-        );
+        _show(const _StandaloneStartup('standaloneRecoveryVerification'));
         return;
       }
       state = await admin.reconcileActivation();
@@ -109,7 +103,7 @@ Future<void> main() async {
         state['nonce'] as String,
       );
       await database.close();
-      runApp(
+      _show(
         KasirApp(
           servicesFactory: (db) => AppServices(
             db,
@@ -171,21 +165,58 @@ Future<void> main() async {
         );
       }
     }
-    runApp(const KasirApp());
+    _show(const KasirApp());
   } catch (_) {
     await database.close();
-    runApp(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Text(
-              'Persiapan data demo belum selesai. Data yang sudah ada tetap disimpan.',
+    _show(const _StandaloneStartup('cannotOpenStorage', retry: main));
+  }
+}
+
+// Retain device appearance across the standalone bootstrap and normal routes.
+void _show(Widget child) => runApp(AppearanceScope(child: child));
+
+class _StandaloneStartup extends StatelessWidget {
+  const _StandaloneStartup(this.message, {this.loading = false, this.retry});
+
+  final String message;
+  final bool loading;
+  final VoidCallback? retry;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    theme: appearanceTheme(context, Brightness.light),
+    darkTheme: appearanceTheme(context, Brightness.dark),
+    themeMode: appearanceMode(context),
+    themeAnimationDuration: Duration.zero,
+    builder: appearanceBuilder,
+    home: Builder(
+      builder: (context) => Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: [
+                  if (loading) const CircularProgressIndicator(),
+                  Text(tr(context, message), textAlign: TextAlign.center),
+                  if (retry != null)
+                    FilledButton(
+                      onPressed: retry,
+                      child: Text(tr(context, 'tryAgain')),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A same-schema self-test update can publish a fresh startup proof for

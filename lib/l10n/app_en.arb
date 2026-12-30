@@ -842,6 +842,8 @@
     "description": "User-facing Pay"
   },
   "noProductsYet": "No products yet.",
+  "warehouseNoArchivedProducts": "No archived products.",
+  "@warehouseNoArchivedProducts": {"description": "Empty archived product list."},
   "@noProductsYet": {
     "description": "User-facing No products yet."
   },
@@ -1146,6 +1148,8 @@
     "description": "User-facing Remove stock"
   },
   "cannotOpenStorage": "Cannot open storage.",
+  "standaloneRecoveryVerification": "The backup is ready. Waiting for the recovery copy to be verified.",
+  "@standaloneRecoveryVerification": {"description": "Status penyerahan toko saat verifikasi cadangan masih menunggu."},
   "@cannotOpenStorage": {
     "description": "User-facing Cannot open storage."
   },
@@ -8303,7 +8307,7 @@
   "@appearanceTitle": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearanceTheme": "Theme",
+  "appearanceTheme": "Display mode",
   "@appearanceTheme": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
@@ -8319,15 +8323,15 @@
   "@appearanceSystem": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearanceScheduled": "By time schedule",
+  "appearanceScheduled": "Automatic by time",
   "@appearanceScheduled": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearanceLightStart": "Light starts",
+  "appearanceLightStart": "Light mode starts",
   "@appearanceLightStart": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearanceDarkStart": "Dark starts",
+  "appearanceDarkStart": "Dark mode starts",
   "@appearanceDarkStart": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
@@ -8355,11 +8359,33 @@
   "@appearanceLarge": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearancePreview": "Text preview: Rice 1 kg - IDR 20,000",
+  "appearanceLocalDetails": "Restoring a shop backup keeps these choices. System text size still applies. Receipts, labels, PDFs, and exports keep their own settings.",
+  "@appearanceLocalDetails": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearanceLocalDetailsTitle": "About display settings",
+  "@appearanceLocalDetailsTitle": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePalette": "Color palette",
+  "@appearancePalette": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePaletteEmerald": "Emerald",
+  "@appearancePaletteEmerald": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePaletteGoldenHoney": "Golden Honey",
+  "@appearancePaletteGoldenHoney": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePaletteOceanBlue": "Ocean Blue",
+  "@appearancePaletteOceanBlue": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePalettePlum": "Plum",
+  "@appearancePalettePlum": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePaletteRoyalIndigo": "Royal Indigo",
+  "@appearancePaletteRoyalIndigo": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePreviewAction": "View details",
+  "@appearancePreviewAction": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePreviewReady": "Ready",
+  "@appearancePreviewReady": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearanceSaving": "Saving…",
+  "@appearanceSaving": {"description": "Teks pengaturan tampilan perangkat."},
+  "appearancePreview": "Preview",
   "@appearancePreview": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
-  "appearanceLocalHelp": "Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.",
+  "appearanceLocalHelp": "These settings apply to this device.",
   "@appearanceLocalHelp": {
     "description": "Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi."
   },
@@ -9807,7 +9833,7 @@
   "@settingsBackupNeedsDrive": {"description": "Prasyarat pengaturan Google Drive."},
   "settingsReceiptPostalNeedsAddress": "Show the store address to configure whether the postal code is included.",
   "@settingsReceiptPostalNeedsAddress": {"description": "Prasyarat navigasi Pengaturan toko."},
-  "settingsThemeSchedulePrerequisite": "Choose By time schedule to set start times for light and dark themes.",
+  "settingsThemeSchedulePrerequisite": "Choose Automatic by time to set when light and dark modes start.",
   "@settingsThemeSchedulePrerequisite": {"description": "Prasyarat navigasi Pengaturan toko."},
   "settingsCashierPinNeedsLock": "Enable the cashier lock to choose a PIN source.",
   "@settingsCashierPinNeedsLock": {"description": "Prasyarat navigasi Pengaturan toko."},

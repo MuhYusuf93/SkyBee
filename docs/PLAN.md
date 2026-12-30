@@ -1,5 +1,23 @@
 # Rencana milestone
 
+## M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN
+
+Roadmap aktif setelah seri M5.17.3 dan sebelum M5.18 **Manajemen Bahan
+Baku & Resep**. Delapan kegiatan merupakan bagian satu milestone.
+
+1. Inventaris rute aktual dan baseline bahasa, komponen, visual dan kinerja.
+2. Fondasi tema Material 3, warna semantik, kontras dan komponen bersama.
+3. Lima palet, preferensi, pratinjau dan pencarian Tampilan.
+4. Hierarki dan tata letak, termasuk layar 320 px dan Gudang LAN.
+5. Bahasa ID/EN dan penempatan informasi langsung atau bantuan.
+6. Interaksi, feedback, validasi, state dan kontrol aksi berisiko.
+7. Harmonisasi lintas modul serta kesetaraan UI operasional dan `.skybee`.
+8. Regresi, aksesibilitas, pengujian perangkat dan penerimaan sesuai
+   [panduan UI/UX](SKYBEE_UI_UX_GUIDELINES.md). Setelah gerbang lulus
+   dan status resmi CLOSED, lakukan satu pembaruan mandiri in-place.
+
+[Laporan penerimaan M5.6.1](M561_ACCEPTANCE.md).
+
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 
 Metadata runtime `0.5.17+89 / V92` cocok dengan APK, nama laporan startup

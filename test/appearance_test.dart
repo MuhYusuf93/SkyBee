@@ -42,6 +42,29 @@ Future<void> drain() async {
 }
 
 void main() {
+  test('legacy and unknown palettes preserve the rest of the snapshot', () {
+    final controller = AppearanceController(AppearanceMemory());
+    addTearDown(controller.dispose);
+    const preferences = AppearancePreferences(
+      theme: AppearanceTheme.scheduled,
+      font: AppearanceFont.large,
+      lightStart: 1320,
+      darkStart: 360,
+      zone: 'Asia/Makassar',
+      documentationScreenshots: true,
+    );
+    final legacy = preferences.toJson()..remove('palette');
+    expect(AppearancePreferences.fromJson(legacy), preferences);
+    for (final palette in ['futurePalette', 8, null]) {
+      expect(
+        AppearancePreferences.fromJson({...legacy, 'palette': palette}),
+        preferences,
+      );
+    }
+    final changed = preferences.copyWith(palette: AppearancePalette.plum);
+    expect(AppearancePreferences.fromJson(changed.toJson()), changed);
+  });
+
   setUpAll(() => StoreClock());
   test(
     'store-zone schedule uses inclusive start/exclusive end, crossing midnight and DST fold',

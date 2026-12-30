@@ -8,6 +8,7 @@ import 'package:kasir_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
+import '../../../app/skybee_colors.dart';
 import '../../management/presentation/management_gate.dart';
 import '../../management/presentation/managed_text_field.dart';
 import 'inventory_provider.dart';
@@ -671,6 +672,14 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
       if (widget.grouped) {
         return ProductGroupList(filter: scope, header: controls);
       }
+      final items = paging.items;
+      final filtered =
+          scope.rawQuery.isNotEmpty ||
+          scope.selection.active ||
+          scope.stock != WarehouseStockFilter.all ||
+          scope.categoryId != null ||
+          scope.shelfId != null ||
+          scope.supplierId != null;
       return Scaffold(
         body: CustomScrollView(
           slivers: [
@@ -700,78 +709,113 @@ class _ProductsState extends State<_Products> with WidgetsBindingObserver {
             ),
             if (paging.isLoading)
               SliverToBoxAdapter(
-                child: paging.items.isEmpty
+                child: items.isEmpty
                     ? const ProductSearchSkeleton()
                     : LinearProgressIndicator(
                         semanticsLabel: tr(context, 'loading'),
                       ),
               ),
-            if (paging.error != null)
-              SliverToBoxAdapter(child: Text(message(context, paging.error!))),
             SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                if (index == paging.items.length) {
-                  return TextButton(
-                    onPressed: paging.isLoading ? null : paging.loadMore,
-                    child: Text(tr(context, 'loadMore')),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index == items.length) {
+                    return TextButton(
+                      onPressed: paging.isLoading ? null : paging.loadMore,
+                      child: Text(tr(context, 'loadMore')),
+                    );
+                  }
+                  final InventoryProduct product = items[index];
+                  final warnings = [
+                    if (product.referenceExpired)
+                      tr(context, 'm53WarehouseReferenceExpired'),
+                    if (product.lowStock) tr(context, 'lowStock'),
+                    if (product.expired > 0)
+                      AppLocalizations.of(
+                        context,
+                      )!.expiredUnits(product.expired),
+                    if (product.undated > 0) tr(context, 'dateNotRecorded'),
+                    if (product.nearExpiry > 0) tr(context, 'expiringSoon'),
+                  ];
+                  final attrs = product.attributes;
+                  final size = attrs.sizeMilli == null
+                      ? null
+                      : '${attrs.sizeText(Localizations.localeOf(context).languageCode)} ${attrs.unit}';
+                  final stock = product.stockTracked
+                      ? '${tr(context, 'm56Saleable')} ${product.saleable} ${product.baseUnit}'
+                      : tr(context, 'm52Untracked');
+                  return Card(
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      title: Text(
+                        product.displayName,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      subtitle: Text(
+                        [
+                              ?size,
+                              operationalMoneyLabel(
+                                context,
+                                product.priceMinor,
+                              ),
+                              stock,
+                              if (product.isDeleted) tr(context, 'archive'),
+                            ].join(' · ') +
+                            (warnings.isEmpty
+                                ? ''
+                                : '\n${warnings.join(' · ')}'),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _openProduct(product),
+                    ),
                   );
-                }
-                final InventoryProduct product = paging.items[index];
-                final warnings = [
-                  if (product.referenceExpired)
-                    tr(context, 'm53WarehouseReferenceExpired'),
-                  if (product.lowStock) tr(context, 'lowStock'),
-                  if (product.expired > 0)
-                    AppLocalizations.of(context)!.expiredUnits(product.expired),
-                  if (product.undated > 0) tr(context, 'dateNotRecorded'),
-                  if (product.nearExpiry > 0) tr(context, 'expiringSoon'),
-                ];
-                final attrs = product.attributes;
-                final size = attrs.sizeMilli == null
-                    ? null
-                    : '${attrs.sizeText(Localizations.localeOf(context).languageCode)} ${attrs.unit}';
-                final stock = product.stockTracked
-                    ? '${tr(context, 'm56Saleable')} ${product.saleable} ${product.baseUnit}'
-                    : tr(context, 'm52Untracked');
-                return Card(
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 4,
-                    ),
-                    title: Text(
-                      product.displayName,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      [
-                            ?size,
-                            operationalMoneyLabel(context, product.priceMinor),
-                            stock,
-                            if (product.isDeleted) tr(context, 'archive'),
-                          ].join(' · ') +
-                          (warnings.isEmpty ? '' : '\n${warnings.join(' · ')}'),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _openProduct(product),
-                  ),
-                );
-              }, childCount: paging.items.length + (paging.hasMore ? 1 : 0)),
+                },
+                childCount:
+                    items.length +
+                    (paging.hasMore && !paging.isLoading && paging.error == null
+                        ? 1
+                        : 0),
+              ),
             ),
-            if (paging.items.isEmpty &&
-                !paging.isLoading &&
-                paging.error == null)
+            if (paging.error case final error?)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: SkyBeeStatus(
+                          label: message(context, error),
+                          colors: SkyBeeColors.of(context).danger,
+                          icon: Icons.error_outline,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: paging.loadMore,
+                        child: Text(tr(context, 'tryAgain')),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (items.isEmpty && !paging.isLoading && paging.error == null)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
                     tr(
                       context,
-                      scope.rawQuery.isEmpty && !scope.selection.active
-                          ? 'noProductsYet'
-                          : 'selectionNoResults',
+                      filtered
+                          ? 'selectionNoResults'
+                          : scope.isDeleted
+                          ? 'warehouseNoArchivedProducts'
+                          : 'noProductsYet',
                     ),
                   ),
                 ),

@@ -13,6 +13,13 @@
 - Kerjakan tahap yang diminta sampai implementasi dan pemeriksaannya selesai. Jangan otomatis memperluas tugas ke tahap lain. Jangan berhenti pada rencana jika tugas meminta implementasi.
 - Pertahankan file/data yang sudah ada. Perubahan kebutuhan dicatat konsisten pada spesifikasi, rencana, status, dan matriks persyaratan. Jangan mengubah kebutuhan diam-diam.
 
+## Sistem desain SkyBee
+
+- Sebelum merancang atau mengubah UI, baca [panduan UI/UX SkyBee](docs/SKYBEE_UI_UX_GUIDELINES.md) dan periksa komponen bersama. Ketentuan ini berlaku sejak M5.6.1, termasuk M5.18 dan milestone selanjutnya.
+- Gunakan sistem desain terpusat, lima palet dan warna semantik yang independen. Ikuti panduan bahasa ID/EN, hierarki, disclosure, status, aksesibilitas, umpan balik dan interaksi aman. Catat alasan, dampak, bukti dan keputusan setiap penyimpangan. Minta persetujuan Pemilik untuk penyimpangan material.
+- Alur normal `.skybee` mengikuti standar pengguna produksi. Batasi galeri dokumentasi dan diagnostik ke akses khusus yang disetujui. Isolasi seed otomatis, fault injection dan uji destruktif pada paket integrasi sesuai aturan perangkat. Jangan menyisipkan label atau output fixture ke antarmuka normal.
+- Sertakan bagian **Kepatuhan UI/UX** dalam penerimaan setiap pekerjaan yang memengaruhi UI. Tentukan kombinasi palet, mode, bahasa, state, jalur, aksesibilitas dan regresi berdasarkan dampak, tambah uji terulang bila diperlukan dan simpan bukti tampilan aktual. Pertahankan status OPEN selama gerbang wajib belum lulus. Perubahan tanpa dampak UI cukup mencatat alasan gerbang visual tidak berlaku.
+
 ## Batas arsitektur
 
 - Flutter + Provider + SQLCipher melalui adapter kompatibel sqflite, Android dahulu. Satu perangkat per toko adalah default. M5.5 menambah LAN opsional dengan satu host berwenang dan satu klien Gudang. Google Drive opsional sebagai backup, bukan sinkronisasi.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../l10n/localization.dart';
@@ -276,6 +277,7 @@ class _PurgeReview extends StatelessWidget {
           child: Text(tr(context, 'cancel')),
         ),
         FilledButton(
+          style: destructiveButtonStyle(context),
           onPressed: eligible.isEmpty
               ? null
               : () => Navigator.pop(context, true),

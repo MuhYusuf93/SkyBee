@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
+import '../../../app/skybee_colors.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart';
 import '../../../core/presentation/screen_privacy.dart';
@@ -244,7 +245,7 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
     ];
     final grant = _grant;
     final clock = context.read<AppServices>().management.clock;
-    final theme = Theme.of(context);
+    final roles = SkyBeeColors.of(context);
     return ScreenPrivacy(
       child: Scaffold(
         appBar: AppBar(title: Text(tr(context, 'attendanceTitle'))),
@@ -255,23 +256,22 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                 child: Center(
                   heightFactor: 1,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
+                    constraints: BoxConstraints(
+                      maxWidth: 520,
+                      maxHeight: MediaQuery.sizeOf(context).height * .35,
+                    ),
                     child: Semantics(
                       liveRegion: true,
-                      child: Card(
-                        color: theme.colorScheme.primaryContainer,
-                        child: ListTile(
-                          leading: Icon(
-                            savedAction == null
-                                ? Icons.info_outline
-                                : Icons.check_circle_outline,
-                          ),
-                          iconColor: theme.colorScheme.onPrimaryContainer,
-                          textColor: theme.colorScheme.onPrimaryContainer,
-                          title: Text(
-                            savedAction == null
-                                ? warnings.first
-                                : tr(context, switch (savedAction) {
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 4,
+                          children: [
+                            if (savedAction case final action?)
+                              SkyBeeStatus(
+                                label: [
+                                  tr(context, switch (action) {
                                     AttendanceAction.arrive =>
                                       'attendanceArrivalRecorded',
                                     AttendanceAction.leave =>
@@ -281,22 +281,22 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                                     AttendanceAction.breakEnd =>
                                       'attendanceBreakEndRecorded',
                                   }),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: savedAction == null && warnings.length == 1
-                              ? null
-                              : Text(
-                                  [
-                                    if (savedAction != null && result != null)
-                                      tr(
-                                        context,
-                                        'attendanceState_${result.state.name}',
-                                      ),
-                                    ...warnings.skip(
-                                      savedAction == null ? 1 : 0,
+                                  if (result != null)
+                                    tr(
+                                      context,
+                                      'attendanceState_${result.state.name}',
                                     ),
-                                  ].join('\n'),
-                                ),
+                                ].join('\n'),
+                                colors: roles.success,
+                                icon: Icons.check_circle_outline,
+                              ),
+                            for (final warning in warnings)
+                              SkyBeeStatus(
+                                label: warning,
+                                colors: roles.warning,
+                                icon: Icons.warning_amber,
+                              ),
+                          ],
                         ),
                       ),
                     ),
@@ -375,11 +375,18 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                       ),
                     ),
                   ],
-                  if (_busy) const LinearProgressIndicator(),
+                  if (_busy)
+                    LinearProgressIndicator(
+                      semanticsLabel: tr(context, 'loading'),
+                    ),
                   if (_error != null)
                     Semantics(
                       liveRegion: true,
-                      child: Text(tr(context, _error!)),
+                      child: SkyBeeStatus(
+                        label: tr(context, _error!),
+                        colors: roles.danger,
+                        icon: Icons.error_outline,
+                      ),
                     ),
                   if (grant == null)
                     FilledButton(
@@ -389,16 +396,10 @@ class _AttendanceQuickScreenState extends State<AttendanceQuickScreen>
                   if (grant != null) ...[
                     Semantics(
                       liveRegion: true,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.verified_outlined),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              tr(context, 'attendanceVerificationSucceeded'),
-                            ),
-                          ),
-                        ],
+                      child: SkyBeeStatus(
+                        label: tr(context, 'attendanceVerificationSucceeded'),
+                        icon: Icons.verified_outlined,
+                        colors: roles.success,
                       ),
                     ),
                     Text(grant.name),

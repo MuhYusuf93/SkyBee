@@ -3,12 +3,26 @@ import '../../../core/domain/app_error.dart';
 
 enum AppearanceTheme { light, dark, system, scheduled }
 
+enum AppearancePalette {
+  emerald,
+  oceanBlue,
+  royalIndigo,
+  goldenHoney,
+  plum;
+
+  static AppearancePalette decode(Object? value) => values.firstWhere(
+    (palette) => palette.name == value,
+    orElse: () => emerald,
+  );
+}
+
 enum AppearanceFont { small, medium, large }
 
 /// Device preferences are excluded from shop database backups and LAN writes.
 final class AppearancePreferences {
   const AppearancePreferences({
     this.theme = AppearanceTheme.system,
+    this.palette = AppearancePalette.emerald,
     this.font = AppearanceFont.medium,
     this.lightStart = 360,
     this.darkStart = 1080,
@@ -16,10 +30,34 @@ final class AppearancePreferences {
     this.documentationScreenshots = false,
   });
   final AppearanceTheme theme;
+  final AppearancePalette palette;
   final AppearanceFont font;
   final int lightStart, darkStart;
   final String zone;
   final bool documentationScreenshots;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppearancePreferences &&
+      other.theme == theme &&
+      other.palette == palette &&
+      other.font == font &&
+      other.lightStart == lightStart &&
+      other.darkStart == darkStart &&
+      other.zone == zone &&
+      other.documentationScreenshots == documentationScreenshots;
+
+  @override
+  int get hashCode => Object.hash(
+    theme,
+    palette,
+    font,
+    lightStart,
+    darkStart,
+    zone,
+    documentationScreenshots,
+  );
+
   double get fontFactor => switch (font) {
     AppearanceFont.small => .9,
     AppearanceFont.medium => 1,
@@ -50,6 +88,7 @@ final class AppearancePreferences {
 
   AppearancePreferences copyWith({
     AppearanceTheme? theme,
+    AppearancePalette? palette,
     AppearanceFont? font,
     int? lightStart,
     int? darkStart,
@@ -57,6 +96,7 @@ final class AppearancePreferences {
     bool? documentationScreenshots,
   }) => AppearancePreferences(
     theme: theme ?? this.theme,
+    palette: palette ?? this.palette,
     font: font ?? this.font,
     lightStart: lightStart ?? this.lightStart,
     darkStart: darkStart ?? this.darkStart,
@@ -67,6 +107,7 @@ final class AppearancePreferences {
   Map<String, dynamic> toJson() => {
     'version': 1,
     'theme': theme.name,
+    'palette': palette.name,
     'font': font.name,
     'lightStart': lightStart,
     'darkStart': darkStart,
@@ -79,6 +120,7 @@ final class AppearancePreferences {
     }
     final result = AppearancePreferences(
       theme: AppearanceTheme.values.byName(value['theme'] as String),
+      palette: AppearancePalette.decode(value['palette']),
       font: AppearanceFont.values.byName(value['font'] as String),
       lightStart: value['lightStart'] as int,
       darkStart: value['darkStart'] as int,

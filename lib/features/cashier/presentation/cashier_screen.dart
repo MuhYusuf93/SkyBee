@@ -23,6 +23,7 @@ import '../../inventory/presentation/product_attributes_view.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
+import '../../../app/skybee_colors.dart';
 import '../../../core/domain/app_error.dart';
 import '../../../core/domain/value_types.dart' show EntityId;
 import '../../../core/presentation/route_input_scope.dart';
@@ -1293,11 +1294,20 @@ class _SearchPaneState extends State<_SearchPane> {
           Text(tr(context, 'selectionScanHelp')),
         ],
         if (addError != null)
-          Text(tr(context, addError!))
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              tr(context, addError!),
+              style: TextStyle(color: SkyBeeColors.of(context).danger.ink),
+            ),
+          )
         else if (addedProduct case final item?)
           Semantics(
             liveRegion: true,
-            child: Text('${tr(context, 'm53CameraAdded')} · $item ×1'),
+            child: Text(
+              '${tr(context, 'm53CameraAdded')} · $item ×1',
+              style: TextStyle(color: SkyBeeColors.of(context).success.ink),
+            ),
           ),
         if (search.error case final message?)
           ListenableBuilder(

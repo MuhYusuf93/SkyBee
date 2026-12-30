@@ -4898,6 +4898,12 @@ abstract class AppLocalizations {
   /// **'No products yet.'**
   String get noProductsYet;
 
+  /// Empty archived product list.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived products.'**
+  String get warehouseNoArchivedProducts;
+
   /// User-facing No records yet.
   ///
   /// In en, this message translates to:
@@ -5353,6 +5359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot open storage.'**
   String get cannotOpenStorage;
+
+  /// Status penyerahan toko saat verifikasi cadangan masih menunggu.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is ready. Waiting for the recovery copy to be verified.'**
+  String get standaloneRecoveryVerification;
 
   /// User-facing Cannot open storage. Try again or check free device space.
   ///
@@ -15977,7 +15989,7 @@ abstract class AppLocalizations {
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
+  /// **'Display mode'**
   String get appearanceTheme;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
@@ -16001,19 +16013,19 @@ abstract class AppLocalizations {
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'By time schedule'**
+  /// **'Automatic by time'**
   String get appearanceScheduled;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'Light starts'**
+  /// **'Light mode starts'**
   String get appearanceLightStart;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'Dark starts'**
+  /// **'Dark mode starts'**
   String get appearanceDarkStart;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
@@ -16052,16 +16064,82 @@ abstract class AppLocalizations {
   /// **'Large'**
   String get appearanceLarge;
 
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring a shop backup keeps these choices. System text size still applies. Receipts, labels, PDFs, and exports keep their own settings.'**
+  String get appearanceLocalDetails;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'About display settings'**
+  String get appearanceLocalDetailsTitle;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Color palette'**
+  String get appearancePalette;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get appearancePaletteEmerald;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Honey'**
+  String get appearancePaletteGoldenHoney;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean Blue'**
+  String get appearancePaletteOceanBlue;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get appearancePalettePlum;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal Indigo'**
+  String get appearancePaletteRoyalIndigo;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get appearancePreviewAction;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get appearancePreviewReady;
+
+  /// Teks pengaturan tampilan perangkat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get appearanceSaving;
+
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'Text preview: Rice 1 kg - IDR 20,000'**
+  /// **'Preview'**
   String get appearancePreview;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
   ///
   /// In en, this message translates to:
-  /// **'Appearance is saved only on this device. A shop backup/restore does not replace these choices. System accessibility text scaling is respected. Receipts, labels, PDFs and exports use their own output settings.'**
+  /// **'These settings apply to this device.'**
   String get appearanceLocalHelp;
 
   /// Filter katalog, preferensi tampilan lokal, atau dokumentasi eksplorasi.
@@ -20171,7 +20249,7 @@ abstract class AppLocalizations {
   /// Prasyarat navigasi Pengaturan toko.
   ///
   /// In en, this message translates to:
-  /// **'Choose By time schedule to set start times for light and dark themes.'**
+  /// **'Choose Automatic by time to set when light and dark modes start.'**
   String get settingsThemeSchedulePrerequisite;
 
   /// Prasyarat navigasi Pengaturan toko.

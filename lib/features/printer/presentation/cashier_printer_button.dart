@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
+import '../../../app/skybee_colors.dart';
 import '../../../l10n/localization.dart';
 import '../application/printer_settings_service.dart';
 import 'printer_settings_screen.dart';
@@ -101,6 +102,7 @@ class _CashierPrinterButtonState extends State<CashierPrinterButton>
   Widget build(BuildContext context) {
     const printer = Icon(Icons.print_outlined);
     final colors = Theme.of(context).colorScheme;
+    final roles = SkyBeeColors.of(context);
     final status = switch (_state) {
       PrinterConnectionState.unregistered => 'm572PrinterUnregistered',
       PrinterConnectionState.unselected => 'm572PrinterUnselected',
@@ -116,14 +118,20 @@ class _CashierPrinterButtonState extends State<CashierPrinterButton>
         label: Icon(Icons.add, color: colors.onPrimary, size: 12),
         child: printer,
       ),
-      PrinterConnectionState.unselected ||
-      PrinterConnectionState.disconnected ||
-      PrinterConnectionState.bluetoothDisabled => Badge(
-        backgroundColor: colors.error,
+      PrinterConnectionState.unselected => Badge(
+        backgroundColor: roles.neutral.surface,
+        label: Icon(Icons.remove, color: roles.neutral.ink, size: 12),
         child: printer,
       ),
-      PrinterConnectionState.connected => const Badge(
-        backgroundColor: Color(0xff238246),
+      PrinterConnectionState.disconnected ||
+      PrinterConnectionState.bluetoothDisabled => Badge(
+        backgroundColor: roles.warning.surface,
+        label: Icon(Icons.priority_high, color: roles.warning.ink, size: 12),
+        child: printer,
+      ),
+      PrinterConnectionState.connected => Badge(
+        backgroundColor: roles.success.surface,
+        label: Icon(Icons.check, color: roles.success.ink, size: 12),
         child: printer,
       ),
       PrinterConnectionState.connecting => const Badge(

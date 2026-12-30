@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../app/skybee_colors.dart';
 import '../../../core/money/money_field.dart';
 import '../../../l10n/localization.dart';
 import '../domain/report_profit.dart';
@@ -52,8 +53,8 @@ class ReportProfitSection extends StatelessWidget {
               child: CustomPaint(
                 painter: _ProfitBars(
                   page.buckets,
-                  theme.colorScheme,
-                  incompleteProfitColor(context),
+                  theme.colorScheme.outline,
+                  SkyBeeColors.of(context),
                 ),
               ),
             ),
@@ -175,10 +176,10 @@ class _ProfitTable extends StatelessWidget {
 }
 
 class _ProfitBars extends CustomPainter {
-  const _ProfitBars(this.buckets, this.colors, this.partialColor);
+  const _ProfitBars(this.buckets, this.axis, this.colors);
   final List<ReportProfitBucket> buckets;
-  final ColorScheme colors;
-  final Color partialColor;
+  final Color axis;
+  final SkyBeeColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -201,7 +202,7 @@ class _ProfitBars extends CustomPainter {
     final zero = span == 0
         ? size.height / 2
         : 4 + high / span * (size.height - 8);
-    final paint = Paint()..color = colors.outline;
+    final paint = Paint()..color = axis;
     canvas.drawLine(Offset(0, zero), Offset(size.width, zero), paint);
     final width = size.width / values.length;
     for (var index = 0; index < values.length; index++) {
@@ -211,7 +212,7 @@ class _ProfitBars extends CustomPainter {
       if (status == ReportProfitStatus.noActivity) continue;
       if (value == null) {
         final arm = math.min(3.0, width / 4);
-        paint.color = colors.outline;
+        paint.color = axis;
         canvas.drawLine(
           Offset(x - arm, zero - arm),
           Offset(x + arm, zero + arm),
@@ -225,10 +226,8 @@ class _ProfitBars extends CustomPainter {
       } else {
         final y = span == 0 ? zero : zero - value / span * (size.height - 8);
         paint.color = status == ReportProfitStatus.partial
-            ? partialColor
-            : value < 0
-            ? colors.error
-            : colors.primary;
+            ? colors.warning.ink
+            : colors.chart.first;
         canvas.drawRect(
           Rect.fromLTRB(
             x - width * .34,
@@ -239,7 +238,6 @@ class _ProfitBars extends CustomPainter {
           paint,
         );
         if (status == ReportProfitStatus.partial) {
-          paint.color = partialColor;
           canvas.drawCircle(
             Offset(x, (y - 4).clamp(2.0, size.height - 2)),
             2,
@@ -254,5 +252,5 @@ class _ProfitBars extends CustomPainter {
   bool shouldRepaint(_ProfitBars oldDelegate) =>
       !identical(oldDelegate.buckets, buckets) ||
       oldDelegate.colors != colors ||
-      oldDelegate.partialColor != partialColor;
+      oldDelegate.axis != axis;
 }

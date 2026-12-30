@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../../../app/skybee_colors.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../core/domain/app_error.dart';
@@ -555,15 +556,10 @@ class _ReceiptLineEditorState extends State<ReceiptLineEditor> {
                       ),
                     ),
                     if (price.showLastPurchaseReminder)
-                      Card(
-                        color: Colors.amber.shade100,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            tr(context, 'm53LastPurchaseReminder'),
-                            style: const TextStyle(color: Colors.black87),
-                          ),
-                        ),
+                      SkyBeeStatus(
+                        label: tr(context, 'm53LastPurchaseReminder'),
+                        colors: SkyBeeColors.of(context).warning,
+                        icon: Icons.info_outline,
                       ),
                     if (price.hint?.source == PurchaseHintSource.reference)
                       Text(tr(context, 'm53ReceiptReferenceHint')),
