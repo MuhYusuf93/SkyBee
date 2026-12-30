@@ -1,12 +1,10 @@
 # Rencana milestone
 
-## Penyempurnaan penutup M5.6.1 · OPEN
+## Penyempurnaan penutup M5.6.1 · CLOSED
 
-Selesaikan temuan 9.1–9.6, header adaptif Kasir, aktivasi histori pencarian
-Pengaturan toko dan label Contoh tombol pada versi kandidat +91/V92. Uji
-komponen bersama dan alur terkait, ukur kinerja banding pada fixture
-perangkat, lalu tutup sebelum pembaruan mandiri in-place. M5.18 menunggu
-instruksi.
+Temuan 9.1–9.6 dan tiga penyempurnaan tambahan lulus pada +91/V92.
+Pemeriksaan komponen bersama, rute operasional dan profil perangkat selesai.
+Pembaruan final mandiri mengikuti penutupan. M5.18 menunggu instruksi.
 TalkBack fisik **DEFERRED** atas keputusan Pemilik, dengan pekerjaan
 khusus yang belum ditentukan waktunya. Uji otomatis dan tiga perangkat
 tetap wajib. [Laporan penyempurnaan](M561_FINAL_REFINEMENT.md).

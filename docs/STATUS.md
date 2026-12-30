@@ -1,14 +1,15 @@
 # Status proyek
 
-## Penyempurnaan penutup M5.6.1 · OPEN
+## Penyempurnaan penutup M5.6.1 · CLOSED
 
-Baseline mandiri terpasang `0.5.17+90 / V92`. Kandidat penutup +91
+`0.5.17+91 / V92`
 menangani bahasa, pembalikan, pemulihan pembacaan, status antarmuka,
 header adaptif Kasir, histori pencarian Pengaturan toko dan label
 Contoh tombol pada pratinjau Tampilan.
 TalkBack fisik **DEFERRED** atas keputusan Pemilik. Waktu pekerjaan
 khusus belum ditentukan. Pemeriksaan otomatis, tiga perangkat dan
-bukti kinerja menjadi gerbang penutupan.
+bukti kinerja memenuhi gerbang penutupan. APK mandiri +91 telah diverifikasi
+dan menunggu pemasangan final di Poco F6.
 [Matriks dan bukti](M561_FINAL_REFINEMENT.md).
 
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED

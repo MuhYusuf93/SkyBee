@@ -1,10 +1,11 @@
 # SkyBee Kasir
 
-**Penyempurnaan penutup M5.6.1 · OPEN.** Kandidat `0.5.17+91 / V92`
+**Penyempurnaan penutup M5.6.1 · CLOSED.** Versi `0.5.17+91 / V92`
 menyempurnakan bahasa, konfirmasi pembalikan, pemulihan daftar dan
 peringatan stok. Header Kasir mengikuti gulir keranjang, histori Pencarian
 Pengaturan toko dapat dipilih, dan pratinjau Tampilan memakai Contoh tombol.
-TalkBack fisik ditunda atas keputusan Pemilik.
+DV8910, Realme C11 dan Poco F6 lulus. TalkBack fisik ditunda atas
+keputusan Pemilik. Pemasangan mandiri +91 menunggu pembaruan final.
 [Cakupan dan penerimaan](docs/M561_FINAL_REFINEMENT.md).
 
 **M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED.**

@@ -17,6 +17,7 @@ import 'package:kasir_app/features/cashier/presentation/checkout_screen.dart';
 import 'package:kasir_app/features/corrections/presentation/correction_dialog.dart';
 import 'package:kasir_app/features/finance/presentation/finance_screen.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_provider.dart';
 import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:kasir_app/features/payroll/presentation/payroll_screen.dart';
@@ -325,7 +326,44 @@ void m561FinalUiCases(
             ListTile,
             'Untracked fixture item',
           );
-          await settle(tracked);
+          final warehouse = find.byType(InventoryScreen);
+          final catalog = find.descendant(
+            of: warehouse,
+            matching: find.byType(CustomScrollView),
+          );
+          await settle(catalog);
+          final stock = tester
+              .element(catalog)
+              .read<InventoryProvider>()
+              .paging;
+          await waitSettings(
+            tester,
+            () => !stock.isLoading,
+            'warehouse finished loading',
+          );
+          expect(stock.error, isNull);
+          expect(
+            stock.items.map((item) => item.displayName),
+            containsAll(['Tracked fixture item', 'Untracked fixture item']),
+          );
+          final nested = tester.state<NestedScrollViewState>(
+            find.descendant(
+              of: warehouse,
+              matching: find.byType(NestedScrollView),
+            ),
+          );
+          final stockPosition = nested.innerController.position;
+          for (var step = 0; step < 10; step++) {
+            if (tracked.evaluate().isNotEmpty &&
+                untracked.evaluate().isNotEmpty)
+              break;
+            final next =
+                stockPosition.pixels + stockPosition.viewportDimension / 2;
+            stockPosition.jumpTo(next.clamp(0, stockPosition.maxScrollExtent));
+            await tester.pump(const Duration(milliseconds: 40));
+          }
+          expect(tracked, findsOneWidget);
+          expect(untracked, findsOneWidget);
           final stockColors = SkyBeeColors.of(tester.element(tracked));
           List<TextSpan> spans(Finder item) {
             final subtitle = tester.widget<ListTile>(item).subtitle! as Text;
@@ -503,8 +541,30 @@ Future<void> _checkCashierViewport(
   expect(outer.pixels, 0);
   expect(header.hitTestable(), findsOneWidget);
 
-  await tester.drag(viewport, const Offset(0, -440));
-  await tester.pumpAndSettle();
+  Future<void> scrollBasket(double fraction) async {
+    final bounds = tester.getRect(viewport);
+    // Drag from the list gutter and keep the whole gesture inside its bounds.
+    // Row controls and device-specific touch slop cannot consume this drag.
+    final start = Offset(
+      bounds.left + 6,
+      bounds.top + bounds.height * (fraction < 0 ? .86 : .14),
+    );
+    final finger = await tester.startGesture(start);
+    const steps = 12;
+    for (var index = 0; index < steps; index++) {
+      await finger.moveBy(Offset(0, bounds.height * fraction / steps));
+      await tester.pump(const Duration(milliseconds: 12));
+    }
+    // Let the last movement settle before releasing, keeping the short reverse
+    // drag distinct from a fling to the top.
+    await tester.pump(const Duration(milliseconds: 100));
+    await finger.up();
+    await tester.pumpAndSettle();
+  }
+
+  for (var step = 0; step < 5 && inner.pixels < 130; step++) {
+    await scrollBasket(-.48);
+  }
   expect(outer.pixels, closeTo(outer.maxScrollExtent, 1));
   expect(inner.pixels, greaterThan(80));
   expect(header.hitTestable(), findsNothing);
@@ -515,9 +575,10 @@ Future<void> _checkCashierViewport(
     everyElement(1),
   );
 
-  await tester.drag(viewport, const Offset(0, 52));
-  await tester.pumpAndSettle();
+  final beforeReverse = inner.pixels;
+  await scrollBasket(.09);
   expect(inner.pixels, greaterThan(0));
+  expect(inner.pixels, lessThan(beforeReverse));
   expect(tester.getTopLeft(controls).dy, closeTo(pinned, 1));
   expect(header.hitTestable(), findsNothing);
 
@@ -556,8 +617,10 @@ Future<void> _checkCashierViewport(
   await tester.pumpAndSettle();
   expect(header.hitTestable(), findsNothing);
 
-  await tester.drag(viewport, Offset(0, inner.pixels + outer.pixels + 80));
-  await tester.pumpAndSettle();
+  for (var step = 0; step < 10; step++) {
+    if (outer.pixels <= 1 && inner.pixels <= 1) break;
+    await scrollBasket(.6);
+  }
   expect(outer.pixels, closeTo(0, 1));
   expect(inner.pixels, closeTo(0, 1));
   expect(tester.getTopLeft(controls).dy, closeTo(initial, 1));
@@ -628,12 +691,18 @@ Future<void> _checkSettingsHistory(
   await tester.enterText(search, '');
   await tester.pumpAndSettle();
   final recent = find.byKey(const ValueKey('settings-recent-0'));
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.sendKeyEvent(
+    LogicalKeyboardKey.tab,
+    physicalKey: PhysicalKeyboardKey.tab,
+  );
   await tester.pumpAndSettle();
   // A non-empty query adds a clear icon; an empty field tabs to history.
   expect(recent.hitTestable(), findsOneWidget);
   expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isFalse);
-  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await tester.sendKeyEvent(
+    LogicalKeyboardKey.enter,
+    physicalKey: PhysicalKeyboardKey.enter,
+  );
   await tester.pumpAndSettle();
   expect(tester.widget<EditableText>(editor).controller.text, entries.first);
   await tester.enterText(search, '');

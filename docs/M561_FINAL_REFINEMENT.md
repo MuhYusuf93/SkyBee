@@ -1,6 +1,6 @@
 # Penyempurnaan penutup M5.6.1
 
-**OPEN.** Baseline `ccc93c2 / 0.5.17+90 / V92`. Kandidat
+**CLOSED.** Baseline `ccc93c2 / 0.5.17+90 / V92`. Kandidat
 `0.5.17+91 / V92` mengikuti milestone awal yang telah ditutup.
 [Penerimaan awal](M561_ACCEPTANCE.md) · [Rollout awal](evidence/m561/rollout-poco-90.json).
 
@@ -89,9 +89,53 @@ dan konfirmasi supplier rutin tanpa mengirim tindakan final.
   `WaitTime` saja pada perangkat yang tidak melaporkan `TotalTime` dan
   status cold. Perbandingan ini tidak mencampur sampel Windows lama dengan
   Android. Gunakan median serta maksimum yang teramati pada lima sampel.
+- Median (*baseline* → kandidat, dalam ms) di bawah ini menggunakan
+  perangkat dan beban yang sama. Perbaikan berikutnya pada rute jurnal
+  dan kasbon diverifikasi pada fixture UI terpisah. Jalur pengukuran
+  startup, kueri katalog, checkout dan Gudang tidak berubah.
+
+| Perangkat | Koneksi dan Kasir | Kueri katalog | Checkout | Baris Gudang | Geser Gudang |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DV8910 | 1.665,5 → 1.664,1 | 130,4 → 136,6 | 221,4 → 221,8 | 354,5 → 416,0 | 63,9 → 35,9 |
+| Realme C11 | 2.046,0 → 2.014,5 | 154,6 → 159,8 | 267,6 → 276,1 | 393,3 → 417,9 | 53,3 → 59,2 |
+| Poco F6 | 486,2 → 475,4 | 78,8 → 92,6 | 115,3 → 289,6 | 198,4 → 170,7 | 56,9 → 52,4 |
+| Poco F6, uji ulang | 617,2 → 501,2 | 79,6 → 85,1 | 175,4 → 179,5 | 204,0 → 166,6 | 56,7 → 58,5 |
+
+- Probe checkout Poco mengulang baseline dan kandidat setelah selisih
+  median awal 174,3 ms. Putaran ulang memberi selisih 4,1 ms dan maksimum
+  turun dari 256,4 ke 215,8 ms. Sampel awal tetap dicatat. DV8910
+  memerlukan geser untuk menampilkan baris pada semua sampel kandidat.
+  Pengukuran geser setelah baris tampil membaik. Realme mencatat satu
+  geser 166,3 ms dan startup maksimum 2.893,1 ms. Data lima sampel tidak
+  cukup untuk inferensi p95. Pemeriksaan ini menguji katalog berukuran
+  256 SKU tanpa kontensi dan tidak menggantikan gerbang katalog besar.
 - Pengecualian hanya TalkBack fisik. Scan Bluetooth diuji dengan masukan
-  berakhiran aksi pencarian pada fixture dan perangkat. Pemeliharaan skema
+  sintetis berakhiran aksi pencarian pada fixture perangkat. Pemeliharaan skema
   dan data mandiri diperiksa lagi pada pemasangan sesudah penutupan.
+
+## Hasil tiap perangkat
+
+| Perangkat | Profil SQLCipher Android | Suite UI aktual ID/EN |
+| --- | --- | --- |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | Lulus lima sampel per seri untuk +90 dan +91. | **Lulus**. Gudang, dialog, Riwayat Penjualan, jurnal, kasbon, Kasir, histori Pengaturan dan pratinjau. Penampil CCTV tidak dihentikan; aktivitasnya kembali ke latar depan setelah fixture selesai. Isi tayangan tidak diperiksa. |
+| Realme C11 | Lulus lima sampel per seri untuk +90 dan +91. | **Lulus**. Cakupan sama, termasuk pilihan histori pada dua bahasa dan 10 kombinasi tema per bahasa. Layar kunci sempat menunda fixture. Fixture kemudian selesai dan APK awal cocok. |
+| Poco F6 | Lulus lima sampel per seri untuk +90 dan +91, termasuk sampel ulang yang memeriksa variasi checkout. | **Lulus**. Uji gesture memakai lintasan di dalam area daftar, dengan kontrol Kasir tetap terjangkau. Paket operasional dan `.skybee` cocok sebelum dan sesudah fixture. |
+
+Semua suite UI menggunakan kode aplikasi `9174c24`. Fixture Realme memakai
+skrip gesture sebelumnya yang lulus. DV8910 dan Poco memakai fixture dengan
+gestur dalam batas area gulir. Hash APK, waktu launch Android, sampel mentah,
+hasil uji, identitas dan pemeriksaan preservasi tercatat di [bukti Android](evidence/m561-final/native.json).
+Log dari putaran performa dapat mencatat kegagalan bagian UI yang dijalankan
+sesudah penanda hasil performa. Hasil akhir UI diambil dari suite terpisah
+yang selesai lulus. Bukti penerimaan +90 dipakai ulang untuk kontrak tanpa
+perubahan seperti format keluaran cetak/ekspor, lintasan restore lama,
+semantik pilihan tampilan, dan pengaturan jadwal. Tidak ada perubahan skema
+atau migrasi di kandidat. Pengujian baru tidak mengirim keluaran printer,
+mengunggah ke Drive, atau memakai akun/data asli.
+
+APK operasional dan mandiri lulus pemeriksaan identitas, sertifikat,
+versi tersemat, tiga ABI dan alignment 16 KiB. Build Web dan smoke Chromium
+memakai sumber yang sama dengan kedua APK. [Bukti build](evidence/m561-final/builds.json).
 
 ## Kepatuhan UI/UX
 

@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## Penyempurnaan penutup M5.6.1 · OPEN
+## Penyempurnaan penutup M5.6.1 · CLOSED
 
 | Temuan | Kontrak penerimaan |
 | --- | --- |

@@ -1,0 +1,51 @@
+{
+  "sourceCommit": "9174c2469f333ea4a920464da14e2a6e5ed6241f",
+  "sourceIndexSha256": "505e82dfaa0551284e829be5991a4e9dd127c7e545fdfe516a87fc08ecefc42c",
+  "schema": 92,
+  "ordinary": {
+    "sha256": "a66b88f02a5dc190fcbba018677a739dc6d84522c526528a6cfcf376d6a7694e",
+    "package": "com.example.kasir_app",
+    "version_code": 91,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+91",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "skybee": {
+    "sha256": "96a4b0bcc5bd0e0d1fbc60e7552106c3a4e23ce556efb826b69b7440915fb869",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 91,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+91",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "webReleaseSha256": "50d4874aecbf78de426618beed7cb384e8ac91b7ea220180758ae47258e4089b",
+  "chromium": {
+    "pass": true,
+    "engine": "Chrome headless",
+    "viewport": [
+      440,
+      850
+    ],
+    "oceanBlueDark": {
+      "canvasPixels": 90010,
+      "accentPixels": 3167
+    },
+    "legacyEmeraldLightAfterReload": {
+      "canvasPixels": 90012,
+      "accentPixels": 3167
+    },
+    "isolatedBrowserProfile": true
+  }
+}

@@ -1,0 +1,879 @@
+{
+  "baselineVersion": "0.5.17+90",
+  "candidateVersion": "0.5.17+91",
+  "baselineSource": "ccc93c2b7b571ac86f3c6abe017bc2cbe4425660",
+  "schemaVersion": 92,
+  "performanceBuildMode": "profile",
+  "candidateUiBuildMode": "debug",
+  "candidateBenchmarkSource": "41c40f3c56fdd98285b8a79f0832c119374d5a8f",
+  "candidateUiSource": "9174c2469f333ea4a920464da14e2a6e5ed6241f",
+  "fixturePackage": "com.example.kasir_app.integration",
+  "devices": {
+    "dv": {
+      "baseline": {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3240,
+        "candidateSha256": "e731c72c0b2f41338f4722c0141d99e6e4e5b004170b021aab528947fff5e9dd",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10132
+          }
+        ],
+        "facts": {
+          "products": 256,
+          "samplesPerSeries": 5,
+          "timings": {
+            "coldConnectionAndCashierUs": [
+              1801130,
+              1665451,
+              1642348,
+              1666082,
+              1644528
+            ],
+            "catalogSearchUs": [
+              429058,
+              130406,
+              131497,
+              127435,
+              121563
+            ],
+            "checkoutUs": [
+              224806,
+              218277,
+              235658,
+              221390,
+              220784
+            ],
+            "warehouseFirstRowsUs": [
+              354546,
+              336224,
+              349985,
+              391165,
+              365360
+            ],
+            "warehouseDragUs": [
+              63887,
+              64676,
+              40405,
+              66317,
+              61065
+            ]
+          },
+          "catalogRevealSamples": []
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidate": {
+        "device": "dv",
+        "pass": true,
+        "beforeFileCount": 3248,
+        "candidateSha256": "a54f25373fe3491fb364099f7d1f37eff1083483b6d5f25c3b21d5e753fb83d7",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10159
+          }
+        ],
+        "facts": {
+          "locales": 2,
+          "saleHistory": true,
+          "finance": true,
+          "payrollAdvance": true,
+          "warehouseStock": true,
+          "destructiveAndRoutine": true,
+          "cashierViewports": [
+            360,
+            980
+          ],
+          "settingsHistoryCombinations": 20,
+          "staticPreviewCombinations": 20
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidateBenchmarkRun": {
+        "device": "dv",
+        "pass": false,
+        "beforeFileCount": 3237,
+        "candidateSha256": "5679af92039dc3bc317708288ed503362dcdfe14632d29078e061bfdf3192c60",
+        "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10130
+          }
+        ],
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "candidateTimings": {
+        "products": 256,
+        "samplesPerSeries": 5,
+        "timings": {
+          "coldConnectionAndCashierUs": [
+            1790748,
+            1664124,
+            1672244,
+            1625928,
+            1621524
+          ],
+          "catalogSearchUs": [
+            443796,
+            136599,
+            140113,
+            125434,
+            120915
+          ],
+          "checkoutUs": [
+            227574,
+            213249,
+            225847,
+            214698,
+            221756
+          ],
+          "warehouseFirstRowsUs": [
+            423264,
+            403602,
+            382886,
+            436267,
+            415967
+          ],
+          "warehouseDragUs": [
+            47523,
+            26982,
+            28911,
+            38096,
+            35941
+          ]
+        },
+        "catalogRevealSamples": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "summary": {
+        "coldConnectionAndCashierUs": {
+          "baselineMedianMs": 1665.5,
+          "candidateMedianMs": 1664.1,
+          "baselineMaxMs": 1801.1,
+          "candidateMaxMs": 1790.7,
+          "medianDeltaPct": -0.1
+        },
+        "catalogSearchUs": {
+          "baselineMedianMs": 130.4,
+          "candidateMedianMs": 136.6,
+          "baselineMaxMs": 429.1,
+          "candidateMaxMs": 443.8,
+          "medianDeltaPct": 4.7
+        },
+        "checkoutUs": {
+          "baselineMedianMs": 221.4,
+          "candidateMedianMs": 221.8,
+          "baselineMaxMs": 235.7,
+          "candidateMaxMs": 227.6,
+          "medianDeltaPct": 0.2
+        },
+        "warehouseFirstRowsUs": {
+          "baselineMedianMs": 354.5,
+          "candidateMedianMs": 416.0,
+          "baselineMaxMs": 391.2,
+          "candidateMaxMs": 436.3,
+          "medianDeltaPct": 17.3
+        },
+        "warehouseDragUs": {
+          "baselineMedianMs": 63.9,
+          "candidateMedianMs": 35.9,
+          "baselineMaxMs": 66.3,
+          "candidateMaxMs": 47.5,
+          "medianDeltaPct": -43.7
+        }
+      }
+    },
+    "realme": {
+      "baseline": {
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1531,
+        "candidateSha256": "e731c72c0b2f41338f4722c0141d99e6e4e5b004170b021aab528947fff5e9dd",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10726
+          }
+        ],
+        "facts": {
+          "products": 256,
+          "samplesPerSeries": 5,
+          "timings": {
+            "coldConnectionAndCashierUs": [
+              2266232,
+              1991879,
+              2060261,
+              2046027,
+              2006119
+            ],
+            "catalogSearchUs": [
+              635818,
+              154642,
+              146496,
+              159539,
+              154155
+            ],
+            "checkoutUs": [
+              267580,
+              268839,
+              263316,
+              270446,
+              258413
+            ],
+            "warehouseFirstRowsUs": [
+              437505,
+              365384,
+              419970,
+              393278,
+              346779
+            ],
+            "warehouseDragUs": [
+              79415,
+              53620,
+              52556,
+              53304,
+              50031
+            ]
+          },
+          "catalogRevealSamples": []
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidate": {
+        "device": "realme",
+        "pass": true,
+        "beforeFileCount": 1535,
+        "candidateSha256": "21bfec7127d0b109bf47ab11c7344f2b4acaf5bcc0f30892684596a533b027a4",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10342
+          }
+        ],
+        "facts": {
+          "locales": 2,
+          "saleHistory": true,
+          "finance": true,
+          "payrollAdvance": true,
+          "warehouseStock": true,
+          "destructiveAndRoutine": true,
+          "cashierViewports": [
+            360,
+            980
+          ],
+          "settingsHistoryCombinations": 20,
+          "staticPreviewCombinations": 20
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidateBenchmarkRun": {
+        "device": "realme",
+        "pass": false,
+        "beforeFileCount": 1528,
+        "candidateSha256": "5679af92039dc3bc317708288ed503362dcdfe14632d29078e061bfdf3192c60",
+        "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "WaitTime": 10689
+          }
+        ],
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {},
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "candidateTimings": {
+        "products": 256,
+        "samplesPerSeries": 5,
+        "timings": {
+          "coldConnectionAndCashierUs": [
+            2893115,
+            2014505,
+            1996766,
+            1997016,
+            2386671
+          ],
+          "catalogSearchUs": [
+            801249,
+            156234,
+            159351,
+            159754,
+            189317
+          ],
+          "checkoutUs": [
+            305908,
+            266492,
+            270106,
+            276124,
+            323550
+          ],
+          "warehouseFirstRowsUs": [
+            465827,
+            366697,
+            392555,
+            520495,
+            417897
+          ],
+          "warehouseDragUs": [
+            64536,
+            55949,
+            59248,
+            166300,
+            52549
+          ]
+        },
+        "catalogRevealSamples": []
+      },
+      "summary": {
+        "coldConnectionAndCashierUs": {
+          "baselineMedianMs": 2046.0,
+          "candidateMedianMs": 2014.5,
+          "baselineMaxMs": 2266.2,
+          "candidateMaxMs": 2893.1,
+          "medianDeltaPct": -1.5
+        },
+        "catalogSearchUs": {
+          "baselineMedianMs": 154.6,
+          "candidateMedianMs": 159.8,
+          "baselineMaxMs": 635.8,
+          "candidateMaxMs": 801.2,
+          "medianDeltaPct": 3.3
+        },
+        "checkoutUs": {
+          "baselineMedianMs": 267.6,
+          "candidateMedianMs": 276.1,
+          "baselineMaxMs": 270.4,
+          "candidateMaxMs": 323.6,
+          "medianDeltaPct": 3.2
+        },
+        "warehouseFirstRowsUs": {
+          "baselineMedianMs": 393.3,
+          "candidateMedianMs": 417.9,
+          "baselineMaxMs": 437.5,
+          "candidateMaxMs": 520.5,
+          "medianDeltaPct": 6.3
+        },
+        "warehouseDragUs": {
+          "baselineMedianMs": 53.3,
+          "candidateMedianMs": 59.2,
+          "baselineMaxMs": 79.4,
+          "candidateMaxMs": 166.3,
+          "medianDeltaPct": 11.2
+        }
+      }
+    },
+    "poco": {
+      "baseline": {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3417,
+        "candidateSha256": "e731c72c0b2f41338f4722c0141d99e6e4e5b004170b021aab528947fff5e9dd",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "TotalTime": 1076,
+            "WaitTime": 1085,
+            "LaunchState": "COLD"
+          }
+        ],
+        "facts": {
+          "products": 256,
+          "samplesPerSeries": 5,
+          "timings": {
+            "coldConnectionAndCashierUs": [
+              498995,
+              464430,
+              486246,
+              480672,
+              505043
+            ],
+            "catalogSearchUs": [
+              323675,
+              61686,
+              63926,
+              78775,
+              80818
+            ],
+            "checkoutUs": [
+              65001,
+              89757,
+              115334,
+              125514,
+              278303
+            ],
+            "warehouseFirstRowsUs": [
+              160894,
+              135397,
+              237587,
+              217316,
+              198440
+            ],
+            "warehouseDragUs": [
+              47630,
+              55812,
+              59799,
+              63096,
+              56948
+            ]
+          },
+          "catalogRevealSamples": []
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 175,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidate": {
+        "device": "poco",
+        "pass": true,
+        "beforeFileCount": 3428,
+        "candidateSha256": "a54f25373fe3491fb364099f7d1f37eff1083483b6d5f25c3b21d5e753fb83d7",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "TotalTime": 3124,
+            "WaitTime": 3131,
+            "LaunchState": "COLD"
+          }
+        ],
+        "facts": {
+          "locales": 2,
+          "saleHistory": true,
+          "finance": true,
+          "payrollAdvance": true,
+          "warehouseStock": true,
+          "destructiveAndRoutine": true,
+          "cashierViewports": [
+            360,
+            980
+          ],
+          "settingsHistoryCombinations": 20,
+          "staticPreviewCombinations": 20
+        },
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 175,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true
+      },
+      "candidateBenchmarkRun": {
+        "device": "poco",
+        "pass": false,
+        "beforeFileCount": 3414,
+        "candidateSha256": "5679af92039dc3bc317708288ed503362dcdfe14632d29078e061bfdf3192c60",
+        "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+        "androidLaunch": [
+          {
+            "phase": "initial",
+            "TotalTime": 1646,
+            "WaitTime": 1723,
+            "LaunchState": "COLD"
+          }
+        ],
+        "candidateExitReasonsBeforeCleanup": [],
+        "candidateAnrEventsBeforeCleanup": 0,
+        "priorApkRestored": true,
+        "candidateRetained": false,
+        "priorFixtureFilesMatch": true,
+        "uidUnchanged": true,
+        "protected": {
+          "com.example.kasir_app": {
+            "files": 6,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          },
+          "com.example.kasir_app.skybee": {
+            "files": 175,
+            "match": true,
+            "changes": {},
+            "pidsBefore": [],
+            "pidsAfter": []
+          }
+        },
+        "protectedIdentitiesUnchanged": true,
+        "failure": "AssertionError('Android fixture assertion failed')"
+      },
+      "candidateTimings": {
+        "products": 256,
+        "samplesPerSeries": 5,
+        "timings": {
+          "coldConnectionAndCashierUs": [
+            475448,
+            474620,
+            544103,
+            505110,
+            458585
+          ],
+          "catalogSearchUs": [
+            383775,
+            71918,
+            92585,
+            54891,
+            107629
+          ],
+          "checkoutUs": [
+            289557,
+            160299,
+            304061,
+            107290,
+            291403
+          ],
+          "warehouseFirstRowsUs": [
+            228859,
+            170705,
+            168106,
+            158544,
+            174593
+          ],
+          "warehouseDragUs": [
+            52357,
+            56090,
+            26699,
+            35945,
+            57330
+          ]
+        },
+        "catalogRevealSamples": []
+      },
+      "summary": {
+        "coldConnectionAndCashierUs": {
+          "baselineMedianMs": 486.2,
+          "candidateMedianMs": 475.4,
+          "baselineMaxMs": 505.0,
+          "candidateMaxMs": 544.1,
+          "medianDeltaPct": -2.2
+        },
+        "catalogSearchUs": {
+          "baselineMedianMs": 78.8,
+          "candidateMedianMs": 92.6,
+          "baselineMaxMs": 323.7,
+          "candidateMaxMs": 383.8,
+          "medianDeltaPct": 17.5
+        },
+        "checkoutUs": {
+          "baselineMedianMs": 115.3,
+          "candidateMedianMs": 289.6,
+          "baselineMaxMs": 278.3,
+          "candidateMaxMs": 304.1,
+          "medianDeltaPct": 151.1
+        },
+        "warehouseFirstRowsUs": {
+          "baselineMedianMs": 198.4,
+          "candidateMedianMs": 170.7,
+          "baselineMaxMs": 237.6,
+          "candidateMaxMs": 228.9,
+          "medianDeltaPct": -14.0
+        },
+        "warehouseDragUs": {
+          "baselineMedianMs": 56.9,
+          "candidateMedianMs": 52.4,
+          "baselineMaxMs": 63.1,
+          "candidateMaxMs": 57.3,
+          "medianDeltaPct": -8.1
+        }
+      },
+      "repeat": {
+        "baseline": {
+          "fixture": {
+            "device": "poco",
+            "pass": true,
+            "beforeFileCount": 3420,
+            "candidateSha256": "e731c72c0b2f41338f4722c0141d99e6e4e5b004170b021aab528947fff5e9dd",
+            "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+            "androidLaunch": [
+              {
+                "phase": "initial",
+                "TotalTime": 1586,
+                "WaitTime": 1604,
+                "LaunchState": "COLD"
+              }
+            ],
+            "facts": {
+              "products": 256,
+              "samplesPerSeries": 5,
+              "timings": {
+                "coldConnectionAndCashierUs": [
+                  658691,
+                  600741,
+                  602486,
+                  617198,
+                  738261
+                ],
+                "catalogSearchUs": [
+                  396021,
+                  102039,
+                  68068,
+                  56653,
+                  79582
+                ],
+                "checkoutUs": [
+                  175354,
+                  145945,
+                  185835,
+                  110899,
+                  256355
+                ],
+                "warehouseFirstRowsUs": [
+                  192065,
+                  203977,
+                  214556,
+                  211126,
+                  178972
+                ],
+                "warehouseDragUs": [
+                  46187,
+                  33680,
+                  58763,
+                  56683,
+                  71437
+                ]
+              }
+            },
+            "candidateExitReasonsBeforeCleanup": [],
+            "candidateAnrEventsBeforeCleanup": 0,
+            "priorApkRestored": true,
+            "candidateRetained": false,
+            "priorFixtureFilesMatch": true,
+            "uidUnchanged": true,
+            "protected": {
+              "com.example.kasir_app": {
+                "files": 6,
+                "match": true,
+                "changes": {},
+                "pidsBefore": [],
+                "pidsAfter": []
+              },
+              "com.example.kasir_app.skybee": {
+                "files": 175,
+                "match": true,
+                "changes": {},
+                "pidsBefore": [],
+                "pidsAfter": []
+              }
+            },
+            "protectedIdentitiesUnchanged": true
+          },
+          "timings": {
+            "products": 256,
+            "samplesPerSeries": 5,
+            "timings": {
+              "coldConnectionAndCashierUs": [
+                658691,
+                600741,
+                602486,
+                617198,
+                738261
+              ],
+              "catalogSearchUs": [
+                396021,
+                102039,
+                68068,
+                56653,
+                79582
+              ],
+              "checkoutUs": [
+                175354,
+                145945,
+                185835,
+                110899,
+                256355
+              ],
+              "warehouseFirstRowsUs": [
+                192065,
+                203977,
+                214556,
+                211126,
+                178972
+              ],
+              "warehouseDragUs": [
+                46187,
+                33680,
+                58763,
+                56683,
+                71437
+              ]
+            }
+          }
+        },
+        "candidate": {
+          "fixture": {
+            "device": "poco",
+            "pass": false,
+            "beforeFileCount": 3421,
+            "candidateSha256": "5679af92039dc3bc317708288ed503362dcdfe14632d29078e061bfdf3192c60",
+            "priorApkSha256": "a0b59b115bb23a4745667ec57cc731d38cd3c875e034188756fb8d3a5d95280f",
+            "androidLaunch": [
+              {
+                "phase": "initial",
+                "TotalTime": 852,
+                "WaitTime": 869,
+                "LaunchState": "COLD"
+              }
+            ],
+            "candidateExitReasonsBeforeCleanup": [],
+            "candidateAnrEventsBeforeCleanup": 0,
+            "priorApkRestored": true,
+            "candidateRetained": false,
+            "priorFixtureFilesMatch": true,
+            "uidUnchanged": true,
+            "protected": {
+              "com.example.kasir_app": {
+                "files": 6,
+                "match": true,
+                "changes": {},
+                "pidsBefore": [],
+                "pidsAfter": []
+              },
+              "com.example.kasir_app.skybee": {
+                "files": 175,
+                "match": true,
+                "changes": {},
+                "pidsBefore": [],
+                "pidsAfter": []
+              }
+            },
+            "protectedIdentitiesUnchanged": true,
+            "failure": "AssertionError('Android fixture assertion failed')"
+          },
+          "timings": {
+            "products": 256,
+            "samplesPerSeries": 5,
+            "timings": {
+              "coldConnectionAndCashierUs": [
+                533583,
+                476980,
+                465076,
+                546301,
+                501204
+              ],
+              "catalogSearchUs": [
+                287246,
+                59803,
+                78061,
+                85104,
+                91794
+              ],
+              "checkoutUs": [
+                179489,
+                97854,
+                149866,
+                215808,
+                187653
+              ],
+              "warehouseFirstRowsUs": [
+                141019,
+                168949,
+                143240,
+                211975,
+                166633
+              ],
+              "warehouseDragUs": [
+                58531,
+                60701,
+                76131,
+                34159,
+                26750
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
