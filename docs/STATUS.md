@@ -8,7 +8,9 @@ tampilan terbaca pada Poco F6 serta menyetujui melewati uji fisik
 TalkBack. Semantik pilihan radio tetap diuji otomatis. Analisis Flutter, regresi Windows, Chromium serta verifikasi APK
 operasional dan mandiri lulus pada versi `0.5.17+90 / V92`.
 [Bukti dan status per gerbang](M561_ACCEPTANCE.md).
-Pembaruan final `.skybee` mengikuti verifikasi commit penutupan di remote.
+Pembaruan mandiri +90 di Poco F6 selesai secara in-place dengan checkpoint
+terenkripsi. Startup Kasir, 263 tabel, UID, pilihan Tampilan dan integritas
+V92 diverifikasi. [Bukti pemasangan](evidence/m561/rollout-poco-90.json).
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 

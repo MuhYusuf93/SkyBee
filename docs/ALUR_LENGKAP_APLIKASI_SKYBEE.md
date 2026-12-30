@@ -25,7 +25,7 @@ Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulih
 
 | Lingkungan | Identitas dan batas |
 | --- | --- |
-| Android mandiri | `com.example.kasir_app.skybee` +89/V92 adalah versi yang terverifikasi di Poco F6. Android Owner adalah pengguna OS dan Pemilik adalah peran SkyBee. [Bukti +89](evidence/m5173-final/rollout-poco-89.json). |
+| Android mandiri | `com.example.kasir_app.skybee` +90/V92 terverifikasi di Poco F6. Android Owner adalah pengguna OS dan Pemilik adalah peran SkyBee. [Bukti +90](evidence/m561/rollout-poco-90.json). |
 | APK Android operasional | `com.example.kasir_app`. Build kandidat M5.6.1 dan status verifikasi dicatat di [penerimaan](M561_ACCEPTANCE.md). |
 | Android integrasi | `com.example.kasir_app.integration` memakai paket dan data fixture sendiri. |
 | Android uji eksternal historis | `com.example.kasir_app.external` 0.5.8+41 memakai sertifikat uji dan sandbox terpisah. Pada setup kosong, pilih **Lanjutkan Toko Lama → Pulihkan dari file backup** dan gunakan arsip serta Kode-A DEMO. [Petunjuk paket eksternal](SKYBEE_EXTERNAL_RELEASE.md). |

@@ -4,7 +4,8 @@
 Versi `0.5.17+90 / V92` memperkenalkan lima palet terang/gelap, pratinjau
 draft dan warna semantik lintas modul. DV8910, Realme C11 dan Poco F6
 lulus. Pemilik menyetujui pengecualian TalkBack fisik di Poco F6.
-Pembaruan mandiri +90 dijalankan setelah commit penutupan terverifikasi.
+Pembaruan mandiri +90 terpasang secara in-place di Poco F6 sesudah penutupan,
+dengan checkpoint, startup dan preservasi data terverifikasi.
 M5.18 Manajemen Bahan Baku & Resep mengikuti instruksi Pemilik.
 [Penerimaan](docs/M561_ACCEPTANCE.md) · [Panduan UI/UX](docs/SKYBEE_UI_UX_GUIDELINES.md).
 

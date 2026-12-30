@@ -17,8 +17,8 @@ Baku & Resep**. Delapan kegiatan merupakan bagian satu milestone.
    dan status resmi CLOSED, lakukan satu pembaruan mandiri in-place.
 
 Gerbang teknis, visual, perangkat dan dokumentasi sudah lulus.
-Pengecualian TalkBack fisik disetujui Pemilik. Pemasangan in-place mengikuti
-verifikasi commit penutupan. M5.18 menunggu instruksi implementasi.
+Pengecualian TalkBack fisik disetujui Pemilik. Pemasangan in-place pada Poco F6
+selesai setelah verifikasi commit penutupan. Startup dan preservasi lulus. M5.18 menunggu instruksi implementasi.
 [Laporan penerimaan M5.6.1](M561_ACCEPTANCE.md).
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED

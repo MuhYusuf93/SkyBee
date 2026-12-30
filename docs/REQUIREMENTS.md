@@ -11,7 +11,7 @@
 | UX05 | Pengalaman end user setara pada APK operasional dan `.skybee`. | Audit dan build kedua paket lulus. Alur bersama dibuktikan pada fixture. Startup paket mandiri diverifikasi saat rollout. |
 | UX06 | DV8910, Realme C11, Poco F6 dan pemeriksaan fisik terfokus di Poco F6. | Tiga perangkat lulus. Pemilik mengonfirmasi keterbacaan Poco F6 dan menyetujui pengecualian TalkBack fisik. [Matriks penerimaan](M561_ACCEPTANCE.md#kepatuhan-uiux). |
 | UX07 | Panduan permanen dan gerbang penerimaan UI/UX sejak M5.6.1, termasuk M5.18. | [Panduan](SKYBEE_UI_UX_GUIDELINES.md) · [AGENTS](../AGENTS.md). |
-| UX08 | Pemasangan final setelah CLOSED, checkpoint terenkripsi, preservasi dan startup. | Dijadwalkan setelah commit penutupan terverifikasi pada remote. |
+| UX08 | Pemasangan final setelah CLOSED, checkpoint terenkripsi, preservasi dan startup. | Lulus pada Poco F6 untuk versi +90/V92. [Pemasangan](evidence/m561/rollout-poco-90.json). |
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 

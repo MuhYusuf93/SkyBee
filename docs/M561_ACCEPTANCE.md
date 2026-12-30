@@ -144,5 +144,9 @@ alignment 16 KiB dan versi runtime di dalam biner. Build Web yang sama lulus
 verifikasi versi dan Chromium. `flutter analyze` lulus tanpa temuan.
 [Bukti build](evidence/m561/builds.json).
 
-Pemasangan final `.skybee` dijalankan sesudah verifikasi commit penutupan.
-Source rilis `1e0b7bd`. Startup dan preservasi aktual dicatat sesudah pemasangan.
+Pembaruan final `.skybee` dipasang satu kali secara in-place pada Poco F6
+sesudah verifikasi commit penutupan di remote. Checkpoint SQLCipher dan
+perlindungan material kunci diverifikasi sebelum instalasi. APK, UID dan berkas
+awal cocok sesudah instalasi. Startup Kasir, 263 tabel V92, preferensi perangkat,
+`quick_check` dan foreign key lulus. Skema sudah V92 sebelum pembaruan.
+Source rilis `1e0b7bd`. [Bukti pemasangan +90](evidence/m561/rollout-poco-90.json).

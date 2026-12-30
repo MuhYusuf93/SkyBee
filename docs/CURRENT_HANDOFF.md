@@ -5,8 +5,9 @@
 M5.6.1 mengikuti penutupan M5.17.3 dan mendahului M5.18 Manajemen Bahan
 Baku & Resep. Gunakan [status terkini](STATUS.md), [penerimaan](M561_ACCEPTANCE.md)
 dan [panduan UI/UX](SKYBEE_UI_UX_GUIDELINES.md). Pengujian otomatis
-berjalan dengan paket integrasi terisolasi. APK mandiri final berlaku
-sesudah penutupan sesuai [AGENTS.md](../AGENTS.md).
+berjalan dengan paket integrasi terisolasi. APK mandiri +90/V92 terpasang
+secara in-place dan startup terverifikasi pada Poco F6.
+[Bukti pemasangan](evidence/m561/rollout-poco-90.json).
 
 ## M5.13.1 · Pengaturan toko
 
