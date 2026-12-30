@@ -6,6 +6,8 @@
   "analyzer": "No issues found",
   "localization": {"bilingualMessages": 3959, "typed": 28, "dynamicPrefixes": 44},
   "targetedSuite": {"passed": 14, "failedInitially": 1, "retry": "small-screen scroll target resolved and payroll recap XLSX parsed"},
+  "sharedFinanceRegressionsPassed": 10,
+  "reconciliationDetailRoutePassedAfterAuditIdFix": true,
   "snapshot": {
     "baselineStalePaymentMinor": 3300000,
     "pendingExportBlocked": true,

@@ -28,6 +28,7 @@ void main() {
     databaseFactoryFfi,
     () async => inMemoryDatabasePath,
     exerciseCorrection: true,
+    exerciseAnalytics: true,
   );
   testWidgets('P17 employee analytics route at 360px and large text', (
     tester,

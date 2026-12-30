@@ -266,7 +266,7 @@ extension EmployeeAnalyticsDetails on PayrollService {
       FROM payroll_events e JOIN payroll_slips s ON s.id=e.slip_id AND s.revision=e.slip_revision
       JOIN payroll_periods p ON p.id=s.period_id CROSS JOIN span
       WHERE e.day BETWEEN span.first_day AND span.last_day AND e.recorded_at<span.end_at $filter
-      UNION ALL SELECT 'allocationCorrection',k.day,k.id,s.id,e.advance_id,json_extract(s.snapshot,'\$.name'),
+      UNION ALL SELECT 'allocationCorrection',k.day,k.audit_id,s.id,e.advance_id,json_extract(s.snapshot,'\$.name'),
         json_extract(s.snapshot,'\$.job'),k.amount-k.previous_amount,NULL,NULL,NULL,NULL
       FROM payroll_allocation_corrections k JOIN payroll_events e ON e.id=k.allocation_id
       JOIN payroll_slips s ON s.id=k.slip_id AND s.revision=k.slip_revision JOIN payroll_periods p ON p.id=s.period_id

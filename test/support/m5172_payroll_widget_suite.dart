@@ -161,8 +161,41 @@ void payrollWidgetSuite(
           await tester.tap(details.hitTestable());
           await tester.pump(const Duration(milliseconds: 350));
           await see(find.text('Payroll reconciliation recap'));
-          await see(find.textContaining('Synthetic payee'));
-          await tester.pageBack();
+          final modal = find.byType(AlertDialog);
+          final values = find.descendant(
+            of: modal,
+            matching: find.byType(ListTile),
+          );
+          final amount = find.descendant(
+            of: modal,
+            matching: find.textContaining('Synthetic payee'),
+          );
+          for (var i = 0; i < 600 && values.evaluate().isEmpty; i++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 12)),
+            );
+            await tester.pump(const Duration(milliseconds: 18));
+          }
+          expect(
+            values,
+            findsWidgets,
+            reason: tester
+                .widgetList<Text>(
+                  find.descendant(of: modal, matching: find.byType(Text)),
+                )
+                .map((widget) => widget.data)
+                .join(' | '),
+          );
+          await see(amount);
+          await see(
+            find.descendant(
+              of: modal,
+              matching: find.textContaining('IDR 3,300,000'),
+            ),
+          );
+          await tester.tap(
+            find.widgetWithText(TextButton, 'Close').hitTestable(),
+          );
           await tester.pump(const Duration(milliseconds: 350));
           await tester.pageBack();
           await tester.pump(const Duration(milliseconds: 350));

@@ -1,0 +1,37 @@
+{
+  "device": "dv",
+  "pass": false,
+  "beforeFileCount": 3219,
+  "candidateSha256": "a66acb7891357efc63d0dfa5c03a2c9f95f312779dcb60a7d10d1fbaa24a6ef6",
+  "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "failure": "AssertionError('Android fixture assertion failed')",
+  "safePhase": {
+    "v90Migration": true,
+    "legacyArchive": false,
+    "safeRestore": true,
+    "wrongLegRejected": true,
+    "relinkChronologyRejected": true,
+    "relinkReopened": true,
+    "cashier": true,
+    "reopened": true,
+    "drawerInvestor": true,
+    "staleGrantRejected": true
+  },
+  "cctv": {
+    "foregroundVerified": true,
+    "initialForeground": true,
+    "forceStopped": false
+  },
+  "uiFinding": "reconciliation query referenced missing payroll_allocation_corrections.id",
+  "model": "AX810 / DV8947-KIX",
+  "hardware": "DV8910",
+  "endpoint": "192.168.0.102:5555"
+}

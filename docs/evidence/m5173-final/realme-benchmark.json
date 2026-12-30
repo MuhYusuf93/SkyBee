@@ -1,0 +1,95 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1518,
+  "candidateSha256": "0a857645fa814d2bbbd5cfd3a8653dacf4356a1ac3c92de4be4d54d647400f87",
+  "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+  "facts": {
+    "employees": 20,
+    "days": 10,
+    "sessions": 200,
+    "setupUs": 184825300,
+    "summaryUs": [
+      3564117,
+      3564653,
+      3581727,
+      3581103,
+      3531303,
+      3581112,
+      4064309
+    ],
+    "detailUs": [
+      2131798,
+      2164642,
+      2164535,
+      2181295,
+      2131526,
+      2130518,
+      2380679
+    ],
+    "employeeFilterUs": [
+      1312957,
+      1304903,
+      1303093,
+      1305153,
+      1305357,
+      1402859,
+      1338799
+    ],
+    "xlsxEncodingUs": [
+      19903,
+      11282,
+      13483,
+      11402,
+      11278,
+      13828,
+      11227
+    ],
+    "leaseCount": 21,
+    "leaseUs": 50018322,
+    "rssBytes": 117039104,
+    "cashier": {
+      "scanUs": 133790,
+      "searchUs": 399623,
+      "checkoutUs": 1166404
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "model": "RMX3231",
+  "android": 11,
+  "abi": "armeabi-v7a",
+  "schema": 92,
+  "timingMs": {
+    "summary": {
+      "first": 3564.117,
+      "warmP50": 3581.1075,
+      "warmP95": 4064.309,
+      "warmSamples": 6
+    },
+    "detail": {
+      "first": 2131.798,
+      "warmP50": 2164.5885,
+      "warmP95": 2380.679,
+      "warmSamples": 6
+    },
+    "employeeFilter": {
+      "first": 1312.957,
+      "warmP50": 1305.255,
+      "warmP95": 1402.859,
+      "warmSamples": 6
+    },
+    "xlsxEncoding": {
+      "first": 19.903,
+      "warmP50": 11.342,
+      "warmP95": 13.828,
+      "warmSamples": 6
+    }
+  }
+}

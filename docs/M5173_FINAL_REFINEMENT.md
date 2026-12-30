@@ -55,10 +55,58 @@ ditampilkan sebagai kejadian.
 
 ## Lingkungan dan pembaruan mandiri
 
-Flutter l10n memverifikasi 3.959 pesan dua bahasa. DV8910, Poco F6 dan
-Realme C11 terlihat di ADB. Pemilik mengonfirmasi Realme C11 kembali
-tersedia untuk pengujian. Kandidat belum dipasang pada `.skybee`.
+Flutter l10n memverifikasi 3.959 pesan dua bahasa. Pemeriksaan Windows
+dan Chromium lulus. ADB Realme C11 sempat terputus sebelum instalasi
+fixture. Pemilik menyambungkan ulang dan benchmark berhasil. Kandidat
+belum dipasang pada `.skybee`.
 Pengujian arsip hanya mencakup Backup Aman dan Restore Aman karena
 kontrak sumber persisten V92 berubah. Bukti sebelumnya tetap berlaku
 untuk pemasangan `+87`, jalur perangkat keras pindai/cetak, serta mode
 Sederhana yang tidak disentuh.
+
+### Benchmark Realme C11
+
+APK profile SQLCipher ARM32 memuat 20 karyawan, 10 hari kerja, 200 sesi
+dan jadwal yang benar-benar tersimpan. Setup 184,825 dtk. Satu pengukuran
+pertama diikuti enam sampel hangat. p95 memakai peringkat terdekat ke atas.
+
+| Operasi | Pertama (ms) | p50 hangat (ms) | p95 hangat (ms) |
+| --- | ---: | ---: | ---: |
+| Ringkasan kalender historis | 3.564,1 | 3.581,1 | 4.064,3 |
+| Rincian hari kerja | 2.131,8 | 2.164,6 | 2.380,7 |
+| Ringkasan filter satu karyawan | 1.313,0 | 1.305,3 | 1.402,9 |
+| Encoding XLSX dari detail yang sudah dibaca | 19,9 | 11,3 | 13,8 |
+
+Lease pengukuran berjumlah 21 dengan total 50,018 dtk. RSS pada akhir
+pengukuran 117.039.104 byte. Kasir masing-masing memerlukan 133,8 ms
+untuk pindai sintetis, 399,6 ms untuk pencarian dan 1.166,4 ms untuk
+checkout. Hasil Kasir adalah sampel tunggal. Ronde ini memakai kalender
+padat sehingga p95 V91 1.900,2 ms dari fixture payroll manual 1.200 slip
+tidak menjadi perbandingan langsung. APK fixture awal, UID dan 1.518
+berkas lama cocok sesudah uji. Tidak ada ANR tercatat pada PID uji.
+[Bukti Realme C11](evidence/m5173-final/realme-benchmark.json).
+
+### DV8910 dan regresi Keuangan
+
+DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported
+device) — Android 11 pada `192.168.0.102:5555` lulus Restore Aman V92,
+reopen, rantai relink, penolakan kedua arsip invalid, grant basi dan
+Kasir. Oracle arsip juga memuat laci dan Investor. Ronde awal menemukan
+query rincian rekonsiliasi memakai kolom `id` yang tidak ada di tabel
+koreksi alokasi. Query memakai `audit_id` yang tersimpan untuk urutan
+baris. Bukti Restore Aman terpisah dari uji ulang UI tersebut. Runner
+mengembalikan APK fixture dan mengonfirmasi preservasi 3.219 berkas serta
+UID. CCTV kembali ke foreground. Nilai stay-awake tetap 0.
+[Bukti Restore Aman dan temuan UI DV8910](evidence/m5173-final/dv-safe-and-initial-ui.json).
+
+Poco F6 lulus fase Restore Aman, buka kembali, dan penolakan arsip invalid
+dengan build yang sama. Dialog memperlihatkan kegagalan query yang sama.
+Ronde awal mempertahankan 3.394 berkas fixture, enam berkas paket
+operasional dan 172 berkas `.skybee`. APK fixture awal serta UID cocok.
+Windows lulus uji ulang dialog setelah query memakai ID audit, dan
+memeriksa pembayaran Rp3.300.000 pada detail produksi.
+[Bukti Restore Aman dan temuan UI Poco F6](evidence/m5173-final/poco-safe-and-initial-ui.json).
+
+Regresi Windows untuk transaksi manual dan laporan Keuangan lulus 10
+kasus. Cakupan meliputi koreksi, laci, reversal, validasi arsip, tanggal
+efektif, akses, nominal laporan dan transfer yang dicocokkan.
