@@ -8,9 +8,11 @@ header adaptif Kasir, histori pencarian Pengaturan toko dan label
 Contoh tombol pada pratinjau Tampilan.
 TalkBack fisik **DEFERRED** atas keputusan Pemilik. Waktu pekerjaan
 khusus belum ditentukan. Pemeriksaan otomatis, tiga perangkat dan
-bukti kinerja memenuhi gerbang penutupan. APK mandiri +91 telah diverifikasi
-dan menunggu pemasangan final di Poco F6.
-[Matriks dan bukti](M561_FINAL_REFINEMENT.md).
+bukti kinerja memenuhi gerbang penutupan. Pemasangan mandiri +91 di Poco
+F6 selesai secara in-place setelah checkpoint terenkripsi. Startup Kasir,
+integritas 263 tabel V92, UID dan preferensi Tampilan terverifikasi.
+[Matriks dan bukti](M561_FINAL_REFINEMENT.md) ·
+[Pemasangan](evidence/m561-final/rollout-poco-91.json).
 
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED
 

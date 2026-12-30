@@ -137,6 +137,17 @@ APK operasional dan mandiri lulus pemeriksaan identitas, sertifikat,
 versi tersemat, tiga ABI dan alignment 16 KiB. Build Web dan smoke Chromium
 memakai sumber yang sama dengan kedua APK. [Bukti build](evidence/m561-final/builds.json).
 
+## Pemasangan final Poco F6
+
+Pembaruan mandiri `0.5.17+90 → 0.5.17+91` terpasang sekali secara
+in-place setelah commit penutupan `7e134dd` diverifikasi di GitHub.
+Checkpoint memuat basis data SQLCipher dan material kunci yang
+dilindungi DPAPI Windows. SHA-256 APK terpasang, sertifikat, UID dan
+182 berkas awal diperiksa sebelum startup. Startup Kasir lulus, skema
+tetap V92, data 263 tabel cocok, `foreign_key_check` dan `quick_check`
+lulus, serta preferensi Tampilan cocok secara semantik dan byte.
+[Bukti pemasangan](evidence/m561-final/rollout-poco-91.json).
+
 ## Kepatuhan UI/UX
 
 - Konfirmasi memakai `destructiveButtonStyle`, status memakai
@@ -145,6 +156,5 @@ memakai sumber yang sama dengan kedua APK. [Bukti build](evidence/m561-final/bui
 - TalkBack fisik **DEFERRED — keputusan Pemilik; milestone khusus belum
   dijadwalkan**. Uji aksesibilitas otomatis dan tiga perangkat tetap wajib.
 - Jalur cetak/ekspor dan skema V92 memakai kontrak lama. Galeri dokumentasi
-  mandiri tetap memerlukan build yang diaktifkan khusus. Paket mandiri +90
-  dilindungi selama pengujian, dan rollout kandidat mengikuti penutupan.
+  mandiri tetap memerlukan build yang diaktifkan khusus.
 - M5.18 menunggu instruksi Pemilik.

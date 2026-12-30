@@ -4,7 +4,8 @@
 
 Temuan 9.1–9.6 dan tiga penyempurnaan tambahan lulus pada +91/V92.
 Pemeriksaan komponen bersama, rute operasional dan profil perangkat selesai.
-Pembaruan final mandiri mengikuti penutupan. M5.18 menunggu instruksi.
+Pembaruan final mandiri +91 di Poco F6 selesai setelah penutupan.
+M5.18 menunggu instruksi.
 TalkBack fisik **DEFERRED** atas keputusan Pemilik, dengan pekerjaan
 khusus yang belum ditentukan waktunya. Uji otomatis dan tiga perangkat
 tetap wajib. [Laporan penyempurnaan](M561_FINAL_REFINEMENT.md).

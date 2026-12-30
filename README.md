@@ -5,7 +5,8 @@ menyempurnakan bahasa, konfirmasi pembalikan, pemulihan daftar dan
 peringatan stok. Header Kasir mengikuti gulir keranjang, histori Pencarian
 Pengaturan toko dapat dipilih, dan pratinjau Tampilan memakai Contoh tombol.
 DV8910, Realme C11 dan Poco F6 lulus. TalkBack fisik ditunda atas
-keputusan Pemilik. Pemasangan mandiri +91 menunggu pembaruan final.
+keputusan Pemilik. SkyBee mandiri +91 terpasang in-place pada Poco F6.
+Startup Kasir, data 263 tabel dan preferensi Tampilan terverifikasi.
 [Cakupan dan penerimaan](docs/M561_FINAL_REFINEMENT.md).
 
 **M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED.**

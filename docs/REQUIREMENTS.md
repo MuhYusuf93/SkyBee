@@ -14,7 +14,10 @@
 | Tambahan 2 | Ketukan atau aktivasi keyboard pada histori Pengaturan toko mengisi kueri dan menampilkan hasil, dengan penghapusan histori tetap tersedia. ID/EN dan 10 variasi tema diuji. |
 | Tambahan 3 | Pratinjau Tampilan menampilkan Contoh tombol / Example button dengan mode, palet dan font draft, tanpa aksi dan peran semantik tombol. |
 
-[Matriks implementasi dan bukti](M561_FINAL_REFINEMENT.md).
+Semua baris lulus sesuai cakupan. Pemasangan mandiri +91 di Poco F6 lulus
+pemeriksaan startup Kasir, preservasi data, integritas dan preferensi.
+[Matriks implementasi](M561_FINAL_REFINEMENT.md) ·
+[Bukti pemasangan](evidence/m561-final/rollout-poco-91.json).
 
 ## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED
 
