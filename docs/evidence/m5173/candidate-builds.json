@@ -13,7 +13,7 @@
     "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
     "package": "com.example.kasir_app.skybee",
     "versionName": "0.5.17",
-    "elfLibraries": 13.0,
+    "elfLibraries": 13,
     "versionCode": 87,
     "sha256": "aa461e6c347c89bf44b6981f4ba0d75aa3852daf21a99bf65379f8511178ee72"
   },
@@ -27,8 +27,8 @@
     "certificateSha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
     "package": "com.example.kasir_app",
     "versionName": "0.5.17",
-    "elfLibraries": 15.0,
+    "elfLibraries": 15,
     "versionCode": 87,
-    "sha256": "614aabbe8cde6b329250e65ada1489a1b5391d9a30ebf994bee6f92c1b3284e7"
+    "sha256": "3db5a4c974dafb9703a3d2d8ff715047f115f1c96fa5826d963f5245c166f6e0"
   }
 }

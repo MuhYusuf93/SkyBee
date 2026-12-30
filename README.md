@@ -5,8 +5,9 @@ teknis.** Integrasi jurnal bersifat opsional dan dimulai dengan cutover
 Pemilik. Analitik Karyawan membedakan periode kerja, tanggal pengakuan
 dan tanggal pembayaran. Versi `0.5.17+87 / V91` lulus di Windows,
 Chromium, DV8910, Realme C11 dan Poco F6. Pembaruan mandiri Poco F6 dari
-`0.5.17+86 / V90` menunggu verifikasi commit penutupan di remote.
-[Matriks dan bukti M5.17.3](docs/M5173_ACCEPTANCE.md).
+`0.5.17+86 / V90` selesai dengan migrasi dan startup terverifikasi.
+[Matriks dan bukti M5.17.3](docs/M5173_ACCEPTANCE.md) ·
+[Bukti pemasangan Poco F6](docs/evidence/m5173/rollout-poco-87.json).
 
 **M5.17.2 · Penggajian dan Slip Gaji · CLOSED.** Versi
 `0.5.17+85 / V89` menyediakan tarif efektif, slip gaji, kasbon dan

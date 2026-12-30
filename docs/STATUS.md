@@ -10,8 +10,11 @@ lulus oracle nominal. Laporan Investor mempertahankan penetapan lama.
 Restore Aman lulus untuk legacy V90 dan V91 serta menolak kaki jurnal
 salah yang tetap seimbang.
 
-Pembaruan mandiri Poco F6 dari `0.5.17+86 / V90` menunggu verifikasi
-commit penutupan di remote. [Matriks dan bukti M5.17.3](M5173_ACCEPTANCE.md).
+Pembaruan mandiri Poco F6 dari `0.5.17+86 / V90` selesai setelah verifikasi
+commit penutupan di remote. Startup Kasir di V91 lulus, isi 253 tabel lama
+cocok, dan pemeriksaan integritas serta foreign key lulus.
+[Matriks dan bukti M5.17.3](M5173_ACCEPTANCE.md) ·
+[Bukti pemasangan Poco F6](evidence/m5173/rollout-poco-87.json).
 
 ## Penyempurnaan penutup M5.17.2 · CLOSED
 

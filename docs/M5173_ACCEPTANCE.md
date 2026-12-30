@@ -3,7 +3,7 @@
 **CLOSED secara teknis.** Rilis `0.5.17+87 / V91` lulus seluruh gerbang
 teknis pada 30 Desember 2026. Baseline awal `origin/main` adalah
 `87b3de7`, versi mandiri awal `0.5.17+86 / V90`. Pembaruan mandiri Poco
-F6 menunggu verifikasi commit penutupan di remote.
+F6 selesai dengan migrasi dan startup terverifikasi.
 
 ## Temuan awal
 
@@ -89,7 +89,7 @@ filter itu.
 | P22 | Kaki salah dengan aritmetika seimbang ditolak sebelum promosi pada Chromium dan native, dengan penerima tetap utuh. Oracle host menolak mutasi yang sama. | PASS |
 | P23 | Realme lulus benchmark 100 karyawan, 12 periode, 1.200 slip dan 60 pengesahan. Tujuh sampel analitik serta jurnal dan satu batch lima pembayaran dicatat. | PASS |
 | P24 | Windows, Chromium dan tiga perangkat lulus sesuai cakupan komplementer yang dicatat. Build APK memverifikasi paket, tanda tangan, ABI dan alignment 16 KiB. | PASS |
-| P25 | Rilis +87/V91 dan dokumentasinya telah diverifikasi. Penutupan teknis mendahului satu pembaruan mandiri dan pembuktian migrasi Poco F6. | Teknis PASS, rollout menunggu |
+| P25 | Rilis +87/V91 dan dokumentasinya telah diverifikasi. Satu pembaruan mandiri Poco F6 lulus pemeriksaan checkpoint, migrasi dan startup setelah verifikasi commit penutupan di remote. | PASS |
 
 ## Batas bukti
 
@@ -161,6 +161,22 @@ yang sedikit tidak membuktikan perubahan kinerja umum. Dua jalur baru
 memakai rentang tanggal dan halaman terbatas. Pengukuran memisahkan
 setup, workload payroll yang sebanding, dan posting serta baca baru.
 [Bukti Realme C11](evidence/m5173/realme-pass.json).
+
+## Pembaruan mandiri Poco F6
+
+Setelah commit penutupan `ec2fb05a6e4617fd2a261dc59ec3d4a5c8cf5e7f`
+terverifikasi di `origin/main`, paket `com.example.kasir_app.skybee`
+diperbarui sekali secara in-place dari `0.5.17+86 / V90` ke
+`0.5.17+87 / V91`. Identitas paket, versi, hash APK terpasang dan
+sertifikat cocok. Dua berkas checkpoint SQLCipher terverifikasi, dengan
+material kunci dilindungi Windows DPAPI CurrentUser. UID tetap sama dan
+177 berkas paket cocok sebelum startup.
+
+Startup menampilkan Kasir setelah migrasi V90 ke V91. Isi 253 tabel
+sebelumnya cocok dari total 263 tabel, dengan 10 tabel payroll tambahan
+masih kosong. SQLite `quick_check` menghasilkan `ok` dan pemeriksaan
+foreign key lulus. Sebelas berkas paket operasional pembanding cocok.
+[Bukti pemasangan Poco F6](evidence/m5173/rollout-poco-87.json).
 
 ## Artefak dan bukti tambahan
 

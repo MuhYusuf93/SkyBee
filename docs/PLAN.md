@@ -4,8 +4,10 @@
 
 Gerbang implementasi, laporan, keamanan, Restore Aman dan tiga perangkat
 lulus untuk `0.5.17+87 / V91`. Seri M5.17 selesai secara teknis.
-Satu pembaruan mandiri Poco F6 menunggu verifikasi penutupan di remote.
-[Matriks penerimaan](M5173_ACCEPTANCE.md).
+Satu pembaruan mandiri Poco F6 selesai setelah verifikasi penutupan di
+remote. Migrasi V90 ke V91, integritas data dan startup Kasir lulus.
+[Matriks penerimaan](M5173_ACCEPTANCE.md) ·
+[Bukti pemasangan Poco F6](evidence/m5173/rollout-poco-87.json).
 
 ## Penyempurnaan penutup M5.17.2 · CLOSED
 
