@@ -1,7 +1,7 @@
 # Alur lengkap aplikasi SkyBee Kasir
 
-**SkyBee 0.5.17+90 · skema 92 · M5.6.1 OPEN.** Panduan memakai
-label UI Indonesia dari kandidat. [Penerimaan M5.6.1](M561_ACCEPTANCE.md).
+**SkyBee 0.5.17+90 · skema 92 · M5.6.1 CLOSED.** Panduan memakai
+label UI Indonesia dari versi yang telah diterima. [Penerimaan M5.6.1](M561_ACCEPTANCE.md).
 Panduan mencakup koreksi saldo pratinjau, keterangan transaksi laci, dan pemulihan pengiriman keuangan V76. [Penerimaan koreksi M5.15.1](M5151_POST_CLOSURE_CORRECTION.md).
 [Bukti M5.14](M514_ACCEPTANCE.md) · [Bukti M5.13.1](M5131_ACCEPTANCE.md) · [Bukti M5.13](M513_ACCEPTANCE.md) · [Handoff M5.12](M512_FINAL_REPORT.md).
 
@@ -139,7 +139,7 @@ pairing sendiri dan hanya mengikuti kemampuan yang ditawarkan host.
 | BACK-01 | Beranda Kasir atau Pengelolaan → dialog Backup otomatis terjadwal → Cadangkan sekarang / Tunda 1 jam | Android, Pemilik dan Kasir untuk jadwal yang sudah disetujui. | [Jadwal](#jadwal-backup) |
 | CFG-01–06 | Pengaturan toko → sembilan kelompok / Pencarian Cepat / Zona bahaya | Pemilik; opsi terkunci sesuai kebijakan/data | [Pengaturan](#alur-pengaturan) |
 | PROF-01–03 | Pengaturan toko → Katalog, Stok & Fitur → Mode Operasional → Simulasi / Bandingkan mode operasional / Tinjau perubahan / Kembalikan ke bawaan mode | Pemilik; reset jika ada mode asal | [Profil](#alur-profil) |
-| DISP-01–03 | Kasir → Tampilan / Bahasa; Pengaturan toko → Perangkat & Tampilan → Suara & Getaran | Tampilan/bahasa publik; umpan balik setelan Pemilik; Contoh dokumentasi khusus debug .skybee | [Perangkat](#alur-pengaturan) |
+| DISP-01–03 | Kasir → Menu → Tampilan; Bahasa ID/EN → Tampilan; Gudang LAN → ikon palet; Pengaturan toko → Perangkat & Tampilan | Tampilan dan bahasa publik. Palet warna ditemukan lewat pencarian Pengaturan Pemilik. Suara & Getaran dikelola Pemilik. Galeri memakai build dokumentasi khusus. | [Perangkat](#alur-pengaturan) |
 | LAN-01–05 | Pengaturan toko → Perangkat & Tampilan → Host LAN; Kasir klien → Koneksi LAN dengan Gudang → Gudang LAN | A, host Pemilik dan satu klien Gudang, opsional | [LAN](#alur-lan) |
 | WEB-01 | Buka origin lokal → ruang uji standar atau demo terpisah | W, identitas ruang/origin/profil browser | [Web](#alur-web) |
 
@@ -2403,7 +2403,7 @@ halaman kehilangan status aktif. Tangkapan layar Web tetap dapat dibuat
 melalui browser atau sistem operasi. Jangan gunakan kredensial asli untuk
 dokumentasi. Pada build khusus dokumentasi debug `.skybee` yang mengaktifkan
 `KASIR_SKYBEE_DOCUMENTATION_SAMPLES=true`, Kasir → **Tampilan** → **Contoh
-dokumentasi** menyediakan PIN nonfungsional, 24 penanda DEMO dan QR
+layar rahasia sintetis** menyediakan PIN nonfungsional, 24 penanda DEMO dan QR
 sintetis. Untuk alur lain gunakan mockup sintetis berlabel. Bukti tangkapan
 pada perangkat dicatat pada [checkpoint E.1](M572.md#checkpoint-e1--privasi-regresi-dan-kinerja).
 

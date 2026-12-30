@@ -1,6 +1,6 @@
 # Handoff SkyBee Kasir
 
-## M5.6.1 · Milestone aktif
+## M5.6.1 · CLOSED
 
 M5.6.1 mengikuti penutupan M5.17.3 dan mendahului M5.18 Manajemen Bahan
 Baku & Resep. Gunakan [status terkini](STATUS.md), [penerimaan](M561_ACCEPTANCE.md)

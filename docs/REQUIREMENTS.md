@@ -1,6 +1,6 @@
 # Matriks persyaratan
 
-## M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN
+## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED
 
 | ID | Kontrak | Bukti dan gerbang |
 | --- | --- | --- |
@@ -8,10 +8,10 @@
 | UX02 | Permukaan Material 3, kontras, fokus, warna semantik dan grafik yang terpisah dari palet. | Uji seluruh sepuluh kombinasi dasar dan pasangan warna aktual. |
 | UX03 | Lima palet, pratinjau, kegagalan simpan, kompatibilitas, jadwal, sistem, font dan pencarian Palet warna. | Uji preferensi dan widget, bukti native per perangkat. |
 | UX04 | ID/EN, tata letak dan status utama, konfirmasi destruktif, hierarki dan feedback. | Regresi rute aktif dan komponen bersama sesuai dampak. |
-| UX05 | Pengalaman end user setara pada APK operasional dan `.skybee`. | Audit source dan build kedua paket. Gerbang rollout mengikuti verifikasi runtime. |
+| UX05 | Pengalaman end user setara pada APK operasional dan `.skybee`. | Audit dan build kedua paket lulus. Alur bersama dibuktikan pada fixture. Startup paket mandiri diverifikasi saat rollout. |
 | UX06 | DV8910, Realme C11, Poco F6 dan pemeriksaan fisik terfokus di Poco F6. | Tiga perangkat lulus. Pemilik mengonfirmasi keterbacaan Poco F6 dan menyetujui pengecualian TalkBack fisik. [Matriks penerimaan](M561_ACCEPTANCE.md#kepatuhan-uiux). |
 | UX07 | Panduan permanen dan gerbang penerimaan UI/UX sejak M5.6.1, termasuk M5.18. | [Panduan](SKYBEE_UI_UX_GUIDELINES.md) · [AGENTS](../AGENTS.md). |
-| UX08 | Pemasangan final setelah CLOSED, checkpoint terenkripsi, preservasi dan startup. | Pending. |
+| UX08 | Pemasangan final setelah CLOSED, checkpoint terenkripsi, preservasi dan startup. | Dijadwalkan setelah commit penutupan terverifikasi pada remote. |
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED
 

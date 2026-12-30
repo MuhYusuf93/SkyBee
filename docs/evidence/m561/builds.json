@@ -1,0 +1,38 @@
+{
+  "ordinary": {
+    "sha256": "3a3e85ff1dc4ef372cfee2b7ce7beb1625700597be4d801e03e25b934369efc6",
+    "package": "com.example.kasir_app",
+    "version_code": 90,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+90",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "skybee": {
+    "sha256": "69b4f261df371b1e1eb72e7ab39aa887fcc30ad2c76945cfaf6d28dbe60d3f76",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 90,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "runtimeVersionVerifiedInBinary": "0.5.17+90",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ]
+  },
+  "webReleaseSha256": "01797f91211ec9de4c588e15668dcac6a9bef171cfef4966d9415ddb9b58ada4",
+  "schema": 92,
+  "operationalBuildRetry": {
+    "initialFailure": "Debug-generated integration registrant reused by a no-pub release build",
+    "resolution": "Ran normal Flutter plugin regeneration and rebuilt the release package",
+    "verified": true
+  },
+  "sourceIndexSha256": "ddfd4108213bfb93dc628ffe233bd2301ff5ec06e281bf88ce256abfb4776884"
+}

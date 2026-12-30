@@ -1,6 +1,6 @@
 # Rencana milestone
 
-## M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN
+## M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED
 
 Roadmap aktif setelah seri M5.17.3 dan sebelum M5.18 **Manajemen Bahan
 Baku & Resep**. Delapan kegiatan merupakan bagian satu milestone.
@@ -16,6 +16,9 @@ Baku & Resep**. Delapan kegiatan merupakan bagian satu milestone.
    [panduan UI/UX](SKYBEE_UI_UX_GUIDELINES.md). Setelah gerbang lulus
    dan status resmi CLOSED, lakukan satu pembaruan mandiri in-place.
 
+Gerbang teknis, visual, perangkat dan dokumentasi sudah lulus.
+Pengecualian TalkBack fisik disetujui Pemilik. Pemasangan in-place mengikuti
+verifikasi commit penutupan. M5.18 menunggu instruksi implementasi.
 [Laporan penerimaan M5.6.1](M561_ACCEPTANCE.md).
 
 ## Penyempurnaan penutup M5.17.3 · CLOSED

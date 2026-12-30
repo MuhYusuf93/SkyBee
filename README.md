@@ -1,11 +1,11 @@
 # SkyBee Kasir
 
-**M5.6.1 · Comprehensive UI/UX Refinement & Design System · OPEN.**
-Kandidat `0.5.17+90 / V92` memperkenalkan lima palet terang/gelap,
-pratinjau draft dan warna semantik lintas modul. Penerimaan perangkat
-masih berjalan. Poco F6 memakai pemasangan mandiri +89 yang telah
-diverifikasi sebelumnya. M5.18 Manajemen Bahan Baku & Resep mengikuti
-setelah gerbang M5.6.1 lengkap.
+**M5.6.1 · Comprehensive UI/UX Refinement & Design System · CLOSED.**
+Versi `0.5.17+90 / V92` memperkenalkan lima palet terang/gelap, pratinjau
+draft dan warna semantik lintas modul. DV8910, Realme C11 dan Poco F6
+lulus. Pemilik menyetujui pengecualian TalkBack fisik di Poco F6.
+Pembaruan mandiri +90 dijalankan setelah commit penutupan terverifikasi.
+M5.18 Manajemen Bahan Baku & Resep mengikuti instruksi Pemilik.
 [Penerimaan](docs/M561_ACCEPTANCE.md) · [Panduan UI/UX](docs/SKYBEE_UI_UX_GUIDELINES.md).
 
 **Penyempurnaan penutup M5.17.3 · CLOSED.** V92

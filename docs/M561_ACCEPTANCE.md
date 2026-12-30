@@ -1,6 +1,7 @@
 # Penerimaan M5.6.1
 
-**Comprehensive UI/UX Refinement & Design System · OPEN.**
+**Comprehensive UI/UX Refinement & Design System · CLOSED.** Pemeriksaan
+berlangsung pada 30 Desember 2026 WIB.
 
 ## Baseline dan keputusan
 
@@ -67,7 +68,7 @@ Inventaris sumber lintas layar tersedia pada [alur aplikasi](ALUR_LENGKAP_APLIKA
 
 - [Panduan UI/UX permanen](SKYBEE_UI_UX_GUIDELINES.md) mengikat M5.18 serta milestone berikutnya dan dirujuk dari [AGENTS](../AGENTS.md).
 - Baseline Windows lulus 9 uji tampilan dan Kasir pada Flutter 3.44.7 dan Dart 3.12.2. Auditor source menemukan 198 berkas dengan 1.001 referensi permukaan dan seluruh berkas terkait tercantum di alur aplikasi. Referensi dapat mencakup beberapa bentuk penyajian pada satu layar.
-- [Sepuluh pratinjau aktual ID](evidence/m561/palettes.jpg) diambil dari widget Tampilan dengan Roboto dan Material Icons. Uji otomatis memeriksa varian ID/EN pada lebar 320 px dan skala teks 2×, radio terpilih, tema draft, fokus dan pasangan warna. Bukti visual memperlihatkan pratinjau draft serta warna tombol Simpan dari palet aktif.
+- [Baseline Tampilan gelap](evidence/m561/baseline-display-dark.png) dan [sepuluh pratinjau aktual ID](evidence/m561/palettes.jpg) diambil dari widget Tampilan dengan Roboto dan Material Icons. Uji otomatis memeriksa varian ID/EN pada lebar 320 px dan skala teks 2×, radio terpilih, tema draft, fokus dan pasangan warna. Bukti kandidat memperlihatkan pratinjau draft serta warna tombol Simpan dari palet aktif.
 - Chromium lokal pada 440 × 850 memuat pilihan Ocean Blue gelap saat startup rilis Web. Muat ulang dengan JSON preferensi versi lama tanpa palet menampilkan Emerald terang. Dua tampilan diperiksa dari warna yang benar-benar dirender setelah workspace terlihat. Browser memakai profil terisolasi. [Bukti verifikasi](evidence/m561/verification.json).
 
 | Pasangan kontras | Terang sebelum → sesudah | Gelap sebelum → sesudah |
@@ -85,7 +86,7 @@ Inventaris sumber lintas layar tersedia pada [alur aplikasi](ALUR_LENGKAP_APLIKA
 | Poco F6 | Lulus ronde awal dan akhir ARM64. Ronde akhir mencakup sepuluh kombinasi per bahasa, jadwal, penyimpanan dan checkout. Pemilik menyatakan tampilan fixture jelas dibaca. | UID dan 3.408 berkas fixture cocok pada ronde akhir. Paket operasional dan mandiri cocok dengan baseline pengujian. APK integrasi awal dipulihkan. Pemilik menyetujui melewati pemeriksaan fisik TalkBack dan mengizinkan penutupan tanpa pemeriksaan itu. Semantik radio tetap diuji otomatis. |
 
 Seluruh skenario native memakai runner `-PrepareOnly` dan pemasangan in-place
-paket integrasi. [Bukti ZIP, SHA-256 dan hasil per perangkat](evidence/m561/verification.json).
+paket integrasi. [SHA-256 dan hasil per perangkat](evidence/m561/verification.json).
 
 ### Regresi dan kinerja
 
@@ -97,28 +98,38 @@ validasi, tambah barang dan Undo dengan asersi SQL yang sama. Lima pemeriksaan
 penerimaan/kinerja kandidat dan kedua pembanding baseline lulus. [Uji penerimaan](../test/support/m53_receipt_widgets_suite.dart).
 
 Probe Windows menjalankan rangkaian yang sama pada baseline dan kandidat
-dengan 48 barang sintetis. Ukur waktu dinding test widget menggunakan
-database FFI, lima pengulangan startup bertema, pencarian, posting checkout,
-pergantian tema dan drag Gudang. Startup dingin pertama dipisahkan. Pengukuran
-ini mencakup waktu pump, SQL serta input sintetis. Waktu peluncuran fixture
-Android tersimpan terpisah, karena APK debug dan perangkat berbeda dari
-probe Windows. [Probe](../test/m561_display_performance_test.dart).
+dengan 48 barang sintetis. Dua ronde masing-masing mengulang lima kali
+startup bertema, pencarian, posting checkout, pergantian tema dan drag
+Gudang. Startup pertama pada setiap ronde dipisahkan. Waktu dinding
+mencakup pump, SQL serta input sintetis. Waktu peluncuran fixture debug
+Android tersimpan terpisah. [Probe](../test/m561_display_performance_test.dart) ·
+[Sampel mentah dan median](evidence/m561/performance.json).
 
 | Ukuran Windows, ms | Baseline | Kandidat |
 | --- | ---: | ---: |
-| Startup pertama | 822,5 | 933,0 |
-| Startup setelah pemanasan, median | 169,1 | 161,2 |
-| Pencarian kode, median | 149,1 | 106,1 |
-| Posting checkout, median | 188,5 | 190,4 |
-| Pergantian tema, median | 86,5 | 61,3 |
-| Drag katalog, median | 24,7 | 29,7 |
+| Startup pertama, dua ronde | 822,5 dan 1.716,7 | 933,0 dan 2.014,1 |
+| Startup setelah pemanasan, median | 194,4 | 200,5 |
+| Pencarian kode, median | 187,2 | 129,5 |
+| Posting checkout, median | 205,9 | 214,4 |
+| Pergantian tema, median | 111,3 | 84,2 |
+| Drag katalog, median | 53,9 | 44,3 |
 
-Selisih startup pertama dan drag perlu dibaca bersama variasi probe,
-termasuk kompilasi dan pemanasan selama rangkaian. Angka drag mengukur
-seluruh aksi dan pump berikutnya. Uji perangkat menambah pemeriksaan
-layout, input dan stabilitas aktual. Status printer fisik, akun Drive
-nyata dan kalibrasi cetak memakai bukti terdahulu karena perubahan
-mempengaruhi tampilan dan status indikator.
+Startup awal kandidat memerlukan 111–297 ms lebih lama dalam dua sampel
+Windows. Median sesudah pemanasan berselisih sekitar 6 ms dan median
+checkout sekitar 9 ms. Beban kompilasi dan pemanasan bervariasi antara
+ronde. Perubahan ini belum mempunyai pembandingan startup dingin APK
+rilis yang setara di tiga perangkat. Drag mengukur seluruh aksi dan pump
+berikutnya. Uji perangkat mencakup layout, input dan stabilitas fixture.
+
+Gerbang terarah Windows lulus 23 uji serta satu skip tangkapan opsional
+ketika direktori keluaran tidak disetel. Regresi tambahan memastikan
+`mode gelap` dan `dark mode` masih mengutamakan Tampilan dan juga
+menawarkan Palet warna. Perubahan alias pencarian diverifikasi di Windows
+dan ikut dalam paket kandidat. Bukti perangkat menguji editor yang sama.
+
+Kontrak basis data, cetak, dan output memakai regresi terdahulu bila
+tidak terdampak. Uji printer fisik, akun Drive dan kalibrasi kertas tidak
+diulang karena perubahan hanya memengaruhi tampilan dan indikator.
 
 ## Kesetaraan produksi dan pemasangan
 
@@ -127,5 +138,11 @@ masuk ke `KasirApp` sesudah pemeriksaan startup yang sesuai. Perbedaan yang
 disengaja mencakup identitas APK, pemeriksaan startup, handoff dan jalur
 galeri dokumentasi yang memerlukan build opt-in. Tampilan verifikasi absensi
 menggunakan hasil layanan absensi asli dan pesan yang dilokalkan.
-Uji otomatis dan simulasi memakai paket integrasi. Belum ada pemasangan
-final `.skybee` untuk M5.6.1.
+Uji otomatis dan simulasi memakai paket integrasi. APK Android operasional
+dan `.skybee` diperiksa terhadap kode versi +90, identitas, sertifikat, tiga ABI,
+alignment 16 KiB dan versi runtime di dalam biner. Build Web yang sama lulus
+verifikasi versi dan Chromium. `flutter analyze` lulus tanpa temuan.
+[Bukti build](evidence/m561/builds.json).
+
+Pemasangan final `.skybee` dijalankan sesudah verifikasi commit penutupan.
+Source rilis `1e0b7bd`. Startup dan preservasi aktual dicatat sesudah pemasangan.
