@@ -67,13 +67,13 @@ viewport lengkap.
 | --- | --- | --- |
 | E01 | Sebagian | APK fixture terverifikasi. Audit Poco cocok. Lihat hasil perangkat. |
 | E02 | OPEN | Putaran kamera AF otomatis/tap, lampu, pratinjau, pakai/ulang, pemilih pilih/batal dengan masukan fisik belum lengkap. |
-| E03 | OPEN | Profil diuji pada sumber sintetis dan orientasi EXIF. Perbandingan kedua profil pada foto nyata berbagai kemasan/makanan/minuman masih terbuka. |
+| E03 | OPEN | Profil dibandingkan pada tiga foto nyata dan bukti sintetis. Uji kamera toko melalui perangkat tetap terbuka. |
 | E04 | Sebagian | Migrasi SQLCipher V92→V93, hash produk, byte master, placeholder dan checkout dibuktikan pada ketiga perangkat. Masih perlu crash pada batas staging/promosi, disk penuh dan kegagalan pembersihan. |
 | E05 | Sebagian | Bawaan Mati V92→V93 pada tiga perangkat, persistensi referensi saat sakelar Mati, serta registry bilingual pada host. Audit preset dan izin peran pada perangkat belum lengkap. |
 | E06 | OPEN | Pemuatan teks lebih dahulu, viewport, decode berbatas dan penghentian kerja telah diterapkan. Matriks UI dan perilaku viewport penuh belum lulus. |
 | E07 | OPEN | Ambang Quick ≤1.000 ms, Deep ≤2.000 ms, foto hangat ≤500 ms dan dingin ≤1.500 ms serta overhead scan/commit ≤10% dipertahankan. Smoke transaksi berikut bukan pengukuran E07. |
 | E08 | Sebagian | Ketiga perangkat memulihkan Aman dan Sederhana dengan kunci tujuan independen, serta arsip yang mengecualikan foto. Uji lintas instalasi fisik, arsip besar, disk puncak dan crash belum lengkap. |
-| E09 | Sebagian | Host, build Web rilis, dan build APK operasional lulus. Uji runtime terkait foto belum selesai. |
+| E09 | Sebagian | Host, build APK operasional, build Web rilis serta migrasi dan round-trip workspace pada Chromium lulus. |
 | E10 | OPEN | Pemasangan final mandiri menunggu penutupan resmi dan bukti seluruh gerbang. |
 
 ## Uji baru dan regresi
@@ -99,6 +99,11 @@ Uji host payload 105.360.369 B lulus, dengan 205 master, waktu penulisan
 29,91 detik dan validasi 11,52 detik. RSS maksimum proses host 282.329.088 B
 mencakup seluruh interpreter uji. [Bukti](evidence/m5132-production/large-payload-host.json).
 
+Chromium dengan profil dan origin sintetis menjalankan migrasi V92→V93,
+ekspor dan restore workspace, lalu memeriksa ulang fakta produk setelah
+reload. Pengaturan foto tetap tidak tersedia pada Web.
+[Hasil runtime](evidence/m5132-production/web-regression.json).
+
 ## Kepatuhan UI/UX
 
 Kontrol berasal dari komponen Material, `kasirTheme`, warna skema dan
@@ -115,6 +120,33 @@ dimensi stabil diukur. Tangkapan host Emerald
 font Roboto dan ikon Material. Rute lengkap dengan foto aktif, keyboard,
 lanskap, fokus, serta tampilan fisik masih wajib. TalkBack fisik
 DEFERRED sesuai keputusan Pemilik.
+
+## Perbandingan profil dari foto nyata
+
+| Sampel CC0 | Master 640/q75 | Master 800/q79 | Thumbnail 160/q75 |
+| --- | ---: | ---: | ---: |
+| Kemasan, 12 MP, cahaya dalam ruang dan orientasi EXIF | 43.210 B | 75.489 B | 4.258 B |
+| Pai, cahaya searah, masukan diperkecil setelah batas 12 MP bekerja | 52.081 B | 82.259 B | 6.483 B |
+| Botol minuman dengan pantulan kaca dan label kecil | 28.022 B | 43.732 B | 3.529 B |
+
+Pada panel pratinjau 160 px, tepi botol, warna label dan tekstur pai masih
+terlihat pada kedua profil. Detail halus pada foil plastik dan teks kecil
+tidak terbaca stabil di slot 44 px. Kandidat 640/q75 memakai 36–43% lebih
+sedikit byte pada ketiga sampel. Sampel ponsel 12 MP masuk batas tanpa
+penyesuaian dan orientasi menjadi tegak. Foto 17,9 MP ditolak sebelum
+encoding. Bukti ini mendukung profil awal untuk identifikasi produk.
+Uji fisik masih diperlukan untuk fokus, pantulan langsung, kondisi cahaya
+toko dan preferensi Pemilik.
+
+[Atlas hasil encode](evidence/m5132-production/host-photo-quality.png) ·
+[Ukuran dan waktu host](evidence/m5132-production/host-photo-quality.json).
+Sumber yang dikreditkan untuk reproduksi: [Pupujoy — Bag of chips from grocery store](https://commons.wikimedia.org/wiki/File:Bag_of_chips_from_grocery_store.jpg),
+[Lisafern — Fruit Pie](https://commons.wikimedia.org/wiki/File:Fruit_Pie.jpg)
+dan [DJ Mapping — A glass bottle of Coca-Cola](https://commons.wikimedia.org/wiki/File:A_glass_bottle_of_Coca-Cola.jpg).
+Atlas memperkecil dan meng-encode ulang foto. Ketiganya tercatat berlisensi
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Gunakan `dart run tools/measure_m5132_photo_profiles.dart <masukan> <keluaran>`
+dengan nama sumber `chips.jpg`, `pie-original.jpg` dan `glass.jpg`.
 
 ## Pembanding awal E07 · 100 SKU
 
@@ -144,7 +176,7 @@ dipertahankan sebagai diagnostik tanpa persetujuan E07.
 | --- | --- | --- |
 | Poco F6 | Run kedua lulus migrasi, Aman/Sederhana portabel antarkunci, kode salah, arsip terpotong, restore tanpa foto, dan checkout ketika foto hilang. Audit 6 file paket biasa dan 176 file mandiri identik, bersama UID dan identitas. [JSON](evidence/m5132-production/poco-smoke.json). | OPEN. |
 | Realme C11 | Run awal gagal baca balik Foto Aman. Run kedua lulus migrasi, Aman/Sederhana portabel antarkunci, penolakan kode salah dan arsip terpotong, restore tanpa foto, serta checkout dengan foto hilang. Data fixture dan UID cocok. [JSON](evidence/m5132-production/realme-smoke.json). | OPEN. |
-| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555`. Revalidasi sesudah koneksi pulih menemukan kondisi Awake dan nilai stay-awake 0 sebelum/sesudah. APK lama diverifikasi dari CAS lokal. Smoke lulus V92→V93, Aman/Sederhana, penolakan arsip rusak dan checkout. Proses CCTV teramati sebelum/sesudah tanpa tindakan terhadap viewer. [Transport](evidence/m5132-production/dv-transport.json) · [Smoke](evidence/m5132-production/dv-smoke.json). | OPEN. |
+| DV8910 (hardware) / AX810 (reported model) / DV8947-KIX (reported device) — Android 11 | `192.168.0.102:5555`. Revalidasi sesudah koneksi pulih menemukan kondisi Awake dan nilai stay-awake 0 sebelum/sesudah. APK lama diverifikasi dari CAS lokal. Smoke lulus V92→V93, Aman/Sederhana, penolakan arsip rusak dan checkout. Proses CCTV teramati sebelum dan sesudah. Keadaan tayang belum terverifikasi. [Transport](evidence/m5132-production/dv-transport.json) · [Smoke](evidence/m5132-production/dv-smoke.json). | OPEN. |
 
 Waktu smoke untuk satu master, dalam detik. Nilai berlaku untuk APK fixture
 dan tidak dipakai sebagai ambang performa rilis.
@@ -157,8 +189,9 @@ dan tidak dipakai sebagai ambang performa rilis.
 
 Run awal Poco juga mendapati fixture memakai service Kasir generasi lama
 sesudah restore. Rerun merekonstruksi service sesuai alur aplikasi dan lulus.
-APK Android rilis universal terverifikasi untuk tiga ABI. Ukuran, hash dan
-byte payload native per ABI ada pada [bukti rilis](evidence/m5132-production/android-release.json).
+APK Android rilis universal terverifikasi untuk tiga ABI. Build split per ABI
+menemui konflik filter Gradle yang sudah ada; APK universal 124.677.560 B
+lulus verifikasi paket dan sertifikat. Hash serta byte payload native per ABI ada pada [bukti rilis](evidence/m5132-production/android-release.json).
 Tidak ada pengecualian baru yang disetujui. Paket mandiri tetap pada versi
 terakhir yang terverifikasi di M5.6.1; artefak uji hanya menargetkan
 `com.example.kasir_app.integration`.
@@ -173,6 +206,11 @@ audit paket, ABIs, UID, sertifikat, hash awal dan akhir. Entry smoke
 `integration_test/support/m5132_benchmark.dart` pada baseline V92 dengan
 entrypoint yang memanggil `runM5132Benchmark()`, tanpa sumber foto.
 Nomor build fixture dapat disamakan untuk menjaga larangan downgrade.
+Flag `KASIR_M5132_LARGE_BACKUP=true` membuat fixture cadangan foto yang
+melampaui 100 MiB. Aktifkan `KASIR_M5171_PROFILE_STAGES=true` untuk
+pengukuran ruang pada tahap pembacaan balik. Fixture kamera manual
+`integration_test/m5132_camera_manual.dart` membuka rincian produk
+sintetis agar pengambilan foto dapat dilakukan dengan subjek nyata.
 Bukti sampel menyertakan ukuran katalog, kondisi, waktu scan, submit,
 Quick/Deep, serta durasi antrean/lease yang teramati. Ambang E07 wajib
 dinilai dengan workload dan perangkat yang sepadan.

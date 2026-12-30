@@ -91,19 +91,10 @@ void runM5132Benchmark({
         });
         if (photos) {
           final from = Directory('$path.product-photos');
-          final to = await Directory('$destination.product-photos').create();
-          // Masters are immutable. Share these synthetic files only within
-          // this fixture so independent SQL cases do not fill the device.
-          final links = await Process.run('/system/bin/cp', [
-            '-al',
-            '${from.path}/.',
-            to.path,
-          ]);
-          if (links.exitCode != 0) {
-            throw StateError(
-              'Unable to link benchmark assets inside the fixture',
-            );
-          }
+          // Every case stays in this temporary fixture. Only immutable
+          // masters are shared; all derived cache writes go to this same
+          // synthetic working directory during the interleaved campaign.
+          await Link('$destination.product-photos').create(from.path);
         }
         return open(destination);
       }

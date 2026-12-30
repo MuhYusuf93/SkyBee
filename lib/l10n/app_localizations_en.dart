@@ -13240,6 +13240,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save the photo. Check available storage and try again.';
 
   @override
+  String get productPhotoArchiveIncluded => 'Product photos are included.';
+
+  @override
+  String get productPhotoArchiveExcluded =>
+      'This backup contains business data only.';
+
+  @override
   String get productPhotoBackupInclude => 'Include product photos';
 
   @override

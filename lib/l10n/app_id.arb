@@ -10675,6 +10675,8 @@
   "productPhotoRemove": "Hapus foto",
   "productPhotoImportFailed": "Foto tidak dapat dibaca. Pilih JPEG atau PNG hingga 10 MB dan 12 megapiksel.",
   "productPhotoSaveFailed": "Foto tidak dapat disimpan. Periksa ruang penyimpanan, lalu coba lagi.",
+  "productPhotoArchiveIncluded": "Foto produk disertakan.",
+  "productPhotoArchiveExcluded": "Cadangan ini hanya berisi data usaha.",
   "productPhotoBackupInclude": "Sertakan foto produk",
   "productPhotoBackupManual": "Berlaku untuk cadangan lokal dan Drive manual. Cadangan terjadwal hanya menyimpan data usaha.",
   "productPhotoBackupSpace": "Kosongkan ruang penyimpanan, lalu coba lagi pencadangan atau pemulihan foto.",

@@ -7,7 +7,7 @@ Mati. Jadwal tetap membuat cadangan data bisnis. Manifest terautentikasi
 menyatakan `productPhotos=excluded` atau `included`. Status included memerlukan
 anggota `photos.bin` dan seluruh versi dari indeks SQLCipher. Status excluded
 memulihkan barang dan fakta bisnis serta menghapus referensi eksternal dari
-database staging. Pemulihan V92 dan lebih lama bermigrasi dengan indeks kosong.
+database staging. Pratinjau pemulihan menampilkan apakah foto disertakan. Pemulihan V92 dan lebih lama bermigrasi dengan indeks kosong.
 
 Master diproses di luar lease database. Saat akan mengganti toko aktif dengan
 foto, layanan menghasilkan salinan pengaman yang mencakup foto. Snapshot

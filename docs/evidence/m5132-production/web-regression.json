@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "schema": 93,
+  "legacyMigration": true,
+  "legacyAndRestoredFactsMatch": true,
+  "workspaceExportAndRestore": true,
+  "webPhotoSurfaceAbsent": true,
+  "archiveBytes": 7471168
+}

@@ -13290,6 +13290,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto tidak dapat disimpan. Periksa ruang penyimpanan, lalu coba lagi.';
 
   @override
+  String get productPhotoArchiveIncluded => 'Foto produk disertakan.';
+
+  @override
+  String get productPhotoArchiveExcluded =>
+      'Cadangan ini hanya berisi data usaha.';
+
+  @override
   String get productPhotoBackupInclude => 'Sertakan foto produk';
 
   @override

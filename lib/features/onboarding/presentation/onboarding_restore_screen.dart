@@ -184,6 +184,12 @@ class _OnboardingRestoreScreenState extends State<OnboardingRestoreScreen> {
                 '${tr(dialog, 'storeName')}: ${inspection.summary['name']}',
                 '${tr(dialog, 'products')}: ${inspection.summary['products']}',
                 '${tr(dialog, 'm3SaleHistory')}: ${inspection.summary['sale_transactions']}',
+                tr(
+                  dialog,
+                  inspection.manifest.includesProductPhotos
+                      ? 'productPhotoArchiveIncluded'
+                      : 'productPhotoArchiveExcluded',
+                ),
               ].join('\n'),
             ),
             actions: [

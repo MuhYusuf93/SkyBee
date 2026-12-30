@@ -1,0 +1,77 @@
+[
+  {
+    "source": "chips.jpg",
+    "sourceBytes": 2230050,
+    "sourceWidth": 4000,
+    "sourceHeight": 3000,
+    "sourceWasResized": false,
+    "candidate": {
+      "width": 480,
+      "height": 640,
+      "bytes": 43210,
+      "processingUs": 589043
+    },
+    "comparison": {
+      "width": 600,
+      "height": 800,
+      "bytes": 75489,
+      "processingUs": 524309
+    },
+    "thumbBytes": 4258,
+    "displayPsnrDbWhenExactDimensions": [
+      44.80999752131815,
+      46.53155120901844,
+      33.8015742758595
+    ]
+  },
+  {
+    "source": "pie-original.jpg",
+    "sourceBytes": 9668873,
+    "sourceWidth": 5184,
+    "sourceHeight": 3456,
+    "sourceWasResized": true,
+    "candidate": {
+      "width": 640,
+      "height": 427,
+      "bytes": 52081,
+      "processingUs": 345922
+    },
+    "comparison": {
+      "width": 800,
+      "height": 533,
+      "bytes": 82259,
+      "processingUs": 336755
+    },
+    "thumbBytes": 6483,
+    "displayPsnrDbWhenExactDimensions": [
+      37.117913773824135,
+      38.867493358544905,
+      29.728178881171374
+    ]
+  },
+  {
+    "source": "glass.jpg",
+    "sourceBytes": 578080,
+    "sourceWidth": 903,
+    "sourceHeight": 3051,
+    "sourceWasResized": false,
+    "candidate": {
+      "width": 189,
+      "height": 640,
+      "bytes": 28022,
+      "processingUs": 118912
+    },
+    "comparison": {
+      "width": 237,
+      "height": 800,
+      "bytes": 43732,
+      "processingUs": 123053
+    },
+    "thumbBytes": 3529,
+    "displayPsnrDbWhenExactDimensions": [
+      33.430130500614794,
+      35.53634540205937,
+      26.517804352036368
+    ]
+  }
+]

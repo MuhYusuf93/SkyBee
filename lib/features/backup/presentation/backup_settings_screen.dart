@@ -901,6 +901,14 @@ class _BackupSettingsScreenState extends State<BackupSettingsScreen> {
       _numericText(
         '${s.inspection!.manifest.id}\n${tr(context, 'm57BackupSchema')} ${s.inspection!.manifest.schema} · ${s.inspection!.manifest.values['currency']} · ${s.inspection!.manifest.values['timeZone']}',
       ),
+      Text(
+        tr(
+          context,
+          s.inspection!.manifest.includesProductPhotos
+              ? 'productPhotoArchiveIncluded'
+              : 'productPhotoArchiveExcluded',
+        ),
+      ),
       Text(tr(context, 'm5RestoreWarning')),
       CheckboxListTile(
         value: replaceConfirmed,

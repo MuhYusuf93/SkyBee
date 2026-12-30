@@ -546,6 +546,7 @@ final class BackupService {
       )) {
         throw const FormatException('backupManifestInvalid');
       }
+      if (_profileStages) await testStage?.call('archiveSelfCheckComplete');
       await Directory(check).delete(recursive: true);
       if (!headless) await authorizeSource();
       await checkAuthorization?.call();

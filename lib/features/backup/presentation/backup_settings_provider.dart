@@ -111,7 +111,12 @@ final class BackupSettingsProvider extends ChangeNotifier {
           ? _driveFailureMessage(error.code)
           : error is DriveSelectionFailure
           ? error.message
-          : error is AppError && error.message == 'm572PortableSimpleNotice'
+          : error is AppError &&
+                const {
+                  'm572PortableSimpleNotice',
+                  'productPhotoBackupSpace',
+                  'productPhotoBackupFailed',
+                }.contains(error.message)
           ? error.message
           : error is FormatException
           ? switch (error.message) {

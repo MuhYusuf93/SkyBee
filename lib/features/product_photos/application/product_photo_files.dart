@@ -63,7 +63,12 @@ final class ProductPhotoRef {
     }
     if (checkDimensions) {
       final header = image.JpegDecoder().startDecode(jpeg);
-      if (header == null || header.width != width || header.height != height) {
+      if (header == null ||
+          jpeg.length < 4 ||
+          jpeg[jpeg.length - 2] != 0xff ||
+          jpeg.last != 0xd9 ||
+          header.width != width ||
+          header.height != height) {
         throw const FormatException('productPhotoIntegrity');
       }
     }

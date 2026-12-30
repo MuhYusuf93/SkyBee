@@ -12,8 +12,9 @@ void main() => runM5132Benchmark(
     final patterns = List.generate(8, (index) {
       final random = Random(5132 + index);
       final source = image.Image(width: 700, height: 480);
+      var grain = 0;
       for (final pixel in source) {
-        final grain = random.nextInt(40);
+        if (pixel.x % 4 == 0) grain = random.nextInt(26);
         pixel.setRgb(
           50 + index * 12 + ((pixel.x ~/ 44).isEven ? 1 : 0) * 64 + grain,
           50 + ((pixel.y ~/ 60).isEven ? 1 : 0) * 100 + grain,

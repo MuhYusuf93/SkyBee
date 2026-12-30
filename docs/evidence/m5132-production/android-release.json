@@ -3,7 +3,7 @@
   "versionName": "0.5.17",
   "versionCode": 92,
   "bytes": 124677560,
-  "sha256": "da8e98f16c707af5a4f85fc978da395b13209b9dbf6adc650d2f9abc8a331a54",
+  "sha256": "54299c4a31e07e0905ae4b505e6b11c7c332d10a94fd413cfab26c50bcbed016",
   "compressedNativeBytesByAbi": {
     "arm64-v8a": 39218144,
     "armeabi-v7a": 37782608,

@@ -24092,6 +24092,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save the photo. Check available storage and try again.'**
   String get productPhotoSaveFailed;
 
+  /// No description provided for @productPhotoArchiveIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photos are included.'**
+  String get productPhotoArchiveIncluded;
+
+  /// No description provided for @productPhotoArchiveExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains business data only.'**
+  String get productPhotoArchiveExcluded;
+
   /// No description provided for @productPhotoBackupInclude.
   ///
   /// In en, this message translates to:

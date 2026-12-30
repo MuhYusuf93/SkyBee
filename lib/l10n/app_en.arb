@@ -10675,6 +10675,8 @@
   "productPhotoRemove": "Remove photo",
   "productPhotoImportFailed": "Couldn't read the photo. Choose a JPEG or PNG up to 10 MB and 12 megapixels.",
   "productPhotoSaveFailed": "Couldn't save the photo. Check available storage and try again.",
+  "productPhotoArchiveIncluded": "Product photos are included.",
+  "productPhotoArchiveExcluded": "This backup contains business data only.",
   "productPhotoBackupInclude": "Include product photos",
   "productPhotoBackupManual": "Applies to manual local and Drive backups. Scheduled backups keep business data only.",
   "productPhotoBackupSpace": "Free up storage and try the photo backup or restore again.",

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
@@ -19,6 +20,7 @@ import 'package:kasir_platform/kasir_platform.dart';
 import 'package:sqflite/sqflite.dart';
 
 const _pin = '8341';
+const _large = bool.fromEnvironment('KASIR_M5132_LARGE_BACKUP');
 final _code = List.filled(32, 'c7').join();
 
 Future<void> _expectRejected(Future<BackupInspection> Function() action) async {
@@ -52,6 +54,14 @@ Future<void> main() async {
   final nonce = DateTime.now().microsecondsSinceEpoch * 10;
   final checks = <String>[];
   final times = <String, int>{};
+  var minFree = await const KasirPlatform().freeBytes(root.path);
+  final initialFree = minFree;
+  Future<void> recordFree(String label) async {
+    final free = await const KasirPlatform().freeBytes(root.path);
+    if (free < minFree) minFree = free;
+    times[label] = free;
+  }
+
   var stage = 'migration';
   final apps = <AppServices>[];
   final keys = <(KasirPlatform, String)>[];
@@ -169,6 +179,79 @@ Future<void> main() async {
       'Disabled dropped photo',
     );
     await photos.setEnabled(true);
+    try {
+      await photos.withEdit(
+        (replacement: prepared, remove: false),
+        (commit) => source.inventory.edit(
+          product,
+          ProductInput(name: 'Rejected edit', sellingPrice: Rupiah(5000)),
+          -1,
+          commitPhoto: commit,
+        ),
+      );
+      throw StateError('Stale product edit unexpectedly succeeded');
+    } on AppError catch (error) {
+      _verify(
+        error.message == 'productChangedReloadBeforeSaving',
+        'Unexpected edit failure',
+      );
+    }
+    _verify(
+      (await photo(source, product))!.asset == ref.asset,
+      'Rejected edit replaced the master',
+    );
+    checks.add('staleEditKeepsPriorPhoto');
+
+    final refs = [ref];
+    if (_large) {
+      stage = 'largeAssetSeed';
+      final random = Random(5132);
+      final raster = img.Image(width: 640, height: 640);
+      for (final pixel in raster) {
+        pixel.setRgb(
+          random.nextInt(256),
+          random.nextInt(256),
+          random.nextInt(256),
+        );
+      }
+      final large = await prepareProductPhoto(img.encodePng(raster));
+      final count = (100 * 1024 * 1024) ~/ large.jpeg.length + 1;
+      final template = await source.database.read(
+        (db) async => (await db.query(
+          'products',
+          where: 'id=?',
+          whereArgs: [product.value],
+        )).single,
+      );
+      for (var i = 0; i < count; i++) {
+        final id = '51321000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
+        final ref = ProductPhotoRef.create(id, large);
+        await photos.files.publish(ref, large.jpeg, deferDirectorySync: true);
+        refs.add(ref);
+      }
+      await photos.files.syncPublished();
+      await source.database.transaction((db) async {
+        final batch = db.batch();
+        for (final (index, ref) in refs.indexed.skip(1)) {
+          final name = 'Synthetic backup item $index';
+          batch.insert('products', {
+            ...template,
+            'id': ref.product,
+            'barcode': null,
+            'sku': 'PHOTO-ARCHIVE-$index',
+            'name': name,
+            'normalized_name': normalizeName(name),
+            'compact_name': normalizeName(name).replaceAll(' ', ''),
+            'stock_quantity': 0,
+            'inventory_value_micros': 0,
+          });
+          batch.insert(productPhotoTable, ref.toRow());
+        }
+        await batch.apply(noResult: true);
+      });
+      await source.management.unlock(_pin);
+      times['seededMasters'] = refs.length;
+    }
 
     stage = 'backup';
     await source.backupPlatform.saveSecret(BackupMode.safe.keyName, _code);
@@ -177,13 +260,33 @@ Future<void> main() async {
       !assetsOff.manifest.includesProductPhotos,
       'Default backup included photos',
     );
+    final measured = BackupService(
+      source.database,
+      source.management,
+      platform: source.backupPlatform,
+      testStage: (stage) async {
+        if (stage == 'archiveSelfCheckStart' ||
+            stage == 'archiveSelfCheckComplete') {
+          await recordFree(stage);
+        }
+      },
+    );
     final tSafe = Stopwatch()..start();
-    final safe = await source.backups.create(includePhotos: true);
+    final safe = await measured.create(includePhotos: true);
     times['safeBackupMs'] = tSafe.elapsedMilliseconds;
     await source.backups.selectMode(BackupMode.simple, acknowledged: true);
     final tSimple = Stopwatch()..start();
     final simple = await source.backups.create(includePhotos: true);
     times['simpleBackupMs'] = tSimple.elapsedMilliseconds;
+    await recordFree('afterBackupFreeBytes');
+    times['safeBackupBytes'] = await safe.file.length();
+    times['simpleBackupBytes'] = await simple.file.length();
+    if (_large) {
+      _verify(
+        await safe.file.length() > 100 * 1024 * 1024,
+        'Large archive did not exceed the historical limit',
+      );
+    }
     checks.add('safeAndSimpleSnapshots');
     stage = 'diskBudget';
     var freeChecks = 0;
@@ -255,6 +358,15 @@ Future<void> main() async {
       apps.add(destination);
       final actual = await photo(destination, product);
       _verify(included == (actual != null), 'Incorrect photo inclusion');
+      final total = await destination.database.read(
+        (db) async => (await db.rawQuery(
+          'SELECT COUNT(*) AS n FROM $productPhotoTable',
+        )).single['n'],
+      );
+      _verify(
+        total == (included ? refs.length : 0),
+        'Incomplete restored collection',
+      );
       if (actual != null) {
         _verify(
           actual.hash == ref.hash && actual.asset == ref.asset,
@@ -275,6 +387,8 @@ Future<void> main() async {
         const CheckoutInput(),
       );
     }
+    await recordFree('afterRestoreFreeBytes');
+    times['observedFreeBytesDelta'] = initialFree - minFree;
     checks.add('portableRestoreWithIndependentKeysAndCheckout');
 
     stage = 'missing';
@@ -314,6 +428,7 @@ Future<void> main() async {
         'backup-origin-v1',
         BackupMode.safe.keyName,
         'backup-mode-v1',
+        'backup-mode-portable-v2',
       ]) {
         try {
           await platform.removeSecret(alias);
