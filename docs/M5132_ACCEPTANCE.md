@@ -170,6 +170,30 @@ commit 202 ms. Hasil kecil dan beban awal berbeda, sehingga angka ini
 dipertahankan sebagai diagnostik tanpa persetujuan E07.
 [JSON ringkasan](evidence/m5132-production/benchmark-100-summary.json).
 
+## Baseline A · 10.000 SKU
+
+Baseline terverifikasi memakai sumber V92, 50 sampel scan/commit dan 20
+sampel Quick/Deep pada tiap perangkat. Data kandidat diukur dari checkout
+awal yang sama pada masing-masing kondisi. Urutan kondisi kandidat
+diputar per putaran.
+
+| Perangkat | Quick p95 ms | Deep p95 ms | Scan p95 ms | Commit p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Poco F6 | 491,4 | 472,9 | 265,1 | 188,0 |
+| Realme C11 | 1.217,9 | 1.729,4 | 767,1 | 453,5 |
+| DV8910 | 1.042,5 | 1.612,0 | 595,1 | 317,7 |
+
+Quick pada baseline Realme dan DV8910 melewati 1.000 ms pada kueri yang
+diuji. Run skala awal gagal pada pemilih widget yang dapat mencocokkan
+baris keranjang. Setelah pemilih dan pergantian draf diisolasi, baseline
+lulus eksekusi. Kandidat pertama menyegel 10.000 master pada Poco tetapi
+gagal mencapai pengukuran karena Android menolak hardlink fixture.
+Fixture pengganti memakai tautan direktori terbatas di dalam sandbox
+integrasi dan data SQL yang independen per kondisi.
+[Baseline Poco](evidence/m5132-production/poco-benchmark-a-10000.json) ·
+[Realme](evidence/m5132-production/realme-benchmark-a-10000.json) ·
+[DV8910](evidence/m5132-production/dv-benchmark-a-10000.json).
+
 ## Perangkat dan pemasangan
 
 | Perangkat | Smoke terisolasi | Hasil E07 |

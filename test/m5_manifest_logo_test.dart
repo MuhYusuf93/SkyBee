@@ -52,6 +52,51 @@ void main() {
     expect(BackupManifest(manifest()).schema, 8);
   });
   test(
+    'V93 declares inclusion and requires exactly the corresponding member',
+    () {
+      final value = {
+        ...manifest(),
+        'format': 2,
+        'codeB': 'A',
+        'envelope': 'A2',
+        'schema': 93,
+      };
+      final files = Map<String, Object?>.from(value['files'] as Map);
+      final withPhoto = {
+        ...files,
+        'photos.bin': {'bytes': 100, 'sha256': 'a' * 64},
+      };
+      expect(() => BackupManifest(value), throwsFormatException);
+      expect(
+        BackupManifest({
+          ...value,
+          'productPhotos': 'excluded',
+        }).includesProductPhotos,
+        isFalse,
+      );
+      expect(
+        BackupManifest({
+          ...value,
+          'productPhotos': 'included',
+          'files': withPhoto,
+        }).includesProductPhotos,
+        isTrue,
+      );
+      expect(
+        () => BackupManifest({...value, 'productPhotos': 'included'}),
+        throwsFormatException,
+      );
+      expect(
+        () => BackupManifest({
+          ...value,
+          'productPhotos': 'excluded',
+          'files': withPhoto,
+        }),
+        throwsFormatException,
+      );
+    },
+  );
+  test(
     'manifest rejects malformed provenance currency date timezone and member metadata',
     () {
       for (final entry in <String, Object?>{

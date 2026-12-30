@@ -223,31 +223,33 @@ Future<void> main() async {
           whereArgs: [product.value],
         )).single,
       );
-      for (var i = 0; i < count; i++) {
-        final id = '51321000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
-        final ref = ProductPhotoRef.create(id, large);
-        await photos.files.publish(ref, large.jpeg, deferDirectorySync: true);
-        refs.add(ref);
-      }
-      await photos.files.syncPublished();
-      await source.database.transaction((db) async {
-        final batch = db.batch();
-        for (final (index, ref) in refs.indexed.skip(1)) {
-          final name = 'Synthetic backup item $index';
-          batch.insert('products', {
-            ...template,
-            'id': ref.product,
-            'barcode': null,
-            'sku': 'PHOTO-ARCHIVE-$index',
-            'name': name,
-            'normalized_name': normalizeName(name),
-            'compact_name': normalizeName(name).replaceAll(' ', ''),
-            'stock_quantity': 0,
-            'inventory_value_micros': 0,
-          });
-          batch.insert(productPhotoTable, ref.toRow());
+      await source.backups.workGate.run(() async {
+        for (var i = 0; i < count; i++) {
+          final id = '51321000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
+          final ref = ProductPhotoRef.create(id, large);
+          await photos.files.publish(ref, large.jpeg, deferDirectorySync: true);
+          refs.add(ref);
         }
-        await batch.apply(noResult: true);
+        await photos.files.syncPublished();
+        await source.database.transaction((db) async {
+          final batch = db.batch();
+          for (final (index, ref) in refs.indexed.skip(1)) {
+            final name = 'Synthetic backup item $index';
+            batch.insert('products', {
+              ...template,
+              'id': ref.product,
+              'barcode': null,
+              'sku': 'PHOTO-ARCHIVE-$index',
+              'name': name,
+              'normalized_name': normalizeName(name),
+              'compact_name': normalizeName(name).replaceAll(' ', ''),
+              'stock_quantity': 0,
+              'inventory_value_micros': 0,
+            });
+            batch.insert(productPhotoTable, ref.toRow());
+          }
+          await batch.apply(noResult: true);
+        });
       });
       await source.management.unlock(_pin);
       times['seededMasters'] = refs.length;
