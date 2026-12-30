@@ -12998,5 +12998,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payrollFinanceReconcileHelp =>
-      'Confirm the source record against your evidence. This link records the reconciliation only.';
+      'Confirm the source against your evidence. This historical link does not record another payment or expense.';
+
+  @override
+  String get payrollFinanceExpenseSearch =>
+      'Search expense notes, category or reference';
+
+  @override
+  String get payrollFinanceExpenseEligible => 'Eligible historical expense';
+
+  @override
+  String get payrollFinanceExpensePrevious => 'Previous page';
+
+  @override
+  String get payrollFinanceLinkActive => 'Active link';
+
+  @override
+  String get payrollFinanceLinkReleased => 'Released link';
+
+  @override
+  String get employeeAnalyticsLaborEmployees =>
+      'Employees with posted labor expense · recognition date';
+
+  @override
+  String get employeeAnalyticsPostedAverage =>
+      'Average posted labor expense per employee · recognition date';
+
+  @override
+  String get employeeAnalyticsLaborHourCoverage =>
+      'Work minutes matched to posted labor expense';
+
+  @override
+  String get employeeAnalyticsLaborHourUnknown =>
+      'A matching work period and verified hours are required for all included labor costs.';
+
+  @override
+  String get employeeAnalyticsScheduledMinutes =>
+      'Scheduled span on assessed work days (minutes)';
+
+  @override
+  String get employeeAnalyticsUnassessed =>
+      'Unassessed days with attendance or schedule evidence';
+
+  @override
+  String get employeeAnalyticsNarrowCalendar =>
+      'Choose a shorter period or one employee to evaluate the schedule.';
+
+  @override
+  String get employeeAnalyticsNoCalendar =>
+      'There is no assessable schedule for this selection.';
+
+  @override
+  String get employeeAnalyticsPayrollReport => 'Employee payroll recap';
+
+  @override
+  String get employeeAnalyticsAttendanceReport => 'Attendance recap';
+
+  @override
+  String get employeeAnalyticsReconciliationReport =>
+      'Payroll reconciliation recap';
+
+  @override
+  String get employeeAnalyticsReportType => 'Export report';
+
+  @override
+  String get employeeAnalyticsDetails => 'View details';
+
+  @override
+  String get employeeAnalyticsNoDetails =>
+      'No details in the selected period and filters.';
+
+  @override
+  String get employeeAnalyticsPaidAsOf =>
+      'Actual pay for this slip · through end date';
+
+  @override
+  String get employeeAnalyticsAdvanceDisbursed => 'Employee advance disbursed';
+
+  @override
+  String get employeeAnalyticsAllocationReversal =>
+      'Advance allocation reversed';
+
+  @override
+  String get employeeAnalyticsAllocationCorrection =>
+      'Advance allocation correction';
+
+  @override
+  String get employeeAnalyticsAdvanceScope =>
+      'Advance payments and payroll allocations use recorded movements. Direct cash repayment outside payroll is unavailable.';
+
+  @override
+  String get employeeAnalyticsNarrowReport =>
+      'Narrow the dates or employee filter to see all component groups.';
+
+  @override
+  String get employeeAnalyticsComponents => 'Payroll components';
+
+  @override
+  String get employeeAnalyticsLaborByJob =>
+      'Posted labor expense by historical job';
+
+  @override
+  String get employeeAnalyticsLaborByEmployee =>
+      'Posted labor expense by employee and historical job';
+
+  @override
+  String get payrollFinanceReimbursementReview =>
+      'Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source.';
 }

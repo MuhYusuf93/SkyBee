@@ -72,13 +72,18 @@ abstract final class FinanceValidation {
           (sql) => sql.startsWith('CREATE '),
         ))
           name(sql): sql,
+      if (version >= payrollReconciliationVersion)
+        for (final sql in payrollReconciliationMigration.where(
+          (sql) => sql.startsWith('CREATE '),
+        ))
+          name(sql): sql,
     };
     for (final entry in statements.entries) {
       if (installed[entry.key] != entry.value) throw invalid;
     }
     if (version >= investorVersion) await InvestorValidation.validate(db);
     if (version >= payrollFinanceVersion) {
-      await PayrollFinanceValidation.validate(db);
+      await PayrollFinanceValidation.validate(db, version: version);
     }
     if (version >= businessIntegrityVersion) {
       await _validateStockCauses(db, invalid);

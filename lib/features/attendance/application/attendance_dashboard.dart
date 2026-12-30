@@ -9,6 +9,8 @@ typedef AttendanceDayRow = ({
   List<String> statuses,
   int? first,
   int? last,
+  int? assessableMilliseconds,
+  int? actualMilliseconds,
 });
 
 typedef AttendanceAdministrativeRow = ({
@@ -114,11 +116,14 @@ extension AttendanceDashboard on AttendanceService {
   Future<List<Map<String, Object?>>> _attendanceProfilesOn(
     DatabaseExecutor db,
     String? employeeId,
-    EmployeeCursor? after,
-  ) {
+    EmployeeCursor? after, {
+    int? through,
+  }) {
     final filters = [
       if (employeeId != null) 'id=?',
       if (after != null) '(name_key,id)>(?,?)',
+      if (through != null)
+        'EXISTS(SELECT 1 FROM employee_revisions r WHERE r.employee_id=employees.id AND r.recorded_at<=?)',
     ];
     return db.query(
       'employees',
@@ -127,6 +132,7 @@ extension AttendanceDashboard on AttendanceService {
       whereArgs: [
         ?employeeId,
         if (after != null) ...[after.nameKey, after.id],
+        ?through,
       ],
       orderBy: 'name_key,id',
       limit: 26,
@@ -138,14 +144,16 @@ extension AttendanceDashboard on AttendanceService {
   Future<List<AttendanceDayRow>> _projectDaysOn(
     DatabaseExecutor db,
     List<Map<String, Object?>> shown,
-    List<CalendarDate> dates,
-  ) async {
+    List<CalendarDate> dates, {
+    int? through,
+  }) async {
     if (shown.isEmpty) return [];
     final defaultZone = await AttendanceService._zone(db);
     final policies = {
-      for (final day in dates) day: await _dayPolicyOn(db, day),
+      for (final day in dates)
+        day: await _dayPolicyOn(db, day, through: through),
     };
-    final now = access.clock.milliseconds;
+    final now = through ?? access.clock.milliseconds;
     final scoped = database.schemaVersion >= attendanceHistoryVersion;
     final ids = shown.map((row) => row['id'] as String).toList();
     final placeholders = List.filled(ids.length, '?').join(',');
@@ -160,20 +168,24 @@ extension AttendanceDashboard on AttendanceService {
       ${scoped ? 'LEFT JOIN work_assignment_periods p ON p.assignment_id=a.id LEFT JOIN work_week_cleared_days c ON c.assignment_id=a.id' : ''}
       WHERE a.employee_id IN ($placeholders) AND a.active=1 AND a.start_day<=?
         AND (a.end_day IS NULL OR a.end_day>=?)
-        AND NOT EXISTS(SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+        ${through == null ? '' : 'AND a.recorded_at<=?'}
+        AND NOT EXISTS(SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision
+          ${through == null ? '' : 'AND n.recorded_at<=?'})
       ORDER BY a.recorded_at DESC,a.rowid DESC
     ''',
-      [...ids, dates.last.iso, dates.first.iso],
+      [...ids, dates.last.iso, dates.first.iso, ?through, ?through],
     );
     final administrative = await db.rawQuery(
       '''
       SELECT l.id,l.employee_id,l.state,l.period,l.portion,l.start_day,l.end_day,t.category FROM work_leave_revisions l JOIN work_leave_types t
         ON t.id=l.type_id AND t.revision=l.type_revision
       WHERE l.employee_id IN ($placeholders) AND l.start_day<=? AND l.end_day>=?
+      ${through == null ? '' : 'AND l.recorded_at<=?'}
       AND l.state IN ('approved','pending') AND NOT EXISTS(
-        SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision)
+        SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision
+          ${through == null ? '' : 'AND n.recorded_at<=?'})
     ''',
-      [...ids, dates.last.iso, dates.first.iso],
+      [...ids, dates.last.iso, dates.first.iso, ?through, ?through],
     );
     final leaveSpans = scoped
         ? await _savedLeaveIntervals(db, administrative)
@@ -182,21 +194,35 @@ extension AttendanceDashboard on AttendanceService {
     // avoid scanning the full attendance history for each of the 25 employees.
     final sessions = await db.rawQuery(
       '''
-      SELECT * FROM attendance_sessions WHERE work_day IN ($dayPlaceholders) AND employee_id IN ($placeholders)
-      AND state<>'reversed' ORDER BY first_at
+      SELECT s.* FROM attendance_sessions s WHERE work_day IN ($dayPlaceholders) AND employee_id IN ($placeholders)
+      ${through == null ? "AND state<>'reversed'" : '''AND NOT EXISTS(
+        SELECT 1 FROM attendance_reversals r WHERE r.session_id=s.id AND r.recorded_at<=?)'''}
+      ORDER BY first_at,id
     ''',
-      [for (final day in dates) day.iso, ...ids],
+      [for (final day in dates) day.iso, ...ids, ?through],
     );
+    final classifiedSessions = through == null
+        ? sessions
+        : await _calendarSessionsAsOf(db, sessions, through);
     final conflicts = <String>{};
-    for (var offset = 0; offset < sessions.length; offset += 150) {
+    for (var offset = 0; offset < classifiedSessions.length; offset += 80) {
       conflicts.addAll(
-        await _sessionConflictsOn(db, sessions.skip(offset).take(150).toList()),
+        await _sessionConflictsOn(
+          db,
+          classifiedSessions.skip(offset).take(80).toList(),
+          through: through,
+        ),
       );
     }
-    final effective = await EmployeeService.effectiveBatchOn(db, [
-      for (final day in dates)
-        for (final id in ids) (id, day),
-    ]);
+    final effective = await EmployeeService.effectiveBatchOn(
+      db,
+      [
+        for (final day in dates)
+          for (final id in ids) (id, day),
+      ],
+      throughRevision: through == null ? null : 0x1fffffffffffff,
+      recordedBy: through,
+    );
     final plansByEmployee = <String, List<Map<String, Object?>>>{};
     final leaveByEmployee = <String, List<Map<String, Object?>>>{};
     final sessionsByDay = <(String, String), List<Map<String, Object?>>>{};
@@ -210,7 +236,7 @@ extension AttendanceDashboard on AttendanceService {
           .putIfAbsent(leave['employee_id'] as String, () => [])
           .add(leave);
     }
-    for (final session in sessions) {
+    for (final session in classifiedSessions) {
       sessionsByDay
           .putIfAbsent((
             session['employee_id'] as String,
@@ -277,6 +303,11 @@ extension AttendanceDashboard on AttendanceService {
         final own =
             sessionsByDay[(employee, day.iso)] ??
             const <Map<String, Object?>>[];
+        if (through != null && own.length > 1) {
+          own.sort(
+            (a, b) => (a['first_at'] as int).compareTo(b['first_at'] as int),
+          );
+        }
         final leave =
             (leaveByEmployee[employee] ?? const <Map<String, Object?>>[]).where(
               (row) =>
@@ -321,6 +352,31 @@ extension AttendanceDashboard on AttendanceService {
             eligible &&
             !holiday &&
             !uncertainLeave;
+        final overlapping = shifts.indexed.any(
+          (entry) => entry.$1 > 0 && shifts[entry.$1 - 1].end > entry.$2.start,
+        );
+        final review =
+            invalidTime ||
+            uncertainLeave ||
+            unresolvedPlan ||
+            (!eligible && ownPlans.isNotEmpty) ||
+            own.any(
+              (row) =>
+                  row['history_anomaly'] == true ||
+                  conflicts.contains(row['id']),
+            ) ||
+            through != null && overlapping;
+        final completeHistory =
+            through != null &&
+            own.isNotEmpty &&
+            !review &&
+            own.every((row) => row['history_net'] is int) &&
+            !own.indexed.any(
+              (entry) =>
+                  entry.$1 > 0 &&
+                  (own[entry.$1 - 1]['last_at'] as int) >
+                      (entry.$2['first_at'] as int),
+            );
         if (!eligible &&
             !unresolvedPlan &&
             own.isEmpty &&
@@ -331,11 +387,31 @@ extension AttendanceDashboard on AttendanceService {
         result.add((
           day: day,
           employee: employee,
-          name: facts?.recordedSnapshot.name ?? person['name'] as String,
-          job: facts?.recordedSnapshot.job ?? person['job'] as String?,
+          name:
+              facts?.recordedSnapshot.name ??
+              (through == null ? person['name'] as String : ''),
+          job: through == null
+              ? facts?.recordedSnapshot.job ?? person['job'] as String?
+              : facts?.recordedSnapshot.job,
           shifts: shifts,
           first: own.firstOrNull?['first_at'] as int?,
           last: own.lastOrNull?['last_at'] as int?,
+          assessableMilliseconds:
+              !assess ||
+                  review ||
+                  working.isEmpty ||
+                  working.any((span) => now < span.end)
+              ? null
+              : working.fold<int>(
+                  0,
+                  (sum, span) => sum + span.end - span.start,
+                ),
+          actualMilliseconds: completeHistory
+              ? own.fold<int>(
+                  0,
+                  (sum, row) => sum + (row['history_net'] as int),
+                )
+              : null,
           statuses: [
             if (own.isNotEmpty) 'attendancePresent',
             if (own.any((row) => row['state'] != 'closed'))
@@ -372,14 +448,58 @@ extension AttendanceDashboard on AttendanceService {
               'attendanceNotYet',
             if (policy == null && (ownPlans.isNotEmpty || unresolvedPlan))
               'attendanceLegacyPolicy',
-            if (invalidTime ||
-                uncertainLeave ||
-                unresolvedPlan ||
-                (!eligible && ownPlans.isNotEmpty) ||
-                own.any((row) => conflicts.contains(row['id'])))
-              'attendanceOwnerReview',
+            if (review) 'attendanceOwnerReview',
           ],
         ));
+      }
+    }
+    return result;
+  }
+
+  /// Replay the same recorded events used by payroll and attendance reports.
+  /// Current session state can reflect a correction or reversal after cutoff.
+  Future<List<Map<String, Object?>>> _calendarSessionsAsOf(
+    DatabaseExecutor db,
+    List<Map<String, Object?>> sessions,
+    int through,
+  ) async {
+    final result = <Map<String, Object?>>[];
+    for (var offset = 0; offset < sessions.length; offset += 120) {
+      final batch = sessions.skip(offset).take(120).toList();
+      final ids = List.filled(batch.length, '?').join(',');
+      final events = await db.rawQuery(
+        '''
+        SELECT e.* FROM attendance_event_revisions e
+        WHERE e.session_id IN ($ids) AND e.recorded_at<=? AND NOT EXISTS(
+          SELECT 1 FROM attendance_event_revisions n WHERE n.session_id=e.session_id
+            AND n.event_no=e.event_no AND n.version>e.version AND n.recorded_at<=?)
+        ORDER BY e.session_id,e.event_no''',
+        [for (final row in batch) row['id'], through, through],
+      );
+      final grouped = <Object?, List<Map<String, Object?>>>{};
+      for (final event in events) {
+        grouped.putIfAbsent(event['session_id'], () => []).add(event);
+      }
+      for (final row in batch) {
+        final history = grouped[row['id']];
+        if (history == null) continue;
+        final totals = attendanceTotals(row, history);
+        result.add({
+          ...row,
+          'first_at': totals.first,
+          'last_at': totals.last,
+          'state': switch (history.last['action']) {
+            'leave' => 'closed',
+            'breakStart' => 'resting',
+            _ => 'working',
+          },
+          'history_anomaly':
+              totals.anomaly ||
+              history.any((event) => (event['actual_at'] as int) > through),
+          'history_net': totals.net,
+          'history_late': totals.lateBeyondGrace,
+          'history_early': totals.earlyBeyondGrace,
+        });
       }
     }
     return result;
@@ -442,8 +562,9 @@ extension AttendanceDashboard on AttendanceService {
     CalendarDate first,
     CalendarDate last,
     String? employee,
-    int limit,
-  ) async {
+    int limit, {
+    int? through,
+  }) async {
     final people = employee == null
         ? (await db.rawQuery(
                 'SELECT count(*) AS count FROM employees',
@@ -462,9 +583,14 @@ extension AttendanceDashboard on AttendanceService {
       ];
       EmployeeCursor? cursor;
       do {
-        final profiles = await _attendanceProfilesOn(db, employee, cursor);
+        final profiles = await _attendanceProfilesOn(
+          db,
+          employee,
+          cursor,
+          through: through,
+        );
         final shown = profiles.take(25).toList();
-        final rows = await _projectDaysOn(db, shown, dates);
+        final rows = await _projectDaysOn(db, shown, dates, through: through);
         result.addAll(
           rows.where((row) => row.shifts.isNotEmpty || row.statuses.isNotEmpty),
         );

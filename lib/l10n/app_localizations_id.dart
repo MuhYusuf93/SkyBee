@@ -13046,5 +13046,110 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get payrollFinanceReconcileHelp =>
-      'Cocokkan catatan sumber dengan bukti Anda. Tautan ini hanya mencatat rekonsiliasi.';
+      'Cocokkan sumber dengan bukti Anda. Tautan historis ini tidak mencatat pembayaran atau beban baru.';
+
+  @override
+  String get payrollFinanceExpenseSearch =>
+      'Cari catatan, kategori, atau referensi pengeluaran';
+
+  @override
+  String get payrollFinanceExpenseEligible =>
+      'Pengeluaran historis yang memenuhi syarat';
+
+  @override
+  String get payrollFinanceExpensePrevious => 'Halaman sebelumnya';
+
+  @override
+  String get payrollFinanceLinkActive => 'Tautan aktif';
+
+  @override
+  String get payrollFinanceLinkReleased => 'Tautan dilepas';
+
+  @override
+  String get employeeAnalyticsLaborEmployees =>
+      'Karyawan dengan beban tenaga kerja terposting · tanggal pengakuan';
+
+  @override
+  String get employeeAnalyticsPostedAverage =>
+      'Rata-rata beban tenaga kerja terposting per karyawan · tanggal pengakuan';
+
+  @override
+  String get employeeAnalyticsLaborHourCoverage =>
+      'Menit kerja yang cocok dengan beban tenaga kerja terposting';
+
+  @override
+  String get employeeAnalyticsLaborHourUnknown =>
+      'Periode kerja harus cocok dan jam kerja harus terverifikasi untuk seluruh biaya yang dipilih.';
+
+  @override
+  String get employeeAnalyticsScheduledMinutes =>
+      'Durasi jadwal pada hari yang dapat dinilai (menit)';
+
+  @override
+  String get employeeAnalyticsUnassessed =>
+      'Hari dengan bukti absensi atau jadwal yang belum dinilai';
+
+  @override
+  String get employeeAnalyticsNarrowCalendar =>
+      'Pilih periode yang lebih singkat atau satu karyawan untuk menilai jadwal.';
+
+  @override
+  String get employeeAnalyticsNoCalendar =>
+      'Tidak ada jadwal yang dapat dinilai untuk pilihan ini.';
+
+  @override
+  String get employeeAnalyticsPayrollReport => 'Rekap penggajian karyawan';
+
+  @override
+  String get employeeAnalyticsAttendanceReport => 'Rekap kehadiran';
+
+  @override
+  String get employeeAnalyticsReconciliationReport =>
+      'Rekap rekonsiliasi penggajian';
+
+  @override
+  String get employeeAnalyticsReportType => 'Laporan untuk diekspor';
+
+  @override
+  String get employeeAnalyticsDetails => 'Lihat rincian';
+
+  @override
+  String get employeeAnalyticsNoDetails =>
+      'Tidak ada rincian untuk periode dan filter yang dipilih.';
+
+  @override
+  String get employeeAnalyticsPaidAsOf =>
+      'Pembayaran aktual slip ini · hingga tanggal akhir';
+
+  @override
+  String get employeeAnalyticsAdvanceDisbursed => 'Pencairan kasbon karyawan';
+
+  @override
+  String get employeeAnalyticsAllocationReversal => 'Pembalikan alokasi kasbon';
+
+  @override
+  String get employeeAnalyticsAllocationCorrection => 'Koreksi alokasi kasbon';
+
+  @override
+  String get employeeAnalyticsAdvanceScope =>
+      'Pencairan dan alokasi gaji mengikuti mutasi yang tercatat. Pengembalian tunai langsung di luar payroll belum tersedia.';
+
+  @override
+  String get employeeAnalyticsNarrowReport =>
+      'Persempit tanggal atau pilih karyawan untuk melihat seluruh kelompok komponen.';
+
+  @override
+  String get employeeAnalyticsComponents => 'Komponen penggajian';
+
+  @override
+  String get employeeAnalyticsLaborByJob =>
+      'Beban tenaga kerja terposting per jabatan historis';
+
+  @override
+  String get employeeAnalyticsLaborByEmployee =>
+      'Beban tenaga kerja terposting per karyawan dan jabatan historis';
+
+  @override
+  String get payrollFinanceReimbursementReview =>
+      'Biarkan penggantian biaya usaha pada Perlu ditinjau. Pengeluaran lama yang sudah dibayar dapat ditautkan dengan bukti. Penggantian baru dan kewajiban usaha memerlukan sumber Keuangan yang terverifikasi.';
 }

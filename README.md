@@ -1,5 +1,11 @@
 # SkyBee Kasir
 
+**Penyempurnaan penutup M5.17.3 · OPEN.** Kandidat `0.5.17+88 / V92`
+memperbaiki kecocokan filter dan ekspor, menghitung ulang kalender dari
+histori, serta memungkinkan pelepasan dan penautan ulang pengeluaran
+lama. Versi mandiri terverifikasi di Poco F6 saat ini `0.5.17+87 / V91`.
+[Matriks penyempurnaan](docs/M5173_FINAL_REFINEMENT.md).
+
 **M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED secara
 teknis.** Integrasi jurnal bersifat opsional dan dimulai dengan cutover
 Pemilik. Analitik Karyawan membedakan periode kerja, tanggal pengakuan

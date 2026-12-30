@@ -12,9 +12,9 @@ import '../../../core/money/money_codec.dart';
 import '../../../core/platform/browser_tools.dart';
 import '../../../core/presentation/screen_privacy.dart';
 import '../../../l10n/localization.dart';
+import '../../attendance/presentation/attendance_management_screen.dart';
 import '../../employees/domain/employee.dart';
 import '../../employees/presentation/employee_date_field.dart';
-import '../../finance/application/finance_service.dart';
 import '../../finance/presentation/finance_screen.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../management/application/management_service.dart';
@@ -537,7 +537,12 @@ class _ComponentsScreen extends StatelessWidget {
             ),
             _field('payrollReason'),
           ],
-          summary: [terms.name, '#${row['revision']}'],
+          summary: [
+            terms.name,
+            '#${row['revision']}',
+            if (terms.kind == PayrollLineKind.income)
+              tr(context, 'payrollFinanceReimbursementReview'),
+          ],
         );
         if (form == null || !context.mounted) return;
         await _withPayrollProof(

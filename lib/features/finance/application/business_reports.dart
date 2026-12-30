@@ -71,54 +71,67 @@ extension BusinessReports on FinanceService {
   /// Ratios use the same accrual window and minor units as the profit report.
   /// Missing, partial and non-positive denominators have no percentage.
   Future<({int? sales, int? gross})> payrollCostRatios(BusinessPeriod period) =>
-      _read((db) async {
-        if (access.database.schemaVersion < payrollFinanceVersion) {
-          return (sales: null, gross: null);
-        }
-        final report = await _businessReportOn(
-          db,
-          BusinessReport.profit,
-          period,
-          analytics: true,
-        );
-        final cutoff =
-            (await db.query(
-                  'finance_payroll_cutover',
-                  columns: ['effective_at'],
-                  where: 'id=1',
-                )).singleOrNull?['effective_at']
-                as int?;
-        if (cutoff == null ||
-            cutoff > report.start ||
-            report.cutover == null ||
-            report.cutover! > report.start) {
-          return (sales: null, gross: null);
-        }
-        final sums = (await db.rawQuery(
-          '''SELECT ${exactSqlSum('labor', 'l.minor')}
+      _read((db) => payrollCostRatiosOn(db, period));
+
+  /// For usage inside the Owner-authorized analytics lease. Reuse its labor
+  /// numerator so the reported amount and percentage use the same facts.
+  Future<({int? sales, int? gross})> payrollCostRatiosOn(
+    DatabaseExecutor db,
+    BusinessPeriod period, {
+    BigInt? recordedLabor,
+  }) async {
+    if (access.database.schemaVersion < payrollFinanceVersion) {
+      return (sales: null, gross: null);
+    }
+    final report = await _businessReportOn(
+      db,
+      BusinessReport.profit,
+      period,
+      analytics: true,
+    );
+    final cutoff =
+        (await db.query(
+              'finance_payroll_cutover',
+              columns: ['effective_at'],
+              where: 'id=1',
+            )).singleOrNull?['effective_at']
+            as int?;
+    if (cutoff == null ||
+        cutoff > report.start ||
+        report.cutover == null ||
+        report.cutover! > report.start) {
+      return (sales: null, gross: null);
+    }
+    final laborMinor =
+        recordedLabor ??
+        readExactSqlSum(
+          (await db.rawQuery(
+            '''SELECT ${exactSqlSum('labor', 'l.minor')}
           FROM finance_payroll_posts p JOIN finance_payroll_legs l ON l.post_id=p.id
           WHERE p.effective_at>=? AND p.effective_at<?
             AND l.account_key='operatingExpense' ''',
-          [report.start, report.end],
-        )).single;
-        final labor = readExactSqlSum(sums, 'labor') * _unit;
-        int? tenths(BusinessMetric metric) {
-          final row = report.rows.where((r) => r.metric == metric).singleOrNull;
-          final amount = row?.micros;
-          if (row?.state != BusinessValueState.recorded ||
-              amount == null ||
-              amount <= BigInt.zero) {
-            return null;
-          }
-          final ratio = labor * BigInt.from(1000) ~/ amount;
-          return ratio.abs().isValidInt ? ratio.toInt() : null;
-        }
-
-        return (
-          sales: tenths(BusinessMetric.sales),
-          gross: tenths(BusinessMetric.gross),
+            [report.start, report.end],
+          )).single,
+          'labor',
         );
-      });
+    final labor = laborMinor * _unit;
+    int? tenths(BusinessMetric metric) {
+      final row = report.rows.where((r) => r.metric == metric).singleOrNull;
+      final amount = row?.micros;
+      if (row?.state != BusinessValueState.recorded ||
+          amount == null ||
+          amount <= BigInt.zero) {
+        return null;
+      }
+      final ratio = labor * BigInt.from(1000) ~/ amount;
+      return ratio.abs().isValidInt ? ratio.toInt() : null;
+    }
+
+    return (
+      sales: tenths(BusinessMetric.sales),
+      gross: tenths(BusinessMetric.gross),
+    );
+  }
 
   Future<BusinessReportSnapshot> _businessReportOn(
     DatabaseExecutor db,

@@ -29,6 +29,7 @@ void payrollWidgetSuite(
   bool exerciseCashier = false,
   bool exerciseBatch = false,
   bool exerciseCorrection = false,
+  bool exerciseAnalytics = false,
 }) {
   testWidgets(
     'P20 P24 P25 production payroll routes hide pay after role replacement',
@@ -143,6 +144,29 @@ void payrollWidgetSuite(
             ),
           ),
         );
+        if (exerciseAnalytics) {
+          final shell = tester.element(find.byType(PayrollScreen));
+          Navigator.of(shell).push<void>(
+            MaterialPageRoute(builder: (_) => const EmployeeAnalyticsScreen()),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 350));
+          await see(find.text('Labor costs'));
+          final payments = find.widgetWithText(ChoiceChip, 'Payments');
+          await tester.ensureVisible(payments);
+          await tester.tap(payments.hitTestable());
+          await tester.pump();
+          final details = find.widgetWithText(TextButton, 'View details');
+          await tester.ensureVisible(details);
+          await tester.tap(details.hitTestable());
+          await tester.pump(const Duration(milliseconds: 350));
+          await see(find.text('Payroll reconciliation recap'));
+          await see(find.textContaining('Synthetic payee'));
+          await tester.pageBack();
+          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pageBack();
+          await tester.pump(const Duration(milliseconds: 350));
+        }
         if (verifyExport || exerciseBatch) {
           Future<void> select(Finder finder) async {
             await see(finder.hitTestable());

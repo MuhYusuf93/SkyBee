@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "wrongLegRejected": true,
+  "relinkChronologyRejected": true,
+  "relinkReopened": true,
+  "safeRestore": true,
+  "reopened": true,
+  "analyticsProductionRoute": true,
+  "analyticsXlsxFilename": "skybee-employee-analytics-summary-2026-12-01-2026-12-30.xlsx",
+  "verifiedCells": ["dates", "zone", "labor", "actualPayments", "coverage"],
+  "xlsxSha256": "d2805a8776f76f980168712d53a9c1679c12425cb6888658fb1670b7846a8a2a",
+  "fixtureBundleSha256": "63fd39d6081af1f8b3c3ad9de1d96d1641442274ecbf77e81b8d2ecef75b6391"
+}

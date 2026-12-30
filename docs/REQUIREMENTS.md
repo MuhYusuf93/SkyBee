@@ -1,5 +1,12 @@
 # Matriks persyaratan
 
+## Penyempurnaan penutup M5.17.3 · OPEN
+
+RF01–RF12 melacak konsistensi filter/ekspor, replay absensi kalender,
+penelusuran dan rantai tautan pengeluaran, biaya per kelompok, rincian,
+batas reimbursement, migrasi, Restore Aman, perangkat dan pemasangan.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
 P01–P24 lulus pada kombinasi bukti Windows, Chromium dan tiga perangkat.

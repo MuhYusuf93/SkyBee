@@ -9,7 +9,7 @@ import '../../../data/database/payroll_finance_schema.dart';
 /// Checks the payroll source family against canonical source facts before a
 /// staged workspace can be promoted. A balanced entry alone is insufficient.
 abstract final class PayrollFinanceValidation {
-  static Future<void> validate(DatabaseExecutor db) async {
+  static Future<void> validate(DatabaseExecutor db, {int? version}) async {
     const invalid = FormatException('backupFinanceInvalid');
     final missing = await db.rawQuery('''
       SELECT 1 FROM finance_payroll_cutover c LEFT JOIN finance_opening o ON o.id=1
@@ -77,9 +77,9 @@ abstract final class PayrollFinanceValidation {
           WHERE p.component_id=m.component_id AND p.component_revision=m.component_revision AND p.revision=m.revision-1)
       UNION ALL SELECT 1 FROM finance_payroll_legacy_reviews r
         JOIN payroll_slips s ON s.id=r.slip_id AND s.revision=r.slip_revision
-        JOIN finance_manual_transactions m ON m.id=r.manual_id JOIN finance_payroll_cutover c ON c.id=1
+        JOIN finance_manual_transactions m ON m.id=r.manual_id LEFT JOIN finance_payroll_cutover c ON c.id=1
         LEFT JOIN audit_log a ON a.id=r.audit_id
-        WHERE m.kind<>'expense' OR m.reverses IS NOT NULL OR m.amount<>r.matched_minor
+        WHERE c.id IS NULL OR m.kind<>'expense' OR m.reverses IS NOT NULL OR m.amount<>r.matched_minor
           OR m.effective_at>c.effective_at OR s.rowid>c.slip_watermark OR r.recorded_at<c.effective_at
           OR a.actor_role IS NOT 'owner' OR a.action IS NOT 'payroll_legacy_reconciled' OR a.entity_id IS NOT r.id
           OR EXISTS(SELECT 1 FROM finance_manual_transactions v WHERE v.reverses=m.id
@@ -90,6 +90,35 @@ abstract final class PayrollFinanceValidation {
           OR a.action IS NOT 'payroll_legacy_review_released' OR a.entity_id IS NOT x.id
       LIMIT 1''');
     if (missing.isNotEmpty) throw invalid;
+    final installed =
+        version ??
+        Sqflite.firstIntValue(await db.rawQuery('PRAGMA user_version'))!;
+    if (installed >= payrollReconciliationVersion) {
+      final invalidLinks = await db.rawQuery('''
+        SELECT 1 FROM finance_payroll_legacy_reviews r
+          JOIN finance_manual_transactions m ON m.id=r.manual_id
+          JOIN payroll_slips s ON s.id=r.slip_id AND s.revision=r.slip_revision
+          CROSS JOIN finance_payroll_cutover c
+        WHERE s.state NOT IN ('finalized','adjusted')
+          OR m.currency_code<>c.currency_code OR m.currency_scale<>c.currency_scale
+          OR m.posted_at>r.recorded_at OR length(trim(r.reason))=0
+          OR (r.previous_review_id IS NOT NULL AND NOT EXISTS(
+            SELECT 1 FROM finance_payroll_legacy_reviews p
+            JOIN finance_payroll_legacy_review_reversals x ON x.review_id=p.id
+            WHERE p.id=r.previous_review_id AND p.manual_id=r.manual_id
+              AND p.rowid<r.rowid AND x.recorded_at<=r.recorded_at))
+          OR r.matched_minor>s.gross
+          OR (SELECT coalesce(sum(p.matched_minor),0) FROM finance_payroll_legacy_reviews p
+            WHERE p.slip_id=r.slip_id AND p.rowid<r.rowid AND p.recorded_at<=r.recorded_at
+              AND NOT EXISTS(SELECT 1 FROM finance_payroll_legacy_review_reversals x
+                WHERE x.review_id=p.id AND x.recorded_at<=r.recorded_at))>s.gross-r.matched_minor
+        UNION ALL SELECT 1 FROM finance_payroll_legacy_reviews r WHERE $activePayrollExpenseReview
+          GROUP BY r.manual_id HAVING count(*)>1
+        UNION ALL SELECT 1 FROM finance_payroll_legacy_review_reversals x
+          WHERE length(trim(x.reason))=0
+        LIMIT 1''');
+      if (invalidLinks.isNotEmpty) throw invalid;
+    }
     final openingDifferences = await db.rawQuery(
       '''WITH cutover_slips AS (
       SELECT s.* FROM payroll_slips s JOIN finance_payroll_cutover c ON s.rowid<=c.slip_watermark

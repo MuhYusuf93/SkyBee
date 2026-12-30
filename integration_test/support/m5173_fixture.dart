@@ -1,5 +1,6 @@
 import 'package:kasir_app/app/app_services.dart';
 import 'package:kasir_app/core/domain/value_types.dart';
+import 'package:kasir_app/data/database/manual_finance_schema.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_drawer_models.dart';
 import 'package:kasir_app/features/cash_drawer/domain/cash_pieces.dart';
 import 'package:kasir_app/features/employees/domain/employee.dart';
@@ -23,6 +24,7 @@ typedef PayrollJournalFixture = ({
 Future<PayrollJournalFixture> seedPayrollJournal(
   AppServices app, {
   bool nativeBoundaryFacts = false,
+  bool exerciseReconciliation = false,
 }) async {
   String id() => const IdGenerator().next().value;
   final payroll = app.payroll;
@@ -56,6 +58,32 @@ Future<PayrollJournalFixture> seedPayrollJournal(
           ? 200000
           : 0,
   }, proof: app.management.claimFresh(financePurpose));
+  final historical = exerciseReconciliation
+      ? (await seedExactPaidPayroll(app)).slip
+      : null;
+  final historicalExpense = historical == null ? null : id();
+  if (historicalExpense != null) {
+    await app.management.reauthenticate('0001', financePurpose);
+    await app.finance.saveManualPolicy(
+      generation: app.database.generation,
+      expected: await app.finance.manualPolicy(),
+      flags: 63,
+      cashierFlags: 0,
+      proof: app.management.claimFresh(financePurpose),
+    );
+    await app.finance.postManual(
+      ManualFinanceInput(
+        operation: historicalExpense,
+        kind: ManualFinanceKind.expense,
+        account: account['id'] as String,
+        category: 'seed:interestExpense',
+        money: Money(25000, 'IDR', 0),
+        zone: 'Asia/Jakarta',
+        note: 'Synthetic already-paid expense',
+      ),
+      generation: app.database.generation,
+    );
+  }
   await app.management.reauthenticate('0001', 'payroll');
   final proof = app.management.claimFresh('payroll');
   try {
@@ -65,6 +93,31 @@ Future<PayrollJournalFixture> seedPayrollJournal(
       'Synthetic opening review',
       proof,
     );
+    if (historical != null && historicalExpense != null) {
+      final first = id();
+      await payroll.reconcileHistoricalPayroll(
+        historical.id,
+        historical.revision,
+        historicalExpense,
+        first,
+        'Synthetic first attribution',
+        proof,
+      );
+      await payroll.releaseHistoricalPayrollExpenseLink(
+        first,
+        id(),
+        'Synthetic correction',
+        proof,
+      );
+      await payroll.reconcileHistoricalPayroll(
+        historical.id,
+        historical.revision,
+        historicalExpense,
+        id(),
+        'Synthetic reviewed attribution',
+        proof,
+      );
+    }
     final day = CalendarDate('2026-12-30');
     final worker = await app.employees.create(
       EntityId(id()),
@@ -190,6 +243,48 @@ Future<PayrollJournalFixture> seedPayrollJournal(
     app.management.releaseClaim(proof);
   }
 }
+
+Future<void> assertHistoricalExpenseChain(AppServices app) =>
+    app.database.read((db) async {
+      final rows = await db.rawQuery(
+        '''SELECT p.id AS prior,r.previous_review_id,p.manual_id,
+    r.manual_id AS current_manual FROM finance_payroll_legacy_reviews r
+    JOIN finance_payroll_legacy_reviews p ON p.id=r.previous_review_id
+    JOIN finance_payroll_legacy_review_reversals x ON x.review_id=p.id
+    WHERE NOT EXISTS(SELECT 1 FROM finance_payroll_legacy_review_reversals y WHERE y.review_id=r.id)''',
+      );
+      requirePayrollFixture(
+        rows.length == 1 &&
+            rows.single['manual_id'] == rows.single['current_manual'],
+        'one active occurrence follows its released predecessor',
+      );
+    });
+
+Future<void> corruptHistoricalExpenseChronology(
+  AppServices app, {
+  bool undo = false,
+}) => app.database.transaction((db) async {
+  const trigger = 'finance_payroll_legacy_review_reversals_no_update';
+  final sql =
+      (await db.query(
+            'sqlite_master',
+            columns: ['sql'],
+            where: 'name=?',
+            whereArgs: [trigger],
+          )).single['sql']
+          as String;
+  await db.execute('DROP TRIGGER $trigger');
+  await db.rawUpdate(
+    'UPDATE finance_payroll_legacy_review_reversals SET recorded_at=recorded_at+?',
+    [undo ? -1 : 1],
+  );
+  await db.execute(sql);
+  requirePayrollFixture(
+    (await db.rawQuery('PRAGMA quick_check')).single.values.single == 'ok' &&
+        (await db.rawQuery('PRAGMA foreign_key_check')).isEmpty,
+    'structurally valid archive with chronology mismatch',
+  );
+});
 
 Future<void> _seedBoundaryFacts(
   AppServices app,

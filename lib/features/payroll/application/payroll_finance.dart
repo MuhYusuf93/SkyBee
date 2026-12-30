@@ -283,25 +283,114 @@ extension PayrollFinance on PayrollService {
 
   Future<List<Map<String, Object?>>> payrollHistoricalExpenseCandidates(
     String slip, {
-    int? before,
+    ({int date, int sequence})? before,
+    CalendarDate? first,
+    CalendarDate? last,
+    String search = '',
+    PayrollGrant? expected,
   }) => _owner((db) async {
     final cutover = await _payrollCutover(db);
     if (cutover == null) return [];
     final effective = await _slipOn(db, slip);
-    if (!effective.effective ||
-        effective.recordedAt > (cutover['effective_at'] as int)) {
-      return [];
+    if (!await _legacySlipEligible(db, effective, cutover)) return [];
+    if (first != null && last != null && first.iso.compareTo(last.iso) > 0) {
+      invalidPayroll();
+    }
+    final cutoff = cutover['effective_at'] as int;
+    final term = search.trim();
+    if (term.length > 200) invalidPayroll();
+    final relink = database.schemaVersion >= payrollReconciliationVersion;
+    // A source expense retains its recorded business zone after store changes.
+    // Broad UTC bounds let the existing date index narrow the zone lookup.
+    const dayMs = 86400000;
+    int utcMidnight(CalendarDate day) =>
+        DateTime.parse('${day.iso}T00:00:00Z').millisecondsSinceEpoch;
+    final broadStart = first == null ? null : utcMidnight(first) - dayMs;
+    final broadEnd = last == null ? null : utcMidnight(last) + 2 * dayMs;
+    String? sourceDayBounds;
+    if (broadStart != null || broadEnd != null) {
+      final zones = await db.rawQuery(
+        '''SELECT DISTINCT t.time_zone FROM finance_manual_transactions t
+        WHERE t.kind='expense' AND t.effective_at<=?
+        ${broadStart == null ? '' : 'AND t.effective_at>=?'}
+        ${broadEnd == null ? '' : 'AND t.effective_at<?'}''',
+        [cutoff, ?broadStart, ?broadEnd],
+      );
+      if (zones.isEmpty) return [];
+      sourceDayBounds = jsonEncode({
+        for (final row in zones)
+          row['time_zone'] as String: [
+            if (first != null)
+              access.clock
+                  .dayStart(first, row['time_zone'] as String)
+                  .milliseconds
+            else
+              null,
+            if (last != null)
+              access.clock
+                  .dayStart(last, row['time_zone'] as String, nextDay: true)
+                  .milliseconds
+            else
+              null,
+          ],
+      });
     }
     return db.rawQuery(
-      '''SELECT t.id,t.amount,t.note,t.category_name,t.effective_at
-      FROM finance_manual_transactions t WHERE t.kind='expense' AND t.reverses IS NULL AND t.effective_at<=?
-        ${before == null ? '' : 'AND t.effective_at<?'}
+      '''SELECT t.id,t.amount,t.note,t.category_name,t.effective_at,t.sequence,
+        t.time_zone,t.actor,t.currency_code,a.name AS account_name
+      FROM finance_manual_transactions t JOIN finance_accounts a ON a.id=t.account_id
+      WHERE t.kind='expense' AND t.reverses IS NULL AND t.effective_at<=?
+        AND t.posted_at<=? AND t.currency_code=? AND t.currency_scale=? AND t.amount<=?
+        ${broadStart == null ? '' : 'AND t.effective_at>=?'}
+        ${broadEnd == null ? '' : 'AND t.effective_at<?'}
+        ${sourceDayBounds == null ? '' : '''AND EXISTS(SELECT 1 FROM json_each(?) z WHERE z.key=t.time_zone
+          AND (json_extract(z.value,'\$[0]') IS NULL OR t.effective_at>=json_extract(z.value,'\$[0]'))
+          AND (json_extract(z.value,'\$[1]') IS NULL OR t.effective_at<json_extract(z.value,'\$[1]')))'''}
+        ${before == null ? '' : 'AND (t.effective_at,t.sequence)<(?,?)'}
+        ${term.isEmpty ? '' : '''AND (instr(lower(t.note),lower(?))>0
+          OR instr(lower(t.category_name),lower(?))>0 OR t.id=?)'''}
         AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions r WHERE r.reverses=t.id)
-        AND NOT EXISTS(SELECT 1 FROM finance_payroll_legacy_reviews r WHERE r.manual_id=t.id)
-      ORDER BY t.effective_at DESC,t.id LIMIT 40''',
-      [cutover['effective_at'], ?before],
+        AND NOT EXISTS(SELECT 1 FROM finance_payroll_legacy_reviews r WHERE r.manual_id=t.id
+          ${relink ? 'AND $activePayrollExpenseReview' : ''})
+      ORDER BY t.effective_at DESC,t.sequence DESC LIMIT 41''',
+      [
+        cutoff,
+        cutoff,
+        cutover['currency_code'],
+        cutover['currency_scale'],
+        await _remainingHistoricalExpenseOn(db, effective),
+        ?broadStart,
+        ?broadEnd,
+        ?sourceDayBounds,
+        if (before != null) ...[before.date, before.sequence],
+        if (term.isNotEmpty) ...[term, term, term],
+      ],
     );
-  });
+  }, expected: expected);
+
+  Future<bool> _legacySlipEligible(
+    DatabaseExecutor db,
+    PayrollSlip slip,
+    Map<String, Object?> cutover,
+  ) async =>
+      slip.effective &&
+      (await db.rawQuery(
+        '''SELECT 1 FROM payroll_slips
+        WHERE id=? AND revision=? AND rowid<=?''',
+        [slip.id, slip.revision, cutover['slip_watermark']],
+      )).isNotEmpty;
+
+  Future<int> _remainingHistoricalExpenseOn(
+    DatabaseExecutor db,
+    PayrollSlip slip,
+  ) async {
+    final row = (await db.rawQuery(
+      '''SELECT coalesce(sum(r.matched_minor),0) AS assigned
+      FROM finance_payroll_legacy_reviews r WHERE r.slip_id=? AND $activePayrollExpenseReview''',
+      [slip.id],
+    )).single;
+    return slip.totals.gross - (row['assigned'] as int);
+  }
 
   /// Owner attribution is supporting evidence. It produces no journal, cash,
   /// or change to the confirmed opening position.
@@ -316,27 +405,13 @@ extension PayrollFinance on PayrollService {
     EntityId(operation);
     final note = payrollText(reason);
     access.requireClaim(proof, 'payroll');
-    final cutover = await _payrollCutover(db);
-    final effective = await _atRevision(db, slip, revision);
-    if (cutover == null ||
-        !effective.effective ||
-        effective.recordedAt > (cutover['effective_at'] as int)) {
-      throw const AppError('payrollFinanceLegacyReview');
-    }
-    final manual = (await db.rawQuery(
-      '''SELECT t.amount FROM finance_manual_transactions t
-      WHERE t.id=? AND t.kind='expense' AND t.reverses IS NULL AND t.effective_at<=?
-        AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions r WHERE r.reverses=t.id)''',
-      [manualId, cutover['effective_at']],
-    )).singleOrNull;
-    if (manual == null) throw const AppError('payrollFinanceLegacyReview');
     final prior = (await db.query(
       'finance_payroll_legacy_reviews',
-      where: 'manual_id=?',
-      whereArgs: [manualId],
+      where: 'id=?',
+      whereArgs: [operation],
     )).singleOrNull;
     if (prior != null) {
-      if (prior['id'] != operation ||
+      if (prior['manual_id'] != manualId ||
           prior['slip_id'] != slip ||
           prior['slip_revision'] != revision ||
           prior['reason'] != note) {
@@ -344,16 +419,41 @@ extension PayrollFinance on PayrollService {
       }
       return;
     }
+    final cutover = await _payrollCutover(db);
+    final effective = await _atRevision(db, slip, revision);
+    if (cutover == null || !await _legacySlipEligible(db, effective, cutover)) {
+      throw const AppError('payrollFinanceLegacyReview');
+    }
+    final manual = (await db.rawQuery(
+      '''SELECT t.amount FROM finance_manual_transactions t
+      WHERE t.id=? AND t.kind='expense' AND t.reverses IS NULL AND t.effective_at<=?
+        AND t.posted_at<=? AND t.currency_code=? AND t.currency_scale=?
+        AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions r WHERE r.reverses=t.id)''',
+      [
+        manualId,
+        cutover['effective_at'],
+        cutover['effective_at'],
+        cutover['currency_code'],
+        cutover['currency_scale'],
+      ],
+    )).singleOrNull;
+    if (manual == null) throw const AppError('payrollFinanceLegacyReview');
+    final relink = database.schemaVersion >= payrollReconciliationVersion;
+    final previous = (await db.rawQuery(
+      '''SELECT r.id,x.id AS released,x.recorded_at AS released_at
+      FROM finance_payroll_legacy_reviews r LEFT JOIN finance_payroll_legacy_review_reversals x ON x.review_id=r.id
+      WHERE r.manual_id=? ORDER BY r.rowid DESC LIMIT 1''',
+      [manualId],
+    )).singleOrNull;
+    final timestamp = access.clock.milliseconds;
+    if (previous != null &&
+        (!relink ||
+            previous['released'] == null ||
+            (previous['released_at'] as int) > timestamp)) {
+      throw const AppError('payrollChanged');
+    }
     final amount = manual['amount'] as int;
-    final assigned =
-        (await db.rawQuery(
-              '''SELECT coalesce(sum(r.matched_minor),0) AS amount
-      FROM finance_payroll_legacy_reviews r WHERE r.slip_id=? AND NOT EXISTS(
-        SELECT 1 FROM finance_payroll_legacy_review_reversals x WHERE x.review_id=r.id)''',
-              [slip],
-            )).single['amount']
-            as int;
-    if (amount > effective.totals.gross - assigned) {
+    if (amount > await _remainingHistoricalExpenseOn(db, effective)) {
       throw const AppError('payrollFinanceLegacyReview');
     }
     await db.insert('finance_payroll_legacy_reviews', {
@@ -363,7 +463,8 @@ extension PayrollFinance on PayrollService {
       'manual_id': manualId,
       'matched_minor': amount,
       'reason': note,
-      'recorded_at': access.clock.milliseconds,
+      'recorded_at': timestamp,
+      if (relink) 'previous_review_id': previous?['id'],
       'audit_id': await _payrollFinanceAudit(
         db,
         'payroll_legacy_reconciled',
@@ -374,14 +475,21 @@ extension PayrollFinance on PayrollService {
   }, write: true);
 
   Future<List<Map<String, Object?>>> payrollHistoricalExpenseLinks(
-    String slip,
-  ) => _owner((db) async {
+    String slip, {
+    ({int date, String id})? before,
+  }) => _owner((db) async {
     if (!financeSupported) return [];
     return db.rawQuery(
-      '''SELECT r.*,x.id AS released FROM finance_payroll_legacy_reviews r
+      '''SELECT r.*,x.id AS released,x.reason AS release_reason,x.recorded_at AS release_at,
+        m.note AS expense_note,m.category_name,m.effective_at,m.time_zone
+      FROM finance_payroll_legacy_reviews r JOIN finance_manual_transactions m ON m.id=r.manual_id
       LEFT JOIN finance_payroll_legacy_review_reversals x ON x.review_id=r.id
-      WHERE r.slip_id=? ORDER BY r.recorded_at DESC,r.id LIMIT 40''',
-      [slip],
+      WHERE r.slip_id=? ${before == null ? '' : 'AND (r.recorded_at,r.id)<(?,?)'}
+      ORDER BY r.recorded_at DESC,r.id DESC LIMIT 41''',
+      [
+        slip,
+        if (before != null) ...[before.date, before.id],
+      ],
     );
   });
 
@@ -410,6 +518,16 @@ extension PayrollFinance on PayrollService {
         throw const AppError('payrollChanged');
       }
       return;
+    }
+    if ((original['recorded_at'] as int) > access.clock.milliseconds ||
+        (await db.query(
+          'finance_manual_transactions',
+          columns: ['id'],
+          where: 'reverses=?',
+          whereArgs: [original['manual_id']],
+          limit: 1,
+        )).isNotEmpty) {
+      throw const AppError('payrollFinanceLegacyReview');
     }
     await db.insert('finance_payroll_legacy_review_reversals', {
       'id': operation,

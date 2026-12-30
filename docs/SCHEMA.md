@@ -1,5 +1,17 @@
 # Skema dan migration — M1–M4 + Localization/Money
 
+## Penyempurnaan penutup M5.17.3 · V92
+
+Migrasi membangun ulang `finance_payroll_legacy_reviews` dan
+`finance_payroll_legacy_review_reversals` dengan rowid, ID, FK, alasan,
+audit dan waktu dari V91. `previous_review_id` menunjuk tautan yang sudah
+dilepas. Satu akar per pengeluaran dan satu penerus per tautan menjaga
+rantai historis. Trigger melarang perubahan atau penghapusan fakta,
+tautan aktif ganda, tautan ke sumber yang sudah dibalik serta reversal
+pengeluaran selama tautan aktif. Salinan tabel sementara berada di basis
+data yang sama selama transaksi migrasi. Tidak ada jurnal yang diposting.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## M5.17.3 · V91
 
 Migrasi menambah opsi integrasi dan analitik pada `store_feature_policy`

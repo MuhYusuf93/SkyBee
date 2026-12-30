@@ -12,6 +12,7 @@ import '../../attendance/application/attendance_service.dart';
 import '../../attendance/domain/work_attendance.dart';
 import '../../employees/application/employee_service.dart';
 import '../../employees/domain/employee.dart';
+import '../../finance/application/finance_service.dart';
 import '../../cash_drawer/application/cash_drawer_ledger.dart';
 import '../../cash_drawer/domain/cash_pieces.dart';
 import '../../cashier/application/cashier_store.dart';
@@ -22,6 +23,7 @@ part 'payroll_calculation.dart';
 part 'payroll_settlement.dart';
 part 'payroll_finance.dart';
 part 'employee_analytics.dart';
+part 'employee_analytics_details.dart';
 part 'payroll_payment_batch.dart';
 
 typedef PayrollManualDay = ({

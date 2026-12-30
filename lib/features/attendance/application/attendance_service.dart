@@ -139,27 +139,66 @@ final class AttendanceService {
             0,
       );
 
+  /// Detail and export share the historical day classifier used by analytics.
+  Future<List<AttendanceDayRow>> payrollCalendarDetailsOn(
+    DatabaseExecutor db,
+    CalendarDate first,
+    CalendarDate last,
+    String? employee, {
+    required int through,
+    required int limit,
+  }) => _selectedDaysOn(db, first, last, employee, limit, through: through);
+
+  /// Lexically paged session records have the same as-of replay and conflict
+  /// checks whether they feed analytics summaries or the daily classifier.
+  Future<List<Map<String, Object?>>> payrollSessionsAsOfOn(
+    DatabaseExecutor db,
+    List<Map<String, Object?>> page,
+    int through,
+  ) async {
+    final sessions = await _calendarSessionsAsOf(db, page, through);
+    final conflicts = await _sessionConflictsOn(db, sessions, through: through);
+    return [
+      for (final row in sessions)
+        if (conflicts.contains(row['id']))
+          {...row, 'history_anomaly': true}
+        else
+          row,
+    ];
+  }
+
   /// Owner summaries reuse the canonical daily classifier within their read
   /// lease. Missing calendar policy and unfinished shifts have no denominator.
-  Future<({int scheduled, int present, int awaiting})> payrollCalendarCountsOn(
+  Future<
+    ({int scheduled, int present, int awaiting, int scheduledMilliseconds})
+  >
+  payrollCalendarCountsOn(
     DatabaseExecutor db,
     CalendarDate first,
     CalendarDate last, {
     String? employee,
     String? job,
+    required int through,
   }) async {
     await access.authorize(db);
-    final records = await _selectedDaysOn(db, first, last, employee, 15000);
-    var scheduled = 0, present = 0, awaiting = 0;
+    final records = await _selectedDaysOn(
+      db,
+      first,
+      last,
+      employee,
+      15000,
+      through: through,
+    );
+    var scheduled = 0, present = 0, awaiting = 0, scheduledMilliseconds = 0;
     for (final row in records) {
-      if (job != null && row.job != job || row.shifts.isEmpty) continue;
+      if (job != null && row.job != job) continue;
+      if (row.statuses.contains('attendanceCategory_holiday')) continue;
       if (row.statuses.any(
         const {
           'attendanceLegacyPolicy',
           'attendanceOwnerReview',
           'attendanceNotYet',
           'attendanceIncomplete',
-          'attendanceCategory_holiday',
         }.contains,
       )) {
         awaiting++;
@@ -169,11 +208,17 @@ final class AttendanceService {
           row.statuses.contains('attendanceAbsent') ||
           row.statuses.contains('attendancePartialAbsent');
       final worked = row.statuses.contains('attendancePresent');
-      if (!worked && !unworked) continue;
+      if (row.assessableMilliseconds == null || !worked && !unworked) continue;
       scheduled++;
+      scheduledMilliseconds += row.assessableMilliseconds!;
       if (worked && !unworked) present++;
     }
-    return (scheduled: scheduled, present: present, awaiting: awaiting);
+    return (
+      scheduled: scheduled,
+      present: present,
+      awaiting: awaiting,
+      scheduledMilliseconds: scheduledMilliseconds,
+    );
   }
 
   Future<AttendanceConfiguration> configuration() => _owner(_configurationOn);
@@ -267,8 +312,9 @@ final class AttendanceService {
 
   Future<_DayPolicy?> _dayPolicyOn(
     DatabaseExecutor db,
-    CalendarDate day,
-  ) async {
+    CalendarDate day, {
+    int? through,
+  }) async {
     if (database.schemaVersion < attendanceHistoryVersion) {
       final previous = await _configurationOn(db);
       return (
@@ -279,8 +325,8 @@ final class AttendanceService {
     }
     final record = (await db.query(
       'attendance_day_policies',
-      where: 'effective_day<=?',
-      whereArgs: [day.iso],
+      where: 'effective_day<=? ${through == null ? '' : 'AND recorded_at<=?'}',
+      whereArgs: [day.iso, ?through],
       orderBy: 'effective_day DESC,id DESC',
       limit: 1,
     )).singleOrNull;

@@ -372,6 +372,8 @@ void main() {
     expect(analytics.activeEmployees, 1);
     expect(analytics.workedDays, 1);
     expect(analytics.workMilliseconds, 4 * 3600000);
+    expect((analytics.presentScheduled, analytics.scheduledDays), (1, 1));
+    expect(analytics.scheduledMilliseconds, 4 * 3600000);
     expect(analytics.approvedLeave, [(category: 'leave', halfDays: 1)]);
     expect(analytics.recordedLabor, isNull);
     final manual = await app.payroll.employeeAnalytics(
@@ -396,6 +398,27 @@ void main() {
       employee: worker.id,
     );
     expect(historical.approvedLeave, analytics.approvedLeave);
+    expect((historical.presentScheduled, historical.scheduledDays), (1, 1));
+    expect(historical.scheduledMilliseconds, 4 * 3600000);
+    expect(historical.workMilliseconds, 4 * 3600000);
+    final archivedFact = await app.payroll.employeeAnalyticsDetails(
+      (
+        first: day,
+        last: day,
+        employee: worker.id,
+        employeeName: null,
+        job: null,
+        source: null,
+      ),
+      historical,
+      EmployeeAnalyticsReportKind.attendance,
+      app.payroll.grant,
+    );
+    expect(archivedFact.single.note, 'Morning · Afternoon');
+    expect(archivedFact.single.amounts.map((row) => row.amount), [
+      BigInt.from(240),
+      BigInt.from(240),
+    ]);
     await app.database.read(PayrollRestoreValidation.validate);
   });
 

@@ -1,0 +1,22 @@
+{
+  "platform": "Windows",
+  "baselineCommit": "0d07b1fce11d3301937beca1a7788622050a615e",
+  "candidateVersion": "0.5.17+88",
+  "candidateSchema": 92,
+  "analyzer": "No issues found",
+  "localization": {"bilingualMessages": 3959, "typed": 28, "dynamicPrefixes": 44},
+  "targetedSuite": {"passed": 14, "failedInitially": 1, "retry": "small-screen scroll target resolved and payroll recap XLSX parsed"},
+  "snapshot": {
+    "baselineStalePaymentMinor": 3300000,
+    "pendingExportBlocked": true,
+    "outOfOrderCompletionIgnored": true,
+    "errorRetry": true,
+    "pdfRasterDateAndPaymentMatched": true,
+    "xlsxDatePaymentAndCategoryMatched": true,
+    "pickerSessionRevocationPreventedWrite": true
+  },
+  "attendance": {"historicalAssessedDays": 1, "present": 1, "scheduledMinutes": 240, "actualMinutes": 240, "unchangedAfterLaterLeaveCancellation": true},
+  "reconciliation": {"sameTimestampCandidates": 44, "pagesStable": true, "migratedFromV91": true, "releaseAndRelink": true, "concurrentConflict": true, "idempotentRetry": true, "reversalGuards": true, "ledgerOpeningAndFundsUnchanged": true, "quickCheck": "ok", "foreignKeysValid": true},
+  "laborCohort": {"postedMinor": 1200000, "hoursMatched": 120, "allEmployeeHours": 200, "costPerHourMinor": 10000, "employeesWithFinalSlips": 1, "finalSlips": 2, "shiftedWorkWindowUnavailable": true},
+  "investor": {"profitMinor": 20000000, "allocationMinor": 6000000, "paymentDidNotAlterDetermination": true}
+}

@@ -23675,8 +23675,182 @@ abstract class AppLocalizations {
   /// No description provided for @payrollFinanceReconcileHelp.
   ///
   /// In en, this message translates to:
-  /// **'Confirm the source record against your evidence. This link records the reconciliation only.'**
+  /// **'Confirm the source against your evidence. This historical link does not record another payment or expense.'**
   String get payrollFinanceReconcileHelp;
+
+  /// No description provided for @payrollFinanceExpenseSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expense notes, category or reference'**
+  String get payrollFinanceExpenseSearch;
+
+  /// No description provided for @payrollFinanceExpenseEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible historical expense'**
+  String get payrollFinanceExpenseEligible;
+
+  /// No description provided for @payrollFinanceExpensePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get payrollFinanceExpensePrevious;
+
+  /// No description provided for @payrollFinanceLinkActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active link'**
+  String get payrollFinanceLinkActive;
+
+  /// No description provided for @payrollFinanceLinkReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Released link'**
+  String get payrollFinanceLinkReleased;
+
+  /// No description provided for @employeeAnalyticsLaborEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees with posted labor expense · recognition date'**
+  String get employeeAnalyticsLaborEmployees;
+
+  /// No description provided for @employeeAnalyticsPostedAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average posted labor expense per employee · recognition date'**
+  String get employeeAnalyticsPostedAverage;
+
+  /// No description provided for @employeeAnalyticsLaborHourCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Work minutes matched to posted labor expense'**
+  String get employeeAnalyticsLaborHourCoverage;
+
+  /// No description provided for @employeeAnalyticsLaborHourUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A matching work period and verified hours are required for all included labor costs.'**
+  String get employeeAnalyticsLaborHourUnknown;
+
+  /// No description provided for @employeeAnalyticsScheduledMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled span on assessed work days (minutes)'**
+  String get employeeAnalyticsScheduledMinutes;
+
+  /// No description provided for @employeeAnalyticsUnassessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassessed days with attendance or schedule evidence'**
+  String get employeeAnalyticsUnassessed;
+
+  /// No description provided for @employeeAnalyticsNarrowCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a shorter period or one employee to evaluate the schedule.'**
+  String get employeeAnalyticsNarrowCalendar;
+
+  /// No description provided for @employeeAnalyticsNoCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no assessable schedule for this selection.'**
+  String get employeeAnalyticsNoCalendar;
+
+  /// No description provided for @employeeAnalyticsPayrollReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee payroll recap'**
+  String get employeeAnalyticsPayrollReport;
+
+  /// No description provided for @employeeAnalyticsAttendanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance recap'**
+  String get employeeAnalyticsAttendanceReport;
+
+  /// No description provided for @employeeAnalyticsReconciliationReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll reconciliation recap'**
+  String get employeeAnalyticsReconciliationReport;
+
+  /// No description provided for @employeeAnalyticsReportType.
+  ///
+  /// In en, this message translates to:
+  /// **'Export report'**
+  String get employeeAnalyticsReportType;
+
+  /// No description provided for @employeeAnalyticsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get employeeAnalyticsDetails;
+
+  /// No description provided for @employeeAnalyticsNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No details in the selected period and filters.'**
+  String get employeeAnalyticsNoDetails;
+
+  /// No description provided for @employeeAnalyticsPaidAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual pay for this slip · through end date'**
+  String get employeeAnalyticsPaidAsOf;
+
+  /// No description provided for @employeeAnalyticsAdvanceDisbursed.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee advance disbursed'**
+  String get employeeAnalyticsAdvanceDisbursed;
+
+  /// No description provided for @employeeAnalyticsAllocationReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance allocation reversed'**
+  String get employeeAnalyticsAllocationReversal;
+
+  /// No description provided for @employeeAnalyticsAllocationCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance allocation correction'**
+  String get employeeAnalyticsAllocationCorrection;
+
+  /// No description provided for @employeeAnalyticsAdvanceScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance payments and payroll allocations use recorded movements. Direct cash repayment outside payroll is unavailable.'**
+  String get employeeAnalyticsAdvanceScope;
+
+  /// No description provided for @employeeAnalyticsNarrowReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow the dates or employee filter to see all component groups.'**
+  String get employeeAnalyticsNarrowReport;
+
+  /// No description provided for @employeeAnalyticsComponents.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll components'**
+  String get employeeAnalyticsComponents;
+
+  /// No description provided for @employeeAnalyticsLaborByJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted labor expense by historical job'**
+  String get employeeAnalyticsLaborByJob;
+
+  /// No description provided for @employeeAnalyticsLaborByEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted labor expense by employee and historical job'**
+  String get employeeAnalyticsLaborByEmployee;
+
+  /// No description provided for @payrollFinanceReimbursementReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep business reimbursements under Review. Paid historical expenses can be linked with evidence. New reimbursements and existing business liabilities require their own verified Finance source.'**
+  String get payrollFinanceReimbursementReview;
 }
 
 class _AppLocalizationsDelegate

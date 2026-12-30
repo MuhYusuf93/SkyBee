@@ -33,6 +33,7 @@ void main() {
     completed: () => passed = true,
     exerciseCashier: true,
     exerciseCorrection: true,
+    exerciseAnalytics: true,
     secureFlag: () async =>
         await const MethodChannel(
           'kasir_app/window_probe',
@@ -43,7 +44,7 @@ void main() {
     if (path case final file?) await factory.deleteDatabase(file);
     if (passed) {
       debugPrint(
-        'M5173_UI_RESULT {"ownerCorrection":true,"warehouseHidden":true,"windowSecure":true,"cashier":true}',
+        'M5173_UI_RESULT {"ownerCorrection":true,"warehouseHidden":true,"windowSecure":true,"cashier":true,"analyticsReconciliationDetail":true}',
       );
     }
   });

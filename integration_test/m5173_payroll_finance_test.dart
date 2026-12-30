@@ -106,7 +106,11 @@ void main() {
         );
         final data = legacy
             ? null
-            : await seedPayrollJournal(donor, nativeBoundaryFacts: true);
+            : await seedPayrollJournal(
+                donor,
+                nativeBoundaryFacts: true,
+                exerciseReconciliation: true,
+              );
         if (!legacy) {
           archives.add((await donor.backups.create(code: recovery)).file);
         }
@@ -145,10 +149,27 @@ void main() {
           );
         } else {
           await assertPayrollJournal(recipient, data);
+          await assertHistoricalExpenseChain(recipient);
           expect(await payrollBoundaryFactsPresent(recipient), isTrue);
-          await corruptPayrollJournal(donor, data.correction);
+          await corruptHistoricalExpenseChronology(donor);
           archives.add((await donor.backups.create(code: recovery)).file);
           final generation = recipient.database.generation;
+          const archiveError = 'backupFinanceInvalid';
+          await expectLater(
+            recipient.backups.inspect(archives.last, recovery),
+            throwsA(
+              isA<FormatException>().having(
+                (error) => error.message,
+                'message',
+                archiveError,
+              ),
+            ),
+          );
+          expect(recipient.database.generation, generation);
+          await assertHistoricalExpenseChain(recipient);
+          await corruptHistoricalExpenseChronology(donor, undo: true);
+          await corruptPayrollJournal(donor, data.correction);
+          archives.add((await donor.backups.create(code: recovery)).file);
           await expectLater(
             recipient.backups.inspect(archives.last, recovery),
             throwsA(
@@ -164,7 +185,7 @@ void main() {
         }
         await checkPayrollCashier(recipient);
         debugPrint(
-          'M5173_RESULT {"v90Migration":true,"legacyArchive":$legacy,"safeRestore":true,"wrongLegRejected":${!legacy},"cashier":true,"reopened":true,"drawerInvestor":${!legacy},"staleGrantRejected":true}',
+          'M5173_RESULT {"v90Migration":true,"legacyArchive":$legacy,"safeRestore":true,"wrongLegRejected":${!legacy},"relinkChronologyRejected":${!legacy},"relinkReopened":${!legacy},"cashier":true,"reopened":true,"drawerInvestor":${!legacy},"staleGrantRejected":true}',
         );
       } finally {
         for (final app in opened) {

@@ -363,9 +363,18 @@ void main() {
         final sql = (await db.rawQuery(
           'SELECT sql FROM sqlite_master',
         )).map((row) => row['sql']).toSet();
-        for (final statement in payrollFinanceMigration.where(
-          (sql) => sql.startsWith('CREATE '),
-        )) {
+        final expected = <String, String>{};
+        for (final statement in [
+          ...payrollFinanceMigration,
+          ...payrollReconciliationMigration,
+        ]) {
+          if (!statement.startsWith('CREATE ')) continue;
+          final identity = statement
+              .replaceFirst('CREATE UNIQUE INDEX ', 'CREATE INDEX ')
+              .split(RegExp(r'[\s(]+'))[2];
+          expected[identity] = statement;
+        }
+        for (final statement in expected.values) {
           expect(
             sql.contains(statement),
             isTrue,

@@ -899,8 +899,9 @@ extension on AttendanceService {
 
   Future<Set<String>> _sessionConflictsOn(
     DatabaseExecutor db,
-    List<Map<String, Object?>> rows,
-  ) async {
+    List<Map<String, Object?>> rows, {
+    int? through,
+  }) async {
     if (rows.isEmpty) return {};
     final conflicts = <String>{};
     final requests = <(String, CalendarDate), Set<(String, int)>>{};
@@ -925,7 +926,12 @@ extension on AttendanceService {
     final keys = requests.keys.toList();
     for (var offset = 0; offset < keys.length; offset += 150) {
       final chunk = keys.skip(offset).take(150).toList();
-      final facts = await EmployeeService.effectiveBatchOn(db, chunk);
+      final facts = await EmployeeService.effectiveBatchOn(
+        db,
+        chunk,
+        throughRevision: through == null ? null : 0x1fffffffffffff,
+        recordedBy: through,
+      );
       for (final (index, fact) in facts.indexed) {
         for (final (id, period) in requests[chunk[index]]!) {
           if (fact?.eligible != true || fact?.period != period) {
@@ -936,26 +942,47 @@ extension on AttendanceService {
     }
     final placeholders = List.filled(rows.length, '?').join(',');
     final scoped = database.schemaVersion >= attendanceHistoryVersion;
-    final leave = await db.rawQuery('''
-      SELECT s.id FROM attendance_sessions s
+    final leave = await db.rawQuery(
+      '''
+      ${through == null ? '' : 'WITH projected(id,employee_id,period,work_day,first_at,last_at,state) AS (VALUES ${List.filled(rows.length, '(?,?,?,?,?,?,?)').join(',')})'}
+      SELECT s.id FROM ${through == null ? 'attendance_sessions' : 'projected'} s
       WHERE s.id IN ($placeholders) AND (
         EXISTS(SELECT 1 FROM work_leave_revisions l JOIN work_leave_types t
           ON t.id=l.type_id AND t.revision=l.type_revision
           WHERE l.employee_id=s.employee_id AND l.period=s.period AND l.start_day<=s.work_day
           AND l.end_day>=s.work_day AND l.state='approved'
           AND t.category<>'fieldWork'
+          ${through == null ? '' : 'AND l.recorded_at<=?'}
           ${scoped ? '''AND (l.portion='full' OR NOT EXISTS(SELECT 1 FROM work_leave_schedule_basis b WHERE b.id=l.id)
              OR EXISTS(SELECT 1 FROM work_leave_schedule_intervals i WHERE i.id=l.id
                AND i.end_at>s.first_at AND (i.start_at<s.last_at OR (s.state='working' AND i.start_at=s.first_at))))''' : ''}
-          AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision))
+          AND NOT EXISTS(SELECT 1 FROM work_leave_revisions n WHERE n.id=l.id AND n.revision>l.revision
+            ${through == null ? '' : 'AND n.recorded_at<=?'}))
         OR (SELECT ${scoped ? "CASE WHEN c.assignment_id IS NULL THEN a.kind ELSE 'clear' END" : 'a.kind'} FROM work_assignment_revisions a
           ${scoped ? 'JOIN work_assignment_periods p ON p.assignment_id=a.id AND p.period=s.period LEFT JOIN work_week_cleared_days c ON c.assignment_id=a.id' : ''}
           WHERE a.employee_id=s.employee_id AND a.start_day=s.work_day AND a.active=1
+          ${through == null ? '' : 'AND a.recorded_at<=?'}
           AND a.kind IN ('holiday','override') AND NOT EXISTS(
-            SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision)
+            SELECT 1 FROM work_assignment_revisions n WHERE n.id=a.id AND n.revision>a.revision
+              ${through == null ? '' : 'AND n.recorded_at<=?'})
           ORDER BY a.recorded_at DESC,a.rowid DESC LIMIT 1)='holiday'
       )
-    ''', rows.map((row) => row['id']).toList());
+    ''',
+      [
+        if (through != null)
+          for (final row in rows) ...[
+            row['id'],
+            row['employee_id'],
+            row['period'],
+            row['work_day'],
+            row['first_at'],
+            row['last_at'],
+            row['state'],
+          ],
+        for (final row in rows) row['id'],
+        if (through != null) ...[through, through, through, through],
+      ],
+    );
     conflicts.addAll(leave.map((row) => row['id'] as String));
     return conflicts;
   }

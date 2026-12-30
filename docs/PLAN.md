@@ -1,5 +1,13 @@
 # Rencana milestone
 
+## Penyempurnaan penutup M5.17.3 · OPEN
+
+Selesaikan RF01–RF12 untuk filter dan ekspor, kalender historis,
+rekonsiliasi histori, indikator biaya dan rincian. V92 memigrasikan
+tautan aktif/dilepas. Verifikasi Restore Aman, tiga perangkat dan
+penutupan di remote sebelum pembaruan mandiri yang berikutnya.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
 Gerbang implementasi, laporan, keamanan, Restore Aman dan tiga perangkat

@@ -471,6 +471,7 @@ class _SlipViewState extends State<_SlipView> {
   List<_Row> _allocationHistory = [];
   List<_Row> _journal = [];
   List<_Row> _legacyExpenseLinks = [];
+  bool _moreLegacyExpenseLinks = false;
   bool _legacyExpenseReview = false;
   bool _moreAllocations = false;
   bool _moreEvents = false;
@@ -508,7 +509,7 @@ class _SlipViewState extends State<_SlipView> {
           : null;
       final legacyReview =
           financeCutover != null && _slip!.recordedAt <= financeCutover;
-      final expenseLinks = legacyReview
+      final expenseLinks = widget.revision == null
           ? await app.payroll.payrollHistoricalExpenseLinks(widget.id)
           : <_Row>[];
       if (mounted) {
@@ -517,7 +518,8 @@ class _SlipViewState extends State<_SlipView> {
           _allocationHistory = corrections;
           _journal = journal;
           _legacyExpenseReview = legacyReview;
-          _legacyExpenseLinks = expenseLinks;
+          _legacyExpenseLinks = expenseLinks.take(40).toList();
+          _moreLegacyExpenseLinks = expenseLinks.length > 40;
           _moreAllocations = corrections.length == 40;
           _moreEvents = events.length == 40;
         });
@@ -1046,33 +1048,33 @@ class _SlipViewState extends State<_SlipView> {
   Future<void> _legacyExpense(PayrollSlip slip, {_Row? linked}) => _run((
     app,
   ) async {
-    List<_Row> options = [];
+    final grant = app.payroll.grant;
+    _Row? expense;
     if (linked == null) {
-      options = await app.payroll.payrollHistoricalExpenseCandidates(slip.id);
+      expense = await showManagedDialog<_Row>(
+        context: context,
+        builder: (_) => ProtectedDialog(
+          child: _HistoricalExpensePicker(slip: slip, grant: grant),
+        ),
+      );
+      if (!mounted || expense == null) return;
+      await app.payroll.recheck(grant);
     }
     if (!mounted) return;
-    if (linked == null && options.isEmpty) {
-      await _form(
-        context,
-        'payrollFinanceReconcile',
-        [],
-        summary: [tr(context, 'payrollFinanceNoLegacyExpenses')],
-      );
-      return;
-    }
+    final source = expense ?? linked!;
+    final day = app.management.clock
+        .dateAt(source['effective_at'] as int, source['time_zone'] as String)
+        .iso;
     final form = await _form(
       context,
       linked == null ? 'payrollFinanceReconcile' : 'payrollFinanceReleaseLink',
-      [
-        if (linked == null)
-          _options('payrollFinancePriorExpenses', {
-            for (final row in options)
-              row['id'] as String:
-                  '${row['category_name']} · ${_money(context, slip.snapshot, row['amount'] as int)} · ${row['note']}',
-          }),
-        _field('payrollReason'),
+      [_field('payrollReason')],
+      summary: [
+        tr(context, 'payrollFinanceReconcileHelp'),
+        "$day · ${source['category_name']} · ${_money(context, slip.snapshot, (source['amount'] ?? source['matched_minor']) as int)}",
+        '${source['note'] ?? source['expense_note']}',
+        '${source['manual_id'] ?? source['id']}',
       ],
-      summary: [tr(context, 'payrollFinanceReconcileHelp')],
     );
     if (form == null || !mounted) return;
     final operation = _ids.next().value;
@@ -1082,7 +1084,7 @@ class _SlipViewState extends State<_SlipView> {
           ? app.payroll.reconcileHistoricalPayroll(
               slip.id,
               slip.revision,
-              form.first,
+              source['id'] as String,
               operation,
               form.last,
               proof,
@@ -1095,6 +1097,27 @@ class _SlipViewState extends State<_SlipView> {
             ),
     );
   });
+
+  Future<void> _olderLegacyExpenseLinks() async {
+    if (_busy || !_moreLegacyExpenseLinks) return;
+    final last = _legacyExpenseLinks.last;
+    setState(() => _busy = true);
+    try {
+      final rows = await _app.payroll.payrollHistoricalExpenseLinks(
+        widget.id,
+        before: (date: last['recorded_at'] as int, id: last['id'] as String),
+      );
+      if (!mounted) return;
+      setState(() {
+        _legacyExpenseLinks.addAll(rows.take(40));
+        _moreLegacyExpenseLinks = rows.length > 40;
+      });
+    } catch (error) {
+      if (mounted) _notify(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _olderEvents() async {
     if (_busy || !_moreEvents) return;
@@ -1249,7 +1272,16 @@ class _SlipViewState extends State<_SlipView> {
               title: Text(
                 _money(context, slip.snapshot, link['matched_minor'] as int),
               ),
-              subtitle: Text('${link['reason']}'),
+              subtitle: Text(
+                [
+                  '${link['category_name']} · ${link['expense_note']}',
+                  '${link['manual_id']}',
+                  if (link['released'] == null)
+                    '${t('payrollFinanceLinkActive')} · ${link['reason']}'
+                  else
+                    '${t('payrollFinanceLinkReleased')} · ${link['reason']} · ${link['release_reason']}',
+                ].join('\n'),
+              ),
               onTap: () => _push(
                 context,
                 FinanceJournalEntryScreen(id: 'manual:${link['manual_id']}'),
@@ -1263,6 +1295,11 @@ class _SlipViewState extends State<_SlipView> {
                           ? null
                           : () => _legacyExpense(slip, linked: link),
                     ),
+            ),
+          if (_moreLegacyExpenseLinks)
+            TextButton(
+              onPressed: _busy ? null : _olderLegacyExpenseLinks,
+              child: Text(t('loadMore')),
             ),
           Wrap(
             spacing: 8,
@@ -1356,6 +1393,170 @@ class _SlipViewState extends State<_SlipView> {
             ),
         ],
       ]),
+    );
+  }
+}
+
+class _HistoricalExpensePicker extends StatefulWidget {
+  const _HistoricalExpensePicker({required this.slip, required this.grant});
+
+  final PayrollSlip slip;
+  final PayrollGrant grant;
+
+  @override
+  State<_HistoricalExpensePicker> createState() =>
+      _HistoricalExpensePickerState();
+}
+
+class _HistoricalExpensePickerState extends State<_HistoricalExpensePicker> {
+  final _search = TextEditingController();
+  final _from = TextEditingController();
+  final _to = TextEditingController();
+  final _pages = <({int date, int sequence})?>[null];
+  late Future<List<_Row>> _future;
+  var _criteria = (
+    search: '',
+    first: null as CalendarDate?,
+    last: null as CalendarDate?,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  void _read() {
+    _future = context
+        .read<AppServices>()
+        .payroll
+        .payrollHistoricalExpenseCandidates(
+          widget.slip.id,
+          search: _criteria.search,
+          first: _criteria.first,
+          last: _criteria.last,
+          before: _pages.last,
+          expected: widget.grant,
+        );
+  }
+
+  void _apply() {
+    setState(() {
+      _pages.removeRange(1, _pages.length);
+      _criteria = (
+        search: _search.text,
+        first: _from.text.isEmpty ? null : CalendarDate(_from.text),
+        last: _to.text.isEmpty ? null : CalendarDate(_to.text),
+      );
+      _read();
+    });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _from.dispose();
+    _to.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final clock = context.read<AppServices>().management.clock;
+    return AlertDialog(
+      title: Text(tr(context, 'payrollFinanceReconcile')),
+      content: SizedBox(
+        width: 520,
+        height: 430,
+        child: FutureBuilder(
+          key: ObjectKey(_future),
+          future: _future,
+          builder: (context, state) => ListView(
+            shrinkWrap: true,
+            children: [
+              Text(tr(context, 'payrollFinanceReconcileHelp')),
+              TextField(
+                controller: _search,
+                maxLength: 200,
+                onSubmitted: (_) => _apply(),
+                decoration: InputDecoration(
+                  labelText: tr(context, 'payrollFinanceExpenseSearch'),
+                  counterText: '',
+                ),
+              ),
+              EmployeeDateField(
+                label: 'attendanceFrom',
+                controller: _from,
+                clearable: true,
+              ),
+              EmployeeDateField(
+                label: 'attendanceTo',
+                controller: _to,
+                clearable: true,
+              ),
+              TextButton(
+                onPressed: _apply,
+                child: Text(tr(context, 'selectionTitle')),
+              ),
+              if (state.hasError)
+                Text(tr(context, safeError(state.error!)))
+              else if (!state.hasData)
+                const Center(child: CircularProgressIndicator())
+              else ...[
+                if (state.data!.isEmpty)
+                  Text(tr(context, 'payrollFinanceNoLegacyExpenses')),
+                for (final expense in state.data!.take(40))
+                  ListTile(
+                    title: Text(
+                      "${expense['category_name']} · ${_money(context, widget.slip.snapshot, expense['amount'] as int)}",
+                    ),
+                    subtitle: Text(
+                      [
+                        "${clock.dateAt(expense['effective_at'] as int, expense['time_zone'] as String).iso} · ${expense['account_name']}",
+                        tr(context, 'payrollFinanceExpenseEligible'),
+                        '${expense['note']}',
+                        '${expense['id']}',
+                      ].join('\n'),
+                    ),
+                    onTap: () => Navigator.pop(context, expense),
+                  ),
+                Wrap(
+                  children: [
+                    if (_pages.length > 1)
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _pages.removeLast();
+                          _read();
+                        }),
+                        child: Text(
+                          tr(context, 'payrollFinanceExpensePrevious'),
+                        ),
+                      ),
+                    if (state.data!.length > 40)
+                      TextButton(
+                        onPressed: () => setState(() {
+                          final last = state.data![39];
+                          _pages.add((
+                            date: last['effective_at'] as int,
+                            sequence: last['sequence'] as int,
+                          ));
+                          _read();
+                        }),
+                        child: Text(tr(context, 'loadMore')),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr(context, 'cancel')),
+        ),
+      ],
     );
   }
 }

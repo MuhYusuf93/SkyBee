@@ -3,6 +3,7 @@ import 'business_integrity_schema.dart';
 import 'finance_sources.dart';
 
 const payrollFinanceVersion = 91;
+const payrollReconciliationVersion = 92;
 const payrollDrawerPrefix = 'finance-payroll/';
 const payrollJournalPrefix = 'payroll:';
 const payrollPayable = 'payrollPayable';
@@ -168,4 +169,71 @@ final payrollFinanceMigration = <String>[
   '''${_journal('finance_journal_lines')}
     UNION ALL SELECT '$payrollJournalPrefix'||post_id,leg,account_key,account_id,minor,0
       FROM finance_payroll_legs''',
+];
+
+const activePayrollExpenseReview = '''NOT EXISTS(SELECT 1
+  FROM finance_payroll_legacy_review_reversals x WHERE x.review_id=r.id)''';
+
+/// Replace the V91 lifetime uniqueness rule with one immutable chain per
+/// expense. Copy both tables with their original rowids and references before
+/// installing the write guards. No Finance source is replayed in migration.
+final payrollReconciliationMigration = <String>[
+  'DROP TRIGGER finance_payroll_manual_review_guard',
+  'DROP INDEX finance_payroll_legacy_review_slip',
+  for (final table in const [
+    'finance_payroll_legacy_reviews',
+    'finance_payroll_legacy_review_reversals',
+  ]) ...[
+    'DROP TRIGGER ${table}_no_update',
+    'DROP TRIGGER ${table}_no_delete',
+    'ALTER TABLE $table RENAME TO ${table}_v91',
+  ],
+  '''CREATE TABLE finance_payroll_legacy_reviews(
+    id TEXT NOT NULL PRIMARY KEY, slip_id TEXT NOT NULL, slip_revision INTEGER NOT NULL,
+    manual_id TEXT NOT NULL REFERENCES finance_manual_transactions(id),
+    matched_minor INTEGER NOT NULL CHECK(typeof(matched_minor)='integer' AND matched_minor>0),
+    reason TEXT NOT NULL, audit_id TEXT NOT NULL UNIQUE REFERENCES audit_log(id),
+    recorded_at INTEGER NOT NULL,
+    previous_review_id TEXT UNIQUE REFERENCES finance_payroll_legacy_reviews(id),
+    FOREIGN KEY(slip_id,slip_revision) REFERENCES payroll_slips(id,revision))''',
+  'CREATE INDEX finance_payroll_legacy_review_slip ON finance_payroll_legacy_reviews(slip_id,recorded_at,id)',
+  'CREATE INDEX finance_payroll_legacy_review_manual ON finance_payroll_legacy_reviews(manual_id,recorded_at,id)',
+  '''CREATE UNIQUE INDEX finance_payroll_legacy_review_root
+    ON finance_payroll_legacy_reviews(manual_id) WHERE previous_review_id IS NULL''',
+  payrollFinanceMigration.firstWhere(
+    (sql) =>
+        sql.startsWith('CREATE TABLE finance_payroll_legacy_review_reversals('),
+  ),
+  '''INSERT INTO finance_payroll_legacy_reviews
+    (rowid,id,slip_id,slip_revision,manual_id,matched_minor,reason,audit_id,recorded_at,previous_review_id)
+    SELECT rowid,id,slip_id,slip_revision,manual_id,matched_minor,reason,audit_id,recorded_at,NULL
+    FROM finance_payroll_legacy_reviews_v91''',
+  '''INSERT INTO finance_payroll_legacy_review_reversals(rowid,id,review_id,audit_id,reason,recorded_at)
+    SELECT rowid,id,review_id,audit_id,reason,recorded_at FROM finance_payroll_legacy_review_reversals_v91''',
+  'DROP TABLE finance_payroll_legacy_review_reversals_v91',
+  'DROP TABLE finance_payroll_legacy_reviews_v91',
+  for (final sql in payrollFinanceMigration)
+    if (sql.startsWith('CREATE TRIGGER finance_payroll_manual_review_guard ') ||
+        sql.startsWith('CREATE TRIGGER finance_payroll_legacy_reviews_no_') ||
+        sql.startsWith(
+          'CREATE TRIGGER finance_payroll_legacy_review_reversals_no_',
+        ))
+      sql,
+  '''CREATE TRIGGER finance_payroll_legacy_review_insert_guard
+    BEFORE INSERT ON finance_payroll_legacy_reviews
+    WHEN EXISTS(SELECT 1 FROM finance_payroll_legacy_reviews r
+      WHERE r.manual_id=NEW.manual_id AND $activePayrollExpenseReview)
+    OR EXISTS(SELECT 1 FROM finance_payroll_legacy_review_reversals x WHERE x.id=NEW.id)
+    OR (NEW.previous_review_id IS NOT NULL AND NOT EXISTS(
+      SELECT 1 FROM finance_payroll_legacy_reviews r JOIN finance_payroll_legacy_review_reversals x ON x.review_id=r.id
+      WHERE r.id=NEW.previous_review_id AND r.manual_id=NEW.manual_id AND x.recorded_at<=NEW.recorded_at))
+    OR EXISTS(SELECT 1 FROM finance_manual_transactions v WHERE v.reverses=NEW.manual_id)
+    BEGIN SELECT RAISE(ABORT,'finance_payroll_legacy_review_invalid'); END''',
+  '''CREATE TRIGGER finance_payroll_legacy_release_insert_guard
+    BEFORE INSERT ON finance_payroll_legacy_review_reversals
+    WHEN EXISTS(SELECT 1 FROM finance_payroll_legacy_reviews r WHERE r.id=NEW.id)
+    OR NOT EXISTS(SELECT 1 FROM finance_payroll_legacy_reviews r WHERE r.id=NEW.review_id
+      AND r.recorded_at<=NEW.recorded_at
+      AND NOT EXISTS(SELECT 1 FROM finance_manual_transactions v WHERE v.reverses=r.manual_id))
+    BEGIN SELECT RAISE(ABORT,'finance_payroll_legacy_review_invalid'); END''',
 ];

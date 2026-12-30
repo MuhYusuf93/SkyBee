@@ -613,6 +613,14 @@ extension ManualFinanceService on FinanceService {
     if (original['drawer_session'] != null) {
       throw const AppError('financeManualDrawerCorrection');
     }
+    if (access.database.schemaVersion >= payrollFinanceVersion &&
+        (await db.rawQuery(
+          '''SELECT 1 FROM finance_payroll_legacy_reviews r
+          WHERE r.manual_id=? AND $activePayrollExpenseReview LIMIT 1''',
+          [id],
+        )).isNotEmpty) {
+      throw const AppError('payrollFinanceLegacyReview');
+    }
     final now = access.clock.milliseconds;
     if (now < (original['posted_at'] as int)) throw _invalid;
     final epoch = (await db.rawQuery(

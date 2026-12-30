@@ -1,5 +1,14 @@
 # Status proyek
 
+## Penyempurnaan penutup M5.17.3 · OPEN
+
+Kandidat `0.5.17+88 / V92` mengikat analitik dan ekspor ke satu pilihan
+laporan, memakai kalender absensi as-of, dan menyimpan riwayat pelepasan
+serta penautan ulang pengeluaran lama tanpa posting jurnal. Pengujian
+terarah Windows, Chromium dan perangkat dicatat di matriks penyempurnaan.
+Versi mandiri Poco F6 `0.5.17+87 / V91` sampai gerbang penutupan lulus.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
 Seri Manajemen Karyawan M5.17 selesai secara teknis dengan

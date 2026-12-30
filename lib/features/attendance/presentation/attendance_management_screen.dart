@@ -26,16 +26,34 @@ part 'attendance_owner_forms.dart';
 part 'attendance_plan_screens.dart';
 
 class AttendanceManagementScreen extends StatelessWidget {
-  const AttendanceManagementScreen({super.key, this.history = false});
+  const AttendanceManagementScreen({
+    super.key,
+    this.history = false,
+    this.initialDay,
+    this.initialEmployee,
+  });
   final bool history;
+  final CalendarDate? initialDay;
+  final ({String id, String name})? initialEmployee;
   @override
-  Widget build(BuildContext context) =>
-      ManagementGate(child: _AttendanceManagement(history: history));
+  Widget build(BuildContext context) => ManagementGate(
+    child: _AttendanceManagement(
+      history: history,
+      initialDay: initialDay,
+      initialEmployee: initialEmployee,
+    ),
+  );
 }
 
 class _AttendanceManagement extends StatefulWidget {
-  const _AttendanceManagement({required this.history});
+  const _AttendanceManagement({
+    required this.history,
+    required this.initialDay,
+    required this.initialEmployee,
+  });
   final bool history;
+  final CalendarDate? initialDay;
+  final ({String id, String name})? initialEmployee;
   @override
   State<_AttendanceManagement> createState() => _AttendanceManagementState();
 }
@@ -45,7 +63,7 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
   late final AppServices app;
   AttendanceConfiguration? policy;
   String? zone, error;
-  EmployeeListRow? employee;
+  ({String id, String name})? employee;
   EmployeeCursor? nextDay;
   AttendanceCursor? nextReport;
   List<AttendanceDayRow> people = [];
@@ -57,6 +75,10 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
     super.initState();
     app = context.read<AppServices>();
     report = widget.history;
+    if (widget.initialDay case final day?) {
+      from.text = to.text = day.iso;
+    }
+    employee = widget.initialEmployee;
     _load();
   }
 
@@ -128,7 +150,7 @@ class _AttendanceManagementState extends State<_AttendanceManagement> {
   Future<void> _employee() async {
     final person = await pickAttendanceEmployee(context);
     if (person != null && mounted) {
-      setState(() => employee = person);
+      setState(() => employee = (id: person.id, name: person.name));
       await _load();
     }
   }

@@ -1,5 +1,15 @@
 # Kontrak backup/restore untuk M5
 
+## Penambahan skema 92
+
+Pemeriksaan Finance pada Restore Aman memvalidasi rantai tautan dan
+pelepasan pengeluaran historis, keunikan tautan aktif, urutan waktu,
+status slip, nominal dan mata uang sumber. Pelepasan harus mendahului
+tautan berikutnya. Arsip legacy mempertahankan tautan lama beserta
+faktanya ketika naik dari V91 ke V92. Pengujian perubahan ini hanya
+mencakup Backup Aman dan Restore Aman.
+[Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## Penambahan skema 91
 
 Restore Aman memeriksa arsip sebelum promosi, dengan kontrak sesuai versi

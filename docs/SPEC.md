@@ -1,5 +1,24 @@
 # Spesifikasi pengembangan aplikasi kasir Flutter
 
+## Penyempurnaan penutup M5.17.3 · Analitik dan rekonsiliasi
+
+- Ringkasan, rincian, dan ekspor memakai pilihan tanggal, karyawan,
+  jabatan historis, sumber, zona toko, dan mata uang yang cocok. Saat
+  query berjalan, nominal lama disembunyikan dan ekspor belum tersedia.
+- Kalender historis memakai fakta yang telah tercatat sebelum akhir
+  tanggal laporan pada zona toko. Porsi kalender yang tidak dapat
+  dinilai diberi label cakupan. Biaya per jam hanya tersedia bila periode,
+  sumber, kelompok karyawan, dan jam kerja aktual dapat dicocokkan.
+- Pengeluaran manual sah yang sudah dibayar sebelum cutover dapat
+  ditautkan ke slip lama dengan konfirmasi Pemilik. Pelepasan menyimpan
+  alasan, membuka kembali pencarian, dan memungkinkan tautan baru.
+  Maksimal satu tautan aktif per sumber. Tautan merupakan bukti histori.
+- Penggantian biaya usaha yang masih membutuhkan pengakuan kategori atau
+  penyelesaian kewajiban sumber tetap Perlu ditinjau di payroll. Saldo
+  kasbon mencakup alokasi payroll. Pengembalian tunai langsung dan jatuh
+  tempo sintetis berada di luar kontrak.
+  [Matriks penyempurnaan](M5173_FINAL_REFINEMENT.md).
+
 ## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan
 
 Payroll tetap dapat dipakai secara operasional sebelum cutover. Sesudah
