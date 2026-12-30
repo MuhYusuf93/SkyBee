@@ -5,9 +5,18 @@
   "relinkReopened": true,
   "safeRestore": true,
   "reopened": true,
+  "pdfSize": 19681,
+  "xlsxSize": 2225,
   "analyticsProductionRoute": true,
+  "analyticsReconciliationDetails": true,
   "analyticsXlsxFilename": "skybee-employee-analytics-summary-2026-12-01-2026-12-30.xlsx",
-  "verifiedCells": ["dates", "zone", "labor", "actualPayments", "coverage"],
-  "xlsxSha256": "d2805a8776f76f980168712d53a9c1679c12425cb6888658fb1670b7846a8a2a",
-  "fixtureBundleSha256": "63fd39d6081af1f8b3c3ad9de1d96d1641442274ecbf77e81b8d2ecef75b6391"
+  "verifiedCells": [
+    "dates",
+    "zone",
+    "labor",
+    "actualPayments",
+    "coverage"
+  ],
+  "xlsxSha256": "97d68cd4c8511894abb55d88ae2e00b2c29e30ad1c524e23364c95104aa464a0",
+  "fixtureBundleSha256": "ed553b7f4a238a893c8d967b6dd2f5f0e1b703eaf8767c0bf3a81928dfc76315"
 }

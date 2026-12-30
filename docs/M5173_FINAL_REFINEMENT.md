@@ -1,9 +1,11 @@
 # Penyempurnaan penutup M5.17.3
 
-**OPEN.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
+**CLOSED secara teknis.** Baseline mandiri `0.5.17+87 / V91` telah dipasang dan diverifikasi
 di Poco F6. `origin/main` pada awal pekerjaan menunjuk `0d07b1f`.
-Penerimaan awal tetap CLOSED. Kandidat penyempurnaan `0.5.17+88 / V92`
-memerlukan bukti gerbang RF11 dan RF12 sebelum pembaruan mandiri.
+Penerimaan awal tetap CLOSED. Rilis penyempurnaan `0.5.17+88 / V92`
+berasal dari `45c887424776e585876e9dcd6a14d331b01a35c6`. RF01–RF11 dan
+bagian teknis RF12 lulus. Pembaruan mandiri menunggu verifikasi commit
+penutupan di remote.
 [Laporan penerimaan awal](M5173_ACCEPTANCE.md).
 
 ## Temuan dan kontrak
@@ -35,16 +37,16 @@ ditampilkan sebagai kejadian.
 | --- | --- | --- |
 | RF01 | Baseline hold query gagal pada oracle Rp3.300.000. Uji Windows lulus untuk urutan A → B → C, hasil lama yang selesai belakangan, dan percobaan ulang. | PASS |
 | RF02 | Oracle Windows mencocokkan raster periode dan pembayaran pada PDF, nilai dan ruang lingkup pada XLSX, serta penolakan simpan setelah sesi dikunci. Chromium mengunduh XLSX dari rute produksi dan cocok pada tanggal, zona, beban, pembayaran, dan cakupan. | PASS |
-| RF03 | Oracle split shift, cuti parsial, hasil periode lampau tetap sama sesudah pembatalan; kasus riwayat lain di suite payroll dan absensi. | PASS untuk oracle split shift |
+| RF03 | Oracle split shift, cuti parsial, dan hasil periode lampau tetap sama sesudah pembatalan. Suite payroll memeriksa shift malam dan riwayat masa kerja. Realme menilai 200 hari-karyawan terjadwal. | PASS |
 | RF04 | Windows memeriksa 44 sumber sintetis bertimestamp sama, pagination tanpa duplikasi, pencarian ID dan filter tanggal. | PASS |
-| RF05 | Windows menguji data V91 isi, release/relink, race, retry, reversal, integritas dan invariansi jurnal, dana, opening, payroll, kasbon, dan data Investor. | PASS untuk host |
+| RF05 | Windows menguji data V91 isi, release/relink, race, retry, reversal, integritas dan invariansi jurnal, dana, opening, payroll, kasbon, dan data Investor. Chromium dan perangkat membuktikan restore serta reopen rantai tautan. | PASS |
 | RF06 | Dua slip pekerja yang sama menghasilkan Rp1.200.000 ÷ 120 jam = Rp10.000/jam. Jam pekerja lain tidak ikut pembagian. Rata-rata bruto dan biaya memakai penyebut unik. Rentang kerja yang bergeser membuat biaya per jam tidak tersedia. | PASS |
-| RF07 | Tren, detail, mutasi dan laporan dibaca dari sumber program. Oracle Windows memeriksa nominal dan filter pada detail. Cakupan perangkat dicatat terpisah. | PASS untuk host |
-| RF08 | Windows lulus pada lebar 320/360 piksel, teks 150%, lanskap, rekap slip, dan pembatasan sesi. Chromium membuktikan ekspor XLSX rute produksi. | PASS untuk host/Chromium |
-| RF09 | Bukti pengeluaran historis tanpa arus uang baru diuji bersama RF05. Pengakuan dan penyelesaian kewajiban reimbursement baru diblokir oleh model sumber saat ini. | PASS untuk bukti historis di host |
-| RF10 | Migrasi V91 isi dan fresh V92, koreksi kasbon, laci, Investor, serta nol beban tambahan saat pembayaran Januari lulus pada host. Chromium menerima arsip Aman dengan riwayat relink dan menahan promosi untuk kronologi atau kaki jurnal yang salah. | PASS untuk host/Chromium |
-| RF11 | Windows, Chromium, DV8910, Realme C11 dan Poco F6. | OPEN |
-| RF12 | Penutupan di remote sebelum satu pembaruan mandiri V92. | OPEN |
+| RF07 | Tren, detail, mutasi dan laporan dibaca dari sumber program. Windows, Chromium, DV8910 dan Poco F6 memeriksa nominal detail sesuai cakupan. Realme mengukur filter dan rincian historis. | PASS |
+| RF08 | Windows lulus pada lebar 320/360 piksel, teks 150%, lanskap, rekap slip, dan pembatasan sesi. Chromium lulus dialog rekonsiliasi dan ekspor XLSX rute produksi. | PASS |
+| RF09 | Bukti pengeluaran historis tanpa arus uang baru diuji bersama RF05. Pengakuan dan penyelesaian kewajiban reimbursement baru tetap Perlu ditinjau dalam kontrak sumber saat ini. | PASS dalam cakupan bukti historis |
+| RF10 | Migrasi V91 isi dan fresh V92, koreksi kasbon, laci, Investor, dan nol beban tambahan saat pembayaran Januari lulus pada host. Chromium, DV8910 dan Poco F6 menerima arsip Aman dengan riwayat relink dan menahan promosi untuk kronologi atau kaki jurnal yang salah. | PASS |
+| RF11 | Windows dan Chromium lulus. Realme C11 lulus benchmark dan Kasir. DV8910 dan Poco F6 lulus Restore Aman dan uji ulang rute produksi. Paket Android dan build Web terverifikasi. | PASS |
+| RF12 | Gerbang teknis lulus. Pemasangan mandiri V92 mengikuti verifikasi commit penutupan di remote. | Teknis PASS, pemasangan menunggu |
 
 [Uji filter/ekspor](../test/m5173_analytics_snapshot_test.dart) ·
 [Uji kalender](../test/m5172_payroll_sources_test.dart) ·
@@ -110,3 +112,20 @@ memeriksa pembayaran Rp3.300.000 pada detail produksi.
 Regresi Windows untuk transaksi manual dan laporan Keuangan lulus 10
 kasus. Cakupan meliputi koreksi, laci, reversal, validasi arsip, tanggal
 efektif, akses, nominal laporan dan transfer yang dicocokkan.
+
+Ronde UI setelah perbaikan memakai satu APK integrasi untuk DV8910 dan
+Poco F6. Dialog rekonsiliasi menampilkan pembayaran Rp3.300.000. Koreksi
+Pemilik, penolakan Gudang, flag jendela aman, dan Kasir lulus pada kedua
+perangkat. APK awal dan UID cocok. DV8910 mempertahankan 3.229 berkas
+fixture dan Poco F6 mempertahankan 3.404 berkas fixture. Paket operasional
+dan `.skybee` di Poco F6 tetap cocok dengan baseline. Tidak ada ANR yang
+tercatat pada kedua PID uji.
+[Bukti uji ulang DV8910](evidence/m5173-final/dv-ui-retest.json) ·
+[Bukti uji ulang Poco F6](evidence/m5173-final/poco-ui-retest.json).
+
+Paket operasional Android dan paket mandiri SkyBee terverifikasi untuk
+kode versi 88, launcher, sertifikat, tiga ABI, serta alignment ELF/ZIP
+16 KiB. Build Web rilis berhasil dari sumber yang sama. Flutter mencatat
+peringatan kompatibilitas Kotlin untuk plugin `workmanager_android`
+dan peringatan pencarian font pada Web. Kedua build menghasilkan artefak.
+[Bukti build dan hash](evidence/m5173-final/candidate-builds.json).

@@ -1,0 +1,35 @@
+{
+  "device": "dv",
+  "pass": true,
+  "beforeFileCount": 3229,
+  "candidateSha256": "b232dd410a75373506467f7da6cc29aebe5f442ed967410202653cc28f3d0be2",
+  "priorApkSha256": "ceba0e1c90f54a03acdfaaa81afe29fddbb3c39ddd8e4cbca358d3d2a930d78c",
+  "facts": {
+    "ownerCorrection": true,
+    "warehouseHidden": true,
+    "windowSecure": true,
+    "cashier": true,
+    "analyticsReconciliationDetail": true
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "cctv": {
+    "forceStopped": false,
+    "initialForeground": true,
+    "foregroundVerified": true
+  },
+  "deviceEnvironment": {
+    "initialStayAwake": "0",
+    "initialPower": "mWakefulness=Awake",
+    "cctvProcessObserved": true,
+    "cctvForceStopped": false,
+    "stayAwakeChanged": false,
+    "restoredStayAwake": "0"
+  }
+}

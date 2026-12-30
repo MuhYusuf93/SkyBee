@@ -1,0 +1,37 @@
+{
+  "ordinary": {
+    "sha256": "431b1d42aa195cf81b33a67bfb861f95774fa750a446405f9635a95ca3913160",
+    "package": "com.example.kasir_app",
+    "version_code": 88,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "elfLibraries": 15
+  },
+  "skybee": {
+    "sha256": "08f1e73e5fb1fbb331dc1beb62a7fdbdd6eb4ca74fba8e690e6aaf2327397285",
+    "package": "com.example.kasir_app.skybee",
+    "version_code": 88,
+    "version_name": "0.5.17",
+    "signing_certificate_sha256": "002029d011716641cfb6c8490df92d309920c38be4150770ed14423dd37fcd4c",
+    "zipalign_16k_pass": true,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "elfLibraries": 13
+  },
+  "sourceCommit": "45c887424776e585876e9dcd6a14d331b01a35c6",
+  "webReleaseSha256": "c36f287f12e2e3ed07f748fe6a3161280ea1737c81a46adee83bbd74708d9726",
+  "fixtureApkSha256": {
+    "dv": "b232dd410a75373506467f7da6cc29aebe5f442ed967410202653cc28f3d0be2",
+    "poco": "b232dd410a75373506467f7da6cc29aebe5f442ed967410202653cc28f3d0be2",
+    "realme": "0a857645fa814d2bbbd5cfd3a8653dacf4356a1ac3c92de4be4d54d647400f87"
+  }
+}
