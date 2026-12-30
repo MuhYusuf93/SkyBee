@@ -255,7 +255,7 @@
       "milestones": [
         "M5.15.2"
       ],
-      "availability": "CLOUD_PENDING",
+      "availability": "CLOUD_VERIFIED",
       "package": "com.example.kasir_app.skybee",
       "versionName": "0.5.15",
       "versionCode": 66,
@@ -267,9 +267,9 @@
         "x86_64"
       ],
       "legacyCategory": "D",
-      "cloudObjectId": null,
-      "cloudVerifiedAt": null
+      "cloudObjectId": "e77c6e69e583b7273a24f0a205dacc6ffa3d03dba144d017611df164b262431c",
+      "cloudVerifiedAt": "2026-12-30T19:32:13.686995+00:00"
     }
   ],
-  "snapshotAt": "2026-12-30T19:13:56.741733+00:00"
+  "snapshotAt": "2026-12-30T19:33:00.497295+00:00"
 }

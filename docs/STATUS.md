@@ -1,8 +1,10 @@
 # Status proyek
 
 Pemeliharaan arsip hibrida memverifikasi CAS lokal dan membersihkan cache
-yang dapat dibuat ulang. Batch MEGA B01 menunggu transfer dan verifikasi
-Pemilik. [Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
+yang dapat dibuat ulang. Batch MEGA B01 selesai setelah verifikasi unduhan,
+uji pemulihan, dan persetujuan Pemilik. Satu APK historis dilepas dari
+checkout dengan penghematan fisik 191,93 MB. Target 100 GB belum tercapai.
+[Panduan dan status verifikasi arsip](ARCHIVE_POLICY.md).
 
 ## Penyempurnaan penutup M5.6.1 · CLOSED
 
