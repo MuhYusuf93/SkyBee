@@ -289,7 +289,12 @@ void m561FinalUiCases(
           fixtureGate.failures = 1;
           await push(PayrollAdvanceDetailScreen(id: fixtureId(9000)));
           await settle(find.byType(LoadFailure));
-          await tap(label('tryAgain'));
+          final retryPayroll = label('tryAgain').hitTestable();
+          expect(retryPayroll, findsOneWidget);
+          await tester.tap(retryPayroll);
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 60)),
+          );
           await settle(label('payrollAdvanceMissing'));
           expect(label('tryAgain'), findsNothing);
           await tap(label('goBack'));

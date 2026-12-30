@@ -11,6 +11,7 @@ import 'package:kasir_app/data/database/database_coordinator.dart';
 import 'package:kasir_app/features/cashier/domain/cashier_models.dart';
 import 'package:kasir_app/features/cashier/presentation/cart_provider.dart';
 import 'package:kasir_app/features/inventory/domain/inventory_models.dart';
+import 'package:kasir_app/features/inventory/presentation/inventory_provider.dart';
 import 'package:kasir_app/features/inventory/presentation/inventory_screen.dart';
 import 'package:kasir_app/features/management/presentation/management_session_provider.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,8 @@ void main() {
   testWidgets(
     'shop startup, catalog search, checkout and warehouse response',
     (tester) async {
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
       const products = 256, samples = 5;
       final factory = EncryptedFixtureFactory();
       final serial = DateTime.now().microsecondsSinceEpoch;
@@ -40,13 +43,13 @@ void main() {
           (times[key] ??= []).add(watch.elapsedMicroseconds);
       final input = find.byKey(const ValueKey('cashier-product-search'));
 
-      Future<void> waitUntil(bool Function() ready) async {
+      Future<void> waitUntil(bool Function() ready, String phase) async {
         final deadline = Stopwatch()..start();
         while (!ready() && deadline.elapsed < const Duration(seconds: 60)) {
           await Future<void>.delayed(const Duration(milliseconds: 8));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(ready(), isTrue);
+        expect(ready(), isTrue, reason: phase);
       }
 
       try {
@@ -86,6 +89,7 @@ void main() {
             () =>
                 input.evaluate().isNotEmpty &&
                 tester.element(input).read<CartProvider>().snapshot != null,
+            'cashier and draft ready',
           );
           record('coldConnectionAndCashierUs');
           watch.reset();
@@ -117,9 +121,18 @@ void main() {
             await context.read<ManagementSessionProvider>().unlock('8041'),
             isTrue,
           );
+          // The benchmark starts the warehouse route without a soft keyboard.
+          // This keeps TV and phone viewport comparisons independent of IME.
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump();
           watch.reset();
           Navigator.of(context).push<void>(
             MaterialPageRoute(builder: (_) => const InventoryScreen()),
+          );
+          final warehouse = find.byType(InventoryScreen);
+          final catalog = find.descendant(
+            of: warehouse,
+            matching: find.byType(CustomScrollView),
           );
           final rows = find.descendant(
             of: find.byType(InventoryScreen),
@@ -129,15 +142,41 @@ void main() {
                   (widget.data?.startsWith('Probe item ') ?? false),
             ),
           );
-          await waitUntil(() => rows.evaluate().isNotEmpty);
-          record('warehouseFirstRowsUs');
-          await tester.pumpAndSettle();
+          await waitUntil(
+            () => catalog.evaluate().isNotEmpty,
+            'warehouse mounted',
+          );
+          final inventory = tester.element(catalog).read<InventoryProvider>();
+          await waitUntil(
+            () => !inventory.paging.isLoading,
+            'warehouse read finished',
+          );
+          expect(inventory.paging.error, isNull);
+          expect(inventory.paging.items, isNotEmpty);
           final nested = tester.state<NestedScrollViewState>(
             find.descendant(
-              of: find.byType(InventoryScreen),
+              of: warehouse,
               matching: find.byType(NestedScrollView),
             ),
           );
+          if (rows.evaluate().isEmpty) {
+            // The TV viewport can lay out only the controls at the top.
+            // Bring the first existing product rows into the lazy viewport.
+            final listPosition = nested.innerController.position;
+            for (var step = 0; rows.evaluate().isEmpty && step < 6; step++) {
+              final next =
+                  listPosition.pixels + listPosition.viewportDimension / 2;
+              listPosition.jumpTo(next.clamp(0, listPosition.maxScrollExtent));
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            debugPrint('M5619_CATALOG_REVEALED $index');
+          }
+          await waitUntil(
+            () => rows.evaluate().isNotEmpty,
+            'warehouse rows laid out',
+          );
+          record('warehouseFirstRowsUs');
+          await tester.pumpAndSettle();
           final inner = Scrollable.of(tester.element(rows.first)).position;
           double offset() => nested.outerController.offset + inner.pixels;
           final before = offset();

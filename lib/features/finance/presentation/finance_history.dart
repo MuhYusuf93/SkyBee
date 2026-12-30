@@ -32,10 +32,7 @@ class _FinanceHistory extends StatefulWidget {
 class _FinanceHistoryState extends State<_FinanceHistory> {
   AppServices get app => context.read<AppServices>();
   FinanceHistoryFilter _filter = const FinanceHistoryFilter();
-  late Future<FinancePage> _page = context
-      .read<AppServices>()
-      .finance
-      .journal();
+  Future<FinancePage>? _page;
   final _anchors = <FinanceJournalCursor?>[null];
   int? _generation;
 
@@ -49,23 +46,16 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
     _retry();
   }
 
-  void _retry() {
-    final page = app.finance.journal(
-      after: _anchors.last,
-      generation: _generation,
-      filter: _filter,
-    );
-    setState(() {
-      _page = page;
-    });
-  }
+  void _retry() => setState(() {
+    _page = null;
+  });
 
   void _reset() => setState(() {
     _generation = null;
     _anchors
       ..clear()
       ..add(null);
-    _page = app.finance.journal(filter: _filter);
+    _page = null;
   });
 
   Future<void> _filters() async {
@@ -95,7 +85,12 @@ class _FinanceHistoryState extends State<_FinanceHistory> {
       ),
       body: SafeArea(
         child: FutureBuilder(
-          future: _page,
+          // Start the replacement read in the frame that subscribes to it.
+          future: _page ??= app.finance.journal(
+            after: _anchors.last,
+            generation: _generation,
+            filter: _filter,
+          ),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return Center(
@@ -231,7 +226,7 @@ class _FinanceDetail extends StatefulWidget {
 }
 
 class _FinanceDetailState extends State<_FinanceDetail> {
-  late var _data = _read(widget.id, widget.generation);
+  Future<FinanceEntryDetail>? _data;
 
   late final _read = context.read<AppServices>().finance.detail;
   bool _busy = false;
@@ -350,7 +345,7 @@ class _FinanceDetailState extends State<_FinanceDetail> {
       appBar: AppBar(title: Text(tr(context, 'financeHistory'))),
       body: SafeArea(
         child: FutureBuilder(
-          future: _data,
+          future: _data ??= _read(widget.id, widget.generation),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return Center(
@@ -367,12 +362,9 @@ class _FinanceDetailState extends State<_FinanceDetail> {
                   LoadFailure(
                     message: _error(context, failure),
                     onAction: retry
-                        ? () {
-                            final data = _read(widget.id, widget.generation);
-                            setState(() {
-                              _data = data;
-                            });
-                          }
+                        ? () => setState(() {
+                            _data = null;
+                          })
                         : () => Navigator.maybePop(context),
                     action: retry ? 'tryAgain' : 'goBack',
                   ),

@@ -29,6 +29,10 @@ typedef PayrollCutoverPreview = ({
   List<String> priorExpenses,
 });
 typedef _PayrollLeg = ({String name, String account, int amount});
+typedef PayrollAdvanceDetail = ({
+  Map<String, Object?> advance,
+  List<Map<String, Object?>> journal,
+});
 
 extension PayrollFinance on PayrollService {
   bool get financeSupported => database.schemaVersion >= payrollFinanceVersion;
@@ -574,8 +578,9 @@ extension PayrollFinance on PayrollService {
 
   /// Resolves an advance from a journal reference without loading the
   /// employee's full history or the directory.
-  Future<({Map<String, Object?> advance, List<Map<String, Object?>> journal})>
-  payrollAdvanceDetail(String id) => _owner((db) async {
+  Future<PayrollAdvanceDetail> payrollAdvanceDetail(String id) => _owner((
+    db,
+  ) async {
     final rows = await db.rawQuery(
       '''SELECT a.*, ${PayrollService._allocatedAt(database.schemaVersion)} AS allocated,
          e.name,s.currency_code AS currency

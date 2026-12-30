@@ -57,6 +57,14 @@ typedef FinancePage = ({
   FinanceJournalCursor? next,
   int generation,
 });
+typedef FinanceEntryDetail = ({
+  Map<String, Object?> entry,
+  List<Map<String, Object?>> lines,
+  List<Map<String, Object?>> paymentFacts,
+  int? actualFee,
+  Map<String, Object?>? manual,
+  List<Map<String, Object?>> metadata,
+});
 
 final _unit = BigInt.from(CostAmount.scale);
 const _invalid = AppError('financeInvalid');
@@ -236,83 +244,74 @@ final class FinanceService {
       ${_durableManual ? "WHEN m.metadata_revision>0 THEN 'corrected'" : ''}
       ELSE 'active' END''';
 
-  Future<
-    ({
-      Map<String, Object?> entry,
-      List<Map<String, Object?>> lines,
-      List<Map<String, Object?>> paymentFacts,
-      int? actualFee,
-      Map<String, Object?>? manual,
-      List<Map<String, Object?>> metadata,
-    })
-  >
-  detail(String id, int generation) => _read((db) async {
-    if (generation != access.database.generation) throw _stale;
-    final entry = (await db.query(
-      _entries,
-      where: 'id=?',
-      whereArgs: [id],
-    )).singleOrNull;
-    if (entry == null) throw _stale;
-    final lines = await db.rawQuery(
-      '''SELECT l.*,a.name FROM $_lines l
+  Future<FinanceEntryDetail> detail(String id, int generation) =>
+      _read((db) async {
+        if (generation != access.database.generation) throw _stale;
+        final entry = (await db.query(
+          _entries,
+          where: 'id=?',
+          whereArgs: [id],
+        )).singleOrNull;
+        if (entry == null) throw _stale;
+        final lines = await db.rawQuery(
+          '''SELECT l.*,a.name FROM $_lines l
       LEFT JOIN finance_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.leg''',
-      [id],
-    );
-    final paymentId = switch (entry['kind']) {
-      'sale' => entry['related_id'],
-      'collection' => entry['source_id'],
-      _ => null,
-    };
-    final paymentFacts = paymentId == null
-        ? const <Map<String, Object?>>[]
-        : await db.query(
-            'payment_events',
-            columns: [
-              'ordinal',
-              'method_name',
-              'amount_minor',
-              'fee_minor',
-              'fee_status',
-            ],
-            where: 'payment_id=?',
-            whereArgs: [paymentId],
-            orderBy: 'ordinal',
-          );
-    final observation = entry['kind'] != 'refundFee'
-        ? null
-        : (await db.query(
-            'refund_fee_observations',
-            columns: ['amount_minor'],
-            where: 'audit_id=?',
-            whereArgs: [entry['source_id']],
-          )).single;
-    return (
-      entry: entry,
-      lines: lines,
-      paymentFacts: paymentFacts,
-      actualFee: observation?['amount_minor'] as int?,
-      manual: !_manual || !id.startsWith('manual:')
-          ? null
-          : (await db.rawQuery(
-              '''
+          [id],
+        );
+        final paymentId = switch (entry['kind']) {
+          'sale' => entry['related_id'],
+          'collection' => entry['source_id'],
+          _ => null,
+        };
+        final paymentFacts = paymentId == null
+            ? const <Map<String, Object?>>[]
+            : await db.query(
+                'payment_events',
+                columns: [
+                  'ordinal',
+                  'method_name',
+                  'amount_minor',
+                  'fee_minor',
+                  'fee_status',
+                ],
+                where: 'payment_id=?',
+                whereArgs: [paymentId],
+                orderBy: 'ordinal',
+              );
+        final observation = entry['kind'] != 'refundFee'
+            ? null
+            : (await db.query(
+                'refund_fee_observations',
+                columns: ['amount_minor'],
+                where: 'audit_id=?',
+                whereArgs: [entry['source_id']],
+              )).single;
+        return (
+          entry: entry,
+          lines: lines,
+          paymentFacts: paymentFacts,
+          actualFee: observation?['amount_minor'] as int?,
+          manual: !_manual || !id.startsWith('manual:')
+              ? null
+              : (await db.rawQuery(
+                  '''
         SELECT t.*,r.id AS reversed_by,p.id AS replaced_by
         FROM ${_durableManual ? 'finance_manual_effective' : 'finance_manual_transactions'} t
         LEFT JOIN finance_manual_transactions r ON r.reverses=t.id
         LEFT JOIN finance_manual_transactions p ON p.replaces=t.id
         WHERE t.id=?''',
-              [entry['source_id']],
-            )).single,
-      metadata: _durableManual && id.startsWith('manual:')
-          ? await db.query(
-              'finance_manual_metadata',
-              where: 'transaction_id=?',
-              whereArgs: [entry['source_id']],
-              orderBy: 'revision DESC',
-            )
-          : const <Map<String, Object?>>[],
-    );
-  });
+                  [entry['source_id']],
+                )).single,
+          metadata: _durableManual && id.startsWith('manual:')
+              ? await db.query(
+                  'finance_manual_metadata',
+                  where: 'transaction_id=?',
+                  whereArgs: [entry['source_id']],
+                  orderBy: 'revision DESC',
+                )
+              : const <Map<String, Object?>>[],
+        );
+      });
 
   /// Sum the complete ledger in SQL. Split whole-minor totals into quotients
   /// and remainders to retain integer headroom for very large journals.

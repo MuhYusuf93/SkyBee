@@ -19,13 +19,14 @@ class _PayrollAdvanceView extends StatefulWidget {
 
 class _PayrollAdvanceViewState extends State<_PayrollAdvanceView> {
   late final _read = context.read<AppServices>().payroll.payrollAdvanceDetail;
-  late var _detail = _read(widget.id);
+  Future<PayrollAdvanceDetail>? _detail;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(tr(context, 'payrollAdvance'))),
     body: FutureBuilder(
-      future: _detail,
+      // Bind a retry before a fast missing-record error can complete.
+      future: _detail ??= _read(widget.id),
       builder: (context, result) {
         if (result.connectionState != ConnectionState.done) {
           return Center(
@@ -53,12 +54,9 @@ class _PayrollAdvanceViewState extends State<_PayrollAdvanceView> {
                 missing ? 'payrollAdvanceMissing' : safeError(failure),
               ),
               onAction: retry
-                  ? () {
-                      final detail = _read(widget.id);
-                      setState(() {
-                        _detail = detail;
-                      });
-                    }
+                  ? () => setState(() {
+                      _detail = null;
+                    })
                   : () => Navigator.maybePop(context),
               action: retry ? 'tryAgain' : 'goBack',
             ),

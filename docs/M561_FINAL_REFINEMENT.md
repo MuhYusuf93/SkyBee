@@ -32,7 +32,7 @@
 | Startup (`m5DatabaseKeyMissing`, `m5DatabaseKeyUnavailable`, `m5DatabaseUnlockFailed`) | Istilah Keystore, database, dan key instalasi muncul pada layar awal. | Terangkan keadaan kunci keamanan dan data toko dengan petunjuk yang didukung tiap hasil. |
 | Reset (`m53ResetOutcomeCheck`, `m53ResetArchivesKept`) | Pesan hasil belum pasti menyebut kondisi commit. | Terangkan cara membedakan data asal dan penyiapan toko. Risiko kehilangan data toko dan jalur pemulihan tetap terlihat, dampak pada akun dan perangkat ada pada bantuan. |
 | Backup Sederhana (`m53BackupResumeInvalid`, `backupSimpleFileAccess`) | Snapshot teknis dan informasi kerahasiaan kurang langsung. | Buat cadangan baru hanya saat cadangan sebelumnya hilang, berubah atau tidak dapat diperiksa. Tampilkan risiko bahwa pemegang berkas dapat mengakses isinya sebelum membuat cadangan. |
-| Jurnal Keuangan | Rute jurnal khusus juga memulai pembacaan ringkasan yang tidak dipakai. Kegagalan pembacaan tersebut dapat keluar dari pemulihan lokal. | Pembacaan ringkasan hanya untuk rute ikhtisar. Gagal baca jurnal dan detail kasbon memulai pembacaan baru hanya ketika dapat dipulihkan. |
+| Jurnal Keuangan dan detail kasbon | Rute jurnal khusus juga memulai pembacaan ringkasan yang tidak dipakai. Pada uji native, pembacaan ulang kasbon dapat gagal sebelum frame berikutnya memasang penangan hasil. | Pembacaan ringkasan hanya untuk rute ikhtisar. Pembacaan ulang jurnal, detail jurnal dan detail kasbon dimulai pada frame yang berlangganan ke hasil. Uji ulang juga memberi jeda setelah tombol pemulihan ditekan untuk memeriksa kegagalan cepat. |
 
 Pengelompokan aksi berisiko meliputi pembatalan penjualan/pelunasan,
 penerimaan, tagihan dan pembayaran supplier, kredit dan retur supplier,
