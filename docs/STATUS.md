@@ -1,17 +1,17 @@
 # Status proyek
 
-## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · OPEN
+## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
-Baseline terpasang `0.5.17+86 / V90` di Poco F6, `origin/main` pada
-`87b3de7`. Oracle V90 mereproduksi omission keputusan cuti berbayar dalam
-snapshot yang tetap lolos pemeriksaan struktur SQLite. Pemeriksaan ulang
-sumber historis lulus setelah perbaikan. Kandidat `0.5.17+87 / V91`
-mencatat penggajian pada jurnal setelah cutover Pemilik. Oracle host
-memeriksa koreksi angsuran, rollback, pembayaran, reversal dan penetapan
-Investor. Chromium dan fase SQLCipher Poco F6 memeriksa Restore Aman
-serta penolakan jurnal yang seimbang tetapi salah akun. Verifikasi
-perangkat, penerimaan akhir dan rollout masih berjalan.
-[Matriks M5.17.3](M5173_ACCEPTANCE.md).
+Seri Manajemen Karyawan M5.17 selesai secara teknis dengan
+`0.5.17+87 / V91` dari sumber `fe22168`. Pemeriksaan Windows, Chromium,
+DV8910, Realme C11 dan Poco F6 lulus sesuai cakupan masing-masing.
+Jurnal setelah cutover, saldo awal, pembayaran, kasbon dan reversal
+lulus oracle nominal. Laporan Investor mempertahankan penetapan lama.
+Restore Aman lulus untuk legacy V90 dan V91 serta menolak kaki jurnal
+salah yang tetap seimbang.
+
+Pembaruan mandiri Poco F6 dari `0.5.17+86 / V90` menunggu verifikasi
+commit penutupan di remote. [Matriks dan bukti M5.17.3](M5173_ACCEPTANCE.md).
 
 ## Penyempurnaan penutup M5.17.2 · CLOSED
 

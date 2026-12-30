@@ -70,6 +70,28 @@ void main() {
           isNot(contains('store.payroll')),
         );
       }
+      for (final (term, id) in [
+        ('integrasi keuangan gaji', 'store.payrollFinance'),
+        ('payroll finance', 'store.payrollFinance'),
+        ('analitik karyawan', 'store.employeeAnalytics'),
+        ('employee analytics', 'store.employeeAnalytics'),
+      ]) {
+        expect(
+          index
+              .search(term, (entry) => entry.available((schema: 91, web: true)))
+              .map((e) => e.id),
+          contains(id),
+        );
+        expect(
+          index
+              .search(
+                term,
+                (entry) => entry.available((schema: 90, web: false)),
+              )
+              .map((e) => e.id),
+          isNot(contains(id)),
+        );
+      }
     },
   );
 

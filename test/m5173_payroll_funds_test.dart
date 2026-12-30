@@ -17,6 +17,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/m515_correction_fixture.dart';
 import 'support/m515_finance_fixture.dart' show financeMicros;
+import 'support/m5151_manual_fixture.dart' show manualProof;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +50,18 @@ void main() {
       );
       final drawer = await correctionAccount(app, 'Synthetic drawer', 'drawer');
       final bank = await correctionAccount(app, 'Synthetic bank', 'bank');
-      await correctionActivate(app, {drawer: 1000000, bank: 1000000});
+      final wallet = await correctionAccount(app, 'Synthetic wallet', 'wallet');
+      final unconfirmed = await correctionAccount(
+        app,
+        'Unconfirmed reserve',
+        'reserve',
+      );
+      await correctionActivate(app, {
+        drawer: 1000000,
+        bank: 1000000,
+        wallet: 200000,
+        unconfirmed: null,
+      });
       await correctionMap(app, drawer);
       final context = await app.cashDrawer.context();
       await app.management.reauthenticate(correctionPin, 'security');
@@ -300,6 +312,69 @@ void main() {
         (await app.finance.summary()).balance[bank],
         financeMicros(700000),
       );
+      final walletSlip = await slip('Synthetic wallet payee');
+      final walletPayment = correctionId();
+      Future<PayrollSlip> recordWallet(String account, int revision) =>
+          payroll.pay(
+            walletSlip.id,
+            walletSlip.revision,
+            walletPayment,
+            day,
+            100000,
+            method: PayrollMethod.transfer,
+            funds: (
+              account: account,
+              revision: revision,
+              session: null,
+              pieces: null,
+            ),
+            proof: proof,
+          );
+      await expectLater(
+        recordWallet(unconfirmed, rev(unconfirmed)),
+        throwsA(isA<AppError>()),
+      );
+      await expectLater(
+        recordWallet(wallet, rev(wallet) + 1),
+        throwsA(isA<AppError>()),
+      );
+      expect((await payroll.detail(walletSlip.id)).paid, 0);
+      await recordWallet(wallet, rev(wallet));
+      expect(
+        (await app.finance.summary()).balance[wallet],
+        financeMicros(100000),
+      );
+      expect(
+        (await app.finance.summary()).balance[drawer],
+        financeMicros(900000),
+      );
+      final finance = app.finance;
+      await finance.saveSettlementFlags(
+        127,
+        expected: await finance.settlementFlags(),
+        generation: database.generation,
+        proof: await manualProof(app),
+      );
+      final comparison = await finance.previewReconciliation(
+        wallet,
+        app.management.clock.milliseconds,
+      );
+      expect(comparison.recorded, financeMicros(100000));
+      final count = await database.read(
+        (db) => db.query('finance_payroll_posts'),
+      );
+      await finance.saveReconciliation(
+        correctionId(),
+        comparison,
+        actual: 100000,
+        reference: 'Synthetic wallet statement',
+        proof: await manualProof(app),
+      );
+      expect(
+        await database.read((db) => db.query('finance_payroll_posts')),
+        count,
+      );
+      expect((await finance.summary()).balance[wallet], financeMicros(100000));
       await database.read(FinanceValidation.validate);
     },
   );

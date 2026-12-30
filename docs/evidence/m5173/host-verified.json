@@ -1,0 +1,30 @@
+{
+  "analysis": "PASS",
+  "results": {
+    "cutover_dates_and_sources": {
+      "status": "PASS",
+      "count": 7
+    },
+    "analytics_layout_and_exports": {
+      "status": "PASS",
+      "count": 1
+    },
+    "classification_and_atomicity": {
+      "status": "PASS",
+      "count": 1
+    },
+    "historical_analytics_and_investor": {
+      "status": "PASS",
+      "count": 1
+    },
+    "funds_drawer_batch_and_observation": {
+      "status": "PASS",
+      "count": 1
+    },
+    "shared_regression": {
+      "status": "PASS",
+      "count": 10
+    }
+  },
+  "applicationSourceCommit": "fe22168fbf0ca13cf6d2a22e02b7ee19d3798881"
+}

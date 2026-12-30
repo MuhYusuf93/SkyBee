@@ -140,7 +140,11 @@ void main() {
     );
     final employee = await app.employees.create(
       ids.next(),
-      const EmployeeInput(name: 'Synthetic payee', startsOn: '2026-12-01'),
+      const EmployeeInput(
+        name: 'Synthetic payee',
+        startsOn: '2026-12-01',
+        job: 'Synthetic sales role',
+      ),
     );
     await payroll.saveRate(
       employee.id,
@@ -224,6 +228,39 @@ void main() {
 
     await expectProfit();
     now = DateTime.utc(2027, 1, 5, 11);
+    await app.employees.edit(
+      employee.id,
+      employee.revision,
+      EmployeeInput(
+        name: employee.name,
+        code: employee.code,
+        startsOn: employee.startsOn,
+        effectiveOn: january.iso,
+        job: 'Synthetic inventory role',
+        reason: 'Synthetic role transfer',
+      ),
+    );
+    final historical = await payroll.employeeAnalytics(
+      december,
+      december,
+      job: 'Synthetic sales role',
+    );
+    final changed = await payroll.employeeAnalytics(
+      december,
+      december,
+      job: 'Synthetic inventory role',
+    );
+    expect(historical.recordedLabor, BigInt.from(15000000));
+    expect(historical.activeEmployees, 1);
+    expect(changed.recordedLabor, BigInt.zero);
+    final newYear = CalendarDate('2027-01-01');
+    final comparison = await payroll.employeeAnalytics(newYear, newYear);
+    expect(comparison.previousLabor, BigInt.from(15000000));
+    expect(comparison.recordedLabor, BigInt.zero);
+    expect(await finance.payrollCostRatios((first: newYear, last: newYear)), (
+      sales: null,
+      gross: null,
+    ));
     final choice = await finance.previewInvestorDecision(
       InvestorDecision(
         period: window,

@@ -1,9 +1,10 @@
 # Matriks persyaratan
 
-## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · OPEN
+## M5.17.3 · Integrasi Keuangan dan Analitik Karyawan · CLOSED
 
-P01–P25 melacak audit payroll terdahulu, jurnal/cutover, pembayaran,
-laporan, Investor, analitik, privasi, restore Aman, perangkat dan rollout.
+P01–P24 lulus pada kombinasi bukti Windows, Chromium dan tiga perangkat.
+Bagian teknis P25 lulus. Bukti pemasangan mandiri Poco F6 mengikuti
+verifikasi commit penutupan di remote.
 [Matriks penerimaan](M5173_ACCEPTANCE.md).
 
 ## Penyempurnaan penutup M5.17.2 · CLOSED

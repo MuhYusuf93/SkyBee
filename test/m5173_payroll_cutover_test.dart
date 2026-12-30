@@ -331,6 +331,80 @@ void main() {
         ),
         financeMicros(50000),
       );
+      final earlier = CalendarDate('2026-11-30');
+      final historic = await app.employees.create(
+        EntityId(correctionId()),
+        const EmployeeInput(
+          name: 'Synthetic historical worker',
+          startsOn: '2026-11-01',
+        ),
+      );
+      await payroll.saveRate(
+        historic.id,
+        historic.period,
+        earlier,
+        const PayrollRate(
+          PayrollRateBasis.daily,
+          75000,
+          PayrollProration.review,
+        ),
+        'Synthetic historical rate',
+        expectedRevision: 0,
+      );
+      final oldPeriod = await payroll.createPeriod(
+        correctionId(),
+        PayrollPeriod(
+          first: earlier,
+          last: earlier,
+          frequency: PayrollFrequency.daily,
+          source: PayrollSource.manual,
+        ),
+      );
+      final oldDraft = await payroll.saveDraft(
+        correctionId(),
+        oldPeriod,
+        historic.id,
+        historic.period,
+        PayrollInput(
+          unitsConfirmed: true,
+          days: [
+            (
+              day: earlier,
+              units: const PayrollUnits(dayThousandths: 1000),
+              reason: 'Worked',
+            ),
+          ],
+        ),
+        operation: correctionId(),
+        expectedRevision: 0,
+      );
+      final recognition = correctionId();
+      await expectLater(
+        payroll.finalize(
+          oldDraft.id,
+          oldDraft.revision,
+          recognition,
+          settlementProof,
+        ),
+        throwsA(
+          isA<AppError>().having(
+            (e) => e.message,
+            'message',
+            'payrollFinanceDateReview',
+          ),
+        ),
+      );
+      await payroll.finalize(
+        oldDraft.id,
+        oldDraft.revision,
+        recognition,
+        settlementProof,
+        recognizeToday: true,
+      );
+      expect(
+        await metric(BusinessReport.profit, january, BusinessMetric.expense),
+        financeMicros(75000),
+      );
       await database.read(FinanceValidation.validate);
     },
   );

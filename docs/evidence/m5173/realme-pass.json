@@ -1,0 +1,142 @@
+{
+  "device": "realme",
+  "pass": true,
+  "beforeFileCount": 1509,
+  "candidateSha256": "6a97cb18f19bb95ab68562792c04ee5efdcc061c61d6a4e5c1015f650e17ee41",
+  "priorApkSha256": "dce609c9b3347d2936f889170700d7027e7132c5b380838b587e7295537e0f4b",
+  "facts": {
+    "employees": 100,
+    "slips": 1200,
+    "finalized": 60,
+    "cutoverUs": 6844307,
+    "batch5Us": 3180748,
+    "analyticsUs": [
+      1934122,
+      1899793,
+      1900144,
+      1899418,
+      1899910,
+      1899634,
+      1900236
+    ],
+    "journalUs": [
+      181711,
+      181705,
+      182359,
+      182635,
+      182216,
+      182147,
+      181997
+    ],
+    "leaseCount": 1688,
+    "holdUs": 692825029,
+    "waitUs": 49534,
+    "rssBytes": 145506304,
+    "cashier": {
+      "scanUs": 133151,
+      "searchUs": 382434,
+      "checkoutUs": 1100019
+    }
+  },
+  "candidateExitReasonsBeforeCleanup": [],
+  "candidateAnrEventsBeforeCleanup": 0,
+  "priorApkRestored": true,
+  "candidateRetained": false,
+  "priorFixtureFilesMatch": true,
+  "uidUnchanged": true,
+  "protected": {},
+  "protectedIdentitiesUnchanged": true,
+  "safePhase": {
+    "v90Migration": true,
+    "legacyArchive": false,
+    "safeRestore": true,
+    "wrongLegRejected": true,
+    "cashier": true,
+    "reopened": true
+  },
+  "comparableWorkload": {
+    "employees": 100,
+    "months": 12,
+    "slips": 1200,
+    "finalized": 60,
+    "setupMs": 132216,
+    "totalMs": 663755,
+    "rssAtMeasuredCheckpoints": 178241536,
+    "batch": {
+      "firstUs": 36523062,
+      "warmUs": [
+        36616860,
+        36556252,
+        37188714,
+        36506967,
+        36589035,
+        36572792,
+        36472964,
+        36589222,
+        36527433,
+        36540957,
+        36572897
+      ],
+      "p50Us": 36572792,
+      "p95Us": 37188714
+    },
+    "individual": {
+      "firstUs": 349693,
+      "warmUs": [
+        349278,
+        349137,
+        350009,
+        349849,
+        350340,
+        349688,
+        349043,
+        349968,
+        349628,
+        366499,
+        349769
+      ],
+      "p50Us": 349769,
+      "p95Us": 366499
+    },
+    "pageAll": {
+      "firstUs": 533458,
+      "warmUs": [
+        533449,
+        534026,
+        532679,
+        533141,
+        533241,
+        533283,
+        533509,
+        533250,
+        533160,
+        533655,
+        533220
+      ],
+      "p50Us": 533250,
+      "p95Us": 534026
+    },
+    "renderPdf": {
+      "firstUs": 232520,
+      "warmUs": [
+        123930,
+        89095,
+        89426
+      ],
+      "p50Us": 89426,
+      "p95Us": 123930
+    }
+  },
+  "analyticsTiming": {
+    "firstUs": 1934122,
+    "warmSamples": 6,
+    "p50Us": 1899793,
+    "p95Us": 1900236
+  },
+  "journalTiming": {
+    "firstUs": 181711,
+    "warmSamples": 6,
+    "p50Us": 182147,
+    "p95Us": 182635
+  }
+}
